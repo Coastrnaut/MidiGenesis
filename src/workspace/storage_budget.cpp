@@ -359,13 +359,18 @@ BudgetLevel budgetLevel(const StorageReport& report, const StorageBudget& budget
     return BudgetLevel::Ok;
 }
 
+namespace {
+// MG-4888: a rejection from the window or from the command line.
+bool isRejection(const EventRecord& e) { return e.kind == kCandidateRejectedEvent || e.kind == kStudioProposalRejectedEvent; }
+}  // namespace
+
 Result<std::vector<RevisionId>> currentlyRejectedCandidates(StoreReader& rd) {
     auto all = rd.events(kAllEvents);  // newest first
     if (!all.ok()) return all.error();
     std::set<std::string> decided;
     std::vector<RevisionId> out;
     for (const auto& e : all.value()) {
-        const bool rejected = e.kind == kCandidateRejectedEvent;
+        const bool rejected = isRejection(e);
         if ((!rejected && e.kind != kCandidateReinstatedEvent) || !e.subject) continue;
         if (!decided.insert(*e.subject).second) continue;  // an older record of a candidate already decided
         if (!rejected) continue;
@@ -379,7 +384,7 @@ Status refuseRejectedCandidate(StoreReader& rd, const RevisionId& candidate) {
     if (!evs.ok()) return evs.error();
     for (auto e = evs.value().rbegin(); e != evs.value().rend(); ++e) {
         if (e->kind == kCandidateReinstatedEvent) return okStatus();
-        if (e->kind == kCandidateRejectedEvent)
+        if (isRejection(*e))
             return Status::fail("ws.promote.rejected", "version " + candidate.str() + " was rejected; reinstate it before promoting it");
     }
     return okStatus();

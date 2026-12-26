@@ -120,6 +120,14 @@ add_test(NAME backlog.cap_0436.ac01_refuse_promotion_disabled_rejected_o COMMAND
 set_tests_properties(backlog.cap_0436.ac01_refuse_promotion_disabled_rejected_o PROPERTIES PASS_REGULAR_EXPRESSION "rejected_promotion_check: OK" TIMEOUT 300)
 # end MG-2011
 
+# MG-4888: the rejection records of the window and of `studio proposals reject` (also an older program's alone) refuse a
+# promotion and show in the list of rejected versions; withdrawn, they do not. In memory, offline.
+mg_test_program(mg_core_tests rejected_proposal_records_check core_standalone/rejected_proposal_records_check.cpp)
+target_link_libraries(rejected_proposal_records_check PRIVATE mg_core)
+mg_apply_flags(rejected_proposal_records_check)
+add_test(NAME core.rejected_proposal_records COMMAND mg_core_tests rejected_proposal_records_check)
+set_tests_properties(core.rejected_proposal_records PROPERTIES PASS_REGULAR_EXPRESSION "rejected_proposal_records_check: OK" TIMEOUT 300)
+
 # MG-3359 (AC-1): the verse of one candidate and the chorus of another accepted together - one preview equal to an oracle,
 # one version and one approve decision naming both parts; overlap, wrong hash, stale head, too long a record and part counts
 # refused with nothing written; one part = the MG-508 preview; undo restores the exact previous version. In memory.

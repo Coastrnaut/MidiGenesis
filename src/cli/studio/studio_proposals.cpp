@@ -15,6 +15,7 @@
 #include "studio_proposal_records.h"
 
 #include "midigenesis/core/text.h"
+#include "midigenesis/orchestration/candidate_rejection.h"
 #include "midigenesis/workspace/merge_action.h"
 #include "midigenesis/workspace/stale_edit.h"
 #include "midigenesis/workspace/stale_parts.h"
@@ -393,9 +394,20 @@ Status appendProposalEvent(Invocation& inv, const char* kind, ProposalRecord r) 
         payload["refusal"] = r.refusal;
         payload["base"] = r.refusedBase;
     }
+    std::vector<ws::EventRecord> events;
+    if (k == kProposalRejectedEvent) {  // MG-4888: the window's record first; the check before every promotion reads it
+        auto id = ws::RevisionId::parse(r.id);
+        if (!id.ok()) return id.error();
+        auto rid = ids.next<ws::IdKind::Event>();
+        if (!rid.ok()) return rid.error();
+        events.push_back(ws::EventRecord{rid.value(), ws::kCandidateRejectedEvent, r.id,
+                                         orch::rejectionPayload(id.value(), r.candidateHash, {}, ws::Actor::user(), r.reason), at});
+    }
     auto tx = inv.service.store().write();
     if (!tx.ok()) return tx.error();
     auto& w = *tx.value();
+    for (const auto& e : events)
+        if (auto s = w.appendEvent(e); !s.ok()) return s.error();
     if (auto s = w.appendEvent(ws::EventRecord{eid.value(), k, r.id, payload.dump(), at}); !s.ok()) return s.error();
     return w.commit();
 }
@@ -406,10 +418,25 @@ Result<std::vector<ProposalRecord>> loadProposals(ws::WorkspaceService& service)
     if (!rd.ok()) return rd.error();
     auto evs = rd.value()->events(kMaxEventsScanned);  // newest first
     if (!evs.ok()) return evs.error();
-    std::vector<ProposalRecord> out;
+    std::vector<ProposalRecord> out, asStaged;  // asStaged: the staged record of each, for a withdrawn rejection
     std::map<std::string, std::size_t> index;
     for (auto it = evs.value().rbegin(); it != evs.value().rend(); ++it) {  // oldest first
         const auto& e = *it;
+        if (e.kind == ws::kCandidateRejectedEvent || e.kind == ws::kCandidateReinstatedEvent) {  // MG-4888: decided in the window
+            auto f = e.subject ? index.find(*e.subject) : index.end();
+            auto j = Json::parse(e.payload);
+            if (f == index.end() || !j.ok() || !j.value().isObject() || j.value()["schema"].asString() != orch::kRejectionSchema) continue;
+            ProposalRecord& p = out[f->second];
+            if (e.kind == ws::kCandidateRejectedEvent && p.state == "staged") {
+                p.state = "rejected";
+                p.reason = j.value()["rationale"].asString();
+                p.at = ws::formatUtc(e.createdAt);
+            } else if (e.kind == ws::kCandidateReinstatedEvent && p.state == "rejected") {
+                p = asStaged[f->second];
+                p.at = ws::formatUtc(e.createdAt);
+            }
+            continue;
+        }
         if (e.kind != kProposalStagedEvent && e.kind != kProposalAcceptedEvent && e.kind != kProposalRejectedEvent) continue;
         auto j = Json::parse(e.payload);
         if (!j.ok() || !j.value().isObject() || j.value()["schema"].asString() != kProposalSchema) continue;
@@ -419,6 +446,7 @@ Result<std::vector<ProposalRecord>> loadProposals(ws::WorkspaceService& service)
         if (f == index.end()) {
             if (e.kind != kProposalStagedEvent) continue;  // a decision without a staged record is ignored
             index[r.id] = out.size();
+            asStaged.push_back(r);
             out.push_back(std::move(r));
         } else if (out[f->second].state == "staged") {  // only the first decision counts
             out[f->second] = std::move(r);

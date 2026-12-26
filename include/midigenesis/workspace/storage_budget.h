@@ -33,6 +33,8 @@ inline constexpr const char* kHistoryCleanupEvent = "history.cleanup";
 // change eligibility; cleanupCandidates marks currently rejected candidates as `rejected`.
 inline constexpr const char* kCandidateRejectedEvent = "candidate.rejected";
 inline constexpr const char* kCandidateReinstatedEvent = "candidate.reinstated";
+// MG-4888: the record of `studio proposals reject` (MG-688). Programs before MG-4888 wrote it alone, so it is a rejection too.
+inline constexpr const char* kStudioProposalRejectedEvent = "studio.proposal.rejected";
 inline constexpr const char* kCleanupSchema = "mg.cleanup/1";
 inline constexpr std::size_t kMaxCleanupCandidates = 32;  // keeps one cleanup record within the 16 KiB event bound
 
@@ -123,7 +125,7 @@ Result<std::vector<CleanupCandidate>> cleanupCandidates(StoreReader& reader);
 // MG-509: candidates whose newest reject-and-retain record is a rejection, newest rejection first. Errors: ws.store.*.
 Result<std::vector<RevisionId>> currentlyRejectedCandidates(StoreReader& reader);
 // MG-2011: refuses the promotion of a candidate whose current disposition (the newest of its candidate.rejected /
-// candidate.reinstated records, as currentlyRejectedCandidates folds them) is rejected: ws.promote.rejected "version <id>
+// studio.proposal.rejected (MG-4888) / candidate.reinstated records; the kind decides, also when the record is damaged, as currentlyRejectedCandidates folds them) is rejected: ws.promote.rejected "version <id>
 // was rejected; reinstate it before promoting it". Reads only. Errors: also ws.store.*.
 Status refuseRejectedCandidate(StoreReader& reader, const RevisionId& candidate);
 

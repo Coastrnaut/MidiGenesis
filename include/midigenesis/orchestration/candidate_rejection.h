@@ -23,6 +23,11 @@ namespace mg::orch {
 // Event kinds ws::kCandidateRejectedEvent / ws::kCandidateReinstatedEvent (storage_budget.h: MG-389 marks rejections).
 inline constexpr const char* kRejectionSchema = "mg.rejection/1";
 
+// MG-4888: the payload of a candidate.rejected / candidate.reinstated record, for every writer of one (the window and
+// `studio proposals reject`). `recordHash` is left out when empty. Pure.
+std::string rejectionPayload(const ws::RevisionId& candidate, const std::string& candidateHash, const std::string& recordHash,
+                             const ws::Actor& caller, const std::string& rationale);
+
 struct RejectionEntry {
     std::string kind;  // "rejected" | "reinstated"
     ws::EventId event;
@@ -47,7 +52,8 @@ Result<CandidateDisposition> rejectCandidate(ws::WorkspaceService& service, ws::
 // ws.service.read_only, ws.service.not_permitted, ws.store.*.
 Result<CandidateDisposition> reinstateCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const ws::RevisionId& candidate,
                                                 std::string rationale, const ws::Actor& caller, ws::UtcTime at);
-// Reads only (works read-only). Errors: ws.store.*.
+// Reads only (works read-only). MG-4888: a studio.proposal.rejected record without a candidate.rejected one (older programs)
+// is a rejection too. Errors: ws.store.*.
 Result<CandidateDisposition> candidateDisposition(ws::WorkspaceService& service, const ws::RevisionId& candidate);
 // Every candidate whose current disposition is rejected, newest rejection first.
 Result<std::vector<CandidateDisposition>> rejectedCandidates(ws::WorkspaceService& service);

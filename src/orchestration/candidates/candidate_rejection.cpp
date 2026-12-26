@@ -9,12 +9,23 @@
 namespace mg::orch {
 namespace {
 
+constexpr const char* kStudioProposalSchema = "mg.studio.proposal/1";  // src/cli/studio/studio_proposal_records.h
+
 Result<CandidateDisposition> foldFor(ws::StoreReader& rd, const ws::RevisionId& candidate) {
     auto evs = rd.eventsFor(candidate.str());  // oldest first
     if (!evs.ok()) return evs.error();
     CandidateDisposition d;
     d.candidate = candidate;
     for (const auto& e : evs.value()) {
+        if (e.kind == ws::kStudioProposalRejectedEvent) {  // MG-4888: the command line's record, alone in older songs
+            if (d.rejected) continue;                          // beside the candidate.rejected record of the same decision
+            auto j = Json::parse(e.payload);
+            if (!j.ok() || !j->isObject() || j.value()["schema"].asString() != kStudioProposalSchema) continue;
+            if (d.candidateHash.empty()) d.candidateHash = j.value()["candidate_hash"].asString();
+            d.history.push_back(RejectionEntry{"rejected", e.id, ws::Actor::user().label(), j.value()["reason"].asString(), e.createdAt});
+            d.rejected = true;
+            continue;
+        }
         const bool rej = e.kind == ws::kCandidateRejectedEvent, re = e.kind == ws::kCandidateReinstatedEvent;
         if (!rej && !re) continue;
         auto j = Json::parse(e.payload);
@@ -48,15 +59,9 @@ Result<CandidateDisposition> record(ws::WorkspaceService& service, ws::IdGenerat
     if (!now.ok()) return now.error();
     if (reject && now->rejected) return Result<CandidateDisposition>::fail("cand.reject.already", "this candidate is already rejected");
     if (!reject && !now->rejected) return Result<CandidateDisposition>::fail("cand.reject.not_rejected", "this candidate is not rejected");
-    Json p = Json::object();
-    p["schema"] = Json(kRejectionSchema);
-    p["candidate"] = Json(candidate.str());
-    p["candidate_hash"] = Json(hash);
-    if (!recordHash.empty()) p["record"] = Json(recordHash);
-    p["actor"] = Json(caller.label());
-    p["rationale"] = Json(rationale);
+    const std::string p = rejectionPayload(candidate, hash, recordHash, caller, rationale);
     const char* kind = reject ? ws::kCandidateRejectedEvent : ws::kCandidateReinstatedEvent;
-    if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kind, candidate.str(), p.dump(), at}); !s.ok()) return s.error();
+    if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kind, candidate.str(), p, at}); !s.ok()) return s.error();
     if (auto s = tx.value()->commit(); !s.ok()) return s.error();
     tx.value().reset();  // end the write transaction before reading (file stores allow one open transaction per handle)
     auto rd = service.store().read();
@@ -65,6 +70,18 @@ Result<CandidateDisposition> record(ws::WorkspaceService& service, ws::IdGenerat
 }
 
 }  // namespace
+
+std::string rejectionPayload(const ws::RevisionId& candidate, const std::string& candidateHash, const std::string& recordHash,
+                             const ws::Actor& caller, const std::string& rationale) {
+    Json p = Json::object();
+    p["schema"] = Json(kRejectionSchema);
+    p["candidate"] = Json(candidate.str());
+    p["candidate_hash"] = Json(candidateHash);
+    if (!recordHash.empty()) p["record"] = Json(recordHash);
+    p["actor"] = Json(caller.label());
+    p["rationale"] = Json(rationale);
+    return p.dump();
+}
 
 Result<CandidateDisposition> rejectCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const CandidateSelection& selection,
                                              std::string rationale, const ws::Actor& caller, ws::UtcTime at) {
@@ -104,14 +121,8 @@ Status rejectCandidatesAtomically(ws::WorkspaceService& service, ws::IdGenerator
         auto now = foldFor(*tx.value(), t.candidate);
         if (!now.ok()) return now.error();
         if (now->rejected) return Status::fail("cand.reject.already", "candidate " + t.candidate.str() + " is already rejected");
-        Json p = Json::object();
-        p["schema"] = Json(kRejectionSchema);
-        p["candidate"] = Json(t.candidate.str());
-        p["candidate_hash"] = Json(t.candidateHash);
-        if (!t.recordHash.empty()) p["record"] = Json(t.recordHash);
-        p["actor"] = Json(caller.label());
-        p["rationale"] = Json(rationale);
-        if (auto s = tx.value()->appendEvent(ws::EventRecord{eids[i], ws::kCandidateRejectedEvent, t.candidate.str(), p.dump(), at}); !s.ok())
+        const std::string p = rejectionPayload(t.candidate, t.candidateHash, t.recordHash, caller, rationale);
+        if (auto s = tx.value()->appendEvent(ws::EventRecord{eids[i], ws::kCandidateRejectedEvent, t.candidate.str(), p, at}); !s.ok())
             return s;
     }
     return tx.value()->commit();
@@ -140,6 +151,7 @@ Result<std::vector<CandidateDisposition>> rejectedCandidates(ws::WorkspaceServic
     for (const auto& id : ids.value()) {
         auto d = foldFor(*rd.value(), id);
         if (!d.ok()) return d.error();
+        if (d->history.empty()) continue;  // only a damaged record: nothing to show (its promotion stays refused)
         out.push_back(std::move(d).take());
     }
     std::sort(out.begin(), out.end(), [](const CandidateDisposition& a, const CandidateDisposition& b) {
