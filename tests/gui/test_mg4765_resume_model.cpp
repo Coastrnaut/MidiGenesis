@@ -154,15 +154,15 @@ struct Song {
         service(s)->setDurableLoopTaskResolver([id = tr.id](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return id; });
         service(s)->setDurableLoopSession(sr.id);
     }
-    // A run with the AI that is chosen in the settings (the Session tab's way), interrupted during its second request.
-    void run() {
+    // A run with the AI that is chosen in the settings (the Session tab's way), interrupted during its request `n`.
+    void run(int n = 2) {
         ComposerSessionService::StartParams p;
         p.useProvider = p.useTools = true;
         p.providerCalls = 32;
         p.roles = orch::aiSongSessionRoles();
-        interruptAt(s, 2);
+        interruptAt(s, n);
         QVERIFY2(service(s)->startFromPlanText(kPlan, p), qPrintable(service(s)->statusText()));
-        interrupted(s, 2);
+        interrupted(s, n);
     }
     std::set<std::string> loops() {
         std::set<std::string> out;
@@ -231,6 +231,8 @@ private slots:
     void modelWithoutANameIsAsked();
     void modelChangedWhileAsked();
     void toolsSwitchedOffAsks();
+    void lostRequestAsksToo();
+    void noCallsLeftIsNotResumed();
     void otherAbilitiesAsk();
     void toolsOffKeepsAnswersAndPlan();
     void modelGoneKeepsTheRun();
@@ -572,6 +574,60 @@ void TestMg4765ResumeModel::toolsSwitchedOffAsks() {
     QVERIFY(std::any_of(now.begin(), now.end(), [](const std::string& l) { return l.ends_with("-g2"); }));
 }
 
+// The first request of the run got no answer and may have been charged. Its changed request is not sent without the question.
+void TestMg4765ResumeModel::lostRequestAsksToo() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    s.requests.shape = [tools = s.requests.shape, &s](const ai::StructuredRequest& req, ai::StructuredResponse& r) {
+        if (s.requests.count() > 1) return tools(req, r);
+        r.ok = false;
+        r.text.clear();
+        r.stopReason = ai::StopReason::None;
+        r.failure = ai::makeFailure(ai::FailureKind::Timeout, "net.uncertain_delivery", "no answer came (test)");
+        r.failure.held = true;
+    };
+    song.run();
+    if (QTest::currentTestFailed()) return;
+    const QString before = record(s);
+    service(s)->setRoleToolsDisabled([] {
+        const auto all = orch::aiSongSessionRoles();
+        return std::set<std::string>(all.begin(), all.end());
+    });
+    Presser answer({});
+    pressResume(s);
+    QCOMPARE(answer.asked.size(), 1);
+    QVERIFY2(answer.asked.front().contains("1 role(s) were asked and the song holds no answer; they would be asked again: ") &&
+                 answer.asked.front().contains("The earlier request may have been charged. That can cost money again."),
+             qPrintable(answer.asked.front()));
+    notResumed(s, before, 2);
+}
+
+// The first role has used its four calls. With other settings it can't be asked again: no question, and nothing is sent.
+void TestMg4765ResumeModel::noCallsLeftIsNotResumed() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    song.run(orch::kDefaultRoleToolTurns);
+    if (QTest::currentTestFailed()) return;
+    const QString before = record(s);
+    service(s)->setRoleToolsDisabled([] {
+        const auto all = orch::aiSongSessionRoles();
+        return std::set<std::string>(all.begin(), all.end());
+    });
+    Presser answer(QStringLiteral("Ask again"));
+    pressResume(s);
+    QVERIFY2(answer.asked.isEmpty(), qPrintable(answer.asked.join('\n')));
+    notResumed(s, before, orch::kDefaultRoleToolTurns);
+    if (QTest::currentTestFailed()) return;
+    const QString said = service(s)->statusText();
+    QVERIFY2(said.startsWith("Not resumed: with the settings of now these roles would be asked again, but their calls for this run are used up: ") &&
+                 said.endsWith("The run is kept. Nothing was sent by this Resume."),
+             qPrintable(said));
+}
+
 // A model that can't use tools is followed by one that can: after the question about the model comes the one about paying again.
 void TestMg4765ResumeModel::otherAbilitiesAsk() {
     Song song;
@@ -684,6 +740,17 @@ void TestMg4765ResumeModel::decisionStoredAfterConsent() {
     QVERIFY2(service(s)->statusText().contains("The last request may have been charged; Resume asks you about it first."), qPrintable(service(s)->statusText()));
     QCOMPARE(int(service(s)->resumeInfo().decisions.size()), 1);
     s.requests.shape = shape;
+    for (const QString& no : {QString(), QStringLiteral("(Escape)")}) {  // Enter never pays, and Escape decides nothing
+        const QString kept = record(s);
+        Presser answer(no);
+        pressResume(s);
+        QCOMPARE(answer.asked.size(), 1);
+        QVERIFY2(answer.asked.front().contains("its answer was not saved"), qPrintable(answer.asked.front()));
+        QCOMPARE(answer.defaults.front(), QStringLiteral("Cancel"));
+        notResumed(s, kept, 3);
+        if (QTest::currentTestFailed()) return;
+        QCOMPARE(int(service(s)->resumeInfo().decisions.size()), 1);
+    }
     int decided = 0;
     service(s)->setLoopDecisionPrompter([&decided](const ComposerSessionService::LoopDecision&) {
         ++decided;

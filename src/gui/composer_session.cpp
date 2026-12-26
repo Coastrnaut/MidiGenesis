@@ -51,6 +51,7 @@
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/durability.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
+#include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/compiler.h"
@@ -694,6 +695,8 @@ QString ComposerSessionService::placeForAnswers(const std::vector<std::string>& 
     if (!song || !doc_->workerStoreFactory())
         return tr("Not started: this song is not in a song folder, so a paid answer could not be kept. Open or create a song in a song "
                   "folder and start again. Nothing was sent.");
+    if (!resuming_)  // a resumed run is looked at by itself
+        if (const QString no = unreadableRecords(); !no.isEmpty()) return no;
     const auto roles = rolesThatAsk(runRoles);
     Status ready = okStatus();
     if (song->readOnly()) {
@@ -708,6 +711,18 @@ QString ComposerSessionService::placeForAnswers(const std::vector<std::string>& 
     if (ready.ok()) return {};
     return tr("Not started: the song could not make a place to keep the paid answers: %1 (%2). Nothing was sent.")
         .arg(q(ready.error().message), q(ready.error().code));
+}
+
+// MG-4783 (rulings 294, 367): a new paid run would replace the record of the earlier one, or store its answers among damaged ones.
+QString ComposerSessionService::unreadableRecords() {
+    followRecord();
+    std::string code = recordUnreadable_ ? "composer.resume" : "";
+    if (code.empty())
+        if (const auto all = ws::recordedLoops(doc_->workspaceService()->store(), {}); !all.ok()) code = all.error().code;
+    if (code.empty()) return {};
+    return tr("Not started: the records of an earlier AI run in this song can't be read (%1), and that run may have sent requests that were "
+              "charged. The file is %2. Nothing was sent by this start. You can still start offline.")
+        .arg(q(code), QDir::toNativeSeparators(QDir(doc_->workspaceFolder()).filePath(q(ws::kDatabaseFileName))));
 }
 
 // MG-611: the session's tool policy. Registry tools come from the in-app registry (material and catalog tools only);
@@ -752,7 +767,7 @@ orch::ToolLoopRunner ComposerSessionService::recordingRunner() {
     c->onNotRecorded = [what = notRecorded_](bool reply) {
         if (*what != ReplyNotRecorded) *what = reply ? ReplyNotRecorded : RequestNotRecorded;
     };
-    if (resuming_) c->mayAskAgain = [this](std::string_view role) { return mayAskAgain(std::string(role)); };
+    if (resuming_) c->mayAskAgain = [this](const orch::RoleAskedAgain& role) { return mayAskAgain(role); };
     return orch::durableRoleLoopRunner(std::move(*c));
 }
 
@@ -764,33 +779,53 @@ QString roleTitle(const std::string& role) {
 }  // namespace
 
 // MG-4765 (ruling 366): a role that the look before the run could not see, because it comes after a decision about the plan.
-bool ComposerSessionService::mayAskAgain(const std::string& role) {
-    if (askAgain_->agreed.count(role)) return true;
-    const bool yes = inWindowThread<bool>(closing_, [this, role] { return askAgainPrompter_ && askAgainPrompter_({roleTitle(role)}, paidRun_); }, false);
-    if (yes) askAgain_->agreed.insert(role);
-    else askAgain_->stoppedAt = roleTitle(role);
-    return yes;
+bool ComposerSessionService::mayAskAgain(const orch::RoleAskedAgain& role) {
+    const QString title = roleTitle(role.role);
+    askAgain_->noCallsLeft = role.callsLeft == 0;
+    if (role.callsLeft > 0) {
+        if (askAgain_->agreed.count(role.role)) return true;
+        const QStringList answered = role.answered ? QStringList{title} : QStringList(), open = role.withoutAnswer ? QStringList{title} : QStringList();
+        if (inWindowThread<bool>(closing_, [this, answered, open] { return askAgainPrompter_ && askAgainPrompter_(answered, open, paidRun_); }, false)) {
+            askAgain_->agreed.insert(role.role);
+            return true;
+        }
+    }
+    askAgain_->stoppedAt = title;
+    return false;
 }
 
 // MG-4765 (ruling 366): before a resumed run changes its record or sends anything. Empty: every stored answer can be used, or the
 // person agreed to ask these roles again.
 QString ComposerSessionService::askAgainRefusal(const orch::SessionConfig& cfg, const mgl::Project& project) {
-    const auto records = loopRecords();
+    auto records = loopRecords();
     if (!records) return {};
+    records->retryChosen = [this](std::string_view loop) {
+        return std::any_of(decided_.begin(), decided_.end(), [&](const auto& d) { return d.second == LoopChoice::Retry && d.first.loop.toStdString() == loop; });
+    };
     orch::SessionConfig look = cfg;
     look.openSong = [song = std::make_shared<const Composition>(doc_->comp())] { return song; };
     const auto roles = orch::rolesAskedAgain(project, std::move(look), *records);
     if (!roles.ok())
         return tr("Not resumed: the run's records can't be read (%1). Nothing was sent by this Resume.").arg(q(roles.error().code));
     if (roles.value().empty()) return {};
-    QStringList titles;
-    for (const auto& r : roles.value()) titles << roleTitle(r);
-    if (askAgainPrompter_ && askAgainPrompter_(titles, ai::mayCharge(*cfg.provider))) {
-        askAgain_->agreed.insert(roles.value().begin(), roles.value().end());
+    QStringList titles, answered, open, spent;
+    for (const auto& r : roles.value()) {
+        const QString title = roleTitle(r.role);
+        titles << title;
+        if (r.answered) answered << title;
+        if (r.withoutAnswer) open << title;
+        if (r.callsLeft == 0) spent << title;
+    }
+    if (!spent.isEmpty())  // ruling 392: no question about something that can't be done
+        return tr("Not resumed: with the settings of now these roles would be asked again, but their calls for this run are used up: %1. Set the "
+                  "tools, the output limit and the model as they were and resume again, or start a new run. The run is kept. Nothing was sent "
+                  "by this Resume.").arg(spent.join(QStringLiteral(", ")));
+    if (askAgainPrompter_ && askAgainPrompter_(answered, open, ai::mayCharge(*cfg.provider))) {
+        for (const auto& r : roles.value()) askAgain_->agreed.insert(r.role);
         return {};
     }
-    return tr("Not resumed: the stored answers of these roles can't be used with the settings of now, so they would be asked again: %1. The "
-              "run is kept. Nothing was sent by this Resume.").arg(titles.join(QStringLiteral(", ")));
+    return tr("Not resumed: with the settings of now these roles would be asked again: %1. The run is kept. Nothing was sent by this Resume.")
+        .arg(titles.join(QStringLiteral(", ")));
 }
 
 // MG-4765: what the person decided about the turns whose answer was lost.
@@ -2001,10 +2036,6 @@ bool ComposerSessionService::restoreFromWorkspace() {
 void ComposerSessionService::putBackRecord(std::optional<ResumeRecord> before) {
     if (before) {
         resume_ = std::move(before);
-    } else if (recordUnreadable_) {  // the stored text stays: it still says that a run can't be named
-        resume_.reset();
-        if (recordBranch_ == doc_->activeBranchId()) (void)doc_->setDraftDirty(QString::fromUtf8(kResumeDraftKey), damagedText_);
-        return;
     } else {
         resume_->state = "done";  // it never ran
     }
@@ -2076,7 +2107,6 @@ void ComposerSessionService::loadResumeRecord() {
     const auto text = doc_->draft(QString::fromUtf8(kResumeDraftKey));
     if (!text) return;
     recordUnreadable_ = true;  // MG-4783: until all of it is read; a run that can't be named is no "nothing was sent"
-    damagedText_ = *text;
     auto j = Json::parse(text->toStdString());
     if (!j.ok() || !j.value().isObject() || j.value()["schema"].asString() != kResumeSchema) return;  // never guessed
     const Json& v = j.value();
@@ -2129,6 +2159,9 @@ void ComposerSessionService::settleResumeRecord() {
 
 QString ComposerSessionService::withoutAnswerText() const {
     if (!coordinator_ || isRunning()) return {};
+    if (askAgain_->noCallsLeft)
+        return tr("Stopped at %1: with the settings of now it would be asked again, but its calls for this run are used up. Nothing more was sent "
+                  "and the run is kept.").arg(askAgain_->stoppedAt);
     if (!askAgain_->stoppedAt.isEmpty())
         return tr("Stopped before %1 was asked again. Nothing more was sent and the run is kept.").arg(askAgain_->stoppedAt);
     const auto no = coordinator_->noAnswer();
@@ -2544,13 +2577,18 @@ void ComposerSessionPanel::build() {
             return box.clickedButton() == go;
         });
     if (!svc_->hasAskAgainPrompter())  // MG-4765
-        svc_->setAskAgainPrompter([](const QStringList& roles, bool mayCharge) {
+        svc_->setAskAgainPrompter([](const QStringList& answered, const QStringList& withoutAnswer, bool mayCharge) {
+            QStringList said;
+            if (!answered.isEmpty())
+                said << tr("%n role(s) that already answered would be asked again: %1.", nullptr, int(answered.size())).arg(answered.join(QStringLiteral(", ")));
+            if (!withoutAnswer.isEmpty())
+                said << tr("%n role(s) were asked and the song holds no answer; they would be asked again: %1. The earlier request may have been charged.",
+                           nullptr, int(withoutAnswer.size())).arg(withoutAnswer.join(QStringLiteral(", ")));
+            said << (mayCharge ? tr("That can cost money again.") : tr("The model that is chosen now does not charge."));
             QMessageBox box(QMessageBox::Warning, tr("Resume interrupted run"),
-                            tr("%n role(s) that already answered would be asked again: %1.", nullptr, int(roles.size())).arg(roles.join(QStringLiteral(", "))) +
-                                QLatin1Char(' ') + (mayCharge ? tr("That can cost money again.") : tr("The model that is chosen now does not charge.")) +
-                                QStringLiteral("\n\n") +
-                                tr("Their stored answers can't be used with the settings of now: the tools, the output limit or what the model can do "
-                                   "is not as it was. To use the answers, cancel, set these as they were and resume again."),
+                            said.join(QLatin1Char(' ')) + QStringLiteral("\n\n") +
+                                tr("Their requests are not as they were: the tools, the output limit or what the model can do has changed. To use the "
+                                   "stored answers, cancel, set these as they were and resume again."),
                             QMessageBox::NoButton, QApplication::activeWindow());
             box.setTextFormat(Qt::PlainText);
             auto* go = box.addButton(mayCharge ? tr("Ask again (may charge again)") : tr("Ask again"), QMessageBox::AcceptRole);

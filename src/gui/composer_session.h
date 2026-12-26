@@ -176,9 +176,10 @@ public:
     using ModelChangePrompter = std::function<bool(const QString& startedWith, const QString& now)>;
     void setModelChangePrompter(ModelChangePrompter f) { modelPrompter_ = std::move(f); }
     bool hasModelChangePrompter() const { return static_cast<bool>(modelPrompter_); }
-    // MG-4765 (ruling 366): the stored answers of these roles no longer fit, so they would be asked again. `mayCharge`: that can cost
-    // money again. True: ask them. Asked before anything is sent; without a prompter such a run is not resumed.
-    using AskAgainPrompter = std::function<bool(const QStringList& roles, bool mayCharge)>;
+    // MG-4765 (ruling 366): the requests of these roles have changed, so they would be asked again: `answered` hold an answer,
+    // `withoutAnswer` were sent and have none. `mayCharge`: that can cost money again. True: ask them. Asked before anything is sent;
+    // without a prompter such a run is not resumed.
+    using AskAgainPrompter = std::function<bool(const QStringList& answered, const QStringList& withoutAnswer, bool mayCharge)>;
     void setAskAgainPrompter(AskAgainPrompter f) { askAgainPrompter_ = std::move(f); }
     bool hasAskAgainPrompter() const { return static_cast<bool>(askAgainPrompter_); }
     void setLoopDecisionPrompter(LoopDecisionPrompter f) { loopPrompter_ = std::move(f); }
@@ -391,14 +392,15 @@ private:
     AskAgainPrompter askAgainPrompter_;
     struct AskAgain {  // MG-4765: written before the run starts, then only by the run's thread
         std::set<std::string> agreed;
-        QString stoppedAt;  // the role that the person didn't want to ask again
+        QString stoppedAt;  // the role that was not asked again: the person didn't want it, or
+        bool noCallsLeft = false;  // its call limit is used up
     };
     std::shared_ptr<AskAgain> askAgain_ = std::make_shared<AskAgain>();
-    bool mayAskAgain(const std::string& role);  // the run's thread
+    bool mayAskAgain(const orch::RoleAskedAgain& role);  // the run's thread
     QString askAgainRefusal(const orch::SessionConfig& cfg, const mgl::Project& project);
     std::vector<std::pair<LoopDecision, LoopChoice>> decided_;  // MG-4765: what the person chose in this Resume; stored once it goes on
     Status storeDecisions();  // also lifts the stored pause of the run
-    QString damagedText_;  // MG-4783: the run record that can't be read, as it is stored
+    QString unreadableRecords();  // MG-4783: why no paid run starts here; empty: every record of an earlier run can be read
     QString placeForAnswers(const std::vector<std::string>& runRoles);
     std::optional<ProviderAccess> nextAccess_;
     QString lockChangeText() const;

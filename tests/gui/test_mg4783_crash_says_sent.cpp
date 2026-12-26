@@ -47,6 +47,12 @@ const QString kNothing = QStringLiteral("nothing was sent");
 const QString kRecordDamaged =
     QStringLiteral("The record of an AI run in this song can't be read: requests may have been sent and charged. It can't be resumed.");
 
+QString notStarted(const QString& song, const QString& code) {
+    return QStringLiteral("Not started: the records of an earlier AI run in this song can't be read (%1), and that run may have sent requests that were "
+                          "charged. The file is %2. Nothing was sent by this start. You can still start offline.")
+        .arg(code, QDir::toNativeSeparators(QDir(song).filePath(QString::fromUtf8(ws::kDatabaseFileName))));
+}
+
 QString counts(int answered, int open) {
     return QStringLiteral("Requests answered: %1%2.").arg(answered).arg(answered > 0 ? QStringLiteral(" (may have been charged)") : QString()) +
            (open > 0 ? QStringLiteral(" Without a saved answer: %1 (may have been sent and charged).").arg(open) : QString());
@@ -160,6 +166,7 @@ private slots:
     void briefBeforeTheFirstRequest();
     void damagedRecordKept();
     void freeResumeNotStored();
+    void sendRecordsUnreadableAtStart();
     void earlierVersion_data();
     void earlierVersion();
     void childRunsThenWaits();
@@ -642,7 +649,7 @@ void TestMg4783CrashSaysSent::briefBeforeTheFirstRequest() {
                                   "brief has no Resume."));
 }
 
-// A new run that can't be stored does not replace a run record that can't be read: that one may name charged requests.
+// A new paid run does not start and does not replace a run record that can't be read: that one may name charged requests.
 void TestMg4783CrashSaysSent::damagedRecordKept() {
     QTemporaryDir d;
     const QString song = d.filePath("song.mgworkspace");
@@ -655,7 +662,6 @@ void TestMg4783CrashSaysSent::damagedRecordKept() {
         ComposerSessionService svc(&doc);
         svc.setReplacePrompter([](int) { return true; });
         svc.restoreFromWorkspace();
-        QVERIFY(sql(song, kNoSave));
         auto model = std::make_shared<PaidMock>(-1);
         auto p = paidRun();
         p.roles = orch::aiSongSessionRoles();
@@ -663,13 +669,37 @@ void TestMg4783CrashSaysSent::damagedRecordKept() {
         QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
         QVERIFY(!started);
         QCOMPARE(model->requests.load(), 0);
+        QCOMPARE(svc.statusText(), notStarted(song, QStringLiteral("composer.resume")));
         QCOMPARE(doc.draft(kResumeKey).value_or(QString()), QStringLiteral("not a record"));
-        QVERIFY(sql(song, QStringLiteral("DROP TRIGGER mg4783")));
     }  // the studio closes and saves what is open
     QString said;
     reopen(song, &said);
     if (QTest::currentTestFailed()) return;
     QCOMPARE(said, kRecordDamaged);
+}
+
+// A send record of the earlier run can't be read: a new paid run would store its answers beside it, so it does not start.
+void TestMg4783CrashSaysSent::sendRecordsUnreadableAtStart() {
+    QTemporaryDir d;
+    const QString song = d.filePath("song.mgworkspace");
+    runAndKill(song, Kill{1});
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(sql(song, QStringLiteral("UPDATE events SET payload = 'x' WHERE kind = 'toolloop.turn_dispatched'")));
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(song).ok());
+    ComposerSessionService svc(&doc);
+    svc.setReplacePrompter([](int) { return true; });
+    svc.restoreFromWorkspace();
+    const auto record = doc.draft(kResumeKey);
+    auto model = std::make_shared<PaidMock>(-1);
+    auto p = paidRun();
+    p.roles = orch::aiSongSessionRoles();
+    const bool started = svc.startFromPlanText(QString::fromUtf8(kPlan), p, model);
+    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+    QVERIFY(!started);
+    QCOMPARE(model->requests.load(), 0);
+    QCOMPARE(svc.statusText(), notStarted(song, QStringLiteral("ws.toolloop.integrity")));
+    QVERIFY(doc.draft(kResumeKey) == record);
 }
 
 // The stored record still names the paid run: a free model does not go on with it when that can't be changed.

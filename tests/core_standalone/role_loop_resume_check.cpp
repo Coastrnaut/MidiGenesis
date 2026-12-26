@@ -317,10 +317,10 @@ MG_TEST_MAIN(role_loop_resume_check) {
     {
         Fixture f;
         check(f.setup(), "fixture (changed)");
-        auto p1 = f.policy("cc");
+        auto p1 = f.policy("cc", std::nullopt, 6);  // the limit holds over both generations: 2 + 4
         InterruptingProvider first(p1->cancelled, 2, turns(1, 4));
         runSession(first, p1);
-        auto p2 = f.policy("cc");
+        auto p2 = f.policy("cc", std::nullopt, 6);
         ai::ScriptedModelProvider second("qwen-mock", ai::localCompatibleCapabilities(false), turns(1, 4));
         // Another request under the same run id: a different session budget changes the loop bound, and the guidance
         // asks the same - so change the request through the model id instead.
@@ -397,35 +397,91 @@ MG_TEST_MAIN(role_loop_resume_check) {
         auto same = look("ck", "");
         check(same.ok() && same.value().empty(), "the same request: no role is asked again");
         auto other = look("ck", "another-model");
-        check(other.ok() && other.value() == std::vector<std::string>{kRole}, "another request: the answered role is named");
+        check(other.ok() && other.value().size() == 1 && other.value()[0].role == kRole && other.value()[0].answered && !other.value()[0].withoutAnswer &&
+                  other.value()[0].callsLeft == 2,
+              "another request: the answered role is named, and what its call limit leaves");
         auto none = look("cn", "another-model");
         check(none.ok() && none.value().empty(), "a run without answers has nothing to ask again");
         check(model.calls() == 0 && eventCount(f) == before, "the look sends and records nothing");
 
-        std::vector<std::string> asked;
+        std::vector<int> asked;  // the calls that were left
         bool yes = false;
-        const auto go = [&](ai::ModelProvider& p) {
+        int counted = 0;
+        const auto go = [&](ai::ModelProvider& p, const char* modelId = "another-model") {
             auto c = f.records("ck");
             c.resumed = true;
-            c.mayAskAgain = [&](std::string_view role) {
-                asked.emplace_back(role);
+            c.mayAskAgain = [&](const RoleAskedAgain& role) {
+                asked.push_back(role.role == kRole ? role.callsLeft : -1);
                 return yes;
             };
             auto cfg = resumed(p, f.policy(std::move(c)));
-            cfg.model = "another-model";
+            cfg.model = modelId;
             cfg.mustStop = [&] { return !yes; };
             auto st = CompositionState::create(project());
             Coordinator coord(*st.state, cfg);
             coord.run();
+            counted = coord.usage().providerCalls;
             return coord.status();
         };
         check(go(model) == SessionStatus::Cancelled && model.calls() == 0, "No: nothing is sent and the run ends");
-        check(asked == std::vector<std::string>{kRole} && eventCount(f) == before, "asked once, nothing recorded");
+        check(asked == std::vector<int>{2} && eventCount(f) == before, "asked once, nothing recorded");
         yes = true;
         go(model);
-        check(model.calls() == 4 && asked.size() == 2, "Yes: the role is asked again");
+        check(model.calls() == 2 && asked.size() == 2, "Yes: the role is asked again, with the 2 calls that its limit of 4 leaves");
+        check(counted == 4, "the calls of the earlier part count in the session");
         go(model);
-        check(model.calls() == 4 && asked.size() == 2, "its new answer is used without a question");
+        check(model.calls() == 2 && asked.size() == 2, "its new answers are used without a question");
+        const std::size_t spent = eventCount(f);
+        auto last = look("ck", "third-model");
+        check(last.ok() && last.value().size() == 1 && last.value()[0].callsLeft == 0, "the look says that no call is left");
+        go(model, "third-model");
+        check(model.calls() == 2 && asked.size() == 3 && asked.back() == 0 && eventCount(f) == spent, "no call left: nothing is sent or recorded, also after Yes");
+    }
+
+    // ---- MG-4765: a request that may have been charged counts like an answered one; one that the provider refused doesn't ----
+    for (const bool refusedByIt : {false, true}) {
+        Fixture f;
+        check(f.setup(), "fixture (no stored answer)");
+        ai::ScriptedModelProvider first("qwen-mock", ai::localCompatibleCapabilities(false),
+                                        {refusedByIt ? failed(ai::FailureKind::NotFound, "http.404", 404) : failed(ai::FailureKind::Timeout, "net.uncertain_delivery", 0)});
+        runSession(first, f.policy("cm"));
+        const auto l = f.loop("cm");
+        check(l.deliveredSends == 1 && l.turnsAnswered == 0 && l.countedSends == (refusedByIt ? 0 : 1), "one request, no answer");
+        ai::ScriptedModelProvider model("qwen-mock", ai::localCompatibleCapabilities(false), turns(1, 4));
+        auto cfg = resumed(model, f.policy("cm"));
+        cfg.model = "another-model";
+        const auto again = rolesAskedAgain(project(), cfg, f.records("cm"));
+        check(again.ok() && again.value().size() == (refusedByIt ? 0u : 1u), "the person is asked about the request that may have been charged");
+        if (again.ok() && !again.value().empty())
+            check(again.value()[0].withoutAnswer && !again.value()[0].answered && again.value()[0].callsLeft == 3, "it is named as one without an answer");
+        auto c = f.records("cm");
+        c.resumed = true;
+        int asked = 0;
+        c.mayAskAgain = [&](const RoleAskedAgain&) { return ++asked < 0; };
+        auto go = resumed(model, f.policy(std::move(c)));
+        go.model = "another-model";
+        go.mustStop = [&] { return asked > 0; };
+        auto st = CompositionState::create(project());
+        Coordinator coord(*st.state, go);
+        coord.run();
+        check(asked == (refusedByIt ? 0 : 1) && (model.calls() == 0) == !refusedByIt, "also while the run goes on");
+    }
+    // "Retry" is an answer to the question about the lost request: there is no second one.
+    {
+        Fixture f;
+        check(f.setup(), "fixture (retry)");
+        auto c1 = f.records("cl");
+        c1.recordLimit = 2;  // started, dispatch 1; its answer is lost
+        ai::ScriptedModelProvider first("qwen-mock", ai::localCompatibleCapabilities(false), turns(1, 4));
+        runSession(first, f.policy(std::move(c1)));
+        check(f.loop("cl").status == ws::LoopStatus::DecisionNeeded, "the answer was lost");
+        ai::ScriptedModelProvider model("qwen-mock", ai::localCompatibleCapabilities(false), turns(1, 4));
+        auto cfg = resumed(model, f.policy("cl"));
+        cfg.model = "another-model";
+        auto rec = f.records("cl");
+        rec.retryChosen = [](std::string_view loop) { return loop == roleLoopId("cl", kRole, 1); };
+        const auto again = rolesAskedAgain(project(), cfg, rec);
+        check(again.ok() && again.value().empty() && model.calls() == 0, "Retry was chosen: no second question about it");
     }
 
     // ---- MG-4765: "Abandon" holds for the changed request too ----
