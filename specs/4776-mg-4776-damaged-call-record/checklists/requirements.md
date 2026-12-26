@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Each item was checked against spec.md on 2026-12-25. "Line", "record" and "resend key" are the words of the notice and of MG-4716, not a design choice.
+- Not reviewed yet; the boxes are for the outside reader. "Line", "record" and "resend key" are the words of the notice and of MG-4716, not a design choice.

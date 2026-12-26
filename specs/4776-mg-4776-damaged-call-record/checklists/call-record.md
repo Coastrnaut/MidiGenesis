@@ -16,7 +16,7 @@
 ## Requirement Clarity
 
 - [ ] CHK005 Is "could be about the same call" replaced by a rule that can be decided from the record alone? [Clarity, Spec §FR-004, §Clarifications]
-- [ ] CHK006 Is the wording "may be missing" and "up to N" exact about what the studio knows and doesn't know? [Clarity, Spec §User Story 1, §Edge Cases]
+- [ ] CHK006 Is the wording "may be missing", without a number, exact about what the studio knows and doesn't know? [Clarity, Spec §User Story 1, §Edge Cases]
 - [ ] CHK007 Is the number of lines named in a long list stated? [Clarity, Spec §Edge Cases]
 
 ## Requirement Consistency

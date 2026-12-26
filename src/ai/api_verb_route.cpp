@@ -17,6 +17,7 @@
 #include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/secret_scan.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/record_append.h"
@@ -237,6 +238,33 @@ std::string utcMinute(std::int64_t ms) {
                   static_cast<long long>(d), static_cast<long long>(inDay / 60), static_cast<long long>(inDay % 60));
     return buf;
 }
+}  // namespace
+
+namespace {
+// Ruling 367: a song without its record of requests, although its own budget journal holds a reservation or a charge.
+bool recordMissing(const fs::path& project) {
+    std::error_code ec;
+    if (fs::exists(project / "calls.jsonl", ec) || ec) return false;
+    std::ifstream in(project / "budget-journal.jsonl", std::ios::binary);
+    if (!in) return false;  // no journal: nothing was sent; one that can't be read stops the send on its own
+    std::stringstream bytes;
+    bytes << in.rdbuf();
+    const auto details = journalRequestDetails(bytes.str());
+    return details.ok() && std::any_of(details.value().requests.begin(), details.value().requests.end(), [](const JournalRequestDetail& d) {
+               return d.state == JournalRequestState::Reserved || d.state == JournalRequestState::Dispatched || d.state == JournalRequestState::Uncertain ||
+                      d.state == JournalRequestState::Charged;
+           });
+}
+}  // namespace
+
+std::string missingRecordText(const std::string& file) {
+    return file.empty() ? file
+                        : "This song's record of Claude API requests is missing, but the record of its costs shows earlier requests. Nothing is sent for this song "
+                          "until you decide. The missing file is " + file + ". Put it back from a backup. If you have none, look in your Claude account for earlier "
+                          "requests, then make an empty file with this name: the studio can send again, and it no longer lists the earlier requests.";
+}
+
+namespace {
 // The calls of one record that have neither a closing nor an answer line, with the state of their money.
 void addOpenCalls(OpenCallsRead& out, const fs::path& folder, const std::string& project, const std::map<std::int64_t, Json>& open,
                   const std::map<std::string, std::int64_t>& resentAt, const std::set<std::string>& reopened) {
@@ -310,7 +338,10 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
     const fs::path file = dir / "calls.jsonl";
     const bool there = fs::exists(file, ec);
     if (ec || (there && !fs::is_regular_file(file, ec))) return out.folderUnreadable = true, out;
-    if (!there) return out;
+    if (!there) {
+        if (recordMissing(dir)) out.missingRecord = pathToUtf8(file);  // ruling 367
+        return out;
+    }
     const auto log = readCalls(file);
     if (!log.ok()) return out.folderUnreadable = true, out;
     for (const RecordLine& line : log.value().damaged) out.damagedLines.push_back(line.number);
@@ -345,7 +376,7 @@ OpenCallsRead newSongAnswersNotKept(const fs::path& folder) {
         const fs::path file = it->path() / "calls.jsonl";
         std::error_code fe;
         if (!fs::exists(file, fe)) {
-            if (fe) ++out.unreadableRecords;
+            if (fe || recordMissing(it->path())) ++out.unreadableRecords;  // ruling 367: it may have been a new song's
             continue;
         }
         const auto log = fs::is_regular_file(file, fe) ? readCalls(file) : Result<CallsLog>(Error{"route.api.record_unreadable", "no file"});
@@ -355,9 +386,11 @@ OpenCallsRead newSongAnswersNotKept(const fs::path& folder) {
         }
         AnswerLines answers;
         std::map<std::int64_t, Json> open;  // requests of a new song without a closing line: no song will ever open to name them
+        bool openingLineGone = false;
         for (const auto& [line, r] : log.value().records) {
             answers.take(r);
             const std::string event = r["event"].asString();
+            openingLineGone = openingLineGone || ((event == "close" || event == "answer") && answers.open.count(r["call"].asInt()) == 0);
             if (event == "open" && r["unsaved_song"].asBool(false)) open[r["call"].asInt()] = r;
             else if (event == "close" || event == "answer") open.erase(r["call"].asInt());
         }
@@ -366,7 +399,7 @@ OpenCallsRead newSongAnswersNotKept(const fs::path& folder) {
         // A song with a folder names its own damaged lines when it opens; a new song has only this place. A record with no
         // readable opening line may be either.
         const bool newSong = answers.open.empty() || std::any_of(answers.open.begin(), answers.open.end(), [](const auto& o) { return o.second["unsaved_song"].asBool(false); });
-        if (newSong && (!log.value().damaged.empty() || !log.value().newer.empty())) ++out.unreadableRecords;
+        if (newSong && (openingLineGone || !log.value().damaged.empty() || !log.value().newer.empty())) ++out.unreadableRecords;
     }
     if (ec) ++out.unreadableRecords;
     return out;
@@ -469,7 +502,7 @@ std::string newerLinesText(const std::vector<std::size_t>& lines) {
 }
 
 std::string reopenNoticeText(const OpenCallsRead& read, bool songOpenElsewhere) {
-    const bool open = !read.calls.empty() || !read.damagedLines.empty() || !read.newerLines.empty() || read.folderUnreadable;
+    const bool open = !read.calls.empty() || !read.damagedLines.empty() || !read.newerLines.empty() || !read.missingRecord.empty() || read.folderUnreadable;
     if (!open && read.answersNotKept.empty()) return {};
     // Wording: specs/4716-mg-4716-open-paid-calls-shown-on-reopen/contracts/reopen-notice-and-journals.md (the held group is
     // owner wording, OD-2; the other groups, "sent again by you" and "mock, never charged" are lead wording for the owner).
@@ -529,6 +562,7 @@ std::string reopenNoticeText(const OpenCallsRead& read, bool songOpenElsewhere) 
     const auto add = [&tail](const std::string& t) { tail += (tail.empty() ? "" : "\n") + t; };
     if (!read.damagedLines.empty()) add(damagedLinesText(read.damagedLines));  // MG-4776
     if (!read.newerLines.empty()) add(newerLinesText(read.newerLines));
+    if (!read.missingRecord.empty()) add(missingRecordText(read.missingRecord));
     if (read.folderUnreadable) add("The record of earlier Claude API requests can't be read.");
     if (!tail.empty()) text += "\n\n" + tail;
     return text;
@@ -594,7 +628,8 @@ std::string unreadableRecordText(const fs::path& project, bool own, const std::s
     return "the record of Claude API requests of " + which + " can't be read (" + code + "), so earlier requests can't be checked; nothing was sent. The file is " +
            pathToUtf8(project / "calls.jsonl") +
            ". Close other programs that use it, or put it back from a backup, and try again. If it stays unreadable, look in your Claude account for "
-           "requests of that song, then move the file to another folder: the studio can send again, and it no longer lists that song's earlier requests.";
+           "requests of that song, then move the file to another folder and put an empty file with the same name in its place: the studio can send again, "
+           "and it no longer lists that song's earlier requests.";
 }
 }  // namespace
 
@@ -792,6 +827,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
                       "the AI settings changed after this Claude API route was made; nothing was sent; prepare the change again");
     // MG-1364: the resend checks read the record while this route is busy, so two resends of one key cannot both pass.
     const fs::path calls = projectDir(projectId) / "calls.jsonl";
+    if (recordMissing(projectDir(projectId))) return refuse("route.api.record_missing", missingRecordText(pathToUtf8(calls)));
     if (resend)
         if (const auto no = resendRefusal(calls, resend->callId, resend->key)) return refuse(no->first, no->second);
 
@@ -875,6 +911,10 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     const std::int64_t call = number.value();
     const std::string id = "api-call-" + std::to_string(call);
     const std::int64_t room = std::max<std::int64_t>(0, o_.capMicros - spentElsewhere);
+    // Ruling 367: the record is there before the first reservation, so that a stop between the two never looks like a missing record.
+    if (std::error_code there; !fs::exists(calls, there))
+        if (there || !platform::saveAtomic(calls, "").ok())
+            return refuse("route.api.record_unwritable", "the call record could not be made; nothing was sent");
     if (o_.afterLimitSumForTest) o_.afterLimitSumForTest();  // test seam: the lock is still held here
     auto reservation = j.reserveAndDispatch(kPot, pv.value().worstMicros, stamp, room, id);
     if (!reservation.ok()) return refuse(reservation.error().code, reservation.error().message);

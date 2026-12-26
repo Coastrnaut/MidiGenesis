@@ -160,7 +160,8 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
   MG-4716, at each start, because no song will ever open for it. It MUST NOT be marked as told. While another studio window is
   open, the request may still be running, and the notice says so. One that ended without a charge is left out.
 - **FR-014**: A record that can't be read in full and may belong to such a song MUST be counted and said (Edge Cases); it is
-  never repaired, and nothing is written about it.
+  never repaired, and nothing is written about it. A record that is gone although the budget journal of the same song shows requests
+  counts too, and so does one that holds a closing or an answer line without its opening line.
 - **FR-012**: Tests MUST use the scripted stand-in only and make no outbound connection.
 
 ### Key Entities

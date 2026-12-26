@@ -9,6 +9,9 @@ Run in the work copy with the developer environment and the token wrappers of CL
 | Damage before the open line | same | the resend goes |
 | Key used by another window | same | refused; the reserved amount is let go |
 | Lock until the open line is written | same | no other window gets in |
+| Record can't be read, or is missing | same | nothing sent or reserved; the file is named; goes again after the person's step |
+| Two programs send at once | `core.shared_log`, case `api_calls` | 50 different numbers |
+| Kept title | `test_mg4207_session_record` | gone with the records; in no archive or backup |
 | Notice texts | `core.api_verb_route`, case `reopen_notice_text` | see [the contract](contracts/damaged-call-record.md) |
 | Status line | Qt test `test_api_verb_route`, offscreen | the sentence alone and beside a count |
 

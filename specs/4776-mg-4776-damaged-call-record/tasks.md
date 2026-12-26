@@ -43,11 +43,12 @@
 - [ ] T018 [US3] Test and code: a record that can't be read, of this song and of another one, refuses a new send with `route.api.record_unreadable`; nothing reserved; in case `damaged_record` of `tests/ai/budget/api_verb_route_check.cpp` and `nextCallNumber` in `src/ai/api_verb_route.cpp` (FR-014)
 - [ ] T019 [US3] The refusal names the song and the file and says what the person can do; each send keeps the song's title in `song.json`: `src/ai/api_verb_route.cpp`, `src/gui/api_verb_transport.cpp`, callers `src/gui/ai_verb_panel.cpp` and `src/gui/brief_editor.cpp`; tests in `tests/ai/budget/api_verb_route_check.cpp` and `tests/gui/test_api_verb_route.cpp` (FR-014)
 - [ ] T020 [US3] The kept title goes with the records, isn't in an archive or backup, and is never key-like: `src/ai/api_verb_route.cpp`, `src/gui/transcript_controls.cpp`, `src/gui/mainwindow.cpp`; tests in `tests/ai/budget/api_verb_route_check.cpp` and `tests/gui/test_mg4207_session_record.cpp` (FR-015)
+- [ ] T021 [US4] A missing record stops the song's sends and is named in the notice and the status line; the record is made before the first reservation: `src/ai/api_verb_route.cpp`, `src/gui/mainwindow.cpp`; test in `tests/ai/budget/api_verb_route_check.cpp` (FR-016, SC-008)
 
 ## Phase 6: Polish and proof
 
 - [ ] T012 Build and run the tests of quickstart.md; the case `limit_lock_scope` of MG-4716 stays green (FR-009, SC-006); name the logs in the report
-- [ ] T013 Run the plants P1 to P6 of plan.md; the test must turn red at the named place
+- [ ] T013 Run the plants P1 to P7 of plan.md; the test must turn red at the named place
 - [ ] T014 Search `src` for callers of `ApiVerbRoute::resend`: none in the product (FR-010, SC-007); find the product caller of each new function
 - [ ] T015 List the new wording of contracts/damaged-call-record.md for the owner in the report
 
