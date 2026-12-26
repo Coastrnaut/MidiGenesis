@@ -61,7 +61,7 @@ Linux and macOS dev
   1.90` pins 10 and 1.9 in run.json (AC-6); 0.50 accepted as 0.5; "1.90x" and "1,90" refused, no run.json; `compose
   --tempo 92.5` stores 648649; a brief with "92.5 bpm" in its prompt text stores 648649 (AC-1); the over-limit tempo line
   prints "210.5 BPM" (AC-3); the interface language unchanged (AC-4: `LC_MESSAGES` still the comma locale, read through
-  the program's own locale report or `QLocale().name()` in --version's detail if present, else the source check below);
+  the messages setting the program reports, or, if it reports none, the source check below that only LC_NUMERIC is set);
   one fixed plan's MIDI hash equal under C and the comma locale (AC-5). Windows: registered with label `unix_only` or skips
   with its own message.
 - `governance.numeric_locale_calls` (row in an existing source check under tools/repo_check): each of the six files calls

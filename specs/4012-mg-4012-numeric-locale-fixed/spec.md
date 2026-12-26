@@ -36,7 +36,7 @@ Locale-dependent reads of money, tokens and limits (search of strtod, stod, stof
 | src/cli/factory_batch_cli.cpp:97 | percent limits of a factory batch | midigenesis_ws, midigenesis | refused under a comma (read to the end is checked) |
 | src/cli_ws/ws_cli.cpp:2394, :2424 | --tempo | midigenesis_ws | wrong (92.5 → 92) |
 | src/ai/ai.cpp:486, :502, :1060-1061 | tempo and length in a prompt's text | midigenesis_ws, studio | wrong |
-| src/cli/lifecycle_cli.cpp:185-186 | --budget, --reserve (seconds) | midigenesis | not affected by the locale; trailing text kept quietly ("1.5x" → 1.5) |
+| src/cli/lifecycle_cli.cpp:153-155, :185-186 | engineer, elapsed and QA hours; --budget, --reserve (seconds) | midigenesis | not affected by the locale; trailing text kept quietly ("1.5x" → 1.5) |
 | src/orchestration/review_stdio.cpp:312 | a number's range check in a review reply | the program that runs the review | wrong when in a Qt program |
 | tools/evidence/spend_stream.cpp:185 | --cap-usd | mg_evidence (no Qt) | not affected; read to the end is checked |
 | tools/evidence/lane_switch.cpp:264 | weekly usage percent | mg_evidence (no Qt) | not affected; read to the end is checked |
