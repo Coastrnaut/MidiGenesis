@@ -105,4 +105,5 @@ With `--project DIR`, an output folder inside DIR is refused by `range variants`
 
 - The feature builds on MG-4917 and joins after it.
 - The rows, counts and hashes of a set don't depend on whether it is written.
-- No visible wording is new: the messages are those of the shared check.
+- The refusals use the messages of the shared check. One failure text of `theory fixtures` is new: it names the file, `<file> could not be written; files
+  written so far are left in place`. It is a default for the owner.

@@ -74,7 +74,9 @@ tests/theory/fixtures/theory_fixtures_check_cli.cmake
 | `manifest-unnamed`: the manifest is not named as read | `cli.r7_theory_fixtures` |
 | `project-not-asked`: the table is only checked against the inputs | `backlog.cap_0563.ac01_album_cue_sheet_and_transition_preview` (it has a project) |
 
-Without a plant: an interrupted replacement (FR-005). It goes through the shared atomic writer, whose own tests stop it at each step; a stop at
+Without a plant: the files that version 2 reads under --root. The set is written to `fixtures-v2/` below `--out`, and none of the files read lies in a folder
+of that name, so only a link could join the two; the line that names them to the check is a second guard.
+Also without a plant: an interrupted replacement (FR-005). It goes through the shared atomic writer, whose own tests stop it at each step; a stop at
 the right moment can't be planted from the command line. Links and other spellings (edge case) are tested for the shared check in
 `cli.output_never_input`.
 
