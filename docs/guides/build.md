@@ -215,7 +215,8 @@ when Python is not installed.
 Tests never reach a real model or your stored keys: CTest sets `MG_NO_LIVE_CALLS=1`, and every test program sets it itself when you
 start it directly. The value `0` is followed for one command only, the paid check `mg_qt_tests provider_smoke --key-file FILE`; with
 `0`, `hybrid_run` may also reach the model server on this computer that you name. Everywhere else `0` and any other value count as
-`1`, and the program says so. `mg_core_tests --live-call-guard` prints the state. With the guard on, only stored keys whose name starts
+`1`, and the program says so. `provider_smoke --skip-claude` without a key file therefore no longer reaches the local model; use
+`hybrid_run` for that. `mg_core_tests --live-call-guard` prints the state. With the guard on, only stored keys whose name starts
 with `MidiGenesis/test/` can be read, written or deleted, and your own key-ring record is not used.
 
 A new program under `tests/` gets this guard from CMake; `core.test_program_guard` checks every program of the build. Test scripts (Python and
