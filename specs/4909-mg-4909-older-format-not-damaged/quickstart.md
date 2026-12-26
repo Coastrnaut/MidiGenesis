@@ -23,6 +23,7 @@ Plants (patch files outside the repository, in `C:/GIT/MidiGenesis-tmp/w-4856/pl
 | `4909r-p9-no-read-transaction` | ac06_upgraded_meanwhile |
 | `4909r-p10-findings-dropped` | ac03_damaged_still_exits_five |
 | `4909r-p11-studio-busy-is-damage` | ac10_studio_busy_not_damaged |
+| `4909r-p12-export-not-named` | ac09_records_are_checked |
 
 User path with the real program: build a copy of an older song, run `midigenesis_ws validate DIR` and `midigenesis_ws health DIR`, then
 `midigenesis_ws backup DIR` and `validate` again; expected exit codes 0, 0, 0, 0.
