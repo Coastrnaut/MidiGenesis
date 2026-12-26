@@ -285,6 +285,15 @@ std::string journalNameUnder(const fs::path& folder, const fs::path& path) {
 }
 
 namespace {
+std::function<void()>& afterRecordReadForTest() {
+    static std::function<void()> hook;
+    return hook;
+}
+}  // namespace
+
+void setOpenCallsAfterRecordReadForTest(std::function<void()> hook) { afterRecordReadForTest() = std::move(hook); }
+
+namespace {
 // The open calls of one project folder (folder/projects/<key>), as openCallsOf reads them for the opened song.
 OpenCallsRead openCallsInKey(const fs::path& folder, const std::string& key) {
     OpenCallsRead out;
@@ -324,6 +333,7 @@ OpenCallsRead openCallsInKey(const fs::path& folder, const std::string& key) {
         else if (r["event"].asString() == "close") open.erase(r["call"].asInt());
         else if (r["event"].asString() == "resend") resentAt.emplace(r["resend_of"].asString(), r["at"].asInt());
     }
+    if (afterRecordReadForTest()) afterRecordReadForTest()();  // T076 test seam: another window sends now
     // J4716b N1: the state of each line's reservation, read from its journal's bytes (no lock, no write, no quarantine copy).
     // A settle line alone says nothing: an uncertain settle keeps the money held.
     // RECHECK c 1: each entry keeps the request it names; ids repeat after a new cost record (pot and line number).
@@ -386,6 +396,21 @@ OpenCallsRead openCallsInKey(const fs::path& folder, const std::string& key) {
             if (entry.second.rfind("api-call-", 0) == 0 && listed.count(entry.second) == 0 &&
                 (entry.first == JournalRequestState::Reserved || entry.first == JournalRequestState::Dispatched || entry.first == JournalRequestState::Uncertain))
                 ++out.unlistedHeld;
+    // T076 (judge 6a): the record was read before the journal, with no lock; another window of the same song writes its
+    // reservation and then, still under the limit lock, its open line. An amount seen as unlisted is checked against the
+    // record read again, so that a request being sent right now isn't named as one the record doesn't list.
+    if (out.unlistedHeld > 0)
+        if (const auto again = readCalls(file); again.ok()) {
+            for (const auto& [line, r] : again.value().records)
+                if (r["event"].asString() == "open") listed.insert(r["id"].asString());
+            out.unlistedHeld = 0;
+            if (const auto& own = statesOf(dir / "budget-journal.jsonl"))
+                for (const auto& [id, entry] : *own)
+                    if (entry.second.rfind("api-call-", 0) == 0 && listed.count(entry.second) == 0 &&
+                        (entry.first == JournalRequestState::Reserved || entry.first == JournalRequestState::Dispatched ||
+                         entry.first == JournalRequestState::Uncertain))
+                        ++out.unlistedHeld;
+        }
     std::stable_sort(out.calls.begin(), out.calls.end(), [](const OpenCall& a, const OpenCall& b) { return a.at < b.at || (a.at == b.at && a.call < b.call); });
     return out;
 }

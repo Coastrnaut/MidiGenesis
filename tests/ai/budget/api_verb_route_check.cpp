@@ -1350,6 +1350,17 @@ void openCallStatesCase() {
         const std::string unText = reopenNoticeText(un);
         std::printf("unlisted held: %zu, notice: %s\n", un.unlistedHeld, unText.c_str());
         EXPECT(un.calls.empty() && un.unlistedHeld == 1 && unknownOutcomeCount(un) == 1);
+        // T076 (judge 6a): another window writes the open line of api-call-1 after this reader read the record and before it
+        // read the journal: the record is read again, so the request isn't named as unlisted.
+        setOpenCallsAfterRecordReadForTest([&] {
+            writeLines(d9 / "projects" / projectKey(kProject) / "calls.jsonl",
+                       {R"({"schema":"mg.studio_api_call/1","event":"open","call":1,"id":"api-call-1","model":"m","key_label":"studio","at":1000,"worst_micros":5000,"journal":"project","reservation":"r","project":")" +
+                        projectKey(kProject) + "\"}"});
+        });
+        const OpenCallsRead race = openCallsOf(d9, kProject);
+        setOpenCallsAfterRecordReadForTest({});
+        EXPECT(race.unlistedHeld == 0 && race.calls.empty());
+        writeLines(d9 / "projects" / projectKey(kProject) / "calls.jsonl", {});  // back to the older copy for the checks below
         EXPECT(unText.find("The spending record holds an amount for 1 request that this song's record of Claude API requests doesn't list. It may have been sent, and its amount still counts against your cost limit. The studio will not send it again by itself. Check your Claude account.") != std::string::npos);
         // Listed by an open line: not counted twice.
         writeLines(d9 / "projects" / projectKey(kProject) / "calls.jsonl",

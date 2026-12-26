@@ -140,6 +140,8 @@ std::string journalNameUnder(const std::filesystem::path& folder, const std::fil
 // Reads folder/projects/<projectKey(projectId)>/calls.jsonl, and (ruling 450) the open calls marked `no_stored_song` of every
 // other project folder. Never writes or creates; a missing folder or file gives an empty result.
 OpenCallsRead openCallsOf(const std::filesystem::path& folder, const std::string& projectId);
+// Test seam (T076): runs after openCallsOf has read calls.jsonl and before it reads the journal; empty to clear.
+void setOpenCallsAfterRecordReadForTest(std::function<void()> hook);
 // MG-4776: names the damaged lines (the first five by number) and what to check. No number of requests: one line can hide several. Empty for none.
 std::string damagedLinesText(const std::vector<std::size_t>& lines);
 // MG-4776: names the lines that a newer version wrote, in the same way. Empty for none.
