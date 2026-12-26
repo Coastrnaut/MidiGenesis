@@ -6,7 +6,7 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs) - "What main already does" names tests only, for scope.
+- [x] No implementation details (languages, frameworks, APIs) - "What main already does" names tests only, for scope.
 - [x] Focused on user value and business needs - US1 "why" (the delete button's privacy promise).
 - [x] Written for non-technical stakeholders - plain wording.
 - [x] All mandatory sections completed - stories, requirements, criteria present.
@@ -27,7 +27,7 @@
 - [x] All functional requirements have clear acceptance criteria - FR-001..005 by US1 1-5.
 - [x] User scenarios cover primary flows - delete, keep, cancel, planted, no-draft.
 - [x] Feature meets measurable outcomes defined in Success Criteria - SC-001..004.
-- [ ] No implementation details leak into specification - no function names.
+- [x] No implementation details leak into specification - no function names.
 
 ## Notes
 
