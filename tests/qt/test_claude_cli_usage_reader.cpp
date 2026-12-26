@@ -2183,7 +2183,8 @@ private slots:
         QCOMPARE(codeOf(r), QString("cli.usage.extra_usage"));
     }
 
-    // FR-003 (ruling 320): a limit that refused a send counts until its reset, whichever place it is in and whatever newer figures say.
+    // FR-003 (ruling 332): a limit that refused a send counts until its reset, whichever place it is in, against figures typed in and
+    // against figures from before; a reading that the program makes after it ends it earlier.
     void aRefusedLimitHoldsUntilItsReset() {
         for (const bool limitIsOld : {true, false}) {
             QTemporaryDir root;
@@ -2206,11 +2207,71 @@ private slots:
             QCOMPARE(QString::fromStdString(sent.decision.code), QString("cli.usage.weekly_stop"));
             QVERIFY2(QString::fromStdString(sent.decision.message).contains("reset at"), sent.decision.message.c_str());
             QCOMPARE(r.starts().size(), 0);
+            const auto stored = recordIn(ownIn(root), r.t);
+            QVERIFY(stored.has_value());
+            QCOMPARE(stored->refused.weekly.from, limitIsOld ? r.t : r.t - 3599);  // a reading from before the takeover ends nothing
+            QCOMPARE(stored->refused.weekly.until, r.t + 7200);
             QVERIFY(cleanTemp(root));
             QCOMPARE(codeOf(r), QString("cli.usage.weekly_stop"));
-            r.t += 7200;
+            Rig next;
+            openWithOld(next, root);
+            next.t = r.t + 7200;
+            QCOMPARE(codeOf(next), QString());
+            r.t += 10;
+            const auto read = r.route->readUsage();
+            QVERIFY2(read.ok(), read.ok() ? "" : read.error().message.c_str());
+            QCOMPARE(startsWith(r, false), 1);
             QCOMPARE(codeOf(r), QString());
         }
+    }
+
+    // FR-003: a reply refused for both limits. Each keeps its own reset time; the usage report ends them, typed figures do not.
+    void bothLimitsKeepTheirOwnReset() {
+        QTemporaryDir root;
+        Rig r;
+        openWithOld(r, root);
+        r.t = 1797958266 + 10;  // 2026-12-22T16:51:06Z and 10 s
+        const auto event = [](const char* type, const char* reset) {
+            return std::string("{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"rejected\",\"rateLimitType\":\"") + type + "\",\"resetsAt\":" +
+                   reset + ",\"unifiedWindows\":{\"seven_day\":{\"utilization\":1.0,\"resetsAt\":1798146000,\"status\":\"rejected\"}}},"
+                           "\"written_at\":\"2026-12-22T16:51:06Z\"}\n";
+        };
+        const auto shared = r.route->shareReplyReading(event("seven_day", "1798146000") + event("five_hour", "1797960000"));
+        QVERIFY(shared && shared->weeklyRejected && shared->fiveHourRejected);
+        QCOMPARE(shared->resetsAt, std::int64_t(1798146000));
+        const auto s = recordIn(ownIn(root), r.t);
+        QVERIFY(s.has_value());
+        QCOMPARE(s->refused.weekly.until, std::int64_t(1798146000));
+        QCOMPARE(s->refused.fiveHour.until, std::int64_t(1797960000));
+        r.t = 1797960001;  // the five-hour limit is over
+        const auto sent = r.route->send(r.prepare(), typedAt(r));
+        QVERIFY(!sent.started);
+        QCOMPARE(QString::fromStdString(sent.decision.code), QString("cli.usage.weekly_stop"));
+        QVERIFY(r.route->readUsage().ok());
+        QCOMPARE(codeOf(r), QString());
+    }
+
+    // FR-003: a refused limit of an earlier version that names no reset time does not run out unseen.
+    void aRefusedLimitWithoutAResetNeedsAReading() {
+        QTemporaryDir root;
+        Rig r;
+        openWithOld(r, root);
+        SharedUsage limit;
+        UsageReading u;
+        u.source = kUsageStreamSource;
+        u.weeklyPercent = 100;
+        u.fiveHourReported = false;
+        u.weeklyRejected = true;
+        u.readAt = r.t - 3600;
+        limit.reading = u;
+        plant(oldIn(root), limit);
+        const auto sent = r.route->send(r.prepare(), typedAt(r));
+        QVERIFY(!sent.started);
+        QCOMPARE(QString::fromStdString(sent.decision.code), QString("cli.usage.weekly_stop"));
+        r.t += 30 * 86400;
+        QCOMPARE(codeOf(r), QString("cli.usage.weekly_stop"));
+        QVERIFY(r.route->readUsage().ok());
+        QCOMPARE(codeOf(r), QString());
     }
 
     // US2 scenario 3: a stop that a person cleared does not come back from the old record, nor from one that changed otherwise.
@@ -2293,6 +2354,39 @@ private slots:
             QCOMPARE(QString::fromStdString(sent.decision.code), change != Change::RecordGone ? QString("cli.usage.extra_usage") : QString::fromLatin1(kUsageStateMissingCode));
             QCOMPARE(r.starts().size(), startsBefore);
         }
+    }
+
+    // FR-012: the record of a start comes after every other last look. A send that one of them held back leaves neither the used mark
+    // nor a record, so the login still counts as unused.
+    void aSendStoppedByTheLastLookLeavesNoTrace() {
+        QTemporaryDir root;
+        Rig r;
+        studioSendRig(r, "");
+        QVERIFY(QDir().mkpath(root.filePath("data/claude-usage")));
+        r.route->setUsageShareFolder(root.filePath("data/claude-usage"));
+        const auto unused = [&] {
+            return r.starts().isEmpty() && !QFileInfo::exists(ownIn(root)) &&
+                   QDir(root.filePath("data")).entryList({"claude-usage-used-*"}, QDir::Files).isEmpty();
+        };
+        const auto preview = r.prepare();
+        int looks = 0;
+        r.route->setOfflineCheck([&] { return NetworkHold(++looks >= 2); });  // Offline chosen after Send was pressed
+        QVERIFY(!r.route->send(preview, typedAt(r)).started);
+        QVERIFY(looks >= 2 && unused());
+        r.route->setOfflineCheck({});
+        // MG-4805's own last look (the song, Cancel). Its member is not on every branch this test is built on.
+        const auto withLastCheck = [&](auto p) {
+            if constexpr (requires { p.lastCheck; }) {
+                p.lastCheck = [] { return Status(Error{"test.held_back", "held back by the last look"}); };
+                const auto sent = r.route->send(p, typedAt(r));
+                return !sent.started && sent.decision.code == "test.held_back" && unused();
+            } else {
+                qWarning("MG-4805 is not in this build: its last look was not tested");
+                return true;
+            }
+        };
+        QVERIFY(withLastCheck(r.prepare()));
+        QVERIFY(r.route->send(r.prepare(), typedAt(r)).started && !unused());
     }
 
     // FR-012: while another program holds the record's lock nothing starts.

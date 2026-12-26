@@ -288,6 +288,21 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
         check(two.code == 5 && refusedWith(c, 2, "cli.usage.extra_usage") && !started(c, 3),
               "MG-4858: an old hold during the check of the program is seen (exit 5): exit " + std::to_string(two.code) + "\n" + two.out.toStdString());
     }
+    // ---- MG-4858 (ruling 332): a refused limit in the old folder, typed figures: weekly exit 5, five-hour exit 4; no song is marked ----
+    for (const bool weekly : {true, false}) {
+        Case c = fresh(true);
+        typedFigures(c);
+        const QString old = c.share + "-old";
+        c.env << "MG_TEST_USAGE_OLD_DIR=" + old;
+        mg::ai::SharedUsage s;
+        const std::int64_t now = QDateTime::currentSecsSinceEpoch();
+        mg::ai::noteRefusedLimit(s, weekly, now - 60, now + 3600);
+        write(old + "/" + QFileInfo(c.state).fileName(), QByteArray::fromStdString(mg::ai::sharedUsageText(s, key)));
+        Out one = run(ws, withFake(c.args, fake), c.env);
+        check(one.code == (weekly ? 5 : 4) && one.out.contains(weekly ? "cli.usage.weekly_stop" : "cli.usage.five_hour_pause") && one.out.contains("reset at"),
+              "MG-4858: a refused limit holds typed figures: exit " + std::to_string(one.code) + "\n" + one.out.toStdString());
+        check(!QFileInfo::exists(cell(c, 1)), "MG-4858: a refused limit marks no song");
+    }
     // ---- MG-4858: another program holds the record's lock: the start cannot be recorded, so there is none ----
     {
         Case c = fresh(true);

@@ -409,6 +409,33 @@ private slots:
         QCOMPARE(dlg.pressSend(), QString("allow"));
         QCOMPARE(route->programStarts(), 2);
     }
+    // MG-4858 (ruling 332): Claude Code refused a send for the weekly limit. Send with typed figures reads the usage and sends nothing;
+    // the report shows the limit below 100%, so the next press sends.
+    void aRefusedLimitIsReadAtThePress() {
+        QTemporaryDir tmp;
+        auto route = openCounted(tmp, true);
+        QVERIFY(route);
+        const QString share = tmp.filePath("claude-usage");
+        QVERIFY(QDir().mkpath(share));
+        route->setUsageShareFolder(share);
+        mg::ai::SharedUsage s;
+        mg::ai::noteRefusedLimit(s, true, route->clockNow() - 60, route->clockNow() + 86400);
+        const std::string key = mg::ai::usageLoginKey(std::string());
+        {
+            QFile f(QDir(share).filePath(QString::fromStdString(mg::ai::usageStateFileName(key))));
+            const std::string text = mg::ai::sharedUsageText(s, key);
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write(text.data(), static_cast<qint64>(text.size())) == static_cast<qint64>(text.size()));
+        }
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
+        QVERIFY(p.ok());
+        CliSendPreviewDialog dlg(*route, p.value());
+        dlg.setSynchronous(true);
+        dlg.enterReading(10, 20);
+        QCOMPARE(dlg.pressSend(), QString("usage.shown"));
+        QCOMPARE(route->programStarts(), 0);
+        QCOMPARE(dlg.pressSend(), QString("allow"));
+        QCOMPARE(route->programStarts(), 1);
+    }
     // MG-4439 US3: the person closes the window while a report that takes a minute is read.
     void closingTheWindowEndsTheReading() {
         QTemporaryDir tmp;
