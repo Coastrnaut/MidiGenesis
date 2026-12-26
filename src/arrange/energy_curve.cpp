@@ -23,7 +23,7 @@ double round2(double v) { return std::round(v * 100.0) / 100.0; }
 }  // namespace
 
 Result<EnergyCurve> buildEnergyCurve(const Composition& song) {
-    auto view = analysis::buildEvaluationView(song);
+    auto view = analysis::buildEvaluationView(song, {});  // the curve reads no per-track metric
     if (!view) return view.error();
     EnergyCurve curve;
     curve.fingerprint = tl::songFingerprint(song);

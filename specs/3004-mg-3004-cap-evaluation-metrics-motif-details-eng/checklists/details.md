@@ -40,7 +40,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item met; it 
 
 - [x] CHK016 Are offline and no-provider rules stated? [Non-Functional, Spec §FR-010] (met: FR-010)
 - [x] CHK017 Is it stated that no metric, registry row or CHART reading changes and stored songs read unchanged? [Constraint, Spec §FR-008, §Notes] (met: FR-008 and Notes)
-- [x] CHK018 Is the limit on listed relatives stated with what the reader sees when it is reached? [Non-Functional, Spec §FR-002] (met: FR-002 32 with a truncation flag)
+- [x] CHK018 Is the limit on listed relatives stated with what the reader sees when it is reached? [Non-Functional, Spec §FR-002] (met: FR-002 64 with a truncation flag)
 
 ## Dependencies and Scope
 

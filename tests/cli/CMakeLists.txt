@@ -3217,7 +3217,7 @@ endif()
 # MG-2416: where a change between two compiled versions lands, through metric_tool localize-change.
 if(TARGET midigenesis)  # mg_core_tests is declared later; the generator expression resolves it at build time
     add_test(NAME cli.localize_change_mg2416
-        COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DTOOL=$<TARGET_FILE:mg_core_tests>;metric_tool"
+        COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DTOOL=$<TARGET_FILE:mg_core_tests>;metric_tool" "-DFIX=${MG_FIXTURE_DIR}/mg2416"
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/localize_change_mg2416" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/localize_change_mg2416.cmake")
     set_tests_properties(cli.localize_change_mg2416 PROPERTIES PASS_REGULAR_EXPRESSION "cli.localize_change_mg2416: OK" TIMEOUT 300)
 endif()

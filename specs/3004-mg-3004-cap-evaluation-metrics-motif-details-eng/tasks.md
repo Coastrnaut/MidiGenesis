@@ -63,3 +63,9 @@ T001 → T004 → US1 (T005-T007) → US3 (T008-T010) → [MG-3004a done: T014 w
 ## Implementation strategy
 
 MVP = MG-3004a (US1 + US3), about 3 hours; MG-3004b (US2) about 1.5-2 hours on top. Files shared with other ids: none in this group.
+
+## Convergence (outside read, gate 6, 2026-12-25)
+
+- [x] T017 (t1.log: analysis.motif_details_chosen and cli.studio_melody_motifs_details passed) `chosen.start` is the "BAR:BEAT" text given (contracts/motif-details.md), in src/analysis/motif_details.cpp and src/cli/studio/studio_song_measure.cpp; tested in `analysis.motif_details_chosen` and `cli.studio_melody_motifs_details`
+- [x] T018 (t1.log: analysis.motif_details_occurrences and _chosen passed) `static` checked by value, true and false, for an ostinato and for the chosen motif in tests/analysis/motif_details_check.cpp
+- [x] T019 (wording checked against src/cli/studio/studio_song_measure.cpp:96 and contracts/motif-details.md; t1.log: cli.studio_melody_motifs_details passed) Wording: CHK018 says 64; data-model.md says studio.usage.params for `start_notes` outside 4..8, as the code and the contract do

@@ -30,3 +30,16 @@ NOT    analyze --all shows no motifReference key
 TEST   cli.analyze_motif_reference (gate tier), runs the binary
 ```
 Planted fault: planted-mg3003-intro-figure-as-theme.patch.
+
+## Rerun 2026-12-25 (speckit-converge, by the builder of the gate 6 fixes)
+
+Logs in C:/GIT/MidiGenesis-tmp/g6-converge-1/. Each test is followed by the log line that shows it passed.
+
+| Requirement | Code | Tests and log lines |
+|---|---|---|
+| FR-001, FR-005 | motif_reference.cpp | analysis.motif_reference_reference (t1.log:139), analysis.motif_reference_theme (t1.log:143) |
+| FR-002, FR-003, FR-004, FR-006, SC-001 | motif_reference.cpp: isIntro, recut, cell loop, note | analysis.motif_reference_theme (t1.log:143) |
+| FR-007, SC-003 | metric code untouched | cli.analyze_all_metrics (t1.log:148), core.metrics_identity_w1 (t1.log:210), cli.r6_studio_analyze_seeds (t1.log:211) |
+| FR-008, FR-011 | src/cli/main.cpp; --melody-track leaves the report alone | cli.analyze_motif_reference (t1.log:107), analysis.motif_reference_theme (t1.log:143) |
+| FR-009, SC-002 | motif_reference_check.cpp planted | analysis.motif_reference_planted (t1.log:141) |
+| FR-010 | no provider code | (by reading) |

@@ -47,11 +47,13 @@ struct ChosenStart {
     int track = -1;
     Tick start = 0;
     int notes = 4;
+    std::string text = {};  // the BAR:BEAT given; empty: written from `start`
 };
 
 struct ChosenMotif {
     int track = -1;
     Tick start = 0;
+    std::string startText;  // BAR:BEAT, the text given
     std::vector<int> pitches;
     MotifDetail detail;
 };

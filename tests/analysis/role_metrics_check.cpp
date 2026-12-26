@@ -91,17 +91,23 @@ int equal() {
             for (const auto& v : values) drumsUnknown = drumsUnknown || v.unknown;
     }
     RM_CHECK(drumsUnknown);
-    // The lead entry equals that of a hand-built lead-only song.
-    Composition lead = c;
-    lead.tracks = {c.tracks[2]};
-    const auto byHand = analysis::listedMetricValues(lead);
+    // Every entry of every role equals that of a song built by hand with that role's part alone.
+    const auto roles = analysis::roleOnlySongs(c);
     const auto j = analysis::roleMetricsJson(c);
-    const auto& metrics = j.asArray()[2]["metrics"];
-    for (const auto& v : byHand) {
-        RM_CHECK(metrics.contains(v.id));
-        RM_CHECK(metrics[v.id]["value"].asDouble(-99) == v.value && metrics[v.id]["unknown"].asBool(!v.unknown) == v.unknown);
+    RM_CHECK(roles.size() == 3 && j.asArray().size() == 3);
+    for (std::size_t role = 0; role < 3; ++role) {
+        Composition only = c;
+        only.tracks = {c.tracks[role]};
+        const auto byHand = analysis::listedMetricValues(only);
+        const auto split = analysis::listedMetricValues(roles[role].song);
+        const auto& entry = j.asArray()[role];
+        RM_CHECK(entry["role"].asString() == roleName(c.tracks[role].role) && split.size() == byHand.size() && entry["metrics"].asObject().size() == byHand.size());
+        for (std::size_t i = 0; i < byHand.size(); ++i) {
+            const auto& v = byHand[i];
+            RM_CHECK(sameEntry(v, split[i]) && entry["metrics"].contains(v.id));
+            RM_CHECK(entry["metrics"][v.id] == analysis::listedMetricEntry(v));  // value, unknown, confidence, explanation
+        }
     }
-    RM_CHECK(sameEntry(byHand.front(), analysis::listedMetricValues(analysis::roleOnlySongs(c)[2].song).front()));
     return 0;
 }
 
