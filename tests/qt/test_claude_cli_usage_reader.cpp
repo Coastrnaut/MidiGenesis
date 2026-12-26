@@ -2491,6 +2491,30 @@ private slots:
             QCOMPARE(codeOf(r), week ? QString() : code);
         }
     }
+    // Time alone ends nothing when the reset time is unknown, and neither does a failed reading; one that worked does.
+    void afterTheWindowOnlyAReadingThatWorkedEndsTheLimit() {
+        QTemporaryDir root;
+        Rig r;
+        openWithOld(r, root);
+        (void)r.route->shareReplyReading("{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"rejected\",\"rateLimitType\":\"five_hour\"}}\n");
+        const QString held = QStringLiteral("cli.usage.five_hour_pause");
+        QCOMPARE(codeOf(r), held);
+        r.t += 3600;
+        r.route->setProgram(r.program("usage_week_only.txt"));
+        QVERIFY(r.route->readUsage().ok());  // names no five-hour figure, and the window has not passed
+        QCOMPARE(codeOf(r), held);
+        r.t += 5 * 3600;
+        QCOMPARE(codeOf(r), held);
+        r.route->setProgram(r.program("usage_empty.txt"));
+        QVERIFY(!r.route->readUsage().ok());
+        QVERIFY(recordIn(ownIn(root), r.t)->refused.fiveHour.from > 0);
+        QCOMPARE(codeOf(r), held);
+        r.t += 7200;  // past the wait after a failed reading
+        r.route->setProgram(r.program("usage_week_only.txt"));
+        const auto worked = r.route->readUsage();
+        QVERIFY2(worked.ok(), worked.ok() ? "" : worked.error().message.c_str());
+        QCOMPARE(codeOf(r), QString());
+    }
     // A refusal that comes in after a newer reading showed the window below 100% holds nothing.
     void aLateRefusalHoldsNothing() {
         for (const char* type : {"seven_day", "five_hour"}) {

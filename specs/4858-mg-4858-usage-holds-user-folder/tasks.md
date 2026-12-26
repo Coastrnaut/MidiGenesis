@@ -59,6 +59,7 @@ A box is ticked from a build or test log only.
 - [ ] T034 [US2] Each press after a refusal reads: src/gui/cli_send_preview.cpp and `pastLimit` in src/qt/cli_studio_route.cpp; `afterARefusedLimitEachPressReads` in tests/gui/test_cli_send_preview.cpp [press-shows-refusal-again, old-figures-answer-the-press]
 - [ ] T035 [US2] A later reply ends only its own window: `aLaterReplyEndsOnlyItsOwnWindow` in tests/qt/test_claude_cli_usage_reader.cpp [unknown-figure-ends-it, old-reading-ends-it]
 - [ ] T036 [US2] An unnamed refusal stops the batch, also with `--wait-for-reset`: src/ai/factory/factory_run.cpp; tests/core_standalone/factory_reset_wait_check.cpp [unnamed-refusal-waits]
+- [ ] T037 [US2] After the whole window only a reading that worked ends a limit: `afterTheWindowOnlyAReadingThatWorkedEndsTheLimit` in tests/qt/test_claude_cli_usage_reader.cpp [time-alone-ends-it]
 - [ ] T024 [US3] `withoutTheUsedMarkNothingStarts` in tests/qt/test_claude_cli_usage_reader.cpp [mark-failure-ignored]; an old hold during the check of the program in tests/cli/factory/test_factory_hold_before_start.cpp
 
 ## Phase 6: Polish
