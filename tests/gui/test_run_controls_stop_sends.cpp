@@ -20,6 +20,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <future>
 #include <memory>
 #include <set>
 #include <thread>
@@ -67,7 +68,7 @@ public:
     bool paid = false;  // counts as a real model for the studio
     std::string name() const override { return "mock-counting"; }
     bool isMock() const override { return !paid; }
-    ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(false); }
+    ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(paid); }
     void cancel() override { ++cancels; }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         const int n = ++requests;
@@ -147,6 +148,7 @@ struct Studio {
     QString song;
     std::unique_ptr<MainWindow> w;
     std::shared_ptr<CountingMock> mock;
+    bool paid = false;      // the stand-in costs money, and each role uses its own task as in the studio
     bool allRoles = false;  // the default session, whose plan the person decides
 
     explicit Studio(const QTemporaryDir& dir) : Studio(dir.path()) {}
@@ -187,12 +189,13 @@ struct Studio {
     // The generation of the AI song flow; waits until the mock holds a request.
     bool start(std::shared_ptr<CountingMock> m, std::optional<ws::SessionId> sid, bool tools = false, std::shared_ptr<ai::ModelProvider> through = nullptr) {
         mock = std::move(m);
+        mock->paid = mock->paid || paid;
         ComposerSessionService::StartParams p;
         p.useProvider = true;
         p.useTools = tools;
         p.providerCalls = 32;
         if (!allRoles) p.roles = orch::aiSongSessionRoles();
-        if (sid && tools) useOneTask(*sid);
+        if (sid && tools && !paid) useOneTask(*sid);
         run()->setDurableLoopSession(sid);
         return run()->startFromPlanText(QString::fromUtf8(kPlan), p, through ? through : mock);
     }
@@ -208,6 +211,16 @@ struct Studio {
         const auto roles = orch::aiSongSessionRoles();
         for (std::size_t i = 0; i < roles.size(); i += 2) single.insert(roles[i]);
         run()->setRoleToolsDisabled([single] { return single; });
+    }
+    // The answered requests that the tasks of the session hold.
+    int recorded(const ws::SessionId& sid) const {
+        int n = 0;
+        auto r = std::move(store().store().read()).take();
+        for (const auto& t : r->tasks(sid).value())
+            for (const auto& e : r->eventsFor(t.id.str()).value())
+                if (e.kind == "toolloop.started")
+                    n += ws::loopStatus(store().store(), t.id, Json::parse(e.payload).value()["loop"].asString()).value().turnsAnswered;
+        return n;
     }
     ws::SessionStatus stored(const ws::SessionId& sid) const {
         return std::move(store().store().read()).take()->session(sid).value()->status;
@@ -296,6 +309,12 @@ private slots:
     void songAskedAlone();
     void resumeOnAnotherBranch();
     void noPlanRepairAfterCancel();
+    void everyPaidAnswerHasAPlace_data();
+    void everyPaidAnswerHasAPlace();
+    void noPlaceNoPaidRequest_data();
+    void noPlaceNoPaidRequest();
+    void lockAfterTheRunStarted();
+    void lastCheckAfterTheTurn();
 };
 
 void TestRunControlsStopSends::cancelInTheFirstRequest_data() {
@@ -579,17 +598,21 @@ void TestRunControlsStopSends::saveAndCloseDuringAPaidRequest() {
 
 void TestRunControlsStopSends::noAnswerIsPaidTwice_data() {
     QTest::addColumn<bool>("killed");
-    QTest::newRow("the studio was closed") << false;
-    QTest::newRow("the program was ended by force") << true;
+    QTest::addColumn<bool>("paid");
+    for (const bool paid : {false, true})
+        for (const bool killed : {false, true})
+            QTest::addRow("%s, %s", killed ? "ended by force" : "closed", paid ? "a paid model" : "a free model") << killed << paid;
 }
 
 // Paused after the third answer, then closed or killed. The resumed run asks only for what was not answered.
 void TestRunControlsStopSends::noAnswerIsPaidTwice() {
     QFETCH(bool, killed);
+    QFETCH(bool, paid);
     int whole = 0;
     {
         QTemporaryDir d;
         Studio s(d);
+        s.paid = paid;
         const auto sid = s.newSession();
         QVERIFY(sid && startMixedRun(s, std::make_shared<CountingMock>(), *sid));
         ENDS(s);
@@ -602,6 +625,7 @@ void TestRunControlsStopSends::noAnswerIsPaidTwice() {
         QProcess child;
         auto env = QProcessEnvironment::systemEnvironment();
         env.insert(QStringLiteral("MG_4749_CHILD_DIR"), d.path());
+        if (paid) env.insert(QStringLiteral("MG_4749_CHILD_PAID"), QStringLiteral("1"));
         child.setProcessEnvironment(env);
         child.setProcessChannelMode(QProcess::ForwardedChannels);
         child.start(QCoreApplication::applicationFilePath(), {QStringLiteral("test_run_controls_stop_sends"), QStringLiteral("childPausesThenWaits")});
@@ -612,6 +636,7 @@ void TestRunControlsStopSends::noAnswerIsPaidTwice() {
         QVERIFY(child.waitForFinished(30000));
     } else {
         Studio s(d);
+        s.paid = paid;
         pauseAfterTheThirdAnswer(s, ready);
         if (QTest::currentTestFailed()) return;
         button(s.controls(), "sessionSaveClose")->click();
@@ -623,8 +648,9 @@ void TestRunControlsStopSends::noAnswerIsPaidTwice() {
     const auto sid = ws::SessionId::parse(f.readAll().toStdString());
     QVERIFY(sid.ok());
     Studio s(d);
-    s.useOneTask(sid.value());
+    if (!paid) s.useOneTask(sid.value());
     s.useMixedRoles();
+    QCOMPARE(s.recorded(sid.value()), 3);
     QTest::qWait(300);
     QVERIFY(!s.run()->isRunning());
     SessionControlsBar* bar = s.controls();
@@ -635,6 +661,7 @@ void TestRunControlsStopSends::noAnswerIsPaidTwice() {
     const auto info = s.run()->resumeInfo();
     QVERIFY2(info.available && info.decisions.empty(), qPrintable(info.reason));
     s.mock = std::make_shared<CountingMock>();
+    s.mock->paid = paid;
     QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
     ENDS(s);
     QCOMPARE(3 + s.mock->requests.load(), whole);
@@ -644,6 +671,7 @@ void TestRunControlsStopSends::childPausesThenWaits() {
     const QString folder = qEnvironmentVariable("MG_4749_CHILD_DIR");
     if (folder.isEmpty()) QSKIP("started only by noAnswerIsPaidTwice");
     Studio s(folder);
+    s.paid = qEnvironmentVariableIsSet("MG_4749_CHILD_PAID");
     pauseAfterTheThirdAnswer(s, QDir(folder).filePath("paused.txt"));
     if (QTest::currentTestFailed()) return;
     QTest::qWait(120000);
@@ -1033,6 +1061,141 @@ void TestRunControlsStopSends::noPlanRepairAfterCancel() {
     flow->waitForIdle();
     QCOMPARE(s.mock->requests.load(), 1);
     QVERIFY2(flow->statusText().contains(QStringLiteral("it was not asked for again")), qPrintable(flow->statusText()));
+}
+
+void TestRunControlsStopSends::everyPaidAnswerHasAPlace_data() {
+    QTest::addColumn<bool>("session");
+    QTest::addColumn<bool>("tools");
+    QTest::newRow("AI song, tools") << true << true;
+    QTest::newRow("AI song, no tools") << true << false;
+    QTest::newRow("Session tab, tools") << false << true;
+    QTest::newRow("Session tab, no tools") << false << false;
+}
+
+// The plan of an AI song has no task for the music theorist or the transition specialist, and a run of the Session tab has no
+// saved session. Each gets a place first, so the song holds every paid answer.
+void TestRunControlsStopSends::everyPaidAnswerHasAPlace() {
+    QFETCH(bool, session);
+    QFETCH(bool, tools);
+    QTemporaryDir d;
+    Studio s(d);
+    s.paid = true;
+    const auto sid = s.newSession();
+    QVERIFY(sid);
+    const auto run = [&] {
+        QVERIFY2(s.start(std::make_shared<CountingMock>(), session ? sid : std::nullopt, tools), qPrintable(s.run()->statusText()));
+        QVERIFY(s.run()->runSession().has_value());
+        QCOMPARE(*s.run()->runSession() == *sid, session);
+        ENDS(s);
+        QVERIFY(s.mock->requests.load() > 1);
+    };
+    run();
+    if (QTest::currentTestFailed()) return;
+    const auto kept = *s.run()->runSession();
+    const int first = s.mock->requests.load();
+    QCOMPARE(s.recorded(kept), first);
+    QVERIFY(orch::sessionRoleTask(kept)(s.store().store(), "music_theorist").has_value());
+    run();  // again: the same session keeps it, beside the first answers
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(*s.run()->runSession() == kept);
+    QCOMPARE(s.recorded(kept), first + s.mock->requests.load());
+}
+
+void TestRunControlsStopSends::noPlaceNoPaidRequest_data() {
+    QTest::addColumn<bool>("folder");
+    QTest::newRow("no song folder") << false;
+    QTest::newRow("no task") << true;
+}
+
+// No place for the answer: nothing is sent to a paid model.
+void TestRunControlsStopSends::noPlaceNoPaidRequest() {
+    QFETCH(bool, folder);
+    QTemporaryDir d;
+    Studio s(d.path(), folder);
+    s.paid = true;
+    if (folder) {
+        const auto sid = s.newSession();
+        s.run()->setDurableLoopTaskResolver([](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return std::nullopt; });
+        QVERIFY(sid && s.start(std::make_shared<CountingMock>(), sid, true));
+        ENDS(s);
+        QCOMPARE(s.mock->requests.load(), 0);
+        return;
+    }
+    QVERIFY(!s.start(std::make_shared<CountingMock>(), std::nullopt));
+    QCOMPARE(s.mock->requests.load(), 0);
+    QVERIFY2(s.run()->statusText().startsWith(QStringLiteral("Not started: this song is not in a song folder")), qPrintable(s.run()->statusText()));
+    s.paid = false;  // a free model needs no place
+    QVERIFY2(s.start(std::make_shared<CountingMock>(), std::nullopt), qPrintable(s.run()->statusText()));
+    ENDS(s);
+    QVERIFY(s.mock->requests.load() > 0);
+}
+
+// A request waits behind another one. What its last question finds then ends it, and the next one gets the turn.
+void TestRunControlsStopSends::lastCheckAfterTheTurn() {
+    QTemporaryDir d;
+    Studio s(d);
+    auto chain = std::make_shared<CountingMock>(1);
+    auto* connection = s.w->studioShell()->aiConnection();
+    QVERIFY(connection);
+    const auto send = [connection, chain](std::function<Status()> lastCheck) {
+        return std::async(std::launch::async, [one = connection->oneAtATime(chain), lastCheck] {
+            ai::StructuredRequest r;
+            r.turns = {{"user", "another action", {}, {}}};
+            r.lastCheck = lastCheck;
+            return one->send(r);
+        });
+    };
+    auto first = send({});
+    const auto end = qScopeGuard([&] { chain->released = true; });
+    QTRY_VERIFY_WITH_TIMEOUT(chain->held.load(), 20000);
+    std::atomic<bool> locked{false};
+    auto second = send([&] { return locked ? Status::fail("x.locked", "LEAD is locked") : okStatus(); });
+    QTest::qWait(300);
+    locked = true;
+    chain->released = true;
+    const auto refused = second.get();
+    QVERIFY(first.get().ok);
+    QCOMPARE(QString::fromStdString(refused.failure.code), QStringLiteral("x.locked"));
+    QVERIFY(ai::failedBeforeSending(refused.failure));
+    QCOMPARE(chain->requests.load(), 1);
+    QVERIFY(send({}).get().ok);  // the turn is free again
+    QCOMPARE(chain->requests.load(), 2);
+}
+
+// The Resume button names the lock and the way out. The answers stay, and with the locks as before the run goes on.
+void TestRunControlsStopSends::lockAfterTheRunStarted() {
+    QTemporaryDir d;
+    Studio s(d);
+    s.paid = true;
+    const auto sid = s.newSession();
+    QVERIFY(sid && s.start(std::make_shared<CountingMock>(2), sid) && s.holding());
+    s.run()->cancel();
+    s.mock->released = true;
+    ENDS(s);
+    QVERIFY2(s.run()->resumeInfo().available, qPrintable(s.run()->resumeInfo().reason));
+    const auto rows = s.run()->proposalRows().size();
+    const int kept = s.recorded(*sid);
+    QCOMPARE(kept, 2);
+    auto* doc = s.w->document();
+    const auto lock = [&](bool on) { return doc->apply("lock", [on](Composition& c) { c.tracks[0].locked = on; return okStatus(); }); };
+    QVERIFY(lock(true));
+    s.controls();  // the panel is shown
+    auto* resume = s.w->composerSession()->resumeButton();
+    QTRY_VERIFY(resume->isEnabled());
+    resume->click();
+    QCOMPARE(s.run()->statusText(), QStringLiteral("The lock on %1 was added after this run started. Remove it to continue the run, or start a new run. "
+                                                   "The answers you already have are kept. Nothing was sent.").arg(QString::fromStdString(doc->comp().tracks[0].name)));
+    QCOMPARE(s.mock->requests.load(), 2);
+    QCOMPARE(s.recorded(*sid), kept);
+    QCOMPARE(s.run()->proposalRows().size(), rows);
+    QVERIFY(lock(false));  // another version of the song with the same locks as at the start
+    QVERIFY2(s.run()->resumeInfo().available, qPrintable(s.run()->resumeInfo().reason));
+    s.mock = std::make_shared<CountingMock>();
+    s.mock->paid = true;
+    QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
+    ENDS(s);
+    QVERIFY(s.mock->requests.load() > 0);
+    QCOMPARE(s.recorded(*sid), kept + s.mock->requests.load());
 }
 
 MG_QTEST_MAIN(test_run_controls_stop_sends, TestRunControlsStopSends)

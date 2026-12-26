@@ -96,6 +96,8 @@ struct SessionConfig {
     // MG-4749: asked on the run's thread before each role and each new tool turn; it may wait while the run is paused.
     // False: the run ends as cancelled and nothing more starts. Empty = no question.
     std::function<bool()> mayGoOn;
+    // MG-4749: records each single request and its answer (sendRecorded); empty = the runner of `tools`, if it has one.
+    ToolLoopRunner recorder;
 };
 // Empty when valid, else the reason (error code orch.coord.bad_config).
 std::optional<std::string> validateSessionConfig(const SessionConfig& config);

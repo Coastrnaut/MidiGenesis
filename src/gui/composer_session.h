@@ -157,6 +157,7 @@ public:
         int openLoops = 0;
         std::vector<LoopDecision> decisions;  // turns whose answer was lost: the person decides before resuming
         QString reason;                       // why resuming is not offered
+        QString lockChange;                   // MG-4749: only locks changed since the start: which, and the way out
     };
     ResumeInfo resumeInfo() const;
     enum class LoopChoice { Retry, Abandon, Cancel };
@@ -294,8 +295,6 @@ private:
     void followRecord();
     int runSong_ = 0;       // StudioDocument::shownSong() of the run
     QString recordBranch_;  // the branch of resume_
-    template <class T>
-    T inWindowThread(std::function<T()> f, T closed);
     void tellLeftSong();
     std::string tokenNow(const std::string& baseToken) const;
     bool showsPause_ = false;
@@ -350,7 +349,7 @@ private:
     std::optional<ws::Snapshot> runBase_;  // MG-4103: the version the changes are made from; MG-4399: follows docBase_
     std::vector<std::size_t> keptOnly() const;         // MG-4103: runKept_ indices the coordinator does not list
     bool decideKept(int keptRow, bool approve);        // MG-4103: approve or reject one of those (its stored candidate)
-    std::atomic<bool> closing_{false};                // MG-4103: set when the session closes; a waiting hook gives up
+    std::shared_ptr<std::atomic<bool>> closing_ = std::make_shared<std::atomic<bool>>(false);                // MG-4103: set when the session closes; a waiting hook gives up
     // MG-611 tool use
     std::function<std::set<std::string>()> toolsDisabled_;
     bool songChangedSinceStart() const;  // MG-327, MG-4044: other music than the run was made from; locks don't count
@@ -358,9 +357,14 @@ private:
     std::shared_ptr<const orch::RoleToolPolicy> toolPolicy_;
     std::shared_ptr<mcp::ToolRegistry> toolRegistry_;  // the in-app registry the resolver calls (outlives the policy's runs)
     std::shared_ptr<const orch::RoleToolPolicy> buildToolPolicy();
+    orch::ToolLoopRunner recordingRunner() const;
+    QString placeForAnswers(const std::vector<std::string>& runRoles);
+    std::optional<ProviderAccess> nextAccess_;
+    QString lockChangeText() const;
     // MG-611 follow-up: resumable runs.
     struct ResumeRecord {
-        std::string run, session, plan, origin, state, baseToken, baseSong;
+        std::string run, session, plan, origin, state, baseToken, baseSong, baseMusic;  // MG-4749: hashes of the song, and without its locks
+        std::set<std::string> baseLocks;
         StartParams params;
         std::optional<bool> padBassGuard;  // MG-1544: the setting the run started with (unset: a record from before it)
     };

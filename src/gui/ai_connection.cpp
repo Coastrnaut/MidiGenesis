@@ -519,7 +519,10 @@ public:
             }
             // MG-4749: the run may have been paused or cancelled meanwhile. While it is paused the other AI actions get the turn.
             const SendAnswer now = ask(SendAsk::Now);
-            if (now == SendAnswer::Yes) break;
+            if (now == SendAnswer::Yes) {
+                if (auto f = mg::ai::refusedAtLast(req)) return mg::ai::failedResponse(*this, std::move(*f));  // gives the turn back
+                break;
+            }
             turn.unlock();
             if (now == SendAnswer::No || ask(SendAsk::WhenAllowed) == SendAnswer::No) return neverSent();
         }
