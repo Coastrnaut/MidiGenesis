@@ -2508,7 +2508,8 @@ set_tests_properties(core.util_save_atomic_faults core.util_save_atomic_kill cor
 # Windows prints that each is skipped, Linux checks plain fsync only. The macOS proof needs a Mac run.
 add_test(NAME core.util_save_full_flush COMMAND mg_core_tests util_file_io_check full_flush "${MG_UTIL_FILE_IO_WORK}/full_flush")
 add_test(NAME core.util_save_cut_off COMMAND mg_core_tests util_file_io_check cut_off "${MG_UTIL_FILE_IO_WORK}/cut_off")
-set_tests_properties(core.util_save_full_flush core.util_save_cut_off PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
+add_test(NAME core.util_save_clears_stopped_saves COMMAND mg_core_tests util_file_io_check leftovers "${MG_UTIL_FILE_IO_WORK}/leftovers")  # MG-4970
+set_tests_properties(core.util_save_full_flush core.util_save_cut_off core.util_save_clears_stopped_saves PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
 # Not RUN_SERIAL: each kill case works in its own folder (util_file_io/kill, util_file_io/replace) and its child blocks
 # forever before the replace until it is killed (pauseBeforeReplace), so load only delays it within the 30 s waits.
 set_tests_properties(core.util_save_atomic_kill core.util_replace_file PROPERTIES TIMEOUT 120)

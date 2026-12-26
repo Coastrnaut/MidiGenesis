@@ -102,6 +102,9 @@ std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::fi
 // copies the old target to `<target>.bak` (overwriting an older one; nothing when the target does not exist), then
 // replaces the target (Windows: MoveFileExW REPLACE_EXISTING | WRITE_THROUGH; POSIX: rename, then fsync of the
 // folder). On every failure but io.folder_flush the temporary file is removed and the old target is left as it was.
+// MG-4970: before it writes, it removes the temporary files of earlier saves of the same target that were stopped inside
+// their write: plain files named exactly `.<target name>.<digits>-<digits>.tmp` whose process id is not this program's
+// and is known gone (processKnownGone). Nothing else is touched; a removal that fails is ignored.
 // Codes: io.open (the temporary file cannot be created), io.write (write or flush failed), io.backup, io.rename (nothing
 // replaced), io.folder_flush (POSIX: the new file is in place, but the folder could not be flushed; MG-1282).
 // Messages name the path, except io.folder_flush; a system message, if any, follows ": ". Never throws.
@@ -276,6 +279,10 @@ BoundedResult runBounded(const std::string& program, const std::vector<std::stri
 std::optional<std::string> processStartTime(long long pid);
 // This process's own id (MG-1151 journal.lock holder record).
 long long currentProcessId();
+// MG-4970: true only when the system reports that no process with this id runs (Windows: OpenProcess refuses the id as
+// invalid, or the process has an exit code; POSIX: kill(pid, 0) gives ESRCH). A process this program may not inspect, a
+// live one, an id <= 0 or one out of range is not gone.
+bool processKnownGone(long long pid);
 enum class StopOutcome { stopped, not_alive, pid_reused, failed };
 const char* stopOutcomeName(StopOutcome outcome);  // "stopped", "not_alive", "pid_reused", "failed"
 // Stops the process only when its live start time equals startTime (Windows: that one process, nothing else).

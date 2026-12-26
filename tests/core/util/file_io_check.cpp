@@ -28,6 +28,11 @@
 #if !defined(_WIN32)
 #include <csignal>
 #include <sys/resource.h>
+#include <unistd.h>
+#else
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
 #endif
 
 namespace {
@@ -193,7 +198,62 @@ void killCase(const fs::path& dir, const fs::path& runner, bool replace = false)
     const auto left = leftovers(target);
     expect(left.size() == 1, "the killed child's temporary file is left beside the target");
     expect(pf::saveAtomic(target, "after\n", {}).ok() && readFile(target) == "after\n", "next save succeeds");
+    // MG-4970 FR-005 (a): the killed child is gone, so the next save of the same file removed its temporary file.
+    expect(leftovers(target).empty(), "MG-4970: the next save removed the killed child's temporary file");
     for (const auto& p : left) fs::remove(p, ec);
+}
+
+// MG-4970 FR-005 (b)-(d): only the saver's own name pattern, only of a process known gone, and never at the save's cost.
+void leftoversCase(const fs::path& dir) {
+    std::error_code ec;
+    fs::remove_all(dir / "lo", ec);
+    fs::create_directories(dir / "lo", ec);
+    const fs::path target = dir / "lo" / "clip.mid";
+    long long gone = 0;
+    for (long long id = 999999937; id < 999999999 && !gone; ++id)
+        if (pf::processKnownGone(id)) gone = id;
+    expect(gone != 0, "MG-4970: an unused process id is known gone");
+    expect(!pf::processKnownGone(pf::currentProcessId()), "MG-4970: this process is not gone");
+    expect(!pf::processKnownGone(0) && !pf::processKnownGone(-5), "MG-4970: ids <= 0 are not gone");
+    const std::string g = std::to_string(gone), self = std::to_string(pf::currentProcessId());
+    const fs::path stale = dir / "lo" / (".clip.mid." + g + "-3.tmp");
+    const fs::path mine = dir / "lo" / (".clip.mid." + self + "-999.tmp");
+    const std::vector<fs::path> lookAlikes = {
+        dir / "lo" / ("clip.mid." + g + "-1.tmp"),     dir / "lo" / (".clip.mid.abc-1.tmp"),
+        dir / "lo" / (".clip.mid." + g + "-x.tmp"),    dir / "lo" / (".clip.mid." + g + "-1.tmp.bak"),
+        dir / "lo" / (".other.mid." + g + "-1.tmp"),   dir / "lo" / (".clip.mid." + g + "1.tmp"),
+        dir / "lo" / (".clip.mid.-1.tmp"),             dir / "lo" / ("x.clip.mid." + g + "-1.tmp")};
+    for (const auto& p : lookAlikes) writeFile(p, "theirs");
+    writeFile(stale, "half");
+    writeFile(mine, "mine");
+    const fs::path folderLike = dir / "lo" / (".clip.mid." + g + "-4.tmp");
+    fs::create_directories(folderLike / "inner", ec);
+    expect(pf::saveAtomic(target, "new\n", {}).ok() && readFile(target) == "new\n", "MG-4970: the save succeeds");
+    expect(!fs::exists(stale), "MG-4970: a stopped save's temporary file of a gone process is removed");
+    expect(fs::exists(mine) && readFile(mine) == "mine", "MG-4970: this process's own temporary file is kept");
+    for (const auto& p : lookAlikes) expect(fs::exists(p) && readFile(p) == "theirs", "MG-4970: kept " + mg::pathToUtf8(p.filename()));
+    expect(fs::is_directory(folderLike / "inner"), "MG-4970: a folder of the pattern's name is kept");
+    // (d) a leftover that cannot be removed stays and the save still succeeds.
+    const fs::path stuck = dir / "lo" / (".clip.mid." + g + "-7.tmp");
+    writeFile(stuck, "stuck");
+#ifdef _WIN32
+    HANDLE held = CreateFileW(stuck.wstring().c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    expect(held != INVALID_HANDLE_VALUE, "MG-4970: the leftover is held open");
+#else
+    fs::permissions(dir / "lo", fs::perms::owner_write, fs::perm_options::remove, ec);
+#endif
+#ifdef _WIN32
+    const bool saved = pf::saveAtomic(target, "again\n", {}).ok();
+    expect(saved && readFile(target) == "again\n" && fs::exists(stuck), "MG-4970: a held leftover stays and the save succeeds");
+    CloseHandle(held);
+#else
+    // Without write access to the folder the save cannot write either: only the leftover's survival is checked, and only
+    // when the folder's mode binds this user (not root).
+    (void)pf::saveAtomic(target, "again\n", {});
+    if (geteuid() != 0) expect(fs::exists(stuck), "MG-4970: a leftover in a folder that cannot be changed stays");
+    fs::permissions(dir / "lo", fs::perms::owner_write, fs::perm_options::add, ec);
+#endif
+    fs::remove_all(dir / "lo", ec);
 }
 
 // MG-1282: replaceFile leaves the old target and the prepared file on a fault, and replaces in one step otherwise.
@@ -593,8 +653,10 @@ MG_TEST_MAIN_ARGS(util_file_io_check, int argc, char** argv) {
         fullFlushCase(dir);
     else if (mode == "cut_off")
         cutOffCase(dir);
+    else if (mode == "leftovers")
+        leftoversCase(dir);
     else {
-        std::cerr << "usage: util_file_io_check faults|kill|kill_child|replace|place|race|read|paths|midi_digest|full_flush|cut_off <work>\n";
+        std::cerr << "usage: util_file_io_check faults|kill|kill_child|replace|place|race|read|paths|midi_digest|full_flush|cut_off|leftovers <work>\n";
         return 2;
     }
     if (g_failures) return 1;

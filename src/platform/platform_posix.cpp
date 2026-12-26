@@ -814,6 +814,11 @@ BoundedResult runBounded(const std::string& program, const std::vector<std::stri
 // MG-1151: stops the process only when its live start time equals the recorded one (processStartTime in host_info_*).
 // The check and the signal are two steps; the window between them is a few microseconds and the start time makes a
 // reused PID visible before it.
+bool processKnownGone(long long pid) {
+    if (pid <= 0 || pid > static_cast<long long>(INT_MAX)) return false;
+    return ::kill(static_cast<pid_t>(pid), 0) == -1 && errno == ESRCH;
+}
+
 StopOutcome stopRecordedProcess(long long pid, const std::string& startTime) {
     if (pid <= 0) return StopOutcome::not_alive;
     const auto live = processStartTime(pid);

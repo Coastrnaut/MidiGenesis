@@ -823,6 +823,16 @@ std::optional<std::string> processStartTime(long long pid) {
     return out;
 }
 
+bool processKnownGone(long long pid) {
+    if (pid <= 0 || pid > static_cast<long long>(MAXDWORD)) return false;
+    HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, static_cast<DWORD>(pid));
+    if (!h) return GetLastError() == ERROR_INVALID_PARAMETER;
+    DWORD code = 0;
+    const bool gone = GetExitCodeProcess(h, &code) && code != STILL_ACTIVE;
+    CloseHandle(h);
+    return gone;
+}
+
 StopOutcome stopRecordedProcess(long long pid, const std::string& startTime) {
     if (pid <= 0) return StopOutcome::not_alive;
     HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_TERMINATE | SYNCHRONIZE, FALSE, static_cast<DWORD>(pid));

@@ -2,6 +2,7 @@
 // portable steps of the atomic writer and the bounded reader (MG-1025).
 #include "midigenesis/core/platform.h"
 
+#include <algorithm>
 #include <atomic>
 #include <cerrno>
 #include <chrono>
@@ -10,6 +11,7 @@
 #include <random>
 #include <system_error>
 #include <thread>
+#include <vector>
 
 namespace mg::platform {
 
@@ -224,6 +226,36 @@ std::string withSystem(std::string message, const std::string& sys) {
     return message;
 }
 
+// MG-4970: the temporary files `.<name>.<pid>-<n>.tmp` of earlier saves of `target` that were stopped inside their write.
+// Only plain files of exactly that name, of a process known gone and not this one; every error is ignored.
+void clearStoppedSaves(const std::filesystem::path& target) {
+    namespace fs = std::filesystem;
+    const std::string prefix = "." + nativeUtf8(target.filename()) + ".";
+    const long long self = static_cast<long long>(detail::currentProcessId());
+    std::error_code ec;
+    const fs::path folder = target.parent_path().empty() ? fs::path(".") : target.parent_path();
+    fs::directory_iterator it(folder, ec), end;
+    std::vector<fs::path> stale;
+    for (; !ec && it != end; it.increment(ec)) {
+        const std::string n = nativeUtf8(it->path().filename());
+        if (n.size() <= prefix.size() + 4 || n.compare(0, prefix.size(), prefix) != 0 || n.compare(n.size() - 4, 4, ".tmp") != 0) continue;
+        const std::string mid = n.substr(prefix.size(), n.size() - prefix.size() - 4);  // <pid>-<n>
+        const std::size_t dash = mid.find('-');
+        const auto digits = [](const std::string& s) {
+            return !s.empty() && s.size() <= 18 && std::all_of(s.begin(), s.end(), [](char c) { return c >= '0' && c <= '9'; });
+        };
+        if (dash == std::string::npos || !digits(mid.substr(0, dash)) || !digits(mid.substr(dash + 1))) continue;
+        std::error_code sec;
+        if (!fs::is_regular_file(fs::symlink_status(it->path(), sec))) continue;
+        const long long pid = std::stoll(mid.substr(0, dash));
+        if (pid != self && processKnownGone(pid)) stale.push_back(it->path());
+    }
+    for (const auto& p : stale) {
+        std::error_code rec;
+        fs::remove(p, rec);
+    }
+}
+
 }  // namespace
 
 mg::Status saveAtomic(const std::filesystem::path& target, std::string_view bytes, const SaveOptions& options) {
@@ -231,6 +263,7 @@ mg::Status saveAtomic(const std::filesystem::path& target, std::string_view byte
     const std::string where = nativeUtf8(target);
     const fs::path name = target.filename();
     if (name.empty()) return mg::Status::fail("io.open", "cannot create a temporary file for '" + where + "'");
+    clearStoppedSaves(target);
     fs::path tmpName = ".";
     tmpName += name;
     tmpName += "." + std::to_string(detail::currentProcessId()) + "-" + std::to_string(++saveCounter) + ".tmp";
