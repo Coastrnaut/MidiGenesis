@@ -40,6 +40,15 @@
       "unreachable": "raised only when the lint is asked for engine cells (MG-3793: `mgl validate --lint`, MCP `mgl.lint`); the census lints with the default options; mgl_lint_engine_preconditions_check covers it"
     },
     {
+      "code": "lint.harmony.cadence_not_realised",
+      "hint": "always",
+      "rule": "lint.harmony.cadence_not_realised",
+      "severity": "warning",
+      "stage": "lint",
+      "template": "CADENCE {x} at score bar {n} is declared but not realised: {x}",
+      "unreachable": "raised only when the lint is asked for engine cells (`mgl validate --lint`, MCP `mgl.lint`); the census lints with the default options; mg4837_true_guides_check covers it"
+    },
+    {
       "code": "lint.names.duplicate",
       "example": "MGL 1\\x0aCOMPOSITION \"Lint seed\"\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION VERSE 8 BARS { TYPE VERSE; HARMONY loop }\\x0aSECTION CHORUS 8 BARS { TYPE CHORUS; HARMONY loop }\\x0aSECTION VERSE 8 BARS { TYPE VERSE; HARMONY loop }\\x0aHARMONY loop { C | Am | F | G }\\x0aTHEME HOOK { MOTIF C5 E5 A4 C5 F4 A4 G4 B4; RHYTHM 1/2 1/2 1/2 1/2 1/2 1/2 1/2 1/2 }\\x0aTRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }\\x0aTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..G2; PROGRAM 33 }\\x0aTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..G4; PROGRAM 89 }\\x0aTRACK LEAD { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0a",
       "example_kind": "plan",
@@ -423,6 +432,16 @@
       "stage": "compile",
       "template": "track '{x}' of the base composition is locked or holds locked notes but the plan has no such track",
       "unreachable": "needs a base composition (locks or another time map); the census compiles without a base"
+    },
+    {
+      "code": "mgl.compile.mark_only",
+      "example": "MGL 1\\x0aSECTION A 1 BARS\\x0aTRACK L { ROLE lead }\\x0aPATCH TRACK L BAR 1 { NOTE C5 AT BAR 1 LENGTH 1/4 ARTICULATION STACCATO }",
+      "example_kind": "plan",
+      "hint": "never",
+      "rule": "compile checks",
+      "severity": "note",
+      "stage": "compile",
+      "template": "ARTICULATION STACCATO is a mark for the score and for instruments with key switches; it doesn't change length or velocity. For a short note write a shorter LENGTH, for an accent a higher VELOCITY."
     },
     {
       "code": "mgl.compile.max_leap",
@@ -2698,6 +2717,6 @@
       "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
     }
   ],
-  "count": 282,
+  "count": 284,
   "schema": "midigenesis.mgl.diagnostics.v1"
 }
