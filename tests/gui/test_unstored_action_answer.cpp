@@ -35,6 +35,7 @@
 #include "context_ai_actions.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/contextual_actions.h"
 #include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/qt/providersettings.h"
@@ -103,20 +104,21 @@ public:
     std::function<void(int)> arrives;
     std::atomic<int> calls{0};
     bool usable = true;  // false: the note lies outside the bars that were asked for, so the checks refuse it
+    std::string words = "scripted mock answer", track = "Bass";
     std::string name() const override { return "scripted-claude-mock"; }
     bool isMock() const override { return true; }
     ai::ProviderCapabilities capabilities() const override { return ai::claudeCapabilities(); }
     ai::StructuredResponse send(const ai::StructuredRequest& r) override {
         const int n = ++calls;
         NotePatch p;
-        p.add = {NoteAdd{"Bass", 40 + n, usable ? 4 * mgtest::kModeBar + mgtest::kModeBar / 2 : 0, mgtest::kModeBar / 4, 90}};
+        p.add = {NoteAdd{track, 40 + n, usable ? 4 * mgtest::kModeBar + mgtest::kModeBar / 2 : 0, mgtest::kModeBar / 4, 90}};
         ai::StructuredResponse out;
         out.providerName = name();
         out.providerKind = ai::ProviderKind::Claude;
         out.isMock = true;
         out.model = r.model;
         out.ok = true;
-        out.text = roleResultDocument("scripted mock answer", {}, p).dump();
+        out.text = roleResultDocument(words, {}, p).dump();
         out.stopReason = ai::StopReason::EndTurn;
         out.usage.inputTokens = 500;
         out.usage.outputTokens = 80;
@@ -223,6 +225,9 @@ private slots:
     void thirdOfThreeStaysAndJoins();
     void noNewRequestMeanwhile();
     void noOtherFile();
+    void keyLikeTextIsNotWritten_data();
+    void keyLikeTextIsNotWritten();
+    void anotherSongMeanwhile();
     void closingTheWindowAsks();
     void closingTheStudioAsks();
 
@@ -242,6 +247,15 @@ private:
         if (inbox.ok())
             for (const auto& i : inbox.value().items) n += i.kind == InboxItemKind::Patch ? 1 : 0;
         return n;
+    }
+
+    QStringList filesHolding(const QByteArray& text) const {
+        QStringList found;
+        for (const QString& f : filesIn(dir_->path())) {
+            QFile file(f);
+            if (file.open(QIODevice::ReadOnly) && file.readAll().contains(text)) found << QFileInfo(f).fileName();
+        }
+        return found;
     }
 
     std::unique_ptr<QTemporaryDir> dir_;
@@ -408,14 +422,7 @@ void TestUnstoredActionAnswer::noOtherFile() {
     model_->arrives = onThreadOf(w_.get(), std::function<void(int)>([&](int) { (void)full(); }));
     dlg_->createButton()->click();
     QVERIFY(dlg_ && dlg_->answerWaits());
-    const auto holding = [this] {
-        QStringList found;
-        for (const QString& f : filesIn(dir_->path())) {
-            QFile file(f);
-            if (file.open(QIODevice::ReadOnly) && file.readAll().contains("scripted mock answer")) found << QFileInfo(f).fileName();
-        }
-        return found;
-    };
+    const auto holding = [this] { return filesHolding("scripted mock answer"); };
     QCOMPARE(holding(), QStringList());
     dlg_->setFileChooser([this] { return dir_->filePath("mine.txt"); });
     button("contextActionSaveAnswer")->click();
@@ -425,6 +432,70 @@ void TestUnstoredActionAnswer::noOtherFile() {
     dlg_->close();
     QCOMPARE(person.asked, 1);  // a file is not the song
     QVERIFY(dlg_ && dlg_->isVisible());
+}
+
+// The song keeps the notes and our own words for a refusal, never the answer's words: something like a key in them reaches no file,
+// also not by the one try at the end of a Windows session, which is this same storeAnswer().
+void TestUnstoredActionAnswer::keyLikeTextIsNotWritten_data() {
+    QTest::addColumn<bool>("usable");
+    QTest::newRow("in the words of a usable answer") << true;
+    QTest::newRow("as the track of a refused answer") << false;
+}
+
+void TestUnstoredActionAnswer::keyLikeTextIsNotWritten() {
+    QFETCH(bool, usable);
+    const std::string key = std::string("sk-") + "ant-api03-" + "NotARealKeyOnlyForThisTest0123456789";
+    if (usable) model_->words = "made with " + key;
+    else model_->track = key;
+    askWhileFull(1, 1);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(roomAgain());
+    QVERIFY(dlg_->storeAnswer());
+    QCOMPARE(waiting(), std::size_t(usable ? 1 : 0));
+    QCOMPARE(refusedAnswers(song_->store()).value().answers.size(), std::size_t(usable ? 0 : 1));
+    QCOMPARE(filesHolding(QByteArray::fromStdString(key)), QStringList());
+}
+
+// A project file opened meanwhile becomes a new version of this song folder, and another song folder is refused in this window. The
+// answer goes to the version it was asked for; the notes shown now don't change and no other folder gets it.
+void TestUnstoredActionAnswer::anotherSongMeanwhile() {
+    askWhileFull(1, 1);
+    if (QTest::currentTestFailed()) return;
+    const std::string asked = head();
+    QVERIFY(roomAgain());
+    Composition other = w_->document()->comp();
+    QVERIFY(other.tracks.size() > 1);
+    other.tracks.pop_back();
+    const QString file = dir_->filePath("other.mgproj"), folder = dir_->filePath("other-song");
+    QVERIFY(saveProject(file.toStdString(), other).ok());
+    QVERIFY(w_->openProject(file).ok());
+    const auto refused = w_->openSongWorkspace(folder, "Other");
+    QVERIFY(!refused.ok());
+    QCOMPARE(QString::fromStdString(refused.error().code), QStringLiteral("doc.ws.attached"));
+    QVERIFY(!QDir(folder).exists());
+    QCOMPARE(w_->document()->workspaceService(), song_);
+    const std::string now = head();
+    QVERIFY(now != asked);
+
+    QVERIFY(dlg_ && dlg_->answerWaits());
+    button("contextActionStoreAnswer")->click();
+    QCOMPARE(head(), now);
+    QCOMPARE(w_->document()->comp().tracks.size(), other.tracks.size());
+    SessionService sessions(song_->store());
+    const auto inbox = buildApprovalInbox(*song_, sessions);
+    QVERIFY(inbox.ok());
+    int found = 0;
+    for (const auto& i : inbox.value().items) {
+        if (i.kind != InboxItemKind::Patch) continue;
+        ++found;
+        QVERIFY(i.stale);
+        const auto made = loadCandidate(*song_, i.candidate);
+        QVERIFY(made.ok());
+        QCOMPARE(made.value().record.baseRevision.str(), asked);
+        QCOMPARE(made.value().envelope.score.tracks.size(), other.tracks.size() + 1);
+    }
+    QCOMPARE(found, 1);
+    QCOMPARE(model_->calls.load(), 1);
 }
 
 void TestUnstoredActionAnswer::closingTheWindowAsks() {

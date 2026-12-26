@@ -20,7 +20,7 @@
   tests/core_standalone/mg4448_unstored_answer_check.cpp; registered as core.mg4448_unstored_answer in tests/ai_actions.cmake
 - [ ] T004 [US1] `UnstoredAnswer`, `storeUnstored`, `discardUnstored` and the filling of `UnfinishedAction` in include/midigenesis/orchestration/contextual_actions.h and
   src/orchestration/contextual_actions.cpp (FR-001, FR-003, FR-006)
-- [ ] T005 [US1] Slots refusedAnswerStaysToo, thirdOfThreeStaysAndJoins, noNewRequestMeanwhile, noOtherFile in tests/gui/test_unstored_action_answer.cpp
+- [ ] T005 [US1] Slots refusedAnswerStaysToo, thirdOfThreeStaysAndJoins, noNewRequestMeanwhile, noOtherFile, keyLikeTextIsNotWritten, anotherSongMeanwhile in tests/gui/test_unstored_action_answer.cpp
 - [ ] T006 [US1] The box with text, Store and Copy, and the buttons that are off meanwhile, in src/gui/context_action_dialog.h and src/gui/context_action_dialog.cpp, words of
   contracts/window.md (FR-002, FR-004, FR-007)
 

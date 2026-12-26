@@ -79,6 +79,10 @@ The person closes the action's window, or the studio, while an answer isn't stor
 
 - The song was edited meanwhile: the answer is stored on the version it was made for. Approving it is refused as for every older candidate.
 - The earlier answers were approved or rejected before the late one is stored: the late one waits in Approvals on its own.
+- Another song is opened while the answer is unstored. A project file becomes a new version of the same song folder: the answer is stored on the
+  version it was made for, never on the new one. Another song folder is refused in this window. The answer never reaches another song.
+- The answer's words hold something like a key: the song stores the notes and the studio's own reasons, never the answer's words. This holds
+  for the one try at the end of a Windows session too. Copying or saving the text is the person's own act.
 - The unstored answer had been refused by the checks: it is kept the same way and stored among the refused answers, not as a candidate.
 - Several answers unstored (a connection that hands over all answers at the end): all are kept; the texts say how many.
 - The song is opened read-only or its folder is gone: storing goes on failing; the person can copy the answer's text.
@@ -126,4 +130,4 @@ The person closes the action's window, or the studio, while an answer isn't stor
 - MG-4443 takes the three actions off the window's thread. It is built first; this feature then uses its end-of-action path. If the order
   changes, only the place where the unstored answer is handed over differs.
 - MG-4273 shows the whole text of a refused reply in the same window. Both use one place for the text.
-- Opening another song while an action's window is open is not looked at here: the window works on the song it was opened for. Named for the lead.
+- A studio window with a song folder never changes to another folder (it is refused), so an action's window can't outlive its song.

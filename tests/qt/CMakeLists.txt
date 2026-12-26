@@ -2261,7 +2261,7 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-4448: an action's answer that the song can't take stays in the window (tests/gui/test_unstored_action_answer.cpp, as above).
     target_link_libraries(test_unstored_action_answer PRIVATE Qt6::Sql)
-    foreach(_un "backlog.mg_4448.ac01;onlyAnswerStaysAndIsStoredLater refusedAnswerStaysToo noOtherFile" "backlog.mg_4448.ac02;thirdOfThreeStaysAndJoins"
+    foreach(_un "backlog.mg_4448.ac01;onlyAnswerStaysAndIsStoredLater refusedAnswerStaysToo noOtherFile keyLikeTextIsNotWritten anotherSongMeanwhile" "backlog.mg_4448.ac02;thirdOfThreeStaysAndJoins"
                 "backlog.mg_4448.ac03;closingTheWindowAsks closingTheStudioAsks" "backlog.mg_4448.ac04;noNewRequestMeanwhile")
         list(GET _un 0 _un_name)
         list(GET _un 1 _un_slots)
