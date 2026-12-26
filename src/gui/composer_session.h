@@ -164,6 +164,11 @@ public:
     using LoopDecisionPrompter = std::function<LoopChoice(const LoopDecision&)>;
     // Asked for each lost-answer turn when the person resumes (Retry is taken as the acknowledgement that the lost
     // turn may already have been charged). Without a prompter such a run is not resumed.
+    // MG-4749: before a run of an older program goes on, whose song does not hold the answers of these roles: true = ask them again,
+    // which may be paid again. Without a prompter such a paid run is not resumed.
+    using PayAgainPrompter = std::function<bool(const QStringList& roles)>;
+    void setPayAgainPrompter(PayAgainPrompter f) { payAgainPrompter_ = std::move(f); }
+    bool hasPayAgainPrompter() const { return static_cast<bool>(payAgainPrompter_); }
     void setLoopDecisionPrompter(LoopDecisionPrompter f) { loopPrompter_ = std::move(f); }
     bool hasLoopDecisionPrompter() const { return static_cast<bool>(loopPrompter_); }
     // The person's Resume action. `provider` as in startFromPlanText (null: the provider supplier with consent).
@@ -300,9 +305,12 @@ private:
     QString songOpenAgain(const QString& run, int waiting) const;
     QString offeredRun_, offerBranch_;
     int offerSong_ = 0;
-    std::shared_ptr<std::atomic<bool>> notRecorded_ = std::make_shared<std::atomic<bool>>(false);  // an answer of the run wasn't stored
+    enum NotRecorded { AllRecorded, RequestNotRecorded, ReplyNotRecorded };
+    std::shared_ptr<std::atomic<int>> notRecorded_ = std::make_shared<std::atomic<int>>(AllRecorded);  // what the song did not take from the run
     bool mayBeItsSong() const;  // away, but nobody can tell whether it is another song
     int runSong_ = 0;       // StudioDocument::shownSong() of the run
+    int runLastSong_ = 0;   // StudioDocument::lastSong() when the run started
+    bool saysOtherVersion_ = false;  // the text of the pause sends the person back to the run's version
     QString recordBranch_;  // the branch of resume_
     void tellLeftSong();
     std::string tokenNow(const std::string& baseToken) const;
@@ -383,6 +391,9 @@ private:
     bool resuming_ = false;
     std::optional<ResumeRecord> resume_;
     LoopDecisionPrompter loopPrompter_;
+    PayAgainPrompter payAgainPrompter_;
+    std::shared_ptr<mg::ai::ModelProvider> modelForRun();  // builds the connection, sends nothing
+    QStringList rolesPaidAgain();
     orch::LoopTaskResolver loopTaskResolver_;
     QString planText_;  // the plan text of the current run (startFromPlanText)
     void loadResumeRecord();

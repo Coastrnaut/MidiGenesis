@@ -46,8 +46,8 @@ Order in Run controls: the service first, the store second. A failed store never
   every paid request that is not marked as recorded. A free model may answer in memory.
 - `orch::SessionConfig::recorder`: records single requests also when the tools are off.
 
-`DurableRoleLoopConfig::onNotRecorded`: told when a dispatch or an answer could not be stored. The run's gate then refuses with
-`composer.not_recorded`.
+`DurableRoleLoopConfig::onNotRecorded(reply)`: told when a record could not be stored; `reply` is true for the reply to a request that was
+sent (`DurableLoopRun::replyNotRecorded`). The run's gate then refuses with `composer.not_recorded`, and the end of the run says which.
 
 ## Changed locks (FR-023)
 
@@ -56,6 +56,6 @@ Order in Run controls: the service first, the store second. A failed store never
 ## The last question (FR-024)
 
 - `ai::StructuredRequest::lastCheck`: a `Status`, asked on the sending thread. `ai::refusedAtLast(req)` turns an error into a refusal of kind
-  `PolicyRefused` with the same code and message. Asked by the run's gate, the shared AI connection and the budget layer, each directly before
-  it passes the request on. Never serialised or hashed.
+  `PolicyRefused` with the same code and message. Asked by the run's gate, the shared AI connection and the budget layer, each before it
+  passes the request on, and last by the `private_check` layer next to the connection. Never serialised or hashed.
 - `gui::inWindowThread(closing, f, closed)`: how such a question reads the window's song. After `closing` is set, `f` never runs.

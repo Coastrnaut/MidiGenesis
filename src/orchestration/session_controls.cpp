@@ -215,6 +215,25 @@ Result<SessionControlState> SessionControls::start(const ws::SessionId& session,
     return state(session);
 }
 
+Result<SessionControlState> SessionControls::noteRun(const ws::SessionId& session, const TaskActor& actor) {
+    if (actor.kind != TaskActorKind::User) return fail("orch.controls.not_permitted", "only the person controls the run");
+    auto st = state(session);
+    if (!st.ok()) return st.error();
+    if (song_->readOnly()) return fail("ws.service.read_only", "the project is open read-only");
+    if (st.value().status != ws::SessionStatus::Active || st.value().phase != PausePhase::Running || st.value().started) return st;
+    Json j = Json::object();
+    j["schema"] = kRunStartedSchema;
+    j["reason"] = "going";
+    j["mode"] = std::string(ws::sessionModeName(st.value().mode));
+    auto tx = song_->store().write();
+    if (!tx.ok()) return tx.error();
+    auto eid = ids_->next<ws::IdKind::Event>();
+    if (!eid.ok()) return eid.error();
+    if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kRunStartedEvent, session.str(), j.dump(), now()}); !s.ok()) return s.error();
+    if (auto s = tx.value()->commit(); !s.ok()) return s.error();
+    return state(session);
+}
+
 Result<SessionControlState> SessionControls::pause(const ws::SessionId& session, const TaskActor& actor, std::string reason) {
     if (actor.kind != TaskActorKind::User) return fail("orch.controls.not_permitted", "only the person pauses the run");
     auto st = state(session);

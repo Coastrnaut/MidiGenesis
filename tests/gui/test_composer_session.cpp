@@ -48,6 +48,8 @@ using namespace mg::gui;
 #define WAIT_IDLE(p)                                       \
     do {                                                   \
         QTRY_VERIFY_WITH_TIMEOUT(!(p).isRunning(), 60000); \
+        /* the panel hears of the end a moment later */    \
+        QTRY_VERIFY_WITH_TIMEOUT(!(p).statusText().startsWith("Running ("), 60000); \
         QCoreApplication::processEvents();                 \
     } while (0)
 

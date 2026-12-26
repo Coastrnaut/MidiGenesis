@@ -273,6 +273,8 @@ std::optional<Error> privateWords(const StructuredRequest& req) {
 StructuredResponse PrivateGateProvider::send(const StructuredRequest& req) {
     if (auto no = privateFailure(req.content)) return failedResponse(*this, std::move(*no));
     if (auto no = privateWords(req)) return failedResponse(*this, makeFailure(FailureKind::PolicyRefused, no->code, no->message));
+    if (last_)
+        if (auto no = refusedAtLast(req)) return failedResponse(*this, std::move(*no));
     return inner_.send(req);
 }
 

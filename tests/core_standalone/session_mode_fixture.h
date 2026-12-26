@@ -50,13 +50,14 @@ struct StepClock {
     }
 };
 
-inline Result<ws::SessionId> createModeSession(orch::SessionService& sessions, ws::SessionMode mode, std::string branch) {
+inline Result<ws::SessionId> createModeSession(orch::SessionService& sessions, ws::SessionMode mode, std::string branch,
+                                               const orch::TaskGraph& plan = modePlan()) {
     orch::DurableSessionConfig cfg;
     cfg.mode = mode;
     cfg.branch = std::move(branch);
     cfg.brief = "A short pop song in E minor with a driving bass line.";
     cfg.seed = 5;
-    auto v = sessions.create(cfg, modePlan(), orch::TaskActor::user());
+    auto v = sessions.create(cfg, plan, orch::TaskActor::user());
     if (!v.ok()) return v.error();
     return v.value().record.id;
 }

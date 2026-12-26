@@ -206,15 +206,10 @@ void SessionControlsBar::setPromoter(Promoter p) {
     promote_->setEnabled(promoter_ != nullptr && session_.has_value());
 }
 
-// MG-4749: the saved session is marked paused too, so that nothing goes on after a restart. A run started by the AI song flow
-// has no Start record yet; Pause needs one.
+// MG-4749: the saved session is marked paused too, so that nothing goes on after a restart.
 QString SessionControlsBar::storeRunPause(const mg::ws::SessionId& session) {
     const auto actor = mg::orch::TaskActor::user();
-    auto s = controls_.state(session);
-    if (s.ok() && s.value().control(mg::orch::SessionControl::Start).available) s = controls_.start(session, actor);
-    else if (s.ok() && s.value().status == mg::ws::SessionStatus::Active && s.value().phase == mg::orch::PausePhase::Running && !s.value().started &&
-             s.value().control(mg::orch::SessionControl::Resume).available)
-        s = controls_.resume(session, actor);  // reopened before: the run that goes on is recorded as such
+    auto s = controls_.noteRun(session, actor);
     if (s.ok()) s = controls_.pause(session, actor);
     return s.ok() ? QString() : QString::fromStdString(s.error().message);
 }

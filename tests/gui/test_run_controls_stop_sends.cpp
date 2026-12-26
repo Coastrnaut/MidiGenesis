@@ -18,6 +18,7 @@
 #include <QTimer>
 #include <QtTest>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <future>
@@ -39,11 +40,14 @@
 #include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
+#include "midigenesis/orchestration/plan_editing.h"
 #include "midigenesis/orchestration/session_controls.h"
 #include "midigenesis/orchestration/specialist_stage.h"
+#include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
 #include "midigenesis/workspace/request_journal.h"
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "session_controls_bar.h"
 #include "studio_shell.h"
@@ -151,6 +155,7 @@ struct Studio {
     std::shared_ptr<CountingMock> mock;
     bool paid = false;      // the stand-in costs money, and each role uses its own task as in the studio
     bool allRoles = false;  // the default session, whose plan the person decides
+    bool lessWork = false;  // the person switched harmony and bass off in the plan
 
     explicit Studio(const QTemporaryDir& dir) : Studio(dir.path()) {}
     // Without a song folder: a classic project window.
@@ -181,7 +186,16 @@ struct Studio {
     std::optional<ws::SessionId> newSession() {
         if (w->document()->comp().tracks.empty() && !w->document()->setComposition(mgtest::modeSong(), "seed")) return std::nullopt;
         orch::SessionService sessions(store().store());
-        auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main");
+        auto graph = mgtest::modePlan();
+        if (lessWork) {
+            auto draft = orch::defaultPlanDraft();
+            std::erase(draft.sectionKinds, orch::TaskKind::Rhythm);
+            std::erase(draft.sectionKinds, orch::TaskKind::Bass);
+            auto less = orch::planGraphFor(draft);
+            if (!less.ok()) return std::nullopt;
+            graph = std::move(less).take();
+        }
+        auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main", graph);
         if (!sid.ok()) return std::nullopt;
         orch::GuidedMode guided(store(), sessions);
         if (!guided.decidePlan(sid.value(), orch::DecisionChoice::Approve, orch::TaskActor::user(), "ok").ok()) return std::nullopt;
@@ -325,6 +339,11 @@ private slots:
     void noPlanRepairAfterCancel();
     void everyPaidAnswerHasAPlace_data();
     void everyPaidAnswerHasAPlace();
+    void switchedOffWorkHasAPlace();
+    void planStaysApproved_data();
+    void planStaysApproved();
+    void olderRunAsksBeforeItPaysAgain();
+    void lastCheckNextToTheConnection();
     void noPlaceNoPaidRequest_data();
     void noPlaceNoPaidRequest();
     void lockAfterTheRunStarted();
@@ -332,9 +351,11 @@ private slots:
     void lastCheckAfterTheTurn();
     void planWaitsOnAnotherBranch();
     void rejectThePlanAfterALock();
+    void answerNotRecorded_data();
     void answerNotRecorded();
     void versionFromBeforeTheRestart_data();
     void versionFromBeforeTheRestart();
+    void songOpenedOverAnOlderVersion();
 };
 
 void TestRunControlsStopSends::cancelInTheFirstRequest_data() {
@@ -1081,6 +1102,178 @@ void TestRunControlsStopSends::noPlanRepairAfterCancel() {
     QVERIFY2(flow->statusText().contains(QStringLiteral("it was not asked for again")), qPrintable(flow->statusText()));
 }
 
+// Bass and rhythm are switched off in the plan, so the roles that do this work have no task of their own. They still ask the
+// paid model: each answer has a place, also after a restart, and none is paid twice.
+void TestRunControlsStopSends::switchedOffWorkHasAPlace() {
+    const std::vector<std::string> without{"bass_specialist", "rhythm_specialist"};
+    int whole = 0;
+    {
+        QTemporaryDir d;
+        Studio s(d);
+        s.paid = s.lessWork = true;
+        const auto sid = s.newSession();
+        QVERIFY(sid);
+        for (const auto& role : without) QVERIFY2(!orch::sessionRoleTask(*sid)(s.store().store(), role), role.c_str());
+        QVERIFY2(startMixedRun(s, std::make_shared<CountingMock>(), *sid), qPrintable(s.run()->statusText()));
+        ENDS(s);
+        whole = s.mock->requests.load();
+        QVERIFY(whole > 4);
+        QCOMPARE(s.recorded(*sid), whole);
+        for (const auto& role : without) {
+            const auto task = orch::sessionRoleTask(*sid)(s.store().store(), role);
+            QVERIFY2(task, role.c_str());
+            auto r = std::move(s.store().store().read()).take();
+            const auto events = r->eventsFor(task->str()).value();
+            QVERIFY2(std::any_of(events.begin(), events.end(), [](const auto& e) { return e.kind == "toolloop.turn_answered"; }), role.c_str());
+        }
+    }
+    QTemporaryDir d;
+    std::optional<ws::SessionId> sid;
+    {
+        Studio s(d);
+        s.paid = s.lessWork = true;
+        pauseAfterTheFourthAnswer(s, d.filePath("paused.txt"));
+        if (QTest::currentTestFailed()) return;
+        sid = s.run()->runSession();
+        QVERIFY(sid);
+    }
+    Studio s(d);
+    s.paid = true;
+    s.useMixedRoles();
+    QCOMPARE(s.recorded(*sid), 4);
+    SessionControlsBar* bar = s.controls();
+    QVERIFY(bar);
+    bar->setResumeChooser([](ResumeChoiceDialog&) { return true; });
+    button(bar, "sessionResume")->click();
+    s.mock = std::make_shared<CountingMock>();
+    s.mock->paid = true;
+    QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
+    ENDS(s);
+    QCOMPARE(4 + s.mock->requests.load(), whole);
+    QCOMPARE(s.recorded(*sid), whole);
+}
+
+void TestRunControlsStopSends::planStaysApproved_data() {
+    QTest::addColumn<bool>("session");
+    QTest::newRow("AI song") << true;
+    QTest::newRow("Session tab") << false;
+}
+
+// The places for the answers are no part of the plan: it stays approved, and the pause is stored and still there after a restart.
+void TestRunControlsStopSends::planStaysApproved() {
+    QFETCH(bool, session);
+    QTemporaryDir d;
+    std::optional<ws::SessionId> sid;
+    const auto approved = [&sid](Studio& s) {
+        orch::SessionService sessions(s.store().store());
+        return orch::GuidedMode(s.store(), sessions).status(*sid).value().planChoice == orch::DecisionChoice::Approve;
+    };
+    {
+        Studio s(d);
+        s.paid = true;
+        const auto song = s.newSession();
+        QVERIFY(song && s.start(std::make_shared<CountingMock>(1), session ? song : std::nullopt) && s.holding());
+        sid = s.run()->runSession();
+        QVERIFY(sid);
+        QCOMPARE(approved(s), session);
+        SessionControlsBar* bar = s.controls();
+        QVERIFY(bar);
+        button(bar, "sessionPause")->click();
+        SAYS_NOT(bar, "could not be saved");
+        s.mock->released = true;
+        QTRY_VERIFY_WITH_TIMEOUT(bar->statusText().contains(QStringLiteral("Paused: nothing more is sent")), 30000);
+        QVERIFY(s.stored(*sid) == ws::SessionStatus::Paused);
+        QCOMPARE(s.mock->requests.load(), 1);
+    }
+    Studio s(d);
+    QVERIFY(s.stored(*sid) == ws::SessionStatus::Paused);
+    QCOMPARE(approved(s), session);
+}
+
+// The record of a run by an older version doesn't name the music without its locks, and that version kept some answers only in
+// memory. Nothing is paid again before the person says so.
+void TestRunControlsStopSends::olderRunAsksBeforeItPaysAgain() {
+    QTemporaryDir d;
+    {
+        Studio s(d);
+        s.paid = true;
+        pauseAfterTheFourthAnswer(s, d.filePath("paused.txt"));
+        if (QTest::currentTestFailed()) return;
+    }
+    const auto key = QStringLiteral("composer.resume");
+    {
+        Studio s(d);
+        const auto text = s.w->document()->draft(key);
+        QVERIFY(text);
+        auto record = Json::parse(text->toStdString()).value();
+        record["base_music"] = Json("");
+        QVERIFY(s.w->document()->saveDraft(key, QString::fromStdString(record.dump()), true).ok());
+    }
+    Studio s(d);
+    s.useMixedRoles();
+    s.mock = std::make_shared<CountingMock>();
+    s.mock->paid = true;
+    QStringList named;
+    bool answer = false;
+    s.run()->setPayAgainPrompter([&](const QStringList& roles) {
+        named = roles;
+        return answer;
+    });
+    QVERIFY(!s.run()->resumeRun(s.mock));
+    QVERIFY(!named.isEmpty());
+    QVERIFY2(s.run()->statusText().contains(named.first()) && s.run()->statusText().endsWith(QStringLiteral("Nothing was sent.")),
+             qPrintable(s.run()->statusText()));
+    QTest::qWait(300);
+    QCOMPARE(s.mock->requests.load(), 0);
+    answer = true;
+    QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
+    ENDS(s);
+    QVERIFY(s.mock->requests.load() > 0);
+}
+
+// The last question comes after everything that can still ask or change the key: here a lock is set in a step next to the
+// connection, inside consent, accounts and keys.
+void TestRunControlsStopSends::lastCheckNextToTheConnection() {
+    auto counter = std::make_shared<CountingMock>();
+    struct Forward final : ai::ModelProvider {
+        explicit Forward(ai::ModelProvider& p, std::function<void()> f = {}) : to(p), before(std::move(f)) {}
+        ai::ModelProvider& to;
+        std::function<void()> before;
+        std::string name() const override { return to.name(); }
+        bool isMock() const override { return to.isMock(); }
+        ai::ProviderCapabilities capabilities() const override { return to.capabilities(); }
+        ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+            if (before) before();
+            return to.send(r);
+        }
+    };
+    bool locked = false;
+    qt::ProviderFactory factory;
+    factory.setAdapterBuilder([&](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<Forward>(*counter); });
+    qt::ProviderChainOptions o;
+    qt::LlmEndpointConfig local;
+    local.baseUrl = "http://127.0.0.1:9/v1";
+    local.model = "mock-model";
+    local.maxTokens = 64;
+    o.local = local;
+    o.innerGuard = [&](ai::ModelProvider& inner) -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<Forward>(inner, [&] { locked = true; }); };
+    auto chain = factory.build(std::move(o));
+    QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
+    ai::StructuredRequest r;
+    r.model = "mock-model";
+    r.turns = {{"user", "hello", {}, {}}};
+    r.maxTokens = 16;
+    r.content = ai::SongContent::noSong();
+    r.lastCheck = [&] { return locked ? Status::fail("x.locked", "LEAD is locked") : okStatus(); };
+    const auto refused = chain.value()->send(r);
+    QCOMPARE(QString::fromStdString(refused.failure.code), QStringLiteral("x.locked"));
+    QVERIFY(ai::failedBeforeSending(refused.failure));
+    QCOMPARE(counter->requests.load(), 0);
+    r.lastCheck = {};
+    QVERIFY(chain.value()->send(r).ok);
+    QCOMPARE(counter->requests.load(), 1);
+}
+
 void TestRunControlsStopSends::everyPaidAnswerHasAPlace_data() {
     QTest::addColumn<bool>("session");
     QTest::addColumn<bool>("tools");
@@ -1214,49 +1407,75 @@ void TestRunControlsStopSends::rejectThePlanAfterALock() {
     QVERIFY(s.mock->requests.load() > before + 1);
 }
 
-// The song takes no record of the first answer: it stays in the window, and nothing more is sent.
+// The song takes no record of an answer, or of a request before it leaves: nothing more is sent, and the text says which it was.
+void TestRunControlsStopSends::answerNotRecorded_data() {
+    QTest::addColumn<QString>("kind");
+    QTest::addColumn<bool>("last");
+    QTest::newRow("the first answer") << "toolloop.turn_answered" << false;
+    QTest::newRow("the last answer") << "toolloop.turn_answered" << true;  // no role comes after it
+    QTest::newRow("the second request") << "toolloop.turn_dispatched" << false;
+}
 void TestRunControlsStopSends::answerNotRecorded() {
+    QFETCH(QString, kind);
+    QFETCH(bool, last);
     QTemporaryDir d;
     Studio s(d);
     const auto sid = s.newSession();
-    QVERIFY(sid && s.start(std::make_shared<CountingMock>(1), sid, true) && s.holding());
+    QVERIFY(sid);
+    int holdAt = 1;
+    if (last) {
+        QVERIFY(s.start(std::make_shared<CountingMock>(), sid, true));
+        ENDS(s);
+        holdAt = s.mock->requests.load();
+        QVERIFY(holdAt > 1);
+    }
+    QVERIFY(s.start(std::make_shared<CountingMock>(holdAt), sid, true) && s.holding());
     {
         OtherProgram other(s.song);
-        QVERIFY(other.run(QStringLiteral("CREATE TRIGGER mg4749 BEFORE INSERT ON events WHEN NEW.kind = 'toolloop.turn_answered' "
-                                         "BEGIN SELECT RAISE(ABORT, 'full'); END")));
+        QVERIFY(other.run(QStringLiteral("CREATE TRIGGER mg4749 BEFORE INSERT ON events WHEN NEW.kind = '%1' "
+                                         "BEGIN SELECT RAISE(ABORT, 'full'); END").arg(kind)));
     }
     s.mock->released = true;
     ENDS(s);
-    QCOMPARE(s.mock->requests.load(), 1);
-    QVERIFY2(s.run()->statusText().contains(QStringLiteral("An answer could not be stored in the song, so nothing more was sent.")),
-             qPrintable(s.run()->statusText()));
+    QCOMPARE(s.mock->requests.load(), holdAt);
+    const bool answer = kind == "toolloop.turn_answered";
+    QCOMPARE(s.run()->statusText().count(QStringLiteral("An answer could not be stored in the song, so nothing more was sent.")), answer ? 1 : 0);
+    QCOMPARE(s.run()->statusText().count(QStringLiteral("The song could not record a step of the run, so nothing more was sent.")), answer ? 0 : 1);
 }
 
 void TestRunControlsStopSends::versionFromBeforeTheRestart_data() {
-    QTest::addColumn<bool>("restore");
-    QTest::newRow("Undo") << false;
-    QTest::newRow("Restore version") << true;
+    QTest::addColumn<QString>("way");
+    for (const char* way : {"Undo", "Restore version", "another branch looked at first", "an older version of the same song"}) QTest::newRow(way) << QString(way);
 }
-
-// Two songs in one folder. After a restart the studio can't tell whether the older version is another song, so the run waits.
 void TestRunControlsStopSends::versionFromBeforeTheRestart() {
-    QFETCH(bool, restore);
+    QFETCH(QString, way);
+    const bool restore = way == "Restore version", branch = way.startsWith("another branch");
     QTemporaryDir d;
     Studio s(d);
     QVERIFY(s.newSession());
+    if (branch) QVERIFY(s.store().createBranch("other", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
     const Composition first = s.w->document()->comp();
     Composition second = first;
-    second.title = "Another song";
     second.tracks[0].notes[0].pitch += 2;
-    QVERIFY(s.w->document()->loadSong(second, "Open project").ok());
+    if (way.startsWith("an older")) {
+        QVERIFY(s.w->document()->setComposition(second, "an edit") && s.w->document()->flushAutosave());
+    } else {
+        second.title = "Another song";
+        QVERIFY(s.w->document()->loadSong(second, "Open project").ok());
+    }
     s.close();
     s.open();
     auto* doc = s.w->document();
+    if (branch) {  // its head is the song of before
+        QVERIFY(doc->switchBranch("other"));
+        QCOMPARE(doc->comp().title, first.title);
+        QVERIFY(doc->switchBranch("main"));
+    }
     const auto sid = s.newSession();
     QVERIFY(sid && s.start(std::make_shared<CountingMock>(1), sid) && s.holding());
     if (restore) QVERIFY(doc->restoreVersion(doc->historyEntries(0).at(1).revision));
     else doc->undo();
-    QCOMPARE(QString::fromStdString(doc->comp().title), QString::fromStdString(first.title));
+    QCOMPARE(doc->comp().tracks[0].notes[0].pitch, first.tracks[0].notes[0].pitch);
     s.mock->released = true;
     QTRY_VERIFY_WITH_TIMEOUT(!s.run()->requestInFlight(), 30000);
     QTest::qWait(1500);
@@ -1264,11 +1483,40 @@ void TestRunControlsStopSends::versionFromBeforeTheRestart() {
     QVERIFY(s.run()->isPaused());
     QVERIFY2(s.run()->statusText().contains(QStringLiteral("The version shown now may be of another song.")), qPrintable(s.run()->statusText()));
     QVERIFY(!s.run()->resumePaused());
+    QVERIFY2(s.run()->statusText().contains(QStringLiteral("Go back to that version with Undo, Redo or the history to go on")), qPrintable(s.run()->statusText()));
     if (restore) doc->undo();
     else doc->redo();
+    QVERIFY2(s.run()->statusText().startsWith(QStringLiteral("Paused:")) && !s.run()->statusText().contains(QStringLiteral("may be of another song")),
+             qPrintable(s.run()->statusText()));
     QVERIFY2(s.run()->resumePaused(), qPrintable(s.run()->statusText()));
     ENDS(s);
     QVERIFY(s.mock->requests.load() > 1);
+}
+
+// The run began on a version that may be of another song. A song that is opened after that is another one for sure.
+void TestRunControlsStopSends::songOpenedOverAnOlderVersion() {
+    QTemporaryDir d;
+    Studio s(d);
+    QVERIFY(s.newSession());
+    Composition other = s.w->document()->comp();
+    other.title = "Another song";
+    other.tracks[0].notes[0].pitch += 2;
+    QVERIFY(s.w->document()->loadSong(other, "Open project").ok());
+    s.close();
+    s.open();
+    auto* doc = s.w->document();
+    doc->undo();
+    QVERIFY(!doc->sureOfSong(doc->shownSong()));
+    const auto sid = s.newSession();
+    QVERIFY(sid && s.start(std::make_shared<CountingMock>(1), sid) && s.holding());
+    other.title = "A third song";
+    other.tracks[0].notes[0].pitch += 2;
+    QVERIFY(doc->loadSong(other, "Open project").ok());
+    QVERIFY2(s.run()->statusText().contains(QStringLiteral("Another song or branch is open now, so the run was stopped.")), qPrintable(s.run()->statusText()));
+    s.mock->released = true;
+    ENDS(s);
+    QCOMPARE(s.mock->requests.load(), 1);
+    QCOMPARE(s.mock->cancels.load(), 1);
 }
 
 // The Resume button names the lock and the way out. The answers stay, and with the locks as before the run goes on.
