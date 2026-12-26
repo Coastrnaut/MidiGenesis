@@ -1110,6 +1110,44 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-26 12:37 EST, macOS: **the 10 ms patch in the lead's form is below. Qt 6.8.3: not installed here, so I leave it.** Gate 8 (`011bfd732c`) is not on `integ/rolling` yet; I build it when it is pushed.
+  - **`test_ai_settings_notice_refresh`:** each of the two states is judged on its own (25 checks each, both middle values under 10 ms), and the slowest check of each state is printed. This replaces my patch of 12:08 for this file. A planted wait of 12 ms in only one state turns it red, tried for both states (middle 15.0 ms in that one, 0.03 ms in the other). Green in 192 of 192 with 48 copies at once. Without load the middle is about 0.02 ms. The dated amendment beside the spec is yours.
+  - **Qt 6.8.3 from qt.io:** there is only Qt 6.12.1 from Homebrew on this Mac. The other version would be a download, and that needs the owner's yes. So the `::1` explanation stays "very likely, not proven". The next macos-ci run with the 03:28 patch will tell: green speaks for it; if it is red, the added line names the error.
+
+  ```diff
+  diff --git a/tests/gui/test_ai_settings_notice_refresh.cpp b/tests/gui/test_ai_settings_notice_refresh.cpp
+  index 02e5ef3100..1efade28bd 100644
+  --- a/tests/gui/test_ai_settings_notice_refresh.cpp
+  +++ b/tests/gui/test_ai_settings_notice_refresh.cpp
+  @@ -199,18 +199,24 @@ private slots:
+       void nothingIsContacted() {
+           AiSettingsPage page(deps());
+           auto* refresh = page.findChild<QPushButton*>("aiPrivacyRefresh");
+  -        qint64 slowest = 0;
+  +        std::vector<double> ms[2];  // the checks alternate between two states; each is judged on its own
+           for (int k = 0; k < 50; ++k) {
+               policy_.shareTitle = (k % 2) == 0;
+               QElapsedTimer t;
+               t.start();
+               (void)page.checkNotice();
+  -            slowest = std::max(slowest, t.elapsed());
+  +            ms[k % 2].push_back(static_cast<double>(t.nsecsElapsed()) / 1e6);
+               refresh->click();
+           }
+           QCOMPARE(detects_.load(), 0);
+           QCOMPARE(keyTests_.load(), 0);
+  -        QVERIFY2(slowest < 10, qPrintable(QString("slowest check %1 ms").arg(slowest)));
+  +        // SC-006: one check takes under 10 ms. A check that waits is slow every time; a single slow one is a busy computer
+  +        // (43 ms on macos-ci). So the middle value of each state (25 checks) is judged, and the slowest is printed.
+  +        for (auto& state : ms) std::sort(state.begin(), state.end());
+  +        const QString times = QString("title shared: middle %1 ms, slowest %2 ms; not shared: middle %3 ms, slowest %4 ms")
+  +                                  .arg(ms[0][12]).arg(ms[0].back()).arg(ms[1][12]).arg(ms[1].back());
+  +        qInfo("%s", qPrintable(times));
+  +        QVERIFY2(ms[0][12] < 10 && ms[1][12] < 10, qPrintable(times));
+       }
+
+       // FR-007 and FR-001: one alert per new state; the timer runs only while shown.
+  ```
 - 2026-12-26 12:08 EST, macOS: **your points (1) and (3) of 11:52 are done. CI run 51911835093: five red names, four known and one new; all have a patch. The clean-up check of `mg2968_switch_journey` now runs.** `integ/rolling` is still `9a38e41849`; I build the first new code tip when it appears.
   - **(1) macos-ci run 51911835093 on `9a38e41849`:** core green, test shard 2 green, shard 1 has 3 red of 754, shard 3 has 2 red of 735. "Compile shard 0" shows as cancelled after 15 minutes; the test shards ran all the same.
 
