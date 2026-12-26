@@ -5,6 +5,7 @@
 
 #include <QAbstractButton>
 #include <QApplication>
+#include <QDateTime>
 #include <QDockWidget>
 #include <QDir>
 #include <QFile>
@@ -213,7 +214,7 @@ struct Stage {
 // Answers the next close question: a button whose text holds `button`, or a key. What the question said is kept.
 struct Answer {
     QTimer timer;
-    QString text, info;
+    QString title, text, info;
     QStringList buttons;
     int asked = 0;
     Answer(const QString& button, int key = 0) {
@@ -223,6 +224,7 @@ struct Answer {
             if (!box || !box->objectName().startsWith(QLatin1String("factoryBatch")) || !box->isVisible()) return;
             timer.stop();
             ++asked;
+            title = box->windowTitle();
             text = box->text();
             info = box->informativeText();
             for (auto* b : box->buttons()) buttons << b->text().remove(QLatin1Char('&'));
@@ -267,6 +269,10 @@ private slots:
     void newRequestShowsTheHiddenBatch();
     void loginEndIsNotLost();
     void refusedReleaseIsNotLost();
+    void startBoxCountsSongsWithoutResult();
+    void pilotThatEndedNamesResumeFirst();
+    void stoppedBatchGivesWayQuietly();
+    void batchMadeElsewhereIsSaid();
     void calledOffSessionEndAsksAgain();
     void continueKeepsTheStudioOpen();
     void stopCanBeTriedAgain();
@@ -287,7 +293,7 @@ void TestMg4850CloseBatch::closeAsksAndStops() {
     QCOMPARE(a.asked, 1);
     QCOMPARE(a.text, QStringLiteral("3 songs of this batch are not made yet. They will go on being sent to Claude Code."));
     QCOMPARE(a.info, QStringLiteral("8 songs have already started; they finish first and can still cost. A stopped batch can go on with Resume, but only until "
-                                   "the studio closes."));
+                                   "the studio closes. Songs that Claude Code hasn't begun may be held; Resume doesn't send those again."));
     QVERIFY2(a.buttons.contains(kStop) && a.buttons.contains(kKeep) && a.buttons.contains(QStringLiteral("Back")), qPrintable(a.buttons.join('|')));
     QVERIFY(s.v && !s.v->isVisible());
     QVERIFY(s.show->isVisible());
@@ -489,7 +495,7 @@ void TestMg4850CloseBatch::nextStartNamesThePausedBatch() {
             Answer a(answer);
             notice->click();
             QCOMPARE(a.asked, 1);
-            QVERIFY2(a.info.contains(pilotOnly ? QStringLiteral("Songs not sent yet: 11 of 15.") : QStringLiteral("Songs not sent yet: 3 of 15.")), qPrintable(a.info));
+            QVERIFY2(a.info.contains(pilotOnly ? QStringLiteral("Songs never tried: 11 of 15.") : QStringLiteral("Songs never tried: 3 of 15.")), qPrintable(a.info));
             QVERIFY2(a.info.contains(folder), qPrintable(a.info));
             QCOMPARE(next.valve->started.load(), 0);
         }
@@ -535,7 +541,7 @@ void TestMg4850CloseBatch::nextStartNamesTheRunPageBatch() {
     Answer a(QStringLiteral("Back"));
     notice->click();
     QCOMPARE(a.asked, 1);
-    QVERIFY2(a.info.contains(QStringLiteral("Songs not sent yet: 2 of 3.")) && a.info.contains(QStringLiteral("press Continue and then Start on the Run page")), qPrintable(a.info));
+    QVERIFY2(a.info.contains(QStringLiteral("Songs never tried: 2 of 3.")) && a.info.contains(QStringLiteral("press Continue and then Start on the Run page")), qPrintable(a.info));
     QTest::qWait(500);
     QCOMPARE(attempts(run), 1);
 }
@@ -715,7 +721,8 @@ void TestMg4850CloseBatch::loginEndIsNotLost() {
     Answer a(QString(), Qt::Key_Escape);
     QVERIFY(!s.w->close());
     QCOMPARE(a.asked, 1);
-    QCOMPARE(a.text, QStringLiteral("3 songs of this batch are not made yet. They aren't sent until you press Resume."));
+    QCOMPARE(a.text, QStringLiteral("3 songs of this batch were never tried. They aren't sent until you press Resume. 8 other songs ended without a song; Resume "
+                                   "doesn't send them again."));
     QCOMPARE(s.valve->started.load(), 12);
     s.v->pauseButton()->click();
     QVERIFY(s.v->waitIdle(60000));
@@ -741,7 +748,7 @@ void TestMg4850CloseBatch::refusedReleaseIsNotLost() {
             Answer a(QString(), Qt::Key_Escape);
             QVERIFY(!s.w->close());
             QCOMPARE(a.asked, 1);
-            QCOMPARE(a.text, QStringLiteral("11 songs of this batch are not made yet. They aren't sent until you press Resume."));
+            QCOMPARE(a.text, QStringLiteral("11 songs of this batch were never tried. They aren't sent until you press Resume."));
         }
         if (letGo) {
             s.v->stopButton()->click();
@@ -760,6 +767,95 @@ void TestMg4850CloseBatch::refusedReleaseIsNotLost() {
         QVERIFY2(!s.w->statusBar()->currentMessage().contains(QStringLiteral("kept")), qPrintable(s.w->statusBar()->currentMessage()));
         QTRY_VERIFY_WITH_TIMEOUT(!s.v && !s.show->isVisible(), 5000);
     }
+}
+
+// The login ended, then Windows ended the session: the box at the next start names the songs that ended without a song too.
+void TestMg4850CloseBatch::startBoxCountsSongsWithoutResult() {
+    QTemporaryDir d;
+    {
+        Stage s({}, d.path());
+        s.begin();
+        if (QTest::currentTestFailed()) return;
+        s.valve->loginEnds = true;
+        s.finish();
+        int notUsed = 0;
+        emit qApp->commitDataRequest(reinterpret_cast<QSessionManager&>(notUsed));
+        s.w.reset();
+    }
+    Stage next({}, d.path());
+    QToolButton* notice = noticeButton(next);
+    QVERIFY(notice && notice->isVisible());
+    Answer a(QStringLiteral("Back"));
+    notice->click();
+    QCOMPARE(a.asked, 1);
+#ifndef Q_OS_MACOS  // a message box has no title there
+    QCOMPARE(a.title, QStringLiteral("A batch of songs isn't finished"));
+#endif
+    QVERIFY2(a.info.contains(QStringLiteral("Songs never tried: 3 of 15. Songs that ended without a song: 8.")), qPrintable(a.info));
+    QCOMPARE(next.valve->started.load(), 0);
+}
+
+// The login ended during the pilot: Release is off, so the question names Resume first, and that way works without a send.
+void TestMg4850CloseBatch::pilotThatEndedNamesResumeFirst() {
+    Stage s;
+    SimpleComposePage* page = s.w->studioShell()->composePage();
+    page->promptEdit()->setPlainText(QStringLiteral("make 15 funk songs"));
+    QVERIFY(page->create());
+    s.v = s.w->studioShell()->factoryAskView();
+    s.valve->set(false);
+    s.valve->loginEnds = true;
+    QVERIFY(s.v && s.v->approve());
+    QTRY_COMPARE_WITH_TIMEOUT(s.valve->started.load(), 4, 15000);
+    s.finish();
+    s.valve->loginEnds = false;
+    QCOMPARE(s.v->runState(), QStringLiteral("stopped"));
+    Answer a(QString(), Qt::Key_Escape);
+    QVERIFY(!s.w->close());
+    QCOMPARE(a.asked, 1);
+    QCOMPARE(a.text, QStringLiteral("11 more songs wait for your Release. Press Resume first, then Release. 4 other songs ended without a song; Resume "
+                                   "doesn't send them again."));
+    s.v->pauseButton()->click();
+    QVERIFY(s.v->waitIdle(60000));
+    QVERIFY2(s.v->runState() == "waiting_for_release", qPrintable(s.v->statusText()));
+    QCOMPARE(s.valve->started.load(), 4);
+}
+
+// After Stop a new request takes the place of the batch. Nothing in the status bar still says that "Show the batch" brings it back.
+void TestMg4850CloseBatch::stoppedBatchGivesWayQuietly() {
+    for (const bool hidden : {false, true}) {
+        Stage s;
+        s.beginPilot();
+        if (QTest::currentTestFailed()) return;
+        QVERIFY(s.v->stop());
+        const QString kept = QStringLiteral("Show the batch brings it back");
+        if (hidden) {
+            s.v->close();
+            QVERIFY2(s.w->statusBar()->currentMessage().contains(kept), qPrintable(s.w->statusBar()->currentMessage()));
+        }
+        const QPointer<FactoryAskView> old = s.v;
+        QVERIFY(s.w->studioShell()->composePage()->create());
+        QVERIFY(s.w->studioShell()->factoryAskView() != old.data());
+        QVERIFY2(!s.w->statusBar()->currentMessage().contains(kept), qPrintable(s.w->statusBar()->currentMessage()));
+        QVERIFY(!s.show->isVisible() && !s.stop->isVisible());
+    }
+}
+
+// The login ended, and another program goes on with the folder: the question doesn't say that nothing is sent.
+void TestMg4850CloseBatch::batchMadeElsewhereIsSaid() {
+    Stage s;
+    s.begin();
+    if (QTest::currentTestFailed()) return;
+    s.valve->loginEnds = true;
+    s.finish();
+    const fs::path lock = pathFromUtf8(s.v->runDir().toStdString()) / "runner.lock";
+    QVERIFY(!fs::exists(lock));
+    put(lock, R"({"pid":1,"start_time":"x","host":"another-computer.test","owner":"other","epoch":9,"heartbeat_at":)" +
+                  std::to_string(QDateTime::currentSecsSinceEpoch()) + "}");
+    Answer a(QString(), Qt::Key_Escape);
+    QVERIFY(!s.w->close());
+    QCOMPARE(a.asked, 1);
+    QCOMPARE(a.text, QStringLiteral("The Run page or another program is making this batch. It may go on sending songs to Claude Code."));
+    fs::remove(lock);
 }
 
 // The person calls the log-off off. The window says who paused the batch, and closing the studio asks again at once.

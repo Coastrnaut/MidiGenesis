@@ -308,6 +308,7 @@ BatchLeft FactoryAskView::left() const {
     BatchLeft l = batchLeft(run_, hold_.control()->going);
     l.held = hold_.pauseAsked();
     l.idle = !running();
+    l.resumeFirst = l.held || (l.idle && state_ != QLatin1String("waiting_for_release"));
     return l;
 }
 

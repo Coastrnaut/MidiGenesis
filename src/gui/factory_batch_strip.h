@@ -45,6 +45,8 @@ private:
     Batch batch_;
     QToolButton* show_ = nullptr;
     QToolButton* stop_ = nullptr;
+    void say(const QString& text);
+    QString said_;  // the last words about "Show the batch"; they go with the batch
     bool shownBefore_ = true;  // the window was visible at the last look
 };
 

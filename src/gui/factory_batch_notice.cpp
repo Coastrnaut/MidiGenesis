@@ -8,16 +8,11 @@
 #include <QStatusBar>
 #include <QToolButton>
 
-#include <algorithm>
-
 #include "factory_batch_close.h"
-#include "midigenesis/ai/factory.h"
 #include "midigenesis/core/fs.h"
 #include "status_bar_fit.h"
 
 namespace mg::gui {
-
-namespace fac = mg::ai::factory;
 
 namespace {
 QString keyOf(bool runPage) { return runPage ? QStringLiteral("factory/heldRunPageBatches") : QStringLiteral("factory/heldBatches"); }
@@ -40,17 +35,16 @@ FactoryBatchNotice::FactoryBatchNotice(QMainWindow* window, Settings settings) :
         for (const QString& folder : all) {
             const auto run = pathFromUtf8(folder.toStdString());
             const BatchLeft left = batchLeft(run, 0);
-            int uncertain = 0;
-            if (const auto cells = fac::cellStates(run); cells.ok())
-                uncertain = static_cast<int>(std::count_if(cells.value().begin(), cells.value().end(), [](const auto& c) { return c.state == "uncertain"; }));
             const int unsent = left.waiting + left.later;
-            if (left.known && unsent == 0 && uncertain == 0) continue;  // finished since then
+            if (left.known && unsent == 0 && left.uncertain == 0 && !left.elsewhere) continue;  // finished since then
             kept << folder;
             QStringList text;
             if (!left.known) text << tr("What is left of this batch can't be read (%1).").arg(left.code);
-            else text << tr("Songs not sent yet: %1 of %2.").arg(unsent).arg(left.total);
-            if (uncertain > 0) text << tr("Songs that had started and have no certain outcome: %1. They may have cost; they are not sent again by themselves.").arg(uncertain);
-            text << (runPage ? tr("To go on, choose its folder in the Song factory, then press Continue and then Start on the Run page.")
+            else text << tr("Songs never tried: %1 of %2.").arg(unsent).arg(left.total) +
+                             (left.without > 0 ? QLatin1Char(' ') + tr("Songs that ended without a song: %1.").arg(left.without) : QString());
+            if (left.uncertain > 0) text << tr("Songs that had started and have no certain outcome: %1. They may have cost; they are not sent again by themselves.").arg(left.uncertain);
+            if (left.elsewhere) text << elsewhereText();
+            else text << (runPage ? tr("To go on, choose its folder in the Song factory, then press Continue and then Start on the Run page.")
                              : tr("The batch window can't go on with this batch. The songs made so far stay in its folder."));
             text << tr("Folder: %1").arg(QDir::toNativeSeparators(folder));
             texts_ << text.join(QLatin1Char('\n'));
@@ -63,14 +57,14 @@ FactoryBatchNotice::FactoryBatchNotice(QMainWindow* window, Settings settings) :
     button_ = new QToolButton(window_->statusBar());
     button_->setObjectName(QStringLiteral("heldBatchNoticeButton"));
     button_->setFocusPolicy(Qt::StrongFocus);
-    button_->setAccessibleName(tr("Show what is left of a paused batch of songs"));
+    button_->setAccessibleName(tr("Show what is left of a batch of songs that isn't finished"));
     window_->statusBar()->addPermanentWidget(button_);
     setStatusBarTexts(button_, tr("A batch of songs isn't finished"), tr("Batch not finished"));
     connect(button_, &QToolButton::clicked, this, &FactoryBatchNotice::open);
 }
 
 void FactoryBatchNotice::open() {
-    QMessageBox box(QMessageBox::Information, tr("A batch of songs was paused"),
+    QMessageBox box(QMessageBox::Information, tr("A batch of songs isn't finished"),
                     tr("Windows ended the session before a batch of songs was finished. The studio sends none of these songs by itself."), QMessageBox::NoButton, window_);
     box.setObjectName(QStringLiteral("factoryBatchNoticeBox"));
     box.setInformativeText(texts_.join(QStringLiteral("\n\n")));

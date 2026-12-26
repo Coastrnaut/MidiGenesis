@@ -7,6 +7,7 @@
 #include <QStringList>
 
 #include <algorithm>
+#include <ctime>
 
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/core/json.h"
@@ -19,25 +20,42 @@ namespace fac = mg::ai::factory;
 namespace {
 QString words(const char* text) { return QCoreApplication::translate("mg::gui::FactoryBatchClose", text); }
 
+// The songs that no Resume sends again.
+QString othersText(const BatchLeft& l, const QString& button) {
+    QStringList out;
+    if (l.without == 1) out << words("1 other song ended without a song; %1 doesn't send it again.").arg(button);
+    if (l.without > 1) out << words("%1 other songs ended without a song; %2 doesn't send them again.").arg(l.without).arg(button);
+    if (l.uncertain == 1) out << words("1 other song has no certain outcome; %1 doesn't send it again.").arg(button);
+    if (l.uncertain > 1) out << words("%1 other songs have no certain outcome; %2 doesn't send them again.").arg(l.uncertain).arg(button);
+    return out.join(QLatin1Char(' '));
+}
+
 QString leftText(const BatchLeft& l) {
     const QString button = l.startsLater ? words("Continue") : words("Resume");  // the Run page and the batch window name it differently
+    if (l.idle && l.elsewhere) return elsewhereText();
     if (!l.known && l.held)
         return words("How many songs of this batch are not made yet can't be read (%1). Pause was asked, so none is sent until you press %2.").arg(l.code, button);
     if (!l.known && l.idle)
         return words("How many songs of this batch are not made yet can't be read (%1). None is sent until you press %2.").arg(l.code, button);
     if (!l.known)
         return words("How many songs of this batch are not made yet can't be read (%1). They may go on being sent to Claude Code.").arg(l.code);
-    const QString later = l.later == 0   ? QString()
-                          : l.later == 1 ? words("1 more song waits for your Release.")
-                                         : words("%1 more songs wait for your Release.").arg(l.later);
+    QString later = l.later == 0   ? QString()
+                    : l.later == 1 ? words("1 more song waits for your Release.")
+                                   : words("%1 more songs wait for your Release.").arg(l.later);
+    if (!later.isEmpty() && l.resumeFirst) later += QLatin1Char(' ') + words("Press %1 first, then Release.").arg(button);
+    if (l.idle) {
+        QStringList text;
+        if (l.waiting == 1) text << words("1 song of this batch was never tried. It isn't sent until you press %1.").arg(button);
+        if (l.waiting > 1) text << words("%1 songs of this batch were never tried. They aren't sent until you press %2.").arg(l.waiting).arg(button);
+        text << later << othersText(l, button);
+        text.removeAll(QString());
+        return text.join(QLatin1Char(' '));
+    }
     if (l.held && l.waiting > 0) {
         const QString waits = l.waiting == 1 ? words("1 song of this batch is not made yet. Pause was asked, so it isn't sent until you press %1.").arg(button)
                                              : words("%1 songs of this batch are not made yet. Pause was asked, so they aren't sent until you press %2.").arg(l.waiting).arg(button);
         return later.isEmpty() ? waits : waits + QLatin1Char(' ') + later;
     }
-    if (l.idle && l.waiting > 0)
-        return l.waiting == 1 ? words("1 song of this batch is not made yet. It isn't sent until you press %1.").arg(button)
-                              : words("%1 songs of this batch are not made yet. They aren't sent until you press %2.").arg(l.waiting).arg(button);
     const QString now = l.waiting == 0   ? words("No other song of this batch waits to be sent.")
                         : l.waiting == 1 ? words("1 song of this batch is not made yet. It will go on being sent to Claude Code.")
                                          : words("%1 songs of this batch are not made yet. They will go on being sent to Claude Code.").arg(l.waiting);
@@ -46,9 +64,12 @@ QString leftText(const BatchLeft& l) {
 }
 }  // namespace
 
+QString elsewhereText() { return words("The Run page or another program is making this batch. It may go on sending songs to Claude Code."); }
+
 BatchLeft batchLeft(const std::filesystem::path& run, int going) {
     BatchLeft l;
     l.going = going;
+    l.elsewhere = fac::runnerAlive(run, static_cast<std::int64_t>(std::time(nullptr))).value_or(false);
     const auto unknown = [&l](const QString& code) {
         l.known = false;
         l.code = code;
@@ -66,7 +87,10 @@ BatchLeft batchLeft(const std::filesystem::path& run, int going) {
     l.total = static_cast<int>(states.value().size());
     int tried = 0;
     for (std::size_t i = 0; i < states.value().size(); ++i) {
-        if (states.value()[i].attempt > 0) ++tried;
+        const auto& s = states.value()[i];
+        if (s.state == "refused" || s.state == "failed" || s.state == "incomplete") ++l.without;
+        if (s.state == "uncertain" || (going == 0 && !l.elsewhere && s.state == "sending")) ++l.uncertain;
+        if (s.attempt > 0) ++tried;
         else if (pilotOnly && i >= pilot) ++l.later;
         else ++l.waiting;
     }
@@ -96,6 +120,8 @@ BatchCloseAnswer askBatchClose(QWidget* parent, const std::vector<BatchLeft>& ba
     if (endsHere)
         info += QLatin1Char(' ') + (wholeProgram ? words("After that, the batch window can't go on with a stopped batch.")
                                                  : words("A stopped batch can go on with Resume, but only until the studio closes."));
+    if (endsHere && !wholeProgram && going > 0)
+        info += QLatin1Char(' ') + words("Songs that Claude Code hasn't begun may be held; Resume doesn't send those again.");
     box.setInformativeText(info);
     // No letters: a message box takes a bare letter as its button.
     auto* stopIt = box.addButton(words("Stop after the current song"), QMessageBox::DestructiveRole);

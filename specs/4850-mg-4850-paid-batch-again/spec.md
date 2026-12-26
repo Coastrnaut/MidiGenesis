@@ -133,7 +133,8 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
     uncertain and the others not tried.
 16. **Given** a batch whose login or limit ended the step with 3 songs never tried, **When** the person looks at the window, asks for another
     batch or closes the studio, **Then** Resume and Stop are offered, the window comes back, and the question says that the 3 songs aren't
-    sent until Resume; Resume sends these 3 once each and nothing else.
+    sent until Resume, and that 8 others ended without a song and aren't sent again by Resume; Resume sends these 3 once each and nothing
+    else.
 17. **Given** a pilot whose Release was refused because Claude Code isn't connected, **When** the person connects it and presses Resume,
     **Then** the other songs are sent once each; after Stop instead, closing the studio doesn't ask.
 18. **Given** two running batches, **When** Windows ends the session, **Then** both are held before the file of either is written.
@@ -148,6 +149,12 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
     batch goes on, the studio says that it stays open, and it doesn't close when the batch ends.
 23. **Given** a Stop that couldn't be written, **When** the words say "Try Stop again", **Then** the Stop buttons of the status bar and of the
     window can be pressed again; closing the studio names the reason too.
+24. **Given** a pilot whose login ended the step, **When** the person closes the studio, **Then** the question says that the other songs wait
+    for Release and that Resume comes first; Resume then sends nothing and Release is available.
+25. **Given** a stopped batch, hidden or not, **When** a new request takes its place, **Then** nothing says any more that "Show the batch"
+    brings it back.
+26. **Given** a batch that ended by itself and that the Run page or another program goes on with, **When** the person closes the studio,
+    **Then** the question says that it is being made there and may go on sending songs, not that nothing is sent.
 
 ### Edge Cases
 
@@ -195,11 +202,13 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
 - **FR-015**: The end of a Windows session MUST pause every running batch, all of them in memory first and then with their files, without a question and
   without holding the session up. A window that ends while Pause was asked MUST NOT turn it into a Stop. The windows MUST
   say who paused the batch, and closing MUST ask again once the person is back.
-- **FR-016**: Closing the studio MUST say what is left of a batch that has songs never tried and that the person did not stop, and ask. The batch question MUST come after
+- **FR-016**: Closing the studio MUST say what is left of a batch of the batch window that has songs never tried and that the person did not stop, and
+  ask: the songs never tried, those that ended without a song or without a certain outcome, and which button comes first. An idle batch of
+  the Run page is not asked about, because it can be started again. The batch question MUST come after
   the questions about AI answers and unsaved changes. Until an earlier batch can be opened (User Story 1), the questions MUST say that the
   batch window can't go on with the batch after the studio has closed.
-- **FR-018**: After the end of a Windows session, every next start of the studio MUST name each batch that was being made, was paused or waited
-  for Release then: the number of songs not sent yet, the songs without a certain outcome, the folder, and how to go on or that the studio
+- **FR-018**: After the end of a Windows session, every next start of the studio MUST name each batch that was being made, and each batch of the
+  batch window that waited for the person then: the number of songs never tried, of songs that ended without a song and of songs without a certain outcome, the folder, and how to go on or that the studio
   can't. It MUST stay until the batch is finished or the person puts it away, and it MUST send nothing.
 - **FR-017**: A song that the event log names as started MUST count as uncertain when its folder is missing, and MUST NOT be sent by Resume,
   Release or a new start.
