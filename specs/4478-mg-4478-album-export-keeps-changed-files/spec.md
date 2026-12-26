@@ -29,6 +29,10 @@ one the export wrote.
 - Q: What about `album.export.manifest.json` itself? → A: It is the export's own record and is not checked; MG-1282's
   rules for it stay as they are.
 
+- Q: How do the JSON parameter form (studio's MCP and `--params`) and the studio window pass the names? → A: As the string
+  parameter `replace_changed` (comma-separated file names); the window's album export panel does not set it, so a changed
+  file there is refused and named like on the command line (reversible lead decision).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An edited file is never overwritten silently (Priority: P1)
