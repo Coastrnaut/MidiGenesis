@@ -9,8 +9,8 @@
 **Input**: User description: "MG-4635. A stop between two writes leaves a new file beside an old one: generate writes the MIDI
 before the project; studio song create --out-dir writes song.mid before checking that it may write song.mgl; export
 --routing writes the routing file before the MIDI files; mgl patch writes the plan before the project and mgl compile the
-MIDI before the project. Research (JPEND SS.md, READY AFTER THESE SENTENCES) adds mgl fill, replaces AC-1 with an order rule
-and adds AC-3. Builds on MG-4870's function that writes files together; MG-4870 joins first."
+MIDI before the project. Research (JPEND SS.md, READY AFTER THESE SENTENCES) adds mgl fill, replaces the ledger's AC-1 ("both old or both
+new", which two files cannot keep) with the order rule of US1, and adds AC-3. Builds on MG-4870's function that writes files together; MG-4870 joins first."
 
 ## Background
 
