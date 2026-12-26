@@ -61,8 +61,9 @@ Facts at integ/rolling c4f3744e99. Source sentence: `C:/GIT/MidiGenesis-tmp/rese
 
 - **Decision**: The fake program appends one line per start to `FAKE_CLAUDE_COUNT` before reading standard input and
   writes `FAKE_CLAUDE_RECORD` (with `stdin_bytes`) only after standard input has ended (fake_claude_cli.cpp:317-345).
-  The host passes `FAKE_CLAUDE_COUNT` on (it does not today, factory_host.cpp:61-63), and a new `FAKE_CLAUDE_REQUESTS`
-  file gets one line per request read to its end, so a refused call leaves one send line and no request line. A new mode `FAKE_CLAUDE_MODE=exit_now:N` exits with N before
+  The host does not pass `FAKE_CLAUDE_COUNT` to sends (factory_host.cpp:61-63) and its tests count usage starts in it, so a
+  new `FAKE_CLAUDE_REQUESTS` file gets `start` per start and `request <sha>` per request read to its end: a refused call
+  leaves a `start` with no `request`. A new mode `FAKE_CLAUDE_MODE=exit_now:N` exits with N before
   reading standard input, for the "ended by itself" case.
 - **Rationale**: Tests use only the fake program, never Claude Code (lead's brief).
 

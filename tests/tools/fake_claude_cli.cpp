@@ -15,9 +15,9 @@
 //   FAKE_CLAUDE_COUNT    MG-3908: file that gets one appended line per start (its arguments)
 //   FAKE_CLAUDE_MODE=exit_now:N  MG-4698: exits with N (0..255) right after the FAKE_CLAUDE_COUNT line, before it reads
 //                        standard input, and writes no record (a program that ended by itself; amendment 002 of specs/1205)
-//   FAKE_CLAUDE_REQUESTS MG-4698: file that gets one appended line (the request's sha256) each time standard input has
-//                        been read to its end, before any record or reply, so a test sees whether a request reached
-//                        the program (amendment 002 of specs/1205)
+//   FAKE_CLAUDE_REQUESTS MG-4698: file that gets "start" for each start (before exit_now and before standard input is
+//                        read) and "request <sha256>" each time standard input has been read to its end, before any
+//                        record or reply, so a test sees whether a started program got a request (amendment 002 of specs/1205)
 //   FAKE_CLAUDE_REPLAYED file created once every fixture line has been written and flushed (before a hang or the exit), so
 //                        a test can act on that moment instead of a fixed wait (amendment 001 of specs/1205)
 //   FAKE_CLAUDE_MODE=usage  MG-3662: prints FAKE_CLAUDE_FIXTURE as the usage report, exit FAKE_CLAUDE_USAGE_EXIT.
@@ -326,11 +326,13 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
         std::ofstream(countPath, std::ios::binary | std::ios::app) << line << "\n";
     }
     const std::string mode = envOr("FAKE_CLAUDE_MODE", "replay");
+    const std::string requests = envOr("FAKE_CLAUDE_REQUESTS");  // MG-4698
+    if (!requests.empty()) std::ofstream(requests, std::ios::binary | std::ios::app) << "start\n";
     if (mode.rfind("exit_now:", 0) == 0) return toInt(mode.substr(9), 0, 255, 0);  // MG-4698: ends before reading the request
     const std::string fixture = envOr("FAKE_CLAUDE_FIXTURE");
     const std::string stdinText((std::istreambuf_iterator<char>(std::cin)), std::istreambuf_iterator<char>());
-    if (const std::string requests = envOr("FAKE_CLAUDE_REQUESTS"); !requests.empty())  // MG-4698: a request reached the fake
-        std::ofstream(requests, std::ios::binary | std::ios::app) << mg::sha256Hex(stdinText) << "\n";
+    if (!requests.empty())  // MG-4698: a request reached the fake
+        std::ofstream(requests, std::ios::binary | std::ios::app) << "request " << mg::sha256Hex(stdinText) << "\n";
 
     // The record is written before any output, so a fake killed during a hang still leaves it.
     if (const std::string recordPath = envOr("FAKE_CLAUDE_RECORD"); !recordPath.empty()) {
