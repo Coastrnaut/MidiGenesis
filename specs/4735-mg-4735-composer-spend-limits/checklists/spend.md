@@ -30,7 +30,7 @@ complete, clear and testable
 ## Acceptance Criteria Quality
 
 - [x] CHK011 Can every success criterion be decided by a count or an amount? [Measurability, Spec SC-001 to SC-004]
-- [ ] CHK012 Does every requirement have an acceptance scenario or an edge case? [Coverage, Spec FR-001 to FR-010]
+- [x] CHK012 Does every requirement have an acceptance scenario or an edge case? [Coverage, Spec FR-001 to FR-010]
 
 ## Scenario and Edge Case Coverage
 
@@ -41,10 +41,10 @@ complete, clear and testable
 
 ## Dependencies & Assumptions
 
-- [ ] CHK017 Is it named what other features still have to do (a changed limit in an open connection, the Models panel's limit)? [Dependency, Spec Assumptions]
+- [x] CHK017 Is it named what other features still have to do (a changed limit in an open connection, the Models panel's limit)? [Dependency, Spec Assumptions]
 
 ## Notes
 
-- Judged by research, an outside reader: report J4735b (specs at a921eac3f9). 15 boxes ticked as approved there; Third reading J4735c (specs at 8118f5e8f3): CHK005 ticked, CHK012 opened again (FR-012 had no scenario), CHK017 stays open.
+- Judged by research, an outside reader: report J4735b (specs at a921eac3f9). 15 boxes ticked as approved there; Third reading J4735c (specs at 8118f5e8f3): CHK005 ticked, CHK012 opened again (FR-012 had no scenario), CHK017 stays open. Second outside reading at 61f33a0e3c (judge-4783-4749-second.md, section 6): CHK012 and CHK017 met.
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied.
 - `/speckit-implement` reads the boxes and does not change them.
