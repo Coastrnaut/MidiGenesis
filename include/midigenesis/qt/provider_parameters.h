@@ -51,9 +51,11 @@ private:
     QString settingsFile_;
 };
 
-// MG-4735: the requests and tokens per session of the parameters page for this kind, for studioChainLimits (none: no model).
 // MG-4735: said beside the limits on both pages.
 QString limitScopeText();
+// MG-4735: the requests and tokens per session of the parameters page for this kind, for studioChainLimits (none: no model).
 std::optional<mg::ai::BudgetLimits> parameterLimits(const QString& settingsFile, mg::ai::ProviderKind k);
+// MG-4735: those of both kinds as one text; a connection that was built with another text is not used again.
+QString parameterLimitsKey(const QString& settingsFile);
 
 }  // namespace mg::qt

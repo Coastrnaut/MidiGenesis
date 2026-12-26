@@ -11,19 +11,6 @@ marks the saved session as cancelled and says "Run cancelled.", but the AI run g
 Pause and Save & close have the same gap. "Resume interrupted run" does not look at the session status, and Run controls can show another
 session than the one that is sending.
 
-## Facts at the copy's commit (integ/rolling 9c3edf840f, read 2026-12-25)
-
-- `SessionControls::cancel` fires its own signal (src/orchestration/session_controls.cpp:264). No product code or test connects anything to
-  `SessionControls::signal()`. The run listens to the composer session's own signal (src/gui/composer_session.cpp:268-271, 500, 755).
-- The two gates that read the stored status before new work, `PauseControl::admit` and `SessionCanceller::admit`, are called by no product
-  code that sends.
-- Pause is also shown as not available during an AI song run: approving the plan does not record a run start, so the reason shown is "the
-  run has not been started", and Start is offered while the run is already sending.
-- Run controls choose their session once, when the tab is built (src/gui/studio_shell.cpp:1457).
-- `ComposerSessionService::resumeInfo` reads the run's own record and its tool loops, not the session status.
-- A run started in the Session tab after an AI song run keeps writing to the AI song run's session (`durableSession_` is never cleared).
-- MG-4486 has a ledger row (state pending) and no spec folder on any branch.
-
 ## Clarifications
 
 ### Session 2026-12-25
@@ -251,6 +238,7 @@ A person opened Run controls before the run started, or has several sessions in 
 - **FR-003**: Cancel MUST ask a request under way to stop exactly once, and MUST keep and list what was answered. It is never resent. When
   its answer does not arrive, the text MUST say that the outcome is not known and that it may be charged.
 - **FR-004**: Pause MUST let the request under way finish and keep its answer, and MUST start no new role and no new request until Resume.
+  A stored pause MUST keep the song's drafts, the record for Resume interrupted run among them, also when the program is then ended by force.
 - **FR-005**: Resume MUST continue the paused run where it stopped, once, and MUST NOT send an answered request again. Before the stored
   pause is lifted, the song MUST be compared with the one the run was made from, by the rule of Approve (changed locks alone are allowed),
   and the branch shown with the run's branch. If one differs, the run MUST stay paused, say why and send nothing. The run goes on with the provider it was started with, and the
@@ -258,6 +246,7 @@ A person opened Run controls before the run started, or has several sessions in 
 - **FR-006**: "Run cancelled." MUST appear only when nothing more will be sent and no request is under way. Until then the text says that
   the run is stopping, in the wording that the Session tab already uses. "Paused" follows the same rule; until then the text says that the
   request already sent finishes. Pause holds the requests at once, and its text appears only after the song has stored the pause.
+  The controls of a run change to those of an ended run only when its end can be told: stored, and with its answers listed.
 - **FR-007**: While a run is going, Run controls MUST show that run, also when the tab was built before it or showed another session, and
   MUST name it by its run id and its session id in the text and in the Cancel question. A run without a saved session is named as such. No other session is changed.
 - **FR-008**: While a run is going, Pause MUST be available, and Start MUST NOT be.
@@ -341,11 +330,11 @@ A person opened Run controls before the run started, or has several sessions in 
 
 - The Session tab's own Cancel stops the run and leaves the saved session open, so such a run can be resumed as today (MG-611). Only Run
   controls' Cancel run cancels the saved session.
-- Two finished tests expected the old behaviour and are changed on purpose: `anotherSongIsNotFollowed` (MG-4044; a run went on after another
-  song was loaded) and `branchChangeStops` (MG-4103; the late answer was only listed, and is now stored). One test of MG-4399, still
+- Two finished tests expected the old behaviour and are changed on purpose: one of MG-4044 (a run went on after another
+  song was loaded) and one of MG-4103 (the late answer was only listed, and is now stored). One test of MG-4399, still
   open, changes too: an unsaved answer is now saved on its own branch, so closing has nothing to ask.
 - MG-459 has passed; its folder and its contract stay as they are. This feature adds the connection that its bar lacks.
-- MG-4486 keeps the durable task dispatch side of a pending pause (`PauseControl::admitTask`, a session with running tasks that settles to
+- MG-4486 keeps the durable task dispatch side of a pending pause (a session with running tasks that settles to
   paused). MG-4749 owns the composer run and its paid requests.
 - Other paid senders keep their own stop: the plan request of Compose with AI ("Cancel step"; this feature adds that no plan repair follows
   a cancel), the generation of the same flow (this run), Generate > Compose, the AI panel's own Stop, actions on a selection, variants, the

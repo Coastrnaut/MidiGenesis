@@ -419,7 +419,7 @@ void TestRunControlsStopSends::cancelBetweenTwoRoles() {
     QTRY_VERIFY_WITH_TIMEOUT(bar->statusText().contains(QStringLiteral("Paused: nothing more is sent")), 30000);
     QVERIFY(s.run()->isRunning());
     (void)pressCancel(bar);
-    SAYS(bar, "Run cancelled.");  // at once: nothing is under way
+    QTRY_VERIFY(bar->statusText().contains(QStringLiteral("Run cancelled.")));
     ENDS(s);
     QCOMPARE(s.mock->requests.load(), 1);
     QCOMPARE(s.mock->cancels.load(), 0);
@@ -582,6 +582,7 @@ void TestRunControlsStopSends::resumeAfterAnEdit() {
     button(bar, "sessionPause")->click();
     s.mock->released = true;
     QTRY_VERIFY_WITH_TIMEOUT(bar->statusText().contains(QStringLiteral("Paused: nothing more is sent")), 30000);
+    QVERIFY(s.w->document()->setAutosaveOptions({2000, 10000}).ok());
     QVERIFY(s.w->document()->apply("edit", [&](Composition& c) {
         if (lockOnly) c.tracks[0].locked = true;
         else c.tracks[0].notes[0].pitch += 1;
@@ -594,6 +595,7 @@ void TestRunControlsStopSends::resumeAfterAnEdit() {
         return;
     }
     SAYS(bar, "Still paused: the song changed since this run started");
+    QVERIFY2(s.w->document()->hasPendingEdits(), "the question about the song stored an edit that waits");
     QTest::qWait(1500);
     QCOMPARE(s.mock->requests.load(), 1);
     QVERIFY(s.run()->isPaused() && s.stored(*sid) == ws::SessionStatus::Paused);
@@ -844,6 +846,15 @@ void TestRunControlsStopSends::runWithoutASession() {
     QTRY_VERIFY(bar->statusText().contains(QStringLiteral("Run cancelled.")));
     QCOMPARE(s.mock->requests.load(), 1);
     QVERIFY(!button(bar, "sessionCancel")->isEnabled());
+
+    // Save & close reaches it as well.
+    QVERIFY(s.start(std::make_shared<CountingMock>(1, true), std::nullopt) && s.holding());
+    button(bar, "sessionSaveClose")->click();
+    SAYS(bar, "The studio saves the song and closes now.");
+    QTRY_VERIFY_WITH_TIMEOUT(!s.w->isVisible(), 20000);
+    QVERIFY(!s.run()->isRunning());
+    QCOMPARE(s.mock->requests.load(), 1);
+    QCOMPARE(s.mock->cancels.load(), 1);
 }
 
 // The song file cannot be written: the run stops all the same, and the text says what was not saved.

@@ -2029,6 +2029,7 @@ if(MIDIGENESIS_BUILD_QT)
     foreach(_oc "resume_request_limit;resumeRequestLimit" "resume_page_request_limit;resumePageRequestLimit" "resume_page_token_limit;resumePageTokenLimit"
                 "resume_cost_limit;resumeCostLimit" "resume_in_new_window;resumeInNewWindow" "ordinary_run;ordinaryRun" "run_then_plan;runThenPlan"
                 "smaller_limit_holds;smallerLimitHolds" "local_model_own_count;localModelOwnCount" "count_goes_on;countGoesOn"
+                "page_change_reaches_kept;pageChangeReachesKept" "page_lost_after_flow;pageLostAfterFlow"
                 "compose_follows_page;composeFollowsPage" "same_time_requests;sameTimeRequests" "same_time_cost;sameTimeCost" "no_limit_both_send;noLimitBothSend"
                 "other_pages_refused;otherPagesRefused" "other_pages_same_time;otherPagesSameTime" "batch_counts;batchCounts" "lost_limit_refuses;lostLimitRefuses"
                 "failure_not_repeated;failureNotRepeated" "offline_roles_told;offlineRolesTold"

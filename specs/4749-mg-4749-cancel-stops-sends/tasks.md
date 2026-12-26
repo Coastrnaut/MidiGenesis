@@ -146,3 +146,12 @@ T004, T005 and T006 touch different files. Tests of one story share one file and
 ## Implementation Strategy
 
 US1 alone stops the money fault. US2 and US3 close the same gap on the other buttons; US4 last.
+
+## Phase 13: Convergence
+
+- [ ] T071 [US2] A stored pause keeps the song's drafts, the record for Resume interrupted run among them, in src/orchestration/pause_resume.cpp; the check after a forced end in tests/gui/test_run_controls_stop_sends.cpp per FR-004 (partial)
+- [ ] T072 [US1] Run controls show a run as ended only when its end can be told: src/gui/session_controls_bar.cpp, src/gui/composer_session.h per FR-006 (partial)
+- [ ] T073 Test in tests/gui/test_run_controls_stop_sends.cpp: after a refused Resume an edit that waits to be stored still waits per FR-017, SC-006 (partial)
+- [ ] T074 [US3] Test in tests/gui/test_run_controls_stop_sends.cpp: Save & close of a run without a saved session stops it, cancels its request once and closes per FR-001, SC-006 (partial)
+- [ ] T075 A start that is refused for its configuration releases the run's connection objects as every other refusal does, in src/gui/composer_session.cpp per FR-008 (partial)
+- [ ] T076 The plants of T066 and T068 and that of Save & close without its way to the run are red, and one plant for each of T071 and T072 per SC-006 (partial)
