@@ -97,6 +97,9 @@ the name is refused with both ids and that `id:32` locks only 32.
   around them, a plus sign or `.0` after them). This feature adds no second rule. Text that reader refuses is refused in
   stage 1 and, for `--track` only, looked up as a lane reference in stage 2.
 - An empty name, a name made only of blanks, and a name longer than the limit are refused before the song is opened.
+- A track literally named `id:5` is found by its name first (the lane rules try a name before `id:N`); the track with id 5
+  is then reached by its own name.
+- A lock by name keeps the stale-revision check of today: `--base-revision` older than the head is refused as before.
 - `--tracks` and `--notes` stay lists of ids; names are not accepted there (this feature does not widen them).
 - A track whose id is held twice or is 0 cannot be reached by `id:N`; the lane rules already refuse it, and the message says so.
 - The inspector's Lock track, the studio window and the MCP lock tools are unchanged.
@@ -118,7 +121,8 @@ the name is refused with both ids and that `id:32` locks only 32.
   id through edits, reordering, save and reopen; the lead records in MG-4418's ledger notes that MG-3583's lane lock is wired by MG-4479 (this feature writes no ledger).
 - **FR-005**: Locking a locked track and unlocking an unlocked one MUST still be refused as "already locked" / "already
   unlocked", by name as by id; unlocking from the command line MUST still need `--allow-lock-override`.
-- **FR-006**: The length limit of `--track` MUST rise from 32 to 256 characters, so that a track name fits.
+- **FR-006**: The length limit of `--track` MUST rise from 32 to 256 characters (as the option schema counts them), so that
+  a track name fits; `--tracks` and `--notes` keep their limits.
 - **FR-007**: A digits-only `--track` MUST give the same answer, exit code and stored song, byte for byte, as before.
 - **FR-008**: The lock answer MUST name the track as the lane rules label it: its name, followed by its id when the name is
   empty or shared.
