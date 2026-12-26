@@ -10,15 +10,17 @@
 
 ## Background
 
-A song folder accepts a version of up to 64 MiB. The same program stops reading at 10 million single values. A note is stored as 8 or 9 values and a controller point (a pedal, a
-volume curve, a pitch bend) as 4, each in a list of its own, which counts as one more. So from about 1.1 million notes, or 2 million controller points, a version still fits into
-64 MiB and is saved without a word, but it cannot be read any more:
+A song folder accepts a version of up to 64 MiB and up to 2,000,000 events (a note counts as 2, a controller point as 1). The same program stops reading at 10 million single values. An event
+is stored as up to 5 values, so a version at the event limit has 10 million values for its events alone, and the rest of the song comes on top. What is written and what can be read
+do not fit together in these places:
 
-1. the song folder does not open at its newest version;
-2. its archive is not made, and the check of an archive that holds such a version fails;
-3. the project file, which is also the recovery copy that the studio offers when a save fails, is written without a check, and is refused on reading above 12 million values or 256 MiB;
-4. the recovery journal of a song without a folder is refused above 10 million values or 64 MiB for one state, and above 256 MiB for the whole journal, although every autosave
-   adds a state to it.
+1. the recovery journal of a song without a folder gets the whole song at every autosave, and above 256 MiB nothing of it can be read any more. A song of 4 MiB (about 100,000 notes)
+   reaches this after 64 autosaves without a save by the person, a song of 40 MiB after 7. This is the case that people can meet;
+2. a project file, which is also the recovery copy that the studio offers when a save fails, is written without a check, and is refused on reading above 12 million values or
+   256 MiB. A MIDI file with more than about 1.3 million notes can be made into such a file;
+3. one state in the journal is refused on reading above 10 million values or 64 MiB;
+4. a version at the very top of the event limit (2,000,000 controller points, or 1,000,000 notes with release speeds) is saved in a song folder without a word. After that the folder
+   does not open at this version, its archive is not made, and the check of an archive with it fails.
 
 Above 64 MiB the save is refused, and the person reads "blob exceeds 64 MiB".
 
@@ -35,11 +37,11 @@ Nobody could answer; the recommended option was taken each time. Each can be cha
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - A song that was saved opens again (Priority: P1)
+### User Story 1 - A song that was saved opens again (Priority: P2)
 
-A person imports a long recording with dense controller curves, or puts many songs into one, and saves it in a song folder. The next day the person opens it.
+A person imports a very long recording with dense controller curves and saves it in a song folder. It is as large as a song folder allows. The next day the person opens it.
 
-**Why this priority**: today the save succeeds and the work is unreadable afterwards.
+**Why this priority**: today the save succeeds and the work is unreadable afterwards; only the very largest songs meet it.
 
 **Independent Test**: save a version with more than 10 million values and less than 64 MiB; open the folder, export its archive, check the archive and import it; compare the notes and controller points.
 
@@ -51,9 +53,9 @@ A person imports a long recording with dense controller curves, or puts many son
 
 ### User Story 2 - A recovery copy can be used (Priority: P1)
 
-A save fails. The studio offers a recovery copy, and the person closes the program trusting it.
+A person works for hours on a song without a folder, and the program or the computer stops. Or a save fails, the studio offers a recovery copy, and the person closes the program trusting it.
 
-**Why this priority**: the copy is the only place where the work is then.
+**Why this priority**: the copy is the only place where the work is then, and a journal above 256 MiB does not need a very large song.
 
 **Independent Test**: write a project file of a song that is too large for a song folder, and read it back; do the same with the recovery journal, also after so many autosaves that it is larger than 256 MiB.
 
@@ -113,10 +115,10 @@ A person's song grows above 64 MiB.
 
 ### Measurable Outcomes
 
-- **SC-001**: A song with 2,100,000 controller points is saved, opened, exported, checked and imported, and all points are the same afterwards.
+- **SC-001**: A song with 2,000,000 controller points, the most that a song folder accepts, is saved, opened, exported, checked and imported, and all points are the same afterwards.
 - **SC-002**: 100% of the project files, recovery copies and journal states that the program writes can be read by it.
 - **SC-003**: After each refusal every file has the same bytes as before.
-- **SC-004**: With the code of today planted, the tests of this feature fail; all earlier tests pass without a change.
+- **SC-004**: With the code of today planted, the tests of this feature fail; all earlier tests pass. One of them states the number of values that a project file may have; it states the new number.
 
 ## Assumptions
 

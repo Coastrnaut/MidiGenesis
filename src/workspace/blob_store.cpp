@@ -1,7 +1,18 @@
 // Content-addressed blob layer (MG-321).
 #include "midigenesis/workspace/blob_store.h"
 
+#include "midigenesis/core/project.h"
+
 namespace mg::ws {
+
+Status tooLargeToStore(BlobKind kind, std::size_t bytes, std::size_t limit) {
+    const char* what = kind == BlobKind::Score         ? "this version of the song"
+                       : kind == BlobKind::Plan        ? "the plan of this version"
+                       : kind == BlobKind::Constraints ? "the wishes of this version"
+                                                       : "this part of the song's record";
+    return Status::fail("ws.blob.too_large", std::string(what) + " needs " + mebibytesText(bytes) + ", and a song folder holds at most " +
+                                                 mebibytesText(limit) + " for each version; it was not saved");
+}
 
 Result<PutResult> BlobStore::putExpected(BlobKind kind, std::string_view bytes, std::string_view expectedHash) {
     if (contentHash(kind, bytes) != expectedHash)
@@ -14,8 +25,7 @@ MemoryBlobStore::MemoryBlobStore(std::size_t maxBlobBytes, Hasher hasher) : max_
 std::string MemoryBlobStore::hashOf(BlobKind k, std::string_view b) const { return hasher_ ? hasher_(k, b) : contentHash(k, b); }
 
 Result<PutResult> MemoryBlobStore::put(BlobKind kind, std::string_view bytes) {
-    if (bytes.size() > max_)
-        return Result<PutResult>::fail("ws.blob.too_large", "blob of " + std::to_string(bytes.size()) + " bytes exceeds the limit");
+    if (bytes.size() > max_) return tooLargeToStore(kind, bytes.size(), max_).error();
     const std::string h = hashOf(kind, bytes);
     std::lock_guard lock(mutex_);
     if (auto it = blobs_.find(h); it != blobs_.end()) {

@@ -103,6 +103,7 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.validation.*", kExitValidation},
         {"studio.toolsafety.*", kExitValidation},  // MG-692: a failed tool-safety check of the shipped tables
         {"studio.export.*", kExitExport},
+        {"project.too_large", kExitExport},  // MG-4922: a project file above 256 MiB; nothing was written
         {"studio.output.exists", kExitRefused},
         {"studio.output.inside_project", kExitRefused},
         {"studio.host.no_persistent_store", kExitRefused},

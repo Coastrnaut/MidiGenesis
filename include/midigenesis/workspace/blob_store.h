@@ -22,6 +22,9 @@ namespace mg::ws {
 
 inline constexpr std::size_t kMaxBlobBytes = 64u * 1024u * 1024u;  // MG-319 blobs.size CHECK
 
+// MG-4922: the refusal of a part of a version above the limit, in every store. Error ws.blob.too_large, with size and limit.
+Status tooLargeToStore(BlobKind kind, std::size_t bytes, std::size_t limit = kMaxBlobBytes);
+
 struct BlobRef {
     std::string hash;
     BlobKind kind = BlobKind::Score;

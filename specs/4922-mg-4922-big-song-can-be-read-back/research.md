@@ -4,11 +4,11 @@
 
 | Text | Written up to | Read up to | Gap |
 |---|---|---|---|
-| version, plan, wishes in a song folder | 64 MiB (`ws.blob.too_large`) | 64 MiB and 10,000,000 values | a version of about 1.1 million notes or 2 million controller points is saved and cannot be read |
+| version, plan, wishes in a song folder | 64 MiB (`ws.blob.too_large`) and 2,000,000 events (`score.too_many_events`) | 64 MiB and 10,000,000 values | only the top: 2,000,000 controller points (10,000,000 values and the rest of the song), or 1,000,000 notes with release speeds |
 | project file, recovery copy | no limit | 256 MiB and 12,000,000 values | from about 1.3 million notes |
 | kept edit | no limit | 256 MiB and 12,000,000 values | the same |
 | recovery journal, one state | no limit | 64 MiB and 10,000,000 values | the same as a version |
-| recovery journal, whole file | grows with each autosave | 256 MiB | after 7 autosaves of a 40 MiB song nothing can be recovered |
+| recovery journal, whole file | grows with each autosave | 256 MiB | after 64 autosaves of a 4 MiB song, or 7 of a 40 MiB song, nothing can be recovered |
 | readable copies in an archive | 16 MiB (MG-4921) | 16 MiB | none |
 
 A note `[id,start,duration,pitch,velocity,articulation,locked,motif]` is 9 values with its list and about 40 bytes; a controller point `[tick,type,a,b]` is 5 values and about 15 bytes.

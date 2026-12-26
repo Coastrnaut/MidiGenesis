@@ -213,7 +213,7 @@ public:
 
     Result<PutResult> put(BlobKind kind, std::string_view bytes) override {
         if (!writable_) return Result<PutResult>::fail("ws.store.read_only", "blob writes need a write transaction");
-        if (bytes.size() > kMaxBlobBytes) return Result<PutResult>::fail("ws.blob.too_large", "blob exceeds 64 MiB");
+        if (bytes.size() > kMaxBlobBytes) return tooLargeToStore(kind, bytes.size()).error();
         const std::string h = contentHash(kind, bytes);
         BlobRef ref{h, kind, bytes.size()};
         auto q = runSql(impl_, "SELECT kind, data FROM blobs WHERE hash = ?", {text(h)});

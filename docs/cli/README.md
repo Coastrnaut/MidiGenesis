@@ -2956,6 +2956,10 @@ The exit code for "the output is a file that this command reads" is 2, but 5 for
 output is there already" is 5 for `part-clip` and `midigenesis factory`, 3 for `lanes` and `occurrences`, 6 for a bundle, and 7 for the
 `studio` commands.
 
+**Very big songs.** A project file holds at most 256 MiB. A larger one is refused before anything is written, with its size,
+and an earlier file stays as it was. A song folder holds at most 64 MiB for each version; a larger version is not saved.
+Whatever is written within these limits can be opened again.
+
 A song can also be a MusicXML score (`.musicxml` or `.xml`): `validate`, `analyze`, `render`, `export`, `midi-export`,
 `lanes export`, `lanes album`, `adherence` and the other `midigenesis` commands that take a MIDI file read it. What a song cannot hold is printed as `score_not_read:` lines on stderr,
 and so is a part that the score lists and has no music for (`score-check --json` lists it under `not_read` as `part_missing`).

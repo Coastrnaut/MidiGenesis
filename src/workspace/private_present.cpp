@@ -41,7 +41,7 @@ StoredMarks marksOfScore(StoreReader& reader, const std::string& scoreHash) {
     StoredMarks out;
     // Most songs have no marks; then the text alone tells it, without reading a million notes.
     if (bytes->find(kPrivateMarksKey) != std::string::npos || bytes->find("\"schemaVersion\":1") == std::string::npos) {
-        auto j = Json::parse(bytes.value());
+        auto j = Json::parse(bytes.value(), Json::ownTextLimits(kMaxBlobBytes));  // MG-4922
         auto song = j.ok() ? compositionFromJson(j.value()) : Result<Composition>::fail("private.unreadable", "damaged song");
         if (song.ok()) {
             out.marks = privateMarksOf(song.value());

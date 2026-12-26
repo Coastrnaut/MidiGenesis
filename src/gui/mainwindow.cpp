@@ -3729,7 +3729,7 @@ Status MainWindow::openLibraryEntry(const QString& path) {
     Status st = okStatus();
     if (!text) st = text.error();
     else {
-        auto j = Json::parse(text.value());
+        auto j = Json::parse(text.value(), projectJsonLimits());  // MG-4922
         if (!j) st = j.error();
         else {
             auto c = compositionFromJson(j.value());

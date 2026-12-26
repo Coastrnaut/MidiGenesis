@@ -91,6 +91,7 @@ Result<Json> cmdSnapshot(Invocation& inv) {
         midi::SmfExportReport smfReport;  // MG-891: same-pitch overlaps the SMF writer shortened
         if (format == "mgproj") {
             bytes = projectText(score);
+            if (auto st = checkProjectText(bytes); !st.ok()) return st.error();  // MG-4922
         } else if (format == "json") {
             bytes = toJson(score).dump();  // canonical score bytes (sorted keys); hash = the version's score hash
         } else {

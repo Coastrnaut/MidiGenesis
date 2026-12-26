@@ -907,6 +907,7 @@ int cmdExport(Ctx& c, const Args& a) {
     midi::SmfExportReport midiReport;  // MG-830: rewrites and approximated keys of a .mid export (stderr and --json)
     if (format == "mgproj") {
         bytes = projectText(score);
+        if (auto st = checkProjectText(bytes); !st.ok()) return refuse(c, st.error(), kExitExport);  // MG-4922
     } else if (format == "json") {
         bytes = toJson(score).dump();  // the canonical score bytes of the version (hash = its score hash)
     } else {

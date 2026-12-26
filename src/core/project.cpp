@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -180,7 +181,7 @@ std::string projectTextWith(const Composition& c, const std::string& mglPlan) {
 Result<Json> projectHeader(const std::string& s, std::size_t& bodyStart) {
     const auto nl = s.find('\n');
     if (nl == std::string::npos) return Result<Json>::fail("project.corrupt", "missing project header");
-    auto header = Json::parse(std::string_view(s).substr(0, nl));
+    auto header = Json::parse(std::string_view(s).substr(0, nl), projectJsonLimits());
     if (!header) return Result<Json>::fail("project.corrupt", "invalid project header: " + header.error().message);
     if (header.value()["format"].asString() != "midigenesis.project")
         return Result<Json>::fail("project.wrong_format", "not a MidiGenesis project");
@@ -189,14 +190,35 @@ Result<Json> projectHeader(const std::string& s, std::size_t& bodyStart) {
     bodyStart = nl + 1;
     return header;
 }
+std::atomic<std::size_t> g_projectFileLimit{kMaxProjectFileBytes};
+
+Status saveProjectText(const std::string& path, const std::string& text) {
+    if (auto st = checkProjectText(text); !st.ok()) return st;
+    return writeTextAtomic(path, text);
+}
 }  // namespace
+
+void setProjectFileLimitForTest(std::size_t bytes) { g_projectFileLimit = bytes == 0 ? kMaxProjectFileBytes : bytes; }
+
+std::string mebibytesText(std::uint64_t bytes) {
+    constexpr std::uint64_t kMiB = 1024u * 1024u;
+    const std::uint64_t tenths = (bytes / kMiB) * 10 + ((bytes % kMiB) * 10 + kMiB - 1) / kMiB;
+    return std::to_string(tenths / 10) + (tenths % 10 ? "." + std::to_string(tenths % 10) : std::string()) + " MiB";
+}
+
+Status checkProjectText(const std::string& text) {
+    const std::size_t limit = g_projectFileLimit;
+    if (text.size() <= limit) return okStatus();
+    return Status::fail("project.too_large", "the project file would be " + mebibytesText(text.size()) + ", and a project file can hold at most " +
+                                                 mebibytesText(limit) + "; nothing was written");
+}
 
 std::string projectText(const Composition& c) { return projectTextWith(c, {}); }
 std::string projectText(const Composition& c, const std::string& mglPlan) { return projectTextWith(c, mglPlan); }
 
-Status saveProject(const std::string& path, const Composition& c) { return writeTextAtomic(path, projectText(c)); }
+Status saveProject(const std::string& path, const Composition& c) { return saveProjectText(path, projectText(c)); }
 Status saveProject(const std::string& path, const Composition& c, const std::string& mglPlan) {
-    return writeTextAtomic(path, projectTextWith(c, mglPlan));
+    return saveProjectText(path, projectTextWith(c, mglPlan));
 }
 
 Result<std::string> projectPlan(const std::string& path) {
