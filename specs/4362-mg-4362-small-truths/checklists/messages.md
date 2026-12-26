@@ -38,3 +38,15 @@
 ## Public pages
 
 - [ ] CHK012 Which public page names this behaviour, and does it change with this feature? [Gap]
+
+## Present design (added 2026-12-26)
+
+- [ ] CHK013 Is the striking of US5 stated with its reason, and with what proves that nothing is sent before the record is on the disk? [Completeness, Spec Â§Clarifications 2026-12-25]
+- [ ] CHK014 Are "spoke", "used" and the reason for not using an answer each defined, also for a dry run and for a thrown-away answer? [Clarity, Spec Â§FR-002, US2]
+- [ ] CHK015 Is it stated that no new field is stored for the replay message, and why? [Consistency, Spec Â§Clarifications 2026-12-25]
+- [ ] CHK016 Is it clear when a setting is named as the difference and when only as a possible cause, and do FR-006 and the grammar edge case agree? [Consistency, Spec Â§FR-006, Â§Edge Cases]
+- [ ] CHK017 Does the spec define what a record of before this feature says about the role? [Coverage, Spec Â§US2]
+
+## Notes
+
+- CHK003, CHK004, CHK006, CHK008 and CHK009 ask about the design of 2026-12-23. In their place: CHK013 for 003, 008 and 009; CHK014 for 004; CHK015 for 006. They are kept, because an item is never deleted or replaced.
