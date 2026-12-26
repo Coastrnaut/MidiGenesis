@@ -27,7 +27,7 @@ the one of MG-4909. `export` reads an older song through the scratch copy that t
 
 **Constraints**: nothing is written into a damaged song; the dry run's texts stay as they are
 
-**Scale/Scope**: 4 source files, 2 headers, 1 test, 1 guide
+**Scale/Scope**: 4 source files, 2 headers, 1 test, 2 guides
 
 ## Constitution Check
 
@@ -52,7 +52,7 @@ Post-design re-check: unchanged, pass.
 | FR-001 to FR-003 | `src/workspace_qt/sqlite_store.cpp` | the check runs after the comparison of the steps and before the safety copy; the refusal's text |
 | FR-004, FR-005 | `src/cli_ws/studio_host.cpp`, `src/cli_ws/studio_host.h` | the dry run's scratch copy becomes a function that the export uses too |
 | FR-004, FR-005 | `src/cli_ws/ws_cli.cpp` (export) | an older song is read from that copy |
-| FR-006 | `docs/cli/README.md` | the refusal and the export |
+| FR-006 | `docs/cli/README.md`; also the restore procedure of `docs/architecture/README.md` | the refusal and the export |
 
 The studio makes the same check before its own open (MG-4947), so its open doesn't ask for it a second time.
 

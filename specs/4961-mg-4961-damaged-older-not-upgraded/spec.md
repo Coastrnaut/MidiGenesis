@@ -78,6 +78,8 @@ damaged.
 - The song is open in another window: a writing command refuses as today; an export of an older song refuses too, because it needs a quiet
   copy.
 - Too little room for the temporary copy of an export: the export fails and changes nothing.
+- An export to a portable archive (`.mgarchive`) opens the song for writing and refuses a damaged older one like the other writing commands.
+- Damage that stops a check before its end counts as a finding (MG-4909), so such a song is refused as damaged.
 - An opened older song in the tool server with write rights: refused in the same way.
 - `info`, `history` and the other commands that only read refuse an older song, as today. Only `export` changes.
 
