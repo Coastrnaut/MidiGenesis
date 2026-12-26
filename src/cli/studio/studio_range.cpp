@@ -110,10 +110,9 @@ Result<Json> cmdVariants(Invocation& inv) {
     const fs::path dir = pathFromUtf8(text(p, "out"));
     if (!fs::is_directory(dir, ec)) return Result<Json>::fail("studio.io.range", "the output folder does not exist: " + text(p, "out"));
     const fs::path table = dir / "variants.tsv";
-    if (fs::exists(table, ec) && !p["overwrite"].asBool())
-        return Result<Json>::fail("studio.output.exists", "the variant table already exists and was not changed; pass --overwrite to replace it");
     inv.alsoReads.insert(inv.alsoReads.end(), batch.paths.begin(), batch.paths.end());
-    if (auto kept = inv.keepInputs({pathToUtf8(table)}); !kept.ok()) return kept.error();  // MG-4917
+    // MG-5064: also not inside the project; the variants lie beside the table.
+    if (auto place = inv.checkOutputPlace(pathToUtf8(table)); !place.ok()) return place.error();
     const auto rows = analysis::makeVariants(batch);
     const auto variantFile = [&](const analysis::VariantRow& r) {
         return dir / r.sourceSha256 / (analysis::editOperatorName(r.op) + "-s" + std::to_string(r.seed) + ".mid");
@@ -140,6 +139,7 @@ Result<Json> cmdVariants(Invocation& inv) {
         if (r.result.status == "no_lead") ++noLead;
         if (r.result.status != "ok") continue;
         eligible += r.result.eligible ? 1 : 0;
+        if (inv.dryRun) continue;
         if (!inPlace.count(&r)) {
             fs::create_directories(dir / r.sourceSha256, ec);
             auto st = midi::writeFileAtomic(pathToUtf8(variantFile(r)), r.result.bytes);
@@ -148,8 +148,7 @@ Result<Json> cmdVariants(Invocation& inv) {
         ++written;
     }
     const std::string tableText = analysis::variantsTable(rows, batch.genreMedian);
-    auto st = writeTextAtomic(pathToUtf8(table), tableText, false);
-    if (!st) return Result<Json>::fail("studio.io.range", "cannot write variants.tsv: " + st.error().message);
+    if (auto st = inv.writeOutput(pathToUtf8(table), tableText, "tsv"); !st.ok()) return st;
     Json j = Json::object();
     j["schema"] = analysis::kRangeVariantsSchema;
     j["rows"] = Json(static_cast<std::uint64_t>(rows.size()));
