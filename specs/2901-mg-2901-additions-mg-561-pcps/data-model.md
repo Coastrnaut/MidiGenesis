@@ -18,7 +18,7 @@ Nothing stored changes.
 | Saved status | Fact | Shown status |
 |---|---|---|
 | staged, restaged | its draft was taken on this branch | applied |
-| staged, restaged | another draft was taken on the version it was made on | withdrawn |
+| staged, restaged | another waiting draft of the session was taken by a version newer than the one it was made on | withdrawn |
 | staged, restaged | an approval that names no draft replaced the version it was made on | unknown |
 | staged, restaged | none of these | unchanged |
 | any other | - | unchanged |

@@ -43,6 +43,7 @@
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mcp/role_tools.h"
 #include "midigenesis/orchestration/candidate_rejection.h"
+#include "midigenesis/workspace/decided_drafts.h"
 #include "midigenesis/orchestration/role_model_change.h"  // MG-4558
 #include "midigenesis/orchestration/session_locks.h"
 #include "midigenesis/orchestration/session_service.h"
@@ -1084,8 +1085,9 @@ std::vector<ComposerSessionService::ProposalRow> ComposerSessionService::proposa
     } else if (restored_) {
         for (const auto& p : restored_->proposals) {
             const bool open = (p.status == "staged" || p.status == "restaged") && p.candidateRevision.has_value();
+            const QString unknown = p.status == ws::kUnknownProposal ? tr(" | It isn't known whether this change is in the song.") : QString();  // MG-2901
             ProposalRow r{q(p.id), q(p.role), tr("saved"), QString(), q(p.status), QString(),
-                          p.candidateRevision ? tr("candidate %1").arg(q(p.candidateBranch)) : tr("no saved candidate"), q(p.summary), open};
+                          p.candidateRevision ? tr("candidate %1").arg(q(p.candidateBranch)) : tr("no saved candidate"), q(p.summary) + unknown, open};
             rows.push_back(std::move(r));
         }
     }
@@ -1460,6 +1462,14 @@ bool ComposerSessionService::restoreFromWorkspace() {
         return false;
     }
     restored_ = ws::markInterrupted(std::move(rec).take());
+    // MG-2901: the program may have stopped between an approved version and this record; the versions say which changes they hold.
+    QString unchecked;
+    if (auto* bridge = doc_->bridge(); bridge && doc_->workspaceService()) {
+        auto rd = doc_->workspaceService()->store().read();
+        auto decided = rd.ok() ? ws::decidedDrafts(*rd.value()) : Result<ws::DecidedDrafts>(rd.error());
+        if (decided.ok()) ws::correctDecided(*restored_, decided.value(), bridge->head().branch.id);
+        else unchecked = tr(" It could not be checked whether a waiting change is already in the song (%1).").arg(q(decided.error().code));
+    }
     providerMode_ = QStringLiteral("offline");  // nothing is sent on reopen
     docBase_ = q(restored_->baseToken);
     docBranch_ = doc_->activeBranchId();  // MG-382: the record was restored from this branch's checkpoint
@@ -1471,6 +1481,7 @@ bool ComposerSessionService::restoreFromWorkspace() {
     if (resumeInfo().available) setStatus(status_ + tr(" The AI run was interrupted: choose Resume interrupted run to continue it."));
     else if (restored_->status == "interrupted")  // MG-4103: a run stopped mid-way; its stored answers are listed
         setStatus(status_ + tr(" The AI run was interrupted; the answers stored before it stopped are listed and nothing was sent again."));
+    if (!unchecked.isEmpty()) setStatus(status_ + unchecked);
     emit updated();
     return true;
 }

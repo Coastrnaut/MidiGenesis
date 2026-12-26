@@ -16,6 +16,7 @@
 
 #include "midigenesis/core/text.h"
 #include "midigenesis/orchestration/candidate_rejection.h"
+#include "midigenesis/workspace/decided_drafts.h"
 #include "midigenesis/workspace/merge_action.h"
 #include "midigenesis/workspace/stale_edit.h"
 #include "midigenesis/workspace/stale_parts.h"
@@ -458,6 +459,23 @@ Result<std::vector<ProposalRecord>> loadProposals(ws::WorkspaceService& service)
             out.push_back(std::move(r));
         } else if (out[f->second].state == "staged") {  // only the first decision counts
             out[f->second] = std::move(r);
+        }
+    }
+    // MG-2901: accepted, but stopped before the accepted record was stored: the version names the proposal.
+    if (std::any_of(out.begin(), out.end(), [](const ProposalRecord& p) { return p.state == "staged"; })) {
+        auto decided = ws::decidedDrafts(*rd.value());
+        if (!decided.ok()) return decided.error();
+        for (ProposalRecord& p : out) {
+            auto id = ws::RevisionId::parse(p.id);
+            const auto taken = id.ok() ? decided->taken.find(id.value()) : decided->taken.end();
+            if (p.state != "staged" || taken == decided->taken.end()) continue;
+            for (const ws::TakenDraft& t : taken->second) {
+                if (t.chosenParts) continue;
+                p.state = "accepted";
+                p.acceptedRevision = t.version.str();
+                p.at = ws::formatUtc(t.at);
+                break;
+            }
         }
     }
     // MG-2900: the shared reader has the last word on rejected or not, also for a rejection made in the composer session.
