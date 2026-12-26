@@ -205,6 +205,15 @@ A paid session reserves and books cost on the ring while a person changes the ri
 - **SC-004**: A program waiting on a stuck lock answers within 7 seconds; after the holder is killed the next change needs under
   2 seconds.
 
+## What this feature proves, and what MG-4683 proves
+
+- **MG-4756 (here)**: no program undoes another's change to the record; recorded spend never goes down; record first, then the
+  credential, and the way back when a step fails; what a killed program leaves is shown. Tests: `backlog.mg_4756.*`,
+  `fullsong.fsa_other_program` and the case `anotherProgramChangesTheRing` of `gui.r6_keys_panel`.
+- **MG-4683 (built on this one)**: the secure store itself is asked before a credential is stored, nothing in it is replaced, an undo
+  deletes only what the call stored, and a deletion the store did not confirm is asked about. Tests: `backlog.mg_4683.*`.
+- Not claimed here: with MG-4756 alone, a credential stored under the same label by another record can still be replaced.
+
 ## Assumptions
 
 - Every program that writes the record on this computer is of this version. An older program does not take the lock.
