@@ -128,6 +128,7 @@ enum class SendOutcome { None, Answered, FailedSent, FailedUnsent };
 struct SendRecord {
     SendOutcome outcome = SendOutcome::None;
     std::string answerHash;  // Answered
+    std::optional<ai::AnsweredBy> by;  // MG-4765
     std::string code, kind;  // Failed*
     int httpStatus = 0;
 };
@@ -197,6 +198,7 @@ Result<LoopLog> readLog(StoreReader& rd, const TaskId& task, std::string_view lo
             if (e.kind == kAnswered) {
                 s.outcome = SendOutcome::Answered;
                 s.answerHash = p["answer"].asString();
+                if (p["model"].isString()) s.by = ai::AnsweredBy{p["model"].asString(), p["provider"].asString()};
             } else {
                 s.outcome = p["unsent"].asBool() ? SendOutcome::FailedUnsent : SendOutcome::FailedSent;
                 s.code = p["code"].asString();
@@ -315,11 +317,12 @@ public:
                 auto r = answerFrom(b.value());
                 if (!r) return integrity("unreadable saved answer");
                 r->isMock = false;
+                r->answeredBy = s.by ? s.by : opts_.unnamedAnswersBy;
                 return r;
             }
         }
         const auto& last = it->second.sends.empty() ? SendRecord{} : it->second.sends.back();
-        if (!it->second.sends.empty() && last.outcome == SendOutcome::FailedSent) {
+        if (!it->second.sends.empty() && last.outcome == SendOutcome::FailedSent && !maySendAgain(last)) {
             ai::StructuredResponse r;
             r.ok = false;
             r.failure = ai::makeFailure(failureKindFromName(last.kind), last.code, "saved failure of this turn (it was sent; not repeated)",
@@ -338,7 +341,8 @@ public:
                                        " was sent but its answer was not saved; it may already have been charged. Nothing is sent until the person decides.");
         if (opts_.maxSends) {  // MG-611 follow-up: earlier runs' sends count against the loop's budget
             int total = 0;
-            for (const auto& [n, tl] : log_.turns) total += tl.delivered();
+            for (const auto& [n, tl] : log_.turns)
+                total += tl.delivered() - static_cast<int>(std::count_if(tl.sends.begin(), tl.sends.end(), [this](const SendRecord& s) { return maySendAgain(s); }));
             if (total >= *opts_.maxSends)
                 return ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.calls",
                                        "the loop's provider call budget is spent (" + std::to_string(total) + " recorded send(s)); nothing was sent");
@@ -356,6 +360,8 @@ public:
 
     std::optional<ai::ProviderFailure> afterResponse(int iteration, const ai::StructuredResponse& r) override {
         TurnLog& t = log_.turns[iteration];
+        if (opts_.openWithoutAnswer && !r.ok && ai::noAnswerFromModel(r.failure) && !ai::failedBeforeSending(r.failure) && !ai::refusedByProvider(r.failure))
+            return std::nullopt;  // MG-4765: nobody knows whether it was charged; the turn stays without an answer
         Json p = Json::object();
         p["turn"] = iteration;
         if (opts_.ledgerAttempt)
@@ -365,6 +371,10 @@ public:
         if (r.ok) {
             p["stop_reason"] = ai::stopReasonName(r.stopReason);
             p["usage_known"] = r.usage.reported;
+            if (opts_.asked) {
+                p["model"] = opts_.asked->model;
+                p["provider"] = opts_.asked->provider;
+            }
             if (t.sends.size() > 1) p["new_answer"] = true;  // nondeterminism: may differ from a lost earlier answer
             std::string hash;
             s = record(kAnswered, p, answerBytes(r), &hash);
@@ -380,6 +390,7 @@ public:
             rec.outcome = unsent ? SendOutcome::FailedUnsent : SendOutcome::FailedSent;
             rec.code = r.failure.code;
             rec.kind = ai::failureKindName(r.failure.kind);
+            rec.httpStatus = r.failure.httpStatus;
         }
         if (!s.ok()) {
             replyNotRecorded = rec.outcome != SendOutcome::FailedUnsent;
@@ -456,6 +467,11 @@ public:
     const LoopLog& log() const { return log_; }
 
 private:
+    // MG-4765: a refusal by the provider itself, in a loop that is still open.
+    bool maySendAgain(const SendRecord& s) const {
+        return opts_.openWithoutAnswer && !log_.finishedOk && s.outcome == SendOutcome::FailedSent &&
+               ai::refusedByProvider(ai::makeFailure(failureKindFromName(s.kind), s.code, {}, s.httpStatus));
+    }
     std::optional<ai::StructuredResponse> integrity(const std::string& why) {
         if (!error) error = Error{"ws.toolloop.integrity", "a saved tool-loop answer cannot be read (" + why + "); nothing was sent"};
         ai::StructuredResponse r;
@@ -480,12 +496,13 @@ private:
 };
 
 // Whether a loop result ends the loop for good (recorded as finished).
-bool finalOutcome(const ai::ToolLoopResult& r) {
+bool finalOutcome(const ai::ToolLoopResult& r, bool openWithoutAnswer) {
     if (r.ok) return true;
     const std::string& c = r.failure.code;
     if (c == "toolloop.decision_needed" || c == "toolloop.record" || c == "toolloop.interrupted" || c == "ws.toolloop.integrity") return false;
     if (c == "toolloop.abandoned") return true;
     if (c.rfind("tool.", 0) == 0) return true;  // MG-174 protocol and bound failures are final
+    if (openWithoutAnswer && r.providerCalls > 0 && ai::noAnswerFromModel(r.failure)) return false;  // MG-4765
     return !ai::failedBeforeSending(r.failure);  // nothing sent: the turn may be sent again later
 }
 
@@ -597,7 +614,7 @@ Result<DurableLoopRun> runDurableToolLoop(WorkspaceStore& store, const TaskId& t
     run.recomputedToolResults = journal.recomputed;
     run.recomputeMismatches = journal.mismatches;
     run.priorSends = journal.priorSends;
-    if (!wasFinished && finalOutcome(run.result)) {
+    if (!wasFinished && finalOutcome(run.result, options.openWithoutAnswer)) {
         Json p = Json::object();
         p["ok"] = run.result.ok;
         p["code"] = run.result.ok ? std::string() : run.result.failure.code.substr(0, 64);

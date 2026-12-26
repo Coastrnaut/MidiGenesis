@@ -92,6 +92,8 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         if (saved) {
             r = std::move(*saved);
             ++out.replayedTurns;
+            out.answeredBy = r.answeredBy;
+            if (opts.onAnswer) opts.onAnswer(r.answeredBy);
             return Call::Done;
         }
         if (opts.mayTakeTurn && !opts.mayTakeTurn()) {  // MG-4749
@@ -106,6 +108,8 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         }
         r = provider.send(request);
         ++out.providerCalls;
+        out.answeredBy.reset();
+        if (opts.onAnswer) opts.onAnswer(std::nullopt);
         if (opts.journal) {
             if (auto f = opts.journal->afterResponse(iteration, r)) {
                 out.failure = *f;

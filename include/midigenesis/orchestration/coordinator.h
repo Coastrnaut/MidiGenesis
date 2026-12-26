@@ -66,6 +66,7 @@ struct SessionBudget {
 
 struct SessionProposal;
 struct Snapshot;
+class StopsWithoutAnswer;
 // MG-4103: called on the run's thread after a role without tools has added proposals and before the next role runs, with
 // the role, the snapshot the run works on and the proposals of that answer. A returned reason ends the run as failed
 // (orch.coord.keep) before any further request; nullopt = kept, the run continues.
@@ -98,6 +99,10 @@ struct SessionConfig {
     std::function<bool()> mayGoOn;
     // MG-4749: records each single request and its answer (sendRecorded); empty = the runner of `tools`, if it has one.
     ToolLoopRunner recorder;
+    // MG-4765 (ruling 348): a resumed run. When the model gives no answer (ai::noAnswerFromModel), nothing more is sent, the role is not
+    // made offline in its place, and the run ends as cancelled. `mustStop` (optional) names another reason, asked after each role.
+    bool resumed = false;
+    std::function<bool()> mustStop;
 };
 // Empty when valid, else the reason (error code orch.coord.bad_config).
 std::optional<std::string> validateSessionConfig(const SessionConfig& config);
@@ -134,6 +139,7 @@ struct ProposalAuthor {
     std::string provider;  // provider name (provider kind only)
     std::string model;     // model label reported by the role step ("" = not reported)
     bool mock = false;     // a scripted mock provider (protocol test, not a real model)
+    std::string providerProfile;  // MG-4765: the kind of provider of an answer from an earlier part of the run ("" = the session's)
     // MG-4207: the song record row of the exchange this proposal's content came from (provider kind only; nullopt when
     // not known). Not in the JSON record.
     std::optional<std::int64_t> exchange;
@@ -236,6 +242,7 @@ std::vector<std::string> roleDispatchProblems(const Json& roleDispatch);
 class Coordinator {
 public:
     Coordinator(CompositionState& state, SessionConfig config);
+    ~Coordinator();
     Coordinator(const Coordinator&) = delete;
     Coordinator& operator=(const Coordinator&) = delete;
 
@@ -251,6 +258,8 @@ public:
                        std::optional<ProposalAuthor> author = std::nullopt);
     void cancel() { cancelRequested_.store(true); }  // thread-safe
     bool cancelRequested() const { return cancelRequested_.load(); }
+    // MG-4765: why the model of a resumed run gave no answer; read it when the run has ended.
+    std::optional<ai::ProviderFailure> noAnswer() const;
 
     SessionStatus status() const { return status_; }
     bool planWaits() const;  // MG-4749: the person has not decided the plan yet, and it can still be applied
@@ -275,6 +284,7 @@ public:
 
 private:
     struct StepOutput;
+    std::unique_ptr<StopsWithoutAnswer> watch_;  // MG-4765: around the model of a resumed run
     bool cancelled(const std::string& role, SessionStage stage);
     RoleContext contextFor(const std::string& role, bool allowProvider);
     // Fair share of the session's remaining provider calls for the role at next_: the remaining calls divided by the

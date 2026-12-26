@@ -20,12 +20,15 @@
 #include <vector>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/mgl/compiler.h"
 #include "midigenesis/orchestration/role_tool_session.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/store.h"
 
 namespace mg::orch {
+
+struct SessionConfig;
 
 inline constexpr std::size_t kMaxRoleLoopRunIdBytes = 16;
 inline constexpr int kMaxRoleLoopGenerations = 4;
@@ -63,10 +66,23 @@ struct DurableRoleLoopConfig {
     std::function<void(std::string_view role, const std::string& loopId, const ws::DurableLoopRun& run)> observe;
     // Test seam passed to DurableLoopOptions::recordLimit (a crash after that many records of one loop run).
     std::optional<int> recordLimit;
+    // MG-4765: the model that is asked now, and the one whose answers the song holds without a name (DurableLoopOptions).
+    std::optional<ai::AnsweredBy> asked, unnamedAnswersBy;
+    // MG-4765: a resumed run, see DurableLoopOptions::openWithoutAnswer.
+    bool resumed = false;
+    // MG-4765: asked on the loop's thread before a role that has a stored answer is asked again, because the answer no longer fits its
+    // request. False: nothing is sent (kAskAgainCode). Empty: no question.
+    std::function<bool(std::string_view role)> mayAskAgain;
 };
+inline constexpr const char* kAskAgainCode = "orch.run.ask_again";
 
 // The ToolLoopRunner for RoleToolPolicy::runner. Durable failures (ws.toolloop.*) become loop failures with that code.
 ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg);
+
+// MG-4765: the roles of an interrupted run whose stored answers can't be used again, because the role's request would be another one now
+// (its tools, the output limit, the output schema, what the model can do). Goes through the run as `config` would and only reads:
+// nothing is sent, recorded or changed. A role that comes after a decision about the plan is not reached (mayAskAgain is for it).
+Result<std::vector<std::string>> rolesAskedAgain(mgl::Project song, SessionConfig config, DurableRoleLoopConfig loops);
 
 // MG-4749: one request without tools through `runner`, so that its answer is recorded like a tool turn. A request that was
 // answered before in this run is not sent: its recorded answer is returned. `mayGoOn` as SessionConfig::mayGoOn.

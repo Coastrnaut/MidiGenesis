@@ -665,6 +665,7 @@ void MainWindow::build() {
             a.unavailable = QString::fromStdString(chain.error().message);
             return a;
         }
+        if (const auto no = chain.value()->priceRefusal()) a.noPrice = QString::fromStdString(no->message);
         a.provider = std::shared_ptr<qt::ProviderChain>(std::move(chain).take());
         return a;
     });

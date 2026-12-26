@@ -443,6 +443,13 @@ Result<Json> parseAnswerText(const std::string& text) {
     if (!parsed.ok()) return Result<Json>::fail("orch.role.answer", "answer is not JSON");
     return parsed.value();
 }
+
+// MG-4765: an answer that an earlier part of the run stored keeps the name of the model that gave it.
+void answeredEarlier(Provenance& prov, const std::optional<ai::AnsweredBy>& by) {
+    if (!by) return;
+    prov.model = by->model;
+    prov.provider = prov.providerProfile = by->provider;
+}
 }  // namespace
 
 ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest req, const ProviderBudget& budget, Provenance& prov,
@@ -532,6 +539,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             out.data = data.value();
             if (!out.data.isObject()) return failWith("answer is not a JSON object");
             prov.source = (provider.isMock() || guard.mockSeen()) ? ProvenanceSource::Mock : ProvenanceSource::Model;
+            answeredEarlier(prov, r.answeredBy);
             prov.fallbackCode.clear();
             out.ok = true;
             return out;
@@ -585,6 +593,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
     }
     if (!out.data.isObject()) return failWith("answer is not a JSON object");
     if (!resp.model.empty()) prov.model = resp.model;
+    answeredEarlier(prov, resp.answeredBy);
     prov.source = (provider.isMock() || resp.isMock) ? ProvenanceSource::Mock : ProvenanceSource::Model;
     prov.fallbackCode.clear();
     out.ok = true;

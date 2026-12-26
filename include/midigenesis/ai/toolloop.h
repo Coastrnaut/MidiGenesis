@@ -95,6 +95,8 @@ struct ToolLoopOptions {
     // MG-4749: asked before each provider call that is not replayed, before the journal records it as sent; it may wait
     // while the run is paused. False ends the loop (budget.cancelled); nothing is sent or recorded for that turn.
     std::function<bool()> mayTakeTurn;
+    // MG-4765: called with each answer before its tools run: who gave it, when it is a stored one; nothing for one of this run.
+    std::function<void(const std::optional<AnsweredBy>&)> onAnswer;
 };
 // MG-1101: what happened at the provider-call limit.
 enum class FinalTurn { None, Answered, Invalid, Refused, NotSent };
@@ -133,6 +135,7 @@ struct ToolLoopResult {
     std::string finalTurnReason;
     bool toolsWithheld = false;  // MG-1954: at least one request went without tools because of the output budget
     bool stoppedByTool = false;  // MG-1953: ended by ToolLoopOptions::stopAfterTool
+    std::optional<AnsweredBy> answeredBy;  // MG-4765: who gave the last answer, when it is a stored one
 };
 
 // Codes: tool.unsupported, tool.definition, tool.schema_unsupported, tool.unknown, tool.bad_id, tool.too_many_calls,

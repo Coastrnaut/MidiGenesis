@@ -8,6 +8,7 @@
 #include <optional>
 #include <utility>
 
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/bass_specialist.h"
@@ -337,6 +338,7 @@ ProposalAuthor ProposalAuthor::fromProvenance(const Provenance& p) {
     a.provider = p.provider;
     a.model = p.model;
     a.mock = p.source == ProvenanceSource::Mock;
+    a.providerProfile = p.providerProfile;
     a.exchange = p.exchange;  // MG-4207
     return a;
 }
@@ -347,7 +349,7 @@ std::optional<ws::ProviderRef> approvalProviderRef(const ProposalAuthor& author,
         case ProposalAuthorKind::OfflineEngine: return ws::ProviderRef{kOfflineEngineProfile, kOfflineEngineModel};
         case ProposalAuthorKind::Provider: break;
     }
-    return ws::makeProviderRef(sessionProfile, author.model.empty() ? sessionModel : std::string_view(author.model));
+    return ws::makeProviderRef(author.providerProfile.empty() ? sessionProfile : std::string_view(author.providerProfile), author.model.empty() ? sessionModel : std::string_view(author.model));
 }
 
 std::string proposalStatusName(ProposalStatus s) {
@@ -461,11 +463,39 @@ struct Coordinator::StepOutput {
     std::optional<CriticReport> critic;
 };
 
+// MG-4765: passes each request on until the model gives no answer; from then on nothing is sent.
+class StopsWithoutAnswer final : public ai::ModelProvider {
+public:
+    explicit StopsWithoutAnswer(ai::ModelProvider& inner) : inner_(inner) {}
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    std::optional<ai::ProviderFailure> refusalBeforeSend(const ai::StructuredRequest& r) const override { return inner_.refusalBeforeSend(r); }
+    void cancel() override { inner_.cancel(); }
+    void resetCancel() override { inner_.resetCancel(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        if (failure)
+            return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::PolicyRefused, "orch.run.no_answer", "the model gave no answer before; nothing was sent"));
+        auto r = inner_.send(req);
+        if (!r.ok && ai::noAnswerFromModel(r.failure)) failure = r.failure;
+        return r;
+    }
+    std::optional<ai::ProviderFailure> failure;
+
+private:
+    ai::ModelProvider& inner_;
+};
+
+Coordinator::~Coordinator() = default;
+
+std::optional<ai::ProviderFailure> Coordinator::noAnswer() const { return watch_ ? watch_->failure : std::nullopt; }
+
 Coordinator::Coordinator(CompositionState& state, SessionConfig config) : state_(state), config_(std::move(config)) {
     if (auto bad = validateSessionConfig(config_)) {
         error_ = "orch.coord.bad_config: " + *bad;
         return;
     }
+    if (config_.resumed && config_.provider) config_.provider = (watch_ = std::make_unique<StopsWithoutAnswer>(*config_.provider)).get();
     order_ = sessionRoleOrder(config_);
     if (!config_.armNote.empty()) log_.add(kCoordinatorRole, "plan", "note", config_.armNote);  // MG-1593
     if (std::find(config_.roles.begin(), config_.roles.end(), kCoordinatorRole) != config_.roles.end()) {
@@ -1021,6 +1051,15 @@ SessionStatus Coordinator::run() {
         }
         attachTools(role, stage, snap, ctx);
         StepOutput out = runRole(role, snap, ctx);
+        if ((watch_ && watch_->failure) || (config_.mustStop && config_.mustStop())) {  // MG-4765: the role stays open; Resume asks it again
+            cancelRequested_ = true;
+            out.findings.clear();
+            out.proposals.clear();
+            out.authors.clear();
+            std::erase_if(out.provenance, [](const auto& pv) { return pv.source == ProvenanceSource::Offline && pv.calls == 0; });
+            for (auto& pv : out.provenance) pv.limitText.clear();
+            log_.add(role, sessionStageName(stage), "cancel", "stopped at " + role + ": its model was not asked or gave no answer; nothing was made offline in its place");
+        }
         // MG-4399: stopped before any answer of this role arrived: what the offline engine put in its place isn't an answer.
         if (ctx.provider && cancelRequested_.load() &&
             std::none_of(out.provenance.begin(), out.provenance.end(), [](const auto& pv) { return pv.source != ProvenanceSource::Offline; })) {
@@ -1052,6 +1091,10 @@ SessionStatus Coordinator::run() {
             for (auto& p : staged) {
                 out.proposals.push_back({std::move(p.request), std::move(p.summary)});
                 out.authors.push_back(model);
+                if (p.answeredBy) {  // MG-4765
+                    out.authors.back().model = p.answeredBy->model;
+                    out.authors.back().provider = out.authors.back().providerProfile = p.answeredBy->provider;
+                }
             }
         }
         const std::size_t queuedBefore = queued_.size();

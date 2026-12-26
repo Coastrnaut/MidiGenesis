@@ -104,6 +104,9 @@ struct Provenance {
     // MG-4207: the song record row of the exchange whose answer the role used (the last answer of a tool loop); nullopt
     // when none was recorded (offline, no song record, or turns replayed from an earlier run). Not in the JSON record.
     std::optional<std::int64_t> exchange;
+    // MG-4765: the kind of provider that gave a used answer in an earlier part of the run ("" = now); `model` and `provider` then name
+    // that one too. Not in the JSON record.
+    std::string providerProfile;
     // "offline algorithmic (no model)" | "mock provider '<name>' (protocol test, not a real model)" |
     // "model '<model>' via provider '<name>'"; "; late answer kept (<n> ms)" (MG-832) and "; fallback: <reason>" appended
     // when set.

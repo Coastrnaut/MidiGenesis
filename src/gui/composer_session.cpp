@@ -721,7 +721,7 @@ std::shared_ptr<const orch::RoleToolPolicy> ComposerSessionService::buildToolPol
     auto resolve = mcp::registryToolResolver(*registry);
     policy->registryTool = [registry, resolve](const orch::RoleToolEntry& e) { return resolve(e); };
     if (toolsDisabled_) policy->disabledRoles = toolsDisabled_();
-    policy->runner = recordingRunner();
+    policy->runner = recordingRunner();  // start() gives the same one to the requests without tools, so attempts are counted once
     if (policy->runner)
         policy->loopLabel = "durably on the AI song session's task of the role, run " + runId_ +
                             " (resumable after an interruption; in memory when the role has no task and the model is free)";
@@ -729,9 +729,9 @@ std::shared_ptr<const orch::RoleToolPolicy> ComposerSessionService::buildToolPol
 }
 
 // MG-611 follow-up: stable loop ids per (run, role, attempt), so the person can resume an interrupted run.
-orch::ToolLoopRunner ComposerSessionService::recordingRunner() const {
+std::optional<orch::DurableRoleLoopConfig> ComposerSessionService::loopRecords() const {
     const StudioDocument::WorkerStoreFactory openStore = doc_->workerStoreFactory();
-    if (!durableSession_ || !openStore) return {};
+    if (!durableSession_ || !openStore) return std::nullopt;
     orch::DurableRoleLoopConfig c;
     c.openStore = [openStore]() -> Result<std::shared_ptr<ws::WorkspaceStore>> {
         auto s = openStore();  // this run's thread gets its own connection
@@ -740,10 +740,68 @@ orch::ToolLoopRunner ComposerSessionService::recordingRunner() const {
     };
     c.taskFor = loopTaskResolver_ ? loopTaskResolver_ : orch::sessionRoleTask(*durableSession_);
     c.runId = runId_;
-    c.onNotRecorded = [what = notRecorded_](bool reply) {
+    c.asked = ai::AnsweredBy{providerModel_.toStdString(), providerProfile_.toStdString()};  // MG-4765
+    if (resuming_ && resume_ && !resume_->model.name.empty()) c.unnamedAnswersBy = ai::AnsweredBy{resume_->model.name, resume_->model.provider};
+    c.resumed = resuming_;
+    return c;
+}
+
+orch::ToolLoopRunner ComposerSessionService::recordingRunner() {
+    auto c = loopRecords();
+    if (!c) return {};
+    c->onNotRecorded = [what = notRecorded_](bool reply) {
         if (*what != ReplyNotRecorded) *what = reply ? ReplyNotRecorded : RequestNotRecorded;
     };
-    return orch::durableRoleLoopRunner(std::move(c));
+    if (resuming_) c->mayAskAgain = [this](std::string_view role) { return mayAskAgain(std::string(role)); };
+    return orch::durableRoleLoopRunner(std::move(*c));
+}
+
+namespace {
+QString roleTitle(const std::string& role) {
+    const auto* profile = orch::findRoleProfile(role);
+    return q(profile ? profile->title : role);
+}
+}  // namespace
+
+// MG-4765 (ruling 366): a role that the look before the run could not see, because it comes after a decision about the plan.
+bool ComposerSessionService::mayAskAgain(const std::string& role) {
+    if (askAgain_->agreed.count(role)) return true;
+    const bool yes = inWindowThread<bool>(closing_, [this, role] { return askAgainPrompter_ && askAgainPrompter_({roleTitle(role)}, paidRun_); }, false);
+    if (yes) askAgain_->agreed.insert(role);
+    else askAgain_->stoppedAt = roleTitle(role);
+    return yes;
+}
+
+// MG-4765 (ruling 366): before a resumed run changes its record or sends anything. Empty: every stored answer can be used, or the
+// person agreed to ask these roles again.
+QString ComposerSessionService::askAgainRefusal(const orch::SessionConfig& cfg, const mgl::Project& project) {
+    const auto records = loopRecords();
+    if (!records) return {};
+    orch::SessionConfig look = cfg;
+    look.openSong = [song = std::make_shared<const Composition>(doc_->comp())] { return song; };
+    const auto roles = orch::rolesAskedAgain(project, std::move(look), *records);
+    if (!roles.ok())
+        return tr("Not resumed: the run's records can't be read (%1). Nothing was sent by this Resume.").arg(q(roles.error().code));
+    if (roles.value().empty()) return {};
+    QStringList titles;
+    for (const auto& r : roles.value()) titles << roleTitle(r);
+    if (askAgainPrompter_ && askAgainPrompter_(titles, ai::mayCharge(*cfg.provider))) {
+        askAgain_->agreed.insert(roles.value().begin(), roles.value().end());
+        return {};
+    }
+    return tr("Not resumed: the stored answers of these roles can't be used with the settings of now, so they would be asked again: %1. The "
+              "run is kept. Nothing was sent by this Resume.").arg(titles.join(QStringLiteral(", ")));
+}
+
+// MG-4765: what the person decided about the turns whose answer was lost.
+Status ComposerSessionService::storeDecisions() {
+    for (const auto& [d, choice] : std::exchange(decided_, {}))
+        if (Status st = ws::resolveUnknownTurn(doc_->workspaceService()->store(), d.task, d.loop.toStdString(),
+                                               choice == LoopChoice::Retry ? ws::Resolution::Retry : ws::Resolution::Abandon, ws::Actor::user(),
+                                               choice == LoopChoice::Retry, true);
+            !st.ok())
+            return st;
+    return okStatus();
 }
 
 bool ComposerSessionService::mayReplaceSession() {
@@ -816,7 +874,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     chooseProvider(cfg);
     // MG-4765: consent refused after all: the run is not finished offline in place of its model.
     if (resuming_ && params_.useProvider && !cfg.provider) {
-        setStatus(noAiText(resume_->model, providerNotice_));
+        setStatus(noAiText(resumeModel_, providerNotice_));
         emit updated();
         return false;
     }
@@ -831,14 +889,26 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     }
     toolPolicy_.reset();
     if (!resuming_) runId_ = newRunId(runId_);  // MG-611 follow-up: a resumed run keeps its id (and so its loop records)
+    askAgain_ = std::make_shared<AskAgain>();
     if (cfg.provider && params_.useTools) cfg.tools = toolPolicy_ = buildToolPolicy();  // MG-611
-    if (cfg.provider && ai::mayCharge(*cfg.provider)) cfg.recorder = recordingRunner();  // MG-4749: also with the tools off
+    // MG-4749: also with the tools off. MG-4765: a resumed run finds its stored answers with a free model too.
+    if (cfg.provider && (resuming_ || ai::mayCharge(*cfg.provider))) cfg.recorder = cfg.tools ? cfg.tools->runner : recordingRunner();
+    cfg.resumed = resuming_;
+    cfg.mustStop = [again = askAgain_] { return !again->stoppedAt.isEmpty(); };
     const bool durable = ((cfg.tools && cfg.tools->runner) || cfg.recorder) && origin_ == QStringLiteral("plan") && durableSession_;
     // MG-4103: every answer's proposals are stored before the next request is sent. MG-4749: also in a run that can be resumed.
     if (cfg.provider)
         cfg.keepAnswer = [this](const std::string& role, const orch::Snapshot& base, const std::vector<orch::SessionProposal>& answer) {
             return keepAnswerFromRun(role, base, answer);
         };
+    if (doc_) cfg.privateMarks = doc_->privateMarksSource();  // MG-4338
+    if (resuming_ && cfg.provider)
+        if (const QString no = askAgainRefusal(cfg, created.state->current()->project); !no.isEmpty()) {
+            releaseRunProvider();
+            setStatus(no);
+            emit updated();
+            return false;
+        }
     runKept_.clear();
     runOffline_.clear();
     notKept_.clear();
@@ -867,13 +937,13 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     restored_.reset();
     // MG-611 follow-up: a durable run keeps a resume record before anything is sent; any other run retires the old one.
     followRecord();
-    paidRun_ = static_cast<bool>(cfg.recorder);
+    paidRun_ = cfg.provider && ai::mayCharge(*cfg.provider);
     auto* folder = doc_->workspaceService();
     const bool named = cfg.provider && (durableSession_ || (folder && !folder->readOnly()));
     if (durable || named) {  // MG-4783: every run with a model, also one that can't be resumed: a crash is never told as "nothing was sent"
         const auto before = resume_;
         ResumeRecord r;
-        r.requests = cfg.recorder ? "recorded" : "free";
+        r.requests = paidRun_ ? "recorded" : "free";
         if (resume_ && resume_->run == runId_ && resume_->requests != r.requests) r.requests.clear();  // resumed with another kind of model
         r.model = {providerModel_.toStdString(), providerProfile_.toStdString()};
         if (resume_ && resume_->run == runId_) {  // MG-4765: the record names every model that worked on the run
@@ -883,7 +953,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         recordBranch_ = docBranch_;
         r.run = runId_;
         if (durableSession_) r.session = durableSession_->str();
-        if (durable) r.plan = planText_.toStdString();
+        if (durable || resuming_) r.plan = planText_.toStdString();
         r.origin = origin_.toStdString();
         r.state = "running";
         r.baseToken = docBase_.toStdString();
@@ -893,20 +963,24 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         r.params = params_;
         r.padBassGuard = planGuard_;
         resume_ = r;
-        // MG-4783 (ruling 300): a paid run doesn't start unless the song can name it after a crash.
-        if (const Status st = saveResumeRecord(); !st.ok() && paidRun_) {
+        const auto notStarted = [&](const QString& why) {
             putBackRecord(before);
             engineNotice_.clear();
             (void)restoreFromWorkspace();  // the session before it is listed again
-            setStatus(tr("Not started: the song could not store that this run starts: %1 (%2). Nothing was sent.").arg(q(st.error().message), q(st.error().code)));
+            setStatus(why);
             emit updated();
             return false;
-        }
+        };
+        // MG-4783 (ruling 300): a paid run doesn't start unless the song can name it after a crash. MG-4765: nor does a resumed one,
+        // whose stored record still names the model before.
+        if (const Status st = saveResumeRecord(); !st.ok() && (paidRun_ || resuming_))
+            return notStarted(tr("Not started: the song could not store that this run starts: %1 (%2). Nothing was sent.").arg(q(st.error().message), q(st.error().code)));
+        if (const Status st = storeDecisions(); !st.ok())  // MG-4765: after consent and the run's record, before the first request
+            return notStarted(tr("Not resumed: %1 (%2)").arg(q(st.error().message), q(st.error().code)));
     } else if (resume_ && resume_->state != "done") {
         resume_->state = "done";
         (void)saveResumeRecord();
     }
-    if (doc_) cfg.privateMarks = doc_->privateMarksSource();  // MG-4338
     cfg.openSong = [song = openSong_] { return song->get(); };
     coordinator_ = std::make_unique<orch::Coordinator>(*state_, cfg);
     // MG-4558: a role whose model changed since its latest stored proposal is named before the first request of this Start,
@@ -1420,6 +1494,10 @@ void ComposerSessionService::finishRefresh() {
         case orch::SessionStatus::Cancelled: {
             int waiting = 0;  // MG-4399: what arrived before the stop
             for (const auto& p : c.proposals()) waiting += awaiting(p.status) ? 1 : 0;
+            if (const QString why = withoutAnswerText(); !why.isEmpty()) {
+                setStatus(why + (waiting > 0 ? tr(" %n change(s) await your approval.", nullptr, waiting) : QString()));
+                break;
+            }
             QString cause;
             // MG-4749: the stored status ended the run
             if (const auto why = sendGate_ ? sendGate_->refusal() : std::nullopt; why && why->code != kLeftSongCode && why->code != kNotRecordedCode)
@@ -1915,6 +1993,7 @@ void ComposerSessionService::putBackRecord(std::optional<ResumeRecord> before) {
         resume_ = std::move(before);
     } else if (recordUnreadable_) {  // the stored text stays: it still says that a run can't be named
         resume_.reset();
+        if (recordBranch_ == doc_->activeBranchId()) (void)doc_->setDraftDirty(QString::fromUtf8(kResumeDraftKey), damagedText_);
         return;
     } else {
         resume_->state = "done";  // it never ran
@@ -1987,6 +2066,7 @@ void ComposerSessionService::loadResumeRecord() {
     const auto text = doc_->draft(QString::fromUtf8(kResumeDraftKey));
     if (!text) return;
     recordUnreadable_ = true;  // MG-4783: until all of it is read; a run that can't be named is no "nothing was sent"
+    damagedText_ = *text;
     auto j = Json::parse(text->toStdString());
     if (!j.ok() || !j.value().isObject() || j.value()["schema"].asString() != kResumeSchema) return;  // never guessed
     const Json& v = j.value();
@@ -2037,11 +2117,24 @@ void ComposerSessionService::settleResumeRecord() {
         setStatus(status_ + QLatin1Char(' ') + resumeHint(tr("The AI run did not finish; choose Resume interrupted run to continue it")));
 }
 
+QString ComposerSessionService::withoutAnswerText() const {
+    if (!coordinator_ || isRunning()) return {};
+    if (!askAgain_->stoppedAt.isEmpty())
+        return tr("Stopped before %1 was asked again. Nothing more was sent and the run is kept.").arg(askAgain_->stoppedAt);
+    const auto no = coordinator_->noAnswer();
+    if (!no) return {};
+    QString said = tr("Stopped: %1 can't be used now. The run is kept.").arg(modelText({providerModel_.toStdString(), providerProfile_.toStdString()})) +
+                   QLatin1Char(' ') + q(no->message);
+    if (!ai::failedBeforeSending(*no) && !ai::refusedByProvider(*no))
+        said += tr(" The last request may have been charged; Resume asks you about it first.");
+    return said;
+}
+
 // MG-4783: an answer that the song does not hold can't be used again. Only complete records allow the promise.
 QString ComposerSessionService::resumeHint(const QString& choose) const {
     if (!resume_ || !resume_->params.useProvider || resume_->requests == "free") return choose + QLatin1Char('.');
     if (auto* song = doc_->workspaceService(); song && resume_->requests == "recorded" && orch::runSends(song->store(), resume_->run).ok())
-        return choose + tr("; answered requests are not sent again.");
+        return choose + tr("; answered requests are not sent again without asking you.");
     return choose + tr(". Answers that the song does not hold may be asked and paid for again.");
 }
 
@@ -2192,14 +2285,15 @@ QString ComposerSessionService::modelRefusal() {
     name = name.trimmed();
     const ResumeRecord::Model now{name.isEmpty() ? std::string("unreported") : name.toStdString(), ai::providerKindName(provider->capabilities().kind)};
     resumeModel_ = now;
+    if (access && !access->noPrice.isEmpty()) return noAiText(now, access->noPrice);  // every request would be refused
     // Two models without a name may be two different ones. A handed-in provider has no settings to name it from.
     if (now == resume_->model && (!name.isEmpty() || overrideProvider_)) return {};
     const bool named = !resume_->model.name.empty();
     const QString before = named ? modelText(resume_->model) : QString();
     if (modelPrompter_ && modelPrompter_(before, modelText(now))) return {};
-    return named ? tr("Not resumed: this run started with %1, and %2 is chosen now. To go on with %1, choose it in the Models panel and "
-                      "resume again. Resuming sent nothing.").arg(before, modelText(now))
-                 : tr("Not resumed: the record of this run doesn't say which model it started with, and %1 is chosen now. Resuming sent nothing.")
+    return named ? tr("Not resumed: this run last went on with %1, and %2 is chosen now. To go on with %1, choose it in the Models panel and "
+                      "resume again. Nothing was sent by this Resume.").arg(before, modelText(now))
+                 : tr("Not resumed: the record of this run doesn't say which model it started with, and %1 is chosen now. Nothing was sent by this Resume.")
                        .arg(modelText(now));
 }
 
@@ -2228,14 +2322,12 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
                          "asked and paid for again. Nothing was sent.")
                           .arg(again.join(QStringLiteral(", "))));
     auto* svc = doc_->workspaceService();
-    for (const auto& d : info.decisions) {  // the person's decision; never an automatic resend
+    decided_.clear();
+    for (const auto& d : info.decisions) {  // the person's decision; never an automatic resend. start() stores it once the run goes on
         const LoopChoice choice = loopPrompter_(d);
         if (choice == LoopChoice::Cancel)
             return refuse(tr("Not resumed: the decision about turn %1 of %2 is still open; nothing was sent.").arg(d.turn).arg(d.role));
-        const auto st = ws::resolveUnknownTurn(svc->store(), d.task, d.loop.toStdString(),
-                                               choice == LoopChoice::Retry ? ws::Resolution::Retry : ws::Resolution::Abandon, ws::Actor::user(),
-                                               choice == LoopChoice::Retry, true);
-        if (!st.ok()) return refuse(tr("Not resumed: %1 (%2)").arg(q(st.error().message), q(st.error().code)));
+        decided_.emplace_back(d, choice);
     }
     auto compiled = compilePlan(q(resume_->plan),
                                 gen::padBassGuardFor(&doc_->comp(), resume_->padBassGuard ? resume_->padBassGuard : doc_->padBassGuard(), {}), doc_->comp());
@@ -2260,6 +2352,7 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
     resuming_ = true;
     const bool started = start(std::move(*project), std::nullopt, compiled.swaps);
     resuming_ = false;
+    decided_.clear();
     overrideProvider_.reset();
     if (started) {
         setStatus(tr("Resuming run %1 from its saved records (%2)...").arg(q(rec.run), providerModeText()));
@@ -2371,7 +2464,7 @@ void ComposerSessionPanel::build() {
     approve_ = button(tr("Approve"), "sessionApprove", tr("Approve the selected change"));
     reject_ = button(tr("Reject"), "sessionReject", tr("Reject the selected change"));
     resume_ = button(tr("Resume interrupted run"), "sessionResumeRun", tr("Resume the interrupted AI run"));  // MG-611 follow-up
-    resume_->setAccessibleDescription(tr("Continues the interrupted AI run from its saved records; answers that the song holds are not asked for again."));
+    resume_->setAccessibleDescription(tr("Continues the interrupted AI run from its saved records; answers that the song holds are not asked for again without asking you."));
     resume_->setToolTip(resume_->accessibleDescription());
     root->addLayout(buttons);
 
@@ -2433,15 +2526,30 @@ void ComposerSessionPanel::build() {
             QMessageBox box(QMessageBox::Warning, tr("Resume interrupted run"),
                             (startedWith.isEmpty()
                                  ? tr("The record of this run doesn't say which model it started with. Now %1 is chosen.\n\n"
-                                      "If you go on, the rest of the run is asked of %1. Answers that the song already holds are kept and not "
-                                      "asked for again. Pressing Resume has sent nothing yet.").arg(now)
-                                 : tr("This run started with %1. Now %2 is chosen.\n\n"
-                                      "If you go on, the rest of the run is asked of %2. Answers that the song already holds are kept and not "
-                                      "asked for again. The run's record names both models. To go on with %1, choose it in the Models panel and "
-                                      "resume again. Pressing Resume has sent nothing yet.").arg(startedWith, now)),
+                                      "If you go on, the rest of the run is asked of %1. Answers that the song already holds are kept. If %1 can't "
+                                      "use some of them, you are asked before anything is sent. This Resume has sent nothing yet.").arg(now)
+                                 : tr("This run last went on with %1. Now %2 is chosen.\n\n"
+                                      "If you go on, the rest of the run is asked of %2. Answers that the song already holds are kept. If %2 can't "
+                                      "use some of them, you are asked before anything is sent. The run's record names both models. To go on with "
+                                      "%1, choose it in the Models panel and resume again. This Resume has sent nothing yet.").arg(startedWith, now)),
                             QMessageBox::NoButton, QApplication::activeWindow());
             box.setTextFormat(Qt::PlainText);
             auto* go = box.addButton(tr("Go on with the chosen model"), QMessageBox::AcceptRole);
+            box.setDefaultButton(box.addButton(QMessageBox::Cancel));
+            box.exec();
+            return box.clickedButton() == go;
+        });
+    if (!svc_->hasAskAgainPrompter())  // MG-4765
+        svc_->setAskAgainPrompter([](const QStringList& roles, bool mayCharge) {
+            QMessageBox box(QMessageBox::Warning, tr("Resume interrupted run"),
+                            tr("%n role(s) that already answered would be asked again: %1.", nullptr, int(roles.size())).arg(roles.join(QStringLiteral(", "))) +
+                                QLatin1Char(' ') + (mayCharge ? tr("That can cost money again.") : tr("The model that is chosen now does not charge.")) +
+                                QStringLiteral("\n\n") +
+                                tr("Their stored answers can't be used with the settings of now: the tools, the output limit or what the model can do "
+                                   "is not as it was. To use the answers, cancel, set these as they were and resume again."),
+                            QMessageBox::NoButton, QApplication::activeWindow());
+            box.setTextFormat(Qt::PlainText);
+            auto* go = box.addButton(mayCharge ? tr("Ask again (may charge again)") : tr("Ask again"), QMessageBox::AcceptRole);
             box.setDefaultButton(box.addButton(QMessageBox::Cancel));
             box.exec();
             return box.clickedButton() == go;

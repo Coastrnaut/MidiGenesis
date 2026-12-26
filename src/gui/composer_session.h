@@ -70,6 +70,7 @@ public:
         qt::ConsentRequest request;  // used when the provider requires consent
         QString unavailable;
         QString model;  // MG-4765: the model's name; empty: the one in `request`
+        QString noPrice;  // MG-4765: why every request would be refused, when the model has no price
     };
     using ProviderSupplier = std::function<ProviderAccess()>;
     using ConsentPrompter = std::function<qt::ConsentScope(const qt::ConsentRequest&)>;
@@ -175,6 +176,11 @@ public:
     using ModelChangePrompter = std::function<bool(const QString& startedWith, const QString& now)>;
     void setModelChangePrompter(ModelChangePrompter f) { modelPrompter_ = std::move(f); }
     bool hasModelChangePrompter() const { return static_cast<bool>(modelPrompter_); }
+    // MG-4765 (ruling 366): the stored answers of these roles no longer fit, so they would be asked again. `mayCharge`: that can cost
+    // money again. True: ask them. Asked before anything is sent; without a prompter such a run is not resumed.
+    using AskAgainPrompter = std::function<bool(const QStringList& roles, bool mayCharge)>;
+    void setAskAgainPrompter(AskAgainPrompter f) { askAgainPrompter_ = std::move(f); }
+    bool hasAskAgainPrompter() const { return static_cast<bool>(askAgainPrompter_); }
     void setLoopDecisionPrompter(LoopDecisionPrompter f) { loopPrompter_ = std::move(f); }
     bool hasLoopDecisionPrompter() const { return static_cast<bool>(loopPrompter_); }
     // The person's Resume action. `provider` and `model` as in startFromPlanText (null: the provider supplier with consent).
@@ -380,7 +386,19 @@ private:
     std::shared_ptr<const orch::RoleToolPolicy> toolPolicy_;
     std::shared_ptr<mcp::ToolRegistry> toolRegistry_;  // the in-app registry the resolver calls (outlives the policy's runs)
     std::shared_ptr<const orch::RoleToolPolicy> buildToolPolicy();
-    orch::ToolLoopRunner recordingRunner() const;
+    orch::ToolLoopRunner recordingRunner();
+    std::optional<orch::DurableRoleLoopConfig> loopRecords() const;  // where and how this run records its loops; nothing: nowhere
+    AskAgainPrompter askAgainPrompter_;
+    struct AskAgain {  // MG-4765: written before the run starts, then only by the run's thread
+        std::set<std::string> agreed;
+        QString stoppedAt;  // the role that the person didn't want to ask again
+    };
+    std::shared_ptr<AskAgain> askAgain_ = std::make_shared<AskAgain>();
+    bool mayAskAgain(const std::string& role);  // the run's thread
+    QString askAgainRefusal(const orch::SessionConfig& cfg, const mgl::Project& project);
+    std::vector<std::pair<LoopDecision, LoopChoice>> decided_;  // MG-4765: what the person chose in this Resume; stored once it goes on
+    Status storeDecisions();
+    QString damagedText_;  // MG-4783: the run record that can't be read, as it is stored
     QString placeForAnswers(const std::vector<std::string>& runRoles);
     std::optional<ProviderAccess> nextAccess_;
     QString lockChangeText() const;
@@ -428,6 +446,7 @@ private:
     bool paidRun_ = false;     // the run of coordinator_ sends requests that can cost money
     QString resumeHint(const QString& choose) const;  // MG-4783: with what is known about the answers it already paid for
     void settleResumeRecord();  // after a run: done, or interrupted while loops are open
+    QString withoutAnswerText() const;  // MG-4765: why a resumed run stopped before its next role; empty: it didn't
 
     struct PlanOffer {
         QString title, text;

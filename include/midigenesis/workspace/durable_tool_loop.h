@@ -71,6 +71,12 @@ struct DurableLoopOptions {
     // MG-611 follow-up: the loop's delivered sends (all runs; refusals that provably sent nothing excluded) may not
     // exceed this; the next turn is refused unsent (budget.calls) once they do. Empty = no cap beyond the iteration bound.
     std::optional<int> maxSends;
+    // MG-4765: the model that is asked now; it is recorded with each answer. `unnamedAnswersBy`: who gave the answers whose record
+    // names nobody (written by an earlier version).
+    std::optional<ai::AnsweredBy> asked, unnamedAnswersBy;
+    // MG-4765: a resumed run. A model that gives no answer (ai::noAnswerFromModel) doesn't end the loop: a request that the
+    // provider refused may be sent again later, and one whose fate is unknown waits for the person's decision.
+    bool openWithoutAnswer = false;
 };
 
 struct DurableLoopRun {

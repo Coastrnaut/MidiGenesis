@@ -5,11 +5,14 @@
 #include <functional>
 #include <map>
 #include <mutex>
+#include <set>
 #include <utility>
 
+#include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/role_tools.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/orchestration/song_tools.h"
+#include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/task_dag.h"
 
 namespace mg::orch {
@@ -19,7 +22,7 @@ namespace {
 ai::ToolLoopResult loopFailure(const std::string& code, const std::string& message) {
     ai::ToolLoopResult r;
     r.ok = false;
-    const bool policy = code == "toolloop.decision_needed" || code == kNoPlaceCode;
+    const bool policy = code == "toolloop.decision_needed" || code == kNoPlaceCode || code == kAskAgainCode;
     r.failure = ai::makeFailure(policy ? ai::FailureKind::PolicyRefused : ai::FailureKind::InvalidRequest, code, message);
     return r;
 }
@@ -155,8 +158,18 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
         o.recompute = c.recompute;
         o.maxSends = std::clamp(opts.maxIterations, 1, 32);  // earlier runs' sends count against the role's call budget
         o.recordLimit = c.recordLimit;
+        o.asked = c.asked;
+        o.unnamedAnswersBy = c.unnamedAnswersBy;
+        o.openWithoutAnswer = c.resumed;
+        bool answered = false;  // MG-4765: an earlier generation holds an answer
         for (int generation = 1; generation <= kMaxRoleLoopGenerations; ++generation) {
             const std::string id = roleLoopId(c.runId, role, attempt, generation);
+            if (answered && c.mayAskAgain) {
+                auto next = ws::loopStatus(store, *task, id);
+                if (!next.ok()) return loopFailure(next.error().code, next.error().message);
+                if (next.value().status == ws::LoopStatus::NotStarted && !c.mayAskAgain(role))
+                    return loopFailure(kAskAgainCode, "the role's stored answer no longer fits its request; nothing was sent");
+            }
             auto r = ws::runDurableToolLoop(store, *task, id, provider, req, tools, o);
             if (r.ok()) {
                 if (c.observe) c.observe(role, id, r.value());
@@ -168,6 +181,9 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
             // fresh, unless the old loop still waits for the person's decision about a lost answer.
             auto info = ws::loopStatus(store, *task, id);
             if (!info.ok()) return loopFailure(info.error().code, info.error().message);
+            answered = answered || info.value().turnsAnswered > 0;
+            if (info.value().finishCode == "toolloop.abandoned")  // MG-4765: the person's decision holds for the changed request too
+                return loopFailure("toolloop.abandoned", "the person abandoned this loop; nothing was sent");
             if (info.value().status == ws::LoopStatus::DecisionNeeded)
                 return loopFailure("toolloop.decision_needed", "loop '" + id + "' waits for your decision about a turn whose answer was lost; nothing was sent");
         }
@@ -213,7 +229,76 @@ ai::StructuredResponse sendRecorded(const ToolLoopRunner& runner, std::string_vi
     out.stopReasonRaw = r.stopReasonRaw;
     out.usage = r.usage;
     out.failure = r.failure;
+    out.answeredBy = r.answeredBy;
     return out;
+}
+
+Result<std::vector<std::string>> rolesAskedAgain(mgl::Project song, SessionConfig config, DurableRoleLoopConfig loops) {
+    using R = Result<std::vector<std::string>>;
+    // Stands for the model of the run: the same abilities, so the same requests, and nothing leaves.
+    class SendsNothing final : public ai::ModelProvider {
+    public:
+        explicit SendsNothing(ai::ModelProvider& p) : p_(p) {}
+        std::string name() const override { return p_.name(); }
+        bool isMock() const override { return p_.isMock(); }
+        ai::ProviderCapabilities capabilities() const override { return p_.capabilities(); }
+        std::optional<ai::ProviderFailure> refusalBeforeSend(const ai::StructuredRequest& r) const override { return p_.refusalBeforeSend(r); }
+        void cancel() override {}
+        ai::StructuredResponse send(const ai::StructuredRequest&) override {
+            return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::PolicyRefused, "orch.run.look", "only looked at; nothing was sent"));
+        }
+
+    private:
+        ai::ModelProvider& p_;
+    };
+    if (!config.provider || !loops.openStore) return R(std::vector<std::string>{});
+    auto left = std::make_shared<std::set<std::string>>();  // the first generation of each loop that holds an answer
+    {
+        auto store = loops.openStore();
+        if (!store.ok()) return store.error();
+        auto all = ws::recordedLoops(*store.value(), loops.runId + "-");
+        if (!all.ok()) return all.error();
+        for (const auto& l : all.value()) {
+            if (l.turnsAnswered == 0) continue;
+            const auto g = l.loop.rfind("-g");
+            const bool later = g != std::string::npos && g + 2 < l.loop.size() &&
+                               std::all_of(l.loop.begin() + static_cast<std::ptrdiff_t>(g + 2), l.loop.end(), [](char c) { return c >= '0' && c <= '9'; });
+            left->insert(later ? l.loop.substr(0, g) : l.loop);
+        }
+    }
+    if (left->empty()) return R(std::vector<std::string>{});
+    auto again = std::make_shared<std::vector<std::string>>();
+    const std::string run = loops.runId;
+    loops.recordLimit = 0;
+    loops.onNotRecorded = {};
+    loops.observe = {};
+    loops.mayAskAgain = [again](std::string_view role) {
+        if (std::find(again->begin(), again->end(), role) == again->end()) again->emplace_back(role);
+        return false;
+    };
+    const auto runner = [inner = durableRoleLoopRunner(std::move(loops)), left, run, turns = std::make_shared<std::map<std::string, int>>()](
+                            std::string_view role, ai::ModelProvider& provider, const ai::StructuredRequest& req,
+                            const std::vector<ai::ClientTool>& tools, const ai::ToolLoopOptions& opts) {
+        auto r = inner(role, provider, req, tools, opts);
+        left->erase(roleLoopId(run, role, ++(*turns)[std::string(role)]));
+        return r;
+    };
+    SendsNothing nobody(*config.provider);
+    config.provider = &nobody;
+    if (config.tools) {
+        auto policy = std::make_shared<RoleToolPolicy>(*config.tools);
+        policy->runner = runner;
+        config.tools = policy;
+    }
+    config.recorder = runner;
+    config.keepAnswer = {};
+    config.mustStop = {};
+    config.resumed = false;
+    config.mayGoOn = [left] { return !left->empty(); };  // every stored answer was looked at
+    auto state = CompositionState::create(std::move(song));
+    if (!state.ok()) return R::fail(state.error.code, state.error.message);
+    Coordinator(*state.state, std::move(config)).run();
+    return R(*again);
 }
 
 Result<std::vector<ws::LoopInfo>> openRunLoops(ws::WorkspaceStore& store, std::string_view runId) {
