@@ -25,6 +25,7 @@ import json
 import string
 import subprocess
 import sys
+import tempfile
 import unicodedata
 from collections import Counter
 from pathlib import Path
@@ -284,6 +285,19 @@ def cmd_selftest(args: list[str]) -> int:
         got = [m["kind"] for m in find_mentions(lines, work)]
         failed += got != want
         out(f"{'PASS' if got == want else 'FAIL'} {label}: {got}")
+    with tempfile.TemporaryDirectory() as folder:
+        source = Path(folder) / "source.pdf"
+        digest = hashlib.sha256(b"abc").hexdigest()
+        for label, content, want in [("source file unchanged", b"abc", (False, 1, 0)), ("source file changed", b"abd", (True, 1, 0)),
+                                     ("source file missing", None, (False, 0, 1))]:
+            source.unlink(missing_ok=True)
+            if content is not None:
+                source.write_bytes(content)
+            chk = Checker({}, [])
+            problem = chk.source_problem({"work_key": "w", "pdf": str(source), "sha256_actual": digest})
+            got = (bool(problem), chk.hashed, len(chk.not_hashed))
+            failed += got != want
+            out(f"{'PASS' if got == want else 'FAIL'} {label}: {got}")
     return 1 if failed else 0
 
 
@@ -330,6 +344,8 @@ class Checker:
         self.violations: list[tuple] = []
         self._cites: dict = {}
         self._hash_cache: dict = {}
+        self.hashed = 0
+        self.not_hashed: list[str] = []  # links whose source file is missing
 
     def v(self, claim: str, key: str, rule: str, msg: str) -> None:
         self.violations.append((claim, key or "-", rule, msg))
@@ -344,6 +360,18 @@ class Checker:
             p = Path(pdf)
             self._hash_cache[pdf] = sha256_file(p) if p.is_file() else None
         return self._hash_cache[pdf]
+
+    def source_problem(self, link: dict) -> str:
+        """Hash the source file again; a file that isn't there is remembered by name and never counts as checked."""
+        pdf = link.get("pdf")
+        real = self.actual_hash(pdf) if isinstance(pdf, str) and pdf else None
+        if real is None:
+            self.not_hashed.append(f"{link.get('work_key')}: {pdf}")
+            return ""
+        self.hashed += 1
+        if _s(link.get("sha256_actual")) and real != link["sha256_actual"]:
+            return "sha256_actual differs from the digest recomputed from the pdf file"
+        return ""
 
     def schema_link(self, c: str, k: str, link: dict) -> None:
         def need(obj, field, kind, where):
@@ -487,10 +515,9 @@ class Checker:
                 self.v(c, k, "R2", "sha256_actual is not 64 lower-case hex digits")
             if link.get("hash_ok") is not (bool(act_h) and act_h == exp_h):
                 self.v(c, k, "R2", "hash_ok must be true iff sha256_actual == sha256_expected")
-            if act_h and isinstance(link.get("pdf"), str):
-                real = self.actual_hash(link["pdf"])
-                if real is not None and real != act_h:
-                    self.v(c, k, "R2", "sha256_actual differs from the digest recomputed from the pdf file")
+            problem = self.source_problem(link)
+            if problem:
+                self.v(c, k, "R2", problem)
             # Rule 3
             sev = max((SEVERITY.get(d.get("severity"), 0) for d in defects), default=0)
             want = "ok" if not defects else ("major" if sev == 2 else "minor")
@@ -606,8 +633,11 @@ def cmd_check(args: list[str]) -> int:
     all_files = present_files(audit_dir, CLAIMS)
     out(f"covered={covered}/{len(counted)} missing={missing} duplicated={duplicated} extra={extra} "
         f"files={len(all_files)}/20")
+    for name in chk.not_hashed:
+        out(f"source file missing, not checked: {name}")
+    out(f"source files hashed again={chk.hashed} missing={len(chk.not_hashed)}")
     failed = bool(chk.violations)
-    if "--complete" in flags and (len(all_files) != 20 or covered != len(counted) or duplicated or extra):
+    if "--complete" in flags and (len(all_files) != 20 or covered != len(counted) or duplicated or extra or chk.not_hashed):
         failed = True
     return 1 if failed else 0
 
