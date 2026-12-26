@@ -601,8 +601,6 @@ mgl::Document permutedSections(const mgl::Document& d, const std::vector<int>& p
 
 }  // namespace
 
-mgl::Document permuteDocumentSections(const mgl::Document& d, const std::vector<int>& perm) { return permutedSections(d, perm); }
-
 Result<CaseResult<mgl::Document>> reorderSections(const mgl::Document& d, const std::vector<int>& perm) {
     if (!isPermutation(perm, d.sections.size()))
         return Result<CaseResult<mgl::Document>>::fail("mr.bad_parameter", "section_reorder.permutation: not a permutation of the " +

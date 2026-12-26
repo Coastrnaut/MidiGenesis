@@ -11,6 +11,9 @@
 #
 # MODE=wait (default) retries every 15 s for at most MAX_WAIT seconds and exits 3 if no token came free.
 # MODE=try returns 2 at once when every token is taken, so the agent can do Spec Kit work and try again later.
+# Wait record (B15.5, the evening machine numbers): a wait-mode caller that had to wait appends one tab-separated line
+# to <TOKEN_DIR>/waits.log when it gets a token or gives up: end time (UTC), pool, seconds waited, taken or timeout,
+# folder, last reason. A caller that got a token at once writes nothing; try mode writes nothing.
 # Gates do not take a token: they keep priority (owner 2026-12-03/05).
 # Gate share (chore C12): a running gate holds <TOKEN_DIR>/gate.lock (cmake/gate.cmake). While it does, agents may take
 # only tokens 1..GATE_SLOTS (-DGATE_SLOTS, else MG_BUILD_TOKEN_GATE_SLOTS, default 4 in the build pool,
@@ -343,8 +346,27 @@ function(_quiet_reason out)
     set(${out} "${reason}" PARENT_SCOPE)
 endfunction()
 
+# One line in waits.log per caller that waited (header). Seconds come from the clock, so probe time counts too. The
+# lock keeps two callers' lines apart; a record that cannot be written never stops the caller.
+function(_log_wait outcome reason)
+    string(TIMESTAMP _now "%s" UTC)
+    math(EXPR _secs "${_now} - ${_wait_start}")
+    if(_secs LESS_EQUAL 0)
+        return()
+    endif()
+    string(TIMESTAMP _stamp "%Y-%m-%dT%H:%M:%SZ" UTC)
+    string(REGEX REPLACE "[\t\r\n]" " " reason "${reason}")
+    file(LOCK "${TOKEN_DIR}/waits.log.lock" GUARD FUNCTION RESULT_VARIABLE _lr TIMEOUT 5)
+    if(NOT _lr STREQUAL "0")
+        return()
+    endif()
+    file(APPEND "${TOKEN_DIR}/waits.log" "${_stamp}\t${POOL}\t${_secs}\t${outcome}\t${_cwd}\t${reason}\n")
+endfunction()
+
 set(_token "")
 set(_waited 0)
+set(_busy "")
+string(TIMESTAMP _wait_start "%s" UTC)
 while(TRUE)
     _quiet_reason(_quiet)
     # Chore C12: a running gate holds gate.lock; then agents scan only tokens 1..GATE_SLOTS. The probe runs in a child
@@ -429,6 +451,7 @@ while(TRUE)
     endif()
     if(_waited GREATER_EQUAL MAX_WAIT)
         message(STATUS "build_token: no ${_noun} came free in ${MAX_WAIT} s; last reason: ${_busy}")
+        _log_wait(timeout "${_busy}")
         cmake_language(EXIT 3)
     endif()
     math(EXPR _report "${_waited} % 300")
@@ -439,6 +462,9 @@ while(TRUE)
     math(EXPR _waited "${_waited} + 15")
 endwhile()
 
+if(_waited GREATER 0)
+    _log_wait(taken "${_busy}")
+endif()
 if(_mine AND _token EQUAL SLOTS)
     message(STATUS "build_token: ${_noun} ${_token}/${SLOTS} taken (reserved for the critical path)")
 else()

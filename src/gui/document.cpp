@@ -1653,7 +1653,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     // not be recorded) are marked uncertain and stay charged at their reservation; nothing is sent or resent. The
     // workspace lock makes this process the only writer. Read-only openers leave the ledger untouched.
     if (!link->bridge->readOnly()) {
-        // Only the studio's own record-only periods ("studio <time>Z", MainWindow::applySpendSafety): attempts reserved
+        // Only the studio's own record-only periods ("studio ...", MainWindow::spendPeriod): attempts reserved
         // for request-journal intents (MG-494) wait for the person's explicit send and are recovered by the journal.
         if (auto periods = ws::budgetPeriods(*link->store); periods.ok())
             for (const auto& p : periods.value())

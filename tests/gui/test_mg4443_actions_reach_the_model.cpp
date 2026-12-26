@@ -292,7 +292,9 @@ void realClick(QWidget* w) {
 // The question of MG-4399.
 void isTheQuestion(QMessageBox* box) {
     QVERIFY(box);
+#ifndef Q_OS_MACOS  // a message box shows no title on macOS
     QCOMPARE(box->windowTitle(), QStringLiteral("The AI is still working"));
+#endif
     QVERIFY2(box->text().startsWith(QStringLiteral("A paid request to the AI is still running.")), qPrintable(box->text()));
     QVERIFY(box->defaultButton());
     QCOMPARE(box->defaultButton()->text(), QStringLiteral("Keep the window open"));

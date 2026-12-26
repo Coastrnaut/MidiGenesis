@@ -10,7 +10,6 @@
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
-#include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/state.h"
 
 namespace mg::shell {
@@ -182,16 +181,6 @@ RepairResult requestRepair(const Composition& song, const analysis::Finding& fin
     if (copy.tracks[trackIndex].notes[noteIndex].duration == target->duration)
         return refuse(song, "repair.no_change", "note " + std::to_string(preview->noteId) + " already ends at " + std::to_string(preview->endTick));
     return checkCopy(song, copy, scope, true);
-}
-
-RepairResult requestRepair(const Composition& song, const analysis::Finding& finding, const RepairRequester& who) {
-    if (!who.role.empty()) {  // MG-3493: only a known role whose contract proposes changes may repair (unknown = refused)
-        const orch::RoleProfile* profile = orch::findRoleProfile(who.role);
-        if (!profile || !profile->proposesChanges)
-            return refuse(song, kRepairNotPermitted,
-                          "role " + who.role + (profile ? " does not propose changes" : " is not a known role") + ", so it may not repair the song");
-    }
-    return requestRepair(song, finding);
 }
 
 RepairResult checkRepairScope(const Composition& original, const Composition& proposed, const analysis::Finding& finding) {

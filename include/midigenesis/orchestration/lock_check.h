@@ -37,15 +37,6 @@ std::vector<std::string> heardOtherwiseKeys(const Composition& before, const Com
 // change the controllers in locked bars or let these be heard differently?
 bool trackHeardOtherwise(const Composition& current, const Track& incoming);
 
-// MG-3060: one changed setting of a track, as the lock refusal names it ("channel 2 to 3").
-struct SettingChange {
-    std::string setting, before, after;
-};
-// The settings of `now` that differ from `was`, in the fixed order channel (shown 1..16), program, muted, solo, role,
-// engine, group, name (quoted), source route ("port P channel C", 1-based, or "none") and controllers ("N to M events"
-// when the lists differ). Empty when none of them differ (notes and the lock flag are not settings).
-std::vector<SettingChange> settingChanges(const Track& was, const Track& now);
-
 // MG-2213 (contract: specs/2213-mg-2213-rs-012-residual-no-lock-warning-on-tempo-or-key-edits-in-src/contracts/
 // lock-warning.md): the locked material a tempo, metre or key change reaches, for a warning before the person commits it.
 // Listed: locked sections (song order), region locks (id order) and locked tracks with notes (track order; first note

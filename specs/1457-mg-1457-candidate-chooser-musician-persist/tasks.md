@@ -15,26 +15,26 @@ description: "Task list for MG-1457 Keep valid work when a later step fails (AC-
 
 ## Phase 1: Setup
 
-- [X] T001 Create tests/core_standalone/salvage_plan_check.cpp printing `salvage_plan_check: OK`, modelled on the full-song driver registered as `core.full_song_standalone` (tests/workspace/CMakeLists.txt)
-- [X] T002 Register `core.candidate.salvage_plan_on_arrangement_failure` in tests/candidate_feedback.cmake (mg_test_program mg_core_tests, link mg_core, PASS_REGULAR_EXPRESSION "salvage_plan_check: OK", TIMEOUT 600)
+- [ ] T001 Create tests/core_standalone/salvage_plan_check.cpp printing `salvage_plan_check: OK`, modelled on the full-song driver registered as `core.full_song_standalone` (tests/workspace/CMakeLists.txt)
+- [ ] T002 Register `core.candidate.salvage_plan_on_arrangement_failure` in tests/candidate_feedback.cmake (mg_test_program mg_core_tests, link mg_core, PASS_REGULAR_EXPRESSION "salvage_plan_check: OK", TIMEOUT 600)
 
 ## Phase 2: Foundational
 
-- [X] T003 In include/midigenesis/orchestration/full_song_workflow.h add `KeptDraft {stage, branch, revision}`, `StageFailure {stage, code, message, kept}`, `FullSongOptions::salvageOnStageFailure` ("bool, default false") and `FullSongReport::stageFailure` (optional)
+- [ ] T003 In include/midigenesis/orchestration/full_song_workflow.h add `KeptDraft {stage, branch, revision}`, `StageFailure {stage, code, message, kept}`, `FullSongOptions::salvageOnStageFailure` ("bool, default false") and `FullSongReport::stageFailure` (optional)
 
 ## Phase 3: User Story 1 - plan kept after a stage failure (P1)
 
 **Goal**: a later-stage failure returns a report naming the kept drafts. **Independent test**: the test above.
 
-- [X] T004 [US1] In src/orchestration/full_song_workflow.cpp route every stage-ending `return ....error();` in the stage loop after the plan stage (around `runParallelBatch` and the merged-draft `service.snapshot`) through one local helper: off → return the error unchanged; on → set `report.stageFailure` (stage name, code, message, kept = plan draft then each pushed `report.stages` entry with its `draftBranch` and revision) and leave the stage loop, skipping the review stage
-- [X] T005 [US1] On a salvaged report set `finalBranch`/`finalRevision`/`finalHash` to the last kept draft; plan-stage errors stay errors in both modes
-- [X] T006 [US1] `FullSongReport::toJson()` writes `stage_failure` only when set (bytes unchanged otherwise)
-- [X] T007 [US1] Driver: offline variant, `MemoryWorkspaceStore`, F0 at orchestration start; assert report ok, `stageFailure.stage == "orchestration"`, a read-only refusal code (`ws.service.read_only` or `ws.store.read_only`, whichever write the stage reaches first), kept = plan, foundation, rhythm drafts in order and each branch's head revision equal to the named revision; after `setReadOnly(false)` export the kept plan with `writeSmf(compositionToSmf(...))`, read it back with `readSmf` and compare the note count with the kept snapshot; main head unchanged; F1, F2; a second run with F0 at rhythm start keeps plan and foundation only
+- [ ] T004 [US1] In src/orchestration/full_song_workflow.cpp route every stage-ending `return ....error();` in the stage loop after the plan stage (around `runParallelBatch` and the merged-draft `service.snapshot`) through one local helper: off → return the error unchanged; on → set `report.stageFailure` (stage name, code, message, kept = plan draft then each pushed `report.stages` entry with its `draftBranch` and revision) and leave the stage loop, skipping the review stage
+- [ ] T005 [US1] On a salvaged report set `finalBranch`/`finalRevision`/`finalHash` to the last kept draft; plan-stage errors stay errors in both modes
+- [ ] T006 [US1] `FullSongReport::toJson()` writes `stage_failure` only when set (bytes unchanged otherwise)
+- [ ] T007 [US1] Driver: offline variant, `MemoryWorkspaceStore`, F0 at orchestration start; assert report ok, `stageFailure.stage == "orchestration"`, a read-only refusal code (`ws.service.read_only` or `ws.store.read_only`, whichever write the stage reaches first), kept = plan, foundation, rhythm drafts in order and each branch's head revision equal to the named revision; after `setReadOnly(false)` export the kept plan with `writeSmf(compositionToSmf(...))`, read it back with `readSmf` and compare the note count with the kept snapshot; main head unchanged; F1, F2; a second run with F0 at rhythm start keeps plan and foundation only
 
 ## Phase 4: Polish
 
-- [X] T008 Run the feature regex through the test token; `core.full_song_standalone` passes unchanged
-- [X] T009 Splits B (AC-1, studio window), C (AC-2, studio window, after MG-2013 AC-1) and D (AC-4, core + studio window) are proposed in spec.md for the lead to allocate; not in this feature
+- [ ] T008 Run the feature regex through the test token; `core.full_song_standalone` passes unchanged
+- [ ] T009 Splits B (AC-1, studio window), C (AC-2, studio window, after MG-2013 AC-1) and D (AC-4, core + studio window) are proposed in spec.md for the lead to allocate; not in this feature
 
 ## Dependencies
 

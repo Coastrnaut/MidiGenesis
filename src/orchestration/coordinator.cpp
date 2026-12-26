@@ -595,8 +595,6 @@ void Coordinator::account(const std::string& role, SessionStage stage, const std
             usage_.outputTokens += p.usage.outputTokens;
             out += p.usage.outputTokens;
         }
-        usage_.unreportedCalls += p.unreportedCalls;  // MG-1372: the bound is the reported sum plus the sent limits
-        usage_.outputTokensBound += (p.usage.reported ? p.usage.outputTokens : 0) + p.unreportedOutputBound;
         if (p.calls > 0 && label.empty()) label = p.label();
         // MG-1141: every provenance of the step is an outcome; each fallback is announced (not only the first one).
         RoleOutcome o = roleOutcomeOf(p, sessionStageName(stage));
@@ -1243,11 +1241,6 @@ Json Coordinator::toJson() const {
     u["tokens_reported"] = usage_.tokensReported;
     u["input_tokens"] = usage_.inputTokens;
     u["output_tokens"] = usage_.outputTokens;
-    if (usage_.unreportedCalls > 0) {  // MG-1372 (absent when every sent call reported usage, so earlier records are unchanged)
-        u["unreported_calls"] = usage_.unreportedCalls;
-        u["output_tokens_bound"] = usage_.outputTokensBound;
-        u["output_tokens_observed"] = Json();
-    }
     u["findings"] = static_cast<std::int64_t>(usage_.findings);
     u["findings_dropped"] = static_cast<std::int64_t>(usage_.findingsDropped);
     u["proposals"] = static_cast<std::int64_t>(usage_.proposals);

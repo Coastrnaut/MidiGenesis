@@ -60,6 +60,10 @@ const std::vector<AllowEntry>& realAllowlist() {
         {"tests/evidence/record_scan/not_clean.cmake", {"shell-command"}, Kind::Permanent, "",
          "MG-1324 record-scan case that only Windows has: a file that another program holds without sharing (a PowerShell "
          "script, because CMake cannot hold a file open). Inside if(WIN32)"},
+        {"tests/cli/kill_at_write.cmake", {"shell-command"}, Kind::Temporary, "MG-4849",
+         "fix/mac-tests-0a: the kill-at-write launcher on Windows is a PowerShell script (launch.ps1) that ends the program "
+         "at once when the watcher asks; other hosts use the /bin/sh launcher. Temporary until MG-4849 replaces it with a "
+         "launcher without PowerShell"},
     };
     return list;
 }
