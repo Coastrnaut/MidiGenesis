@@ -18,6 +18,7 @@
 #include <QSpinBox>
 #include <QTableWidget>
 #include <QTemporaryDir>
+#include <QStatusBar>
 #include <QTimer>
 #include <QTreeWidget>
 #include <QtTest>
@@ -600,6 +601,7 @@ private slots:
     void consentOfARole();
     void cancelRun();
     void closeStudioDuringASend();
+    void answerDuringTheClosingQuestion();
     void heldRejectKey_data();
     void heldRejectKey();
     void heldKeepKeyOfACandidate();
@@ -1312,34 +1314,53 @@ void TestSafeQuestions::cancelRun() {
 
 // MG-4936, ruling 315: closing the whole studio while a Claude Code send runs in its own window. Only "Stop the request and
 // close" stops it; the studio then closes by itself, and the call counts once.
-void TestSafeQuestions::closeStudioDuringASend() {
-    using namespace mg::test::cli;
-    for (const Answer a : kAnswers) {
-        Window t;
+// A studio with a Claude Code send of the AI panel's kind (the fake program).
+struct StudioSend {
+    Window t;
+    std::shared_ptr<qt::CliStudioRoute> route;
+    std::unique_ptr<CliRouteVerbTransport> transport;
+    QString starts;
+
+    bool open(const std::string& mode) {
+        using namespace mg::test::cli;
         t.open(qt::ProviderChoice::Claude);
-        auto route = std::make_shared<qt::CliStudioRoute>(t.d.filePath("cli-route.json"), t.d.filePath("cli-data"));
-        QVERIFY(route->choose(true).ok());
+        route = std::make_shared<qt::CliStudioRoute>(t.d.filePath("cli-route.json"), t.d.filePath("cli-data"));
+        if (!route->choose(true).ok()) return false;
         auto settings = route->state().settings;
         settings.model = "claude-opus-5-5";
-        QVERIFY(route->setSettings(settings).ok());
-        const QString starts = t.d.filePath("starts.txt");
+        if (!route->setSettings(settings).ok()) return false;
+        starts = t.d.filePath("starts.txt");
         qt::CliProgram p;
         p.program = fakeProgram();
         p.prefixArgs = {fakeName()};
         p.cliVersion = "0.0.0-fake (Claude Code fake)";
         p.fake = true;
         p.environmentSource = cleanEnvironment;
-        p.extraEnv = {{"FAKE_CLAUDE_MODE", "silent_hang"}, {"FAKE_CLAUDE_COUNT", starts.toStdString()}};
+        p.extraEnv = {{"FAKE_CLAUDE_MODE", mode}, {"FAKE_CLAUDE_COUNT", starts.toStdString()}};
         p.timeoutMs = 60000;
         p.idleTimeoutMs = 60000;
         route->setProgram(p);
-        QVERIFY(route->recordConsent("proj-1").ok());
-        CliRouteVerbTransport transport(route, t.d.filePath("cli-data"));
-        transport.setProject("proj-1", t.d.filePath("project"));
+        if (!route->recordConsent("proj-1").ok()) return false;
+        transport = std::make_unique<CliRouteVerbTransport>(route, t.d.filePath("cli-data"));
+        transport->setProject("proj-1", t.d.filePath("project"));
         t.w->show();
         t.w->activateWindow();
-        QVERIFY(QTest::qWaitForWindowActive(t.w.get()));
-        const auto started = [&starts] { return QString::fromStdString(readText(fs::path(starts.toStdWString()))).count(QLatin1Char('\n')); };
+        return QTest::qWaitForWindowActive(t.w.get());
+    }
+    qsizetype started() const { return QString::fromStdString(readText(fs::path(starts.toStdWString()))).count(QLatin1Char('\n')); }
+    VerbSendResult ask() {
+        ai::verbs::VerbRequest request;
+        request.verb = ai::verbs::Verb::Ask;
+        request.text = "why is the chorus weak?";
+        request.content = ai::SongContent::noSong();
+        return transport->send(request);
+    }
+};
+
+void TestSafeQuestions::closeStudioDuringASend() {
+    for (const Answer a : kAnswers) {
+        StudioSend s;
+        QVERIFY(s.open("silent_hang"));
         qsizetype before = -1;
         int asked = 0;
         QStringList others;
@@ -1350,15 +1371,16 @@ void TestSafeQuestions::closeStudioDuringASend() {
             if (!send || acted) return;
             if (before < 0) {
                 send->enterReading(12, 34);
-                before = started();
+                before = s.started();
                 send->sendButton()->click();
                 return;
             }
-            if (started() == before) return;
+            if (s.started() == before) return;
             acted = true;
             {
                 Person answer(a, QStringLiteral("A paid request to the AI is still running"));
-                closedAtOnce = t.w->close();
+                closedAtOnce = s.t.w->close();
+                if (a == Answer::Yes) closedAtOnce = s.t.w->close() || closedAtOnce;  // told again while it waits: no second question
                 asked = answer.asked;
                 others = answer.others;
             }
@@ -1366,11 +1388,7 @@ void TestSafeQuestions::closeStudioDuringASend() {
             if (a != Answer::Yes && send) send->pressStop();  // the test's own end
         });
         person.start(20);
-        ai::verbs::VerbRequest request;
-        request.verb = ai::verbs::Verb::Ask;
-        request.text = "why is the chorus weak?";
-        request.content = ai::SongContent::noSong();
-        const VerbSendResult r = transport.send(request);
+        const VerbSendResult r = s.ask();
         person.stop();
         QVERIFY2(acted && !closedAtOnce, nameOf(a));
         QVERIFY2(others.isEmpty(), qPrintable(others.join(QStringLiteral(" | "))));
@@ -1378,13 +1396,55 @@ void TestSafeQuestions::closeStudioDuringASend() {
         if (a != Answer::Yes) QVERIFY2(stillRuns, nameOf(a));
         QVERIFY(r.cancelled);
         QCOMPARE(r.callRecordId, std::string("call-1"));
-        QCOMPARE(started(), before + 1);
+        QCOMPARE(s.started(), before + 1);
         Person nobody(Answer::No, QStringLiteral("no other question is expected"));
-        if (a == Answer::Yes) QTRY_VERIFY_WITH_TIMEOUT(!t.w->isVisible(), 20000);
+        if (a == Answer::Yes) QTRY_VERIFY_WITH_TIMEOUT(!s.t.w->isVisible(), 20000);
         else QTest::qWait(100);
         QVERIFY2(nobody.others.isEmpty(), qPrintable(nobody.others.join(QStringLiteral(" | "))));
-        QCOMPARE(t.w->isVisible(), a != Answer::Yes);
+        QCOMPARE(s.t.w->isVisible(), a != Answer::Yes);
     }
+}
+
+// The answer comes while the question is open; then the person chooses to stop and close. The studio stays for the answer.
+void TestSafeQuestions::answerDuringTheClosingQuestion() {
+    StudioSend s;
+    QVERIFY(s.open("slow:1500"));
+    qsizetype before = -1;
+    bool acted = false, pressed = false, closedAtOnce = true;
+    QTimer person;
+    connect(&person, &QTimer::timeout, &person, [&] {
+        QPointer<CliSendPreviewDialog> send = qobject_cast<CliSendPreviewDialog*>(QApplication::activeModalWidget());
+        if (!send || acted) return;
+        if (before < 0) {
+            send->enterReading(12, 34);
+            before = s.started();
+            send->sendButton()->click();
+            return;
+        }
+        if (s.started() == before) return;
+        acted = true;
+        QTimer late;
+        connect(&late, &QTimer::timeout, &late, [&] {
+            auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            if (!box || pressed || !send || send->sendRuns()) return;
+            for (auto* b : box->buttons())
+                if (box->buttonRole(b) == QMessageBox::DestructiveRole || box->buttonRole(b) == QMessageBox::AcceptRole) {
+                    pressed = true;
+                    b->click();
+                    return;
+                }
+        });
+        late.start(20);
+        closedAtOnce = s.t.w->close();
+    });
+    person.start(20);
+    const VerbSendResult r = s.ask();
+    person.stop();
+    QVERIFY(acted && pressed && !closedAtOnce);
+    QVERIFY(!r.cancelled && !r.reply.empty());
+    QTRY_VERIFY_WITH_TIMEOUT(s.t.w->statusBar()->currentMessage().contains(QStringLiteral("an AI answer isn't saved")), 10000);
+    QVERIFY(s.t.w->isVisible());
+    QCOMPARE(s.started(), before + 1);
 }
 
 void TestSafeQuestions::heldRejectKey_data() {

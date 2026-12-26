@@ -41,7 +41,7 @@
 
 **Independent Test**: `closeStudioDuringASend`.
 
-- [ ] T012 [US3] Test `closeStudioDuringASend` in tests/gui/test_safe_questions.cpp (US3.1, US3.2, US3.3)
+- [ ] T012 [US3] Tests `closeStudioDuringASend` (also told to close again: no second question) and `answerDuringTheClosingQuestion` in tests/gui/test_safe_questions.cpp (US3.1, US3.2, US3.3, Edge Cases)
 - [ ] T013 [US3] The closing question also looks for a running send, and the studio closes when the send has ended, in src/gui/mainwindow.h and src/gui/mainwindow.cpp (FR-007)
 
 ## Phase 6: Polish & Cross-Cutting Concerns

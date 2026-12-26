@@ -17,3 +17,4 @@ Expected: all pass, 0 requests at a real provider.
 | US2.1, US2.2 | the thread uses the window again, and the window doesn't wait for it | `destroyedWindowKeepsTheCall` |
 | US2.1 | the outcome of a destroyed window is dropped | `destroyedWindowKeepsTheCall` |
 | US3.1, US3.2, US3.3 | the studio closes without the question | `closeStudioDuringASend` |
+| Edge case: an answer during the question | the studio closes although an answer arrived | `answerDuringTheClosingQuestion` |
