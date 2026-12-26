@@ -38,8 +38,11 @@ Title: **Resume interrupted run**
 - Only the sentences for roles that there are.
 - When the run's limit leaves fewer requests than there are such roles, before the sentence about money: "This run may send only \<n\> more request(s), so it stops
   before all of them are asked."
-- "Answer lost", for a request that ended without an answer: "Turn \<n\> of \<role\> was sent, but no answer came. It may already have been charged." The rest is
-  as before.
+- "Answer lost", for a request that ended without an answer: "Turn \<n\> of \<role\> was sent, but no answer came. It may already have been charged."
+- "Answer lost" goes on: "If the run still needs that answer, Retry sends the turn again (it may be charged again and the new answer can differ). Abandon stops this
+  role's loop; nothing more is sent for it."
+- "Answer lost" when the run has no calls left goes on instead: "This run has no calls left, so the turn can't be sent again. Abandon stops this role's loop; nothing
+  more is sent for it." Its buttons are **Abandon** and **Cancel**.
 
 - For a model that doesn't charge, the sentence about money is "The model that is chosen now does not charge."
 - Buttons: **Ask again (may charge again)**, or **Ask again** for such a model, and **Cancel**. Cancel is the default, and Enter, Escape
@@ -65,6 +68,8 @@ Title: **Resume interrupted run**
 | The role's own calls are used up while the run went on | Stopped at \<role\>: its calls for this run are used up. Nothing more was sent and the run is kept. |
 | The person stopped the request of a role | Stopped at \<role\>: its request was stopped before an answer came. The run is kept. \<reason\>, and the sentence about the charge |
 | Roles would be asked again and the run has no calls left | Not resumed: with the settings of now these roles would be asked again, but this run has no calls left: \<roles\>. Set the tools, the output limit and the model as they were and resume again, or start a new run. The run is kept. Nothing was sent by this Resume. |
+| Two lost answers, Retry for both, one call left | Not resumed: this run has no calls left, so turn \<n\> of \<role\> can't be sent again. The run is kept. Nothing was sent by this Resume. |
+| The settings changed eight times in one run | Stopped at \<role\>: its settings changed too often in this run, so it can't be asked again. Nothing more was sent and the run is kept. |
 | No at a role while the run went on | Stopped before \<role\> was asked again. Nothing more was sent and the run is kept. |
 | The same, no model in the record | Not resumed: the AI model of this run can't be used now. The run is kept. \<the same line\> |
 

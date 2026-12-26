@@ -23,6 +23,10 @@ ctest --preset agent-ninja-release -R "composer|resume|mg_4783|mg4749|role_model
 | `going_back_to_the_settings_asks` | US4.7: settings A, B, A | 412-later-generations-unread |
 | `run_limit_stops_by_name` | US5.8: no calls left for the run | 412-limit-goes-offline |
 | `no_run_calls_left_is_not_resumed` | FR-018: a changed role has a call left, the run has none: no question, nothing sent | 412-run-spent-not-said |
+| `core.role_loop_resume` (run ids da, db) | FR-016: limit 4; three answered and changed: 1 more; one lost and three answered: 0 more | 412-later-roles-not-counted |
+| `core.role_loop_resume` (run id dc) | a replaced request of `genre_specialist` isn't asked about again | 412-role-name-cut |
+| `fewer_calls_than_roles_is_said` | FR-018: three roles, one call left: the question says so, one request is sent | 412-fewer-calls-not-said |
+| `lost_answer_without_calls_has_no_retry` | FR-017: no Retry, nothing sent; Abandon goes on and stops by name | 412-retry-without-calls |
 | `plan_not_asked_over_a_damaged_record` | MG-4783 FR-016: no plan is paid for first | plan-asked-first (MG-4783) |
 | `no_calls_left_is_not_resumed` | US4.6: no question, nothing sent | no-call-left-asked, limit-starts-afresh |
 | `other_abilities_ask` | US4: another model that can use tools; a window that can't ask | look-ignored |

@@ -63,6 +63,9 @@ After research's fourth reading (ruling 412):
 - Q: May a stored answer be used when the run has no calls left? → A: Always. The limit stops new requests only.
 - Q: What does a resumed run do with a role that can't go on because of the run's limit, no answer in time, a server fault or a stopped request? → A: It stops at
   that role and names it. This also holds for a request that was sent before the interruption, with unchanged settings: the person chooses Retry or Abandon first.
+- Q: Which requests count towards the run's limit at a Resume? → A: Every one that the song's records hold for this run, also those of roles that come later. They are
+  counted before each role sends something new, so a run never sends more than its limit.
+- Q: What does "Answer lost" offer when the run has no calls left? → A: Abandon and Cancel. It says that the run has no calls left; Retry isn't offered.
 
 ## User Scenarios & Testing
 
@@ -239,7 +242,10 @@ The run goes on, and the model turns out not to be usable.
   changed request, nothing is sent, the text says so without asking first, and the run is kept.
   This holds for every earlier request of the role, whichever settings it was sent with, also when the settings are again as they were. One Retry allows one request
   in the whole run, and Abandon holds for all settings.
-- **FR-017**: The question about a lost answer MUST have Cancel as default, and Enter, Escape and closing MUST choose it.
+  The run's limit is counted from the records of the whole run, also of roles that come later, before a role sends something new. A run MUST NOT send more
+  requests than its limit; when the records can't be read, nothing is sent.
+- **FR-017**: The question about a lost answer MUST have Cancel as default, and Enter, Escape and closing MUST choose it. When the run has no calls left, it MUST say so and
+  MUST NOT offer Retry.
 - **FR-018**: In a resumed run a stored answer MUST be used even when the run's limit of calls or output tokens is reached. A role that would need another request
   MUST then stop the run, which is kept, and be named. When the run has no calls left for roles that would be asked again, Resume says so without a
   question; when fewer calls are left than there are such roles, the question says how many.
@@ -278,6 +284,9 @@ The run goes on, and the model turns out not to be usable.
   replaces the stop of FR-018 and the last-but-one sentence of FR-016 by a question to the person.
   A first run that reaches a usage limit still finishes offline, as before.
 - What the question about a lost answer ("Answer lost") says belongs to MG-4864; its default button is set here (FR-017).
+- The run's limit of output tokens is counted from the roles that this Resume has come to. Stored answers of later roles aren't in it yet; MG-5145 counts them from the
+  records, as it does with the calls. Until then a resumed run can go past that limit by the output of those later answers.
+- A lost answer of earlier settings is also asked about when the settings of now can use stored answers. "Retry" sends nothing then.
 - It stands on MG-4749 (what is sent and kept) and MG-4783 (the record's kind of requests), which change the same record.
 
 ## Outside this feature
