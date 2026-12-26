@@ -30,6 +30,24 @@ untouched. A program that had already ended by itself keeps its own result. Noth
 - Off Windows the program gets its own process group in the child before the program itself runs; there is no job object
   and no step that can fail after the start.
 
+## Clarifications
+
+### Session 2026-12-25
+
+Autonomous run (CLAUDE.md: never stop to ask); each answer is the recommended option, recorded as a reversible default.
+
+- Q: Should a refused `cli.job_object` call pause the factory run or stop it? → A: Pause, as the research sentence says: the
+  fault belongs to this computer at this moment, not to the account or the approved plan, and the person may fix it and
+  rerun. A paused run sends nothing more by itself.
+- Q: How does the runner tell "the program ended by itself" apart from "the job step failed"? → A: Right after a failed job
+  step the runner looks, without waiting, whether the program has already ended. If it has, its own result is read as for
+  any ended program; if it is still running, the runner ends it and refuses the call.
+- Q: How long does the runner wait for the program it ended before it reports the refusal? → A: Up to 5 seconds. If the
+  program has still not ended, the refusal is the same (`cli.job_object`, nothing was sent, not started) and its message
+  adds that the program could not be ended; the request is never written in either case.
+- Q: Which category does the factory record give the refused cell? → A: A category of its own, `job_object`, with outcome
+  refused and action pause, so a reader of the record sees this fault apart from "other".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A song whose call cannot be bounded is refused and the run pauses (Priority: P1)
@@ -112,14 +130,16 @@ nothing changes.
 ### Functional Requirements
 
 - **FR-001**: When a call asks for its program and everything it starts to be ended together, and making the job object,
-  opening the started program, setting the kill-on-close limit or joining the program to it fails, the runner MUST end
-  the program before any part of the request is written to it, and wait until it has ended.
+  opening the started program, setting the kill-on-close limit or joining the program to it fails, the runner MUST look
+  without waiting whether the program has already ended; if it has not, the runner MUST end the program before any part
+  of the request is written to it and wait up to 5 seconds until it has ended.
 - **FR-002**: Such a call MUST be refused with failure code `cli.job_object`, a message that contains "nothing was
-  sent", and it MUST count as not started (so the model counts as not reached).
+  sent", and it MUST count as not started (so the model counts as not reached). If the program had still not ended after
+  the 5 seconds, the refusal is the same and its message adds that the program could not be ended.
 - **FR-003**: If the program had already ended by itself when the job step failed, the call MUST NOT be refused: its own
   exit result is read and reported exactly as for any program that ends.
-- **FR-004**: The song factory MUST map `cli.job_object` to a refused cell (nothing was sent) whose run pauses, with a
-  next step that names the rerun command; the other songs of the run MUST NOT be tried.
+- **FR-004**: The song factory MUST map `cli.job_object` to a refused cell (nothing was sent) of category `job_object`
+  whose run pauses, with a next step that names the rerun command; the other songs of the run MUST NOT be tried.
 - **FR-005**: A refused `cli.job_object` cell MUST NOT be sent again by itself; a restart of the runner, Enter, Esc or a
   restart of the program send nothing, and only `factory rerun` sends it (as for every refused cell).
 - **FR-006**: Calls that do not ask for the job object (the studio route), calls whose job object is made, and runs off
