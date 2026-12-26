@@ -329,10 +329,24 @@ MG_TEST_MAIN(role_loop_resume_check) {
         e.id = ws::processIdGenerator().next<ws::IdKind::Event>().value();
         e.kind = "toolloop.turn_dispatched";
         e.subject = f.task.str();
-        e.payload = "not readable";
         e.createdAt = ws::utcNow();
+        e.payload = "{}";
         check(tx->appendEvent(e).ok() && tx->commit().ok(), "damage");
         n = runSends(f.store, "cr");
+        check(!n.ok() && n.error().code == "ws.toolloop.integrity", "a record that names no loop is an error, never a zero");
+    }
+    {
+        Fixture f;
+        check(f.setup(), "fixture (unreadable)");
+        auto tx = std::move(f.store.write()).take();
+        ws::EventRecord e;
+        e.id = ws::processIdGenerator().next<ws::IdKind::Event>().value();
+        e.kind = "toolloop.turn_dispatched";
+        e.subject = f.task.str();
+        e.payload = "not readable";
+        e.createdAt = ws::utcNow();
+        check(tx->appendEvent(e).ok() && tx->commit().ok(), "damage (unreadable)");
+        const auto n = runSends(f.store, "cr");
         check(!n.ok() && n.error().code == "ws.toolloop.integrity", "unreadable records are an error, never a zero");
     }
 

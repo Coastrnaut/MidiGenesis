@@ -367,18 +367,22 @@ void TestMg4783CrashSaysSent::startedFromABrief() {
 }
 
 void TestMg4783CrashSaysSent::recordsUnreadable() {
+  // With only the start record damaged, Resume stays offered; its line then promises nothing about answers.
+  for (const QString kind : {QStringLiteral("toolloop.turn_dispatched"), QStringLiteral("toolloop.started")}) {
     QTemporaryDir d;
     const QString song = d.filePath("song.mgworkspace");
     runAndKill(song, Kill{1});
     if (QTest::currentTestFailed()) return;
     int changed = 0;
-    QVERIFY(sql(song, QStringLiteral("UPDATE events SET payload = 'x' WHERE kind = 'toolloop.turn_dispatched'"), &changed));
+    QVERIFY(sql(song, QStringLiteral("UPDATE events SET payload = 'x' WHERE kind = '%1'").arg(kind), &changed));
     QCOMPARE(changed, 1);
     QString said;
     reopen(song, &said);
     if (QTest::currentTestFailed()) return;
+    QVERIFY2(!said.contains(QStringLiteral("answered requests are not sent again")), qPrintable(said));
     QVERIFY2(said.contains(QStringLiteral("Some records of sent requests in this song can't be read (ws.toolloop.integrity): this run may have sent requests that were charged.")), qPrintable(said));
     QVERIFY2(!said.contains(kNothing), qPrintable(said));
+  }
 }
 
 // The saved session is damaged and ignored; what the run sent is named all the same.
