@@ -11,4 +11,5 @@ New optional field of the answer, present only when at least one line was repair
 - `start_bar` counts from 1. `left` is present only when something could not be repaired. The entries are those of `generator.apply`.
 - Field description: "pad or bass lines of the plan that stayed on one pitch or one held note and were repaired, as for a new song; tell the
   person"; for `left`: "what could not be repaired".
-- Every other field, the tool description and all errors are unchanged.
+- Input `guard_pad_bass` of `generator.apply`: its field description says "on for an opened plan file" where it said "off at first".
+- Every other field, all tool descriptions and all errors are unchanged.

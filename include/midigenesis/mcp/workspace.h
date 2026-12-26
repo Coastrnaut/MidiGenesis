@@ -56,6 +56,7 @@ struct OpenProject {
     mgl::Project project;
     std::string revision;
     std::vector<gen::EngineSwap> engineSwaps;  // MG-4274: parts of the opened plan that another engine wrote, or that are silent
+    std::vector<gen::PadBassRepair> padBassRepairs;  // MG-4889: what the pad and bass guard repaired in the opened plan
     std::string songToken;  // MG-3953: revision token of the workspace's song when it was opened; empty for every other project
     std::string fileHash;   // MG-4887: SHA-256 of the plan file as it was read; empty for a project without a file
 };

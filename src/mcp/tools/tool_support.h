@@ -16,6 +16,7 @@
 #include "midigenesis/core/lanes.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/generators/engine_swap.h"
+#include "midigenesis/generators/song.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
@@ -257,6 +258,18 @@ inline Json heardSchema() {
 }
 inline Json withHeard(Json answerSchema) {
     answerSchema["properties"]["heard"] = heardSchema();
+    return answerSchema;
+}
+
+// MG-4889: what the pad and bass guard repaired; in the answer only when it repaired something.
+inline void notePadBassRepairs(Json& answer, const std::vector<gen::PadBassRepair>& repairs) {
+    if (!repairs.empty()) answer["pad_bass_repairs"] = gen::padBassRepairsJson(repairs);
+}
+inline Json withPadBassRepairs(Json answerSchema) {
+    answerSchema["properties"]["pad_bass_repairs"] = parse(R"({"type":"array","maxItems":4096,"description":"pad or bass lines of the plan that stayed on one pitch or one held note and were repaired, as for a new song; tell the person",
+        "items":{"type":"object","required":["track","section","engine","start_bar","bars","reasons"],"properties":{
+        "track":{"type":"string"},"section":{"type":"string"},"engine":{"type":"string"},"start_bar":{"type":"integer","minimum":1},"bars":{"type":"integer","minimum":1},
+        "reasons":{"type":"array","items":{"type":"string"}},"left":{"type":"array","items":{"type":"string"},"description":"what could not be repaired"}}}})");
     return answerSchema;
 }
 

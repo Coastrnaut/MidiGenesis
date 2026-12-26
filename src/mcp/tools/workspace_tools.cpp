@@ -173,6 +173,7 @@ ToolOutcome openProject(const Json& a, ToolContext& ctx) {
     r["sections"] = Json(static_cast<std::int64_t>(p.score.sections.size()));
     r["notes"] = Json(notes);
     support::noteEngineSwaps(r, op.value()->engineSwaps);
+    support::notePadBassRepairs(r, op.value()->padBassRepairs);
     return ok(std::move(r));
 }
 
@@ -378,9 +379,9 @@ void registerWorkspaceTools(ToolRegistry& r) {
         "Loads a listed project into session memory (parse + compile) and returns its revision and a short summary. The "
         "project file is read, never written.",
         inputSchema({{"session_id", kSessionId}, {"project_id", kProjectId}}, {"session_id", "project_id"}),
-        support::withPlanNotice(parse(swapped(R"({"type":"object","required":["project_id","name","revision","title","tracks","sections","notes"],"properties":{
+        support::withPadBassRepairs(support::withPlanNotice(parse(swapped(R"({"type":"object","required":["project_id","name","revision","title","tracks","sections","notes"],"properties":{
            "project_id":{"type":"string"},"name":{"type":"string"},"revision":{"type":"string"},"title":{"type":"string"},
-           "tracks":{"type":"integer","minimum":0},"sections":{"type":"integer","minimum":0},"notes":{"type":"integer","minimum":0}}})").c_str())).dump().c_str(),
+           "tracks":{"type":"integer","minimum":0},"sections":{"type":"integer","minimum":0},"notes":{"type":"integer","minimum":0}}})").c_str()))).dump().c_str(),
         {"workspace.session", "score.read"}, SideEffect::ReadOnly, openProject);
     Json candIn = inputSchema({{"session_id", kSessionId}, {"project_id", kProjectId},
                                {"transaction", R"({"type":"string","minLength":2,"maxLength":262144})"},

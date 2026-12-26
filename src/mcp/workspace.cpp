@@ -253,6 +253,7 @@ Result<OpenProject> compilePlanFile(const WorkspaceSessions& ws, const std::stri
     auto parsed = mgl::parseAny(text);
     if (!parsed.ok()) return Error{"mcp.workspace.invalid_plan", "project is not a valid MGL plan (" + (parsed.diagnostics.empty() ? std::string("parse error") : parsed.diagnostics.front().code) + ")"};
     mgl::CompileOptions co;
+    co.guardPadBass = true;  // MG-4889: as `mgl compile`, `midigenesis_ws import` and workspace.create_song do
     co.limits.maxNotes = limits.maxCompiledNotes;
     auto compiled = mgl::compile(*parsed.document, co);
     if (!compiled.ok()) {
@@ -266,6 +267,7 @@ Result<OpenProject> compilePlanFile(const WorkspaceSessions& ws, const std::stri
     op.project.score = std::move(*compiled.composition);
     op.revision = mgl::revisionOf(op.project);
     op.engineSwaps = mgl::engineSwaps(compiled);
+    op.padBassRepairs = std::move(compiled.padBassRepairs);
     op.fileHash = sha256Hex(text);
     return op;
 }

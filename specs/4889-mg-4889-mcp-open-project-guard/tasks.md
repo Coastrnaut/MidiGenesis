@@ -23,7 +23,7 @@
 ## Phase 3: Polish
 
 - [ ] T007 Build, run `ctest -R "mg_4889|mg_4887|mcp|new_songs_guarded|engine_that_played|engine_callers"`, show the plants red and no golden song or pinned hash changed (FR-005, SC-004)
-- [ ] T008 Renew the pinned schema line of `workspace.open_project` in tests/fixtures/mcp/interop/tools.catalog.txt with the built program, together with those of MG-4887
+- [ ] T008 Renew the pinned schema line of `workspace.open_project` and `generator.apply` in tests/fixtures/mcp/interop/tools.catalog.txt with the built program, together with those of MG-4887
 
 ## Dependencies
 
