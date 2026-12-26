@@ -20,6 +20,7 @@
 #include <memory>
 #include <optional>
 
+#include "factory_batch_close.h"
 #include "factory_run_hold.h"
 #include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/ai/factory.h"
@@ -77,21 +78,13 @@ public:
     void refreshSongList() { refreshSongs(); }
 
     bool running() const;
-    // MG-4850: the songs of the step that is going: not started yet, started and not ended, and those of the whole batch that ended.
-    struct Left {
-        int waiting = 0, going = 0, ended = 0, total = 0;
-    };
-    Left left() const;
+    BatchLeft left() const;  // MG-4850
     bool stopAsked() const { return hold_.stopAsked(); }
     QString askedNote() const { return hold_.note(); }  // why the file of a Stop or Pause could not be written; "" when it was
     // MG-4850: songs or a decision are still to come, so a hidden window is kept and the main window shows the batch.
     bool unfinished() const {
         return running() || state_ == QLatin1String("waiting_for_release") || state_ == QLatin1String("paused") || state_ == QLatin1String("stopped");
     }
-    // MG-4850 (ruling 315): the question before a batch window that is making songs closes. Enter and Esc mean Back.
-    enum class CloseAnswer { Back, KeepGoing, StopAfterCurrent };
-    CloseAnswer askToClose(bool wholeProgram);
-    static QString startedText(int going);  // "8 songs have already started; they finish first and can still cost."
     bool waitIdle(int ms);  // test seam: waits for the worker, processing events
     QString runDir() const;
     QString planText() const;

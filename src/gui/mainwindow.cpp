@@ -120,6 +120,7 @@
 #include "merge_dialog.h"
 #include "studio_shell.h"
 #include "factory_ask_view.h"
+#include "factory_run_page.h"
 #include "semantic_icons.h"
 #include "midigenesis/shell/integration.h"
 #include "midigenesis/shell/theme.h"
@@ -856,6 +857,8 @@ void MainWindow::build() {
     // MG-345: Windows session end (logoff, restart): the same close sequence without any prompt. MG-4370: edits that the song
     // still refuses are kept in a file and offered when the song is opened again.
     connect(qApp, &QGuiApplication::commitDataRequest, this, [this](QSessionManager&) {
+        for (const auto& b : batchesGoing()) b.stop();  // MG-4850: no further song is sent, and nobody is asked
+        batchesStoppedAtSessionEnd_ = true;
         (void)doc_->shutdown([this] {
             if (session_ && session_->service()->isRunning()) session_->service()->cancel();
         });
@@ -3575,31 +3578,55 @@ bool MainWindow::mayStopSessionRequest() {
     return false;
 }
 
-// MG-4850 (ruling 315): the studio never closes on a batch of songs without asking, and it closes when the songs that have already
-// started have ended.
+struct MainWindow::StudioBatch {
+    QPointer<QObject> owner;
+    BatchLeft left;
+    bool stopAsked = false;
+    std::function<void()> stop;
+    std::function<void(std::function<void()>)> whenEnded;  // once, after the songs under way have ended
+};
+
+std::vector<MainWindow::StudioBatch> MainWindow::batchesGoing() {
+    const auto once = static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection);
+    std::vector<StudioBatch> out;
+    if (FactoryAskView* v = shell_ ? shell_->factoryAskView() : nullptr; v && v->running())
+        out.push_back({v, v->left(), v->stopAsked(), [v] { (void)v->stop(); },
+                       [this, v, once](std::function<void()> f) { connect(v, &FactoryAskView::runFinished, this, [f = std::move(f)] { f(); }, once); }});
+    for (FactoryRunPage* p : findChildren<FactoryRunPage*>())  // also when its panel floats or was never shown in this window
+        if (p->running())
+            out.push_back({p, p->left(), p->stopAsked(), [p] { (void)p->stop(); },
+                           [this, p, once](std::function<void()> f) { connect(p, &FactoryRunPage::finished, this, [f = std::move(f)] { f(); }, once); }});
+    return out;
+}
+
+// MG-4850 (rulings 315 and 319): the studio never closes on a batch of songs without asking, and it closes when the songs that have
+// already started have ended.
 bool MainWindow::mayStopBatch() {
-    QPointer<FactoryAskView> batch = shell_ ? shell_->factoryAskView() : nullptr;
-    if (!batch || !batch->running()) return true;
-    if (!closesWhenBatchEnds_) {
-        if (!batch->stopAsked()) {
-            const bool stop = batch->askToClose(true) == FactoryAskView::CloseAnswer::StopAfterCurrent;
-            if (!stop) {
-                statusBar()->showMessage(tr("Not closed: a batch of songs is being made."));
-                return false;
-            }
-            if (!batch || !batch->running()) return true;  // it ended while the question was open
-            if (!batch->stop()) {
-                statusBar()->showMessage(batch->statusText());
-                return false;
-            }
+    auto going = batchesGoing();
+    std::vector<BatchLeft> unasked;
+    for (const auto& b : going)
+        if (!b.stopAsked) unasked.push_back(b.left);
+    if (going.empty() || (unasked.empty() && batchesStoppedAtSessionEnd_)) return true;  // Windows ends the session: never held up
+    if (!unasked.empty()) {
+        if (askBatchClose(this, unasked, true) != BatchCloseAnswer::StopAfterCurrent) {
+            statusBar()->showMessage(tr("Not closed: a batch of songs is being made."));
+            return false;
         }
-        closesWhenBatchEnds_ = true;
-        connect(batch, &FactoryAskView::runFinished, this, [this] {
-            closesWhenBatchEnds_ = false;
-            close();
-        }, static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection));
+        going = batchesGoing();  // one may have ended while the question was open
+        for (const auto& b : going) b.stop();  // MG-4852: it holds in memory, whatever the folder does
+        if (going.empty()) return true;
     }
-    statusBar()->showMessage(tr("The studio closes when the batch has stopped. %1").arg(FactoryAskView::startedText(batch->left().going)));
+    int songs = 0;
+    for (const auto& b : going) songs += b.left.going;
+    if (!closesWhenBatchEnds_) {
+        closesWhenBatchEnds_ = true;
+        for (const auto& b : going)
+            b.whenEnded([this] {
+                if (!std::exchange(closesWhenBatchEnds_, false)) return;
+                close();  // with another batch still going it waits again
+            });
+    }
+    statusBar()->showMessage(tr("The studio closes when the batch has stopped. %1").arg(batchStartedText(songs)));
     return false;
 }
 

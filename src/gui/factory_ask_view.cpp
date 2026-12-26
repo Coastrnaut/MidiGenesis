@@ -10,7 +10,6 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QListWidget>
-#include <QMessageBox>
 #include <QPointer>
 #include <QPushButton>
 #include <QThread>
@@ -279,56 +278,14 @@ void FactoryAskView::updateButtons() {
     stop_->setEnabled(going || paused || waiting);
 }
 
-FactoryAskView::Left FactoryAskView::left() const {
-    Left l;
-    if (!plan_) return l;
-    l.total = static_cast<int>(plan_->cells.size());
-    auto states = fac::cellStates(run_, true);  // while a step runs, a song without an outcome is under way
-    if (!states.ok()) return l;
-    std::error_code ec;
-    const bool pilotOnly = plan_->releaseStep && !fs::exists(run_ / "release.json", ec);
-    int place = 0;
-    for (const auto& s : states.value()) {
-        const bool inStep = !pilotOnly || place++ < plan_->pilot;
-        if (s.state == "sending") ++l.going;
-        else if (s.state != "pending") ++l.ended;
-        else if (inStep) ++l.waiting;
-    }
-    return l;
-}
-
-QString FactoryAskView::startedText(int going) {
-    if (going <= 0) return tr("No song is under way.");
-    if (going == 1) return tr("1 song has already started; it finishes first and can still cost.");
-    return tr("%1 songs have already started; they finish first and can still cost.").arg(going);
-}
-
-FactoryAskView::CloseAnswer FactoryAskView::askToClose(bool wholeProgram) {
-    const Left l = left();
-    const QString text = l.waiting == 0   ? tr("No other song of this batch waits to be sent.")
-                         : l.waiting == 1 ? tr("1 song of this batch is not made yet. It will go on being sent to Claude Code.")
-                                          : tr("%1 songs of this batch are not made yet. They will go on being sent to Claude Code.").arg(l.waiting);
-    QMessageBox box(QMessageBox::Question, tr("A batch of songs is being made"), text, QMessageBox::NoButton,
-                    wholeProgram && parentWidget() ? parentWidget() : this);
-    box.setObjectName(QStringLiteral("factoryBatchCloseBox"));
-    box.setInformativeText(wholeProgram ? startedText(l.going) + QLatin1Char(' ') + tr("If you stop the batch, the studio closes when they have ended.")
-                                        : startedText(l.going));
-    auto* stopIt = box.addButton(tr("&Stop after the current song"), QMessageBox::DestructiveRole);
-    auto* keep = wholeProgram ? nullptr : box.addButton(tr("&Keep going"), QMessageBox::AcceptRole);
-    auto* back = box.addButton(tr("&Back"), QMessageBox::RejectRole);
-    box.setDefaultButton(back);  // ruling 299: Enter and Esc neither stop nor go on with paid work
-    box.setEscapeButton(back);
-    box.exec();
-    if (box.clickedButton() == stopIt) return CloseAnswer::StopAfterCurrent;
-    return keep && box.clickedButton() == keep ? CloseAnswer::KeepGoing : CloseAnswer::Back;
-}
+BatchLeft FactoryAskView::left() const { return batchLeft(run_, hold_.control()->going); }
 
 void FactoryAskView::reject() {
     if (running() && !stopAsked()) {
-        const CloseAnswer answer = askToClose(false);
-        if (answer == CloseAnswer::Back) return;
+        const BatchCloseAnswer answer = askBatchClose(this, {left()}, false);
+        if (answer == BatchCloseAnswer::Back) return;
         // The run may have ended while the question was open; then nothing is left to stop.
-        if (answer == CloseAnswer::StopAfterCurrent && running()) {
+        if (answer == BatchCloseAnswer::StopAfterCurrent && running()) {
             (void)stop();
             if (!askedNote().isEmpty()) return;  // MG-4852: it holds in this studio only; the reason stays readable
         }

@@ -4,72 +4,67 @@
 #include <QStatusBar>
 #include <QToolButton>
 
-#include "factory_ask_view.h"
 #include "status_bar_fit.h"
 
 namespace mg::gui {
 
-FactoryBatchStrip::FactoryBatchStrip(QStatusBar* bar) : QObject(bar), bar_(bar) {
-    auto button = [bar](const char* name) {
+FactoryBatchStrip::FactoryBatchStrip(QStatusBar* bar, const QString& name) : QObject(bar), bar_(bar) {
+    auto button = [bar](const QString& objectName) {
         auto* b = new QToolButton(bar);
-        b->setObjectName(QString::fromLatin1(name));
+        b->setObjectName(objectName);
         b->setFocusPolicy(Qt::StrongFocus);
         bar->addPermanentWidget(b);
         b->hide();
         return b;
     };
-    show_ = button("showBatchButton");
-    stop_ = button("stopBatchButton");
+    show_ = button(QStringLiteral("show") + name);
+    stop_ = button(QStringLiteral("stop") + name);
     setStatusBarTexts(stop_, tr("Stop the batch"), tr("Stop batch"));
+    show_->setAccessibleName(tr("Show the batch of songs"));
     stop_->setAccessibleName(tr("Stop the batch after the songs that have already started"));
     connect(show_, &QToolButton::clicked, this, [this] {
-        if (!view_) return;
-        view_->show();
-        view_->raise();
-        view_->activateWindow();
+        if (owner_) batch_.show();
     });
     connect(stop_, &QToolButton::clicked, this, [this] {
-        if (!view_ || !bar_) return;
-        (void)view_->stop();
-        const QString note = view_->askedNote();  // MG-4852: the file of the Stop could not be written
-        bar_->showMessage(tr("The batch stops. %1").arg(FactoryAskView::startedText(view_->left().going)) + (note.isEmpty() ? note : QLatin1Char(' ') + note));
+        if (!owner_ || !bar_) return;
+        batch_.stop();
+        const QString note = batch_.note();  // MG-4852: the file of the Stop could not be written; it holds all the same
+        bar_->showMessage(tr("The batch stops. %1").arg(batchStartedText(batch_.left().going)) + (note.isEmpty() ? note : QLatin1Char(' ') + note));
     });
 }
 
-void FactoryBatchStrip::follow(FactoryAskView* view) {
-    if (view_) view_->disconnect(this);
-    view_ = view;
+void FactoryBatchStrip::follow(QObject* owner, Batch batch) {
+    owner_ = owner;
+    batch_ = std::move(batch);
     shownBefore_ = true;
-    if (view) {
-        connect(view, &FactoryAskView::batchChanged, this, &FactoryBatchStrip::refresh);
-        connect(view, &FactoryAskView::runFinished, this, &FactoryBatchStrip::runEnded);
-        connect(view, &QObject::destroyed, this, &FactoryBatchStrip::refresh, Qt::QueuedConnection);
-    }
+    if (owner) connect(owner, &QObject::destroyed, this, &FactoryBatchStrip::refresh, Qt::QueuedConnection);
     refresh();
 }
 
 void FactoryBatchStrip::refresh() {
     if (!bar_) return;
-    const bool making = view_ && view_->running();
-    const bool begun = making || (view_ && !view_->runState().isEmpty() && view_->runState() != QLatin1String("planned"));
-    const bool hidden = begun && !view_->isVisible();
-    if (view_) {
-        const auto l = view_->left();
+    const bool visible = !owner_ || batch_.visible();
+    const bool making = owner_ && batch_.running();
+    const bool hidden = !visible && (making || batch_.unfinished());
+    if (hidden) {
+        const auto l = batch_.left();
         const QString count = tr("%1 of %2").arg(l.ended).arg(l.total);
-        setStatusBarTexts(show_, tr("Show the batch (%1 songs)").arg(count), tr("Batch %1").arg(count));
-        show_->setAccessibleName(tr("Show the batch of songs"));
-        if (hidden && shownBefore_ && making && bar_)  // said once, when the window goes
-            bar_->showMessage(view_->stopAsked() ? tr("The batch stops. %1").arg(FactoryAskView::startedText(l.going))
+        if (l.known) setStatusBarTexts(show_, tr("Show the batch (%1 songs)").arg(count), tr("Batch %1").arg(count));
+        else setStatusBarTexts(show_, tr("Show the batch"), tr("Batch"));
+        if (shownBefore_ && making)  // said once, when the window goes
+            bar_->showMessage(batch_.stopAsked() ? tr("The batch stops. %1").arg(batchStartedText(l.going))
                                                  : tr("The batch goes on without its window. Show the batch brings it back."));
-        shownBefore_ = view_->isVisible();
     }
+    shownBefore_ = visible;
     show_->setVisible(hidden);
     stop_->setVisible(hidden && making);
-    stop_->setEnabled(making && !view_->stopAsked());
+    stop_->setEnabled(making && !batch_.stopAsked());
 }
 
 void FactoryBatchStrip::runEnded() {
-    if (view_ && bar_ && !view_->isVisible()) bar_->showMessage(tr("Batch of songs: %1").arg(view_->statusText().section(QLatin1Char('\n'), 0, 0)));
+    if (owner_ && bar_ && !batch_.visible())
+        bar_->showMessage(tr("Batch of songs: %1").arg(batch_.status().section(QLatin1Char('\n'), 0, 0)));
+    refresh();
 }
 
 }  // namespace mg::gui

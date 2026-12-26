@@ -1,31 +1,49 @@
 #pragma once
-// MG-4850 (ruling 315): a batch of songs whose window is hidden stays in plain sight. While the window is hidden, the status bar holds
-// "Show the batch" with how many songs have ended, and "Stop the batch" while songs are being made. Both go when the window is shown.
+// MG-4850 (rulings 315 and 319): a batch of songs that is out of sight stays known. While the batch window is hidden or the Run page is not
+// shown, the status bar holds "Show the batch" with how many songs have ended, and "Stop the batch" while songs are being made. One strip
+// for each of the two.
 #include <QObject>
 #include <QPointer>
+#include <QString>
+
+#include <functional>
+
+#include "factory_batch_close.h"
 
 class QStatusBar;
 class QToolButton;
 
 namespace mg::gui {
 
-class FactoryAskView;
-
 class FactoryBatchStrip : public QObject {
     Q_OBJECT
 public:
-    explicit FactoryBatchStrip(QStatusBar* bar);
-    void follow(FactoryAskView* view);  // the one batch of the studio; another one takes its place
+    struct Batch {
+        std::function<bool()> visible;    // its own window or page is in sight
+        std::function<bool()> unfinished;  // begun; its window has not been closed since it ended
+        std::function<bool()> running;
+        std::function<bool()> stopAsked;
+        std::function<BatchLeft()> left;
+        std::function<void()> show;
+        std::function<void()> stop;
+        std::function<QString()> note;    // why the file of a Stop could not be written, or ""
+        std::function<QString()> status;  // the text of its window
+    };
+    // name: of the two buttons ("show" + name, "stop" + name).
+    FactoryBatchStrip(QStatusBar* bar, const QString& name);
+    void follow(QObject* owner, Batch batch);  // while the owner lives; another one takes its place
+
+public slots:
+    void refresh();
+    void runEnded();  // says how, when nobody sees it
 
 private:
-    void refresh();
-    void runEnded();
-
     QPointer<QStatusBar> bar_;
-    QPointer<FactoryAskView> view_;
+    QPointer<QObject> owner_;
+    Batch batch_;
     QToolButton* show_ = nullptr;
     QToolButton* stop_ = nullptr;
-    bool shownBefore_ = true;  // the view was visible at the last look
+    bool shownBefore_ = true;  // the window was visible at the last look
 };
 
 }  // namespace mg::gui

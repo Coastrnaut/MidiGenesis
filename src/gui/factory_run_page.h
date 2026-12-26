@@ -18,6 +18,7 @@
 #include <thread>
 #include <vector>
 
+#include "factory_batch_close.h"
 #include "factory_run_hold.h"
 #include "midigenesis/ai/factory.h"
 
@@ -49,8 +50,6 @@ public:
     void setSynchronous(bool on) { synchronous_ = on; }
     // Tests (MG-4227): the host's resolver, to make a route the way a run does.
     const ai::factory::RouteResolver& routeResolver() const { return routes_; }
-    // Asked before the window closes during a run; true = stop the run and close. Default: a question box.
-    void setCloseAsk(std::function<bool()> ask) { closeAsk_ = std::move(ask); }
     // MG-3914: asked before an uncertain cell (a send with no outcome) is rerun; true = rerun it. Default: a question
     // box saying the first try may already have used allowance, No the default. Held, failed and refused cells are not asked.
     void setRerunAsk(std::function<bool(int cell)> ask) { rerunAsk_ = std::move(ask); }
@@ -80,6 +79,12 @@ public:
     void refresh();
 
     bool running() const { return running_; }
+    // MG-4850: the run that goes, for the question on closing and the status bar.
+    BatchLeft left() const;
+    bool stopAsked() const { return hold_.stopAsked(); }
+    QString askedNote() const { return hold_.note(); }
+    bool inSight() const { return isVisible() && !visibleRegion().isEmpty(); }  // a tab behind another one is not
+    void bringForward();  // every tab that holds this page comes to the front
     QString planSha() const { return planSha_; }
     QString runStateText() const;
     QString cellRequestText() const;  // the selected plan row's exact outbound request
@@ -89,10 +94,12 @@ public:
 
 signals:
     void finished();  // a Start or Rerun returned (runStateText() is set)
+    void batchChanged();  // MG-4850: a run started, a song ended, Stop was asked, or the page was shown or hidden
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
     void showEvent(QShowEvent* e) override;
+    void hideEvent(QHideEvent* e) override;
 
 private:
     struct Inputs {
@@ -119,7 +126,6 @@ private:
     ai::factory::RouteResolver routes_;
     FactoryPanel* panel_ = nullptr;
     bool synchronous_ = false;
-    std::function<bool()> closeAsk_;
     std::function<bool(int)> rerunAsk_;  // MG-3914
     std::function<std::int64_t()> clock_;
     std::function<std::optional<ai::UsageReading>(const std::string& rawStream)> usageFromReply_;
@@ -132,7 +138,10 @@ private:
     std::thread worker_;
     FactoryRunHold hold_;              // MG-4852
     std::filesystem::path runningDir_;  // MG-4852: the folder of the run that goes
-    bool closeAfterRun_ = false;
+    std::optional<int> rerunCell_;     // MG-4850: of the run that goes, with the attempts that cell had before
+    int rerunAttempts_ = 0;
+    int capSends_ = 0;                 // 0: none
+    int triedBefore_ = 0;
     QObject* watchedWindow_ = nullptr;
 
     QLineEdit* arm_ = nullptr;

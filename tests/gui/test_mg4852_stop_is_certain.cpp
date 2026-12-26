@@ -11,6 +11,7 @@
 #include <QProcessEnvironment>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QTableWidget>
 #include <QElapsedTimer>
 #include <QTemporaryDir>
 #include <QThread>
@@ -218,6 +219,7 @@ private slots:
     void endOfTheRunPageStops();
     void runPageStopsItsOwnRun();
     void stopSurvivesAnotherFolder();
+    void rerunAfterStopIsHeld();
     void continueDuringARunIsTrue();
     void killedAfterStop();
     void childStopsThenWaits();  // only as the process that killedAfterStop starts
@@ -428,12 +430,27 @@ void TestMg4852StopIsCertain::unexaminableMarkHolds() {
     QVERIFY(v.plan(ask("make 3 funk songs")));
     std::error_code ec;
     const fs::path mark = folder(v) / "STOP";
-    fs::create_symlink(mark, mark, ec);  // a link to itself: asking whether it exists is an error
-    if (ec) QSKIP("this account may not make links");
+    // A link to itself: asking whether it exists is an error. On Windows a junction, which every account may make.
+#ifdef Q_OS_WIN
+    fs::path shown = mark;
+    const QString name = QDir::toNativeSeparators(QString::fromStdString(pathToUtf8(shown.make_preferred())));
+    QProcess link;
+    link.setProgram(QStringLiteral("cmd.exe"));
+    link.setNativeArguments(QStringLiteral("/c mklink /J \"%1\" \"%1\"").arg(name));
+    link.start();
+    QVERIFY(link.waitForFinished(30000));
+    QVERIFY2(link.exitCode() == 0, link.readAllStandardError().constData());
+#else
+    fs::create_symlink(mark, mark, ec);
+    QVERIFY2(!ec, ec.message().c_str());
+#endif
     (void)fs::exists(mark, ec);
-    if (!ec) QSKIP("this system answers for a link to itself");
+    QVERIFY2(ec, "this system answers for a link to itself");
     QVERIFY(v.approve());
-    QVERIFY(v.waitIdle(60000));
+    const bool idle = v.waitIdle(60000);
+    std::error_code gone;
+    fs::remove(mark, gone);
+    QVERIFY(idle);
     QCOMPARE(v.runState(), QStringLiteral("stopped"));
     QCOMPARE(valve->started.load(), 0);
 }
@@ -606,6 +623,25 @@ void TestMg4852StopIsCertain::stopSurvivesAnotherFolder() {
     QTRY_VERIFY_WITH_TIMEOUT(!p.page->running(), 60000);
     QCOMPARE(valve->started.load(), 12);
     oneAttemptEach(p.run, 12);
+}
+
+// FR-011: Rerun of one song after a Stop without its file sends nothing.
+void TestMg4852StopIsCertain::rerunAfterStopIsHeld() {
+    QTemporaryDir d;
+    auto valve = std::make_shared<Valve>();
+    Page p = runPage(pathFromUtf8(d.path().toStdString()), valve);
+    p.page->setFlagFile(refuses);
+    p.page->setRerunAsk([](int) { return true; });
+    QVERIFY(p.page->plan());
+    put(p.run / "cells" / "001" / "attempt-1" / "record.json", R"({"schema":"mg.factory.attempt/1","cell":1,"attempt":1,"state":"sending"})");
+    p.page->refresh();
+    QCOMPARE(p.page->cells()->item(0, 3)->text(), QStringLiteral("uncertain"));
+    p.page->cells()->selectRow(0);
+    QVERIFY(!p.page->stop());  // refused file, held all the same
+    QVERIFY2(p.page->rerunSelected(), qPrintable(p.state->text()));
+    QTRY_VERIFY_WITH_TIMEOUT(!p.page->running(), 60000);
+    QCOMPARE(p.page->lastCode(), QStringLiteral("factory.stop_asked"));
+    QCOMPARE(valve->started.load(), 0);
 }
 
 // Continue while songs are under way: the runner has not looked yet and goes on, so the page doesn't say that Start is needed.
