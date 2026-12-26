@@ -3632,14 +3632,23 @@ void MainWindow::holdBatchesAtSessionEnd() {
     for (const auto& b : going)
         if (!b.held) b.pause();
     if (auto settings = shell_ ? shell_->userSettings() : nullptr) {  // nobody is asked, so the next start of the studio names them
-        for (const auto& b : going) rememberHeldBatch(*settings, b.folder, qobject_cast<FactoryRunPage*>(b.owner.data()) != nullptr);
-        if (FactoryAskView* v = shell_->factoryAskView(); v && v->waitsForPerson()) rememberHeldBatch(*settings, v->runDir(), false);
+        const auto keep = [&](const QString& folder, bool runPage) {
+            if (rememberHeldBatch(*settings, folder, runPage)) heldAtSessionEnd_.emplace_back(folder, runPage);
+        };
+        for (const auto& b : going) keep(b.folder, qobject_cast<FactoryRunPage*>(b.owner.data()) != nullptr);
+        if (FactoryAskView* v = shell_->factoryAskView(); v && v->waitsForPerson()) keep(v->runDir(), false);
     }
     sessionEnds_ = true;
-    auto* back = new PersonIsBack(this, [this] { sessionEnds_ = false; });
-    qApp->installEventFilter(back);
-    QTimer::singleShot(60000, back, [this, back] {
+    const auto calledOff = [this] {  // the session goes on, so the next start says nothing about its end
         sessionEnds_ = false;
+        const auto kept = std::exchange(heldAtSessionEnd_, {});
+        if (auto settings = shell_ && !kept.empty() ? shell_->userSettings() : nullptr)
+            for (const auto& [folder, runPage] : kept) forgetHeldBatch(*settings, folder, runPage);
+    };
+    auto* back = new PersonIsBack(this, calledOff);
+    qApp->installEventFilter(back);
+    QTimer::singleShot(60000, back, [calledOff, back] {
+        calledOff();
         back->deleteLater();
     });
 }
@@ -3684,7 +3693,7 @@ bool MainWindow::mayStopBatch() {
                     const auto now = batchesGoing();
                     if (std::all_of(now.begin(), now.end(), [](const StudioBatch& n) { return n.stopAsked; })) return;
                     closesWhenBatchEnds_ = false;
-                    statusBar()->showMessage(tr("The studio stays open, because the batch goes on. Close it again when you want to leave."));
+                    statusBar()->showMessage(tr("The studio stays open, because you pressed Continue. Close it again when you want to leave."));
                 }
                 waits->deleteLater();
             });

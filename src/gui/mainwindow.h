@@ -443,6 +443,7 @@ private:
     std::vector<StudioBatch> batchesGoing();
     bool closesWhenBatchEnds_ = false;
     void holdBatchesAtSessionEnd();
+    std::vector<std::pair<QString, bool>> heldAtSessionEnd_;  // MG-4850: folders kept for the next start; true: of the Run page
     bool sessionEnds_ = false;
     bool closesWhenRunEnds_ = false;  // MG-4399: the person stopped the run in order to close
     void announceOpenRefused(const QString& status);  // MG-4049

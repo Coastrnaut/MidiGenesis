@@ -16,7 +16,9 @@ class QToolButton;
 namespace mg::gui {
 
 // Keeps the folder of a batch in the person's settings until the batch is finished or the person puts the notice away.
-void rememberHeldBatch(QSettings& settings, const QString& folder, bool runPage);
+// true: it was not kept before.
+bool rememberHeldBatch(QSettings& settings, const QString& folder, bool runPage);
+void forgetHeldBatch(QSettings& settings, const QString& folder, bool runPage);  // the session didn't end after all
 
 class FactoryBatchNotice : public QObject {
     Q_OBJECT

@@ -289,6 +289,8 @@ void FactoryAskView::showAsked(const QString& text) {
 void FactoryAskView::updateButtons() {
     const bool going = state_ == QLatin1String("running"), paused = state_ == QLatin1String("paused"),
                stopped = state_ == QLatin1String("stopped"), waiting = state_ == QLatin1String("waiting_for_release");
+    if (going) stopShown_ = false;
+    else if (stopped && hold_.stopAsked()) stopShown_ = true;
     const bool waits = !going && waitsForPerson();  // MG-4850 (ruling 347): also after a refused start or a login that ended
     const bool resumes = paused || stopped || (waits && !waiting);
     release_->setEnabled(waiting);
@@ -333,8 +335,21 @@ void FactoryAskView::reject() {
     QDialog::reject();
 }
 
+void FactoryAskView::renew() {
+    if (!approved_ || running()) return;
+    if (state_ == QLatin1String("stopped") && stopShown_ && !stopAsked()) {
+        state_ = QStringLiteral("paused");  // nothing goes on by itself; Resume and Stop are both there
+        stopShown_ = false;
+        setStatus(tr("Continue was pressed on the Run page, so the batch is no longer stopped. No song is sent from this window until you press Resume.") +
+                  lastMomentText());
+    }
+    updateButtons();
+    refreshSongs();
+}
+
 void FactoryAskView::showEvent(QShowEvent* e) {
     QDialog::showEvent(e);
+    renew();
     emit batchChanged();
 }
 
@@ -386,6 +401,10 @@ void FactoryAskView::finishStep() {
         // MG-4227, MG-4279: Offline and "Local only" only pause the batch; Resume goes on with it once the mode allows it.
         state_ = fac::networkHolds(res.error().code) ? QStringLiteral("paused") : QStringLiteral("refused");
         showError(code_, QString::fromStdString(res.error().message));
+        if (hold_.stopAsked()) {  // MG-4850: Stop came while this start was still being checked; Resume must be there, as the words say
+            state_ = QStringLiteral("stopped");
+            showAsked(status_->text() + QLatin1Char('\n') + heldText());
+        }
     } else {
         const auto& r = res.value();
         state_ = QString::fromStdString(r.state);
@@ -420,18 +439,6 @@ void FactoryAskView::finishStep() {
     emit batchChanged();
 }
 
-namespace {
-fs::path attemptFolder(const fs::path& run, int cell, int attempt) {
-    const std::string number = std::to_string(cell);
-    return run / "cells" / (std::string(number.size() < 3 ? 3 - number.size() : 0, '0') + number) / ("attempt-" + std::to_string(attempt));
-}
-// Replied, or held with a join that a person accepted (MG-3912).
-bool canOpen(const fs::path& run, const fac::CellState& s) {
-    std::error_code ec;
-    return s.state == "replied" || (s.state == "held" && fs::exists(attemptFolder(run, s.number, s.attempt) / "acceptance.json", ec));
-}
-}  // namespace
-
 void FactoryAskView::refreshSongs() {
     const int current = songs_->currentItem() ? songs_->currentItem()->data(Qt::UserRole).toInt() : 0;
     songs_->clear();
@@ -445,7 +452,7 @@ void FactoryAskView::refreshSongs() {
                 if (s.number == c.number) {
                     st = s.state;
                     code = s.code;
-                    open = canOpen(run_, s);
+                    open = songCanBeOpened(run_, s);
                     repeats = s.repeatsNote;  // MG-4369: said in plain words when Claude Code repeated the request
                 }
         auto* item = new QListWidgetItem(QStringLiteral("%1  %2  %3%4").arg(c.number, 3, 10, QLatin1Char('0'))
@@ -466,7 +473,7 @@ bool FactoryAskView::openDelivered(int cell) {
     int attempt = 0;
     std::string title;
     for (const auto& s : states.value())
-        if (s.number == cell && canOpen(run_, s)) {
+        if (s.number == cell && songCanBeOpened(run_, s)) {
             attempt = s.attempt;
             title = s.title;
         }
@@ -474,7 +481,7 @@ bool FactoryAskView::openDelivered(int cell) {
         showError(QStringLiteral("factory.ask.not_delivered"), tr("song %1 has no delivered reply").arg(cell));
         return false;
     }
-    const fs::path dir = attemptFolder(run_, cell, attempt);
+    const fs::path dir = songAttemptFolder(run_, cell, attempt);
     auto recordText = platform::readLimited(dir / "record.json", std::size_t{16} << 20);
     const auto record = Json::parse(recordText.ok() ? recordText.value() : std::string());
     auto text = fac::songText(dir, record.ok() ? record.value() : Json::object());  // MG-3912

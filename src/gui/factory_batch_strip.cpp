@@ -29,7 +29,7 @@ FactoryBatchStrip::FactoryBatchStrip(QStatusBar* bar, const QString& name) : QOb
         if (!owner_ || !bar_) return;
         batch_.stop();
         const QString note = batch_.note();  // MG-4852: the file of the Stop could not be written; it holds all the same
-        bar_->showMessage(tr("The batch stops. %1").arg(batchStartedText(batch_.left().going)) + (note.isEmpty() ? note : QLatin1Char(' ') + note));
+        say(tr("The batch stops. %1").arg(batchStartedText(batch_.left().going)) + (note.isEmpty() ? note : QLatin1Char(' ') + note));
     });
 }
 
@@ -74,7 +74,7 @@ void FactoryBatchStrip::refresh() {
 
 void FactoryBatchStrip::runEnded() {
     if (owner_ && bar_ && !batch_.visible())
-        bar_->showMessage(tr("Batch of songs: %1").arg(batch_.status().section(QLatin1Char('\n'), 0, 0)));
+        say(tr("Batch of songs: %1").arg(batch_.status().section(QLatin1Char('\n'), 0, 0)));
     refresh();
 }
 

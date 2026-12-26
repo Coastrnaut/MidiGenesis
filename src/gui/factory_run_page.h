@@ -16,6 +16,7 @@
 #include <optional>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #include "factory_batch_close.h"
@@ -66,6 +67,10 @@ public:
         usageFromReply_ = std::move(fromReply);
         usageHold_ = std::move(hold);
     }
+
+    // MG-4850: the usage is read before every send of a batch that the batch window planned, as that window does. Other run folders
+    // keep the figures that the person types in.
+    void setBatchUsage(std::function<std::optional<ai::UsageReading>()> read) { batchUsage_ = std::move(read); }
 
     // Actions (the same as the buttons). Each returns false and shows the code on a refusal.
     bool plan();
@@ -134,6 +139,8 @@ private:
     std::function<std::int64_t()> clock_;
     std::function<std::optional<ai::UsageReading>(const std::string& rawStream)> usageFromReply_;
     std::function<std::optional<Error>()> usageHold_;
+    std::function<std::optional<ai::UsageReading>()> batchUsage_;
+    std::optional<std::pair<QString, QString>> ownFiles_;  // MG-4850: the person's two file names, while a batch's files are there
     QString lastCode_;
     QString planSha_;
     QString result_;

@@ -254,11 +254,25 @@ FactoryRunPage::~FactoryRunPage() {
     if (watchedWindow_) watchedWindow_->removeEventFilter(this);
 }
 
-// MG-4850: a folder of the batch window describes its own AI and songs; nothing else fits its plan.
+namespace {
+bool batchWindowFolder(const fs::path& run) {
+    std::error_code ec;
+    return !run.empty() && fs::exists(run / "ask.json", ec) && fs::exists(run / "arm.json", ec) && fs::exists(run / "cells.json", ec);
+}
+}  // namespace
+
+// MG-4850: a folder of the batch window describes its own AI and songs; nothing else fits its plan. The person's own two files are back
+// with the next other folder.
 void FactoryRunPage::useBatchFiles() {
     const fs::path run = pathFromUtf8(panel_->runDir().toStdString());
-    std::error_code ec;
-    if (run.empty() || !fs::exists(run / "ask.json", ec) || !fs::exists(run / "arm.json", ec) || !fs::exists(run / "cells.json", ec)) return;
+    if (!batchWindowFolder(run)) {
+        if (const auto own = std::exchange(ownFiles_, std::nullopt)) {
+            arm_->setText(own->first);
+            pool_->setText(own->second);
+        }
+        return;
+    }
+    if (!ownFiles_) ownFiles_.emplace(arm_->text(), pool_->text());
     arm_->setText(qs(pathToUtf8(run / "arm.json")));
     pool_->setText(qs(pathToUtf8(run / "cells.json")));
 }
@@ -322,6 +336,12 @@ fac::RunOptions FactoryRunPage::options() {
     if (clock_) ro.clock = clock_;
     ro.usageFromReply = usageFromReply_;  // MG-3929 amendment 001
     ro.usageHold = usageHold_;
+    if (batchUsage_ && batchWindowFolder(ro.runDir))
+        ro.usage = [read = batchUsage_, run = ro.runDir]() -> std::optional<ai::UsageReading> {
+            auto r = read();
+            if (r) (void)fac::writeUsage(run, r->fiveHourPercent, r->weeklyPercent, r->readAt, r->fiveHourReported, r->weeklyReported);
+            return r;
+        };
     // MG-3679: the run envelope names the program that ran the batch, as the CLI names its own executable.
     ro.programSha256 = mg::envelope::programSha256(pathFromUtf8(QCoreApplication::applicationFilePath().toStdString()));
     return ro;

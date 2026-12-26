@@ -18,11 +18,19 @@ namespace {
 QString keyOf(bool runPage) { return runPage ? QStringLiteral("factory/heldRunPageBatches") : QStringLiteral("factory/heldBatches"); }
 }  // namespace
 
-void rememberHeldBatch(QSettings& settings, const QString& folder, bool runPage) {
-    if (folder.isEmpty()) return;
+bool rememberHeldBatch(QSettings& settings, const QString& folder, bool runPage) {
     QStringList all = settings.value(keyOf(runPage)).toStringList();
-    if (!all.contains(folder)) all << folder;
-    settings.setValue(keyOf(runPage), all);
+    if (folder.isEmpty() || all.contains(folder)) return false;
+    settings.setValue(keyOf(runPage), all << folder);
+    settings.sync();
+    return true;
+}
+
+void forgetHeldBatch(QSettings& settings, const QString& folder, bool runPage) {
+    QStringList all = settings.value(keyOf(runPage)).toStringList();
+    if (all.removeAll(folder) == 0) return;
+    if (all.isEmpty()) settings.remove(keyOf(runPage));
+    else settings.setValue(keyOf(runPage), all);
     settings.sync();
 }
 
@@ -41,7 +49,8 @@ FactoryBatchNotice::FactoryBatchNotice(QMainWindow* window, Settings settings) :
             QStringList text;
             if (!left.known) text << tr("What is left of this batch can't be read (%1).").arg(left.code);
             else text << tr("Songs never tried: %1 of %2.").arg(unsent).arg(left.total) +
-                             (left.without > 0 ? QLatin1Char(' ') + tr("Songs that ended without a song: %1.").arg(left.without) : QString());
+                             (left.without > 0 ? QLatin1Char(' ') + tr("Songs that ended without a song: %1.").arg(left.without) : QString()) +
+                             (left.kept > 0 ? QLatin1Char(' ') + tr("Songs that are held (refused by Claude, or the reply isn't complete): %1.").arg(left.kept) : QString());
             if (left.uncertain > 0) text << tr("Songs that had started and have no certain outcome: %1. They may have cost; they are not sent again by themselves.").arg(left.uncertain);
             if (left.elsewhere) text << elsewhereText();
             else text << (runPage ? tr("To go on, choose its folder in the Song factory, then press Continue and then Start on the Run page.")

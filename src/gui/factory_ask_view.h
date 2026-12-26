@@ -82,10 +82,12 @@ public:
     bool stopAsked() const { return hold_.stopAsked(); }
     QString askedNote() const { return hold_.note(); }  // why the file of a Stop or Pause could not be written; "" when it was
     // MG-4850: songs or a decision are still to come, so a hidden window is kept and the main window shows the batch.
+    bool hasStarted() const { return approved_; }  // MG-4850: songs may be in its folder
     bool unfinished() const { return !state_.isEmpty() && state_ != QLatin1String("planned") && state_ != QLatin1String("done"); }
     // MG-4850 (rulings 326 and 347): nothing runs, songs are left that were never tried (or their number can't be read), and the person
     // didn't press Stop, whatever ended the last step. Such a batch is never given up without the person.
     bool waitsForPerson() const;
+    void renew();  // MG-4850: Continue on the Run page may have ended this window's Stop while the window was out of sight
     bool pauseAsked() const { return hold_.pauseAsked(); }
     void holdPause() { hold_.holdPause(); }  // in memory, before the files of any batch are written
     QString stateWords() const;  // "waits for Release", "paused", ...; "" while it runs
@@ -151,6 +153,7 @@ private:
     QString state_, code_;
     int sendsTotal_ = 0;
     FactoryRunHold hold_;  // MG-4852
+    bool stopShown_ = false;  // MG-4850: the words say that a Stop asked in the studio holds this batch
     bool approved_ = false;
     QLabel* plan_label_ = nullptr;
     QLabel* status_ = nullptr;

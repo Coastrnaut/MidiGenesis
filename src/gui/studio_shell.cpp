@@ -140,6 +140,7 @@
 #include "simple_compose_page.h"
 #include "ai_new_song_window.h"
 #include "factory_ask_view.h"
+#include "factory_batch_close.h"
 #include "factory_batch_notice.h"
 #include "factory_batch_strip.h"
 #include "midigenesis/workspace/approval_author.h"
@@ -1553,6 +1554,14 @@ void StudioShell::consolidateDocks() {
                 auto route = studioCliRoute(win);
                 return route ? route->storedUsageHold() : std::nullopt;
             });
+        // MG-4850, MG-4852 FR-013: a batch of the batch window is made here with the same reading before every send as there.
+        runPage->setBatchUsage([win]() -> std::optional<ai::UsageReading> {
+            auto route = studioCliRoute(win);
+            if (!route) return std::nullopt;
+            auto r = route->readUsage();
+            if (!r.ok()) return std::nullopt;  // the runner holds the send
+            return r.value();
+        });
         factoryPanel->setRunPage(runPage);
         // MG-4850 (ruling 319): a run of the Run page stays in sight and in reach when its page is not shown.
         auto* runStrip = new FactoryBatchStrip(w_->statusBar(), QStringLiteral("RunPageBatchButton"));
@@ -2053,6 +2062,7 @@ FactoryAskView* StudioShell::factoryAskView() const { return askView_; }
 
 QString StudioShell::openFactoryAsk(const mg::ai::BatchRequest& request) {
     const auto showBatch = [this] {
+        askView_->renew();  // also when it is visible already
         askView_->show();
         askView_->raise();
         askView_->activateWindow();
@@ -2080,7 +2090,9 @@ QString StudioShell::openFactoryAsk(const mg::ai::BatchRequest& request) {
         followStoredSong();
         return QString();
     };
+    QString earlier;  // MG-4850: the only window that names its folder goes
     if (askView_) {  // a new request plans again in a new view (the old plan is discarded; it sent nothing more)
+        if (askView_->hasStarted()) earlier = askView_->runDir();
         askView_->close();
         askView_->deleteLater();
     }
@@ -2089,6 +2101,7 @@ QString StudioShell::openFactoryAsk(const mg::ai::BatchRequest& request) {
     connect(made, &QDialog::finished, this, [this, made](int) {
         if (made->unfinished()) return;  // MG-4850: kept while its runner works or it waits for the person; the status bar shows it
         if (askView_ == made) askView_ = nullptr;
+        if (made->hasStarted()) w_->statusBar()->showMessage(songsStayText(QDir::toNativeSeparators(made->runDir())));
         made->deleteLater();
     });
     if (!batchStrip_) batchStrip_ = new FactoryBatchStrip(w_->statusBar(), QStringLiteral("BatchButton"));
@@ -2106,6 +2119,7 @@ QString StudioShell::openFactoryAsk(const mg::ai::BatchRequest& request) {
     (void)made->plan(request);  // a refusal is shown in the view, with its code
     made->show();
     made->raise();
+    if (!earlier.isEmpty()) w_->statusBar()->showMessage(tr("The songs of the earlier batch stay in %1.").arg(QDir::toNativeSeparators(earlier)));
     return QString();
 }
 
