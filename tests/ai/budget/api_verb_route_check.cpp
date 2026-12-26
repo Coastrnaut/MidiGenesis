@@ -754,7 +754,7 @@ void limitOverAllJournalsCase() {
     const fs::path d5 = freshDir("limit_other_kappa");
     {
         JournalHeader h;
-        h.kappa = Rational{2, 1};
+        h.kappa = mg::ai::Rational{2, 1};
         h.globalCapMicros = INT64_C(1000000000000000);
         h.pots[kPot] = INT64_C(1000000000000000);
         fs::create_directories(d5 / "projects" / projectKey("project-B"));
