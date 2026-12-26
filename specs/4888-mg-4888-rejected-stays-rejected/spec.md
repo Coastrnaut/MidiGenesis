@@ -97,6 +97,8 @@ The person reinstates the version in the window. It can be promoted again, and t
 - A second rejection of a version that is already rejected is refused as before.
 - A rejection whose record is damaged is still a rejection: the kind of the record decides, for the promotion check and for the
   lists. No reason is shown, and the person can withdraw it in the window. A damaged withdrawal changes no list.
+  The promotion check still accepts it by its kind, because only the person's Restore writes that kind; until Restore is used
+  again, which brings the lists back in line, the lists say rejected while a promotion goes through.
 
 ## Requirements *(mandatory)*
 
