@@ -16,7 +16,7 @@ A wait for a usage reset looks at the same four. A run without a request object 
 ## Marks
 
 `factory.mark_not_written` and `factory.mark_not_removed` name the mark, its full path and the reason. The command line prints them with
-exit code 1 as every refusal of these commands.
+exit code 2, as every refusal of these commands.
 
 ## Words in the windows (defaults, for the owner)
 
