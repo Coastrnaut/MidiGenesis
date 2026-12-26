@@ -99,7 +99,7 @@ A line of the record holds something that isn't a booking, for example after a d
 - **FR-007**: The preview MUST NOT show a number of free proof sends when the record can't be read; it MUST say that the record can't be read.
 - **FR-008**: No limit may be raised and no used send may be given back. There MUST be no reset.
 - **FR-009**: The bytes of a normal booking line MUST stay as they are, and records written before MUST read as before.
-- **FR-010**: The proof D report MUST count a cut-off line as a used send and MUST show how many such lines the record holds.
+- **FR-010**: The proof D report MUST count a cut-off line as a used send and MUST show how many such lines the record holds. It MUST NOT say that D's share was passed because of a cut-off line alone.
 - **FR-011**: The check before the send and the check in the booking step MUST use the same rule, so they can't disagree about one record.
 
 ### Key Entities

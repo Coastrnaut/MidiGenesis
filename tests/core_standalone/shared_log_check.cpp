@@ -6,6 +6,7 @@
 //     consent      two programs confirm imported songs at once: every confirmation can be read
 //     half_line    a cut-off line stays as it is, the next line is whole; normal bytes are "line\n" (SC-002, SC-005)
 //     race_check   20 races of two programs for one place in a log: exactly one line (SC-003)
+//     proof_race   20 races of 6 programs for the last proof send: exactly one row (MG-4775 SC-001)
 //     faults       every injected fault gives its code; a refused check and an empty text write nothing
 //     locked       a held lock refuses with io.lock_timeout; a stopped holder's lock is free
 //     unreadable   the end of the log cannot be read: refused, nothing written
@@ -24,6 +25,7 @@
 #include <thread>
 #include <vector>
 
+#include "midigenesis/ai/proof_budget.h"
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
@@ -111,6 +113,11 @@ int childMain(const std::vector<std::string>& a) {
         std::printf("%s", r.ok() ? "won" : r.error().code.c_str());
         return 0;
     }
+    if (mode == "proof") {
+        auto r = ai::appendProofBudgetRow(log, ai::ProofBudgetRow{who[0] == 'd' ? ai::ProofRun::D : ai::ProofRun::C, who, 1, 1});
+        std::printf("%s", r.ok() ? "won" : r.error().code.c_str());
+        return 0;
+    }
     const int count = std::stoi(a[3]);
     int bad = 0;
     for (int i = 0; i < count; ++i) {
@@ -193,6 +200,25 @@ void races(const fs::path& work) {
     }
     std::printf("race_check: exactly one line in %d of 20 races\n", one);
     check(one == 20, "race_check: exactly one line in every race");
+    // MG-4775: the last send of proof D (its share) and the last of the 24 (proof C), ten races each.
+    one = 0;
+    for (int i = 0; i < 20; ++i) {
+        const fs::path log = fresh(work, "proof_race") / "proof-budget.jsonl";
+        const bool share = i % 2 == 0;
+        std::string rows;
+        const auto add = [&](ai::ProofRun p, int n) {
+            for (int k = 0; k < n; ++k) rows += ai::proofBudgetRowLine(ai::ProofBudgetRow{p, "p", k, 1}) + "\n";
+        };
+        add(ai::ProofRun::D, share ? 3 : 4);
+        if (!share) add(ai::ProofRun::B, 6), add(ai::ProofRun::E, 4), add(ai::ProofRun::C, 9);
+        put(log, rows);
+        const std::string p = share ? "d" : "c";
+        int won = 0, spent = 0;
+        for (const auto& r : race("proof", log, {p + "1", p + "2", p + "3", p + "4", p + "5", p + "6"}, 1)) won += r.out == "won", spent += r.out == "proof.budget_spent";
+        if (won == 1 && spent == 5 && linesOf(log).size() == (share ? 4u : 24u)) ++one;
+    }
+    std::printf("proof_race: exactly one send booked in %d of 20 races\n", one);
+    check(one == 20, "proof_race: the last send is booked once in every race");
 }
 
 void halfLine(const fs::path& work) {

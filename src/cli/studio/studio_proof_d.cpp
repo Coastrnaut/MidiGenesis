@@ -93,11 +93,11 @@ Result<Json> cmdRecord(Invocation& inv) {
         for (auto& j : r.value()) outcomes[j["call_number"].asInt()] = j;
     }
 
-    int dSends = 0;
-    for (const auto& row : budget.value())
-        if (row.proof == ai::ProofRun::D) ++dSends;
-    const int total = static_cast<int>(budget.value().size());
-    const bool overCap = dSends > ai::proofShare(ai::ProofRun::D) || total > ai::kProofBudgetTotal;
+    const ai::ProofUse used = ai::proofUse(budget.value(), ai::ProofRun::D);
+    const int dSends = used.share, total = used.total;
+    int cutOff = 0;  // MG-4775: lines whose writing was cut off; each counts as used, but proves no fifth send of D
+    for (const auto& row : budget.value()) cutOff += row.cutOff ? 1 : 0;
+    const bool overCap = dSends - cutOff > ai::proofShare(ai::ProofRun::D) || total > ai::kProofBudgetTotal;
 
     JsonArray rows;
     std::ostringstream table;
@@ -150,7 +150,9 @@ Result<Json> cmdRecord(Invocation& inv) {
         if (firstStop.empty()) firstStop = code;
     }
     table << "\nD sends " << dSends << " of 4; proof budget " << total << " of 24"
-          << (overCap ? " (OVER CAP)" : "") << ". Stop rule: " << (firstStop.empty() ? "none" : firstStop) << ".\n";
+          << (overCap ? " (OVER CAP)" : "")
+          << (cutOff ? ". Lines cut off while they were written: " + std::to_string(cutOff) + "; each counts as one used send of every proof" : std::string())
+          << ". Stop rule: " << (firstStop.empty() ? "none" : firstStop) << ".\n";
 
     Json rec = Json::object();
     rec["schema"] = "mg.proofd.record/1";
@@ -162,6 +164,7 @@ Result<Json> cmdRecord(Invocation& inv) {
     rec["budget_total"] = Json(total);
     rec["budget_cap"] = Json(ai::kProofBudgetTotal);
     rec["over_cap"] = overCap;
+    if (cutOff) rec["budget_cut_off_lines"] = Json(cutOff);
     rec["sent_preview_mismatches"] = Json(mismatched);
     rec["scope_leaks"] = Json(leaks);
     rec["stop_rule"] = firstStop.empty() ? Json(nullptr) : Json(firstStop);

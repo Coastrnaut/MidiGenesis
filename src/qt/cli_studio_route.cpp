@@ -528,9 +528,12 @@ Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, con
     p.cliVersion = program_->cliVersion;
     p.proofRun = state_.settings.proofRun;
     std::vector<ProofBudgetRow> rows;
-    if (p.proofRun != ProofRun::None)
+    if (p.proofRun != ProofRun::None) {
         if (auto r = readProofBudget(toPath(proofBudgetFile()), false); r) rows = std::move(r).take();
+        else p.proofRecordProblem = r.error().message;
+    }
     p.callsLeft = callsLeft(state_.settings, state_.personalCallsStarted, rows);
+    if (!p.proofRecordProblem.empty()) p.callsLeft.proof.reset();  // MG-4775: not known, so no number is promised
     p.networkModeChosen = !modeChosen_ || modeChosen_();  // MG-4110
     return p;
 }
@@ -550,6 +553,7 @@ SendFacts CliStudioRoute::facts(const CliSendPreview& p, const std::optional<Usa
     f.lastSendStartedAt = lastSendStartedAt_;
     if (state_.settings.proofRun != ProofRun::None) {
         if (auto r = readProofBudget(toPath(proofBudgetFile()), false); r) f.proofRows = std::move(r).take();
+        else f.proofRecordProblem = r.error().message;
     }
     f.personalCallsStarted = state_.personalCallsStarted;
     f.now = now();
@@ -732,8 +736,11 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         if (state_.settings.proofRun != ProofRun::None && !prog.fake) {
             if (auto w = appendProofBudgetRow(toPath(proofBudgetFile()), ProofBudgetRow{state_.settings.proofRun, p.projectId, call, t}); !w) {
                 GuardDecision u;
-                u.code = "cli.proof.budget_unknown";
-                u.message = "the proof budget record could not be written; nothing was started";
+                // MG-4775: checked again under the record's lock; another window may have taken the last send since.
+                const bool spent = w.error().code == "proof.budget_spent";
+                u.code = spent ? "cli.proof.budget_spent" : "cli.proof.budget_unknown";
+                u.message = w.error().message;
+                if (u.message.find("nothing was started") == std::string::npos) u.message += "; nothing was started";
                 out.decision = u;
                 logRefusal(p, u, auth, names);
                 return makeFailure(FailureKind::PolicyRefused, u.code, u.message);
