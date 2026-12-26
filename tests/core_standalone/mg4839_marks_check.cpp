@@ -53,7 +53,7 @@ std::vector<mgl::Diagnostic> markNotes(const mgl::CompileResult& r) {
 bool marksAreSilent() {
     const auto plain = build(plan(""));
     if (!plain || plain->composition->tracks[0].notes.size() != 4) return false;
-    const auto file = writeSmf(compositionToSmf(*plain->composition));
+    const auto file = midi::writeSmf(midi::compositionToSmf(*plain->composition));
     for (const char* mark : kMarks) {
         const auto marked = build(plan(mark));
         if (!marked || marked->composition->tracks[0].notes.size() != 4) return false;
@@ -63,7 +63,7 @@ bool marksAreSilent() {
             if (a.start != b.start || a.duration != b.duration || a.pitch != b.pitch || a.velocity != b.velocity) return false;
             labels += b.articulation != Articulation::Normal;
         }
-        if (labels != 3 || writeSmf(compositionToSmf(*marked->composition)) != file) return false;
+        if (labels != 3 || midi::writeSmf(midi::compositionToSmf(*marked->composition)) != file) return false;
     }
     return true;
 }
