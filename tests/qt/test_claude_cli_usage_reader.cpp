@@ -2389,6 +2389,101 @@ private slots:
         QCOMPARE(codeOf(r), QString());
     }
 
+    // Ruling 332: a send that Claude Code refuses for a limit, without a figure, holds the next one, also with typed figures.
+    void aRefusalWithoutAFigureHolds() {
+        const std::string when = ",\"written_at\":\"2026-12-22T16:51:20Z\"";
+        const std::string odd = ",\"unifiedWindows\":{\"seven_day\":{\"utilization\":0.2,\"status\":\"odd\"}}";
+        struct Case {
+            const char* type;
+            std::string windows, written;
+        };
+        for (const Case& c : {Case{"seven_day", "", when}, Case{"seven_day", odd, when}, Case{"seven_day", "", ""}, Case{"five_hour", "", when}}) {
+            Rig r;
+            studioSendRig(r, std::string("{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"rejected\",\"rateLimitType\":\"") + c.type +
+                                 "\",\"resetsAt\":1797970000" + c.windows + "}" + c.written + "}\n");
+            const auto u = r.route->readUsage();
+            QVERIFY2(u.ok(), u.ok() ? "" : u.error().message.c_str());
+            r.t = kStudioT0 + 10;
+            QVERIFY(r.route->send(r.prepare(), u.value()).started);
+            r.t = kStudioT0 + 30;
+            const QString code = QLatin1String(c.type) == QLatin1String("seven_day") ? QStringLiteral("cli.usage.weekly_stop") : QStringLiteral("cli.usage.five_hour_pause");
+            const auto next = r.route->send(r.prepare(), typedAt(r));
+            QVERIFY(!next.started);
+            QCOMPARE(QString::fromStdString(next.decision.code), code);
+            QCOMPARE(startsWith(r, false), 1);
+            const auto s = recordIn(r.tmp.filePath(kOwnState), r.t);
+            QVERIFY(s.has_value());
+            QCOMPARE((s->refused.weekly.from > 0 ? s->refused.weekly : s->refused.fiveHour).until, std::int64_t(1797970000));
+            r.t = 1797970000;
+            QCOMPARE(codeOf(r), QString());
+        }
+    }
+    // The same when only Claude Code's words name the limit.
+    void aRefusalInWordsHolds() {
+        for (const bool weekly : {true, false}) {
+            Rig r;
+            r.open("usage_ok.txt");
+            r.route->setUsageShareFolder(r.tmp.path());
+            QVERIFY(!r.route->shareReplyReading(bytesOf(fixture(weekly ? "limit_weekly.jsonl" : "limit_session.jsonl")).toStdString()));
+            const QString code = weekly ? QStringLiteral("cli.usage.weekly_stop") : QStringLiteral("cli.usage.five_hour_pause");
+            QCOMPARE(QString::fromStdString(r.route->send(r.prepare(), typedAt(r)).decision.code), code);
+            QVERIFY(recordIn(r.tmp.filePath(kOwnState), r.t).has_value());
+            QCOMPARE(r.starts().size(), 0);
+            r.t += 10;
+            QVERIFY(r.route->readUsage().ok());
+            QCOMPARE(codeOf(r), QString());
+        }
+    }
+    // A refusal that cannot be written holds this program's next send, whichever route it takes, and is stored with the next write.
+    void anUnstoredRefusalHoldsInThisProgram() {
+        Rig r, other;
+        r.open("usage_ok.txt");
+        r.route->setUsageShareFolder(r.tmp.path());
+        QVERIFY(r.route->readUsage().ok());
+        const QString path = r.tmp.filePath(kOwnState);
+        QVERIFY(QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::ReadUser));
+        const auto writable = qScopeGuard([&path] { QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadUser | QFileDevice::WriteUser); });
+        if (QFileInfo(path).isWritable()) QSKIP("this account can write a read-only file, so the case cannot be planted");
+        r.t += 10;
+        const std::string refusal = "{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"rejected\",\"rateLimitType\":\"seven_day\",\"resetsAt\":" +
+                                    std::to_string(r.t + 7200) + "}}\n";
+        (void)r.route->shareReplyReading(refusal);
+        QCOMPARE(recordIn(path, r.t)->refused.weekly.from, std::int64_t(0));  // not in the record
+        other.open("usage_ok.txt");
+        other.route->setUsageShareFolder(r.tmp.path());
+        other.t = r.t;
+        for (Rig* one : {&r, &other}) {
+            const auto sent = one->route->send(one->prepare(), typedAt(*one));
+            QVERIFY(!sent.started);
+            QCOMPARE(QString::fromStdString(sent.decision.code), QString("cli.usage.weekly_stop"));
+        }
+        QVERIFY(QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadUser | QFileDevice::WriteUser));
+        other.route->keepRefusedLimits(refusal);
+        QCOMPARE(recordIn(path, r.t)->refused.weekly.until, r.t + 7200);
+        r.t += 10;
+        QVERIFY(r.route->readUsage().ok());  // the program's own reading ends it, in the record and in the program
+        QCOMPARE(codeOf(r), QString());
+        QCOMPARE(codeOf(other), QString());
+    }
+    // A refusal that comes in after a newer reading showed the window below 100% holds nothing.
+    void aLateRefusalHoldsNothing() {
+        for (const char* type : {"seven_day", "five_hour"}) {
+            Rig r;
+            r.open("usage_ok.txt");
+            r.route->setUsageShareFolder(r.tmp.path());
+            r.t = kStudioT0 + 100;
+            QVERIFY(r.route->readUsage().ok());
+            const auto shared = r.route->shareReplyReading(std::string("{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"rejected\",\"rateLimitType\":\"") +
+                                                           type + "\",\"resetsAt\":1797970000},\"written_at\":\"2026-12-22T16:51:20Z\"}\n");
+            QVERIFY(!shared || (!shared->weeklyRejected && !shared->fiveHourRejected));
+            QCOMPARE(codeOf(r), QString());
+            const auto s = recordIn(r.tmp.filePath(kOwnState), r.t);
+            QVERIFY(s && s->reading && !s->reading->weeklyRejected && !s->reading->fiveHourRejected);
+            const auto d = r.route->check(r.prepare(), typedAt(r));
+            QVERIFY2(d.allow, d.code.c_str());
+        }
+    }
+
     // FR-003: a refused limit of an earlier version that names no reset time does not run out unseen.
     void aRefusedLimitWithoutAResetNeedsAReading() {
         QTemporaryDir root;

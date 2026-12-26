@@ -436,6 +436,42 @@ private slots:
         QCOMPARE(dlg.pressSend(), QString("allow"));
         QCOMPARE(route->programStarts(), 1);
     }
+    // MG-4858: figures read a moment ago don't stand in for a reading after the refusal, and each refusal that is shown leads to a new
+    // reading at the next press, as its text says.
+    void afterARefusedLimitEachPressReads() {
+        QTemporaryDir tmp;
+        const QString report = tmp.filePath("report.txt");
+        const auto weekly = [&report](int percent) {
+            QFile f(report);
+            return f.open(QIODevice::WriteOnly) && f.write(QStringLiteral("Current session: 10% used\nCurrent week (all models): %1% used\n").arg(percent).toUtf8()) > 0;
+        };
+        QVERIFY(weekly(20));
+        auto route = openCounted(tmp, true, {{"FAKE_CLAUDE_USAGE_FIXTURE", report.toStdString()}});
+        QVERIFY(route);
+        const QString share = tmp.filePath("claude-usage");
+        QVERIFY(QDir().mkpath(share));
+        route->setUsageShareFolder(share);
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
+        QVERIFY(p.ok());
+        CliSendPreviewDialog dlg(*route, p.value());
+        dlg.setSynchronous(true);
+        QCOMPARE(dlg.pressSend(), QString("usage.shown"));
+        QCOMPARE(startsIn(tmp).size(), 1);
+        route->keepRefusedLimits("{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"rejected\",\"rateLimitType\":\"seven_day\"}}\n");
+        QVERIFY(weekly(100));
+        QTest::qWait(1100);  // the next figures are newer than the refusal
+        QCOMPARE(dlg.pressSend(), QString("usage.shown"));
+        QCOMPARE(startsIn(tmp).size(), 2);
+        QCOMPARE(dlg.pressSend(), QString("cli.usage.weekly_stop"));
+        QCOMPARE(startsIn(tmp).size(), 2);
+        QVERIFY(weekly(20));
+        QTest::qWait(1100);
+        QCOMPARE(dlg.pressSend(), QString("usage.shown"));
+        QCOMPARE(startsIn(tmp).size(), 3);
+        QCOMPARE(route->programStarts(), 0);
+        QCOMPARE(dlg.pressSend(), QString("allow"));
+        QCOMPARE(route->programStarts(), 1);
+    }
     // MG-4439 US3: the person closes the window while a report that takes a minute is read.
     void closingTheWindowEndsTheReading() {
         QTemporaryDir tmp;

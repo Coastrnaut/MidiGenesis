@@ -454,6 +454,23 @@ void streamCases() {
     EXPECT(ns && !ns->reading && ns->unknownStatus);  // a missing status: no reading
     auto nt = readingFromStream(R"({"type":"rate_limit_event","rate_limit_info":{"status":"allowed","unifiedWindows":{"seven_day":{"utilization":0.2}}}})");
     EXPECT(nt && !nt->reading);  // no time stamp
+    // MG-4858 (ruling 332): a refusal counts without a figure, with an unknown status beside it, and without a time.
+    const auto refusal = [](const std::string& type, const std::string& windows, const std::string& rest) {
+        return readingFromStream(R"({"type":"rate_limit_event","rate_limit_info":{"status":"rejected","rateLimitType":")" + type + R"(","resetsAt":1798146000)" + windows +
+                                 "}" + rest + "}\n");
+    };
+    const std::string written = R"(,"written_at":"2026-12-22T16:51:06Z")";
+    for (const std::string& windows : {std::string(), std::string(R"(,"unifiedWindows":{"seven_day":{"utilization":0.2,"status":"odd"}})")}) {
+        const auto w = refusal("seven_day", windows, written);
+        EXPECT(w && w->weeklyRejected && !w->fiveHourRejected && !w->reading);
+        const SharedUsage::Refused got = refusedInReply(*w, 5);
+        EXPECT(got.weekly.from == 1797958267 && got.weekly.until == 1798146000 && got.fiveHour.from == 0);
+        const auto f = refusal("five_hour", windows, written);
+        EXPECT(f && f->fiveHourRejected && !f->weeklyRejected && refusedInReply(*f, 5).fiveHour.until == 1798146000);
+    }
+    const auto undated = refusal("seven_day", "", "");
+    EXPECT(undated && undated->weeklyRejected && refusedInReply(*undated, 1797950000).weekly.from == 1797950001);
+    EXPECT(refusedInReply(*r, 5).weekly.from == 0 && refusedInReply(*opus, 5).weekly.from == 0);
 }
 // MG-4858 FR-003: of two records of one login the stricter value of each field counts, whichever record it is in.
 void stricterCases() {
@@ -597,6 +614,25 @@ void stricterCases() {
     noteRefusedLimit(each, true, t, t + 3 * 86400);
     noteRefusedLimit(each, false, t, t + 600);
     EXPECT(codeAt(stored(each, t), t + 700) == "cli.usage.weekly_stop" && codeAt(each, t + 3 * 86400).empty());
+    // Both refused in one reply of this version: a five-hour time that is not named does not make the weekly time unknown.
+    UsageReading own = figures(100, 100, t);
+    own.weeklyRejected = own.fiveHourRejected = true;
+    own.resetsAt = t + 3 * 86400;
+    const SharedUsage merged = mergeSharedReading(std::nullopt, own, "");
+    EXPECT(merged.refused.weekly.until == t + 3 * 86400 && merged.refused.fiveHour.until == 0);
+    // Limits added to a record: one that a newer reading shows to be over is not.
+    SharedUsage::Refused more;
+    more.weekly = {t, t + 600};
+    SharedUsage target;
+    addRefusedLimits(target, more);
+    EXPECT(codeAt(target, t) == "cli.usage.weekly_stop");
+    more.weekly = {t, 0};  // a time that is not known counts as later than any other
+    addRefusedLimits(target, more);
+    EXPECT(target.refused.weekly.until == 0);
+    SharedUsage newerReading;
+    newerReading.reading = figures(5, 5, t + 10);
+    addRefusedLimits(newerReading, more);
+    EXPECT(codeAt(newerReading, t + 10).empty());
     // The need for a new reading is stored.
     const auto again = parseSharedUsage(sharedUsageText(anew, "k"), "k", t, 60);
     EXPECT(again && again->readAnew);

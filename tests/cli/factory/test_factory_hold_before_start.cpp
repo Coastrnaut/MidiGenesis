@@ -303,6 +303,68 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
               "MG-4858: a refused limit holds typed figures: exit " + std::to_string(one.code) + "\n" + one.out.toStdString());
         check(!QFileInfo::exists(cell(c, 1)), "MG-4858: a refused limit marks no song");
     }
+    // The record of the login with a refused limit, as another program would write it, in one line.
+    auto limitRecord = [&](bool weekly, qint64 until) {
+        mg::ai::SharedUsage s;
+        mg::ai::noteRefusedLimit(s, weekly, QDateTime::currentSecsSinceEpoch() - 60, until);
+        return QString::fromStdString(mg::ai::sharedUsageText(s, key)).simplified();
+    };
+    // ---- MG-4858 (ruling 332): a typed batch whose song Claude Code refuses for the weekly limit stores it; the next batch is held ----
+    {
+        Case c = fresh(true);
+        typedFigures(c);
+        Out one = run(ws, withFake(c.args, fake), QStringList(c.env) << "FAKE_CLAUDE_FIXTURE=" MG_CLAUDE_CLI_FIXTURES "/limit_weekly.jsonl");
+        check(one.code == 5 && started(c, 1) && !started(c, 2), "MG-4858: Claude Code refuses song 1, the batch stops: exit " + std::to_string(one.code) + "\n" + one.out.toStdString());
+        Case t = fresh(true);  // another batch of the same login
+        typedFigures(t);
+        Out two = run(ws, withFake(t.args, fake), c.env);
+        check(two.code == 5 && two.out.contains("cli.usage.weekly_stop") && !QFileInfo::exists(cell(t, 1)),
+              "MG-4858: the refusal of a typed batch holds the next one: exit " + std::to_string(two.code) + "\n" + two.out.toStdString());
+    }
+    // ---- MG-4858: the refused limit appears during the last song's check of the program: that song isn't marked and is sent later ----
+    for (const bool weekly : {true, false}) {
+        Case c = fresh(true);
+        typedFigures(c);
+        Out one = run(ws, withFake(c.args, fake) << "--cap-cells" << "2", c.env);
+        check(started(c, 1) && started(c, 2) && !started(c, 3), "MG-4858: songs 1 and 2 are sent: " + one.out.toStdString());
+        typedFigures(c);
+        const QString record = limitRecord(weekly, QDateTime::currentSecsSinceEpoch() + 3600);
+        Out two = run(ws, withFake(c.args, wrap), QStringList(c.env) << "FAKE_CLAUDE_VERSION_MARK=" + c.state + "|1|" + record);
+        check(QFileInfo::exists(c.state + ".versions"), "MG-4858: the limit was written during song 3's check of the program");
+        check(two.code == (weekly ? 5 : 4) && two.out.contains(weekly ? "cli.usage.weekly_stop" : "cli.usage.five_hour_pause") && !QFileInfo::exists(cell(c, 3)),
+              "MG-4858: a refused limit at the last look marks no song: exit " + std::to_string(two.code) + "\n" + two.out.toStdString());
+        write(c.state, limitRecord(weekly, QDateTime::currentSecsSinceEpoch() - 1).toUtf8());  // its reset has come
+        typedFigures(c);
+        Out three = run(ws, withFake(c.args, fake), c.env);
+        check(three.code == 0 && started(c, 3) && !QFileInfo::exists(cell(c, 3, 2)), "MG-4858: factory run sends song 3 once: " + three.out.toStdString());
+    }
+    // ---- the same with --wait-for-reset, for the last song and for an interleave: it waits, reads the usage and sends ----
+    {
+        const QStringList wait = {"--wait-for-reset", "--fake-reset-poll-seconds", "1"};
+        Case c = fresh(false);
+        Out one = run(ws, withFake(c.args, fake) << "--cap-cells" << "2", c.env);
+        check(started(c, 2) && !started(c, 3), "MG-4858: songs 1 and 2 are sent: " + one.out.toStdString());
+        const auto mark = [&] { return "FAKE_CLAUDE_VERSION_MARK=" + c.state + "|1|" + limitRecord(false, QDateTime::currentSecsSinceEpoch() + 3600); };
+        Out two = run(ws, withFake(c.args, wrap) + wait, QStringList(c.env) << mark());
+        check(two.code == 0 && started(c, 3) && !QFileInfo::exists(cell(c, 3, 2)) && read(c.run + "/events.log").contains("reset_resume"),
+              "MG-4858: the last song waits for the limit and is sent once: exit " + std::to_string(two.code) + "\n" + two.out.toStdString());
+
+        QFile::remove(c.state + ".versions");
+        const QString il = c.run + "-il";
+        write(il + "/arm.json", read(d + "/arm.json"));
+        write(il + "/pool.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1}]})");
+        write(il + "/il.json", R"({"schema":"mg.factory.interleave/1","order_seed":7,"runs":[)"
+                               R"({"name":"a","arm":"arm.json","pool":"pool.json","run":"ilA"},{"name":"b","arm":"arm.json","pool":"pool.json","run":"ilB"}]})");
+        const QStringList args = {"factory", "interleave", "--plan", il + "/il.json", "--out", il + "/ilOut", "--auto-usage", "--fake-claude", wrap};
+        for (const QString& line : run(ws, QStringList(args) << "--dry-run").out.split('\n'))
+            if (line.startsWith("run "))
+                check(run(ws, {"factory", "consent", "--run", il + "/il" + line.section(' ', 1, 1).toUpper(), "--plan-sha256", planSha(line)}).code == 0, "interleave consent");
+        Out both = run(ws, QStringList(args) + wait, QStringList(c.env) << mark());
+        const QByteArray a = read(il + "/ilA/events.log"), b = read(il + "/ilB/events.log");
+        check(both.code == 0 && both.out.contains("interleave done") && a.count("reset_resume") + b.count("reset_resume") == 1 &&
+                  QFileInfo::exists(il + "/ilA/cells/001/attempt-1/stream.jsonl") && QFileInfo::exists(il + "/ilB/cells/001/attempt-1/stream.jsonl"),
+              "MG-4858: an interleave waits at the last look and sends both: exit " + std::to_string(both.code) + "\n" + both.out.toStdString());
+    }
     // ---- MG-4944: an earlier version's hold under one spelling of CLAUDE_CONFIG_DIR holds a run started with another ----
     {
         const QString login = d + "/second login";
