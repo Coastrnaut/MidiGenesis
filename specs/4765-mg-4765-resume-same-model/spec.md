@@ -29,8 +29,8 @@ Answered with the recommended default, as CLAUDE.md asks; each one can be revers
   may be paid again, then each turn whose answer was lost, then consent. Every later question is then about a known model.
 - Q: Does a Yes hold for later resumes? → A: Yes, because the record names the new model as the run's model from then on. A third
   model asks again.
-- Q: Which text stands for a model on this computer? → A: Its name as chosen in the Models panel, followed by "on this computer";
-  for one on another computer of the network "on another computer". A Claude model is followed by "Claude API".
+- Q: How is a model named in the question? → A: By its name, followed by the way it is reached: "Claude API" or "local AI" (a model on
+  this computer or on the network).
 - Q: What if the run was resumed and nothing was sent by the new model, because the person refused consent? → A: The record keeps the
   earlier model.
 
@@ -72,8 +72,8 @@ The person resumes with the model the run started with. Nothing new is asked.
    **Then** there is no question about the model.
 2. **Given** a run started by the AI song flow, **When** it is resumed from the Session tab with the same model, **Then** there is no
    question about the model, because the flow's model is in the record.
-3. **Given** any AI run with a record, **When** the record is read, **Then** it names the model and whether it was Claude or a model
-   on this computer. A model on this computer is no longer called "unreported".
+3. **Given** any AI run with a record, **When** the record is read, **Then** it names the model and whether it was Claude or a local
+   AI. A model on this computer is no longer called "unreported".
 
 ---
 
