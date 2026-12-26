@@ -1800,7 +1800,7 @@ bool writeRunMark(const QString& workDir, const char* name, const Args& a) {
     j["schema"] = "mg.real.run_mark/1";
     j["mock"] = a.get("mock") == "yes";
     j["checkpoint"] = a.get("checkpoint").isEmpty() ? std::string() : QFileInfo(a.get("checkpoint")).absoluteFilePath().toStdString();
-    if (name == kSongMark) j["settings"] = songSettings(a);
+    if (std::string_view(name) == kSongMark) j["settings"] = songSettings(a);
     if (writeFile(QDir(workDir).filePath(name), j.dump())) return true;
     std::fprintf(stderr, "real.record_write: %s cannot be written; nothing was sent\n", name);
     return false;
