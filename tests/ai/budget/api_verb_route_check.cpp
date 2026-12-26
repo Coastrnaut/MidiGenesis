@@ -590,12 +590,14 @@ void openCallsOfCase() {
 }
 
 const std::string kTitle = "Claude API requests whose record wasn't closed";  // ruling 329
+// Ruling 377 (fourth revision): one held sentence for every window.
+const std::string kHeldFirst = "These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, or they may still be running in another window.";
 const std::string kHeldHead =
-    "The studio closed while these requests for this song were being sent. They may have been charged. Their reserved amount "
-    "still counts against your cost limit. The studio did not send them again and will not send them again by itself.";
+    kHeldFirst + " They may have been charged. Their reserved amount still counts against your cost limit. The studio did not "
+    "send them again and will not send them again by itself.";
 const std::string kHeldHeadMock =
-    "The studio closed while these requests for this song were being sent. Their reserved amount "
-    "still counts against your cost limit. The studio did not send them again and will not send them again by itself.";
+    kHeldFirst + " Their reserved amount still counts against your cost limit. The studio did not send them again and will not "
+    "send them again by itself.";
 const std::string kUnknownHead =
     "These requests ended with no known outcome, and their record was not closed. They may have been charged. Their reserved "
     "amount still counts against your cost limit. The studio did not send them again and will not send them again by itself.";
@@ -603,12 +605,10 @@ const std::string kBookedHead = "These requests were answered and booked, but th
 const std::string kNoChargeHead = "These requests ended without a charge, but their record was not closed. No amount is held for them.";
 const std::string kNoticeHead = kTitle + "\n\n" + kHeldHead;
 // MG-4716 ruling 329 (third revision): another window holds the song; a reservation in no journal; a journal that can't be read.
-const std::string kHeldElsewhereHead =
-    "These requests may still be running in another window. They may have been charged. Their reserved amount still counts "
-    "against your cost limit. This window did not send them again and will not send them again by itself.";
 const std::string kNotInRecordHead =
-    "These requests are not in the spending record. They may have been charged. Their cost isn't in the spending record, so it "
-    "isn't counted against your cost limit. The studio did not send them again and will not send them again by itself.";
+    "These requests are not in the spending record. They may have been charged. Their cost isn't in the spending record under "
+    "their own entry. If a new cost record was started, it counts them at their highest possible cost; otherwise they aren't "
+    "counted against your cost limit. The studio did not send them again and will not send them again by itself.";
 const std::string kRecordUnreadableHead =
     "The spending record can't be read. No paid request is sent until it can. They may have been charged. The studio did not "
     "send them again and will not send them again by itself.";
@@ -674,9 +674,9 @@ void reopenNoticeTextCase() {
     // Ruling 329 (T046, T048): another window holds the song; only a booked call; not in the record; record unreadable.
     OpenCallsRead held;
     held.calls = {call(1, t0, OpenCallGroup::Held)};
-    const std::string elsewhere = reopenNoticeText(held, true);
-    EXPECT(elsewhere == kTitle + "\n\n" + kHeldElsewhereHead + "\n\n2026-12-25 06:40 UTC - m (key studio), reserved 0.0110 USD");
-    EXPECT(elsewhere.find("The studio closed") == std::string::npos);
+    const std::string heldText = reopenNoticeText(held);  // ruling 377: one sentence, no window flag
+    EXPECT(heldText == kTitle + "\n\n" + kHeldHead + "\n\n2026-12-25 06:40 UTC - m (key studio), reserved 0.0110 USD");
+    EXPECT(heldText.find("The studio closed") == std::string::npos);
     OpenCallsRead booked;
     booked.calls = {call(1, t0, OpenCallGroup::Booked)};
     EXPECT(reopenNoticeText(booked) == kTitle + "\n\n" + kBookedHead + "\n\n2026-12-25 06:40 UTC - m (key studio)");
@@ -869,7 +869,7 @@ void openCallStatesCase() {
                 projectKey(kProject) + "\"}"});
     const OpenCallsRead nj = openCallsOf(d4, kProject);
     EXPECT(nj.calls.size() == 1 && nj.calls[0].group == OpenCallGroup::NotInRecord && !nj.folderUnreadable && nj.unreadableLines == 0);
-    EXPECT(reopenNoticeText(nj).find("Their cost isn't in the spending record, so it isn't counted against your cost limit.") != std::string::npos);
+    EXPECT(reopenNoticeText(nj).find("Their cost isn't in the spending record under their own entry. If a new cost record was started, it counts them at their highest possible cost; otherwise they aren't counted against your cost limit.") != std::string::npos);
     EXPECT(reopenNoticeText(nj).find("still counts") == std::string::npos);
     EXPECT(!fs::exists(d4 / "projects" / projectKey(kProject) / "budget-journal.jsonl"));
     // J4716c: a reservation in the released state (a block's; the route never makes one) has no group of its own: held.

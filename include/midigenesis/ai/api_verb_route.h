@@ -124,8 +124,7 @@ struct OpenCallsRead {
 OpenCallsRead openCallsOf(const std::filesystem::path& folder, const std::string& projectId);
 // MG-4716: the reopen notice (owner wording, OD-2): the first line is the box title, the rest the body. Empty when there is
 // nothing to show. At most 20 calls are listed, then "and N more".
-// songOpenElsewhere: this window opened the song read-only because another window holds it for writing (ruling 329).
-std::string reopenNoticeText(const OpenCallsRead& read, bool songOpenElsewhere = false);
+std::string reopenNoticeText(const OpenCallsRead& read);
 // MG-4716: the calls with no known outcome (held and no known outcome): the status count and MG-4666's number.
 std::size_t unknownOutcomeCount(const OpenCallsRead& read);
 // MG-4716: the journal that holds the reservation of an open line: `"journal": "project"` gives the project's journal,

@@ -263,7 +263,7 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
     return out;
 }
 
-std::string reopenNoticeText(const OpenCallsRead& read, bool songOpenElsewhere) {
+std::string reopenNoticeText(const OpenCallsRead& read) {
     if (read.calls.empty() && read.unreadableLines == 0 && !read.folderUnreadable) return {};
     // Wording: specs/4716-mg-4716-open-paid-calls-shown-on-reopen/contracts/reopen-notice-and-journals.md (the held group is
     // owner wording, OD-2; the other groups, "sent again by you" and "mock, never charged" are lead wording for the owner).
@@ -284,14 +284,12 @@ std::string reopenNoticeText(const OpenCallsRead& read, bool songOpenElsewhere) 
         const bool holds = g == OpenCallGroup::Held || g == OpenCallGroup::NoKnownOutcome;
         switch (g) {
             case OpenCallGroup::Held:
-                // Ruling 329: when another window holds the song for writing, its requests may still be running there.
-                text += songOpenElsewhere ? "\n\nThese requests may still be running in another window." + charged +
-                                                " Their reserved amount still counts against your cost limit. This window did not send them again and will not send them again by itself."
-                                          : "\n\nThe studio closed while these requests for this song were being sent." + charged + counts;
+                // Ruling 377: true in every window (stopped with the studio, or still running in another window); no flag.
+                text += "\n\nThese requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, or they may still be running in another window." + charged + counts;
                 break;
             case OpenCallGroup::NotInRecord:
                 text += "\n\nThese requests are not in the spending record." + charged +
-                        " Their cost isn't in the spending record, so it isn't counted against your cost limit." + notAgain;
+                        " Their cost isn't in the spending record under their own entry. If a new cost record was started, it counts them at their highest possible cost; otherwise they aren't counted against your cost limit." + notAgain;
                 break;
             case OpenCallGroup::RecordUnreadable: text += "\n\nThe spending record can't be read. No paid request is sent until it can." + charged + notAgain; break;
             case OpenCallGroup::NoKnownOutcome:
