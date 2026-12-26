@@ -553,6 +553,7 @@ private:
     std::function<int()> newSongDecider_;  // MG-1672
     std::function<QString()> recoveryFolderChooser_;  // RP-178 F2-01
     bool closed_ = false;                              // MG-4379: the window has begun its last write and shows nothing more
+    bool sessionEnds_ = false;                         // MG-4448: Windows ends its session: nothing is asked
     bool closing_ = false;                             // MG-3934: the close sequence is storing what waits
     QString closeFailureReason_;                       // RP-178 F2-01: why the last save on close failed
     QString closeRecoveryCopy_;                        // RP-178 F2-01: recovery copy written during this close, if any

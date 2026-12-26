@@ -6,6 +6,7 @@
 // the request and candidates that wait for approval; the song itself never changes here. Fully keyboard operable.
 // MG-4443: while a model is asked the window shows which alternative it makes and the time, and offers Cancel; the rest of the
 // studio stays usable. Closing it asks first when the request is a paid one.
+// MG-4448: an answer that the song can't take stays in this window with its text, until it is stored or the person discards it.
 #include <QDialog>
 #include <QElapsedTimer>
 #include <QString>
@@ -63,6 +64,12 @@ public:
     void setRightsRunner(RightsRunner runner) { rightsRunner_ = std::move(runner); }
     void setRightsRecordDir(QString dir) { rightsDir_ = std::move(dir); }
     QPlainTextEdit* wordsBox() const { return words_; }
+    // MG-4448: an answer is only in this window. storeAnswer() tries once more to store it; false: it is still only here.
+    bool answerWaits() const { return unfinished_ && !unfinished_->unstored.empty(); }
+    bool storeAnswer();
+    bool mayLoseAnswer();  // tries once more to store it, then asks; false: "Go back"
+    using FileChooser = std::function<QString()>;  // test hook; default: the save dialog
+    void setFileChooser(FileChooser f) { fileChooser_ = std::move(f); }
 
 signals:
     void created(const QString& actionId);
@@ -108,6 +115,14 @@ private:
     bool listUnfinished();  // tries it (again); false: the status says why it is still not listed
     void showUnfinished();
     void openApprovals();
+    void showAnswers();  // MG-4448: the box with the unstored answers, or none; Create and Preview again are off meanwhile
+    QString waitingText(int n) const;
+    void saveAnswerToFile();
+    void answersGone();  // stored or discarded: the window can ask again
+    FileChooser fileChooser_;
+    QWidget* answerRow_ = nullptr;
+    QPlainTextEdit* answerBox_ = nullptr;
+    QPushButton* storeAnswer_ = nullptr;
     QLabel* target_ = nullptr;
     QSpinBox* count_ = nullptr;
     QSpinBox* seed_ = nullptr;
