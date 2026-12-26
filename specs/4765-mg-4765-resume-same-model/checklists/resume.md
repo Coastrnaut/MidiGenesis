@@ -10,33 +10,33 @@
 
 ## The comparison
 
-- [ ] CHK001 Is it defined when two models count as the same, including the kind of provider and spaces around the name? [Clarity, Spec §FR-002, Edge Cases]
-- [ ] CHK002 Is the treatment of two addresses with the same model name stated, with the reason why it is acceptable? [Assumption, Spec §Assumptions]
-- [ ] CHK003 Are requirements defined for every way a run can start (Claude, a local model, the AI song flow, offline)? [Coverage, Spec §FR-001, US2, US3]
-- [ ] CHK004 Is it specified what the comparison may not do (send, contact, consent)? [Completeness, Spec §FR-010]
+- [x] CHK001 Is it defined when two models count as the same, including the kind of provider and spaces around the name? [Clarity, Spec §FR-002, Edge Cases]
+- [x] CHK002 Is the treatment of two addresses with the same model name stated, with the reason why it is acceptable? [Assumption, Spec §Assumptions]
+- [x] CHK003 Are requirements defined for every way a run can start (Claude, a local model, the AI song flow, offline)? [Coverage, Spec §FR-001, US2, US3]
+- [x] CHK004 Is it specified what the comparison may not do (send, contact, consent)? [Completeness, Spec §FR-010]
 
 ## The question
 
-- [ ] CHK005 Is the order of this question and the other questions at Resume specified without a gap? [Clarity, Spec §FR-003, Clarifications]
-- [ ] CHK006 Are the default answer and the meaning of Enter, Escape and closing specified? [Completeness, Spec §FR-004]
-- [ ] CHK007 Are the words for a record without a model consistent between the spec and the contract? [Consistency, Spec §FR-008, contracts/resume-question.md]
-- [ ] CHK008 Does the text tell the person what stays from the first model, what the second is asked, and how to go back to the first? [Clarity, contracts/resume-question.md]
-- [ ] CHK009 Is the case of a window that can't ask defined? [Edge Case, Spec §Edge Cases]
+- [x] CHK005 Is the order of this question and the other questions at Resume specified without a gap? [Clarity, Spec §FR-003, Clarifications]
+- [x] CHK006 Are the default answer and the meaning of Enter, Escape and closing specified? [Completeness, Spec §FR-004]
+- [x] CHK007 Are the words for a record without a model consistent between the spec and the contract? [Consistency, Spec §FR-008, contracts/resume-question.md]
+- [x] CHK008 Does the text tell the person what stays from the first model, what the second is asked, and how to go back to the first? [Clarity, contracts/resume-question.md]
+- [x] CHK009 Is the case of a window that can't ask defined? [Edge Case, Spec §Edge Cases]
 
 ## The record
 
-- [ ] CHK010 Is the moment at which the model must be in the record defined relative to the first request? [Clarity, Spec §FR-001]
-- [ ] CHK011 Is it unambiguous what the record holds after Yes, after No, after refused consent and after a third model? [Clarity, Spec §FR-004, §FR-006, Clarifications]
-- [ ] CHK012 Are requirements for records of older versions, and for older programs that read a new record, stated? [Coverage, Spec §FR-008, data-model.md]
-- [ ] CHK013 Is it stated what the record must not hold? [Privacy, Spec §FR-011]
+- [x] CHK010 Is the moment at which the model must be in the record defined relative to the first request? [Clarity, Spec §FR-001]
+- [x] CHK011 Is it unambiguous what the record holds after Yes, after No, after refused consent and after a third model? [Clarity, Spec §FR-004, §FR-006, Clarifications]
+- [x] CHK012 Are requirements for records of older versions, and for older programs that read a new record, stated? [Coverage, Spec §FR-008, data-model.md]
+- [x] CHK013 Is it stated what the record must not hold? [Privacy, Spec §FR-011]
 
 ## Going on, and not going on
 
-- [ ] CHK014 Is "not sent again" after Yes measurable, and is the reason why the model isn't part of a request's identity documented? [Measurability, Spec §SC-003, research.md R1]
+- [x] CHK014 Is "not sent again" after Yes measurable, and is the reason why the model isn't part of a request's identity documented? [Measurability, Spec §SC-003, research.md R1]
 - [ ] CHK015 Are all reasons for "no AI can be used" listed, each with the same result? [Completeness, Spec §FR-007]
 - [ ] CHK016 Is it consistent everywhere that an AI run without an AI doesn't go on offline? [Consistency, Spec §FR-007, US3, Clarifications]
 - [ ] CHK017 Is "the run stays resumable" specified for each refusal? [Coverage, Spec §FR-004, §FR-007]
-- [ ] CHK018 Can each success criterion be decided by counting requests, questions or names? [Acceptance Criteria, Spec §SC-001 to SC-004]
+- [x] CHK018 Can each success criterion be decided by counting requests, questions or names? [Acceptance Criteria, Spec §SC-001 to SC-004]
 
 ## Notes
 
