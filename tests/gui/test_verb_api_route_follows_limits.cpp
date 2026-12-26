@@ -528,7 +528,7 @@ void TestVerbApiRouteFollowsLimits::limitIsNotedAndGoes() {
     auto more = small;  // a higher limit: the note says nothing about the next request
     more.budgetMaxCost = 5.0;
     storePrefs(ini, more);
-    (void)currentVerbTransport();
+    QVERIFY(!conn->verbApiRoute());
     QCOMPARE(status->text(), local);
 
     status->setPanelLimitReached(true);  // and a request that has room takes it away as well
