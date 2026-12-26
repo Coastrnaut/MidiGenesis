@@ -10,6 +10,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <functional>
@@ -60,6 +61,16 @@ void guarded(const char* what, const std::function<void()>& f) {
         std::printf("FAIL %s: exception %s\n", what, e.what());
         ++failures;
     }
+}
+bool denyListing(const fs::path& dir, bool deny) {
+#ifdef _WIN32
+    const std::string cmd = "icacls \"" + dir.string() + "\" " + (deny ? "/deny *S-1-1-0:(RD)" : "/remove:d *S-1-1-0") + " >NUL 2>&1";
+    return std::system(cmd.c_str()) == 0;
+#else
+    std::error_code ec;
+    fs::permissions(dir, deny ? fs::perms::owner_exec : fs::perms::owner_all, ec);
+    return !ec;
+#endif
 }
 bool has(const std::string& text, const std::string& what) { return text.find(what) != std::string::npos; }
 // Waits (at most 30 s) until a file holds a text: drills never depend on how fast a loaded machine starts a run.
@@ -618,6 +629,13 @@ MG_TEST_MAIN(factory_drills_check) {
                 writeFile(p, r.dump());
             };
         };
+        const auto fieldWith = [](const char* key, const Json& value) {
+            return [key, value](const fs::path& p) {
+                Json r = readJson(p);
+                r[key] = value;
+                writeFile(p, r.dump());
+            };
+        };
         const std::vector<Bad> bad = {
             {"missing", [](const fs::path& p) { fs::remove(p); }},
             {"empty", [](const fs::path& p) { writeFile(p, ""); }},
@@ -625,6 +643,12 @@ MG_TEST_MAIN(factory_drills_check) {
             {"newer", [](const fs::path& p) { Json r = readJson(p); r["schema"] = Json("mg.factory.attempt/9"); writeFile(p, r.dump()); }},
             {"reset as text", limitWith(Json("1800003600"))},
             {"reset negative", limitWith(Json(-5))},
+            {"empty object", [](const fs::path& p) { writeFile(p, "{}"); }},
+            {"cost as text", fieldWith("cost_usd_eq", Json("6"))},
+            {"cost as a word", fieldWith("cost_usd_eq", Json("much"))},
+            {"cost below 0", fieldWith("cost_usd_eq", Json(-6))},
+            {"state as a number", fieldWith("state", Json(1))},
+            {"code as a number", fieldWith("code", Json(1))},
         };
         for (std::size_t i = 0; i < bad.size(); ++i) {
             const std::string tag = bad[i].name;
@@ -639,13 +663,18 @@ MG_TEST_MAIN(factory_drills_check) {
             const std::string before = readFile(recordOf(d, 1));
             check(refused(d.go(arm, pool(4), one), d, 1, "factory.record_unreadable", "record.json"), "a lost record stops the next start: " + tag);
             check(readFile(recordOf(d, 1)) == before, "the record is not written over: " + tag);
-            bool listed = false;
-            for (const auto& item : attention(d.run, d.clock).value()["items"].asArray()) listed = listed || item["kind"].asString() == "record";
-            check(listed, "the needs-a-person list names it: " + tag);
-            if (i < 3) check(spendSoFar(d.run, 1).usdEq == 1.0, "its cost counts at the worst case, never 0: " + tag);
+            const auto listed = [&] {
+                const Json all = attention(d.run, d.clock).value();
+                bool any = false;
+                for (const auto& item : all["items"].asArray()) any = any || item["kind"].asString() == "record";
+                return any;
+            };
+            check(listed(), "the needs-a-person list names it: " + tag);
+            if (i < 3 || (i > 5 && i < 10)) check(spendSoFar(d.run, 1).usdEq == 1.0, "its cost counts at the worst case, never 0: " + tag);
             // the person approves again: recorded, and only then the run goes on (cap 3, worst 1)
             check(writeConsent(d.run, sha, d.clock, kTestProgramSha256).ok() && readJson(d.run / "consent.json")[kLostRecordsKey].size() == 1 &&
                       has(readFile(d.run / "events.log"), "record_lost_accepted"), "the decision is recorded: " + tag);
+            check(!listed(), "the list no longer names what the person decided: " + tag);
             check(d.go(arm, pool(4), one).ok() && d.planted.sends == 4 && readFile(recordOf(d, 1)) == before,
                   "after the decision the open songs go on and the lost one is not sent again: " + tag);
             // a second record lost later is not covered by that decision
@@ -654,9 +683,9 @@ MG_TEST_MAIN(factory_drills_check) {
         }
 
         // MG-4833 B1: the folder of all songs, or of one song, is gone; events.log still says that a song was sent
-        for (const bool all : {true, false}) {
-            const std::string tag = all ? "every folder" : "one folder";
-            Drill d(root / (all ? "guard-folder-all" : "guard-folder-one"));
+        for (const int which : {0, 1, 2}) {
+            const std::string tag = which == 0 ? "every folder" : which == 1 ? "one folder" : "one attempt";
+            Drill d(root / ("guard-folder-" + std::to_string(which)));
             const std::string sha = d.go(arm, pool(4), capped).value().planSha256;
             (void)writeConsent(d.run, sha, d.clock, kTestProgramSha256);
             d.planted.answer = costly;
@@ -664,7 +693,7 @@ MG_TEST_MAIN(factory_drills_check) {
             first.onlyCell = 1;
             check(d.go(arm, pool(4), first).ok() && d.planted.sends == 1, "one song is sent first: " + tag);
             const fs::path songDir = recordOf(d, 1).parent_path().parent_path();
-            fs::remove_all(all ? songDir.parent_path() : songDir, ec);
+            fs::remove_all(which == 0 ? songDir.parent_path() : which == 1 ? songDir : recordOf(d, 1).parent_path(), ec);
             check(refused(d.go(arm, pool(4), one), d, 1, "factory.record_unreadable", "record.json"), "a song without its folder stops the next start: " + tag);
             check(spendSoFar(d.run, 1).usdEq == 1.0 && startedSends(d.run) == 1, "it counts as sent, at the worst case: " + tag);
             const auto states = cellStates(d.run);
@@ -672,9 +701,12 @@ MG_TEST_MAIN(factory_drills_check) {
                   "it is uncertain and the others are open: " + tag);
             check(has(states.value()[0].nextAction, "check the account") && has(states.value()[0].nextAction, "new plan") &&
                       !has(states.value()[0].nextAction, "rerun"), "the way out is a new plan, not a rerun: " + tag);
+            const auto plan = d.go(arm, pool(4), capped);
+            check(plan.ok() && plan.value().planSha256 == sha && has(plan.value().cell1Text, "a funk song number 1"), "the plan can be read again: " + tag);
             check(writeConsent(d.run, sha, d.clock, kTestProgramSha256).ok() && readJson(d.run / "consent.json")[kLostRecordsKey].size() == 1 &&
                       d.go(arm, pool(4), one).ok() && d.planted.sends == 4 && !fs::exists(recordOf(d, 1)),
                   "after the decision the open songs go on and this one is not sent again: " + tag);
+            check(readFile(songDir.parent_path() / "002" / "request.txt") == cellRequestText(pool(4)[1]).value(), "a sent song has its request file again: " + tag);
             const auto last = d.go(arm, pool(4), one);
             check(last.ok() && has(last.value().message, "1 without a record: not sent again in this plan") && !has(last.value().message, "rerun"),
                   "the run's last line names no rerun for it: " + tag);
@@ -691,6 +723,75 @@ MG_TEST_MAIN(factory_drills_check) {
             d.consent(arm, 2);
             (void)d.go(arm, pool(2), one);
             check(d.planted.sends == 1, "and also after the decision a song without a folder is not sent on a guess");
+        }
+        // ruling 349: events.log is gone, but the folder of a song, or only runner.epoch, shows that the run was started
+        for (const bool folder : {true, false}) {
+            const std::string tag = folder ? "the song's folder is there" : "only runner.epoch is left";
+            Drill d(root / (folder ? "guard-log-gone" : "guard-log-epoch"));
+            d.consent(arm, 3);
+            RunOptions first = one;
+            first.onlyCell = 1;
+            check(d.go(arm, pool(3), first).ok() && d.planted.sends == 1 && fs::exists(d.run / "runner.epoch"), "one song is sent first: " + tag);
+            fs::remove(d.run / "events.log");
+            if (folder) fs::remove(d.run / "runner.epoch");
+            else fs::remove_all(d.run / "cells", ec);
+            check(refused(d.go(arm, pool(3), one), d, 1, "factory.record_unreadable", "events.log") && !fs::exists(d.run / "events.log"),
+                  "a lost events.log stops the next start and no new one is begun: " + tag);
+            check(startedSends(d.run) == 3, "every song may have been sent: " + tag);
+            for (int again = 0; again < 2; ++again) {  // the new log says that the earlier one is lost, also after a second approval
+                d.consent(arm, 3);
+                check(d.go(arm, pool(3), one).ok() && d.planted.sends == 1, "after the decision no song without a folder is sent: " + tag);
+            }
+            RunOptions rerun = one;
+            rerun.rerunCell = 1;
+            check(refused(d.go(arm, pool(3), rerun), d, 1, "factory.safety_stop_unknown", folder ? "events.log" : "record.json"), "and no song is sent again: " + tag);
+        }
+        {  // a start line without a song beyond the songs that have a folder: a second attempt was sent, of a song that nobody can tell
+            Drill d(root / "guard-line-beyond");
+            (void)writeConsent(d.run, d.go(arm, pool(1), capped).value().planSha256, d.clock, kTestProgramSha256);
+            d.planted.answer = costly;
+            check(d.go(arm, pool(1), one).ok() && d.planted.sends == 1 && spendSoFar(d.run, 1).usdEq == 0.25, "one song is sent first");
+            writeFile(d.run / "events.log", readFile(d.run / "events.log") + "2027-01-15T08:00:00Z\tstart\t#\t2\tsending\t\n");
+            check(spendSoFar(d.run, 1).usdEq == 1.25 && startedSends(d.run) == 2, "the unnamed send counts at the worst case");
+            RunOptions rerun = one;
+            rerun.rerunCell = 1;
+            check(refused(d.go(arm, pool(1), rerun), d, 1, "factory.safety_stop_unknown", "events.log"), "no rerun while a send names no song");
+            d.consent(arm, 1);
+            check(refused(d.go(arm, pool(1), rerun), d, 1, "factory.safety_stop_unknown", "events.log"), "also not after a new approval");
+        }
+        {  // the folder of a song that can't be listed counts at the worst case, never 0
+            Drill d(root / "guard-folder-closed");
+            (void)writeConsent(d.run, d.go(arm, pool(2), capped).value().planSha256, d.clock, kTestProgramSha256);
+            d.planted.answer = costly;
+            RunOptions first = one;
+            first.onlyCell = 1;
+            check(d.go(arm, pool(2), first).ok() && d.planted.sends == 1, "one song is sent first");
+            const fs::path songDir = recordOf(d, 1).parent_path().parent_path();
+            const bool denied = denyListing(songDir, true);
+            std::error_code closed;
+            fs::directory_iterator probe(songDir, closed);
+            if (!denied || !closed) {
+                std::printf("guard-folder-closed: SKIPPED (the folder can still be listed here)\n");
+            } else {
+                check(spendSoFar(d.run, 1).usdEq == 1.0 && startedSends(d.run) == 1 && lastStartedAttempt(d.run, 1) == 1, "a closed song folder counts at the worst case");
+                check(refused(d.go(arm, pool(2), one), d, 1, "factory.record_unreadable", "001"), "a closed song folder stops the next start");
+            }
+            (void)denyListing(songDir, false);
+        }
+        {  // only the request of a song that is sent now has to be as planned
+            Drill d(root / "guard-request");
+            d.consent(arm, 3);
+            RunOptions first = one;
+            first.onlyCell = 1;
+            check(d.go(arm, pool(3), first).ok() && d.planted.sends == 1, "one song is sent first");
+            const fs::path cells = d.run / "cells";
+            writeFile(cells / "003" / "request.txt", "changed");
+            check(refused(d.go(arm, pool(3), one), d, 1, "factory.request_changed", "request.txt") && readFile(cells / "003" / "request.txt") == "changed",
+                  "a changed request is named and never sent");
+            writeFile(cells / "001" / "request.txt", "changed");
+            fs::remove(cells / "003" / "request.txt");
+            check(d.go(arm, pool(3), one).ok() && d.planted.sends == 3 && readFile(cells / "003" / "request.txt") == cellRequestText(pool(3)[2]).value(),
+                  "a missing one is taken from the song list again; the one of a song that was sent stops nothing");
         }
         // a damaged line: each case spoils events.log after song 1 was sent
         struct Line {

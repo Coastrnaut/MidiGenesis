@@ -14,6 +14,7 @@ file(WRITE "${run}/status.json" "{\"state\":\"running\"}")
 string(TIMESTAMP now "%s" UTC)
 file(WRITE "${run}/cells/001/attempt-1/record.json"
   "{\"schema\":\"mg.factory.attempt/1\",\"state\":\"sending\",\"cell\":1,\"attempt\":1,\"started_at\":${now}}")
+file(WRITE "${run}/events.log" "2027-01-15T08:00:00Z\tstart\t1\t1\tsending\t\n")  # written before each send (MG-4833)
 file(WRITE "${run}/runner.lock"
   "{\"pid\":424242,\"start_time\":\"planted\",\"host\":\"mg-planted-other-host\",\"started_at\":${now},\"heartbeat_at\":${now},\"owner\":\"planted\",\"epoch\":3}")
 

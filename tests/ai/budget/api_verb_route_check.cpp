@@ -1130,6 +1130,28 @@ void costRecordLostAmountsCase() {
     writeLines(d / song / "calls.jsonl", {openLine(1, 1, project)});
     writeLines(d / song / "budget-journal.jsonl.decisions.jsonl", {R"({"decision":"start_new_cost_record","details":{"booked_micros":3000000}})"});
     EXPECT(has(textOf(d), "3.0000 USD") && has(textOf(d), "what else was booked can't be read"));
+    // The record lost its last lines: the list names a call that the record doesn't hold. A copy from before that call is the same.
+    for (const bool copy : {false, true}) {
+        d = freshDir(copy ? "lost_older_copy" : "lost_last_lines");
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {okReply("a"), okReply("b"), okReply("c")};
+        auto r = make(p, options(d));
+        EXPECT(r->grantConsent(kProject).ok());
+        const fs::path journal = d / song / "budget-journal.jsonl";
+        const SendOutcome a = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        std::string kept = readAll(journal);
+        const SendOutcome b = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(a.ok && b.ok && textOf(d).empty());
+        if (!copy) kept += readAll(journal).substr(kept.size(), 12);  // the next line was cut off
+        { std::ofstream(journal, std::ios::binary) << kept; }
+        const SendOutcome no = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(no.failureCode == "route.api.cost_record" && !no.providerCalled && p->seen.size() == 2 && readAll(journal) == kept);
+        EXPECT(has(textOf(d), "it is damaged: 1 recorded call is missing in it") && !has(textOf(d), "no longer count"));
+        EXPECT(r->startNewCostRecord(journal).ok() && textOf(d).empty());
+        const auto totals = BudgetJournal::readTotalsNoWrite(journal);
+        EXPECT(totals.ok() && totals.value().pots.at(kPot).settled == a.costMicros.value_or(0) + b.costMicros.value_or(0));
+        EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok && textOf(d).empty());  // the calls from before the decision ask nothing
+    }
     // The call list can't be read at all.
     d = freshDir("lost_call_list");
     fs::create_directories(d / song / "calls.jsonl");
