@@ -96,13 +96,12 @@ A line that is only allowed when the log doesn't hold something yet (one correct
 - **FR-005**: When the caller's check refuses, the shared step MUST write nothing and return the check's own error.
 - **FR-006**: When the end of an existing log can't be read, the shared step MUST refuse with `io.read` and write nothing.
 - **FR-007**: These writers MUST use the shared step: the send confirmations (both kinds), the outcome lines of the Claude API and Claude Code routes, the Claude Code call and refusal lines, the journal of selected versions and the corrections.
+  The usage log and the log of usage starts of the Claude Code login MUST stay as they are.
 - **FR-008**: The AI call log (`provider-calls.jsonl`), which already works this way, MUST use the same shared step instead of its own copy, with its lock name, numbering and messages unchanged.
 - **FR-009**: The bytes of a normal line MUST be the same as before this feature.
 - **FR-010**: A half line that is already in a log MUST NOT be changed, removed or repaired.
 - **FR-011**: The one-correction-per-title check MUST be made under the lock that also covers the line.
-  The usage log and the log of usage starts of the Claude Code login MUST stay as they are.
 - **FR-012**: When a confirmation line can't be written, the send MUST NOT start and the person is told so, as today.
-
 - **FR-013**: When the record of a Claude Code send that has run can't be written, the answer MUST be kept, nothing MUST be sent again, and the person MUST be told that the record of this call couldn't be saved.
 
 ### Key Entities
