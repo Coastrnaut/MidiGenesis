@@ -891,8 +891,8 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     // MG-4765: the connection was built again since the comparison; its model is the one the person agreed to, or nothing starts.
     if (const ResumeRecord::Model built{providerModel_.toStdString(), providerProfile_.toStdString()};
         resuming_ && params_.useProvider && built != resumeModel_) {
-        setStatus(tr("Not resumed: the chosen model changed from %1 to %2 while Resume was starting. Resuming sent nothing; resume again to "
-                     "go on with %2.").arg(modelText(resumeModel_), modelText(built)));
+        setStatus(tr("Not resumed: the chosen model changed from %1 to %2 while Resume was starting. Nothing was sent by this Resume; resume again "
+                     "to go on with %2.").arg(modelText(resumeModel_), modelText(built)));
         releaseRunProvider();
         emit updated();
         return false;

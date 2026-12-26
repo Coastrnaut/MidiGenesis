@@ -471,7 +471,7 @@ void TestMg4765ResumeModel::modelChangedWhileAsked() {
     notResumed(s, before, 2);
     if (QTest::currentTestFailed()) return;
     QVERIFY2(service(s)->statusText().contains("Not resumed: the chosen model changed from claude-other-model (Claude API) to claude-third-model "
-                                               "(Claude API) while Resume was starting. Resuming sent nothing;"),
+                                               "(Claude API) while Resume was starting. Nothing was sent by this Resume;"),
              qPrintable(service(s)->statusText()));
 }
 
