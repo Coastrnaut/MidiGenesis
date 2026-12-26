@@ -10,8 +10,11 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QTemporaryDir>
+#include <QDateTime>
 #include <QtTest/QtTest>
 #include <algorithm>
+#include <functional>
+#include <vector>
 
 #include "../support/mock_http_server.h"
 #include "../tools/provider_smoke_lib.h"
@@ -105,9 +108,25 @@ QByteArray allFiles(const QString& dir) {
     return all;
 }
 
+// An invented approval record (mg.auth/1), valid around now; `edit` changes a field.
+QString writeApproval(const QString& path, const std::function<void(QJsonObject&)>& edit = {}) {
+    const QDateTime now = QDateTime::currentDateTimeUtc();
+    auto utc = [&](int hours) { return now.addSecs(hours * 3600).toString("yyyy-MM-dd'T'HH:mm:ss'Z'"); };
+    QJsonObject o{{"schema", "mg.auth/1"}, {"authorization_id", "auth-fake-smoke"}, {"mode", "paid"}, {"provider", "claude"},
+                  {"model", mgsmoke::kApprovedClaudeModel}, {"share", "engineering"}, {"cap_usd", "0.50"},
+                  {"commands", QJsonArray{mgsmoke::kSmokeCommand}}, {"not_before_utc", utc(-1)}, {"not_after_utc", utc(1)},
+                  {"approved_by", "owner"}, {"approval_quote", "FAKE quote for a test"}, {"approved_utc", utc(-2)}};
+    if (edit) edit(o);
+    QFile f(path);
+    if (f.open(QIODevice::WriteOnly)) f.write(QJsonDocument(o).toJson());
+    return path;
+}
+
 mgsmoke::SmokeConfig configFor(const MockHttpServer& claude, const MockHttpServer* local, const QString& keyFile) {
     mgsmoke::SmokeConfig c;
     c.keyFilePath = keyFile;
+    c.authorizationFile = writeApproval(QFileInfo(keyFile).dir().filePath("approval.json"));
+    c.share = "engineering";
     c.claudeBase = QString("http://127.0.0.1:%1").arg(claude.port());
     c.allowLoopbackClaudeForTests = true;
     c.claudeTimeoutSeconds = 30;
@@ -144,6 +163,8 @@ class TestProviderSmoke : public QObject {
     Q_OBJECT
 private slots:
     void approvedModelIds();
+    void noFittingApprovalNothingIsReadOrSent();
+    void anotherSnapshotIsNotTheApprovedModel();
     void endpointGateRefusesBeforeAnyRequest();
     void modelOutsideScopeIsRefused();
     void scopeGuardRefusesExtraRequests();
@@ -164,6 +185,52 @@ void TestProviderSmoke::approvedModelIds() {
     const auto b = mgsmoke::smokeBrief();
     QCOMPARE(b.text, QString("uplifting orchestral cue in C major, 90 seconds"));
     QVERIFY(b.seed != 0);
+}
+
+// MG-4538: both servers count what reaches them. The key file does not exist, so a run that got past the check would say so.
+void TestProviderSmoke::noFittingApprovalNothingIsReadOrSent() {
+    MockHttpServer claude, local;
+    QTemporaryDir keys, root;
+    struct Case { const char* name; QString record; const char* code; bool claude = true; };
+    auto with = [&](const char* name, const std::function<void(QJsonObject&)>& edit) { return writeApproval(keys.filePath(QString(name) + ".json"), edit); };
+    auto localRecord = [](QJsonObject& o) {
+        o["mode"] = "local_model";
+        o["provider"] = "local";
+        o["model"] = mgsmoke::kApprovedLocalModel;
+        o["share"] = "none";
+        o["cap_usd"] = "0";
+    };
+    const std::vector<Case> cases = {
+        {"none", QString(), "auth.missing"},
+        {"unreadable", keys.filePath("no-such-record.json"), "auth.malformed"},
+        {"local", with("local", localRecord), "auth.mismatch"},
+        {"model", with("model", [](QJsonObject& o) { o["model"] = "claude-sonnet-5-5"; }), "auth.mismatch"},
+        {"share", with("share", [](QJsonObject& o) { o["share"] = "research"; }), "auth.mismatch"},
+        {"command", with("command", [](QJsonObject& o) { o["commands"] = QJsonArray{"production"}; }), "auth.mismatch"},
+        {"expired", with("expired", [](QJsonObject& o) { o["not_before_utc"] = "2026-12-01T00:00:00Z"; o["not_after_utc"] = "2026-12-02T00:00:00Z"; }), "auth.expired"},
+        {"cap", with("cap", [](QJsonObject& o) { o["cap_usd"] = "0.49"; }), "auth.cap_too_low"},
+        {"local-only without a record", QString(), "auth.missing", false},
+        {"local-only with the paid record", with("paid", {}), "auth.mismatch", false}};
+    for (const auto& c : cases) {
+        auto cfg = configFor(claude, &local, keys.filePath("no-such-key-file.txt"));
+        cfg.authorizationFile = c.record;
+        cfg.runClaude = c.claude;
+        const auto r = mgsmoke::runSmoke(cfg, root.path());
+        QVERIFY2(!r.ok(), c.name);
+        QVERIFY2(r.error().code == c.code, (std::string(c.name) + ": " + r.error().code).c_str());
+        QVERIFY2(claude.requests.isEmpty() && local.requests.isEmpty(), c.name);
+        QCOMPARE(topLevelDirs(root.path()), 0);
+    }
+}
+
+void TestProviderSmoke::anotherSnapshotIsNotTheApprovedModel() {
+    MockHttpServer claude;
+    claude.script = {claudeModels({"claude-opus-5-5-20261015"}), claudeMessage(validPlanText())};
+    QTemporaryDir keys, root;
+    const auto r = mgsmoke::runSmoke(configFor(claude, nullptr, writeKeyFile(keys)), root.path());
+    QVERIFY(r.ok());
+    QCOMPARE(r.value().evidence.claude.status, QString("blocked"));
+    QCOMPARE(claude.requests.size(), 1);  // the model list only, no plan request
 }
 
 void TestProviderSmoke::endpointGateRefusesBeforeAnyRequest() {

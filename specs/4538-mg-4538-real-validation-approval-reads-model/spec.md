@@ -24,6 +24,13 @@ approval for a free local model with a cap of 0 USD let a paid Claude run throug
 - Q: Does `--finish-offline yes` need an approval? → A: Yes, as today. The run opens both lanes before it stops at its first request.
 - Q: What about options that a command accepts but does not read? → A: They are usage errors. `--variant offline` and `--dry-run yes`
   switched the approval off for commands that then ran for real.
+- Q: Is that so for every option of every command? → A: Yes. Each command has its whole list; what it does not read is refused.
+- Q: `resolve` acts on `--choice`; which option decides about the approval? → A: The same one. Retry, its default, needs the approval;
+  abandon does not. `--retry` had no effect and no longer exists.
+- Q: May a practice run (`--mock yes`) with the command-line backend start any program that is named? → A: No. It needs no approval, so it
+  starts only the project's stand-in. A dry run starts nothing and may name the real program.
+- Q: Does the old smoke tool `provider_smoke` need an approval? → A: Yes, the same check, before it reads the key file, for exactly the
+  model it uses. Whether the tool is retired is decided later.
 - Q: Is a new sentence shown to a person in the studio? → A: No. This is a developer tool; its messages keep their present form.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -73,6 +80,10 @@ The owner approves a run in a record. The tool starts a paid run only when that 
    written or sent.
 2. **Given** `resume`, `resolve` or `connect`, **When** `--dry-run` or `--variant` is given, or `--mock` for `resume`, **Then** the same.
 3. **Given** `bench` or `aisong`, **When** `--variant` is given, **Then** the same.
+4. **Given** any command without `--mock yes`, **When** `--now-utc`, `--vault-prefix` or `--key-ring-ledger` is given, **Then** the same,
+   except `spend-total`, which reads the ledger that is named.
+5. **Given** `--mock yes --backend cli`, **When** `--cli-program` or `--cli-loop-program` names a program that is not the project's stand-in,
+   **Then** it is a usage error (exit 2) and no program is started.
 
 ---
 
@@ -88,7 +99,22 @@ The owner approves a run in a record. The tool starts a paid run only when that 
    no lane is built and nothing is sent.
 2. **Given** a held request, **When** `--choice retry` is given without a record, **Then** it stops with auth.missing.
 
+### User Story 5 - The smoke tool asks too (Priority: P1)
+
+**Why this priority**: `provider_smoke` sent to Claude with a key file and no approval record.
+
+**Independent Test**: Run it against two counting servers on this computer with records that do not fit.
+
+**Acceptance Scenarios**:
+
+1. **Given** no record, or one for another model, share, command, time or a cap below 0.50 USD, **When** it starts, **Then** it stops with an
+   auth code and exit 3, the key file is not read, no folder is made and neither server is asked.
+2. **Given** a fitting record, **When** only a dated snapshot of the approved model is listed, **Then** no plan request is sent.
+3. **Given** `--skip-claude`, **When** it starts, **Then** it needs a record for the local model.
+
 ### Edge Cases
+
+- `resolve --choice` with another word than retry or abandon: usage error, never taken for retry.
 
 - `--resolve ID --choice abandon` for a work folder without a campaign: refused with exit 3, no campaign is made.
 - A record that is given is always checked, also for a dry run and for giving up a request.
@@ -113,6 +139,14 @@ The owner approves a run in a record. The tool starts a paid run only when that 
   paid approval.
 - **FR-007**: An option that a command does not read MUST NOT switch the approval off: `--dry-run` on `resume`, `resolve` and `connect`,
   `--mock` on `resume` (it has no stand-ins), and `--variant` on every command except `fullsong`, are usage errors.
+- **FR-010**: Each command MUST accept exactly the options it reads and refuse every other one (exit 2) before a key, a file or a
+  provider is touched.
+- **FR-011**: `resolve` MUST need the approval for `--choice retry` (its default) and MUST NOT need it for `--choice abandon`.
+- **FR-012**: `--now-utc`, `--vault-prefix` and `--key-ring-ledger` MUST be usage errors without `--mock yes`, except on `spend-total`.
+- **FR-013**: A `--mock yes` run that is not a dry run MUST start only the project's stand-in for the claude program, checked before any
+  start.
+- **FR-014**: `provider_smoke` MUST check an approval record for command provider-smoke, exactly the model it uses, the given share and a cap of
+  at least 0.50 USD before it reads the key file or sends anything.
 - **FR-008**: A `--provider` value other than claude or local MUST be a usage error.
 - **FR-009**: Tests MUST use stand-in models and invented records only, and a planted return of each fault MUST turn them red.
 
@@ -127,11 +161,16 @@ The owner approves a run in a record. The tool starts a paid run only when that 
 
 - **SC-001**: 0 requests and 0 lanes for each refused start.
 - **SC-002**: The cap of an approved run is at most the cap of the record in every tested combination.
-- **SC-003**: Each of the 7 planted faults turns at least one test red; without the fault every test passes.
+- **SC-003**: Each of the 11 planted faults turns at least one test red; without the fault every test passes.
 - **SC-004**: Every command that can contact Claude refuses a real start without an approval.
 
 ## Assumptions
 
 - No real run was started to show the fault; it is shown with stand-in models.
 - `connect` without `--share` can no longer run for real, because every paid record names a share. The key ring route is the usual one.
+- `resolve` cannot tell from its store which model the request went to. It sends nothing; the `resume` that would send asks for its own
+  approval, for its own provider and model.
+- docs/lab/engineering/rounds/round6/x38/run-plan.md:89 shows a real `production` command without an approval. It stays unchanged as a
+  historical record; the command now stops with auth.missing, or with auth.mismatch for a local record.
+- `provider_smoke` books nothing in the spend ledger; 0.50 USD is above the cost of its two requests at the present price.
 - Messages, codes and the record's format stay as MG-1078 defined them.

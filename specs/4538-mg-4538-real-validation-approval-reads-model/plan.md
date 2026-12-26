@@ -27,22 +27,28 @@ and with which model. Options that a command does not read leave that command's 
 
 ## Design
 
-| Command | Contacts Claude | Model asked | Options refused now |
+| Command | Contacts Claude | Model asked | Shared options it takes |
 |---|---|---|---|
-| `production` | always | `--claude-model`, else its default | `--provider`, `--model`, `--variant` |
-| `connect` | unless `--claude no` | `--pin-model`, else `newest-opus` | `--dry-run`, `--variant` |
-| `resume` | `--provider claude` | `--model`, else the provider's default | `--dry-run`, `--mock`, `--variant` |
-| `resolve` | never; it only records a decision | as `resume` | `--dry-run`, `--variant` |
-| `bench`, `aisong` | `--provider claude` | `--model`, else the provider's default | `--variant` |
-| `fullsong` | `--provider claude`, or the CLI backend | `--model`, else the provider's default | none |
+| `production` | always | `--claude-model`, else its default | approval, mock, song |
+| `connect` | unless `--claude no` | `--pin-model`, else `newest-opus` | approval, mock |
+| `resume` | `--provider claude` | `--model`, else the provider's default | approval, model |
+| `resolve` | never; it only records a decision | as `resume`, asked for `--choice retry` | approval, model |
+| `bench`, `aisong` | `--provider claude` | `--model`, else the provider's default | approval, mock, model, song |
+| `fullsong` | `--provider claude`, or the CLI backend | `--model`, else the provider's default | the same and `--variant` |
+| `spend-total`, `gen-census`, `gen-replay`, `fullsong-summary` | never | - | none; own row only |
 
-1. The option table gets a list "common names this command does not read". The names for a command are the common names without that
-   list, plus the command's own row.
+- approval: allowance-usd, authorization, backend, budget-profile, cap, consent, out, preflight, require-authorization, share, spend-file
+- mock: key-ring-ledger, mock, now-utc, vault-prefix; model: model, provider; song: dry-run, experiment, songs-root
+
+1. The option table gives each command the groups it reads plus its own row. There is no list of common names any more.
 2. The approval check takes provider and model from the table above. The cap is lowered for mode paid as before; `production` and
    `connect` are now mode paid.
 3. A given-up held request is decided in `production` before the preflight and before a lane or a key: the campaign is opened, the
    decision is recorded, and the command ends. It never makes a campaign.
 4. The accepted verdict of `production` names the local model beside the record's id.
+5. The stand-ins for claude carry a mark in their program file (tests/tools/cli_bridge/claude_stand_in.h). A mock run reads the named
+   files and stops when the mark is missing. The file is never started to find out.
+6. `provider_smoke` runs the check of src/ai/authorization.cpp at the start of its run function, before the key file, folder and requests.
 
 ## Project Structure
 

@@ -27,11 +27,19 @@
 - [ ] T008 [US4] Extend heldRequestIsNeverResentAndCanBeAbandoned in tests/qt/test_real_song_production.cpp (FR-006)
 - [ ] T009 [US4] Decide a given-up request before the preflight and the lanes in tests/tools/real_validation.cpp (FR-006)
 
+## Phase 6: the later decisions (P1)
+
+- [ ] T013 [US3] Tests sharedOptionsPerCommand, mockOnlyOptionsNeedMock and the counted connections in unreadOptionsCannotSwitchTheCheckOff in tests/qt/test_real_validation_authz.cpp (FR-010, FR-012)
+- [ ] T014 [US3] One option list per command, and the mock-only refusal, in tests/tools/real_validation.cpp (FR-010, FR-012)
+- [ ] T015 [US3] Test resolveAsksByItsChoice in tests/qt/test_real_validation_authz.cpp, and the check by --choice in tests/tools/real_validation.cpp (FR-011)
+- [ ] T016 [US3] Test mockRunStartsOnlyTheStandIn in tests/qt/test_real_validation_cli.cpp; the mark in tests/tools/cli_bridge/claude_stand_in.h, both stand-ins and the check in tests/tools/real_validation.cpp (FR-013)
+- [ ] T017 [US5] Tests noFittingApprovalNothingIsReadOrSent and anotherSnapshotIsNotTheApprovedModel in tests/qt/test_provider_smoke.cpp, the check in tests/tools/provider_smoke_lib.cpp, docs/guides/ai-composer.md (FR-014)
+
 ## Phase 6: Proof
 
 - [ ] T010 The new tests on the old tool: red, log kept in C:/GIT/MidiGenesis-tmp/slot4-next/ (FR-009)
-- [ ] T011 Seven planted faults, each red and then green again: pl4538-provider (T002), pl4538-model (T002), pl4538-cap (T002), pl4538-consent (T004), pl4538-connect (T004), pl4538-options (T006), pl4538-giveup (T008); patches and logs in C:/GIT/MidiGenesis-tmp/slot4-next/
-- [ ] T012 The six suites of quickstart.md and the product guards
+- [ ] T011 Eleven planted faults, each red and then green again: pl4538-provider (T002), pl4538-model (T002), pl4538-cap (T002), pl4538-consent (T004), pl4538-connect (T004), pl4538-options (T006), pl4538-giveup (T008), pl4538-resolve (T015), pl4538-mockonly (T013), pl4538-standin (T016), pl4538-smoke (T017); patches and logs in C:/GIT/MidiGenesis-tmp/slot4-next/
+- [ ] T012 The suites of quickstart.md and the product guards
 
 ## Dependencies
 

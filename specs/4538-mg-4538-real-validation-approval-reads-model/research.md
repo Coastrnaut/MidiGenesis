@@ -19,4 +19,10 @@ Read at c4f3744e99; shown with stand-ins only. No real run was started.
 - `bench`, `aisong`: no approval with `--variant offline`, which they ignore (fixed here, FR-007).
 - `fullsong`, `bench`, `aisong`, `resume`: provider, model and default model of the check and of the run are the same expressions.
 - A misspelled provider counted as local in the check; no paid request could follow, but the key was loaded (fixed here, FR-008).
-- `resolve`: the check asks for an approval with `--retry yes`, but the command reads `--choice`. It sends nothing. Left as it is.
+- `resolve`: the check asks for an approval with `--retry yes`, but the command reads `--choice`. Fixed here
+  (FR-011): the check looks at `--choice`.
+- Practice runs: `--mock yes --backend cli --cli-program <the real program>` started the real program without an approval (fixed here, FR-013).
+- `provider_smoke` had no approval check (fixed here, FR-014).
+- Read and found in order: the CLI backend asks for a subscription record; `--preflight yes` stops before any dispatch; the local address of
+  aisong, production and connect is always 127.0.0.1; a new chain takes provider and model from the same expressions as the check.
+- docs/lab/engineering/rounds/round6/x38/run-plan.md:89 is a copyable real `production` command without a record; left as history.

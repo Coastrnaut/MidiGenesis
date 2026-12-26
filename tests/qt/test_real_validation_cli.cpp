@@ -88,6 +88,7 @@ private slots:
     void initTestCase();
     void dryPlansNameTheBackend();
     void optionRefusals();
+    void mockRunStartsOnlyTheStandIn();
     void apiKeyVariableRefuses();
     void toolBridgeArguments();
     void planOnlyRunsOnTheSingleTurnFake();
@@ -156,6 +157,26 @@ void TestRealValidationCli::optionRefusals() {
     QCOMPARE(run("aisong", base + QStringList{"--loop-turn-budget", "9", "--out", path("r11")}), 2);
     const auto spy = mgrv::transportSpy();
     QCOMPARE(spy.chainBuilds, std::int64_t(0));
+}
+
+// MG-4538: a mock run needs no approval, so it never starts a program that is not the project's stand-in. The file here has
+// the real program's name and no stand-in mark; it is not a program, so nothing could start even without the check.
+void TestRealValidationCli::mockRunStartsOnlyTheStandIn() {
+    const QString other = path("claude.exe");
+    QFile f(other);
+    QVERIFY(f.open(QIODevice::WriteOnly) && f.write("not the stand-in") > 0);
+    f.close();
+    const QStringList base = {"--provider", "claude", "--mock", "yes", "--backend", "cli", "--cli-version", "0.0.0-fake (test)"};
+    for (const char* cmd : {"fullsong", "aisong"}) {
+        const QString single = path(QString("real-single-%1").arg(cmd)), loop = path(QString("real-loop-%1").arg(cmd));
+        QCOMPARE(run(cmd, base + QStringList{"--cli-program", other, "--out", single, "--work", single + "-work"}), 2);
+        QVERIFY(!QFileInfo::exists(single));
+        QCOMPARE(run(cmd, base + QStringList{"--cli-program", QStringLiteral(MG_FAKE_CLAUDE), "--cli-program-args", QStringLiteral(MG_FAKE_CLAUDE_PROGRAM),
+                                             "--cli-loop-program", other, "--out", loop, "--work", loop + "-work"}), 2);
+        QVERIFY(!QFileInfo::exists(loop));
+    }
+    // A dry run starts nothing, so it may name the real program.
+    QCOMPARE(run("aisong", base + QStringList{"--dry-run", "yes", "--cli-program", other, "--out", path("real-dry")}), 0);
 }
 
 void TestRealValidationCli::apiKeyVariableRefuses() {

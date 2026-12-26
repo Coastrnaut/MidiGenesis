@@ -40,6 +40,7 @@
 #include <thread>
 #include <vector>
 
+#include "cli_bridge/claude_stand_in.h"
 #include "mg_test_main.h"
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/core/json.h"
@@ -259,6 +260,7 @@ void startSilentChild() {
 }  // namespace
 
 MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
+    if (mg::clibridge::printsStandInMark(argc, argv)) return 0;
     binaryStdio();
     std::vector<std::string> args;
     for (int i = 1; i < argc; ++i) args.emplace_back(argv[i]);

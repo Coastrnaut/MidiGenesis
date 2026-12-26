@@ -1,5 +1,6 @@
 // MG-181 real provider smoke (see provider_smoke_lib.h).
 #include "provider_smoke_lib.h"
+#include "real_validation.h"
 
 #include <QCryptographicHash>
 #include <QDateTime>
@@ -17,6 +18,7 @@
 
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/ai/audit.h"
+#include "midigenesis/ai/authorization.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/privacy.h"
@@ -272,14 +274,8 @@ void runClaudeSection(const SmokeConfig& cfg, const QString& runDir, ProviderSec
             return;
         }
     }
-    QString model;
-    if (sec.listedIds.contains(cfg.claudeModel)) model = cfg.claudeModel;
-    else
-        for (const auto& id : sec.listedIds)
-            if (isApprovedClaudeModelId(id)) {
-                model = id;
-                break;
-            }
+    // MG-4538: exactly the model of the approval record; a dated snapshot of it needs a record of its own.
+    const QString model = sec.listedIds.contains(cfg.claudeModel) ? cfg.claudeModel : QString();
     if (model.isEmpty()) {
         sec.status = "blocked";
         sec.blockedReason = QString("the approved model (%1) is not listed by the provider; no other model is substituted").arg(kApprovedClaudeModel);
@@ -735,8 +731,36 @@ Status writeEvidence(const SmokeEvidence& e, const QString& dir, const QStringLi
     return writeBytes(QDir(dir).filePath("summary.md"), md);
 }
 
+namespace {
+// MG-4538: the check real_validation makes (src/ai/authorization.cpp), for the provider and model this run uses. The local model
+// is covered by the paid record of a run that asks both, as in real_validation production.
+Status checkApproval(const SmokeConfig& cfg) {
+    if (!cfg.runClaude && !cfg.runLocal) return mg::okStatus();
+    if (cfg.authorizationFile.isEmpty())
+        return Status::fail("auth.missing", "this run needs --authorization FILE (mg.auth/1); nothing was sent");
+    QFile f(cfg.authorizationFile);
+    if (!f.open(QIODevice::ReadOnly)) return Status::fail("auth.malformed", "the approval record could not be read; nothing was sent");
+    const QByteArray bytes = f.read(static_cast<qint64>(mg::ai::kAuthMaxBytes) + 1);
+    const auto rec = mg::ai::parseAuthorization(std::string_view(bytes.constData(), static_cast<std::size_t>(bytes.size())));
+    if (!rec) return rec.error();
+    mg::ai::AuthorizationRequest q;
+    q.mode = cfg.runClaude ? "paid" : "local_model";
+    q.provider = cfg.runClaude ? "claude" : "local";
+    q.model = (cfg.runClaude ? cfg.claudeModel : cfg.localModel).toStdString();
+    q.share = cfg.runClaude ? cfg.share.toStdString() : "none";
+    q.command = kSmokeCommand;
+    const double shareCap = q.share == "research" ? mgrv::kShareResearchUsd : q.share == "engineering" ? mgrv::kShareEngineeringUsd : 0.0;
+    const auto v = mg::ai::checkAuthorization(rec.value(), q, QDateTime::currentMSecsSinceEpoch(), static_cast<std::int64_t>(shareCap * 1e6));
+    if (!v.ok) return Status::fail(v.code, (v.field.empty() ? "" : v.field + ": ") + v.message + "; nothing was sent");
+    if (cfg.runClaude && rec.value().capMicros < kSmokeMinCapMicros)
+        return Status::fail("auth.cap_too_low", "cap_usd: this run can cost up to 0.50 USD; nothing was sent");
+    return mg::okStatus();
+}
+}  // namespace
+
 Result<SmokeOutput> runSmoke(const SmokeConfig& cfg, const QString& outRoot) {
     using R = Result<SmokeOutput>;
+    if (auto st = checkApproval(cfg); !st) return st.error();
     // Refusals before any directory or request.
     if (cfg.runClaude) {
         if (auto u = validateClaudeBase(cfg.claudeBase, cfg.allowLoopbackClaudeForTests); !u) return u.error();

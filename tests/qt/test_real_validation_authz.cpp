@@ -5,6 +5,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QTcpServer>
 #include <QTemporaryDir>
 #include <cmath>
 #include <QtTest>
@@ -74,6 +75,9 @@ private slots:
     void deniedStopsProductionAndConnect();
     void connectCountsAsClaude();
     void unreadOptionsCannotSwitchTheCheckOff();
+    void sharedOptionsPerCommand();
+    void mockOnlyOptionsNeedMock();
+    void resolveAsksByItsChoice();
 
 private:
     // A fake paid record for `command`; fields overridden by `edit`.
@@ -506,24 +510,34 @@ void TestRealValidationAuthz::connectCountsAsClaude() {
 }
 
 void TestRealValidationAuthz::unreadOptionsCannotSwitchTheCheckOff() {
-    // Were an option accepted, nothing could be asked either: resume stops without --db, the others run with stand-ins, and
-    // connect has both of its parts switched off.
+    // Were an option accepted, no provider could be asked either: resume and resolve stop without --db, the others run with
+    // stand-ins. The local address leads to a server of this test that counts who connects.
+    QTcpServer counter;
+    QVERIFY(counter.listen(QHostAddress::LocalHost));
+    std::atomic<int> connections{0};
+    QObject::connect(&counter, &QTcpServer::newConnection, &counter, [&] { ++connections; });
+    const QString url = QStringLiteral("http://127.0.0.1:%1").arg(counter.serverPort());
     const std::vector<std::pair<const char*, QStringList>> rows = {
-        {"production", {"--provider", "claude"}}, {"production", {"--provider", "local"}}, {"production", {"--model", "claude-opus-5-5"}},
-        {"production", {"--variant", "offline"}}, {"resume", {"--dry-run", "yes"}},         {"resume", {"--variant", "offline"}},
-        {"resume", {"--mock", "yes"}},
-        {"resolve", {"--dry-run", "yes"}},        {"resolve", {"--variant", "offline"}},    {"connect", {"--dry-run", "yes"}},
-        {"connect", {"--variant", "offline"}},    {"bench", {"--variant", "offline"}},      {"aisong", {"--variant", "offline"}}};
+        {"production", {"--provider", "claude"}}, {"production", {"--provider", "local"}},      {"production", {"--model", "claude-opus-5-5"}},
+        {"production", {"--variant", "offline"}}, {"resume", {"--dry-run", "yes"}},             {"resume", {"--variant", "offline"}},
+        {"resume", {"--mock", "yes"}},            {"resume", {"--experiment", "x"}},            {"resolve", {"--dry-run", "yes"}},
+        {"resolve", {"--variant", "offline"}},    {"resolve", {"--mock", "yes"}},               {"resolve", {"--retry", "yes"}},
+        {"connect", {"--dry-run", "yes"}},        {"connect", {"--variant", "offline"}},        {"connect", {"--provider", "local"}},
+        {"connect", {"--model", "claude-opus-5-5"}}, {"bench", {"--variant", "offline"}},       {"aisong", {"--variant", "offline"}},
+        {"fullsong", {"--retry", "yes"}},         {"spend-total", {"--dry-run", "yes"}},        {"spend-total", {"--share", "research"}}};
     int i = 0;
     for (const auto& [cmd, option] : rows) {
-        const QString out = path(QString("unread-%1").arg(++i));
-        const QByteArray name = QByteArray(cmd) + " " + option.join(' ').toUtf8();
-        QVERIFY2(!mgrv::optionNamesFor(cmd).count(option[0].mid(2).toStdString()), name.constData());
+        const QString out = path(QString("unread-%1").arg(++i)), name = QString(cmd) + " " + option.join(' ');
+        QVERIFY2(!mgrv::optionNamesFor(cmd).count(option[0].mid(2).toStdString()), qPrintable(name));
         QStringList args{"--out", out};
-        if (QString(cmd) != "resume") args << "--mock" << "yes";
-        if (QString(cmd) == "connect") args << "--claude" << "no" << "--local" << "no";
-        QVERIFY2(run(cmd, args + option) == 2, name.constData());
-        QVERIFY2(spyZero() && !QFileInfo::exists(out), name.constData());
+        if (mgrv::optionNamesFor(cmd).count("mock")) args << "--mock" << "yes";
+        if (mgrv::optionNamesFor(cmd).count("local-url")) args << "--local-url" << url;
+        if (QString(cmd) == "connect") args << "--claude" << "no";
+        if (QString(cmd) == "spend-total") args << "--key-ring-ledger" << path("unread-ledger.json");
+        const int code = run(cmd, args + option);
+        QCoreApplication::processEvents();
+        QVERIFY2(code == 2, qPrintable(name));
+        QVERIFY2(spyZero() && connections == 0 && !QFileInfo::exists(out), qPrintable(name));
     }
     // The commands that read them keep them.
     for (const char* cmd : {"fullsong", "bench", "aisong", "production"}) QVERIFY2(mgrv::optionNamesFor(cmd).count("dry-run"), cmd);
@@ -534,6 +548,79 @@ void TestRealValidationAuthz::unreadOptionsCannotSwitchTheCheckOff() {
         QVERIFY2(run(cmd, QStringList{"--provider", "Claude", "--out", out} + (QString(cmd) == "resume" ? QStringList{} : QStringList{"--mock", "yes"})) == 2, cmd);
         QVERIFY2(spyZero(), cmd);
     }
+}
+
+void TestRealValidationAuthz::sharedOptionsPerCommand() {
+    // The whole table of the names that more than one command takes. A name joins a command here only with the code that reads it.
+    const std::set<std::string> approval = {"allowance-usd", "authorization", "backend", "budget-profile", "cap", "consent", "out", "preflight",
+                                            "require-authorization", "share", "spend-file"};
+    const std::set<std::string> mock = {"key-ring-ledger", "mock", "now-utc", "vault-prefix"}, model = {"model", "provider"},
+                                song = {"dry-run", "experiment", "songs-root"}, variant = {"variant"};
+    auto join = [](const std::vector<std::set<std::string>>& groups) {
+        std::set<std::string> all;
+        for (const auto& g : groups) all.insert(g.begin(), g.end());
+        return all;
+    };
+    const std::set<std::string> shared = join({approval, mock, model, song, variant});
+    const std::vector<std::pair<const char*, std::set<std::string>>> expected = {
+        {"resume", join({approval, model})},
+        {"resolve", join({approval, model})},
+        {"connect", join({approval, mock})},
+        {"bench", join({approval, mock, model, song})},
+        {"aisong", join({approval, mock, model, song})},
+        {"fullsong", join({approval, mock, model, song, variant})},
+        {"production", join({approval, mock, song})},
+        {"spend-total", {"key-ring-ledger", "mock", "out", "spend-file"}},
+        {"gen-census", {"model", "out"}},
+        {"gen-replay", {"out"}},
+        {"fullsong-summary", {"out", "songs-root"}}};
+    for (const auto& [cmd, want] : expected) {
+        std::set<std::string> have;
+        for (const auto& n : mgrv::optionNamesFor(cmd))
+            if (shared.count(n)) have.insert(n);
+        std::string text(cmd);
+        for (const auto& n : have) text += " " + n;
+        QVERIFY2(have == want, text.c_str());
+    }
+    QVERIFY(!mgrv::optionNames().count("retry"));  // no command acts on it
+}
+
+void TestRealValidationAuthz::mockOnlyOptionsNeedMock() {
+    // Passed over by a real run, they would mislead: a clock, a test vault, a ledger that is not the one charged.
+    const std::vector<QStringList> options = {{"--now-utc", "2026-12-12T12:00:00.000Z"}, {"--vault-prefix", "MidiGenesis/test/x/"}, {"--key-ring-ledger", path("m-ledger.json")}};
+    int i = 0;
+    for (const char* cmd : {"fullsong", "bench", "aisong", "production", "connect"})
+        for (const auto& o : options) {
+            const QString out = path(QString("mock-only-%1").arg(++i));
+            QVERIFY2(run(cmd, QStringList{"--out", out} + o) == 2, qPrintable(QString(cmd) + " " + o[0]));
+            QVERIFY2(spyZero() && !QFileInfo::exists(out), qPrintable(QString(cmd) + " " + o[0]));
+        }
+}
+
+void TestRealValidationAuthz::resolveAsksByItsChoice() {
+    // resolve sends nothing itself: "retry", its default, lets the request be sent again and needs the record; "abandon" does not.
+    mgrv::testing::setAuthorizationClock(std::optional<std::int64_t>(1796428800000LL));
+    int i = 0;
+    for (const QStringList& more : {QStringList{}, QStringList{"--choice", "retry"}}) {
+        const QString out = path(QString("resolve-ask-%1").arg(++i));
+        QCOMPARE(run("resolve", QStringList{"--provider", "claude", "--out", out} + more), 3);
+        QCOMPARE(refusal(out, "code"), QString("auth.missing"));
+    }
+    // A paid record for another command does not fit.
+    const QString other = path("resolve-ask-other");
+    QCOMPARE(run("resolve", {"--provider", "claude", "--share", "engineering", "--authorization", paidRecord("resolve-other.json", "aisong"), "--out", other}), 3);
+    QCOMPARE(refusal(other, "field"), QString("command"));
+    // Giving up passes without a record, also after a "no" for the cloud; here it stops at the missing --db (exit 2).
+    for (const QStringList& more : {QStringList{}, QStringList{"--consent", "denied"}}) {
+        const QString out = path(QString("resolve-ask-%1").arg(++i));
+        QCOMPARE(run("resolve", QStringList{"--provider", "claude", "--choice", "abandon", "--out", out} + more), 2);
+        QVERIFY(!QFileInfo::exists(out));
+    }
+    // Another word is not taken for "retry".
+    QCOMPARE(run("resolve", {"--provider", "claude", "--choice", "giveup", "--out", path("resolve-ask-word")}), 2);
+    QVERIFY(!QFileInfo::exists(path("resolve-ask-word")));
+    QVERIFY(spyZero());
+    mgrv::testing::setAuthorizationClock(std::nullopt);
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_authz, TestRealValidationAuthz)

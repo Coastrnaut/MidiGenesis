@@ -27,3 +27,6 @@
 - [x] CHK010 Are a missing campaign, a resumed campaign and a misspelled provider addressed? [Edge Case, Spec Edge Cases, FR-008]
 - [x] CHK011 Is it stated that no real run and no real key is part of the check? [Assumption, Spec FR-009]
 - [x] CHK012 Can each success criterion be counted? [Measurability, Spec SC-001..SC-004]
+- [x] CHK013 Is it stated which program a practice run may start, and that a dry run starts none? [Completeness, Spec FR-013]
+- [x] CHK014 Does the approval for `resolve` follow the option that acts, with its default named? [Consistency, Spec FR-011]
+- [x] CHK015 Is the smoke tool's approval stated with command, model, share and least cap? [Clarity, Spec FR-014]

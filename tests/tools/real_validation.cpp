@@ -219,6 +219,7 @@
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "bridge_server.h"
+#include "claude_stand_in.h"
 #include "cli_tool_loop.h"
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/qt/claude_cli.h"
@@ -2524,6 +2525,21 @@ std::optional<std::int64_t> strictInt(const Args& a, const std::string& key, std
     return n;
 }
 
+// MG-4538: the stand-ins for claude carry this mark in their program file (cli_bridge/claude_stand_in.h). The file is only
+// read, never started, to find out.
+bool isClaudeStandIn(const QString& program) {
+    QFile f(program);
+    if (!f.open(QIODevice::ReadOnly)) return false;
+    const QByteArray mark(clibridge::kClaudeStandInMark);
+    QByteArray tail;
+    while (!f.atEnd()) {
+        const QByteArray block = tail + f.read(1 << 20);
+        if (block.contains(mark)) return true;
+        tail = block.right(mark.size() - 1);
+    }
+    return false;
+}
+
 // Parses --backend and the CLI options (contract specs/1215-mg-1215-rv-backend-option/contracts/options.md) and runs
 // the MG-1209 auth preflight. 0 = go on; 2 usage; 3 refused. Prints nothing secret: variable names only.
 int parseBackend(const Args& a, const std::string& cmd) {
@@ -2590,6 +2606,13 @@ int parseBackend(const Args& a, const std::string& cmd) {
         std::fprintf(stderr, "real.cli_program: --cli-program must name the claude executable file; nothing was started\n");
         return 2;
     }
+    // MG-4538: a mock run needs no approval, so it may start the project's stand-ins only, never the real program.
+    if (c->mock && a.get("dry-run") != "yes" && a.get("preflight") != "yes")
+        for (const QString& p : {c->program, a.get("cli-loop-program")})
+            if (!p.isEmpty() && !isClaudeStandIn(p)) {
+                std::fprintf(stderr, "real.cli_program: a --mock yes run starts only the project's stand-in for claude; nothing was started\n");
+                return 2;
+            }
     const std::string version = a.get("cli-version").trimmed().toStdString();
     bool versionOk = !version.empty() && version.size() <= 200;
     for (const char ch : version) versionOk = versionOk && ch >= 0x20 && ch < 0x7f;
@@ -9394,6 +9417,11 @@ int authorizationGate(Args& a, const QString& cmd) {
     // Usage errors come before the authorization: test seams exist only in mock mode (each command refuses them too).
     for (const char* seam : {"stop-at", "mock-script", "mock-claude-limit-usd"})
         if (!mock && !a.get(seam).isEmpty()) return 2;
+    for (const char* only : {"now-utc", "vault-prefix", "key-ring-ledger"})  // MG-4538: a real run would pass them over
+        if (!mock && a.v.count(only)) {
+            std::fprintf(stderr, "usage: --%s is for --mock yes runs only; nothing was done\n", only);
+            return 2;
+        }
     // MG-1127: a bad --dry-run value is a usage error (exit 2), never read as "not a dry run" (which needs an authorization).
     if (!strictYesNo(a, "dry-run", false)) return 2;
     // MG-4538: provider and model as the command itself reads them. production always builds a Claude lane, from --claude-model;
@@ -9405,9 +9433,15 @@ int authorizationGate(Args& a, const QString& cmd) {
         return 2;
     }
     const bool claude = production || (connect ? a.get("claude", "yes") != "no" : providerArg == "claude");
-    const bool givesUp = production && givesUpHeldRequest(a);
+    // resolve acts on --choice (default retry): giving up sends nothing; anything else allows the request to be sent again.
+    const bool resolve = cmd == "resolve";
+    if (resolve && a.get("choice", "retry") != "retry" && a.get("choice") != "abandon") {
+        std::fprintf(stderr, "usage: --choice retry|abandon\n");
+        return 2;
+    }
+    const bool givesUp = (production && givesUpHeldRequest(a)) || (resolve && a.get("choice") == "abandon");
     const bool dry = a.get("dry-run") == "yes" || a.get("preflight") == "yes" || a.get("variant") == "offline";
-    const bool required = !givesUp && (mock ? *requireOpt : !dry && !(cmd == "resolve" && a.get("retry") != "yes"));
+    const bool required = !givesUp && (mock ? *requireOpt : !dry);
     const QString file = a.get("authorization");
     auto refuse = [&](const std::string& code, const std::string& field, const std::string& message) {
         g_auth = Json::object();
@@ -9856,19 +9890,31 @@ bool allRolesModelWritten(const std::vector<mg::orch::RoleOutcome>& outcomes) {
 // share resolution, preflight probe, song index, record stamping); each row lists the names that command's own code
 // reads. The rows were derived from the commands' call graphs; test_real_validation_authz checks that the union of the
 // rows covers every name the source reads.
-const std::set<std::string>& commonOptionNames() {
-    static const std::set<std::string> k = {"allowance-usd", "authorization", "backend", "budget-profile", "cap", "consent", "dry-run", "experiment", "key-ring-ledger", "mock", "model", "now-utc",
-                                            "out", "preflight", "provider", "require-authorization", "retry", "share", "songs-root", "spend-file",
-                                            "variant", "vault-prefix"};
-    return k;
-}
-// MG-4538: the common names that a command does not read. Accepting them would be wrong: --dry-run and --variant offline
-// make the approval check skip a run that then sends for real, resume has no stand-ins for --mock, and production takes its
-// models from its own options.
-const std::set<std::string>& unreadCommonNames(const std::string& cmd) {
-    static const std::map<std::string, std::set<std::string>> k = {
-        {"resume", {"dry-run", "mock", "variant"}}, {"resolve", {"dry-run", "variant"}}, {"connect", {"dry-run", "variant"}},
-        {"bench", {"variant"}},             {"aisong", {"variant"}},             {"production", {"model", "provider", "variant"}}};
+// MG-4538: the shared names, by who reads them. Each command takes only the groups it reads, so an option without effect is
+// refused. kApprovalNames: the approval check, the share and the caps, for every command that can lead to a request.
+const std::set<std::string> kApprovalNames = {"allowance-usd", "authorization", "backend", "budget-profile", "cap", "consent",
+                                              "out", "preflight", "require-authorization", "share", "spend-file"};
+// Only a command with stand-ins has --mock, and the options that belong to it.
+const std::set<std::string> kMockNames = {"key-ring-ledger", "mock", "now-utc", "vault-prefix"};
+const std::set<std::string> kModelNames = {"model", "provider"};
+// The commands that can write a song.
+const std::set<std::string> kSongNames = {"dry-run", "experiment", "songs-root"};
+const std::set<std::string>& sharedNamesOf(const std::string& cmd) {
+    static const std::map<std::string, std::set<std::string>> k = [] {
+        auto join = [](std::initializer_list<const std::set<std::string>*> groups) {
+            std::set<std::string> all;
+            for (const auto* g : groups) all.insert(g->begin(), g->end());
+            return all;
+        };
+        std::map<std::string, std::set<std::string>> m;
+        m["resume"] = m["resolve"] = join({&kApprovalNames, &kModelNames});
+        m["connect"] = join({&kApprovalNames, &kMockNames});
+        m["bench"] = m["aisong"] = join({&kApprovalNames, &kMockNames, &kModelNames, &kSongNames});
+        m["fullsong"] = m["bench"];
+        m["fullsong"].insert("variant");
+        m["production"] = join({&kApprovalNames, &kMockNames, &kSongNames});
+        return m;
+    }();
     static const std::set<std::string> none;
     const auto it = k.find(cmd);
     return it == k.end() ? none : it->second;
@@ -9893,7 +9939,7 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
         {"production", {"acknowledge-duplicate-charge", "album", "brief", "budget", "choice", "claude-model", "duration", "effort", "finish-offline", "key-file", "label",
                         "local-timeout", "local-url", "mock-claude-limit-usd", "mock-script", "qwen-model", "resolve", "seeds", "stop-at", "target",
                         "timeout", "work"}},
-        {"spend-total", {"reconcile-spend"}},
+        {"spend-total", {"key-ring-ledger", "mock", "out", "reconcile-spend", "spend-file"}},
         // MG-1145: the census's whole row (it takes none of the common names: no key, share, provider, mock or dry run).
         {"gen-census", {"guard-families", "guard-families-sha256", "model", "out", "request-bytes", "tool-result-bytes", "tool-subset", "tool-turns"}},
         {"gen-replay", {"out", "run"}},  // MG-1147: strict row like gen-census
@@ -9904,9 +9950,9 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
 }
 const std::set<std::string>& optionNames() {
     static const std::set<std::string> k = [] {
-        std::set<std::string> all = commonOptionNames();
+        std::set<std::string> all;
         for (const char* c : {"resume", "resolve", "fullsong", "bench", "connect", "aisong", "production", "spend-total", "gen-census", "gen-replay", "fullsong-summary"})
-            all.insert(commandRow(c)->begin(), commandRow(c)->end());
+            for (const auto* names : {commandRow(c), &sharedNamesOf(c)}) all.insert(names->begin(), names->end());
         return all;
     }();
     return k;
@@ -9914,9 +9960,7 @@ const std::set<std::string>& optionNames() {
 std::set<std::string> optionNamesFor(const std::string& command) {
     const std::set<std::string>* row = commandRow(command);
     if (!row) return {};
-    if (command == "gen-census" || command == "gen-replay" || command == "fullsong-summary") return *row;  // strict rows, no common names
-    std::set<std::string> k = commonOptionNames();
-    for (const auto& n : unreadCommonNames(command)) k.erase(n);
+    std::set<std::string> k = sharedNamesOf(command);  // none for spend-total, gen-census, gen-replay and fullsong-summary
     k.insert(row->begin(), row->end());
     return k;
 }
