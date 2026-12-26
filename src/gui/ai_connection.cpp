@@ -280,6 +280,7 @@ Result<qt::ProviderSettings> StudioAiConnection::answerSavedModelCheck(const mg:
         return ps;
     const mg::ai::SavedConnection after = mg::ai::applyReopenAnswer(before, check, accept);
     if (after.model == before.model) return ps;  // declined: unchanged, the next step stays held
+    const qt::ProviderSettings stored = ps;
     const QString was = ps.claudeModel.trimmed();
     ps.claudeModel = QString::fromStdString(after.model);
     if (!ps.claudePinnedModel.isEmpty() && ps.claudePinnedModel == was) ps.claudePinnedModel = ps.claudeModel;  // the person chose it
@@ -287,7 +288,12 @@ Result<qt::ProviderSettings> StudioAiConnection::answerSavedModelCheck(const mg:
         auto s = openSettings(settingsFile_);
         qt::saveProviderSettings(*s, ps);
         s->sync();
-        if (s->status() != QSettings::NoError) return Error{"connect.settings_write", "the provider settings could not be written"};
+        if (s->status() != QSettings::NoError) {
+            // QSettings keeps a failed write in memory and hands it to every later reader of the file: take it back, so that the
+            // saved model stays the one in the file and the next step stays held.
+            qt::saveProviderSettings(*s, stored);
+            return Error{"connect.settings_write", "the provider settings could not be written"};
+        }
     }
     // MG-588: the parameters of the newly chosen model, as at connect.
     for (const auto& m : ps.claudeKeptModels)

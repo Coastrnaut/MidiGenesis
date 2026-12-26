@@ -335,6 +335,7 @@ void TestMg2576RetiredModelStudio::answerNotSaved() {
     QVERIFY(QFile::setPermissions(f.settingsFile(), before));
     QCOMPARE(text, QStringLiteral("Your answer could not be saved. The saved Claude model is claude-opus-dated. Nothing was sent."));
     QCOMPARE(f.load().claudeModel, QStringLiteral("claude-opus-dated"));
+    QVERIFY2(qt::savedModelHold(f.load()).contains(kHeld), "the next step is not held although the answer was not saved");
 }
 
 void TestMg2576RetiredModelStudio::retryRefreshes() {
