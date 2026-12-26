@@ -15167,3 +15167,43 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-4931 — Answering No to the promote question changes nothing
 
 **Dependency:** none. **Spec slug:** mg-4931-promote-no-changes-nothing. **Scope:** Answering No to the promote question can change something. **Acceptance:** AC-1: No changes nothing, or the question says what is stored.
+
+#### MG-4932 — An over-long prompt typed in the new-song wizard comes back on reopening
+
+**Dependency:** none. **Spec slug:** mg-4932-wizard-long-prompt-kept. **Scope:** An over-long prompt typed in the new-song wizard is stored in the settings but can't be read back, so the text is lost on reopening. **Acceptance:** AC-1: a planted over-long prompt comes back on reopening, whole.
+
+#### MG-4933 — A stale-context conflict names its bars to the person
+
+**Dependency:** none. **Spec slug:** mg-4933-stale-conflict-names-bars. **Scope:** A stale-context conflict doesn't name its bars to the person. **Acceptance:** AC-1: a planted stale-context conflict names its bars in the text the person sees.
+
+#### MG-4934 — The batch log says when Claude Code couldn't be tied to the studio
+
+**Dependency:** none. **Spec slug:** mg-4934-cli-job-tie-logged. **Scope:** The batch's log doesn't say when Claude Code couldn't be tied to the studio (AssignProcessToJobObject fails, claude_cli.cpp:265-269), and Linux and macOS have no decided behaviour after a forced end of the studio (today only a process group, so it can go on). **Acceptance:** AC-1: a planted failure to tie is named in the batch log | AC-2: on Linux and macOS a forced end of the studio ends Claude Code, or the decided behaviour is stated and tested.
+
+#### MG-4935 — The frozen 24 briefs and 24 songs have a gate test again
+
+**Dependency:** none. **Spec slug:** mg-4935-r6-fixture-manifest-test. **Scope:** governance.r6_fixture_manifest isn't registered, yet tests/fixtures/r6/README.md:9 says it fails on a change to the frozen 24 briefs and 24 songs. **Acceptance:** AC-1: the test is registered and in the gate's product run | AC-2: a planted change to a frozen file makes it fail.
+
+#### MG-4936 — Esc or X in the Claude Code send window can cancel a running paid send
+
+**Dependency:** none. **Spec slug:** mg-4936-cli-send-window-cancel. **Scope:** Esc or X in the Claude Code send window during a running send can't cancel the paid send or end the studio (ruling 324): the worker uses the destroyed window, the job joins itself, and an empty outcome reads as "nothing started" (cli_send_preview.cpp, cli_verb_transport.cpp). **Acceptance:** AC-1: Esc or X during a planted running send cancels it or says it is still running, and nothing crashes | AC-2: the outcome names what was sent.
+
+#### MG-4937 — A copied or restored song doesn't keep the studio's consents
+
+**Dependency:** none. **Spec slug:** mg-4937-consents-not-copied. **Scope:** A copied or restored song keeps the studio's consents for Claude Code and the Claude API, because they are found by project id alone, against MG-4218's spec. **Acceptance:** AC-1: a copied, restored or unpacked song asks for consent again before any send.
+
+#### MG-4938 — The studio compose command and its MCP tool
+
+**Dependency:** none. **Spec slug:** mg-4938-studio-compose-command. **Scope:** The studio compose command and its MCP tool, split from MG-3959 (which keeps studio song create, status and the studio view). **Acceptance:** AC-1: the compose command and its MCP tool make a song, announced as MG-3959's spec says for compose.
+
+#### MG-4939 — The brief check knows the genre of a song made from MGL
+
+**Dependency:** none. **Spec slug:** mg-4939-brief-check-mgl-genre. **Scope:** The brief check always gives the genre of a song made from MGL as "unknown". **Acceptance:** AC-1: a song made from MGL with a genre is checked against that genre.
+
+#### MG-4940 — A genre that stands only in the request text is compared with the plan
+
+**Dependency:** none. **Spec slug:** mg-4940-request-genre-compared. **Scope:** A genre that stands only in the request text is not compared with the plan. **Acceptance:** AC-1: a planted request naming a genre only in its text is compared with the plan's genre.
+
+#### MG-4941 — API call numbers are taken under a lock between programs
+
+**Dependency:** none. **Spec slug:** mg-4941-api-call-number-lock. **Scope:** API call numbers are taken without a lock between programs, so two calls can share one and one close hides the other open call (api_verb_route.cpp:197-205, openCalls). **Acceptance:** AC-1: two planted programs taking numbers at once get different numbers.

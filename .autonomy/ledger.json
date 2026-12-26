@@ -109853,7 +109853,7 @@
       "attempts": 1,
       "source_revision": "280442f82205e9a03d2c0e1e5ad5ff2babd1d645",
       "started_utc": null,
-      "updated_utc": "2026-12-26T02:25:05+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [
         {
           "name": "configure",
@@ -109924,7 +109924,8 @@
       "notes": [
         "Owner request through the lead 2026-12-11 (build engineer's proposal); implemented on feat/mg-1204-serial-parallel in slot-3.",
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 4 open boxes in checklists/tasks.md.",
-        "Note 2026-12-25 (closeout branch c3 454729b148): auto mode blocked ticking T017 to T019. Nobody ticks them another way; an owner question. Its retirement of SC-004 needs research's reading first. Amendment 001 is a proposal that research reads."
+        "Note 2026-12-25 (closeout branch c3 454729b148): auto mode blocked ticking T017 to T019. Nobody ticks them another way; an owner question. Its retirement of SC-004 needs research's reading first. Amendment 001 is a proposal that research reads.",
+        "Research 2026-12-25: SC-004 is not retired; amendment 001 is accepted in part."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -171956,7 +171957,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-12T17:46:39+00:00",
-      "updated_utc": "2026-12-26T02:25:05+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -171965,7 +171966,8 @@
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-465 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-866 (pass). Full review: AC-1 partial; AC-2 partial. Full review adds AC-3 from r8_covered R-IDEA-6008",
         "[on MG-866] full review 2026-12-12: full review covered eng-e1-remainder-receipts:249 (full-review-a2:57): delivered; covered by MG-866 tools/repo_check/checks/batch_parity.cpp:109,117 || full review r8_covered R-IDEA-6008 (codex-handoff-2-review:42): partial; residual allocated as a new id: Property registration exists; coverage of every retired negative harness and correct failure reason unresolved. || full review research_a R-IDEA-2112 (research-a-review-03:94): delivered; covered by MG-866 tests/repo_check/batches/mg-866-claims.cmake:7 governance.r6_readme_status; mg-866-seal.cmake; mg-866-runs.cmake; tests/repo_check/CMakeLists.txt:12 || full review research_a R-IDEA-3222 (research-a-review-04:40): delivered; covered by MG-866 tests/repo_check/batches/mg-866-claims.cmake:20, mg-866-seal.cmake:44, mg-866-runs.cmake (ported checks under unchanged names) || full review research_a R-IDEA-5222 (research-a-review-07:58): delivered; covered by MG-866 tests/repo_check/batches/mg-866-claims.cmake:7-20 (governance.r6_readme_status ... governance.r6_style_band_sources); mg-866-runs.cmake:16; mg-866-seal.cmake:19",
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 1 open boxes in checklists/tasks.md.",
-        "Note 2026-12-25: amendment 001 is a proposal that research reads."
+        "Note 2026-12-25: amendment 001 is a proposal that research reads.",
+        "Research 2026-12-25: choice A, in the stronger form."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222006,13 +222008,18 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-d.md E1 (RP-631) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-d.md E1 (RP-631) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
+        "Research 2026-12-25, replaces the acceptance text: After the last stage and the review, analysis::lineClashes is measured on the version that is proposed to the person, between every two different pitched parts of which this compose wrote at least one. The list of a single batch is not used.",
+        "Research 2026-12-25, replaces the acceptance text: The text of midigenesis_ws compose and the MCP reply of song.compose_draft show one line per clash and the text for not checked. A window view needs its own id.",
+        "Research 2026-12-25, replaces the acceptance text: One line per pair of parts, bar and interval, with the number of note pairs; at most 50 lines, with the full number. A line gives the interval by its real size (13 = minor ninth) and says when both notes belong to the chord planned there.",
+        "Research 2026-12-25, replaces the acceptance text: JSON: report.part_clashes {checked, reason, total, lines}. checked is false with a reason when fewer than two pitched parts exist. A report without this key reads as not recorded, never as none.",
+        "Research 2026-12-25, replaces the acceptance text: Write the spec folders with the sentences above before building."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222036,13 +222043,16 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-d.md E2 (RP-618) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-d.md E2 (RP-618) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
+        "Research 2026-12-25, replaces the acceptance text: One helper gives the played release velocity (0 means 64). The full-lock key, the content lock, the refusal text, the locked section, locked track and locked note, scope_check.cpp and three_list_diff.cpp use it. The time lock does not.",
+        "Research 2026-12-25, replaces the acceptance text: AC-3 is already met by the code of MG-4161; this id keeps its test green. MG-3955 is removed from the predecessors of MG-4161. MG-4161 is recorded first.",
+        "Research 2026-12-25, replaces the acceptance text: Write the spec folders with the sentences above before building."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222064,14 +222074,20 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T00:43:22+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-b.md T2 (RP-459) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
-        "Research 2026-12-22, repeated on build 37b6567bed: with all but four lead notes deleted the test song scores 0.825 against 0.658 for the intact one, and the guard is silent. In its searches no song ended like this."
+        "Research 2026-12-22, repeated on build 37b6567bed: with all but four lead notes deleted the test song scores 0.825 against 0.658 for the intact one, and the guard is silent. In its searches no song ended like this.",
+        "Research 2026-12-25, replaces the acceptance text: The reference is the first-population song from which the candidate descends. Its melody part positions and note count travel with the candidate. After a crossover the parent with the smaller count gives the reference. Evolve, refine and finalize use the same stored reference.",
+        "Research 2026-12-25, replaces the acceptance text: Finding evolve.guard.melody_lost when the reference has at least five melody notes and the candidate has fewer than five, or fewer than half as many, in the parts that gave the reference its melody. A single melody metric that is unknown is not a finding.",
+        "Research 2026-12-25, replaces the acceptance text: The recurrence measure in tests/r6/faults and faults-v2 keeps the text mg.campaign_guards.v1 through its own constant; the committed files do not change.",
+        "Research 2026-12-25, replaces the acceptance text: The guard version is stored in checkpoint.json at the first job. Absent means mg.campaign_guards.v1, and such a campaign is finished with the v1 rule. One campaign never mixes two rules.",
+        "Research 2026-12-25, replaces the acceptance text: Write the spec folders with the sentences above before building.",
+        "Order 2026-12-25: MG-3956 before MG-2612 and MG-1105."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222093,14 +222109,19 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T02:11:04+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-c.md T1 (RP-512) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
-        "Not reproduced: in five tries by research on 2026-12-22 the loop never brought a repaired fault back. It may be rare; low rank among the open ids."
+        "Not reproduced: in five tries by research on 2026-12-22 the loop never brought a repaired fault back. It may be rare; low rank among the open ids.",
+        "Research 2026-12-25, replaces the acceptance text: Obligations are taken from a step after it is finally kept, with the stored step's number. A step that is taken back leaves none.",
+        "Research 2026-12-25, replaces the acceptance text: Each new step record stores that the policy is on and which findings it solved. A loop whose first record lacks this field continues with the policy off, whatever the caller asks.",
+        "Research 2026-12-25, replaces the acceptance text: Compose with two steps uses the policy and lists the solved findings with their steps; with one step the report says the policy had no earlier step to protect. The default number of steps does not change.",
+        "Research 2026-12-25, replaces the acceptance text: A finding whose measure is unknown after the step is not solved.",
+        "Research 2026-12-25, replaces the acceptance text: Write the spec folders with the sentences above before building."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222122,13 +222143,23 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-e.md T1 (RP-514, RP-636, RP-678) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-e.md T1 (RP-514, RP-636, RP-678) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
+        "Research 2026-12-25, replaces the acceptance text: Write the spec with the sentences below",
+        "Research 2026-12-25, replaces the acceptance text: Names: \"Two section names are equal when they agree after changing capitals to small letters and `_` and `-` to spaces, and after dropping a number at the end. Sections are sorted by their first bar. The two lists are matched in order with the longest common sequence, the earliest match first; what is left is listed as missing (asked place) or extra (delivered place). Names are compared, not the music: the report says so.\"",
+        "Research 2026-12-25, replaces the acceptance text: AC-1: \"VERSE CHORUS VERSE delivered as VERSE VERSE2 VERSE3 is incomplete and names the chorus at place 2; delivered as VERSE CHORUS VERSE2 it is complete; delivered as INTRO VERSE CHORUS VERSE2 nothing is missing and the extra intro at place 1 makes it incomplete [planted: today's comparison place by place].\"",
+        "Research 2026-12-25, replaces the acceptance text: Key: \"The notes-only key verdict decides: met is delivered, violated is missing, ambiguous and not estimable are not checked.\"",
+        "Research 2026-12-25, replaces the acceptance text: States: \"Each field is delivered, missing, not stated or not checked, the last with its reason. The joint verdict is incomplete when a stated field is missing or there is an extra section; else not checked when a stated field is not checked; else complete when at least one field is stated; else nothing stated.\"",
+        "Research 2026-12-25, replaces the acceptance text: Metre: \"Metre is delivered only when every bar has the asked metre; otherwise the first other bar and its metre are named.\"",
+        "Research 2026-12-25, replaces the acceptance text: Length: \"A length in bars may differ by one bar, a length in seconds by 10 percent, as in the plan report.\"",
+        "Research 2026-12-25, replaces the acceptance text: Roles: \"A required role is delivered when a track with that role has at least one note. An asked instrument that names no role is not checked.\"",
+        "Research 2026-12-25, replaces the acceptance text: AC-4: \"The old verdict is the output of checkRequestedForm at c4f3744e99, MG-2648's section order included. It has no version field and keeps its bytes. The new one is a second function with the schema mg.requested_form/2.\"",
+        "Order 2026-12-25: MG-3958, MG-3959, then MG-4938."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222150,13 +222181,22 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-e.md T1 (RP-514, RP-636, RP-678) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-e.md T1 (RP-514, RP-636, RP-678) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
+        "Research 2026-12-25, replaces the acceptance text: Write the spec with the sentences below",
+        "Research 2026-12-25, replaces the acceptance text: AC-1: \"The mock plan has VERSE_X in place of CHORUS and one track with SECTIONS VERSE_X, so that the review cannot put the brief's sections back. The song is committed, and the result and the flow record say incomplete with the chorus named. When the review did put a section back, the line adds: section CHORUS was added from the brief; the plan had none.\"",
+        "Research 2026-12-25, replaces the acceptance text: New id: \"compose prints the form verdict on its own line, asked form, beside the present sentence on written parts. A time stop gives not checked with the limit. ok, complete, outcome and the exit code keep their present meaning.\"",
+        "Research 2026-12-25, replaces the acceptance text: Predecessors: \"MG-3958.\"",
+        "Research 2026-12-25, replaces the acceptance text: Source: \"The asked values are those the brief file states, read with adherenceTargetsFromText for a sidecar; defaults are not stated. A plan value the person accepted with --accept-plan-value counts as asked and is marked accepted.\"",
+        "Research 2026-12-25, replaces the acceptance text: Record: \"The verdict is saved in the same write as the step generate, with the revision's content hash and the brief file's SHA-256. When the head or the file differs, status prints: for an earlier version. A flow made before this shows not checked and is not written to.\"",
+        "Research 2026-12-25, replaces the acceptance text: AC-2: \"A complete song prints complete. A flow that has not reached generate has no verdict.\"",
+        "Research 2026-12-25, replaces the acceptance text: AC-4: \"The studio view shows a wrong tempo, metre, key or length; sections are not stated, because a studio brief has no field for them.\"",
+        "Order 2026-12-25: MG-3958, MG-3959, then MG-4938 (the compose command and its MCP tool, split from this id)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222178,13 +222218,20 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-e.md T2 (RP-663) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-e.md T2 (RP-663) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
+        "Research 2026-12-25, replaces the acceptance text: Write the spec with the sentences below",
+        "Research 2026-12-25, replaces the acceptance text: AC-3: \"With an empty instrument list, or a chosen number of layers, the result is chosen_by_plan. Neither word enters the sentence 'The program added' or 'Brief and plan differ'.\"",
+        "Research 2026-12-25, replaces the acceptance text: AC-1: \"GENRE is compared with the rule of mgl::checkPlanAgainstBrief (MG-1959), not a second one. Equal is kept, different is changed, a plan without GENRE is not checked, also when it has STYLE. The brief 'dark jazz' and GENRE JAZZ are kept.\"",
+        "Research 2026-12-25, replaces the acceptance text: Tracks: \"A track is extra when no instrument of the brief's list names it by the test the instrument rows use; a second bass track is not extra. Each extra track has one row, part 'track NAME', result added_by_plan, after all present rows.\"",
+        "Research 2026-12-25, replaces the acceptance text: Text: \"The help text of the row says: not in the brief's instrument list; the brief's free text is not read for this.\"",
+        "Research 2026-12-25, replaces the acceptance text: Beside it: \"genre.used keeps its meaning (the genre of the brief that the plan was asked for); its description says so.\"",
+        "Order 2026-12-25: MG-3949 before MG-3960."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222207,14 +222254,20 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T02:11:04+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-a.md task 1 (RP-474) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
-        "Reproduced by research on 2026-12-22 with build c1605ffea8, each case run twice with a control (docs/lab/research-review-audit/read-only-faults-1.md on research/paper, ea6fc16fae)."
+        "Reproduced by research on 2026-12-22 with build c1605ffea8, each case run twice with a control (docs/lab/research-review-audit/read-only-faults-1.md on research/paper, ea6fc16fae).",
+        "Research 2026-12-25, replaces the acceptance text: AC-3, add: The one-track song is also a value test: the legacy command keeps its mg.metrics.v1 score and the studio command its mg.metrics.v2 score, and the two are different numbers [planted: the legacy command moved to computeMetrics].",
+        "Research 2026-12-25, replaces the acceptance text: AC-1, add: The field is composite.metrics_version, with mg.metrics.v1 in midigenesis analyze and mg.metrics.v2 in studio analyze. It comes from the function that computed the values, not from a shared constant [planted: v2 printed by the legacy command].",
+        "Research 2026-12-25, replaces the acceptance text: AC-2, add the text: 'Computed from mg.metrics.v2. midigenesis analyze uses mg.metrics.v1. The scores can differ when a metric with weight in the profile has nothing to measure (dissonance rate, leap recovery, accent alignment, role separation), when the profiles differ, or with --melody-track. Coverage 0 means not scored.'",
+        "Research 2026-12-25, replaces the acceptance text: AC-3, add: The pinned outputs change only by this field; a test removes it and gets the earlier bytes.",
+        "Research 2026-12-25, replaces the acceptance text: Scope, add: Only the two analyze commands are in scope. The attempts list of song create, the export package and the window are not changed here.",
+        "Order 2026-12-25: MG-3961 before MG-2978, MG-1105 and MG-1104."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222236,14 +222289,19 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T02:11:04+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-a.md task 2 (RP-713) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
-        "Reproduced by research on 2026-12-22 with build c1605ffea8, each case run twice with a control (docs/lab/research-review-audit/read-only-faults-1.md on research/paper, ea6fc16fae)."
+        "Reproduced by research on 2026-12-22 with build c1605ffea8, each case run twice with a control (docs/lab/research-review-audit/read-only-faults-1.md on research/paper, ea6fc16fae).",
+        "Research 2026-12-25, replaces the acceptance text: Scope, replace 'Add the five as @2 metrics' with: Add four new catalogue metrics: harmony.harmonic_rhythm_regularity_v2, arrangement.register_collisions_v2, expression.dynamic_arc_fit_v2 and melody.stepwise_ratio_v3. melody.stepwise_ratio_v3 uses the formula and merged melody line of melody.stepwise_ratio; the existing melody.stepwise_ratio_v2 (each lead alone) is not changed.",
+        "Research 2026-12-25, replaces the acceptance text: Scope, add: arrangement.density_balance is not part of this id; MG-4178 AC-3 makes its only new version.",
+        "Research 2026-12-25, replaces the acceptance text: AC-1, add: Unknown means: fewer than two chord events; no melody interval other than a repeat; fewer than two pitched tracks that contain notes; for the dynamic arc, fewer than three sections (as today), or highest equals lowest among the planned energies or among the section velocities (compared directly, not through a computed variance). The reason names the case. A true 0 or 0.5 stays known: a melody of leaps only, two parts that never come close, and energies 0.2, 0.5, 0.8 with velocities 80, 90, 80 [planted: every value 0 or 0.5 made unknown].",
+        "Research 2026-12-25, replaces the acceptance text: AC-2, add: Neighbouring events with the same chord are not merged and a silent section still counts as velocity 0, as in the old metric; both are named in the card.",
+        "Research 2026-12-25, replaces the acceptance text: AC-3, add: Only the registry size, the catalogue lists and the new rows may change in pinned files; with the four new ids removed they equal the earlier pins. The new metrics are marked as overlapping their old ids and are not counted as new distinct measures."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222265,14 +222323,20 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-f.md ENG-2 (RP-535) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
-        "Lead note 2026-12-23: Added after research read the text against its own item (needs-engineering-today-b.md on research/paper, RP-639)."
+        "Lead note 2026-12-23: Added after research read the text against its own item (needs-engineering-today-b.md on research/paper, RP-639).",
+        "Research 2026-12-25, replaces the acceptance text: Write the spec with the sentences below",
+        "Research 2026-12-25, replaces the acceptance text: Kinds: \"Each place gets return_kind. The first is first. A place that starts before all earlier places have ended is together. Otherwise look at the whole bars, bar line to bar line, between the latest end of the earlier places and this start: if in one of them the part of this place or of the place before starts a note that belongs to no place, it is return; otherwise, if at least one of them is silent in both parts, it is after_rest; otherwise repeat. A shorter gap, silent or filled, is a repeat.\"",
+        "Research 2026-12-25, replaces the acceptance text: AC-1, add: \"The hook of five quarter notes in bars 1-2, 3-4 and 5-6 gives two repeats although three beats are silent between them [planted: any silence counts as a rest].\"",
+        "Research 2026-12-25, replaces the acceptance text: Fields: \"found, bars, kind and summary keep their bytes. New: return_kind on each place, and on each entry of returns kind_counts and kind_text, for example 'repeats at bar 3; returns at bar 9'.\"",
+        "Research 2026-12-25, replaces the acceptance text: AC-4: \"not_searched lists: backwards (retrograde), upside down (inversion), speeds other than half and double, another rhythm, added or left-out notes, notes below the highest one, drum parts.\" MG-3970 uses the same words where they are true for its search.",
+        "Order 2026-12-25: MG-3963 before MG-3965 and MG-4041."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222352,13 +222416,18 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-h.md Task 2 (RP-553) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-h.md Task 2 (RP-553) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
+        "Research 2026-12-25, replaces the acceptance text: AC-1, add: The values are none, fence, prose, both, no_plan and, for old records, unknown. A refusal or an empty reply is no_plan [planted: a refusal recorded as none].",
+        "Research 2026-12-25, replaces the acceptance text: AC-2, add: A reply may hold exactly one JSON object with the top-level keys the MGL parser requires, in a fence or not; other objects are ignored and two such objects are a failed plan. An opening fence without its end is a failed plan and records fence. A plan is never taken from inside another object [planted: a small example object before the plan taken as the plan].",
+        "Research 2026-12-25, replaces the acceptance text: AC-1, replace 'The same for a plan as MGL text' with: The same for a plan as MGL text in a fence, or with prose before its first line. Prose after unfenced MGL text is not removed and goes to the parser.",
+        "Research 2026-12-25, replaces the acceptance text: AC-3, add: The report shows, per model and arm, the counts over first answers and, apart from them, over all turns, each with its total; unknown is shown apart. Mock cells and calls of the check tool are not counted.",
+        "Research 2026-12-25, replaces the acceptance text: AC-4, add: An old record is written back without the field, byte for byte. New reports name the reader version, and cells read by different versions are not pooled. Only the category is stored, never the removed text."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222380,13 +222449,19 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-h.md Task 3 (RP-665) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-h.md Task 3 (RP-665) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
+        "Research 2026-12-25, replaces the acceptance text: Add AC-5: A factory record made before this feature has no midi_writer. Its re-proof leaves the field out of the fresh record too, reports \"midi_writer: not recorded\", and gives the same codes as before. Test core factory_reprove_check [planted: the field always written; an unchanged old song gets reprove.decision_differs].",
+        "Research 2026-12-25, replaces the acceptance text: AC-3: A record without the field compares as \"unknown writer\" when the hashes differ. One exception: an MG-286 benchmark cell was always written with song export version 1, so a cell without the field reads as version 1 and a different hash stays drift. Reading and writing an old report adds no field to it. [planted: missing read as the current version; the old A0 replay test no longer says drift]",
+        "Research 2026-12-25, replaces the acceptance text: Replace the scope sentence with: A comparison looks at the hashes first: equal hashes are a match, whatever the writers. If the hashes differ and the writers differ, it says different_export_version and \"notes not compared\"; it never says that the notes are the same. It counts these cells apart from match, drift and unknown, and the whole answer is then not \"match\".",
+        "Research 2026-12-25, replaces the acceptance text: midi_writer is an object: {\"name\":\"song\",\"version\":1|2|3} or {\"name\":\"chart\",\"version\":1,\"timing_rules\":\"mgchart-timing/1\"|\"mgchart-timing/2\"}. The chart version is a new constant beside writeSmf in chart_smf.cpp and rises with each change of its bytes. timing_rules comes from the built song (song.timingRules), never from the score metadata, which says /1 for CHART 3 too (chart_smf.cpp:184).",
+        "Research 2026-12-25, replaces the acceptance text: Add to AC-2: For charts the record also holds credit_sha256 and sound_programs (true or false). If one of them differs, the answer is different_export_options, not drift [planted: one chart written with credits \"A\" and \"B\" is told as drift].",
+        "Research 2026-12-25, replaces the acceptance text: The comparison is one function used by `lab arm --replay`; its outcome list gains different_export_version and unknown. The three places are comparative_benchmark.cpp:866, main.cpp:2910 and factory_post.cpp:640. Other stored hashes (occurrence sidecar, provenance, suggest, MCP answers) are not part of this id."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222523,14 +222598,20 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-f.md ENG-5 (RP-622, RP-216) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
-        "Lead note 2026-12-23: Widened to every route that rewrites bars (RP-622, needs-engineering-today-b.md T1) instead of a new id, because nobody has started it. The rows of research's page that say MG-4404 mean this id."
+        "Lead note 2026-12-23: Widened to every route that rewrites bars (RP-622, needs-engineering-today-b.md T1) instead of a new id, because nobody has started it. The rows of research's page that say MG-4404 mean this id.",
+        "Research 2026-12-25, replaces the acceptance text: The step at an edge is the first pitch after it minus the last pitch before it, in semitones with its sign. With several notes on one onset the highest counts, on both sides.",
+        "Research 2026-12-25, replaces the acceptance text: Density step = note onsets of this part per quarter note in the bar after the edge minus those in the bar before it. When the edge lies inside a bar, one bar length on each side is used. Shared chord tones = pitch classes the part plays both in the last beat before and in the first beat after the edge, and that belong to the chord on each side, as m of n; n = all different pitch classes it plays in those two beats.",
+        "Research 2026-12-25, replaces the acceptance text: Unknown has a reason: song start, song end, no note within one bar, no chord, drum part. It is never 0 and never no. A bar with no onsets inside the song has density 0, which is known.",
+        "Research 2026-12-25, replaces the acceptance text: Part 1: the shared measurement and studio part alternatives (AC-1 to AC-4). Part 2: window, generator.apply on both of its paths, and AI section edit (AC-5, AC-6). The frozen seam.* measures are not changed or called.",
+        "Research 2026-12-25, replaces the acceptance text: Write the spec folders with the sentences above before building.",
+        "Order 2026-12-25: MG-3972 before MG-2062."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222636,7 +222717,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T02:00:31+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -222644,7 +222725,14 @@
       "notes": [
         "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-a.md task 4 (RP-602), rp-loop-b.md T3 (RP-655) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
         "Lead note 2026-12-23: Added after research read the text against its own item (needs-engineering-today-b.md on research/paper, RP-602, RP-655 in page b, RP-364 in page d).",
-        "Addition 2026-12-25: a metric card says whether its value rests on estimated chords or keys (more important since MG-4912)."
+        "Addition 2026-12-25: a metric card says whether its value rests on estimated chords or keys (more important since MG-4912).",
+        "Research 2026-12-25, replaces the acceptance text: AC-2, replace with: depends_on is a list of what the metric reads: notes, velocities, timing, track roles, chords, key, sections, planned energy, themes, audio render, own estimate. It is checked against a fixed list for every metric. 'own estimate' is used only when the metric itself estimates a key or cadence (seam.cadence_at_boundary, seam.closing_tonic) [planted: chords missing from harmony.chord_tone_ratio; own estimate missing from seam.closing_tonic].",
+        "Research 2026-12-25, replaces the acceptance text: AC-5, replace with: A report that prints metric values names the command that shows the cards, and states once per song whether the key is declared or assumed (no key in the file) and whether any chord is estimated. The reports are studio analyze, midigenesis analyze and MCP evaluate.metrics. Byte-pinned outputs are pinned again once, and a test shows that removing the new lines gives the earlier bytes [planted: an import without a key signature reported as declared].",
+        "Research 2026-12-25, replaces the acceptance text: AC-1, add: There is no silent default: a registered metric without its own entry fails the test. Baseline is 'none' with a reason unless a recorded chance or shuffle result exists; the uncalibrated typical range is not a baseline, and 'style band' is not used while no band is loaded. estimator_error is 'not applicable' without an estimate and 'not measured' without a recorded result.",
+        "Research 2026-12-25, replaces the acceptance text: AC-4, replace the second sentence with: A digest over id, version, formula, units and range without the card is equal before and after; the golden registry file is written again once and differs only in the three new fields and the three failure texts of AC-6.",
+        "Research 2026-12-25, replaces the acceptance text: AC-3, replace the bracketed list with: (studio metrics card as text and JSON, the registry export, MCP metrics.catalog, the compare-metrics panel and the harmony overlay).",
+        "Research 2026-12-25, replaces the acceptance text: Scope, add: Build this before MG-4010, MG-2610 and MG-4367; they add to the card and do not replace the AC-6 texts. If MG-2078 or MG-1494 changes the beat rule, that id updates the 6/8 text.",
+        "Order 2026-12-25: MG-3976 before MG-3962, MG-4010, MG-2610 and MG-4367."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222666,14 +222754,20 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:03+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-g.md E2 (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
-        "Lead note 2026-12-23: the rows at metric_style.cpp:192-197 belong to the scope too: they say that no measure counts melody notes on a chord tone at their onset, and harmony.melody_onset_chord_tone_ratio does (metric_literature.cpp:356) (needs-engineering-today-a.md on research/paper)."
+        "Lead note 2026-12-23: the rows at metric_style.cpp:192-197 belong to the scope too: they say that no measure counts melody notes on a chord tone at their onset, and harmony.melody_onset_chord_tone_ratio does (metric_literature.cpp:356) (needs-engineering-today-a.md on research/paper).",
+        "Research 2026-12-25, replaces the acceptance text: AC-1, replace with: A fixed list pairs each source measure with a metric: melodic anchoring - harmony.melodic_anchoring_index; short and long structureness - form.structureness_short and form.structureness_long; beat synchronisation - rhythm.cross_track_beat_sync; swing ratio - rhythm.measured_swing_ratio; repeated sections - form.section_exact_repeat_share. The check fails when a listed row says that no metric exists, or names an unregistered metric [planted: the present swing row; the present short structureness row].",
+        "Research 2026-12-25, replaces the acceptance text: AC-2, add: All six are 'different definition' until research confirms otherwise from the source page. The differences: anchoring uses rule-based structural notes; structureness compares pitch content of 2-4 and 9-16 bars, not audio; beat synchronisation uses note onsets, not tracked beats; the swing value is (ratio - 1) / 2; repeats are counted per transition between declared sections, not per section.",
+        "Research 2026-12-25, replaces the acceptance text: AC-2, add: One new row links the melody chord-tone source to harmony.melody_onset_chord_tone_ratio, marked 'definition not confirmed: notes outside any chord are left out'. The three existing chord-tone rows stay.",
+        "Research 2026-12-25, replaces the acceptance text: AC-3, add: Version 2 is stored under the schema mg.style_bands_sources.v2 beside version 1, is shown by the metric card command and holds no band. Everything that reads version 1 today keeps reading it.",
+        "Research 2026-12-25, replaces the acceptance text: Scope, replace the last sentence with: Start after MG-1253 is recorded. MG-2625 comes after this id and loads a band only for a row marked 'same definition'.",
+        "Order 2026-12-25: MG-1253, MG-3977, then MG-2625."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222695,13 +222789,20 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-c.md T2 (RP-515) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-c.md T2 (RP-515) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
+        "Research 2026-12-25, replaces the acceptance text: Write the spec with the sentences below",
+        "Research 2026-12-25, replaces the acceptance text: Place: \"The present object mutations keeps its brief of three fields, its rows and its bytes. The new cases are a separate object one_change with their own text, version 1 and SHA-256; the frozen metric table is not touched.\"",
+        "Research 2026-12-25, replaces the acceptance text: Brief: \"The new cases use one brief with tempo, key, metre, length, genre and one instrument, on a copy of the song whose metadata preset is set to pop. If the unchanged copy fails a field, one_change says so and mutations is still scored.\"",
+        "Research 2026-12-25, replaces the acceptance text: Cases: \"Length: the last section two bars longer (harmful) or one bar longer (harmless). Genre: preset set to techno (harmful) or the title changed (harmless). Instrument: drums asked; the notes of every drums track removed (harmful) or every second drum note removed (harmless).\"",
+        "Research 2026-12-25, replaces the acceptance text: AC-1 planted: \"a length check that also fails when the asked instrument is missing.\"",
+        "Research 2026-12-25, replaces the acceptance text: AC-1, add: \"A change of tempo changes the length in seconds too; the report says this and does not count it as a fault.\"",
+        "Research 2026-12-25, replaces the acceptance text: AC-3: \"Per check: wrong passes = its harmful cases where it stayed met, of its harmful cases; wrong refusals = all other cases where it became unmet, of all other cases. Both numbers are shown, never only a rate.\""
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222721,14 +222822,20 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:03+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-i.md E1 (RP-377, RP-753) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
-        "Lead note 2026-12-23: the planted fault of AC-1 needs a pool row that part A used; none of the six recorded draw fixtures has one, the row made in test_listening_draw.cpp:174 has. The pairs that leave no record (18 of 40 in set A) need the same states. The research number of this id is RP-378, not RP-377 (needs-engineering-today-a.md on research/paper)."
+        "Lead note 2026-12-23: the planted fault of AC-1 needs a pool row that part A used; none of the six recorded draw fixtures has one, the row made in test_listening_draw.cpp:174 has. The pairs that leave no record (18 of 40 in set A) need the same states. The research number of this id is RP-378, not RP-377 (needs-engineering-today-a.md on research/paper).",
+        "Research 2026-12-25, replaces the acceptance text: Each input row has one state, found by its row number, never by its hash. The first reason that holds counts, in the order of the draw: ineligible/not_mid; omitted/used_in_part_a; omitted/duplicate (with the lane and file that was kept); then drawn; else unselected. Add to AC-1: on set D lane RR gives 2 rows: 0 drawn, 1 duplicate, 1 not_mid [planted: state looked up by hash; RR shows 1 drawn].",
+        "Research 2026-12-25, replaces the acceptance text: Replace in scope and AC-2: In the pairs table, a brief with exactly one complete pair is marked one_complete_pair (its seed was not drawn), and an incomplete pair with one side of rc 0 is marked one_playable_side with that side. On set A these are 4 briefs and 8 pairs. Pool rows have no brief and get no such mark.",
+        "Research 2026-12-25, replaces the acceptance text: Add AC-4: Every pair row has one state: drawn; unselected/other_seed_drawn; unselected/over_the_limit; ineligible/incomplete. On set A they are 18, 14, 0 and 8, sum 40; on set B 20, 20, 10 and 0, sum 50 [planted: only the drawn pairs listed].",
+        "Research 2026-12-25, replaces the acceptance text: The table is written only into key.json (header.pool_rows and header.pair_rows), in the key folder. The printed answer and the listener folder do not change. The key stays mg.listen.key/1 with added fields; an older key without them reads as \"row states not recorded\", never as 0 [planted: schema raised to /2; an old packet cannot be unblinded].",
+        "Research 2026-12-25, replaces the acceptance text: AC-1 also runs on the pool made at test_listening_draw.cpp:169-175 (RR: 5 rows, of which 1 used_in_part_a and 1 not_mid). AC-3: selection_sha256, mapping_sha256, part_a and part_b are identical for the recorded seeds; only the new header fields are added.",
+        "Order 2026-12-25: MG-3979, MG-3980, then MG-4407; MG-3979 and MG-3980 are not built beside MG-1140."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222748,7 +222855,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:03+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -222756,7 +222863,12 @@
       "notes": [
         "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-i.md E1 (RP-378) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
         "Lead note 2026-12-23: Added after research read the text against its own item (needs-engineering-today-b.md on research/paper, RP-753).",
-        "Lead note 2026-12-23: the research numbers of this id are RP-377 and RP-753, not RP-378. Replays and the order heard are MG-4407, because the text of MG-1140 names neither (needs-engineering-today-a.md on research/paper)."
+        "Lead note 2026-12-23: the research numbers of this id are RP-377 and RP-753, not RP-378. Replays and the order heard are MG-4407, because the text of MG-1140 names neither (needs-engineering-today-a.md on research/paper).",
+        "Research 2026-12-25, replaces the acceptance text: AC-2: not_rated keeps its meaning and total. Inside it, an item with no rating is skipped if a later item of part B has a rating or if it stands at or before the item named in part_b_stopped_after; it is not_reached if it stands after that item and no later item has a rating; otherwise it is unclear. skipped + not_reached + unclear = not_rated. A part_b_stopped_after that names no item of the packet counts as empty and is reported. [planted: skipped = not_rated]",
+        "Research 2026-12-25, replaces the acceptance text: The new lists and counts go into a new file excerpts.json (schema mg.listen.excerpts/1) beside counts.json. counts.json and results.csv stay byte-identical for every sheet. If excerpts.json already exists with other bytes, the command refuses and names it; it never writes over it. The printed answer adds excerpts_sha256.",
+        "Research 2026-12-25, replaces the acceptance text: AC-4: The lane index files may have the optional columns brief_id and seed_label. The packet command stores them with each part B item in the key, and the weak and garbage lists give them. An older key, or an index without the columns, gives \"not recorded\". Test with one index that has them and one that does not [planted: the columns read but not written into the key; every item says \"not recorded\"].",
+        "Research 2026-12-25, replaces the acceptance text: The weak list is named weak_excerpts and has the sentence \"one listener, one hearing; a list of songs to look at, not a quality estimate\". It gives the person's own reason, or \"no reason written\". Weak items never enter process_defects.",
+        "Order 2026-12-25: MG-3979, MG-3980, then MG-4407; not built beside MG-1140."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222778,7 +222890,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T01:56:41+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -222787,7 +222899,16 @@
         "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-i.md E2 (RP-407, RP-770, RP-771) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
         "Reproduced by research on 2026-12-22 with build c1605ffea8, each case run twice with a control (docs/lab/research-review-audit/read-only-faults-1.md on research/paper, ea6fc16fae).",
         "Lead note 2026-12-23: Added after research read the text against its own item (needs-engineering-today-b.md on research/paper, RP-771 in page b, RP-770 in page d).",
-        "Two acceptance points 2026-12-25: the verdict on the hypothesis stands in its scope with the reviewer's label in report.md [planted: the verdict missing]; a cycle whose question is about melody marks every strategy that sets rhythm only, in plan and report, with the number of candidates spent [planted: the mark removed; the mark on both]."
+        "Two acceptance points 2026-12-25: the verdict on the hypothesis stands in its scope with the reviewer's label in report.md [planted: the verdict missing]; a cycle whose question is about melody marks every strategy that sets rhythm only, in plan and report, with the number of candidates spent [planted: the mark removed; the mark on both].",
+        "Research 2026-12-25, replaces the acceptance text: The report gets its own number kLabReportVersion = 2; kLabVersion stays 1. `lab_tool run` writes version 2. `lab_tool check` reads the version in the stored report.json and makes both report files again in that version; a missing or unknown version is a problem, never read as the newest. `lab_tool run` refuses to write over a report of another version in the same folder.",
+        "Research 2026-12-25, replaces the acceptance text: AC-1: The report names every smallest group of targets that no candidate meets together: no smaller group inside it is blocked. With one unreachable target it names that one only. With three targets that are met two by two but never all together it names the three. c03 names rhythm.syncopation + rhythm.onset_entropy; c01 names pitch.range_semitones only [planted: search stops at pairs].",
+        "Research 2026-12-25, replaces the acceptance text: AC-2: The nearest miss is the candidate that misses the fewest targets; then the smallest sum of distances outside the bands, each divided by max(0.1, band width) and not cut; all ties are named by number and the first id is shown. It prints value, limit and distance in the target's own unit. On c01 this is 31 semitones, 14.8 below 45.8, not rank 1 with 29 [planted: rank 1 taken]. A candidate with an unknown value is left out and counted.",
+        "Research 2026-12-25, replaces the acceptance text: Replace \"and a verdict on the hypothesis\" with: and the line \"Hypothesis: not judged by the program. Successful only means that at least one candidate is inside every target.\" Add AC-6: this line stands in every version 2 report, successful or not [planted: \"hypothesis holds\" printed for a successful cycle].",
+        "Research 2026-12-25, replaces the acceptance text: Add to AC-2: Counts per target are given over tried seeds, with equal-note seeds counted: \"7 of 40 tried (6 of 38 listed)\". Refused, invalid and unstable runs and runs left out by the budget are named apart and are not in the 40. Unknown values are counted apart; a target that is unknown for every candidate is \"not measured\", never \"blocking\".",
+        "Research 2026-12-25, replaces the acceptance text: Add to AC-5: The line also gives the number of different results: \"3 of 3 seeds inside, 1 different result\". Seeds not run (refused, unstable, budget) are shown as \"2 of 2 tried, 1 not run\" [planted: a seed that was not run counted as outside].",
+        "Research 2026-12-25, replaces the acceptance text: AC-4: Only for a target on interval.leap_ratio with a lower limit above 0. A candidate under the limit is marked \"fewer leaps than the target: 1 of 51 moves\"; the words \"almost no leaps\" are used only when the share is also under 0.05. An unknown share gives no mark. For pad and other chords the text says \"top notes only\".",
+        "Research 2026-12-25, replaces the acceptance text: Order: MG-3981 first (it brings the report version and counts by tried seed), then MG-2401 with the next report version. If both land in one part, both use version 2.",
+        "Order 2026-12-25: MG-3981 before MG-2401."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -229366,18 +229487,22 @@
       "spec_path": "specs/4157-mg-4157-song-cut-by-limit-can-go-on",
       "scope": "On 2026-12-22 the weekly limit refused the request for the rest of several songs whose first reply was complete and kept (15,013 characters in one case). Today such a song starts again from nothing",
       "acceptance": "AC-1: after the reset a person can ask for the rest of a kept first part; the exact request is shown and approved before it is sent, as any new cell [planted: sent without approval] | AC-2: nothing is ever sent by itself | AC-3: the result names both requests, joins by the rules of FR-028 and is its own group in comparisons, never counted as a normal answer (research rules on it first) | AC-4: the first record stays unchanged | AC-5: a song stopped by the safety check is not offered",
-      "state": "pending",
+      "state": "blocked",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T22:55:18+00:00",
+      "updated_utc": "2026-12-26T02:43:34+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": null,
+      "blocker": "Parked: not needed now (research 2026-12-25)",
       "divergence": null,
       "notes": [
         "weekly limit of 2026-12-22, lead",
-        "PARKED 2026-12-22 on the view of research: only about 4 per cent of a song's output is chart text and the thinking is lost (sessions are not saved, --no-session-persistence), so a continuation would work the song out again, be cut in the middle and need a join check. Look again only if limits cut many songs regularly. The partial texts are kept. MG-4166 is the better way."
+        "PARKED 2026-12-22 on the view of research: only about 4 per cent of a song's output is chart text and the thinking is lost (sessions are not saved, --no-session-persistence), so a continuation would work the song out again, be cut in the middle and need a join check. Look again only if limits cut many songs regularly. The partial texts are kept. MG-4166 is the better way.",
+        "Research 2026-12-25, replaces the acceptance text: State: blocked (parked by research, 2026-12-22). Reopen only when limits cut at least 1 in 10 started songs over two weeks, and a trial of at least 10 cut songs shows the output of a continuation is under half of a new song's. (Both numbers are a proposal.)",
+        "Research 2026-12-25, replaces the acceptance text: Note: MG-4166 is separate; its replay found no rule good enough to recommend.",
+        "Research 2026-12-25, replaces the acceptance text: AC-1, add: The attempt and the place of its answer are stored before the send. After a kill the second request is shown as uncertain and is never sent again by itself. AC-3: joins by FR-022, FR-028, FR-029 and FR-030 of MG-3912 with the change of MG-4199; a cut that these rules do not decide is held. AC-6: When the second request is cut too, both parts are kept and the song is not offered a third time.",
+        "Parked; not needed now (research 2026-12-25)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -231754,7 +231879,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T05:17:05+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -231766,7 +231891,11 @@
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge on fc642405e1, 2026-12-24: 1 gaps (report-05.tsv); records after its gaps are closed",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 2 open boxes in checklists/tasks.md."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 2 open boxes in checklists/tasks.md.",
+        "Research 2026-12-25, replaces the acceptance text: spec.md, replace the paragraph 'The studio window never uses song grants: ...' by: 'This feature binds the command line's song grants (mock and replay) only. The studio keeps two more consents per song, for Claude Code and for the tab AI verbs with the Claude API. They are found by the song's project id alone, so a copy, a restored backup or an unpacked archive still carries them. That is MG-<new>.' Ledger scope, add: 'Command line grants only; the studio's per-song consents are MG-<new>.' NEW ID acceptance: 'AC-1: after a folder copy, a restore or an archive import on the same computer, the first send of the copy through Claude Code, and the first through the Claude API in AI verbs, asks for consent before any program start or request; the original is not asked again [planted: today's look-up by project id]. AC-2: a moved song asks again and the question says why. AC-3: save, autosave, crash recovery and reopening ask nothing. AC-4: a stored consent without a place is not used for a real provider: the person is asked once more per song. AC-5: a place that cannot be read counts as no consent.'",
+        "Research 2026-12-25, replaces the acceptance text: tasks.md, replace the T018 half of the gate 4c note by: 'T018 open: the code and mode place of cli.r6_consent_single_store are there (consent_single_store.cpp:552, :601-623); what is missing is one log each for planted-4218-place-error.patch (mode place must fail) and planted-4218-folder-without-database.patch (mode cross must fail).'",
+        "Research 2026-12-25, replaces the acceptance text: tasks.md T019: 'Recorded: the studio checks no mock or replay grant. ConsentStore::songGrant and songGrantInMemory are used by tests only and are kept for MG-<new>.'",
+        "Research 2026-12-25, replaces the acceptance text: spec.md Edge Cases, add: 'A backup file copied by hand over the song's database file, when the tool writes into the existing file, keeps the consent: path and file are the same, and it is the same song.'"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -236320,7 +236449,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -236330,7 +236459,10 @@
         "Lead note 2026-12-23: its work is on the branch feat/mg-4374-consent-texts (af1c90104f); it is on main since 336579c95f (gate MG-1807/20261223T204027Z). The feature stays open until it is recorded.",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge on fc642405e1, 2026-12-24: 1 gaps (report-00.tsv); records after its gaps are closed",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Research 2026-12-25, replaces the acceptance text: tasks.md T014: 'Test refusedConsentIsNamedWithoutText in tests/gui/test_proof_d_cases.cpp: the person answers \"Do not allow\" and closes the window; outcomes.jsonl gains exactly one line, with code consent.required and without any words of the request or of the consent text; 0 starts of the stand-in. Planted: the outcome line is not written.'",
+        "Research 2026-12-25, replaces the acceptance text: Spec FR-005: 'A yes MUST be stored with today's fingerprint. When it cannot be stored, it MUST NOT count: the window says so, nothing is started, and the next Send asks again [planted: today's entry kept in memory].' If MG-4374 is to be recorded as built, give this to MG-4321, which changes the same file.",
+        "Order 2026-12-25: MG-4374 before MG-4398 and MG-4815."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -236461,7 +236593,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -236471,7 +236603,9 @@
         "Lead note 2026-12-23: No Linux or Mac release before both MG-4379 and MG-4380 are done.",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge clean on fc642405e1 (batch 01, 2026-12-24); records from gate 3 once its boxes are judged",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Research 2026-12-25, replaces the acceptance text: Ledger AC-2: 'A lost, damaged or senseless request, token or cost limit stops every request that can cost money until the person confirms, and is never read as \"no limit\" [planted for each limit: today's 0]. Requests to a model on this computer and Claude Code, which has its own usage guard, go on.'",
+        "Research 2026-12-25, replaces the acceptance text: converge.md: 'Tests: 47 backlog.mg_4379.* cases (54 with those of MG-4396)'."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -238093,7 +238227,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -238102,7 +238236,12 @@
         "lead, 2026-12-23",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge on fc642405e1, 2026-12-24: 2 gaps (report-02.tsv); records after its gaps are closed",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Research 2026-12-25, replaces the acceptance text: tasks.md T013: 'docs.guide_privacy_security checks, in the section \"The tab AI verbs with the Claude API\", the words \"when an update of the studio changes the text of the question\". Planted: the words removed from that section only; the same promise for Claude Code further up does not make the test pass.'",
+        "Research 2026-12-25, replaces the acceptance text: Ledger AC-1: 'AI verbs with the Claude API: a changed question text asks again before anything is sent, with no number to raise [planted: text not compared].' AC-2: 'Provider consents: a text changed without a higher number makes a test fail [planted: one word changed]; a yes without a number counts for text 1 only.' AC-3: 'This feature changes no wording.'",
+        "Research 2026-12-25, replaces the acceptance text: tasks.md T006: 'the five full texts (the question in its four forms and the Connect Claude statement), each beside its number'. T010: 'exactly T006 fails, for each of the five texts'.",
+        "Research 2026-12-25, replaces the acceptance text: To MG-4337, which changes this question next: 'The question names the song by its title; a song without a title is called \"this song\". The title is not part of the fingerprint.'",
+        "Order 2026-12-25: MG-4437 before MG-4337."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -238184,7 +238323,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T05:17:05+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -238195,7 +238334,11 @@
         "outside converge clean on fc642405e1 (batch 04, 2026-12-24); records from gate 3 once its boxes are judged",
         "R162 wording (decision 446, dialogue B, 2026-12-24): T016/T018 here and MG-4331 T006 both say \"exactly\" for the same check; one wording note covers both",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 3 open boxes in checklists/tasks.md."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 3 open boxes in checklists/tasks.md.",
+        "Research 2026-12-25, replaces the acceptance text: NEW ID, or a named place of MG-4441: 'While a send runs in the send window, Esc, Enter and the window's X change nothing: the window stays open and says that the send is running and that only Stop ends it. Closing the program asks as in MG-4441 and waits for the worker before the window is destroyed. [planted: today's reject()] Test: a stand-in that answers after 3 seconds; Esc and X after 1 second; the window is still open, 1 start, 0 cancels, and the answer arrives.'",
+        "Research 2026-12-25, replaces the acceptance text: tasks.md, replace the gate 4c note for T016 and T018 by: 'T016 and T018 open: run the whole programs test_cli_send_preview, test_verb_reply_kept and test_local_only_stops_claude_code once with each patch, and write the names of all cases that ran and all that failed into the log. The box is ticked when every named case fails; a further failing case is added to the list with its reason.'",
+        "Research 2026-12-25, replaces the acceptance text: Ledger AC-1: 'No press of Send sends unless both figures, each as a number or as \"not reported\", stood in the window before that press. While the usage is being read, Send is off. Without a consent, or after a failed reading, Send may be pressed, but that press only asks for the consent or reads the usage and sends nothing [planted: a press sends on the reading it took itself].'",
+        "Research 2026-12-25, replaces the acceptance text: Spec Edge Cases, add: 'After a press that only read the usage, Send stays off for 1 second after the figures appear, so a double-click never sends.' (own small id or with the Esc item)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -238710,14 +238853,18 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T23:57:29+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
-        "Addition 2026-12-25 (sweep G): album export says \"nothing was changed\" also when putting the old folder back failed; the message names the .mgold folder that may hold the only copy; a target created during the export is not replaced without --overwrite."
+        "Addition 2026-12-25 (sweep G): album export says \"nothing was changed\" also when putting the old folder back failed; the message names the .mgold folder that may hold the only copy; a target created during the export is not replaced without --overwrite.",
+        "Research 2026-12-25, replaces the acceptance text: AC-1: With --overwrite, an existing folder is replaced only when it is empty, or when its manifest.json has schema mg.album.export/1 and every other entry is a file named in that manifest with the SHA-256 the manifest gives. album.export.manifest.json is also allowed when its schema is mg.studio.export_manifest/1 and its format is album. Anything else, a subfolder or a changed file included, is refused with exit code of ws.cli.exists before anything is written; the message gives the first 5 names in name order and the number of the others. A manifest that is missing, unreadable or names a path outside the folder is refused the same way.",
+        "Research 2026-12-25, replaces the acceptance text: AC-2: The old folder is moved to a new name FOLDER.previous-<token> that no other run uses. No run deletes a .mgold, .mgtmp or .previous folder it did not make itself; it names those it finds.",
+        "Research 2026-12-25, replaces the acceptance text: AC-3: The swap follows MG-1041: one lock per parent folder, a second check of the target under the lock, and an old folder left by a stop between the two moves is put back before a new export starts. With several such folders nothing is changed and all are named. The song bundle's own behaviour does not change.",
+        "Research 2026-12-25, replaces the acceptance text: AC-4: A target that appears during the export is not replaced without --overwrite. When the old folder cannot be put back, the message says so and names the folder that holds it; it never says that nothing was changed."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -238737,14 +238884,20 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T08:54:35+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
-        "lead note 2026-12-24 after gate 2 (decision 446, dialogue B): touches the same recovery code as MG-4355; 4459 joins in part S first, 4355 (needs MG-4350) merges onto it later"
+        "lead note 2026-12-24 after gate 2 (decision 446, dialogue B): touches the same recovery code as MG-4355; 4459 joins in part S first, 4355 (needs MG-4350) merges onto it later",
+        "Research 2026-12-25, replaces the acceptance text: MG-4459 reaches main in the same join as MG-4355 (every kept file is offered), or contains that search itself.",
+        "Research 2026-12-25, replaces the acceptance text: Two windows with different songs autosave and both programs are killed: the next start offers both songs.",
+        "Research 2026-12-25, replaces the acceptance text: Saving, opening another song or closing in one window deletes only that window's own file; the bytes of every other recovery file are unchanged.",
+        "Research 2026-12-25, replaces the acceptance text: A file whose window is still running is not offered, renamed or deleted by another window. The claim is held by the running program and ends with it, also after a kill.",
+        "Research 2026-12-25, replaces the acceptance text: Each window that autosaves a song outside a song folder writes only to a recovery file of its own. It creates that file itself, in one step that fails if the name exists, before its first record.",
+        "Order 2026-12-25: MG-4459 only together with MG-4355, then MG-4790 and MG-4496."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -238764,13 +238917,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T08:51:51+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)"
+        "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
+        "Research 2026-12-25, replaces the acceptance text: Covered by MG-4496 AC-1 (size, also for a changing song) and MG-4790 AC-1 (named at start).",
+        "Note 2026-12-25: covered by MG-4496 and MG-4790."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -239729,13 +239884,16 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T08:51:51+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)"
+        "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
+        "Research 2026-12-25, replaces the acceptance text: After every successful autosave the window's own recovery file holds exactly one whole record, the newest song, whether or not the song changed.",
+        "Research 2026-12-25, replaces the acceptance text: The new content is written and flushed to a second file and then put in place in one step, without a .bak copy. After a kill or a full disk at any step the file holds the previous or the new song, whole.",
+        "Research 2026-12-25, replaces the acceptance text: Records are read back with the project file's limits (256 MiB, 12,000,000 values). An autosave counts as good only if the record is within the limits used when it is read back."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -241339,13 +241497,17 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T08:51:51+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)"
+        "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
+        "Research 2026-12-25, replaces the acceptance text: The build uses the autosave's own check (EditAutosave::confirmArrived), not resolveLostSave.",
+        "Research 2026-12-25, replaces the acceptance text: In MG-4667: resolveLostSave (MG-2447) is removed from this feature; MG-4557 covers it.",
+        "Research 2026-12-25, replaces the acceptance text: After a save that ends in a storage error, the program reads the stored song once, without writing. If all edits of that save are stored, also when they became several versions, the window shows the newest of them as saved, history has no extra version and paid work is allowed again.",
+        "Research 2026-12-25, replaces the acceptance text: Only the failure of that save is cleared. Another storage failure reported since then keeps paid work paused. The check never starts, resumes or repeats a paid request; the person presses Start again."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -242109,14 +242271,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T02:25:05+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
-        "Note 2026-12-25 21:15: MG-4901 goes into MGL 2; MG-4914 (dotted beats) is all engines or none and not in the first MGL 2 unless research says so."
+        "Note 2026-12-25 21:15: MG-4901 goes into MGL 2; MG-4914 (dotted beats) is all engines or none and not in the first MGL 2 unless research says so.",
+        "Ruling 318 (2026-12-25): MG-4914 is all engines or none, in the first MGL 2. This replaces the 21:15 note."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -244278,13 +244441,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T23:30:01+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "d451-037/039 lost work, reserved 2026-12-24"
+        "d451-037/039 lost work, reserved 2026-12-24",
+        "Note 2026-12-25: it gives up the item of MG-4557."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -245693,14 +245857,18 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T01:34:57+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "sheet 53 MG-629 lost work, reserved 2026-12-25; HIGH",
-        "Addition 2026-12-25: sweep AC point 7."
+        "Addition 2026-12-25: sweep AC point 7.",
+        "Research 2026-12-25, replaces the acceptance text: Scope: A target that contains the workspace passes the check of ws_cli.cpp:2007 and is moved and deleted (2278-2292). A target equal to the workspace is already refused.",
+        "Research 2026-12-25, replaces the acceptance text: AC-1: A target that contains the workspace, or that itself holds the database file of a song, is refused with ws.cli.inside_workspace before anything is opened, moved or written. Links are followed and letter case follows the drive. A target equal to the workspace stays refused. A neighbour whose name begins with the workspace's name is not refused. [planted: the check of the containing folder removed]",
+        "Research 2026-12-25, replaces the acceptance text: AC-3: Before the old folder is deleted it is checked again with the rule of MG-4458; if it no longer passes it is kept and named. (Until MG-4458 is built: if it holds the database file of a song it is kept and named.)",
+        "Research 2026-12-25, replaces the acceptance text: Order: MG-4721 first, then MG-4458, then MG-4478."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -247103,13 +247271,18 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T23:44:41+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research sweep H, reserved 2026-12-25"
+        "research sweep H, reserved 2026-12-25",
+        "Research 2026-12-25, replaces the acceptance text: AC-1: On Windows appendDurable opens the file with the append right and without the ordinary write right, so each write goes to the end of the file as it is at that moment. A test hook adds another program's line between the open and the write; both lines are whole. [planted: GENERIC_WRITE]",
+        "Research 2026-12-25, replaces the acceptance text: Scope, last sentence: The writers moved to the helper are send-rights.jsonl and the API route's calls.jsonl, no others. AC-4: After a planted half line in calls.jsonl, the next open call is still listed as uncertain after a kill.",
+        "Research 2026-12-25, replaces the acceptance text: AC-2: The helper takes the file's lock, reads the last byte and writes, in one write, a line end when the last byte is not one, then the line. The half line stays as it was; nothing is cut back. A file whose last byte cannot be read gives an error and nothing is sent. [planted]",
+        "Research 2026-12-25, replaces the acceptance text: AC-3: The lock is waited for at most 2 seconds in the window and 10 seconds in the command-line programs; then the append fails, and a send that needs the record is refused. appendDurable itself takes no lock.",
+        "Research 2026-12-25, replaces the acceptance text: Order: MG-4774, then MG-4776 and MG-4617. MG-4571 may shorten these files only under the same lock."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -247314,13 +247487,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T23:55:13+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-25; lost work"
+        "reserved 2026-12-25; lost work",
+        "Research 2026-12-25, replaces the acceptance text: Scope: When DIR/dev is empty or missing, theory fixtures write-manifest replaces DIR/manifest.json without asking (studio_theory_fixtures.cpp:352). AC-1: When DIR/manifest.json exists, or it cannot be told whether it exists, and --overwrite is not given, the command ends with studio.output.exists (exit 7) before any file or folder is written, also in a dry run. [planted: the check after the dev files]",
+        "Research 2026-12-25, replaces the acceptance text: AC-2: With --overwrite the manifest is written last, to a temporary file that then takes its place, so a failed write leaves the old manifest whole. [planted: a failed write] AC-3: The help text of --overwrite names the manifest, and the generated command reference is renewed. The bytes written do not change."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -247528,13 +247703,16 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T23:55:13+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "sweep K-1, reserved 2026-12-25; lost work"
+        "sweep K-1, reserved 2026-12-25; lost work",
+        "Research 2026-12-25, replaces the acceptance text: Its bytes are the same after a start, an autosave, a save and a normal close.",
+        "Research 2026-12-25, replaces the acceptance text: In MG-4355: AC-3 is removed; MG-4790 covers a recovery file without a readable record.",
+        "Research 2026-12-25, replaces the acceptance text: If it cannot be renamed, it stays where it is, the message says so, and this window autosaves under another free name."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -249119,14 +249297,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T02:25:05+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "sweep T1 and AA-4, reserved 2026-12-25; money and lost work",
-        "Note 2026-12-25: it comes first, on its own branch."
+        "Note 2026-12-25: it comes first, on its own branch.",
+        "Note 2026-12-25: it also covers closing the studio and the Run page (rulings 315 and 319). MG-4850 and MG-4852 join together."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -249172,13 +249351,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T01:33:43+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "sweep X-2, reserved 2026-12-25; money"
+        "sweep X-2, reserved 2026-12-25; money",
+        "Note 2026-12-25: MG-4850 and MG-4852 join together."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -250794,13 +250974,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T02:23:44+00:00",
+      "updated_utc": "2026-12-26T02:43:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "read in the code by MG-4694's builder, not run; reserved 2026-12-25; waits for the owner's answer on MGL 2; not in the first MGL 2 unless research says so (MG-4586)"
+        "read in the code by MG-4694's builder, not run; reserved 2026-12-25; waits for the owner's answer on MGL 2; not in the first MGL 2 unless research says so (MG-4586)",
+        "Ruling 318 (2026-12-25): all engines or none, in the first MGL 2. This replaces the earlier note that it is not in the first MGL 2."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251248,9 +251429,269 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4932",
+      "name": "An over-long prompt typed in the new-song wizard comes back on reopening",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4932-wizard-long-prompt-kept",
+      "spec_path": "specs/4932-mg-4932-wizard-long-prompt-kept",
+      "scope": "An over-long prompt typed in the new-song wizard is stored in the settings but can't be read back, so the text is lost on reopening",
+      "acceptance": "AC-1: a planted over-long prompt comes back on reopening, whole",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T02:42:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from the Windows closeout, reserved 2026-12-25; work"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4933",
+      "name": "A stale-context conflict names its bars to the person",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4933-stale-conflict-names-bars",
+      "spec_path": "specs/4933-mg-4933-stale-conflict-names-bars",
+      "scope": "A stale-context conflict doesn't name its bars to the person",
+      "acceptance": "AC-1: a planted stale-context conflict names its bars in the text the person sees",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T02:42:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from the Windows closeout, reserved 2026-12-25"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4934",
+      "name": "The batch log says when Claude Code couldn't be tied to the studio",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4934-cli-job-tie-logged",
+      "spec_path": "specs/4934-mg-4934-cli-job-tie-logged",
+      "scope": "The batch's log doesn't say when Claude Code couldn't be tied to the studio (AssignProcessToJobObject fails, claude_cli.cpp:265-269), and Linux and macOS have no decided behaviour after a forced end of the studio (today only a process group, so it can go on)",
+      "acceptance": "AC-1: a planted failure to tie is named in the batch log | AC-2: on Linux and macOS a forced end of the studio ends Claude Code, or the decided behaviour is stated and tested",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T02:42:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-25; money"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4935",
+      "name": "The frozen 24 briefs and 24 songs have a gate test again",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4935-r6-fixture-manifest-test",
+      "spec_path": "specs/4935-mg-4935-r6-fixture-manifest-test",
+      "scope": "governance.r6_fixture_manifest isn't registered, yet tests/fixtures/r6/README.md:9 says it fails on a change to the frozen 24 briefs and 24 songs",
+      "acceptance": "AC-1: the test is registered and in the gate's product run | AC-2: a planted change to a frozen file makes it fail",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T02:42:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-25"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4936",
+      "name": "Esc or X in the Claude Code send window can cancel a running paid send",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4936-cli-send-window-cancel",
+      "spec_path": "specs/4936-mg-4936-cli-send-window-cancel",
+      "scope": "Esc or X in the Claude Code send window during a running send can't cancel the paid send or end the studio (ruling 324): the worker uses the destroyed window, the job joins itself, and an empty outcome reads as \"nothing started\" (cli_send_preview.cpp, cli_verb_transport.cpp)",
+      "acceptance": "AC-1: Esc or X during a planted running send cancels it or says it is still running, and nothing crashes | AC-2: the outcome names what was sent",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T02:42:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "ruling 324, reserved 2026-12-25; urgent; money and work"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4937",
+      "name": "A copied or restored song doesn't keep the studio's consents",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4937-consents-not-copied",
+      "spec_path": "specs/4937-mg-4937-consents-not-copied",
+      "scope": "A copied or restored song keeps the studio's consents for Claude Code and the Claude API, because they are found by project id alone, against MG-4218's spec",
+      "acceptance": "AC-1: a copied, restored or unpacked song asks for consent again before any send",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T02:42:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-25; consent; with or after MG-4321 and MG-4440"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4938",
+      "name": "The studio compose command and its MCP tool",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4938-studio-compose-command",
+      "spec_path": "specs/4938-mg-4938-studio-compose-command",
+      "scope": "The studio compose command and its MCP tool, split from MG-3959 (which keeps studio song create, status and the studio view)",
+      "acceptance": "AC-1: the compose command and its MCP tool make a song, announced as MG-3959's spec says for compose",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T02:42:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split from MG-3959, reserved 2026-12-25; order MG-3958, MG-3959, then this"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4939",
+      "name": "The brief check knows the genre of a song made from MGL",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4939-brief-check-mgl-genre",
+      "spec_path": "specs/4939-mg-4939-brief-check-mgl-genre",
+      "scope": "The brief check always gives the genre of a song made from MGL as \"unknown\"",
+      "acceptance": "AC-1: a song made from MGL with a genre is checked against that genre",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T02:42:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-25"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4940",
+      "name": "A genre that stands only in the request text is compared with the plan",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4940-request-genre-compared",
+      "spec_path": "specs/4940-mg-4940-request-genre-compared",
+      "scope": "A genre that stands only in the request text is not compared with the plan",
+      "acceptance": "AC-1: a planted request naming a genre only in its text is compared with the plan's genre",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T02:42:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-25"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4941",
+      "name": "API call numbers are taken under a lock between programs",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4941-api-call-number-lock",
+      "spec_path": "specs/4941-mg-4941-api-call-number-lock",
+      "scope": "API call numbers are taken without a lock between programs, so two calls can share one and one close hides the other open call (api_verb_route.cpp:197-205, openCalls)",
+      "acceptance": "AC-1: two planted programs taking numbers at once get different numbers",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T02:42:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research letter J on MG-4774, reserved 2026-12-25"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-26T02:25:19+00:00",
+  "updated_utc": "2026-12-26T02:43:42+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -251526,7 +251967,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 3645,
+    "count": 3655,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
