@@ -664,7 +664,9 @@ see the [provider privacy notice](#local-server-on-this-computer-lm-studio-and-q
 - **Masked and redacted.** Keys are shown as `sk-ant-…` plus the last four characters. Every loaded key is registered
   for redaction, so diagnostics, audit records and transcripts show a placeholder instead.
 - **Never in projects.** Keys are never written to projects, exports, archives, logs or settings. A start-up migration
-  moves any key found in old provider settings into Credential Manager and erases it from the settings file.
+  moves any key found in old provider settings into Credential Manager and erases it from the settings file. If the key store
+  can't be read or refuses the key, a usable key stays in the settings file until a later start can move it; the Models panel
+  says so. A stored key is never overwritten.
 
 ### Audit records
 

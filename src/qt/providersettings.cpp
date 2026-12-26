@@ -10,6 +10,7 @@
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/outbound_summary.h"
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/orchestration/role_tools.h"
 #include "midigenesis/qt/lmstudio_log.h"
 
@@ -246,16 +247,28 @@ ProviderMigrationReport migrateProviderSettings(QSettings& s, CredentialStore* s
                            .arg(kProviderSettingsVersion);
         return rep;
     }
-    // Secrets first: never leave a key-like value on disk, whatever the version.
+    // Secrets first, whatever the version. MG-4962: a usable key leaves the file only when the store has one or took this one,
+    // and nothing is written over a value that the store can't read out.
     for (const auto& k : relevant) {
         const QString v = s.value(k).toString();
         if (!secretKeyName(k) && redactSecrets(v) == v) continue;
         if (store && !v.trimmed().isEmpty() && !store->read(target).has_value()) {
-            if (auto w = writeClaudeKey(*store, target, v); w.ok()) {
+            if (const auto usable = validateClaudeApiKey(v); !usable) {
+                rep.actions << QString("did not move the secret in %1: %2").arg(k, QString::fromStdString(usable.error().message));
+            } else {
+                mg::ai::registerSessionSecret(usable.value().toStdString());  // also a key that stays in the file is redacted
+                const auto held = store->holds(target);
+                Result<bool> moved = !held          ? held
+                                     : held.value() ? Result<bool>::fail(kKeyStoreUnreadableCode, "a stored value is there, but it can't be read")
+                                                    : writeClaudeKey(*store, target, v);
+                if (!moved) {
+                    ++rep.secretsKept;
+                    rep.actions << QString("left the secret in %1 in the settings file: %2")
+                                       .arg(k, redactSecrets(QString::fromStdString(moved.error().message), {v}));
+                    continue;
+                }
                 ++rep.secretsMoved;
                 rep.actions << QString("moved the secret in %1 to the credential store").arg(k);
-            } else {
-                rep.actions << QString("did not move the secret in %1: %2").arg(k, QString::fromStdString(w.error().message));
             }
         }
         s.remove(k);

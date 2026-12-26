@@ -1148,6 +1148,11 @@ void ModelManager::refreshProvider() {
                            : hasApiKey()   ? tr("API key stored in %1").arg(store_->backendName())
                            : bad.isEmpty() ? tr("No API key stored")
                                            : tr("The stored value is not a usable Claude key and is never sent: %1").arg(bad));
+    if (migration_.secretsKept > 0 && !hasApiKey())  // MG-4962
+        apiKeyStatus_->setText(apiKeyStatus_->text() + "\n" +
+                               tr("A Claude key from older settings is still in the settings file as plain text, because the key store could not take it. "
+                                  "Make the key store work again (for example, unlock it) and start MidiGenesis again, or save a key here. The next start "
+                                  "then removes it from the file."));
     refreshAccounts();
     const QString why = providerGateReason();
     const QString limit = qt::localLimitProblem(prov_);  // MG-4430

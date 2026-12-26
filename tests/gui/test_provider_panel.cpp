@@ -81,6 +81,7 @@ private slots:
     void consentDeniedSendsNothing();
     void consentAllowedSendsAndIsReused();
     void migrationRunsAtStartup();
+    void aKeyLeftInTheSettingsFileIsNamed();
     void everyButtonHasAnAccessibleName();
     void localProviderNeedsModel();
     void providerProfilesPersistWithoutSecrets();  // MG-483
@@ -306,6 +307,43 @@ void TestProviderPanel::migrationRunsAtStartup() {
     QCOMPARE(store->items["MidiGenesis/test-mg172-memory"], QString(kFakeKey));
     QCOMPARE(w.models()->providerSettings().localModel, QString("legacy-model"));
     QVERIFY(!fileBytes(d.filePath("settings.ini")).contains(kFakeKey));
+}
+
+// MG-4962: the key store can't be read at the start. Nothing is written, the key stays in the file, and the panel says so.
+void TestProviderPanel::aKeyLeftInTheSettingsFileIsNamed() {
+    class UnreadableStore : public MemoryStore {
+    public:
+        int writes = 0;
+        bool unreadable = true;
+        std::optional<QString> read(const QString& t) const override { return unreadable ? std::nullopt : MemoryStore::read(t); }
+        Result<bool> holds(const QString& t) const override {
+            if (unreadable) return Result<bool>::fail("cred.read_failed", "the store could not be asked (test)");
+            return items.count(t) > 0;
+        }
+        Result<bool> write(const QString& t, const QString& s) override {
+            ++writes;
+            return MemoryStore::write(t, s);
+        }
+    };
+    QTemporaryDir d;
+    const QString ini = d.filePath("settings.ini");
+    {
+        QSettings s(ini, QSettings::IniFormat);
+        s.setValue("claude/apiKey", kFakeKey);
+    }
+    auto store = std::make_shared<UnreadableStore>();
+    const auto text = [](MainWindow& w) { return w.models()->findChild<QLabel*>("apiKeyStatus")->text(); };
+    {
+        MainWindow w(opts(d, store));
+        QCOMPARE(store->writes, 0);
+        QVERIFY(fileBytes(ini).contains(kFakeKey));
+        QVERIFY2(text(w).contains("still in the settings file") && !text(w).contains(kFakeKey), qPrintable(text(w)));
+    }
+    store->unreadable = false;
+    MainWindow w(opts(d, store));
+    QCOMPARE(store->items["MidiGenesis/test-mg172-memory"], QString(kFakeKey));
+    QVERIFY(!fileBytes(ini).contains(kFakeKey));
+    QVERIFY2(!text(w).contains("still in the settings file"), qPrintable(text(w)));
 }
 
 void TestProviderPanel::everyButtonHasAnAccessibleName() {
