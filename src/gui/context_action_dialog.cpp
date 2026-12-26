@@ -147,6 +147,11 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     answerBox_->setMaximumHeight(120);
     answerBox_->setAccessibleName(tr("The AI's answer that is not stored"));
     answers->addWidget(answerBox_);
+    answerNote_ = new QLabel(answerRow_);
+    answerNote_->setObjectName(QStringLiteral("contextActionAnswerNote"));
+    answerNote_->setTextFormat(Qt::PlainText);
+    answerNote_->setWordWrap(true);
+    answers->addWidget(answerNote_);
     auto* answerButtons = new QHBoxLayout;
     answers->addLayout(answerButtons);
     const auto answerButton = [&](const QString& text, const char* name) {
@@ -158,9 +163,11 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     };
     storeAnswer_ = answerButton(tr("&Store the answer"), "contextActionStoreAnswer");
     connect(storeAnswer_, &QPushButton::clicked, this, [this] { (void)storeAnswer(); });
-    connect(answerButton(tr("Cop&y the answer"), "contextActionCopyAnswer"), &QPushButton::clicked, this,
+    copyAnswer_ = answerButton(tr("Cop&y the answer"), "contextActionCopyAnswer");
+    connect(copyAnswer_, &QPushButton::clicked, this,
             [this] { QGuiApplication::clipboard()->setText(answerBox_->toPlainText()); });
-    connect(answerButton(tr("Save to &file..."), "contextActionSaveAnswer"), &QPushButton::clicked, this, &ContextActionDialog::saveAnswerToFile);
+    saveAnswer_ = answerButton(tr("Save to &file..."), "contextActionSaveAnswer");
+    connect(saveAnswer_, &QPushButton::clicked, this, &ContextActionDialog::saveAnswerToFile);
     answerButtons->addStretch(1);
     auto* createOff = new QLabel(tr("Store or discard the answer first."), answerRow_);  // why Create candidate is off
     createOff->setObjectName(QStringLiteral("contextActionCreateOff"));
@@ -394,6 +401,13 @@ void ContextActionDialog::reject() {
 
 // MG-4400: the answers are in the song, but the song could not be written any more to list them, or to record the action's end.
 void ContextActionDialog::showUnfinished() {
+    if (unfinished_->candidates.empty()) {  // MG-4448: only refused answers
+        status_->setText(tr("The answer is stored under Refused AI answers in AI activity, but the end of the action isn't recorded yet: %1. "
+                            "Open approvals records it when the song can be written. The song has not changed.")
+                             .arg(QString::fromStdString(unfinished_->reason)));
+        approvals_->setEnabled(true);
+        return;
+    }
     const QString said = unfinished_->listed
         ? tr("%1 of %2 answers are stored in the song and listed in Approvals, but the end of the action isn't recorded yet: %3. "
              "Open approvals records it when the song can be written.")
@@ -413,12 +427,21 @@ QString ContextActionDialog::waitingText(int n) const {
 }
 
 void ContextActionDialog::showAnswers() {
-    QStringList texts;
+    QStringList texts, notes;
     if (answerWaits())
-        for (const auto& a : unfinished_->unstored) texts << QString::fromStdString(a.text);
+        for (const auto& a : unfinished_->unstored) {
+            if (!a.text.empty()) texts << QString::fromStdString(a.text);
+            if (!a.refused || a.refused->notes) continue;
+            const QString why = QString::fromStdString(orch::refusalText(a.refused->reasons));
+            notes << (a.text.empty() ? tr("The reply has no text to show. Only the reason can be stored: %1.").arg(why)
+                                     : tr("The reply could not be used: %1. The song stores only this reason; copy the text or save it to a file to keep it.").arg(why));
+        }
     answerBox_->setPlainText(texts.join(QStringLiteral("\n\n")));
-    answerRow_->setVisible(!texts.isEmpty());
-    if (texts.isEmpty()) return;
+    for (QWidget* w : std::initializer_list<QWidget*>{answerBox_, copyAnswer_, saveAnswer_}) w->setVisible(!texts.isEmpty());
+    answerNote_->setText(notes.join(QLatin1Char('\n')));
+    answerNote_->setVisible(!notes.isEmpty());
+    answerRow_->setVisible(answerWaits());
+    if (!answerWaits()) return;
     create_->setEnabled(false);
     refresh_->setEnabled(false);
 }
@@ -449,7 +472,7 @@ bool ContextActionDialog::storeAnswer() {
         if (left < before) emit created(id);  // an open Approvals tab shows what is stored now
         return false;
     }
-    if (!st.ok() && !unfinished_->candidates.empty()) {  // stored, but not listed or its end not recorded: as after a request
+    if (!st.ok()) {  // stored, but not listed or its end not recorded: as after a request
         answersKept_ = true;
         showAnswers();
         refresh_->setEnabled(true);
@@ -477,7 +500,8 @@ bool ContextActionDialog::mayLoseAnswer() {
                         .arg(QString::fromStdString(contextActionLabel(base_.action, base_.target)), QString::fromStdString(unfinished_->unstoredReason)),
                     QMessageBox::NoButton, this);
     box.setObjectName("actionAnswerDropBox");
-    box.setInformativeText(tr("Go back lets you store it when the song can be written, or copy it."));
+    box.setInformativeText(answerBox_->toPlainText().isEmpty() ? tr("Go back lets you store it when the song can be written.")
+                                                              : tr("Go back lets you store it when the song can be written, or copy it."));
     auto* discard = box.addButton(tr("Discard the answer"), QMessageBox::DestructiveRole);
     auto* back = box.addButton(tr("Go back"), QMessageBox::RejectRole);
     box.setDefaultButton(back);
@@ -516,7 +540,8 @@ bool ContextActionDialog::listUnfinished() {
     const std::string id = unfinished_->id;
     const QString waits = answerWaits() ? waitingText(static_cast<int>(unfinished_->unstored.size())) : QString();
     if (waits.isEmpty()) unfinished_.reset();  // MG-4448: otherwise it still holds the answer that waits
-    if (const auto v = svc.load(id); v.ok()) status_->setText(storedStatusText(v.value()) + waits);
+    if (const auto v = svc.load(id); v.ok())
+        status_->setText((v.value().state == ContextActionState::Stored ? storedStatusText(v.value()) : QString::fromStdString(v.value().stateText())) + waits);
     emit created(QString::fromStdString(id));
     return true;
 }

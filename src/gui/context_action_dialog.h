@@ -123,6 +123,8 @@ private:
     QWidget* answerRow_ = nullptr;
     QPlainTextEdit* answerBox_ = nullptr;
     QPushButton* storeAnswer_ = nullptr;
+    QPushButton *copyAnswer_ = nullptr, *saveAnswer_ = nullptr;
+    QLabel* answerNote_ = nullptr;  // what storing keeps of a reply that could not be read
     QLabel* target_ = nullptr;
     QSpinBox* count_ = nullptr;
     QSpinBox* seed_ = nullptr;

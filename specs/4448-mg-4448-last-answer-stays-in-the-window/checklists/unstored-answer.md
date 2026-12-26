@@ -25,7 +25,7 @@
 - [ ] CHK009 Are the first, a later and several unstored answers covered? [Coverage, Spec §US1, §Edge Cases]
 - [ ] CHK010 Is a refused answer covered on every way a usable one is? [Coverage, Spec §FR-001, §FR-003]
 - [ ] CHK011 Is it said what holds when the song was edited, or the earlier answers were decided, before the late one is stored? [Edge Case, Spec §Edge Cases]
-- [ ] CHK012 Is "another song is opened meanwhile" named as left out? [Scope, Spec §Assumptions]
+- [ ] CHK012 Does the spec say what happens when another song is opened meanwhile? [Coverage, Spec §Edge Cases]
 
 ## Acceptance Criteria Quality
 

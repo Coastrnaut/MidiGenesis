@@ -870,7 +870,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
                     RefusedAnswer unread;
                     unread.code = failure;
                     unread.reasons = {reply.value().failure->message};
-                    (void)keepRefused(std::move(unread), reply.value().failure->servedModel, reply.value().failure->message);
+                    (void)keepRefused(std::move(unread), reply.value().failure->servedModel, reply.value().failure->replyText);
                 }
                 if (stored.empty()) {
                     outcome = "failed";

@@ -20,7 +20,7 @@
   tests/core_standalone/mg4448_unstored_answer_check.cpp; registered as core.mg4448_unstored_answer in tests/ai_actions.cmake
 - [ ] T004 [US1] `UnstoredAnswer`, `storeUnstored`, `discardUnstored` and the filling of `UnfinishedAction` in include/midigenesis/orchestration/contextual_actions.h and
   src/orchestration/contextual_actions.cpp (FR-001, FR-003, FR-006)
-- [ ] T005 [US1] Slots refusedAnswerStaysToo, thirdOfThreeStaysAndJoins, noNewRequestMeanwhile, noOtherFile, keyLikeTextIsNotWritten, anotherSongMeanwhile in tests/gui/test_unstored_action_answer.cpp
+- [ ] T005 [US1] Slots refusedAnswerStaysToo, thirdOfThreeStaysAndJoins, noNewRequestMeanwhile, noOtherFile, keyLikeTextIsNotWritten, anotherSongMeanwhile, cutReplyShowsItsOwnText, replyWithoutTextSaysSo, refusedAnswerEndNotRecorded in tests/gui/test_unstored_action_answer.cpp
 - [ ] T006 [US1] The box with text, Store and Copy, and the buttons that are off meanwhile, in src/gui/context_action_dialog.h and src/gui/context_action_dialog.cpp, words of
   contracts/window.md (FR-002, FR-004, FR-007)
 
@@ -28,7 +28,7 @@
 
 **Goal**: only the person's press drops the answer. **Independent test**: slots closingTheWindowAsks, closingTheStudioAsks.
 
-- [ ] T007 [US2] The two slots (button, Enter, Escape, free file) in tests/gui/test_unstored_action_answer.cpp
+- [ ] T007 [US2] The slots closingTheWindowAsks, closingTheWindowStoresFirst, closingTheStudioAsks and endOfTheWindowsSession in tests/gui/test_unstored_action_answer.cpp
 - [ ] T008 [US2] `mayLoseAnswer()` in src/gui/context_action_dialog.cpp for every way the window closes, its call for each open window in `closeEvent`, and one try without a question when Windows ends its session, src/gui/mainwindow.cpp (FR-005)
 
 ## Phase 4: Guide and proof

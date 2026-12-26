@@ -188,6 +188,7 @@ inline constexpr const char* kContextReplyMalformed = "ctx.reply_malformed";
 struct ContextProviderFailure {  // MG-4048: the request that ended the action early
     std::string code, message;
     std::string servedModel;  // MG-4131: the model that served a received reply ("" = none or unknown)
+    std::string replyText;    // MG-4448: the reply's own words, only to show them to the person; never stored, sent or logged
 };
 // MG-4131 FR-007: a failure that is a paid reply the chain or the action refused after it was received (cut off, not one
 // result object, or any response.* refusal of the provider chain, and provider.malformed), so it is kept under "Refused
@@ -247,7 +248,7 @@ Result<std::set<ws::SessionId>> contextActionSessions(ws::WorkspaceStore& store)
 
 // MG-4448: an answer that arrived, was judged, and could not be stored in the song. In memory only.
 struct UnstoredAnswer {
-    std::string text;                      // for the person to read and copy
+    std::string text;                      // the reply's own words, for the person to read and copy; "" = it had none
     CandidateProvenance provenance;
     IngestResult accepted;                 // a usable answer: becomes a candidate
     std::optional<RefusedAnswer> refused;  // set: goes under "Refused AI answers" instead

@@ -9,6 +9,7 @@
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
+#include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPlainTextEdit>
@@ -24,6 +25,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 
 #include "../core_standalone/session_mode_fixture.h"
 #include "../support/mock_http_server.h"
@@ -105,6 +107,7 @@ public:
     std::atomic<int> calls{0};
     bool usable = true;  // false: the note lies outside the bars that were asked for, so the checks refuse it
     std::string words = "scripted mock answer", track = "Bass";
+    std::optional<std::string> cutText;  // set: the reply is cut at the output limit and holds this
     std::string name() const override { return "scripted-claude-mock"; }
     bool isMock() const override { return true; }
     ai::ProviderCapabilities capabilities() const override { return ai::claudeCapabilities(); }
@@ -120,6 +123,10 @@ public:
         out.ok = true;
         out.text = roleResultDocument(words, {}, p).dump();
         out.stopReason = ai::StopReason::EndTurn;
+        if (cutText) {
+            out.text = *cutText;
+            out.stopReason = ai::StopReason::MaxTokens;
+        }
         out.usage.inputTokens = 500;
         out.usage.outputTokens = 80;
         out.usage.reported = true;
@@ -222,6 +229,9 @@ private slots:
     void cleanup();
     void onlyAnswerStaysAndIsStoredLater();
     void refusedAnswerStaysToo();
+    void cutReplyShowsItsOwnText();
+    void replyWithoutTextSaysSo();
+    void refusedAnswerEndNotRecorded();
     void thirdOfThreeStaysAndJoins();
     void noNewRequestMeanwhile();
     void noOtherFile();
@@ -229,6 +239,9 @@ private slots:
     void keyLikeTextIsNotWritten();
     void anotherSongMeanwhile();
     void closingTheWindowAsks();
+    void closingTheWindowStoresFirst();
+    void endOfTheWindowsSession_data();
+    void endOfTheWindowsSession();
     void closingTheStudioAsks();
 
 private:
@@ -236,6 +249,9 @@ private:
     void askWhileFull(int count, int from);  // from answer `from` on the song takes no answer
     bool full() { return other_->run(QStringLiteral("CREATE TRIGGER full BEFORE INSERT ON events WHEN NEW.kind IN ('candidate.stored', '%1') "
                                                     "BEGIN SELECT RAISE(ABORT, 'no space left'); END").arg(QString::fromUtf8(kRefusedAnswerEvent))); }
+    // The answer can be stored, the record of the action's end can't.
+    bool noEnd() { return other_->run(QStringLiteral("CREATE TRIGGER full BEFORE INSERT ON events WHEN NEW.kind = '%1' "
+                                                     "BEGIN SELECT RAISE(ABORT, 'no space left'); END").arg(QString::fromUtf8(kContextResultEvent))); }
     bool roomAgain() { return other_->run(QStringLiteral("DROP TRIGGER full")); }
     std::string head() const { return song_->snapshot("main").value().revision.id.str(); }
     QPushButton* button(const char* name) const { return dlg_->findChild<QPushButton*>(QString::fromUtf8(name)); }
@@ -379,6 +395,55 @@ void TestUnstoredActionAnswer::refusedAnswerStaysToo() {
     QCOMPARE(refusedAnswers(song_->store()).value().answers.size(), std::size_t(1));
     QCOMPARE(waiting(), std::size_t(0));
     QCOMPARE(model_->calls.load(), 1);
+    QVERIFY2(!w_->statusText().contains("Approvals"), qPrintable(w_->statusText()));  // no candidate waits there
+}
+
+// Paid words that no check could read: the person sees and copies them, not our sentence about them.
+void TestUnstoredActionAnswer::cutReplyShowsItsOwnText() {
+    model_->cutText = "{\"summary\":\"a paid beginning";
+    askWhileFull(1, 1);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(answerText(), QStringLiteral("{\"summary\":\"a paid beginning"));
+    button("contextActionCopyAnswer")->click();
+    QCOMPARE(QGuiApplication::clipboard()->text(), answerText());
+    dlg_->setFileChooser([this] { return dir_->filePath("mine.txt"); });
+    button("contextActionSaveAnswer")->click();
+    QCOMPARE(filesHolding("a paid beginning"), QStringList{QStringLiteral("mine.txt")});
+    const auto* note = dlg_->findChild<QLabel*>("contextActionAnswerNote");
+    QVERIFY2(note->isVisible() && note->text().contains("The song stores only this reason"), qPrintable(note->text()));
+    QVERIFY(roomAgain());
+    QVERIFY(dlg_->storeAnswer());
+    QCOMPARE(refusedAnswers(song_->store()).value().answers.size(), std::size_t(1));
+    QCOMPARE(filesHolding("a paid beginning"), QStringList{QStringLiteral("mine.txt")});  // the song has the reason only
+}
+
+void TestUnstoredActionAnswer::replyWithoutTextSaysSo() {
+    model_->cutText = std::string();
+    askWhileFull(1, 1);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(!button("contextActionCopyAnswer")->isVisible() && !button("contextActionSaveAnswer")->isVisible());
+    QVERIFY(button("contextActionStoreAnswer")->isVisible() && !dlg_->findChild<QPlainTextEdit*>("contextActionAnswer")->isVisible());
+    const auto* note = dlg_->findChild<QLabel*>("contextActionAnswerNote");
+    QVERIFY2(note->isVisible() && note->text().startsWith("The reply has no text to show. Only the reason can be stored: "), qPrintable(note->text()));
+}
+
+void TestUnstoredActionAnswer::refusedAnswerEndNotRecorded() {
+    model_->usable = false;
+    askWhileFull(1, 1);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(roomAgain() && noEnd());
+    button("contextActionStoreAnswer")->click();
+    QVERIFY2(dlg_->statusText().contains("but the end of the action isn't recorded yet: "), qPrintable(dlg_->statusText()));
+    QCOMPARE(refusedAnswers(song_->store()).value().answers.size(), std::size_t(1));
+    QVERIFY(roomAgain());
+    button("contextActionOpenApprovals")->click();
+    SessionService sessions(song_->store());
+    const auto actions = ContextActionService(*song_, sessions).list();
+    QVERIFY(actions.ok() && actions.value().size() == 1);
+    QVERIFY2(actions.value().front().state == ContextActionState::Refused && actions.value().front().refused == 1,
+             actions.value().front().stateText().c_str());
+    QCOMPARE(refusedAnswers(song_->store()).value().answers.size(), std::size_t(1));  // not stored twice
+    QCOMPARE(model_->calls.load(), 1);
 }
 
 void TestUnstoredActionAnswer::thirdOfThreeStaysAndJoins() {
@@ -521,6 +586,46 @@ void TestUnstoredActionAnswer::closingTheWindowAsks() {
     QCOMPARE(person.asked, 1);
     QTRY_VERIFY(!dlg_);
     QCOMPARE(waiting(), std::size_t(0));
+    QCOMPARE(model_->calls.load(), 1);
+}
+
+void TestUnstoredActionAnswer::closingTheWindowStoresFirst() {
+    askWhileFull(1, 1);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(roomAgain());
+    Answerer person([](QMessageBox* box) { press(box, QStringLiteral("Go back")); });
+    button("contextActionClose")->click();
+    QTRY_VERIFY(!dlg_);
+    QCOMPARE(person.asked, 0);
+    QCOMPARE(waiting(), std::size_t(1));
+    QVERIFY2(w_->statusText().contains("wait in Approvals"), qPrintable(w_->statusText()));
+    QCOMPARE(model_->calls.load(), 1);
+}
+
+// Windows ends its session: one try, no question, also when the song still can't be written.
+void TestUnstoredActionAnswer::endOfTheWindowsSession_data() {
+    QTest::addColumn<bool>("free");
+    QTest::newRow("the song can be written") << true;
+    QTest::newRow("the song can't be written") << false;
+}
+
+void TestUnstoredActionAnswer::endOfTheWindowsSession() {
+    QFETCH(bool, free);
+    askWhileFull(1, 1);
+    if (QTest::currentTestFailed()) return;
+    if (free) QVERIFY(roomAgain());
+    Answerer person([](QMessageBox* box) { press(box, QStringLiteral("Go back")); });
+    alignas(16) static char notUsed[256] = {};  // the window doesn't look at the session manager, which only Qt can make
+    emit qApp->commitDataRequest(reinterpret_cast<QSessionManager&>(notUsed));
+    QVERIFY(w_->close());
+    QCOMPARE(person.asked, 0);
+    const auto options = opts(*dir_, std::make_shared<MemoryStore>());
+    other_.reset();
+    w_.reset();
+    w_ = std::make_unique<MainWindow>(options);
+    song_ = w_->document()->workspaceService();
+    QVERIFY(song_);
+    QCOMPARE(waiting(), std::size_t(free ? 1 : 0));
     QCOMPARE(model_->calls.load(), 1);
 }
 

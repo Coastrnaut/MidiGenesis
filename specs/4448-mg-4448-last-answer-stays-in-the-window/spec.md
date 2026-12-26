@@ -1,6 +1,6 @@
 # Feature Specification: An answer of an AI action that can't be stored stays in the window (MG-4448)
 
-**Feature Branch**: `spec/wave-a`
+**Feature Branch**: `feat/mg-4319-4448-no-answer-lost`
 **Created**: 2026-12-23
 **Status**: Draft
 **Input**: MG-4448 (paid work; left open by MG-4400): "if the last answer itself can't be stored, it is still lost; the window must keep showing it and closing must ask"
@@ -10,13 +10,11 @@
 Read in the code, not reproduced. It is about **AI Regenerate**, **AI Vary** and **AI Revise** with a connected model.
 
 - Each answer is stored in the song as it arrives. When that fails (a second program holds the song file, the disk is full), only
-  the error is kept; the answer is dropped (`src/orchestration/contextual_actions.cpp:816-821` for an answer that can be used,
-  `:793-796` for a refused one).
-- With no earlier answer the window says "Not created: ..." with the reason of the failed write
-  (`contextual_actions.cpp:830`, `src/gui/context_action_dialog.cpp:325`). It doesn't say that an answer had arrived and was
+  the error is kept; the answer is dropped, one that can be used and a refused one alike.
+- With no earlier answer the window says "Not created: ..." with the reason of the failed write. It doesn't say that an answer had arrived and was
   paid for, and "Create candidate" stays on: a second press sends and pays again.
-- With earlier answers the window says "1 more answer arrived but could not be stored" (`contextual_actions.cpp:521-524`) and no more.
-- Closing the action's window or the studio asks nothing (`mainwindow.cpp:3462-3486` asks the AI verbs and the composer session only).
+- With earlier answers the window says "1 more answer arrived but could not be stored" and no more.
+- Closing the action's window or the studio asks nothing; only the AI verbs and the composer session have a question.
 
 The same loss in the composer session is MG-4399, on main. This feature covers the action's window only.
 
@@ -65,6 +63,8 @@ answer has arrived and isn't stored, and offers to store it again. When the file
 
 The person closes the action's window, or the studio, while an answer isn't stored. The studio tries once more to store it. If that fails it asks.
 
+**Why this priority**: closing is the usual next step after a failure, and it would lose a paid answer without a word.
+
 **Independent Test**: with an unstored answer and a locked song file, close the action's window, and in a second run the studio.
 
 **Acceptance Scenarios**:
@@ -74,6 +74,8 @@ The person closes the action's window, or the studio, while an answer isn't stor
 2. **Given** an unstored answer and a locked song file, **When** the window or the studio is closed, **Then** one question names the loss.
    Go back is the default and Escape; it leaves everything open and the answer there. Discard closes.
 3. **Given** no unstored answer, **When** the window or the studio is closed, **Then** nothing is asked.
+4. **Given** an unstored answer, **When** Windows ends its session, **Then** the studio tries once to store it and asks nothing, whether that works
+   or not.
 
 ### Edge Cases
 
@@ -83,6 +85,9 @@ The person closes the action's window, or the studio, while an answer isn't stor
   version it was made for, never on the new one. Another song folder is refused in this window. The answer never reaches another song.
 - The answer's words hold something like a key: the song stores the notes and the studio's own reasons, never the answer's words. This holds
   for the one try at the end of a Windows session too. Copying or saving the text is the person's own act.
+- The reply was cut off or can't be read: the window shows the words that came, and says that the song stores only the reason. A reply without any
+  words: the window says so, and there is nothing to copy or save.
+- A refused answer is stored, but the end of the action can't be recorded: the window says exactly that. "Open approvals" records the end.
 - The unstored answer had been refused by the checks: it is kept the same way and stored among the refused answers, not as a candidate.
 - Several answers unstored (a connection that hands over all answers at the end): all are kept; the texts say how many.
 - The song is opened read-only or its folder is gone: storing goes on failing; the person can copy the answer's text.
@@ -96,7 +101,7 @@ The person closes the action's window, or the studio, while an answer isn't stor
 - **FR-001**: An answer of an AI action that arrived and couldn't be stored in the song MUST stay in the action's window until it is stored
   or the person discards it. This holds for a usable and for a refused answer, with and without earlier stored ones.
 - **FR-002**: The window MUST say that the answer arrived, that it isn't stored, why, and that nothing is sent again, and MUST show the
-  answer's text. The answer's text can be copied and, by the person's own press, saved to a file they choose. A saved file is no storing in
+  answer's own text, never the studio's words in its place. The answer's text can be copied and, by the person's own press, saved to a file they choose. A saved file is no storing in
   the song: the answer stays in the window and closing still asks.
 - **FR-003**: "Store the answer" MUST store it as it would have been stored on arrival (same version of the song, same checks, same
   author) and list it in Approvals, or under Refused AI answers. The action's record MUST then count it as stored.

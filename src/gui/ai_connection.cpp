@@ -593,21 +593,22 @@ namespace {
 // MG-4048: why one reply of a contextual action ends the action, or nullopt when it can be read. MG-4131: a reply that
 // was received keeps the model that served it, so its record under "Refused AI answers" names that model.
 std::optional<orch::ContextProviderFailure> contextReplyFailure(const mg::ai::StructuredResponse& resp) {
+    const std::string& words = resp.text.empty() ? resp.refusedText : resp.text;  // MG-4448
     // The cut is named first: the studio's validating provider refuses a reply cut inside its JSON as malformed but keeps
     // its stop reason (the words of MG-4205 on the command line).
     if (resp.stopReason == mg::ai::StopReason::MaxTokens)
-        return orch::ContextProviderFailure{orch::kContextReplyCutOff, "the AI reply was cut at the output limit and was not used", resp.model};
+        return orch::ContextProviderFailure{orch::kContextReplyCutOff, "the AI reply was cut at the output limit and was not used", resp.model, words};
     // The studio's provider factory refuses text that is not well-formed JSON before the action reads it
     // (response.malformed_json): it is the reply that is not one role result object.
     if (!resp.ok && resp.failure.code == "response.malformed_json")
         return orch::ContextProviderFailure{orch::kContextReplyMalformed, "the AI answer was not one role result object (" + resp.failure.code + ")",
-                                            resp.model};
+                                            resp.model, words};
     if (!resp.ok) {
         // The MG-590 status has seen this outcome through the factory observer. A response.* refusal of the chain keeps its
         // own code (and so its record, MG-4131 FR-007).
         return orch::ContextProviderFailure{resp.failure.code.empty() ? std::string("provider.failed") : resp.failure.code,
                                             resp.failure.message.empty() ? std::string("the AI request failed") : resp.failure.message,
-                                            orch::contextFailureIsRefusedReply(resp.failure.code) ? resp.model : std::string()};
+                                            orch::contextFailureIsRefusedReply(resp.failure.code) ? resp.model : std::string(), words};
     }
     return std::nullopt;
 }
@@ -682,7 +683,7 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
         // The chain accepts a reply in a ``` fence (response_isolation.h); it is read the same way here.
         auto j = mg::ai::parseStructuredReply(resp.text, false);
         if (!j.ok() || !j.value().isObject()) {
-            reply.failure = orch::ContextProviderFailure{orch::kContextReplyMalformed, "the AI answer was not one role result object", resp.model};
+            reply.failure = orch::ContextProviderFailure{orch::kContextReplyMalformed, "the AI answer was not one role result object", resp.model, resp.text};
             break;
         }
         if (!handOverContextAnswer(call, reply, j.value(), resp.model)) break;  // the song could not be written: send nothing more

@@ -11,3 +11,12 @@
 - **R4 The question**. Decision: title and buttons of MG-4399 ("The AI's answer isn't saved", "Discard the answer", "Go back").
 
 **Not reproduced**: read in the code only. T001 shows it.
+- **R9 A reply that can't be read**. Decision (2026-12-26, the judge's finding): the window gets the reply's own words in memory and shows them. The song
+  keeps only the reason, as for every such reply (MG-4131), and a line in the window says so. A reply without words gets no Copy and no Save.
+
+## Where the fault was read (2026-12-23)
+
+- The answer is dropped at `src/orchestration/contextual_actions.cpp:816-821` (one that can be used) and `:793-796` (a refused one).
+- "Not created" comes from `contextual_actions.cpp:830` and `src/gui/context_action_dialog.cpp:325`; "1 more answer arrived" from
+  `contextual_actions.cpp:521-524`.
+- `mainwindow.cpp:3462-3486` asks the AI verbs and the composer session only.
