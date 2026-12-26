@@ -19,6 +19,8 @@
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/verbs.h"
 
+class QWidget;
+
 namespace mg::gui {
 
 struct VerbSendResult {
