@@ -8,7 +8,6 @@
 // can send; a press that has to read it shows it and sends nothing. A refusal shows its code and starts nothing; a send can be stopped while it runs; nothing is
 // resent and no other AI runs in its place.
 #include <QDialog>
-#include <QPointer>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -18,7 +17,6 @@
 
 class QDoubleSpinBox;
 class QLabel;
-class QMessageBox;
 class QPlainTextEdit;
 class QPushButton;
 class QTimer;

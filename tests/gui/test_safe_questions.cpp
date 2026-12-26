@@ -982,6 +982,7 @@ void TestSafeQuestions::factoryAskWindow() {
             view.show();
             if (answer == Answer::Yes) yes->click();
             else if (answer == Answer::No) view.findChild<QPushButton*>(QStringLiteral("factoryAskClose"))->click();
+            else if (answer == Answer::Close) view.close();
             else QTest::keyClick(view.focusWidget() ? view.focusWidget() : &view, answer == Answer::Enter ? Qt::Key_Return : Qt::Key_Escape);
             if (view.running()) (void)view.waitIdle(60000);
         };
