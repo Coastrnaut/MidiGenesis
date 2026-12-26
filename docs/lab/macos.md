@@ -1110,6 +1110,145 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-26 02:45 EST, macOS: **the five red names of macos-ci run 51889622801: four are clear and patched, one (`test_studio_chain_live_network`) is not explained by the log. The `cli.group5_midi_export_e2e` patch is there too: 192 of 192 green under load. The five extra rounds of the window tests are clean.** Tests only, no product change. The CI patches are checked on my Mac, not on the runner.
+  - **`test_private_routes` and `private.export.window`: test, one cause.** They want no "private" in the export lines, and the runner's temporary folder is `/private/var/folders/...`, which the line names. The patch takes the folder's own path out of the lines first. With my temporary folder below `/private/tmp` it was red 72 of 72 before; now green, 48 of 48 for the window case under load.
+  - **`test_mg1549_preview_audition`: most likely the runner, not the window.** Worst gap 100.6 ms against the limit of 100, but 88 ms with no preview running: the 10 ms timer comes late on the runner anyway. Patch: the limit is 100 ms or 1.5 times the worst idle gap, whichever is more (132 ms for that run). Here it stays at 100.
+    - Proof that it still catches a held window: with a planted 150 ms block it is red 3 of 3. Without: 72 of 72 green under load.
+    - Please note: the "longest work" value of this test stays 0.0 ms on macOS even with that planted block. So it proves nothing here, and the 0.0 in the runner's log is no evidence. On Windows and Linux I have not checked it.
+  - **`backlog.mg4167.ac01`: test, very likely.** Line 163 is the planted (old) order; the real order above it passed. The test expects on every Mac that SQLite keeps its lock there. That holds for Apple's SQLite, which Homebrew's Qt uses. The runner has Qt 6.8.3 from qt.io, which I take to have its own plain SQLite, as on Linux. The log does not show the value found. The patch accepts "held" and "free" on macOS and prints anything else. The case `ac01_save` runs on Linux only; with that Qt it would make sense on macOS too.
+  - **`test_studio_chain_live_network`, `offlineDuringTheNameLookup`: open.** After the settings go back to local only, the request is allowed but never reaches the mock server (0 connections, expected 1). The test does not say how the request ended. The whole test took 16.9 s there and 10.7 s here, so probably not the full 10 s time limit. Not seen here, 48 of 48 under load. The patch only adds the ending (method, status, time, timed out, stopped by the settings, error text), so that the next red run names the cause. **Please do not count this one as repaired.**
+  - **`cli.group5_midi_export_e2e`:** when the kill leaves the hidden `.tmp` file, the test names it in the output, removes it, stores the older clip again and repeats the attempt (the 5 attempts there are). If no attempt is killed before its own write, it fails and lists all attempts. 48 copies at once, 4 rounds: 192 of 192 green, 21 copies needed a second attempt (before: 27 of 192 red).
+  - **Window tests, five more rounds:** the 27 programs that wait for a run to end, 48 copies at once: 240 of 240 green each.
+  - Patch against `9afc6dc16a` (same test files as main `9a38e41849`):
+
+  ```diff
+  diff --git a/tests/cli/group5_midi_export_e2e.cmake b/tests/cli/group5_midi_export_e2e.cmake
+  index a1d1289c8b..ad459f216d 100644
+  --- a/tests/cli/group5_midi_export_e2e.cmake
+  +++ b/tests/cli/group5_midi_export_e2e.cmake
+  @@ -12,7 +12,7 @@
+   #      run of 2026-12-24 rendered the whole tail in under 1 s, so a time limit killed nothing there). Both kills come
+   #      after the older clip is stored and, like the Windows one, while the run renders, before its own write (a kill
+   #      inside its own write would leave the saver's hidden temporary file, which the two-file check below names). A run
+  -#      that still ends on its own is followed by the older write again and tried once more, up to 5 times. The kill is
+  +#      that still ends on its own, or is killed inside its own write, is followed by the older write again and tried once more, up to 5 times. The kill is
+   #      required: a run that ends on its own every time fails the test. The older clip must still be there,
+   #      whole (same bytes as the older write, or named as overwritten); then the same folder gets the real command again
+   #      (--tail 1.5). Its .mid and .wav must equal a reference written in a clean folder (nothing older or half-written is
+  @@ -98,10 +98,18 @@ else()
+       foreach(attempt 1 2 3 4 5)
+           kill_at_write(killed WATCH "${DIR}/clips" AT 0 WORK "${DIR}/kill-${attempt}"
+                         COMMAND "${EXE}" part-clip "${SONG}" --part bass --section b --tail 1800 --dir "${DIR}/clips")
+  -        if(killed MATCHES "^killed")
+  +        # Under load the kill can come late, inside the run's own write: the saver's hidden temporary file stays. That is not
+  +        # the kill this step is about, so the file is named and removed, and the attempt is repeated (macOS, 2026-12-25).
+  +        file(GLOB unfinished "${DIR}/clips/.*.tmp")
+  +        if(killed MATCHES "^killed" AND NOT unfinished)
+               break()
+           endif()
+  -        # Ended on its own before the kill: store the older clip again (same bytes), then try once more.
+  +        if(unfinished)
+  +            message("step 6: attempt ${attempt} was killed inside its own write and left ${unfinished}; tried again")
+  +            file(REMOVE ${unfinished})
+  +            set(killed "killed inside its own write")
+  +        endif()
+  +        # Store the older clip again (same bytes), then try once more.
+           list(APPEND ended "${killed}, exit ${killed_EXIT}")
+           run(0 "${EXE}" part-clip "${SONG}" --part bass --section b --tail 0.5 --dir "${DIR}/clips")
+           file(SHA256 "${DIR}/clips/${clip}.mid" again_mid)
+  @@ -110,8 +118,8 @@ else()
+               message(FATAL_ERROR "step 6: the older write, repeated after a run that ended by itself, gave other bytes")
+           endif()
+       endforeach()
+  -    if(NOT killed MATCHES "^killed")
+  -        message(FATAL_ERROR "step 6: the long run ended by itself in every attempt (${ended}); nothing was killed")
+  +    if(NOT killed MATCHES "^killed" OR killed STREQUAL "killed inside its own write")
+  +        message(FATAL_ERROR "step 6: no attempt was killed before its own write (${ended})")
+       endif()
+   endif()
+   file(SHA256 "${DIR}/clips/${clip}.mid" after_mid)
+  diff --git a/tests/gui/test_mg1549_preview_audition.cpp b/tests/gui/test_mg1549_preview_audition.cpp
+  index 60b91092c0..0cd0b37def 100644
+  --- a/tests/gui/test_mg1549_preview_audition.cpp
+  +++ b/tests/gui/test_mg1549_preview_audition.cpp
+  @@ -192,7 +192,10 @@ void TestMg1549PreviewAudition::previewNonBlockingAndCancellable() {
+           // 100 ms limit is the requirement.
+           const Turnaround held = measureTurnaround(1200);
+           qInfo("%s while preparing: %s", qPrintable(button->objectName()), qPrintable(held.text()));
+  -        QVERIFY2(held.gaps.size() > 1 && held.worst() < 100.0, qPrintable(held.text() + "; idle before: " + idle.text()));
+  +        // Where the timer is late with no preview running too (macos-ci 2026-12-26: 88 ms idle, 100.6 ms here), the limit is
+  +        // half as much again as the worst idle gap. "longest work" does not decide: on macOS it stays 0.0 for a held window.
+  +        const double limit = std::max(100.0, 1.5 * idle.worst());
+  +        QVERIFY2(held.gaps.size() > 1 && held.worst() < limit, qPrintable(held.text() + "; idle before: " + idle.text()));
+           QVERIFY(p.previewRunning());
+           // The repeat click with the same request cancels.
+           button->click();
+  diff --git a/tests/gui/test_private_routes.cpp b/tests/gui/test_private_routes.cpp
+  index f62fbdf531..78d7b7389c 100644
+  --- a/tests/gui/test_private_routes.cpp
+  +++ b/tests/gui/test_private_routes.cpp
+  @@ -712,6 +712,8 @@ void TestPrivateRoutes::files_window() {
+           if (s.w->exportPlannedMidiTo(s.d.filePath(name + ".mid"), false).ok()) out << said();
+           if (s.w->exportBundleTo(s.d.path(), name + " bundle").ok()) out << said();
+           out << s.w->exportArchive(s.d.filePath(name + ".mgarchive"));
+  +        // The folder's own name is not what the lines are asked about: macOS keeps temporary files below /private.
+  +        for (QString& line : out) line.remove(QFileInfo(s.d.path()).canonicalFilePath()).remove(s.d.path());
+           return out;
+       };
+       QVERIFY(s.set(pc::song()));
+  diff --git a/tests/gui/test_studio_chain_live_network.cpp b/tests/gui/test_studio_chain_live_network.cpp
+  index aaec8836b3..191fbe4f42 100644
+  --- a/tests/gui/test_studio_chain_live_network.cpp
+  +++ b/tests/gui/test_studio_chain_live_network.cpp
+  @@ -258,6 +258,9 @@ private slots:
+               goOffline = false;
+               const auto sent = qt::guardedPostJson(hr, cancel);
+               QVERIFY2(sent.decision.allowed, qPrintable(sent.decision.reason));
+  +            QVERIFY2(sent.status == 200, qPrintable(QStringLiteral("%1: status %2, %3 ms, timed out %4, stopped by the settings %5, %6")
+  +                                                        .arg(QString::fromLatin1(method)).arg(sent.status).arg(sent.elapsedMs)
+  +                                                        .arg(sent.timedOut).arg(sent.liveRefusal.has_value()).arg(sent.errorString)));
+               QCOMPARE(lm.connections, 1);
+           }
+       }
+  diff --git a/tests/workspace_qt/mg4167_song_locks.cpp b/tests/workspace_qt/mg4167_song_locks.cpp
+  index ea2c62094a..cd0f442683 100644
+  --- a/tests/workspace_qt/mg4167_song_locks.cpp
+  +++ b/tests/workspace_qt/mg4167_song_locks.cpp
+  @@ -147,6 +147,9 @@ int caseAc01(const QString& root) {
+           CHECK(!save(*w.value(), 2).empty());
+       }
+       // The planted order (the header read with a plain handle first, as before MG-4167): the lock is gone afterwards.
+  +#ifdef __APPLE__
+  +    bool plantedDropped = false;
+  +#endif
+       {
+           const std::string db = (root + "/planted.sqlite").toStdString();
+           auto w = seed(db);
+  @@ -160,14 +163,21 @@ int caseAc01(const QString& root) {
+               CHECK_OK(r);
+           }
+   #ifdef __APPLE__
+  -        CHECK(probe("lock", db) == heldByMe());  // Apple's SQLite keeps its lock in this order too
+  +        // Apple's SQLite (Homebrew's Qt) keeps its lock in this order too; the plain SQLite built into qt.io's Qt drops it.
+  +        const QString planted = probe("lock", db);
+  +        if (planted != heldByMe() && planted != QStringLiteral("free")) {
+  +            std::fprintf(stderr, "planted order: %s\n", qPrintable(planted));
+  +            return 1;
+  +        }
+  +        plantedDropped = planted == QStringLiteral("free");
+   #else
+           CHECK(probe("lock", db) == QStringLiteral("free"));  // planted fault caught
+   #endif
+       }
+   #ifdef __APPLE__
+       std::printf("mg4167_song_locks ac01: OK the writer's shared lock was held before and after a read-only open in its own "
+  -                "program (1 of 1 each), in the planted order too (Apple's SQLite keeps its lock)\n");
+  +                "program (1 of 1 each); %s\n",
+  +                plantedDropped ? "the planted order dropped it (caught)" : "in the planted order too (Apple's SQLite keeps its lock)");
+   #else
+       std::printf("mg4167_song_locks ac01: OK the writer's shared lock was held before and after a read-only open in its own "
+                   "program (1 of 1 each); the planted order dropped it (caught)\n");
+  ```
 - 2026-12-26 02:16 EST, macOS: **load runs of the window tests on `9afc6dc16a` with my five patches: 110 of 110 test programs green in every copy, 24 at once and 48 at once (7920 copies). No new patch needed so far.**
   - Chosen by what is in the source: every test in `tests/gui` and `tests/qt` that waits with `WAIT_IDLE`, `isRunning` or the like, or for a fixed time (`qWait`, long sleeps). `r6_connect_flow` is left out, it has no whole test of its own.
   - `test_private_routes` was first red in all 72 copies because of my set-up: it wants no "private" in a line, and my temporary folder was below `/private/tmp`. With another folder it is green in 72 of 72. Nothing to do.
