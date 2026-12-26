@@ -267,12 +267,13 @@ int checkDrafts() {
     CHECK(CODE(bb.set("k9", "x"), "ws.draft.limit"));
     CHECK(CODE(DraftBundle::parse("{\"schema\":\"other/1\"}"), "ws.draft.schema"));
     CHECK(CODE(DraftBundle::parse("not json"), "ws.draft.schema"));
-    // A foreign (non-bundle) draft is ignored, then replaced by a bundle on save.
+    // A foreign (non-bundle) draft is passed over: the older bundle is still offered (MG-4387), and a save builds on it.
     CHECK(svc.checkpoint("main", CheckpointReason::Manual, std::string("plain text"), Actor::user()).ok());
     auto ignored = latestDrafts(svc, "main");
-    CHECK(ignored.ok() && ignored->all().empty());
+    CHECK(ignored.ok() && ignored->dump() == d->dump());
     CHECK(saveDraft(svc, "main", "mgl.source", "x").ok());
     CHECK(latestDrafts(svc, "main")->get("mgl.source") == std::string("x"));
+    CHECK(latestDrafts(svc, "main")->get("composer.session") == std::string("{\"x\":1}"));
     return 0;
 }
 

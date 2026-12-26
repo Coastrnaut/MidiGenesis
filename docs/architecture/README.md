@@ -851,7 +851,10 @@ oracle.
 When a song was not closed normally, the studio checks it before anything is written. It reports the stored head,
 the latest checkpoint and its drafts, tasks that were running and proposals waiting for you, and offers Recover, Open
 read-only or Export. Recover marks requests that may have been sent as uncertain and tasks that were running as
-interrupted; it never resends a request, resumes a task or deletes anything. Edits that could not be saved are then offered
+interrupted; it never resends a request, resumes a task or deletes anything. Typed text that is not part of a version comes back
+from the newest record that holds text, also when a later record (Pause, for example) holds none; the studio says when it was
+saved, by which AI session if that is known, and names text that can't be read (`core.saved_text_origin.*`,
+`gui.saved_text_offered.*`). Edits that could not be saved are then offered
 from `kept-edits/` (`core.mg4370_kept_edits`, `test_mg4370_unsaved_edit_survives`; `core.workspace_recovery_standalone`,
 `test_studio_recovery`; killed child processes in `test_workspace_crash`). Process
 termination at every commit step is tested (`test_workspace_powerloss` simulates the abrupt stop); a real power cut is

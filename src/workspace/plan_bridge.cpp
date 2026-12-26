@@ -275,13 +275,37 @@ std::optional<std::string> DraftBundle::get(std::string_view key) const {
     return it->second;
 }
 
+Result<StoredDrafts> storedDrafts(WorkspaceService& service, std::string_view branch) {
+    StoredDrafts out;
+    std::size_t looked = 0;
+    for (std::size_t limit = 64;; limit *= 8) {
+        auto list = service.draftCheckpoints(branch, limit);
+        if (!list.ok()) return list.error();
+        const auto& records = list.value();
+        for (; looked < records.size(); ++looked) {
+            const CheckpointRecord& r = records[looked];
+            auto text = service.draftOf(r);
+            // Only the content of this one checkpoint is passed over; any other read error is an error.
+            if (!text.ok() && text.error().code.rfind("ws.blob.", 0) != 0) return text.error();
+            auto bundle = text.ok() ? DraftBundle::parse(text.value()) : Result<DraftBundle>(text.error());
+            if (!bundle.ok()) {
+                out.unreadable.push_back(r);
+                continue;
+            }
+            out.bundle = std::move(bundle).take();
+            out.record = r;
+            out.first = r;
+            for (std::size_t i = looked + 1; i < records.size() && records[i].draftHash == r.draftHash; ++i) out.first = records[i];
+            return out;
+        }
+        if (records.size() < limit) return out;
+    }
+}
+
 Result<DraftBundle> latestDrafts(WorkspaceService& service, std::string_view branch) {
-    auto cp = service.latestCheckpoint(branch);
-    if (!cp.ok()) return cp.error();
-    if (!cp.value() || !cp.value()->draft) return DraftBundle{};
-    auto b = DraftBundle::parse(*cp.value()->draft);
-    if (!b.ok()) return DraftBundle{};  // a non-bundle draft (other writer) is not ours to interpret
-    return b;
+    auto s = storedDrafts(service, branch);
+    if (!s.ok()) return s.error();
+    return std::move(s.value().bundle);
 }
 
 Result<CheckpointRecord> saveDraft(WorkspaceService& service, std::string_view branch, std::string key, std::string text,

@@ -41,6 +41,7 @@ mg_test_program(mg_core_tests mg4387_typed_text_check core_standalone/mg4387_typ
 target_link_libraries(mg4387_typed_text_check PRIVATE mg_core)
 mg_apply_flags(mg4387_typed_text_check)
 foreach(_tt "ac01_one_step;one_step" "ac01_damaged_text;damaged_text" "ac01_autonomous_result;autonomous_result"
+            "ac01_resume;resume" "ac04_empty_newest;empty_newest"
             "ac01_page;page;${PROJECT_SOURCE_DIR}/docs/guides/ai-composer.md")
     list(POP_FRONT _tt _tt_name)
     list(GET _tt 0 _tt_mode)

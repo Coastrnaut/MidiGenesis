@@ -359,12 +359,16 @@ public:
     // does not hold is refused by the store, ws.store.constraint).
     Result<CheckpointRecord> checkpoint(std::string_view branch, CheckpointReason reason, std::optional<std::string> draft,
                                         const Actor& caller, std::optional<SessionId> session = std::nullopt);
-    // MG-4387: a record of a run (pause, "Save and close", a stored result). It takes over the typed text that the newest
-    // checkpoint of the branch keeps, in the same transaction, because readers look at the newest checkpoint only. Without such
-    // a text it has none. Errors: those of checkpoint.
+    // MG-4387: a record of a run (pause, resume, "Save and close", a stored result). In the same transaction it takes over the
+    // typed text of the branch's newest checkpoint that holds one, unread, so damaged text can't stop it. Without such a text
+    // it has none. Errors: those of checkpoint.
     Result<CheckpointRecord> checkpointKeepingDraft(std::string_view branch, CheckpointReason reason, const Actor& caller,
                                                     std::optional<SessionId> session = std::nullopt);
     Result<std::optional<CheckpointInfo>> latestCheckpoint(std::string_view branch);
+    // MG-4387: the branch's checkpoints that hold a draft, newest first, and the draft of one of them (a draft that can't
+    // be read: ws.blob.*).
+    Result<std::vector<CheckpointRecord>> draftCheckpoints(std::string_view branch, std::size_t limit);
+    Result<std::string> draftOf(const CheckpointRecord& checkpoint);
 
     // MG-377 revision graph of one read snapshot (also on read-only workspaces). verifyGraph reports structural
     // findings and, with `content`, re-verifies every version's component hashes; it never writes or repairs.
@@ -438,7 +442,7 @@ private:
     // MG-4109: the checks and writes of one new branch inside an open write transaction (no store commit).
     Result<BranchRecord> writeBranch(StoreTransaction& w, std::string name, BranchKind kind, std::string_view from,
                                      const std::optional<NamedVersion>& version, const Actor& caller);
-    // One checkpoint: with `draft`, or with `keepDraft` with the text that the branch's newest checkpoint names (MG-4387).
+    // One checkpoint: with `draft`, or with `keepDraft` with the text of the branch's newest checkpoint that holds one (MG-4387).
     Result<CheckpointRecord> writeCheckpoint(std::string_view branch, CheckpointReason reason, std::optional<std::string> draft, bool keepDraft,
                                              const Actor& caller, std::optional<SessionId> session);
     UtcTime now() const;

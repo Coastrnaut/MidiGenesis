@@ -1177,9 +1177,9 @@ Result<CheckpointRecord> WorkspaceService::writeCheckpoint(std::string_view bran
         if (!put.ok()) return put.error();
         rec.draftHash = put->ref.hash;
     } else if (keepDraft) {  // MG-4387: only its name; the text isn't read, so damaged text can't stop the record
-        const auto newest = w.latestCheckpoint(b->id);
+        const auto newest = w.draftCheckpoints(b->id, 1);  // an older version left records without a text after it
         if (!newest.ok()) return newest.error();
-        if (newest.value()) rec.draftHash = newest.value()->draftHash;
+        if (!newest.value().empty()) rec.draftHash = newest.value().front().draftHash;
     }
     if (auto s = w.insertCheckpoint(rec); !s.ok()) return s.error();
     EventRecord ev{evtId.value(), "checkpoint.created", rec.id.str(),
@@ -1207,6 +1207,21 @@ Result<std::optional<CheckpointInfo>> WorkspaceService::latestCheckpoint(std::st
         info.draft = d.value();
     }
     return R(std::optional<CheckpointInfo>(std::move(info)));
+}
+
+Result<std::vector<CheckpointRecord>> WorkspaceService::draftCheckpoints(std::string_view branch, std::size_t limit) {
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    auto b = findBranch(*rd.value(), branch);
+    if (!b.ok()) return b.error();
+    return rd.value()->draftCheckpoints(b->id, limit);
+}
+
+Result<std::string> WorkspaceService::draftOf(const CheckpointRecord& checkpoint) {
+    if (!checkpoint.draftHash) return Result<std::string>::fail("ws.service.no_draft", "the checkpoint holds no draft");
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    return rd.value()->blobs().get(*checkpoint.draftHash, BlobKind::Draft);
 }
 
 Result<RevisionGraph> WorkspaceService::graph() {

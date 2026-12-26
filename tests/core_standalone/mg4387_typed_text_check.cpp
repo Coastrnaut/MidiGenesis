@@ -4,6 +4,9 @@
 //   one_step           the record takes the text over inside its write: a record of the window that comes between wins
 //   damaged_text       text that can't be read stops neither Pause nor "Save and close"
 //   autonomous_result  both ways to store a result of an autonomous session keep the text of the draft branch
+//   resume             the record of Resume takes the text over in the same step, also text that can't be read
+//   empty_newest       a newest record without text (an older version's Pause, a command) hides nothing: the open and the next
+//                      record of a run find the older text; an emptied text counts; other branches stay apart
 //   page <guide>       the guide says that Pause keeps what was typed
 // Prints "mg4387_typed_text_check: OK <mode>".
 #include "mg_test_main.h"
@@ -18,8 +21,11 @@
 #include "midigenesis/orchestration/autonomous_mode.h"
 #include "midigenesis/orchestration/autonomy_loop.h"
 #include "midigenesis/orchestration/guided_mode.h"
+#include "midigenesis/orchestration/pause_resume.h"
 #include "midigenesis/orchestration/session_controls.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/request_journal.h"
+#include "midigenesis/workspace/startup_recovery.h"
 #include "session_mode_fixture.h"
 
 using namespace mg;
@@ -116,9 +122,80 @@ int damagedText() {
     const auto paused = controls.pause(sid, TaskActor::user());
     CHECK(paused.ok() && paused.value().phase == PausePhase::Paused);
     CHECK(newest()->id != typed.value().id && newest()->draftHash == typed.value().draftHash);
+    const auto ofPause = newest()->id;
     CHECK(controls.resume(sid, TaskActor::user()).ok());
+    CHECK(newest()->id != ofPause && newest()->draftHash == typed.value().draftHash);
+    // The next open isn't stopped by it either (FR-008).
+    const auto opened = ws::latestDrafts(song, "main");
+    CHECK(opened.ok() && opened.value().all().empty());
+    CHECK(ws::scanRecovery(song).ok());
     const auto closed = controls.saveAndClose(sid, TaskActor::user());
     CHECK(closed.ok() && closed.value().checkpoint == newest()->id && newest()->draftHash == typed.value().draftHash);
+    return 0;
+}
+
+// The program that wrote the file is MG-343's window: a set of texts with keys.
+std::string typedSet(const std::string& planText) {
+    ws::DraftBundle b;
+    return b.set("mgl.source", planText).ok() ? b.dump() : std::string();
+}
+
+int resumeKeeps() {
+    BusyStore store;
+    ws::IdGenerator ids;
+    auto song = ws::WorkspaceService::create(store, "resume", ids).take();
+    CHECK(ws::DocumentBridge::attach(song).take().edit(mgtest::modeSong(), "seed").ok());
+    SessionService sessions(store, ids, mgtest::StepClock{});
+    ws::RequestJournal journal(store, ids, mgtest::StepClock{});
+    const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+    CHECK(GuidedMode(song, sessions, ids, mgtest::StepClock{}).decidePlan(sid, DecisionChoice::Approve, TaskActor::user(), "ok").ok());
+    SessionControls controls(song, sessions, journal, ids, mgtest::StepClock{});
+    CHECK(controls.start(sid, TaskActor::user()).ok() && type(song, "main", "older"));
+    CHECK(controls.pause(sid, TaskActor::user()).ok() && textOf(song, "main") == "older");
+    // The window stores a new text right before every write of Resume; the write before must not have hidden the last one.
+    int writes = 0;
+    bool hidden = false;
+    std::string last = "older";
+    std::function<void()> next = [&] {
+        hidden = hidden || textOf(song, "main") != last;
+        last = "text " + std::to_string(++writes);
+        (void)type(song, "main", last);
+        store.before = next;
+    };
+    store.before = next;
+    const auto resumed = PauseControl(song, sessions, journal, ids, mgtest::StepClock{}).resume(sid, TaskActor::user());
+    store.before = {};
+    CHECK(resumed.ok() && resumed.value().checkpoint && writes >= 2);
+    CHECK(!hidden && textOf(song, "main") == last);
+    return 0;
+}
+
+int emptyNewest() {
+    using ws::Actor;
+    using ws::CheckpointReason;
+    ws::MemoryWorkspaceStore store;
+    ws::IdGenerator ids;
+    auto song = ws::WorkspaceService::create(store, "older", ids).take();
+    CHECK(ws::DocumentBridge::attach(song).take().edit(mgtest::modeSong(), "seed").ok());
+    CHECK(song.createBranch("draft-1", ws::BranchKind::Draft, "main", Actor::user()).ok());
+    const auto plan = [&](const char* branch) {
+        const auto d = ws::latestDrafts(song, branch);
+        return d.ok() ? d.value().get("mgl.source").value_or("none") : "error " + d.error().code;
+    };
+    const auto blank = [&](const char* branch) { return song.checkpoint(branch, CheckpointReason::Stage, std::nullopt, Actor::user()).ok(); };
+    CHECK(plan("main") == "none");
+    CHECK(type(song, "main", typedSet("A")) && blank("main") && blank("main"));  // text, then Pause of an older version
+    CHECK(plan("main") == "A" && plan("draft-1") == "none");
+    const auto scan = ws::scanRecovery(song);
+    CHECK(scan.ok() && scan.value().restoredItems.size() == 1);
+    // The next record of a run carries it.
+    CHECK(song.checkpointKeepingDraft("main", CheckpointReason::Stage, Actor::user()).ok() && textOf(song, "main") == typedSet("A"));
+    // Text of another branch stays there.
+    CHECK(type(song, "draft-1", typedSet("B")) && blank("draft-1") && blank("main"));
+    CHECK(plan("main") == "A" && plan("draft-1") == "B");
+    // The person emptied the text: nothing older comes back.
+    CHECK(type(song, "main", typedSet("")) && blank("main") && plan("main").empty());
+    CHECK(type(song, "main", ws::DraftBundle{}.dump()) && blank("main") && plan("main") == "none");
     return 0;
 }
 
@@ -189,6 +266,8 @@ MG_TEST_MAIN_ARGS(mg4387_typed_text_check, int argc, char** argv) {
     int rc = 2;
     if (mode == "one_step") rc = oneStep();
     else if (mode == "damaged_text") rc = damagedText();
+    else if (mode == "resume") rc = resumeKeeps();
+    else if (mode == "empty_newest") rc = emptyNewest();
     else if (mode == "autonomous_result") rc = autonomousResult();
     else if (mode == "page" && argc > 2) rc = page(argv[2]);
     if (rc == 0) std::printf("mg4387_typed_text_check: OK %s\n", mode.c_str());

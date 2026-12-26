@@ -383,6 +383,8 @@ public:
     virtual Result<std::vector<BranchRecord>> branches() = 0;  // ordered by creation time, then id
     virtual Result<std::optional<RevisionRecord>> revision(const RevisionId& id) = 0;
     virtual Result<std::optional<CheckpointRecord>> latestCheckpoint(const BranchId& branch) = 0;
+    // MG-4387: the branch's checkpoints that hold a draft, newest first, at most `limit`.
+    virtual Result<std::vector<CheckpointRecord>> draftCheckpoints(const BranchId& branch, std::size_t limit) = 0;
     virtual Result<std::uint64_t> maxSequence() = 0;  // 0 when no revision exists
     virtual Result<std::vector<EventRecord>> events(std::size_t limit) = 0;  // newest first
     virtual const BlobStore& blobs() = 0;  // verified reads of this snapshot

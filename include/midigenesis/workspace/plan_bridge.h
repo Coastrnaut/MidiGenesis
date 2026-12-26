@@ -102,8 +102,17 @@ private:
     std::map<std::string, std::string, std::less<>> drafts_;
 };
 
-// Reads the latest checkpoint's draft bundle of `branch` (empty bundle when none or when the stored draft is not a
-// bundle). Errors: service/store errors.
+// MG-4387 (contract specs/4387-mg-4387-drafts-survive-a-stop-after-pause/contracts/record-of-the-run.md): the drafts of the newest
+// checkpoint of `branch` whose drafts can be read. A checkpoint without drafts hides nothing; an empty bundle is a readable one.
+struct StoredDrafts {
+    DraftBundle bundle;
+    std::optional<CheckpointRecord> record;    // where `bundle` stands; empty when the branch has none
+    std::optional<CheckpointRecord> first;     // the first of the unbroken row of checkpoints with the same drafts up to `record`
+    std::vector<CheckpointRecord> unreadable;  // newer than `record`: missing, damaged or not a bundle; newest first
+};
+// Errors: service/store errors, except those about the content of one checkpoint.
+Result<StoredDrafts> storedDrafts(WorkspaceService& service, std::string_view branch);
+// The bundle of storedDrafts (empty when there is none).
 Result<DraftBundle> latestDrafts(WorkspaceService& service, std::string_view branch);
 // Sets one draft key in the latest bundle and records a checkpoint (reason manual or close) by the person.
 Result<CheckpointRecord> saveDraft(WorkspaceService& service, std::string_view branch, std::string key, std::string text,
