@@ -271,6 +271,16 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AN
     set_tests_properties(evidence.r7_run_entry PROPERTIES LABELS evidence TIMEOUT 1800
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
                          FIXTURES_REQUIRED r7_oracle_runner PASS_REGULAR_EXPRESSION "r7_run_entry: OK")
+    # MG-3154 T011: the kept-songs checks of the two runners alone, in the gate (two songs of one name, a second run at the
+    # same time, the arm, unit, seed and model columns).
+    add_test(NAME backlog.mg_3154.ac01_runner_keeps_first_songs
+             COMMAND mg_core_tests r7_run_harness --case kept_songs
+                     --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
+                     --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${GIT_EXECUTABLE}")
+    set_tests_properties(backlog.mg_3154.ac01_runner_keeps_first_songs PROPERTIES LABELS evidence TIMEOUT 600
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
+                         FIXTURES_REQUIRED r7_oracle_runner PASS_REGULAR_EXPRESSION "r7_kept_songs: OK"
+                         FAIL_REGULAR_EXPRESSION "r7_kept_songs: FAILED")
     add_test(NAME evidence.r7_run_rendering
              COMMAND mg_core_tests r7_run_harness --case run_rendering
                      --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"

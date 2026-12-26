@@ -117,6 +117,12 @@ if(Python3_FOUND)
         set_tests_properties(governance.r6_${_mg_r6_name} PROPERTIES LABELS governance
                              PASS_REGULAR_EXPRESSION "r6_${_mg_r6_name}: OK" TIMEOUT 600)
     endforeach()
+    # MG-3154 T010: the runner's own case, not registered since 2026-12-15: a dry run of E93, its songs, and a second run at the
+    # same time that changes none of them.
+    add_test(NAME backlog.mg_3154.ac01_second_run_keeps_songs COMMAND mg_core_tests r6_runner_harness runner
+             --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${_mg_r6_git}" ${_mg_r6_runner_bins})
+    set_tests_properties(backlog.mg_3154.ac01_second_run_keeps_songs PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "r6_runner: OK" TIMEOUT 600)
     # MG-975 (the platform plan HC): runner failure stand-ins, recorded-input no-peek, fixture regeneration, residual Python.
     include("${PROJECT_SOURCE_DIR}/tests/r6/runner/r7_runner_checks.cmake")
     # Round 6 experiment-pipeline tests (MG-786, MG-776, MG-777, MG-778, MG-779): tests/r6/experiments.cmake
