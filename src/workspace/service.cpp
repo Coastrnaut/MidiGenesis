@@ -1209,7 +1209,7 @@ Result<GraphReport> WorkspaceService::verifyGraph(bool content) {
     // a field name, in a field it checks (actor, branch, kind, revision, sequence, base revision and hashes, merge
     // parents, target, provider) or in the undo record is reported instead of passing silently. MG-4050 T016 (research
     // R305): every error is reported, not only ws.service.metadata, so a version whose records can't be read or don't
-    // agree (a changed character of an event id) never passes as sound.
+    // agree never passes as sound (a changed event id: revisionMetadata compares it with the version's id).
     // Judge 2026-12-26: a store that is busy or can't be read right now is not damage; that error is passed on, so the
     // check says it can't be done now instead of naming a version.
     for (const auto& id : ids) {
@@ -1278,6 +1278,11 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
         }
         return m;
     }
+    // MG-4050 T016: nothing else names the record's own id. writeCommit takes both ids one right after the other from one
+    // generator whose ids only rise, also when the clock is set back, so the record's id comes after the version's and
+    // carries the same time; a minute is far more than the two calls need.
+    const Uuid& recordId = commits.front()->id.uuid();
+    if (!(r.id.uuid() < recordId) || recordId.unixMillis() - r.id.uuid().unixMillis() > 60000) return mismatch("record id differs");
     auto j = Json::parse(commits.front()->payload);
     if (!j.ok() || !j->isObject()) return mismatch("unreadable commit record");
     const Json& p = j.value();
