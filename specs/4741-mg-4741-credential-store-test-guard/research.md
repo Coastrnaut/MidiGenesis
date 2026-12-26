@@ -19,7 +19,10 @@
   `cli.r6_studio_keys`, `cli.r6_studio_keys_redaction`, `cli.r6_studio_keys_import`, `backlog.mg_4535.ac02` (all
   `tests/cli/studio/keys/keys_cli_check.cpp`, prefix `MidiGenesis/test/keys-<random>/ring/`) and `test_ai_account`
   (`MidiGenesis/test/mg591-<random>`). The guard allows them, because each name is a test target; it refuses the same calls
-  for any other name. A killed run can leave a made-up key behind.
+  for any other name. A failed check no longer leaves a key behind; a killed run
+  can, also in `test_credentials`, `test_credentials_multikey`, `test_provider_panel`, `test_real_validation_connect` and
+  `governance.r6_multikey_redaction`. `keys_cli_check.cpp`, `test_credentials.cpp` and `test_credentials_multikey.cpp` also call
+  Windows directly, past every store, with test names only; the guard cannot see those calls.
 - **Alternatives considered**: also accepting `MidiGenesis/test-` (wider for one test); a list of real names to refuse (a new
   secret would be unprotected until someone adds it).
 
