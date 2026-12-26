@@ -509,7 +509,13 @@ void TestRunControlsStopSends::pauseAndResume() {
     QVERIFY(sid && s.start(std::make_shared<CountingMock>(1), sid) && s.holding());
     SessionControlsBar* bar = s.controls();
     QVERIFY(bar && button(bar, "sessionPause")->isEnabled() && !button(bar, "sessionResume")->isEnabled());
+    QStringList tooEarly;
+    const auto watch = connect(s.run(), &ComposerSessionService::updated, this, [&] {
+        if (s.run()->statusText().contains("Paus") && s.stored(*sid) != ws::SessionStatus::Paused) tooEarly << s.run()->statusText();
+    });
     button(bar, "sessionPause")->click();
+    disconnect(watch);
+    QVERIFY2(tooEarly.isEmpty(), qPrintable(tooEarly.join('|')));  // the song holds the pause before anybody reads of it
     SAYS(bar, "Pausing: the request already sent finishes and its answer is kept; no new request starts.");
     s.mock->released = true;
     QTRY_VERIFY_WITH_TIMEOUT(bar->statusText().contains(QStringLiteral("Paused: nothing more is sent")), 30000);
