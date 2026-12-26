@@ -20,6 +20,16 @@ stops in between, the call is closed and paid, the text is gone, and nothing tel
 
 ## Clarifications
 
+### Session 2026-12-25
+
+Answered with the recommended default (lead rule: reversible choices are not asked).
+
+- Q: Is the closing line itself held back until the answer is kept, or does a second line say it? → A: a second line; the call's end and its money stay recorded at once, so a waiting answer never looks like a call with no known outcome, and a resend stays refused.
+- Q: Does an answer to a question count as kept once it was shown? → A: no; the window itself says that it is only there, and asks before it drops it.
+- Q: How often is a lost answer named? → A: until the person closed the notice with OK once (FR-006).
+- Q: Should the studio save the answer's text in the record's folder? → A: no; the Claude API route keeps no text, and that is the owner's to change (Assumptions).
+- Q: Is anything said when the "kept" line can't be written? → A: not at that moment; the call is named at the next opening (FR-010).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A lost paid answer is named (Priority: P1)
