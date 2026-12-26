@@ -21,6 +21,15 @@ Track 2 is made active in the layered roll and D2 is pressed: the person must he
 track 3 active, D2 must be the snare. A build that makes the one shared question ask the layered roll instead breaks the
 other keyboard: a key beside the single-track roll that shows the piano then sounds as strings.
 
+## Clarifications
+
+### Session 2026-12-25
+
+- Q: Does the transport status line, which names the active track, change in this id? → A: No. Only the key sounds change here; the other commands and texts that read the single-track roll's track are MG-4986's.
+- Q: Is the drag sound in scope when the person has switched it off? → A: Only when it is switched on (MG-1560's setting); with it off nothing sounds, as today.
+- Q: How does the test read what was heard? → A: From the key sound the transport holds (its program, channel and pitch, as the sound's key names them); no audio is compared and nobody listens.
+- Q: Which roll counts for the shell's keyboard when both rolls show the same track? → A: Always the layered roll for the shell's keyboard, drag and velocity lane, and always the single-track roll for its own strip; equal tracks give equal sounds.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The layered roll's keys sound with its active track (Priority: P1)
@@ -82,6 +91,8 @@ single-track strip gives program 0 and channel 0 (track 1).
 ### Edge Cases
 
 - The layered roll's active track is read at the moment of each press, not when the keyboard was made.
+- With the drag sound switched off (MG-1560) nothing sounds while dragging, as today.
+- The transport status line and the other commands that read the single-track roll's track are left to MG-4986.
 - A track removed while it is active: the key sounds as piano, as with no active track.
 - The second editor window (aux window) has its own roll; it keeps its own keyboard and track and is not changed here.
 - MG-4519 (timeline and inspector follow the active track) changes the same place in studio_shell.cpp; MG-4489 is built
