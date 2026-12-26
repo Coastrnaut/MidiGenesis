@@ -52,6 +52,10 @@ Checked again after the design: no change.
 - **FR-010** no door is added (SC-007, reading task). **FR-011** the texts hold a line number and a call number only (SC-005, test).
 - **FR-012** nothing in the send path looks at damaged lines except for the number.
 - **FR-013** `readCalls` keeps the lines of a newer version apart (a later schema number, or another event word with this schema); `newerLinesText` names them; `resendRefusal` treats them like damaged lines, with `route.api.resend_record_newer`.
+- **FR-014** `nextCallNumber` returns the refusal `route.api.record_unreadable`; the text comes from `unreadableRecordText`, the title from `song.json`.
+- **FR-015** `noteSongTitle`, `forgetSongTitle`; the transcript dialog's "Delete all records" calls the second one.
+- **FR-016** `recordMissing` looks at the song's own journal (reserved, dispatched, uncertain, charged); `sendImpl` refuses with `route.api.record_missing` before every other step; `openCallsOf` fills `missingRecord`; an empty record is written with `platform::saveAtomic` before the first reservation, under the cost limit lock.
+- `openCalls` (all songs) passes over a record that can't be read and names no damage. Only tests call it.
 
 ## Project Structure
 
@@ -60,7 +64,9 @@ include/midigenesis/ai/api_verb_route.h     # OpenCallsRead::damagedLines, damag
 src/ai/api_verb_route.cpp                   # readCalls, callNumberIn, resendRefusal, sendImpl
 src/gui/mainwindow.cpp                      # status line
 tests/ai/budget/api_verb_route_check.cpp    # case damaged_record; changed notice texts
-tests/gui/test_api_verb_route.cpp           # status line
+tests/gui/test_api_verb_route.cpp           # status line, kept title
+tests/gui/test_mg4207_session_record.cpp    # the kept title goes with the records
+tests/core_standalone/shared_log_check.cpp  # api_calls: two programs, no number twice (core.shared_log)
 ```
 
 **Structure Decision**: existing files only.
@@ -75,6 +81,7 @@ tests/gui/test_api_verb_route.cpp           # status line
 | P5 | a newer version's line is called damaged | `core.api_verb_route` (damaged_record, notice), `test_api_verb_route` |
 | P4 | the cost limit lock is let go before the open line | `core.api_verb_route` (damaged_record, lock) |
 | P6 | a record that can't be read counts as an empty one | `core.api_verb_route` (damaged_record, unreadable record) |
+| P7 | a missing record counts as an empty one | `core.api_verb_route` (damaged_record, missing record) |
 
 ## Complexity Tracking
 

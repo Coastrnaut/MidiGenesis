@@ -516,6 +516,28 @@ void keyedResendCase() {
     EXPECT(old.failureCode == "route.api.resend_no_key" && p->seen.size() == 2);
 }
 
+// Lines and files that several cases below plant or count.
+void writeLines(const fs::path& file, const std::vector<std::string>& ls, bool tornLast = false) {
+    fs::create_directories(file.parent_path());
+    std::ofstream out(file, std::ios::binary);
+    for (std::size_t i = 0; i < ls.size(); ++i) out << ls[i] << (tornLast && i + 1 == ls.size() ? "" : "\n");
+}
+std::string openLine(std::int64_t call, std::int64_t at, const std::string& extra = R"(,"worst_micros":11000)") {
+    return R"({"schema":"mg.studio_api_call/1","event":"open","call":)" + std::to_string(call) + R"(,"id":"api-call-)" + std::to_string(call) +
+           R"(","model":"claude-test-model","key_label":"studio","project":"p","at":)" + std::to_string(at) + extra + "}";
+}
+std::string closeLine(std::int64_t call) {
+    return R"({"schema":"mg.studio_api_call/1","event":"close","call":)" + std::to_string(call) + R"(,"id":"api-call-)" + std::to_string(call) +
+           R"(","outcome":"ok"})";
+}
+std::size_t fileCount(const fs::path& d) {
+    std::size_t n = 0;
+    std::error_code ec;
+    if (fs::exists(d, ec))
+        for (auto it = fs::recursive_directory_iterator(d, ec); it != fs::recursive_directory_iterator(); it.increment(ec)) ++n;
+    return n;
+}
+
 // MG-4776: a damaged line is never passed over: it is named, the next record starts on a line of its own, no call number comes
 // twice, and a resend is refused while the line could be about the same call.
 void damagedRecordCase() {
@@ -580,6 +602,7 @@ void damagedRecordCase() {
     {
         // Damage before the call's open line can't be about it: the resend goes. The damaged open line of a call: refused.
         const fs::path d = start("damaged_before");
+        p->script.push_back(okReply("d"));  // four sends below
         auto r = make(p, options(d));
         EXPECT(r->grantConsent(kProject).ok());
         add(d, openLine(41, 1000).substr(0, 70) + "\n");
@@ -641,6 +664,37 @@ void damagedRecordCase() {
             p->script = {okReply("c")};
             EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok);
         }
+    }
+    {
+        // Ruling 367: the record is gone, but the budget journal holds a charge or a reservation: named, nothing sent or reserved.
+        for (const bool uncertain : {false, true}) {
+            const fs::path d = start(uncertain ? "record_missing_uncertain" : "record_missing_charged");
+            if (uncertain) p->script = {failReply(FailureKind::ServerError, "http.500", 500), okReply("b")};
+            auto r = make(p, options(d));
+            EXPECT(r->grantConsent(kProject).ok());
+            EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok != uncertain);
+            const std::string costs = readAll(d / "projects" / projectKey(kProject) / "budget-journal.jsonl");
+            std::error_code ec;
+            fs::remove(file(d), ec);
+            const std::size_t files = fileCount(d);
+            const SendOutcome no = r->send(kProject, kText, mg::ai::SongContent::noSong());
+            EXPECT(!no.ok && !no.providerCalled && no.failureCode == "route.api.record_missing" && p->seen.size() == 1);
+            EXPECT(no.failureText.find(mg::pathToUtf8(file(d))) != std::string::npos && no.failureText.find("make an empty file with this name") != std::string::npos);
+            EXPECT(reopenNoticeText(openCallsOf(d, kProject)).find(no.failureText) != std::string::npos);
+            EXPECT(fileCount(d) == files && readAll(d / "projects" / projectKey(kProject) / "budget-journal.jsonl") == costs);
+            // Another song goes on; this one after the person's decision.
+            EXPECT(r->grantConsent("project-B").ok() && openCallsOf(d, "project-B").missingRecord.empty());
+            std::ofstream(file(d), std::ios::binary);
+            EXPECT(openCallsOf(d, kProject).missingRecord.empty());
+            EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok && p->seen.size() == 2);
+        }
+        // A first send: the record is there before the reservation is made.
+        const fs::path d = start("record_before_reservation");
+        auto o = options(d);
+        bool there = false;
+        o.afterReservationForTest = [&] { there = fs::exists(file(d)); };
+        auto r = make(p, o);
+        EXPECT(r->grantConsent(kProject).ok() && r->send(kProject, kText, mg::ai::SongContent::noSong()).ok && there);
     }
     {
         // The title beside a record: never one that looks like an access key, and gone when the record is gone or on request.
@@ -738,27 +792,6 @@ void poolCase() {
 }
 
 // ---- MG-4716: open paid calls shown at reopen, per-project journals, the limit over every journal -------------------
-
-void writeLines(const fs::path& file, const std::vector<std::string>& ls, bool tornLast = false) {
-    fs::create_directories(file.parent_path());
-    std::ofstream out(file, std::ios::binary);
-    for (std::size_t i = 0; i < ls.size(); ++i) out << ls[i] << (tornLast && i + 1 == ls.size() ? "" : "\n");
-}
-std::string openLine(std::int64_t call, std::int64_t at, const std::string& extra = R"(,"worst_micros":11000)") {
-    return R"({"schema":"mg.studio_api_call/1","event":"open","call":)" + std::to_string(call) + R"(,"id":"api-call-)" + std::to_string(call) +
-           R"(","model":"claude-test-model","key_label":"studio","project":"p","at":)" + std::to_string(at) + extra + "}";
-}
-std::string closeLine(std::int64_t call) {
-    return R"({"schema":"mg.studio_api_call/1","event":"close","call":)" + std::to_string(call) + R"(,"id":"api-call-)" + std::to_string(call) +
-           R"(","outcome":"ok"})";
-}
-std::size_t fileCount(const fs::path& d) {
-    std::size_t n = 0;
-    std::error_code ec;
-    if (fs::exists(d, ec))
-        for (auto it = fs::recursive_directory_iterator(d, ec); it != fs::recursive_directory_iterator(); it.increment(ec)) ++n;
-    return n;
-}
 
 void openCallsOfCase() {
     std::printf("case open_calls_of\n");
