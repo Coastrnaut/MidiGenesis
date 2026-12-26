@@ -14,6 +14,7 @@
 #include <QVBoxLayout>
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <thread>
 
 #include "midigenesis/ai/cli_usage_reader.h"
