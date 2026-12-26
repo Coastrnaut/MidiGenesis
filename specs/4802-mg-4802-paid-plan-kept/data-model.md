@@ -13,8 +13,7 @@ States: *arrived* → *not used* (file written) → *used* (renamed when its son
 
 ## Collector of one Compose (`PlanAnswers`, in memory)
 
-- `files`: paths written for this job, in order of arrival.
-- `unsaved`: texts that are held in the window only.
+- `plans`: the answers of this job in order of arrival, each with its file; no file: the text is only in the window, with the reason (denied, or the write failed) and the file that the person saved it in, if any.
 
 `receive(text, refusedText)` returns false when a text could not be written; then no further request follows.
 

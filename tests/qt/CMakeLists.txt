@@ -1908,7 +1908,9 @@ if(MIDIGENESIS_BUILD_QT)
     # (tests/gui/test_mg4802_paid_plan_kept.cpp, offscreen, MOCK adapter behind the real chain; no network).
     foreach(_kp "kept_before_the_check;keptBeforeTheCheck" "late_cancel_keeps_the_plan;lateCancelKeepsThePlan" "killed_studio_names_the_plan;killedStudioNamesThePlan"
                 "failed_compose_keeps_the_plan;failedComposeKeepsThePlan" "lock_in_the_classic_window;lockInTheClassicWindow"
-                "unwritable_folder_sends_nothing;unwritableFolderSendsNothing" "denied_answer_not_on_disk;deniedAnswerNotOnDisk" "success_is_quiet;successIsQuiet")
+                "unwritable_folder_sends_nothing;unwritableFolderSendsNothing" "denied_answer_not_on_disk;deniedAnswerNotOnDisk" "success_is_quiet;successIsQuiet"
+                "write_fails_later;writeFailsLater" "closing_asks_about_the_answer;closingAsksAboutTheAnswer" "earlier_answer_stays_named;earlierAnswerStaysNamed"
+                "compatible_elsewhere_sends_nothing;compatibleElsewhereSendsNothing" "unreadable_file_is_listed;unreadableFileIsListed")
         list(GET _kp 0 _kp_name)
         list(GET _kp 1 _kp_slot)
         add_test(NAME backlog.mg_4802.${_kp_name} COMMAND mg_studio_tests test_mg4802_paid_plan_kept ${_kp_slot})

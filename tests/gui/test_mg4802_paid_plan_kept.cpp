@@ -5,11 +5,13 @@
 #include <QAction>
 #include <QDir>
 #include <QListWidget>
+#include <QMessageBox>
 #include <QProcess>
 #include <QPushButton>
 #include <QStatusBar>
 #include <QTemporaryDir>
 #include <QThread>
+#include <QTimer>
 #include <QtTest>
 #include <atomic>
 #include <map>
@@ -24,6 +26,13 @@
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/shell/notifications.h"
 #include "notification_area.h"
+
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 
 using namespace mg;
 using namespace mg::gui;
@@ -197,7 +206,8 @@ private slots:
         QCOMPARE(used(d), std::vector<std::string>{kPlan});
     }
 
-    // The program is killed after the answer came. The next start names the plan, sends nothing, and its song can be made.
+    // The program is killed after the answer of a real Compose came and before its song is in place: the child's window stands still
+    // from the moment the answer leaves the stand-in. The next start names the plan, sends nothing, and its song can be made.
     void killedStudioNamesThePlan() {
         QTemporaryDir t;
         const QDir d(t.path());
@@ -216,7 +226,7 @@ private slots:
 
         Studio s(d, [](int) { return std::string(kPlan); });
         QTRY_VERIFY(s.notice());
-        QCOMPARE(QString::fromStdString(s.notice()->happened), QString("A plan from an earlier Compose was not used."));
+        QCOMPARE(QString::fromStdString(s.notice()->happened), QString("No song was made from it yet."));
         auto* window = s.open();
         QCOMPARE(window->answer()->bytes(), std::string(kPlan));
         window->makeButton()->click();
@@ -228,20 +238,16 @@ private slots:
         if (dir.isEmpty()) QSKIP("started only by killedStudioNamesThePlan");
         const QDir d(dir);
         Studio s(d, [](int) { return std::string(kPlan); });
-        s.w.startComposeJob("Compose", [d](JobContext ctx) -> Result<Composition> {
-            ai::StructuredResponse r;
-            r.ok = true;
-            r.text = kPlan;
-            (void)ctx.received(r);
-            QFile f(d.filePath("arrived.txt"));
-            (void)f.open(QIODevice::WriteOnly);
-            f.close();
-            QThread::sleep(120);  // killed meanwhile
-            return Error{"test.not_killed", "the child was not killed"};
-        });
-        QTest::qWait(120000);
+        QVERIFY(s.compose() > 0);
+        QTRY_VERIFY_WITH_TIMEOUT(s.sends.load() == 1, 60000);
+        for (int i = 0; i < 1000 && unused(d).empty(); ++i) QThread::msleep(10);  // no events: the song can't be put in place
+        QFile f(d.filePath("arrived.txt"));
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.close();
+        QThread::sleep(120);  // killed meanwhile
     }
 
+    // No plan that passes the check is known to fail afterwards, so the job here is the test's own; the window's side is the real one.
     void failedComposeKeepsThePlan() {
         QTemporaryDir t;
         const QDir d(t.path());
@@ -318,6 +324,139 @@ private slots:
         QCOMPARE(window->list()->count(), s.sends.load());
         QCOMPARE(window->answer()->bytes(), prose);
         QVERIFY(!window->makeButton()->isEnabled());
+    }
+
+    // The folder can be written when Compose starts and not any more when the answer comes: no second request, and the window says that
+    // the text is only there. Closing asks first (MG-4260).
+    void writeFailsLater_data() {
+        QTest::addColumn<QString>("shell");
+        QTest::newRow("studio2") << "studio2";
+        QTest::newRow("classic") << "classic";
+    }
+    void writeFailsLater() {
+        QFETCH(QString, shell);
+        QTemporaryDir t;
+        const QDir d(t.path());
+        Studio s(d, [&](int) {
+            QDir(d.filePath("compose-plans/replies")).removeRecursively();
+            QFile inTheWay(d.filePath("compose-plans/replies"));
+            (void)inTheWay.open(QIODevice::WriteOnly);
+            return tooFast();
+        }, shell);
+        QVERIFY(s.ends(s.compose(), "done"));  // made offline
+        QCOMPARE(s.sends.load(), 1);
+        const QString only = "The answer could not be saved as a file. It is kept only until you close the studio.";
+        if (shell == "classic") {
+            QVERIFY2(s.w.statusText().contains(only) && s.w.statusText().contains("Generate > Kept AI plans..."), qPrintable(s.w.statusText()));
+        } else {
+            QVERIFY(s.notice());
+            QVERIFY2(QString::fromStdString(s.notice()->safe).startsWith(only), s.notice()->safe.c_str());
+        }
+        QCOMPARE(s.open()->answer()->bytes(), tooFast());
+    }
+
+    // An answer that only the window holds: closing asks, "Go back" keeps the window and the answer, and a saved one isn't asked about.
+    void closingAsksAboutTheAnswer() {
+        QTemporaryDir t;
+        const QDir d(t.path());
+        const std::string prose = "Sure! A synthwave piece sounds lovely (mock prose, not a plan).";
+        Studio s(d, [&](int) { return prose; });
+        QVERIFY(s.ends(s.compose(), "done"));
+        int asked = 0;
+        QTimer person;
+        connect(&person, &QTimer::timeout, &person, [&] {
+            auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            if (!box) return;
+            if (box->objectName() == "aiAnswerDropBox") ++asked;
+            box->escapeButton()->click();  // Go back
+        });
+        person.start(5);
+        QVERIFY(!s.w.close());
+        QCOMPARE(asked, 1);
+        QVERIFY(s.w.isVisible());
+        QCOMPARE(s.w.statusText(), QString("Not closed: an answer of the AI is only in this window."));
+        auto* window = s.w.findChild<KeptPlansWindow*>();
+        QVERIFY(window && window->isVisible());
+        QCOMPARE(window->answer()->bytes(), prose);
+
+        int n = 0;
+        window->answer()->setSavePathRunner([&](const QString&) { return d.filePath(QString("mine-%1.txt").arg(++n)); });
+        for (int row = 0; row < window->list()->count(); ++row) {
+            window->list()->setCurrentRow(row);
+            QVERIFY(window->answer()->save());
+        }
+        QVERIFY(s.w.close());
+        QCOMPARE(asked, 1);
+    }
+
+    // A later answer that is on disk doesn't hide an earlier one that isn't.
+    void earlierAnswerStaysNamed() {
+        QTemporaryDir t;
+        const QDir d(t.path());
+        int job = 0;
+        bool late = false;
+        Studio* at = nullptr;
+        Studio s(d, [&](int) {
+            if (!late) return std::string("Sure! Mock prose, not a plan.");
+            QMetaObject::invokeMethod(&at->w, [&] { at->w.jobs()->cancel(job); }, Qt::BlockingQueuedConnection);
+            return std::string(kPlan);
+        });
+        at = &s;
+        QVERIFY(s.ends(s.compose(), "done"));
+        QVERIFY(s.notice());
+        QVERIFY2(QString::fromStdString(s.notice()->safe).startsWith("This answer isn't stored as a file, because a safety check refused it."), s.notice()->safe.c_str());
+        late = true;
+        job = s.compose();
+        QVERIFY(s.ends(job, "cancelled"));
+        QVERIFY(s.notice());
+        QVERIFY2(QString::fromStdString(s.notice()->safe).startsWith("It is saved on this computer. An earlier answer is not: it is kept only until you close the studio."),
+                 s.notice()->safe.c_str());
+    }
+
+    // Compose with a compatible model takes only a model on this computer. An address elsewhere, a paid one, is refused before a request;
+    // a change that lets it through must also store its answers.
+    void compatibleElsewhereSendsNothing() {
+        QTemporaryDir t;
+        const QDir d(t.path());
+        Studio s(d, [](int) { return std::string(kPlan); });
+        auto* m = s.w.models();
+        m->setNetworkMode(qt::NetworkMode::ApprovedRemote);
+        QVERIFY(m->addCustomHost("models.example.test", 443));
+        m->setProvider(qt::ProviderChoice::LocalCompatible);
+        QVERIFY(m->setProviderModel("test-model"));
+        m->setProviderEndpoint("https://models.example.test/v1");
+        m->setEndpoint("https://models.example.test/v1");
+        m->setModelName("test-model");
+        QVERIFY(!m->approvedLlm().has_value());
+        QCOMPARE(s.compose(), -1);
+        QCOMPARE(s.w.composeWithLocalLlm("ambient at 70 bpm", 3), -1);
+        QCOMPARE(s.sends.load(), 0);
+    }
+
+    // A file that another program holds or broke is named, not left out.
+    void unreadableFileIsListed() {
+#ifndef Q_OS_WIN
+        QSKIP("a file is closed to others only on Windows");
+#else
+        QTemporaryDir t;
+        const QDir d(t.path());
+        QVERIFY(QDir(d).mkpath("compose-plans/replies"));
+        const QString path = d.filePath("compose-plans/replies/call-1000.txt");
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write(kPlan) > 0);
+        f.close();
+        const HANDLE held = CreateFileW(reinterpret_cast<const wchar_t*>(QDir::toNativeSeparators(path).utf16()), GENERIC_READ, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+        QVERIFY(held != INVALID_HANDLE_VALUE);
+        Studio s(d, [](int) { return std::string(kPlan); });
+        auto* window = s.open();
+        QCOMPARE(window->list()->count(), 1);
+        QVERIFY(window->list()->item(0)->text().contains("cannot be read"));
+        QVERIFY2(window->reasonLabel()->text().contains("call-1000.txt"), qPrintable(window->reasonLabel()->text()));
+        QVERIFY(!window->makeButton()->isEnabled());
+        CloseHandle(held);
+        window->refresh();
+        QCOMPARE(window->answer()->bytes(), std::string(kPlan));
+#endif
     }
 
     void successIsQuiet() {

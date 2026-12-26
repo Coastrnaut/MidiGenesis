@@ -47,6 +47,10 @@
 
 - [X] T017 Register the tests in tests/qt/CMakeLists.txt
 - [X] T018 Say in docs/guides where kept plans lie and how to delete them
+- [X] T021 Closing asks about each answer that is only in the window (FR-013): `KeptPlansWindow::mayClose`, `MainWindow::mayLosePlans` in src/gui/kept_plans.cpp and src/gui/mainwindow.cpp; test closing_asks_about_the_answer
+- [X] T022 The notice and the classic status line name where every answer is, also an earlier one, in src/shell/notifications.cpp and src/gui/mainwindow.cpp; tests write_fails_later, earlier_answer_stays_named
+- [X] T023 List an unreadable file with the reason, in src/gui/kept_plans.cpp; test unreadable_file_is_listed
+- [X] T024 Hold that Compose with a compatible model elsewhere is refused before a request; test compatible_elsewhere_sends_nothing
 - [ ] T019 Build; run `^backlog\.mg_4802\.`, test_mg4051_compose_fallback_announced, test_mg4280_compose_limits, test_structured and the area tests
 - [ ] T020 Planted faults of quickstart.md, each red, then restored
 

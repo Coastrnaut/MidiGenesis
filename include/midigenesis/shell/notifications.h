@@ -86,7 +86,14 @@ Notice jobNotice(int id, std::string name, std::string state, std::string messag
 Notice composedSongKeptNotice(int id, std::string name, std::string reason);
 // MG-4802: an answer of the paid Compose whose song is not in place. `saved`: as a file. `makesSong`: it is a valid plan.
 inline constexpr const char* kPlanKeptKey = "compose:plan_kept";
-Notice planKeptNotice(bool atStart, bool saved, bool makesSong);
+enum class PlanPlace {
+    OnDisk,
+    EarlierInWindow,  // this one is on disk; an earlier one is only in the window
+    NotSaved,         // only in the window: its file could not be written
+    Refused,          // only in the window: a safety check refused it (MG-4612)
+};
+std::string planPlaceText(PlanPlace place);
+Notice planKeptNotice(bool atStart, PlanPlace place, bool makesSong);
 // A status-bar message as a coalesced Info notice (key "status:<text>").
 Notice statusNotice(std::string text);
 

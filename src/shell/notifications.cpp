@@ -188,14 +188,24 @@ Notice jobNotice(int id, std::string name, std::string state, std::string messag
     return n;
 }
 
-Notice planKeptNotice(bool atStart, bool saved, bool makesSong) {
+std::string planPlaceText(PlanPlace place) {
+    switch (place) {
+    case PlanPlace::OnDisk: break;
+    case PlanPlace::EarlierInWindow: return "It is saved on this computer. An earlier answer is not: it is kept only until you close the studio.";
+    case PlanPlace::NotSaved: return "The answer could not be saved as a file. It is kept only until you close the studio.";
+    case PlanPlace::Refused: return "This answer isn't stored as a file, because a safety check refused it. It is kept only until you close the studio.";
+    }
+    return "It is saved on this computer.";
+}
+
+Notice planKeptNotice(bool atStart, PlanPlace place, bool makesSong) {
     Notice n;
     n.key = kPlanKeptKey;
     n.source = NoticeSource::Job;
     n.severity = Severity::Warning;
     n.title = makesSong ? "A paid AI plan is kept" : "A paid AI answer is kept";
-    n.happened = atStart ? "A plan from an earlier Compose was not used." : "The AI's answer had arrived, but its song is not in place.";
-    n.safe = saved ? "It is saved on this computer." : "The answer could not be saved as a file. It is kept only until you close the studio.";
+    n.happened = atStart ? "No song was made from it yet." : "The AI's answer had arrived, but its song is not in place.";
+    n.safe = planPlaceText(place);
     n.safe += makesSong ? " You can make the song from it without asking the AI again." : " You can read it, but no song can be made from it.";
     n.actions = {{"showKeptPlans", makesSong ? "Show the plan" : "Show the answer"}};
     return n;

@@ -584,6 +584,7 @@ private:
     std::vector<KeptPlan> allKeptPlans() const;                   // the files and what only the window holds, newest first
     void plansUsed(const std::vector<KeptPlan>& plans);           // their song is in place
     void tellKeptPlans(const std::vector<KeptPlan>& plans, bool atStart);
+    bool mayLosePlans();                                          // closing: asks about each answer that has no file
     std::vector<KeptPlan> unsavedPlans_;                          // not on disk: denied, or the write failed
     QPointer<KeptPlansWindow> keptPlansWindow_;
     Status placeComposedSong(ComposedSong made);

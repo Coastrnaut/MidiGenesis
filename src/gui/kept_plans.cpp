@@ -36,10 +36,11 @@ std::vector<KeptPlan> keptPlans(const QString& folder) {
     std::vector<KeptPlan> all;
     for (const QFileInfo& f : replies(folder).entryInfoList({QStringLiteral("call-*.txt"), kUsed + QStringLiteral("call-*.txt")}, QDir::Files)) {
         QFile file(f.absoluteFilePath());
-        if (!file.open(QIODevice::ReadOnly)) continue;
         const bool used = f.fileName().startsWith(kUsed);
-        all.push_back({f.absoluteFilePath(), f.completeBaseName().section(QLatin1Char('-'), used ? 2 : 1, used ? 2 : 1).toLongLong(), used,
-                       file.readAll().toStdString()});
+        KeptPlan p{f.absoluteFilePath(), f.completeBaseName().section(QLatin1Char('-'), used ? 2 : 1, used ? 2 : 1).toLongLong(), used, {}};
+        if (file.open(QIODevice::ReadOnly)) p.text = file.readAll().toStdString();
+        else p.problem = file.errorString();
+        all.push_back(std::move(p));
     }
     std::stable_sort(all.begin(), all.end(), [](const KeptPlan& a, const KeptPlan& b) { return a.when > b.when; });
     return all;
@@ -54,10 +55,10 @@ void markPlanUsed(const KeptPlan& plan) {
 bool PlanAnswers::receive(const ai::StructuredResponse& answer) {
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
     // MG-4612: the text of a denied answer never goes to a file; the window holds it until the studio closes.
-    if (!answer.refusedText.empty()) plans_.push_back({QString(), now, false, answer.refusedText});
+    if (!answer.refusedText.empty()) plans_.push_back({QString(), now, false, answer.refusedText, true});
     if (answer.text.empty()) return true;
     const QString file = answer.isolationDenied ? QString() : qt::keepNewCallFile(folder_, now, QStringLiteral(".txt"), answer.text);
-    plans_.push_back({file, now, false, answer.text});
+    plans_.push_back({file, now, false, answer.text, answer.isolationDenied});
     return answer.isolationDenied || !file.isEmpty();
 }
 
@@ -92,6 +93,12 @@ KeptPlansWindow::KeptPlansWindow(Lister list, Maker make, QWidget* parent) : QDi
         }
         reason_->setText(text);
     });
+    connect(box_, &AiAnswerBox::saved, this, [this](const QString& file) {
+        const int row = list_->currentRow();
+        if (row < 0 || !plans_[static_cast<std::size_t>(row)].file.isEmpty()) return;
+        plans_[static_cast<std::size_t>(row)].savedAs = file;
+        emit savedAs(plans_[static_cast<std::size_t>(row)], file);
+    });
     connect(make_, &QPushButton::clicked, this, [this] {
         const int row = list_->currentRow();
         if (row < 0) return;
@@ -114,13 +121,23 @@ void KeptPlansWindow::refresh() {
             const KeptPlan& p = plans_[i];
             QString line = QLocale().toString(QDateTime::fromMSecsSinceEpoch(p.when), QLocale::ShortFormat);
             if (p.used) line = tr("%1 (used)").arg(line);
-            if (p.file.isEmpty()) line = tr("%1 (not saved as a file)").arg(line);
+            if (p.file.isEmpty() && p.savedAs.isEmpty()) line = tr("%1 (not saved as a file)").arg(line);
+            if (!p.problem.isEmpty()) line = tr("%1 (cannot be read)").arg(line);
             list_->addItem(line);
             if (row >= 0 && p.when == before.when && p.text == before.text) show = static_cast<int>(i);
         }
         list_->setCurrentRow(show);
     }
     showChosen();
+}
+
+bool KeptPlansWindow::mayClose() {
+    for (std::size_t i = 0; i < plans_.size(); ++i) {
+        if (!plans_[i].file.isEmpty()) continue;
+        list_->setCurrentRow(static_cast<int>(i));  // the person sees the answer that the question is about
+        if (!box_->mayDrop(AiAnswerBox::Leave::Close)) return false;
+    }
+    return true;
 }
 
 void KeptPlansWindow::showChosen() {
@@ -132,8 +149,15 @@ void KeptPlansWindow::showChosen() {
         return;
     }
     const KeptPlan& p = plans_[static_cast<std::size_t>(row)];
+    if (!p.problem.isEmpty()) {
+        box_->clear();
+        make_->setEnabled(false);
+        reason_->setText(tr("The answer cannot be read: %1 (%2)").arg(QDir::toNativeSeparators(p.file), p.problem));
+        return;
+    }
     box_->setAnswer({p.text, "compose-" + std::to_string(p.when), true, p.file});
     box_->setUnused();
+    if (!p.savedAs.isEmpty()) box_->setSavedFile(p.savedAs);
     const auto plan = ai::planFromKeptText(p.text);
     make_->setEnabled(plan.ok());
     reason_->setText(plan ? tr("Making the song sends nothing. It takes the place of the song that is open; Undo brings that one back.")

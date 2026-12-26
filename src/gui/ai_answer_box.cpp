@@ -159,6 +159,11 @@ void AiAnswerBox::setCopyNote(const QString& note) {
     updateWhere();
 }
 
+void AiAnswerBox::setSavedFile(const QString& path) {
+    savedFile_ = path;
+    updateWhere();
+}
+
 void AiAnswerBox::updateWhere() {
     if (!answer_) return;
     QStringList t;
@@ -187,6 +192,7 @@ bool AiAnswerBox::save() {
     if (ok) savedFile_ = path;
     saveError_ = ok ? QString() : f.errorString();
     updateWhere();
+    if (ok) emit saved(path);
     return ok;
 }
 

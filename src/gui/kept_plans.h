@@ -26,11 +26,14 @@ struct KeptPlan {
     qint64 when = 0;      // arrival, milliseconds since 1970
     bool used = false;    // its song was put in place
     std::string text;
+    bool denied = false;    // a safety check refused it, so its text is never written to a file (MG-4612)
+    QString savedAs = {};   // the file that the person saved it in; only for a text that is only in the window
+    QString problem = {};   // why its file cannot be read
 };
 
 QString keptPlansFolder(const QString& libraryPath);  // beside the library of the person
 bool canKeepPlans(const QString& folder);             // writes and removes one small file
-std::vector<KeptPlan> keptPlans(const QString& folder);  // newest first; a file that cannot be read is left out
+std::vector<KeptPlan> keptPlans(const QString& folder);  // newest first; a file that cannot be read is listed with the reason
 void markPlanUsed(const KeptPlan& plan);              // renames its file; a failure only means that it is offered again
 
 // The answers of one Compose. receive() runs on the job's thread; the window reads after the job has ended.
@@ -53,6 +56,7 @@ public:
     using Maker = std::function<void(const KeptPlan&, const ai::SongPlan&)>;
     KeptPlansWindow(Lister list, Maker make, QWidget* parent);
     void refresh();
+    bool mayClose();  // the studio is closing: asks about each answer that is only in the window; false: the person goes back
     QListWidget* list() const { return list_; }
     AiAnswerBox* answer() const { return box_; }
     QPushButton* makeButton() const { return make_; }
@@ -60,6 +64,7 @@ public:
 
 signals:
     void removed(const mg::gui::KeptPlan& plan);  // the person deleted it
+    void savedAs(const mg::gui::KeptPlan& plan, const QString& file);  // the person saved an answer that was only in the window
 
 private:
     void showChosen();

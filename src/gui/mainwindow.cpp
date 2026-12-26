@@ -1861,23 +1861,28 @@ void MainWindow::plansUsed(const std::vector<KeptPlan>& plans) {
             std::erase_if(unsavedPlans_, [&](const KeptPlan& p) { return p.when == used.when && p.text == used.text; });
     }
     const auto left = allKeptPlans();
-    if (std::all_of(left.begin(), left.end(), [](const KeptPlan& p) { return p.used; }))
+    if (std::all_of(left.begin(), left.end(), [](const KeptPlan& p) { return p.used || !p.problem.isEmpty(); }))
         if (auto* hub = findChild<NotificationHub*>()) (void)hub->center().resolve(mg::shell::kPlanKeptKey);
     if (keptPlansWindow_) keptPlansWindow_->refresh();
 }
 
 void MainWindow::tellKeptPlans(const std::vector<KeptPlan>& plans, bool atStart) {
     if (plans.empty()) return;
-    const bool saved = std::none_of(plans.begin(), plans.end(), [](const KeptPlan& p) { return p.file.isEmpty(); });
+    const auto inWindow = [](const KeptPlan& p) { return p.file.isEmpty() && p.savedAs.isEmpty(); };
+    auto place = std::any_of(unsavedPlans_.begin(), unsavedPlans_.end(), inWindow) ? mg::shell::PlanPlace::EarlierInWindow : mg::shell::PlanPlace::OnDisk;
+    for (const auto& p : plans)  // a failed write is said before a refused text
+        if (inWindow(p) && place != mg::shell::PlanPlace::NotSaved) place = p.denied ? mg::shell::PlanPlace::Refused : mg::shell::PlanPlace::NotSaved;
     const bool makesSong = std::any_of(plans.begin(), plans.end(), [](const KeptPlan& p) { return ai::planFromKeptText(p.text).ok(); });
     if (atStart && !makesSong) return;  // an answer that no song can be made from is not brought up again
     if (keptPlansWindow_) keptPlansWindow_->refresh();
     if (auto* hub = findChild<NotificationHub*>()) {
-        hub->center().replace(mg::shell::planKeptNotice(atStart, saved, makesSong));
+        hub->center().replace(mg::shell::planKeptNotice(atStart, place, makesSong));
         return;
     }
     const QString before = statusBar()->currentMessage();  // the classic window has no notices
-    statusBar()->showMessage((before.isEmpty() ? QString() : before + QLatin1Char(' ')) + tr("The AI's plan is kept: Generate > Kept AI plans..."));
+    const QString where = place == mg::shell::PlanPlace::OnDisk ? QString() : QString::fromStdString(mg::shell::planPlaceText(place)) + QLatin1Char(' ');
+    statusBar()->showMessage((before.isEmpty() ? QString() : before + QLatin1Char(' ')) + where +
+                             (makesSong ? tr("The AI's plan is kept: Generate > Kept AI plans...") : tr("The AI's answer is kept: Generate > Kept AI plans...")));
 }
 
 KeptPlansWindow* MainWindow::showKeptPlans() {
@@ -1886,6 +1891,10 @@ KeptPlansWindow* MainWindow::showKeptPlans() {
                                                [this](const KeptPlan& kept, const ai::SongPlan& plan) { composeFromKeptPlan(kept, plan); }, this);
         keptPlansWindow_->setAttribute(Qt::WA_DeleteOnClose);
         connect(keptPlansWindow_, &KeptPlansWindow::removed, this, [this](const KeptPlan& gone) { plansUsed({gone}); });
+        connect(keptPlansWindow_, &KeptPlansWindow::savedAs, this, [this](const KeptPlan& plan, const QString& file) {
+            for (auto& p : unsavedPlans_)
+                if (p.when == plan.when && p.text == plan.text) p.savedAs = file;
+        });
     }
     keptPlansWindow_->refresh();
     keptPlansWindow_->show();
@@ -3734,6 +3743,10 @@ bool MainWindow::mayLoseSessionAnswer() {
     return box.clickedButton() == discard;
 }
 
+// MG-4802: an answer of a paid Compose that has no file: it was refused by a safety check, or the write failed. The question of the
+// other AI windows (MG-4260), with the answer in view.
+bool MainWindow::mayLosePlans() { return unsavedPlans_.empty() || showKeptPlans()->mayClose(); }
+
 void MainWindow::closeEvent(QCloseEvent* e) {
     // MG-3939, MG-4260: a paid AI reply that only this window holds. Asked before anything is closed, so that "Go back" leaves
     // everything open.
@@ -3753,6 +3766,11 @@ void MainWindow::closeEvent(QCloseEvent* e) {
     }
     if (!mayLoseSessionAnswer()) {
         statusBar()->showMessage(tr("Not closed: an AI answer isn't saved in the song."));
+        e->ignore();
+        return;
+    }
+    if (!mayLosePlans()) {
+        statusBar()->showMessage(tr("Not closed: an answer of the AI is only in this window."));
         e->ignore();
         return;
     }
