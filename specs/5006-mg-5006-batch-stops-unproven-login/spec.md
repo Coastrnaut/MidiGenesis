@@ -55,7 +55,7 @@ A failure comes back that the program has no rule for. It does not send the next
 2. **Given** a batch of two songs, **When** the first answer comes from another model than the plan names, **Then** the batch stops with exit 5 and `factory.model_swap`, and the message says so. The same holds when that call passed its time limit, wrote too much, was continued, or was stopped by the model's safety check.
 3. **Given** a batch, **When** a song ends with a failure that concerns that song alone (FR-004), **Then** the batch goes on as before.
 4. **Given** a batch of two songs, **When** the first ends with an error of a kind that Claude Code names and this program does not know, **Then** the batch stops with `factory.unknown_failure` and the message names that kind.
-5. **Given** a batch of three songs, **When** two in a row end with the same error during the run, both without a result, or both without any output, **Then** the third is not started and the code is `factory.repeated_error`.
+5. **Given** a batch of three songs, **When** two in a row end with the same error during the run, both without a result, or both without any output, **Then** the third is not started and the code is `factory.repeated_error`. (MG-5076)
 6. **Given** a program that cannot be started, **Then** the message says that nothing was sent for that song and does not speak of paying again.
 7. **Given** a mixed batch with one song planned for model A and one for model B, **When** every answer comes from A, **Then** the first counts and the second ends as `cli.model_swap`.
 8. **Given** a run of an earlier version whose record says "another model", **When** it is read, started again or that song is sent again by the person, **Then** nothing is refused because of that record, and it stays as it is.
@@ -88,7 +88,7 @@ A failure comes back that the program has no rule for. It does not send the next
 - **FR-007**: The song keeps the state "failed" and its own code. It is never sent again by itself.
 - **FR-009**: "Another model" MUST mean an answer of a model other than the one approved for that song; in a mixed batch each song is compared with its own plan. These are not another model: Claude Code's own error text inside an answer (it names no real model), which is that song's failure, or a usage limit when the text names one; and a model that only the usage summary of the result lists, which stays a note in the record. A record of an earlier version that carries the label "another model" MUST NOT stop reading the run, starting it again or a rerun, and is not rewritten.
 - **FR-010**: A line of the output that cannot be read MUST NOT hide what the other lines show about the login, the session, the model or a limit. When the line about the session and its login cannot be read or does not name the login, that MUST count as a fault of FR-001 or FR-002. This holds for a batch and for a single send.
-- **FR-011**: The same error during the run, output without a result, or missing output twice in a row MUST stop the batch with `factory.repeated_error`, as for the same error result.
+- **FR-011** (this is MG-5076, which has no folder of its own): The same error during the run, output without a result, or missing output twice in a row MUST stop the batch with `factory.repeated_error`, as for the same error result.
 - **FR-012**: The stop MUST be in force before the usage is read after the song and before its record is finished, so that no other job starts a song meanwhile.
 - **FR-008**: Every other pause, stop and wait keeps its code, exit and wording.
 
