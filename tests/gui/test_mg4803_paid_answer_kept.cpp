@@ -207,6 +207,10 @@ private slots:
             QVERIFY(sendWith(*panel, transport(p, api), v::Verb::Create, kSong));
             QVERIFY(panel->preview()->applyEnabled());  // the paid song waits for Apply
             QCOMPARE(p->calls(), 1);
+            panel.reset();
+            ws::Actor person = ws::Actor::user();
+            person.fileImport = true;  // a question needs a song
+            QVERIFY(ws::chartproj::importChart(*svc, "main", fixture("industrial-small.mgchart"), chart::Dialect::Industrial, "claude-test", person).ok());
             panel = std::make_unique<AiVerbPanel>(*svc, "main");
             auto ask = paid(fixture("replies/ask_answer.txt"));
             QVERIFY(sendWith(*panel, transport(ask, api), v::Verb::Ask, QStringLiteral("which parts play in the bridge?")));

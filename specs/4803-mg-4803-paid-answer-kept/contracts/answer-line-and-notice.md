@@ -6,40 +6,45 @@
 |---|---|---|
 | The edit was stored as a candidate | `in_song` | storing failed; song in memory |
 | Apply worked | `in_song` | song in memory: written once its folder is stored |
-| The brief's song is on the draft line, or the brief is in the song's record | `in_song` | song in memory |
+| The brief's song is on the draft line, or the brief is in the song's record (written before the repair question) | `in_song` | song in memory |
 | "Save the answer as a file" wrote all of it | `file` | the write failed |
 | "Discard the answer", "Delete the reply", or a stand-in's answer that is let go without a question | `dropped` | "Go back" |
 | The notice was closed with OK | `told` | a window that asks no questions |
 
-The first way that applies is written; later ones need no line.
+The first way that applies is written; later ones add no line.
 
 ## Wording (new, for the owner)
 
-Title when only these calls are listed: `Claude API answers that were not kept`
+Title when no request without a known outcome is listed, also beside a damaged or newer line: `Claude API answers with no record that they were kept`
 
 Group for the opened song:
 
 > These requests for this song were answered, but there is no record that the answer was kept: the studio may have stopped
-> before that. If an AI window still shows the answer, save it there. Otherwise its text is lost; an encrypted copy in the
+> before that, or the record could not be written. Look first in this song's candidates and draft lines, in a file that you
+> saved, and in an AI window that is still open. If the answer is in none of them, its text is lost; an encrypted copy in the
 > song's transcripts can't be shown by the studio. The studio did not send them again and will not send them again by itself. They are listed only this once.
 
 Group for new songs, at the studio's start or in the New song with AI window: the same, but it begins
 
 > These requests were made in the New song with AI window for a song that had no folder then. They were answered, but there is no
-> record ...
+> record ... Look first in your recent songs, in a file that you saved, and in a New song with AI window that is still open. ...
 
 Line: `<yyyy-MM-dd HH:mm> UTC - <model> (key <label>), cost 0.0110 USD` or `, cost unknown`; a stand-in adds `, mock, never charged`.
 At most 20, then `and N more answers`.
 
+More than 20 open requests (MG-4716): directly after them `and N more requests with no known outcome`, or `and N more requests`
+when the outcome of one of the requests in this notice is known.
+
 After the lines of the group for new songs:
 
-> Where to look: a New song with AI window that is still open; the record of these requests, without their text, in \<folder\>;
-> and your Claude account for what they cost.
+> The record of these requests, without their text, is in \<folder\>. Your Claude account shows what they cost.
+
+The last sentence is left out when every listed answer is a stand-in's.
 
 When records of new songs can't be read in full (in the notice after that, else as a status line at each start):
 
 > N record(s) of Claude API requests can't be read in full, so an answer for a new song that was not kept may be missing here.
 > Check your Claude account.
 
-Status line in a window that asks no questions: `%1 answer(s) of the Claude API for this song were not kept.`; for the New song
-window `%1 answer(s) of the Claude API for a new song were not kept.`
+Status line in a window that asks no questions: `%1 answer(s) of the Claude API for this song have no record that they were kept.`; for the New song
+window `%1 answer(s) of the Claude API for a new song have no record that they were kept.`
