@@ -323,6 +323,34 @@ Result<std::pair<std::vector<PositionNote>, int>> positionNotes(const std::vecto
     return std::make_pair(std::move(out), file.value().division);
 }
 
+Result<std::map<StableId, std::string>> writtenEventsByNote(const Composition& score, const std::string& midi, const std::string& sidecarText) {
+    using R = std::map<StableId, std::string>;
+    auto sidecar = Json::parse(sidecarText);
+    if (!sidecar.ok()) return refuse<R>("occurrences.schema", "the trace is not JSON");
+    auto roots = rootEventsByMidiId(sidecar.value());
+    if (!roots.ok()) return Result<R>(roots.error());
+    if (sidecar.value()["midi_sha256"].asString() != sha256Hex(midi))
+        return refuse<R>("occurrences.midi_mismatch", "the trace belongs to another MIDI file (midi_sha256 differs)");
+    const std::vector<std::uint8_t> bytes(midi.begin(), midi.end());
+    auto pos = positionNotes(bytes);
+    if (!pos.ok()) return Result<R>(pos.error());
+    const auto& [notes, smfPpq] = pos.value();
+    std::map<std::tuple<std::string, Tick, int>, std::vector<std::string>> idAt;  // (lane, onset, pitch) -> midi ids
+    for (const auto& n : notes)
+        idAt[{n.lane, static_cast<Tick>(n.onset * score.timeMap.ppq() / std::max(1, smfPpq)), n.pitch}].push_back(n.midiId);
+    R out;
+    for (const auto& t : score.tracks)
+        for (const auto& n : t.notes) {
+            auto it = idAt.find({t.name, n.start, n.pitch});
+            if (it == idAt.end() || it->second.empty())
+                return refuse<R>("occurrences.lineage_missing", "note " + std::to_string(n.id) + " of track '" + t.name + "' has no row in the trace");
+            const auto root = roots.value().find(it->second.back());
+            out[n.id] = root == roots.value().end() ? std::string() : root->second;
+            it->second.pop_back();
+        }
+    return out;
+}
+
 PositionMatch matchByPosition(const std::vector<PositionNote>& before, const std::vector<PositionNote>& after, std::int64_t tolerance) {
     PositionMatch m;
     std::map<std::string, std::vector<std::size_t>> laneB, laneA;

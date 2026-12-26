@@ -726,8 +726,7 @@ Json compositeJson(const Composition& score, const analysis::CompositeChoice& ch
 }
 
 // MG-2996: the written event of every note of the analysed song, from an mg.export.occurrences/1 sidecar of the same
-// MIDI file (--input). Notes are joined by lane (track name), onset and pitch to the sidecar's midi_id. Every refusal is
-// studio.usage.trace and nothing is analysed.
+// MIDI file (--input), joined by chart::writtenEventsByNote. Every refusal is studio.usage.trace and nothing is analysed.
 Result<std::map<StableId, std::string>> traceRoots(Invocation& inv, const Composition& score) {
     using R = Result<std::map<StableId, std::string>>;
     const auto refuse = [](const std::string& m) { return R::fail("studio.usage.trace", m); };
@@ -737,30 +736,9 @@ Result<std::map<StableId, std::string>> traceRoots(Invocation& inv, const Compos
     auto midi = readText(input, 64u * 1024u * 1024u);
     auto side = readText(inv.params["trace"].asString(), 64u * 1024u * 1024u);
     if (!midi.ok() || !side.ok()) return refuse("cannot read the MIDI file or the trace");
-    auto sidecar = Json::parse(side.value());
-    if (!sidecar.ok()) return refuse("the trace is not JSON");
-    auto roots = chart::rootEventsByMidiId(sidecar.value());
+    auto roots = chart::writtenEventsByNote(score, midi.value(), side.value());
     if (!roots.ok()) return refuse(roots.error().message);
-    if (sidecar.value()["midi_sha256"].asString() != sha256Hex(midi.value()))
-        return refuse("the trace belongs to another MIDI file (midi_sha256 differs)");
-    const std::vector<std::uint8_t> bytes(midi.value().begin(), midi.value().end());
-    auto pos = chart::positionNotes(bytes);
-    if (!pos.ok()) return refuse(pos.error().message);
-    const auto& [notes, smfPpq] = pos.value();
-    std::map<std::tuple<std::string, Tick, int>, std::vector<std::string>> idAt;  // (lane, onset, pitch) -> midi ids
-    for (const auto& n : notes)
-        idAt[{n.lane, static_cast<Tick>(n.onset * score.timeMap.ppq() / std::max(1, smfPpq)), n.pitch}].push_back(n.midiId);
-    std::map<StableId, std::string> out;
-    for (const auto& t : score.tracks)
-        for (const auto& n : t.notes) {
-            auto it = idAt.find({t.name, n.start, n.pitch});
-            if (it == idAt.end() || it->second.empty())
-                return refuse("note " + std::to_string(n.id) + " of track '" + t.name + "' has no row in the trace");
-            const auto root = roots.value().find(it->second.back());
-            out[n.id] = root == roots.value().end() ? std::string() : root->second;
-            it->second.pop_back();
-        }
-    return out;
+    return roots;
 }
 
 Result<Json> cmdAnalyze(Invocation& inv) {
