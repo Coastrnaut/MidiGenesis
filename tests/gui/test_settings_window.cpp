@@ -312,12 +312,15 @@ void TestSettingsWindow::enterStoresNoPastedKey() {
             f->setFocus(Qt::TabFocusReason);
             QTest::keyClick(f, enter);
             QVERIFY2(store->changes == 0, qPrintable(f->objectName()));
-            QCOMPARE(key->text(), pasted);
+            QVERIFY(key->text() == pasted);  // a failure prints no key
         }
     QVERIFY(store->items[target] == first);  // compared without printing it
     replace->setFocus(Qt::TabFocusReason);
     QTest::keyClick(replace, Qt::Key_Space);
     QVERIFY(store->items[target] == pasted);
+    key->setText(first);
+    QTest::mouseClick(replace, Qt::LeftButton);
+    QVERIFY(store->items[target] == first);
 }
 
 void TestSettingsWindow::aiPageOnePath() {
