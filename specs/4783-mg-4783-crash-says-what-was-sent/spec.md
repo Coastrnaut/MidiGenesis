@@ -89,7 +89,7 @@ SEES      (a) "...nothing was sent. Choose Resume interrupted run to continue it
 STORED    nothing new: opening the song writes nothing
 KILL      the case itself; opening twice shows the same text, and no request leaves
 NOT       an offline run: today's text
-TEST      backlog.mg_4783.ac01 to ac09, gate tier, offscreen
+TEST      backlog.mg_4783.ac01 to ac10, gate tier, offscreen
 ```
 
 ### Edge Cases
@@ -118,6 +118,8 @@ TEST      backlog.mg_4783.ac01 to ac09, gate tier, offscreen
 - **FR-007**: Reading and showing this MUST send nothing, ask for no provider and change nothing in the song.
 - **FR-008**: For a run with a model that does not charge, the text MUST say so instead of speaking of a charge.
 - **FR-009**: The text MUST name the run (as MG-4749 FR-020 asks), and MUST say what it sent also when the saved session can't be read.
+- **FR-010**: An older program MUST still be able to read the run record: its format name and the fields known before stay as they were, and a field
+  that a program does not know is passed over.
 
 ### Key Entities
 

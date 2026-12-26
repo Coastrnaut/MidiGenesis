@@ -16,6 +16,7 @@
 #include <chrono>
 #include <memory>
 #include <optional>
+#include <set>
 #include <thread>
 
 #include "composer_session.h"
@@ -111,6 +112,7 @@ private slots:
     void startedFromABrief();
     void recordsUnreadable();
     void savedSessionUnreadable();
+    void olderProgramReadsTheRecord();
     void earlierVersion_data();
     void earlierVersion();
     void childRunsThenWaits();
@@ -312,6 +314,37 @@ void TestMg4783CrashSaysSent::savedSessionUnreadable() {
     reopen(song, &said);
     if (QTest::currentTestFailed()) return;
     QVERIFY2(said.startsWith(QStringLiteral("The saved composer session could not be read")) && said.contains(counts(0, 1)), qPrintable(said));
+}
+
+// An older program reads the run record: the format's name and every field it knows are as before, and "requests" is the only
+// other one. A reader passes over a field that it does not know: shown with one that this version does not know either.
+void TestMg4783CrashSaysSent::olderProgramReadsTheRecord() {
+    QTemporaryDir d;
+    const QString song = d.filePath("song.mgworkspace");
+    runAndKill(song, Kill{1});
+    if (QTest::currentTestFailed()) return;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(song).ok());
+    auto parsed = Json::parse(doc.draft(kResumeKey).value_or(QString()).toStdString());
+    QVERIFY(parsed.ok());
+    Json record = parsed.value();
+    QCOMPARE(record["schema"].asString(), std::string("mg.composer.resume/1"));
+    for (const char* text : {"run", "session", "plan", "origin", "state", "base_token", "base_song", "base_music"})
+        QVERIFY2(record.contains(text) && !record[text].asString().empty(), text);
+    QVERIFY(record["base_locks"].isArray() && record["params"].isObject());
+    std::set<std::string> others;
+    for (const auto& [key, value] : record.asObject()) others.insert(key);
+    for (const char* known : {"schema", "run", "session", "plan", "origin", "state", "base_token", "base_song", "base_music", "base_locks",
+                              "pad_bass_guard", "params"})
+        others.erase(known);
+    QVERIFY(others == std::set<std::string>{"requests"});
+
+    record["a_newer_field"] = Json("unknown");
+    QVERIFY(doc.saveDraftOn(doc.activeBranchId(), kResumeKey, QString::fromStdString(record.dump())).ok());
+    ComposerSessionService svc(&doc);
+    svc.restoreFromWorkspace();
+    QVERIFY2(svc.resumeInfo().available, qPrintable(svc.resumeInfo().reason));
+    QCOMPARE(svc.resumeInfo().runId.toStdString(), record["run"].asString());
 }
 
 void TestMg4783CrashSaysSent::earlierVersion_data() {

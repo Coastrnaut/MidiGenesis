@@ -41,6 +41,7 @@ until that log exists.
 - [ ] T012 [US3] Add the sentences for unreadable, incomplete and free-model records in src/gui/composer_session.cpp (FR-004, FR-008)
 
 - [ ] T016 [US3] Name the run in both status lines and say what it sent when the saved session can't be read, in src/gui/composer_session.cpp, with savedSessionUnreadable in tests/gui/test_mg4783_crash_says_sent.cpp (FR-009)
+- [ ] T017 [US3] Add olderProgramReadsTheRecord in tests/gui/test_mg4783_crash_says_sent.cpp (FR-010)
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
