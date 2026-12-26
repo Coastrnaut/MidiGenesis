@@ -6,7 +6,7 @@
 |---|---|
 | the branch has a record with a text, newest or older | the new record names the text of the newest one that has one |
 | no record of the branch has a text | the new record has none |
-| the text is damaged | the record is written all the same; reading it later says what it says today |
+| the text is damaged | the record is written all the same; the reader passes it over (next table) |
 | read-only song, or the caller is an agent | the errors of `checkpoint` (`ws.service.read_only`, `ws.service.not_permitted`) |
 | unknown branch | the error of `checkpoint` |
 
