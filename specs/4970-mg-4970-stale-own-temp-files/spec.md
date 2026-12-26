@@ -11,7 +11,7 @@ longer run.
 ## Background
 
 Every durable save writes the new bytes to a hidden temporary file next to the target, named
-`.<target name>.<process id>-<counter>.tmp`, then moves it over the target. If the program is killed between the two, the
+`.<target name>.<process id>-<counter>.tmp` (from this feature: `.<target name>.<computer mark>.<process id>-<counter>.tmp`), then moves it over the target. If the program is killed between the two, the
 temporary file stays. The target itself is whole (old or new bytes), but a hidden file is left in the person's folder and
 another program reading the folder (a DAW, a test that counts files) sees it.
 
@@ -25,6 +25,14 @@ another program reading the folder (a DAW, a test that counts files) sees it.
   plain files, whose process id is not running and is not this program's own; nothing else (reversible lead decision).
 - Q: What if a process id is in use again by another program? → A: Then it counts as running and the file is left: a file
   is never removed on a guess. Likewise a process the program may not inspect (another user's) counts as running.
+
+### Session 2026-12-26
+
+- Q: A process id says nothing about another computer: in a network or synced folder, is another computer's live temporary
+  file kept? → A: Yes (lead 2026-12-26). The temporary name gains this computer's mark,
+  `.<target name>.<mark>.<pid>-<n>.tmp` (mark: 16 lowercase hex of a stable hash of the computer name). Only files with
+  this computer's mark are cleared; names without a mark (older saves) or with another mark are kept; when the computer
+  name is unknown nothing is cleared (reversible lead decision on the mark's form).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -44,11 +52,15 @@ file is gone and the target holds the new bytes.
    **Then** that file is left untouched.
 3. **Given** files that only look similar (`clip.mid.123-1.tmp` without the dot, `.clip.mid.abc-1.tmp`, `.other.mid.123-1.tmp`,
    a folder of that name), **When** `clip.mid` is saved, **Then** none of them is touched.
-4. **Given** a leftover that cannot be removed (read-only, held open), **When** the target is saved, **Then** the save
+4. **Given** a leftover with another computer's mark (a network or synced folder) whose process id is not running here,
+   **When** the same target is saved, **Then** it is left untouched.
+5. **Given** a leftover that cannot be removed (read-only, held open), **When** the target is saved, **Then** the save
    still succeeds and the leftover stays.
 
 ### Edge Cases
 
+- A leftover without a computer mark (written before this feature) or with another computer's mark is never removed.
+- When this computer's name cannot be read, no leftover is removed (the save itself is unchanged).
 - This program's own process id in a name (an earlier save of this run that is still being written, or a counter clash)
   is never removed.
 - A process id too large to be one is treated as not matching the pattern (left alone).
@@ -56,15 +68,20 @@ file is gone and the target holds the new bytes.
 
 ## Requirements *(mandatory)*
 
+- **FR-000**: A durable save MUST name its temporary file `.` + T's file name + `.` + this computer's mark + `.` + process id
+  + `-` + counter + `.tmp`; the mark is 16 lowercase hex characters derived from the computer's name, the same on every
+  run of this computer.
 - **FR-001**: Before writing its temporary file, a durable save of target T MUST look in T's folder for plain files named
-  exactly `.` + T's file name + `.` + one or more digits + `-` + one or more digits + `.tmp`.
+  exactly `.` + T's file name + `.` + this computer's mark + `.` + one or more digits + `-` + one or more digits + `.tmp`.
+  When the computer's name cannot be read it MUST remove nothing.
 - **FR-002**: It MUST remove such a file only when the process id in its name is not this program's and no process with
   that id is running.
 - **FR-003**: It MUST never remove or change any other file or folder.
 - **FR-004**: A removal that fails MUST be ignored; the save result is unchanged.
 - **FR-005** (planted tests): (a) a planted leftover of a finished process is removed by the next save; plant: no clearing
   → red; (b) a leftover naming a running process (the test's own) is kept; plant: liveness not checked → red; (c) the
-  look-alike names of Story 1 scenario 3 are kept; plant: a looser name match → red; (d) cli.group5_midi_export_e2e no
+  look-alike names of Story 1 scenario 3 are kept; plant: a looser name match → red; (c2) a leftover with another
+  computer's mark and an id that is not running here is kept, and so is one without a mark; plant: mark not compared → red; (d) cli.group5_midi_export_e2e no
   longer needs its own clean-up of such files (its retry stays as a guard).
 
 ## Success Criteria *(mandatory)*
