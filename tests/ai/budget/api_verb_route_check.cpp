@@ -714,7 +714,7 @@ void damagedRecordCase() {
             EXPECT(notice.find("the record of its costs is damaged or can't be read, so earlier requests can't be checked.") != std::string::npos);
             const SendOutcome no = r->send(kProject, kText, mg::ai::SongContent::noSong());
             EXPECT(!no.ok && !no.providerCalled && no.failureCode == "route.api.record_missing" && p->seen.size() == sent);
-            EXPECT(no.failureText.find("if it can't be read, put it back from a backup too. Once it can be read, the studio can send again") != std::string::npos);
+            EXPECT(no.failureText.find("if it can't be read, put it back from a backup too. An older copy leaves out later costs; compare it with your Claude account. Once it can be read, the studio can send again") != std::string::npos);
         }
         // A first send: the record is there before the reservation is made.
         const fs::path d = start("record_before_reservation");
@@ -1224,6 +1224,16 @@ void openCallStatesCase() {
                     rid + R"(","project":")" + projectKey(kProject) + "\"}"});
         const OpenCallsRead other = openCallsOf(d8, kProject);
         EXPECT(other.calls.size() == 1 && other.calls[0].group == OpenCallGroup::NotInRecord && unknownOutcomeCount(other) == 1);
+    }
+    // RECHECK f 3, g 1: an open line whose `journal` value is unknown: where its entry is can't be told, so an amount may still count.
+    {
+        const fs::path d10 = freshDir("open_call_unknown_journal");
+        writeLines(d10 / "projects" / projectKey(kProject) / "calls.jsonl",
+                   {R"({"schema":"mg.studio_api_call/1","event":"open","call":1,"id":"api-call-1","model":"m","key_label":"studio","at":1000,"worst_micros":5000,"journal":"elsewhere","reservation":"x","project":")" +
+                    projectKey(kProject) + "\"}"});
+        const OpenCallsRead uj = openCallsOf(d10, kProject);
+        EXPECT(uj.calls.size() == 1 && uj.calls[0].group == OpenCallGroup::EntryDamaged && unknownOutcomeCount(uj) == 1);
+        EXPECT(reopenNoticeText(uj).find("An amount may still count against your cost limit.") != std::string::npos);
     }
     // T065 (RECHECK c 6): an older copy of calls.jsonl: the journal still holds an uncertain amount for api-call-1, which no
     // open line lists; the notice names it and it counts as unknown.
