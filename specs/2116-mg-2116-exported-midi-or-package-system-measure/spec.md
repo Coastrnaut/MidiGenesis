@@ -28,6 +28,15 @@ Answered with documented, reversible defaults (autonomous spec-ahead run, no own
   is a usage error (exit 2).
 - Q: Does the option apply to drum tracks? → A: No; drums are not humanized today and stay unchanged.
 
+### Session 2026-12-24 (research ruling R161, lead 2026-12-24)
+
+- Q: Percussion-role tracks are humanized (only the drums role is skipped, src/generators/song.cpp at the humanize call). Does the
+  section arc reach them? → A: Yes. The arc follows humanization: every humanized part, percussion included, takes the section arc;
+  the drums role stays unhumanized and unchanged.
+- Q: Where is the pre-feature file of SC-002 recorded? → A: `midigenesis generate --preset pop --seed 7 --form a:6,b:8,c:4` made
+  by the gate-2 build fc642405e1 (no generator change between it and this branch's base) has sha256
+  26d0a917cfcda95f024bfa4b473d80142b4cc591f49497fbf1829e77f7ecf59c; the part test of group 16 compares against it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Dynamics that breathe with the form (Priority: P1)

@@ -290,6 +290,27 @@ jobs:
           $shardArgs = $env:MG_SHARD_ARGS -split ' ', 2
           ctest --preset windows-msvc-ci-ninja-release --output-on-failure -LE "^registered_run$" -j 4 --timeout 900 $shardArgs[0] $shardArgs[1] --output-junit $junit
           exit $LASTEXITCODE
+      # CTest prints the output of failed tests only. These 8 checks (MG-1204) end with one line that holds their case counts, or
+      # "skipped"; this step copies it from CTest's own log, so a passed check shows what it checked. It fails nothing.
+      - name: Show the case counts of the client and replay checks
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $log = "build/windows-msvc-ci-ninja/Testing/Temporary/LastTest.log"
+          if (-not (Test-Path $log)) { "no LastTest.log"; exit 0 }
+          $names = "r6_studio_client_cli_parity", "studio_client_cli_parity.shard2", "studio_client_cli_parity.shard3",
+                   "studio_client_cli_parity.shard4", "r6_operator_authored_replay", "operator_authored_replay.shard2",
+                   "operator_authored_replay.shard3", "operator_authored_replay.shard4"
+          $name = ""; $last = ""; $reading = $false; $found = 0
+          foreach ($line in Get-Content $log) {
+            if ($line -match '^\d+/\d+ Testing: cli\.(\S+)$') { $name = $Matches[1]; $last = ""; $reading = $false; continue }
+            if ($names -notcontains $name) { continue }
+            if ($line -eq "Output:") { $reading = $true; continue }
+            if ($line -eq "<end of output>") { "cli.$($name): $last"; $found++; $name = ""; continue }
+            if ($reading -and $line.Trim() -and $line -notmatch '^-+$') { $last = $line.Trim() }
+          }
+          "$found of the 8 client and replay checks ran in this shard"
+          exit 0
       - name: Diagnose test_studio per function (MG-142)
         if: failure()
         shell: pwsh
