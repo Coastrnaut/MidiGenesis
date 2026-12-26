@@ -19,7 +19,7 @@ Autonomous run: reversible defaults recorded by the build agent, not owner appro
 - Q: Is a half line cut off after a failed write? → A: No. It stays as evidence and the next line starts on a fresh line (FR-010). Only chained records cut (MG-4757).
 - Q: Does a last line that lacks only its line end count? → A: Yes. When it reads as a whole line, every check counts it, because the next line ends it and makes it readable (FR-003). The outside reader found this gap (B1).
 - Q: What happens when the record of a Claude Code send that has run can't be written? → A: The answer stays and the person is told at once that the record is missing (FR-013). MG-4610 later names such a call at the next opening.
-- Q: Do the two usage logs of the Claude Code login use the shared step? → A: No. They stay as they are: they are written while the login's usage lock is held, and waiting there for a second lock could make other programs write the usage state without the lock (B2).
+- Q: Do the two usage logs of the Claude Code login use the shared step? → A: The log of usage starts, no: it is written while the login's usage lock is held, and waiting there for a second lock could make other programs write the usage state without the lock (B2). The usage log, yes: its readings are written without that lock. Its one line that can be written with that lock held (a failed write of the shared state) never waits; when the log is in use at that moment, it is added as before.
 - Q: Which small parts of H6 and H7 belong here? → A: The revision journal and the corrections, because they only call the shared step. The rest is listed under Assumptions.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -97,13 +97,15 @@ A line that is only allowed when the log doesn't hold something yet (one correct
 - **FR-005**: When the caller's check refuses, the shared step MUST write nothing and return the check's own error.
 - **FR-006**: When the end of an existing log can't be read, the shared step MUST refuse with `io.read` and write nothing.
 - **FR-007**: These writers MUST use the shared step: the send confirmations (both kinds), the outcome lines of the Claude API and Claude Code routes, the Claude Code call and refusal lines, the journal of selected versions and the corrections.
-  The usage log and the log of usage starts of the Claude Code login MUST stay as they are.
+  The usage log of the Claude Code login MUST use it too, with a wait of at most 2 seconds; a reading that can't be recorded pauses the sends, as today. A line that is written while the login's usage lock is held MUST NOT wait for the log. The log of usage starts MUST stay as it is.
 - **FR-008**: The AI call log (`provider-calls.jsonl`), which already works this way, MUST use the same shared step instead of its own copy, with its lock name, numbering and messages unchanged.
 - **FR-009**: The bytes of a normal line MUST be the same as before this feature.
 - **FR-010**: A half line that is already in a log MUST NOT be changed, removed or repaired.
 - **FR-011**: The one-correction-per-title check MUST be made under the lock that also covers the line.
 - **FR-012**: When a confirmation line can't be written, the send MUST NOT start and the person is told so, as today.
 - **FR-013**: When the record of a Claude Code send that has run can't be written, the answer MUST be kept, nothing MUST be sent again, and the person MUST be told that the record of this call couldn't be saved.
+
+- **FR-014**: A damaged line in the Claude Code call record of a song MUST NOT make its readers refuse the whole record. The list of earlier sends and the evidence command `studio proof-d record` MUST use every line that can be read, MUST say that lines can't be read and that something may be missing, and MUST NOT call the result complete.
 
 ### Key Entities
 
@@ -116,7 +118,7 @@ A line that is only allowed when the log doesn't hold something yet (one correct
 ### Measurable Outcomes
 
 - **SC-001**: 8 programs that add 200 lines each at the same time leave exactly 1600 whole lines; no line is lost, doubled or broken.
-- **SC-002**: After a cut-off line, 100% of the lines added later can be read.
+- **SC-002**: After a cut-off line, 100% of the lines added later by a writer of FR-007 stand whole on a line of their own, and the readers of the Claude Code call record show all of them (FR-014).
 - **SC-003**: Two programs that race for a title's one correction leave exactly one correction in every one of 20 runs.
 - **SC-004**: The time per line is measured before and after; a line without the shared step costs no more than before within 20%, and the extra cost of the shared step is reported.
 - **SC-005**: A log written with fixed contents has the same bytes as before this feature.
@@ -125,7 +127,8 @@ A line that is only allowed when the log doesn't hold something yet (one correct
 
 - All programs run on one computer in one user session, as for the other locks of the studio.
 - Whether a damaged line is shown to the person belongs to the reader of each log (MG-4775 and MG-4776 for the two money-related logs). No part of the product reads the confirmation log back today.
-- The record of paid Claude API requests (`calls.jsonl`) loses no line to another program from this feature on (FR-001). It is moved to the shared step, with its fresh line, by MG-4776 and the proof budget by MG-4775, because their checks change too.
+- From this feature on, two programs no longer write over each other's lines in the record of paid Claude API requests (`calls.jsonl` of a song's API requests) (FR-001). A line added after a cut-off line is still glued to it and can't be read, and the request is still sent; MG-4776 closes this with the shared step. **MG-4774 never joins and is never released without MG-4776.** The proof budget moves with MG-4775, because its check changes too.
+- Two programs that send for one data folder at the same time could still give two requests the same call number; MG-4776 takes the number under a lock that also covers the open line, and its test refuses doubled numbers.
 - A chained log, where each line holds the hash of the line before, doesn't use the shared step unless its check refuses a cut-off end.
 - The song record and the run decision log have their own rule (MG-4757): they refuse a broken log instead of starting a fresh line.
 - Out of scope and only listed: a rollback of an old-style result folder without a lock (rest of H6), and ignored lock waits and the key file (H7).

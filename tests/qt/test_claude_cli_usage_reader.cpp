@@ -21,6 +21,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstring>
+#include <filesystem>
 #include <thread>
 #include <vector>
 #ifdef _WIN32
@@ -33,6 +34,8 @@
 #include "claude_cli_test_util.h"
 #include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/ai/cli_usage_reader.h"
+#include "midigenesis/core/platform.h"
+#include "midigenesis/core/record_append.h"
 #include "midigenesis/qt/cli_studio_route.h"
 
 using namespace mg;
@@ -983,6 +986,39 @@ private slots:
         QCOMPARE(log.size(), 1);
         QVERIFY(log[0].contains("mg.cli_usage_reading/1") && log[0].contains("\"delivered\""));
         QVERIFY(!log[0].contains("Resets 3pm"));  // the report text is not kept
+    }
+
+    // MG-4774: after a cut-off line the next reading is whole and on a line of its own; when the log is in use elsewhere, the
+    // reading counts as not recorded, so sends pause.
+    void usageLogAfterACutOffLine() {
+        Rig r;
+        r.open("usage_ok.txt");
+        const QString path = r.route->usageLogFile();
+        QVERIFY(QDir().mkpath(QFileInfo(path).absolutePath()));
+        {
+            QFile f(path);
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write("{\"schema\":\"mg.cli_us") > 0);
+        }
+        QVERIFY(r.route->readUsage(3).ok());
+        QStringList log = r.logLines();
+        QCOMPARE(log.size(), 2);
+        QCOMPARE(log[0], QString("{\"schema\":\"mg.cli_us"));
+        QVERIFY2(QJsonDocument::fromJson(log[1].toUtf8()).isObject(), qPrintable(log[1]));
+
+        std::atomic<int> state{0};
+        std::thread other([&] {
+            platform::NamedProcessLock lock(recordLockName(std::filesystem::path(path.toStdU16String())));
+            state = lock.acquire(false) ? 1 : 2;
+            while (state == 1) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        });
+        while (state == 0) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        const bool heldByOther = state == 1;
+        const auto got = r.route->readUsage(3);
+        state = 3;
+        other.join();
+        QVERIFY(heldByOther && !got.ok());
+        QCOMPARE(QString::fromStdString(got.error().code), QString("cli.usage.log_unwritable"));
+        QCOMPARE(r.logLines().size(), 2);
     }
 
     // MG-3911: the usage reading asks the login whose config folder this process names, and no other CLAUDE_ variable passes.

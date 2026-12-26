@@ -221,7 +221,7 @@ public:
     // The same question for later and for any thread, about the song that is shown now, also after another one is opened.
     std::function<PrivateMarks()> privateMarksSource() const;
     // MG-4341: the recorded sends of this song (ws::earlierSends); none for a song file without a folder, which keeps no such record.
-    Result<std::vector<ws::EarlierSend>> earlierSends() const;
+    Result<ws::EarlierSends> earlierSends() const;
     // The person sets one mark, removes marks, or settles marks that can't be read or lost their place. `present`: the marks
     // that hold afterwards. Pending edits are stored first. Errors: those of WorkspaceService::changePrivateMarks.
     bool changePrivateMarks(ws::PrivateMarksChange change, QString* error = nullptr);

@@ -533,8 +533,8 @@ std::function<PrivateMarks()> StudioDocument::privateMarksSource() const {
     };
 }
 
-Result<std::vector<ws::EarlierSend>> StudioDocument::earlierSends() const {
-    if (!ws_) return std::vector<ws::EarlierSend>{};
+Result<ws::EarlierSends> StudioDocument::earlierSends() const {
+    if (!ws_) return ws::EarlierSends{};
     return ws::earlierSends(ws_->service->store(), ws_->dir.toStdString());
 }
 

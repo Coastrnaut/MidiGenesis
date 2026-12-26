@@ -43,19 +43,24 @@
 ## Phase 6: Findings of the outside reader
 
 - [ ] T018 [US3] Count a last line without a line end: `readRecordLines` in `include/midigenesis/core/record_append.h` and `src/core/record_append.cpp`, used in `src/workspace/revision_store.cpp`; test in `tests/workspace/experiment/revision_store_check.cpp` cuts a stored correction at every byte (B1, FR-003, FR-011)
-- [ ] T019 [US2] Put the two usage logs back to their own append in `src/qt/cli_studio_route.cpp` (B2, FR-007)
+- [ ] T019 [US2] Keep the log of usage starts on its own append (the usage log: T023) in `src/qt/cli_studio_route.cpp` (B2, FR-007)
 - [ ] T020 [US1] Tell the person when a call record is lost: `callRecordLost` in `include/midigenesis/qt/cli_studio_route.h`, sentence in `src/gui/cli_verb_transport.cpp`; test `aLostCallRecordIsTold` in `tests/gui/test_claude_cli_other_model.cpp` (B3, FR-013)
 - [ ] T021 [US2] A half-line test for each writer: `tests/gui/test_claude_cli_other_model.cpp`, `tests/qt/test_claude_cli_studio_route.cpp`, `tests/gui/test_verb_reply_kept.cpp`; a confirmation with a held lock in `tests/core_standalone/shared_log_check.cpp`; plants P5 (whole last line not counted) and P6 (call and refusal records with the old append)
 
-## Phase 7: Polish
+## Phase 7: Findings of the second reader (research)
+
+- [ ] T023 [US2] The usage log through the shared step, at most 2 s, and without a wait for the line about a failed write, in `src/qt/cli_studio_route.cpp`; test `usageLogAfterACutOffLine` in `tests/qt/test_claude_cli_usage_reader.cpp` (FR-007)
+- [ ] T024 [US2] The readers of the Claude Code call record go on after a damaged line and name it: `src/workspace/private_present.cpp`, `src/cli/studio/studio_proof_d.cpp`; tests in `tests/gui/test_private_marks_panel.cpp` and `tests/cli/proof_d_record.cmake` (FR-014, SC-002)
+
+## Phase 8: Polish
 
 - [ ] T015 Mode `bench` in `tests/core_standalone/shared_log_check.cpp`; measure before and after; note the numbers in `specs/4774-mg-4774-shared-log-append/research.md` (SC-004)
-- [ ] T016 Plants P1 to P4 in `C:/GIT/MidiGenesis-tmp/w-4774/plants/`; each turns its tests red; logs kept there
+- [ ] T016 Plants P1 to P7 of plan.md in `C:/GIT/MidiGenesis-tmp/w-4774/plants/`; each turns its tests red; logs kept there
 - [ ] T017 Run the tests of `specs/4774-mg-4774-shared-log-append/quickstart.md` and the Claude Code route and transport tests; name the product caller of each new function
 
 ## Dependencies
 
-T001 and T002 first. US1 (T003 to T007), US2 (T008 to T011) and US3 (T012 to T014) need T002 only. T018 to T021 after them. T015 to T017 last. One new test file, so no task runs in parallel.
+T001 and T002 first. US1 (T003 to T007), US2 (T008 to T011) and US3 (T012 to T014) need T002 only. T018 to T021 after them, then T023 and T024. T015 to T017 last. The branch joins only together with MG-4776. One new test file, so no task runs in parallel.
 
 ## Implementation Strategy
 

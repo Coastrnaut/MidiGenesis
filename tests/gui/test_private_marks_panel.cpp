@@ -247,7 +247,20 @@ void TestPrivateMarksPanel::sent_before() {
     calls.write("{\"schema\":\"mg.stud");  // a record that can't be read is never passed off as "nothing was sent"
     calls.close();
     PrivateMarksDialog again(&doc, 0, 0, 0);
-    QVERIFY(again.noticeLabel()->text().contains(QStringLiteral("can't be read")));
+    const QString damaged = again.noticeLabel()->text();
+    QVERIFY2(damaged.contains(QStringLiteral("1 line of the record of earlier sends can't be read, so a send may be missing here.")), qPrintable(damaged));
+    QVERIFY2(damaged.contains(QStringLiteral("2026-11-07T10:00:00Z to Claude Code model-e")), qPrintable(damaged));  // MG-4774: the others stay
+
+    // A line that was added after the cut-off one is shown too; the damaged one alone never reads as "nothing was sent".
+    QVERIFY(calls.open(QIODevice::WriteOnly | QIODevice::Append));
+    calls.write("\n{\"schema\":\"mg.studio_cli_call/1\",\"model\":\"model-f\",\"started_at\":\"2026-11-08T10:00:00Z\",\"mock\":false}\n");
+    calls.close();
+    PrivateMarksDialog later(&doc, 0, 0, 0);
+    QVERIFY(later.noticeLabel()->text().contains(QStringLiteral("2026-11-08T10:00:00Z to Claude Code model-f")));
+    QVERIFY(later.noticeLabel()->text().contains(QStringLiteral("1 line of the record")));
+    const QString only = QString::fromStdString(ws::privateMarkNotice(ws::EarlierSends{{}, 2}));
+    QVERIFY2(only.contains(QStringLiteral("2 lines of the record of earlier sends can't be read, so sends may be missing here.")) &&
+                 !only.contains(QStringLiteral("No earlier send")), qPrintable(only));
 }
 
 MG_QTEST_MAIN(test_private_marks_panel, TestPrivateMarksPanel)
