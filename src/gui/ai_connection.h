@@ -128,6 +128,8 @@ public:
     // The same chain without touching the policy or asking anything (for labels); null provider when not configured.
     Route peek(qt::ProviderEntryPoint entry);
     AiSongFlow::Connection songConnection();
+    // MG-4443: `chain` for one user of it: its requests take turns with those of every other user.
+    std::shared_ptr<mg::ai::ModelProvider> oneAtATime(std::shared_ptr<mg::ai::ModelProvider> chain) const;
     // MG-3538: the answer limit and the cost estimate of a plan with this many layers, for the person to read before anything
     // is sent. Reads the settings only.
     QString planLimitsText(int layers) const;

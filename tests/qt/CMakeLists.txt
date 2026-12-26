@@ -2017,6 +2017,27 @@ if(MIDIGENESIS_BUILD_QT)
     if(TEST test_mg4287_every_send_booked)  # the glob's whole-program test opens every window of the file in one run
         set_tests_properties(test_mg4287_every_send_booked PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
     endif()
+    # MG-4735: every paid page of a window follows the same limits and draws on one count per window and way
+    # (tests/gui/test_mg4735_one_count.cpp, offscreen, invented keys, MOCK adapter and a stand-in on 127.0.0.1).
+    foreach(_oc "resume_request_limit;resumeRequestLimit" "resume_page_request_limit;resumePageRequestLimit" "resume_page_token_limit;resumePageTokenLimit"
+                "resume_cost_limit;resumeCostLimit" "resume_in_new_window;resumeInNewWindow" "ordinary_run;ordinaryRun" "run_then_plan;runThenPlan"
+                "smaller_limit_holds;smallerLimitHolds" "local_model_own_count;localModelOwnCount" "count_goes_on;countGoesOn"
+                "compose_follows_page;composeFollowsPage" "same_time_requests;sameTimeRequests" "same_time_cost;sameTimeCost" "no_limit_both_send;noLimitBothSend"
+                "other_pages_refused;otherPagesRefused" "other_pages_same_time;otherPagesSameTime" "batch_counts;batchCounts" "lost_limit_refuses;lostLimitRefuses"
+                "failure_not_repeated;failureNotRepeated" "offline_roles_told;offlineRolesTold"
+                "offline_roles_after_restart;offlineRolesAfterRestart" "offline_roles_after_cancel;offlineRolesAfterCancel"
+                "offline_roles_after_kill;offlineRolesAfterKill"
+                "models_panel_limit_told;modelsPanelLimitTold" "parameters_page_unreadable;parametersPageUnreadable"
+                "going_run_keeps_limits;goingRunKeepsLimits" "batch_exact_room;batchExactRoom" "pages_say_what_counts;pagesSayWhatCounts")
+        list(GET _oc 0 _oc_name)
+        list(GET _oc 1 _oc_slot)
+        add_test(NAME backlog.mg_4735.${_oc_name} COMMAND mg_studio_tests test_mg4735_one_count ${_oc_slot})
+        set_tests_properties(backlog.mg_4735.${_oc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg4735_one_count)  # the glob's whole-program test opens every window of the file in one run
+        set_tests_properties(test_mg4735_one_count PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    endif()
     # Group 19 (studio window) journey: Check status booked, the studio killed, the song reopened (nothing sent or booked twice),
     # the Cost and tokens note, an oversized view refused (tests/gui/test_group19_studio_journey.cpp; gate tier).
     if(TEST test_group19_studio_journey)
@@ -2225,6 +2246,32 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _sc 1 _sc_slot)
         add_test(NAME ${_sc_name} COMMAND mg_studio_tests test_save_and_close_closes ${_sc_slot})
         set_tests_properties(${_sc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4749: Cancel run, Pause and Save & close stop the AI run that is sending; the saved session is checked before each
+    # request (tests/gui/test_run_controls_stop_sends.cpp, offscreen; scripted mock, no network).
+    target_link_libraries(test_run_controls_stop_sends PRIVATE Qt6::Sql)  # the test is another program that holds the song
+    foreach(_sc "cancel_in_request;cancelInTheFirstRequest" "cancel_between_roles;cancelBetweenTwoRoles" "cancel_in_tool_loop;cancelInAToolLoop"
+                "stored_status_alone;storedStatusAlone" "unreadable_session;unreadableSession" "pause_and_resume;pauseAndResume"
+                "save_and_close;saveAndClose" "paused_after_restart;pausedRunAfterARestart" "tab_built_before;tabBuiltBefore"
+                "run_without_session;runWithoutASession" "cancel_not_stored;cancelNotStored" "other_song;otherSong"
+                "no_plan_repair_after_cancel;noPlanRepairAfterCancel" "pause_while_another_request_runs;pauseWhileAnotherRequestRuns"
+                "resume_after_an_edit;resumeAfterAnEdit" "save_and_close_paid;saveAndCloseDuringAPaidRequest"
+                "no_answer_paid_twice;noAnswerIsPaidTwice" "opened_again;openedAgain" "late_answer_kept;lateAnswerIsKept"
+                "reject_in_another_song;rejectThePlanInAnotherSong" "resume_on_another_branch;resumeOnAnotherBranch"
+                "another_branch;anotherBranch" "song_asked_alone;songAskedAlone"
+                "every_paid_answer_has_a_place;everyPaidAnswerHasAPlace" "switched_off_work_has_a_place;switchedOffWorkHasAPlace"
+                "plan_stays_approved;planStaysApproved" "older_run_asks;olderRunAsksBeforeItPaysAgain"
+                "last_check_next_to_the_connection;lastCheckNextToTheConnection" "no_place_no_paid_request;noPlaceNoPaidRequest"
+                "lock_after_the_run_started;lockAfterTheRunStarted"
+                "last_check_after_the_turn;lastCheckAfterTheTurn"
+                "version_from_before_the_restart;versionFromBeforeTheRestart"
+                "plan_waits_on_another_branch;planWaitsOnAnotherBranch" "reject_the_plan_after_a_lock;rejectThePlanAfterALock"
+                "answer_not_recorded;answerNotRecorded")
+        list(GET _sc 0 _sc_name)
+        list(GET _sc 1 _sc_slot)
+        add_test(NAME backlog.mg4749.${_sc_name} COMMAND mg_studio_tests test_run_controls_stop_sends ${_sc_slot})
+        set_tests_properties(backlog.mg4749.${_sc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     if(TEST test_finding_audition)  # the glob's whole-program test drives the same transport

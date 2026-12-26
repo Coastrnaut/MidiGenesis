@@ -25,6 +25,8 @@ struct LockDelta {
     std::vector<std::string> exempt() const;
 };
 LockDelta lockDelta(const Composition& before, const Composition& after);
+std::set<std::string> lockNames(const Composition& song);  // MG-4749: the locks of one song, without the identity keys
+std::string lockNamesText(const std::set<std::string>& locks);  // for a person: "LEAD, section B, 2 notes"
 
 enum class LockStep {
     Edit,         // the locks stay as they are

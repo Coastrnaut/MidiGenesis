@@ -2,6 +2,7 @@
 #include "midigenesis/orchestration/durable_role_loops.h"
 
 #include <algorithm>
+#include <functional>
 #include <map>
 #include <mutex>
 #include <utility>
@@ -9,6 +10,7 @@
 #include "midigenesis/orchestration/role_tools.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/orchestration/song_tools.h"
+#include "midigenesis/orchestration/task_dag.h"
 
 namespace mg::orch {
 
@@ -17,9 +19,18 @@ namespace {
 ai::ToolLoopResult loopFailure(const std::string& code, const std::string& message) {
     ai::ToolLoopResult r;
     r.ok = false;
-    r.failure = ai::makeFailure(code == "toolloop.decision_needed" ? ai::FailureKind::PolicyRefused : ai::FailureKind::InvalidRequest, code, message);
+    const bool policy = code == "toolloop.decision_needed" || code == kNoPlaceCode;
+    r.failure = ai::makeFailure(policy ? ai::FailureKind::PolicyRefused : ai::FailureKind::InvalidRequest, code, message);
     return r;
 }
+
+constexpr const char* kAnswerSessionBrief = "AI answers of the Session tab";
+
+bool hasTaskOf(const SessionView& view, std::string_view role) {
+    return std::any_of(view.tasks.begin(), view.tasks.end(), [&](const auto& t) { return t.assignment.role == role || t.record.role == role; });
+}
+
+PlannedTask answersOf(const std::string& role) { return {std::string(kAnswerTaskPrefix) + role, TaskKind::Review, TaskRegion::wholeSong(), role, {}}; }
 
 }  // namespace
 
@@ -31,6 +42,60 @@ LoopTaskResolver sessionRoleTask(ws::SessionId session) {
             if (t.assignment.role == role || t.record.role == role) return t.record.id;
         return std::nullopt;
     };
+}
+
+std::vector<std::string> rolesWithoutRecord(ws::WorkspaceStore& store, const ws::SessionId& session, std::string_view runId,
+                                            const std::vector<std::string>& roles) {
+    const auto taskFor = sessionRoleTask(session);
+    std::vector<std::string> out;
+    for (const auto& role : roles) {
+        const auto task = taskFor(store, role);
+        const auto first = task ? ws::loopStatus(store, *task, roleLoopId(runId, role, 1, 1)) : Result<ws::LoopInfo>(Error{"none", ""});
+        if (!first.ok() || first.value().status == ws::LoopStatus::NotStarted) out.push_back(role);
+    }
+    return out;
+}
+
+Status ensureRoleTasks(ws::WorkspaceStore& store, const ws::SessionId& session, const std::vector<std::string>& roles) {
+    SessionService sessions(store);
+    auto view = sessions.load(session);
+    if (!view.ok()) return view.error();
+    for (const auto& role : roles)
+        if (!hasTaskOf(view.value(), role))
+            if (auto added = sessions.addTask(session, answersOf(role), 1, TaskActor::systemActor()); !added.ok()) return added.error();
+    return okStatus();
+}
+
+Result<ws::SessionId> answerSession(ws::WorkspaceStore& store, std::string_view branch, const std::vector<std::string>& roles) {
+    SessionService sessions(store);
+    auto all = sessions.list();
+    if (!all.ok()) return all.error();
+    std::string id(branch);  // the caller gives a name or an id
+    {
+        auto r = store.read();
+        if (!r.ok()) return r.error();
+        auto known = r.value()->branches();
+        if (!known.ok()) return known.error();
+        for (const auto& b : known.value())
+            if (b.name == branch) id = b.id.str();
+    }
+    for (auto rec = all.value().rbegin(); rec != all.value().rend(); ++rec) {  // the newest first
+        if (rec->status != ws::SessionStatus::Active || rec->branch.str() != id) continue;
+        auto view = sessions.load(rec->id);
+        if (!view.ok() || view.value().brief != kAnswerSessionBrief) continue;
+        if (auto s = ensureRoleTasks(store, rec->id, roles); !s.ok()) return s.error();
+        return rec->id;
+    }
+    TaskGraph graph;
+    for (const auto& role : roles)
+        if (auto s = graph.addTask(answersOf(role)); !s.ok()) return s.error();
+    DurableSessionConfig cfg;
+    cfg.mode = ws::SessionMode::Guided;
+    cfg.branch = std::string(branch);
+    cfg.brief = kAnswerSessionBrief;
+    auto made = sessions.create(cfg, graph, TaskActor::systemActor());
+    if (!made.ok()) return made.error();
+    return made.value().record.id;
 }
 
 bool validRoleLoopRunId(std::string_view runId) {
@@ -71,7 +136,11 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
             attempt = ++counters->byRole[std::string(role)];
         }
         const DurableRoleLoopConfig& c = *shared;
-        auto inMemory = [&] { return ai::runToolLoop(provider, req, tools, opts); };
+        auto inMemory = [&] {
+            if (ai::mayCharge(provider))  // MG-4749
+                return loopFailure(kNoPlaceCode, "the song has no place to keep this answer, so nothing was sent");
+            return ai::runToolLoop(provider, req, tools, opts);
+        };
         if (!c.openStore || !c.taskFor || !validRoleLoopRunId(c.runId)) return inMemory();
         auto opened = c.openStore();  // this loop's thread gets its own connection
         if (!opened.ok() || !opened.value()) return inMemory();
@@ -91,6 +160,7 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
             auto r = ws::runDurableToolLoop(store, *task, id, provider, req, tools, o);
             if (r.ok()) {
                 if (c.observe) c.observe(role, id, r.value());
+                if (c.onNotRecorded && r.value().result.failure.code == "toolloop.record") c.onNotRecorded(r.value().replyNotRecorded);
                 return r.value().result;
             }
             if (r.error().code != "ws.toolloop.changed") return loopFailure(r.error().code, r.error().message);
@@ -103,6 +173,47 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
         }
         return loopFailure("ws.toolloop.changed", "the role's request changed too often in this run; nothing was sent");
     };
+}
+
+ai::StructuredResponse sendRecorded(const ToolLoopRunner& runner, std::string_view role, ai::ModelProvider& provider,
+                                    const ai::StructuredRequest& req, std::function<bool()> mayGoOn) {
+    // Keeps the whole answer of a request that is sent. No tool is offered, so a model without tool use will do.
+    class KeepsAnswer final : public ai::ModelProvider {
+    public:
+        explicit KeepsAnswer(ai::ModelProvider& p) : p_(p) {}
+        std::string name() const override { return p_.name(); }
+        bool isMock() const override { return p_.isMock(); }
+        ai::ProviderCapabilities capabilities() const override {
+            auto c = p_.capabilities();
+            c.toolUse = true;
+            return c;
+        }
+        std::optional<ai::ProviderFailure> refusalBeforeSend(const ai::StructuredRequest& r) const override { return p_.refusalBeforeSend(r); }
+        void cancel() override { p_.cancel(); }
+        void resetCancel() override { p_.resetCancel(); }
+        ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+            answer = p_.send(r);
+            return *answer;
+        }
+        std::optional<ai::StructuredResponse> answer;
+
+    private:
+        ai::ModelProvider& p_;
+    } once(provider);
+    ai::ToolLoopOptions opts;
+    opts.maxIterations = 2;  // one request, and one more only when the person decides to repeat a lost one
+    opts.mayTakeTurn = std::move(mayGoOn);
+    const ai::ToolLoopResult r = runner(role, once, req, {}, opts);
+    if (once.answer) return *once.answer;
+    ai::StructuredResponse out;  // answered in an earlier part of this run, or refused before sending
+    out.ok = r.ok;
+    out.providerName = provider.name();
+    out.text = r.text;
+    out.stopReason = r.stopReason;
+    out.stopReasonRaw = r.stopReasonRaw;
+    out.usage = r.usage;
+    out.failure = r.failure;
+    return out;
 }
 
 Result<std::vector<ws::LoopInfo>> openRunLoops(ws::WorkspaceStore& store, std::string_view runId) {

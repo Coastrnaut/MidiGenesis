@@ -201,6 +201,7 @@ private:
     std::unique_ptr<orch::SongSessionPlanner> planner_;
     std::shared_ptr<ai::ModelProvider> inFlight_;
     std::optional<orch::PlanAsk> ask_;
+    bool cancelled_ = false;  // MG-4749: the person cancelled the plan request; no repair is asked for
     std::optional<orch::LlmPlanOutcome> proposal_;
     QString attempt_;
     std::optional<std::vector<std::string>> chosenRoles_;  // MG-1589: unset = the default choice

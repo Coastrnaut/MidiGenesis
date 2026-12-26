@@ -78,6 +78,8 @@ public:
     bool cancelled() const;
     // Extra cancellation source (e.g. the coordinator's cancel), checked before every turn.
     void setCancelCheck(std::function<bool()> f) { cancelCheck_ = std::move(f); }
+    // MG-4749: asked before each turn that is sent, before it is recorded (it may wait); false ends the loop unsent.
+    void setMayTakeTurn(std::function<bool()> f) { mayTakeTurn_ = std::move(f); }
 
     struct Staged {
         ChangeRequest request;
@@ -105,6 +107,7 @@ private:
     int replayedTurns_ = 0;
     int toolCalls_ = 0;
     std::function<bool()> cancelCheck_;
+    std::function<bool()> mayTakeTurn_;
 };
 
 // The instruction appended to a role's system prompt: names every offered tool (provider names) and the steps for the

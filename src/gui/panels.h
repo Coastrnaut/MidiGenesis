@@ -312,7 +312,7 @@ private:
     std::shared_ptr<mg::ai::AccountPool> pool_ = std::make_shared<mg::ai::AccountPool>();
     std::shared_ptr<qt::ProviderFactory> factory_ = std::make_shared<qt::ProviderFactory>();  // MG-482
     SongRecord songRecord_;
-    std::shared_ptr<mg::ai::BudgetSession> testSpend_ = std::make_shared<mg::ai::BudgetSession>();  // MG-4287: all connection tests
+    std::shared_ptr<mg::ai::SpendCount> testSpend_ = std::make_shared<mg::ai::SpendCount>();  // MG-4287: all connection tests, without a window
     mg::ai::KeySource keySource_ = mg::ai::KeySource::None;
     enum class ClaudeKeyChoice { CredentialManager, KeyFile, Unusable };
     // MG-4281: shared with the key sources, which read it on the requests' threads.
