@@ -2814,7 +2814,8 @@ near match, the one you probably meant. Every failure prints `error: <message>` 
 leaves a backup copy (`FILE.mgproj.bak`). A command stops with exit 2 and writes nothing when an output is a file it reads,
 or when two of its outputs are one file, also under another spelling or through a link (MG-4755). `mgl compile --base FILE
 --project FILE` and `mgl patch` and `mgl fill` over their own project are allowed: they edit in place, and a note names the
-backup. `generate`, `mgl compile`, `mgl import`, `mgl patch` and `mgl fill` write their files together or not at all. `export --dir`, `midi-export` for a project and `midigenesis_ws export` are
+backup. `generate`, `preview`, `recipes compose`, `chart-import`, `midi-export` of a chart, `mgl compile`, `mgl import`, `mgl patch`
+and `mgl fill` write their files together or not at all: if one cannot be written, the older ones stay (MG-4846). `export --dir`, `midi-export` for a project and `midigenesis_ws export` are
 different: they refuse an existing target.
 
 A song can also be a MusicXML score (`.musicxml` or `.xml`): `validate`, `analyze`, `render`, `export`, `midi-export`,

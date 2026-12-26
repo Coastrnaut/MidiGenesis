@@ -729,14 +729,6 @@ std::string fitReportText(const FitSetup& f, const std::vector<ChordEvent>& plan
     return gen::fitReportJson(f.key, f.keySource, plan, f.planSource, tm, tracks, moves, f.parent).dump(1) + "\n";
 }
 
-int writeFitReport(const Args& a, const FitSetup& f, const std::vector<ChordEvent>& plan, const TimeMap& tm,
-                   const std::vector<gen::FitTrack>& tracks, const std::vector<gen::FitMove>& moves) {
-    if (!a.has("fit-report")) return 0;
-    const std::string text = fitReportText(f, plan, tm, tracks, moves);
-    auto st = midi::writeFileAtomic(a.get("fit-report"), std::vector<std::uint8_t>(text.begin(), text.end()));
-    if (!st) return fail(3, st.error().message);
-    return 0;
-}
 
 // MG-3329: `generate --prompt TEXT --read-back [--json]`: the brief's six fields with their sources, before any notes
 // exist; the --tempo, --key, --meter and --bars flags are the edits. Writes no file and builds no provider.
@@ -2854,9 +2846,9 @@ int cmdChartImport(const Args& a) {
             std::cerr << "warning: chart.import.lane_by_order: " << d["count"].asInt()
                       << " part(s) took a lane by order (no lane name, no fitting program)\n";
     if (!result.leftOutTracks.empty()) std::cerr << "warning: chart.import.tracks_left_out: " << result.leftOutTracks << "\n";  // MG-4264
-    if (auto st = writeTextAtomic(a.get("out"), result.chart, false); !st) return fail(6, st.error().message);
-    if (a.has("report"))
-        if (auto st = writeTextAtomic(a.get("report"), report, false); !st) return fail(6, st.error().message);
+    std::vector<FileToWrite> files{{a.get("out"), result.chart}};  // MG-4846: written together or not at all
+    if (a.has("report")) files.push_back({a.get("report"), report});
+    if (const auto st = writeFilesTogether(files); !st) return fail(6, withFileNames(st.error().message, files));
     return 0;
 }
 
@@ -2983,9 +2975,10 @@ int cmdChartMidiExport(const Args& a) {
         if (!side) return fail(5, "[" + side.error().code + "] " + side.error().message);
         sidecar = side.value().dump() + "\n";
     }
-    if (auto st = midi::writeFileAtomic(a.get("out"), result.value().smf); !st) return fail(6, st.error().message);
-    if (!sidecar.empty())
-        if (auto st = writeTextAtomic(a.get("occurrences"), sidecar, false); !st) return fail(6, st.error().message);
+    const auto& smf = result.value().smf;
+    std::vector<FileToWrite> files{{a.get("out"), std::string(smf.begin(), smf.end())}};  // MG-4846: written together or not at all
+    if (!sidecar.empty()) files.push_back({a.get("occurrences"), sidecar});
+    if (const auto st = writeFilesTogether(files); !st) return fail(6, withFileNames(st.error().message, files));
     std::cout << "midi-export: warnings=" << warnings << " unplayed_controls=" << unplayed.size();  // MG-3742
     if (!unplayed.empty()) {
         std::string per;
@@ -3619,15 +3612,17 @@ int cmdPreview(const Args& a) {
     record.entries = params;
     for (const char* name : {"seed", "start-bar", "bars"})
         for (const auto& o : options) if (o.name == name) record.entries.push_back(o);
-    if (a.has("manifest")) {
-        const std::string text = record.toJson().dump(1) + "\n";
-        auto st = midi::writeFileAtomic(a.get("manifest"), std::vector<std::uint8_t>(text.begin(), text.end()));
-        if (!st) return fail(3, st.error().message);
-    }
+    std::vector<FileToWrite> files;  // MG-4846: written together or not at all
+    midi::SmfExportReport midiReport;
+    if (a.has("manifest")) files.push_back({a.get("manifest"), record.toJson().dump(1) + "\n"});
     if (a.has("out")) {
-        midi::SmfExportReport midiReport;
-        auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(gen::previewComposition(p.value(), base), midi::SmfExportVersion::V3, &midiReport)));
-        if (!st) return fail(3, st.error().message);
+        const auto smf = midi::writeSmf(midi::compositionToSmf(gen::previewComposition(p.value(), base), midi::SmfExportVersion::V3, &midiReport));
+        files.push_back({a.get("out"), std::string(smf.begin(), smf.end())});
+    }
+    if (fit.value().on && a.has("fit-report"))
+        files.push_back({a.get("fit-report"), fitReportText(fit.value(), fx.chords, fx.timeMap, fitTracks, fitMoves)});
+    if (const auto st = writeFilesTogether(files); !st) return fail(3, withFileNames(st.error().message, files));
+    if (a.has("out")) {
         std::cout << "wrote " << a.get("out") << "\n";
         exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);  // MG-4193
     }
@@ -3636,7 +3631,6 @@ int cmdPreview(const Args& a) {
         std::cout << e.kind << " " << e.name << " requested=" << e.requestedText << " effective=" << cli::numberText(e.effective) << " action=" << e.action << "\n";
     if (fit.value().on) {  // MG-3646
         for (const auto& t : fitTracks) printFit(t, fit.value(), fx.chords);
-        if (int rc = writeFitReport(a, fit.value(), fx.chords, fx.timeMap, fitTracks, fitMoves)) return rc;
     }
     return 0;
 }

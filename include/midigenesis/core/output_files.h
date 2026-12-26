@@ -45,4 +45,7 @@ using ReplaceFault = std::function<platform::SaveStep(const std::string& path, b
 // io.flush, io.rename; io.folder_flush: every file is in place, but the disk did not confirm it.
 Status writeFilesTogether(const std::vector<FileToWrite>& files, const ReplaceFault& fault = {});
 
+// The message of a failed writeFilesTogether for a person who gave the names: "no file was changed" is followed by them.
+std::string withFileNames(const std::string& message, const std::vector<FileToWrite>& files);
+
 }  // namespace mg
