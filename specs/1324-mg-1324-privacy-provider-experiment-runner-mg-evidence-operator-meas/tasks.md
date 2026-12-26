@@ -87,9 +87,9 @@ test-5c415df0ad.log and test-2cf87f1b84-1324-only.log. The other tasks are texts
 From trying the known limits on 23 December 2026: a name with accents was called "checked" and never found. Written, not compiled;
 a box is ticked only after the build and the named test have passed. The test and a manifest are new, so configure first.
 
-- [ ] T029 Take the arguments as UTF-8 on Windows, so that a name or path with accents reaches every command unchanged (tools/evidence/CMakeLists.txt, manifest tools/repo_check/utf8_arguments.manifest); `evidence.record_scan_accented` per FR-005 (contradicts)
-- [ ] T030 Refuse an account or computer name that cannot be read as text with `evidence.record_scan.name`, exit 7 (tools/evidence/record_scan.cpp `nameState`); `evidence.record_scan_accented` per FR-005, FR-007 (missing)
-- [ ] T031 Run all `evidence.` tests with the built program, because the manifest applies to every command of mg_evidence per plan: Structure Decision (partial)
+- [X] T029 (2026-12-25: tools/evidence/CMakeLists.txt:244-247 links cmake/utf8_arguments.manifest; evidence.record_scan_accented Passed in windows-ci run 51726190600 on main 462811aa3e, whose code is gate 4c's) Take the arguments as UTF-8 on Windows, so that a name or path with accents reaches every command unchanged (tools/evidence/CMakeLists.txt, manifest tools/repo_check/utf8_arguments.manifest); `evidence.record_scan_accented` per FR-005 (contradicts)
+- [X] T030 (2026-12-25: tools/evidence/record_scan.cpp:454-463; the refusal is asserted in tests/evidence/record_scan/not_clean.cmake:509-524, evidence.record_scan_accented, same run) Refuse an account or computer name that cannot be read as text with `evidence.record_scan.name`, exit 7 (tools/evidence/record_scan.cpp `nameState`); `evidence.record_scan_accented` per FR-005, FR-007 (missing)
+- [X] T031 (2026-12-25: every evidence test of windows-ci run 51726190600 Passed, none failed or was skipped) Run all `evidence.` tests with the built program, because the manifest applies to every command of mg_evidence per plan: Structure Decision (partial)
 - [ ] T032 Show that the planted faults ansi-arguments (the code before T029 and T030; configure after applying it) and unreadable-name turn `evidence.record_scan_accented` red, on a scratch copy only per SC-006 (missing)
 
 ## Phase 10: Convergence
@@ -101,4 +101,4 @@ a box is ticked only after the build and the named test have passed. The test an
 
 ## Gate 4c review (2026-12-25)
 
-- T029-T036 stay open: UTF-8 arguments and unreadable-name refusal unbuilt, six evidence.record_scan tests outside the gate, SC-005 timing not measured; the checklist outcome item stays open with them.
+- T032-T036 stay open (T029-T031 are built, contrary to the first reading, and closed later the same day from the CI full run): six evidence.record_scan tests outside the gate, SC-005 timing not measured; the checklist outcome item stays open with them.

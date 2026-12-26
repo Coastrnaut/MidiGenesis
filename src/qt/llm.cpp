@@ -341,6 +341,16 @@ bool refuseLiveCall(GuardedHttpResult& out) {
     out.decision.reason = QString::fromStdString(refusal->message);
     return true;
 }
+
+// With the live-call switch on, the one remote request that may start: one with a planted resolver (tests), over HTTPS,
+// whose proxy is itself a planted loopback stand-in. Such a proxy never forwards, so nothing leaves this computer.
+bool goesToPlantedProxy(const QNetworkProxy& proxy) {
+    return proxy.type() == QNetworkProxy::HttpProxy && mg::ai::isPlantedHttpTarget(proxy.hostName().toStdString(), proxy.port());
+}
+bool mayUsePlantedProxy(const PolicyDecision& decision) {
+    return !requestGoesDirect(decision) && decision.url.scheme().compare(QStringLiteral("https"), Qt::CaseInsensitive) == 0 &&
+           goesToPlantedProxy(QNetworkProxy::applicationProxy());
+}
 }  // namespace
 
 GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic<bool>& cancel) {
@@ -384,7 +394,8 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
                 return out;
             }
     }
-    if (plantedResolver && refuseLiveCall(out)) return out;
+    const bool plantedProxyOnly = plantedResolver && mg::ai::noLiveCalls() && mayUsePlantedProxy(out.decision);
+    if (plantedResolver && !plantedProxyOnly && refuseLiveCall(out)) return out;
     detail::countNetworkObject();  // MG-292: only after the policy and the resolved-address checks
     // MAC-TEST-038: a plain-http GET (local model listing and detection) uses one connection attempt, never resent.
     if (r.method == "GET" && !r.onChunk && out.decision.url.scheme().compare(QStringLiteral("http"), Qt::CaseInsensitive) == 0) {
@@ -397,6 +408,11 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     // MG-1196, MG-4072: a request to this computer or to an approved LAN server goes to the admitted endpoint itself, never
     // through a system or application proxy (as plainHttpGet); approved remote hosts keep the proxy settings of this computer.
     if (requestGoesDirect(out.decision)) nam.setProxy(QNetworkProxy::NoProxy);
+    // The request was let through only for its planted proxy: judged again on the proxy this manager will really use, so a
+    // request that skips the proxy is refused here, before anything is sent.
+    if (plantedProxyOnly && !goesToPlantedProxy(nam.proxy().type() == QNetworkProxy::DefaultProxy ? QNetworkProxy::applicationProxy() : nam.proxy()) &&
+        refuseLiveCall(out))
+        return out;
     QNetworkRequest nreq(out.decision.url);
     for (const auto& [name, value] : r.headers) nreq.setRawHeader(name, value);
     nreq.setTransferTimeout(r.timeoutMs);

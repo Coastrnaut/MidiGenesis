@@ -32,7 +32,7 @@
 
 ## Phase 4: Polish
 
-- [ ] T009 Run the CTest regex above through the build and test tokens; all pass (SC-003: existing B1-B8 and units unchanged)
+- [X] T009 Run the CTest regex above through the build and test tokens; all pass (SC-003: existing B1-B8 and units unchanged) (2026-12-25: every test of the regex but one Passed in gate 4c, run 20261225T034316Z; the one outside the gate tier, cli.r6_studio_catalog_sufficiency, Passed in windows-ci run 51726190600 on main 462811aa3e, whose code is gate 4c's)
 
 ## Dependencies
 
@@ -44,4 +44,4 @@ About 1.5 hours, no split, no GUI part. MVP = T002-T007.
 
 ## Gate 4c review (2026-12-25)
 
-- T009 stays open: every test of the regex passed in gate 4c except cli.r6_studio_catalog_sufficiency, which is outside the gate tier and was not run.
+- T009: every test of the regex passed in gate 4c except cli.r6_studio_catalog_sufficiency, which is outside the gate tier; the CI full run has it (see T009).
