@@ -12,6 +12,8 @@
 #include <QtTest>
 #include <atomic>
 #include <chrono>
+#include <filesystem>
+#include <system_error>
 #include <thread>
 
 #include "../tools/real_validation.h"
@@ -97,6 +99,7 @@ private slots:
     void maxTurnsOnlyWhenTheHelpListsIt();
     void updatedProgramStartsNothing();
     void updatedProgramStartsNoToolLoop();
+    void missingProgramStartsNothing();
     void usageStopAndLedger();
     void resumeWithoutResending();
     void loopsNeedTheirLinesOnDisk();
@@ -303,9 +306,18 @@ void TestRealValidationCli::maxTurnsOnlyWhenTheHelpListsIt() {
     }
 }
 
-// MG-4116: the recorded help counts for one program file. Claude Code updates itself after the run's first request (its file is
-// renamed away and another one put in its place, as an updater does while the old one may still run): nothing starts from the
-// new file, and the run stops with the refusal.
+// The update of the two tests below: the new program file takes the old one's name in one rename, so there is never a moment
+// without a file at that path (two renames left one, and a loop that started then was refused by the live-call guard as
+// provider.live_refused instead of cli.flags_missing: gate 7, 9afc6dc16a). While the old file still runs, Windows refuses to
+// replace it; the caller tries again 2 ms later, and a cell that starts meanwhile starts from the old file, as before.
+static bool replaceInOneStep(const QString& from, const QString& to) {
+    std::error_code ec;
+    std::filesystem::rename(std::filesystem::path(from.toStdWString()), std::filesystem::path(to.toStdWString()), ec);
+    return !ec;
+}
+
+// MG-4116: the recorded help counts for one program file. Claude Code updates itself after the run's first request (another
+// file takes its name, replaceInOneStep): nothing starts from the new file, and the run stops with the refusal.
 void TestRealValidationCli::updatedProgramStartsNothing() {
     const QString copy = path("claude-copy.exe"), newer = path("claude-newer.exe"), out = path("updated");
     for (const QString& p : {copy, newer}) {
@@ -321,7 +333,7 @@ void TestRealValidationCli::updatedProgramStartsNothing() {
     std::thread updater([&] {
         while (!done && !updated) {
             if (readAll(QDir(out).filePath("cli-cells.jsonl")).contains('\n'))
-                updated = QFile::rename(copy, copy + ".old") && QFile::rename(newer, copy);
+                updated = replaceInOneStep(newer, copy);
             std::this_thread::sleep_for(std::chrono::milliseconds(2));
         }
     });
@@ -348,6 +360,44 @@ void TestRealValidationCli::updatedProgramStartsNothing() {
     QCOMPARE(readJson(QDir(out).filePath("result.json"))["stop_reason"].asString(), std::string("cli.flags_missing"));
 }
 
+// The gap itself (lead 12-26): the program file is gone after the run's first request (an update that renames it away and
+// has not yet put the new one in place). Nothing starts after that, and the reason the person reads says the program was not
+// found. Known red (lead, an id for the product follows): under MG_NO_LIVE_CALLS=1 (every test) the live-call guard answers
+// first ("provider.live_refused ... MG_NO_LIVE_CALLS=1 is set"), and without it the text is "could not be read".
+void TestRealValidationCli::missingProgramStartsNothing() {
+    const QString copy = path("gone-copy.exe"), out = path("gone");
+    QVERIFY(QFile::copy(QStringLiteral(MG_FAKE_CLAUDE), copy));
+    (void)QFile(copy).setPermissions(QFile(copy).permissions() | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+    const QStringList help = helpFile(path("help-gone.txt"));
+    QCOMPARE(help.size(), qsizetype(2));
+    std::atomic<bool> done{false}, gone{false};
+    std::thread updater([&] {
+        while (!done && !gone) {
+            if (readAll(QDir(out).filePath("cli-cells.jsonl")).contains('\n')) gone = QFile::rename(copy, copy + ".old");
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+    });
+    const int code = run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--variant", "plan_only", "--windows",
+                                                 "first-window-per-track", "--repairs", "0", "--critique", "0", "--out", out, "--work", path("gone-work"),
+                                                 "--cli-program", copy, "--cli-program-args", QStringLiteral(MG_FAKE_CLAUDE_PROGRAM), "--cli-version",
+                                                 "0.0.0-fake (test)"} + help);
+    done = true;
+    updater.join();
+    QVERIFY(gone);
+    QVERIFY(code != 0);
+    const auto cells = readLines(QDir(out).filePath("cli-cells.jsonl"));
+    QVERIFY(cells.size() >= 2);
+    std::size_t refusedAt = 0;
+    while (refusedAt < cells.size() && cells[refusedAt]["started"].asBool(true)) ++refusedAt;
+    QVERIFY2(refusedAt >= 1 && refusedAt < cells.size(), cells.back().dump().c_str());
+    for (std::size_t i = refusedAt; i < cells.size(); ++i) QVERIFY2(!cells[i]["started"].asBool(true), cells[i].dump().c_str());
+    QString said;
+    for (QDirIterator it(out, QDir::Files, QDirIterator::Subdirectories); it.hasNext();) said += QString::fromUtf8(readAll(it.next()));
+    const bool namesNotFound = said.contains("not found", Qt::CaseInsensitive) || said.contains("was not found", Qt::CaseInsensitive);
+    QEXPECT_FAIL("", "known red: the gap is reported as provider.live_refused (guard on) or 'could not be read'; product id follows", Continue);
+    QVERIFY2(namesNotFound, "the reason does not say that the program was not found");
+}
+
 // MG-4116 (T035): the same for tool loops. The tool-loop stand-in is the run's own --cli-program here, as Claude Code is in a
 // real run, and it is updated once the first loop's record is on disk: that loop ran, every loop after the update is refused.
 void TestRealValidationCli::updatedProgramStartsNoToolLoop() {
@@ -365,7 +415,7 @@ void TestRealValidationCli::updatedProgramStartsNoToolLoop() {
     std::thread updater([&] {
         while (!done && !updated) {
             if (readAll(QDir(out).filePath("cli-cells.jsonl")).contains('\n'))
-                updated = QFile::rename(copy, copy + ".old") && QFile::rename(newer, copy);
+                updated = replaceInOneStep(newer, copy);
             std::this_thread::sleep_for(std::chrono::milliseconds(2));
         }
     });

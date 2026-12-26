@@ -26,7 +26,7 @@ present, so nobody reads an estimate as a ceiling.
 Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
 
 - Q: How many provider calls can a role run make at most? → A: max turns + 1: studio role runs set the tool loop's final
-  turn without tools (include/midigenesis/ai/toolloop.h:72-76, iteration maxIterations + 1), so the worst case counts
+  turn without tools (one more call after the last tool turn; plan.md names the place), so the worst case counts
   `calls = max_turns + 1`; dropping that extra call would understate the bound.
 - Q: Does the final no-tool turn's input estimate differ from the first call's? → A: It carries no tool definitions, so
   its estimate is no larger than the first call's; the worst case uses the first call's estimate for every call, which
@@ -41,6 +41,15 @@ Independent reader's repair (reader acc0, 2026-12-23), recorded as the answer of
 - Q: What acceptance scenario does User Story 2 test? → A: Given a dry run with no session and no prices, When it is
   made in JSON and in text, Then both carry the upper-bound sentence above.
 
+### Session 2026-12-25
+
+Checklist repair (requirements review of 2026-12-25, gate 6), wording only; reversible lead decisions, no one asked.
+
+- Q: How is the "max turns + 1" rule said without the code place? → A: In plain words (one more call without tools after
+  the last tool turn); the header file and its lines stay in plan.md. No requirement changes.
+- Q: Where does the 256 of User Story 1's Independent Test come from? → A: It is the role run's maximum output per call,
+  the studio's default when no other maximum is set (as built at c4f3744e99).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Worst case of the whole role run (Priority: P1)
@@ -52,7 +61,7 @@ limits cover that worst case.
 
 **Why this priority**: AC-1 ("worst case uses role limits").
 
-**Independent Test**: With `--max-turns 3` and planted prices, the worst case reports 4 calls, 4 x 256 output tokens,
+**Independent Test**: With `--max-turns 3` and planted prices, the worst case reports 4 calls, 4 x 256 output tokens (256 is the role run's maximum output per call, the studio's default),
 4 x the per-call input estimate, and the matching cost; with `--max-turns 5` the numbers scale to 6 calls.
 
 **Acceptance Scenarios**:

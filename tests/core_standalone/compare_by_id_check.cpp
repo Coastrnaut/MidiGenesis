@@ -126,10 +126,17 @@ int run() {
     CHECK(byName->fromHash == h3 && byName->toHash == h5);
     CHECK(byName->notes == byId->notes);
     // Unknown id: refused naming it, no fallback.
-    // A well-formed id the song never held: version 3's id with its last hex digit changed.
+    // A well-formed id the song never held: version 3's id with the first digit of its time stamp changed, thousands of years
+    // away. (Ids made in one millisecond can be consecutive numbers, so a changed last digit can be another version's id.)
     std::string unknown = v[3].str();
-    unknown.back() = unknown.back() == '0' ? '1' : '0';
+    unknown[4] = unknown[4] == '7' ? '6' : '7';
     auto missing = diffVersions(s, v[3].str(), unknown);
+    if (!CODE(missing, "ws.diff.unknown")) {  // say what was asked and what came back
+        std::fprintf(stderr, "unknown id asked for: %s\n", unknown.c_str());
+        for (std::size_t i = 1; i < v.size(); ++i) std::fprintf(stderr, "version %d: %s\n", static_cast<int>(i), v[i].str().c_str());
+        if (missing.ok()) std::fprintf(stderr, "result: a comparison of %s with %s\n", missing->fromHash.c_str(), missing->toHash.c_str());
+        else std::fprintf(stderr, "result: %s: %s\n", missing.error().code.c_str(), missing.error().message.c_str());
+    }
     CHECK(CODE(missing, "ws.diff.unknown"));
     CHECK(missing.error().message.find(unknown) != std::string::npos);
 

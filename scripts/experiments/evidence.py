@@ -23,7 +23,7 @@ exit code pass through unparsed (exit codes, R6-061: 0 done with the verdict in 
 Still Python (named exemptions, tests/governance/portability/thin_wrappers_retained.txt): `build-freeze` without --check-only
 (the owner's freeze run), `release pins`, `results self-test|test` and `validity test`, with the functions
 scripts/experiments/e26/analysis.py and the E26 tests import (bundle, compare_bundles, cleanroom_build, checkout_state,
-sha256_file, step, Fail) and math_runtime (tests/r6/stats/r7/make_pins.py). `cli-reference` was replaced by the
+sha256_file, step, worktree_kept, Fail) and math_runtime (tests/r6/stats/r7/make_pins.py). `cli-reference` was replaced by the
 catalog page target (`mg_core_tests r6_studio_catalog_check cli_reference <cli.md> [--write]`, MG-916) and exits 2.
 
 mg_evidence is found by --evidence-bin DIR, MG_EVIDENCE (a file or a folder), the --dev-bin / --bin-root folder, then
@@ -1692,9 +1692,40 @@ def deploy_qt(base: Path, logs: Path, name: str, tree: Path) -> bool:
                                                       "--no-compiler-runtime", *map(str, exes)])
 
 
+def worktree_kept(src: Path, *bins) -> list:
+    """Why the worktree src must stay (MG-4730), or [] when no song would be lost with it. Asks the one check of every removal,
+    cmake/worktree_cleanup.cmake -DCHECK_ONLY=ON, with the mg_repo_check in bins or beside mg_evidence. There is no backup
+    folder here, so each song that isn't in Git keeps the worktree. A refusal isn't a failed step and isn't tried again."""
+    script = Path(__file__).resolve().parents[2] / "cmake/worktree_cleanup.cmake"
+    try:
+        tool = RX.find_evidence([])[0]
+    except RX.EvidenceRefused:
+        tool = None
+    checks = [RX.exe(Path(b), "mg_repo_check") for b in (*bins, *([Path(tool).parent] if tool else []))]
+    check = next((c for c in checks if c.is_file()), None)
+    lines = ["REFUSED check_failed (cmake/worktree_cleanup.cmake or mg_repo_check is missing)"]
+    if script.is_file() and check:
+        try:
+            p = subprocess.run(["cmake", "-DCHECK_ONLY=ON", f"-DWORKTREE={src.as_posix()}", f"-DCHECK={check.as_posix()}",
+                                "-P", str(script)], capture_output=True, timeout=1800)
+            if p.returncode == 0:
+                return []
+            lines = [ln for ln in p.stderr.decode("utf-8", "replace").splitlines() if ln.strip()] or \
+                [f"REFUSED check_failed (cmake: {p.returncode})"]
+        except (OSError, subprocess.TimeoutExpired) as e:
+            lines = [f"REFUSED check_failed (cmake: {type(e).__name__})"]
+    print(f"worktree kept: {src}", *(f"  {ln}" for ln in lines), sep="\n", file=sys.stderr)
+    return lines
+
+
+def kept_field(built: dict) -> dict:
+    """The worktree_kept field of a freeze_build result, for the result that is built from it."""
+    return {"worktree_kept": built["worktree_kept"]} if built.get("worktree_kept") else {}
+
+
 def freeze_build(main: Path, commit: str, base: Path, names) -> dict:
     """Configure, build and copy each configuration from a detached worktree at base/src; outcome build_failed names
-    the configuration and step."""
+    the configuration and step. The worktree goes afterwards, unless a song would be lost with it (worktree_kept)."""
     src, logs = base / "src", base / "logs"
     if not src.is_dir():
         # core.longpaths: the bin-root adds out/r6-evidence/<40-hex commit>/src/ before the deepest tracked paths
@@ -1702,7 +1733,7 @@ def freeze_build(main: Path, commit: str, base: Path, names) -> dict:
         if p.returncode != 0:
             why = p.stderr.decode("utf-8", "replace").strip().splitlines()[-1:] or [""]
             return {"outcome": "build_failed", "problems": [f"worktree: git worktree add failed ({why[0]})"]}
-    retried = []
+    retried, kept = [], []
     try:
         for name in names:
             preset, _, extra, clis = FREEZE_CONFIGS[name]
@@ -1744,16 +1775,17 @@ def freeze_build(main: Path, commit: str, base: Path, names) -> dict:
                 return {"outcome": "build_failed", "retried": retried,
                         "problems": [f"{name}: Qt runtime (logs/{name}-deploy.log)"]}
     finally:
-        for _ in range(3):   # a just-ended build can hold files for a moment
+        kept = worktree_kept(src, base / "release") if src.exists() else []
+        for _ in range(0 if kept else 3):   # a just-ended build can hold files for a moment
             if git_run(main, "-c", "core.longpaths=true", "worktree", "remove", "--force", str(src),
                        timeout=1800).returncode == 0 or not src.exists():
                 break
             time.sleep(20)
         git_run(main, "worktree", "prune")
-    if src.exists():
+    if src.exists() and not kept:
         return {"outcome": "build_failed", "retried": retried,
                 "problems": [f"worktree: {src.name}/ could not be removed (git worktree remove --force)"]}
-    return {"outcome": "built", "problems": [], "retried": retried}
+    return {"outcome": "built", "problems": [], "retried": retried, **({"worktree_kept": kept} if kept else {})}
 
 
 REBUILD_KEYS = ("build_type", "fp_mode", "qt", "compiler", "engine_version")
@@ -1778,7 +1810,7 @@ def rebuild_compare(main: Path, commit: str, want: dict, rel_root: str) -> dict:
             "rebuild_root": f"{rel_root}/{rb.name}", "compared": {k: entry.get(k) for k in REBUILD_KEYS},
             "binary_sha256_differs": sorted(c for c, s in entry["binary_sha256"].items()
                                             if (want.get("binary_sha256") or {}).get(c) != s),
-            "binary_sha256": entry["binary_sha256"]}
+            "binary_sha256": entry["binary_sha256"], **kept_field(built)}
 
 
 def split_problems(cfgs: dict) -> list:
@@ -1806,12 +1838,13 @@ def rehearse(root: Path, commit: str, pre: dict, a) -> dict:
             raise Fail(EXIT_USAGE, f"--rehearse --rebuild needs a rehearsal whose release configuration built, in {REHEARSAL_ROOT}/{commit}")
         res = rebuild_compare(main, commit, want, REHEARSAL_ROOT)
         return dict(doc, **res, against={k: want.get(k) for k in REBUILD_KEYS})
-    times, configs, problems, retried, failed = {}, {}, [], [], None
+    times, configs, problems, retried, failed, kept = {}, {}, [], [], None, {}
     for name in FREEZE_CONFIGS:
         t0 = time.monotonic()
         built = freeze_build(main, commit, base, [name])
         times[name] = round(time.monotonic() - t0, 1)
         retried += built.get("retried") or []
+        kept.update(kept_field(built))
         if built["outcome"] != "built":
             failed = built["problems"]
             break
@@ -1821,7 +1854,7 @@ def rehearse(root: Path, commit: str, pre: dict, a) -> dict:
         problems = split_problems(configs)
     # Written on failure too, with the configurations that did build, so --rebuild can still compare release.
     doc = dict(doc, outcome="build_failed" if failed or problems else "rehearsed", problems=(failed or []) + problems,
-               seconds=times, retried=retried, configurations=configs, bin_root=f"{REHEARSAL_ROOT}/{commit}")
+               seconds=times, retried=retried, configurations=configs, bin_root=f"{REHEARSAL_ROOT}/{commit}", **kept)
     base.mkdir(parents=True, exist_ok=True)
     (base / "rehearsal.json").write_bytes(dumps(doc).encode("utf-8"))
     return doc
@@ -1854,13 +1887,13 @@ def build_freeze(root: Path, a) -> dict:
         configs[name], bad = config_record(name, base, commit)
         problems += bad
     if problems:
-        return dict(doc, outcome="build_inconsistent", problems=problems)
+        return dict(doc, outcome="build_inconsistent", problems=problems, **kept_field(built))
     rec = freeze_record(root, commit, pre, configs)
     rec["runtime"] = runtime_record(read_texts(sorted((base / "logs").glob("*.log"))), base / "trees" / "release")
     text = dumps(rec)
     (root / EVIDENCE_BUILD).write_bytes(text.encode("utf-8"))
     (base / "record.json").write_bytes(text.encode("utf-8"))
-    return dict(doc, outcome="frozen", record=EVIDENCE_BUILD, bin_root=rec["bin_root"])
+    return dict(doc, outcome="frozen", record=EVIDENCE_BUILD, bin_root=rec["bin_root"], **kept_field(built))
 # END kept evidence.py
 
 

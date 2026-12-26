@@ -69,5 +69,8 @@ std::optional<NoteRange> noteRangeInSong(const Composition& song, TrackRole role
 // program catalogued only under another role is judged by that instrument (a cello in the bass role is a cello), with
 // source Program. Only the range check uses it: the lookup that makes or moves notes is instrumentInSong, unchanged.
 ResolvedInstrument instrumentForRangeCheck(const Composition& song, TrackRole role, int program);
+// The same lookup for a plan that is not a song yet (the MGL lint, T025): the tuning given, then the program's own entry,
+// then the program catalogued under another role, then the role default. A plan has no opened synth bass.
+ResolvedInstrument instrumentForRangeCheck(const LowTuning* tuning, TrackRole role, int program);
 
 }  // namespace mg::theory

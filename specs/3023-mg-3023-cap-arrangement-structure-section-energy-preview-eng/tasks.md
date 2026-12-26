@@ -6,7 +6,7 @@ description: "Task list for MG-3023 section energy preview"
 
 **Input**: `specs/3023-mg-3023-cap-arrangement-structure-section-energy-preview-eng/` (plan.md, spec.md, data-model.md, contracts/section-energy-preview.md)
 
-**Tests**: requested. **Feature CTest regex**: `^backlog\.mg_3023\.ac01_(preview_layers_controllers|planted)$` | **Regression regex**: `^core\.energy_`
+**Tests**: requested. **Feature CTest regex**: `^backlog\.mg_3023\.(ac01_(preview_layers_controllers|planted)|sc003_timing)$` | **Regression regex**: `^core\.energy_`
 
 **Planted faults**: `planted` mode of the check program removes the chorus motion, then the outro exits, from the expected comparison input and requires both to be rejected.
 
@@ -39,3 +39,10 @@ T002 (test scaffolding) can be written beside T003 (library).
 ## Implementation strategy
 
 Single story; the studio panel follows as a separate split for the studio window slot.
+
+## Convergence (outside read, gate 6, 2026-12-25)
+
+- [ ] T010 T008 and T009 closed from a named log and evidence/results.md
+- [ ] T011 The route to a person is split MG-4729 (the energy curve panel, studio window slot), named in the spec Notes; until it is built no command, action or tool shows the preview
+- [ ] T012 Rows in song order when the stored sections, or the controller events, are not (FR-001, FR-003): src/arrange/energy_preview.cpp, `backlog.mg_3023.ac01_preview_layers_controllers`
+- [ ] T013 SC-003 timed with the energy curve in `backlog.mg_3023.sc003_timing` (serial, full scope); no wall-clock limit in the gate-tier test; the curve no longer computes per-track metrics it does not read

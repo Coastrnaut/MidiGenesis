@@ -67,6 +67,9 @@ struct ToolOutcome {
     Json structured;       // result object (conforms to outputSchema unless isError); for errors {"errors":[{path,message}]}
     bool isError = false;
     std::string text;      // human-readable content block; empty = compact JSON of `structured`
+    // MG-4114: what this answer said about damage of the stored song. The caller only reads that the song isn't available;
+    // the host writes these words to the person's own log and never sends them.
+    std::string withheld{};
 };
 
 using ToolHandler = std::function<ToolOutcome(const Json& args, ToolContext& ctx)>;

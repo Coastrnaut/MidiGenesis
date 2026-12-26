@@ -214,11 +214,11 @@ int modeExport(const std::string& song, const fs::path& work) {
         auto badFormat = runStudio(cmd({"export", "--format", "ogg", "--out", out3.generic_string()}, proj.dir), host);
         EXPECT(badFormat.code == 2, "unknown format is a usage error");
         std::string missing = firstId;
-        missing.back() = missing.back() == '0' ? '1' : '0';  // well-formed id of no revision
+        missing[4] = missing[4] == '7' ? '6' : '7';  // well-formed id of no revision: another time stamp, ids of one millisecond can be consecutive
         auto malformed = runStudio(cmd({"export", "--format", "mid", "--revision", "rev_bad", "--out", out3.generic_string(), "--overwrite"}, proj.dir), host);
         EXPECT(malformed.code == 2, "a malformed revision id is a usage error (2), got " + std::to_string(malformed.code) + " " + errCode(malformed));
         auto badRev = runStudio(cmd({"export", "--format", "mid", "--revision", missing, "--out", out3.generic_string(), "--overwrite"}, proj.dir), host);
-        EXPECT(badRev.code == 2 && !badRev.env["ok"].asBool(), "unknown revision is a usage error (2), got " + std::to_string(badRev.code) + " " + errCode(badRev));
+        EXPECT(badRev.code == 2 && !badRev.env["ok"].asBool(), "unknown revision is a usage error (2), got " + std::to_string(badRev.code) + " " + errCode(badRev) + "; asked for " + missing + ", the first version is " + firstId);
         auto both = runStudio(cmd({"export", "--format", "mid", "--revision", firstId, "--branch", "main", "--out", out3.generic_string(), "--overwrite"}, proj.dir), host);
         EXPECT(both.code == 2, "--revision with --branch is a usage error");
         auto noOut = runStudio(cmd({"export", "--format", "mid", "--out", (work / "missing").generic_string()}, proj.dir), host);
@@ -684,10 +684,10 @@ int modeRenderRevision(const std::string& songFile, const fs::path& work) {
     // Refusals write nothing.
     const fs::path empty = folder("empty");
     std::string missing = firstId;
-    missing.back() = missing.back() == '0' ? '1' : '0';
+    missing[4] = missing[4] == '7' ? '6' : '7';  // the time stamp, not the last digit: ids of one millisecond can be consecutive
     const auto refused = [&](std::vector<std::string> more, int code, const char* error) {
         const auto r = exportTo(empty, more);
-        EXPECT(r.code == code && (!*error || errCode(r) == error), std::string("refused as ") + error + ", got " + std::to_string(r.code) + " " + errCode(r));
+        EXPECT(r.code == code && (!*error || errCode(r) == error), std::string("refused as ") + error + ", got " + std::to_string(r.code) + " " + errCode(r) + (more.back() == missing ? "; asked for " + missing + ", the first version is " + firstId : std::string()));
         EXPECT(fs::is_empty(empty), "a refused export writes nothing");
     };
     refused({"--revision", "rev_bad"}, 2, "studio.usage.revision");

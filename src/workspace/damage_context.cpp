@@ -34,6 +34,20 @@ std::string partOf(const RevisionRecord& r, std::string_view hash) {
 
 bool isDamageCode(std::string_view code) { return code.rfind("ws.blob.", 0) == 0 || code.rfind("ws.envelope.", 0) == 0; }
 
+bool tellsStoredDamage(std::string_view text) {
+    for (const char* code : {"ws.blob.corrupt", "ws.blob.not_found", "ws.blob.kind", "ws.blob.bad_hash", "ws.blob.collision", "ws.envelope.corrupt",
+                             "ws.envelope.missing", "ws.envelope.format", "ws.envelope.noncanonical", "ws.envelope.plan:",
+                             "ws.envelope.plan_state: plan hash present", "ws.envelope.locks: stored lock summary"})
+        if (text.find(code) != std::string_view::npos) return true;
+    return false;
+}
+
+std::string damagedSongAdvice(std::string_view written) {
+    return "The song is damaged: a stored part of it can't be read. " + std::string(written) +
+           " Do not send this call again: it fails the same way until the person has repaired the song. The person can see what is damaged with "
+           "midigenesis_ws health DIR, export an intact version, or restore a backup into a new folder.";
+}
+
 std::optional<std::string> firstContentHash(std::string_view text) {
     std::size_t run = 0;
     for (std::size_t i = 0; i <= text.size(); ++i) {
@@ -141,11 +155,13 @@ static const std::set<std::string>& historyRemarkCodes() {
     return remarks;
 }
 
+std::string unreadableHistory(const Error& e) { return "history: " + e.code + ": the history cannot be read (" + e.message + ")"; }
+
 std::vector<std::string> historyProblems(WorkspaceService& svc) {
     std::vector<std::string> out;
     auto rep = svc.verifyGraph(true);
     if (!rep.ok()) {
-        out.push_back("history: " + rep.error().code + ": " + rep.error().message);
+        out.push_back(unreadableHistory(rep.error()));
         return out;
     }
     for (const auto& f : rep.value().findings) {

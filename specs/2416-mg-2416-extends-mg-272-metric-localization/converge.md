@@ -33,3 +33,21 @@ TEST   cli.localize_change_mg2416 (gate tier), runs the binaries
 ```
 Planted faults: planted-mg2416-changed-bars-empty, -limit-block-dropped, -hit-bar-shifted-by-one, -ranking-in-bar-order,
 -regions-not-merged, -findings-all-changed (patches in MidiGenesis-tmp/spec-handover).
+
+## Rerun 2026-12-25 (speckit-converge, by the builder of the gate 6 fixes)
+
+Logs in C:/GIT/MidiGenesis-tmp/g6-converge-1/. Each test is followed by the log line that shows it passed.
+
+| Requirement | Code | Tests and log lines |
+|---|---|---|
+| FR-001, SC-001, SC-008 | change_localization.cpp | backlog.r8_143.ac01 (t1.log:44) |
+| FR-002, SC-003 | change_localization.cpp: ranking, unknown bars | backlog.r8_143.ac04 (t1.log:57) |
+| FR-003, SC-004 | regions | backlog.r8_143.ac05 (t1.log:60) |
+| FR-004, SC-005 | stable, changed, new, gone | backlog.r8_143.ac06 (t1.log:62) |
+| FR-005, SC-002 | opt-in limits; caller metric_tool motif-search --limits | backlog.r8_143.ac02 (t1.log:37), backlog.r8_143.ac03 (t1.log:41), cli.localize_change_mg2416 (t1.log:153) |
+| FR-006 | registry and metric values | cli.analyze_all_metrics (t1.log:148), core.metrics_identity_w1 (t1.log:210), cli.r6_studio_analyze_seeds (t1.log:211), test_localization (t3.log:11) |
+| FR-007, SC-007 | stored MG-687 report re-read; localize: compare-localize.log:3, 126 outputs, 0 differences | backlog.r8_143.ac02 (t1.log:37), cli.localize_change_mg2416 (t1.log:153) |
+| FR-008 | split to MG-4728; the test tool prints the reports | cli.localize_change_mg2416 (t1.log:153) |
+| FR-009 | unknown metric, audio family, bad threshold | backlog.r8_143.ac04 (t1.log:57), cli.localize_change_mg2416 (t1.log:153) |
+
+The reports reach a person only through the studio display split MG-4728; here the test tool prints them.

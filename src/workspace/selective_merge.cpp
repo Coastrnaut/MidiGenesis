@@ -2153,26 +2153,24 @@ Result<CommitResult> commitMerge(DocumentBridge& person, const StagedMerge& stag
         return Error{"ws.merge.conflicts", std::to_string(staged.conflicts.size()) + " conflict(s) must be resolved before merging"};
     // MG-745: semantic findings hold the merge unless the caller approves them explicitly (never prompted).
     const auto findings = semanticFindings(staged);
-    std::string scope = "merge";
-    if (!findings.empty()) {
-        // MG-1621: whole keys only, then " +<m> more", so a long list is never cut in the middle of a key.
-        if (!options.acceptSemantic)
-            return Error{"ws.merge.semantic",
-                         joinKeysWithin(std::to_string(findings.size()) + " semantic finding(s) need explicit approval (accept_semantic): ",
-                                        findings, kMaxReasonBytes)};
-        scope = joinKeysWithin("merge; accept_semantic=" + std::to_string(findings.size()) + ": ", findings, kMaxScopeBytes);
-    }
+    // MG-1621: whole keys only, then " +<m> more", so a long list is never cut in the middle of a key.
+    if (!findings.empty() && !options.acceptSemantic)
+        return Error{"ws.merge.semantic",
+                     joinKeysWithin(std::to_string(findings.size()) + " semantic finding(s) need explicit approval (accept_semantic): ", findings,
+                                    kMaxReasonBytes)};
+    const std::string approved = "merge; accept_semantic=" + std::to_string(findings.size()) + ": ";
     if (staged.partial()) {
         // MG-4263: one parent, and the song remembers what this merge settled, so the rest is known when it is merged later.
         RevisionEnvelope proposed = staged.proposed;
         rememberMerge(proposed.score, staged);
         std::string what = partialScopeText(staged.scope);
-        if (scope != "merge") what += "; " + scope;
+        if (!findings.empty()) what = joinKeysWithin(what + "; " + approved, findings, DocumentBridge::partialMergeRoom(staged.incomingRevision, label));
         return person.partialMerge(std::move(proposed), staged.currentToken, staged.incomingRevision, what, std::move(label), staged.target.id);
     }
     RevisionEnvelope proposed = staged.proposed;
     rememberMerge(proposed.score, staged);
-    return person.merge(proposed, staged.currentToken, {staged.incomingRevision}, std::move(label), staged.target.id, std::move(scope));
+    return person.merge(proposed, staged.currentToken, {staged.incomingRevision}, std::move(label), staged.target.id,
+                        findings.empty() ? std::string("merge") : joinKeysWithin(approved, findings, kMaxScopeBytes));
 }
 
 }  // namespace mg::ws

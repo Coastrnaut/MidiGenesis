@@ -3,6 +3,7 @@
 // person's current settings. A loopback stand-in on 127.0.0.1 counts its connections; every other name is answered by
 // a planted resolver (an empty list) or refused before any lookup, so no live model and no system lookup are reached.
 #include "mg_test_main.h"
+#include <QElapsedTimer>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -133,14 +134,20 @@ private slots:
         cfg.liveNetwork = sourceOf(live);
         OpenAiCompatibleProvider p(cfg);
         const auto before = transportCounters();
+        QElapsedTimer took;
+        took.start();
         const auto res = runToolLoop(p, request(), {lookTool([&] { live->value = NetworkSettings{}; })});
+        const auto readsWhileRunning = took.elapsed() / 250;
         QVERIFY(!res.ok);
         QCOMPARE(res.failure.code, std::string("net.offline"));
         QVERIFY2(QString::fromStdString(res.failure.message).endsWith(kSuffix), res.failure.message.c_str());
         QCOMPARE(res.providerCalls, 2);
         QCOMPARE(srv.connections, 1);
-        // FR-011: the live settings were read once for every request handed to the transport.
-        QCOMPARE(std::uint64_t(live->calls), transportCounters().attempts - before.attempts);
+        // FR-011: the live settings were read once for every request handed to the transport, and beyond that at most every
+        // 250 ms while a request ran (MG-4227; on a busy computer the first one can take that long).
+        const auto reads = static_cast<qint64>(live->calls), requests = static_cast<qint64>(transportCounters().attempts - before.attempts);
+        QCOMPARE(requests, qint64(2));
+        QVERIFY2(reads >= requests && reads <= requests + readsWhileRunning, qPrintable(QStringLiteral("%1 reads").arg(reads)));
         QCOMPARE(transportCounters().networkObjects - before.networkObjects, std::uint64_t(1));
         const auto d = judged(srv.url(), localOnly(), sourceOf(live));
         QVERIFY(!d.decision.allowed);

@@ -29,3 +29,18 @@ NOT    analyze --all shows no context key
 TEST   cli.analyze_context (gate tier), runs the binary
 ```
 Planted fault: planted-mg3000-held-or-absent-bars-covered.patch.
+
+## Rerun 2026-12-25 (speckit-converge, by the builder of the gate 6 fixes)
+
+Logs in C:/GIT/MidiGenesis-tmp/g6-converge-1/. Each test is followed by the log line that shows it passed.
+
+| Requirement | Code | Tests and log lines |
+|---|---|---|
+| FR-001, FR-002, FR-010 | song_context.cpp: role loop, song length | analysis.song_context_accents (t1.log:131) |
+| FR-003, FR-004 | song_context.cpp: readKey, key stretches | analysis.song_context_keys (t1.log:133), analysis.song_context_metres (t1.log:135) |
+| FR-005 | song_context.cpp: metre runs | analysis.song_context_metres (t1.log:135) |
+| FR-006 | src/cli/main.cpp | cli.analyze_context (t1.log:87) |
+| FR-007, SC-003 | additive key only | cli.analyze_all_metrics (t1.log:148), core.metrics_identity_w1 (t1.log:210), cli.r6_studio_analyze_seeds (t1.log:211) |
+| FR-008, SC-002 | song_context_check.cpp planted | analysis.song_context_planted (t1.log:137) |
+| SC-001; contract: 4 decimals, role order | song_context.cpp: round4, order | analysis.song_context_accents (t1.log:131), analysis.song_context_keys (t1.log:133), analysis.song_context_metres (t1.log:135) |
+| FR-009 | no provider or network code in the file | (by reading) |

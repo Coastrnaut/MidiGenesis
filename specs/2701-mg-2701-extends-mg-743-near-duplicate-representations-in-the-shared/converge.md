@@ -31,3 +31,16 @@ TEST   backlog.r8_428.ac01, ac02, ac03, ac05, ac06 (gate tier)
 ```
 Planted faults: planted-mg2701-grouping-disabled, -suppression-never-drops, -empty-section-reads-zero,
 -verse-repeat-never-flagged.
+
+## Rerun 2026-12-25 (speckit-converge, by the builder of the gate 6 fixes)
+
+Logs in C:/GIT/MidiGenesis-tmp/g6-converge-1/. Each test is followed by the log line that shows it passed.
+
+| Requirement | Code | Tests and log lines |
+|---|---|---|
+| FR-001, SC-001 | near_duplicates.cpp groupIdenticalCandidates | backlog.r8_428.ac01 (t1.log:17), backlog.r8_428.ac02 (t1.log:27) |
+| FR-002, SC-002, SC-007 | suppressNearDuplicates; unknown similarity kept | backlog.r8_428.ac03 (t1.log:24) |
+| FR-003, SC-003 | flagRates over the altered songs, copies.tsv | backlog.r8_428.ac04 (NO PASS LINE) |
+| FR-004, FR-005, SC-004 | similarSections | backlog.r8_428.ac05 (t1.log:28), backlog.r8_428.ac06 (t1.log:31) |
+| FR-006, SC-005 | one golden per representation | backlog.r8_428.ac07_interval (t1.log:33), backlog.r8_428.ac07_contour (t1.log:35), backlog.r8_428.ac07_onset (t1.log:39) |
+| FR-007, FR-008 | older functions and metric values | core.r6_simrepr_invariance (t1.log:64), core.r6_simrepr_containment (t1.log:18), core.r6_simrepr_deterministic (t1.log:23), cli.analyze_all_metrics (t1.log:148), core.metrics_identity_w1 (t1.log:210), cli.r6_studio_analyze_seeds (t1.log:211) |

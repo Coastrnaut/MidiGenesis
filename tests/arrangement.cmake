@@ -59,6 +59,9 @@ add_test(NAME backlog.mg_3023.ac01_preview_layers_controllers COMMAND mg_core_te
 set_tests_properties(backlog.mg_3023.ac01_preview_layers_controllers PROPERTIES PASS_REGULAR_EXPRESSION "energy_preview_check: OK layers" TIMEOUT 300)
 add_test(NAME backlog.mg_3023.ac01_planted COMMAND mg_core_tests energy_preview_check planted)
 set_tests_properties(backlog.mg_3023.ac01_planted PROPERTIES PASS_REGULAR_EXPRESSION "energy_preview_check: OK planted \\(2 faults rejected\\)" TIMEOUT 300)
+# SC-003 is a wall-clock limit: alone on the machine, and in the full scope (tests/gate_scope.cmake), not in the gate.
+add_test(NAME backlog.mg_3023.sc003_timing COMMAND mg_core_tests energy_preview_check timing)
+set_tests_properties(backlog.mg_3023.sc003_timing PROPERTIES PASS_REGULAR_EXPRESSION "energy_preview_check: OK timing" TIMEOUT 300 RUN_SERIAL TRUE)
 
 # MG-1438: inspecting one energy section shows its per-bar values, the mean's denominator and the busiest-bar scale.
 mg_test_program(mg_core_tests energy_section_inspect_check core_standalone/energy_section_inspect_check.cpp)

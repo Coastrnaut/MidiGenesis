@@ -748,7 +748,7 @@ function(_gate_prune_temp)
 endfunction()
 
 # Test steps, and build steps since 2026-12-21, run through mg_job_run (tools/job_run, lead 2026-12-06): the runner sets an error mode without modal
-# boxes as its first statement and ctest plus every test inherit it, so a test that fails to start under load
+# boxes for itself and for every program it sees start, so a test that fails to start under load
 # (0xC0000142) ends with its status instead of an "Application Error" dialog; the runner also ends leftovers (chore
 # C6). The gate takes no build token: the runner runs from a copy job-run-gate.exe in the token folder (or in place
 # when the copy fails). Lookup: GATE_JOB_RUNNER (OFF: run ctest directly), MG_JOB_RUNNER, then the Release build trees

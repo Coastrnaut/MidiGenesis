@@ -12,6 +12,8 @@
 #   planted_skip   current stamp pass=no, its output names its skip expression -> skipped, not failed, OK
 #   planted_skip2  no stamp; re-run, prints its skip expression               -> skipped, not failed, OK
 #   planted_failed current stamp pass=no, output without the skip expression   -> the check fails naming it
+#   planted_broken current stamp exit=3 pass=no, half.txt left in its root     -> "cannot judge" with the exit code (FR-006);
+#                  its root is not counted and it is not run again
 # The stamp runner itself (tests/cmake/mg_test_stamp_run.cmake) is run once with a command that prints its arguments:
 # each must arrive unchanged, also with a semicolon, empty or with a backslash at its end.
 # Prints `temp_leak_selftest: OK` when every case behaves as listed.
@@ -34,7 +36,7 @@ foreach(s IN LISTS subjects)
            "TMPDIR=${build}/test-temp/${s}\" PASS_REGULAR_EXPRESSION \"${s}: OK\")\n")
 endforeach()
 # Tests that skip themselves (as research.r7_equiv_e50 does without the pinned Python): "<name>: Not Run".
-foreach(s planted_skip planted_skip2 planted_failed)
+foreach(s planted_skip planted_skip2 planted_failed planted_broken)
     file(MAKE_DIRECTORY "${build}/test-temp/${s}")
     string(APPEND testfile "add_test(${s} \"${CMAKE_COMMAND}\" \"-E\" \"echo\" \"${s}: Not Run\")\n"
            "set_tests_properties(${s} PROPERTIES ENVIRONMENT \"TEMP=${build}/test-temp/${s};TMP=${build}/test-temp/${s};"
@@ -58,6 +60,10 @@ foreach(s planted_skip planted_failed)
 endforeach()
 file(WRITE "${build}/temp-leak/planted_skip.out" "planted_skip: Not Run\n")
 file(WRITE "${build}/temp-leak/planted_failed.out" "FAIL: something\n")
+file(WRITE "${build}/temp-leak/planted_broken.ran"
+     "invocation=selftest-run\nrun_id=planted_broken-1\nstart_utc=x\nstart_us=2000000000000001\nend_utc=y\nexit=3\npass=no\n")
+file(WRITE "${build}/temp-leak/planted_broken.out" "FAIL: something\n")
+file(WRITE "${build}/test-temp/planted_broken/half.txt" "left by a test that stopped half way\n")
 
 set(failures "")
 function(run_check name regex out_rc out_text)
@@ -113,6 +119,16 @@ if(rc EQUAL 0 OR NOT text MATCHES "\\[FAIL\\] planted_failed")
     list(APPEND failures "failed subject: want FAIL naming planted_failed although it has a skip expression")
 endif()
 
+# Case 6 (FR-006): a subject that ran in this invocation and failed can't be judged. The check says so with its exit code, in
+# its own line and in the last one, and neither runs it again nor counts what it left.
+run_check(broken "^planted_broken$" rc text)
+string(REGEX REPLACE "[ \r\n]+" " " flat "${text}")  # CMake wraps the text of an error
+if(rc EQUAL 0 OR NOT text MATCHES "\\[FAIL\\] planted_broken: cannot judge \\(ran in this invocation and failed: exit 3\\)"
+   OR NOT flat MATCHES "the leak count cannot be judged, these tests failed: planted_broken \\(ran in this invocation and failed: exit 3\\)"
+   OR NOT text MATCHES "first-run 1, re-run 0; leftovers 0" OR text MATCHES "LEFT planted_broken")
+    list(APPEND failures "subject that failed in this run: want 'cannot judge' with exit 3, not run again, nothing counted")
+endif()
+
 # Case 4: the stamp runner passes every argument on whole (it needs CMake 3.29, as in MidiGenesisParamTests.cmake)
 if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.29)
     file(WRITE "${WORK}/args.cmake" [=[
@@ -138,4 +154,4 @@ if(failures)
     message(FATAL_ERROR "temp_leak_selftest: FAILED\n  ${failures}")
 endif()
 file(REMOVE_RECURSE "${WORK}")
-message("temp_leak_selftest: OK (leaked file and leaked child process fail, clean first-run and stale re-run pass, skipped subjects pass, a failed one fails)")
+message("temp_leak_selftest: OK (leaked file and leaked child process fail, clean first-run and stale re-run pass, skipped subjects pass, a failed one fails and cannot be judged)")

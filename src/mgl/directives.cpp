@@ -20,6 +20,7 @@
 
 namespace mg::mgl {
 
+const char* const kMarkOnlyCode = "mgl.compile.mark_only";          // MG-4839, emitted by the compiler
 const char* const kVoicingHeardCode = "mgl.compile.voicing_heard";  // MG-1518, emitted by the compiler
 
 namespace {

@@ -43,3 +43,9 @@ unchanged.
 ## Gate 4c review (2026-12-25)
 
 - T006 open: the regexes passed in gate 4c, but the planted faults were never run (no line in plants-results.txt; converge.md SC-002 gap). T007 open: no report recorded.
+
+## Phase 4: Convergence
+
+- [ ] T008 Run planted-empty-tracks, planted-export-empty-part and planted-no-pitch against backlog.cap_0220.ac04_musicxml_import_round_trip and record each red result in plants-results.txt per SC-002 (missing)
+- [ ] T009 `midigenesis_ws reimport DIR two-part.musicxml` with a rest-only second part, on the real program: one version with one track of notes, once also when the program is killed right after the write (tests/cli/reimport_score_check.cpp, cli.mg1618_reimport_rest_only_part) per US1/AC1 (missing)
+- [ ] T010 A rest-only part between two parts with notes keeps the other two in order (`emptyParts`, tests/core_standalone/musicxml_import_check.cpp) per Edge Cases (partial)

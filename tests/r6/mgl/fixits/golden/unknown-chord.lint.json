@@ -41,6 +41,10 @@
       "line": 3,
       "message": "chord 'Dzz' is not a known chord quality",
       "path": "/harmonies/0/bars/1/0",
+      "place": {
+        "bar_reason": "plan_has_errors",
+        "scope": "construct"
+      },
       "quote": "Dzz",
       "severity": "error"
     }

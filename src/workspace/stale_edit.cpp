@@ -101,10 +101,10 @@ Composition withTempoOf(const Composition& song, const Composition& from) {
 }
 // "100 bpm", "92.5 bpm", "92.25 bpm": a tempo with the fewest decimals (up to 6) that give back exactly the stored tempo when typed in (TempoChange::microsFromBpm), so two different tempos never read
 // the same and the person can set the one shown (reader's finding 2026-12-22: 92.25 was shown as 92.3).
-std::string bpmText(std::uint32_t micros) {
+std::string bpmText(std::uint32_t micros, int maxDecimals = 6) {
     const double bpm = 60'000'000.0 / static_cast<double>(micros);
     char buf[48];
-    for (int decimals = 0; decimals <= 6; ++decimals) {
+    for (int decimals = 0; decimals <= maxDecimals; ++decimals) {
         std::snprintf(buf, sizeof buf, "%.*f", decimals, bpm);
         if (TempoChange::microsFromBpm(std::strtod(buf, nullptr)) == micros) break;
     }
@@ -140,13 +140,20 @@ std::string tempoText(const Composition& c, const TimeMap& bars) {
     if (more > 0) out += " and " + std::to_string(more) + (more == 1 ? " more change" : " more changes");
     return out;
 }
-// "; they first differ at bar 20: the song 90 bpm, the proposal no change" when a list is too long to be written out, else "".
+// Under 8 bpm 6 decimals no longer tell two stored tempos apart (a step of a microsecond is less than 0.000001 bpm).
+bool hasSlowTempo(const Composition& c) {
+    const auto& tempos = c.timeMap.tempos();
+    return std::any_of(tempos.begin(), tempos.end(), [](const TempoChange& t) { return t.microsPerQuarter > 60'000'000 / 8; });
+}
+// "; they first differ at bar 20: the song 90 bpm, the proposal no change" when a list is too long to be written out or holds a
+// tempo under 8 bpm, which the list may show like another one (here it has the decimals it takes); else "".
 std::string firstTempoDifference(const Composition& song, const Composition& proposal) {
-    if (std::max(laterTempos(song).size(), laterTempos(proposal).size()) <= kTempoChangesShown) return {};
+    const bool allShown = std::max(laterTempos(song).size(), laterTempos(proposal).size()) <= kTempoChangesShown;
+    if (allShown && !hasSlowTempo(song) && !hasSlowTempo(proposal)) return {};
     std::map<Tick, std::pair<std::uint32_t, std::uint32_t>> places;  // 0: no change there
     for (const TempoChange& t : song.timeMap.tempos()) places[t.tick].first = t.microsPerQuarter;
     for (const TempoChange& t : proposal.timeMap.tempos()) places[t.tick].second = t.microsPerQuarter;
-    const auto text = [](std::uint32_t micros) { return micros ? bpmText(micros) : std::string("no change"); };
+    const auto text = [](std::uint32_t micros) { return micros ? bpmText(micros, 12) : std::string("no change"); };
     for (const auto& [tick, at] : places)
         if (at.first != at.second)
             return "; they first differ at " + placeText(song.timeMap, tick) + ": the song " + text(at.first) + ", the proposal " + text(at.second);

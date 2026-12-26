@@ -18,6 +18,18 @@ approvals.
 - Q: Does the reason text after the state change? → A: No; the existing reason follows the state word unchanged, so "error: melody-track: " stays the prefix.
 - Q: Does the result schema in the studio command catalogue change? → A: Yes, `lead_states` is added there as an optional object, so the catalogue's check of the summary still passes.
 
+### Session 2026-12-25
+
+Checklist repair (requirements review of 2026-12-25, gate 6): FR-001 said every listed song gets one of four states, while
+the edge case and FR-003 count unreadable songs as `not_looked_up`. The answers write down what is built at c4f3744e99; each
+is a reversible lead decision (no one asked).
+
+- Q: Which state does a listed song get when it cannot be read or parsed? → A: `not_looked_up`, a fifth state outside the
+  four lookup states, whether or not the map has a line for it; it keeps its io or parse error. Every song that can be read
+  gets exactly one of the four lookup states, so the five counts add up to the row count.
+- Q: What is a "sounding pitched track"? → A: A track that has at least one note and is neither a drum nor a percussion
+  track.
+
 ## Background
 
 The ledger text is short. This spec takes its smallest testable reading. The all-metrics batch table (MG-3703) scores a list of songs and can take a lead map that names each song's lead line (a track name, or `#N` for the N-th track). Today three different situations are hard to tell apart: a song with no line in the lead map is scored with the default melody line and nothing says so; a name that matches no track of the song and a name or number that points at an empty, drum, ambiguous or out-of-range track give the same message. This feature gives every listed song one lead-lookup state, shows the state in the failed rows' status, and counts the states in the run summary. Metric values, the table's columns and every scored row stay byte-identical; the range profiles that read the table read only scored rows.
@@ -52,7 +64,7 @@ A person runs the batch over five songs with a lead map and sees, in the summary
 
 ### Functional Requirements
 
-- **FR-001**: With a lead map, every listed song MUST get exactly one lead-lookup state: "mapped" (the line names one sounding pitched track), "missing" (the song has no map line), "no_match" (no track of the song has exactly that name; a `#N` value is never no_match) or "invalid" (a name that two or more tracks share, or that names an empty, drums or percussion track; a `#N` past the last track or naming such a track).
+- **FR-001**: With a lead map, every listed song that can be read and parsed MUST get exactly one lead-lookup state, and a song that cannot is `not_looked_up` (see Edge Cases): "mapped" (the line names one sounding pitched track, that is a track with at least one note that is neither drums nor percussion), "missing" (the song has no map line), "no_match" (no track of the song has exactly that name; a `#N` value is never no_match) or "invalid" (a name that two or more tracks share, or that names an empty, drums or percussion track; a `#N` past the last track or naming such a track).
 - **FR-002**: A failed row MUST show its state in its status as "error: melody-track: no_match: <reason>" or "error: melody-track: invalid: <reason>", with today's reason text unchanged; scored rows (mapped and missing) do not change in any byte.
 - **FR-003**: With a lead map, the run summary MUST carry `lead_states` with the counts `mapped`, `missing`, `no_match`, `invalid` and `not_looked_up` (read or parse errors), which add up to the row count; without a lead map the summary does not change. The command catalogue's result schema lists `lead_states` as optional.
 - **FR-004**: Metric values, the table's columns and their order MUST not change.
@@ -60,7 +72,7 @@ A person runs the batch over five songs with a lead map and sees, in the summary
 
 ### Key Entities
 
-- **Lead-lookup state**: one of mapped, missing, no_match, invalid, per listed song.
+- **Lead-lookup state**: one of mapped, missing, no_match, invalid, per listed song that can be read; a song that cannot be read or parsed is not looked up.
 - **Lead-state counts**: the four counts plus not looked up, in the summary.
 
 ## Success Criteria *(mandatory)*
