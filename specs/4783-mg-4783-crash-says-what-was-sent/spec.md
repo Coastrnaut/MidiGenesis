@@ -85,11 +85,11 @@ answer and may have been charged, so that they can check the bill and decide whe
 ```
 PATH      studio (offscreen) > Session tab, AI run with a stand-in provider
 INPUT     the studio ends (a) before the first request, (b) with the first request on its way, (c) with the third on its way, after two answers; the song is opened again
-SEES      (a) "...nothing was sent. Choose Resume interrupted run to continue it." (b) 0 answered, 1 may have been sent and charged (c) 2 answered, 1 may have been sent and charged
+SEES      (a) "...nothing was sent. Choose Resume interrupted run to continue it." (b) "Requests answered: 0. Without a saved answer: 1; these may have been sent and charged." (c) the same with 2 and 1
 STORED    nothing new: opening the song writes nothing
 KILL      the case itself; opening twice shows the same text, and no request leaves
 NOT       an offline run: today's text
-TEST      backlog.mg_4783.ac01 (test_composer_resume_run or its own program), gate tier, offscreen
+TEST      backlog.mg_4783.ac01 to ac08, gate tier, offscreen
 ```
 
 ### Edge Cases
@@ -98,7 +98,9 @@ TEST      backlog.mg_4783.ac01 (test_composer_resume_run or its own program), ga
 - A request that the provider refused after it arrived counts as one without a saved answer: "may" stays true, and the person can check.
 - A run whose request changed on the way (a later generation of the same role's records): all its records count.
 - A finished run: its session is restored and the text claims nothing about sends except that opening the song sent nothing.
-- A run in memory with a free local model has no records: no claim is made about it beyond the previous case.
+- A run with a model that does not charge: only its requests with tools are recorded. The text names those, or says that requests may have been sent, and
+  that the model does not charge.
+- A run started from the brief keeps no plan and can't be resumed: what it sent is named with that reason.
 - Another run's requests in the same song are not counted.
 
 ## Requirements *(mandatory)*
@@ -114,6 +116,7 @@ TEST      backlog.mg_4783.ac01 (test_composer_resume_run or its own program), ga
 - **FR-005**: An interrupted run that sent something MUST be named also when it can't be resumed, with the reason.
 - **FR-006**: The line of a restored saved session MUST follow FR-002 to FR-004 for its run.
 - **FR-007**: Reading and showing this MUST send nothing, ask for no provider and change nothing in the song.
+- **FR-008**: For a run with a model that does not charge, the text MUST say so instead of speaking of a charge.
 
 ### Key Entities
 
@@ -132,6 +135,7 @@ TEST      backlog.mg_4783.ac01 (test_composer_resume_run or its own program), ga
 ## Assumptions
 
 - The records of MG-4749 are complete for runs it started; this feature is built on it and joins after it.
-- An earlier version's run is recognised by the fields MG-4749 added to the resume record; no format changes here.
+- A run whose record doesn't say that every request is recorded counts as one of an earlier version. The record gets one optional field for this; older
+  records stay readable.
 - "Request" is the word shown to the person; the records call it a turn.
 - Resuming, its conditions and the question about a lost answer are unchanged (MG-4749, MG-611). The wording is a default until the owner has read it.
