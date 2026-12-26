@@ -45,7 +45,7 @@ real store, also not while a fault is planted.
 
 **Independent Test**: one stand-in call per action, for real names too.
 
-- [ ] T013 [US3] Add the guard-off cases to `tests/qt/test_mg4741_credential_guard.cpp`, `tests/gui/test_mg4741_window_default_store.cpp` and `tests/ai/credential_guard_check.cpp`: one call per action, same codes and messages (FR-007, SC-003)
+- [ ] T013 [US3] Add the guard-off cases to `tests/qt/test_mg4741_credential_guard.cpp` and `tests/ai/credential_guard_check.cpp`: one call per action, same codes and messages (FR-007, SC-003). Not in the window test: with the guard off a window looks for live models
 
 ## Phase 6: Polish and proof
 
