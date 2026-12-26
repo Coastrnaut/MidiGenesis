@@ -8,38 +8,38 @@
 
 ## Phase 1: Setup
 
-- [X] T001 Confirm that every Compose route starts through `startComposeJob` in src/gui/mainwindow.cpp
+- [ ] T001 Confirm that every Compose route starts through `startComposeJob` in src/gui/mainwindow.cpp
 
 ## Phase 2: Foundational
 
-- [X] T002 `shownSong()` in src/gui/document.h; `ComposePlace` and `composePlace()` in src/gui/mainwindow.h and src/gui/mainwindow.cpp
+- [ ] T002 `shownSong()` in src/gui/document.h; `ComposePlace` and `composePlace()` in src/gui/mainwindow.h and src/gui/mainwindow.cpp
 
 ## Phase 3: User Story 1 - The open song stays (P1)
 
 **Goal**: no other song is touched. **Independent test**: `^backlog\.mg_4843\.(another|new|an_edit)`
 
-- [X] T003 [US1] Tests another_folder, another_project, new_song, another_branch, an_edit in tests/gui/test_mg4843_song_for_its_song.cpp
-- [X] T004 [US1] Note the place at the start and compare it at the end of the job (song or folder, branch, version) in src/gui/mainwindow.cpp
+- [ ] T003 [US1] Tests another_folder, another_project, new_song, another_branch, an_edit in tests/gui/test_mg4843_song_for_its_song.cpp
+- [ ] T004 [US1] Note the place at the start and compare it at the end of the job (song or folder, branch, version) in src/gui/mainwindow.cpp
 
 ## Phase 4: User Story 2 - The composed song is kept (P1)
 
 **Goal**: it is named, offered and usable in both layouts. **Independent test**: `backlog.mg_4843.classic_layout`
 
-- [X] T005 [US2] One step `keepComposedSong` for a refused and for a misplaced song, in both layouts, in src/gui/mainwindow.cpp
-- [X] T006 [US2] Generate > "Use the composed song" in src/gui/mainwindow.cpp, src/shell/levels.cpp, src/shell/palette.cpp and resources/ux/ia-catalogue.json
-- [X] T007 [US2] The question before another unsaved project is replaced, in `useComposedSong`, src/gui/mainwindow.cpp
-- [X] T008 [US2] Test classic_layout in tests/gui/test_mg4843_song_for_its_song.cpp; the classic case of tests/gui/test_song_not_replaced.cpp and tests/gui/test_mg4802_paid_plan_kept.cpp
+- [ ] T005 [US2] One step `keepComposedSong` for a refused and for a misplaced song, in both layouts, in src/gui/mainwindow.cpp
+- [ ] T006 [US2] Generate > "Use the composed song" in src/gui/mainwindow.cpp, src/shell/levels.cpp, src/shell/palette.cpp and resources/ux/ia-catalogue.json
+- [ ] T007 [US2] The question before another unsaved project is replaced, in `useComposedSong`, src/gui/mainwindow.cpp
+- [ ] T008 [US2] Test classic_layout in tests/gui/test_mg4843_song_for_its_song.cpp; the classic case of tests/gui/test_song_not_replaced.cpp and tests/gui/test_mg4802_paid_plan_kept.cpp
 
 ## Phase 5: User Story 3 - Unchanged stays quick (P2)
 
 **Goal**: as before. **Independent test**: `backlog.mg_4843.unchanged_song`
 
-- [X] T009 [US3] Test unchanged_song, with a save under a name while the job runs, in tests/gui/test_mg4843_song_for_its_song.cpp
+- [ ] T009 [US3] Test unchanged_song, with a save under a name while the job runs, in tests/gui/test_mg4843_song_for_its_song.cpp
 
 ## Phase 6: Polish
 
-- [X] T010 Register the tests in tests/qt/CMakeLists.txt; the guide line in docs/guides/troubleshooting.md
-- [X] T013 [US2] The text for the same song that was opened again, in src/gui/mainwindow.cpp; test same_song_opened_again
+- [ ] T010 Register the tests in tests/qt/CMakeLists.txt; the guide line in docs/guides/troubleshooting.md
+- [ ] T013 [US2] The text for the same song that was opened again, in src/gui/mainwindow.cpp; test same_song_opened_again
 - [ ] T011 Build; run `^backlog\.mg_4843\.`, test_song_not_replaced, test_save_keeps_the_song and the area tests
 - [ ] T012 Planted fault of quickstart.md, red, then restored
 
