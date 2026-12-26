@@ -280,7 +280,7 @@ int said() {
 }
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(shared_spend_count_check, int argc, char** argv) {
     const std::string part = argc > 1 ? argv[1] : "";
     const int rc = part == "threads" ? threads() : part == "held" ? held() : part == "booked" ? booked() : part == "batch" ? batch() : part == "said" ? said() : 2;
     if (rc == 0) std::printf("shared_spend_count_check: OK\n");
