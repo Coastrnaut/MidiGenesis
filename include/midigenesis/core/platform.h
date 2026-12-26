@@ -97,14 +97,16 @@ std::filesystem::path noFollowOpenPath(const std::filesystem::path& path, std::s
 std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::filesystem::path& database);
 
 // ---- atomic save and bounded read (MG-1025) ----------------------------------------------------------------------
-// One durable atomic writer. saveAtomic writes `bytes` to a new temporary file `.<target name>.<pid>-<counter>.tmp` in
+// One durable atomic writer. saveAtomic writes `bytes` to a new temporary file `.<target name>.<mark>.<pid>-<counter>.tmp`
+// (MG-4970: <mark> is computerMark(); without a mark the name is `.<target name>.<pid>-<counter>.tmp`) in
 // the target's folder, flushes it to the device (Windows: FlushFileBuffers on the handle; POSIX: fsync), optionally
 // copies the old target to `<target>.bak` (overwriting an older one; nothing when the target does not exist), then
 // replaces the target (Windows: MoveFileExW REPLACE_EXISTING | WRITE_THROUGH; POSIX: rename, then fsync of the
 // folder). On every failure but io.folder_flush the temporary file is removed and the old target is left as it was.
 // MG-4970: before it writes, it removes the temporary files of earlier saves of the same target that were stopped inside
-// their write: plain files named exactly `.<target name>.<digits>-<digits>.tmp` whose process id is not this program's
-// and is known gone (processKnownGone). Nothing else is touched; a removal that fails is ignored.
+// their write on this computer: plain files named exactly `.<target name>.<this mark>.<digits>-<digits>.tmp` whose process
+// id is not this program's and is known gone (processKnownGone). Unmarked names, another computer's mark (a network or
+// synced folder) and everything else are kept; without a mark nothing is removed; a removal that fails is ignored.
 // Codes: io.open (the temporary file cannot be created), io.write (write or flush failed), io.backup, io.rename (nothing
 // replaced), io.folder_flush (POSIX: the new file is in place, but the folder could not be flushed; MG-1282).
 // Messages name the path, except io.folder_flush; a system message, if any, follows ": ". Never throws.
@@ -283,6 +285,9 @@ long long currentProcessId();
 // invalid, or the process has an exit code; POSIX: kill(pid, 0) gives ESRCH). A process this program may not inspect, a
 // live one, an id <= 0 or one out of range is not gone.
 bool processKnownGone(long long pid);
+// MG-4970: this computer's mark in the saver's temporary names: 16 lowercase hex (FNV-1a 64 of the lowercased computer
+// name; Windows: full DNS name, POSIX: host name), the same on every run; "" when the name cannot be read.
+std::string computerMark();
 enum class StopOutcome { stopped, not_alive, pid_reused, failed };
 const char* stopOutcomeName(StopOutcome outcome);  // "stopped", "not_alive", "pid_reused", "failed"
 // Stops the process only when its live start time equals startTime (Windows: that one process, nothing else).

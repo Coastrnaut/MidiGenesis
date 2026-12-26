@@ -349,6 +349,14 @@ namespace detail {
 
 unsigned long currentProcessId() { return static_cast<unsigned long>(GetCurrentProcessId()); }
 
+// MG-4970: the computer's full DNS name, "" when it cannot be read.
+std::string computerName() {
+    wchar_t buf[512];
+    DWORD n = 512;
+    if (!GetComputerNameExW(ComputerNamePhysicalDnsFullyQualified, buf, &n) || n == 0) return {};
+    return narrow(std::wstring_view(buf, n));
+}
+
 int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes, SaveStep failAt, std::string& sys) {
     const auto lastError = [&sys]() { sys = std::system_category().message(static_cast<int>(GetLastError())); };
     if (failAt == SaveStep::Create) return 1;

@@ -295,6 +295,13 @@ int durableSync(int fd) {
 
 unsigned long currentProcessId() { return static_cast<unsigned long>(getpid()); }
 
+// MG-4970: the host name, "" when it cannot be read.
+std::string computerName() {
+    char buf[256] = {};
+    if (::gethostname(buf, sizeof buf - 1) != 0) return {};
+    return std::string(buf);
+}
+
 int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes, SaveStep failAt, std::string& sys) {
     const auto lastError = [&sys]() { sys = std::generic_category().message(errno); };
     if (failAt == SaveStep::Create) return 1;

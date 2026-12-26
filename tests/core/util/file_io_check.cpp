@@ -219,26 +219,39 @@ void leftoversCase(const fs::path& dir) {
     expect(gone != 0, "MG-4970: an unused process id is known gone");
     expect(!pf::processKnownGone(pf::currentProcessId()), "MG-4970: this process is not gone");
     expect(!pf::processKnownGone(0) && !pf::processKnownGone(-5), "MG-4970: ids <= 0 are not gone");
+    const std::string mark = pf::computerMark();
+    expect(mark.size() == 16 && mark.find_first_not_of("0123456789abcdef") == std::string::npos && mark == pf::computerMark(),
+           "MG-4970: this computer has a stable 16-hex mark: " + mark);
+    const std::string other = mark == "0123456789abcdef" ? "fedcba9876543210" : "0123456789abcdef";
     const std::string g = std::to_string(gone), self = std::to_string(pf::currentProcessId());
-    const fs::path stale = dir / "lo" / (".clip.mid." + g + "-3.tmp");
-    const fs::path mine = dir / "lo" / (".clip.mid." + self + "-999.tmp");
+    const fs::path stale = dir / "lo" / (".clip.mid." + mark + "." + g + "-3.tmp");
+    const fs::path mine = dir / "lo" / (".clip.mid." + mark + "." + self + "-999.tmp");
+    // (c2) another computer's file in a network or synced folder, and one written before marks: both kept.
+    const fs::path otherComputer = dir / "lo" / (".clip.mid." + other + "." + g + "-2.tmp");
+    const fs::path unmarked = dir / "lo" / (".clip.mid." + g + "-2.tmp");
+    writeFile(otherComputer, "another computer's save");
+    writeFile(unmarked, "an older save");
     const std::vector<fs::path> lookAlikes = {
-        dir / "lo" / ("clip.mid." + g + "-1.tmp"),     dir / "lo" / (".clip.mid.abc-1.tmp"),
-        dir / "lo" / (".clip.mid." + g + "-x.tmp"),    dir / "lo" / (".clip.mid." + g + "-1.tmp.bak"),
-        dir / "lo" / (".other.mid." + g + "-1.tmp"),   dir / "lo" / (".clip.mid." + g + "1.tmp"),
-        dir / "lo" / (".clip.mid.-1.tmp"),             dir / "lo" / ("x.clip.mid." + g + "-1.tmp")};
+        dir / "lo" / ("clip.mid." + mark + "." + g + "-1.tmp"),  dir / "lo" / (".clip.mid." + mark + ".abc-1.tmp"),
+        dir / "lo" / (".clip.mid." + mark + "." + g + "-x.tmp"), dir / "lo" / (".clip.mid." + mark + "." + g + "-1.tmp.bak"),
+        dir / "lo" / (".other.mid." + mark + "." + g + "-1.tmp"), dir / "lo" / (".clip.mid." + mark + "." + g + "1.tmp"),
+        dir / "lo" / (".clip.mid." + mark + ".-1.tmp"),           dir / "lo" / ("x.clip.mid." + mark + "." + g + "-1.tmp"),
+        dir / "lo" / (".clip.mid." + mark.substr(0, 15) + "." + g + "-1.tmp")};
     for (const auto& p : lookAlikes) writeFile(p, "theirs");
     writeFile(stale, "half");
     writeFile(mine, "mine");
-    const fs::path folderLike = dir / "lo" / (".clip.mid." + g + "-4.tmp");
+    const fs::path folderLike = dir / "lo" / (".clip.mid." + mark + "." + g + "-4.tmp");
     fs::create_directories(folderLike / "inner", ec);
     expect(pf::saveAtomic(target, "new\n", {}).ok() && readFile(target) == "new\n", "MG-4970: the save succeeds");
     expect(!fs::exists(stale), "MG-4970: a stopped save's temporary file of a gone process is removed");
     expect(fs::exists(mine) && readFile(mine) == "mine", "MG-4970: this process's own temporary file is kept");
     for (const auto& p : lookAlikes) expect(fs::exists(p) && readFile(p) == "theirs", "MG-4970: kept " + mg::pathToUtf8(p.filename()));
     expect(fs::is_directory(folderLike / "inner"), "MG-4970: a folder of the pattern's name is kept");
+    expect(fs::exists(otherComputer) && readFile(otherComputer) == "another computer's save",
+           "MG-4970: another computer's temporary file is kept although its id is not running here");
+    expect(fs::exists(unmarked) && readFile(unmarked) == "an older save", "MG-4970: an unmarked temporary file is kept");
     // (d) a leftover that cannot be removed stays and the save still succeeds.
-    const fs::path stuck = dir / "lo" / (".clip.mid." + g + "-7.tmp");
+    const fs::path stuck = dir / "lo" / (".clip.mid." + mark + "." + g + "-7.tmp");
     writeFile(stuck, "stuck");
 #ifdef _WIN32
     HANDLE held = CreateFileW(stuck.wstring().c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
