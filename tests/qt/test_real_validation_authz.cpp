@@ -124,6 +124,8 @@ private slots:
     void theCountingKeyStoreIsTheOneThatIsRead();
     void switchesTakeYesOrNoOnly_data();
     void switchesTakeYesOrNoOnly();
+    void aNumberThatCannotBeReadIsRefused();
+    void aMissingValueNeverHidesTheNextOption();
     void everyCommandOfTheProgramIsKnownHere();
 
 private:
@@ -773,7 +775,8 @@ void TestRealValidationAuthz::switchesTakeYesOrNoOnly_data() {
     QTest::addColumn<QString>("cmd");
     QTest::addColumn<QString>("option");
     for (const char* cmd : {"resume", "production", "bench", "aisong", "connect", "fullsong", "resolve"})
-        for (const char* option : {"dry-run", "mock", "preflight", "variant", "require-authorization", "claude", "local"})
+        for (const char* option : {"dry-run", "mock", "preflight", "variant", "require-authorization", "claude", "local", "consent",
+                                   "finish-offline", "album", "ack", "billable", "a4", "acknowledge-duplicate-charge"})
             QTest::newRow(qPrintable(QString("%1 --%2").arg(cmd, option))) << QString(cmd) << QString(option);
 }
 
@@ -786,9 +789,16 @@ void TestRealValidationAuthz::switchesTakeYesOrNoOnly() {
     QVERIFY(server.start());
     const std::set<std::string> takes = mgrv::optionNamesFor(cmd.toStdString());
     const bool has = takes.count(option.toStdString()) != 0;
-    const QString good = option == "variant" ? "offline" : "yes";
+    static const std::map<QString, QStringList> kGood = {{"variant", {"offline"}}, {"consent", {"granted", "denied"}}, {"album", {"auto", "no"}},
+                                                         {"ack", {"yes", "no"}},   {"billable", {"yes", "no"}},       {"a4", {"yes", "no"}},
+                                                         {"acknowledge-duplicate-charge", {"yes", "no"}}};
+    const auto own = kGood.find(option);
+    const QStringList good = own == kGood.end() ? QStringList{"yes"} : own->second;
     QStringList words{"yes", "Yes", "YES", "true", "1", "", "maybe"};
-    if (option == "variant") words << "offline" << "Offline" << "OFFLINE";
+    if (own != kGood.end())
+        for (const QString& g : good) words << g << g.toUpper() << g.left(1).toUpper() + g.mid(1);
+    if (option == "finish-offline") words << "no";
+    words.removeDuplicates();
     int n = 0;
     for (const QString& word : words) {
         const QString out = path(QString("switch-%1-%2-%3").arg(cmd, option).arg(++n)), name = QString("%1 --%2 '%3'").arg(cmd, option, word);
@@ -796,17 +806,55 @@ void TestRealValidationAuthz::switchesTakeYesOrNoOnly() {
         if (takes.count("mock") && option != "mock") args << "--mock" << "yes";
         if (option != "require-authorization") args << "--require-authorization" << "yes";
         if (takes.count("local-url")) args << "--local-url" << server.url();
+        if (option == "consent" && takes.count("provider")) args << "--provider" << "claude";  // a local run ignores the answer
         // The exact word: the run goes on to the approval, which is missing (3). resume and resolve have no stand-ins; there
         // "--preflight yes" asks for no approval and stops because no share is named (2).
         const bool stopsAtProbe = option == "preflight" && !takes.count("mock");
-        const int want = has && word == good && !stopsAtProbe ? 3 : 2;
+        const int want = has && good.contains(word) && !stopsAtProbe ? 3 : 2;
         if (takes.count("key-file")) args << "--key-file" << path("no-such-key-file.txt");
         const int reads = keys_->reads, files = mgrv::testing::keyFilesOpened();
         QVERIFY2(run(cmd, args) == want, qPrintable(name));
         QVERIFY2(keys_->reads == reads && mgrv::testing::keyFilesOpened() == files, qPrintable(name + ": a key was read"));
         QVERIFY2(spyZero() && server.connections() == 0, qPrintable(name));
         if (want == 2) QVERIFY2(!QFileInfo::exists(out), qPrintable(name));
+        if (option == "consent" && want == 3) QCOMPARE(refusal(out, "code"), QString(word == "denied" ? "consent.denied" : "auth.missing"));
     }
+}
+
+void TestRealValidationAuthz::aNumberThatCannotBeReadIsRefused() {
+    // "--prompts 1O" (a letter) meant all prompts, "--max-calls x" 32 calls, "--budget x" 3 USD.
+    const std::vector<std::pair<const char*, QStringList>> options = {
+        {"resume", {"max-tokens", "timeout", "max-iterations", "kill-send", "kill-ms", "kill-tool"}},
+        {"bench", {"prompts", "repairs", "max-tokens", "tool-iterations", "critique-budget", "timeout", "seeds"}},
+        {"aisong", {"max-calls", "max-tokens", "plan-max-tokens", "timeout", "duration"}},
+        {"production", {"budget", "duration", "seeds", "timeout", "local-timeout", "mock-claude-limit-usd"}}};
+    int n = 0;
+    for (const auto& [cmd, names] : options)
+        for (const QString& option : names) {
+            QVERIFY2(mgrv::optionNamesFor(cmd).count(option.toStdString()), qPrintable(option));
+            for (const char* word : {"1O", "x", "", "-1", "nan", "1,x"}) {
+                const QString out = path(QString("number-%1").arg(++n)), name = QString("%1 --%2 '%3'").arg(cmd, option, word);
+                QStringList args{"--out", out, "--require-authorization", "yes", "--" + option, word};
+                if (mgrv::optionNamesFor(cmd).count("mock")) args << "--mock" << "yes";
+                const int reads = keys_->reads;
+                QVERIFY2(run(cmd, args) == 2, qPrintable(name));
+                QVERIFY2(spyZero() && keys_->reads == reads && !QFileInfo::exists(out), qPrintable(name));
+            }
+        }
+    // Good values still reach the approval, which is missing here.
+    QCOMPARE(run("bench", {"--mock", "yes", "--require-authorization", "yes", "--prompts", "1", "--seeds", "7,8", "--out", path("number-ok-b")}), 3);
+    QCOMPARE(run("production", {"--mock", "yes", "--require-authorization", "yes", "--budget", "0.5", "--seeds", "2", "--out", path("number-ok-p")}), 3);
+}
+
+void TestRealValidationAuthz::aMissingValueNeverHidesTheNextOption() {
+    // An even count of words: "--preflight" would be the value of --target, and the safe option would be gone.
+    for (const char* safe : {"--preflight", "--dry-run", "--mock", "--consent"}) {
+        const QString out = path("swallow");
+        QVERIFY2(run("bench", {"--out", out, "--require-authorization", "yes", "--target", safe}) == 2, safe);
+        QVERIFY2(spyZero() && !QFileInfo::exists(out), safe);
+    }
+    // A value that starts with dashes and is no option of the command is still a value.
+    QCOMPARE(run("bench", {"--out", path("dashes"), "--require-authorization", "yes", "--mock", "yes", "--target", "--my-label"}), 3);
 }
 
 void TestRealValidationAuthz::everyCommandOfTheProgramIsKnownHere() {
@@ -820,6 +868,7 @@ void TestRealValidationAuthz::everyCommandOfTheProgramIsKnownHere() {
     const qsizetype at = src.indexOf(QStringLiteral("\nint run(const QStringList& args) {")), end = src.indexOf(QStringLiteral("\n}\n"), at);
     QVERIFY(at >= 0 && end > at);
     const QString body = src.mid(at, end - at);
+    QVERIFY(body.indexOf(QStringLiteral("a.v.count(name) && !words.contains")) > 0);
     // The switches are checked before anything of the command runs: no key, file or provider is touched for a wrong word.
     const qsizetype check = body.indexOf(QStringLiteral("strictYesNo(a, k, false)")), variant = body.indexOf(QStringLiteral("a.v.count(\"variant\")"));
     QVERIFY(check >= 0 && variant > check);

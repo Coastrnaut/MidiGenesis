@@ -9012,12 +9012,7 @@ int cmdProduction(const Args& a) {
         if (!stopAt) return 2;
     }
     // MG-2519: the person's explicit choice to finish a stopped run offline (only "yes"; nothing is sent for it).
-    const QString finishOfflineArg = a.get("finish-offline");
-    if (!finishOfflineArg.isEmpty() && finishOfflineArg != "yes") {
-        std::fprintf(stderr, "usage: --finish-offline takes only yes\n");
-        return 2;
-    }
-    const bool finishOfflineChosen = finishOfflineArg == "yes";
+    const bool finishOfflineChosen = a.get("finish-offline") == "yes";
     if (!dryRun && givesUpHeldRequest(a)) return giveUpHeldRequest(workDir, a);  // MG-4538: a used-up cap cannot block it
     QDir().mkpath(outDir);
 
@@ -9419,6 +9414,36 @@ int loadBudgetProfile(const Args& a, bool quiet = false) {
 // contact a provider needs --authorization <mg.auth/1 file> matching the command line; a mock run needs one only with
 // --require-authorization yes. A given record is always validated (dry runs too) and reported. Exit 3 on refusal,
 // before the share, the run lock or any chain. Never prints or copies the approval quote.
+// MG-4538: a number that cannot be read is a usage error. It used to become the default: "--prompts 1O" meant every prompt.
+// fullsong checks its own numbers, and --seed, --cap and --allowance-usd are checked where they are read.
+bool numbersReadable(const Args& a, const QString& cmd) {
+    auto bad = [&a](const char* k, const char* want) {
+        std::fprintf(stderr, "usage: --%s takes %s (got '%s'); nothing was done\n", k, want, a.get(k).toStdString().c_str());
+        return false;
+    };
+    if (cmd != "fullsong")
+        for (const char* k : {"critique-budget", "kill-ms", "kill-send", "kill-tool", "local-timeout", "max-calls", "max-iterations", "max-tokens",
+                              "plan-max-tokens", "prompts", "repairs", "timeout", "tool-iterations"})
+            if (a.v.count(k) && !strictInt(a, k, 0, 999999999)) return bad(k, "a whole number");
+    for (const char* k : {"budget", "duration", "mock-claude-limit-usd"})
+        if (a.v.count(k)) {
+            bool ok = false;
+            const double n = a.get(k).toDouble(&ok);
+            if (!ok || !std::isfinite(n) || n < 0) return bad(k, "a number that is not negative");
+        }
+    if (a.v.count("seeds")) {  // production: how many; bench: a list
+        const bool one = cmd == "production";
+        const QStringList parts = a.get("seeds").split(',');
+        for (const QString& part : parts) {
+            const QString p = part.trimmed();
+            bool ok = !p.isEmpty() && std::all_of(p.begin(), p.end(), [](QChar c) { return c >= '0' && c <= '9'; });
+            if (ok) (void)p.toULongLong(&ok);
+            if (!ok || (one && parts.size() != 1)) return bad("seeds", one ? "one whole number" : "whole numbers with commas");
+        }
+    }
+    return true;
+}
+
 int authorizationGate(Args& a, const QString& cmd) {
     g_auth = Json();
     if (mgrv::contactsNobody(cmd.toStdString())) return 0;  // every other command asks, also one that is added later
@@ -9480,9 +9505,7 @@ int authorizationGate(Args& a, const QString& cmd) {
     };
     // US4: --consent denied (the person's answer for the cloud destination) stops a Claude run before any adapter;
     // a local run is unaffected and never falls back to the cloud.
-    const QString consent = a.get("consent", "granted");
-    if (consent != "granted" && consent != "denied") return 2;
-    if (consent == "denied" && claude && !givesUp)
+    if (a.get("consent") == "denied" && claude && !givesUp)
         return refuse("consent.denied", "", "cloud consent was denied; no request is sent and no other provider is used");
     if (givesUp) return 0;  // sends nothing, so a record is neither needed nor judged: an expired one must not block it
     if (file.isEmpty()) return required ? refuse("auth.missing", "", "this run needs --authorization FILE (mg.auth/1)") : 0;
@@ -10045,18 +10068,33 @@ int run(const QStringList& args) {
             std::fprintf(stderr, "real.duplicate_option: --%s is given twice; nothing was done\n", name.c_str());
             return 2;
         }
+        // MG-4538: "--target --preflight yes ..." would take the next option as the value of this one and leave it out.
+        if (args[i + 1].startsWith("--") && kOptions.count(args[i + 1].mid(2).toStdString())) {
+            std::fprintf(stderr, "real.missing_value: --%s has no value (the next word is the option %s); nothing was done\n", name.c_str(),
+                         args[i + 1].toStdString().c_str());
+            return 2;
+        }
         a.v[name] = args[i + 1];
     }
     const QString cmd = args[1];
     // MG-4538: a switch that decides whether something is sent takes yes or no only, on every command and before anything reads
     // it: "--preflight Yes" would otherwise count as "no" and start the real run.
-    for (const char* k : {"dry-run", "mock", "preflight", "require-authorization", "claude", "local"})
+    for (const char* k : {"dry-run", "mock", "preflight", "require-authorization", "claude", "local", "ack", "billable", "a4",
+                          "acknowledge-duplicate-charge"})
         if (!strictYesNo(a, k, false)) return 2;
     static const std::set<QString> kVariants = {"plan_only", "plan_feedback", "tool_use", "offline"};
     if (a.v.count("variant") && !kVariants.count(a.get("variant"))) {  // "Offline" is not "offline"
         std::fprintf(stderr, "usage: --variant must be one of plan_only, plan_feedback, tool_use, offline; nothing was done\n");
         return 2;
     }
+    static const std::vector<std::pair<const char*, QStringList>> kWords = {
+        {"consent", {"granted", "denied"}}, {"finish-offline", {"yes"}}, {"album", {"auto", "no"}}};
+    for (const auto& [name, words] : kWords)
+        if (a.v.count(name) && !words.contains(a.get(name))) {  // also an empty value
+            std::fprintf(stderr, "usage: --%s %s; nothing was done\n", name, words.join('|').toStdString().c_str());
+            return 2;
+        }
+    if (!numbersReadable(a, cmd)) return 2;
     resetSpy();
     {
         std::lock_guard<std::mutex> rl(g_runSpend.m);
