@@ -182,6 +182,7 @@ def main(argv):
 
     # 1. batch lookups: by index id, then DOI (arXiv ids as arXiv DOIs)
     want_oa, want_doi = [], []
+    doi_of = {keyed(w)["openalex"]: keyed(w)["doi"] for w in works}
     for w in works:
         ids = keyed(w)
         if ids["openalex"] and not answered(recs, "oa:" + ids["openalex"]):
@@ -207,6 +208,8 @@ def main(argv):
                         elif not answered(recs, k):
                             # merged or redirected ids are missing from a filter result: one free single lookup
                             one = oa("get", v if field == "openalex" else "doi:" + v)
+                            if is_not_found(one) and field == "openalex" and doi_of.get(v):
+                                one = oa("get", "doi:" + doi_of[v])  # the index dropped its own id: ask by DOI
                             if one.get("id"):
                                 recs[k] = one
                             elif is_not_found(one):
@@ -423,7 +426,7 @@ def selftest():
 
     def fake_oa(command, *args):
         calls.append(command)
-        reply = state[command]
+        reply = state.get((command, args[0])) or state[command]
         return json.loads(json.dumps(reply))
 
     def run(*args):
@@ -447,6 +450,7 @@ def selftest():
             json.dump({"works": [work]}, f)
         g.update(PAPER=base, CACHE=os.path.join(base, "cache.json"), OUT_JSON=os.path.join(base, "r.json"),
                  OUT_MD=os.path.join(base, "r.md"), oa=fake_oa, shared_spend=lambda: (spend, {}))
+        state.clear()
         state.update({"batch": {"results": [good]}, "get": {"error": 404}, "cites": {"count": 0, "results": []},
                       "search": {"results": []}})
         state.update(replies)
@@ -467,6 +471,9 @@ def selftest():
             run()
             check("a true miss is stored", first["not_looked_up_reason"] == "not returned by the index"
                   and "get" not in calls)
+            fresh(folder, "dropped", batch={"results": []})
+            state["get", "doi:10.1/x"] = good
+            check("an id that the index dropped is asked again by DOI", run()[1]["retracted"] == ["w1"])
             silent = {k: v for k, v in good.items() if k != "is_retracted"}
             fresh(folder, "silent", batch={"results": []}, get=silent)
             s = run()[1]

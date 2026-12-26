@@ -28,7 +28,7 @@ Access was probed in [access-probes.jsonl](access-probes.jsonl):
 - Duplicate versions (preprint and published count once; the published version is preferred).
 - Irrelevant topic, opinion-only pieces, marketing, documentation pages, generated citations.
 - This repository's own documents or experiments; these go to experiments.md only.
-- Retracted works, checked via Crossref `update-to` / relation fields when the work is a candidate.
+- Retracted works, checked via the Crossref `updated-by` / relation fields of the work (`update-to` stands on the notice) when the work is a candidate.
 
 ## Screening schema
 Per worker: `evidence/literature/screening-C##.csv`, with columns
