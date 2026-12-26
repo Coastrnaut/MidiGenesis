@@ -10,15 +10,15 @@
 
 ## Completeness
 
-- [ ] CHK001 Are the four warnings named, with the source of the choice? [Completeness, Spec §Clarifications]
-- [ ] CHK002 Is it stated for each one when it must not appear? [Coverage, Spec §Stories 1 to 4]
+- [x] CHK001 Are the four warnings named, with the source of the choice? [Completeness, Spec §Clarifications]
+- [x] CHK002 Is it stated for each one when it must not appear? [Coverage, Spec §Stories 1 to 4]
 - [x] CHK003 Is "place" defined for a repeated pattern, an unused pattern and a silence? [Completeness, Spec §FR-001, §Edge Cases]
 
 ## Clarity
 
 - [x] CHK004 Is "rings on" given as a measurable length? [Clarity, Spec §FR-003]
 - [x] CHK005 Is it clear which lanes of a group a reader expects and which are a surprise? [Clarity, Spec §FR-004]
-- [ ] CHK006 Does each text tell what to do next? [Clarity, Spec §Visible wording]
+- [x] CHK006 Does each text tell what to do next? [Clarity, Spec §Visible wording]
 
 ## Consistency
 
@@ -28,11 +28,11 @@
 
 ## Proof
 
-- [ ] CHK010 Does each acceptance point name a planted fault? [Measurability, Spec §Acceptance points]
+- [x] CHK010 Does each acceptance point name a planted fault? [Measurability, Spec §Acceptance points]
 
 ## Added 2026-12-25, after the second reading
 
-- [ ] CHK011 Is the length of the suggested bend defined for every note, with two worked examples? [Clarity, Spec §FR-009]
+- [x] CHK011 Is the length of the suggested bend defined for every note, with two worked examples? [Clarity, Spec §FR-009]
 - [x] CHK012 Is the moment from which "half a step" is counted stated? [Clarity, Spec §FR-003]
 - [x] CHK013 Is the rule for lanes that a mute takes the same as the one for `over`? [Consistency, Spec §FR-004]
 - [x] CHK014 Is it stated where the new warnings must not appear? [Completeness, Spec §FR-010]

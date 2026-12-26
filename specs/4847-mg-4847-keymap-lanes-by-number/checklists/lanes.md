@@ -15,7 +15,7 @@
 ## Requirement Clarity
 
 - [x] CHK004 Is "lane number" defined so that "01", "1" and "11th voice" can be decided? [Clarity, Spec §Edge Cases]
-- [ ] CHK005 Is "mostly those of one dialect" defined, also for a tie and for a map without known names? [Clarity, Spec §FR-003]
+- [x] CHK005 Is "mostly those of one dialect" defined, also for a tie and for a map without known names? [Clarity, Spec §FR-003]
 
 ## Requirement Consistency
 
@@ -24,8 +24,8 @@
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK008 Is the relative check, with a parent, covered as well as the absolute one? [Coverage, Spec §FR-003]
-- [ ] CHK009 Is a map of codes for the other dialect covered, or named as not recognised? [Coverage, Spec §Clarifications]
+- [x] CHK008 Is the relative check, with a parent, covered as well as the absolute one? [Coverage, Spec §FR-003]
+- [x] CHK009 Is a map of codes for the other dialect covered, or named as not recognised? [Coverage, Spec §Clarifications]
 - [x] CHK010 Is a song that wasn't made from a chart covered? [Edge Case, Spec §Assumptions]
 
 ## Acceptance Criteria Quality
