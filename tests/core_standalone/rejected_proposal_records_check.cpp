@@ -97,12 +97,24 @@ int run() {
     CHECK(d.ok() && d->rejected && d->history.size() == 1 && d->history[0].rationale == "too busy");
     CHECK(refusal(b) == "ws.promote.rejected");
 
-    // A damaged record refuses the promotion and does not stop the list of the others.
-    const auto c = candidate("candidate/c", 47);
-    CHECK(append(store, ws::kStudioProposalRejectedEvent, c.revision.str(), "{\"schema\":\"other\"}", 1700000400000));
-    CHECK(refusal(c) == "ws.promote.rejected");
-    all = orch::rejectedCandidates(s);
-    CHECK(all.ok() && all->size() == 1 && all->front().candidate == b.revision);
+    // A damaged record of either kind refuses the promotion, is shown as a rejection without a reason, and can be withdrawn.
+    int pitch = 47;
+    for (const char* kind : {ws::kStudioProposalRejectedEvent, ws::kCandidateRejectedEvent}) {
+        for (const char* damaged : {"{\"schema\":\"other\"}", "{\"schema\":"}) {
+            const auto c = candidate(("candidate/c" + std::to_string(pitch)).c_str(), pitch);
+            ++pitch;
+            CHECK(append(store, kind, c.revision.str(), damaged, 1700000400000));
+            CHECK(refusal(c) == "ws.promote.rejected");
+            d = orch::candidateDisposition(s, c.revision);
+            CHECK(d.ok() && d->rejected && d->history.size() == 1 && d->history[0].kind == "rejected" && d->history[0].rationale.empty());
+            CHECK(orch::rejectionOptions(s, c.revision)->canReinstate);
+            all = orch::rejectedCandidates(s);
+            CHECK(all.ok() && all->size() == 2 && all->front().candidate == c.revision && all->back().candidate == b.revision);
+            back = orch::reinstateCandidate(s, ids, c.revision, "", ws::Actor::user(), ws::UtcTime{1700000500000});
+            CHECK(back.ok() && !back->rejected && back->history.size() == 2);
+            CHECK(refusal(c).empty());
+        }
+    }
     return 0;
 }
 }  // namespace

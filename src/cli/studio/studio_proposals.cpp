@@ -425,13 +425,14 @@ Result<std::vector<ProposalRecord>> loadProposals(ws::WorkspaceService& service)
         if (e.kind == ws::kCandidateRejectedEvent || e.kind == ws::kCandidateReinstatedEvent) {  // MG-4888: decided in the window
             auto f = e.subject ? index.find(*e.subject) : index.end();
             auto j = Json::parse(e.payload);
-            if (f == index.end() || !j.ok() || !j.value().isObject() || j.value()["schema"].asString() != orch::kRejectionSchema) continue;
+            const bool readable = j.ok() && j.value().isObject() && j.value()["schema"].asString() == orch::kRejectionSchema;
+            if (f == index.end()) continue;
             ProposalRecord& p = out[f->second];
             if (e.kind == ws::kCandidateRejectedEvent && p.state == "staged") {
                 p.state = "rejected";
-                p.reason = j.value()["rationale"].asString();
+                p.reason = readable ? j.value()["rationale"].asString() : std::string();  // a damaged rejection still counts
                 p.at = ws::formatUtc(e.createdAt);
-            } else if (e.kind == ws::kCandidateReinstatedEvent && p.state == "rejected") {
+            } else if (e.kind == ws::kCandidateReinstatedEvent && readable && p.state == "rejected") {
                 p = asStaged[f->second];
                 p.at = ws::formatUtc(e.createdAt);
             }
@@ -439,7 +440,14 @@ Result<std::vector<ProposalRecord>> loadProposals(ws::WorkspaceService& service)
         }
         if (e.kind != kProposalStagedEvent && e.kind != kProposalAcceptedEvent && e.kind != kProposalRejectedEvent) continue;
         auto j = Json::parse(e.payload);
-        if (!j.ok() || !j.value().isObject() || j.value()["schema"].asString() != kProposalSchema) continue;
+        if (!j.ok() || !j.value().isObject() || j.value()["schema"].asString() != kProposalSchema) {
+            auto f = e.kind == kProposalRejectedEvent && e.subject ? index.find(*e.subject) : index.end();
+            if (f != index.end() && out[f->second].state == "staged") {  // MG-4888: damaged, still a rejection
+                out[f->second].state = "rejected";
+                out[f->second].at = ws::formatUtc(e.createdAt);
+            }
+            continue;
+        }
         ProposalRecord r = fromJson(j.value());
         if (r.id.empty()) continue;
         auto f = index.find(r.id);

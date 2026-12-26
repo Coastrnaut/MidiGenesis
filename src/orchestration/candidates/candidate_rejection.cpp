@@ -11,6 +11,13 @@ namespace {
 
 constexpr const char* kStudioProposalSchema = "mg.studio.proposal/1";  // src/cli/studio/studio_proposal_records.h
 
+// The payload of a record, or an empty object when it is damaged. A damaged rejection still counts, without its reason (MG-4888):
+// the promotion check goes by the kind too, so the person sees why a version is refused and can withdraw the rejection.
+Json readable(const std::string& payload, const char* schema) {
+    auto j = Json::parse(payload);
+    return j.ok() && j->isObject() && j.value()["schema"].asString() == schema ? j.value() : Json::object();
+}
+
 Result<CandidateDisposition> foldFor(ws::StoreReader& rd, const ws::RevisionId& candidate) {
     auto evs = rd.eventsFor(candidate.str());  // oldest first
     if (!evs.ok()) return evs.error();
@@ -19,19 +26,18 @@ Result<CandidateDisposition> foldFor(ws::StoreReader& rd, const ws::RevisionId& 
     for (const auto& e : evs.value()) {
         if (e.kind == ws::kStudioProposalRejectedEvent) {  // MG-4888: the command line's record, alone in older songs
             if (d.rejected) continue;                          // beside the candidate.rejected record of the same decision
-            auto j = Json::parse(e.payload);
-            if (!j.ok() || !j->isObject() || j.value()["schema"].asString() != kStudioProposalSchema) continue;
-            if (d.candidateHash.empty()) d.candidateHash = j.value()["candidate_hash"].asString();
-            d.history.push_back(RejectionEntry{"rejected", e.id, ws::Actor::user().label(), j.value()["reason"].asString(), e.createdAt});
+            const Json j = readable(e.payload, kStudioProposalSchema);
+            if (d.candidateHash.empty()) d.candidateHash = j["candidate_hash"].asString();
+            d.history.push_back(RejectionEntry{"rejected", e.id, ws::Actor::user().label(), j["reason"].asString(), e.createdAt});
             d.rejected = true;
             continue;
         }
         const bool rej = e.kind == ws::kCandidateRejectedEvent, re = e.kind == ws::kCandidateReinstatedEvent;
         if (!rej && !re) continue;
-        auto j = Json::parse(e.payload);
-        if (!j.ok() || !j->isObject() || j.value()["schema"].asString() != kRejectionSchema) continue;
-        if (d.candidateHash.empty()) d.candidateHash = j.value()["candidate_hash"].asString();
-        d.history.push_back(RejectionEntry{rej ? "rejected" : "reinstated", e.id, j.value()["actor"].asString(), j.value()["rationale"].asString(), e.createdAt});
+        const Json j = readable(e.payload, kRejectionSchema);
+        if (re && j["schema"].isNull()) continue;  // a damaged withdrawal opens nothing here
+        if (d.candidateHash.empty()) d.candidateHash = j["candidate_hash"].asString();
+        d.history.push_back(RejectionEntry{rej ? "rejected" : "reinstated", e.id, j["actor"].asString(), j["rationale"].asString(), e.createdAt});
         d.rejected = rej;
     }
     return d;
@@ -151,7 +157,6 @@ Result<std::vector<CandidateDisposition>> rejectedCandidates(ws::WorkspaceServic
     for (const auto& id : ids.value()) {
         auto d = foldFor(*rd.value(), id);
         if (!d.ok()) return d.error();
-        if (d->history.empty()) continue;  // only a damaged record: nothing to show (its promotion stays refused)
         out.push_back(std::move(d).take());
     }
     std::sort(out.begin(), out.end(), [](const CandidateDisposition& a, const CandidateDisposition& b) {

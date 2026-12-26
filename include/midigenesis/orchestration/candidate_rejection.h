@@ -53,7 +53,7 @@ Result<CandidateDisposition> rejectCandidate(ws::WorkspaceService& service, ws::
 Result<CandidateDisposition> reinstateCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const ws::RevisionId& candidate,
                                                 std::string rationale, const ws::Actor& caller, ws::UtcTime at);
 // Reads only (works read-only). MG-4888: a studio.proposal.rejected record without a candidate.rejected one (older programs)
-// is a rejection too. Errors: ws.store.*.
+// is a rejection too, and so is a rejection whose record is damaged (its entry has no actor and no rationale). Errors: ws.store.*.
 Result<CandidateDisposition> candidateDisposition(ws::WorkspaceService& service, const ws::RevisionId& candidate);
 // Every candidate whose current disposition is rejected, newest rejection first.
 Result<std::vector<CandidateDisposition>> rejectedCandidates(ws::WorkspaceService& service);

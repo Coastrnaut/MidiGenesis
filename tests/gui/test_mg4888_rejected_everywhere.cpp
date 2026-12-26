@@ -194,6 +194,7 @@ private slots:
     void olderRecord();
     void rejectedInWindow();
     void withdrawn();
+    void damagedRecord();
 };
 
 void TestMg4888RejectedEverywhere::rejectedByCommand() {
@@ -253,6 +254,33 @@ void TestMg4888RejectedEverywhere::rejectedInWindow() {
     QCOMPARE(QString::fromStdString(listed(s)["reason"].asString()), QStringLiteral("not this one"));
     why = openDoor(tmp, s);
     QVERIFY2(why.isEmpty(), qPrintable(why));
+}
+
+// The only rejection record is damaged: refused at every door, shown as rejected, and Restore in the window opens the version again.
+void TestMg4888RejectedEverywhere::damagedRecord() {
+    for (const char* kind : {"candidate.rejected", "studio.proposal.rejected"}) {
+        QTemporaryDir tmp;
+        Song s;
+        QString why;
+        QVERIFY2(makeSong(u8(tmp.filePath("song")), s, &why), qPrintable(why));
+        {
+            auto opened = ws::openWorkspaceDirectory(s.dir, "test-mg4888");
+            QVERIFY(opened.ok() && !opened->readOnly);
+            ws::IdGenerator ids;
+            auto tx = opened->store->write();
+            QVERIFY(tx.ok());
+            QVERIFY(tx.value()->appendEvent(ws::EventRecord{ids.next<ws::IdKind::Event>().value(), kind, s.proposal, "{}", ws::utcNow()}).ok());
+            QVERIFY(tx.value()->commit().ok());
+        }
+        why = openDoor(tmp, s);
+        QVERIFY2(why.isEmpty(), qPrintable(why));
+        QCOMPARE(QString::fromStdString(listed(s)["state"].asString()), QStringLiteral("rejected"));
+        why = decideInWindow(tmp, s, false, "the record was damaged");
+        QVERIFY2(why.isEmpty(), qPrintable(why));
+        QCOMPARE(QString::fromStdString(listed(s)["state"].asString()), QStringLiteral("staged"));
+        why = closedDoorBefore(s);
+        QVERIFY2(why.isEmpty(), qPrintable(why));
+    }
 }
 
 void TestMg4888RejectedEverywhere::withdrawn() {
