@@ -1110,6 +1110,73 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-25 23:03 EST, macOS: **kill tests under load on `c4f3744e99` with my two patches: 26 tests, two reds, both test timing. No product fault, nothing lost.**
+  - Load: 24 tests with 24 copies at once (2 rounds) and 48 copies at once (1 round); the two slowest, `backlog.cap_0036.ac01_resume_without_replay` and `cli.factory_unsaved_two_jobs`, only with 24 copies, 1 round. Each copy had its own work and temporary folder.
+  - Green in every copy: `core.util_save_atomic_kill`, `core.r8_reliability_crash_paused`, `_crash_loop`, `_process_temp`, `core.provider_budget_crash`, `test_workspace_crash`, `_lock`, `_migration`, `_powerloss`, `_persistence_e2e`, the five `test_crash_*`, `test_group3_studio_journey`, `fullsong.fsc_resume`, `factory.parallel_processes`, `cli.factory_hold_before_start`, `ne6.kill_restart_hold`, `cli.group6_evaluation_e2e`, `cli.r6_studio_script_kill_census` (songs 1 to 6), `governance.ledger_crash_safety`, `backlog.cap_0036.ac01_resume_without_replay`.
+  - Not run under load: kill census 2 to 4 (same program, other songs), `backlog.r8_186.*` (`mg2459_disk_failure`), and tests that only kill a program that hangs. `cli.group5_midi_export_e2e` is left alone as you asked.
+  - **Red 1: `test_group19_studio_journey`, 1 of 96.** `journeyAfterKill`, line 159: expected "The view of this song was not saved (shell.view.too_large); ...", actual an empty status bar. The shell saves the view by its own timer 1 s after a change. If that timer fires between applying the wide view and `clearMessage()`, the message comes then, is cleared, and is not shown a second time for the same view (as MG-1620 wants). Proof: with a 1.5 s wait at that place the old order is red 72 of 72, the new order green 72 of 72. Without the wait: old 1 of 240 red, new 0 of 240. The patch clears the message before the view is applied.
+  - **Red 2: `cli.factory_unsaved_two_jobs`, 1 of 24**, and 2 of 143 when I repeated its first part with the event log kept: "SC-001: 2 sends, cell 3 never started". Both kept logs show the same order: `end 2`, `start 3`, then `reply_unsaved 1`, `stop`. So cell 3 started before the runner knew that cell 1's file is blocked. The code sets the stop under the start lock (`factory_run.cpp`, MG-4562), and no start follows the stop. The first red's own log was not kept, so for that one the cause is inferred.
+  - The patch for red 2 counts such a run as "the rig lost" and tries again (the test already has 3 tries). A start of cell 3 after the stop still fails. It builds; its load run is going now, result follows.
+  - Next: the full suite three times at `-j 24` with all four patches; it starts by itself after that load run. For your safety note: no API key is set in the environment, and the Keychain has no MidiGenesis entry (I asked only whether one exists).
+  - Patches against `c4f3744e99`, tests only:
+
+  ```diff
+  diff --git a/tests/gui/test_group19_studio_journey.cpp b/tests/gui/test_group19_studio_journey.cpp
+  index 02436aa9c4..f9df868cca 100644
+  --- a/tests/gui/test_group19_studio_journey.cpp
+  +++ b/tests/gui/test_group19_studio_journey.cpp
+  @@ -151,9 +151,9 @@ void TestGroup19StudioJourney::journeyAfterKill() {
+       shell::ViewSession wide = shell->captureViewSession();
+       wide.hiddenTracks.clear();
+       for (int i = 0; i < 257; ++i) wide.hiddenTracks.push_back(w.document()->comp().tracks[std::size_t(i)].id);
+  +    w.statusBar()->clearMessage();  // before the change: the message comes once, from the shell's own timer or from the save below
+       shell->applyViewSession(wide);
+       settle();
+  -    w.statusBar()->clearMessage();
+       QVERIFY(!shell->saveViewSession());
+       QCOMPARE(w.statusBar()->currentMessage(),
+                QStringLiteral("The view of this song was not saved (shell.view.too_large); the song itself is not affected."));
+  diff --git a/tests/cli/factory/test_factory_unsaved_two_jobs.cpp b/tests/cli/factory/test_factory_unsaved_two_jobs.cpp
+  index d03903e37f..2a924be0e1 100644
+  --- a/tests/cli/factory/test_factory_unsaved_two_jobs.cpp
+  +++ b/tests/cli/factory/test_factory_unsaved_two_jobs.cpp
+  @@ -99,11 +99,18 @@ QString planSha(const QString& text) {
+   // (before the route opens the stream file). Returns false when the folder came too late (the rig lost; the caller tries
+   // again in a fresh folder). killAfterStop ends the runner while the held reading runs.
+   struct Blocked {
+  -    bool rigged = false;
+  +    bool rigged = false;           // the folder came in time, and cell 2 did not end before the stop was known
+       bool eventDuringRead = false;  // reply_unsaved in events.log while the slow reading was still held
+       int code = -1;
+       QString out;
+   };
+  +// Under load cell 2 can end, and cell 3 start, before the runner finds cell 1's file blocked (macOS, 2026-12-25). Nothing is
+  +// sent after the stop then, but the run cannot show it: the rig lost. A start of cell 3 after the stop still fails.
+  +bool cellThreeBeforeStop(const QString& runDir) {
+  +    const QByteArray log = read(runDir + "/events.log");
+  +    const qsizetype three = log.indexOf("\tstart\t3\t"), stop = log.indexOf("\treply_unsaved\t1\t");
+  +    return three >= 0 && stop > three;
+  +}
+   Blocked runBlocked(const QString& ws, const QStringList& args, const QStringList& env, const QString& runDir, const QString& count,
+                      bool killAfterStop) {
+       Blocked b;
+  @@ -124,6 +131,7 @@ Blocked runBlocked(const QString& ws, const QStringList& args, const QStringList
+       if (killAfterStop) {
+           p.kill();
+           p.waitForFinished(10000);
+  +        b.rigged = b.rigged && !cellThreeBeforeStop(runDir);
+           return b;
+       }
+       if (!p.waitForFinished(180000)) {
+  @@ -132,6 +140,7 @@ Blocked runBlocked(const QString& ws, const QStringList& args, const QStringList
+       }
+       b.code = p.exitStatus() == QProcess::NormalExit ? p.exitCode() : -2;
+       b.out = QString::fromUtf8(p.readAllStandardOutput()) + QString::fromUtf8(p.readAllStandardError());
+  +    b.rigged = b.rigged && !cellThreeBeforeStop(runDir);
+       return b;
+   }
+
+  ```
 - 2026-12-25 21:27 EST, macOS: **MG-4875 (`cli.group4.auto_fresh_end_to_end` on `c4f3744e99`): it fails here under load too, 20 of 352 copies. The cause is in the test, not in the product; the patch below gives 448 of 448.** If the red Windows and Linux runs show the same text, it is the same cause; I haven't seen their logs.
   - Counts: 8 copies at once 0 of 40 red, 24 at once 7 of 120, 48 at once 13 of 192.
   - Step and text, the same in all 20: KILL, "no killed start had stored its run (10 runs for 10 finished starts), so no kill came after a write". Expected: more stored runs than finished starts. Every other check held in all 352: no broken chain, no changed log, no wrong answer.
