@@ -21,6 +21,17 @@
   Escape in the code, but no test answers the real question. A wrong answer there would go unseen.
 - The test "no cost is booked for a private song" counts a kind of record that the program does not write.
 
+## Clarifications
+
+### Session 2026-12-25
+
+Autonomous run: each question is answered with the recommended option (reversible, for the lead to see).
+
+- Q: Which question boxes does the test open, and which does it only list? → A: It opens each one that can send, spend, allow, delete a paid or irreplaceable thing, or stop paid work. The others are on the list with their preset read from the source.
+- Q: May Enter act in a question whose first answer keeps the person's work (save, retry, recover)? → A: Yes. The row gives the reason, and Escape changes nothing.
+- Q: Does the Remove button of the keys window ask too, or only the Delete key? → A: Both ask; the button and the key are one command.
+- Q: Which decision keys must not repeat while held? → A: All decision keys of the approval inbox and of the candidate decisions, so that no later key is forgotten.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A key pressed by habit costs nothing and gives no consent (Priority: P1)
