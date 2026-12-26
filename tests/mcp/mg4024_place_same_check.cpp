@@ -100,7 +100,7 @@ MG_TEST_MAIN_ARGS(mg4024_place_same_check, int argc, char** argv) {
     std::string many = song;
     for (int i = 0; i < 110; ++i) many += "TRACK P" + std::to_string(i) + " { ENGINE pad_voice_led; ROLE PAD; PARAM density_mode = 1 }\n";
     const std::string unread = song + "TRACK LEAD { ROLE }\n";
-    std::ofstream(work / "brief.json", std::ios::binary) << "{\"duration_seconds\":180}";
+    std::ofstream(work / "brief.json", std::ios::binary) << R"({"schema":"mg.composer.brief/1","prompt":"a song","duration_seconds":180})";
     const std::string brief = (work / "brief.json").string();
 
     const auto registry = mg::mcp::builtinRegistry();
