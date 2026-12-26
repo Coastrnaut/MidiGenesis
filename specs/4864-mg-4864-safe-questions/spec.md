@@ -173,7 +173,9 @@ A person who presses Enter or Escape at a question about a paid request, a conse
 - "Remove key" in the AI settings has no key of its own and needs its own button press; it stays as it is.
 - In Regenerate, Vary and Revise, Enter in a field started the request before; ruling 345 ends that. The start button is used with the
   mouse, its underlined letter or the space key.
-- Closing the studio while a batch of the factory's Ask window or Run page is made asks a question of its own: that is MG-4850.
+- Closing the studio while a batch of the factory's Ask window or Run page is made asks a question of its own: that is MG-4850
+  (read at 4d00308c5a: `MainWindow::closeEvent` calls `mayStopBatch`, src/gui/mainwindow.cpp lines 3722 and 3619). Both answers for Enter
+  and Escape are Back.
 - Closing during a paid Claude Code send is MG-4936, the words about a stopped call are MG-4865; announcements and the meaning of Alt+R are MG-4866.
 - The new words "Remove key", "Remove key %1 and its stored secret? Its spend stays in the ledger.", "Remove the key", "Keep the key",
   "Key %1 was not removed." and "Press Space or Alt+C to start it. Enter doesn't start it." are defaults for the owner to see.
