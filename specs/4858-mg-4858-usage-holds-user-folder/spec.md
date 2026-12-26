@@ -26,7 +26,7 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
 - Q: Are figures in the earlier version's place used? → A: Only a refused limit, which holds. An allowed figure is left out, so the usage is read anew once after the update.
 - Q: Is the old record removed after it was taken over? → A: No, it stays as it is, because an earlier version of the program may still use it.
 - Q: How long does a refused limit count? → A: Until its own reset time, or until a reading made by the program itself, after the refusal and after the takeover, shows that window below 100% (ruling 332, which replaces ruling 320). Typed figures never end it.
-- Q: What if the reset time of a refused limit is not known, or an old record names one time for two refused limits? → A: It counts until such a reading.
+- Q: What if the reset time of a refused limit is not known, or an old record names one time for two refused limits? → A: It counts until such a reading. When its longest window (7 days or 5 hours) has passed since the refusal, the next reading that succeeds ends it, unless that reading shows the window at 100% or refused.
 - Q: Does `--wait-for-reset` wait for a refused limit? → A: Yes, taken over or not, and no song is marked.
 - Q: What if an earlier version writes a new hold after that? → A: The changed old record is taken over again; the stricter counts.
 - Q: Do typed figures end the need for a reading after the record was lost? → A: No. A stop or a refused limit that Claude Code itself reports can only come back through its own answer; a person may type yesterday's figures. A usage reading does not show extra usage either, so an extra-usage hold that was in the lost record can't be found again; the message says that a hold may have been in it.
@@ -48,6 +48,7 @@ A person whose login is held because further sends could cost money cleans the t
 1. **Given** an extra-usage hold, **When** the temporary folder is emptied and the program starts again, **Then** a send is refused with the same message and the hold's end time.
 2. **Given** the stop that only a person clears, **When** the temporary folder is emptied, **Then** no reading starts until a person clears the stop.
 3. **Given** two programs with different temporary folders, **When** one records a hold, **Then** the other is held too.
+4. **Given** a help text of Claude Code in the temporary folder that another program put there, and none in the user's own data, **When** the program needs the help text, **Then** it asks Claude Code itself, keeps the answer in the user's own data, and never uses the one in the temporary folder.
 
 ### User Story 2 - Holds of an earlier version are taken over (Priority: P1)
 
@@ -66,7 +67,7 @@ A person whose login is held because further sends could cost money cleans the t
 7. **Given** a refused limit in either place and its reset time, **When** a person types figures below 100% and sends, **Then** nothing is sent and the message names the reset time; from the reset time on the limit no longer holds.
 8. **Given** the same, **When** the program reads the usage after the takeover, **Then** the limit ends if the reading shows that window below 100%, and stays if it shows 100% or only the other window.
 9. **Given** a weekly and a five-hour limit refused one after the other, **Then** each counts until its own reset time.
-10. **Given** a refused limit without a reset time, or an old record with one time for two refused limits, **When** any time passes, **Then** it holds until such a reading; the message says that the time is not known.
+10. **Given** a refused limit without a reset time, or an old record with one time for two refused limits, **When** less than its window (7 days or 5 hours) has passed since the refusal, **Then** it holds until such a reading; the message says that the time is not known. **When** more has passed, **Then** time alone still ends nothing: the next reading that succeeds ends it, unless it shows that window at 100% or refused, and a failed reading never does.
 11. **Given** a refused limit and a batch with `--wait-for-reset`, **Then** the batch waits, marks no song, and sends every song after the limit has ended. **Given** a batch without it, **Then** it ends with exit 5 (weekly) or 4 (five-hour) and marks no song.
 12. **Given** a refused limit and typed figures in the send window, **When** the person presses Send, **Then** the usage is read and nothing is sent at that press.
 13. **Given** a send that Claude Code refuses for the weekly or five-hour limit without naming a figure, **When** a person types figures and sends again, **Then** nothing is sent until the reset time.
