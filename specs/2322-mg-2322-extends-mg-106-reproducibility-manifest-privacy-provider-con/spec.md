@@ -17,7 +17,7 @@ as real models; never read or log credentials; older records take the old route.
 Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
 approvals.
 
-- Q: Are the adapter's built-in capability values (for example the Claude adapter's tool use) declared or assumed? →
+- Q: Are the provider's built-in capability values (for example the Claude provider's tool use) declared or assumed? →
   A: Assumed: they are the same for every model of that provider kind. Only facts that the model's own metadata reports
   (the model list or the documented capability table, MG-588) are declared.
 - Q: Which recorded calls count as observations for a song's manifest? → A: The workspace audit row the plan's origin
@@ -30,6 +30,14 @@ approvals.
 - Q: What are the record's names in the outputs? → A: `model_support` (array) in the run record next to
   `capability_fingerprints`, and `support` (one record) in the manifest's `modelRequest` entry; schema literal
   `mg.model_support/1`.
+
+### Session 2026-12-25
+
+Checklist repair (requirements review of 2026-12-25, gate 6), wording only; a reversible lead decision, no one asked.
+
+- Q: How does the spec name the reproducible-build check and the built-in values without code names? → A: "the manual
+  two-clean-builds CI job and its comparison of the two builds" (the script stays named in plan.md), and "the values the
+  program has built in for that provider kind" instead of "adapter". No requirement changes.
 
 ## Background
 
@@ -137,7 +145,7 @@ two-clean-builds job), so nobody reads a song-level "identical" as a binary-leve
   structured output, system prompt, streaming, maximum output tokens, context tokens, reasoning, effort levels, served
   model), its value and its basis: `declared`, `assumed`, `observed`, `conflict` or `unknown`.
 - **FR-002**: `declared` MUST mean stated by the model's metadata (with the source named); `assumed` MUST mean taken
-  from the provider kind's built-in adapter values with no statement about this model; `unknown` MUST mean neither
+  from the values the program has built in for that provider kind, with no statement about this model; `unknown` MUST mean neither
   exists. The offline provider's facts are declared "none".
 - **FR-003**: `observed` MUST come only from completed calls of a real (non-mock) provider in the run's own records:
   tool use when a call that offered tools ended with a tool call; structured output when a call with a requested
@@ -190,7 +198,7 @@ two-clean-builds job), so nobody reads a song-level "identical" as a binary-leve
 ## Assumptions
 
 - Binary-level reproducible Release rebuilds are already specified and checked by MG-1012 and MG-3064 (passed): the
-  manual two-clean-builds CI job and cmake/repro_manifest.cmake. This feature references them and adds no second job.
+  manual two-clean-builds CI job and its comparison of the two builds (named in plan.md). This feature references them and adds no second job.
 - The capability fingerprint of MG-1155 (ledger state pending) is read, not changed; the support record sits beside it.
   Divergence note: MG-1155 is not a predecessor of this id; its code is on main and its fingerprint stays as it is.
 - Showing the support record in the studio window (provider panel) is a GUI split for the studio window slot.
