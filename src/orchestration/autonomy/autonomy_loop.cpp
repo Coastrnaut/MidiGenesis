@@ -798,6 +798,21 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
     best = &current;
     std::set<std::string> evaluatedRevisions{current.evaluation.revision};  // MG-2715: every song evaluated in the run
     bool lastRepeated = false;  // MG-2715: the previous iteration's repair gave an already evaluated song
+    // MG-2715 T015 (FR-004): with any new option on, the best song the run may keep (MG-761 objective, ties earliest):
+    // iteration 0, every repair candidate that passed the recheck and the recurrence guard (whether or not the
+    // selection took it, since the selection ranks by its own order) and every fresh sample.
+    std::optional<LoopCandidate> runBest;
+    if (stopPolicy.marksPhases()) runBest = current;
+    auto keepRunBest = [&](int iteration, const std::string& why) -> Status {  // stage the run's best once more
+        if (!runBest || runBest->evaluation.revision == current.evaluation.revision) return okStatus();
+        LoopStep& s = addStep(iteration, "select");
+        s.revisionIn = current.evaluation.revision;
+        s.revisionOut = runBest->evaluation.revision;
+        s.reason = "best objective of the run (" + why + " seed " + std::to_string(runBest->seed) + ")";
+        current = std::move(*runBest);
+        runBest = current;
+        return stage(iteration, current);
+    };
 
     // ---- iterations ----
     std::string lastFaultKey, pendingFaultKey;  // MG-1958: the fault of the previous iteration and of the run of failures
@@ -835,12 +850,15 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         if (auto rule = stopPolicy.stop(p)) {
             const auto freshBudget = stopPolicy.freshSampleBudget();
             const bool freshAfter = *rule == kFixedPointRule || *rule == kRevisionCapRule || *rule == "patience";
-            if (!freshBudget || !freshAfter || run.evaluations >= *freshBudget) return finish(i - 1, *rule);
+            if (!freshBudget || !freshAfter || run.evaluations >= *freshBudget) {
+                if (auto st = keepRunBest(i - 1, "iteration"); !st.ok()) return st.error();
+                return finish(i - 1, *rule);
+            }
             // ---- MG-2715 fresh samples: offline songs from the plan at seed + k until the budget is spent or a song
             // satisfies every hard check; the best song of the run (MG-761 objective, ties earliest) is kept. Never
             // the provider. ----
             const int last = i - 1;
-            LoopCandidate bestSong = current;
+            LoopCandidate bestSong = runBest ? *runBest : current;  // T015: the fresh phase starts from the run's best
             bool freshBest = false;
             std::string end;
             int k = 0;
@@ -869,7 +887,8 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
                     }
                 }
                 ++k;
-                const std::uint64_t freshSeed = o.seed + static_cast<std::uint64_t>(k);
+                // T016 (FR-003): the run seed plus the sample's iteration number, after every repair seed (seed + 1 .. last)
+                const std::uint64_t freshSeed = o.seed + static_cast<std::uint64_t>(last + k);
                 Realised fr = realise(planText, freshSeed, {o.guardPadBass, {}});
                 LoopStep& s = addStep(last + k, "fresh");
                 s.action = "offline_sample";
@@ -915,7 +934,9 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
                 a.seed = freshSeed;
                 run.anytime.push_back(std::move(a));
             }
-            if (freshBest) {  // the best song is a fresh sample: staged once more as the final revision
+            if (!freshBest) {  // T015: the run's best is a song of the repair phase, staged once more when not the head
+                if (auto st = keepRunBest(last + k, "iteration"); !st.ok()) return st.error();
+            } else {  // the best song is a fresh sample: staged once more as the final revision
                 LoopStep& s = addStep(last + k, "select");
                 s.revisionIn = current.evaluation.revision;
                 s.revisionOut = bestSong.evaluation.revision;
@@ -928,7 +949,10 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         }
         if (current.evaluation.satisfiedHard == current.evaluation.hardTotal) return finish(i - 1, "satisfied");  // any policy
         auto fault = locator.locateIn(current.evaluation, current.project, &run.criteria);
-        if (!fault) return finish(i - 1, "plan_faults_only");
+        if (!fault) {
+            if (auto st = keepRunBest(i - 1, "iteration"); !st.ok()) return st.error();
+            return finish(i - 1, "plan_faults_only");
+        }
         run.iterations = i;
         pendingFaultKey = fault->checkId + "|" + fault->track + "|" + std::to_string(fault->fromBar) + ".." + std::to_string(fault->toBar);
         const std::uint64_t seed = o.seed + static_cast<std::uint64_t>(i);
@@ -1060,6 +1084,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
             }
             s.reason = "kept";
         }
+        if (runBest && improves(loopObjective(candidate.evaluation), loopObjective(runBest->evaluation), 0.0)) runBest = candidate;  // T015
         std::vector<LoopCandidate> pool{candidate};
         std::string why;
         const int pick = selector.select(current, pool, why);
