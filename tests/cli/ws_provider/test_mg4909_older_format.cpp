@@ -19,6 +19,7 @@
 #include <functional>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/json.h"
@@ -169,6 +170,22 @@ constexpr const char* kNotChecked = "No damage found. Not checked yet: the histo
 struct OpenHook {
     explicit OpenHook(std::function<void(ws::SqliteOptions&)> h) { wscli::readOnlyOpenHookForTest() = std::move(h); }
     ~OpenHook() { wscli::readOnlyOpenHookForTest() = nullptr; }
+};
+// Sends this process's temporary files to `dir` for one part of a test.
+struct TempFolder {
+    std::vector<std::pair<QByteArray, QByteArray>> was;
+    explicit TempFolder(const QString& dir) {
+        for (const char* name : {"TMP", "TEMP", "TMPDIR"}) {
+            was.emplace_back(name, qgetenv(name));
+            qputenv(name, QDir::toNativeSeparators(dir).toUtf8());
+        }
+    }
+    ~TempFolder() {
+        for (const auto& [name, value] : was) {
+            if (value.isNull()) qunsetenv(name.constData());
+            else qputenv(name.constData(), value);
+        }
+    }
 };
 bool upgrade(const QString& dir) { return ws::SqliteWorkspaceStore::open(u8(songFile(dir))).ok(); }
 
@@ -450,6 +467,47 @@ private slots:
                 QVERIFY(!QFileInfo::exists(none));
                 QCOMPARE(songOnly(), before);
             }
+    }
+
+    // MG-4961: the upgraded copy that an export of an older song reads lies in the temporary folder, never in the song's own,
+    // and is gone afterwards, also when the export fails after the copy was made.
+    void exportCopyIsRemoved() {
+        const QString song = tmp_.filePath(QStringLiteral("copied")), altered = tmp_.filePath(QStringLiteral("copied-altered"));
+        const QString temp = tmp_.filePath(QStringLiteral("temp")), noFolder = tmp_.filePath(QStringLiteral("no-folder"));
+        const QString asFolder = tmp_.filePath(QStringLiteral("folder.mid"));
+        QVERIFY(makeOlder(song, source_, 3) && makeOlder(altered, source_, 3));
+        { RawDb raw(songFile(song)); QVERIFY(raw.exec(QStringLiteral("UPDATE blobs SET data = zeroblob(length(data)) WHERE hash = (SELECT score_hash FROM revisions ORDER BY sequence LIMIT 1)"))); }
+        { RawDb raw(songFile(altered)); QVERIFY(raw.exec(QStringLiteral("DELETE FROM schema_migrations WHERE version = 1"))); }
+        const QString first = RawDb(source_).column(QStringLiteral("SELECT id FROM revisions ORDER BY sequence LIMIT 1")).value(0);
+        QVERIFY(QDir().mkpath(temp) && QDir().mkpath(asFolder));
+        { QFile f(noFolder); QVERIFY(f.open(QIODevice::WriteOnly)); }
+        const QStringList before = folderState(song), beforeAltered = folderState(altered);
+        const QString out = tmp_.filePath(QStringLiteral("copied.mid")), none = tmp_.filePath(QStringLiteral("copied-none.mid"));
+        {
+            const TempFolder here(temp);
+            const struct { std::vector<std::string> args; int code; } exports[] = {
+                {{"export", u8(song), "--out", u8(out)}, wscli::kExitOk},
+                {{"export", u8(song), "--revision", u8(first), "--out", u8(none)}, wscli::kExitValidation},  // damaged itself
+                {{"export", u8(song), "--out", u8(asFolder), "--overwrite"}, wscli::kExitIo},                // cannot be written
+                {{"export", u8(altered), "--out", u8(none)}, -1}};                                            // the copy cannot be upgraded
+            for (const auto& e : exports) {
+                const Out r = runWs(e.args);
+                const std::string said = r.out + r.err;
+                QVERIFY2(e.code < 0 ? r.code != wscli::kExitOk : r.code == e.code, said.c_str());
+                const QStringList left = QDir(temp).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot);
+                QVERIFY2(left.isEmpty(), qPrintable(left.join(QLatin1Char(' '))));
+            }
+        }
+        QVERIFY(QFileInfo(out).size() > 0 && !QFileInfo::exists(none));
+        {
+            // Without a temporary folder there is no copy, and none is made beside the song instead.
+            const TempFolder nowhere(noFolder);
+            const Out r = runWs({"export", u8(song), "--out", u8(none)});
+            QVERIFY2(r.code != wscli::kExitOk && has(r.err, "studio.io.scratch"), (r.out + r.err).c_str());
+            QVERIFY(!QFileInfo::exists(none));
+        }
+        QCOMPARE(folderState(song), before);
+        QCOMPARE(folderState(altered), beforeAltered);
     }
 
     // MG-4946: the library finds an older song where it remembers it, also when a copy that this program can read lies in

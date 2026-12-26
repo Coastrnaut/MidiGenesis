@@ -68,6 +68,8 @@ damaged.
    **Then** the file holds the same music as from the healthy song, and the song folder is unchanged.
 2. **Given** an older song whose wanted version is damaged itself, **When** the person exports it, **Then** the export fails with the damage
    named, and writes no file.
+3. **Given** an older song, **When** an export of it ends, well or not, **Then** its temporary copy is gone; without a usable temporary
+   folder the export fails and no copy is made beside the song.
 
 ### Edge Cases
 
@@ -93,7 +95,8 @@ damaged.
 - **FR-003**: The refusal MUST name the code, up to three findings, the number of further ones, the format, both ways to restore a backup and
   the export.
 - **FR-004**: `export` to `.mid`, `.mgproj` and `.json` MUST read an older song through a temporary copy that is upgraded instead of the song,
-  also when the song is damaged, and MUST NOT change the song folder. The copy MUST be removed afterwards.
+  also when the song is damaged, and MUST NOT change the song folder. The copy MUST lie in the person's temporary folder, never in the song's own, and MUST be removed afterwards, also when the
+  export fails.
 - **FR-005**: An export of a version that is damaged itself MUST fail and write no file.
 - **FR-006**: The command line guide MUST describe the refusal and the export. Accepted when its section on `health` and `validate` does.
 
@@ -142,4 +145,4 @@ itself.
 - The check finds what `validate` finds in an older song; its known gaps (the history and the AI exchange log) stay as MG-4909 names them.
 - The lock file that a refused command leaves in the folder, as today, is no part of the song.
 - SC-003 is checked by hand, not by a test in the gate.
-- That the temporary copy of an export is removed is not tested by itself; the studio's dry run uses the same copy.
+- An export that is killed leaves its copy in the temporary folder, as the studio's dry run does.

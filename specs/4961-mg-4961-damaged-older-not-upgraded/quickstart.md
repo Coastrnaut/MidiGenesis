@@ -6,7 +6,7 @@ Build `mg_qt_tests`, `mg_core_tests` and `mg_studio_tests` (Release), then:
 ctest --preset agent-ninja-release -R "mg_4961|mg_4909|mg_4911|mg_4947|dry_run|test_ws_cli|workspace_migration"
 ```
 
-Expected: `backlog.mg_4961.ac01_damaged_not_upgraded` passes and the others stay green.
+Expected: `backlog.mg_4961.ac01_damaged_not_upgraded` and `backlog.mg_4961.ac02_export_copy_removed` pass and the others stay green.
 
 Plants (patch files outside the repository, in `C:/GIT/MidiGenesis-tmp/w-4856/plants/`; apply, build, run, revert):
 
@@ -14,6 +14,8 @@ Plants (patch files outside the repository, in `C:/GIT/MidiGenesis-tmp/w-4856/pl
 |---|---|
 | `4961-p1-damaged-is-upgraded` | ac01_damaged_not_upgraded |
 | `4961-p2-older-not-exported` | ac01_damaged_not_upgraded |
+| `4961-p3-copy-stays` | ac02_export_copy_removed |
+| `4961-p4-copy-in-the-song` | ac02_export_copy_removed |
 
 SC-003, by hand: fill an older song to 1 GB and time the first `midigenesis_ws backup`.
 

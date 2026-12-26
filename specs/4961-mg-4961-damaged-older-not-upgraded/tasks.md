@@ -12,7 +12,7 @@ description: "Task list for MG-4961: a damaged song of an older format is not up
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `backlog.mg_4961.ac01_damaged_not_upgraded` in `tests/cli/CMakeLists.txt`
+- [ ] T001 Register `backlog.mg_4961.ac01_damaged_not_upgraded` and `backlog.mg_4961.ac02_export_copy_removed` in `tests/cli/CMakeLists.txt`
 
 ## Phase 2: Foundational
 
@@ -31,6 +31,7 @@ description: "Task list for MG-4961: a damaged song of an older format is not up
 **Goal**: an export without an upgrade of the song. **Independent test**: `ctest -R mg_4961.ac01`
 
 - [ ] T006 [US2] In the same test: the current version of the damaged song has the healthy song's score fingerprint; the damaged version exits 5 and writes no file. Plant p2 turns it red
+- [ ] T013 [US2] Test `exportCopyIsRemoved` in `tests/cli/ws_provider/test_mg4909_older_format.cpp`: one good and three failing exports leave the temporary folder empty, and without that folder no copy is made in the song's. Plants p3 and p4 turn it red (FR-004)
 - [ ] T007 [US2] Make the dry run's scratch copy a function of its own, "never inside the song folder" and "removed when the export ends", in `src/cli_ws/studio_host.cpp` and `src/cli_ws/studio_host.h` (FR-004)
 - [ ] T008 [US2] Read an older song from that copy in the export of `src/cli_ws/ws_cli.cpp` (FR-004, FR-005)
 
@@ -38,7 +39,7 @@ description: "Task list for MG-4961: a damaged song of an older format is not up
 
 - [ ] T009 [P] Describe the refusal and the export in `docs/cli/README.md` (FR-006) and in the restore procedure of `docs/architecture/README.md`
 - [ ] T010 Build the targets of `quickstart.md` and run its test selection green, the studio's dry run included
-- [ ] T011 Run the two plants of `quickstart.md` and record the red test of each (SC-004)
+- [ ] T011 Run the four plants of `quickstart.md` and record the red test of each (SC-004)
 - [ ] T012 Time the first `midigenesis_ws backup` of an older song of 1 GB by hand (SC-003)
 
 ## Dependencies

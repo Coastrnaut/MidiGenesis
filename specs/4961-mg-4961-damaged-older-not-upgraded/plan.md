@@ -37,7 +37,7 @@ the one of MG-4909. `export` reads an older song through the scratch copy that t
 | II Local-first, offline, deterministic core | no network; mg_core untouched | pass |
 | III Safe optional integrations | the tool server refuses in the same way | pass |
 | IV Verified MIDI correctness | the exported score's fingerprint is compared with the healthy song's | pass |
-| V Proportionate verification | one test on real files, two plants | pass |
+| V Proportionate verification | two tests on real files, four plants | pass |
 | VI Honest quality | the cost is measured, and what was not measured is named | pass |
 | VII Provenance and privacy | the scratch copy stays on the computer and is removed | pass |
 | Studio 2.0 | no write into a damaged song | pass |
