@@ -18,6 +18,14 @@ name different tracks, so these commands act on a track the person is not lookin
 layered roll, Record arm: the take goes to track 1. The status text names the armed track, and Regenerate and the extension
 command only propose, so the fault is visible, but the person has to notice it.
 
+## Clarifications
+
+### Session 2026-12-26
+
+- Q: Is "the roll in front" decided by the shown tab or by where the keyboard focus is? → A: By the shown editor tab. A command started from the menu, a dock or a shortcut while focus is elsewhere still uses the shown tab's roll.
+- Q: Does an armed track move when the person later switches tab or track? → A: No. Record arm fixes the track at the moment of arming, as today; the status text keeps naming it.
+- Q: What counts when the editor shows a tab that is neither roll? → A: The roll tab shown last; before any roll tab has been shown, the layered roll when the shell is present (it is the first tab), else the single-track roll.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - In the layered roll, track commands take its active track (Priority: P1)
@@ -59,6 +67,7 @@ uses is read from its result.
 
 - No track active in the roll in front: each command behaves as today with no track (Record arm says there is no track to
   arm; Regenerate selection says to select a track first; the dialogs open with no track).
+- An armed track stays armed when the person later switches tab or track (as today).
 - A locked active track: the commands refuse as today (for example "The track is locked: unlock it to record into it.").
 - A main window without the studio shell's editor tabs: the single-track roll is the roll in front, as today.
 - The transport status line and the session view's remembered track keep reading the single-track roll (out of scope).
@@ -68,8 +77,9 @@ uses is read from its result.
 
 ### Functional Requirements
 
-- **FR-001**: "The roll in front" MUST be the roll of the editor tab currently shown: the layered roll for "Layered roll",
-  the single-track roll for "Single-track roll"; without those tabs, the single-track roll.
+- **FR-001**: "The roll in front" MUST be the roll of the editor tab currently shown (not the keyboard focus): the layered
+  roll for "Layered roll", the single-track roll for "Single-track roll"; for another tab, the roll tab shown last (the
+  layered roll before any was shown); without those tabs, the single-track roll.
 - **FR-002**: Record arm, Regenerate selection, Mark hook, the extension command, Private parts and Merge MUST use the active
   track of the roll in front at the moment they start.
 - **FR-003**: With the single-track roll in front, every one of the six MUST give the same result as today.
