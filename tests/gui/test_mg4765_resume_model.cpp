@@ -107,6 +107,8 @@ struct Song {
     StudioWindow s;
     std::optional<ws::TaskId> task;
     bool tools = true;  // false: the models can't use tools
+    bool paid = false;
+    Start how;
     struct Model : MockRequests::Adapter {
         Model(MockRequests& r, const qt::AdapterSpec& spec, bool charges, bool tools) : Adapter(r, spec), charges(charges), tools(tools) {}
         bool isMock() const override { return !charges; }
@@ -125,22 +127,51 @@ struct Song {
 
     // `charges`: the MOCK counts as a real model at Claude's own address, so its requests cost money. No request can leave (NoWayOut).
     void open(Way way, bool charges = false) {
-        Start how;
         how.way = way;
-        how.paidAddress = charges;
-        s.open(how);
+        how.paidAddress = paid = charges;
+        window();
         if (QTest::currentTestFailed()) return;
-        s.w->providerFactory().setAdapterBuilder([this, charges](const qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
-            return std::make_unique<Model>(s.requests, spec, charges, tools);
-        });
-        askForTools(s);
         ws::WorkspaceService* song = s.w->document()->workspaceService();
         const auto session = orch::answerSession(song->store(), "main", {"music_theorist"});  // as the studio makes it for paid answers
         QVERIFY2(session.ok(), session.ok() ? "" : session.error().message.c_str());
         task = orch::sessionRoleTask(session.value())(song->store(), "music_theorist");
         QVERIFY(task.has_value());
-        service(s)->setDurableLoopTaskResolver([id = *task](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return id; });
+        oneTask();
         service(s)->setDurableLoopSession(session.value());
+    }
+    void oneTask() {
+        service(s)->setDurableLoopTaskResolver([id = *task](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return id; });
+    }
+    void window() {
+        s.open(how);
+        if (QTest::currentTestFailed()) return;
+        s.w->providerFactory().setAdapterBuilder([this](const qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
+            return std::make_unique<Model>(s.requests, spec, paid, tools);
+        });
+        askForTools(s);
+    }
+    // The studio is closed, the run's record becomes `text`, and the song is opened again.
+    void reopenWithRecord(const QString& text) {
+        s.w.reset();
+        {
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(s.d.filePath("song.mgworkspace")).ok());
+            QVERIFY(doc.saveDraftOn(doc.activeBranchId(), kRecord, text).ok());
+        }
+        window();
+        if (QTest::currentTestFailed()) return;
+        oneTask();
+        QCOMPARE(record(s), text);
+    }
+    // What the song's records say, for the message of a failed check.
+    QByteArray told() {
+        QString out = service(s)->statusText();
+        const auto all = ws::recordedLoops(s.w->document()->workspaceService()->store(), {});
+        if (!all.ok()) return (out + "\n" + QString::fromStdString(all.error().code)).toUtf8();
+        for (const auto& l : all.value())
+            out += QStringLiteral("\n%1 %2: status %3, sent %4, answered %5, tools %6").arg(QString::fromStdString(l.task.str()), QString::fromStdString(l.loop))
+                       .arg(int(l.status)).arg(l.countedSends).arg(l.turnsAnswered).arg(l.withTools);
+        return out.toUtf8();
     }
     // A run with the AI that is chosen in the settings (the Session tab's way), interrupted during its request `n`.
     void run(int n = 2, int limit = 32) {
@@ -167,7 +198,7 @@ struct Song {
             QVERIFY2(l.find("-g") == std::string::npos, l.c_str());
             answered += ws::loopStatus(store, *task, l).value().turnsAnswered;
         }
-        QCOMPARE(answered, s.requests.count());
+        QVERIFY2(answered == s.requests.count(), told());
     }
 };
 
@@ -395,9 +426,8 @@ void TestMg4765ResumeModel::planNotAskedOverADamagedRecord() {
         if (QTest::currentTestFailed()) return;
         song.run();
         if (QTest::currentTestFailed()) return;
-        auto* doc = s.w->document();
-        QVERIFY(doc->saveDraftOn(doc->activeBranchId(), kRecord, QStringLiteral("not a record")).ok());
-        service(s)->restoreFromWorkspace();
+        song.reopenWithRecord(QStringLiteral("not a record"));
+        if (QTest::currentTestFailed()) return;
         QVERIFY(s.w->composeWithAi());
         settle();
         composer::SongBrief brief;
@@ -536,8 +566,8 @@ void TestMg4765ResumeModel::olderRecordIsAsked() {
     const Json now = fields(s);
     for (const auto& [key, value] : now.asObject())
         if (key != "model" && key != "provider") old[key] = value;
-    QVERIFY(s.w->document()->saveDraftOn(s.w->document()->activeBranchId(), kRecord, QString::fromStdString(old.dump())).ok());
-    (void)service(s)->restoreFromWorkspace();
+    song.reopenWithRecord(QString::fromStdString(old.dump()));
+    if (QTest::currentTestFailed()) return;
     const QString before = record(s);
     {
         Presser answer(QStringLiteral("Cancel"));
@@ -592,7 +622,7 @@ void TestMg4765ResumeModel::toolsSwitchedOffAsks() {
     if (QTest::currentTestFailed()) return;
     QCOMPARE(answer.asked.size(), 1);  // not a second time while the run goes on
     const auto now = song.loops();
-    QVERIFY(std::any_of(now.begin(), now.end(), [](const std::string& l) { return l.ends_with("-g2"); }));
+    QVERIFY2(now.size() == loops.size() + 1, song.told());  // MG-4749: a request without tools has a record of its own name
 }
 
 // A request of the first part got no answer and may have been charged. With the same settings too, the person decides about it before the
@@ -628,7 +658,8 @@ void TestMg4765ResumeModel::lostRequestAsksToo() {
         interrupted(s, 3);
         if (QTest::currentTestFailed()) return;
         const QString said = service(s)->statusText();
-        QVERIFY2(said.startsWith("Stopped at ") && said.contains("The last request may have been charged; Resume asks you about it first."), qPrintable(said));
+        QVERIFY2(said.startsWith("Stopped at ") && said.contains("The last request may have been charged; Resume asks you about it first."),
+                 song.told() + "\n" + answer.asked.join('\n').toUtf8());
         for (const auto& p : service(s)->coordinator()->proposals()) QVERIFY(p.author.kind != orch::ProposalAuthorKind::OfflineEngine);
     }
     const QString before = record(s);
@@ -670,7 +701,7 @@ void TestMg4765ResumeModel::goingBackToTheSettingsAsks() {
     {
         Presser answer(QStringLiteral("Cancel"));
         pressResume(s);
-        QCOMPARE(answer.asked.size(), 1);
+        QVERIFY2(answer.asked.size() == 1, song.told());
         QVERIFY2(answer.asked.front().contains("1 role(s) that already answered would be asked again: "), qPrintable(answer.asked.front()));
         notResumed(s, before, 3);
         if (QTest::currentTestFailed()) return;
@@ -747,7 +778,7 @@ void TestMg4765ResumeModel::fewerCallsThanRolesIsSaid() {
     QCOMPARE(answer.asked.size(), 1);
     QVERIFY2(answer.asked.front().contains("3 role(s) that already answered would be asked again: ") &&
                  answer.asked.front().contains("This run may send only 1 more request(s), so it stops before all of them are asked."),
-             qPrintable(answer.asked.front()));
+             answer.asked.front().toUtf8() + "\n" + song.told());
     const QString said = service(s)->statusText();
     QVERIFY2(said.startsWith("Stopped at ") && said.contains(": this run has no calls left. Nothing more was sent and the run is kept."), qPrintable(said));
 }
@@ -949,6 +980,8 @@ void TestMg4765ResumeModel::decisionStoredAfterConsent() {
     s.w->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
     interruptAt(s, 1);
     pressResume(s);
+    QTRY_VERIFY_WITH_TIMEOUT(!service(s)->isRunning(), 60000);
+    QVERIFY2(s.requests.count() == 4, song.told());
     interrupted(s, 4);
     if (QTest::currentTestFailed()) return;
     QCOMPARE(decided, 2);
