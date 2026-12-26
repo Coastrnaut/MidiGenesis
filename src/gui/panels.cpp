@@ -1614,6 +1614,7 @@ ExtensionsDialog::ExtensionsDialog(qt::ExtensionHost* host, QString dir, QWidget
     auto* rescanBtn = new QPushButton(tr("Rescan"), this);
     rescanBtn->setObjectName("extensionRescan");
     rescanBtn->setAccessibleName(tr("Rescan extensions folder"));
+    for (QPushButton* b : {enable, disable, rescanBtn}) b->setAutoDefault(false);  // MG-5007: Enter never turns an extension on
     message_ = new QLabel(this);
     message_->setObjectName("extensionMessage");
     message_->setAccessibleName(tr("Extension status message"));
@@ -1622,6 +1623,7 @@ ExtensionsDialog::ExtensionsDialog(qt::ExtensionHost* host, QString dir, QWidget
     connect(disable, &QPushButton::clicked, this, [this] { if (table_->currentRow() >= 0) disableRow(table_->currentRow()); });
     connect(rescanBtn, &QPushButton::clicked, this, &ExtensionsDialog::rescan);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);
+    buttons->button(QDialogButtonBox::Close)->setAutoDefault(false);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
     auto* row = new QHBoxLayout;
     row->addWidget(enable);

@@ -71,6 +71,7 @@ A person who presses Enter or Escape at a question about a paid request, a conse
     in any field or on OK, **Then** the window stays and 0 requests go out; **When** they press the space key on OK, **Then** the plan is requested.
 14. **Given** the window before a Claude Code send, **When** the person presses Enter in any field or on Send, **Then** Claude Code isn't started.
 15. **Given** the AI page of the settings, **When** the person presses Enter in a field or on a button, **Then** no button is pressed.
+16. **Given** the Extensions window, **When** the person presses Enter in the table or on a button, **Then** no extension is turned on or off.
 
 ---
 
@@ -152,6 +153,7 @@ A person who presses Enter or Escape at a question about a paid request, a conse
 - **FR-015**: In the settings window, Enter in a field MUST press no button, and no button of the AI page MUST answer to Enter.
 - **FR-016**: The same test MUST hold a list of every window of the program that is a dialog, with the test that presses Enter in it or the
   reason why Enter is harmless there. It MUST fail for a dialog without a row and for a row without a dialog.
+- **FR-017**: In the Extensions window no button MUST be preset, and Enter MUST turn no extension on or off.
 
 ### Key Entities
 
