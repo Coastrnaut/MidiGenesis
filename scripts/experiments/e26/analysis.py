@@ -53,10 +53,16 @@ def run_arm(ctx, k, name, work, bin_root, commit):
                                                         "--bin-root", str(built), "--cleanroom-record", str(rec)],
                                             cwd=str(work / "B"))
         finally:
-            if src.exists():
+            kept = evidence.worktree_kept(src, Path(bin_root) / "release") if src.exists() else []
+            if kept:   # MG-4730: a song would be lost with it; not a failed step
+                arm["worktree_kept"] = kept
+            elif src.exists():
                 step("worktree_remove", ["git", "-C", str(ctx.root), "worktree", "remove", "--force", str(src)], t=600)
             evidence.git(ctx.root, "worktree", "prune")
-            arm["main_checkout_unchanged"] = evidence.checkout_state(ctx.root) == before
+            after = evidence.checkout_state(ctx.root)
+            if kept:   # the kept worktree itself is no change of the main checkout
+                after["worktrees"] = [w for w in after["worktrees"] if w != evidence.rel_to(ctx.root, str(src))]
+            arm["main_checkout_unchanged"] = after == before
     if ok and not (run / "bundle.zip").is_file():
         steps.append({"name": "bundle", "exit_code": evidence.EXIT_IO})
         ok = False
@@ -91,6 +97,9 @@ def analyze(ctx):
     bin_root = Path(ctx.bin_dirs["release"]).parent
     work = ctx.root / "out" / "e26"
     if work.exists():
+        old = work / "B" / "src"   # there only when an earlier run had to keep its worktree (MG-4730)
+        if old.exists() and evidence.worktree_kept(old, bin_root / "release"):
+            raise evidence.Fail(evidence.EXIT_IO, f"{old} is still there from an earlier run and would be lost; nothing was run")
         shutil.rmtree(work)
     arms = {n: run_arm(ctx, k, n, work, bin_root, record.get("source_commit")) for n in k["ARMS"]}
     if arms["A"]["run"]:

@@ -760,6 +760,8 @@ std::string cleanroomMd(const Json& doc) {
     if (pyTruthy(doc["main_checkout"]))
         lines.push_back("- Main checkout unchanged: " + pyStr(doc["main_checkout"]["unchanged"]) +
                         "; worktree removed: " + pyStr(doc["worktree_removed"]));
+    if (doc.contains("worktree_kept"))
+        for (const auto& l : doc["worktree_kept"].asArray()) lines.push_back("- Worktree kept: " + pyStr(l));
     lines.insert(lines.end(), {"", "## Content differences", ""});
     const auto& cd = doc["content_differences"].asArray();
     for (const auto& d : cd)
