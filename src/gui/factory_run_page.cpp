@@ -241,7 +241,8 @@ FactoryRunPage::FactoryRunPage(fac::RouteResolver routes, FactoryPanel* panel, Q
 
 FactoryRunPage::~FactoryRunPage() {
     if (worker_.joinable()) {
-        if (panel_ && !panel_->runDir().isEmpty()) (void)fac::setFlag(pathFromUtf8(panel_->runDir().toStdString()), "STOP", true);
+        // MG-4852: the request in memory holds whatever the folder does; the wait is for the songs already started only.
+        if (running_) (void)hold_.askStop();
         worker_.join();
     }
     if (watchedWindow_) watchedWindow_->removeEventFilter(this);
@@ -447,6 +448,9 @@ bool FactoryRunPage::launch(std::optional<int> rerunCell) {
             if (self) self->refresh();
         }, Qt::QueuedConnection);
     };
+    runningDir_ = ro.runDir;  // MG-4852
+    hold_.useFolder(runningDir_);
+    ro.control = hold_.control();
     lastCode_.clear();
     setRunning(true);
     setState(rerunCell ? tr("Rerunning cell %1 (a new attempt of that cell only)...").arg(*rerunCell) : tr("Running..."));
@@ -479,6 +483,7 @@ void FactoryRunPage::done(const Result<fac::RunResult>& r) {
                                                     v.message.empty() ? QString() : QStringLiteral(": ") + qs(v.message))
                       .arg(v.sends);
         if (auto c = fac::completion(pathFromUtf8(panel_->runDir().toStdString())); c.ok()) result_ += QStringLiteral("; ") + qs(fac::completionLine(c.value()));
+        if ((v.state == "stopped" || v.state == "paused") && !hold_.note().isEmpty()) result_ += QLatin1Char('\n') + hold_.note();  // MG-4852
         setState(result_);
         post(result_, !v.code.empty());
     }
@@ -492,29 +497,45 @@ void FactoryRunPage::done(const Result<fac::RunResult>& r) {
 
 QString FactoryRunPage::runStateText() const { return state_->text(); }
 
+fs::path FactoryRunPage::controlledFolder() const {
+    if (running_) return runningDir_;  // another folder may be chosen meanwhile; the buttons belong to the run that goes
+    return panel_ ? pathFromUtf8(panel_->runDir().toStdString()) : fs::path();
+}
+
+// MG-4852: on the page at once, with the reason when the file could not be written. The run's own end replaces it.
+void FactoryRunPage::sayAsked(const QString& text, bool assertive) {
+    const QString why = hold_.note();
+    if (running_ || !why.isEmpty()) setState(why.isEmpty() ? text : text + QLatin1Char('\n') + why);
+    post(why.isEmpty() ? text : text + QLatin1Char(' ') + why, assertive);
+}
+
 bool FactoryRunPage::pause() {
-    if (!panel_ || panel_->runDir().isEmpty()) return refuse("cli.usage", "choose a run folder first");
-    auto s = fac::setFlag(pathFromUtf8(panel_->runDir().toStdString()), "PAUSE", true);
-    if (!s.ok()) return refuse(s.error().code, s.error().message);
-    post(tr("Pause asked: the runner pauses before its next cell."));
+    const fs::path run = controlledFolder();
+    if (run.empty()) return refuse("cli.usage", "choose a run folder first");
+    hold_.useFolder(run);
+    auto s = hold_.askPause();
+    if (!s.ok() && !running_) return refuse(s.error().code, s.error().message);  // a run of another program doesn't see it
+    sayAsked(tr("Pause asked: no further song is sent until you continue; songs already started finish first."), false);
     return true;
 }
 
 bool FactoryRunPage::resume() {
-    if (!panel_ || panel_->runDir().isEmpty()) return refuse("cli.usage", "choose a run folder first");
-    const fs::path run = pathFromUtf8(panel_->runDir().toStdString());
-    auto s = fac::setFlag(run, "PAUSE", false);  // as `factory resume`: both flags cleared; Start runs on
-    if (s.ok()) s = fac::setFlag(run, "STOP", false);
-    if (!s.ok()) return refuse(s.error().code, s.error().message);
+    const fs::path run = controlledFolder();
+    if (run.empty()) return refuse("cli.usage", "choose a run folder first");
+    hold_.useFolder(run);
+    auto s = hold_.clear(true);  // as `factory resume`: both flags cleared; Start runs on
+    if (!s.ok()) return refuse(s.error().code, s.error().message + "; the batch stays held");
     post(tr("Pause and stop cleared; press Start to go on with the cells that have no outcome."));
     return true;
 }
 
 bool FactoryRunPage::stop() {
-    if (!panel_ || panel_->runDir().isEmpty()) return refuse("cli.usage", "choose a run folder first");
-    auto s = fac::setFlag(pathFromUtf8(panel_->runDir().toStdString()), "STOP", true);
-    if (!s.ok()) return refuse(s.error().code, s.error().message);
-    post(tr("Stop asked: the runner ends after the sends already started."), true);
+    const fs::path run = controlledFolder();
+    if (run.empty()) return refuse("cli.usage", "choose a run folder first");
+    hold_.useFolder(run);
+    auto s = hold_.askStop();
+    if (!s.ok() && !running_) return refuse(s.error().code, s.error().message);  // a run of another program doesn't see it
+    sayAsked(tr("Stop asked: no further song is sent; songs already started finish first."), true);
     return true;
 }
 

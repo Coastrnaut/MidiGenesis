@@ -51,6 +51,7 @@ FactoryAskView::FactoryAskView(Env env, QWidget* parent) : QDialog(parent), env_
     setObjectName(QStringLiteral("factoryAskView"));
     setWindowTitle(tr("Make a batch of songs"));
     if (env_.author.isEmpty()) env_.author = osUserName();
+    hold_.setFlagFile(env_.flagFile);
     auto* lay = new QVBoxLayout(this);
     plan_label_ = new QLabel(this);
     plan_label_->setObjectName(QStringLiteral("factoryAskPlan"));
@@ -103,7 +104,8 @@ FactoryAskView::FactoryAskView(Env env, QWidget* parent) : QDialog(parent), env_
 
 FactoryAskView::~FactoryAskView() {
     if (worker_.isRunning()) {  // the window goes away mid-run: the runner stops between sends (never mid-send)
-        (void)fac::setFlag(run_, "STOP", true);
+        // MG-4852: the request in memory holds whatever the folder does; the wait is for the songs already started only.
+        (void)hold_.askStop();
         worker_.waitForFinished();
     }
 }
@@ -145,6 +147,7 @@ bool FactoryAskView::plan(const mg::ai::BatchRequest& request) {
     plan_ = p.value();
     arm_ = arm.value();
     run_ = dir;
+    hold_.useFolder(run_);
     const auto& a = *arm_;
     QStringList lines;
     lines << tr("Songs: %1 (%2)").arg(request.count).arg(QString::fromStdString(request.profile));
@@ -207,25 +210,65 @@ bool FactoryAskView::release() {
 
 bool FactoryAskView::pause() {
     if (!approved_) return false;
-    return fac::setFlag(run_, "PAUSE", true).ok();
+    (void)hold_.askPause();  // a failed file is told by showAsked
+    if (running()) {
+        showAsked(tr("Pause asked. No further song is sent until you resume; songs already started finish first."));
+        return true;
+    }
+    if (state_ == QLatin1String("waiting_for_release")) state_ = QStringLiteral("paused");
+    updateButtons();
+    showAsked(tr("The batch is paused. No further song is sent until you resume."));
+    return true;
 }
 
 bool FactoryAskView::resume() {
     if (!approved_ || running()) return false;
-    if (!fac::setFlag(run_, "PAUSE", false).ok()) return false;
+    if (hold_.stopAsked()) {
+        showAsked(tr("The batch is stopped. No further song is sent."));
+        return false;
+    }
+    if (auto st = hold_.clear(false); !st.ok()) {  // MG-4852: never a Resume that does nothing
+        showError(QString::fromStdString(st.error().code),
+                  tr("%1. The batch stays paused; nothing was sent.").arg(QString::fromStdString(st.error().message)));
+        return false;
+    }
     runStep();
     return true;
 }
 
 bool FactoryAskView::stop() {
     if (!approved_) return false;
-    return fac::setFlag(run_, "STOP", true).ok();
+    (void)hold_.askStop();  // a failed file is told by showAsked
+    if (running()) {
+        showAsked(tr("Stop asked. No further song is sent; songs already started finish first."));
+        return true;
+    }
+    if (state_ != QLatin1String("done")) state_ = QStringLiteral("stopped");
+    updateButtons();
+    showAsked(tr("The batch is stopped. No further song is sent."));
+    return true;
+}
+
+void FactoryAskView::showAsked(const QString& text) {
+    const QString why = hold_.note();
+    setStatus(why.isEmpty() ? text : text + QLatin1Char('\n') + why);
+}
+
+void FactoryAskView::updateButtons() {
+    const bool going = state_ == QLatin1String("running"), paused = state_ == QLatin1String("paused"),
+               waiting = state_ == QLatin1String("waiting_for_release");
+    release_->setEnabled(waiting);
+    pause_->setText(paused ? tr("&Resume") : tr("&Pause"));
+    pause_->setAccessibleName(paused ? tr("Resume the batch") : tr("Pause the batch"));
+    pause_->setEnabled(going || paused);
+    stop_->setEnabled(going || paused || waiting);
 }
 
 void FactoryAskView::runStep() {
     fac::RunOptions ro;
     ro.planVersion = fac::kPlanVersionArgv;  // MG-4574: the Ask view plans its own new pool (a planned folder keeps its version)
     ro.runDir = run_;
+    ro.control = hold_.control();  // MG-4852: Stop and Pause hold without their files too
     ro.programSha256 = thisProgramSha256();  // MG-4369: a consent of another program no longer covers the batch
     ro.attended = true;
     ro.clock = env_.clock;
@@ -246,8 +289,8 @@ void FactoryAskView::runStep() {
         }, Qt::QueuedConnection);
     };
     setStatus(tr("Making songs..."));
-    pause_->setEnabled(true);
-    stop_->setEnabled(true);
+    state_ = QStringLiteral("running");  // MG-4852: a resumed batch can be paused again
+    updateButtons();
     worker_.setFuture(QtConcurrent::run([arm = *arm_, cells = plan_->cells, sha = plan_->poolSha256, resolve = env_.resolve, ro] {
         return fac::runFactory(arm, cells, sha, resolve, ro);
     }));
@@ -266,7 +309,11 @@ void FactoryAskView::finishStep() {
         code_ = QString::fromStdString(r.code);
         sendsTotal_ += r.sends;
         QString text;
-        if (r.state == "waiting_for_release")
+        // MG-4852: asked while the last songs of the pilot were in flight, so the runner had no song left to hold.
+        if (r.state == "waiting_for_release" && (hold_.stopAsked() || hold_.pauseAsked())) {
+            state_ = hold_.stopAsked() ? QStringLiteral("stopped") : QStringLiteral("paused");
+            text = hold_.stopAsked() ? tr("The batch is stopped. No further song is sent.") : tr("The batch is paused. No further song is sent until you resume.");
+        } else if (r.state == "waiting_for_release")
             text = tr("The pilot is done: listen to it, then Release the rest (nothing more is sent until then).");
         else if (r.state == "done")
             text = tr("All songs are done.");
@@ -274,12 +321,10 @@ void FactoryAskView::finishStep() {
             text = tr("The batch is %1%2%3").arg(state_, code_.isEmpty() ? QString() : QStringLiteral(" [%1]").arg(code_),
                                                  r.message.empty() ? QString() : QStringLiteral(": ") + QString::fromStdString(r.message));
         if (auto c = fac::completion(run_); c.ok()) text += QLatin1Char('\n') + QString::fromStdString(fac::completionLine(c.value()));
-        setStatus(text);
+        if (state_ == QLatin1String("stopped") || state_ == QLatin1String("paused")) showAsked(text);  // MG-4852: the reason stays readable
+        else setStatus(text);
     }
-    release_->setEnabled(state_ == QLatin1String("waiting_for_release"));
-    pause_->setText(state_ == QLatin1String("paused") ? tr("&Resume") : tr("&Pause"));
-    pause_->setEnabled(state_ == QLatin1String("paused"));
-    stop_->setEnabled(state_ == QLatin1String("paused") || state_ == QLatin1String("waiting_for_release"));
+    updateButtons();
     refreshSongs();
     emit runFinished(state_, code_);
 }

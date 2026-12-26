@@ -322,8 +322,16 @@ Result<std::unique_ptr<Route>> makeMockRoute(const Arm& arm);
 inline constexpr int kResetPollMinutes = 10, kResetPollMinutesLow = 5, kResetPollMinutesHigh = 120;
 inline constexpr int kResetMaxWaitHours = 168, kResetMaxWaitHoursLow = 1, kResetMaxWaitHoursHigh = 192;
 
+// MG-4852: Stop and Pause of the window that started the run. They hold from the moment they are set, whether or not the STOP or
+// PAUSE file could be written. The runner looks at them, as at the files, before it checks a song and again right before it starts it.
+struct RunControl {
+    std::atomic<bool> stop{false};
+    std::atomic<bool> pause{false};
+};
+
 struct RunOptions {
     std::filesystem::path runDir;
+    std::shared_ptr<RunControl> control;  // MG-4852; none: the files alone
     int jobs = kDefaultJobs;              // 1..16
     std::optional<int> capCells;          // sends in this invocation
     bool dryRun = false;

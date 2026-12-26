@@ -30,7 +30,7 @@
 **Goal**: Resume goes on or names the mark that stays. **Independent test**: a PAUSE mark that can't be removed.
 
 - [ ] T009 [US2] Resume and the running state in `src/gui/factory_ask_view.cpp`, Continue in `src/gui/factory_run_page.cpp` (FR-005, FR-009, FR-011)
-- [ ] T010 [US2] Test slots resumeNamesTheMarkThatStays, resumedBatchCanBePaused, continueNamesTheMarkThatStays, resumeCommandNamesTheMark in `tests/gui/test_mg4852_stop_is_certain.cpp`
+- [ ] T010 [US2] Test slots resumeNamesTheMarkThatStays, resumedBatchCanBePaused, continueNamesTheMarkThatStays, resumeCommandNamesTheMark in `tests/gui/test_mg4852_stop_is_certain.cpp`, with one attempt per song and unchanged plan and consent bytes after a Resume (FR-010)
 
 ## Phase 5: User Story 3 - Closing a factory window stops its run (P2)
 

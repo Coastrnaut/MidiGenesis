@@ -19,6 +19,7 @@
 #include <memory>
 #include <optional>
 
+#include "factory_run_hold.h"
 #include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/ai/factory_ask.h"
@@ -56,6 +57,7 @@ public:
         // T006: a delivered song opened as a new song (MG-3660's path). Returns "" or the reason. MG-4146: `arm` is the arm
         // the run was planned and made with, not the one chosen when Open is clicked.
         std::function<QString(const QString& title, const std::string& chart, chart::Dialect dialect, const mg::ai::factory::Arm& arm)> openSong;
+        FactoryRunHold::FlagFile flagFile;  // MG-4852, tests: a run folder that refuses the STOP or PAUSE file
     };
 
     FactoryAskView(Env env, QWidget* parent = nullptr);
@@ -65,9 +67,10 @@ public:
     bool plan(const mg::ai::BatchRequest& request);
     bool approve();  // the one approval, then the pilot (or all songs when N <= 4) on a worker thread
     bool release();  // records the release and runs the rest
+    // MG-4852: true means that the request holds (no further song), also when its file could not be written; the window says so.
     bool pause();
-    bool resume();
     bool stop();
+    bool resume();  // false with the reason shown when a file stays; the batch is then still held
     bool openDelivered(int cell);  // T006
     // MG-3914: re-reads the song list from the run folder (the MG-3772 liveness rule applies), outside a run step.
     void refreshSongList() { refreshSongs(); }
@@ -77,7 +80,7 @@ public:
     QString runDir() const;
     QString planText() const;
     QString statusText() const;
-    QString runState() const { return state_; }  // planned | waiting_for_release | done | paused | stopped | incomplete
+    QString runState() const { return state_; }  // planned | running | waiting_for_release | done | paused | stopped | incomplete
     QString runCode() const { return code_; }
     int sendsTotal() const { return sendsTotal_; }
     const std::optional<mg::factory::AskPlan>& askPlan() const { return plan_; }
@@ -111,6 +114,8 @@ private:
     void refreshSongs();
     void showError(const QString& code, const QString& message);
     void setStatus(const QString& text);
+    void showAsked(const QString& text);  // MG-4852: the request, and why its file could not be written
+    void updateButtons();
     std::int64_t now() const;
 
     Env env_;
@@ -120,6 +125,7 @@ private:
     QFutureWatcher<Result<mg::ai::factory::RunResult>> worker_;
     QString state_, code_;
     int sendsTotal_ = 0;
+    FactoryRunHold hold_;  // MG-4852
     bool approved_ = false;
     QLabel* plan_label_ = nullptr;
     QLabel* status_ = nullptr;

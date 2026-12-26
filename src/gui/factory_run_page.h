@@ -18,6 +18,7 @@
 #include <thread>
 #include <vector>
 
+#include "factory_run_hold.h"
 #include "midigenesis/ai/factory.h"
 
 class QDoubleSpinBox;
@@ -42,6 +43,8 @@ public:
     FactoryRunPage(ai::factory::RouteResolver routes, FactoryPanel* panel, QWidget* parent = nullptr);
     ~FactoryRunPage() override;  // a running batch is stopped (STOP flag) and waited for
 
+    // Tests (MG-4852): a run folder that refuses the STOP or PAUSE file.
+    void setFlagFile(FactoryRunHold::FlagFile write) { hold_.setFlagFile(std::move(write)); }
     // Tests: run Start and Rerun on the calling thread.
     void setSynchronous(bool on) { synchronous_ = on; }
     // Tests (MG-4227): the host's resolver, to make a route the way a run does.
@@ -107,6 +110,8 @@ private:
     bool refuse(const std::string& code, const std::string& message);
     void post(const QString& text, bool assertive = false);
     std::int64_t now() const;
+    std::filesystem::path controlledFolder() const;  // MG-4852: the running batch's folder, else the chosen one
+    void sayAsked(const QString& text, bool assertive);
     QString pickFile(const QString& title, const QString& filter);
     void showReading();
     void planRowSelected();
@@ -125,6 +130,8 @@ private:
     std::vector<ai::factory::Cell> planned_;
     std::atomic<bool> running_{false};
     std::thread worker_;
+    FactoryRunHold hold_;              // MG-4852
+    std::filesystem::path runningDir_;  // MG-4852: the folder of the run that goes
     bool closeAfterRun_ = false;
     QObject* watchedWindow_ = nullptr;
 
