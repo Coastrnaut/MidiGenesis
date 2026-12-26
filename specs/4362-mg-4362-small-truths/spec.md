@@ -75,7 +75,8 @@ Nobody was asked; each answer is the writer's default from a reading of the code
   block (`src/gui/region_lock_panel.cpp`, `rebuild`; `arrange::removeRegionLock`), and going back to a version whose locks can be read is allowed
   (`core.lock_rule`, "going back is"). The messages name both. This corrects gap 7, which says that they can't be released from the window.
 - Q: Which messages say "unlock" today when the locks can't be read? → A: Five: the question that isn't asked, the approval, the start of a session (from a brief, from a
-  plan, resumed), the repair that isn't asked for, and the rest of a plan that isn't asked for. All five get the cause. The contract holds each text.
+  plan, resumed), the repair that isn't asked for, and the rest of a plan that isn't asked for. All five get the cause. The contract holds each text. The last one can't be reached today, because the window never
+  asks for the rest of a cut plan; it is worded now so that it is right when that comes, and no test shows it.
 - Q: What if the locks become unreadable while a request waits? → A: The cause is kept with the refusal itself, not read again when the message is shown.
 - Q: Does US6 name every setting that differs? → A: Every one that the stored fingerprint proves. A setting that can't be proven (a recorded grammar, another output limit
   than the run's first) is given as a possible cause, never as a fact.
