@@ -17,6 +17,23 @@ for this names the plan, the roles and the limits, but not the model. So the run
 moment, and nothing says so: a song can be half one model's work and half another's, at another price, without the person knowing.
 For a model on this computer the session doesn't even know its name and stores "unreported".
 
+## Clarifications
+
+### Session 2026-12-25
+
+Answered with the recommended default, as CLAUDE.md asks; each one can be reversed.
+
+- Q: May a run whose model isn't available go on offline? → A: No. It isn't resumed; the text names the model and the reason. A run
+  that goes on offline would be finished by other means than the person started it with, and could not be resumed any more.
+- Q: Which question comes first when several are due? → A: The model, then the known question about answers of an older version that
+  may be paid again, then each turn whose answer was lost, then consent. Every later question is then about a known model.
+- Q: Does a Yes hold for later resumes? → A: Yes, because the record names the new model as the run's model from then on. A third
+  model asks again.
+- Q: Which text stands for a model on this computer? → A: Its name as chosen in the Models panel, followed by "on this computer";
+  for one on another computer of the network "on another computer". A Claude model is followed by "Claude API".
+- Q: What if the run was resumed and nothing was sent by the new model, because the person refused consent? → A: The record keeps the
+  earlier model.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - Another model is chosen now (Priority: P1)
@@ -96,7 +113,7 @@ No AI is available when the person presses Resume, or the run was recorded by a 
 - **FR-002**: Resume MUST compare the model that would be used now with the run's model. When both the name and the kind are equal,
   nothing about the model is asked.
 - **FR-003**: When they differ, Resume MUST name both and ask, before a request is sent, before the person decides about a lost
-  answer, and before anything in the song changes.
+  answer or an answer that may be paid again, and before anything in the song changes.
 - **FR-004**: No MUST be the default answer and the answer of Enter, Escape and closing. After No nothing is sent, the record and the
   song are unchanged, the run stays resumable, and the text says to choose the run's model and to resume again.
 - **FR-005**: After Yes the run MUST go on with the model that was named. Requests that were answered before MUST NOT be sent again.
