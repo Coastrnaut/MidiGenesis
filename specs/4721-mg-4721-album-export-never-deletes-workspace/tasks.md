@@ -141,7 +141,7 @@ the listen staging loss. Commit after each phase.
 - [x] T040 [US2] In src/cli_ws/ws_cli.cpp re-check just before removing the set-aside copy with `holdsByIdentity(setAside, DIR)` (both ways); if it holds, keep it and name it as for a failed removal (FR-003, contract step 4). Coverage only: no planted case can swap a folder in between, so its plant stays green (J4721b plant 2); the unit rows of T044 cover the helper it calls
 - [x] T041 Write plant patches for T038-T040 and the listen and ALB-052/057 test changes in MidiGenesis-tmp/spec-handover/mg-4721/ (identity check off, normalization off); each turns its own case red, then green with the fix. The re-check (T040), the listen failed-render guard (T036), the same-spelling rows (T032) and `looksRemovable` (T031) are coverage only and get no red claim (J4721b)
 - [x] T042 Targeted tests through the test token: `workspace.album_cli`, `workspace.ws_cli_process`, `workspace.cli_option_*`, `test_ws_cli*`, `core.util_paths`, `core.r8_reliability_paths_*`, `listen.cli_*`; record skips (ALB-057 on Windows, ALB-059 where no second path can be made)
-- [ ] T043 Rerun speckit-converge and update converge.md (owner wording, skips, open items: T026 product suite, T027 generated lists, T029 Linux/macOS)
+- [x] T043 Rerun speckit-converge and update converge.md (owner wording, skips, open items: T026 product suite, T027 generated lists, T029 Linux/macOS)
 
 ## Phase 9: J4721b re-check (clarifications 2026-12-25 "outside judge re-check J4721b"; implement right away)
 
@@ -159,7 +159,7 @@ MidiGenesis-tmp/research-r/J4721/report-b.md.
 
 - [x] T047 [US1] In include/midigenesis/core/paths.h make `holdsByIdentity` walk upward from the target too (T038's both-ways definition) and use it in src/cli_ws/ws_cli.cpp for album export, the re-check before the final removal, and export and candidate export (the file target's nearest existing folder) (FR-002, FR-003, FR-006, J4721b N1)
 - [x] T048 Write plant patches for N1 (upward walk off: ALB-061 and the T044 inside row red) and normalization off for the drive root (ALB-062 red) in MidiGenesis-tmp/spec-handover/mg-4721/; each red with its own failure, then green
-- [ ] T049 Targeted tests through the test token as T042, plus ALB-059/061/062 printed forms and skips recorded in converge.md
+- [x] T049 Targeted tests through the test token as T042, plus ALB-059/061/062 printed forms and skips recorded in converge.md
 
 ## Phase 10: Music's review and the re-check J4721c (lead decision, clarifications 2026-12-25)
 
@@ -179,8 +179,8 @@ refused (FR-014); the listen name-exhaustion text; no subst mapping left behind.
 - [x] T054 [US2] In src/cli_ws/ws_cli.cpp at the replace step refuse `ws.cli.exists` with the existing text when T exists and `--overwrite` was not given, after removing only the temporary folder; add the test-only pause `MG_TEST_ALBUM_EXPORT_GATE` (write `<file>.waiting`, wait up to 30 s for `<file>`) after the checks, read only when set (FR-014)
 - [x] T055 [P] [US3] In src/cli/studio/studio_listen.cpp refuse `listen.io` "no free name for the build's own staging folder in the key folder; nothing was written" when no staging name is free after 8 tries (contracts/listen-staging.md)
 - [x] T056 Plant patches p17 (FR-013 check off: ALB-063..066 red), p18 (FR-014 re-check off: ALB-068 red) in MidiGenesis-tmp/spec-handover/mg-4721/, each red with its own failure, then green; T055 is coverage only (8 taken random names cannot be planted)
-- [ ] T057 Targeted tests through the test token as T042, verbose album run showing "ALB-059 form: admin share", "ALB-061 form: admin share", "ALB-062 form: subst", ALB-063..068, and the holdsByIdentity second-path rows (no "rows skipped" note)
-- [ ] T058 Rerun speckit-converge and update converge.md (owner wording list with the new texts, skips, open items T026, T029)
+- [x] T057 Targeted tests through the test token as T042, verbose album run showing "ALB-059 form: admin share", "ALB-061 form: admin share", "ALB-062 form: subst", ALB-063..068, and the holdsByIdentity second-path rows (no "rows skipped" note)
+- [x] T058 Rerun speckit-converge and update converge.md (owner wording list with the new texts, skips, open items T026, T029)
 - [ ] T059 [P] Renew the generated lists (`cmake -P cmake/regen_generated.cmake` through the build token) in a separate last commit
 - Evidence J4721c (MidiGenesis-tmp/spec-handover/mg-4721/): green5.log (built from ad746650d1 sources: workspace.album_cli,
   listen.cli_packet and core.util_paths passed; ALB-059 "form: admin share" and "form: subst Z:", ALB-061 "form: admin
@@ -189,3 +189,7 @@ refused (FR-014); the listen name-exhaustion text; no subst mapping left behind.
   rows), ALB-064, ALB-065, ALB-066 and ALB-068, each with its own message; ALB-067 and every older case stayed green.
   T052 found no leftover mapping to remove in these runs (it prints a note when it removes one). T055 is covered by
   review only (eight taken random names cannot be planted without a product hook).
+- T049, T057: final-targeted3.log (after run5 restored the committed sources and rebuilt): 27/27 passed (workspace.album_cli,
+  workspace.ws_cli_process, workspace.cli_option_*, test_ws_cli*, core.util_paths, core.r8_reliability_paths_*,
+  core.util_run_bounded_*, listen.cli_*), with "ALB-059 form: admin share", "ALB-059 form: subst Z:", "ALB-061 form: admin
+  share", "ALB-062 form: subst Z:" and no "rows skipped" note from core.util_paths. T043, T058: converge.md.

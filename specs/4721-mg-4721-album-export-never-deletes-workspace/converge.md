@@ -37,8 +37,8 @@ Qt-free: the helper is header-only std::filesystem in paths.h. The link test use
 | FR-010 | tests/cli/studio/listen/listen_cli.cmake PART=packet | listen.cli_packet | passes; red with p8 |
 | FR-011 | no Qt or network in paths.h; no new script language | build | holds |
 | FR-012 | album export `--overwrite` refuses a link or junction target (`ws.cli.exists`) | ALB-058 (a junction or link was made here, not skipped) | passes; red with p4 |
-| FR-013 | ws_cli.cpp `notAnUnchangedExport`: every entry of T at any depth a top-level file listed in `manifest.json` (`mg.album.export/1`) with a matching SHA-256; run before the workspace is opened and again just before T is set aside | ALB-063 (mix.wav; five extras: three named, "and 2 more"), ALB-064, ALB-065, ALB-066, ALB-067 | see plant-red-d.log and final-targeted3.log |
-| FR-014 | ws_cli.cpp replace step: T exists and no `--overwrite` gives `ws.cli.exists` with the existing text, after removing only the temporary folder; test pause `MG_TEST_ALBUM_EXPORT_GATE` read only when set | ALB-068 (the appearing T is a first export to the same name, so FR-013 alone would let it go) | see plant-red-d.log and final-targeted3.log |
+| FR-013 | ws_cli.cpp `notAnUnchangedExport`: every entry of T at any depth a top-level file listed in `manifest.json` (`mg.album.export/1`) with a matching SHA-256; run before the workspace is opened and again just before T is set aside | ALB-063 (mix.wav; five extras: three named, "and 2 more"), ALB-064, ALB-065, ALB-066, ALB-067 | passes; red with p17 and p17b (ALB-063..066; ALB-067 stays green) |
+| FR-014 | ws_cli.cpp replace step: T exists and no `--overwrite` gives `ws.cli.exists` with the existing text, after removing only the temporary folder; test pause `MG_TEST_ALBUM_EXPORT_GATE` read only when set | ALB-068 (the appearing T is a first export to the same name, so FR-013 alone would let it go) | passes; red with p18 |
 
 ## T030 review (FR-004, FR-005)
 
@@ -93,7 +93,7 @@ The owner may reword these without a new id:
   write-protects T itself (research R10) and must show every old file with the same bytes in `old_folder_kept`.
 - Second-path rows (ALB-059, ALB-061, ALB-062 and the holdsByIdentity rows of core.util_paths) print the form they
   used ("form: admin share ..." or "form: subst Z:") and print a skip only when the share or a subst drive cannot be
-  opened; green5.log shows "ALB-059 form: admin share", "ALB-059 form: subst Z:", "ALB-061 form: admin share" and
+  opened; green5.log and final-targeted3.log (27/27 targeted tests passed after the plants were removed) show "ALB-059 form: admin share", "ALB-059 form: subst Z:", "ALB-061 form: admin share" and
   "ALB-062 form: subst Z:". No Windows sharing or security setting was changed. At the start of the block the test
   removes only subst mappings that point under its own work folder (left by a run killed by a timeout).
 - J4721c plants: only the new plants p17, p17b (FR-013 off at both call sites) and p18 (FR-014 off) were run after the
