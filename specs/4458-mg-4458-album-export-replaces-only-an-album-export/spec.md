@@ -17,6 +17,14 @@ old copy is in the `.mgold-` folder. Today the next run neither names nor puts b
 where the old album went, and a later cleanup by hand could delete the only copy. Two exports to the same parent folder at
 the same time could also interleave their checks and moves.
 
+## Clarifications
+
+### Session 2026-12-25
+
+- Q: When a stopped export left T missing and one unchanged set-aside copy, should the next run with `--overwrite` put it back and then replace it in the same run? → A: Yes (reversible lead decision): the put-back is always done first and named, and the run then behaves exactly as if T had been there, so `--overwrite` replaces it and a run without it is refused `ws.cli.exists` with T back in place.
+- Q: When T is missing and the only set-aside copy fails the unchanged-export check (a person changed or added files in it), what does the export do? → A: It leaves that copy untouched and named, and writes T as a first export (reversible lead decision): the person's changed copy is never moved or removed, and the new album does not overwrite it.
+- Q: How does a busy refusal end? → A: Like the other album export refusals: the same exit code as `ws.cli.exists`, with the error object `ws.cli.busy` in `--json`, nothing written (reversible lead decision).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A stopped export loses nothing and is put right on the next run (Priority: P1)
@@ -62,7 +70,7 @@ the second waits up to 10 seconds and then is refused busy, changing nothing.
 **Acceptance Scenarios**:
 
 1. **Given** one export to parent folder P holds P's export lock, **When** a second export to any target in P starts,
-   **Then** it waits at most 10 seconds and, if the lock is still held, is refused `ws.cli.busy` with
+   **Then** it waits at most 10 seconds and, if the lock is still held, is refused `ws.cli.busy` (the exit code of `ws.cli.exists`) with
    "another album export to this folder is running; try again when it has finished. Nothing was changed" (owner wording),
    before it writes anything, so nothing is changed.
 2. **Given** the lock is free, **Then** the export takes it before anything else (before the leftover listing and its
