@@ -258,16 +258,31 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         ~Job() { if (h) CloseHandle(h); }
     } job;
     if (cfg.endProcessTree) {
+        if (cfg.testJobFail == 2) (void)p.waitForFinished(5000);  // MG-4698 test seam: let the program end by itself first
         job.h = CreateJobObjectW(nullptr, nullptr);
         HANDLE proc = OpenProcess(PROCESS_SET_QUOTA | PROCESS_TERMINATE, FALSE, static_cast<DWORD>(p.processId()));
         JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
         limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-        if (!job.h || !proc || !SetInformationJobObject(job.h, JobObjectExtendedLimitInformation, &limits, sizeof limits) ||
-            !AssignProcessToJobObject(job.h, proc)) {
+        const bool joined = cfg.testJobFail == 0 && job.h && proc &&
+                            SetInformationJobObject(job.h, JobObjectExtendedLimitInformation, &limits, sizeof limits) &&
+                            AssignProcessToJobObject(job.h, proc);
+        if (proc) CloseHandle(proc);
+        if (!joined) {
             if (job.h) CloseHandle(job.h);
             job.h = nullptr;
+            // MG-4698: nothing could end the program and what it starts later, so it must not get the request. A program
+            // that has already ended by itself is no job fault: its own result is read below (a look without waiting).
+            if (p.state() != QProcess::NotRunning && !p.waitForFinished(0)) {
+                p.kill();
+                const bool gone = p.waitForFinished(5000);
+                r.started = false;  // nothing was written to it: the model was not reached
+                r.elapsedMs = total.elapsed();
+                return refused(std::move(r), FailureKind::Unsupported, "cli.job_object",
+                               std::string("the program could not be put into a job that can end it, so it was ended before the "
+                                           "request was written; nothing was sent") +
+                                   (gone ? "" : " (the program could not be ended)"));
+            }
         }
-        if (proc) CloseHandle(proc);
     }
 #endif
     const auto endTree = [&] {

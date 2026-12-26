@@ -3,7 +3,7 @@
 // The fake writes FAKE_CLAUDE_REQUESTS: "start" at each start, "request <sha256>" once it has read a request to its end.
 //   refused       cli.factory_job_object_refused: 10 songs, the job step of song 3 fails (--fake-job-fail 3). Songs 1-2 answered;
 //                 song 3 refused cli.job_object, not started, model not reached, "nothing was sent", next step naming the
-//                 rerun; the run paused; songs 4-10 without an attempt; 3 starts and 2 requests. Started again (same seam):
+//                 rerun; the run paused; songs 4-10 without an attempt; 2 requests. Started again (same seam):
 //                 song 3 untouched (no attempt-2), songs 4-10 sent. `factory rerun --cell 3` sends song 3 once.
 //   ended_itself  cli.factory_job_object_ended_itself: the fake exits 7 before reading (exit_now:7), the runner waits for
 //                 that, then the job step fails (--fake-job-fail-after-exit 1): the program's own result, never cli.job_object.
@@ -132,21 +132,22 @@ int modeRefused(const QString& d) {
     for (int c = 4; c <= 10; ++c) untouched = untouched && !QDir(attempt(r, c, 1)).exists();
     check(untouched, "refused: songs 4 to 10 have no attempt");
     const Lines l1 = lines(req);
-    check(l1.starts == 3 && l1.requests == 2, "refused: 3 starts and 2 requests (song 3 started and got nothing): starts " +
+    // song 3's program is ended right after its start, so its "start" line may or may not have been written by then
+    check((l1.starts == 2 || l1.starts == 3) && l1.requests == 2, "refused: 2 requests (song 3 got nothing): starts " +
                                                   std::to_string(l1.starts) + ", requests " + std::to_string(l1.requests));
     // started again by the person, the same seam option: song 3 stays refused and is never sent; songs 4-10 are sent
     const Out again = run(QStringList(args) << "--fake-job-fail" << "3");
     const Lines l2 = lines(req);
     bool sent = true;
     for (int c = 4; c <= 10; ++c) sent = sent && answered(record(r, c, 1));
-    check(!QDir(attempt(r, 3, 2)).exists() && record(r, 3, 1) == rec && sent && l2.starts == 10 && l2.requests == 9,
+    check(!QDir(attempt(r, 3, 2)).exists() && record(r, 3, 1) == rec && sent && l2.starts == l1.starts + 7 && l2.requests == 9,
           "refused: the restart leaves song 3 untouched and sends songs 4-10 once each: starts " + std::to_string(l2.starts) +
               ", requests " + std::to_string(l2.requests) + "\n" + again.out.toStdString());
     // only factory rerun sends song 3, once
     const Out re = run({"factory", "rerun", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", r, "--cell", "3",
                         "--fake-claude", QStringLiteral(MG_FAKE_CLAUDE), "--auto-usage"});
     const Lines l3 = lines(req);
-    check(answered(record(r, 3, 2)) && l3.starts == 11 && l3.requests == 10,
+    check(answered(record(r, 3, 2)) && l3.starts == l2.starts + 1 && l3.requests == 10,
           "refused: factory rerun --cell 3 sends song 3 once: starts " + std::to_string(l3.starts) + ", requests " + std::to_string(l3.requests) +
               "\n" + re.out.toStdString());
     return 0;

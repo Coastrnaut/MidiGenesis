@@ -317,6 +317,10 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
     // refusal, so the run stops with the songs that are left untouched.
     // MG-4574: the command line differs from the approved plan; nothing started, the person approves the plan again.
     if (f.code == "factory.argv_mismatch") return {"argv_mismatch", "refused", "pause", "read the plan and approve it again, " + again};
+    // MG-4698: the program was ended before the request; the run pauses and the cells not sent wait. The next song would
+    // meet the same computer, so nothing more is tried until the person starts the run again.
+    if (f.code == "cli.job_object")
+        return {"job_object", "refused", "pause", "nothing was sent: this computer could not put Claude Code into a job that can end it; " + again};
     // MG-4462: the stored usage hold, at the runner's look before the song or the route's last look before the start: one mapping.
     if (usageHoldCode(f.code))
         return {"usage_hold", "refused", f.code == "cli.usage.extra_usage" ? "stop" : "pause", "wait until the usage hold ends, " + again};
@@ -1786,6 +1790,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 } else if (code == "factory.argv_mismatch") {  // MG-4574: a pause, as consent.stale
                     halt = "paused"; haltCode = code;
                     haltMessage = "cell " + std::to_string(cell->number) + ": " + resp.failure.message;
+                } else if (code == "cli.job_object") {  // MG-4698: ended before the request; the others wait
+                    halt = "paused"; haltCode = "factory.job_object";
+                    haltMessage = at + "; the run pauses; start it again to go on with the songs that were not sent" + stays;
                 } else if (claudeCheckRefused(code)) {  // MG-4116
                     halt = "stopped"; haltCode = "factory.claude_check";
                     haltMessage = at + "; the run stops" + stays;
