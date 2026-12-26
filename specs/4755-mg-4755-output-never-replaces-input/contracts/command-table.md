@@ -57,14 +57,14 @@ list that replaces an existing file is compared before it runs: each output with
 | Command | Outputs | Compared with | State |
 |---|---|---|---|
 | commands with `--out`, `--report`, `--dir` that are not listed below | through one shared writer (`writeOutput`) | an existing file is refused without `--overwrite`; never inside the project | already safe |
-| the same with `--overwrite` naming an input | | not compared | open: `--overwrite` is an explicit yes to replacing that file |
+| the same with `--overwrite` naming an input | | the song, every file an option names, the files of lists, the script | closed by MG-4917; a folder given as input is not compared file by file |
 | `stats validate` | `--out`, `--record-out` | `--record`, each other, the files of `--reference-dir` | closed; own writer, an older file is replaced: the document is made to be made again (its contract, MG-905) |
 | `theory fixtures generate`, `write-manifest` | files below `--out` | refuse existing files without `--overwrite`; `manifest.json` was not asked about | closed |
 | `metrics cards` pages | pages in a folder | refuse existing pages without `--overwrite`; made from the program's own list | already safe |
 | `listen` packet | a packet and a key folder | refuse a packet folder that is not empty and an existing key | already safe |
-| `listen` results | `results.csv`, `counts.json` in the key folder | fixed names that it does not read | open: replaced on a repeated run with the same result; no input is lost |
-| `audibility plan` | job folders below `--root` | names made from cell ids | open: a cell list kept as `jobs/ID/cell.json` below the same root is replaced by its own cell; a private research tool, refused while a render runs |
-| `range` variants | one `.mid` per variant below `--out`, in a folder named by the content of its source; `variants.tsv` | the table is refused without `--overwrite` | open: a source kept under exactly its own variant name in that folder would be replaced by the same variant |
+| `listen` results | `results.csv`, `counts.json` in the key folder | their earlier content, and what the command reads | closed by MG-4917: other content needs `--overwrite` |
+| `audibility plan` | job folders below `--root` | their earlier content | closed by MG-4917: a file with other content is refused; an earlier plan is replaced by the next one |
+| `range` variants | one `.mid` per variant below `--out`, in a folder named by the content of its source; `variants.tsv` | the table and every variant with other content are refused without `--overwrite`; the sources of the list | closed by MG-4917 |
 
 ## Edited in place on purpose
 
