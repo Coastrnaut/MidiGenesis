@@ -5,6 +5,7 @@
 // sends against the budget so a spent budget refuses before sending. Memory store; scripted mock providers only - no
 // real or paid provider request.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <atomic>
 #include <cstdio>
 #include <memory>
@@ -498,6 +499,71 @@ MG_TEST_MAIN(role_loop_resume_check) {
         Coordinator coord(*st.state, cfg);
         coord.run();
         check(second.calls() == 0, "an abandoned loop is not begun again under another request");
+    }
+
+    // ---- MG-4765 (ruling 412): the settings go from A to B and back to A: what B sent counts, and nothing is paid twice unasked ----
+    enum class InB { Complete, Lost, Abandoned, AfterCompleteA };
+    for (const InB inB : {InB::Complete, InB::Lost, InB::Abandoned, InB::AfterCompleteA}) {
+        Fixture f;
+        check(f.setup(), "fixture (A, B, A)");
+        const auto run = [&](ai::ModelProvider& p, DurableRoleLoopConfig c, const char* modelId) {
+            c.resumed = true;
+            auto cfg = resumed(p, f.policy(std::move(c), 6));
+            cfg.model = modelId;
+            auto st = CompositionState::create(project());
+            Coordinator coord(*st.state, cfg);
+            coord.run();
+            return coord.usage().providerCalls;
+        };
+        // A: turn 1 is lost and the person chose Retry; or A was answered completely.
+        ai::ScriptedModelProvider a("qwen-mock", ai::localCompatibleCapabilities(false), turns(1, 4));
+        auto first = f.records("ce");
+        if (inB != InB::AfterCompleteA) first.recordLimit = 2;
+        run(a, std::move(first), "");
+        if (inB != InB::AfterCompleteA)
+            check(ws::resolveUnknownTurn(f.store, f.task, roleLoopId("ce", kRole, 1), ws::Resolution::Retry, ws::Actor::user(), true).ok(), "Retry in A");
+        // B: another request of the same role, which uses the Retry. The studio ends after it.
+        ai::ScriptedModelProvider b("qwen-mock", ai::localCompatibleCapabilities(false), turns(1, 4));
+        auto second = f.records("ce");
+        if (inB == InB::AfterCompleteA || inB == InB::Lost || inB == InB::Abandoned) second.recordLimit = 2;
+        run(b, std::move(second), "another-model");
+        const std::string later = roleLoopId("ce", kRole, 1, 2);
+        check(b.calls() == (inB == InB::Complete ? 4 : 1), "B was asked");
+        if (inB == InB::Abandoned) check(ws::resolveUnknownTurn(f.store, f.task, later, ws::Resolution::Abandon, ws::Actor::user(), false).ok(), "Abandon in B");
+        // A again.
+        const std::size_t events = eventCount(f);
+        std::vector<int> asked;
+        bool yes = false;
+        ai::ScriptedModelProvider again("qwen-mock", ai::localCompatibleCapabilities(false), turns(1, 4));
+        const auto back = [&] {
+            auto c = f.records("ce");
+            c.mayAskAgain = [&](const RoleAskedAgain& role) {
+                asked.push_back(role.callsLeft);
+                return yes;
+            };
+            return run(again, std::move(c), "");
+        };
+        auto cfg = resumed(again, f.policy(f.records("ce"), 6));
+        const auto look = rolesAskedAgain(project(), cfg, f.records("ce"));
+        const int counted = back();
+        check(again.calls() == 0 && eventCount(f) == events, "back in A nothing is sent or recorded without a Yes");
+        if (inB == InB::Complete) {
+            check(look.ok() && look.value().size() == 1 && look.value()[0].answered && look.value()[0].callsLeft == 1, "the look names the role that B answered");
+            check(asked == std::vector<int>{1}, "the question comes before the request, with the 1 call that is left of 6");
+            check(counted == 5, "the calls of B count in the run");
+            yes = true;
+            back();
+            check(again.calls() == 1, "Yes: never more than the limit of the role's first request");
+            yes = false;
+            ai::ScriptedModelProvider none("qwen-mock", ai::localCompatibleCapabilities(false), turns(1, 4));
+            run(none, f.records("ce"), "another-model");
+            check(none.calls() == 0, "and B's stored answers are still used, with no call left");
+        } else {
+            check(look.ok() && look.value().empty() && asked.empty(), "no question about asking again");
+            const auto open = openRunLoops(f.store, "ce");
+            const bool listed = open.ok() && std::any_of(open.value().begin(), open.value().end(), [&](const auto& l) { return l.loop == later; });
+            check(listed == (inB != InB::Abandoned), "the lost answer of B waits for the person");
+        }
     }
 
     // ---- MG-4765 (ruling 348): the model gives no answer; an offline role never takes its place ----

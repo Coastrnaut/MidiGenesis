@@ -57,6 +57,7 @@ struct LoopInfo {
     std::optional<int> unknownTurn;   // the turn waiting for a person's decision (DecisionNeeded)
     std::string requestDigest;
     std::string finishCode;           // finished loops: "" (ok) or the failure code
+    int lastSend = 0;                 // MG-4765: the place of its newest request among the task's records (0: none), to compare loops of one task
 };
 
 struct DurableLoopOptions {
@@ -74,6 +75,9 @@ struct DurableLoopOptions {
     // MG-611 follow-up: the loop's delivered sends (all runs; refusals that provably sent nothing excluded) may not
     // exceed this; the next turn is refused unsent (budget.calls) once they do. Empty = no cap beyond the iteration bound.
     std::optional<int> maxSends;
+    // MG-4765: asked once, before the first request of this run leaves; a failure means that nothing is sent or recorded. Stored answers
+    // are used without it.
+    std::function<std::optional<ai::ProviderFailure>()> beforeNewSend;
     // MG-4765: the model that is asked now; it is recorded with each answer. `unnamedAnswersBy`: who gave the answers whose record
     // names nobody (written by an earlier version).
     std::optional<ai::AnsweredBy> asked, unnamedAnswersBy;

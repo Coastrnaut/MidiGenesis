@@ -162,48 +162,68 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
         o.asked = c.asked;
         o.unnamedAnswersBy = c.unnamedAnswersBy;
         o.openWithoutAnswer = c.resumed;
-        // MG-4765: what the earlier generations sent. The call limit is the one that the role's first request was started with.
-        RoleAskedAgain before{std::string(role)};
-        int limit = 0, used = 0;
-        for (int generation = 1; generation <= kMaxRoleLoopGenerations; ++generation) {
-            const std::string id = roleLoopId(c.runId, role, attempt, generation);
-            const auto now = ws::loopStatus(store, *task, id);
-            if (!now.ok()) return loopFailure(now.error().code, now.error().message);
-            if (generation > 1) {
-                before.callsLeft = std::max(0, limit - used);
-                if (now.value().status == ws::LoopStatus::NotStarted) {
-                    const bool yes = (!before.answered && !before.withoutAnswer && before.callsLeft > 0) || !c.mayAskAgain || c.mayAskAgain(before);
-                    if (before.callsLeft == 0)
-                        return loopFailure(kNoCallsLeftCode, "the role's " + std::to_string(limit) + " call(s) of this run are used up; nothing was sent");
-                    if (!yes) return loopFailure(kAskAgainCode, "the role was asked before with another request; nothing was sent");
-                }
-                o.maxSends = std::min(asksNow, before.callsLeft);
-                o.loop.maxIterations = std::max(1, *o.maxSends);
-            }
-            auto r = ws::runDurableToolLoop(store, *task, id, provider, req, tools, o);
-            if (r.ok()) {
-                if (c.observe) c.observe(role, id, r.value());
-                if (c.onNotRecorded && r.value().result.failure.code == "toolloop.record") c.onNotRecorded(r.value().replyNotRecorded);
-                r.value().result.earlierCalls = used + std::max(0, now.value().countedSends - r.value().replayedTurns);
-                return r.value().result;
-            }
-            if (r.error().code != "ws.toolloop.changed") return loopFailure(r.error().code, r.error().message);
-            // The request changed since this id was recorded (the song or plan changed): a later generation starts
-            // fresh, unless the old loop still waits for the person's decision about a lost answer.
-            auto info = ws::loopStatus(store, *task, id);
+        // MG-4765 (ruling 412): everything that the role sent in this run, whichever settings it was sent with, is read before anything is
+        // sent. A generation is one request; the settings can also go back to an earlier one.
+        std::vector<ws::LoopInfo> had;
+        while (static_cast<int>(had.size()) < kMaxRoleLoopGenerations) {
+            auto info = ws::loopStatus(store, *task, roleLoopId(c.runId, role, attempt, static_cast<int>(had.size()) + 1));
             if (!info.ok()) return loopFailure(info.error().code, info.error().message);
-            const bool waits = info.value().status == ws::LoopStatus::DecisionNeeded;
-            const bool retry = waits && c.retryChosen && c.retryChosen(id);
-            if (generation == 1) limit = info.value().maxIterations;
-            used += info.value().countedSends;
-            before.answered = before.answered || info.value().turnsAnswered > 0;
-            before.withoutAnswer = before.withoutAnswer || info.value().unansweredSends > (retry ? 1 : 0);
-            if (info.value().finishCode == "toolloop.abandoned")  // MG-4765: the person's decision holds for the changed request too
+            if (info.value().status == ws::LoopStatus::NotStarted) break;
+            had.push_back(std::move(info).take());
+        }
+        const std::string digest = ws::loopRequestDigest(req, tools);
+        const auto fit = std::find_if(had.begin(), had.end(), [&](const ws::LoopInfo& l) { return l.requestDigest == digest; });
+        const bool isNew = fit == had.end();
+        const bool complete = !isNew && fit->status == ws::LoopStatus::FinishedOk;  // its stored answers are used; nothing is sent
+        RoleAskedAgain before{std::string(role)};
+        int used = 0;           // by the other generations
+        bool newerSend = false;  // another generation sent something after this one
+        for (auto l = had.begin(); l != had.end(); ++l) {
+            if (l == fit) continue;
+            const bool waits = l->status == ws::LoopStatus::DecisionNeeded;
+            const bool retry = waits && c.retryChosen && c.retryChosen(l->loop);
+            used += l->countedSends;
+            before.answered = before.answered || l->turnsAnswered > 0;
+            before.withoutAnswer = before.withoutAnswer || l->unansweredSends > (retry ? 1 : 0);
+            newerSend = newerSend || isNew || l->lastSend > fit->lastSend;
+            if (complete) continue;
+            if (l->finishCode == "toolloop.abandoned")  // the person's decision holds for the changed request too
                 return loopFailure("toolloop.abandoned", "the person abandoned this loop; nothing was sent");
             if (waits && !retry)
-                return loopFailure("toolloop.decision_needed", "loop '" + id + "' waits for your decision about a turn whose answer was lost; nothing was sent");
+                return loopFailure("toolloop.decision_needed", "loop '" + l->loop + "' waits for your decision about a turn whose answer was lost; nothing was sent");
         }
-        return loopFailure("ws.toolloop.changed", "the role's request changed too often in this run; nothing was sent");
+        if (isNew && static_cast<int>(had.size()) == kMaxRoleLoopGenerations)
+            return loopFailure("ws.toolloop.changed", "the role's request changed too often in this run; nothing was sent");
+        const int own = isNew ? 0 : fit->countedSends;
+        if (had.size() > (isNew ? 0u : 1u)) {
+            const int limit = had.front().maxIterations;  // the one that the role's first request was started with
+            before.callsLeft = std::max(0, limit - used - own);
+            o.maxSends = std::clamp(limit - used, 0, asksNow);
+            if (isNew) o.loop.maxIterations = std::max(1, *o.maxSends);
+            o.beforeNewSend = [&c, before, limit, newerSend]() -> std::optional<ai::ProviderFailure> {
+                const bool ask = newerSend && (before.answered || before.withoutAnswer);
+                const bool yes = (!ask && before.callsLeft > 0) || !c.mayAskAgain || c.mayAskAgain(before);
+                if (before.callsLeft == 0)
+                    return loopFailure(kNoCallsLeftCode, "the role's " + std::to_string(limit) + " call(s) of this run are used up; nothing was sent").failure;
+                if (!yes) return loopFailure(kAskAgainCode, "the role was asked before with another request; nothing was sent").failure;
+                return std::nullopt;
+            };
+            if (isNew) {  // before the new generation is recorded
+                if (const auto no = o.beforeNewSend()) {
+                    ai::ToolLoopResult r;
+                    r.failure = *no;
+                    return r;
+                }
+                o.beforeNewSend = {};
+            }
+        }
+        const std::string id = isNew ? roleLoopId(c.runId, role, attempt, static_cast<int>(had.size()) + 1) : fit->loop;
+        auto r = ws::runDurableToolLoop(store, *task, id, provider, req, tools, o);
+        if (!r.ok()) return loopFailure(r.error().code, r.error().message);
+        if (c.observe) c.observe(role, id, r.value());
+        if (c.onNotRecorded && r.value().result.failure.code == "toolloop.record") c.onNotRecorded(r.value().replyNotRecorded);
+        r.value().result.earlierCalls = used + std::max(0, own - r.value().replayedTurns);
+        return r.value().result;
     };
 }
 
@@ -337,12 +357,13 @@ Result<std::vector<ws::LoopInfo>> openRunLoops(ws::WorkspaceStore& store, std::s
     std::vector<ws::LoopInfo> out;
     for (auto& l : all.value()) {
         if (l.loop.rfind(prefix, 0) != 0) continue;
-        // A loop superseded by its next generation (the request changed and a fresh loop was started) is not open work.
+        // A loop superseded by its next generation (the request changed and a fresh loop was started) is not open work, unless it waits for the
+        // person: the settings went back to it (MG-4765, ruling 412).
         std::string next = l.loop + "-g2";
         if (const auto g = l.loop.rfind("-g"); g != std::string::npos && g + 2 < l.loop.size() &&
                                               std::all_of(l.loop.begin() + static_cast<std::ptrdiff_t>(g + 2), l.loop.end(), [](char c) { return c >= '0' && c <= '9'; }))
             next = l.loop.substr(0, g) + "-g" + std::to_string(std::stoi(l.loop.substr(g + 2)) + 1);
-        if (next.size() <= ws::kMaxLoopIdBytes) {
+        if (next.size() <= ws::kMaxLoopIdBytes && l.status != ws::LoopStatus::DecisionNeeded) {
             auto later = ws::loopStatus(store, l.task, next);
             if (!later.ok()) return later.error();
             if (later.value().status != ws::LoopStatus::NotStarted) continue;

@@ -167,6 +167,7 @@ struct LoopLog {
     std::optional<bool> finishedOk;
     std::string finishCode;
     int records = 0;
+    int lastSend = 0;
 };
 
 Result<LoopLog> readLog(StoreReader& rd, const TaskId& task, std::string_view loopId) {
@@ -174,7 +175,9 @@ Result<LoopLog> readLog(StoreReader& rd, const TaskId& task, std::string_view lo
     if (!evs.ok()) return evs.error();
     LoopLog log;
     auto corrupt = [](const std::string& why) { return fail<LoopLog>("ws.toolloop.integrity", "tool-loop record: " + why); };
+    int place = 0;
     for (const auto& e : evs.value()) {
+        ++place;
         if (e.kind.rfind("toolloop.", 0) != 0) continue;
         auto pj = Json::parse(e.payload);
         if (!pj.ok() || !pj.value().isObject()) return corrupt("unreadable payload");
@@ -199,6 +202,7 @@ Result<LoopLog> readLog(StoreReader& rd, const TaskId& task, std::string_view lo
         TurnLog& t = log.turns[turn];
         if (e.kind == kDispatched) {
             t.sends.push_back(SendRecord{});
+            log.lastSend = place;
         } else if (e.kind == kAnswered || e.kind == kFailed) {
             if (t.sends.empty() || t.sends.back().outcome != SendOutcome::None) return corrupt("answer without dispatch");
             SendRecord& s = t.sends.back();
@@ -232,6 +236,7 @@ LoopInfo infoOf(const TaskId& task, std::string loop, const LoopLog& log) {
     i.loop = std::move(loop);
     i.requestDigest = log.digest;
     i.maxIterations = log.maxIterations;
+    i.lastSend = log.lastSend;
     for (const auto& [n, t] : log.turns) {
         if (t.answered()) ++i.turnsAnswered;
         i.sends += static_cast<int>(t.sends.size());
@@ -349,6 +354,10 @@ public:
             return ai::makeFailure(ai::FailureKind::PolicyRefused, "toolloop.decision_needed",
                                    "turn " + std::to_string(iteration) +
                                        " was sent but its answer was not saved; it may already have been charged. Nothing is sent until the person decides.");
+        if (opts_.beforeNewSend && !asked_) {
+            if (auto no = opts_.beforeNewSend()) return no;
+            asked_ = true;
+        }
         if (opts_.maxSends) {  // MG-611 follow-up: earlier runs' sends count against the loop's budget
             int total = 0;
             for (const auto& [n, tl] : log_.turns)
@@ -500,6 +509,7 @@ private:
     LoopLog log_;
     const DurableLoopOptions& opts_;
     int written_ = 0;
+    bool asked_ = false;
     std::optional<ai::ProviderFailure> pendingFailure_;
     std::map<std::string, const ai::ToolHandler*> handlers_;
 };
