@@ -261926,9 +261926,61 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5161",
+      "name": "The end of a composer session run is announced",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5161-composer-run-end-announced",
+      "spec_path": "specs/5161-mg-5161-composer-run-end-announced",
+      "scope": "The end of a composer session run is not announced to a screen reader; onBudgetStopped has no caller",
+      "acceptance": "AC-1: a screen reader announces the end of a run, including a stop at the budget | AC-2: onBudgetStopped is called when the budget stops a run",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T07:54:27+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5162",
+      "name": "Paid answers already merged survive a song move during a batch",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5162-merged-answers-survive-move",
+      "spec_path": "specs/5162-mg-5162-merged-answers-survive-move",
+      "scope": "Paid answers already merged are lost when the song moves during a batch (from MG-4723)",
+      "acceptance": "AC-1: after a planted move during a batch every merged paid answer is still in the song",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T07:54:27+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from MG-4723, reserved 2026-12-26; money"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-26T07:33:43+00:00",
+  "updated_utc": "2026-12-26T07:56:34+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -262204,7 +262256,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 3874,
+    "count": 3876,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

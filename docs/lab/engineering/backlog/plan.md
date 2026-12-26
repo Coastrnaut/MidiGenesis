@@ -16083,3 +16083,11 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5160 — Velocity bar click and Esc keep the bars as the newest choice
 
 **Dependency:** none. **Spec slug:** mg-5160-velocity-click-esc. **Scope:** A velocity bar click and Esc don't keep the bars as the newest choice (MG-4079 FR-001). **Acceptance:** AC-1: after a bar click and Esc the bars stay the newest choice.
+
+#### MG-5161 — The end of a composer session run is announced
+
+**Dependency:** none. **Spec slug:** mg-5161-composer-run-end-announced. **Scope:** The end of a composer session run is not announced to a screen reader; onBudgetStopped has no caller. **Acceptance:** AC-1: a screen reader announces the end of a run, including a stop at the budget | AC-2: onBudgetStopped is called when the budget stops a run.
+
+#### MG-5162 — Paid answers already merged survive a song move during a batch
+
+**Dependency:** none. **Spec slug:** mg-5162-merged-answers-survive-move. **Scope:** Paid answers already merged are lost when the song moves during a batch (from MG-4723). **Acceptance:** AC-1: after a planted move during a batch every merged paid answer is still in the song.
