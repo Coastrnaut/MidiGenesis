@@ -488,11 +488,7 @@ ToolOutcome screen(const Json& a, ToolContext& ctx) {
     if (!t.ok()) return fail(t.error());
     const Composition& c = t.value().shown();
     analysis::ScreenOptions options;  // MG-4007
-    if (a.contains("mode")) {
-        const auto mode = analysis::screenModeFromName(a["mode"].asString());
-        if (!mode) return fail("mcp.screen.mode", "mode must be top, all_voice or combined");
-        options.mode = *mode;
-    }
+    if (a.contains("mode")) options.mode = *analysis::screenModeFromName(a["mode"].asString());  // the input form lets only the three words in
     std::vector<analysis::ScreenSource> sources;
     for (const auto& e : a["references"].asArray()) {
         analysis::ScreenSource s;

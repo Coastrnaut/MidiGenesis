@@ -48,7 +48,8 @@ An assistant asks for the check with a mode, and a tune hidden under a higher vo
    without a mode, **Then** the result is "clear"; **When** it is asked for with all tracks together, **Then** the result is "hit".
 2. **Given** a reference in chords whose lowest voice is the tune of the song, **When** the check runs with every voice or with all tracks together,
    **Then** the result is "hit".
-3. **Given** a mode that doesn't exist, **When** the check is asked for, **Then** the call is refused, the three modes are named and nothing is screened.
+3. **Given** a mode that doesn't exist, **When** the check is asked for, **Then** the call is refused with the name of the field, and nothing is screened. The published form of
+   the call lists the three modes.
 
 ---
 
@@ -89,7 +90,8 @@ A person chooses All tracks together, reads "hit" and exports the song.
 
 ### Functional Requirements
 
-- **FR-001**: The assistant tool MUST take an optional mode: `top`, `all_voice` or `combined`. Every other value MUST be refused, and nothing is screened.
+- **FR-001**: The assistant tool MUST take an optional mode: `top`, `all_voice` or `combined`. Every other value MUST be refused with the
+  name of the field, and nothing is screened. The published form of the call MUST list the three.
 - **FR-002**: In `all_voice` and `combined` every note of a given reference MUST be searched, also notes below its top line.
 - **FR-003**: The export MUST take a mode and write the report of that mode, which names it.
 - **FR-004**: The window's export MUST use the mode that is chosen on the page "Originality" at that moment.
@@ -121,6 +123,7 @@ A person chooses All tracks together, reads "hit" and exports the song.
 | Point | Fault put back | Must turn red |
 |---|---|---|
 | FR-001 | the mode is accepted and ignored | mcp.screen_mode |
+| FR-001 | the form of the call accepts any word | mcp.screen_mode |
 | FR-002 | only the top line of the reference is kept | mcp.screen_mode |
 | FR-006 | the result form doesn't list the mode | mcp.screen_mode |
 | FR-005 | the tool's default is `combined` | mcp.screen_mode |

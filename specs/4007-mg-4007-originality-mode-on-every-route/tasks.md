@@ -20,7 +20,7 @@ None: the core has the modes, and MG-4009 gives a reference its grid.
 
 **Independent Test**: `mcp.screen_mode`
 
-- [ ] T002 [US1] Write the case `tool` in tests/core_standalone/mg4007_screen_mode_check.cpp: the inner line in the song and in the reference, all three modes, an unknown mode, the published result form, the note beside the error numbers (FR-001, FR-002, FR-006, FR-007, SC-001, SC-004) [planted: the mode is accepted and ignored; only the top line of the reference is kept; the form doesn't list the mode; the note is left out]
+- [ ] T002 [US1] Write the case `tool` in tests/core_standalone/mg4007_screen_mode_check.cpp: the inner line in the song and in the reference, all three modes, an unknown mode, the published result form, the note beside the error numbers (FR-001, FR-002, FR-006, FR-007, SC-001, SC-004) [planted: the mode is accepted and ignored; the form of the call accepts any word; only the top line of the reference is kept; the form doesn't list the mode; the note is left out]
 - [ ] T003 [US1] Add the optional field `mode` ("one of `top`, `all_voice`, `combined`"), the whole song of a reference in the last two modes and the result form in src/mcp/tools/inspection_tools.cpp; leave the tool's own sentence as it is
 
 ## Phase 4: User Story 2 - The exported file says what the window said (P1)

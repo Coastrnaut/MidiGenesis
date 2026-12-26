@@ -97,9 +97,8 @@ int tool() {
         }
     }
     const auto odd = inSong.screen(sides[0].ref, "every_voice");
-    if (!odd.isError || odd.text.find("combined") == std::string::npos) std::printf("  unknown mode: %s\n", odd.text.substr(0, 300).c_str());
-    CHECK(odd.isError && !odd.structured.contains("screen"));
-    for (const char* mode : kModes) CHECK(odd.text.find(mode) != std::string::npos);
+    if (odd.text.find("/mode") == std::string::npos) std::printf("  unknown mode: %s\n", odd.text.substr(0, 300).c_str());
+    CHECK(odd.isError && !odd.structured.contains("screen") && odd.text.find("/mode") != std::string::npos);
     // A wrong grid is refused with its label in these modes too.
     Json wrong = sides[1].ref;
     wrong["ppq"] = Json(0);
@@ -108,6 +107,7 @@ int tool() {
 
     const auto* entry = inSong.f.registry().find("score.screen");
     CHECK(entry != nullptr);
+    CHECK(entry->inputSchema["properties"]["mode"]["enum"].size() == 3);
     const Json& form = entry->outputSchema["properties"]["screen"];
     CHECK(form["properties"]["mode"]["enum"].dump() == "[\"top\",\"all_voice\",\"combined\"]");
     CHECK(form["properties"]["outcome"]["enum"].size() == 5 && form["properties"]["error_rates"]["type"].asString() == "object");
