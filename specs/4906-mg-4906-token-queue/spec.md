@@ -25,6 +25,18 @@ Measured on 2026-12-25, 18:42 to 22:26 EST, from the record of callers that had 
 In 5 of the 17 build waits at least one later caller got a token first, and 3 of those 5 callers gave up. Limit of this number:
 some later callers may have used the reserved token, which stays allowed; the record doesn't say which token was taken.
 
+## Clarifications
+
+### Session 2026-12-25
+
+No person was asked. The answers are what the code at a74aec519e does.
+
+- Q: From when do the 10 minutes of a kept place count? → A: From the entry's last sign of life: the moment the caller gave up, or its last look before a kill.
+- Q: What if the same folder calls again less than 120 seconds after its call was killed? → A: The killed entry still counts as waiting. The new call starts at the end, behind it, and keeps that new place.
+- Q: Are callers with different limits in one order? → A: No. The order holds among callers of the same pool that were started with the same number of tokens and the same gate share.
+- Q: Does the critical-path folder also stand in line? → A: Yes, for the shared tokens. Only the reserved token is outside the line.
+- Q: Who removes an entry with an unknown name? → A: A person. The wrapper only records it and goes on without the line.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Served in the order of arrival (Priority: P1)
@@ -60,7 +72,7 @@ old place.
 1. **Given** a call ended with exit code 2 or 3 less than 10 minutes ago, **When** the same folder calls again for the same pool
    and limits, **Then** it has the place of its first call and counts once.
 2. **Given** the same, **When** another folder calls, **Then** it gets a new place at the end.
-3. **Given** a waiting call was killed less than 10 minutes ago and no longer counts, **When** the same folder calls again,
+3. **Given** a waiting call was killed and its last sign of life is more than 120 seconds and at most 10 minutes old, **When** the same folder calls again,
    **Then** it has the old place.
 
 ---
@@ -92,6 +104,9 @@ time; callers still get free tokens and still give up at their limit.
   but it can still take a token out of turn. The line is fully fair only when every folder has the new copy.
 - **Several tokens free at once**: callers take them one after the other, each at its next look. A free token can stay unused for
   up to about 15 seconds per caller in line.
+- **Called again right after a kill**: within 120 seconds of the last sign of life the killed entry still counts. The new call then
+  starts at the end, behind it, and doesn't get the old place later.
+- **Different limits**: callers of one pool that were started with other limits are not ordered among each other.
 - **Several commands of one folder**: the place belongs to the folder, not to the command. Another command of the same folder can
   use the kept place. Of two that try at the same time, one gets it and the other starts at the end.
 - **An unknown entry stays**: it switches the line off for every caller until somebody removes it. Each caller records it.
@@ -109,9 +124,11 @@ time; callers still get free tokens and still give up at their limit.
 - **FR-003**: A caller that finds a free token and nobody waiting MUST take it at once and leave no trace.
 - **FR-004**: A waiting caller without a sign of life for more than 120 seconds MUST NOT count.
 - **FR-005**: A caller that ended without a token (exit code 2 or 3) MUST NOT count. A call from the same folder for the same pool and
-  limits within 10 minutes MUST get the old place back. The same MUST hold after a kill, once the killed caller no longer counts.
+  limits within 10 minutes of the last sign of life MUST get the old place back. The same MUST hold for a killed caller when the
+  new call starts after the killed one has stopped counting (FR-004).
 - **FR-006**: An entry without a sign of life for more than 10 minutes MUST be deleted by the next caller that looks.
-- **FR-007**: The reserved token of the critical path MUST NOT go through the line.
+- **FR-007**: The reserved token of the critical path MUST NOT go through the line. For the shared tokens the critical folder stands
+  in line like any other.
 - **FR-008**: When the line can't be used, or an entry can't be understood, the caller MUST go on without the line as before this
   feature and write one line with the reason to the record of waits.
 - **FR-009**: The time limit of a waiting caller MUST hold in every case, with and without the line.
