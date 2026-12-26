@@ -17,6 +17,7 @@
 #include <functional>
 #include <map>
 #include <mutex>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -198,6 +199,9 @@ public:
         return std::nullopt;
     }
 };
+// MG-4882: whether a paid request may use the key stored under this entry's label. keyring.other_key when the stored key is
+// not the one the entry was made for: it belongs to another ring or program. An entry without a mark can't tell and passes.
+Status ownKeyStored(const RingKey& entry, const KeyVault& vault);
 
 // ---------------- one change to the ledger file (MG-4756) ----------------
 // Several programs change one ledger file: `studio keys`, the Keys panel and paid sessions. Each change is made on the
@@ -288,6 +292,9 @@ public:
     KeyRingSession(KeyRingLedger ledger, Persist persist, JournalSink journal = {}, NoticeSink notices = {}, Clock clock = {});
 
     void setCredentialCheck(HasCredential has);
+    // MG-4882: the store the paid requests take their keys from. Answers the credential check, and lets preflight refuse
+    // a request whose key is another ring's (keyring.other_key), before anything is reserved, recorded or sent.
+    void setKeyStore(std::shared_ptr<const KeyVault> vault);
     KeyRingLedger snapshot() const;
     std::string activeLabel() const;
     std::vector<KeyRingNotice> notices() const;      // every notice of this session, in order
@@ -306,7 +313,7 @@ public:
     Status removeKey(const std::string& label, KeyVault& vault, std::string* told = nullptr);
 
     // Request lifecycle (KeyRolloverProvider). preflight applies a rollover (announced, recorded) and reserves `worst`
-    // on the resulting active key. Errors (nothing may be sent): keyring.combined_cap, keyring.all_keys_exhausted,
+    // on the resulting active key. Errors (nothing may be sent): keyring.combined_cap, keyring.all_keys_exhausted, keyring.other_key,
     // keyring.ledger_write, keyring.ledger_busy, keyring.ledger_unsaved (an earlier settle or creditExhausted could not be written).
     Result<std::string> preflight(std::int64_t worstMicros);
     // Chore C32 hard stop on the session clock: keyring.hard_stop (announced as a stop notice, nothing recorded or
@@ -332,6 +339,7 @@ private:
     NoticeSink noticeSink_;
     Clock clock_;
     HasCredential has_;
+    std::shared_ptr<const KeyVault> vault_;  // MG-4882; empty: no stored key can be compared (mock runs)
     std::string hardStopUtc_ = kKeyRingHardStopUtc;    // MG-1079b setHardStop
     std::string hardStopText_ = kKeyRingHardStopText;
     std::vector<KeyRingNotice> notices_;

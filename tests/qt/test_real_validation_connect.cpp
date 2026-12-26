@@ -749,6 +749,20 @@ void TestRealValidationConnect::preflightProbeStopsBeforeDispatch() {
     QCOMPARE(r["mock_adapter_calls"].asInt(), std::int64_t(0));
     QCOMPARE(r["stopped_before_dispatch"].asBool(), true);
     QVERIFY(QFileInfo::exists(QDir(QFileInfo(ledger).absolutePath()).filePath("r6-opening-balance.jsonl")));  // seeded
+    // MG-4882: with the check value of another key the run is blocked, and that key's tail is not shown.
+    auto marked = ai::loadKeyRingLedger(ledger.toStdString());
+    QVERIFY(marked.ok());
+    marked.value().find("k1")->mark = ai::makeKeyMark("sk-ant-mock-another-ring-0123456789abcdef");
+    QVERIFY(ai::saveKeyRingLedger(ledger.toStdString(), marked.value()).ok());
+    const QString foreign = path("preflight-other-key");
+    QCOMPARE(run(base + QStringList{"--out", foreign, "--now-utc", "2026-12-13T04:58:59.999Z"}), 3);
+    const Json rf = readJson(QDir(foreign).filePath("result.json"));
+    QVERIFY2(rf["blocked"].dump().find("keyring.other_key") != std::string::npos, rf.dump().c_str());
+    QCOMPARE(rf["key_loaded"].asBool(), false);
+    QVERIFY(rf["key_masked"].asString().empty());
+    marked.value().find("k1")->mark = ai::makeKeyMark(mockKey);
+    QVERIFY(ai::saveKeyRingLedger(ledger.toStdString(), marked.value()).ok());
+    QCOMPARE(run(base + QStringList{"--out", path("preflight-own-key"), "--now-utc", "2026-12-13T04:58:59.999Z"}), 0);
     // Just after the hard stop: blocked with the named diagnostic, still nothing sent.
     const QString late = path("preflight-late");
     QCOMPARE(run(base + QStringList{"--out", late, "--now-utc", "2026-12-13T04:59:00.000Z"}), 3);

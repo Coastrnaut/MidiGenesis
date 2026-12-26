@@ -253,6 +253,13 @@ Status validateKeyTerms(std::string_view text, std::string_view what) {
     return okStatus();
 }
 
+Status ownKeyStored(const RingKey& entry, const KeyVault& vault) {
+    if (entry.mark.empty() || vault.holdsMarked(entry.label, entry.mark) != std::optional<bool>(false)) return okStatus();
+    return bad("keyring.other_key", "the key stored under \"" + entry.label + "\" on this computer is not the key that this ring added as \"" + entry.label +
+                                        "\"; another key ring or program stored it, so it is not used and nothing was sent. Add your key again under a new label, "
+                                        "then remove \"" + entry.label + "\" from this ring; the other key is kept");
+}
+
 Status setKeyTerms(KeyRingLedger& l, std::string_view label, std::string_view version, std::string_view source, std::string recordedAt) {
     RingKey* k = l.find(label);
     if (!k || k->removed) return bad("keyring.unknown_label", "no key with this label is in the ring");
@@ -863,6 +870,12 @@ KeyRingSession::KeyRingSession(KeyRingLedger ledger, Persist persist, JournalSin
 void KeyRingSession::setCredentialCheck(HasCredential has) {
     std::lock_guard<std::mutex> g(m_);
     has_ = std::move(has);
+    vault_.reset();
+}
+void KeyRingSession::setKeyStore(std::shared_ptr<const KeyVault> vault) {
+    std::lock_guard<std::mutex> g(m_);
+    has_ = [vault](const std::string& label) { return vault && vault->has(label); };
+    vault_ = std::move(vault);
 }
 KeyRingLedger KeyRingSession::snapshot() const {
     std::lock_guard<std::mutex> g(m_);
@@ -1051,6 +1064,8 @@ Result<std::string> KeyRingSession::preflight(std::int64_t worst) {
         if (d.action != RolloverDecision::Action::Stop) {  // MG-3528: the key to reserve on needs its terms; nothing changes
             const std::string target = d.action == RolloverDecision::Action::Rollover ? d.to : l.active;
             const RingKey* k = l.find(target);
+            if (k && vault_)  // MG-4882: another ring's key is never charged; nothing changes, and no other key takes over
+                if (auto own = ownKeyStored(*k, *vault_); !own.ok()) return own;
             if (k && !k->terms) return bad("keyring.terms_missing", termsMissingText(target));
         }
         if (d.action == RolloverDecision::Action::Rollover) {
@@ -1163,8 +1178,8 @@ StructuredResponse KeyRolloverProvider::send(const StructuredRequest& req) {
         if (auto hs = session_.checkHardStop(); !hs.ok()) return failedResponse(*this, makeFailure(FailureKind::SpendLimit, hs.error().code, hs.error().message));
     const std::int64_t worst = std::max<std::int64_t>(0, worstMicros(pre.cost.amount));
     auto label = session_.preflight(worst);
-    if (!label.ok())  // MG-3528: missing terms is a policy refusal, never a spend refusal (no key switch follows it)
-        return failedResponse(*this, makeFailure(label.error().code == "keyring.terms_missing" ? FailureKind::PolicyRefused : FailureKind::SpendLimit,
+    if (!label.ok())  // MG-3528, MG-4882: missing terms and another ring's key are policy refusals (no key switch follows them)
+        return failedResponse(*this, makeFailure(label.error().code == "keyring.terms_missing" || label.error().code == "keyring.other_key" ? FailureKind::PolicyRefused : FailureKind::SpendLimit,
                                                  label.error().code, label.error().message));
     StructuredResponse resp = inner_.send(req);  // exactly one call; never repeated here
     // Every key loaded in this process is a registered session secret; a failure text never carries one onward.

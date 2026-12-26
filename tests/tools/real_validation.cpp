@@ -3280,7 +3280,7 @@ struct ChainBuilder {
                 };
             } else {
                 auto vault = std::make_shared<qt::CredentialKeyVault>(credentialStore(false));
-                g_ring->setCredentialCheck([vault](const std::string& label) { return vault->has(label); });
+                g_ring->setKeyStore(vault);
                 credential = qt::makeKeyRingCredentialSource(vault, g_ring);
             }
             g_ringWire = wire;
@@ -6989,15 +6989,20 @@ int cmdConnect(const Args& a) {
                     if (!label.empty()) key = "sk-ant-mock-c15-" + label + std::string(24, '0');  // MOCK key, never real
                 } else {
                     auto vault = std::make_shared<qt::CredentialKeyVault>(credentialStore(false));
-                    g_ring->setCredentialCheck([vault](const std::string& label) { return vault->has(label); });
+                    g_ring->setKeyStore(vault);
                     credential = qt::makeKeyRingCredentialSource(vault, g_ring);
-                    if (auto k = credential()) {
+                    const ai::KeyRingLedger ringNow = g_ring->snapshot();
+                    const ai::RingKey* active = ringNow.find(ringNow.active);
+                    if (const auto own = active ? ai::ownKeyStored(*active, *vault) : okStatus(); !own.ok()) {  // MG-4882
+                        c["error_code"] = own.error().code;
+                        c["error_message"] = own.error().message;
+                    } else if (auto k = credential()) {
                         key = k->toStdString();
                         k->fill(QChar(u'x'));
                     }
                 }
                 if (key.empty()) {
-                    c["error_code"] = "keyring.no_usable_key";
+                    if (!c.contains("error_code")) c["error_code"] = "keyring.no_usable_key";
                     failed = true;
                 } else {
                     ai::registerSessionSecret(key);
@@ -9757,7 +9762,7 @@ int cmdPreflightProbe(const Args& a) {
     std::string masked;
     if (ringOk) {
         auto vault = std::make_shared<qt::CredentialKeyVault>(credentialStore(g_share.mock), prefix);
-        g_ring->setCredentialCheck([vault](const std::string& label) { return vault->has(label); });
+        g_ring->setKeyStore(vault);
         const ai::KeyRingLedger l = g_ring->snapshot();
         const double used = static_cast<double>(l.combinedSpentMicros() + l.combinedReservedMicros()) / 1e6;
         r["combined_cap_usd"] = static_cast<double>(ai::kCombinedCapMicros) / 1e6;
@@ -9769,7 +9774,9 @@ int cmdPreflightProbe(const Args& a) {
         if (active.empty()) blocked.push(Json("keyring." + ai::rolloverReasonName(d.reason) + ": no key in the ring can be used"));
         if (!active.empty()) {
             present = vault->has(active);
-            if (auto key = vault->read(active)) {
+            if (const auto own = ai::ownKeyStored(*l.find(active), *vault); !own.ok()) {  // MG-4882
+                blocked.push(Json(own.error().code + ": " + own.error().message));
+            } else if (auto key = vault->read(active)) {
                 loaded = true;
                 std::string k = key->toStdString();
                 masked = k.size() >= 4 ? "..." + k.substr(k.size() - 4) : "...";
