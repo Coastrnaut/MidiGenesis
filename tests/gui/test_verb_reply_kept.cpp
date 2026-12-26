@@ -2010,7 +2010,7 @@ void TestVerbReplyKept::stoppedWholeAnswerThatWasNotSaved() {
     panel.setTransport(stopped);
     const std::string before = dumpOf(*s.svc);
     QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
-    QVERIFY2(panel.statusText().startsWith("Cancelled. Nothing was written and nothing will be resent. The answer had arrived whole, but it could not be saved on this computer."),
+    QVERIFY2(panel.statusText().startsWith("Cancelled. Call 1 had been sent to Claude Code and counts as a call. Nothing was written and nothing will be resent. The answer had arrived whole, but it could not be saved on this computer."),
              qPrintable(panel.statusText()));
     QCOMPARE(panel.answerBox()->shownText().toStdString(), reply);
     QVERIFY(!panel.preview()->applyEnabled());
@@ -2019,6 +2019,7 @@ void TestVerbReplyKept::stoppedWholeAnswerThatWasNotSaved() {
     panel.proofE()->setSentence(kBand);
     QVERIFY(panel.proofE()->prepareAiBrief() && !panel.proofE()->confirmSend());
     QVERIFY2(panel.proofE()->statusText().endsWith(QStringLiteral(" The reply could not be saved. ") + kOnlyHere), qPrintable(panel.proofE()->statusText()));
+    QVERIFY2(panel.proofE()->statusText().contains(" Call 1 had been sent to Claude Code and counts as a call. "), qPrintable(panel.proofE()->statusText()));  // MG-4865
     QCOMPARE(panel.proofE()->findChild<AiAnswerBox*>("proofEAnswerBox1")->shownText().toStdString(), reply);
     QCOMPARE(dumpOf(*s.svc), before);
 }

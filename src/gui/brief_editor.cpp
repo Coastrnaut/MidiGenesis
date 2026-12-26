@@ -719,6 +719,7 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
         const bool arrived = !r.reply.empty() || !r.replyFile.empty() || r.unusedReply;
         if (self && arrived) self->replies_.push_back({q(r.replyFile), r.replyFileComplete, r.reply, r.callRecordId, r.unusedReply && r.replyFile.empty()});  // MG-4046
         if (self && !r.repeatsNote.empty()) self->repeatsNotes_ << q(r.repeatsNote);  // MG-4369 FR-007: said, never hidden
+        if (self) self->callNote_ = q(r.callNote);  // MG-4865: the call number of a stopped send
         // MG-4260 FR-032 (reader HH 1): a setting that stopped the send (Offline, Local only, a removed host) is named
         if (r.cancelled || cancelled) {
             const bool bySetting = r.failureCode == "route.api.stopped_by_settings" || r.failureCode == "route.cli.stopped_by_settings";
@@ -759,6 +760,7 @@ bool ProofEPanel::confirmSend() {
     clearPreview();
     replies_.clear();
     repeatsNotes_.clear();
+    callNote_.clear();
     dropBoxes();
     if (send.step == "brief") {
         delete briefBox_;
@@ -990,7 +992,10 @@ void ProofEPanel::noteUnusedReplies(const QString& reason, QStringList lines) {
     }
     if (!lines.isEmpty()) result_->setPlainText(lines.join('\n'));
     openReplyFolder_->setVisible(!replyFolder_.isEmpty());
-    setStatus(last.isEmpty() ? reason : reason + QLatin1Char(' ') + last);
+    QStringList said{reason};
+    for (const QString& s : {callNote_, last})
+        if (!s.isEmpty()) said << s;
+    setStatus(said.join(QLatin1Char(' ')));
 }
 
 void ProofEPanel::openReplyFolder() {

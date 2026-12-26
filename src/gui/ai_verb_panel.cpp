@@ -658,11 +658,13 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     }
     const QString arrived =
         gotText_ || file.isEmpty() ? QString() : QStringLiteral(" ") + tr("What arrived is stored in %1.").arg(QDir::toNativeSeparators(file));
+    // MG-4865: a request that went out is named with its call before "nothing will be resent".
+    const QString ended = (r.callNote.empty() ? QString() : QLatin1Char(' ') + q(r.callNote)) + QLatin1Char(' ') + tr("Nothing was written and nothing will be resent.");
     if (r.cancelled && (r.failureCode == "route.api.stopped_by_settings" || r.failureCode == "route.cli.stopped_by_settings")) {
         // MG-4260 (reader AA 8): a setting stopped it, not the person's Cancel
         record("cancelled", r.failureCode);
         request_.reset();
-        const QString why = tr("Stopped (%1): %2. Nothing was written and nothing will be resent.").arg(q(r.failureCode), q(r.failureText));
+        const QString why = tr("Stopped (%1): %2.").arg(q(r.failureCode), q(r.failureText)) + ended;
         if (gotText_) notUsed(why + QLatin1Char(' ') + tr("This is what had arrived before the request was stopped."));
         else setStatus(why + arrived);
         return;
@@ -677,9 +679,9 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         record("cancelled", {});
         request_.reset();
         if (gotText_ && r.unusedReply && r.replyFile.empty())
-            notUsed(tr("Cancelled. Nothing was written and nothing will be resent. The answer had arrived whole, but it could not be saved on this computer."));
-        else if (gotText_) notUsed(tr("Cancelled. Nothing was written and nothing will be resent. This is what had arrived before the call was cancelled."));
-        else setStatus(tr("Cancelled. Nothing was written and nothing will be resent.") + arrived);
+            notUsed(tr("Cancelled.") + ended + QLatin1Char(' ') + tr("The answer had arrived whole, but it could not be saved on this computer."));
+        else if (gotText_) notUsed(tr("Cancelled.") + ended + QLatin1Char(' ') + tr("This is what had arrived before the call was cancelled."));
+        else setStatus(tr("Cancelled.") + ended + arrived);
         return;
     }
     if (!r.ok) {

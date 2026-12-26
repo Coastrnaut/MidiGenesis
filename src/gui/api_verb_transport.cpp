@@ -120,6 +120,8 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
     const ai::apiroute::SendOutcome o = route_->send(project, request.text, request.content);
     out.callRecordId = o.callRecordId;
     out.cancelled = o.cancelled;
+    if (o.cancelled && o.providerCalled)  // MG-4865
+        out.callNote = QObject::tr("The request had been sent to the Claude API (%1) and may be charged.").arg(QString::fromStdString(o.callRecordId)).toStdString();
     out.ok = o.ok;
     out.reply = o.reply;
     out.recordedExchange = o.recordedExchange;

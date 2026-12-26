@@ -173,9 +173,32 @@ CliSendPreviewDialog::~CliSendPreviewDialog() {
 }
 
 void CliSendPreviewDialog::reject() {
-    if (job_ && job_->worker.joinable()) return;
+    if (closeWhenStopped_ || stopBox_) return;  // stopping, or asked already
+    if (sendRuns()) {
+        QMessageBox box(QMessageBox::Warning, tr("The AI is still working"),
+                        tr("Claude Code is still working on this request. If you stop it, it counts as a call all the same, and its answer may not arrive."),
+                        QMessageBox::NoButton, this);
+        box.setObjectName(QStringLiteral("aiRequestRunsBox"));
+        QPushButton* stopIt = box.addButton(tr("Stop the request and close"), QMessageBox::DestructiveRole);
+        QPushButton* keep = box.addButton(tr("Keep the window open"), QMessageBox::RejectRole);
+        box.setDefaultButton(keep);
+        box.setEscapeButton(keep);
+        stopBox_ = &box;
+        box.exec();
+        stopBox_ = nullptr;
+        if (box.clickedButton() != stopIt) return;
+        if (sendRuns()) {
+            closeWhenStopped_ = true;
+            stop_->setEnabled(false);
+            setStatus(tr("Stopping the request; this window closes when it has ended."));
+            pressStop();
+            return;
+        }
+    }
     QDialog::reject();
 }
+
+bool CliSendPreviewDialog::sendRuns() const { return job_ && job_->worker.joinable(); }
 
 void CliSendPreviewDialog::enterReading(double fiveHourPercent, double weeklyPercent) {
     endReading();  // these figures count, not the ones that would still come
@@ -341,6 +364,7 @@ QString CliSendPreviewDialog::pressSend() {
     cancel_->setEnabled(false);
     stop_->setEnabled(true);
     setStatus(tr("Sending to Claude Code. Press Stop to stop it; a started send counts and is not resent."));
+    stopAsked_ = false;
     job_ = std::make_shared<CliSendJob>();
     const auto reading = reading_;
     if (synchronous_) {
@@ -355,7 +379,10 @@ QString CliSendPreviewDialog::pressSend() {
     auto* poll = new QTimer(this);
     poll->setInterval(50);
     connect(poll, &QTimer::timeout, this, [this, poll, job] {
-        if (!job->done) return;
+        if (!job->done) {
+            if (stopAsked_) route_.cancel();
+            return;
+        }
         poll->stop();
         poll->deleteLater();
         job->worker.join();
@@ -366,11 +393,14 @@ QString CliSendPreviewDialog::pressSend() {
 }
 
 void CliSendPreviewDialog::pressStop() {
-    if (job_) route_.cancel();
+    if (!job_) return;
+    stopAsked_ = true;
+    route_.cancel();
 }
 
 void CliSendPreviewDialog::finish(qt::CliSendOutcome out) {
     outcome_ = std::move(out);
+    if (stopBox_) stopBox_->done(0);  // nothing is left to stop; no button was pressed
     stop_->setEnabled(false);
     cancel_->setEnabled(true);
     cancel_->setText(tr("Close"));
@@ -386,12 +416,17 @@ void CliSendPreviewDialog::finish(qt::CliSendOutcome out) {
         setStatus(tr("Call %1 was stopped (%2): %3. It counted as a call.")
                              .arg(outcome_->callNumber)
                              .arg(QString::fromStdString(outcome_->response.failure.code), QString::fromStdString(outcome_->response.failure.message)));
+    } else if (outcome_->response.failure.kind == ai::FailureKind::Cancelled) {
+        setStatus(tr("Call %1 was stopped. It counts as a call and is not sent again.").arg(outcome_->callNumber));
     } else {
         setStatus(tr("Call %1 failed (%2). It counted as a call; it is not resent and no other AI is used.")
                              .arg(outcome_->callNumber)
                              .arg(QString::fromStdString(outcome_->response.failure.code)));
     }
     emit sendFinished();
+    if (!closeWhenStopped_) return;
+    closeWhenStopped_ = false;
+    if (isVisible()) QDialog::reject();
 }
 
 void CliSendPreviewDialog::setStatus(const QString& text) {

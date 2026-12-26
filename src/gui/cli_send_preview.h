@@ -8,6 +8,7 @@
 // can send; a press that has to read it shows it and sends nothing. A refusal shows its code and starts nothing; a send can be stopped while it runs; nothing is
 // resent and no other AI runs in its place.
 #include <QDialog>
+#include <QPointer>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -16,6 +17,7 @@
 
 class QDoubleSpinBox;
 class QLabel;
+class QMessageBox;
 class QPlainTextEdit;
 class QPushButton;
 class QTimer;
@@ -53,8 +55,8 @@ public:
     const std::optional<qt::CliSendOutcome>& outcome() const { return outcome_; }
     const qt::CliSendPreview& preview() const { return preview_; }
 
-    // Escape, the window's close button and Cancel. Not while a send runs: it may be charged, and its answer and its call
-    // number are shown by this window. Stop ends the send, then the window can be closed.
+    // Escape, the window's close button and Cancel. MG-4865: while a send runs the person is asked first, and Enter and Escape
+    // keep the window. "Stop the request and close" stops the send and closes when it has ended, so outcome() is set.
     void reject() override;
 
 signals:
@@ -69,6 +71,7 @@ private:
     QString readUsage(bool pressed);   // `pressed`: the person pressed Send, so a failure is a refusal of that press
     void usageCame(const Result<mg::ai::UsageReading>& r, bool pressed);
     void endReading();                 // stops a running reading and waits for its end; its result is not used
+    bool sendRuns() const;
     void finish(qt::CliSendOutcome out);
     void setStatus(const QString& text);
 
@@ -80,6 +83,9 @@ private:
     bool autoRead_ = true;
     std::optional<qt::CliSendOutcome> outcome_;
     bool synchronous_ = false;
+    bool stopAsked_ = false;         // Stop was pressed: a stop before Claude Code has started is lost, so it is repeated
+    bool closeWhenStopped_ = false;  // MG-4865
+    QPointer<QMessageBox> stopBox_;  // the open question; it goes when the send ends by itself
     QString refusedCode_;
     QPlainTextEdit* text_ = nullptr;
     QDoubleSpinBox* five_ = nullptr;

@@ -180,6 +180,7 @@ private:
     void noteUnusedReplies(const QString& reason, QStringList lines = {});
     void openReplyFolder();
     std::vector<SavedReply> replies_;
+    QString callNote_;          // MG-4865: the call of a stopped send, with its number
     QStringList repeatsNotes_;  // MG-4369: Claude Code's own repeats in the sends of the running send, in plain words
     QString replyFolder_;
     std::function<bool(const QString&)> openFolder_;

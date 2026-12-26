@@ -92,6 +92,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     }
     if (!o) {  // closed without sending: nothing started
         out.cancelled = true;
+        out.callNote = QObject::tr("The window was closed before Send, so nothing was sent.").toStdString();  // MG-4865
         return out;
     }
     const auto& r = *o;
@@ -116,6 +117,10 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
         out.unusedReply = r.stoppedWithReply;
         out.replyFile = r.replyPath.toStdString();  // MG-4046: a reply that was complete before the stop (MG-4067)
         out.replyFileComplete = !r.replyPath.isEmpty();
+        QString note = QObject::tr("Call %1 had been sent to Claude Code and counts as a call.").arg(r.callNumber);  // MG-4865
+        if (r.replyPath.isEmpty() && !r.streamPath.isEmpty())
+            note += QLatin1Char(' ') + QObject::tr("What Claude Code had answered is saved in %1.").arg(QDir::toNativeSeparators(r.streamPath));
+        out.callNote = note.toStdString();
         return out;
     }
     out.ok = r.response.ok;

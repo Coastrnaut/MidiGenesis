@@ -430,6 +430,7 @@ const Question kQuestions[] = {
     {"gui/brief_editor.cpp", "Personal details in the brief", "cancel", Kind::Risky, ""},
     {"gui/brief_editor.cpp", "Send a repair request?", "No", Kind::Risky, "repairRequest"},
     {"gui/cli_send_preview.cpp", "Allow Claude Code (subscription)?", "deny", Kind::Risky, "cliConsent"},
+    {"gui/cli_send_preview.cpp", "The AI is still working", "keep", Kind::Risky, ""},  // test_cli_send_preview answers it
     {"gui/compare_dock.cpp", "Accept the candidate", "No", Kind::Risky, ""},
     {"gui/composer_session.cpp", "Imported song", "No", Kind::Risky, "importedSongInTheComposerSession"},
     {"gui/composer_session.cpp", "Start a new composer session", "No", Kind::Risky, ""},

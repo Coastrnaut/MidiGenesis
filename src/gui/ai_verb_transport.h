@@ -34,6 +34,7 @@ struct VerbSendResult {
     // MG-1329 FR-012: a kept answer of another model than `modelAsked`; "" = the answer named no model. Shown and recorded.
     std::optional<std::string> modelServed;
     std::string modelAsked;    // set with modelServed
+    std::string callNote;      // MG-4865: cancelled: whether a request had gone out, and what it counts as ("" = not known)
     std::string cliVersion;    // recorded in the candidate details when known
     std::string repeatsNote;   // MG-4369: plain words when Claude Code repeated the request in spite of the 0, else ""
     // MG-4260: `reply` may also hold what came with a failure or before a cancel (shown, never applied).
