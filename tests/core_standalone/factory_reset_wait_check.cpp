@@ -264,6 +264,16 @@ void resets(const fs::path& root) {
                   stopped.value().message.find("start the run again") != std::string::npos, "and the message says why and how to go on");
         check(ended(b.wait(), "stopped", "factory.spend_refusal", 5) && b.sent.size() == 1, "a credit refusal stops the run, limit or not");
     }
+    {  // MG-5006: a wrong login or an unknown failure is nothing to wait for, not even when the limit is reached as well
+        for (const auto& [code, runCode] : std::vector<std::pair<std::string, std::string>>{{"cli.api_key_source", "factory.api_key_source"},
+                                            {"cli.isolation_void", "factory.isolation_void"}, {"cli.not_known_here", "factory.unknown_failure"}}) {
+            Rig r(root, "fault_" + code, 2);
+            r.answer = [&, c = code](int) { return failed(FailureKind::PolicyRefused, c, "planted reason"); };
+            r.figures = [&](int call) -> std::optional<UsageReading> { return r.reading(call == 1 ? 99 : call < 4 ? 100 : 1); };
+            check(ended(r.wait(), "stopped", runCode, 5) && r.sent == std::vector<int>{1} && countOf(r.events(), "\treset_wait\t") == 0,
+                  "MG-5006: " + code + " stops the batch without a wait");
+        }
+    }
     {  // MG-3929: a rejected window counts as reached, whatever the figure says; it waits until neither is rejected
         Rig r(root, "rejected", 2);
         r.figures = [&](int call) -> std::optional<UsageReading> {

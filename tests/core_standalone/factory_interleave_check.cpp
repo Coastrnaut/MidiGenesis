@@ -346,6 +346,19 @@ MG_TEST_MAIN(factory_interleave_check) {
         auto throttled = f.go(26, "throttle");
         check(throttled.ok() && throttled.value().code == "factory.rate_limited" && throttled.value().exitCode == 4 && f.log.sends.size() == 1,
               "a throttle pauses the interleave (exit 4), not a spend stop: " + (throttled.ok() ? throttled.value().code : std::string()));
+        // MG-5006: a wrong login, another model or an unknown failure in one position stops every run of the interleave.
+        for (const auto& [code, runCode] : std::vector<std::pair<std::string, std::string>>{{"cli.api_key_source", "factory.api_key_source"},
+                                            {"cli.model_swap", "factory.model_swap"}, {"cli.not_known_here", "factory.unknown_failure"}}) {
+            f.log.sends.clear();
+            f.log.answer = [&, c = code](const std::string&) {
+                SendOutcome o;
+                o.response.failure = makeFailure(FailureKind::PolicyRefused, c, "planted reason");
+                return std::optional<SendOutcome>(o);
+            };
+            auto fault = f.go(28, "fault-" + code);
+            check(fault.ok() && fault.value().code == runCode && fault.value().state == "stopped" && fault.value().exitCode == 5 && f.log.sends.size() == 1,
+                  "MG-5006: " + code + " stops the whole interleave: " + joined(f.log.sends) + (fault.ok() ? fault.value().code : fault.error().code));
+        }
         // MG-4119: a safety stop in one position stops nothing; every other position is sent.
         f.log.sends.clear();
         const std::string stopStream =

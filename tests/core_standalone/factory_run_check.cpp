@@ -995,6 +995,27 @@ MG_TEST_MAIN(factory_run_check) {
         check(cellStates(r.run).value()[0].repeats.isNull() && cellStates(r.run).value()[0].repeatsNote.empty(),
               "the old record's cell holds no repeats");
     }
+    // --- MG-5006: the program ended between a reply with an API key and the stop: song 1 isn't sent again, song 2 shows the key again
+    {
+        Runner r;
+        r.run = root / "stops-killed";
+        r.planted.answer = [](int) { return failed(FailureKind::PolicyRefused, "cli.api_key_source", "planted reason"); };
+        RunOptions o;
+        o.jobs = 1;
+        o.dryRun = true;
+        (void)r.go(arm, pool(3), o);
+        const fs::path attempt = r.run / "cells" / "001" / "attempt-1";
+        writeFile(attempt / "record.json", Json(JsonObject{{"schema", Json(kAttemptSchema)}, {"state", Json("sending")}, {"started_at", Json(r.clock - 100)},
+                                                           {"request_sha256", readJson(r.run / "run.json")["cells"].asArray()[0]["request_sha256"]}}).dump());
+        writeFile(attempt / "stream.jsonl", R"({"type":"system","subtype":"init","session_id":"s","model":"m","tools":[],"mcp_servers":[],"plugins":[],"apiKeySource":"ANTHROPIC_API_KEY"})" "\n");
+        o.dryRun = false;
+        const auto res = r.go(arm, pool(3), o);
+        check(res.ok() && res.value().code == "factory.api_key_source" && res.value().exitCode == 5 && r.planted.sends == 1,
+              "MG-5006: after an end between reply and stop, the next song stops the batch: " + (res.ok() ? res.value().code : res.error().code));
+        const auto states = cellStates(r.run).value();
+        check(states[0].state == "uncertain" && states[0].attempt == 1 && states[1].state == "failed" && states[2].attempt == 0,
+              "MG-5006: song 1 stays uncertain and isn't sent again, song 2 failed, song 3 wasn't sent");
+    }
     // --- interrupted cell: uncertain, skipped; rerun is attempt 2 with the same request
     {
         Runner r;
