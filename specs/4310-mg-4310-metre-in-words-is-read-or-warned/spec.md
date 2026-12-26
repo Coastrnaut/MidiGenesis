@@ -120,7 +120,8 @@ brief editor, with the same expected metre.
 - **FR-003**: A pair counts when "in", "a" or "an" stands directly before it, or "time", "metre", "meter", "feel", "groove" or the end of a
   clause directly after it. Any other pair is not read as a metre and gives the line of FR-005, except before a counted word (bar, beat,
   measure, part, section, phrase, times, minute, second, hour, note, chord, voice, track, layer, verse, chorus or an instrument word),
-  where it gives nothing. A counted word after the pair always wins ("in four eight-bar sections", "a three-four minute song").
+  where it gives nothing. A pair joined by a space counts only by FR-002: "a" or "an" before it is not enough, because it may be two
+  counts, and it gives no line. A counted word after the pair always wins ("in four eight-bar sections", "a three-four minute song").
 - **FR-004**: A fraction in digits MUST win over words. A pair of words MUST win over "waltz". "Not a waltz" and "no waltz" MUST give no
   metre, ask for no waltz style and give one line.
 - **FR-005**: When no metre was read and the text holds "time signature", "metre", "meter", "compound time", "triple time", "odd time", more
