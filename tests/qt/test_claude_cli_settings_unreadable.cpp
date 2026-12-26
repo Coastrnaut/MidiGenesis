@@ -207,6 +207,21 @@ private slots:
         (void)r.start();
         QVERIFY(!r.route->chosenOrUnknown());
     }
+    // A stored consent counts only when it says "not withdrawn": without that value the next send asks again.
+    void aConsentWithoutItsAnswerDoesNotCount() {
+        Rig r;
+        QVERIFY(r.setUp(5));
+        QVERIFY(r.route->hasConsent("proj-1"));
+        Json j = readJson(r.file());
+        j["consents"]["proj-1"].mutObject().erase("withdrawn");
+        QVERIFY(r.write(QByteArray::fromStdString(j.dump(2) + "\n")));
+        QVERIFY(r.start().ok());
+        QVERIFY(!r.route->hasConsent("proj-1"));
+        const auto p = r.prepare();
+        QVERIFY(p.ok());
+        QCOMPARE(QString::fromStdString(r.send(p.value()).decision.code), QString("consent.required"));
+        QCOMPARE(r.route->programStarts(), 0);
+    }
     // A file that can be read is written back byte for byte, and a first start has no problem.
     void readableFilesAreUnchanged() {
         Rig r;

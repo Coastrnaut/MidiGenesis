@@ -21,7 +21,7 @@ visible texts are T1 to T5 only; the file's format does not change.
 
 **Goal**: every writing action is refused and the bytes stay. **Independent Test**: `refusedAndKept`, `aUsedUpCapStillHolds`
 
-- [ ] T003 [US1] Write `refusedAndKept` (8 rows), `aUsedUpCapStillHolds`, `applyAfterARepairAsksAgain`, `renamedFileStartsNew` and `readableFilesAreUnchanged` in tests/qt/test_claude_cli_settings_unreadable.cpp
+- [ ] T003 [US1] Write `refusedAndKept` (8 rows), `aUsedUpCapStillHolds`, `applyAfterARepairAsksAgain`, `renamedFileStartsNew`, `aConsentWithoutItsAnswerDoesNotCount` and `readableFilesAreUnchanged` in tests/qt/test_claude_cli_settings_unreadable.cpp
 - [ ] T004 [US1] Read the file again before `choose`, `setSettings`, `recordConsent` and `withdrawAllConsent`, and refuse, in src/qt/cli_studio_route.cpp
 - [ ] T005 [US1] Refuse `prepare` and `send` with the reason in src/qt/cli_studio_route.cpp
 
