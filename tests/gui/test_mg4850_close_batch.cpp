@@ -239,6 +239,8 @@ private slots:
     void endOfTheProgramStops();
     void unreadableRecordsAreSaid();
     void sessionEndPausesWithoutAsking();
+    void nextStartNamesThePausedBatch();
+    void nextStartNamesTheRunPageBatch();
     void pausedBatchIsNotSaidToGoOn();
     void waitingBatchIsNotLost();
     void batchQuestionComesLast();
@@ -429,6 +431,80 @@ void TestMg4850CloseBatch::sessionEndPausesWithoutAsking() {
     s.w.reset();  // the program ends
     QCOMPARE(s.valve->started.load(), 12);
     QVERIFY(fs::exists(run / "PAUSE") && !fs::exists(run / "STOP"));
+}
+
+namespace {
+QToolButton* noticeButton(const Stage& s) { return s.w->statusBar()->findChild<QToolButton*>(QStringLiteral("heldBatchNoticeButton")); }
+}  // namespace
+
+// The end of the session asked nobody, so the next start names the batch, and each start after it, until the person puts the notice away.
+// A paid pilot that waited for Release is named too. No start sends anything.
+void TestMg4850CloseBatch::nextStartNamesThePausedBatch() {
+    int notUsed = 0;
+    for (const bool pilotOnly : {false, true}) {
+        QTemporaryDir d;
+        QString folder;
+        {
+            Stage s({}, d.path());
+            QVERIFY(!noticeButton(s));
+            if (pilotOnly) s.beginPilot();
+            else s.begin();
+            if (QTest::currentTestFailed()) return;
+            folder = QDir::toNativeSeparators(s.v->runDir());
+            emit qApp->commitDataRequest(reinterpret_cast<QSessionManager&>(notUsed));
+            s.valve->set(true);
+            s.w.reset();  // the program ends
+        }
+        for (const QString& answer : {QStringLiteral("Back"), QStringLiteral("Don't show again")}) {
+            Stage next({}, d.path());
+            QToolButton* notice = noticeButton(next);
+            QVERIFY(notice && notice->isVisible());
+            Answer a(answer);
+            notice->click();
+            QCOMPARE(a.asked, 1);
+            QVERIFY2(a.info.contains(pilotOnly ? QStringLiteral("Songs not sent yet: 11 of 15.") : QStringLiteral("Songs not sent yet: 3 of 15.")), qPrintable(a.info));
+            QVERIFY2(a.info.contains(folder), qPrintable(a.info));
+            QCOMPARE(next.valve->started.load(), 0);
+        }
+        Stage last({}, d.path());
+        QVERIFY(!noticeButton(last));
+        QCOMPARE(last.valve->started.load(), 0);
+    }
+}
+
+// The same for the Run page, whose batch can go on: the notice says how.
+void TestMg4850CloseBatch::nextStartNamesTheRunPageBatch() {
+    QTemporaryDir d;
+    const fs::path root = pathFromUtf8(d.path().toStdString()), run = root / "page-run";
+    {
+        Stage s({}, d.path());
+        put(root / "slow.json", R"({"schema":"mg.factory.mock/1","default":{"text":"SONG \"x\"\nEND OF SONG\n","delay_ms":3000}})");
+        put(root / "slow-arm.json", R"({"schema":"mg.factory.arm/1","route":"mock","model":"mock","mock":"slow.json"})");
+        put(root / "cells.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"A","brief":"made-up a","seed":1},)"
+                                 R"({"number":2,"title":"B","brief":"made-up b","seed":2},{"number":3,"title":"C","brief":"made-up c","seed":3}]})");
+        auto* page = s.w->findChild<FactoryRunPage*>();
+        QVERIFY(page);
+        s.w->findChild<FactoryPanel*>()->setRunDir(QString::fromStdString(pathToUtf8(run)));
+        page->findChild<QLineEdit*>(QStringLiteral("factoryArmFile"))->setText(QString::fromStdString(pathToUtf8(root / "slow-arm.json")));
+        page->findChild<QLineEdit*>(QStringLiteral("factoryPoolFile"))->setText(QString::fromStdString(pathToUtf8(root / "cells.json")));
+        page->findChild<QSpinBox*>(QStringLiteral("factoryJobs"))->setValue(1);
+        QVERIFY2(page->plan(), qPrintable(page->runStateText()));
+        QVERIFY2(page->start(), qPrintable(page->runStateText()));
+        QTRY_COMPARE_WITH_TIMEOUT(attempts(run), 1, 15000);
+        int notUsed = 0;
+        emit qApp->commitDataRequest(reinterpret_cast<QSessionManager&>(notUsed));
+        s.w.reset();
+    }
+    QCOMPARE(attempts(run), 1);
+    Stage next({}, d.path());
+    QToolButton* notice = noticeButton(next);
+    QVERIFY(notice && notice->isVisible());
+    Answer a(QStringLiteral("Back"));
+    notice->click();
+    QCOMPARE(a.asked, 1);
+    QVERIFY2(a.info.contains(QStringLiteral("Songs not sent yet: 2 of 3.")) && a.info.contains(QStringLiteral("press Continue and then Start on the Run page")), qPrintable(a.info));
+    QTest::qWait(500);
+    QCOMPARE(attempts(run), 1);
 }
 
 // After Pause the question doesn't say that songs will go on being sent.

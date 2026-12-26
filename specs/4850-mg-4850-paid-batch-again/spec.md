@@ -35,6 +35,8 @@ shows it again. MG-4852 made Stop and Pause certain; this feature is about going
   status bar buttons while its page isn't in sight, and closing the studio asks about it too, wherever its panel is (FR-014).
 - Q: What happens when Windows ends the session? → A: Every running batch is paused, not stopped, at once and without a question (ruling 325,
   reversible); songs under way may end without a certain outcome and are not sent again (FR-015).
+- Q: Is the person told about that batch later? → A: Yes. Each next start of the studio names it, with what is left and its folder, until it is
+  finished or the person puts the notice away; no start sends anything (the lead, reversible; FR-018).
 - Q: Does Approve start the pilot of an opened batch? → A: No. In a batch opened again Approve only records, also when no song was tried; only
   the window that planned the batch starts the pilot with its approval (FR-006).
 - Q: What happens to a batch that is paused or waits for Release? → A: It is never given up without the person (ruling 326, reversible): a new
@@ -170,6 +172,9 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
 - **FR-016**: Closing the studio MUST say what is left of a batch that is paused or waits for Release, and ask. The batch question MUST come after
   the questions about AI answers and unsaved changes. Until an earlier batch can be opened (User Story 1), the questions MUST say that this
   version can't go on with the batch after the studio has closed.
+- **FR-018**: After the end of a Windows session, every next start of the studio MUST name each batch that was being made, was paused or waited
+  for Release then: the number of songs not sent yet, the songs without a certain outcome, the folder, and how to go on or that this version
+  can't. It MUST stay until the batch is finished or the person puts it away, and it MUST send nothing.
 - **FR-017**: A song that the event log names as started MUST count as uncertain when its folder is missing, and MUST NOT be sent by Resume,
   Release or a new start.
 

@@ -120,6 +120,7 @@
 #include "merge_dialog.h"
 #include "studio_shell.h"
 #include "factory_ask_view.h"
+#include "factory_batch_notice.h"
 #include "factory_run_page.h"
 #include "semantic_icons.h"
 #include "midigenesis/shell/integration.h"
@@ -3579,6 +3580,7 @@ bool MainWindow::mayStopSessionRequest() {
 
 struct MainWindow::StudioBatch {
     QPointer<QObject> owner;
+    QString folder;
     BatchLeft left;
     bool stopAsked = false, held = false;  // held: Stop or Pause was asked
     std::function<void()> stop, pause;
@@ -3589,11 +3591,11 @@ std::vector<MainWindow::StudioBatch> MainWindow::batchesGoing() {
     const auto once = static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection);
     std::vector<StudioBatch> out;
     if (FactoryAskView* v = shell_ ? shell_->factoryAskView() : nullptr; v && v->running())
-        out.push_back({v, v->left(), v->stopAsked(), v->stopAsked() || v->pauseAsked(), [v] { (void)v->stop(); }, [v] { (void)v->pause(); },
+        out.push_back({v, v->runDir(), v->left(), v->stopAsked(), v->stopAsked() || v->pauseAsked(), [v] { (void)v->stop(); }, [v] { (void)v->pause(); },
                        [this, v, once](std::function<void()> f) { connect(v, &FactoryAskView::runFinished, this, [f = std::move(f)] { f(); }, once); }});
     for (FactoryRunPage* p : findChildren<FactoryRunPage*>())  // also when its panel floats or was never shown in this window
         if (p->running())
-            out.push_back({p, p->left(), p->stopAsked(), p->stopAsked() || p->pauseAsked(), [p] { (void)p->stop(); }, [p] { (void)p->pause(); },
+            out.push_back({p, p->runFolder(), p->left(), p->stopAsked(), p->stopAsked() || p->pauseAsked(), [p] { (void)p->stop(); }, [p] { (void)p->pause(); },
                            [this, p, once](std::function<void()> f) { connect(p, &FactoryRunPage::finished, this, [f = std::move(f)] { f(); }, once); }});
     return out;
 }
@@ -3601,8 +3603,13 @@ std::vector<MainWindow::StudioBatch> MainWindow::batchesGoing() {
 // MG-4850 (ruling 325): Windows ends the session. No further song is sent, nobody is asked, and it is a Pause, so that the batch can go
 // on another day. When the person calls the end of the session off, closing asks again a minute later.
 void MainWindow::holdBatchesAtSessionEnd() {
-    for (const auto& b : batchesGoing())
+    const auto going = batchesGoing();
+    for (const auto& b : going)
         if (!b.held) b.pause();
+    if (auto settings = shell_ ? shell_->userSettings() : nullptr) {  // nobody is asked, so the next start of the studio names them
+        for (const auto& b : going) rememberHeldBatch(*settings, b.folder, qobject_cast<FactoryRunPage*>(b.owner.data()) != nullptr);
+        if (FactoryAskView* v = shell_->factoryAskView(); v && v->waitsForPerson()) rememberHeldBatch(*settings, v->runDir(), false);
+    }
     sessionEnds_ = true;
     QTimer::singleShot(60000, this, [this] { sessionEnds_ = false; });
 }

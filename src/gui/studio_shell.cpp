@@ -140,6 +140,7 @@
 #include "simple_compose_page.h"
 #include "ai_new_song_window.h"
 #include "factory_ask_view.h"
+#include "factory_batch_notice.h"
 #include "factory_batch_strip.h"
 #include "midigenesis/workspace/approval_author.h"
 #include "develop_idea_panel.h"
@@ -389,6 +390,7 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
     focusRecovery_ = new FocusRecovery(
         w_, [this]() -> QWidget* { return topStack_ && topStack_->currentWidget() == pages_ ? pages_->currentWidget() : nullptr; },
         [this] { return centreEditor(); });
+    new FactoryBatchNotice(w_, [self = QPointer<StudioShell>(this)] { return self ? self->userSettings() : nullptr; });  // MG-4850
 }
 
 FocusRecovery* StudioShell::focusRecovery() const { return focusRecovery_.data(); }

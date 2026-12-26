@@ -44,6 +44,7 @@
 - [ ] T021 [US4] The Run page's question, numbers and status bar buttons in `src/gui/factory_run_page.h`, `src/gui/factory_run_page.cpp`, `src/gui/studio_shell.cpp` and `src/gui/mainwindow.cpp` (FR-014); its old question out of `tests/cli/studio/audit/coverage-map.json` and `tests/cli/studio/parity/parity-map.json`
 - [ ] T022 [US4] The session end as a Pause (FR-015), the question about a waiting batch and the order of the questions (FR-016) in `src/gui/mainwindow.cpp`, and the way back on a new request in `src/gui/studio_shell.cpp` (FR-008)
 - [ ] T023 [US4] Test slots stopThatCannotBeWritten, endOfTheProgramStops, unreadableRecordsAreSaid, sessionEndPausesWithoutAsking, pausedBatchIsNotSaidToGoOn, waitingBatchIsNotLost, batchQuestionComesLast, killedWhileHidden, newRequestShowsTheHiddenBatch, runPageStaysInSight and runPageWindowAsks in `tests/gui/test_mg4850_close_batch.cpp`
+- [ ] T024 [US4] The next start of the studio names a batch that the end of the session paused or that waited then: `src/gui/factory_batch_notice.h`, `src/gui/factory_batch_notice.cpp`, `src/gui/mainwindow.cpp`, `src/gui/studio_shell.cpp`; slots nextStartNamesThePausedBatch and nextStartNamesTheRunPageBatch (FR-018)
 
 ## Phase 6: User Story 3 - Make one song again (P2)
 

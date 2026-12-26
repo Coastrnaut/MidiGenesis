@@ -86,6 +86,7 @@ public:
     QString askedNote() const { return hold_.note(); }
     bool inSight() const { return isVisible() && !visibleRegion().isEmpty(); }  // a tab behind another one is not
     void bringForward();  // every tab that holds this page comes to the front
+    QString runFolder() const;  // of the run that goes, else the chosen one
     QString planSha() const { return planSha_; }
     QString runStateText() const;
     QString cellRequestText() const;  // the selected plan row's exact outbound request

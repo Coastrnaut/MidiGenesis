@@ -531,6 +531,8 @@ void FactoryRunPage::bringForward() {
             if (auto* tabs = qobject_cast<QTabWidget*>(stack->parentWidget())) tabs->setCurrentWidget(child);
 }
 
+QString FactoryRunPage::runFolder() const { return QString::fromStdString(pathToUtf8(controlledFolder())); }
+
 fs::path FactoryRunPage::controlledFolder() const {
     if (running_) return runningDir_;  // another folder may be chosen meanwhile; the buttons belong to the run that goes
     return panel_ ? pathFromUtf8(panel_->runDir().toStdString()) : fs::path();

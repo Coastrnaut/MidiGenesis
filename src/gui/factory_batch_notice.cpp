@@ -1,0 +1,90 @@
+// MG-4850: see factory_batch_notice.h.
+#include "factory_batch_notice.h"
+
+#include <QDir>
+#include <QMainWindow>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QStatusBar>
+#include <QToolButton>
+
+#include <algorithm>
+
+#include "factory_batch_close.h"
+#include "midigenesis/ai/factory.h"
+#include "midigenesis/core/fs.h"
+#include "status_bar_fit.h"
+
+namespace mg::gui {
+
+namespace fac = mg::ai::factory;
+
+namespace {
+QString keyOf(bool runPage) { return runPage ? QStringLiteral("factory/heldRunPageBatches") : QStringLiteral("factory/heldBatches"); }
+}  // namespace
+
+void rememberHeldBatch(QSettings& settings, const QString& folder, bool runPage) {
+    if (folder.isEmpty()) return;
+    QStringList all = settings.value(keyOf(runPage)).toStringList();
+    if (!all.contains(folder)) all << folder;
+    settings.setValue(keyOf(runPage), all);
+    settings.sync();
+}
+
+FactoryBatchNotice::FactoryBatchNotice(QMainWindow* window, Settings settings) : QObject(window), window_(window), settings_(std::move(settings)) {
+    auto store = settings_();
+    if (!store) return;
+    for (const bool runPage : {false, true}) {
+        QStringList kept;
+        const QStringList all = store->value(keyOf(runPage)).toStringList();
+        for (const QString& folder : all) {
+            const auto run = pathFromUtf8(folder.toStdString());
+            const BatchLeft left = batchLeft(run, 0);
+            int uncertain = 0;
+            if (const auto cells = fac::cellStates(run); cells.ok())
+                uncertain = static_cast<int>(std::count_if(cells.value().begin(), cells.value().end(), [](const auto& c) { return c.state == "uncertain"; }));
+            const int unsent = left.waiting + left.later;
+            if (left.known && unsent == 0 && uncertain == 0) continue;  // finished since then
+            kept << folder;
+            QStringList text;
+            if (!left.known) text << tr("What is left of this batch can't be read (%1).").arg(left.code);
+            else text << tr("Songs not sent yet: %1 of %2.").arg(unsent).arg(left.total);
+            if (uncertain > 0) text << tr("Songs that had started and have no certain outcome: %1. They may have cost; they are not sent again by themselves.").arg(uncertain);
+            text << (runPage ? tr("To go on, choose its folder in the Song factory, then press Continue and then Start on the Run page.")
+                             : tr("This version can't go on with this batch. The songs made so far stay in its folder."));
+            text << tr("Folder: %1").arg(QDir::toNativeSeparators(folder));
+            texts_ << text.join(QLatin1Char('\n'));
+        }
+        if (kept == all) continue;
+        if (kept.isEmpty()) store->remove(keyOf(runPage));
+        else store->setValue(keyOf(runPage), kept);
+    }
+    if (texts_.isEmpty()) return;
+    button_ = new QToolButton(window_->statusBar());
+    button_->setObjectName(QStringLiteral("heldBatchNoticeButton"));
+    button_->setFocusPolicy(Qt::StrongFocus);
+    button_->setAccessibleName(tr("Show what is left of a paused batch of songs"));
+    window_->statusBar()->addPermanentWidget(button_);
+    setStatusBarTexts(button_, tr("A batch of songs isn't finished"), tr("Batch not finished"));
+    connect(button_, &QToolButton::clicked, this, &FactoryBatchNotice::open);
+}
+
+void FactoryBatchNotice::open() {
+    QMessageBox box(QMessageBox::Information, tr("A batch of songs was paused"),
+                    tr("Windows ended the session before a batch of songs was finished. Nothing was sent since then."), QMessageBox::NoButton, window_);
+    box.setObjectName(QStringLiteral("factoryBatchNoticeBox"));
+    box.setInformativeText(texts_.join(QStringLiteral("\n\n")));
+    auto* away = box.addButton(tr("Don't show again"), QMessageBox::DestructiveRole);
+    auto* back = box.addButton(tr("Back"), QMessageBox::RejectRole);
+    box.setDefaultButton(back);
+    box.setEscapeButton(back);
+    box.exec();
+    if (box.clickedButton() != away) return;
+    if (auto store = settings_()) {
+        for (const bool runPage : {false, true}) store->remove(keyOf(runPage));
+        store->sync();
+    }
+    if (button_) button_->hide();
+}
+
+}  // namespace mg::gui
