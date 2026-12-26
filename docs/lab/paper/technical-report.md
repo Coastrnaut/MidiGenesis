@@ -3287,7 +3287,10 @@ First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 
   `research-review-audit/rp501-reader-errors.md`), and the asked key in 215 of 419 later funk songs (0.513, 0.464 to 0.562; `research-review-audit/rp452-key-accuracy.md`), so the scored key remains the declared key.
   On 480 made-up passages with a known key, this notes-only estimate failed a rule fixed before the run (420 right, 444 needed; build c3c9a59fe9, not gated).
   In 50 of its 60 errors it named the major key a fifth above. The other profile in the product (Temperley) got all 480 right, a comparison that was not planned as a test
-  (`research-review-audit/rp403-key-accuracy-plan.md`). So a key verdict in our later adherence scores can be an error of the estimate; how many are is not known.
+  (`research-review-audit/rp403-key-accuracy-plan.md`). That advantage does not carry over to our songs (exploratory, chosen after that
+  result): against the asked key, the shipped profile was met in 71 of 93 delivered songs in major or minor, Temperley in 45; on 200 earlier funk songs it was 136 and 94. Temperley named 125 of 127
+  major songs as asked but only 15 of 166 minor ones, mostly giving the relative major. We keep the shipped profile and treat a key verdict on a single song as an estimate. The estimate only answers
+  major or minor, so the product's rule can never count a brief in another mode as met (read in the source, 143b9de2cf). The asked key is not proof of the heard key, and the effect on the recorded paid runs is not known.
 
 #### 9.1.2 Internal validity
 

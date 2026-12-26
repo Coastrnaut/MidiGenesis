@@ -49,3 +49,16 @@ code 0, and no answer was undefined.
 - **Why it matters.** The product's check of the key a brief asks for uses `kk` with notes only. A song in the right major key can therefore
   be counted as wrong. How often this changes recorded verdicts is not known yet.
 - E52 stays "not run". Scoring script: `rp403-score.py`, beside the files above.
+
+## Follow-up on songs (exploratory, planned and run after the result above, same evening)
+
+`temperley` is no repair. Against the asked key, by the product's rule, songs in major or minor:
+
+| Songs | n | `kk` | `temperley` |
+|---|---:|---:|---:|
+| Delivered songs | 93 | 71 | 45 |
+| Earlier funk songs (RP-452) | 200 | 136 | 94 |
+
+`temperley` names 125 of 127 major songs as asked but only 15 of 166 minor ones; it mostly gives the relative major. The likely reason: its minor
+profile expects the raised seventh, which the made-up minor passages here have and our songs hardly do (not tested on its own). So the
+default stays. The effect on RP-031 is open, because no page lists its song files with their asked keys. Files: `C:/GIT/MidiGenesis-tmp/research-r/R297/`.
