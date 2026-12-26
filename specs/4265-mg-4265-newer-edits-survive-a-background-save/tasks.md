@@ -77,5 +77,5 @@ MG_PLANT), then converge.md is renewed with the 5b table (T016).
 
 ## Phase 8: Convergence
 
-- [ ] T023 Read the stored version's history entry after the timer save in `refusedByLock` and require the name "first; second" (tests/core_standalone/mg4265_newer_edits_check.cpp), red with planted-4265-refused-name-lost.patch per FR-001 (partial)
+- [x] T023 Read the stored version's history entry after the timer save in `refusedByLock` and require the name "first; second" (tests/core_standalone/mg4265_newer_edits_check.cpp), red with planted-4265-refused-name-lost.patch per FR-001 (partial) (ticked 2026-12-26 from the logs: green, "Test #4881: core.mg4265_newer_edits ... Passed", gate 8, MG-1807 run 20261226T203601Z at c2fe184ad3, test-product.log; red with planted-4265-refused-name-lost.patch, integration check join-r2/g8b at c2fe184ad3, 2026-12-26, p32-4265-name.log: "Test #4881: core.mg4265_newer_edits ...***Failed  Required regular expression not found. Regex=[mg4265_newer_edits_check: OK"; green again after the plants: p32-clean "100% tests passed out of 6")
 - [ ] T024 Renew the table of converge.md with today's lines (finishAsync, arrivedSteps, confirmArrived in src/workspace/autosave.cpp) and take out the "Open" lines that are closed per plan: converge record (contradicts)
