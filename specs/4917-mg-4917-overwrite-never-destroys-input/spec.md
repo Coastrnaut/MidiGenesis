@@ -69,8 +69,8 @@ A person repeats a command from the history with `--overwrite` and puts the name
 
 1. **Given** other content under the name of a job file or a mix copy, or a file that is no plan under `plan.json` or `jobs.tsv`, **When** `studio audibility plan` is run, **Then** it exits 7, names the
    file and writes nothing.
-2. **Given** an earlier plan, **When** the same plan is made again, **Then** it succeeds and changes nothing; with a new permit, or when the earlier plan was edited, it succeeds, keeps the earlier
-   `plan.json` and `jobs.tsv` under new names and tells these names.
+2. **Given** an earlier plan, **When** the same plan is made again, **Then** it succeeds and changes nothing; with only a new permit it succeeds and keeps no copy; when an
+   earlier `plan.json` or `jobs.tsv` was edited or names other cells, it succeeds, keeps that file under a new name and tells the name.
 3. **Given** a variant file with other content and no table, **When** `studio range variants` is run, **Then** it exits 7 and writes nothing; with `--overwrite` the
    variant is made again.
 4. **Given** a source of the list that lies under the name of a variant, **When** it is run with `--overwrite`, **Then** it exits 2 and the source stays.
@@ -81,8 +81,8 @@ A person repeats a command from the history with `--overwrite` and puts the name
 - An option whose text is no existing file (a title, a prompt) is never taken for an input.
 - Two options with the same text, one an output: refused. Whether an option is an output depends on the command: `metrics batch` writes `--coverage`, `range gate` reads it.
 - A person edits the `plan.json` or `jobs.tsv` of an earlier plan and keeps its form: the next plan is written, and the edited file stays as `plan-earlier-1.json` or `jobs-earlier-1.tsv` (then 2, 3, ...);
-  the command names it. Every permit gives another plan, so the command cannot tell an edit from an earlier plan; it keeps both.
-- `NAME=FILE` and `NAME=FILE,FILE` options: the files count as inputs.
+  the command names it. When nothing but the sha256 of the permit differs, nobody edited it, and it is replaced without a copy.
+- `NAME=FILE`, `NAME=FILE,FILE,...` and `FILE,FILE,...` options: each file counts as an input, however many there are.
 - A folder that a command searches (`--root`, `--sources`, `--receipts`) is not compared file by file: a limit. The songs that `chart manifest` found in its folders are.
 - A mix file that a title no longer has: its earlier copy in the job folder is named, not removed.
 - A program that is stopped between two files can leave the first one new (MG-4759 names the same limit).
@@ -99,7 +99,7 @@ A person repeats a command from the history with `--overwrite` and puts the name
 - **FR-005**: `range gate --append FILE --out FILE` MUST stay allowed.
 - **FR-006**: `listen unblind` MUST leave results with the same content alone, MUST refuse others with exit 7 unless `--overwrite` is given, and MUST write both files or none.
 - **FR-007**: `audibility plan` MUST refuse with exit 7 when a job file or a mix copy has other content than the command would write, or when `plan.json` or `jobs.tsv` has not the form of an earlier plan; it
-  MUST write nothing then. An earlier `plan.json` or `jobs.tsv` with other content than the new one MUST be kept under a new name that the command tells, before it is replaced.
+  MUST write nothing then. An earlier `plan.json` or `jobs.tsv` with other content than the new one MUST be kept under a new name that the command tells, before it is replaced, unless only the sha256 of the permit differs.
 - **FR-008**: `range variants` MUST check every variant file before the first write: one with the same content is left alone, one with other content needs `--overwrite`, a
   source of the list is never replaced.
 - **FR-009**: Every message MUST name the file and say what to do.

@@ -423,7 +423,7 @@ int modeDryRun(const std::string& song, const fs::path& scratch) {
 // MG-4917: which options count as read. `range gate --append FILE --out FILE` adds to FILE and stays allowed.
 int keepInputsRule(const fs::path& scratch) {
     const auto at = [&](const char* name) { return (scratch / name).string(); };
-    for (const char* name : {"keep_a.json", "keep_b.json"}) std::ofstream(scratch / name) << "{}";
+    for (const char* name : {"keep_a.json", "keep_b.json", "keep_c.json", "keep_d.json", "keep_e,f.json"}) std::ofstream(scratch / name) << "{}";
     mg::ws::MemoryWorkspaceStore store;
     auto svc = mg::ws::WorkspaceService::create(store, "keep");
     CHECK(svc.ok());
@@ -441,6 +441,14 @@ int keepInputsRule(const fs::path& scratch) {
     CHECK(code({{"set", "funk200=" + a + "," + b}, {"out", b}}, b) == refused);
     CHECK(code({{"set", "funk200=" + a + "," + b}, {"out", a}}, a) == refused);
     CHECK(code({{"scored", "funk=" + a}, {"out", a}}, a) == refused);
+    const std::string c = at("keep_c.json"), d = at("keep_d.json");
+    for (const auto& file : {a, b, c, d}) {  // every file of a longer list, with and without a name
+        CHECK(code({{"set", "funk200=" + a + "," + b + "," + c + "," + d}, {"out", file}}, file) == refused);
+        CHECK(code({{"files", a + "," + b + "," + c + "," + d}, {"out", file}}, file) == refused);
+    }
+    CHECK(code({{"set", "funk200=" + a + "," + b}, {"out", c}}, c).empty());
+    const std::string odd = at("keep_e,f.json");  // a name that holds a comma
+    CHECK(code({{"set", "funk200=" + a + "," + odd}, {"out", odd}}, odd) == refused);
     CHECK(code({{"coverage", a}, {"out", a}}, a) == refused);  // range gate reads --coverage; metrics batch says that it writes it
     CHECK(code({{"out", at("keep_new.json")}}, at("keep_new.json")).empty());
     return 0;

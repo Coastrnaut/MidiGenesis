@@ -417,10 +417,16 @@ Status Invocation::keepInputs(const std::vector<std::string>& outputs) const {
                 const std::string text = one.asString();
                 if (outputOptions.count(key) && text == output) continue;
                 add(what, text);
-                if (const auto eq = text.find('='); eq != std::string::npos) {  // SET=FILE and SET=FILE,FILE
-                    const auto comma = text.find(',', eq);
-                    add(what, text.substr(eq + 1));
-                    if (comma != std::string::npos) add(what, text.substr(eq + 1, comma - eq - 1)), add(what, text.substr(comma + 1));
+                // SET=FILE, SET=FILE,FILE,... and FILE,FILE,...: each file, and each rest, because a name can hold a comma.
+                // A text above 32 KiB is no list of files but data, such as a score given in --params.
+                if (text.size() > 32768) continue;
+                const auto eq = text.find('=');
+                std::size_t from = eq == std::string::npos ? 0 : eq + 1;
+                if (from > 0) add(what, text.substr(from));
+                for (auto comma = text.find(',', from); comma != std::string::npos; comma = text.find(',', from)) {
+                    add(what, text.substr(from, comma - from));
+                    from = comma + 1;
+                    add(what, text.substr(from));
                 }
             }
         }

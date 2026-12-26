@@ -135,6 +135,22 @@ foreach(_n 1 2)
     endif()
 endforeach()
 
+# Only the permit is new and nobody edited the plan: replaced, and no copy is kept. With an edit as well, it is kept.
+file(WRITE "${WORK}/permit2.json" "{\"schema\": \"mg.audibility.permit/1\", \"offline\": true, \"expires_utc\": \"2026-12-16T21:30:00Z\", \"cells_sha256\": \"${CELLS_SHA}\", \"cell_count\": 1, \"template_sha256\": \"${TPL}\"}")
+file(SHA256 "${WORK}/permit2.json" PERMIT2)
+set(PLAN_NEW_PERMIT "${CMAKE_COMMAND}" -E env MG_AUDIBILITY_PERMIT=${PERMIT2} "${CORE}" studio audibility plan "${WORK}/cells.json" --template "${WORK}/template.RPP"
+    --kit "${WORK}/kit" --mix "${WORK}/mix" --permit "${WORK}/permit2.json" --clock 2026-12-16T20:00:00Z --json --root "${WORK}/root")
+run(out 0 ${PLAN_NEW_PERMIT})
+file(READ "${WORK}/root/plan.json" _text)
+if(NOT _text MATCHES "${PERMIT2}" OR out MATCHES "was kept as" OR EXISTS "${WORK}/root/plan-earlier-3.json" OR EXISTS "${WORK}/root/jobs-earlier-3.tsv")
+    fail("a new permit alone: the plan is not new, or an unedited plan was kept: ${out}")
+endif()
+file(APPEND "${WORK}/root/jobs.tsv" "my note\n")
+run(out 0 ${PLAN_ROOT})
+if(NOT EXISTS "${WORK}/root/jobs-earlier-3.tsv" OR EXISTS "${WORK}/root/plan-earlier-3.json")
+    fail("a new permit and an edit of jobs.tsv: exactly jobs.tsv must be kept: ${out}")
+endif()
+
 # 3. Simulated REAPER render (what tools/daw/audibility_probe.lua writes): attack at 1.0 s, render to 1.0 + 1.9875 + 0.3.
 run(_ 0 "${TESTS}" audibility_check write-wav "${WORK}/root/jobs/${CELL}/probe.wav" -48.7 0.1448 1.9875 3.2875)
 file(WRITE "${WORK}/root/jobs/${CELL}/fx-state.tsv" "track\t15 Organ\t0\t1\n")

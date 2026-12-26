@@ -46,7 +46,7 @@ description: "Task list for MG-4917: --overwrite never destroys what is being re
 ## Phase 6: Polish
 
 - [ ] T015 [P] Say it in `docs/cli/README.md` and close the four rows in `specs/4755-mg-4755-output-never-replaces-input/contracts/command-table.md` (SC-002)
-- [ ] T016 Run the plants: `P4917-1` (no check) and `P4917-5` (lists ignored) turn `output_never_input` red, `P4917-2` the range script, `P4917-3` and `P4917-7` (the earlier plan is not kept) the audibility script, `P4917-4` the listening script, `P4917-6` (`coverage` an output of every command) the range script and `core_host`; then the existing tests of these commands (SC-001, SC-003, SC-004)
+- [ ] T016 Run the plants: `P4917-1` (no check) and `P4917-5` (lists ignored) turn `output_never_input` red, `P4917-2` the range script, `P4917-3` and `P4917-7` (the earlier plan is not kept) the audibility script, `P4917-8` (only two files of a list) `core_host`, `P4917-9` (a new permit counts as an edit) the audibility script, `P4917-4` the listening script, `P4917-6` (`coverage` an output of every command) the range script and `core_host`; then the existing tests of these commands (SC-001, SC-003, SC-004)
 - [ ] T017 Generate `tests/resources/generated/reference/cli/command-catalog.md` again, in a separate last commit
 
 ## Dependencies

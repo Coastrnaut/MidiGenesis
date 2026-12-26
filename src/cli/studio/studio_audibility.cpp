@@ -113,6 +113,19 @@ Status writeNew(const fs::path& file, const std::string& text) {
     return midi::writeFileAtomic(pathToUtf8(file), std::vector<std::uint8_t>(text.begin(), text.end()));
 }
 
+// MG-4917: the text of a plan.json or jobs.tsv with the sha256 of this permit in place of its own. Unchanged when the text
+// holds no whole sha256 at that place, so that whatever else a person wrote there counts as an edit.
+std::string withPermit(std::string text, const std::string& permitSha) {
+    for (const std::string before : {"permit\t", "\"permit_sha256\": \""}) {
+        const auto at = text.find(before);
+        if (at == std::string::npos) continue;
+        const auto from = at + before.size();
+        const auto end = text.find_first_not_of("0123456789abcdef", from);
+        if (end != std::string::npos && end - from == permitSha.size()) return text.replace(from, permitSha.size(), permitSha);
+    }
+    return text;
+}
+
 std::string fmt(double x) {
     std::ostringstream s;
     s.precision(6);
@@ -264,12 +277,16 @@ R cmdPlan(Invocation& inv) {
         for (const auto& [name, content] : planFiles) {
             const fs::path file = root.value() / name;
             if (!otherContent(file, &content)) continue;
+            const auto bytes = midi::readFileBytes(pathToUtf8(file));
+            if (!bytes) return R::fail("studio.io.audibility", "cannot read " + pathToUtf8(file));
+            const std::string earlier(bytes.value().begin(), bytes.value().end());
+            if (withPermit(earlier, permitSha) == content) continue;  // only the permit is new: there is no edit to keep
             fs::path kept;
             for (int i = 1; kept.empty(); ++i) {
                 const fs::path next = root.value() / (file.stem().string() + "-earlier-" + std::to_string(i) + file.extension().string());
                 if (!fs::exists(next, ec)) kept = next;
             }
-            if (!fs::copy_file(file, kept, fs::copy_options::none, ec) || ec)
+            if (!writeNew(kept, earlier).ok())  // on the disk before the earlier file is replaced
                 return R::fail("studio.io.audibility", "the earlier plan file could not be kept, so it was not replaced: " + pathToUtf8(file));
             inv.warnings.push_back("studio.audibility.kept: the earlier " + std::string(name) + " was kept as " + pathToUtf8(kept.filename()));
         }
