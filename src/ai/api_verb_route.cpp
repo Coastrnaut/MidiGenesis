@@ -257,7 +257,7 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
     return out;
 }
 
-std::string reopenNoticeText(const OpenCallsRead& read) {
+std::string reopenNoticeText(const OpenCallsRead& read, bool /*songOpenElsewhere*/) {
     if (read.calls.empty() && read.unreadableLines == 0 && !read.folderUnreadable) return {};
     // Wording: specs/4716-mg-4716-open-paid-calls-shown-on-reopen/contracts/reopen-notice-and-journals.md (the held group is
     // owner wording, OD-2; the other groups, "sent again by you" and "mock, never charged" are lead wording for the owner).
