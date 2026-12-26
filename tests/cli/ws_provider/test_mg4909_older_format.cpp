@@ -584,6 +584,56 @@ private slots:
             }
     }
 
+    // MG-4961: a write-protected older song is exported too: its temporary copy may be changed, the song may not.
+    void writeProtectedIsExported() {
+        const QString dir = tmp_.filePath(QStringLiteral("protected-song")), mid = tmp_.filePath(QStringLiteral("protected-song.mid"));
+        QVERIFY(makeOlder(dir, source_, 3));
+        const QStringList before = folderState(dir);
+        const auto all = QFile::permissions(songFile(dir));
+        QVERIFY(QFile::setPermissions(songFile(dir), QFileDevice::ReadOwner | QFileDevice::ReadUser));
+        const Out e = runWs({"export", u8(dir), "--out", u8(mid), "--json"});
+        const bool still = !(QFile::permissions(songFile(dir)) & QFileDevice::WriteOwner);
+        QVERIFY(QFile::setPermissions(songFile(dir), all));
+        QVERIFY2(e.code == wscli::kExitOk, (e.out + e.err).c_str());
+        QVERIFY(still && QFileInfo(mid).size() > 0);
+        QCOMPARE(folderState(dir), before);
+    }
+
+    // MG-4947: a record of the upgrades that can't be read to its end is damage; nobody is told that it was changed.
+    void unreadableStepsAreDamage() {
+        const QString dir = tmp_.filePath(QStringLiteral("steps-unreadable"));
+        QVERIFY(makeOlder(dir, source_, ws::kSchemaVersion - 1));
+        int root = 0;
+        {
+            RawDb raw(songFile(dir));
+            root = raw.column(QStringLiteral("SELECT rootpage FROM sqlite_master WHERE name = 'schema_migrations'")).value(0).toInt();
+        }
+        QVERIFY(root > 1);
+        // The second row of the table's one page: its header now claims to be longer than the row.
+        const QByteArray all = bytesOf(songFile(dir));
+        const auto at = [&all](qsizetype i) { return static_cast<unsigned char>(all.at(i)); };
+        const qsizetype page = qsizetype(root - 1) * 4096;
+        QCOMPARE(int(at(page)), 0x0d);  // a leaf of a table
+        qsizetype cell = page + at(page + 10) * 256 + at(page + 11);
+        for (int k = 0; k < 2; ++k) {  // past the row's length and number
+            while (at(cell) & 0x80) ++cell;
+            ++cell;
+        }
+        {
+            QFile f(songFile(dir));
+            QVERIFY(f.open(QIODevice::ReadWrite) && f.seek(cell));
+            QCOMPARE(f.write("\xff\x7f", 2), qint64(2));
+        }
+        const QByteArray before = bytesOf(songFile(dir));
+        std::string said;
+        QVERIFY(allExit(dir, wscli::kExitValidation, &said));
+        QVERIFY2(has(said, "upgrade steps: ws.store.corrupt") && !has(said, "was changed"), said.c_str());
+        const Out r = runWs({"backup", u8(dir)});
+        const std::string all2 = r.out + r.err;
+        QVERIFY2(r.code == wscli::kExitValidation && has(all2, "ws.health.corrupt") && !has(all2, "was changed"), all2.c_str());
+        QCOMPARE(bytesOf(songFile(dir)), before);
+    }
+
     // MG-4961: the upgraded copy that an export of an older song reads lies in the temporary folder, never in the song's own,
     // and is gone afterwards, also when the export fails after the copy was made.
     void exportCopyIsRemoved() {

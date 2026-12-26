@@ -2425,7 +2425,8 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
                 "mg_4946.ac01_library_finds_older_song;libraryFindsOlderSong"
                 "mg_4961.ac01_damaged_not_upgraded;damagedIsNotUpgraded" "mg_4961.ac02_export_copy_removed;exportCopyIsRemoved"
                 "mg_4961.ac03_journal_stays;damagedKeepsJournal" "mg_4947.ac03_journal_stays;alteredKeepsJournal"
-                "mg_4961.ac04_export_around_damage;exportReadsAroundDamage" "mg_4961.ac05_rollback_journal_healed;leftRollbackJournalIsHealed")
+                "mg_4961.ac04_export_around_damage;exportReadsAroundDamage" "mg_4961.ac05_rollback_journal_healed;leftRollbackJournalIsHealed"
+                "mg_4961.ac06_write_protected_exported;writeProtectedIsExported" "mg_4947.ac04_unreadable_steps_are_damage;unreadableStepsAreDamage")
         list(GET _of 0 _of_name)
         list(GET _of 1 _of_slot)
         if(NOT _of_name MATCHES "^mg_")

@@ -73,7 +73,8 @@ was neither upgraded nor changed.
 - A song of this program's format with an altered record: refused as today; nothing is upgraded there.
 - An intact older song: upgraded as today, after one safety copy.
 - A backup of such a song: its check fails on the temporary copy, as today; the backup itself is not touched.
-- The record cannot be read: the reading fault is reported and nothing is upgraded.
+- The record cannot be read, or not to its end: nothing is upgraded. A destroyed record is named as damage of the song (`ws.health.corrupt`),
+  not as a change; another reading fault is reported as it is.
 
 ## Requirements *(mandatory)*
 

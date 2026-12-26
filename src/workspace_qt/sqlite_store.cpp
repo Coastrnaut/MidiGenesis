@@ -2100,8 +2100,8 @@ Result<bool> SqliteWorkspaceStore::lookBeforeUpgrade(const std::string& path, co
     if (!store.value()->schemaPending() || version.value() < 1) return true;
     const int schema = static_cast<int>(version.value());
     auto same = recordedStepsMatch(*store.value()->impl_, schema);
-    if (!same.ok()) return same.error();
-    if (!same.value()) return alteredStepsError(schema);
+    if (!same.ok() && same.error().code != "ws.store.corrupt") return same.error();  // a destroyed record is damage, found below
+    if (same.ok() && !same.value()) return alteredStepsError(schema);
     auto older = store.value()->olderFormat();
     if (!older.ok()) return older.error();
     if (!older->problems.empty()) return Error{"ws.health.corrupt", damagedOlderText(schema, older->problems)};
