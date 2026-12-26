@@ -27,6 +27,7 @@ The build agent took these defaults in an autonomous run. Each can be changed la
 - Q: Must a damaged line that stands before the request's open line also stop a resend? → A: No. A request's lines always come after its open line, so an earlier damaged line can't be about it.
 - Q: Can the person mark a damaged line as checked, so that the notice stops? → A: Not in this feature. The notice comes at each opening, and the record is never changed. A way to settle it is listed for the lead.
 - Q: Does a damaged line count against the cost limit? → A: No. The amount is held by the budget journal, which is a separate record with its own checks.
+- Q: Is a line that a newer version of the studio wrote damaged? → A: No (the lead's rule). It is named with a sentence of its own and isn't counted as damaged. It may still be about a request, so a resend is refused as with a damaged line.
 - Q: Does a damaged line in one song's record stop sends of that song or of others? → A: No. Only a resend of the same song is refused. A new send goes on as before.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -81,7 +82,9 @@ A line was cut off. The person goes on and sends the next request.
 ### Edge Cases
 
 - The last line is whole and only its line end is missing: it counts as a normal line.
-- A line can be read but isn't a record of this kind: it is treated as damaged, since nobody can tell what it was. The same holds for a record with an event word that this version doesn't know.
+- A line can be read but isn't a record of this kind: it is treated as damaged, since nobody can tell what it was.
+- A record has an event word or a schema number that only a newer version of the studio knows: it isn't damaged. The notice names the line and says that a newer version wrote it.
+- A record says that an answer was kept (MG-4803): it is a normal record. The request was answered, so it isn't sent again.
 - A closing line is damaged: the request is shown as having no known outcome, and the damaged line is named too. "May be missing" is then too careful, but never wrong in the costly direction.
 - One damaged line hides several requests: the message gives no number of requests, because the studio can't know it.
 - The damaged line doesn't show its request number: a later request can get the same number. The two are never mixed up in the record, because the damaged line is never read as a request.
@@ -108,11 +111,13 @@ A line was cut off. The person goes on and sends the next request.
 - **FR-010**: This feature MUST NOT add a button or any other door that resends.
 - **FR-011**: The messages MUST NOT show a key, a folder or any text of a request.
 - **FR-012**: A damaged line MUST NOT stop a new send.
+- **FR-013**: A line that a newer version of the studio wrote MUST be named in the same notice and status line with a sentence of its own, and MUST NOT be counted as damaged. It MUST stop a resend in the cases of FR-004, with a code of its own, and MUST NOT stop a new send. Its request number counts for FR-008.
 
 ### Key Entities
 
 - **Record of requests**: one line per event of a song's Claude API requests: open, closing or resend.
 - **Damaged line**: a line that isn't a readable record of this kind.
+- **Line of a newer version**: a readable record of this kind with an event word or a schema number that this version doesn't know.
 - **Resend key**: the word saved with an open line that allows one resend of that request.
 
 ## Success Criteria *(mandatory)*

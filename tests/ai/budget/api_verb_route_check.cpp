@@ -590,20 +590,35 @@ void damagedRecordCase() {
         // A whole line of another kind is damage too: it can't be told what it was.
         add(d, "{}\n[1]\n");
         EXPECT(openCallsOf(d, kProject).damagedLines.size() == 3);
-        // So is an event word that no version writes: it may have been the resend of this call.
+        // An event word or a schema number that this version doesn't know comes from a newer version: no damage, named on its own.
+        // It may still be about this call, so the resend is refused.
         EXPECT(openOne(r, d));
         std::string odd = resendLine();
         odd.replace(odd.find("\"resend\""), 8, "\"resent\"");
         add(d, odd + "\n");
         const std::size_t sent = p->seen.size();
         const SendOutcome no = r->resend(kProject, id, key, kText, mg::ai::SongContent::noSong());
-        EXPECT(no.failureCode == "route.api.resend_record_damaged" && p->seen.size() == sent);
-        EXPECT(openCallsOf(d, kProject).damagedLines.size() == 4);
+        EXPECT(no.failureCode == "route.api.resend_record_newer" && p->seen.size() == sent);
+        EXPECT(no.failureText.find("was written by a newer version of the studio") != std::string::npos);
+        add(d, R"({"call":3,"event":"open","schema":"mg.studio_api_call/2"})" "\n");
+        const OpenCallsRead newer = openCallsOf(d, kProject);
+        EXPECT(newer.damagedLines.size() == 3 && newer.newerLines.size() == 2);
         // The notice and the refusal hold no key, no folder and no word of the request.
         for (const std::string& text : {reopenNoticeText(openCallsOf(d, kProject)), damagedLinesText({2}), no.failureText})
             for (const std::string& secret : {key, std::string(kKeyText), std::string(kText), d.filename().string(), std::string("resent")})
                 EXPECT(!secret.empty() && text.find(secret) == std::string::npos);
         EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok);  // a damaged line never stops a new send
+    }
+    {
+        // MG-4803's answer line is a record like the others: a healthy song isn't called damaged, and an answered call isn't resent.
+        const fs::path d = start("answer_line");
+        auto r = make(p, options(d));
+        EXPECT(r->grantConsent(kProject).ok() && openOne(r, d));
+        add(d, R"({"at":5000,"call":)" + id.substr(9) + R"(,"event":"answer","id":")" + id + R"(","schema":"mg.studio_api_call/1","way":"in_song"})" "\n");
+        const OpenCallsRead read = openCallsOf(d, kProject);
+        EXPECT(read.damagedLines.empty() && read.newerLines.empty() && read.calls.size() == 1);
+        const std::size_t sent = p->seen.size();
+        EXPECT(r->resend(kProject, id, key, kText, mg::ai::SongContent::noSong()).failureCode == "route.api.resend_not_uncertain" && p->seen.size() == sent);
     }
     {
         // Written before this feature: a second open line right behind a cut-off one. One damaged line, two requests hidden.
@@ -775,6 +790,14 @@ void reopenNoticeTextCase() {
     EXPECT(reopenNoticeText(onlyTorn) == kTitle + "\n\nLines 4 and 9 of this song's record of Claude API requests are damaged." + rest);
     EXPECT(damagedLinesText({}).empty() && damagedLinesText({1, 2, 3}).rfind("Lines 1, 2 and 3 of", 0) == 0);
     EXPECT(damagedLinesText({1, 2, 3, 4, 5, 6, 7}).rfind("Lines 1, 2, 3, 4, 5 and 2 more of", 0) == 0);
+    OpenCallsRead newer;
+    newer.newerLines = {4};
+    EXPECT(reopenNoticeText(newer) == kTitle + "\n\nLine 4 of this song's record of Claude API requests was written by a newer version of the studio."
+                                               " This version can't show it; open the song in the newer version to see the whole record.");
+    newer.damagedLines = {2};
+    newer.newerLines = {4, 9};
+    EXPECT(reopenNoticeText(newer) == kTitle + "\n\nLine 2 of this song's record of Claude API requests is damaged." + rest + "\n" + newerLinesText({4, 9}));
+    EXPECT(newerLinesText({}).empty() && newerLinesText({4, 9}).rfind("Lines 4 and 9 of this song's record of Claude API requests were written", 0) == 0);
     OpenCallsRead folder;
     folder.folderUnreadable = true;
     EXPECT(reopenNoticeText(folder) == kTitle + "\n\nThe record of earlier Claude API requests can't be read.");

@@ -114,6 +114,7 @@ std::vector<OpenCall> openCalls(const std::filesystem::path& folder);
 struct OpenCallsRead {
     std::vector<OpenCall> calls;  // oldest first (`at`, then `call`)
     std::vector<std::size_t> damagedLines;  // MG-4776: numbers of the lines of calls.jsonl that are no record: never repaired
+    std::vector<std::size_t> newerLines;    // MG-4776: numbers of the lines that a newer version of the studio wrote: no damage
     bool folderUnreadable = false;  // the claude-api folder or the project folder exists but cannot be read
 };
 // Reads only folder/projects/<projectKey(projectId)>/calls.jsonl. Never writes or creates; a missing folder or file gives
@@ -121,6 +122,8 @@ struct OpenCallsRead {
 OpenCallsRead openCallsOf(const std::filesystem::path& folder, const std::string& projectId);
 // MG-4776: names the damaged lines (the first five by number) and what to check. No number of requests: one line can hide several. Empty for none.
 std::string damagedLinesText(const std::vector<std::size_t>& lines);
+// MG-4776: names the lines that a newer version wrote, in the same way. Empty for none.
+std::string newerLinesText(const std::vector<std::size_t>& lines);
 // MG-4716: the reopen notice (owner wording, OD-2): the first line is the box title, the rest the body. Empty when there is
 // nothing to show. At most 20 calls are listed, then "and N more".
 std::string reopenNoticeText(const OpenCallsRead& read);

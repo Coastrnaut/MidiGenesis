@@ -41,7 +41,7 @@ Checked again after the design: no change.
 
 ## Design by requirement
 
-- **FR-001, FR-007** `readCalls` parses each line; a line without this schema, one of the events open, close and resend, and a whole call number is damaged. A whole last line without its end counts as a record.
+- **FR-001, FR-007** `readCalls` parses each line; a line without this schema, one of the events open, close, resend and answer (MG-4803), and a whole call number is damaged, unless FR-013 applies. A whole last line without its end counts as a record.
 - **FR-002** `damagedLinesText` writes the sentences; `reopenNoticeText` uses it in place of "Some lines could not be read."
 - **FR-003** `showOpenApiCalls` adds the same text to the status line, also after a count.
 - **FR-004** `resendRefusal` returns `route.api.resend_record_damaged` for a damaged line after the open line, for any damaged line when no line of the call is found, and for a record that can't be read. "Used" and "not uncertain" are answered first, since they are certain.
@@ -51,11 +51,12 @@ Checked again after the design: no change.
 - **FR-009** it is let go before the provider is called.
 - **FR-010** no door is added (SC-007, reading task). **FR-011** the texts hold a line number and a call number only (SC-005, test).
 - **FR-012** nothing in the send path looks at damaged lines except for the number.
+- **FR-013** `readCalls` keeps the lines of a newer version apart (a later schema number, or another event word with this schema); `newerLinesText` names them; `resendRefusal` treats them like damaged lines, with `route.api.resend_record_newer`.
 
 ## Project Structure
 
 ```text
-include/midigenesis/ai/api_verb_route.h     # OpenCallsRead::damagedLines, damagedLinesText
+include/midigenesis/ai/api_verb_route.h     # OpenCallsRead::damagedLines, damagedLinesText, newerLines, newerLinesText
 src/ai/api_verb_route.cpp                   # readCalls, callNumberIn, resendRefusal, sendImpl
 src/gui/mainwindow.cpp                      # status line
 tests/ai/budget/api_verb_route_check.cpp    # case damaged_record; changed notice texts
@@ -71,6 +72,7 @@ tests/gui/test_api_verb_route.cpp           # status line
 | P1 | damaged lines are skipped without a word | `core.api_verb_route` (damaged_record, notice) |
 | P2 | the open line is appended plainly | `core.api_verb_route` (damaged_record, fresh line) |
 | P3 | no second resend check in the append | `core.api_verb_route` (damaged_record, another window) |
+| P5 | a newer version's line is called damaged | `core.api_verb_route` (damaged_record, notice), `test_api_verb_route` |
 | P4 | the cost limit lock is let go before the open line | `core.api_verb_route` (damaged_record, lock) |
 
 ## Complexity Tracking

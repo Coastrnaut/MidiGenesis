@@ -12,11 +12,23 @@ Several lines (first five by number, then the number of the others):
 
 > Lines 1, 2, 3, 4, 5 and 2 more of this song's record of Claude API requests are damaged. Requests may be missing here. Check your Claude account before you send anything again.
 
+Lines of a newer version, after the damaged ones:
+
+> Line 4 of this song's record of Claude API requests was written by a newer version of the studio. This version can't show it; open the song in the newer version to see the whole record.
+
+> Lines 4 and 9 of this song's record of Claude API requests were written by a newer version of the studio. This version can't show them; open the song in the newer version to see the whole record.
+
 Place: in MG-4716's notice where "Some lines could not be read." stood, before "The record of earlier Claude API requests can't be read."; and in the status line of a window that asks no questions, two spaces after what is there.
 
 Refusals, code `route.api.resend_record_damaged` (no product door shows them today):
 
 > line 2 of this song's record of Claude API requests is damaged, so call api-call-1 may have been answered or sent again already; check your Claude account; nothing was sent
+
+Code `route.api.resend_record_newer`:
+
+> line 2 of this song's record of Claude API requests was written by a newer version of the studio, so call api-call-1 may have been answered or sent again already; check your Claude account; nothing was sent
+
+Code `route.api.resend_record_damaged` again:
 
 > this song's record of Claude API requests can't be read, so call api-call-1 can't be checked; nothing was sent
 
