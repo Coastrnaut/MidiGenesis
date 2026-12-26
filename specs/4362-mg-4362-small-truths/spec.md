@@ -67,6 +67,20 @@ Taken in from research's reading (JPEND TT); nobody was asked, each answer is th
 - Q: Which places answer locks that can't be read (US7)? → A: Three: the plan approval, the question before the send, and the start from a brief. They use one
   cause value that comes with the refusal: a lock that can be released, or locks that can't be read. "Unlock" appears only for the first. Built on top of MG-4740.
 
+### Session 2026-12-26
+
+Nobody was asked; each answer is the writer's default from a reading of the code at MG-4740 (e27a41be2e).
+
+- Q: What can the person do when the region locks can't be read (US7)? → A: Two things work: the Region locks panel shows one entry for them, and removing it lifts the
+  block (`src/gui/region_lock_panel.cpp`, `rebuild`; `arrange::removeRegionLock`), and going back to a version whose locks can be read is allowed
+  (`core.lock_rule`, "going back is"). The messages name both. This corrects gap 7, which says that they can't be released from the window.
+- Q: Which messages say "unlock" today when the locks can't be read? → A: Six: the question that isn't asked, the approval, the start of a session (from a brief, from a
+  plan, resumed), the repair that isn't asked for, and the rest of a plan that isn't asked for. All six get the cause. The contract holds each text.
+- Q: What if the locks become unreadable while a request waits? → A: The cause is kept with the refusal itself, not read again when the message is shown.
+- Q: Does US6 name every setting that differs? → A: Every one that the stored fingerprint proves. A setting that can't be proven (a recorded grammar, another output limit
+  than the run's first) is given as a possible cause, never as a fact.
+- Q: Is the same advice in MG-4883 (`src/gui/mainwindow.cpp`, `ws::lockInTheWayOfSend`) part of this? → A: No; it is on another branch and is handed over.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The allowance is shown or its absence is said (Priority: P2)
@@ -99,7 +113,11 @@ Taken in from research's reading (JPEND TT); nobody was asked, each answer is th
 
 ### User Story 7 - Unreadable locks are not answered with 'unlock it' (Priority: P2)
 1. **Given** a song whose region locks cannot be read, **When** the person approves a plan, **Then** the message says the locks cannot be read and
-   what to do (open the song's lock list or restore a version), not "unlock it".
+   what to do (remove them in the Region locks panel, or go back to a version), not "unlock it", and the plan is kept.
+2. **Given** the same song, **When** the person asks the AI for a plan or starts a session from a brief, **Then** nothing is sent and the message says the same.
+3. **Given** the first answer was not valid and the locks became unreadable meanwhile, **Then** no second request goes out and the message says the same.
+4. **Given** the person removes the entry in the Region locks panel, **When** they ask again, **Then** the request goes out.
+5. **Given** a lock that can be read, **Then** every message is as before, word for word.
 
 ### User Story 8 - The MG-4077 refusal is seen (Priority: P3)
 1. **Given** the song changes while the lock question is open, **When** the person answers yes, **Then** a window test shows the refusal text in the
@@ -118,9 +136,10 @@ Taken in from research's reading (JPEND TT); nobody was asked, each answer is th
   itself and not from a read before it, and MUST show no part of the key.
 - **FR-004** (US4): the batch export MUST have a caller, or the MG-105 note MUST say it has none.
 - **FR-005** (US5): struck.
-- **FR-006** (US6): the replay message MUST name each of output limit, reasoning setting, grammar and cache mark that differs,
+- **FR-006** (US6): the replay message MUST name each of output limit, reasoning setting, grammar and cache mark that the stored fingerprint proves to differ, MUST give the
+  others only as possible causes,
   and MUST NOT hide a difference in prompt, text, model or tools behind them.
-- **FR-007** (US7): unreadable locks MUST NOT be answered with "unlock it".
+- **FR-007** (US7): unreadable locks MUST NOT be answered with "unlock it" in any of the six messages; each MUST name a way out that works.
 - **FR-008** (US8): a window test MUST show the MG-4077 refusal without a second question.
 - **FR-009**: texts sent to an AI MUST NOT change; no new dependency; offline tests only.
 
@@ -134,8 +153,8 @@ Taken in from research's reading (JPEND TT); nobody was asked, each answer is th
 | FR-004 | ledger note check by the lead, or the route's test | none |
 | FR-005 | struck; `core.factory_drills` shows the reason | none |
 | FR-006 | `backlog.mg_4362.replay_names_setting` | the settings compared first hide a changed text |
-| FR-007 | `gui.unreadable_locks_no_unlock` | "unlock it" |
-| FR-008 | `gui.song_changed_refusal_shown` | a second question |
+| FR-007 | `backlog.mg_4362.unreadable_locks_no_unlock` | "unlock it" in each message; the cause dropped on the way to the repair |
+| FR-008 | `backlog.mg_4362.song_changed_refusal_shown` | a second question |
 
 ## Success Criteria *(mandatory)*
 - **SC-001**: 7 of 7 places (US5 is struck) say what happened (by code or by a ledger note for US1/US4).
