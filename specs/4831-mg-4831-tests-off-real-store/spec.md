@@ -1,0 +1,158 @@
+# Feature Specification: Tests keep their made-up keys out of the computer's real key store
+
+**Feature Branch**: `feat/mg-4831-tests-off-real-store`
+
+**Created**: 2026-12-25
+
+**Status**: Draft
+
+**Input**: MG-4831: "The ten tests that write made-up keys into the real Windows credential store use an in-memory store, and no
+test file calls Windows directly past the guard. At most one small test still shows that the real store works, below
+MidiGenesis/test/<random>; it runs only in the gate and in CI. No entry is left behind when a test is killed."
+
+## Background
+
+The computer's key store (on Windows the Credential Manager) holds the person's real Claude keys. MG-4741 made sure that a test run
+can use only names below `MidiGenesis/test/` in it. Ten tests still write made-up keys there under such names, and three of their
+source files ask Windows directly, so MG-4741's guard doesn't see them. A test that is killed leaves its made-up key in the person's
+key store. Because of that, agents may not run these ten tests, and faults in them are found only in the gate.
+
+The ten: `cli.r6_studio_keys`, `cli.r6_studio_keys_redaction`, `cli.r6_studio_keys_import`, `backlog.mg_4535.ac02`, `test_ai_account`,
+`test_credentials`, `test_credentials_multikey`, `test_provider_panel`, `test_real_validation_connect` and
+`governance.r6_multikey_redaction`. `cli.r6_studio_catalog_sufficiency` starts the same key commands and is treated with them.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - The ten tests never touch the real key store (Priority: P1)
+
+An agent or a developer runs any of the ten tests on a computer that holds the person's keys. Nothing is written to, read from or
+deleted in the real key store, whatever happens to the test.
+
+**Why this priority**: it removes the risk to the person's key store and lets agents run these tests again.
+
+**Independent Test**: with a real store that would record every call, run the eleven tests: no call arrives.
+
+**Acceptance Scenarios**:
+
+1. **Given** a computer with a real key store, **When** one of the eleven tests runs, passes, fails or is killed, **Then** no entry
+   of any name was written to that store.
+2. **Given** a test of the key commands of the real program, **When** it adds, lists, imports and removes made-up keys, **Then**
+   they are kept only in a folder of that test, and the test checks the same results as before.
+3. **Given** a practice run (`--mock yes`) of the paid-run tool, **When** it stores and removes its key, **Then** it uses a store in memory.
+
+### User Story 2 - The test key store can never hold a real key (Priority: P1)
+
+The program that people use contains the switch for the test key store, because the tests start that same program. A person's key must
+never end up in a plain file through it.
+
+**Why this priority**: a real key in a readable file would be a leak, which is worse than the fault being repaired.
+
+**Independent Test**: switch the test store on and offer a key that is not marked as made up; it is refused and no file holds it.
+
+**Acceptance Scenarios**:
+
+1. **Given** the test store is on, **When** a key without the made-up mark is added or imported, **Then** it is refused with
+   `cred.test_keys_only`, no entry is made in the key-ring record, and no file holds any part of the key.
+2. **Given** only some of the test settings are present, **When** a key command starts, **Then** it is refused with
+   `studio.host.no_key_store` and neither the test store nor the real store is used.
+3. **Given** none of the test settings, **When** a person uses the key commands, **Then** everything works as before.
+
+### User Story 3 - One small test still shows that the real Windows stores work (Priority: P2)
+
+The gate and CI still check once, on the real Windows Credential Manager, that the studio's store and the command line's store save,
+find, compare and remove a key, and that each answers truly whether something is stored (MG-4683's open task T019).
+
+**Why this priority**: with every other test off the real store, nothing else would notice a fault in the calls to Windows.
+
+**Independent Test**: run it with the gate's mark and without: with it, both stores are checked; without it, it is skipped and starts nothing.
+
+**Acceptance Scenarios**:
+
+1. **Given** the gate or CI on Windows, **When** the suite runs, **Then** `real.windows_credential_store` checks both stores with
+   made-up keys below `MidiGenesis/test/real-store/<random>/`, and all of its entries are gone afterwards.
+2. **Given** an agent's or a developer's run, **When** the same test is selected in any way, **Then** it is reported as skipped and no
+   program is started.
+3. **Given** the test was killed or timed out, **When** the suite goes on, **Then** a clean-up step removes what it left; **and given**
+   the whole suite was killed, **Then** the next run of the test removes it first.
+
+### User Story 4 - A new test can't bring the fault back (Priority: P2)
+
+Someone writes a new test that asks Windows directly or opens the real store. The suite names the file and fails.
+
+**Why this priority**: the ten tests grew one by one; a rule that nobody checks would be forgotten again.
+
+**Independent Test**: plant such a line in a copy of a test file; the check reports file and line.
+
+**Acceptance Scenarios**:
+
+1. **Given** a test source other than the one real-store test, **When** it names a Windows credential call or opens the real Windows
+   store, **Then** `build.tests_off_real_store` fails and names the file and line.
+
+### Edge Cases
+
+- The settings for the test store point at a folder that can't be written: the add fails with a clear code and the record is unchanged.
+- A made-up key from an earlier, killed run lies in the test's folder: the test clears its own folder first.
+- Two copies of the real-store test run at once on one computer (two gates): each removes only entries whose run has ended.
+- An entry below `MidiGenesis/test/real-store/` whose name does not fit the test's own form: it is left alone.
+- macOS and Linux: the test store is the same; the real-store test exists only on Windows.
+- A damaged value is planted in the real store for T019: it carries only the word "damaged" and does not outlive the login session.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: None of the eleven tests may write to, read from, list or delete in the computer's real key store. They use a store in
+  memory, or one in the test's own folder when they start the real program. What they check otherwise stays.
+- **FR-002**: The real program MUST use the test key store only when all three hold: the run is marked as a test run
+  (`MG_NO_LIVE_CALLS=1`), a test name prefix is given (below `MidiGenesis/test/`, ending in `/`), and a test record is named.
+- **FR-003**: With a valid test name prefix but without one of the other two, the key commands MUST be refused with
+  `studio.host.no_key_store`; no store is used. The one exception is FR-007.
+- **FR-004**: The test key store MUST accept only keys that start with `sk-ant-test-`. Any other key is refused with
+  `cred.test_keys_only`, before anything is written. The message MUST NOT contain any part of the key.
+- **FR-005**: Practice runs (`--mock yes`) of the paid-run tool MUST use a store in memory; paid runs keep the real store as before.
+- **FR-006**: Exactly one test, `real.windows_credential_store`, may use the real Windows store. It MUST carry the label
+  `real_credential_store`, use only names below `MidiGenesis/test/real-store/<random>/`, and run only in the gate and in CI. Selecting it
+  anywhere else MUST report it as skipped without starting its program; this MUST be enforced by the build files, whatever preset or
+  filter is used.
+- **FR-007**: The real program MAY use the real Windows store below a test name only when this test asks for it with a setting of its
+  own. That setting MUST have no effect without a valid test name prefix, so it can never lead to the person's keys.
+- **FR-008**: The test MUST check, for the studio's store and for the command line's store: save, find, compare, remove, and the answers
+  "nothing stored" and "a key is stored"; for the studio's store also "a damaged value is stored"; and that another key for a taken
+  name is refused (T019 of MG-4683).
+- **FR-009**: Entries of a killed run MUST be removed by a clean-up step that runs even when the test was killed or timed out, and
+  otherwise by the next run before it starts. Only entries of runs that have ended are removed.
+- **FR-010**: A check MUST fail when any other test source names a Windows credential call or opens the real Windows store.
+- **FR-011**: MG-4741's rule, its codes and its refusals MUST stay unchanged.
+- **FR-012**: For a person who uses none of the test settings, every answer, code and message MUST be the same as before.
+
+### Key Entities
+
+- **Made-up key**: a value that starts with `sk-ant-test-`; no real Claude key does.
+- **Test key store**: a folder beside the test's record, one file per made-up key.
+- **Test name**: a name below `MidiGenesis/test/` (MG-4741's rule).
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: The number of tests that can reach the real key store falls from 11 to 1.
+- **SC-002**: 0 test sources outside the one real-store test name a Windows credential call or open the real Windows store.
+- **SC-003**: 0 keys without the made-up mark are ever written by the test key store.
+- **SC-004**: In a run outside the gate and CI, the real-store test starts 0 programs.
+- **SC-005**: After a killed real-store test, 0 of its entries remain once its clean-up step has run.
+- **SC-006**: Each new rule has a planted fault that turns a named test red, without reaching a real store.
+
+## What this feature does not show
+
+- If the whole suite is killed together with its clean-up step (a computer that loses power, a gate that is stopped), an entry can remain until
+  the test next runs on that computer. It holds a made-up key.
+- Entries that killed runs of the ten tests left on a computer before this feature are not looked for or removed: their names don't say
+  whose they are.
+- The command line's macOS store has no test against the real Keychain (rule of 2026-12-07).
+
+## Assumptions
+
+- MG-4741 (the guard), MG-4756 and MG-4683 are part of the base.
+- The gate marks its own runs; CI is recognised by the mark that GitHub sets for every job. Someone who sets the mark by hand asks for
+  the real test on purpose; it still uses only test names.
+- The studio's window never had a test switch and gets none; its tests pass it a store.
