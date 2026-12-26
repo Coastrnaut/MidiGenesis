@@ -14971,3 +14971,99 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-4882 — A paid run never uses another ring's key under this ring's label
 
 **Dependency:** none. **Spec slug:** mg-4882-ring-key-mark-checked. **Scope:** A paid run can use another ring's key that lies under this ring's label; a differing key_mark is refused before sending, naming both (found with MG-4683). **Acceptance:** AC-1: a planted key with a differing key_mark is refused before any send, naming both marks.
+
+#### MG-4883 — Generate > Compose with Claude checks the locks before each paid request
+
+**Dependency:** none. **Spec slug:** mg-4883-compose-locks-each-request. **Scope:** Generate > Compose with Claude doesn't ask the locks before each of its paid requests (judge of MG-4740). **Acceptance:** AC-1: before each paid request of a compose the locks are checked, and a request that would change locked material is not sent [planted].
+
+#### MG-4884 — A whole restart inside a middle piece is never joined as a continuation
+
+**Dependency:** none. **Spec slug:** mg-4884-middle-restart-not-joined. **Scope:** A whole restart inside a middle piece may be joined as if it were a continuation (factory_join.cpp:547). Found by reading only: prove it first. **Acceptance:** AC-1: a planted restart inside a middle piece is not joined as a continuation, or the fault is shown not to hold.
+
+#### MG-4885 — After a kill before the receipt the answer names each saved reply
+
+**Dependency:** none. **Spec slug:** mg-4885-kill-names-saved-replies. **Scope:** After a kill before the receipt, the answer doesn't name each saved reply-N.txt or say that a rerun is a new paid send (Music's item 1 on MG-1373). **Acceptance:** AC-1: after a planted kill each saved reply-N.txt is named and a rerun is called a new paid send.
+
+#### MG-4886 — A real process kill proves MG-1373's recovery
+
+**Dependency:** none. **Spec slug:** mg-4886-real-kill-proves-recovery. **Scope:** A real process kill at the first stored write proves MG-1373's recovery, using kill_at_write.cmake. **Acceptance:** AC-1: a real kill at the first stored write is followed by MG-1373's recovery, with nothing lost or sent twice.
+
+#### MG-4887 — MCP never hides a stored edit or a plan changed on disk
+
+**Dependency:** none. **Spec slug:** mg-4887-mcp-shows-changed-plan. **Scope:** MCP open_song doesn't say when the notes no longer match the plan text; open_project, edit.apply and export.midi don't compare the file first (R289 2 and 3). **Acceptance:** AC-1: open_song says when notes and plan text differ and gives the notes [planted] | AC-2: open_project, edit.apply and export.midi compare the file first [planted change on disk].
+
+#### MG-4888 — A rejected proposal can't be promoted through any door
+
+**Dependency:** none. **Spec slug:** mg-4888-rejected-never-promoted. **Scope:** A proposal rejected through one door can be promoted through another; old studio.proposal.rejected records count too (sweep AE-1; studio_proposals.cpp ~302, storage_budget.cpp ~377; near MG-2011). **Acceptance:** AC-1: a proposal rejected through any door is refused for promotion through every door [planted] | AC-2: an old rejected record counts.
+
+#### MG-4889 — MCP openProject compiles with the pad and bass guard
+
+**Dependency:** none. **Spec slug:** mg-4889-mcp-open-pad-bass-guard. **Scope:** MCP openProject compiles without the pad and bass guard (AE-2; mcp/workspace.cpp ~252); it uses it and names what it repaired, and one plan gives one note hash through all four doors. **Acceptance:** AC-1: openProject names what the guard repaired | AC-2: one plan gives the same note hash through all four doors.
+
+#### MG-4890 — A missing price opens the right place and a request without a limit says so
+
+**Dependency:** none. **Spec slug:** mg-4890-no-price-no-limit-told. **Scope:** A missing model price doesn't open the right place, and a paid request without a limit doesn't say "No cost limit is set" before it is sent (sweep AF-2). A default limit is the owner's decision. **Acceptance:** AC-1: a missing price opens the place where it is set | AC-2: a paid request without a limit says "No cost limit is set" before the send.
+
+#### MG-4891 — First start: Compose with AI makes the song in that step
+
+**Dependency:** none. **Spec slug:** mg-4891-first-start-compose-makes-song. **Scope:** On first start "Compose with AI" doesn't make the song in that step or keep the choice of AI (AF-1). **Acceptance:** AC-1: on first start Compose with AI makes the song in that step and keeps the chosen AI.
+
+#### MG-4892 — Every schema we can send to Claude passes our own checker
+
+**Dependency:** none. **Spec slug:** mg-4892-sent-schemas-pass-checker. **Scope:** Not every schema we can send to Claude passes our own checker; the lead composer's minimum, maximum and maxItems move into the text and are checked afterwards (sweep AD 2). New text version. **Acceptance:** AC-1: a test runs every sendable schema through the checker | AC-2: the lead composer's limits are checked on the answer [planted] | AC-3: the new text version has its own label.
+
+#### MG-4893 — Role answers have enough tokens for thinking, tools and answer
+
+**Dependency:** none. **Spec slug:** mg-4893-role-answer-token-room. **Scope:** Role answers don't have enough tokens for thinking, tools and the answer (AD 1). It costs more: the number and price go to the owner before any change. **Acceptance:** AC-1: the owner has the number and price before the change | AC-2: a role answer with thinking and tools completes within its tokens.
+
+#### MG-4894 — Role turns ask for the answer and keep good parts
+
+**Dependency:** none. **Spec slug:** mg-4894-role-turns-keep-good-parts. **Scope:** Roles: a last turn without tools doesn't ask for the answer; good commentary and hooks are dropped for a word or one bad hook; the generation tools don't use the song's key, metre and tempo (AD 3, 4, 5). **Acceptance:** AC-1: a last turn without tools asks for the answer | AC-2: one bad hook or word drops only that part [planted] | AC-3: the generation tools use the song's key, metre and tempo.
+
+#### MG-4895 — An archive and a .mgproj say what travels before the file is written
+
+**Dependency:** none. **Spec slug:** mg-4895-archive-says-what-travels. **Scope:** An archive and a .mgproj don't say what travels and what stays behind before the file is written (R295 1 and 2). **Acceptance:** AC-1: before writing, the person is told what travels and what stays | AC-2: one test shows whether declined AI role proposals travel.
+
+#### MG-4896 — A stopped import missing files is found by validate, backup and check-archive
+
+**Dependency:** none. **Spec slug:** mg-4896-stopped-import-found. **Scope:** A stopped import that lacks attached files is not found by validate, backup and check-archive; a restored song doesn't say that its request count starts anew (R295 3; MG-1642 AC-2). **Acceptance:** AC-1: validate, backup and check-archive each find a planted stopped import | AC-2: a restored song says its request count starts anew.
+
+#### MG-4897 — A new audio.clipping_ratio version counts samples at the limiter's ceiling
+
+**Dependency:** none. **Spec slug:** mg-4897-clipping-ratio-new-version. **Scope:** audio.clipping_ratio doesn't count samples at the limiter's ceiling (R293 2). New metric version; the old one stays. **Acceptance:** AC-1: the new version counts samples at the ceiling, or says it is not usable | AC-2: the old version's values are unchanged.
+
+#### MG-4898 — MGL 2: ENDING HIT is as loud as its track's loudest note in the bar before
+
+**Dependency:** none. **Spec slug:** mg-4898-mgl2-ending-hit-loudness. **Scope:** MGL 2: ENDING HIT is as loud as its track's loudest note in the bar before (ruling 304 item 1). **Acceptance:** AC-1: under MGL 2 an ENDING HIT has that loudness | AC-2: MGL 1 songs keep their bytes.
+
+#### MG-4899 — MGL 2: ruling 306 items 6 to 9
+
+**Dependency:** none. **Spec slug:** mg-4899-mgl2-ruling-306-items. **Scope:** MGL 2: ruling 306 items 6 to 9 (short phrase groups, riser_build, the chord's own fifth, tresillo in 3/4). **Acceptance:** AC-1: each of the four items behaves as ruled under MGL 2 | AC-2: MGL 1 songs keep their bytes.
+
+#### MG-4900 — The engine catalogue names true length and register
+
+**Dependency:** none. **Spec slug:** mg-4900-engine-catalogue-true-length. **Scope:** The engine catalogue doesn't name the true length and minimum register; the compiler doesn't warn when a section doesn't fit or a part falls silent early (R288). **Acceptance:** AC-1: the catalogue names true length and minimum register | AC-2: the compiler warns for a section that doesn't fit and a part that falls silent early [planted].
+
+#### MG-4901 — bi_call_response and at_waltz follow chord changes
+
+**Dependency:** none. **Spec slug:** mg-4901-engines-follow-chord-change. **Scope:** bi_call_response doesn't move to the new root at a chord change, and at_waltz doesn't end its bass note there (Music 12-25). Through MGL 2 or a mark. **Acceptance:** AC-1: at a chord change bi_call_response moves to the new root and at_waltz ends its bass note | AC-2: songs made before keep their bytes on replay.
+
+#### MG-4902 — Earlier AI plans can be shown and used again
+
+**Dependency:** none. **Spec slug:** mg-4902-earlier-plans-reusable. **Scope:** Earlier AI plans can't be shown and used again, and a failed new attempt can replace the plan shown (sweep AB-1; near MG-4871). **Acceptance:** AC-1: earlier plans are listed and can be used again | AC-2: a failed new attempt leaves the shown plan [planted].
+
+#### MG-4903 — Kept Claude Code replies are listed after a restart
+
+**Dependency:** none. **Spec slug:** mg-4903-kept-cli-replies-listed. **Scope:** Kept Claude Code replies are not listed after a restart (AB-2); a Delete takes both files, after the owner's MG-4638 answer. **Acceptance:** AC-1: kept replies are listed after a restart | AC-2: Delete removes both files, once the owner has answered MG-4638.
+
+#### MG-4904 — A brief run's song shows title and date after a restart
+
+**Dependency:** none. **Spec slug:** mg-4904-brief-run-song-titled. **Scope:** The song of a brief run shows a code name after a restart, not title and date (AB-4). **Acceptance:** AC-1: after a restart the song shows its title and date.
+
+#### MG-4905 — health names hidden leftovers of a killed export or backup
+
+**Dependency:** none. **Spec slug:** mg-4905-health-names-leftovers. **Scope:** health doesn't name hidden leftovers of a killed export or backup (R280); nothing is deleted automatically. **Acceptance:** AC-1: health names planted leftovers | AC-2: nothing is deleted.
+
+#### MG-4906 — The build token queue serves waiters in order of arrival
+
+**Dependency:** none. **Spec slug:** mg-4906-build-token-fifo. **Scope:** The build token queue doesn't serve waiters in order of arrival (build session's proposal 12-25). **Acceptance:** AC-1: waiters get tokens in arrival order, checked by a test.
