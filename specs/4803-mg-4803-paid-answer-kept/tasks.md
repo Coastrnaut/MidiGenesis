@@ -63,3 +63,12 @@
 ## Implementation strategy
 
 US1 with Phase 2 alone would name every answer, kept or not; the smallest useful step is US1 and US2 together.
+
+## Phase 7: Convergence
+
+- [ ] T022 [US2] Write `in_song` for the brief and the first song of a Write before the repair question, one line per answer, in src/gui/brief_editor.cpp and src/gui/api_verb_transport.cpp; case `firstAnswerRecordedBeforeTheRepairQuestion` (plants 11 and 14) per FR-002 (partial)
+- [ ] T023 [US1] Say that no record shows the answer was kept, and where to look first, instead of calling it lost, in src/ai/api_verb_route.cpp and src/gui/mainwindow.cpp; cases `answers_notice` and `lostAnswerNamedOnce` (plant 17) per FR-005 (contradicts)
+- [ ] T024 [US1] Name the answers in the title when no open request is listed, also beside a damaged or newer line, and put the count of further open requests directly after them, in src/ai/api_verb_route.cpp; case `answers_notice` (plants 12 and 13) per FR-005 (partial)
+- [ ] T025 [US1] Test an answer to a question, a real kill of the program after the answer, and the real notice box: `lostAnswerNamedOnce` and `killedAfterTheAnswer` in tests/gui/test_mg4803_paid_answer_kept.cpp per SC-001 (missing)
+- [ ] T026 [US3] Test a candidate that can't be stored, text of a stopped request, a panel that closes or goes away during a request, and the New song window with a folder that is stored or not: `failedKeepIsNoLine`, `closedDuringTheRequest` and `newSongWindowStoresOrNot` in tests/gui/test_mg4803_paid_answer_kept.cpp (plants 15 and 16) per US3/AC1 (missing)
+- [ ] T027 [US2] Test that an answer with transcripts on is still named, in tests/gui/test_mg4803_paid_answer_kept.cpp per US2/AC5 (missing)

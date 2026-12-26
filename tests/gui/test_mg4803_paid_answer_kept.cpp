@@ -29,6 +29,7 @@
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
+#include "midigenesis/workspace/transcripts.h"
 #include "simple_compose_page.h"
 #include "studio_shell.h"
 
@@ -370,6 +371,31 @@ private slots:
             QCOMPARE(waysOf(api, s.id()), inMemory ? QStringList() : (QStringList{in, in, in}));  // one line per answer
             QCOMPARE(notKept(api, s.id()), inMemory ? std::size_t(3) : std::size_t(0));
         }
+    }
+
+    // US2-5: transcripts are on. The studio can't show their text, so the answer is named all the same, and the notice says why.
+    void transcriptsDoNotCountAsKept() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s("transcripts");
+        QVERIFY(ws::TranscriptVault(s.store).configure(true, 30).ok());
+        ai::StructuredResponse r;
+        r.ok = true;
+        r.text = fixture("replies/create_valid.txt");
+        r.stopReason = ai::StopReason::EndTurn;
+        r.recordedExchange = 1;  // the chain of the studio kept the exchange in the song's record
+        auto p = std::make_shared<Paid>("api-stand-in", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>{r});
+        {
+            AiVerbPanel panel(*s.svc, "main");
+            QVERIFY(sendWith(panel, transport(p, api), v::Verb::Create, kSong));
+            QVERIFY2(panel.answerBox()->whereText().contains(QStringLiteral("encrypted copy"), Qt::CaseInsensitive), qPrintable(panel.answerBox()->whereText()));
+        }
+        QCOMPARE(waysOf(api, s.id()), QStringList());
+        const auto read = ar::openCallsOf(pathOf(api), s.id());
+        QCOMPARE(read.answersNotKept.size(), std::size_t(1));
+        const std::string text = ar::reopenNoticeText(read);
+        QVERIFY(text.find("an encrypted copy in the song's transcripts can't be shown by the studio") != std::string::npos);
+        QVERIFY(text.find(", cost unknown") != std::string::npos);  // this answer reported no usage
     }
 
     // The real New song with AI window: only a folder that was stored counts.
