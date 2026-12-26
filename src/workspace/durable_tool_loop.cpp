@@ -261,6 +261,7 @@ public:
     std::optional<Error> error;  // integrity problems: the run returns this error
     int lost = 0;
     bool resent = false;
+    bool replyNotRecorded = false;
     int recomputed = 0, mismatches = 0;
     int priorSends = 0;
 
@@ -380,7 +381,10 @@ public:
             rec.code = r.failure.code;
             rec.kind = ai::failureKindName(r.failure.kind);
         }
-        if (!s.ok()) return recordFailure(s);
+        if (!s.ok()) {
+            replyNotRecorded = rec.outcome != SendOutcome::FailedUnsent;
+            return recordFailure(s);
+        }
         if (!t.sends.empty()) t.sends.back() = rec;
         return std::nullopt;
     }
@@ -589,6 +593,7 @@ Result<DurableLoopRun> runDurableToolLoop(WorkspaceStore& store, const TaskId& t
     run.replayedToolResults = run.result.replayedToolResults;
     run.lostToolResults = journal.lost;
     run.resentAfterUnknown = journal.resent;
+    run.replyNotRecorded = journal.replyNotRecorded;
     run.recomputedToolResults = journal.recomputed;
     run.recomputeMismatches = journal.mismatches;
     run.priorSends = journal.priorSends;
