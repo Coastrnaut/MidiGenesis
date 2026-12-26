@@ -44,6 +44,8 @@ bool isMidiPath(const std::string& path) {
 // Exit 0 none, 5 some; 2 usage, 3 unreadable file, 4 a chart that cannot be read. Spec: specs/3742-mg-3742-export-control-warnings/.
 // MG-4576: notes outside the instrument's range or on keys the kit does not sound are named on standard error (with --json in
 // `warnings`). They change neither the exit code nor the count.
+// MG-4575: each unplayed control names where its pattern plays; bends that fall back, mutes that silence more lanes and long
+// silences are named in the same way as the range warnings.
 int chartLint(const std::vector<std::string>& positional, const std::map<std::string, std::string>& opts) {
     const char* usage = "usage: midigenesis chart lint FILE.mgchart --dialect funk|industrial [--keymap MAP.json [--kit KITFILE]] [--json]";
     const auto it = opts.find("dialect");
@@ -66,23 +68,27 @@ int chartLint(const std::vector<std::string>& positional, const std::map<std::st
     if (const int bad = readKitInput(opts, kit); bad != 0) return bad;
     const auto ranges = analysis::ranges::checkRanges(built.value().song, built.value().doc, kit);
     const auto found = chart::unplayedControls(chart::readerDiagnostics(built.value().doc));
+    const auto placeOf = [&](const chart::Diagnostic& d) { return chart::patternPlace(built.value().song, built.value().doc, d.span.line); };
+    const auto more = analysis::songWarnings(built.value().song, built.value().doc);  // MG-4575
     if (opts.count("json")) {
         Json list = Json::array();
         for (const auto& d : found)
-            list.push(JsonObject{{"code", d.code}, {"line", static_cast<std::int64_t>(d.span.line)}, {"message", d.message}});
+            list.push(JsonObject{{"code", d.code}, {"line", static_cast<std::int64_t>(d.span.line)}, {"message", d.message}, {"place", chart::placeJson(placeOf(d))}});
         Json report = JsonObject{{"schema", "mg.chart.lint/1"},
                                  {"source_sha256", sha256Hex(text.value())},
                                  {"unplayed_controls", static_cast<std::int64_t>(found.size())},
                                  {"findings", std::move(list)}};
         for (const auto& [key, value] : analysis::ranges::rangeJson(ranges).asObject()) report[key] = value;
+        for (const auto& w : more) report["warnings"].push(chart::warningJson(w));
         std::cout << report.dump() << "\n";
     } else {
         for (const auto& d : found) {
             std::string message = d.message;  // reader messages start with "line N: "; the line is printed once
             if (message.rfind("line ", 0) == 0)
                 if (const auto colon = message.find(": "); colon != std::string::npos) message = message.substr(colon + 2);
-            std::cout << d.code << " line " << d.span.line << ": " << message << "\n";
+            std::cout << d.code << " line " << d.span.line << ": " << chart::patternPlaceText(placeOf(d)) << ": " << message << "\n";
         }
+        for (const auto& w : more) std::cerr << chart::warningLine(w) << "\n";
         for (const auto& row : analysis::ranges::rangeLines(ranges)) std::cerr << row << "\n";
         std::cout << "lint: unplayed_controls=" << found.size() << "\n";
     }

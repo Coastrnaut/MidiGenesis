@@ -4,6 +4,7 @@
 #include "midigenesis/analysis/factory_judge.h"
 
 #include "midigenesis/analysis/lane_ranges.h"
+#include "midigenesis/analysis/song_silence.h"
 #include "midigenesis/core/project.h"
 
 #include <algorithm>
@@ -65,25 +66,6 @@ bool isChorus(const std::string& name) {
         if (n.compare(k, 6, "chorus") == 0 || n.compare(at + 3, 6, "chorus") == 0) return false;
     }
     return true;
-}
-
-// The comment lines speak of a deliberate hole: silen..., gap(s), hole(s), stop(s), rest(s), break(s).
-bool plannedHole(const std::vector<std::string>& comments) {
-    static const std::set<std::string> words = {"gap", "gaps", "hole", "holes", "stop", "stops", "rest", "rests", "break", "breaks"};
-    for (const auto& line : comments) {
-        const std::string l = lower(line);
-        if (l.find("silen") != std::string::npos) return true;
-        std::string w;
-        for (std::size_t i = 0; i <= l.size(); ++i) {
-            if (i < l.size() && std::isalpha(static_cast<unsigned char>(l[i]))) {
-                w += l[i];
-                continue;
-            }
-            if (words.count(w)) return true;
-            w.clear();
-        }
-    }
-    return false;
 }
 
 struct Cell {
@@ -610,24 +592,19 @@ Judgement judgeSong(const SongView& s, const JudgeProfile& p, RuleSet rules, con
 
     // silences over 2 seconds
     {
-        std::vector<JNote> all;
-        for (const auto& [c, ns] : s.lanes) all.insert(all.end(), ns.begin(), ns.end());
-        std::sort(all.begin(), all.end(), [](const JNote& a, const JNote& b) { return std::tie(a.start, a.dur, a.pitch, a.vel) < std::tie(b.start, b.dur, b.pitch, b.vel); });
-        long long end = 0;
+        std::vector<SoundSpan> all;
+        for (const auto& [c, ns] : s.lanes)
+            for (const auto& n : ns) all.push_back({n.start, n.start + n.dur});
         int held = 0, planned = 0;
         std::string first;
         double longest = 0;
-        const bool plan = plannedHole(s.comments);
-        for (const auto& n : all) {
-            if (n.start > end && s.seconds(n.start) - s.seconds(end) > 2) {
-                const double len = s.seconds(n.start) - s.seconds(end);
-                if (len <= 4 && plan) ++planned;
-                else {
-                    if (held++ == 0) first = fmt("silence of %.0f seconds at ", len) + k.at(end) + " not written as a stop";
-                    longest = std::max(longest, len);
-                }
+        for (const auto& hole : longSilences(std::move(all), [&s](long long tick) { return s.seconds(tick); }, s.comments)) {  // MG-4575
+            if (hole.planned) {
+                ++planned;
+                continue;
             }
-            end = std::max(end, n.start + n.dur);
+            if (held++ == 0) first = fmt("silence of %.0f seconds at ", hole.seconds) + k.at(hole.from) + " not written as a stop";
+            longest = std::max(longest, hole.seconds);
         }
         if (held) guard(j, "factory.judge.silence", "hold", longest, first + (held > 1 ? fmt(" (%.0f such silences)", held) : ""));
         else if (planned) guard(j, "factory.judge.silence", "remark", 0, fmt("%.0f holes in the music on purpose (the chart's plan names them)", planned));

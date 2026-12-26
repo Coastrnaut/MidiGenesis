@@ -4,7 +4,9 @@
 // Rules version: kTimingRules ("mgchart-timing/1"). Qt-free, no I/O. See specs/3571-*/research.md.
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <map>
+#include <optional>
 #include <set>
 
 #include "midigenesis/core/py_random.h"
@@ -39,9 +41,17 @@ struct Placed {  // [lane, tick, length, pitches, vel, voice, marks] of the buil
     int loud = 0, line = 0;
 };
 
+struct BendSource {  // MG-4575: the BEND line a gesture came from
+    const Pattern* pattern = nullptr;
+    const Control* control = nullptr;
+    double base = 0;    // tick of the pattern's first step in this pass
+    double length = 0;  // of the ramp as played, in sixteenths
+    std::string use;
+};
 struct Gesture {
     std::vector<std::pair<double, double>> points;  // (tick, half steps)
     double back = 0;
+    std::optional<BendSource> source{};
 };
 
 // funk swung(): the second sixteenth of every eighth moves later
@@ -268,7 +278,13 @@ private:
         for (const auto& c : info_.covers(part)) out.push_back(lane(c));
         return out;
     }
+    // MG-4187, MG-4575: a note taken by a word that covers several lanes (KIT, ANVIL) though its own pattern is not one of that part
+    bool ofAnotherPart(const Placed& x, const std::string& part) const {
+        const Pattern* from = d_.pattern(x.pattern);
+        return from && from->part != part;
+    }
     void writeBends();
+    void bendFalls(std::size_t li, const std::vector<Gesture>& ready, const std::map<int, double>& bends);
     void keepLouderHits();
     void doSection(std::size_t si, std::set<std::string>& used);
 };
@@ -310,10 +326,8 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
             std::vector<std::pair<std::string, std::string>> lostOrder;
             std::erase_if(placed, [&](const Placed& x) {
                 const bool gone = std::find(cov.begin(), cov.end(), x.lane) != cov.end() && inside(x.at, u, starts, ends);
-                if (gone && p.part == "KIT") {
-                    const Pattern* from = d_.pattern(x.pattern);
-                    if (from && from->part != "KIT" && lost[{x.pattern, x.lane}]++ == 0) lostOrder.emplace_back(x.pattern, x.lane);
-                }
+                if (gone && p.part == "KIT" && ofAnotherPart(x, "KIT") && lost[{x.pattern, x.lane}]++ == 0)
+                    lostOrder.emplace_back(x.pattern, x.lane);
                 return gone;
             });
             if (!lostOrder.empty()) {
@@ -362,6 +376,7 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
             sw = p.swing ? *p.swing : sec.swing ? *sec.swing : d_.swing;
             if ((p.unit != 0.5 && p.unit != 1 && p.unit != 2) || (p.metre.den == 8 && p.metre.num % 3 == 0)) sw = 50.0;
         }
+        int lastPass = -1;  // MG-4575
         for (const auto& sp : spans) {
             int bar = -1;
             for (std::size_t i = 0; i < starts.size(); ++i)
@@ -370,6 +385,8 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                     break;
                 }
             if (bar < 0 || u.skip.count(bar)) continue;
+            if (sp.rep != lastPass) song_.plays[p.name].push_back(sp.t);
+            lastPass = sp.rep;
             const int stop = u.loop ? hi : E(bar);
             for (const auto& e : p.events) {
                 if (e.bar != sp.b) continue;
@@ -434,6 +451,10 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                     const double room = static_cast<double>(p.bars) * size - (static_cast<double>(c.bar) * size + c.step);
                     if (d_.version >= 3 && !v.empty() && v.back() > room) v.back() = room;
                     control(coverLanes(p.part), sp.t + c.step * kStep, c.kind, v, u.id, sp.rep);
+                    if (c.kind == "BEND" && v[1] != 0)  // MG-4575: checked in bendFalls once every note and bend is known
+                        for (int li : coverLanes(p.part))
+                            gestures_[static_cast<std::size_t>(li)].back().source =
+                                BendSource{&p, &c, sp.t - static_cast<double>(c.bar) * size * kStep, v[2], u.id};
                 }
             if (p.pump) {
                 const double pump = *p.pump;
@@ -530,18 +551,40 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
             else who.insert(x);
         }
         const bool all = who.count("ALL") != 0, ring = who.count("ring") != 0;
+        // MG-4575: a lane that the line does not name, silenced though its pattern is not one of the part that the line names
+        std::map<std::string, int> took;
+        double tookAt = 0;
+        const auto unnamed = [&](const Placed& x) {
+            return !all && !sec.takes.count(x.lane) && std::none_of(m.who.begin(), m.who.end(), [&](const std::string& w) {
+                if (w == x.lane) return true;
+                const auto cov = info_.covers(w);
+                return std::find(cov.begin(), cov.end(), x.lane) != cov.end() && !ofAnotherPart(x, w);
+            });
+        };
         for (int i = m.a; i <= m.b; ++i) {
             const double x0 = S(i) + m.st * kStep;
             const double x1 = std::min<double>(E(i), S(i) + m.en * kStep);
             std::vector<Placed> keep;
             for (auto& x : placed) {
                 if (all || who.count(x.lane)) {
-                    if (x0 - 1 <= written(x) && written(x) < x1 - 1) continue;
+                    if (x0 - 1 <= written(x) && written(x) < x1 - 1) {
+                        if (unnamed(x)) {
+                            tookAt = took.empty() ? x.written : std::min(tookAt, x.written);
+                            took[x.lane] += static_cast<int>(x.pitches.size());
+                        }
+                        continue;
+                    }
                     if (x.at < x0 && x0 < x.at + x.length * kStep && !ring) x.length = (x0 - x.at) / kStep;
                 }
                 keep.push_back(x);
             }
             placed = std::move(keep);
+        }
+        if (!took.empty()) {
+            MuteTook t{static_cast<int>(si), m.line, tookAt, m.who, {}};
+            for (const auto& l : info_.lanes)
+                if (took.count(l.code)) t.lanes.emplace_back(l.code, took[l.code]);
+            song_.muteTook.push_back(std::move(t));
         }
     }
     for (const auto& x : placed) {
@@ -662,7 +705,7 @@ void Builder::writeBends() {
                 std::vector<std::pair<double, double>> kept;
                 for (const auto& x : points)
                     if (x.first < back) kept.push_back(x);
-                ready.push_back({kept, back});
+                ready.push_back({kept, back, g.source});
             }
         }
         std::erase_if(ready, [](const Gesture& g) { return g.points.empty(); });
@@ -684,6 +727,36 @@ void Builder::writeBends() {
             }
         }
         for (const auto& [t, v] : bends) bend(static_cast<int>(li), t, v);
+        bendFalls(li, ready, bends);
+    }
+}
+
+// MG-4575: names each bend after which the lane really goes back to 0 (no other bend, dip or slide takes over) while a note of the
+// same use rings on for half a step or more, up to the lane's next note. Times are those before the random shift. Reads only.
+void Builder::bendFalls(std::size_t li, const std::vector<Gesture>& ready, const std::map<int, double>& bends) {
+    constexpr double kHeard = kStep / 2.0;
+    const BuiltLane& l = song_.lanes[li];
+    std::set<int> starts;
+    for (const auto& n : l.notes) starts.insert(n.hit.tick);
+    for (const auto& g : ready) {
+        if (!g.source) continue;
+        const auto fall = bends.find(pyInt(g.back));
+        if (fall == bends.end() || fall->second != 0) continue;
+        if (const auto next = std::next(fall); next != bends.end() && next->second != 0 && next->first < g.back + kHeard) continue;
+        const Control& c = *g.source->control;
+        const double from = static_cast<double>(c.bar) * g.source->pattern->size() + c.step + g.source->length;
+        const double ramp = g.source->base + from * kStep;  // its end; the note that begins here ends the bend (writeBends)
+        const BuiltNote* longest = nullptr;
+        double end = 0;
+        for (const auto& n : l.notes) {
+            if (n.literal || n.trace.placement != g.source->use || n.hit.tick >= ramp - 1) continue;
+            double e = n.hit.tick + n.length;
+            if (const auto next = starts.upper_bound(n.hit.tick); next != starts.end()) e = std::min<double>(e, *next);
+            if (!longest || e > end) longest = &n, end = e;
+        }
+        if (!longest || end - g.back < kHeard) continue;
+        song_.bendFalls.push_back({l.info.code, g.source->pattern->name, c.line, ramp, c.bar, from,
+                                   (end - g.source->base) / kStep, c.values[1], longest->pitch});
     }
 }
 

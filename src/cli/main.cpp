@@ -41,6 +41,7 @@
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/corpus.h"
 #include "midigenesis/analysis/lane_ranges.h"
+#include "midigenesis/analysis/song_silence.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/analysis/expression_report.h"
 #include "midigenesis/analysis/markov_compare.h"
@@ -2948,7 +2949,11 @@ int cmdChartMidiExport(const Args& a) {
     if (auto st = midi::writeFileAtomic(a.get("out"), result.value().smf); !st) return fail(6, st.error().message);
     if (!sidecar.empty())
         if (auto st = writeTextAtomic(a.get("occurrences"), sidecar, false); !st) return fail(6, st.error().message);
-    // MG-4576: after the last refusal and outside the warning count. A clean export without a key map prints nothing.
+    // MG-4575, MG-4576: after the last refusal and outside the warning count. A clean export without a key map prints nothing.
+    for (const auto& d : unplayed)
+        std::cerr << "warning " << d.code << ": " << chart::patternPlaceText(chart::patternPlace(result.value().song, result.value().doc, d.span.line))
+                  << ": " << d.message << "\n";
+    for (const auto& w : analysis::songWarnings(result.value().song, result.value().doc)) std::cerr << chart::warningLine(w) << "\n";
     const auto ranges = analysis::ranges::checkRanges(result.value().song, result.value().doc, kit);
     if (!ranges.findings.empty() || a.has("keymap"))
         for (const auto& row : analysis::ranges::rangeLines(ranges)) std::cerr << row << "\n";
