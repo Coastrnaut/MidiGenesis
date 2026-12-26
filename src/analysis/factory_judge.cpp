@@ -137,11 +137,11 @@ struct Look {
             if (lanes.count(c)) out.push_back(c);
         return out;
     }
-    FindingSpot spot(int first, int last, const std::vector<std::string>& lanes) const {
+    FindingSpot spot(int first, int lastBar, const std::vector<std::string>& lanes) const {
         FindingSpot x;
         x.lanes = lanes;
         x.songBar = first;
-        x.lastSongBar = last;
+        x.lastSongBar = lastBar;
         const long long a = grid[static_cast<std::size_t>(first) - 1].a;
         for (const auto& sec : s.sections) {
             if (a < sec.start || a >= sec.end) continue;

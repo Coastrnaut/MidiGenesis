@@ -11,6 +11,7 @@
 
 #include "midigenesis/analysis/corpus.h"
 #include "midigenesis/analysis/lane_ranges.h"
+#include "midigenesis/analysis/song_silence.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart_check.h"
