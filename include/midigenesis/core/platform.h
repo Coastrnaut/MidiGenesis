@@ -162,11 +162,12 @@ bool folderFlushUnsupported(int error);
 mg::Result<std::string> readLimited(const std::filesystem::path& path, std::size_t maxBytes);
 
 // ---- durable append (MG-1079 amendment 003) ------------------------------------------------------------------------
-// Appends `bytes` to the end of `path` (created when missing) and flushes the file to the device before returning
-// (Windows: FlushFileBuffers; POSIX: fsync). Codes: io.open, io.write (failed or short write), io.flush, io.disk_full
+// Appends `bytes` to the end of `path` (created when missing), written through to the device before returning (Windows:
+// FILE_FLAG_WRITE_THROUGH; POSIX: O_DSYNC). Codes: io.open, io.write (failed or short write), io.flush, io.disk_full
 // (Windows ERROR_DISK_FULL / ERROR_HANDLE_DISK_FULL, POSIX ENOSPC). On a write failure part of `bytes` may be in the
-// file; callers that need whole records detect a partial last line. Not atomic between processes: callers serialize
-// with their own lock. Never throws.
+// file; callers that need whole records detect a partial last line. MG-4774: every write lands at the end the file has at
+// that moment (Windows: append access only; POSIX: O_APPEND), so two programs on a local disk never write over each other.
+// A log that needs a check, or a fresh line after a cut-off one, uses appendRecordLine (record_append.h). Never throws.
 enum class AppendFault { None, Open, Write, ShortWrite, Flush, DiskFull };
 struct AppendOptions {
     // Test switch only (no product caller sets it): fail at this step as if the system call had failed. ShortWrite

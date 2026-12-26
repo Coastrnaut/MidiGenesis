@@ -1979,15 +1979,17 @@ std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
             add = tr("%1 Claude API request(s) with no known outcome for this song; see the record before sending again.").arg(openApiCalls_);
         else if (read.folderUnreadable)
             add = tr("The record of earlier Claude API requests can't be read.");
-        else if (read.unreadableLines > 0)
-            add = tr("Some lines could not be read.");
+        for (const std::string& lines : {ai::apiroute::damagedLinesText(read.damagedLines), ai::apiroute::newerLinesText(read.newerLines),
+                                         ai::apiroute::missingRecordText(read.missingRecord)})
+            if (!lines.empty())  // MG-4776: also beside a count
+                add += (add.isEmpty() ? QString() : QStringLiteral("  ")) + QString::fromStdString(lines);
         if (!add.isEmpty()) {
             const QString now = statusBar()->currentMessage();
             statusBar()->showMessage(now.isEmpty() ? add : now + QStringLiteral("  ") + add);
         }
         return openApiCalls_;
     }
-    showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read, doc_->workspaceReadOnly()));
+    showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read));
     return openApiCalls_;
 }
 
@@ -3766,6 +3768,8 @@ void MainWindow::openTranscriptControls() {
         return;
     }
     TranscriptControlsDialog dlg(*port, this);
+    if (const auto* song = doc_->workspaceService())  // MG-4776
+        dlg.setRecordsDeleted([folder = verbApiFolder(opt_.settingsFile), id = song->info().id.str()] { ai::apiroute::forgetSongTitle(folder, id); });
     const auto cipher = qt::makePlatformTranscriptCipher();
     dlg.setEncryptionAvailable(cipher && cipher->scheme() != "unavailable");
     if (readOnly) dlg.setReadOnly(true, tr("This song is open read-only here (another window or program edits it); transcripts can only be listed."));

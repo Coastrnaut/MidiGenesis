@@ -86,6 +86,7 @@ struct CliSendPreview {
     std::string model, cliVersion;
     mg::ai::CallsLeft callsLeft;
     mg::ai::ProofRun proofRun = mg::ai::ProofRun::None;
+    std::string proofRecordProblem;    // MG-4775: why the proof sends left are not known (the record can't be read)
     bool networkModeChosen = true;     // MG-4110: false while the studio has no stored network mode (the send goes online)
     // The transmitted text as one byte string, the form shown in the preview and stored in captured cases: the system
     // prompt, a blank line, then the user text (just the user text when there is no system prompt).
@@ -105,6 +106,7 @@ struct CliSendOutcome {
     bool stoppedWithReply = false;     // MG-4046: the reply was complete when the person stopped the send; it is not used
     std::string keptReply;             // MG-4260: the text of that reply, for showing it only
     QString streamPath;                // MG-4067: the raw stream of a send without a usable reply (empty when none)
+    bool callRecordLost = false;       // MG-4774: the send ran, but its line in calls.jsonl could not be written
 };
 
 class CliStudioRoute {
@@ -128,6 +130,7 @@ public:
     Status save() const;
     const CliRouteState& state() const { return state_; }
     QString proofBudgetFile() const;
+    QString proofCountFile() const;  // MG-4775: beside the settings; empty without a settings file
     QString settingsFile() const { return settingsFile_; }
 
     // ---- choice and settings (the AI settings) ----

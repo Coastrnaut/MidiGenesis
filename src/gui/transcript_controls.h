@@ -26,6 +26,8 @@ public:
 
     // Replaces the confirmation prompt (default: a modal question whose default button is "No").
     void setConfirmer(Confirmer c) { confirm_ = std::move(c); }
+    // MG-4776: runs after "Delete all records" deleted them, for what is kept about the song outside its folder.
+    void setRecordsDeleted(std::function<void()> then) { recordsDeleted_ = std::move(then); }
     void setClock(std::function<mg::ws::UtcTime()> clock) { clock_ = std::move(clock); }
     // Read-only projects (second instance): state is shown, changes are disabled with the reason.
     void setReadOnly(bool readOnly, const QString& reason);
@@ -53,6 +55,7 @@ private:
     void updateEnabled();
     mg::ws::TranscriptPort& port_;
     Confirmer confirm_;
+    std::function<void()> recordsDeleted_;
     std::function<mg::ws::UtcTime()> clock_;
     bool readOnly_ = false;
     QCheckBox* keep_ = nullptr;

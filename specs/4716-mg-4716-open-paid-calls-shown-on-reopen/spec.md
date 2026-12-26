@@ -126,13 +126,12 @@ lead decisions; they replace the third and fourth answers of the session above w
 Source: `C:/GIT/MidiGenesis-tmp/research-r/JPEND/G-code.md`; the lead's ruling 329 (reversible). The owner's wording stays
 where it is true; these answers replace the earlier ones where they differ.
 
-- Q: What does the notice say about a call that may still be running in another studio window? → A: When the song opens
-  read-only because another window has it open for writing, the held group (reserved or dispatched) says "These requests may
-  still be running in another window." in place of "The studio closed while these requests for this song were being sent."
-  A running request is never called lost. Its amount still counts and nothing is sent.
+- Q: What does the notice say about a call that may still be running in another studio window? → A: Replaced by the fourth
+  revision below (ruling 377): one held sentence for every window, no flag.
 - Q: How is a call worded whose reservation is in no journal (the journal file is missing or has no such entry)? → A: Its own
   group, **not in the spending record**: listed as possibly charged, with "Their cost isn't in the spending record, so it isn't
-  counted against your cost limit." (the ruling's sentence in the plural); no reserved amount on its lines.
+  counted against your cost limit." (the ruling's sentence in the plural; reworded in the fourth revision below); no reserved
+  amount on its lines.
 - Q: How is a call worded whose journal can't be read, and what counts as unreadable? → A: Its own group, **spending record
   can't be read**: "The spending record can't be read. No paid request is sent until it can." A journal whose existence check
   itself fails (for example a folder without access rights) is unreadable, never "missing", in the notice and in the cost
@@ -141,6 +140,25 @@ where it is true; these answers replace the earlier ones where they differ.
 - Q: When is a call marked "sent again by you"? → A: Only when the open line of the new call that a `resend` line names exists
   in the record; a resend whose open line was never written marks nothing. (Calls not in the spending record and calls whose
   record can't be read count among those with an unknown outcome, in the status line and for MG-4666.)
+
+### Session 2026-12-26 (fourth revision, after research's RECHECK and the lead's ruling 377)
+
+Source: `C:/GIT/MidiGenesis-tmp/research-r/RECHECK/MG-4716.md`; the lead's ruling 377 (reversible; the held sentence goes on
+the owner's list). These answers replace the earlier ones where they differ.
+
+- Q: What does the held group say, given that a read-only window can mean another window, a recovery choice after a crash or a
+  damaged song? → A: One sentence for every window, with no flag: "These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, or they may still be running in another window."
+  Then the charge sentence (non-mock only), "Their reserved amount still counts against your cost limit." and "The studio did
+  not send them again and will not send them again by itself." A running request is never called lost, and no other window
+  is claimed.
+- Q: How is a call not in the spending record worded, given that a new cost record (MG-4833) books earlier calls at their
+  worst case? → A: "Their cost isn't in the spending record under their own entry. If a new cost record was started, it counts them at their highest possible cost; otherwise they aren't counted against your cost limit."
+- Q: Who names and refuses a missing calls.jsonl beside a song's spending record? → A: MG-4776 (ruling 367): it makes an empty
+  record before a song's first reservation, refuses the song's sends with `route.api.record_missing` and names the missing file
+  in this notice. MG-4716 adds no second sentence for it.
+- Q: Can MG-4716 join main without MG-4776? → A: No. Two windows can take the same call number until the call number is
+  taken and the open line written under the limit lock, and a cut-off line can swallow the next open line; MG-4776 holds both
+  fixes. MG-4716 joins only together with MG-4776, from the joint branch.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -221,8 +239,9 @@ check counted the held amount.
   with no time (an unreadable line has no readable time or model). The notice is shown for that sentence alone too.
 - More than 20 open calls: the notice lists 20 lines in group order (held, no known outcome, not in the spending record,
   spending record can't be read, answered and booked, ended without a charge; oldest first within each) and says how many more.
-- The song is open for writing in another window (this window opens it read-only): the held calls "may still be running in
-  another window"; none is called lost.
+- A held call (reserved or dispatched) may have stopped with the studio, or may still be running in another window, whatever
+  this window's read-only state; the held sentence says both (ruling 377) and calls none lost.
+- A missing calls.jsonl beside the song's spending record is named and refused by MG-4776 (ruling 367).
 - An open line whose reservation is in no journal: not in the spending record, possibly charged, not counted against the
   limit. Its journal can't be read (a folder without access rights included): "The spending record can't be read. No paid
   request is sent until it can."
@@ -260,17 +279,17 @@ check counted the held amount.
   reserved amount (the open line's worst case, in USD with 4 decimals; "reserved amount unknown" when the line has none, never
   0), and "mock, never charged" for mock calls. It MUST group the calls by the journal state of each line's reservation and
   word each group truthfully, under the title "Claude API requests whose record wasn't closed": (a) held (reserved or
-  dispatched): the studio closed while they were being sent (or, when another window has the song open for writing, they may
-  still be running in another window), they may have been charged (said only when one of them is not a mock), the amount stays
+  dispatched): "These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, or they may still be running in another window." (ruling 377, one sentence for every window), they may have been charged (said only when one of them is not a mock), the amount stays
   counted against the cost limit, the studio did not and will not send them again by itself; (b) no known outcome (settled uncertain): they ended with
   no known outcome and their record was not closed, may have been charged (as in a), the amount stays counted, not sent again
   by the studio; (c) answered and booked (charged): record not closed, no amount held; (d) ended without a charge (rate
   limited, spend refused, not sent): record not closed, no amount held; (e) not in the spending record (the reservation is in
-  no journal): possibly charged, "Their cost isn't in the spending record, so it isn't counted against your cost limit.";
+  no journal): possibly charged, "Their cost isn't in the spending record under their own entry. If a new cost record was started, it counts them at their highest possible cost; otherwise they aren't counted against your cost limit.";
   (f) spending record can't be read: possibly charged, "The spending record can't be read. No paid request is sent until it
   can." The order is a, b, e, f, c, d. Groups (a) and (b) show the reserved amount. A call the person sent again stays in its
-  group and is marked "sent again by you" with the resend's time, only when the new call's open line exists. The group (a) sentences are
-  owner wording (OD-2); the others are lead wording for the owner to confirm.
+  group and is marked "sent again by you" with the resend's time, only when the new call's open line exists. The group (a) first
+  sentence is the lead's ruling 377 for the owner's list (it replaces the OD-2 sentence, which was untrue for a running
+  request); the rest of group (a) is owner wording (OD-2); the others are lead wording for the owner to confirm.
 - **FR-003**: Opening a song, showing the notice and dismissing it MUST send nothing, book nothing and write nothing to the
   call records or journals.
 - **FR-004**: The notice MUST appear at every opening while the record stays open; only a closing line written by the
@@ -322,6 +341,9 @@ check counted the held amount.
   journal and the project's own.
 
 ## Assumptions
+
+- MG-4716 joins main only together with MG-4776, which takes the call number and writes the open line under the limit lock and
+  writes record lines that a cut-off line can't swallow (fourth revision).
 
 - The person's way to settle or abandon an open call (Retry/Abandon), the status indicator "N requests with no known outcome,
   not resent" and the durable receipts of single sends belong to MG-4666; this feature shows the API route's open calls and

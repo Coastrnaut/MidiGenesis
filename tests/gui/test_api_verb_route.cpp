@@ -392,6 +392,10 @@ private slots:
         QCOMPARE(consentFiles().size(), 1);
         const QString file = consentFiles()[0];
         const QByteArray today = read(file);
+        // MG-4776: the send keeps the song's title beside its record, so that a message about this record can name the song.
+        const auto song = Json::parse(read(QFileInfo(file).dir().filePath("song.json")).toStdString());
+        QVERIFY(song.ok() && !s.svc->info().title.empty());
+        QCOMPARE(song.value()["title"].asString(), s.svc->info().title);
         auto stored = Json::parse(today.toStdString());
         QVERIFY(stored.ok());
 
@@ -520,11 +524,11 @@ private slots:
             QVERIFY(ro.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
             QVERIFY(ro.document()->workspaceReadOnly());
             QCOMPARE(int(shown.size()), 3);
-            // Ruling 329 (T046, G-code 1): the other window holds the song for writing, so its requests may still be running:
-            // never called lost here; the writable window keeps the owner's sentence.
-            QVERIFY2(shown[1].second.contains(QStringLiteral("The studio closed while these requests for this song were being sent.")), qPrintable(shown[1].second));
-            QVERIFY2(!shown[2].second.contains(QStringLiteral("The studio closed")), qPrintable(shown[2].second));
-            QVERIFY(shown[2].second.contains(QStringLiteral("These requests may still be running in another window.")));
+            // Ruling 377 (T057): one held sentence in every window, writable or read-only; nothing claims the studio closed.
+            for (int i : {1, 2}) {
+                QVERIFY2(shown[i].second.contains(QStringLiteral("These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, or they may still be running in another window.")), qPrintable(shown[i].second));
+                QVERIFY2(!shown[i].second.contains(QStringLiteral("The studio closed")), qPrintable(shown[i].second));
+            }
             ro.close();
             w.close();
         }
@@ -548,7 +552,7 @@ private slots:
             QCOMPARE(int(shown.size()), 4);
             QVERIFY2(shown[3].second.contains(QStringLiteral("These requests were answered and booked, but their record was not closed. No amount is held for them.")),
                      qPrintable(shown[3].second));
-            QVERIFY(shown[3].second.contains(QStringLiteral("The studio closed while these requests for this song were being sent.")));
+            QVERIFY(shown[3].second.contains(QStringLiteral("These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, or they may still be running in another window.")));
             QCOMPARE(w.openApiCallCount(), std::size_t(1));  // the booked call has a known outcome
             w.close();
         }
@@ -589,6 +593,29 @@ private slots:
             w.statusBar()->showMessage(QStringLiteral("An earlier message."));
             QCOMPARE(w.showOpenApiCalls("unreadable-song"), std::size_t(0));
             QCOMPARE(w.statusBar()->currentMessage(), QStringLiteral("An earlier message.  The record of earlier Claude API requests can't be read."));
+            // MG-4776: a cut-off line is named: alone, and beside the count of another song.
+            const std::filesystem::path projects = std::filesystem::path(apiFolder.toStdWString()) / "projects";
+            const QString damaged = QStringLiteral(" of this song's record of Claude API requests is damaged. Requests may be missing here. "
+                                                   "Check your Claude account before you send anything again.");
+            std::filesystem::create_directories(projects / ar::projectKey("damaged-song"));
+            appendLine(projects / ar::projectKey("damaged-song") / "calls.jsonl", R"({"at":1798180800000,"call":80,"event":"op)");
+            w.statusBar()->showMessage(QStringLiteral("An earlier message."));
+            QCOMPARE(w.showOpenApiCalls("damaged-song"), std::size_t(0));
+            QCOMPARE(w.statusBar()->currentMessage(), QStringLiteral("An earlier message.  Line 1") + damaged);
+            appendLine(projects / ar::projectKey("damaged-song") / "calls.jsonl",
+                       R"({"schema":"mg.studio_api_call/1","event":"open","call":81,"id":"api-call-81","model":"m","key_label":"studio","project":"y","worst_micros":1,"mock":true,"at":1798180800000})");
+            w.statusBar()->showMessage(QStringLiteral("An earlier message."));
+            QCOMPARE(w.showOpenApiCalls("damaged-song"), std::size_t(1));
+            QCOMPARE(w.statusBar()->currentMessage(),
+                     QStringLiteral("An earlier message.  1 Claude API request(s) with no known outcome for this song; see the record before sending again.  Line 1") + damaged);
+            // A line of a newer version is named too, and not as damage.
+            std::filesystem::create_directories(projects / ar::projectKey("newer-song"));
+            appendLine(projects / ar::projectKey("newer-song") / "calls.jsonl", R"({"schema":"mg.studio_api_call/1","event":"later","call":82})");
+            w.statusBar()->showMessage(QStringLiteral("An earlier message."));
+            QCOMPARE(w.showOpenApiCalls("newer-song"), std::size_t(0));
+            QCOMPARE(w.statusBar()->currentMessage(),
+                     QStringLiteral("An earlier message.  Line 1 of this song's record of Claude API requests was written by a newer version of the studio. "
+                                    "This version can't show it; open the song in the newer version to see the whole record."));
             QCOMPARE(int(shown.size()), 4);
             w.close();
         }

@@ -36,6 +36,7 @@
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/proof_budget.h"
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/core/record_append.h"
 #include "midigenesis/qt/claude_cli.h"
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/offline_watch.h"
@@ -99,6 +100,16 @@ bool appendLine(const QString& file, const std::string& line) {
     return ok;
 }
 
+// MG-4774: for the call and refusal records of a song and the usage log: locked, and never glued to a cut-off line. The log of
+// usage starts keeps appendLine: it is written while the login's usage lock is held, which must not wait for another lock.
+bool appendSharedLine(const QString& file, const std::string& line, std::chrono::milliseconds wait = std::chrono::seconds(10)) {
+    QDir().mkpath(QFileInfo(file).absolutePath());
+    RecordAppendOptions options;
+    options.lockWait = wait;
+    return appendRecordLine(toPath(file), line, options).ok();
+}
+constexpr std::chrono::seconds kUsageLogWait{2};  // for the lines that are written without the login's usage lock
+
 // MG-4067: a started send that returned no usable reply keeps what arrived in the data folder, under the song's id (local, never
 // in the song or the portable archive): a complete reply left unused by Cancel goes into the call's reply file, and the raw stream into
 // the call's stream file. The call record names how the reply was kept and the stream file. Nothing is sent again.
@@ -147,6 +158,9 @@ CliStudioRoute::~CliStudioRoute() = default;
 std::int64_t CliStudioRoute::now() const { return clock_ ? clock_() : QDateTime::currentSecsSinceEpoch(); }
 
 QString CliStudioRoute::proofBudgetFile() const { return QDir(dataDir_).filePath(QStringLiteral("proof-budget.jsonl")); }
+QString CliStudioRoute::proofCountFile() const {
+    return settingsFile_.isEmpty() ? QString() : QFileInfo(settingsFile_).dir().filePath(QStringLiteral("proof-budget-count.jsonl"));
+}
 
 QString CliStudioRoute::providerFolder(const QString& projectDir) {
     return QDir(projectDir).filePath(QStringLiteral("provider/claude-cli"));
@@ -413,8 +427,14 @@ Status CliStudioRoute::setSettings(const CliRouteSettings& s) {
                                  state_.settings.personalCallCap ? QString::number(*state_.settings.personalCallCap) : QStringLiteral("none"),
                                  s.personalCallCap ? QString::number(*s.personalCallCap) : QStringLiteral("none"));
     if (s.proofRun != ProofRun::None && s.proofRun != state_.settings.proofRun) {
-        // Choosing a proof run creates the record once; afterwards a missing record refuses cli.proof.budget_unknown.
-        if (auto i = initProofBudget(toPath(proofBudgetFile())); !i) return i.error();
+        // Choosing a proof run creates the record once; afterwards a missing record refuses cli.proof.budget_unknown, here
+        // too (MG-4775). The settings log tells of a record that was made before the count file existed.
+        const bool madeBefore = [this] {
+            const std::lock_guard lock(stateMutex_);
+            return !settingsLog_.filter(QStringLiteral(" proof run ")).isEmpty();
+        }();
+        if (auto i = initProofBudget(toPath(proofBudgetFile()), toPath(proofCountFile()), madeBefore); !i)
+            return i.error().code == "proof.budget_unreadable" ? Error{"cli.proof.budget_unknown", i.error().message + "; the settings are unchanged"} : i.error();
         changes << QStringLiteral("%1 proof run %2").arg(QString::fromStdString(isoTime(now())),
                                                               QString::fromStdString(proofRunName(s.proofRun)));
     }
@@ -727,9 +747,12 @@ Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, con
     p.cliVersion = program_->cliVersion;
     p.proofRun = state_.settings.proofRun;
     std::vector<ProofBudgetRow> rows;
-    if (p.proofRun != ProofRun::None)
-        if (auto r = readProofBudget(toPath(proofBudgetFile()), false); r) rows = std::move(r).take();
+    if (p.proofRun != ProofRun::None) {
+        if (auto r = readProofBudget(toPath(proofBudgetFile()), false, toPath(proofCountFile())); r) rows = std::move(r).take();
+        else p.proofRecordProblem = r.error().message;
+    }
     p.callsLeft = callsLeft(state_.settings, state_.personalCallsStarted, rows);
+    if (!p.proofRecordProblem.empty()) p.callsLeft.proof.reset();  // MG-4775: not known, so no number is promised
     p.networkModeChosen = !modeChosen_ || modeChosen_();  // MG-4110
     return p;
 }
@@ -748,7 +771,8 @@ SendFacts CliStudioRoute::facts(const CliRouteState& state, const CliSendPreview
     f.reading = reading;
     f.lastSendStartedAt = lastSendStartedAt_;
     if (state.settings.proofRun != ProofRun::None) {
-        if (auto r = readProofBudget(toPath(proofBudgetFile()), false); r) f.proofRows = std::move(r).take();
+        if (auto r = readProofBudget(toPath(proofBudgetFile()), false, toPath(proofCountFile())); r) f.proofRows = std::move(r).take();
+        else f.proofRecordProblem = r.error().message;
     }
     f.personalCallsStarted = state.personalCallsStarted;
     f.now = now();
@@ -766,7 +790,7 @@ void CliStudioRoute::logRefusal(const CliSendPreview& p, const GuardDecision& d,
     if (p.projectDir.isEmpty()) return;
     JsonArray vars;
     for (const auto& n : names) vars.push_back(Json(n));
-    appendLine(QDir(providerFolder(p.projectDir)).filePath(QStringLiteral("refusals.jsonl")),
+    appendSharedLine(QDir(providerFolder(p.projectDir)).filePath(QStringLiteral("refusals.jsonl")),
                Json(JsonObject{{"schema", "mg.studio_cli_refusal/1"},
                                {"at", isoTime(now())},
                                {"code", d.code},
@@ -970,10 +994,14 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         const std::int64_t t = now();
         const std::int64_t call = latest.state.personalCallsStarted + 1;
         if (latest.state.settings.proofRun != ProofRun::None && !prog.fake) {
-            if (auto w = appendProofBudgetRow(toPath(proofBudgetFile()), ProofBudgetRow{latest.state.settings.proofRun, p.projectId, call, t}); !w) {
+            if (auto w = appendProofBudgetRow(toPath(proofBudgetFile()), ProofBudgetRow{latest.state.settings.proofRun, p.projectId, call, t},
+                                                  toPath(proofCountFile())); !w) {
                 GuardDecision u;
-                u.code = "cli.proof.budget_unknown";
-                u.message = "the proof budget record could not be written; nothing was started";
+                // MG-4775: checked again under the record's lock; another window may have taken the last send since.
+                const bool spent = w.error().code == "proof.budget_spent";
+                u.code = spent ? "cli.proof.budget_spent" : "cli.proof.budget_unknown";
+                u.message = w.error().message;
+                if (u.message.find("nothing was started") == std::string::npos) u.message += "; nothing was started";
                 out.decision = u;
                 logRefusal(p, u, auth, names);
                 return makeFailure(FailureKind::PolicyRefused, u.code, u.message);
@@ -1091,7 +1119,9 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     rec["sent_sha256"] = transmittedSha;  // the bytes the invoker wrote (stdin plus the --system-prompt value)
     out.callRecord = Json(std::move(rec));
     if (!p.projectDir.isEmpty()) keepCliReplyAndStream(out, dynamic_cast<ClaudeCodeCliProvider*>(&live->adapter()), cell, folder);  // MG-4067
-    if (!p.projectDir.isEmpty()) appendLine(QDir(folder).filePath(QStringLiteral("calls.jsonl")), out.callRecord.dump());
+    // MG-4774 FR-013: the send has run, so a record that can't be written is told, and the reply is kept.
+    if (!p.projectDir.isEmpty())
+        out.callRecordLost = !appendSharedLine(QDir(folder).filePath(QStringLiteral("calls.jsonl")), out.callRecord.dump());
     // MG-3929 amendment 001 (FR-014a): every studio reply that started, finished or stopped, gives its rate-limit events
     // to the login's shared reading; extra usage there holds the next send. Only after the reply and its record are
     // saved, so waiting for the share lock never delays or endangers a paid answer.
@@ -1495,7 +1525,8 @@ Result<bool> CliStudioRoute::clearSuspectedStop() {
 void CliStudioRoute::logShareWriteFailure(const std::string& error, std::int64_t at) {
     Json e(JsonObject{{"schema", Json(std::string("mg.cli_usage_share_write_failed/1"))}, {"at", Json(at)},
                       {"error", Json(error)}, {"shared_file_trusted", Json(sharedTrusted(usageStatePath()))}});
-    (void)appendLine(usageLogFile(), e.dump());
+    // Some callers hold the login's usage lock, so this line never waits: when the log is in use, it is added as before MG-4774.
+    if (!appendSharedLine(usageLogFile(), e.dump(), std::chrono::milliseconds(0))) (void)appendLine(usageLogFile(), e.dump());
 }
 
 std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string& rawStream) {
@@ -1594,7 +1625,7 @@ std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string&
     e["shared"] = Json(r.shared);
     e["from_reply"] = Json(true);
     if (r.usingOverage) e["extra_usage"] = Json(true);  // FR-014
-    if (!appendLine(usageLogFile(), e.dump())) return std::nullopt;
+    if (!appendSharedLine(usageLogFile(), e.dump(), kUsageLogWait)) return std::nullopt;
     return r;
 }
 
@@ -1607,7 +1638,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
         std::optional<Error> end = offlineRefusal(offline_);
         if (!end && stopped()) end = stoppedWaiting;
         if (!end) continue;
-        (void)appendLine(usageLogFile(), usageLogEntry(Result<UsageReading>(*end), now(), delivered, {}, std::string(), std::nullopt).dump());
+        (void)appendSharedLine(usageLogFile(), usageLogEntry(Result<UsageReading>(*end), now(), delivered, {}, std::string(), std::nullopt).dump(), kUsageLogWait);
         return *end;
     }
     std::int64_t at = now();
@@ -2032,7 +2063,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
         entry["source_read_at"] = Json(sharedUse->readAt);
         if (sharedUse->source == ai::kUsageStreamSource) entry["source_documented"] = Json(false);
     }
-    if (!appendLine(usageLogFile(), entry.dump())) {
+    if (!appendSharedLine(usageLogFile(), entry.dump(), kUsageLogWait)) {
         return Error{"cli.usage.log_unwritable", "the usage reading could not be recorded; sends pause until it can be"};
     }
     return r;
