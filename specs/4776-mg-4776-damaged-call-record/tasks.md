@@ -37,6 +37,7 @@
 **Goal**: one fault damages one line. **Independent test**: send after half a line.
 
 - [ ] T010 [US3] Test: the next records can be read, the half line is unchanged, the number isn't taken twice, reading writes nothing, no other window gets in before the open line is written, in case `damaged_record` of `tests/ai/budget/api_verb_route_check.cpp` (SC-003, SC-004, FR-006, FR-008, FR-012)
+- [ ] T017 [US3] Test: two programs send 25 requests each at the same time through the real route with a mock; 50 different numbers, in case `api_calls` of `tests/core_standalone/shared_log_check.cpp` (FR-008)
 - [ ] T011 [US3] All three appends through `appendRecordLine`, `callNumberIn` in `nextCallNumber`, and the cost limit lock held until the open line is written, in `src/ai/api_verb_route.cpp` (FR-006, FR-008, FR-009)
 
 ## Phase 6: Polish and proof

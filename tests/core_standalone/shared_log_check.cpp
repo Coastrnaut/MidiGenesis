@@ -241,11 +241,14 @@ void races(const fs::path& work) {
         check(route && route->grantConsent(kApiProject).ok(), "api_calls: consent for the mock route");
         for (const auto& r : race("api", dir / "start", {"a", "b"}, 25)) check(r.exitCode == 0, "api_calls: every send came back");
         std::map<std::string, int> events;
+        std::map<std::int64_t, int> numbers;  // MG-4776 FR-008: no two requests share a number
         for (const auto& l : linesOf(dir / "projects" / ai::apiroute::projectKey(kApiProject) / "calls.jsonl")) {
             const auto j = Json::parse(l);
             ++events[j.ok() && j.value().isObject() ? j.value()["event"].asString() : std::string("broken")];
+            if (j.ok() && j.value()["event"].asString() == "open") ++numbers[j.value()["call"].asInt()];
         }
         check(events.size() == 2 && events["open"] == 50 && events["close"] == 50, "api_calls: 50 open and 50 closing lines, all whole");
+        check(numbers.size() == 50, "api_calls: 50 requests of two programs have 50 different numbers (" + std::to_string(numbers.size()) + ")");
     }
     int one = 0;
     for (int i = 0; i < 20; ++i) {
