@@ -1378,7 +1378,7 @@
         {
           "file": "src/cli/studio/studio_branch.cpp",
           "calls": [
-            "diffVersions(",
+            "diffEnvelopes(",
             "resolveVersionRef(",
             "barMatches("
           ]
