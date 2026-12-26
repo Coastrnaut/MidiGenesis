@@ -250,10 +250,10 @@ std::string missingRecordText(const std::string& file, bool costUnreadable) {
     return (costUnreadable ? std::string("This song's record of Claude API requests is missing, and the record of its costs is damaged or can't be read, so "
                                          "earlier requests can't be checked.")
                            : std::string("This song's record of Claude API requests is missing, but the record of its costs shows earlier requests.")) +
-           " No request for this song is sent through the Claude API until you put the file back or make an empty one. The missing file is " + file + ". Put it back from a backup. If you have none, look in your Claude account for earlier "
+           " No request for this song is sent through the Claude API from the AI verbs until you put the file back or make an empty one. The missing file is " + file + ". Put it back from a backup. If you have none, look in your Claude account for earlier "
                           "requests, then make an empty file with this name" +
            (costUnreadable ? std::string(". The record of its costs is budget-journal.jsonl in the same folder; if it can't be read, put it back from a "
-                                         "backup too. Once it can be read, the studio can send again, and it no longer lists the earlier requests.")
+                                         "backup too. An older copy leaves out later costs; compare it with your Claude account. Once it can be read, the studio can send again, and it no longer lists the earlier requests.")
                            : std::string(": the studio can send again, and it no longer lists the earlier requests."));  // RECHECK d 3
 }
 
@@ -324,7 +324,7 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
         // Ruling 329: "sent again by you" only when the new call's open line exists (a resend line alone sent nothing).
         if (auto r = resentAt.find(c.id); r != resentAt.end() && reopened.count(c.id) == 1) c.resentAt = r->second;
         const auto path = journalPathFor(folder, j);
-        if (!path) c.group = OpenCallGroup::NotInRecord;  // RECHECK c 10: an unknown journal value never counts as held or nothing open
+        if (!path) c.group = OpenCallGroup::EntryDamaged;  // RECHECK f 3: where its entry is can't be told: an amount may still count
         if (path) {
             const auto& states = statesOf(*path);
             c.journalFile = fs::relative(*path, folder).generic_string();
@@ -430,7 +430,7 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
                 std::string named;
                 for (const std::string& f : files) named += (named.empty() ? " (" : ", ") + f;
                 if (!named.empty()) named += ")";
-                text += "\n\nThe spending record" + named + " can't be read. No request is sent through the Claude API from the AI verbs until it can. Close other programs that use it, or put it back from a backup." +
+                text += "\n\nThe spending record" + named + " can't be read. No request is sent through the Claude API from the AI verbs until it can. Close other programs that use it, or put it back from a backup. An older copy leaves out later costs; compare it with your Claude account." +
                         charged + notAgain;  // RECHECK c 9
                 break;
             }
@@ -461,8 +461,11 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
     std::string tail;
     const auto add = [&tail](const std::string& t) { tail += (tail.empty() ? "" : "\n") + t; };
     if (read.unlistedHeld > 0)  // T065 (RECHECK c 6)
-        add("The spending record holds amounts for " + std::to_string(read.unlistedHeld) + (read.unlistedHeld == 1 ? " request" : " requests") +
-            " that this record doesn't list. They may have been sent. Check your Claude account.");
+        add("The spending record holds " +
+            (read.unlistedHeld == 1 ? std::string("an amount for 1 request") : "amounts for " + std::to_string(read.unlistedHeld) + " requests") +
+            " that this song's record of Claude API requests doesn't list. " +
+            (read.unlistedHeld == 1 ? "It may have been sent, and its amount still counts" : "They may have been sent, and their amounts still count") +
+            " against your cost limit. The studio will not send " + (read.unlistedHeld == 1 ? "it" : "them") + " again by itself. Check your Claude account.");  // RECHECK f 2
     if (!read.damagedLines.empty()) add(damagedLinesText(read.damagedLines));  // MG-4776
     if (!read.newerLines.empty()) add(newerLinesText(read.newerLines));
     if (!read.missingRecord.empty()) add(missingRecordText(read.missingRecord, read.missingRecordCostUnreadable));
