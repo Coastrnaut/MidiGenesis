@@ -180,6 +180,15 @@ A person opened Run controls before the run started, or has several sessions in 
 2. **Given** a run whose session is paused or interrupted, **When** the person chooses Resume interrupted run, **Then** it goes on, and
    answered tool turns are not sent again.
 
+### Session 2026-12-25, after research's judgement J4749c
+
+- Q: What if the studio can't tell whether a version belongs to the run's song? → A: This happens after a restart, when Undo, Redo or
+  Restore brings a version that was not shown since. The run pauses and says so. It goes on only when the person goes back to its version
+  and chooses Resume; otherwise the person cancels it.
+- Q: What does a refused approval of the plan do? → A: Nothing: the plan goes on waiting and no role runs.
+- Q: What if the song takes no record of an answer that arrived? → A: The answer stays in the window and the run sends nothing more.
+- Q: What does making a song folder during a run do? → A: It stops the run as another song does, because the run began without that folder.
+
 ### Edge Cases
 
 - The saved session cannot be read before a request: nothing is sent, the run ends, and the text gives the reason.
@@ -244,18 +253,19 @@ A person opened Run controls before the run started, or has several sessions in 
 - **FR-015**: Closing the studio while a run is held MUST end the run, wait for its end and store its answers before the window goes. It
   MUST NOT ask again when no paid request is under way. Only when an answer that arrived could not be stored, it asks MG-4399's question.
 - **FR-016**: In a run that can be resumed, every answered request, single or tool turn, MUST be recorded before the next one is sent, and
-  Resume interrupted run MUST use the recorded answer. A request without a recorded answer MUST wait for the person's decision.
+  Resume interrupted run MUST use the recorded answer. If the record fails, the run MUST send nothing more and say so. A request without a recorded answer MUST wait for the person's decision.
 - **FR-017**: Showing another song or another branch MUST stop the run of the song before, except a paused run while another branch is
-  shown, which waits. Directly before each request the run MUST ask whether its own song, folder and branch are still shown; if not,
+  shown, which waits. This also holds when the other song comes from an earlier session of the program, by Undo or by restoring a version;
+  if it cannot be told whether it is another song, the run MUST pause and say so. Directly before each request the run MUST ask whether its own song, folder and branch are still shown; if not,
   nothing is sent. Nothing of the run is written to another song or branch.
 - **FR-018**: Pause MUST record a run that was reopened as resumed, not as started a second time.
 - **FR-019**: When a song is opened again, a run that was started before and has no running task MUST be shown as "Opened again: nothing
   runs until you resume", with Resume available, not as "Running."
 - **FR-020**: An answer that arrives after the person left the song, and the record for Resume interrupted run, MUST be stored with the
   run's own song, version and branch. When that song is shown again, the text MUST name the run and say how many of its changes wait for
-  approval. If an answer cannot be stored, the text MUST say so when the run ends.
+  approval, also after a restart; it names the run that Resume interrupted run would start on the branch shown. If an answer cannot be stored, the text MUST say so when the run ends.
 - **FR-021**: Reject of the plan MUST be refused, with the reason and without a request, when the run would go on with an AI model and the
-  comparison of FR-005 fails.
+  comparison of FR-005 fails. After changed locks alone it MUST go on and store its answers. A refused approval MUST leave the plan waiting.
 - **FR-022**: No request that may cost money MUST leave without a stored place for its answer. Before a paid run starts, every role that may
   use the model MUST have a task in a saved session of this song. If that is not possible, or the song is in no song folder, the run MUST NOT
   start, nothing is sent, and the text says why. The gate MUST refuse a paid request that has no record, whatever way it comes.
@@ -286,7 +296,9 @@ A person opened Run controls before the run started, or has several sessions in 
   close each), the stored-status check taken out, the question after the turn taken out, Resume without the comparison of the song, a
   single answer that is not recorded, a run that is not stopped when another song is shown, the question about song and branch taken out, a
   late answer that Resume does not find, the resume record written on the branch shown, Reject without the comparison, a paid run without a
-  stored place, a role that gets no task, a changed lock that is not named, and the last question left out.
+  stored place, a role that gets no task, a changed lock that is not named, the last question left out, an older version taken
+  for the run's song, a refused approval that ends the run, a run after changed locks that cannot store, a text without the run, and a
+  failed record that does not stop the run.
 - **SC-007**: After a pause, a close or a forced end of the program, and Resume interrupted run, the requests before and after it add up to
   those of the same run without an interruption.
 
