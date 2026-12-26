@@ -8915,6 +8915,48 @@ constexpr const char* kProductionMockNote =
     "mock run (scripted Claude and Qwen adapters through the provider factory's test seam): not a real model result, never "
     "real evidence";
 
+constexpr const char* kProductionClaudeModel = "claude-opus-5-5";  // --claude-model's default; the approval check asks for the same
+
+// MG-4538: the person gives up a held request. That needs no approval, no lane and no key, and sends nothing.
+bool givesUpHeldRequest(const Args& a) { return !a.get("resolve").isEmpty() && a.get("choice") == "abandon"; }
+
+int recordHeldDecision(orch::BatchCampaign& campaign, const std::string& campaignId, const Args& a) {
+    const QString choice = a.get("choice");
+    if (choice != "abandon" && choice != "retry") return 2;
+    const auto st = campaign.resolve(campaignId, a.get("resolve").toStdString(),
+                                     choice == "retry" ? orch::CampaignChoice::Retry : orch::CampaignChoice::Abandon, ws::Actor::user(),
+                                     a.get("acknowledge-duplicate-charge") == "yes");
+    std::printf("resolve %s: %s\n", qPrintable(choice),
+                st.ok() ? "recorded" : ai::boundedRedacted(st.error().code + " " + st.error().message, ai::kRecordTextBytes).c_str());
+    return st.ok() ? 0 : 3;
+}
+
+int giveUpHeldRequest(const QString& workDir, const Args& a) {
+    const Json saved = prod::readJsonFile(QDir(workDir).filePath("production.json"));
+    const std::string campaignId = saved.isObject() ? saved["campaign"].asString() : std::string();
+    const QString dbPath = QDir(workDir).filePath("song.sqlite");
+    if (campaignId.empty() || !QFileInfo::exists(dbPath)) {
+        std::fprintf(stderr, "resolve abandon: --work holds no campaign; nothing was changed or sent\n");
+        return 3;
+    }
+    auto opened = ws::SqliteWorkspaceStore::open(dbPath.toStdString());
+    if (!opened.ok()) {
+        std::fprintf(stderr, "resolve abandon: workspace: %s\n", opened.error().code.c_str());
+        return 4;
+    }
+    const std::unique_ptr<ws::SqliteWorkspaceStore> store = std::move(opened).take();
+    ws::IdGenerator ids;
+    auto songR = ws::WorkspaceService::open(*store, ids);
+    if (!songR.ok()) {
+        std::fprintf(stderr, "resolve abandon: workspace: %s\n", songR.error().code.c_str());
+        return 4;
+    }
+    ws::WorkspaceService song = std::move(songR).take();
+    ws::DirectBudgetPort port(*store, ids);
+    orch::BatchCampaign campaign(song, port, ids);
+    return recordHeldDecision(campaign, campaignId, a);
+}
+
 int cmdProduction(const Args& a) {
     using namespace prod;
     const QString outDir = a.get("out"), workDir = a.get("work");
@@ -8941,13 +8983,14 @@ int cmdProduction(const Args& a) {
         return 2;
     }
     const bool finishOfflineChosen = finishOfflineArg == "yes";
+    if (!dryRun && givesUpHeldRequest(a)) return giveUpHeldRequest(workDir, a);  // MG-4538: a used-up cap cannot block it
     QDir().mkpath(outDir);
 
     auto state = std::make_shared<State>();
     Settings& st = state->st;
     st.brief = a.get("brief", kDefaultBrief).toStdString();
     st.durationSeconds = a.dbl("duration", 200.0);
-    st.claudeModel = a.get("claude-model", "claude-opus-5-5").toStdString();
+    st.claudeModel = a.get("claude-model", kProductionClaudeModel).toStdString();
     st.qwenModel = a.get("qwen-model", kQwenModel).toStdString();
     st.seeds = std::clamp(a.num("seeds", 2), 1, 3);
     st.outDir = outDir;
@@ -9109,17 +9152,8 @@ int cmdProduction(const Args& a) {
     summary["campaign_id"] = campaignId;
     summary["campaign_limit_usd"] = workState["limit_usd"];
 
-    // The person's decision about a held request (never automatic).
-    if (!a.get("resolve").isEmpty()) {
-        const QString choice = a.get("choice");
-        if (choice != "abandon" && choice != "retry") return 2;
-        const auto st2 = campaign.resolve(campaignId, a.get("resolve").toStdString(),
-                                          choice == "retry" ? orch::CampaignChoice::Retry : orch::CampaignChoice::Abandon, ws::Actor::user(),
-                                          a.get("acknowledge-duplicate-charge") == "yes");
-        std::printf("resolve %s: %s\n", qPrintable(choice),
-                    st2.ok() ? "recorded" : ai::boundedRedacted(st2.error().code + " " + st2.error().message, ai::kRecordTextBytes).c_str());
-        return st2.ok() ? 0 : 3;
-    }
+    // The person's decision to send a held request again (never automatic; giving it up was handled above).
+    if (!a.get("resolve").isEmpty()) return recordHeldDecision(campaign, campaignId, a);
 
     orch::CampaignStageHandler handler;
     handler.request = [state](const orch::CampaignStepContext& c) { return buildRequest(*state, c); };
@@ -9362,8 +9396,18 @@ int authorizationGate(Args& a, const QString& cmd) {
         if (!mock && !a.get(seam).isEmpty()) return 2;
     // MG-1127: a bad --dry-run value is a usage error (exit 2), never read as "not a dry run" (which needs an authorization).
     if (!strictYesNo(a, "dry-run", false)) return 2;
+    // MG-4538: provider and model as the command itself reads them. production always builds a Claude lane, from --claude-model;
+    // connect contacts Claude unless --claude no.
+    const bool production = cmd == "production", connect = cmd == "connect";
+    const QString providerArg = a.get("provider", "local");
+    if (providerArg != "claude" && providerArg != "local") {  // never counted as local
+        std::fprintf(stderr, "usage: --provider claude|local\n");
+        return 2;
+    }
+    const bool claude = production || (connect ? a.get("claude", "yes") != "no" : providerArg == "claude");
+    const bool givesUp = production && givesUpHeldRequest(a);
     const bool dry = a.get("dry-run") == "yes" || a.get("preflight") == "yes" || a.get("variant") == "offline";
-    const bool required = mock ? *requireOpt : !dry && !(cmd == "resolve" && a.get("retry") != "yes");
+    const bool required = !givesUp && (mock ? *requireOpt : !dry && !(cmd == "resolve" && a.get("retry") != "yes"));
     const QString file = a.get("authorization");
     auto refuse = [&](const std::string& code, const std::string& field, const std::string& message) {
         g_auth = Json::object();
@@ -9385,7 +9429,7 @@ int authorizationGate(Args& a, const QString& cmd) {
     // a local run is unaffected and never falls back to the cloud.
     const QString consent = a.get("consent", "granted");
     if (consent != "granted" && consent != "denied") return 2;
-    if (consent == "denied" && a.get("provider", "local") == "claude")
+    if (consent == "denied" && claude && !givesUp)
         return refuse("consent.denied", "", "cloud consent was denied; no request is sent and no other provider is used");
     if (file.isEmpty()) return required ? refuse("auth.missing", "", "this run needs --authorization FILE (mg.auth/1)") : 0;
     QFile f(file);
@@ -9397,12 +9441,16 @@ int authorizationGate(Args& a, const QString& cmd) {
         const auto colon = m.find(':');
         return refuse(rec.error().code, colon == std::string::npos ? "" : m.substr(0, colon), "the record was refused");
     }
-    const std::string provider = a.get("provider", "local").toStdString();
     ai::AuthorizationRequest q;
-    q.provider = provider == "claude" ? "claude" : "local";
-    q.mode = provider == "claude" ? "paid" : "local_model";
-    q.model = a.get("model", provider == "claude" ? "claude-opus-5-5" : kQwenModel).toStdString();
-    q.share = provider == "claude" ? a.get("share").toStdString() : "none";
+    q.provider = claude ? "claude" : "local";
+    q.mode = claude ? "paid" : "local_model";
+    q.model = a.get("model", claude ? "claude-opus-5-5" : kQwenModel).toStdString();
+    if (production) q.model = a.get("claude-model", kProductionClaudeModel).toStdString();
+    if (connect && claude) {
+        const QString pin = a.get("pin-model").trimmed();
+        q.model = pin.isEmpty() ? std::string("newest-opus") : pin.toStdString();
+    }
+    q.share = claude ? a.get("share").toStdString() : "none";
     if (g_cli) {  // MG-1215 FR-013: a CLI run is authorized by a subscription record only (never a paid one)
         q.provider = "claude-cli";
         q.mode = "subscription";
@@ -9424,6 +9472,7 @@ int authorizationGate(Args& a, const QString& cmd) {
     g_auth["verdict"] = "accepted";
     g_auth["authorization_id"] = rec.value().authorizationId;
     g_auth["sha256"] = sha.toStdString();
+    if (production) g_auth["local_model"] = a.get("qwen-model", kQwenModel).toStdString();  // the paid record covers it too
     return 0;
 }
 
@@ -9813,6 +9862,16 @@ const std::set<std::string>& commonOptionNames() {
                                             "variant", "vault-prefix"};
     return k;
 }
+// MG-4538: the common names that a command does not read. Accepting them would be wrong: --dry-run and --variant offline
+// make the approval check skip a run that then sends for real, and production takes its models from its own options.
+const std::set<std::string>& unreadCommonNames(const std::string& cmd) {
+    static const std::map<std::string, std::set<std::string>> k = {
+        {"resume", {"dry-run", "variant"}}, {"resolve", {"dry-run", "variant"}}, {"connect", {"dry-run", "variant"}},
+        {"bench", {"variant"}},             {"aisong", {"variant"}},             {"production", {"model", "provider", "variant"}}};
+    static const std::set<std::string> none;
+    const auto it = k.find(cmd);
+    return it == k.end() ? none : it->second;
+}
 const std::set<std::string>* commandRow(const std::string& cmd) {
     static const std::map<std::string, std::set<std::string>> rows = {
         {"resume", {"db", "effort", "key-file", "kill-ms", "kill-send", "kill-tool", "max-iterations", "max-tokens", "target", "timeout"}},
@@ -9856,6 +9915,7 @@ std::set<std::string> optionNamesFor(const std::string& command) {
     if (!row) return {};
     if (command == "gen-census" || command == "gen-replay" || command == "fullsong-summary") return *row;  // strict rows, no common names
     std::set<std::string> k = commonOptionNames();
+    for (const auto& n : unreadCommonNames(command)) k.erase(n);
     k.insert(row->begin(), row->end());
     return k;
 }

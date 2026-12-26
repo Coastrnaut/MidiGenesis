@@ -1,0 +1,38 @@
+# Tasks: MG-4538 A paid production run needs a paid approval for the model it uses
+
+**Input**: spec.md, plan.md, research.md, contracts/approval-question.md
+**Tests**: requested (FR-009); stand-ins and invented records only. Never a real run.
+
+## Phase 1: Setup
+
+- [x] T001 List the options and the provider each command reads, in specs/4538-mg-4538-real-validation-approval-reads-model/research.md
+
+## Phase 2: User Story 1 - no paid run on a free approval (P1)
+
+- [ ] T002 [US1] Tests productionNeedsAPaidRecordForItsModel and productionCapIsNeverAboveTheRecord in tests/qt/test_real_validation_authz.cpp (FR-001, FR-002, FR-004)
+- [ ] T003 [US1] Ask for the provider and model the command reads, and name the local model, in tests/tools/real_validation.cpp (FR-001, FR-002, FR-004, FR-008)
+
+## Phase 3: User Story 2 - denied means nothing is sent (P1)
+
+- [ ] T004 [US2] Tests deniedStopsProductionAndConnect and connectCountsAsClaude in tests/qt/test_real_validation_authz.cpp (FR-003, FR-005)
+- [ ] T005 [US2] Use the same answer for consent and for connect in tests/tools/real_validation.cpp (FR-003, FR-005)
+
+## Phase 4: User Story 3 - unread options (P1)
+
+- [ ] T006 [US3] Test unreadOptionsCannotSwitchTheCheckOff in tests/qt/test_real_validation_authz.cpp (FR-007, FR-008)
+- [ ] T007 [US3] Take the unread common names out of each command's options in tests/tools/real_validation.cpp (FR-007)
+
+## Phase 5: User Story 4 - giving up a held request (P2)
+
+- [ ] T008 [US4] Extend heldRequestIsNeverResentAndCanBeAbandoned in tests/qt/test_real_song_production.cpp (FR-006)
+- [ ] T009 [US4] Decide a given-up request before the preflight and the lanes in tests/tools/real_validation.cpp (FR-006)
+
+## Phase 6: Proof
+
+- [ ] T010 The new tests on the old tool: red, log kept in C:/GIT/MidiGenesis-tmp/slot4-next/ (FR-009)
+- [ ] T011 Seven planted faults, each red and then green again: pl4538-provider (T002), pl4538-model (T002), pl4538-cap (T002), pl4538-consent (T004), pl4538-connect (T004), pl4538-options (T006), pl4538-giveup (T008); patches and logs in C:/GIT/MidiGenesis-tmp/slot4-next/
+- [ ] T012 The six suites of quickstart.md and the product guards
+
+## Dependencies
+
+T003 before T005 and T009; the tests of a story before its change. T010 before T011. US1 alone is the smallest useful part.

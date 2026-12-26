@@ -249,7 +249,14 @@ void TestRealSongProduction::heldRequestIsNeverResentAndCanBeAbandoned() {
     // Retry of a dispatched Claude request needs the acknowledgement; abandon does not.
     const QString request = QString::fromStdString(s2["held"].asArray()[0]["request"].asString());
     QCOMPARE(run(a + QStringList{"--resolve", request, "--choice", "retry"}), 3);
-    QCOMPARE(run(a + QStringList{"--resolve", request, "--choice", "abandon"}), 0);
+    // MG-4538: giving up needs no approval, no yes for the cloud, no key file and no room under the cap; no lane is built.
+    const QStringList giveUp{"--out", path("held-give-up"), "--spend-file", spend, "--mock", "yes", "--require-authorization", "yes", "--consent", "denied",
+                             "--cap", "0", "--resolve", request, "--choice", "abandon"};
+    QCOMPARE(run(giveUp + QStringList{"--work", path("held-no-campaign")}), 3);
+    QVERIFY(!QFileInfo::exists(path("held-no-campaign")));
+    QCOMPARE(run(giveUp + QStringList{"--work", path("held-work")}), 0);
+    QCOMPARE(mgrv::transportSpy().chainBuilds, std::int64_t(0));
+    QCOMPARE(mgrv::transportSpy().adapterSends, std::int64_t(0));
     QCOMPARE(run(a), 3);
     const Json s3 = readJson(QDir(path("held-out")).filePath("summary.json"));
     QCOMPARE(s3["mock_adapter_calls"].asInt(), std::int64_t(0));
