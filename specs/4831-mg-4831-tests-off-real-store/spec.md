@@ -98,12 +98,12 @@ Someone writes a new test that asks Windows directly or opens the real store. Th
 
 **Why this priority**: the ten tests grew one by one; a rule that nobody checks would be forgotten again.
 
-**Independent Test**: plant such a line in a copy of a test file; the check reports file and line.
+**Independent Test**: plant such a line in a copy of a test file; the check reports the file and the text of the line.
 
 **Acceptance Scenarios**:
 
 1. **Given** a test source other than the one real-store test, **When** it names a Windows credential call or opens the real Windows
-   store, **Then** `build.tests_off_real_store` fails and names the file and line.
+   store, **Then** `build.tests_off_real_store` fails and names the file and the text of the line.
 
 ### Edge Cases
 
@@ -168,6 +168,8 @@ Someone writes a new test that asks Windows directly or opens the real store. Th
   the test next runs on that computer. It holds a made-up key.
 - Entries that killed runs of the ten tests left on a computer before this feature are not looked for or removed: their names don't say
   whose they are.
+- No test kills the real-store test on purpose, or makes the test's folder unwritable. That the clean-up step also runs after a kill is
+  CTest's rule for such a step; which entries it removes is read from the code and from a finished run in the gate.
 - The command line's macOS store has no test against the real Keychain (rule of 2026-12-07).
 
 ## Assumptions

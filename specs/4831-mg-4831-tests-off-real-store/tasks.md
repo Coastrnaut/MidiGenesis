@@ -24,7 +24,7 @@ names below `MidiGenesis/test/real-store/`.
 - [ ] T003 [P] [US1] Put the Windows store over the stand-in of `tests/support/mg4741_counting_stores.h` in `tests/qt/test_credentials.cpp`, `tests/qt/test_credentials_multikey.cpp`, `tests/qt/test_ai_account.cpp`, `tests/gui/test_provider_panel.cpp` and `tests/ai/multikey/multikey_redaction_check.cpp` (FR-001, research R1)
 - [ ] T004 [P] [US1] Give practice runs a store in memory in `tests/tools/real_validation.cpp` and `tests/tools/real_validation.h`, with the real store created in one place for paid runs only; use it in `tests/qt/test_real_validation_connect.cpp` (FR-005)
 - [ ] T005 [US1] Read the test folder instead of Windows in `tests/cli/studio/keys/keys_cli_check.cpp` (FR-001)
-- [ ] T006 [US1] Take the lock `windows-credential-store` off tests that no longer use the store, and correct their reasons, in `tests/qt/CMakeLists.txt`, `tests/ai/multikey/multikey.cmake`, `tests/windows_only.cmake` and `tests/governance/repo_structure/serial_locks_b.cmake`
+- [ ] T006 [US1] Take the lock `windows-credential-store` off tests that no longer use the store, and correct their reasons, in `tests/qt/CMakeLists.txt`, `tests/ai/multikey/multikey.cmake`, `tests/windows_only.cmake` and `tests/governance/repo_structure/serial_locks_b.cmake`. `test_credentials_multikey` and `test_real_validation_connect` were Windows only because of the store and now run on Linux and macOS too
 
 ## Phase 4: User Story 2 - The test key store can never hold a real key (P1)
 
