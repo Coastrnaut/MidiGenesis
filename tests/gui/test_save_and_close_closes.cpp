@@ -159,7 +159,7 @@ private:
     bool stored() { return QTest::qWaitFor([this] { return !w_->document()->checkpointView()->dirty; }, 15000); }  // by the timer (every 2 s here)
     void pause(SessionControlsBar* bar) { bar->findChild<QPushButton*>(QStringLiteral("sessionPause"))->click(); }
     QStringList stopAndOpenAgain();  // the titles of the questions, answered with Recover
-    // The song's drafts are read; what the Brief tab shows is checked in test_brief_follows_song.cpp (MG-4467).
+    // The song's drafts are read; what the Brief tab shows is MG-4942's.
     bool briefHas(const QString& text) const { return w_->document()->draft(kBriefKey).value_or(QString()).contains(text); }
 
     void songWithRun(bool started = true);

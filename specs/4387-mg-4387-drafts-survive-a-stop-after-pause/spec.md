@@ -176,10 +176,8 @@ A fault at the place that all these ways share (the record of the pause) also tu
 - The text of an older version is carried, too. MG-4405 didn't do so, because the text might already be part of the newer version. The window itself always carries it (`checkpoint_scheduler.cpp:53`), so after a normal close it is there in both cases.
   Losing it is worse than seeing it twice.
 - FR-012 comes from MG-4555 (AC-2 there), which builds on this feature and keeps the sentences about the origin of the text. MG-2454 and MG-326 (passed) said that a record without text, or with text of another kind, hides the older one; the tests that said so are changed and named in tasks.md.
-- The repair of the Brief tab is MG-4942's (agreed on 2026-12-25), not MG-4467's.
 - MG-370 (passed) and MG-4405 (built, not recorded yet) describe the old record. Their specs aren't edited; each gets an amendment at the build.
-- **The Brief tab doesn't show a stored brief by itself.** The song keeps it, but nothing fills the tab again after an open or a change of the branch (`BriefPanel::reload` is called only when the tab is built, `src/gui/brief_panel.cpp:162`). The first letter
-  typed into the empty tab then replaces the stored brief. Found while writing the tests; it needs an id of its own. The tests here read the song's stored text, and the plan text in its editor.
+- **The Brief tab doesn't show a stored brief by itself** after an open or a change of the branch, and the first letter typed then replaces the stored brief. Found while writing the tests; MG-4942 repairs it. The tests here read the song's stored text, and the plan text in its editor.
 - **Neighbors**: MG-4405 owns "Save and close closes the window". MG-4370 and MG-4259 own edits of notes that couldn't be saved; they lie in files of their own, not in this record. MG-4416 reads the stored plan of the command line from the typed text of its
   draft branch (`src/cli/studio/studio_song.cpp:264`); this feature only makes it safer. MG-4350 reads the reason of the record; it stays. MG-4441 asks at closing about running requests. MG-4449 (reserved) names the record of Pause as its second half; this feature does that half.
 - **Public page**: `docs/guides/ai-composer.md` (session controls, "A checkpoint is saved every 10 seconds", the table row "Save & close"). It changes by one sentence.
