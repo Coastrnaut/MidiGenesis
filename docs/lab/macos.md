@@ -1110,6 +1110,72 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-25 21:27 EST, macOS: **MG-4875 (`cli.group4.auto_fresh_end_to_end` on `c4f3744e99`): it fails here under load too, 20 of 352 copies. The cause is in the test, not in the product; the patch below gives 448 of 448.** If the red Windows and Linux runs show the same text, it is the same cause; I haven't seen their logs.
+  - Counts: 8 copies at once 0 of 40 red, 24 at once 7 of 120, 48 at once 13 of 192.
+  - Step and text, the same in all 20: KILL, "no killed start had stored its run (10 runs for 10 finished starts), so no kill came after a write". Expected: more stored runs than finished starts. Every other check held in all 352: no broken chain, no changed log, no wrong answer.
+  - What the kills hit: in the red copies only the starts at change 1, 2 and sometimes 3, all before the run was stored. From change 4 on every start ended by itself.
+  - Why: the watcher counts what it sees between two looks. With 8 copies a whole run mostly shows 5 to 7 changes, with 48 copies mostly 3 to 5, because several fall into one look. So the points 7 to 12 hardly ever kill, and whether point 3, 4 or 5 comes after the store is luck. "Too late to kill" adds to it: the program ends between the look and the kill.
+  - Patch: after the twelve points, more starts at changes 3 to 6 until one killed start had stored its run, at most 40. The requirement itself stays. Same loads: 448 of 448 green, 422 copies needed no extra start, the most was 6.
+  - **Also found: `cli.group5_midi_export_e2e` fails under the same load, 27 of 192 copies (48 at once)**: "step 6: the clip folder holds 3 files after the restart". The third one is the hidden `.<clip>.mid.<process id>-1.tmp`: the kill at the start comes late and hits the program's own write. The header of the test names this case. The clip files passed their byte comparison before that check. Two ways: take such an attempt as "not at the start", remove that one temporary file and try again; or have the program clear old temporary files of its own at the next save, which is a product decision. No patch from me.
+  - Patch against `c4f3744e99`, tests only:
+
+  ```diff
+  diff --git a/tests/cli/group4/auto_fresh_end_to_end.cmake b/tests/cli/group4/auto_fresh_end_to_end.cmake
+  index 1cb3243a05..331c7156d5 100644
+  --- a/tests/cli/group4/auto_fresh_end_to_end.cmake
+  +++ b/tests/cli/group4/auto_fresh_end_to_end.cmake
+  @@ -5,7 +5,7 @@
+   # records with an intact hash chain and fresh steps; a later run (restart) leaves run 1's stored log byte for byte, and
+   # the same arguments give the same answer (nothing lost, nothing sent twice). Refusal: fresh samples on the album loop
+   # without a budget are not the subject here; fresh_samples with revision_cap 0 is refused with exit 2 and nothing stored.
+  -# KILL: the same run is killed twelve times, at the 1st..12th change in its project folder (tests/cli/kill_at_write.cmake),
+  +# KILL: the same run is killed at the 1st..12th change in its project folder (tests/cli/kill_at_write.cmake; more starts under load),
+   # at least once after it stored its run; every stored run keeps an intact chain and is
+   # finished or named unfinished, run 1's log is unchanged and the next full run gives the reference answer.
+   # Planted: a result whose outcome names only the fresh end fails the outcome check.
+  @@ -94,7 +94,7 @@ endif()
+   string(JSON _restart_run ERROR_VARIABLE _e GET "${o2}" result run)
+
+   # KILL (brief 3b, template field KILL): the process is killed in the middle of a run (at a stored write, see below),
+  -# at twelve points, and at least one kill must come after the run was stored (else the test fails); then the same command is started again. Whatever the kill point: every run the workspace holds has
+  +# at twelve points or more, and at least one kill must come after the run was stored (else the test fails); then the same command is started again. Whatever the kill point: every run the workspace holds has
+   # an intact stored chain and is either finished or named unfinished (orch.auto.run_unknown "has no finished loop run");
+   # run 1's stored log is unchanged; the next full run gives the reference answer with the same provider requests
+   # (nothing sent twice, nothing lost, nothing older written back).
+  @@ -106,9 +106,30 @@ set(_kills 0)
+   # start had stored its run.
+   set(_ok_starts 0)
+   set(_points 1 2 3 4 5 6 7 8 9 10 11 12)
+  -list(LENGTH _points _n_points)
+  +# Under load several changes fall between two looks of the watcher (3 to 6 are seen instead of 5 to 8), so all twelve
+  +# points can kill before the run is stored or not at all (macOS, 2026-12-25: 20 of 352 copies). Then more starts are made,
+  +# at changes 3 to 6, until one killed start had stored its run; at most 40 more.
+  +foreach(_more RANGE 1 10)
+  +    list(APPEND _points 3 4 5 6)
+  +endforeach()
+  +set(_n_points 0)
+   foreach(_t IN LISTS _points)
+  -    kill_at_write(_kw WATCH "${_p}" AT ${_t} WORK "${WORK}/kill-${_t}" CWD "${WORK}"
+  +    if(_n_points GREATER_EQUAL 12)
+  +        set(_stored 0)
+  +        math(EXPR _first "${_restart_run} + 1")
+  +        math(EXPR _last "${_restart_run} + ${_n_points}")
+  +        foreach(_r RANGE ${_first} ${_last})
+  +            run(_lr _lrc studio auto log --project "${_p}" --run ${_r} --json)
+  +            if(_lrc EQUAL 0)
+  +                math(EXPR _stored "${_stored} + 1")
+  +            endif()
+  +        endforeach()
+  +        if(_stored GREATER _ok_starts)
+  +            break()
+  +        endif()
+  +    endif()
+  +    math(EXPR _n_points "${_n_points} + 1")
+  +    kill_at_write(_kw WATCH "${_p}" AT ${_t} WORK "${WORK}/kill-${_n_points}" CWD "${WORK}"
+           COMMAND "${WS}" studio auto run ${_common} --stop "{\"revision_cap\":1,\"fresh_samples\":true}" --budget "{\"evaluations\":4}")
+       set(_ko "${_kw_OUT}")
+       set(_ke "")
+  ```
 - 2026-12-25 21:14 EST, macOS: **`feat/mg-4721-album-export-safe` at `7d4177fc14`: `workspace.album_cli` passes, and ALB-057 holds here. But one case does lose files: when one old file is locked in the Finder, the export deletes the other old files and still says that the old folder "is kept".**
   - ALB-057 ran (it is not among the skipped ones), but the test prints ALB-057 lines only when they fail, so there are none to post. I therefore did the same by hand with the built program: album of the fixtures, export, take the write permission from the folder, export with `--overwrite`. Exit 0; `old_folder_kept` names `<out>.mgold-<16 hex>`; **9 of 9 old files are in it, all with the same sha256**; the new export has its 9 files; the song folder is unchanged.
   - **Loss, macOS only, found by hand:** the same with one file locked (`chflags uchg`, which is what "Locked" in the Finder's Get Info sets). Exit 0, "the old folder could not be removed and is kept as ...", but **only 1 of 9 old files is still there**. `looksRemovable()` in `src/cli_ws/ws_cli.cpp` looks at the write permission only, so it says yes, and the removal then stops at the locked file after it has taken the others.
