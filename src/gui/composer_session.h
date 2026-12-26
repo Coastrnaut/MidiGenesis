@@ -294,9 +294,10 @@ private:
     void followShownSong();
     void followRecord();
     void tellOffer();
-    void noteOffer() { offeredRun_ = resumeInfo().available ? resumeInfo().runId : QString(); }  // the status says it already
+    ResumeInfo noteOffer();  // what is offered on the song shown now
     QString songOpenAgain(const QString& run, int waiting) const;
-    QString offeredRun_;
+    QString offeredRun_, offerBranch_;
+    int offerSong_ = 0;
     std::shared_ptr<std::atomic<bool>> notRecorded_ = std::make_shared<std::atomic<bool>>(false);  // an answer of the run wasn't stored
     bool mayBeItsSong() const;  // away, but nobody can tell whether it is another song
     int runSong_ = 0;       // StudioDocument::shownSong() of the run

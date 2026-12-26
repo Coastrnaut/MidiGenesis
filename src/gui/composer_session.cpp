@@ -268,7 +268,7 @@ ComposerSessionService::ComposerSessionService(StudioDocument* doc, QObject* par
         if (const auto why = sendGate_ ? sendGate_->refusal() : std::nullopt; why && why->code == kLeftSongCode) leftSong_ = true;
         if (leftSong_) tellLeftSong();
         followRecord();
-        noteOffer();
+        (void)noteOffer();
         emit updated();
     });
     setStatus(tr("Offline by default. Start a session from a brief or from the current MGL plan."));
@@ -318,8 +318,9 @@ void ComposerSessionService::followRecord() {
 
 // Another song or branch is shown and no run goes on there. The text names the run that Resume interrupted run would start.
 void ComposerSessionService::tellOffer() {
-    const ResumeInfo i = resumeInfo();
-    const QString before = std::exchange(offeredRun_, i.available ? i.runId : QString());
+    if (offerSong_ == doc_->shownSong() && offerBranch_ == doc_->activeBranchId()) return;  // an edit: nothing is read or stored for it
+    const QString before = offeredRun_;
+    const ResumeInfo i = noteOffer();
     if (offeredRun_ == before) return;
     if (runGoing() && offeredRun_ == q(runId_)) {
         finishRefresh();  // its plan waits for the person
@@ -332,6 +333,14 @@ void ComposerSessionService::tellOffer() {
         setStatus(songOpenAgain(offeredRun_, waiting));
     }
     emit updated();
+}
+
+ComposerSessionService::ResumeInfo ComposerSessionService::noteOffer() {
+    offerSong_ = doc_->shownSong();
+    offerBranch_ = doc_->activeBranchId();
+    ResumeInfo i = resumeInfo();
+    offeredRun_ = i.available ? i.runId : QString();
+    return i;
 }
 
 QString ComposerSessionService::songOpenAgain(const QString& run, int waiting) const {
@@ -347,7 +356,7 @@ void ComposerSessionService::tellLeftSong() {
         int waiting = 0;
         for (const auto& r : proposalRows()) waiting += r.approvable ? 1 : 0;
         setStatus(songOpenAgain(q(runId_), waiting));
-        noteOffer();
+        (void)noteOffer();
         return;
     }
     QString kept;
@@ -1740,7 +1749,7 @@ bool ComposerSessionService::persistsHere() const {
 bool ComposerSessionService::restoreFromWorkspace() {
     if (coordinator_ || isRunning()) return false;
     loadResumeRecord();  // MG-611 follow-up: read only; nothing is sent until the person resumes
-    noteOffer();
+    (void)noteOffer();
     const auto text = doc_->draft(QString::fromUtf8(ws::kSessionDraftKey));
     if (!text) {
         if (resumeInfo().available) {
