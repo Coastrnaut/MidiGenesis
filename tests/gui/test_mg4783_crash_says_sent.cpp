@@ -40,7 +40,7 @@ const char* kPlan =
     "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
     "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\n";
 const QString kResumeKey = QStringLiteral("composer.resume");
-const QString kKept = QStringLiteral(" Choose Resume interrupted run to continue it; answered requests are not sent again.");
+const QString kKept = QStringLiteral(" Choose Resume interrupted run to continue it; answered requests are not sent again without asking you.");
 const QString kMayPayAgain = QStringLiteral(" Choose Resume interrupted run to continue it. Answers that the song does not hold may be asked and paid for again.");
 const QString kNothing = QStringLiteral("nothing was sent");
 const QString kRecordDamaged =
@@ -157,6 +157,8 @@ private slots:
     void resumeWithoutConnection();
     void freeRunOfTheSessionTab();
     void briefBeforeTheFirstRequest();
+    void damagedRecordKept();
+    void freeResumeNotStored();
     void earlierVersion_data();
     void earlierVersion();
     void childRunsThenWaits();
@@ -637,6 +639,60 @@ void TestMg4783CrashSaysSent::briefBeforeTheFirstRequest() {
     KILL_AND_REOPEN((Kill{0, true}), said);
     QCOMPARE(said, QStringLiteral("AI run RUN was interrupted before its first save; nothing was sent. It can't be resumed: a run that was started from a "
                                   "brief has no Resume."));
+}
+
+// A new run that can't be stored does not replace a run record that can't be read: that one may name charged requests.
+void TestMg4783CrashSaysSent::damagedRecordKept() {
+    QTemporaryDir d;
+    const QString song = d.filePath("song.mgworkspace");
+    runAndKill(song, Kill{1});
+    if (QTest::currentTestFailed()) return;
+    {
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(song).ok());
+        QVERIFY(doc.saveDraftOn(doc.activeBranchId(), kResumeKey, QStringLiteral("not a record")).ok());
+        ComposerSessionService svc(&doc);
+        svc.setReplacePrompter([](int) { return true; });
+        svc.restoreFromWorkspace();
+        QVERIFY(sql(song, kNoSave));
+        auto model = std::make_shared<PaidMock>(-1);
+        auto p = paidRun();
+        p.roles = orch::aiSongSessionRoles();
+        const bool started = svc.startFromPlanText(QString::fromUtf8(kPlan), p, model);
+        QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+        QVERIFY(!started);
+        QCOMPARE(model->requests.load(), 0);
+        QCOMPARE(doc.draft(kResumeKey).value_or(QString()), QStringLiteral("not a record"));
+        QVERIFY(sql(song, QStringLiteral("DROP TRIGGER mg4783")));
+    }  // the studio closes and saves what is open
+    QString said;
+    reopen(song, &said);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(said, kRecordDamaged);
+}
+
+// The stored record still names the paid run: a free model does not go on with it when that can't be changed.
+void TestMg4783CrashSaysSent::freeResumeNotStored() {
+    QTemporaryDir d;
+    const QString song = d.filePath("song.mgworkspace");
+    Kill at{0};
+    at.tools = true;
+    runAndKill(song, at);
+    if (QTest::currentTestFailed()) return;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(song).ok());
+    ComposerSessionService svc(&doc);
+    svc.setReplacePrompter([](int) { return true; });
+    svc.restoreFromWorkspace();
+    QVERIFY(sql(song, kNoSave));
+    auto model = std::make_shared<PaidMock>(-1, false);
+    const bool resumed = svc.resumeRun(model);
+    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+    QVERIFY(!resumed);
+    QCOMPARE(model->requests.load(), 0);
+    QVERIFY2(svc.statusText().startsWith(QStringLiteral("Not started: the song could not store that this run starts")), qPrintable(svc.statusText()));
+    QVERIFY(svc.resumeInfo().available);
+    QVERIFY(sql(song, QStringLiteral("DROP TRIGGER mg4783")));
 }
 
 MG_QTEST_MAIN(test_mg4783_crash_says_sent, TestMg4783CrashSaysSent)

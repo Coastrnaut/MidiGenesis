@@ -128,11 +128,7 @@ struct Fixture {
         return true;
     }
 
-    // A fresh policy (new process after a reopen) whose runner records on the task under run `run`.
-    std::shared_ptr<RoleToolPolicy> policy(const std::string& run, std::optional<int> recordLimit = std::nullopt, int turns = kDefaultRoleToolTurns) {
-        auto p = std::make_shared<RoleToolPolicy>();
-        p->maxTurnsPerRole = turns;
-        p->cancelled = std::make_shared<std::atomic<bool>>(false);
+    DurableRoleLoopConfig records(const std::string& run) {
         DurableRoleLoopConfig c;
         c.openStore = [this] { return Result<std::shared_ptr<ws::WorkspaceStore>>(std::shared_ptr<ws::WorkspaceStore>(&store, [](ws::WorkspaceStore*) {})); };
         const ws::TaskId id = task;
@@ -140,9 +136,21 @@ struct Fixture {
             return role == kRole ? std::optional<ws::TaskId>(id) : std::nullopt;
         };
         c.runId = run;
-        c.recordLimit = recordLimit;
         c.observe = [this](std::string_view, const std::string&, const ws::DurableLoopRun& r) { runs.push_back(r); };
-        p->runner = durableRoleLoopRunner(c);
+        return c;
+    }
+
+    // A fresh policy (new process after a reopen) whose runner records on the task under run `run`.
+    std::shared_ptr<RoleToolPolicy> policy(const std::string& run, std::optional<int> recordLimit = std::nullopt, int turns = kDefaultRoleToolTurns) {
+        auto c = records(run);
+        c.recordLimit = recordLimit;
+        return policy(std::move(c), turns);
+    }
+    std::shared_ptr<RoleToolPolicy> policy(DurableRoleLoopConfig c, int turns = kDefaultRoleToolTurns) {
+        auto p = std::make_shared<RoleToolPolicy>();
+        p->maxTurnsPerRole = turns;
+        p->cancelled = std::make_shared<std::atomic<bool>>(false);
+        p->runner = durableRoleLoopRunner(std::move(c));
         p->loopLabel = "durably (check)";
         return p;
     }
@@ -178,6 +186,27 @@ RunOutcome runSession(ai::ModelProvider& provider, std::shared_ptr<RoleToolPolic
     o.replayed = coord.usage().replayedTurns;
     o.toolProposals = coord.usage().toolProposals;
     return o;
+}
+// MG-4765: a run that goes on after an interruption, as the studio's Resume starts it.
+SessionConfig resumed(ai::ModelProvider& provider, std::shared_ptr<RoleToolPolicy> policy) {
+    SessionConfig cfg;
+    cfg.roles = {kRole};
+    cfg.provider = &provider;
+    cfg.tools = std::move(policy);
+    cfg.budget.providerCallsPerSession = 8;
+    cfg.resumed = true;
+    return cfg;
+}
+ai::StructuredResponse failed(ai::FailureKind kind, const char* code, int http) {
+    ai::StructuredResponse r;
+    r.failure = ai::makeFailure(kind, code, "no answer (test)", http);
+    return r;
+}
+std::size_t eventCount(Fixture& f) { return std::move(f.store.read()).take()->eventsFor(f.task.str()).value().size(); }
+const ProposalAuthor* toolAuthor(const Coordinator& c) {
+    for (const auto& p : c.proposals())
+        if (p.summary.find("theorist bass colour") != std::string::npos) return &p.author;
+    return nullptr;
 }
 }  // namespace
 
@@ -348,6 +377,141 @@ MG_TEST_MAIN(role_loop_resume_check) {
         check(tx->appendEvent(e).ok() && tx->commit().ok(), "damage (unreadable)");
         const auto n = runSends(f.store, "cr");
         check(!n.ok() && n.error().code == "ws.toolloop.integrity", "unreadable records are an error, never a zero");
+    }
+
+    // ---- MG-4765 (ruling 366): the look before a resumed run, and the question before a stored answer is asked again ----
+    {
+        Fixture f;
+        check(f.setup(), "fixture (ask again)");
+        auto p1 = f.policy("ck");
+        InterruptingProvider first(p1->cancelled, 2, turns(1, 4));
+        runSession(first, p1);
+        const std::size_t before = eventCount(f);
+        ai::ScriptedModelProvider model("qwen-mock", ai::localCompatibleCapabilities(false), turns(1, 4));
+        const auto look = [&](const std::string& run, const std::string& modelId) {
+            auto cfg = resumed(model, f.policy(run));
+            cfg.model = modelId;
+            return rolesAskedAgain(project(), cfg, f.records(run));
+        };
+        auto same = look("ck", "");
+        check(same.ok() && same.value().empty(), "the same request: no role is asked again");
+        auto other = look("ck", "another-model");
+        check(other.ok() && other.value() == std::vector<std::string>{kRole}, "another request: the answered role is named");
+        auto none = look("cn", "another-model");
+        check(none.ok() && none.value().empty(), "a run without answers has nothing to ask again");
+        check(model.calls() == 0 && eventCount(f) == before, "the look sends and records nothing");
+
+        std::vector<std::string> asked;
+        bool yes = false;
+        const auto go = [&](ai::ModelProvider& p) {
+            auto c = f.records("ck");
+            c.resumed = true;
+            c.mayAskAgain = [&](std::string_view role) {
+                asked.emplace_back(role);
+                return yes;
+            };
+            auto cfg = resumed(p, f.policy(std::move(c)));
+            cfg.model = "another-model";
+            cfg.mustStop = [&] { return !yes; };
+            auto st = CompositionState::create(project());
+            Coordinator coord(*st.state, cfg);
+            coord.run();
+            return coord.status();
+        };
+        check(go(model) == SessionStatus::Cancelled && model.calls() == 0, "No: nothing is sent and the run ends");
+        check(asked == std::vector<std::string>{kRole} && eventCount(f) == before, "asked once, nothing recorded");
+        yes = true;
+        go(model);
+        check(model.calls() == 4 && asked.size() == 2, "Yes: the role is asked again");
+        go(model);
+        check(model.calls() == 4 && asked.size() == 2, "its new answer is used without a question");
+    }
+
+    // ---- MG-4765: "Abandon" holds for the changed request too ----
+    {
+        Fixture f;
+        check(f.setup(), "fixture (abandoned)");
+        ai::ScriptedModelProvider first("qwen-mock", ai::localCompatibleCapabilities(false), turns(1, 4));
+        runSession(first, f.policy("cx", 6, 5));
+        check(ws::resolveUnknownTurn(f.store, f.task, roleLoopId("cx", kRole, 1), ws::Resolution::Abandon, ws::Actor::user(), false).ok(), "the person abandons");
+        ai::ScriptedModelProvider second("qwen-mock", ai::localCompatibleCapabilities(false), turns(1, 4));
+        auto cfg = resumed(second, f.policy(f.records("cx"), 5));
+        cfg.model = "another-model";
+        auto st = CompositionState::create(project());
+        Coordinator coord(*st.state, cfg);
+        coord.run();
+        check(second.calls() == 0, "an abandoned loop is not begun again under another request");
+    }
+
+    // ---- MG-4765 (ruling 348): the model gives no answer; an offline role never takes its place ----
+    for (const bool refusedByIt : {true, false}) {
+        Fixture f;
+        check(f.setup(), "fixture (no answer)");
+        auto p1 = f.policy("cg");
+        InterruptingProvider first(p1->cancelled, 2, turns(1, 4));
+        runSession(first, p1);
+        const auto open = [&] {
+            auto c = f.records("cg");
+            c.resumed = true;
+            return f.policy(std::move(c));
+        };
+        ai::ScriptedModelProvider gone("qwen-mock", ai::localCompatibleCapabilities(false),
+                                       {refusedByIt ? failed(ai::FailureKind::NotFound, "http.404", 404) : failed(ai::FailureKind::Timeout, "net.uncertain_delivery", 0)});
+        auto st = CompositionState::create(project());
+        Coordinator coord(*st.state, resumed(gone, open()));
+        coord.run();
+        check(gone.calls() == 1 && coord.status() == SessionStatus::Cancelled && coord.noAnswer().has_value(), "the run stops at the request without an answer");
+        for (const auto& p : coord.proposals()) check(p.author.kind == ProposalAuthorKind::Provider, "nothing was made offline in its place");
+        const auto l = f.loop("cg");
+        if (!refusedByIt) {
+            check(l.status == ws::LoopStatus::DecisionNeeded && l.unknownTurn == 3, "nobody knows whether it was charged: the person decides");
+            continue;
+        }
+        check(l.status == ws::LoopStatus::InProgress, "the provider refused it: the loop stays open");
+        ai::ScriptedModelProvider back("qwen-mock", ai::localCompatibleCapabilities(false), turns(3, 4));
+        auto again = CompositionState::create(project());
+        Coordinator next(*again.state, resumed(back, open()));
+        next.run();
+        check(back.calls() == 2 && f.loop("cg").status == ws::LoopStatus::FinishedOk, "once the model is back the loop goes on at turn 3");
+    }
+
+    // ---- MG-4765: a change keeps the name of the model that made it ----
+    for (const bool named : {true, false}) {
+        Fixture f;
+        check(f.setup(), "fixture (author)");
+        auto c1 = f.records("ch");
+        if (named) c1.asked = ai::AnsweredBy{"model-a", "claude"};
+        auto p1 = f.policy(std::move(c1));
+        InterruptingProvider first(p1->cancelled, 2, turns(1, 4));  // turn 2 proposes the change
+        runSession(first, p1);
+        auto c2 = f.records("ch");
+        c2.resumed = true;
+        c2.asked = ai::AnsweredBy{"model-b", "local-compatible"};
+        if (!named) c2.unnamedAnswersBy = ai::AnsweredBy{"model-a", "claude"};
+        ai::ScriptedModelProvider second("qwen-mock", ai::localCompatibleCapabilities(false), turns(3, 4));
+        auto st = CompositionState::create(project());
+        Coordinator coord(*st.state, resumed(second, f.policy(std::move(c2))));
+        coord.run();
+        const ProposalAuthor* a = toolAuthor(coord);
+        check(a && a->model == "model-a" && a->providerProfile == "claude", "the change of an earlier answer keeps its author");
+    }
+    {
+        Fixture f;
+        check(f.setup(), "fixture (author now)");
+        auto c1 = f.records("cj");
+        c1.asked = ai::AnsweredBy{"model-a", "claude"};
+        auto p1 = f.policy(std::move(c1));
+        InterruptingProvider first(p1->cancelled, 1, turns(1, 4));
+        runSession(first, p1);
+        auto c2 = f.records("cj");
+        c2.resumed = true;
+        c2.asked = ai::AnsweredBy{"model-b", "local-compatible"};
+        ai::ScriptedModelProvider second("qwen-mock", ai::localCompatibleCapabilities(false), turns(2, 4));
+        auto st = CompositionState::create(project());
+        Coordinator coord(*st.state, resumed(second, f.policy(std::move(c2))));
+        coord.run();
+        const ProposalAuthor* a = toolAuthor(coord);
+        check(a && a->model != "model-a" && a->providerProfile.empty(), "a change of this part is not given to the earlier model");
     }
 
     if (failures) return 1;

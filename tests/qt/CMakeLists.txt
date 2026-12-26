@@ -2287,7 +2287,8 @@ if(MIDIGENESIS_BUILD_QT)
                   "ac13_start_not_stored;startNotStored" "ac14_going_on_not_stored;goingOnNotStored"
                   "ac15_claude_answers_are_charged;claudeAnswersAreCharged" "ac16_run_record_unreadable;runRecordUnreadable"
                   "ac17_resume_without_connection;resumeWithoutConnection" "ac18_free_run_of_the_session_tab;freeRunOfTheSessionTab"
-                  "ac19_brief_before_the_first_request;briefBeforeTheFirstRequest")
+                  "ac19_brief_before_the_first_request;briefBeforeTheFirstRequest"
+                  "ac20_damaged_record_kept;damagedRecordKept" "ac21_free_resume_not_stored;freeResumeNotStored")
         list(GET _said 0 _said_name)
         list(GET _said 1 _said_slot)
         add_test(NAME backlog.mg_4783.${_said_name} COMMAND mg_studio_tests test_mg4783_crash_says_sent ${_said_slot})
@@ -2299,7 +2300,10 @@ if(MIDIGENESIS_BUILD_QT)
     foreach(_rm "another_model_is_asked;anotherModelIsAsked" "same_name_other_kind;sameNameOtherKind" "window_that_cannot_ask;windowThatCannotAsk"
                 "same_model_is_not_asked;sameModelIsNotAsked" "flow_names_its_model;flowNamesItsModel" "local_model_has_its_name;localModelHasItsName"
                 "no_ai_is_not_resumed;noAiIsNotResumed" "consent_refused;consentRefused" "older_record_is_asked;olderRecordIsAsked"
-                "model_without_a_name_is_asked;modelWithoutANameIsAsked" "model_changed_while_asked;modelChangedWhileAsked")
+                "model_without_a_name_is_asked;modelWithoutANameIsAsked" "model_changed_while_asked;modelChangedWhileAsked"
+                "tools_switched_off_asks;toolsSwitchedOffAsks" "other_abilities_ask;otherAbilitiesAsk"
+                "tools_off_keeps_answers_and_plan;toolsOffKeepsAnswersAndPlan" "model_gone_keeps_the_run;modelGoneKeepsTheRun"
+                "decision_stored_after_consent;decisionStoredAfterConsent" "no_price_is_not_resumed;noPriceIsNotResumed")
         list(GET _rm 0 _rm_name)
         list(GET _rm 1 _rm_slot)
         add_test(NAME backlog.mg_4765.${_rm_name} COMMAND mg_studio_tests test_mg4765_resume_model ${_rm_slot})

@@ -9,6 +9,7 @@
 #include <QPushButton>
 #include <QTimer>
 #include <QtTest>
+#include <algorithm>
 #include <atomic>
 #include <set>
 
@@ -37,14 +38,13 @@ const QString kPlan = QStringLiteral(
 // keeps what was asked.
 struct Presser {
     QStringList asked, defaults;
-    QMessageBox* last = nullptr;
     QTimer timer;
     explicit Presser(const QString& press) {
         timer.setInterval(20);
         QObject::connect(&timer, &QTimer::timeout, [this, press] {
             auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
-            if (!box || box == last) return;
-            last = box;
+            if (!box || box->property("answered").toBool()) return;  // not by address: the next box may lie at the same one
+            box->setProperty("answered", true);
             asked << box->text();
             defaults << (box->defaultButton() ? box->defaultButton()->text().remove(QLatin1Char('&')) : QString());
             for (QAbstractButton* b : box->buttons())
@@ -105,12 +105,33 @@ void interrupted(StudioWindow& s, int requests) {
 struct Song {
     StudioWindow s;
     std::optional<ws::TaskId> task;
+    bool tools = true;  // false: the models can't use tools
+    struct Model : MockRequests::Adapter {
+        Model(MockRequests& r, const qt::AdapterSpec& spec, bool charges, bool tools) : Adapter(r, spec), charges(charges), tools(tools) {}
+        bool isMock() const override { return !charges; }
+        ai::ProviderCapabilities capabilities() const override {
+            auto c = Adapter::capabilities();
+            c.toolUse = c.toolUse && tools;
+            return c;
+        }
+        ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+            auto r = Adapter::send(req);
+            r.isMock = !charges;
+            return r;
+        }
+        bool charges, tools;
+    };
 
-    void open(Way way) {
+    // `charges`: the MOCK counts as a real model at Claude's own address, so its requests cost money. No request can leave (NoWayOut).
+    void open(Way way, bool charges = false) {
         Start how;
         how.way = way;
+        how.paidAddress = charges;
         s.open(how);
         if (QTest::currentTestFailed()) return;
+        s.w->providerFactory().setAdapterBuilder([this, charges](const qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
+            return std::make_unique<Model>(s.requests, spec, charges, tools);
+        });
         askForTools(s);
         ws::WorkspaceService* song = s.w->document()->workspaceService();
         auto head = song->snapshot("main");
@@ -143,17 +164,18 @@ struct Song {
         QVERIFY2(service(s)->startFromPlanText(kPlan, p), qPrintable(service(s)->statusText()));
         interrupted(s, 2);
     }
+    std::set<std::string> loops() {
+        std::set<std::string> out;
+        auto rd = std::move(s.w->document()->workspaceService()->store().read()).take();
+        for (const auto& e : rd->eventsFor(task->str()).value())
+            if (e.kind == "toolloop.started") out.insert(Json::parse(e.payload).value()["loop"].asString());
+        return out;
+    }
     // Every request that was sent is one turn of a loop; a loop that began again would have a later generation.
     void nothingAskedTwice() {
         auto& store = s.w->document()->workspaceService()->store();
-        std::set<std::string> loops;
-        {
-            auto rd = std::move(store.read()).take();
-            for (const auto& e : rd->eventsFor(task->str()).value())
-                if (e.kind == "toolloop.started") loops.insert(Json::parse(e.payload).value()["loop"].asString());
-        }
         int answered = 0;
-        for (const auto& l : loops) {
+        for (const auto& l : loops()) {
             QVERIFY2(l.find("-g") == std::string::npos, l.c_str());
             answered += ws::loopStatus(store, *task, l).value().turnsAnswered;
         }
@@ -208,6 +230,12 @@ private slots:
     void olderRecordIsAsked();
     void modelWithoutANameIsAsked();
     void modelChangedWhileAsked();
+    void toolsSwitchedOffAsks();
+    void otherAbilitiesAsk();
+    void toolsOffKeepsAnswersAndPlan();
+    void modelGoneKeepsTheRun();
+    void decisionStoredAfterConsent();
+    void noPriceIsNotResumed();
 };
 
 void TestMg4765ResumeModel::anotherModelIsAsked() {
@@ -227,15 +255,15 @@ void TestMg4765ResumeModel::anotherModelIsAsked() {
         pressResume(s);
         QCOMPARE(answer.asked.size(), 1);
         const QString asked = answer.asked.front();
-        QVERIFY2(asked.startsWith("This run started with claude-test-model (Claude API). Now claude-other-model (Claude API) is chosen."), qPrintable(asked));
-        QVERIFY2(asked.contains("the rest of the run is asked of claude-other-model (Claude API)") && asked.endsWith("Pressing Resume has sent nothing yet."), qPrintable(asked));
+        QVERIFY2(asked.startsWith("This run last went on with claude-test-model (Claude API). Now claude-other-model (Claude API) is chosen."), qPrintable(asked));
+        QVERIFY2(asked.contains("the rest of the run is asked of claude-other-model (Claude API)") && asked.endsWith("This Resume has sent nothing yet."), qPrintable(asked));
         QCOMPARE(answer.defaults.front(), QStringLiteral("Cancel"));
         notResumed(s, before, 2);
         if (QTest::currentTestFailed()) return;
         QCOMPARE(toJson(s.w->document()->comp()).dump(), notes);
-        QVERIFY2(service(s)->statusText().contains("Not resumed: this run started with claude-test-model (Claude API), and claude-other-model "
+        QVERIFY2(service(s)->statusText().contains("Not resumed: this run last went on with claude-test-model (Claude API), and claude-other-model "
                                                    "(Claude API) is chosen now. To go on with claude-test-model (Claude API), choose it in the "
-                                                   "Models panel and resume again. Resuming sent nothing."),
+                                                   "Models panel and resume again. Nothing was sent by this Resume."),
                  qPrintable(service(s)->statusText()));
     }
     {  // Yes: it goes on with the other model, and is interrupted again
@@ -284,7 +312,7 @@ void TestMg4765ResumeModel::sameNameOtherKind() {
     Presser answer(QStringLiteral("Cancel"));
     pressResume(s);
     QCOMPARE(answer.asked.size(), 1);
-    QVERIFY2(answer.asked.front().startsWith("This run started with claude-test-model (Claude API). Now claude-test-model (local AI) is chosen."),
+    QVERIFY2(answer.asked.front().startsWith("This run last went on with claude-test-model (Claude API). Now claude-test-model (local AI) is chosen."),
              qPrintable(answer.asked.front()));
     notResumed(s, before, 2);
 }
@@ -374,7 +402,7 @@ void TestMg4765ResumeModel::localModelHasItsName() {
     Presser answer(QStringLiteral("Cancel"));
     pressResume(s);
     QCOMPARE(answer.asked.size(), 1);
-    QVERIFY2(answer.asked.front().startsWith("This run started with claude-test-model (local AI). Now another-local-model (local AI) is chosen."),
+    QVERIFY2(answer.asked.front().startsWith("This run last went on with claude-test-model (local AI). Now another-local-model (local AI) is chosen."),
              qPrintable(answer.asked.front()));
     notResumed(s, before, 2);
 }
@@ -416,7 +444,7 @@ void TestMg4765ResumeModel::modelWithoutANameIsAsked() {
     Presser answer(QStringLiteral("Cancel"));
     pressResume(s);
     QCOMPARE(answer.asked.size(), 1);
-    QVERIFY2(answer.asked.front().startsWith("This run started with a model without a name (local AI). Now a model without a name (local AI) is chosen."),
+    QVERIFY2(answer.asked.front().startsWith("This run last went on with a model without a name (local AI). Now a model without a name (local AI) is chosen."),
              qPrintable(answer.asked.front()));
     notResumed(s, before, 2);
 }
@@ -503,6 +531,200 @@ void TestMg4765ResumeModel::olderRecordIsAsked() {
     if (QTest::currentTestFailed()) return;
     QCOMPARE(runModel(s), std::string("claude-test-model/claude"));
     QCOMPARE(earlier(s), std::string("/;"));  // a model worked on it that nobody noted
+}
+
+// Ruling 366: the same model, but the role's tools are switched off since: its request is another one, so its answer would be
+// asked and paid for again. The person decides that before anything is sent.
+void TestMg4765ResumeModel::toolsSwitchedOffAsks() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    song.run();
+    if (QTest::currentTestFailed()) return;
+    const QString before = record(s);
+    const auto loops = song.loops();
+    service(s)->setRoleToolsDisabled([] {
+        const auto all = orch::aiSongSessionRoles();
+        return std::set<std::string>(all.begin(), all.end());
+    });
+    for (const QString& no : {QStringLiteral("Cancel"), QString(), QStringLiteral("(Escape)")}) {
+        Presser answer(no);
+        pressResume(s);
+        QCOMPARE(answer.asked.size(), 1);
+        const QString asked = answer.asked.front();
+        QVERIFY2(asked.startsWith("1 role(s) that already answered would be asked again: ") && asked.contains(". That can cost money again."), qPrintable(asked));
+        QCOMPARE(answer.defaults.front(), QStringLiteral("Cancel"));
+        notResumed(s, before, 2);
+        if (QTest::currentTestFailed()) return;
+        QVERIFY(song.loops() == loops);  // the look recorded nothing
+        QVERIFY2(service(s)->statusText().startsWith("Not resumed: ") && service(s)->statusText().endsWith("The run is kept. Nothing was sent by this Resume."),
+                 qPrintable(service(s)->statusText()));
+    }
+    service(s)->setAskAgainPrompter({});  // a window that cannot ask
+    QVERIFY(!service(s)->resumeRun());
+    notResumed(s, before, 2);
+    if (QTest::currentTestFailed()) return;
+    int asked = 0;
+    service(s)->setAskAgainPrompter([&asked](const QStringList& roles, bool mayCharge) { return ++asked == 1 && roles.size() == 1 && mayCharge; });
+    interruptAt(s, 1);
+    pressResume(s);
+    interrupted(s, 3);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(asked, 1);  // not a second time while the run goes on
+    const auto now = song.loops();
+    QVERIFY(std::any_of(now.begin(), now.end(), [](const std::string& l) { return l.ends_with("-g2"); }));
+}
+
+// A model that can't use tools is followed by one that can: after the question about the model comes the one about paying again.
+void TestMg4765ResumeModel::otherAbilitiesAsk() {
+    Song song;
+    auto& s = song.s;
+    song.tools = false;
+    song.open(Way::Claude);
+    if (QTest::currentTestFailed()) return;
+    song.run();
+    if (QTest::currentTestFailed()) return;
+    const QString before = record(s);
+    song.tools = true;
+    choose(s, qt::ProviderChoice::Claude, kOther);
+    Presser answer(kGoOn);  // the second question has no such button: Escape
+    pressResume(s);
+    QCOMPARE(answer.asked.size(), 2);
+    QVERIFY2(answer.asked.back().contains("would be asked again: ") && answer.asked.back().contains("The model that is chosen now does not charge."),
+             qPrintable(answer.asked.back()));
+    notResumed(s, before, 2);
+}
+
+// Without tools, and then with a model on this computer: the stored answers are used, and the run can be resumed once more.
+void TestMg4765ResumeModel::toolsOffKeepsAnswersAndPlan() {
+    Song song;
+    auto& s = song.s;
+    song.tools = false;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    ComposerSessionService::StartParams p;
+    p.useProvider = true;
+    p.useTools = false;
+    p.providerCalls = 32;
+    p.roles = orch::aiSongSessionRoles();
+    interruptAt(s, 2);
+    QVERIFY2(service(s)->startFromPlanText(kPlan, p), qPrintable(service(s)->statusText()));
+    interrupted(s, 2);
+    if (QTest::currentTestFailed()) return;
+    const std::string plan = fields(s)["plan"].asString();
+    QVERIFY(!plan.empty());
+    s.w->providerFactory().setAdapterBuilder([&s](const qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
+        return std::make_unique<Song::Model>(s.requests, spec, false, false);
+    });
+    choose(s, qt::ProviderChoice::LocalCompatible, QStringLiteral("a-local-model"));
+    Presser answer(kGoOn);
+    interruptAt(s, 1);
+    pressResume(s);
+    interrupted(s, 3);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(answer.asked.size(), 1);  // the model only
+    QCOMPARE(fields(s)["plan"].asString(), plan);
+    song.nothingAskedTwice();
+}
+
+// Ruling 348: the provider doesn't offer the model any more. The run stops there; nothing is made offline in its place.
+void TestMg4765ResumeModel::modelGoneKeepsTheRun() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    song.run();
+    if (QTest::currentTestFailed()) return;
+    const auto shape = s.requests.shape;
+    s.requests.shape = [](const ai::StructuredRequest&, ai::StructuredResponse& r) {
+        r.ok = false;
+        r.text.clear();
+        r.stopReason = ai::StopReason::None;
+        r.failure = ai::makeFailure(ai::FailureKind::NotFound, "anthropic.not_found_error", "no such model (test)", 404);
+    };
+    pressResume(s);
+    interrupted(s, 3);  // one request, and the run can be resumed
+    if (QTest::currentTestFailed()) return;
+    const QString said = service(s)->statusText();
+    QVERIFY2(said.startsWith("Stopped: claude-test-model (Claude API) can't be used now. The run is kept. no such model (test)"), qPrintable(said));
+    QVERIFY2(!said.contains("may have been charged"), qPrintable(said));
+    QVERIFY2(!said.contains("offline", Qt::CaseInsensitive), qPrintable(said));
+    QCOMPARE(service(s)->coordinator()->status(), orch::SessionStatus::Cancelled);
+    for (const auto& p : service(s)->coordinator()->proposals()) QVERIFY(p.author.kind != orch::ProposalAuthorKind::OfflineEngine);
+    QVERIFY(service(s)->resumeInfo().decisions.empty());  // the provider refused it: nothing to decide
+    s.requests.shape = shape;
+    interruptAt(s, 1);
+    pressResume(s);
+    interrupted(s, 4);
+    if (QTest::currentTestFailed()) return;
+    for (const auto& l : song.loops()) QVERIFY2(l.find("-g") == std::string::npos, l.c_str());
+}
+
+// An answer that never came is the person's decision. It is stored when the run goes on, not when the connection is refused.
+void TestMg4765ResumeModel::decisionStoredAfterConsent() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    song.run();
+    if (QTest::currentTestFailed()) return;
+    const auto shape = s.requests.shape;
+    s.requests.shape = [](const ai::StructuredRequest&, ai::StructuredResponse& r) {
+        r.ok = false;
+        r.text.clear();
+        r.stopReason = ai::StopReason::None;
+        r.failure = ai::makeFailure(ai::FailureKind::Timeout, "net.uncertain_delivery", "no answer came (test)");
+        r.failure.held = true;
+    };
+    pressResume(s);
+    interrupted(s, 3);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(service(s)->statusText().contains("The last request may have been charged; Resume asks you about it first."), qPrintable(service(s)->statusText()));
+    QCOMPARE(int(service(s)->resumeInfo().decisions.size()), 1);
+    s.requests.shape = shape;
+    int decided = 0;
+    service(s)->setLoopDecisionPrompter([&decided](const ComposerSessionService::LoopDecision&) {
+        ++decided;
+        return ComposerSessionService::LoopChoice::Retry;
+    });
+    const QString before = record(s);
+    s.w->consentStore().revokeAll();
+    s.w->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::None; });
+    pressResume(s);
+    notResumed(s, before, 3);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(decided, 1);
+    QCOMPARE(int(service(s)->resumeInfo().decisions.size()), 1);  // still open
+    s.w->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    interruptAt(s, 1);
+    pressResume(s);
+    interrupted(s, 4);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(decided, 2);
+    QVERIFY(service(s)->resumeInfo().decisions.empty());
+}
+
+// Ruling 348: a paid model without a price would refuse every request: Resume says so and changes nothing.
+void TestMg4765ResumeModel::noPriceIsNotResumed() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    song.run();
+    if (QTest::currentTestFailed()) return;
+    const QString before = record(s);
+    Start how;
+    how.paidAddress = true;
+    how.priced = false;
+    s.setLimits(how);
+    Presser answer(kGoOn);
+    pressResume(s);
+    notResumed(s, before, 2);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(answer.asked.isEmpty(), qPrintable(answer.asked.join('\n')));
+    const QString said = service(s)->statusText();
+    QVERIFY2(said.startsWith("Not resumed: claude-test-model (Claude API) can't be used now. The run is kept. no price is configured"), qPrintable(said));
 }
 
 MG_QTEST_MAIN(test_mg4765_resume_model, TestMg4765ResumeModel)

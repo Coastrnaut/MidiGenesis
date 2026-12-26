@@ -801,6 +801,16 @@ Status ComposerSessionService::storeDecisions() {
                                                choice == LoopChoice::Retry, true);
             !st.ok())
             return st;
+    if (!resuming_ || !resume_) return okStatus();
+    // MG-4749: the person resumes, so the stored pause (or interruption) is lifted first; without that nothing may be sent.
+    auto* svc = doc_->workspaceService();
+    const auto sid = ws::SessionId::parse(resume_->session);
+    if (!sid.ok()) return sid.error();
+    if (orch::storedRunStatus(svc->store(), sid.value()).ok()) return okStatus();
+    orch::SessionService sessions(svc->store());
+    ws::RequestJournal journal(svc->store());
+    orch::SessionControls controls(*svc, sessions, journal);
+    if (const auto lifted = controls.resume(sid.value(), orch::TaskActor::user()); !lifted.ok()) return lifted.error();
     return okStatus();
 }
 
@@ -2321,7 +2331,6 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
         return refuse(tr("Not resumed: this run was started by an older version of the studio, and the song holds no answer of %1. They may be "
                          "asked and paid for again. Nothing was sent.")
                           .arg(again.join(QStringLiteral(", "))));
-    auto* svc = doc_->workspaceService();
     decided_.clear();
     for (const auto& d : info.decisions) {  // the person's decision; never an automatic resend. start() stores it once the run goes on
         const LoopChoice choice = loopPrompter_(d);
@@ -2334,14 +2343,6 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
     auto& project = compiled.project;
     if (!project) return refuse(compiled.refusal(tr("Not resumed: %1"), tr("Not resumed: %1.")));
     const ResumeRecord rec = *resume_;
-    // MG-4749: the person resumes, so the stored pause (or interruption) is lifted first; without that nothing may be sent.
-    if (const auto sid = ws::SessionId::parse(rec.session).value(); !orch::storedRunStatus(svc->store(), sid).ok()) {
-        orch::SessionService sessions(svc->store());
-        ws::RequestJournal journal(svc->store());
-        orch::SessionControls controls(*svc, sessions, journal);
-        if (const auto lifted = controls.resume(sid, orch::TaskActor::user()); !lifted.ok())
-            return refuse(tr("Not resumed: %1 (%2)").arg(q(lifted.error().message), q(lifted.error().code)));
-    }
     params_ = rec.params;
     origin_ = QStringLiteral("plan");
     planText_ = q(rec.plan);

@@ -397,7 +397,7 @@ private:
     bool mayAskAgain(const std::string& role);  // the run's thread
     QString askAgainRefusal(const orch::SessionConfig& cfg, const mgl::Project& project);
     std::vector<std::pair<LoopDecision, LoopChoice>> decided_;  // MG-4765: what the person chose in this Resume; stored once it goes on
-    Status storeDecisions();
+    Status storeDecisions();  // also lifts the stored pause of the run
     QString damagedText_;  // MG-4783: the run record that can't be read, as it is stored
     QString placeForAnswers(const std::vector<std::string>& runRoles);
     std::optional<ProviderAccess> nextAccess_;
