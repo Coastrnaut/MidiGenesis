@@ -56,3 +56,8 @@ Independent test: the spelling table and the dns case in tests/qt/test_endpoint_
 
 T002 before T003/T004. US1, US2 and US3 are independent after T002 (US2 and US3 touch only netpolicy.cpp's range rule and the
 test file). T010 after all. [P]: T005 can be written beside T006-T009 (different test files).
+
+## Phase 7: Convergence
+
+- [ ] T012 Run lanServerNeverUsesAProxy (tests/qt/test_local_compatible.cpp) in the form that asks the transport itself for an approved LAN server behind a stand-in proxy (skipsProxy in the result of guardedPostJson, refused before any network object), name its log, and turn it red with plant 4072-loopback-only, with a saved log per FR-001, SC-001, SC-004 (partial)
+- [ ] T013 Correct converge.md's FR-001 row: its evidence was the policy function, not a transport call with 0 connections at the stand-in proxy per FR-001 (contradicts)
