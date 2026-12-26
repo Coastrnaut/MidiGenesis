@@ -9441,11 +9441,6 @@ int loadBudgetProfile(const Args& a, bool quiet = false) {
     return 0;
 }
 
-// 0 = go on; 2 = usage. Resets the per-run state (tests call run() several times in one process).
-// MG-1078: the authorization gate. A real (non-mock, non-dry-run, non-offline, non-preflight) run of a command that can
-// contact a provider needs --authorization <mg.auth/1 file> matching the command line; a mock run needs one only with
-// --require-authorization yes. A given record is always validated (dry runs too) and reported. Exit 3 on refusal,
-// before the share, the run lock or any chain. Never prints or copies the approval quote.
 // MG-4538: a practice run never opens the work folder or the checkpoint of a real run, and a real run never those of a practice
 // run; a folder or file without a practice mark counts as real. aisong rebuilds its song project at every start, so a second run
 // in the folder must be the same run: the checkpoint that the folder's mark names. Reads only. 0 = go on, 2 = refused.
@@ -9527,6 +9522,11 @@ bool numbersReadable(const Args& a, const QString& cmd) {
     return true;
 }
 
+// 0 = go on; 2 = usage. Resets the per-run state (tests call run() several times in one process).
+// MG-1078: the authorization gate. A real (non-mock, non-dry-run, non-offline, non-preflight) run of a command that can
+// contact a provider needs --authorization <mg.auth/1 file> matching the command line; a mock run needs one only with
+// --require-authorization yes. A given record is always validated (dry runs too) and reported. Exit 3 on refusal,
+// before the share, the run lock or any chain. Never prints or copies the approval quote.
 int authorizationGate(Args& a, const QString& cmd) {
     g_auth = Json();
     if (mgrv::contactsNobody(cmd.toStdString())) return 0;  // every other command asks, also one that is added later
