@@ -10,9 +10,10 @@
 #include <QDoubleSpinBox>
 #include <QElapsedTimer>
 #include <QLabel>
-#include <QMessageBox>
+#include <QPointer>
 #include <QTimer>
 #include <QCryptographicHash>
+#include <functional>
 #include <map>
 #include <QPushButton>
 #include <QFile>
@@ -95,28 +96,39 @@ std::unique_ptr<CliStudioRoute> openCounted(const QTemporaryDir& tmp, bool conse
 }
 QStringList linesOf(const QString& file) { return QString::fromUtf8(readAll(file)).split(QLatin1Char('\n'), Qt::SkipEmptyParts); }
 QStringList startsIn(const QTemporaryDir& tmp) { return linesOf(tmp.filePath("starts.txt")); }
-// MG-4865: answers the one question that the window asks at closing. An empty `button`: `key` is pressed instead.
-class ClosingQuestion : public QObject {
+const QString kStillWorking = QStringLiteral("Claude Code is still working. Press Stop to stop it.");
+// MG-4936: acts for the person in the send window that a transport opens: presses Send with entered figures, and calls `during`
+// once when Claude Code has started. `before`: the starts of the stand-in before Send (a usage reading is one, too).
+class AtTheSendWindow : public QObject {
 public:
-    ClosingQuestion(QString button, int key = 0) {
-        connect(&timer_, &QTimer::timeout, this, [this, button, key] {
-            auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
-            if (!box || box->objectName() != QLatin1String("aiRequestRunsBox")) return;
-            ++asked;
-            if (button.isEmpty()) QTest::keyClick(box->focusWidget() ? box->focusWidget() : box, Qt::Key(key));
-            else
-                for (auto* b : box->buttons())
-                    if (b->text() == button) b->click();
+    AtTheSendWindow(const QTemporaryDir& tmp, std::function<void(CliSendPreviewDialog&)> during) {
+        connect(&timer_, &QTimer::timeout, this, [this, &tmp, during = std::move(during)] {
+            auto* dlg = qobject_cast<CliSendPreviewDialog*>(QApplication::activeModalWidget());
+            if (!dlg || acted) return;
+            if (before < 0) {
+                dlg->enterReading(12, 34);
+                before = startsIn(tmp).size();
+                dlg->sendButton()->click();
+            } else if (startsIn(tmp).size() > before) {
+                acted = true;
+                during(*dlg);
+            }
         });
         timer_.start(20);
     }
-    int asked = 0;
+    qsizetype before = -1;
+    bool acted = false;
 
 private:
     QTimer timer_;
 };
-const QString kStopAndClose = QStringLiteral("Stop the request and close");
-const QString kKeepOpen = QStringLiteral("Keep the window open");
+mg::ai::verbs::VerbRequest askRequest() {
+    mg::ai::verbs::VerbRequest r;
+    r.verb = mg::ai::verbs::Verb::Ask;
+    r.text = "why is the chorus weak?";
+    r.content = mg::ai::SongContent::noSong();
+    return r;
+}
 const QString kUsageOk = QStringLiteral("Five-hour usage 40%, weekly usage 50% (source: claude /usage");
 }  // namespace
 
@@ -439,23 +451,12 @@ private slots:
             dlg.show();
             dlg.sendButton()->click();
             QTRY_COMPARE_WITH_TIMEOUT(startsIn(tmp).size(), 1, 20000);
-            {  // MG-4865: Escape and the close button ask, and neither Enter nor Escape stops the send
-                ClosingQuestion enter(QString(), Qt::Key_Return);
-                QTest::keyClick(&dlg, Qt::Key_Escape);
-                QCOMPARE(enter.asked, 1);
-            }
-            {
-                ClosingQuestion escape(QString(), Qt::Key_Escape);
-                QVERIFY(!dlg.close());
-                QCOMPARE(escape.asked, 1);
-            }
-            {
-                ClosingQuestion keep(kKeepOpen);
-                QVERIFY(!dlg.close());
-                QCOMPARE(keep.asked, 1);
-            }
+            QTest::keyClick(&dlg, Qt::Key_Escape);  // ruling 324: only Stop ends it
+            QVERIFY(dlg.isVisible());
+            QCOMPARE(dlg.statusText(), kStillWorking);
+            QVERIFY(!dlg.close());
+            QCOMPARE(dlg.statusText(), kStillWorking);
             QVERIFY(dlg.isVisible() && !dlg.outcome() && route->sending());
-            QVERIFY2(dlg.statusText().contains("Press Stop to stop it"), qPrintable(dlg.statusText()));
             dlg.findChild<QPushButton*>("cliPreviewStop")->click();
             QTRY_VERIFY_WITH_TIMEOUT(dlg.outcome().has_value(), 20000);
             QVERIFY(dlg.outcome()->started && !dlg.outcome()->response.ok);
@@ -475,39 +476,16 @@ private slots:
         QVERIFY(!route->sending());
         QCOMPARE(route->programStarts(), 2);
     }
-    // MG-4865: "Stop the request and close" ends the send, closes the window and hands on the call with its number.
-    void stopAndCloseKeepsTheCall() {
+    // MG-4865, MG-4936: Stop ends the send; the window closes by itself and hands on the call with its number.
+    void stopKeepsTheCall() {
         QTemporaryDir tmp;
         std::shared_ptr<CliStudioRoute> route = openCounted(tmp, true, {{"FAKE_CLAUDE_MODE", "silent_hang"}});
         QVERIFY(route);
         CliRouteVerbTransport transport(route, tmp.filePath("data"));
         transport.setProject("proj-1", tmp.filePath("project"));
-        mg::ai::verbs::VerbRequest request;
-        request.verb = mg::ai::verbs::Verb::Ask;
-        request.text = "why is the chorus weak?";
-        request.content = mg::ai::SongContent::noSong();
-        ClosingQuestion stop(kStopAndClose);
-        bool sent = false, closed = false;
-        qsizetype before = 0;  // the window reads the usage when it opens, which starts the stand-in too
-        QTimer person;  // presses Send in the window that opens, and closes it once Claude Code has started
-        connect(&person, &QTimer::timeout, &person, [&] {
-            auto* dlg = qobject_cast<CliSendPreviewDialog*>(QApplication::activeModalWidget());
-            if (!dlg) return;
-            if (!sent) {
-                dlg->enterReading(12, 34);
-                sent = true;
-                before = startsIn(tmp).size();
-                dlg->sendButton()->click();
-            } else if (!closed && startsIn(tmp).size() > before) {
-                closed = true;
-                (void)dlg->close();
-            }
-        });
-        person.start(20);
-        const VerbSendResult r = transport.send(request);
-        person.stop();
-        QVERIFY(sent && closed);
-        QCOMPARE(stop.asked, 1);
+        AtTheSendWindow person(tmp, [](CliSendPreviewDialog& dlg) { dlg.findChild<QPushButton*>("cliPreviewStop")->click(); });
+        const VerbSendResult r = transport.send(askRequest());
+        QVERIFY(person.acted);
         QVERIFY(r.cancelled && !r.ok);
         QCOMPARE(r.callRecordId, std::string("call-1"));
         transport.recordOutcome({"cancelled", {}, {}, r.callRecordId});  // as the AI panel does; the record keeps the number
@@ -518,7 +496,49 @@ private slots:
         QCOMPARE(line.value()["call_number"].asInt(), std::int64_t{1});
         QVERIFY2(r.callNote.find("Call 1 had been sent to Claude Code and counts as a call.") == 0, r.callNote.c_str());
         QCOMPARE(route->programStarts(), 1);
-        QCOMPARE(startsIn(tmp).size(), before + 1);  // nothing was sent again
+        QCOMPARE(startsIn(tmp).size(), person.before + 1);  // nothing was sent again
+        QVERIFY(!route->sending());
+    }
+    // MG-4936: Escape, then the close button, during a slow send: the window stays, the send finishes once, its reply is kept.
+    void slowSendKeepsItsReply() {
+        QTemporaryDir tmp;
+        std::shared_ptr<CliStudioRoute> route = openCounted(tmp, true, {{"FAKE_CLAUDE_MODE", "slow:1500"}});
+        QVERIFY(route);
+        CliRouteVerbTransport transport(route, tmp.filePath("data"));
+        transport.setProject("proj-1", tmp.filePath("project"));
+        bool stayed = false;
+        AtTheSendWindow person(tmp, [&](CliSendPreviewDialog& dlg) {
+            QTest::keyClick(&dlg, Qt::Key_Escape);
+            stayed = dlg.isVisible() && !dlg.close() && dlg.isVisible() && dlg.statusText() == kStillWorking;
+        });
+        const VerbSendResult r = transport.send(askRequest());
+        QVERIFY(person.acted && stayed);
+        QVERIFY2(r.ok && !r.cancelled, r.failureText.c_str());
+        QCOMPARE(r.reply, std::string("Fake plan text for tests."));
+        QCOMPARE(r.callRecordId, std::string("call-1"));
+        QCOMPARE(route->programStarts(), 1);
+        QCOMPARE(startsIn(tmp).size(), person.before + 1);
+    }
+    // MG-4936: the window that owns the send window is destroyed during a send, and takes it along. The program lives, and the
+    // call is known as started: never "closed before Send".
+    void destroyedWindowKeepsTheCall() {
+        QTemporaryDir tmp;
+        std::shared_ptr<CliStudioRoute> route = openCounted(tmp, true, {{"FAKE_CLAUDE_MODE", "silent_hang"}});
+        QVERIFY(route);
+        CliRouteVerbTransport transport(route, tmp.filePath("data"));
+        transport.setProject("proj-1", tmp.filePath("project"));
+        QPointer<QWidget> studio = new QWidget;
+        studio->show();
+        studio->activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(studio));
+        AtTheSendWindow person(tmp, [&](CliSendPreviewDialog&) { delete studio.data(); });
+        const VerbSendResult r = transport.send(askRequest());
+        QVERIFY(person.acted && !studio);
+        QVERIFY(r.cancelled);
+        QCOMPARE(r.callRecordId, std::string("call-1"));
+        QVERIFY2(r.callNote.find("Call 1 had been sent") == 0, r.callNote.c_str());
+        QCOMPARE(linesOf(QDir(CliStudioRoute::providerFolder(tmp.filePath("project"))).filePath("calls.jsonl")).size(), 1);
+        QCOMPARE(route->programStarts(), 1);
         QVERIFY(!route->sending());
     }
     // The window is closed before Send: the result says that nothing was sent.
@@ -527,33 +547,13 @@ private slots:
         std::shared_ptr<CliStudioRoute> route = openCounted(tmp, false);
         QVERIFY(route);
         CliRouteVerbTransport transport(route, tmp.filePath("data"));
-        mg::ai::verbs::VerbRequest request;
-        request.verb = mg::ai::verbs::Verb::Ask;
-        request.text = "why is the chorus weak?";
-        request.content = mg::ai::SongContent::noSong();
         QTimer::singleShot(100, qApp, [] {
             if (auto* dlg = QApplication::activeModalWidget()) QTest::keyClick(dlg, Qt::Key_Escape);
         });
-        const VerbSendResult r = transport.send(request);
+        const VerbSendResult r = transport.send(askRequest());
         QVERIFY(r.cancelled && r.callRecordId.empty());
         QCOMPARE(r.callNote, std::string("The window was closed before Send, so nothing was sent."));
         QCOMPARE(startsIn(tmp).size(), 0);
-    }
-    // The send ends while the question is open: the question goes, and the window shows the outcome.
-    void questionGoesWhenTheSendEnds() {
-        QTemporaryDir tmp;
-        auto route = openCounted(tmp, true, {{"FAKE_CLAUDE_MODE", "slow:1500"}});
-        QVERIFY(route);
-        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
-        QVERIFY(p.ok());
-        CliSendPreviewDialog dlg(*route, p.value());
-        dlg.enterReading(12, 34);
-        dlg.show();
-        dlg.sendButton()->click();
-        QTRY_COMPARE_WITH_TIMEOUT(startsIn(tmp).size(), 1, 20000);
-        QVERIFY(!dlg.close());  // returns when the question has gone; nobody answers it
-        QVERIFY(dlg.isVisible() && dlg.outcome() && dlg.outcome()->response.ok);
-        QVERIFY2(dlg.statusText().startsWith("Call 1 finished."), qPrintable(dlg.statusText()));
     }
     // MG-4439 US3: figures that the person enters end the reading; its result never takes their place.
     void enteredFiguresEndTheReading() {

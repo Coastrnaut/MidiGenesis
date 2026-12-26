@@ -12,6 +12,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <thread>
 
 #include "midigenesis/qt/cli_studio_route.h"
 
@@ -52,11 +53,13 @@ public:
     QString statusText() const;
     QString refusedCode() const { return refusedCode_; }  // the last refusal shown at Send ("" = none)
     QPushButton* sendButton() const { return send_; }
-    const std::optional<qt::CliSendOutcome>& outcome() const { return outcome_; }
+    const std::optional<qt::CliSendOutcome>& outcome() const { return *outcome_; }
+    // MG-4936: the same outcome, readable after the window is gone; set also when the window was destroyed during a send.
+    std::shared_ptr<const std::optional<qt::CliSendOutcome>> sharedOutcome() const { return outcome_; }
+    bool sendRuns() const;  // Send was pressed and the send has not ended, also before Claude Code has started
     const qt::CliSendPreview& preview() const { return preview_; }
 
-    // Escape, the window's close button and Cancel. MG-4865: while a send runs the person is asked first, and Enter and Escape
-    // keep the window. "Stop the request and close" stops the send and closes when it has ended, so outcome() is set.
+    // Escape, the window's close button and Cancel. MG-4936 (ruling 324): while a send runs the window stays and names Stop.
     void reject() override;
 
 signals:
@@ -71,7 +74,6 @@ private:
     QString readUsage(bool pressed);   // `pressed`: the person pressed Send, so a failure is a refusal of that press
     void usageCame(const Result<mg::ai::UsageReading>& r, bool pressed);
     void endReading();                 // stops a running reading and waits for its end; its result is not used
-    bool sendRuns() const;
     void finish(qt::CliSendOutcome out);
     void setStatus(const QString& text);
 
@@ -81,11 +83,9 @@ private:
     std::optional<mg::ai::UsageReading> reading_;
     QString usageFailure_;  // why the last reading gave no figures ("code: reason"; "" = it did, or none was tried)
     bool autoRead_ = true;
-    std::optional<qt::CliSendOutcome> outcome_;
+    std::shared_ptr<std::optional<qt::CliSendOutcome>> outcome_ = std::make_shared<std::optional<qt::CliSendOutcome>>();
     bool synchronous_ = false;
     bool stopAsked_ = false;         // Stop was pressed: a stop before Claude Code has started is lost, so it is repeated
-    bool closeWhenStopped_ = false;  // MG-4865
-    QPointer<QMessageBox> stopBox_;  // the open question; it goes when the send ends by itself
     QString refusedCode_;
     QPlainTextEdit* text_ = nullptr;
     QDoubleSpinBox* five_ = nullptr;
@@ -99,6 +99,7 @@ private:
     QPushButton* cancel_ = nullptr;
     QTimer* ageTimer_ = nullptr;
     std::shared_ptr<struct CliSendJob> job_;
+    std::thread sendWorker_, usageWorker_;  // joined by this window only (MG-4936)
     std::shared_ptr<struct CliUsageJob> usageJob_;  // set while the usage is being read
 };
 

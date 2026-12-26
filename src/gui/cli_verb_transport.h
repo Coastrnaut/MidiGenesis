@@ -5,6 +5,7 @@
 // nothing reaches the CLI without that preview. One attempt; nothing is resent; no other AI runs in its place. The call
 // record id is the route's call number; recordOutcome appends the verb's outcome to the project's provider folder
 // (outcomes.jsonl beside calls.jsonl, the --outcomes input of `studio proof-d record`).
+#include <QPointer>
 #include <QString>
 
 #include <functional>
@@ -48,7 +49,7 @@ private:
     mutable std::mutex m_;
     std::string projectId_;
     QString projectDir_;
-    CliSendPreviewDialog* dialog_ = nullptr;  // while a preview is open (GUI thread)
+    QPointer<CliSendPreviewDialog> dialog_;  // while a preview is open (GUI thread)
 };
 
 // Installs the studio's verb backend: the route's transport while Claude Code is the chosen AI and connected, none

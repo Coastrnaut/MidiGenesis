@@ -72,18 +72,22 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     std::optional<qt::CliSendOutcome> o;
     std::string refused, refusedText;
     {
-        CliSendPreviewDialog dialog(*route_, p.value(), QApplication::activeWindow());
-        dialog_ = &dialog;
+        // MG-4936: the window has a parent, which may go first and take it along; so it isn't on the stack, and its outcome is
+        // read from what it shares.
+        dialog_ = new CliSendPreviewDialog(*route_, p.value(), QApplication::activeWindow());
+        const auto shared = dialog_->sharedOutcome();
         if (runner_) {
-            o = runner_(dialog);
+            o = runner_(*dialog_);
         } else {
-            QObject::connect(&dialog, &CliSendPreviewDialog::sendFinished, &dialog, &QDialog::accept);
-            dialog.exec();
-            o = dialog.outcome();
+            QObject::connect(dialog_, &CliSendPreviewDialog::sendFinished, dialog_, &QDialog::accept);
+            dialog_->exec();
         }
-        refused = dialog.refusedCode().toStdString();
-        refusedText = dialog.statusText().toStdString();
-        dialog_ = nullptr;
+        if (dialog_) {
+            refused = dialog_->refusedCode().toStdString();
+            refusedText = dialog_->statusText().toStdString();
+            delete dialog_.data();
+        }
+        if (!runner_) o = *shared;  // a send that had begun is here, however the window went
     }
     if (!o && !refused.empty()) {  // closed after the guard refused Send: the refusal is the outcome; nothing started
         out.failureCode = refused;
@@ -157,8 +161,8 @@ VerbSendResult CliRouteVerbTransport::send(const ai::verbs::VerbRequest& request
 }
 
 void CliRouteVerbTransport::cancel() {
-    if (dialog_ && QThread::currentThread() == qApp->thread()) {
-        if (route_->sending()) dialog_->pressStop();
+    if (QThread::currentThread() == qApp->thread() && dialog_) {
+        if (dialog_->sendRuns()) dialog_->pressStop();  // MG-4936: also before Claude Code has started
         else dialog_->reject();
         return;
     }

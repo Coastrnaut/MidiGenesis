@@ -23,18 +23,15 @@
 
 namespace mg::gui {
 
+// MG-4936: what the send's thread and the window share. The thread itself belongs to the window: a job that held it could end
+// up being released, and joined, by its own thread.
 struct CliSendJob {
-    std::thread worker;
     std::atomic<bool> done{false};
     qt::CliSendOutcome out;
-    ~CliSendJob() {
-        if (worker.joinable()) worker.join();
-    }
 };
 
 // MG-4439: a usage reading beside the window. `stop` ends it.
 struct CliUsageJob {
-    std::thread worker;
     std::atomic<bool> stop{false};
     std::atomic<bool> done{false};
     Result<ai::UsageReading> out = Error{"cli.usage.reader_failed", "the usage was not read"};
@@ -162,43 +159,27 @@ CliSendPreviewDialog::CliSendPreviewDialog(qt::CliStudioRoute& route, qt::CliSen
 
 CliSendPreviewDialog::~CliSendPreviewDialog() {
     endReading();
-    if (!job_ || !job_->worker.joinable()) return;
-    // The send uses this window's preview, so it must end first. A stop that comes before Claude Code has started is lost:
-    // it is repeated until the send has ended.
+    if (!sendRuns()) return;
+    // The window is destroyed from outside during a send: the send ends first, because it uses the route. A stop that comes
+    // before Claude Code has started is lost, so it is repeated. MG-4936: the outcome stays readable through sharedOutcome().
     while (!job_->done) {
         route_.cancel();
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
     }
-    job_->worker.join();
+    sendWorker_.join();
+    *outcome_ = std::move(job_->out);
 }
 
+// Ruling 324: while a send runs, only Stop ends it.
 void CliSendPreviewDialog::reject() {
-    if (closeWhenStopped_ || stopBox_) return;  // stopping, or asked already
     if (sendRuns()) {
-        QMessageBox box(QMessageBox::Warning, tr("The AI is still working"),
-                        tr("Claude Code is still working on this request. If you stop it, it counts as a call all the same, and its answer may not arrive."),
-                        QMessageBox::NoButton, this);
-        box.setObjectName(QStringLiteral("aiRequestRunsBox"));
-        QPushButton* stopIt = box.addButton(tr("Stop the request and close"), QMessageBox::DestructiveRole);
-        QPushButton* keep = box.addButton(tr("Keep the window open"), QMessageBox::RejectRole);
-        box.setDefaultButton(keep);
-        box.setEscapeButton(keep);
-        stopBox_ = &box;
-        box.exec();
-        stopBox_ = nullptr;
-        if (box.clickedButton() != stopIt) return;
-        if (sendRuns()) {
-            closeWhenStopped_ = true;
-            stop_->setEnabled(false);
-            setStatus(tr("Stopping the request; this window closes when it has ended."));
-            pressStop();
-            return;
-        }
+        if (!stopAsked_) setStatus(tr("Claude Code is still working. Press Stop to stop it."));
+        return;
     }
     QDialog::reject();
 }
 
-bool CliSendPreviewDialog::sendRuns() const { return job_ && job_->worker.joinable(); }
+bool CliSendPreviewDialog::sendRuns() const { return sendWorker_.joinable(); }
 
 void CliSendPreviewDialog::enterReading(double fiveHourPercent, double weeklyPercent) {
     endReading();  // these figures count, not the ones that would still come
@@ -221,7 +202,7 @@ void CliSendPreviewDialog::refreshReading() {
                                     .arg(usageFailure_));
         return;
     }
-    if (!reading_ && !outcome_ && usageDue() && !route_.hasConsent(preview_.projectId)) {
+    if (!reading_ && !*outcome_ && usageDue() && !route_.hasConsent(preview_.projectId)) {
         reading_label_->setText(tr("Your five-hour and weekly usage is read after you allow Claude Code for this song; Send asks you "
                                    "first. Nothing is sent before your usage is shown here. You can also enter both figures and press "
                                    "\"Use these readings\"."));
@@ -272,8 +253,8 @@ QString CliSendPreviewDialog::readUsage(bool pressed) {
     send_->setEnabled(false);
     setStatus(QString());
     refreshReading();
-    job->worker = std::thread([this, job] {
-        job->out = route_.readUsage(std::nullopt, &job->stop);
+    usageWorker_ = std::thread([&route = route_, job] {  // MG-4936: nothing of the window
+        job->out = route.readUsage(std::nullopt, &job->stop);
         job->done = true;
     });
     auto* poll = new QTimer(this);
@@ -283,7 +264,7 @@ QString CliSendPreviewDialog::readUsage(bool pressed) {
         poll->stop();
         poll->deleteLater();
         if (usageJob_ != job) return;  // ended by endReading()
-        job->worker.join();
+        usageWorker_.join();
         usageJob_.reset();
         usageCame(job->out, pressed);
     });
@@ -309,7 +290,7 @@ void CliSendPreviewDialog::usageCame(const Result<mg::ai::UsageReading>& r, bool
 void CliSendPreviewDialog::endReading() {
     if (!usageJob_) return;
     usageJob_->stop = true;
-    usageJob_->worker.join();
+    usageWorker_.join();
     usageJob_.reset();
     send_->setEnabled(true);
 }
@@ -369,11 +350,12 @@ QString CliSendPreviewDialog::pressSend() {
     const auto reading = reading_;
     if (synchronous_) {
         finish(route_.send(preview_, reading));
-        return QString::fromStdString(outcome_->decision.code);
+        return QString::fromStdString((*outcome_)->decision.code);
     }
     auto job = job_;
-    job->worker = std::thread([this, job, reading] {
-        job->out = route_.send(preview_, reading);
+    // MG-4936: the thread owns copies of all it uses. The route outlives the window, which joins the thread before it goes.
+    sendWorker_ = std::thread([&route = route_, preview = preview_, job, reading] {
+        job->out = route.send(preview, reading);
         job->done = true;
     });
     auto* poll = new QTimer(this);
@@ -385,7 +367,7 @@ QString CliSendPreviewDialog::pressSend() {
         }
         poll->stop();
         poll->deleteLater();
-        job->worker.join();
+        sendWorker_.join();
         finish(std::move(job->out));
     });
     poll->start();
@@ -395,38 +377,36 @@ QString CliSendPreviewDialog::pressSend() {
 void CliSendPreviewDialog::pressStop() {
     if (!job_) return;
     stopAsked_ = true;
+    if (sendRuns()) setStatus(tr("Stopping the request. Nothing is sent again."));
     route_.cancel();
 }
 
 void CliSendPreviewDialog::finish(qt::CliSendOutcome out) {
-    outcome_ = std::move(out);
-    if (stopBox_) stopBox_->done(0);  // nothing is left to stop; no button was pressed
+    *outcome_ = std::move(out);
+    const qt::CliSendOutcome& o = **outcome_;
     stop_->setEnabled(false);
     cancel_->setEnabled(true);
     cancel_->setText(tr("Close"));
     reading_.reset();  // a reading is never valid after a send
     refreshReading();
-    if (!outcome_->started) {
-        setStatus(QString::fromStdString(outcome_->decision.code + ": " + outcome_->decision.message));
+    if (!o.started) {
+        setStatus(QString::fromStdString(o.decision.code + ": " + o.decision.message));
         send_->setEnabled(true);
         job_.reset();
-    } else if (outcome_->response.ok) {
-        setStatus(tr("Call %1 finished. The reply is shown in the studio; nothing was applied yet.").arg(outcome_->callNumber));
-    } else if (ai::factory::networkHolds(outcome_->response.failure.code)) {  // MG-4227, MG-4279: stopped by the network mode; it may be charged
+    } else if (o.response.ok) {
+        setStatus(tr("Call %1 finished. The reply is shown in the studio; nothing was applied yet.").arg(o.callNumber));
+    } else if (ai::factory::networkHolds(o.response.failure.code)) {  // MG-4227, MG-4279: stopped by the network mode; it may be charged
         setStatus(tr("Call %1 was stopped (%2): %3. It counted as a call.")
-                             .arg(outcome_->callNumber)
-                             .arg(QString::fromStdString(outcome_->response.failure.code), QString::fromStdString(outcome_->response.failure.message)));
-    } else if (outcome_->response.failure.kind == ai::FailureKind::Cancelled) {
-        setStatus(tr("Call %1 was stopped. It counts as a call and is not sent again.").arg(outcome_->callNumber));
+                             .arg(o.callNumber)
+                             .arg(QString::fromStdString(o.response.failure.code), QString::fromStdString(o.response.failure.message)));
+    } else if (o.response.failure.kind == ai::FailureKind::Cancelled) {
+        setStatus(tr("Call %1 was stopped. It counts as a call and is not sent again.").arg(o.callNumber));
     } else {
         setStatus(tr("Call %1 failed (%2). It counted as a call; it is not resent and no other AI is used.")
-                             .arg(outcome_->callNumber)
-                             .arg(QString::fromStdString(outcome_->response.failure.code)));
+                             .arg(o.callNumber)
+                             .arg(QString::fromStdString(o.response.failure.code)));
     }
     emit sendFinished();
-    if (!closeWhenStopped_) return;
-    closeWhenStopped_ = false;
-    if (isVisible()) QDialog::reject();
 }
 
 void CliSendPreviewDialog::setStatus(const QString& text) {
