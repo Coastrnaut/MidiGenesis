@@ -1,10 +1,10 @@
 # Quickstart: check the stop key
 
 ```text
-ctest --preset agent-ninja-release -R "^(cli\.factory_stop_key|core\.factory_ended_now)$"
+ctest --preset agent-ninja-release -R "^(cli\.factory_stop_key|core\.factory_ended_now|test_claude_cli_invoker)$"
 ```
 
-Expected: both pass; no real model, no network. The texts are in [contracts/stop-key.md](contracts/stop-key.md).
+Expected: all three pass; no real model, no network. The texts are in [contracts/stop-key.md](contracts/stop-key.md).
 
 ## By hand: closing a real console window (T023)
 

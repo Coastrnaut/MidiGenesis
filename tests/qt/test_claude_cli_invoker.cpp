@@ -350,7 +350,7 @@ private slots:
         std::atomic<bool> stop{false};
         platform::StopKey key(stop, "", "");
         ClaudeCliConfig cfg = fakeConfig(tmp.filePath("r.json"), qPrintable(answer));
-        cfg.extraEnv.push_back({"FAKE_CLAUDE_WAIT_FOR", go.toStdString()});
+        cfg.extraEnv["FAKE_CLAUDE_WAIT_FOR"] = go.toStdString();
         cfg.noOutputMs = 200;
         cfg.onNoOutput = [&](bool spoke) {
             if (spoke) return platform::StopKey::pressed(platform::StopKey::Press::End);

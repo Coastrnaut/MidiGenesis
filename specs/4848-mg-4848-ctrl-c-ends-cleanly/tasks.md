@@ -14,7 +14,7 @@
 
 - [ ] T002 Declare `StopKey` (stop flag, two texts, `asked()`, `endNow()`) in include/midigenesis/core/platform.h
 - [ ] T003 [P] Handle Ctrl+C, Ctrl+Break and the closing of the console in src/platform/platform_windows.cpp (FR-001, FR-004)
-- [ ] T004 [P] Handle SIGINT and SIGHUP in src/platform/platform_posix.cpp; an ignored signal stays ignored
+- [ ] T004 [P] Handle SIGINT, SIGHUP and SIGTERM in src/platform/platform_posix.cpp; an ignored signal stays ignored
 - [ ] T005 [P] Write src/qt/stop_key_child.h: a started program doesn't get the key (FR-002)
 
 ## Phase 3: User Story 1 - One Ctrl+C stops after the song that is being written (P1)
@@ -59,9 +59,18 @@
 - [ ] T022 State for the three named loops what each can send, in the spec.md of this feature (FR-011)
 - [ ] T023 Check the closing of a real console window by hand on Windows, with the fake program only, as in quickstart.md
 
+## Phase 7: After the outside readings of 2026-12-26
+
+- [ ] T024 [US2] `ChildTree` in src/qt/stop_key_child.h: a console of its own that isn't shown, and an end for the whole tree, used for the song and for every question in src/qt/claude_cli.cpp and src/qt/cli_studio_route.cpp (FR-002, FR-004)
+- [ ] T025 [US2] Kinds of press, the held key, a second closing, and the end of the started programs at the third press and the time limit in src/platform/platform.cpp, platform_posix.cpp and platform_windows.cpp (FR-004, FR-012)
+- [ ] T026 [US2] The result line decides, in src/qt/claude_cli.cpp; test endedAsItEnds in tests/qt/test_claude_cli_invoker.cpp (FR-005)
+- [ ] T027 [US2] A stop for the only song, a rerun, an interleave and an end before the first song, in src/ai/factory/factory_run.cpp, factory_interleave.cpp and src/cli/factory_batch_cli.cpp (FR-013)
+- [ ] T028 [US1] The last lines for a run and for a rerun in src/cli/factory_batch_cli.cpp (FR-010)
+- [ ] T029 [US2] Tests: held key, third press, time limit, two closings, help, usage, rerun and interleave in tests/cli/factory/test_factory_stop_key.cpp and tests/core_standalone/factory_ended_now_check.cpp
+
 ## Dependencies & Execution Order
 
-Phase 2 before all stories. US1 before US2 (the second press needs the first). US3 needs T006. T021 and T023 need a build.
+Phase 2 before all stories. US1 before US2 (the second press needs the first). US3 needs T006. T021 and T023 need a build. T024 to T029 before T021.
 
 **Parallel**: T003, T004 and T005; T012 beside T011; T016 beside T015.
 

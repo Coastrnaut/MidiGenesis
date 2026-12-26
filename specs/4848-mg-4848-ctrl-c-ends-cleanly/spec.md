@@ -35,6 +35,8 @@ What a plain Ctrl+C does there today:
 - Nothing at the start of a run says how to stop it.
 - Closing the console window does the same as Ctrl+C.
 
+**Known limit**: `mg_real_run`, the engineering tool for paid test runs, holds no stop key. Its approval and its stops belong to MG-4538.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One Ctrl+C stops after the song that is being written (Priority: P1)
@@ -62,6 +64,9 @@ and the command says so.
 
 ### User Story 2 - A second Ctrl+C, or closing the window, ends at once (Priority: P1)
 
+A person can't wait for the song under way and presses Ctrl+C again, or closes the window. The run and Claude Code end, and the record says that
+the song may have been charged.
+
 **Why this priority**: a song can take many minutes, and the person must be able to leave without the record becoming untrue.
 
 **Independent Test**: as above, press Ctrl+C twice while the stand-in never answers; look at the record and start again.
@@ -71,13 +76,20 @@ and the command says so.
 1. **Given** a song under way after one Ctrl+C, **When** the person presses it again, **Then** the command and Claude Code end within
    10 seconds, and the song is recorded as uncertain (it may have been charged), never as not sent.
 2. **Given** a song under way, **When** the console window is closed, **Then** the same holds.
-3. **Given** a run that ended so, **When** the same command is started again, **Then** the uncertain song is not sent; the songs that were not
-   sent are. Only `factory rerun` sends the uncertain song again.
+3. **Given** a run that ended so, **When** the same command is started again, **Then** the uncertain song is not sent; the songs without an
+   attempt are. Only `factory rerun` sends the uncertain song again.
 4. **Given** a whole answer had arrived when the run was ended, **Then** the answer is stored and counts as the result.
+5. **Given** the only or the last song of a run, a song of an interleave, or a rerun, **When** it is ended so, **Then** the command ends as a stopped
+   run as well.
+6. **Given** Claude Code ends by itself at that moment without its result line, **Then** the song is uncertain, whatever its exit code was.
 
 ---
 
 ### User Story 3 - The start says how to stop (Priority: P2)
+
+A person starts a run and reads how to stop it.
+
+**Why this priority**: a key that nobody knows of helps nobody; the run itself is right without the text.
 
 **Independent Test**: start a run and read the first lines.
 
@@ -90,7 +102,11 @@ and the command says so.
 
 - Ctrl+C before the first song: nothing is sent.
 - Ctrl+C while the usage is read or Claude Code is asked for its version: that question is finished, and no song starts after it.
-- Ctrl+C after the last song: the run ends as it would have.
+- Ctrl+C after the last song: every song is done, so the run ends as it would have. A press while the last song is under way ends a stopped run.
+- A key that is held down: one press.
+- SIGTERM, the closing of the terminal, a logoff or a shutdown: like closing the window. When two of them come together, the second changes nothing.
+- A third press, or a run that hasn't ended 8 seconds after the second: the command ends at once, with Claude Code and all it started. The
+  attempt stays on record as it was before the send, and the next look calls it uncertain.
 - Several songs at once (`--jobs`): all that are under way are finished; the text gives no number.
 - Windows ends every program of a closed window after a short time. If the record can't be finished in that time, the attempt stays on
   record as it was before the send, and the next look calls it uncertain, as today.
@@ -107,15 +123,24 @@ and the command says so.
 - **FR-002**: Ctrl+C MUST NOT reach Claude Code or any other program that the run started.
 - **FR-003**: At the first Ctrl+C the command MUST say within 1 second that no further song starts, that songs under way are finished, and that a
   second Ctrl+C ends at once.
-- **FR-004**: A second Ctrl+C, Ctrl+Break or closing the console MUST end the run and every program it started.
-- **FR-005**: A song that is ended so MUST be recorded as uncertain with the note that it may have been charged. If its request never left, the
+- **FR-004**: A second Ctrl+C, Ctrl+Break or closing the console MUST end the run and every program it started, and all that those
+  started, also when Claude Code is only being asked for its version, its options or its usage. The same holds when the command ends at
+  once, at a third press or 8 seconds after the second.
+- **FR-005**: A song that is ended so MUST be recorded as uncertain with the note that it may have been charged. What decides is whether its
+  whole answer came, not how Claude Code ended. If its request never left, the
   record MUST say that nothing was sent. A whole answer that had arrived MUST be kept as the result.
 - **FR-006**: Every wait of the run MUST end within 5 seconds after the first Ctrl+C. A question to Claude Code that is under way (its
   version, its usage) isn't a wait: it is finished, and no song starts after it.
-- **FR-007**: Starting the same command again MUST send only songs that were never sent. Ctrl+C MUST leave no mark that has to be removed.
+- **FR-007**: Starting the same `factory run` or `factory interleave` again MUST send only songs that have no attempt. The same `factory rerun` sends its
+  song again, since that is what it was asked for; its last line MUST say so. Ctrl+C MUST leave no mark that has to be removed.
 - **FR-008**: A run that can cost MUST say at its start how to stop it, on the error channel, so that the output for programs is unchanged.
 - **FR-009**: The booking of a song that was ended MUST stay: an uncertain song counts against the caps as one that was sent.
-- **FR-010**: The end of a run stopped by Ctrl+C MUST say that the same command goes on with the songs that were not sent.
+- **FR-010**: The end of a run stopped by Ctrl+C MUST say what the same command does next: a run or an interleave goes on with the
+  songs that have no attempt yet, and only `factory rerun` sends an uncertain or refused one; a rerun sends its song again, which may be
+  charged again.
+- **FR-012**: Presses less than a second apart MUST count as one. SIGTERM MUST count as closing the terminal, and a second signal of that kind MUST
+  NOT count as a further press.
+- **FR-013**: Every command that the key stopped MUST end with the exit code of a stopped run.
 - **FR-011**: The spec MUST state for each of the three named loops what it can send today. A later change that lets one of them send a paid
   request needs this stop first.
 
@@ -133,7 +158,9 @@ and the command says so.
 - **SC-003**: After two, no program started by the run is alive 10 seconds later.
 - **SC-004**: A waiting run ends within 5 seconds after one Ctrl+C, with 0 songs sent.
 - **SC-005**: The tests fail when each of these is put back, one at a time: no handling of the key, Claude Code reached by the key, an ended
-  song recorded as failed, a wait that doesn't look at the stop, a second press that isn't seen, and a start that says nothing.
+  song recorded as failed, a wait that doesn't look at the stop, a second press that isn't seen, a start that says nothing, an answer
+  without a result line taken for a failure, a question that ends without the programs it started, a held key counted as two presses, a second
+  closing counted as a third press, no time limit, and an ended only song that isn't called a stop.
 
 ## Assumptions
 
