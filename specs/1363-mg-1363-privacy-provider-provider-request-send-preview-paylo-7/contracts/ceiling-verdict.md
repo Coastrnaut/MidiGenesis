@@ -16,4 +16,4 @@ CeilingVerdict verifyCeiling(const ToolLoopResult& r, const ToolLoopOptions& o, 
   `budget.pace`, nothing sent.
 - **Library only** (2026-12-25): no command, studio action or MCP tool calls `verifyCeiling` or sets
   `holdNextAfterRateLimit`. The product's tool loops have no independent transport count, and the paid-run driver stops its
-  lane after a failure. A person meets neither of them today; an experiment arm that wants them needs its own id.
+  lane after a failure. A person meets neither of them today; the product caller is MG-4822.

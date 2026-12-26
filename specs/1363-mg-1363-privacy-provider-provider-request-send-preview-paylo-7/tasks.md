@@ -41,7 +41,7 @@
 
 ## Phase 5: Polish
 
-- [X] T013 Build `agent-ninja-release` through the build token and run the CTest regex above through the test token; all pass and each planted fault fails its check when enabled.
+- [ ] T013 Build `agent-ninja-release` through the build token and run the CTest regex above through the test token; all pass and each planted fault fails its check when enabled.
 - [ ] T014 Confirm `git diff` touches no stored format, no src/gui and no metric registry; mg_core links no Qt.
 
 ## Dependencies
@@ -57,6 +57,9 @@ T004 and T008 are in different files and can be written together; T005/T006 and 
 MVP is US1. Total 14 tasks (US1 4, US2 5). About 2.5 h; no split proposed.
 
 ## Phase 6: Convergence
+
+**Not built as a product feature (lead, 2026-12-25)**: the verdict and the hold have no product caller. The caller is
+**MG-4822**; MG-1363 is not recorded before that one is built.
 
 - [ ] T015 Record that the verdict and the hold are library-only: no command, studio action or MCP tool calls `verifyCeiling` or `holdNextAfterRateLimit`, per FR-001, FR-003 and FR-004 (partial)
 - [ ] T016 Keep the hold when its wait is cancelled (src/ai/keys/budget.cpp), with a third send in the test, per FR-004 (partial)
