@@ -12,7 +12,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 `shownSong()` in src/gui/document.h; `ComposePlace` and `composePlace()` in src/gui/mainwindow.h and src/gui/mainwindow.cpp
+- [ ] T002 `openedSong()` in src/gui/document.h; `ComposePlace` and `composePlace()` in src/gui/mainwindow.h and src/gui/mainwindow.cpp
 
 ## Phase 3: User Story 1 - The open song stays (P1)
 

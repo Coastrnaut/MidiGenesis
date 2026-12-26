@@ -23,6 +23,7 @@
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/ai/verbs.h"
+#include "midigenesis/composer/prompt_history.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/guided_mode.h"
