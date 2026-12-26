@@ -21,3 +21,14 @@
 
 - **Decision**: one `directory_iterator` per save; names are compared as strings, no file is opened. Measured cost is
   recorded in the T-task log after gate 6 (a folder of 10,000 entries).
+
+## R5 Another computer's temporary file
+
+- **Decision**: a computer mark in the temporary name; only this computer's marked files are cleared (lead 2026-12-26).
+- **Rationale**: a process id is only meaningful on the computer that made it. A song folder on a network drive, or a
+  synced folder (OneDrive, Dropbox, iCloud), can hold another computer's live temporary file; its id is usually not running
+  here and would look abandoned.
+- **Alternatives**: local fixed drives only (rejected: synced folders sit on local fixed drives, so another computer's file
+  still arrives there); file age (rejected: a guess). Two computers with the same name share a mark: accepted, as names on
+  one network are unique and the mark hashes the full DNS name.
+- **Hash**: FNV-1a 64 (no dependency on the hash library from the platform layer); it only has to be stable, not secret.
