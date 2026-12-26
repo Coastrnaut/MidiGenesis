@@ -389,7 +389,9 @@ QString AiSettingsPage::removeLocalConnection() {
     return text;
 }
 
-bool AiSettingsPage::detectLocalModel() {
+bool AiSettingsPage::detectLocalModel() { return lookForLocalModel({}); }
+
+bool AiSettingsPage::lookForLocalModel(const QString& pickedServer) {
     // MG-4318: the consent and the address as they are stored now; the page's copy may be old. A typed address is used.
     const auto now = stored();
     const QString typed = endpoint_->text().trimmed();
@@ -397,16 +399,35 @@ bool AiSettingsPage::detectLocalModel() {
     o.trigger = qt::ProbeTrigger::AiSettingsOpened;
     o.configuredEndpoint = typed.isEmpty() || (typed == settings_.localEndpoint && !endpoint_->isModified()) ? now.localEndpoint : typed;
     o.consentPolicy.loopback = now.loopbackConsent;
-    auto store = store_;
-    o.tokenFor = [store](const QString& base) { return qt::makeCompatibleTokenSource(store, qt::compatibleTokenTarget(base)); };
+    if (!pickedServer.isEmpty()) {  // MG-4734: the person picked this server; its own key goes there and nowhere else
+        auto store = store_;
+        o.pickedServer = pickedServer;
+        o.tokenFor = [store](const QString& base) { return qt::makeCompatibleTokenSource(store, qt::compatibleTokenTarget(base)); };
+    }
     if (detector_->running()) return false;
+    keyServer_.clear();
+    if (!offer_) useDetected_->setEnabled(false);
     localStatus_->setText(tr("Looking for a local model on this computer (127.0.0.1 only)..."));
     return detector_->start(o);
 }
 
 void AiSettingsPage::onDetected(const qt::LocalDetectResult& r) {
     offer_ = r.offer;
-    useDetected_->setEnabled(offer_.has_value());
+    keyServer_.clear();
+    QString named;  // MG-4734: the server that needs its key: with a stored key first, the saved or typed address before others
+    if (!offer_ && r.state == qt::DetectState::TokenRequired) {
+        const auto keyStored = [this](const QString& base) {
+            return qt::makeCompatibleTokenSource(store_, qt::compatibleTokenTarget(base))().has_value();
+        };
+        const auto ports = qt::detectPorts(endpoint_->text().trimmed().isEmpty() ? stored().localEndpoint : endpoint_->text().trimmed());
+        const QString own = qt::detectBaseUrl(ports.back());
+        for (const QString& base : r.keyNeeded) {
+            if (!keyStored(base)) continue;
+            if (keyServer_.isEmpty() || base == own) keyServer_ = base;
+        }
+        named = !keyServer_.isEmpty() ? keyServer_ : (r.keyNeeded.empty() ? QString() : r.keyNeeded.front());
+    }
+    useDetected_->setEnabled(offer_.has_value() || !keyServer_.isEmpty());
     QString text;
     if (offer_) {
         useDetected_->setText(offer_->label);
@@ -418,14 +439,19 @@ void AiSettingsPage::onDetected(const qt::LocalDetectResult& r) {
                    .arg(offer_->label);
     } else {
         useDetected_->setText(tr("Use detected model"));
-        text = r.detail.isEmpty() ? qt::detectStateText(r.state) : r.detail;
+        text = !named.isEmpty()     ? QStringLiteral("%1 (%2)").arg(qt::detectStateText(r.state), named)
+               : r.detail.isEmpty() ? qt::detectStateText(r.state)
+                                    : r.detail;
     }
     localStatus_->setText(text);
     post(text, false);
 }
 
 QString AiSettingsPage::useDetectedModel() {
-    if (!offer_) return localStatus_->text();
+    if (!offer_) {
+        if (!keyServer_.isEmpty()) (void)lookForLocalModel(QString(keyServer_));  // MG-4734: the pick; one look, never repeated by itself
+        return localStatus_->text();
+    }
     auto now = stored();
     const int limit = now.limits.maxOutputTokens;
     now = qt::applyLocalOffer(now, *offer_);
@@ -434,7 +460,7 @@ QString AiSettingsPage::useDetectedModel() {
     else outputLimitRead_ = now.limits.maxOutputTokens;
     save(now);
     showLocalConnection();
-    const QString text = tr("Using local model %1. Nothing was sent; the values stay editable here.").arg(settings_.localModel);
+    const QString text = tr("Using local model %1. The values stay editable here.").arg(settings_.localModel);
     localStatus_->setText(text);
     post(text, false);
     return text;

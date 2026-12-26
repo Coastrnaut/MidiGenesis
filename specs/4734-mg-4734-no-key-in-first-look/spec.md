@@ -24,6 +24,8 @@ has seen which program answers or has chosen it. This feature replaces FR-011 of
 - Q: Where does that look go? → A: Only to the address the first look named, with the key stored for exactly that address.
 - Q: What if two servers answer "key needed"? → A: The page names one: the one on the port of the saved or typed address if it is
   among them and has a stored key, else the first that has a stored key, else the first. The other is not contacted with a key.
+- Q: Is another port on this computer the same server? → A: No. A key belongs to one address and port; a server on another port is
+  another server and never gets it, not from a look and not from Retry (lead, 2026-12-25).
 - Q: What if another server offers a usable model without a key? → A: That offer is shown, as today; no key is used.
 - Q: What does Connect AI do with a server that needs its key? → A: What it does today for any server that is not ready: the Claude
   dialog opens with the sentence about the server and the button that opens the AI settings, where the person can pick it.
@@ -87,7 +89,8 @@ musician presses the button, the studio asks that server again with the key, and
 
 ### Functional Requirements
 
-- **FR-001**: A first look (Connect AI, Compose with AI, opening the AI settings page, Detect) MUST NOT read or send any stored key.
+- **FR-001**: A first look (Connect AI, Compose with AI, opening the AI settings page, Detect) MUST NOT read or send any stored key: its
+  requests have no `Authorization` header at all.
 - **FR-002**: A server that answers "key needed" (401 or 403) MUST be reported as found and needing its key, with its address.
 - **FR-003**: On the AI settings page the person MUST be able to pick that server when a key is stored for its address; without a stored
   key the button MUST stay disabled.

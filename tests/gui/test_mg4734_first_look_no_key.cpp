@@ -5,12 +5,15 @@
 //   startAndReopenAskNobody - a start and a reopen of the studio make no request (FR-008).
 //   pickedServerGetsItsKey - a server that needs its key is named; one press asks it, and only it, with its key (FR-002..FR-004).
 //   withoutStoredKeyNoPick - no key stored for the address: the sentence is shown, the button stays disabled (FR-003).
+//   keyOfAnotherPort      - a key stored for one port is never used for a server on another port: not by a look, not by Retry (FR-004).
 //   onlyThePickedOfTwo    - two servers need a key: only the picked one gets one, and it is its own (SC-003).
+//   retrySendsOnlyItsOwnKey - Retry asks the saved connection with the key stored for that address, and nobody else (FR-007).
 #include "mg_test_main.h"
 #include <QAction>
 #include <QPushButton>
 #include <QSettings>
 #include <QTemporaryDir>
+#include <QToolButton>
 #include <QtTest>
 #include <map>
 #include <memory>
@@ -19,6 +22,7 @@
 #include "ai_connection_wiring.h"
 #include "ai_settings_page.h"
 #include "connect_claude_dialog.h"
+#include "connection_status_indicator.h"
 #include "mainwindow.h"
 #include "midigenesis/qt/local_detect.h"
 #include "midigenesis/qt/localserver.h"
@@ -228,6 +232,73 @@ private slots:
         QVERIFY(page->localStatus().contains(qt::detectStateText(qt::DetectState::TokenRequired)));
         QVERIFY(!page->useDetectedButton()->isEnabled());
         QCOMPARE(withKey(srv), 0);
+    }
+
+    void retrySendsOnlyItsOwnKey() {
+        MockHttpServer chosen, other;
+        for (auto* srv : {&chosen, &other}) srv->body = R"({"object":"list","data":[{"id":"test/mock-local","object":"model"}]})";
+        Studio s;
+        s.listenTo(other);
+        s.listenTo(chosen);
+        {
+            QSettings st(s.dir.filePath("settings.ini"), QSettings::IniFormat);
+            auto ps = qt::loadProviderSettings(st);
+            ps.provider = qt::ProviderChoice::LocalCompatible;
+            ps.localEndpoint = baseOf(chosen);
+            ps.localModel = QStringLiteral("test/mock-local");
+            qt::saveProviderSettings(st, ps);
+        }
+        QVERIFY(s.open());
+        auto* status = s.wiring()->indicator();
+        QVERIFY(status);
+        status->onConnectRequested(static_cast<int>(ai::ProviderKind::LocalCompatible), QStringLiteral("local model"), QStringLiteral("test/mock-local"));
+        status->onFailure(ai::makeFailure(ai::FailureKind::Network, "test.unreachable", "the server did not answer"));
+        QVERIFY(!status->retryButton()->isHidden());
+        QCOMPARE(chosen.connections + other.connections, 0);
+        status->retryButton()->click();
+        QTRY_COMPARE(chosen.requests.size(), 1);
+        QTest::qWait(300);
+        printRequests("Retry", chosen);
+        QVERIFY(chosen.requests.at(0).contains("Bearer " + s.keyFor(chosen).toUtf8()));
+        QVERIFY(!chosen.requests.at(0).contains(s.keyFor(other).toUtf8()));
+        QCOMPARE(chosen.requests.size(), 1);
+        QCOMPARE(other.connections, 0);
+    }
+
+    // Two ports of 127.0.0.1 are two servers.
+    void keyOfAnotherPort() {
+        MockHttpServer keyed, other;
+        keyed.body = other.body = R"({"error":"key needed"})";
+        keyed.status = other.status = 401;
+        keyed.reason = other.reason = "Unauthorized";
+        Studio s;
+        s.listenTo(other, false);  // no key is stored for this one
+        s.store->items[qt::compatibleTokenTarget(baseOf(keyed))] = s.keyFor(keyed);
+        {
+            QSettings st(s.dir.filePath("settings.ini"), QSettings::IniFormat);
+            auto ps = qt::loadProviderSettings(st);
+            ps.provider = qt::ProviderChoice::LocalCompatible;
+            ps.localEndpoint = baseOf(other);
+            ps.localModel = QStringLiteral("test/mock-local");
+            qt::saveProviderSettings(st, ps);
+        }
+        QVERIFY(s.open());
+        AiSettingsPage* page = s.wiring()->openAiSettings();
+        QVERIFY(page);
+        QTRY_COMPARE(other.requests.size(), 1);
+        QTRY_VERIFY(!page->detector()->running());
+        QVERIFY(!page->useDetectedButton()->isEnabled());
+        page->useDetectedButton()->click();
+        auto* status = s.wiring()->indicator();
+        QVERIFY(status);
+        status->onConnectRequested(static_cast<int>(ai::ProviderKind::LocalCompatible), QStringLiteral("local model"), QStringLiteral("test/mock-local"));
+        status->onFailure(ai::makeFailure(ai::FailureKind::Network, "test.unreachable", "the server did not answer"));
+        status->retryButton()->click();
+        QTRY_VERIFY(other.requests.size() >= 2);
+        QTest::qWait(300);
+        printRequests("key of another port", other);
+        QCOMPARE(withKey(other), 0);  // no Authorization header at all
+        QCOMPARE(keyed.connections, 0);
     }
 
     void onlyThePickedOfTwo() {
