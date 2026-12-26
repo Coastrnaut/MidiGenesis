@@ -687,11 +687,13 @@ add_test(NAME cli.preview_fit
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/preview_fit.cmake")
 set_tests_properties(cli.preview_fit PROPERTIES PASS_REGULAR_EXPRESSION "cli.preview_fit: OK" TIMEOUT 600)
 # MG-3024: preview --response and --response-role (strategy response, flat flag); BASE_SHA is the MIDI file of
-# `preview contour_arch --seed 1` written by the build before MG-3024 (FR-006).
+# `preview contour_arch --seed 1` written by the build before MG-3024 and BASE_MANIFEST_SHA its --manifest file (line
+# ends as LF), both from build c3c9a59fe9 (FR-006).
 add_test(NAME cli.preview_response
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/preview_response"
             "-DBASE_SHA=6ce18427dab80b4e2e69abab4ae8d51c081f2caa9bb19c2381b9a1496843e0f3"
+            "-DBASE_MANIFEST_SHA=4383213f17d2073e40cdcddf0c1d821f29de6c3d0d3b93fa609d19ac1bce1ee1"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/preview_response.cmake")
 set_tests_properties(cli.preview_response PROPERTIES PASS_REGULAR_EXPRESSION "cli.preview_response: OK" TIMEOUT 600)
 # Group 5 end-to-end (MG-4063 import, MG-3335 layer comparison, MG-3024 strategy response) through the real binaries.
