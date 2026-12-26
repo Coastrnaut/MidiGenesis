@@ -30,7 +30,8 @@ with that sign needs a successful reading before the next send.
 2. **Old place**: `oldUsageFolder()`: the temporary folder for the real program; for tests a seam (`setOldUsageFolder`, `MG_TEST_USAGE_OLD_DIR` with the stand-in only;
    the real program refuses while it is set, as for the two existing variables).
 3. **Taking over**: `takeOverOldUsage()`, asked first by `storedUsageHold()` and `prepareUsageState()`, so by every look, reading and clearing. It reads the old record
-   and its notes, hashes them, compares the hash with the taken-over mark, and only then locks, merges with `ai::stricterUsage` and writes: record first, mark last.
+   and its notes, hashes them, compares the hash with the taken-over mark, and only then locks, merges with `ai::stricterUsage` and writes: used mark, record, taken-over mark last. Without a v4 record it reads the oldest (v3)
+   one if that names this login. A refused limit goes into `SharedUsage::refused` and is asked by `ai::refusedLimit`.
 4. **Lost record**: `usedBefore()`; `storedUsageHold()` refuses with `kUsageStateMissingCode`; a new record made in that situation carries `read_anew`, cleared by a
    successful reading or a reply's own figures.
 5. **Every start**: `CliStudioRoute::recordStart()`, called last in `beforeStart` of `send()` and of the factory's route (`FactoryCliRouteFacts::usageStart`, set by

@@ -276,6 +276,11 @@ std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::st
         const bool valid = okSource && r["read_at"].isInt() && u.readAt > 0 && percentOk(u.weeklyPercent) &&
                            (u.weeklyReported || u.weeklyRejected || u.fiveHourRejected) &&
                            (!u.fiveHourReported || percentOk(u.fiveHourPercent));
+        if (valid && u.resetsAt > now) {  // never longer than the window itself, so a wrong time does not hold for ever
+            const std::int64_t from = std::min(u.readAt, now);
+            if (u.weeklyRejected) s.rejection.weeklyUntil = std::min<std::int64_t>(u.resetsAt, from + 7 * 86400);
+            else if (u.fiveHourRejected) s.rejection.fiveHourUntil = std::min<std::int64_t>(u.resetsAt, from + 5 * 3600);
+        }
         if (valid && u.readAt - now <= 60 && now - u.readAt <= kUsageShareMaxAgeSeconds) {
             s.reading = u;
         } else if (valid && u.readAt - now > 60 && (u.weeklyRejected || u.fiveHourRejected)) {
@@ -328,6 +333,10 @@ std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::st
         s.modelReplyStop = SharedUsage::Stop{std::max<std::int64_t>(1, o["at"].asInt(1)), o["lane"].asInt(0)};
     }
     s.readAnew = j["read_anew"].asBool(false);
+    if (j["refused"].isObject()) {
+        s.refused.weeklyUntil = std::min<std::int64_t>(j["refused"]["weekly_until"].asInt(0), now + 7 * 86400);
+        s.refused.fiveHourUntil = std::min<std::int64_t>(j["refused"]["five_hour_until"].asInt(0), now + 5 * 3600);
+    }
     // FR-009: no lane uses a reading older than an open start record (that read was started because none was valid).
     if (s.reading && s.openStart && s.reading->readAt < s.openStart->at) s.reading.reset();
     return s;
@@ -361,7 +370,18 @@ SharedUsage stricterUsage(SharedUsage own, const SharedUsage& old) {
         own.extraUsageNote = old.extraUsageNote;
     }
     own.readAnew = own.readAnew || old.readAnew;
+    for (const auto until : {&SharedUsage::Refused::weeklyUntil, &SharedUsage::Refused::fiveHourUntil})
+        own.refused.*until = std::max({own.refused.*until, own.rejection.*until, old.refused.*until, old.rejection.*until});
     return own;
+}
+
+std::optional<Error> refusedLimit(const SharedUsage& s, std::int64_t now) {
+    const bool weekly = s.refused.weeklyUntil > now;
+    if (!weekly && s.refused.fiveHourUntil <= now) return std::nullopt;
+    return Error{weekly ? "cli.usage.weekly_stop" : "cli.usage.five_hour_pause",
+                 std::string("Claude Code refused a send of this login for the ") + (weekly ? "weekly" : "five-hour") + " limit, which is reset at " +
+                     usageTimeText(weekly ? s.refused.weeklyUntil : s.refused.fiveHourUntil) +
+                     "; until then nothing is sent. Newer figures, read or typed in, do not end this; nothing was started"};
 }
 
 UsageStep decideUsageStep(const std::optional<SharedUsage>& s, std::int64_t charged, std::int64_t now, std::int64_t readLimitSeconds) {
@@ -433,6 +453,8 @@ std::string sharedUsageText(const SharedUsage& s, const std::string& loginKey) {
                                           {"lane", Json(s.openStart->lane)}, {"pid", Json(s.openStart->pid)}});
     if (s.modelReplyStop) j["model_reply_stop"] = Json(JsonObject{{"at", Json(s.modelReplyStop->at)}, {"lane", Json(s.modelReplyStop->lane)}});
     if (s.readAnew) j["read_anew"] = Json(true);
+    if (s.refused.weeklyUntil > 0 || s.refused.fiveHourUntil > 0)
+        j["refused"] = Json(JsonObject{{"weekly_until", Json(s.refused.weeklyUntil)}, {"five_hour_until", Json(s.refused.fiveHourUntil)}});
     if (s.extraUsageAt > 0 && s.extraUsageNote.empty()) j["extra_usage_at"] = Json(s.extraUsageAt);
     if (s.failedAt > 0) {
         j["failed_at"] = Json(s.failedAt);

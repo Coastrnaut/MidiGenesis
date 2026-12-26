@@ -497,6 +497,35 @@ void stricterCases() {
     EXPECT(stricterUsage(allowed, none).reading && !stricterUsage(allowed, none).reading->weeklyRejected);
     both(refused, none, [](const SharedUsage& s) { return s.reading && s.reading->weeklyRejected; });
     both(refused, allowed, [](const SharedUsage& s) { return s.reading && s.reading->weeklyRejected; });  // the same time
+    // Ruling 320: a refused limit counts until its own reset, in either record, against newer figures, and when its reading is too old
+    // to be used itself; it is stored.
+    const std::string login = usageLoginKey("");
+    for (const bool weekly : {true, false}) {
+        SharedUsage limit, newer;
+        UsageReading l = u;
+        l.weeklyRejected = weekly;
+        l.fiveHourRejected = !weekly;
+        l.readAt = t - 3600;
+        l.resetsAt = t + 7200;
+        limit.reading = l;
+        UsageReading n;
+        n.readAt = t - 10;
+        n.weeklyPercent = 5;
+        n.source = kUsageReaderSource;
+        newer.reading = n;
+        const auto stored = parseSharedUsage(sharedUsageText(limit, login), login, t);
+        EXPECT(stored && !stored->reading);
+        both(*stored, newer, [&](const SharedUsage& s) {
+            const auto again = parseSharedUsage(sharedUsageText(s, login), login, t);
+            if (!again) return false;
+            const auto held = refusedLimit(*again, t + 7199);
+            return held && held->code == (weekly ? "cli.usage.weekly_stop" : "cli.usage.five_hour_pause") && !refusedLimit(*again, t + 7200);
+        });
+        l.resetsAt = t + 90 * 86400;  // a wrong time holds no longer than the window
+        limit.reading = l;
+        const auto far = parseSharedUsage(sharedUsageText(limit, login), login, t);
+        EXPECT(far && !refusedLimit(stricterUsage(*far, none), t + 7 * 86400));
+    }
     // The need for a new reading is stored.
     const auto again = parseSharedUsage(sharedUsageText(anew, "k"), "k", t, 60);
     EXPECT(again && again->readAnew);

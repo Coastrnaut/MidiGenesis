@@ -263,8 +263,12 @@ bool networkHolds(const std::string& code) { return code == "net.offline" || cod
 // MG-4462: the codes of the login's stored usage hold (CliStudioRoute::storedUsageHold): extra usage stops, the rest pause.
 // MG-4858: a start that could not be recorded pauses too: nothing was started, and the next song would meet the same.
 bool usageHoldCode(const std::string& code) {
-    return code == "cli.usage.extra_usage" || code == kUsageStateUnreadableCode || code == kUsageStateMissingCode || code == kUsageStartUnwritableCode;
+    return code == "cli.usage.extra_usage" || code == kUsageStateUnreadableCode || code == kUsageStateMissingCode || code == kUsageStartUnwritableCode ||
+           code == "cli.usage.weekly_stop" || code == "cli.usage.five_hour_pause";  // MG-4858: a refused limit until its reset
 }
+
+// Extra usage and the weekly limit stop the run (exit 5); every other hold pauses it (exit 4).
+static bool usageHoldStops(const std::string& code) { return code == "cli.usage.extra_usage" || code == "cli.usage.weekly_stop"; }
 
 // MG-4116: the codes of qt::factoryProgramRefusal, the check of the Claude Code program before every song.
 static bool claudeCheckRefused(const std::string& code) {
@@ -322,8 +326,8 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
     if (f.code == "factory.argv_mismatch") return {"argv_mismatch", "refused", "pause", "read the plan and approve it again, " + again};
     // MG-4462: the stored usage hold, at the runner's look before the song or the route's last look before the start: one mapping.
     if (usageHoldCode(f.code))
-        return {"usage_hold", "refused", f.code == "cli.usage.extra_usage" ? "stop" : "pause",
-                (f.code == "cli.usage.extra_usage" ? "wait until the usage hold ends, " : "do what the message says, ") + again};
+        return {"usage_hold", "refused", usageHoldStops(f.code) ? "stop" : "pause",
+                (usageHoldStops(f.code) || f.code == "cli.usage.five_hour_pause" ? "wait until the usage hold ends, " : "do what the message says, ") + again};
     if (claudeCheckRefused(f.code))
         return {"other", "refused", "stop", "read the message (a new Claude Code version is a new plan), " + again};
     if (f.code == "cli.login") return {"spend", "refused", "stop", "log in to Claude Code again, " + again};
@@ -1765,7 +1769,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 } else if (canWait && more && loginLimit && !settled && !(after && after->neverAskAgain)) {
                     if (halt.empty()) figuresMissing(after);
                 } else if (usageHoldCode(code)) {  // MG-4462: the stored usage hold, at either look; nothing was started
-                    halt = code == "cli.usage.extra_usage" ? "stopped" : "paused"; haltCode = code;
+                    halt = usageHoldStops(code) ? "stopped" : "paused"; haltCode = code;
                     haltMessage = at + stays;
                 } else if (networkHolds(code)) {  // MG-4227, MG-4279
                     halt = "paused"; haltCode = code;

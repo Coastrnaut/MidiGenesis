@@ -1203,7 +1203,7 @@ bool CliStudioRoute::noteUsed() const {
     // The temporary folder itself is the place only while no live call is allowed; nothing is noted beside it.
     if (QDir::cleanPath(usageShareFolder()) == QDir::cleanPath(QDir::tempPath())) return true;
     const QString mark = usedMark();
-    if (QFileInfo::exists(mark)) return true;
+    if (QFileInfo(mark).isFile()) return true;
     (void)makeShareFolder();
     return writeWhole(mark, isoTime(now()) + "\n");
 }
@@ -1214,7 +1214,7 @@ Error CliStudioRoute::unreadableState(const QString& file, const std::string& wh
 }
 
 bool CliStudioRoute::usedBefore() const {
-    if (QFileInfo::exists(usedMark())) return true;
+    if (QFileInfo(usedMark()).isFile()) return true;
     if (!QDir(usageShareFolder()).entryList({QFileInfo(usageStatePath()).fileName() + QStringLiteral(".taken-*")}, QDir::Files).isEmpty()) return true;
     if (state_.personalCallsStarted > 0) return true;
     if (dataDir_.isEmpty() || !QFileInfo::exists(usageLogFile())) return false;
@@ -1284,7 +1284,7 @@ std::optional<Error> CliStudioRoute::takeOverOldUsage() const {
     // A stop that was taken over before and is no longer in our record was cleared by a person.
     if (known.state && taken && stop && taken->stopAt == stop->at && taken->stopLane == stop->lane) old.state.modelReplyStop.reset();
     // Our own record is gone, not merely not made yet: what it held beyond the old one is lost.
-    const bool lost = !known.state && (taken || QFileInfo::exists(usedMark()));
+    const bool lost = !known.state && (taken || QFileInfo(usedMark()).isFile());
     ai::SharedUsage m = ai::stricterUsage(known.state.value_or(ai::SharedUsage{}), old.state);
     m.readAnew = m.readAnew || lost;
     if (old.unreadableExtra && !writeWhole(extraUsageMark(own), "0 0\n")) return notStored("its note of extra usage cannot be written");
@@ -1319,7 +1319,7 @@ std::optional<Error> CliStudioRoute::recordStart() const {
     // Asked again under the lock: another program may have written a hold, or the record may have gone, since the look above.
     if (auto hold = holdInRecord()) return hold;
     // The used mark first: a program that ends between the two leaves "used, no record", never "never used".
-    const bool first = !QFileInfo::exists(usedMark());
+    const bool first = !QFileInfo(usedMark()).isFile();
     if (!noteUsed()) return notRecorded("the note " + usedMark().toStdString() + " cannot be written");
     if (QFileInfo::exists(own)) return std::nullopt;
     const std::string e = writeShared(own, ai::sharedUsageText(ai::SharedUsage{}, usageLoginKeyNow()), false, usageLoginKeyNow());
@@ -1358,6 +1358,8 @@ std::optional<Error> CliStudioRoute::holdInRecord() const {
     // MG-4858 (ruling 294): a missing record is "no hold" only for a login that never had one.
     const bool lost = s ? s->readAnew : usedBefore();
     applyMarks(s, own, now());  // MG-4198 FR-010: a note beside the state file holds these sends too
+    if (s && s->extraUsageAt <= 0)
+        if (auto refused = ai::refusedLimit(*s, now())) return refused;
     if (!s || s->extraUsageAt <= 0) return lost ? std::optional<Error>(lostRecord()) : std::nullopt;
     if (!s->extraUsageNote.empty())
         return Error{"cli.usage.extra_usage", "further sends could cost money: " + s->extraUsageNote +

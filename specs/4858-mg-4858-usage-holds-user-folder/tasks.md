@@ -46,6 +46,9 @@ A box is ticked from a build or test log only.
 - [ ] T021 [US1] `usageHoldsFolder()` with a planted data root: `theHoldsFolderIsTheUsersData` in tests/qt/test_claude_cli_usage_reader.cpp [temp-folder]
 - [ ] T022 [US3] Texts of an unreadable and of a lost record in src/qt/cli_studio_route.cpp, their words checked in tests/qt/test_claude_cli_usage_reader.cpp [old-words]
 
+- [ ] T023 [US2] Ruling 320: `SharedUsage::refused` and `refusedLimit()` in src/ai/cli_usage_reader.cpp, asked in src/qt/cli_studio_route.cpp, known to src/ai/factory/factory_run.cpp; rule test in tests/ai/cli_usage_reader_check.cpp, `aRefusedLimitHoldsUntilItsReset` in tests/qt/test_claude_cli_usage_reader.cpp [newer-figures-win]
+- [ ] T024 [US3] `withoutTheUsedMarkNothingStarts` in tests/qt/test_claude_cli_usage_reader.cpp [mark-failure-ignored]; an old hold during the check of the program in tests/cli/factory/test_factory_hold_before_start.cpp
+
 ## Phase 6: Polish
 
 - [ ] T015 docs/cli/README.md: folder, takeover, `cli.usage.state_missing`

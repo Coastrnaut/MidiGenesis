@@ -2113,6 +2113,7 @@ private slots:
         QFile f(QDir(dir).filePath(QString::fromStdString(cliBinarySha256(p.program)) + "-" + QString::fromLatin1(version) + ".txt"));
         QVERIFY(f.open(QIODevice::WriteOnly) && f.write(help.data(), static_cast<qint64>(help.size())) == static_cast<qint64>(help.size()));
         f.close();
+        const auto tidy = qScopeGuard([&f] { f.remove(); });
         QVERIFY(!CliStudioRoute::probeHelp(p));
         QVERIFY(!p.support.helpRead);
     }
@@ -2182,6 +2183,36 @@ private slots:
         QCOMPARE(codeOf(r), QString("cli.usage.extra_usage"));
     }
 
+    // FR-003 (ruling 320): a limit that refused a send counts until its reset, whichever place it is in and whatever newer figures say.
+    void aRefusedLimitHoldsUntilItsReset() {
+        for (const bool limitIsOld : {true, false}) {
+            QTemporaryDir root;
+            Rig r;
+            openWithOld(r, root);
+            SharedUsage limit, newer;
+            UsageReading u;
+            u.source = kUsageReaderSource;
+            u.weeklyPercent = 10;
+            u.readAt = r.t - 5;
+            newer.reading = u;
+            u.readAt = r.t - 3600;
+            u.weeklyRejected = true;
+            u.resetsAt = r.t + 7200;
+            limit.reading = u;
+            plant(oldIn(root), limitIsOld ? limit : newer);
+            plant(ownIn(root), limitIsOld ? newer : limit);
+            const auto sent = r.route->send(r.prepare(), typedAt(r));
+            QVERIFY(!sent.started);
+            QCOMPARE(QString::fromStdString(sent.decision.code), QString("cli.usage.weekly_stop"));
+            QVERIFY2(QString::fromStdString(sent.decision.message).contains("reset at"), sent.decision.message.c_str());
+            QCOMPARE(r.starts().size(), 0);
+            QVERIFY(cleanTemp(root));
+            QCOMPARE(codeOf(r), QString("cli.usage.weekly_stop"));
+            r.t += 7200;
+            QCOMPARE(codeOf(r), QString());
+        }
+    }
+
     // US2 scenario 3: a stop that a person cleared does not come back from the old record, nor from one that changed otherwise.
     void aClearedStopStaysCleared() {
         QTemporaryDir root;
@@ -2233,12 +2264,14 @@ private slots:
 
     // FR-012: what changes between the look at Send and the start still counts: a hold that another program writes, and a record that goes.
     void aHoldAtTheLastMomentCounts() {
-        for (const bool holdAppears : {true, false}) {
+        enum class Change { Hold, OldHold, RecordGone };
+        for (const Change change : {Change::Hold, Change::OldHold, Change::RecordGone}) {
             QTemporaryDir root;
             Rig r;
             studioSendRig(r, "");
-            QVERIFY(QDir().mkpath(root.filePath("data/claude-usage")));
+            QVERIFY(QDir().mkpath(root.filePath("data/claude-usage")) && QDir().mkpath(root.filePath("temp")));
             r.route->setUsageShareFolder(root.filePath("data/claude-usage"));
+            r.route->setOldUsageFolder(root.filePath("temp"));
             QVERIFY(r.route->send(r.prepare(), typedAt(r)).started);
             QVERIFY(QFileInfo::exists(ownIn(root)));
             const auto startsBefore = r.starts().size();
@@ -2249,15 +2282,15 @@ private slots:
                 if (++looks == 2) {
                     SharedUsage held;
                     held.extraUsageAt = r.t - 5;
-                    if (holdAppears) plant(ownIn(root), held);
-                    else QFile::remove(ownIn(root));
+                    if (change == Change::RecordGone) QFile::remove(ownIn(root));
+                    else plant(change == Change::Hold ? ownIn(root) : oldIn(root), held);
                 }
                 return NetworkHold{};
             });
             const auto sent = r.route->send(preview, typedAt(r));
             QVERIFY2(looks >= 2, "the last look asks nothing");
             QVERIFY(!sent.started);
-            QCOMPARE(QString::fromStdString(sent.decision.code), holdAppears ? QString("cli.usage.extra_usage") : QString::fromLatin1(kUsageStateMissingCode));
+            QCOMPARE(QString::fromStdString(sent.decision.code), change != Change::RecordGone ? QString("cli.usage.extra_usage") : QString::fromLatin1(kUsageStateMissingCode));
             QCOMPARE(r.starts().size(), startsBefore);
         }
     }
@@ -2278,6 +2311,23 @@ private slots:
         QVERIFY(!QFileInfo::exists(ownIn(root)));
         other.unlock();
         QVERIFY(r.route->send(r.prepare(), typedAt(r)).started);  // still a first start
+    }
+
+    // FR-012: the used mark can't be written (a folder has its name): nothing starts, and no record is left that would look complete.
+    void withoutTheUsedMarkNothingStarts() {
+        QTemporaryDir root;
+        Rig r;
+        studioSendRig(r, "");
+        const QString folder = root.filePath("data/claude-usage");
+        const QString mark = folder + "-used-" + QString::fromStdString(usageLoginKey(std::string()).substr(0, 16));
+        QVERIFY(QDir().mkpath(folder) && QDir().mkpath(mark));
+        r.route->setUsageShareFolder(folder);
+        const auto sent = r.route->send(r.prepare(), typedAt(r));
+        QVERIFY(!sent.started);
+        QCOMPARE(QString::fromStdString(sent.decision.code), QString::fromLatin1(kUsageStartUnwritableCode));
+        QVERIFY2(QString::fromStdString(sent.decision.message).contains(QFileInfo(mark).fileName()), sent.decision.message.c_str());
+        QCOMPARE(r.starts().size(), 0);
+        QVERIFY(!QFileInfo::exists(ownIn(root)));
     }
 
     // FR-002: versions before MG-4198 kept one record for the folder. Each kind of hold that stands only there is taken over; the

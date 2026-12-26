@@ -274,6 +274,20 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
         check(two.code == 4 && two.out.contains(code) && refusedWith(c, 2, code) && !started(c, 3),
               "MG-4858: the lost record of a batch pauses (exit 4): exit " + std::to_string(two.code) + "\n" + two.out.toStdString());
     }
+    // ---- MG-4858: an earlier version writes a hold into the temporary folder during cell 2's check of the program ----
+    {
+        Case c = fresh(true);
+        typedFigures(c);
+        const QString old = c.share + "-old";
+        QDir().mkpath(old);
+        c.env << "MG_TEST_USAGE_OLD_DIR=" + old;
+        Out one = run(ws, withFake(c.args, fake) << "--cap-cells" << "1", c.env);
+        check(started(c, 1), "MG-4858: cell 1 is sent: " + one.out.toStdString());
+        typedFigures(c);
+        Out two = run(ws, withFake(c.args, wrap), QStringList(c.env) << "FAKE_CLAUDE_VERSION_MARK=" + old + "/" + QFileInfo(c.note).fileName() + "|1|now");
+        check(two.code == 5 && refusedWith(c, 2, "cli.usage.extra_usage") && !started(c, 3),
+              "MG-4858: an old hold during the check of the program is seen (exit 5): exit " + std::to_string(two.code) + "\n" + two.out.toStdString());
+    }
     // ---- MG-4858: another program holds the record's lock: the start cannot be recorded, so there is none ----
     {
         Case c = fresh(true);
