@@ -9923,7 +9923,7 @@ Parameter schema:
       "type": "string"
     },
     "overwrite": {
-      "description": "replace an existing variants.tsv",
+      "description": "replace an existing variants.tsv, and variant files with other content",
       "type": "boolean"
     },
     "seeds": {
@@ -25317,6 +25317,10 @@ Parameter schema:
     },
     "of_record": {
       "description": "refuse anything but an owner-run sheet",
+      "type": "boolean"
+    },
+    "overwrite": {
+      "description": "replace earlier results.csv and counts.json with other content",
       "type": "boolean"
     },
     "packet_id": {
