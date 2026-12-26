@@ -932,6 +932,14 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
 #else
     std::printf("ALB-071 skipped: setting the immutable attribute needs root on Linux\n");
 #endif
+    // ALB-073 (research S1): a file added to the set-aside copy after the second check keeps the copy whole.
+    keptWhole("ALB-073", "c73", nullptr,
+              [&](const fs::path& aside) { mgh::writeBytes(aside / "late.txt", "written after the second check\n"); },
+              [&](const fs::path& kept) {
+                  check(mgh::readBytes(kept / "late.txt") == "written after the second check\n", "ALB-073",
+                        "ALB-073 the added file is still there with its bytes");
+                  fs::remove(kept / "late.txt", ec);  // planted by this test
+              });
     // ALB-072 (FR-013): a .DS_Store beside an unchanged export does not stop the replace; beside mix.wav it stays.
     {
         const fs::path c = exportCopy("c72");

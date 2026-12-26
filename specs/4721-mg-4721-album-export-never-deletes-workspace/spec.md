@@ -103,6 +103,7 @@ decisions; research's reading of the ledger texts (MidiGenesis-tmp/research-r/JP
 
 - Q: How is the set-aside old copy removed so that a locked or held file never leaves it part removed and reported as kept? → A: Through one platform-seam call (FR-015). Windows: every entry is opened for deletion and marked for deletion first; when any open or mark fails (a file open without share-delete, a deletion denied by an ACL, a read-only file), every mark is cleared and nothing is removed, so the copy stays whole. macOS and Linux: every file and the folder are checked first for the immutable and append-only flags (macOS UF_IMMUTABLE, SF_IMMUTABLE, UF_APPEND, SF_APPEND; Linux the immutable and append-only attributes) and for write access to the folder; any hit keeps the copy whole. If a removal still fails part way, it stops at once, and the notice and the JSON name exactly which old files were removed and which are kept.
 - Q: Does a `.DS_Store` file count against an unchanged export? → A: No. A `.DS_Store` file at the top level of T is ignored by the FR-013 check (the Finder writes one when the folder is opened). A refused folder is never touched, its `.DS_Store` included; a replaced one is removed with the old copy. Lead follow-up (reversible): the check uses MG-4915's shared `notAsWritten` (include/midigenesis/core/written_folder.h, taken unchanged from e73f3d183e) with its system-file rule, so Windows' `Thumbs.db` and `desktop.ini` are ignored the same way.
+- Q: Must the set-aside copy be checked once more right before it is removed? → A: Yes (research S1, relayed by the lead): the FR-013 check runs on the set-aside copy just before the removal; a file added or changed between the second check and the move keeps the copy whole and named (FR-016).
 - Q: Which of research's ledger-text findings (J.md) does MG-4721 cover at its tip? → A: Met at the tip: a person's `mix.wav` beside the manifest stops the export (FR-013); a folder that contains the workspace is refused (FR-001); a failed put-back names both folders and never says "nothing was changed" (FR-005); a target that appears without `--overwrite` is refused (FR-014). Left to MG-4458, built next on this branch: a stop between the two moves that leaves the only old copy under its set-aside name (it must be found, named and put back, never removed unasked), and the lock and second check of the swap. Changed files written by `studio album export` are MG-4478.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -303,6 +304,9 @@ key are as before and the marker is unchanged.
   `ws.cli.exists` and the existing text, and left untouched. Planted test (FR-009 p): the test creates T while the export
   waits after its checks (a test-only pause set by the environment variable `MG_TEST_ALBUM_EXPORT_GATE`, which the real
   program ignores unless set).
+- **FR-016** (research S1, J-code.md): After the old folder is set aside and before it is removed, the FR-013 check MUST
+  run on the set-aside copy; if it fails, the copy is kept whole and named as in FR-005. Planted test (FR-009 u, ALB-073):
+  a file added to the set-aside copy during the removal pause is still there, with its bytes, after the export.
 - **FR-015**: The final removal of the set-aside old copy MUST go through one platform-seam call that removes nothing
   unless it can remove everything it was given. Windows: every entry is opened for deletion and marked before any is
   removed; when an open or a mark fails (a file open without share-delete, a deletion denied by an ACL, a read-only file),
