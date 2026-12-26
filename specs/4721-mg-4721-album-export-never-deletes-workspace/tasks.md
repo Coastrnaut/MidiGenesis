@@ -193,3 +193,26 @@ refused (FR-014); the listen name-exhaustion text; no subst mapping left behind.
   workspace.ws_cli_process, workspace.cli_option_*, test_ws_cli*, core.util_paths, core.r8_reliability_paths_*,
   core.util_run_bounded_*, listen.cli_*), with "ALB-059 form: admin share", "ALB-059 form: subst Z:", "ALB-061 form: admin
   share", "ALB-062 form: subst Z:" and no "rows skipped" note from core.util_paths. T043, T058: converge.md.
+
+## Phase 11: The Mac's locked-file case and .DS_Store (J4721d, clarifications 2026-12-25)
+
+**Goal**: the set-aside copy is removed all or nothing, or the removed and kept files are named (FR-015, FR-005); a
+top-level `.DS_Store` does not count against an unchanged export (FR-013).
+**Independent Test**: ALB-069..ALB-072 in `workspace.album_cli` (ALB-071 on the Mac).
+
+### Tests (write first; each red with its plant)
+
+- [ ] T060 [US2] In tests/scripts/album_cli_check.cpp add ALB-069 (Windows: the test opens one old file with `CreateFileW` share read and write only, holds it through `album export --overwrite`) and ALB-070 (Windows: `icacls` deny `(DE)` for `*S-1-1-0` on one old file and `(DC)` on the old folder, removed by the test before its clean-up): exit 0, the album in place, `old_folder_kept` named, no `old_files_removed`, every old file with its bytes under the kept name (FR-015 q, r; SC-005)
+- [ ] T061 [US2] In tests/scripts/album_cli_check.cpp add ALB-071 (macOS: `chflags(UF_IMMUTABLE)` on one old file, cleared before clean-up; Linux and Windows print a skip) with the same expectations (FR-015 s)
+- [ ] T062 [US2] In tests/scripts/album_cli_check.cpp add ALB-072: a top-level `.DS_Store` beside an unchanged old export is replaced; beside `mix.wav` it is refused with both files unchanged (FR-013, FR-015 t)
+
+### Implementation
+
+- [ ] T063 [US2] Declare `mg::platform::removeFolderWhole(const std::filesystem::path&)` returning removed and kept names and whether the folder is gone in include/midigenesis/core/platform.h
+- [ ] T064 [P] [US2] Implement it in src/platform/platform_windows.cpp: open every entry with `DELETE` and full sharing and `FILE_FLAG_OPEN_REPARSE_POINT`, mark each with `FileDispositionInfo`; on any open or mark failure clear every mark and close: nothing removed; then `RemoveDirectoryW`; report names still present (research R11)
+- [ ] T065 [P] [US2] Implement it in src/platform/platform_posix.cpp: `lstat` every entry and the folder (macOS `st_flags` with `UF_IMMUTABLE | SF_IMMUTABLE | UF_APPEND | SF_APPEND`; Linux `FS_IOC_GETFLAGS` with `FS_IMMUTABLE_FL | FS_APPEND_FL`, `ENOTTY`/`EOPNOTSUPP` = no flags), `access(folder, W_OK | X_OK)`; any hit or a non-regular entry keeps the folder whole; else unlink in name order, stop at the first failure, then `rmdir` (research R11)
+- [ ] T066 [US2] In src/cli_ws/ws_cli.cpp replace `looksRemovable` and `removeTree(old)` with `removeFolderWhole`; print the owner-wording part-removed notice and add `old_files_removed` to the JSON when some old files were removed (contracts/album-export-target.md); skip a top-level regular `.DS_Store` in `notAnUnchangedExport` (FR-013)
+- [ ] T067 Plant patches p21 (the call replaced by `remove_all` with no checks: ALB-069/070 red on Windows, ALB-071 red on the Mac) and p22 (`.DS_Store` counted: ALB-072 red) in MidiGenesis-tmp/spec-handover/mg-4721/; each red with its own failure, then green; builds only after gate 6 (lead)
+- [ ] T068 Targeted tests through the test token as T057 after gate 6, plus `core.*platform*` tests of the touched platform files
+- [ ] T069 Mac: `workspace.album_cli` on platform/macos-arm64 or the Mac drop, ALB-057 and ALB-071 lines (the lead relays it)
+- [ ] T070 Rerun speckit-converge and update converge.md (new owner wording, skips, open items)
