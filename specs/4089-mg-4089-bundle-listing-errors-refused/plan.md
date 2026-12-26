@@ -79,7 +79,7 @@ tests/evidence/listing/test_listing.cpp, denied.cmake
 tests/evidence/CMakeLists.txt
 ```
 
-**Structure Decision**: the listing lives beside the other file helpers, because MG-5003 uses it in ten more places.
+**Structure Decision**: the listing lives beside the other file helpers, because MG-5003 uses it in eleven more places.
 
 ## Complexity Tracking
 
