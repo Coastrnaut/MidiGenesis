@@ -30,6 +30,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdio>
 #include <map>
 #include <mutex>
 #include <optional>
@@ -58,6 +59,9 @@ namespace {
 const char* kFrozenIssueTextSha256 = "f3e8ba12483a6b170b75f6e3168dacf2eac455d62be4ab7e68e24bb287aee37b";
 const char* kFrozenPositionsSha256 = "b0053d7eac830b6c59b158b35e689a64165ad6426d155cf914097f0d6ab9b396";  // MG-3820
 const char* kFrozenRepairTextSha256 = "01a51322219d2bf3992fd2f9ed14e02ecb96682ea4240fcd1a54f9af6cb197d2";  // MG-4717 (MG-3817 was 22d11c57...0284)
+// MG-4717 FR-008: the first request of every window of the offline reference (the task field changed from the name key to
+// track<i>); records of the old bytes are a separate arm, never pooled
+const char* kFrozenFirstRequestSha256 = "3cc002735ebd5fe4ffa3652a7ee0ac0299fde853541aef3dd341866098c47de1";
 const char* kFrozenFeedbackSentence = "The draft was checked and has these issues: <issue lines>. Fix them and answer again.";
 const char* kFeedbackHead = "The draft was checked and has these issues: ";
 
@@ -276,7 +280,7 @@ void TestFsdSameCall::sameCall() {
             // SC-002: the feedback turn's lines are byte-equal to the shared check of the same draft against the same song
             // version and scope (the first harmony window runs against the skeleton draft).
             for (const auto& q : r.requests) {
-                if (q.find(std::string("\"task\":\"") + w_.first.key + "\"") == std::string::npos || q.find(kFeedbackHead) == std::string::npos) continue;
+                if (q.find(std::string("\"task\":\"") + orch::windowSentTask(orch::studySkeleton(w_.reference), w_.first) + "\"") == std::string::npos || q.find(kFeedbackHead) == std::string::npos) continue;
                 const auto check = orch::checkWindowDraft(orch::studySkeleton(w_.reference), orch::windowScope(w_.reference, w_.first), feedbackDraft(q, orch::studySkeleton(w_.reference)));
                 QVERIFY(!check.accepted);
                 // the model's previous answer stands before the feedback: the rejected draft with its wrong pitch
@@ -1397,6 +1401,17 @@ void TestFsdSameCall::rawNameFormatter() {
              QString::fromStdString("ingest.track /patch/add/1/track: m (counted from 0: added note 1, section 0; counted from 1: bar 1, beat 1; " + place + ")"));
     QCOMPARE(QString::fromStdString(orch::formatRepairIssueLines(plain, Json(), {}, {0, "Piano", 1, 4, 1}).front()),
              QString::fromStdString("ingest.json: the draft is not valid JSON (" + place + ")"));
+    // FR-008: the first-request bytes of every window of the offline reference, versioned like the repair text
+    {
+        const auto ref = orch::offlineReference();
+        QVERIFY(ref.ok());
+        const Composition skeleton = orch::studySkeleton(ref.value());
+        std::string all;
+        for (const auto& win : orch::studyWindows(ref.value())) all += orch::windowRequestText(skeleton, win) + "\n";
+        const std::string firstSha = sha256Hex(all);
+        std::printf("mg4717 first-request bytes sha256 %s\n", firstSha.c_str());
+        QCOMPARE(QString::fromStdString(firstSha), QString(kFrozenFirstRequestSha256));
+    }
     // the request turn: the bytes of the text before MG-4717 (track the song's own name), except the task, which is now the
     // track's position (J4717 B1: never built from a name)
     orch::StudyWindow w = plantedWindow(plain.tracks[0]);
