@@ -13,6 +13,7 @@
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/session_record.h"
+#include "midigenesis/workspace/workbench_bridge.h"
 #include "session_mode_fixture.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -130,6 +131,10 @@ int takeBack(const char* name, const Reject& reject) {
     CHECK(listed.ok() && listed->size() == 1 && listed->front().candidate == s.version);
     CHECK(rejectionOptions(song, s.version)->canReinstate);
     CHECK(s.promotion() == "ws.promote.rejected");
+    // Approving the stored proposal directly is refused as well (the inbox and the composer session do that).
+    CHECK(s.person.refresh().ok());
+    auto approved = ws::acceptStoredCandidate(s.person, s.version, s.hash, song.snapshot("main").take().token.str(), "take it");
+    CHECK(!approved.ok() && approved.error().code == "ws.promote.rejected");
     auto marks = ws::cleanupCandidates(*song.store().read().take());
     CHECK(marks.ok() && marks->size() == 1 && marks->front().rejected);
 

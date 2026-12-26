@@ -140,6 +140,7 @@ private slots:
     void rejectedInTheSession();
     void rejectedAfterReopening();
     void rejectedWhileTheSongIsLocked();
+    void rejectedElsewhereIsRefusedInTheSession();
 };
 
 void TestMg2900RestoreEveryRejection::rejectedInTheSession() {
@@ -234,6 +235,35 @@ void TestMg2900RestoreEveryRejection::rejectedWhileTheSongIsLocked() {
     QVERIFY(svc.persist().ok());
     QCOMPARE(promotion(doc, v), std::string("ws.promote.rejected"));
     restoreInPanel(doc, v);
+}
+
+// Rejected in Candidate decisions while the session still offers it: its Approve is refused, and works after Restore.
+void TestMg2900RestoreEveryRejection::rejectedElsewhereIsRefusedInTheSession() {
+    QTemporaryDir dir;
+    const auto model = std::make_shared<Counting>();
+    {
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(dir.path()).ok());
+        ComposerSessionService svc(&doc);
+        run(svc, model);
+        if (QTest::currentTestFailed()) return;
+    }
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path()).ok());
+    ComposerSessionService svc(&doc);
+    QVERIFY(svc.restoreFromWorkspace());
+    const int row = waiting(svc).front();
+    const Version v = versionOf(doc, svc.proposalRows()[static_cast<std::size_t>(row)].id.toStdString());
+    QVERIFY(!v.id.empty());
+    const QString head = doc.revisionToken();
+    QVERIFY(orch::rejectCandidate(*doc.workspaceService(), ws::processIdGenerator(), {v.id, v.hash}, "", ws::Actor::user(), ws::utcNow()).ok());
+    QVERIFY(!svc.approveRow(row));
+    QVERIFY2(svc.statusText().contains(QStringLiteral("ws.promote.rejected")), qPrintable(svc.statusText()));
+    QCOMPARE(doc.revisionToken(), head);
+    restoreInPanel(doc, v);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(svc.approveRow(row), qPrintable(svc.statusText()));
+    QVERIFY(doc.revisionToken() != head);
 }
 
 MG_QTEST_MAIN(test_mg2900_restore_every_rejection, TestMg2900RestoreEveryRejection)
