@@ -92,6 +92,7 @@ public:
         ProviderFactory factory;
         auto chain = factory.build(std::move(po));
         if (!chain) {
+            o.reachedModel = false;  // MG-5006: nothing was started, so no message may speak of paying again
             o.response.failure = makeFailure(FailureKind::PolicyRefused, chain.error().code, chain.error().message);
             return o;
         }

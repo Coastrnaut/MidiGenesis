@@ -440,7 +440,7 @@ private slots:
         unnamed.replace("\"apiKeySource\"", "\"otherField\"");
         QCOMPARE(code(parse(unnamed)), QString("cli.api_key_source"));
     }
-    // MG-5006, MG-5076: endings that say nothing about the cause carry a key, so that a batch sees the same one twice.
+    // MG-5006 FR-011: endings that say nothing about the cause carry a key, so that a batch sees the same one twice.
     void sameErrorHasTheSameKey() {
         const auto key = [](const CliStreamRecord& r) { return QString::fromStdString(streamRecordJson(r)["error_key"].asString()); };
         const QString nothing = key(parseCliStream("", pinned(), true)), cutOff = key(parseFixture("truncated.jsonl")), during = key(parseFixture("exec_error.jsonl"));

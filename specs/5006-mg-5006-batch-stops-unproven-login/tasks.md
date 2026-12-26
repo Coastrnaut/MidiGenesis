@@ -24,7 +24,7 @@ A box is ticked from a build or test log only.
 - [ ] T014 [US1] FR-010: `parseCliStream` in src/ai/provider/claude_cli_stream.cpp judges the readable lines first; the unreadable line counts only over a milder ending; tests in tests/qt/test_claude_cli_stream.cpp, for a single send in tests/qt/test_claude_cli_studio_route.cpp, for a batch in tests/cli/factory/test_factory_hold_before_start.cpp [stray-line-hides-all, unread-login-goes-on]
 - [ ] T015 [US1] FR-012: the stop is set right after the failure is sorted, in src/ai/factory/factory_run.cpp; three songs, two at a time, a slow usage reading, in tests/core_standalone/factory_run_check.cpp [stop-after-reading]
 - [ ] T016 [US1] Another model after a time limit, too much output, a continued answer and a safety stop, in tests/core_standalone/factory_run_check.cpp [late-model-goes-on, safety-stop-hides-model]
-- [ ] T017 [US1] Two reasons in one message: an open session with an API key, a run that had stopped already, an answer that could not be stored, in tests/core_standalone/factory_run_check.cpp [key-beside-session-unsaid, second-reason-lost]
+- [ ] T017 [US1] Two reasons in one message: an open session with an API key, a run that had stopped already, an answer that could not be stored, in tests/core_standalone/factory_run_check.cpp [key-beside-session-unsaid, second-reason-lost, pause-hides-key]
 
 ## Phase 4: User Story 2 - An unknown failure stops the batch (P1)
 
@@ -32,7 +32,7 @@ A box is ticked from a build or test log only.
 
 - [ ] T008 [US2] A code that no rule names, a server error of another route and a program that can't be started stop the batch, in tests/core_standalone/factory_run_check.cpp [unknown-goes-on]
 - [ ] T009 [US2] Each failure of one song (refusal, malformed, timeout and the rest of FR-004, one case per code): the next song is sent, in tests/core_standalone/factory_run_check.cpp [every-failure-stops]
-- [ ] T018 [US2] An error kind that this program does not know: `unknown_error_class` in the stream facts, code `cli.unknown_error`, in src/ai/provider/claude_cli_stream.cpp and src/ai/factory/factory_run.cpp; tests in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_hold_before_start.cpp [unknown-class-goes-on]
+- [ ] T018 [US2] An error kind that this program does not know: `unknown_error_class` in the stream facts, code `cli.unknown_error`, in src/ai/provider/claude_cli_stream.cpp and src/ai/factory/factory_run.cpp; tests in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_hold_before_start.cpp [unknown-class-goes-on]; the dollar budget of Claude Code (`max_budget.jsonl`) in the same place
 - [ ] T019 [US2] FR-011: an error key for an error during the run, an output without a result, no output and an unreadable line, in the same two files; tests there and in tests/qt/test_claude_cli_stream.cpp [only-error-result-counts, stray-line-never-counts]
 - [ ] T021 [US1] Not covered by a test yet: an interleave of several runs and `--wait-for-reset` together with such a fault, and a program that ends between reply and stop; tests in tests/core_standalone/factory_run_check.cpp
 - [ ] T020 [US2] FR-006: the text for a song that never started, in src/ai/factory/factory_run.cpp and tests/core_standalone/factory_run_check.cpp [not-started-is-paid]

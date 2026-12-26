@@ -1934,6 +1934,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     halt = "paused"; haltCode = code;
                     haltMessage = at + "; the batch is paused and no further song was touched; start it again to go on with the songs that "
                                        "were not sent; this one is sent again only by factory rerun";
+                    if (keyToo) haltMessage += "; it also used an API key: " + batchFaultAdvice("cli.api_key_source");  // MG-5006 FR-006
                 } else if (code == "cli.session_limit") {  // MG-4047: the halt names the limit
                     halt = "paused"; haltCode = "factory.session_limit";
                     haltMessage = at + "; the run pauses" + stays;
@@ -2006,7 +2007,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                               " could not be stored; its text is in the attempt's record.json; the run stops";
             }
             // MG-4047: the same unknown error twice in a row is no accident of one cell; a new wording never fails a whole plan.
-            // MG-5076: an error during execution and a call that wrote nothing count in the same way.
+            // MG-5006 FR-011: an error during execution and a call that wrote nothing count in the same way.
             const bool keyed = code == "cli.error_result" || code == "cli.execution_error" || code == "cli.uncertain" || code == "cli.malformed";
             const std::string errorKey = keyed ? out.errorKey : std::string();
             if (!errorKey.empty() && errorKey == res.errorKey && halt.empty()) {

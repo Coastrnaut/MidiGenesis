@@ -300,6 +300,10 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
         Out one = run(ws, withFake(c.args, fake), QStringList(c.env) << "FAKE_CLAUDE_FIXTURE=" MG_CLAUDE_CLI_FIXTURES "/net_fault_other_class.jsonl");
         check(one.code == 5 && one.out.contains("factory.unknown_failure") && one.out.contains("of a kind not known here") && started(c, 1) && !started(c, 2),
               "MG-5006: an unknown error class stops the batch: exit " + std::to_string(one.code) + "\n" + one.out.toStdString());
+        Case b = fresh(false);
+        Out dollars = run(ws, withFake(b.args, fake), QStringList(b.env) << "FAKE_CLAUDE_FIXTURE=" MG_CLAUDE_CLI_FIXTURES "/max_budget.jsonl");
+        check(dollars.code == 5 && dollars.out.contains("factory.max_budget") && started(b, 1) && !started(b, 2),
+              "MG-5006: a dollar budget of Claude Code stops the batch: exit " + std::to_string(dollars.code) + "\n" + dollars.out.toStdString());
         for (const QByteArray& stream : {read(QString(MG_CLAUDE_CLI_FIXTURES "/exec_error.jsonl")), QByteArray("\n")}) {
             Case t = fresh(false);
             write(t.share + "/same.jsonl", stream);

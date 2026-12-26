@@ -67,6 +67,7 @@ A failure comes back that the program has no rule for. It does not send the next
 - The answer holds no text: the message says that no text came; nothing is invented.
 - The run folder does not take a file: the stop for an unsaved reply (`factory.reply_unsaved`) keeps its own code; both stop the batch, and the message also says what the reply showed.
 - The run has stopped for another reason when a second song shows a fault of this feature: the first code stays, and the message says what the second song showed.
+- The network mode is changed to Offline or Local only while a song runs, and that song had used an API key: the batch pauses as before, and the message names the key too.
 - The program ends between the reply and the stop: the song's record or its missing end shows it as failed or uncertain; the next start sends the songs that were not sent. The fault is then found again at the first of them.
 - The output is larger than 64 MiB: the part before that size is read for the login, the session and the model.
 - An interleave of several runs stops as a whole, as for every other stop.
@@ -81,7 +82,7 @@ A failure comes back that the program has no rule for. It does not send the next
 
 - **FR-001**: After a reply that shows that the session was not isolated (`cli.isolation_void`, every rule of it), the batch MUST NOT start another song.
 - **FR-002**: After a reply that shows that Claude Code used an API key source (`cli.api_key_source`), the batch MUST NOT start another song.
-- **FR-003**: After any other failure, the batch MUST NOT start another song unless a rule names that failure as one that pauses, is waited for, or concerns one song only.
+- **FR-003**: After any other failure, the batch MUST NOT start another song unless a rule names that failure as one that pauses, is waited for, or concerns one song only. A dollar budget that Claude Code reached is such a failure; its run code is `factory.max_budget`.
 - **FR-004**: The failures that concern one song only are: a refusal by the model or its safety check; an answer that is cut off, continued, empty or not readable; a call that passed its time limit; the turn limit; an output that is too large; a request that is too long; and Claude Code's own error result, error during the run, output without a result, no output, or a line that cannot be read (each with the rule for the same one twice in a row, FR-011). They MUST be handled as before, unless the same output shows a fault of FR-001 or FR-002 or an answer from another model than the plan names. An error of a kind that Claude Code names and this program does not know is not one of them: it stops the batch (FR-003).
 - **FR-005**: The complete output MUST stay in the attempt's folder. Each text of the answer MUST be stored there as a readable file that the record names (`stopped_text`). It MUST NOT be stored or offered as a song: the record gets no reply checksum, and no command accepts it.
 - **FR-006**: The message MUST name the song, what was found, what the person can do and how to go on, by contracts/stop-messages.md. After an API key was used it MUST say that the answer may have been charged to that key. It MUST NOT show a key or any part of one. When nothing was started, the message MUST say so and MUST NOT speak of paying again.

@@ -395,7 +395,7 @@ static CliStreamRecord judgeReadableLines(std::string_view stream, const CliExpe
     };
     if (!rec.sawInit || assistantBeforeInit) {
         if (rec.lines == 0) {
-            rec.errorKey = cliErrorKey("the cli wrote nothing");  // MG-5076
+            rec.errorKey = cliErrorKey("the cli wrote nothing");  // MG-5006 FR-011
             return fail(FailureKind::MalformedResponse, "cli.uncertain", "the CLI wrote nothing; the outcome is unknown");
         }
         return voidCell("no_init", malformedLine > 0 ? "the line that names the session and its login could not be read"
@@ -423,7 +423,7 @@ static CliStreamRecord judgeReadableLines(std::string_view stream, const CliExpe
     }
 
     if (!rec.sawResult) {
-        rec.errorKey = cliErrorKey("the cli output ended without a result event");  // MG-5076
+        rec.errorKey = cliErrorKey("the cli output ended without a result event");  // MG-5006 FR-011
         return fail(FailureKind::MalformedResponse, "cli.uncertain", "the CLI output ended without a result event; the outcome is unknown");
     }
 
@@ -458,7 +458,7 @@ static CliStreamRecord judgeReadableLines(std::string_view stream, const CliExpe
             return rec;
         }
         if (rec.resultSubtype == "error_during_execution") {
-            std::string said = "execution_error " + words;  // MG-5076: the same error twice in a row stops a batch
+            std::string said = "execution_error " + words;  // MG-5006 FR-011: the same error twice in a row stops a batch
             if (result["errors"].isArray())
                 for (const auto& e : result["errors"].asArray()) said += " " + e.asString();
             rec.errorKey = cliErrorKey(said);

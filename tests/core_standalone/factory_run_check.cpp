@@ -933,6 +933,20 @@ MG_TEST_MAIN(factory_run_check) {
             check(res.ok() && res.value().code == "factory.isolation_void" && res.value().message.find("charged to the account of that API key") != std::string::npos,
                   "MG-5006: the API key is named beside the open session: " + (res.ok() ? res.value().message : res.error().code));
         }
+        {  // the network was closed while the song ran, and it had used an API key: the pause names the key
+            Runner r;
+            r.run = root / "offline-and-key";
+            r.planted.answer = [&](int n) {
+                if (n > 1) return ok("x");
+                SendOutcome x = failed(FailureKind::PolicyRefused, "net.offline", "the network mode is Offline");
+                x.reachedModel = true;
+                x.identity = Json(JsonObject{{"cell", Json(JsonObject{{"stream", Json(JsonObject{{"failure_code", Json("net.offline")}, {"auth_source", Json("PLANTED")}})}})}});
+                return x;
+            };
+            const auto res = r.go(arm, pool(2), o);
+            check(res.ok() && res.value().code == "net.offline" && r.planted.sends == 1 && res.value().message.find("charged to the account of that API key") != std::string::npos,
+                  "MG-5006: a pause by Offline names the API key too: " + (res.ok() ? res.value().code + " " + res.value().message : res.error().code));
+        }
         // a failure of one song only: the next song is sent, for every such code
         const std::vector<std::pair<FailureKind, const char*>> alone = {
             {FailureKind::Refusal, "cli.safety_stop"},          {FailureKind::MalformedResponse, "cli.malformed"},
