@@ -16,6 +16,18 @@ also when nothing could be compared at all: the song or the reference has only d
 the chosen mode. "Clear" is then read as "checked, and no copy found", which is false. A passed test (MG-669) asserts it: a song of six
 notes, screened against itself, is "clear". The window, the command, the assistant tool and the exported file all show this result.
 
+## Clarifications
+
+### Session 2026-12-26
+
+Nobody was there to answer, so each answer is the recommended default and can be changed until the feature joins.
+
+- Q: Do the new results use `not_screened`, as research wrote, or names of their own? → A: Names of their own, `not_compared` and `not_all_compared`: `not_screened` already means that no reference was given.
+- Q: Does a reference on only two pitches count as compared in the mode All tracks together? → A: No. That mode can never hit it, so "clear" would be false.
+- Q: Is a pair compared when only its rhythm could be compared? → A: No, also when the person asked for the rhythm only. A hit by rhythm stays a hit.
+- Q: Does an ordinary report get an empty list of left-out references? → A: No. The list is written only when it has an entry, so ordinary reports keep their bytes.
+- Q: Does the command end with an error when nothing was compared? → A: No. It ends as for every other result (0): the report was made, and the result word says what happened.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Nothing could be compared (Priority: P1)
@@ -102,7 +114,7 @@ report and the evidence program each take over the new result. None of them turn
   compared when at least one rule that decides hits in this mode fits a line of the song and a line of the reference:
   - *Top line*: both lines have at least 7 notes; or both have at least 6 notes and last at least 8 beats.
   - *Every voice*: the rule of Top line; or the melody steps or the melody shape of the voices could be compared for the pair. A
-    comparison of the rhythm alone does not count.
+    comparison of the rhythm alone does not count, also when the person asked for the rhythm only.
   - *All tracks together*: the song has a line, also one formed from several tracks, with at least 8 notes and 3 different pitches, and the
     reference has a line with at least 8 notes, 8 beats and 3 different pitches.
 - **FR-002**: With at least one reference and no hit, the result MUST be `not_compared` when no reference could be compared,
@@ -115,6 +127,7 @@ report and the evidence program each take over the new result. None of them turn
   `song_no_pitched_notes`, `reference_no_pitched_notes`, `song_too_short`, `reference_too_short`, `no_common_rule`.
 - **FR-006**: The window, the command and the assistant tool MUST show or give the new results and the list. The published
   descriptions of the report MUST name all five results. The exported file is the same report.
+  The command ends with the same exit code (0) for all five results.
 - **FR-007**: The comparison of detectors MUST give "unknown" with a reason for a screen that ended `not_compared`.
 - **FR-008**: The evidence program for near-duplicates (E32) MUST count a pair as flagged only when the screen's result is "hit". Records that
   hold only "clear" and "hit" MUST give the same result as before; no stored result is written again.
