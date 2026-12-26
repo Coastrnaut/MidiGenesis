@@ -4,6 +4,8 @@
 //     race_plain   8 programs, 200 lines each, appendDurable without a lock: 1600 whole lines, each once (SC-001)
 //     race_step    the same through appendRecordLine, starting after a cut-off line
 //     consent      two programs confirm imported songs at once: every confirmation can be read
+//     api_calls    two programs send through the Claude API route (a scripted mock, 0 network): every open and closing line of the
+//                  song's calls.jsonl is there and whole
 //     half_line    a cut-off line stays as it is, the next line is whole; normal bytes are "line\n" (SC-002, SC-005)
 //     race_check   20 races of two programs for one place in a log: exactly one line (SC-003)
 //     proof_race   20 races of 6 programs for the last proof send: exactly one row (MG-4775 SC-001)
@@ -20,11 +22,13 @@
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <memory>
 #include <sstream>
 #include <string>
 #include <thread>
 #include <vector>
 
+#include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/ai/proof_budget.h"
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/json.h"
@@ -89,6 +93,39 @@ ai::sendrights::Material song(const std::string& who, int n) {
     return m;
 }
 
+constexpr const char* kApiProject = "project-A";
+struct MockProvider : ai::ModelProvider {
+    std::string name() const override { return "mock-claude"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override {
+        ai::ProviderCapabilities c;
+        c.kind = ai::ProviderKind::Claude;
+        return c;
+    }
+    ai::StructuredResponse send(const ai::StructuredRequest&) override {
+        ai::StructuredResponse r;
+        r.ok = r.isMock = r.usage.reported = true;
+        r.text = "CHART v1";
+        r.usage.inputTokens = r.usage.outputTokens = 10;
+        return r;
+    }
+};
+std::shared_ptr<ai::apiroute::ApiVerbRoute> apiRoute(const fs::path& folder) {
+    ai::apiroute::Options o;
+    o.model = "claude-test-model";
+    o.keyLabel = "studio";
+    o.capMicros = 100'000'000;
+    o.maxOutputTokens = 1000;
+    o.folder = folder;
+    ai::ModelPrice p;
+    p.model = o.model;
+    p.inputPerMTok = 10.0;
+    p.outputPerMTok = 50.0;
+    (void)o.prices.set(p);
+    auto r = ai::apiroute::ApiVerbRoute::create(std::make_shared<MockProvider>(), std::move(o));
+    return r.ok() ? r.value() : nullptr;
+}
+
 // Every child says "ready", waits for the start file, works, and returns 0 when every step it was told succeeded.
 int childMain(const std::vector<std::string>& a) {
     const std::string mode = a[0];
@@ -121,6 +158,12 @@ int childMain(const std::vector<std::string>& a) {
     }
     const int count = std::stoi(a[3]);
     int bad = 0;
+    if (mode == "api") {
+        const auto route = apiRoute(dir);
+        for (int i = 0; i < count; ++i)
+            if (!route || !route->send(kApiProject, "Create a song.", ai::SongContent::noSong()).ok) ++bad;
+        return bad == 0 ? 0 : 7;
+    }
     for (int i = 0; i < count; ++i) {
         bool ok = false;
         if (mode == "plain") ok = platform::appendDurable(log, lineText(who, i) + "\n").ok();
@@ -191,6 +234,18 @@ void races(const fs::path& work) {
             if (auto j = Json::parse(l); j.ok()) ++keys[j.value()["song_key"].asString()];
         check(keys.size() == 200 && std::all_of(keys.begin(), keys.end(), [](const auto& k) { return k.second == 1; }),
               "consent: 200 confirmations can be read, each once (" + std::to_string(keys.size()) + ")");
+    }
+    {
+        const fs::path dir = fresh(work, "api_calls");
+        const auto route = apiRoute(dir);
+        check(route && route->grantConsent(kApiProject).ok(), "api_calls: consent for the mock route");
+        for (const auto& r : race("api", dir / "start", {"a", "b"}, 25)) check(r.exitCode == 0, "api_calls: every send came back");
+        std::map<std::string, int> events;
+        for (const auto& l : linesOf(dir / "projects" / ai::apiroute::projectKey(kApiProject) / "calls.jsonl")) {
+            const auto j = Json::parse(l);
+            ++events[j.ok() && j.value().isObject() ? j.value()["event"].asString() : std::string("broken")];
+        }
+        check(events.size() == 2 && events["open"] == 50 && events["close"] == 50, "api_calls: 50 open and 50 closing lines, all whole");
     }
     int one = 0;
     for (int i = 0; i < 20; ++i) {
