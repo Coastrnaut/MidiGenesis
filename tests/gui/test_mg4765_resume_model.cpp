@@ -149,6 +149,7 @@ struct Song {
             return std::make_unique<Model>(s.requests, spec, paid, tools);
         });
         askForTools(s);
+        s.requests.answer = R"({"commentary":"Checked the song."})";
     }
     // The studio is closed, the run's record becomes `text`, and the song is opened again.
     void reopenWithRecord(const QString& text) {
@@ -174,15 +175,17 @@ struct Song {
         return out.toUtf8();
     }
     // A run with the AI that is chosen in the settings (the Session tab's way), interrupted during its request `n`.
-    void run(int n = 2, int limit = 32) {
+    void run(int n = 2, int limit = 32, const std::vector<std::string>& roles = orch::aiSongSessionRoles()) {
         ComposerSessionService::StartParams p;
         p.useProvider = p.useTools = true;
         p.providerCalls = limit;
-        p.roles = orch::aiSongSessionRoles();
+        p.roles = roles;
         interruptAt(s, n);
         QVERIFY2(service(s)->startFromPlanText(kPlan, p), qPrintable(service(s)->statusText()));
         interrupted(s, n);
     }
+    // With so few roles each of them may send its four requests.
+    static std::vector<std::string> twoRoles() { return {orch::kHarmonicAnalystRole, orch::kRhythmicAnalystRole}; }
     std::set<std::string> loops() {
         std::set<std::string> out;
         auto rd = std::move(s.w->document()->workspaceService()->store().read()).take();
@@ -682,7 +685,7 @@ void TestMg4765ResumeModel::goingBackToTheSettingsAsks() {
     auto& s = song.s;
     song.open(Way::Claude, true);
     if (QTest::currentTestFailed()) return;
-    song.run();
+    song.run(2, 32, Song::twoRoles());
     if (QTest::currentTestFailed()) return;
     service(s)->setRoleToolsDisabled([] {
         const auto all = orch::aiSongSessionRoles();
@@ -755,7 +758,7 @@ void TestMg4765ResumeModel::noRunCallsLeftIsNotResumed() {
              qPrintable(said));
 }
 
-// Ruling 412: three roles would be asked again and the run may send one more request. The question says so, and one is sent.
+// Ruling 412: two roles would be asked again and the run may send one more request. The question says so, and one is sent.
 void TestMg4765ResumeModel::fewerCallsThanRolesIsSaid() {
     Song song;
     auto& s = song.s;
@@ -763,7 +766,7 @@ void TestMg4765ResumeModel::fewerCallsThanRolesIsSaid() {
     if (QTest::currentTestFailed()) return;
     s.requests.shape = [tools = s.requests.shape, &s](const ai::StructuredRequest& req, ai::StructuredResponse& r) {
         if (s.requests.count() > 2) return tools(req, r);
-        r.text = "{}";  // the first two roles are done after one request each
+        r.text = "{}";  // the first role is done after one request for each of its two reviews
     };
     song.run(3, 4);
     if (QTest::currentTestFailed()) return;
@@ -776,7 +779,7 @@ void TestMg4765ResumeModel::fewerCallsThanRolesIsSaid() {
     interrupted(s, 4);
     if (QTest::currentTestFailed()) return;
     QCOMPARE(answer.asked.size(), 1);
-    QVERIFY2(answer.asked.front().contains("3 role(s) that already answered would be asked again: ") &&
+    QVERIFY2(answer.asked.front().contains("2 role(s) that already answered would be asked again: ") &&
                  answer.asked.front().contains("This run may send only 1 more request(s), so it stops before all of them are asked."),
              answer.asked.front().toUtf8() + "\n" + song.told());
     const QString said = service(s)->statusText();
@@ -937,7 +940,7 @@ void TestMg4765ResumeModel::decisionStoredAfterConsent() {
     auto& s = song.s;
     song.open(Way::Claude, true);
     if (QTest::currentTestFailed()) return;
-    song.run();
+    song.run(2, 32, Song::twoRoles());
     if (QTest::currentTestFailed()) return;
     const auto shape = s.requests.shape;
     s.requests.shape = [](const ai::StructuredRequest&, ai::StructuredResponse& r) {

@@ -701,6 +701,39 @@ MG_TEST_MAIN(role_loop_resume_check) {
         check(stopped && stopped->code == kRunLimitCode, "and the run stops because of it");
     }
 
+    // ---- MG-4765: a role with two reviews: the first gets no answer, so the run stops there and the second is not asked about ----
+    {
+        Fixture f;
+        check(f.setup(), "fixture (two reviews)");
+        int asked = 0;
+        const auto run = [&](ai::ModelProvider& p, bool resume) {
+            auto c = f.records("de");
+            c.resumed = resume;
+            c.taskFor = [task = f.task](ws::WorkspaceStore&, std::string_view) { return std::optional(task); };
+            c.retryChosen = [](std::string_view) { return true; };
+            c.mayAskAgain = [&](const RoleAskedAgain&) { return ++asked > 0; };
+            SessionConfig cfg;
+            cfg.roles = {kHarmonicAnalystRole};
+            cfg.provider = &p;
+            cfg.model = resume ? "another-model" : "";
+            cfg.recorder = durableRoleLoopRunner(std::move(c));
+            cfg.budget.providerCallsPerSession = 8;
+            cfg.budget.providerCallsPerRole = 4;
+            cfg.resumed = resume;
+            auto st = CompositionState::create(project());
+            Coordinator coord(*st.state, cfg);
+            coord.run();
+            return coord.stoppedAt();
+        };
+        const auto lost = failed(ai::FailureKind::Timeout, "test.no_answer", 0);
+        ai::ScriptedModelProvider first("qwen-mock", ai::localCompatibleCapabilities(false), {lost, endTurn("{}")});
+        run(first, false);
+        check(first.calls() == 2, "the first part asks for both reviews");
+        ai::ScriptedModelProvider second("qwen-mock", ai::localCompatibleCapabilities(false), {lost, endTurn("{}")});
+        check(run(second, true) == kHarmonicAnalystRole && second.calls() == 1, "one request without an answer, and the run stops at the role");
+        check(asked == 1, "the person was asked once, not about a review that can't be reached");
+    }
+
     // ---- MG-4765: a role whose own name holds "-g" (genre_specialist) is recognised in a later generation too ----
     {
         Fixture f;

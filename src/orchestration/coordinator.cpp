@@ -100,6 +100,13 @@ RoleContext offline(const RoleContext& ctx) {
     return c;
 }
 
+// MG-4765 (ruling 412): without this answer a resumed run stops at the role: a limit, no answer in time, a server fault, a stopped request, or
+// records that can't be used. Not after "Abandon", and not when the model answered something that can't be used.
+bool leavesRoleOpen(const ai::ProviderFailure& f) {
+    if (f.code == "toolloop.abandoned") return false;
+    return f.code == "tool.budget_exhausted" || f.kind == ai::FailureKind::Cancelled || ai::noAnswerFromModel(f);
+}
+
 // Budget left for a second provider-using sub-review of the same role: calls, and output tokens of the session (MG-2975).
 RoleContext remainder(const RoleContext& ctx, const Provenance& used) {
     RoleContext c = ctx;
@@ -113,6 +120,8 @@ RoleContext remainder(const RoleContext& ctx, const Provenance& used) {
         }
     }
     if (c.budget.maxCalls == 0) c.provider = nullptr;
+    // MG-4765: a resumed run stops at this role, so its second review is not asked about and sends nothing.
+    if (ctx.budget.runCallLimit && used.failure && leavesRoleOpen(*used.failure)) c.provider = nullptr;
     return c;
 }
 
@@ -485,15 +494,6 @@ public:
 private:
     ai::ModelProvider& inner_;
 };
-
-namespace {
-// MG-4765 (ruling 412): without this answer a resumed run stops at the role: a limit, no answer in time, a server fault, a stopped request, or
-// records that can't be used. Not after "Abandon", and not when the model answered something that can't be used.
-bool leavesRoleOpen(const ai::ProviderFailure& f) {
-    if (f.code == "toolloop.abandoned") return false;
-    return f.code == "tool.budget_exhausted" || f.kind == ai::FailureKind::Cancelled || ai::noAnswerFromModel(f);
-}
-}  // namespace
 
 Coordinator::~Coordinator() = default;
 
