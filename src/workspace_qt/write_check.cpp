@@ -18,6 +18,8 @@ WriteCheckFacts writeCheckFacts(SqliteWorkspaceStore& store) {
     if (svc.ok()) {
         auto history = historyProblems(svc.value());
         g.problems.insert(g.problems.end(), history.begin(), history.end());
+    } else if (svc.error().code != "ws.service.no_workspace") {  // an empty file has no history yet
+        g.problems.push_back(unreadableHistory(svc.error()));  // never "ok" when the history was not checked
     }
     nameDamageLines(store, g.problems);
     g.integrity = g.problems.empty() ? IntegrityState::Ok : IntegrityState::Problems;
@@ -31,6 +33,14 @@ Status recheckWithFacts(HealthGuardedStore& guard, const WriteCheckFacts& g) {
                                              " problem(s) in all. The song still opens read-only (info, history, export --revision R); export an "
                                              "intact version, or restore a backup into a new folder (midigenesis_ws restore BACKUP --into NEWDIR; "
                                              "in the studio File > Restore Backup as New Workspace)");
+}
+
+Error withoutDamagedPart(Error refusal, const WriteCheckFacts& g) {
+    if (g.problems.empty()) return refusal;
+    const std::string first = "first problem: " + g.problems.front();
+    if (const auto at = refusal.message.find(first); at != std::string::npos)
+        refusal.message.replace(at, first.size(), "the damaged part is named only in this server's own log");
+    return refusal;
 }
 
 Status recheckBeforeWrite(HealthGuardedStore& guard, SqliteWorkspaceStore& store) { return recheckWithFacts(guard, writeCheckFacts(store)); }

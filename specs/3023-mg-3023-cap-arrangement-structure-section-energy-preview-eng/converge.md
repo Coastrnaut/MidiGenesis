@@ -30,3 +30,16 @@ NOT    a held controller is not a motion; no sections gives "no declared section
 TEST   backlog.mg_3023.ac01_preview_layers_controllers (gate tier), through mg_core_tests, not a product binary
 ```
 Planted fault: planted-mg3023-controller-motions-dropped.patch.
+
+## Rerun 2026-12-25 (speckit-converge, by the builder of the gate 6 fixes)
+
+Logs in C:/GIT/MidiGenesis-tmp/g6-converge-1/. Each test is followed by the log line that shows it passed.
+
+| Requirement | Code | Tests and log lines |
+|---|---|---|
+| FR-001, FR-002, FR-003, SC-001 | src/arrange/energy_preview.cpp | backlog.mg_3023.ac01_preview_layers_controllers (t1.log:167) |
+| FR-004, FR-005 | read-only; curve and metric values unchanged | core.energy_curve (t1.log:171), backlog.cap_0125.ac01_inspect_energy_section (t1.log:175), cli.analyze_all_metrics (t1.log:148), core.metrics_identity_w1 (t1.log:210), cli.r6_studio_analyze_seeds (t1.log:211) |
+| SC-002 | energy_preview_check.cpp planted | backlog.mg_3023.ac01_planted (t1.log:169) |
+| SC-003 | preview with its curve, serial, outside the gate | backlog.mg_3023.sc003_timing (t1.log:213) |
+
+No command, action or tool reaches the preview: MG-4729 is the route to a person. Until then this is a library view and its tests, and no person can see it.

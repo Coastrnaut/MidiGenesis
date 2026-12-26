@@ -133,6 +133,8 @@ public:
     // The same chain without touching the policy or asking anything (for labels); null provider when not configured.
     Route peek(qt::ProviderEntryPoint entry);
     AiSongFlow::Connection songConnection();
+    // MG-4443: `chain` for one user of it: its requests take turns with those of every other user.
+    std::shared_ptr<mg::ai::ModelProvider> oneAtATime(std::shared_ptr<mg::ai::ModelProvider> chain) const;
     // MG-3538: the answer limit and the cost estimate of a plan with this many layers, for the person to read before anything
     // is sent. Reads the settings only.
     QString planLimitsText(int layers) const;
@@ -201,7 +203,7 @@ private:
     std::shared_ptr<mg::ai::ModelProvider> chain_;  // cached per configuration (one budget ledger per session)
     QString chainKey_;
     Route chainRoute_;
-    std::shared_ptr<std::timed_mutex> chainTurn_;  // MG-4443: held by the one request that chain_ is sending
+    std::shared_ptr<std::timed_mutex> chainTurn_ = std::make_shared<std::timed_mutex>();  // MG-4443: held by the one request that chain_ is sending
     QString chainNetKey_;  // MG-4071: the network settings the kept chain was built with
     // MG-3655: the verb chain (entry studio_verb_api) is cached apart from the compose chain.
     std::shared_ptr<mg::ai::ModelProvider> verbChain_;

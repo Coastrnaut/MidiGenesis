@@ -92,7 +92,13 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         if (saved) {
             r = std::move(*saved);
             ++out.replayedTurns;
+            out.answeredBy = r.answeredBy;
+            if (opts.onAnswer) opts.onAnswer(r.answeredBy);
             return Call::Done;
+        }
+        if (opts.mayTakeTurn && !opts.mayTakeTurn()) {  // MG-4749
+            out.failure = makeFailure(FailureKind::Cancelled, "budget.cancelled", "the run was stopped before this turn; nothing was sent");
+            return Call::Refused;
         }
         if (opts.journal) {
             if (auto f = opts.journal->beforeSend(iteration, request)) {
@@ -102,6 +108,8 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         }
         r = provider.send(request);
         ++out.providerCalls;
+        out.answeredBy.reset();
+        if (opts.onAnswer) opts.onAnswer(std::nullopt);
         if (opts.journal) {
             if (auto f = opts.journal->afterResponse(iteration, r)) {
                 out.failure = *f;
@@ -148,11 +156,17 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         StructuredResponse r;
         StructuredRequest budgetReq;
         bool toolsOffered = true;
-        if (!budgeted(iteration, req, budgetReq, toolsOffered)) return exhausted();
+        const bool held = opts.journal && opts.journal->holdsAnswer(iteration);  // MG-4765: paid already
+        const bool withheldBefore = out.toolsWithheld;
+        if (!budgeted(iteration, req, budgetReq, toolsOffered) && !held) return exhausted();
         if (oneCall(iteration, opts.outputBudgetTokens > 0 ? budgetReq : req, r) != Call::Done) return out;
         if (!r.ok) {
             out.failure = r.failure;
             return out;
+        }
+        if (held && !r.toolCalls.empty()) {  // it was asked with the tools, whatever the budget is now
+            toolsOffered = !req.tools.empty();
+            out.toolsWithheld = withheldBefore;
         }
         out.stopReason = r.stopReason;
         out.stopReasonRaw = r.stopReasonRaw;

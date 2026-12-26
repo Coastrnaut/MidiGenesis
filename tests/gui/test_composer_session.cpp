@@ -4,16 +4,23 @@
 // where consent is denied (offline, nothing sent) or granted (bounded requests to the mock provider, labelled mock).
 #include "mg_test_main.h"
 #include <QAbstractButton>
+#include <QAction>
+#include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDockWidget>
+#include <QFileDialog>
 #include <QLabel>
+#include <QLineEdit>
+#include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QPointer>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSpinBox>
 #include <QTableWidget>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QtTest>
 #include <algorithm>
 #include <atomic>
@@ -24,6 +31,7 @@
 #include "composer_session.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
@@ -46,6 +54,8 @@ using namespace mg::gui;
 #define WAIT_IDLE(p)                                       \
     do {                                                   \
         QTRY_VERIFY_WITH_TIMEOUT(!(p).isRunning(), 60000); \
+        /* the panel hears of the end a moment later */    \
+        QTRY_VERIFY_WITH_TIMEOUT(!(p).statusText().startsWith("Running ("), 60000); \
         QCoreApplication::processEvents();                 \
     } while (0)
 
@@ -420,9 +430,119 @@ QByteArray fileBytes(const QString& path) {
     QFile f(path);
     return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
 }
+// The person at the window: asks to save at the question about the unsaved song, and closes the place window without a file.
+class ClosesThePlaceWindow {
+public:
+    ClosesThePlaceWindow() {
+        poll_.setInterval(5);
+        QObject::connect(&poll_, &QTimer::timeout, [this] { look(); });
+        poll_.start();
+    }
+    int placeWindows = 0, questions = 0;
+    QStringList suggested;  // the name each place window came with
+
+private:
+    void look() {
+        QWidget* top = QApplication::activeModalWidget();
+        if (!top || top == last_) return;
+        if (auto* place = qobject_cast<QFileDialog*>(top)) {
+            last_ = place;
+            ++placeWindows;
+            const auto* name = place->findChild<QLineEdit*>();
+            suggested << (name ? name->text() : QStringLiteral("no name field"));
+            place->reject();
+        } else if (auto* box = qobject_cast<QMessageBox*>(top); box && box->button(QMessageBox::Save)) {
+            last_ = box;
+            ++questions;
+            box->button(QMessageBox::Save)->click();
+        }
+    }
+    QTimer poll_;
+    QPointer<QWidget> last_;
+};
 }  // namespace
 void TestComposerSession::sessionSongUndoAsksForAPlace() {
     QTemporaryDir dir;
+    {  // through the studio window: File > Open, the session, Save As, Edit > Undo, File > Save, and closing the window
+        const QString before = dir.filePath("w-old.mgproj"), after = dir.filePath("w-new.mgproj"), journal = dir.filePath("recovery.mgj");
+        {
+            StudioDocument first;
+            QVERIFY(first.loadSong(planSong(), "load").ok());
+            QVERIFY(first.save(before).ok());
+        }
+        MainWindow::Options o;
+        o.settingsFile = dir.filePath("settings.ini");
+        o.journalPath = journal;
+        o.libraryPath = dir.filePath("library.sqlite");
+        o.extensionDir = dir.filePath("extensions");
+        o.autosaveMs = 0;
+        o.audioDevice = false;
+        o.shell = QStringLiteral("studio2");
+        MainWindow w(o);
+        w.show();
+        StudioDocument& song = *w.document();
+        QVERIFY(song.load(before).ok());
+        ComposerSessionPanel& panel = *w.composerSession();
+        panel.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+        panel.durationBox()->setValue(30);
+        QVERIFY2(panel.startFromBrief(), qPrintable(panel.statusText()));
+        WAIT_IDLE(panel);
+        const int plan = firstRow(panel, orch::ProposalStatus::Staged);
+        QVERIFY(plan >= 0);
+        QVERIFY2(panel.approveRow(plan), qPrintable(panel.statusText()));
+        WAIT_IDLE(panel);
+        QVERIFY(w.saveProjectAs(after).ok());
+        const QByteArray beforeBytes = fileBytes(before), afterBytes = fileBytes(after);
+        QVERIFY(!beforeBytes.isEmpty() && !afterBytes.isEmpty() && beforeBytes != afterBytes);
+
+        ClosesThePlaceWindow person;
+        song.undo();
+        const std::string shown = toJson(song.comp()).dump();
+        QVERIFY(w.runAutosave().ok());
+        const auto journalHoldsTheSongShown = [&] {
+            const auto kept = RecoveryJournal(journal.toStdString()).recoverLatest();
+            return kept.ok() && toJson(kept.value()).dump() == shown;
+        };
+        QVERIFY(journalHoldsTheSongShown());
+        w.findChild<QAction*>("actionSave")->trigger();
+        QCOMPARE(person.placeWindows, 1);  // Save asks for a place
+        QCOMPARE(person.questions, 0);
+        QVERIFY(song.dirty() && song.path().isEmpty());
+        QVERIFY(!w.close());  // the question about the unsaved song, Save, and the place window is closed again
+        QCOMPARE(person.questions, 1);
+        QCOMPARE(person.placeWindows, 2);
+        for (const QString& name : person.suggested)
+            QVERIFY2(!name.contains("w-old", Qt::CaseInsensitive) && !name.contains("w-new", Qt::CaseInsensitive), qPrintable(name));
+        QVERIFY(w.isVisible());
+        QCOMPARE(toJson(song.comp()).dump(), shown);
+        QCOMPARE(fileBytes(before), beforeBytes);
+        QCOMPARE(fileBytes(after), afterBytes);
+        QVERIFY(journalHoldsTheSongShown());
+    }
+    {  // FR-006: Undo and Redo across the approval send nothing (a session that asks the stand-in for the AI)
+        qt::ConsentStore consent(dir.filePath("consent.ini"));
+        StudioDocument song;
+        QVERIFY(song.loadSong(planSong(), "load").ok());
+        ComposerSessionPanel panel(&song);
+        const auto mock = std::make_shared<MockRemote>();
+        panel.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+        panel.setProviderSupplier([mock] { return ComposerSessionPanel::ProviderAccess{mock, consentRequest(), {}}; });
+        panel.setConsent(&consent, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+        panel.providerCheck()->setChecked(true);
+        panel.durationBox()->setValue(30);
+        QVERIFY2(panel.startFromBrief(), qPrintable(panel.statusText()));
+        WAIT_IDLE(panel);
+        QVERIFY2(panel.approveRow(firstRow(panel, orch::ProposalStatus::Staged)), qPrintable(panel.statusText()));
+        WAIT_IDLE(panel);
+        const int sent = mock->requests->load(), booked = panel.coordinator()->usage().providerCalls;
+        QVERIFY(sent > 0);
+        for (const auto step : {&StudioDocument::undo, &StudioDocument::redo, &StudioDocument::undo}) {
+            (song.*step)();
+            WAIT_IDLE(panel);
+        }
+        QCOMPARE(mock->requests->load(), sent);
+        QCOMPARE(panel.coordinator()->usage().providerCalls, booked);
+    }
     const QString old = dir.filePath("old.mgproj"), fresh = dir.filePath("new.mgproj"), third = dir.filePath("third.mgproj");
     StudioDocument doc;
     QVERIFY(doc.loadSong(planSong(), "load").ok());
@@ -987,11 +1107,13 @@ void TestComposerSession::anotherSongIsNotFollowed() {
         bool done = true;
         s.mock->during = [&](int request, bool) {
             if (request == 1) done = done && doc.loadSong(other, "load").ok();
-            if (request == 2) done = done && lockFirstTrack(doc, true);
         };
         QVERIFY2(s.panel.startFromPlan(), qPrintable(s.panel.statusText()));
         WAIT_IDLE(s.panel);
         QVERIFY(done);
+        // MG-4749: the run ends with its song; before, it went on with requests whose changes the new song could not take.
+        QCOMPARE(s.mock->told, std::vector<bool>{false});
+        QCOMPARE(s.panel.coordinator()->status(), orch::SessionStatus::Cancelled);
         // The run may look at any moment, so the other song must be known as one when changed() tells of it, not only afterwards.
         std::vector<bool> coming;
         connect(&doc, &StudioDocument::changed, this, [&] { coming.push_back(doc.otherSongComing()); });
@@ -999,6 +1121,9 @@ void TestComposerSession::anotherSongIsNotFollowed() {
             for (Track& t : c.tracks) t.locked = false;
             return okStatus();
         }));
+        s.mock->during = {};
+        QVERIFY2(s.panel.startFromPlan(), qPrintable(s.panel.statusText()));  // a run of the song shown now
+        WAIT_IDLE(s.panel);
         // Not the session's own song loaded again. MG-4044 FR-006: "An approval MUST be refused as out of date only when the open
         // song differs from the version the session was prepared on in more than its locks." With the same music it would not.
         // The third song has no lock, so that nothing but its other music can refuse the change.

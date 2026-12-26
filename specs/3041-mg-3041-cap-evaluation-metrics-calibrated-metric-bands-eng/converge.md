@@ -27,3 +27,15 @@ NOT    analyze without --by-role and analyze --all show no byRole
 TEST   cli.analyze_by_role (gate tier), runs the binary
 ```
 Planted fault: planted-mg3041-role-song-keeps-every-part.patch. Note: the docs paragraph of T010 is in docs/cli/README.md.
+
+## Rerun 2026-12-25 (speckit-converge, by the builder of the gate 6 fixes)
+
+Logs in C:/GIT/MidiGenesis-tmp/g6-converge-1/. Each test is followed by the log line that shows it passed.
+
+| Requirement | Code | Tests and log lines |
+|---|---|---|
+| FR-001, SC-004 | src/cli/main.cpp option | cli.analyze_by_role (t1.log:111), cli.analyze_all_metrics (t1.log:148), core.metrics_identity_w1 (t1.log:210), cli.r6_studio_analyze_seeds (t1.log:211) |
+| FR-002, FR-003, SC-001 | role_metrics.cpp | analysis.role_metrics_split (t1.log:147) |
+| FR-004, SC-002 | role_metrics.cpp: listedMetricValues; every entry of lead, drums and bass | analysis.role_metrics_equal (t1.log:161) |
+| FR-006, SC-003 | role_metrics_check.cpp planted | analysis.role_metrics_planted (t1.log:173) |
+| FR-005 | output key only | (by reading) |

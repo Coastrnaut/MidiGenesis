@@ -22,7 +22,7 @@ approvals.
 
 Lead ruling (research R161, groups 15-20; reversible, recorded by the group 15 builder).
 
-- Q: Do the song's end and its bar count follow one rule? → A: Yes, one rule: the bar count is `Composition::totalBars()` (the end of the last section; without sections the bar holding the last note's end, a note ending on a bar line opening no bar), and the song's end is the start of the bar after that (`barToTick(bar count)`); a note starting at or after that end is not counted, and every length and share is cut at it. No second end (such as the last note's end tick) is used.
+- Q: Do the song's end and its bar count follow one rule? → A: Yes, one rule: the bar count is the song's own bar count (the end of the last section; without sections the bar holding the last note's end, a note ending on a bar line opening no bar), and the song's end is the start of the bar after the last counted bar; a note starting at or after that end is not counted, and every length and share is cut at it. No second end (such as the last note's end tick) is used.
 
 ## Background
 
@@ -65,7 +65,7 @@ A person reads the density report of an 8-bar song in 4/4 with a pad part of two
 - **FR-001**: The normal analysis output MUST gain a density report (named `density`) when the song has at least one part (none for a song without parts); its about text says it is not one of the song's density metrics; it is not shown with the full listing; the song-wide metric values, the CHART, ranges and stored scores do not change.
 - **FR-002**: For each part, in score order, the report MUST give its note count (notes starting before the song's end), notes per bar (note count / the song's bar count), its sounding time in beats (the length of the time, up to the song's end, in which at least one of its notes of length above zero sounds) and its sounding share (sounding time / the song's length in beats).
 - **FR-003**: For each section, in the order stored in the song (overlapping sections each count their own range; bars in no section belong to none), the report MUST give the same four values over all parts: notes starting in the section, notes per bar of the section, sounding time within the section (time in which any note of any part sounds) and its share of the section's length.
-- **FR-004**: The song's bar count and length MUST be those of the song analysis (the end of its last section, or of the bar of its last note when it has no sections); time is in beats (quarter notes); values are rounded to 4 decimals and the test compares them to within 0.0001.
+- **FR-004**: The song's bar count and length MUST be those of the song analysis, by the one rule of Clarification 2026-12-24 (the bar count ends with its last section, or, when it has no sections, with the bar holding its last note's end, a note ending on a bar line opening no bar; the song ends where the bar after the last counted bar starts); time is in beats (quarter notes); values are rounded to 4 decimals and the test compares them to within 0.0001.
 - **FR-005**: The feature's test MUST reject two planted wrong reports made from the real report of User Story 1 scenario 2: the sounding time and share removed from the hi-hat's entry (only the count reported), and the note count and notes per bar removed from the first section's entry (only the time reported).
 
 ### Key Entities

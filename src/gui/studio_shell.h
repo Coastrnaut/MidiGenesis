@@ -162,6 +162,7 @@ public:
     // and branch: song workspace -> its view preferences (scope "branch:<id>"); .mgproj file -> per-user settings keyed by
     // a hash of the path; untitled -> nothing. Saving or restoring never changes the song or its revision.
     mg::shell::ViewSession captureViewSession() const;
+    bool viewResting() const;  // MG-2211: a view was shown and does not count for Alt+Left yet (the rest time runs)
     void applyViewSession(mg::shell::ViewSession v);
     bool restoreViewSession();  // true when a saved view was applied
     bool saveViewSession();     // true when a view was stored (false: untitled, read-only or a refused write)

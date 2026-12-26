@@ -40,7 +40,7 @@ struct LaneSpec {
     std::optional<std::vector<Span>> probed;  // given: a trigger outside every probed range is unknown, not silent
 };
 struct Keymap {
-    std::vector<LaneSpec> lanes;  // in the order the file lists them (the word match takes the first)
+    std::vector<LaneSpec> lanes;  // in the order the file lists them
     Json sources;                 // the map's "sources" (an empty object when absent)
     std::string sha256;           // sha256 of the canonical JSON of the whole map
 };
@@ -57,6 +57,9 @@ std::string canonicalAscii(const Json& value);
 
 enum class KeyState { Ok, Silent, Unknown };
 KeyState keyState(const LaneSpec& lane, int written);
+// MG-4576: the map's lane for a chart lane, without comparing words: the exact lane code, else the exact track name, else the
+// one lane with the same number in front of its name ("11 Chord chops guitar"). nullptr when none, or when two share the number.
+const LaneSpec* keymapLaneFor(const Keymap& keymap, const std::string& code, const std::string& trackName);
 const char* keyStateName(KeyState s);
 
 // An audibility cell proven by an MG-3608 receipt: (track, key, velocity, cc7, cc11, gate_ticks); a key cell has no gate.
@@ -86,12 +89,21 @@ Json silentNew(const Keymap& keymap, const std::vector<midi::NoteEvent>& finalEv
 Json lengthCheck(const std::vector<midi::NoteEvent>& finalEvents, const std::vector<midi::NoteEvent>& originalEvents,
                  bool reportOnly, const std::vector<ProvenCell>& proven, const Keymap* keymap);
 
+// How the guards find a track's lane in the map (MG-4847): the exact track name, else the track's exact lane code, else
+// the lane number in front of the names; never by words. Two entries with one number give no lane. A factory record names
+// this rule in sound.lane_rules; a record without the mark was made by the older rule, which compared words.
+inline constexpr const char* kLaneRules = "mg.keymap.lanes/1";
+//
 // A song with no parent (the factory): each note's own key state. A lane the map does not list is unknown.
 // {silent, unknown, lanes {track: {silent, unknown}}, first}.
 Json absoluteSound(const Keymap& keymap, const std::vector<midi::NoteEvent>& events);
 
+// MG-4847: why no lane of the map may judge this song ("" when it can be used): the map's names are those of the other
+// chart dialect, where the same number is another instrument. Every lane is then unknown and the status is pending.
+std::string keymapUnused(const Keymap& keymap, const std::vector<midi::NoteEvent>& events);
+
 // The status of a sound check: "fail" when any silent_new (relative) or silent note (absolute) is counted; else
-// "pending" when there is no key map or any needs_probe, needs_review or needs_length_probe code; else "pass".
+// "pending" when there is no key map, a map with "keymap_unused", or any needs_probe, needs_review or needs_length_probe code; else "pass".
 std::string soundStatus(const Json& check);
 
 // The Latin-1 track name of a MIDI file as UTF-8 (the review scripts decode names as Latin-1).

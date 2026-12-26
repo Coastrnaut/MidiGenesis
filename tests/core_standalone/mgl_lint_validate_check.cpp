@@ -103,6 +103,20 @@ Json todaysLint(const std::string& source) {
     return o;
 }
 
+// The answer without the places that MG-4024 added to each finding (mgl.validate.place_same_in_cli_and_mcp checks those).
+Json withoutPlaces(const Json& answer) {
+    Json o = answer;
+    Json findings = Json::array();
+    for (const auto& f : answer["findings"].asArray()) {
+        Json e = Json::object();
+        for (const auto& [key, value] : f.asObject())
+            if (key != "place") e[key] = value;
+        findings.push(std::move(e));
+    }
+    o["findings"] = std::move(findings);
+    return o;
+}
+
 bool isOk(const Json& j) { return j["ok"].isBool() && j["ok"].asBool(); }
 
 // Every validate error has one lint finding with its code, line and column, severity "error".
@@ -188,19 +202,19 @@ int valid(const mcp::ToolRegistry& r, const fs::path& root) {
     for (const auto& [name, plan] : plans) {
         const Json v = call(r, "mgl.validate", plan);
         check(isOk(v), name + ": validate accepts it");
-        const Json l = call(r, "mgl.lint", plan);
+        const Json l = withoutPlaces(call(r, "mgl.lint", plan));
         const Json t = todaysLint(plan);
         const bool equal = l.isObject() && l.dump() == t.dump();
         check(equal, name + ": lint answer changed:\n  now " + l.dump().substr(0, 300) + "\n  was " + t.dump().substr(0, 300));
         same += equal;
     }
     // The plan that fails only in the engine stage answers as before (ok, errors, findings).
-    const Json l = call(r, "mgl.lint", kEngineOnly);
+    const Json l = withoutPlaces(call(r, "mgl.lint", kEngineOnly));
     const Json t = todaysLint(kEngineOnly);
     check(!isOk(l) && l["errors"].asInt() == t["errors"].asInt() && l["findings"].dump() == t["findings"].dump(),
           "engine-stage plan: lint answer changed:\n  now " + l.dump().substr(0, 300) + "\n  was " + t.dump().substr(0, 300));
     // Planted: one extra finding on a valid plan's answer shows as a difference.
-    Json planted = call(r, "mgl.lint", basePlan());
+    Json planted = withoutPlaces(call(r, "mgl.lint", basePlan()));
     Json extra = Json::object();
     extra["rule"] = Json(std::string("planted"));
     planted["findings"].push(std::move(extra));

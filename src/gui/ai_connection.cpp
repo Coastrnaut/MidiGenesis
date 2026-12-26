@@ -340,14 +340,9 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
             o.consentRequest = req;
         }
     }
-    // MG-176 budget from the MG-588 derived parameters (requests and tokens per session). No automatic resend: a request
-    // that left the computer is never sent again by itself (MG-585), so the rate-limit retry is off.
-    mg::ai::BudgetLimits b;
-    if (auto p = qt::ProviderParameterStore(settingsFile_).current(r.kind)) b = mg::ai::budgetLimitsFrom(*p);
-    b.maxRateLimitRetries = 0;
-    // MG-833 (RP-178 F5-04/F5-05): the stricter of each Provider Studio limit and the derived one, the person's prices,
-    // and every request recorded in the song's provider ledger before it is sent.
-    w->applySpendSafety(o, "ai_song_flow", b);
+    // MG-833 (RP-178 F5-04/F5-05): the person's limits and prices, and every request recorded in the song's provider ledger
+    // before it is sent.
+    w->applySpendSafety(o, "ai_song_flow");
     auto chain = w->providerFactory().build(std::move(o));
     if (!chain.ok()) {
         r.unavailable = QString::fromStdString(chain.error().message);
@@ -515,9 +510,23 @@ public:
     bool isMock() const override { return chain_->isMock(); }
     mg::ai::ProviderCapabilities capabilities() const override { return chain_->capabilities(); }
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override {
+        using mg::ai::SendAnswer, mg::ai::SendAsk;
+        const auto ask = [&req](SendAsk a) { return req.askToSend ? req.askToSend(a) : SendAnswer::Yes; };
         std::unique_lock<std::timed_mutex> turn(*turn_, std::defer_lock);
-        while (!turn.try_lock_for(std::chrono::milliseconds(50)))
-            if (cancelled_.exchange(false)) return neverSent();
+        for (;;) {
+            if (!turn.try_lock()) {
+                if (ask(SendAsk::Waits) == SendAnswer::No || cancelled_.exchange(false)) return neverSent();
+                if (!turn.try_lock_for(std::chrono::milliseconds(50))) continue;
+            }
+            // MG-4749: the run may have been paused or cancelled meanwhile. While it is paused the other AI actions get the turn.
+            const SendAnswer now = ask(SendAsk::Now);
+            if (now == SendAnswer::Yes) {
+                if (auto f = mg::ai::refusedAtLast(req)) return mg::ai::failedResponse(*this, std::move(*f));  // gives the turn back
+                break;
+            }
+            turn.unlock();
+            if (now == SendAnswer::No || ask(SendAsk::WhenAllowed) == SendAnswer::No) return neverSent();
+        }
         {
             std::lock_guard lock(m_);
             if (cancelled_.exchange(false)) return neverSent();
@@ -553,9 +562,13 @@ private:
 };
 }  // namespace
 
+std::shared_ptr<mg::ai::ModelProvider> StudioAiConnection::oneAtATime(std::shared_ptr<mg::ai::ModelProvider> chain) const {
+    return std::make_shared<OneAtATime>(std::move(chain), chainTurn_);
+}
+
 AiSongFlow::Connection StudioAiConnection::songConnection() {
     const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude, tr("planning a song"));
-    AiSongFlow::Connection c{r.provider ? std::make_shared<OneAtATime>(r.provider, chainTurn_) : nullptr, r.unavailable, r.model};
+    AiSongFlow::Connection c{r.provider ? oneAtATime(r.provider) : nullptr, r.unavailable, r.model};
     // The plan request uses the derived output limit (MG-588; also the consented per-request limit), not the planner's
     // fixed 4096, so a local reasoning model is not cut off by its reasoning.
     if (r.provider) c.maxTokens = std::max(1, providerSettings().limits.maxOutputTokens);
@@ -619,7 +632,7 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
     const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude, tr("changing a marked part of the song"));
     if (!r.provider) return Error{"ctx.provider_unavailable", r.unavailable.toStdString()};
     const qt::ProviderSettings ps = providerSettings();
-    const auto model = std::make_shared<OneAtATime>(r.provider, chainTurn_);  // MG-4443
+    const auto model = oneAtATime(r.provider);
     orch::ContextProviderReply reply;
     reply.requests = 0;
     std::int64_t tokens = 0;
@@ -1255,14 +1268,17 @@ QString StudioAiConnection::buildVerbApiRoute() {
     verbApiEndpoint_ = qt::claudeConfigFrom(ps, {}, {}, {}).baseUrl;
     verbApiNetKey_ = storedNetworkKey();
     verbApiSongKey_ = openSongKey();
-    verbApiLimitsKey_ = verbApiLimitsKey(prefs, ps);  // the values `o` was just built from
+    verbApiLimitsKey_ = storedVerbApiLimitsKey();
     verbApiProblem_.clear();
     return QString();
 }
 
 QString StudioAiConnection::storedVerbApiLimitsKey() const {
     auto s = openSettings(settingsFile_);
-    return verbApiLimitsKey(qt::loadStudioProviderPrefs(*s), providerSettings());
+    const qt::StudioProviderPrefs p = qt::loadStudioProviderPrefs(*s);
+    // MG-4735: the connection inside the session holds the requests and tokens of both pages as well.
+    return verbApiLimitsKey(p, providerSettings()) + QStringLiteral("|%1|%2|").arg(p.budgetMaxRequests).arg(p.budgetMaxTotalTokens) +
+           qt::parameterLimitsKey(settingsFile_);
 }
 
 bool StudioAiConnection::verbApiSettingsCurrent() const {

@@ -31,5 +31,6 @@
 
 ## Notes
 
-- Product-facing names (test names, the portable math module, census names) and constitution constraints (Qt-free
-  core) are not implementation details (CLAUDE.md Spec Kit note).
+- Product-facing names (the test name, the `midigenesis_ws studio export` command, the error codes such as
+  `ws.archive.path_too_long`, `ws.store.permission` and `ws.archive.io`, and exit codes) are not implementation details
+  (CLAUDE.md Spec Kit note). The earlier Notes line here was copied from MG-1246 and was replaced on 2026-12-25.

@@ -27,6 +27,13 @@ before it records the request. Those copies are expected and stay. MG-1311 AC-2 
 - Q: How is the no-draft case (scenario 5) built? → A: The request is recorded without a draft, as the MG-450 file test does, and is then deleted through the history panel. Planning through the brief panel always saves a draft first.
 - Q: What may the unique words contain? → A: ASCII letters, digits and spaces only, at least 24 bytes, so the stored text and the stored brief hold them byte for byte and need no escaping.
 
+### Session 2026-12-25
+
+Checklist repair (requirements review of 2026-12-25, gate 6), wording only; a reversible lead decision, no one asked.
+
+- Q: How does the spec say that the window's code does not change, without naming a source folder? → A: "the program's
+  window does not change"; the folder is named in plan.md. No requirement changes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Deleting a request's words removes them from the files (Priority: P1)
@@ -101,5 +108,5 @@ the song lists. B is present in its history entry.
   FR-001..005 (the "fix_ac" correction).
 - Whether a delete should also remove the draft copies is outside this feature. It would change the MG-450 contract and
   the append-only checkpoints, so it needs an owner ruling.
-- The history panel already exists (MG-450), so there is no src/gui change. The test lives with the panel's tests.
+- The history panel already exists (MG-450), so the program's window does not change. The test lives with the panel's tests.
 - No metric registry rows.

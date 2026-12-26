@@ -66,7 +66,7 @@ order; ac05 regions not merged; ac06 every finding marked "changed".
 - [x] T015 (test-final3.log: cli.localize_change_mg2416 passed) [P] Add `localize-change <before> <after> <id>` to `tests/tools/metric_tool.cpp` printing the contract JSON (contracts/change-report.md); existing `localize` unchanged
 - [ ] T016 Build each planted fault and confirm the matching case fails; record in `specs/2416-mg-2416-extends-mg-272-metric-localization/evidence/results.md`
 - [ ] T017 Time one change report on a 200-bar synthetic fixture inside case ac01 and fail above 1 s (SC-008); run the targeted tests: the feature regex, the existing MG-272 localization and MG-687 motif search tests, `^governance\.(interface_index|r6_test_honesty)$`; add rows to `tests/governance/gate_core_step/core-step-dropped-tests.tsv` if the core filter drops the new tests
-- [ ] T018 Studio display split: note the proposed split id for the studio window slot in the spec Notes once the lead allocates it
+- [ ] T018 Studio display split (FR-008): MG-4728, reserved for the studio window slot and named in the spec Notes; it shows these reports in the A/B audition panel, motif lane details, metric details, analysis screen and critique findings
 
 ## Dependencies
 
@@ -81,3 +81,12 @@ T015 after T006. T016-T017 last.
 ## Implementation strategy
 
 MVP = US1 + US2 (ac01, ac04). Then US3, US4, US5. Studio display is a separate split.
+
+## Convergence (outside read, gate 6, 2026-12-25)
+
+- [x] T019 (named in the spec Notes and T018) The studio display split has an id: MG-4728 (T018)
+- [x] T020 (t1.log: backlog.r8_143.ac04 and cli.localize_change_mg2416 passed) A bar whose metric is unknown in one version, or that one version does not have, is listed with its reason, never ranked and in no region (US2 scenario 2); every audio metric is refused with `localization.unsupported_family` (FR-009): `backlog.r8_143.ac04`, `cli.localize_change_mg2416`
+- [x] T021 (t1.log: backlog.r8_143.ac02 and cli.localize_change_mg2416 passed) tests/fixtures/mg2416/motif-report-mg687.json, written by a binary from before this feature, is read and written back byte for byte with no limits (FR-007, `backlog.r8_143.ac02`), and today's default report of the same song equals it (`cli.localize_change_mg2416`)
+- [x] T022 (t1.log: cli.localize_change_mg2416 passed) `metric_tool motif-search ... [--limits]` is the caller of the opt-in limits (FR-005, Clarifications): `cli.localize_change_mg2416`
+- [x] T023 (compare-localize.log: 126 outputs compared, 0 differences, drop c3c9a59fe9 against this tip) MG-272 `metric_tool localize` output compared byte for byte between a binary from before this feature and this tip over every reference fixture (SC-007)
+- [ ] T024 The planted-fault reds are recorded in evidence/results.md (SC-006)

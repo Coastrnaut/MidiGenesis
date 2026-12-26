@@ -1271,6 +1271,47 @@ def pair_events(a, b, tolerance=2):
     return pairs, [i for i in range(len(a)) if i not in used_a], [j for j in range(len(b)) if j not in pairs]
 
 
+# Track name -> lane code of the two chart dialects (src/mgl/chart_reader.cpp).
+LANE_CODES = ({
+    "01 Kick": "KICK", "02 Snare": "SNARE", "03 Hats": "HATS", "04 Cymbals": "CYM", "05 Toms": "TOMS",
+    "06 Machine percussion": "MACH", "07 Metal hits": "METAL", "08 Big impacts": "IMPACT", "09 Picked bass": "BASS",
+    "10 Sub bass": "SUB", "11 Sequenced synth bass": "SEQ", "12 Guitar left chug": "GTL",
+    "13 Guitar right chug": "GTR", "14 Guitar wide chords": "GTW", "15 Guitar lead and squeals": "GTS",
+    "16 Clean guitar": "CLEAN", "17 Lead synth": "LEAD", "18 Lead double or harmony": "LEAD2", "19 Arpeggio": "ARP",
+    "20 Stabs": "STAB", "21 Dark pad": "PAD", "22 Choir": "CHOIR", "23 Strings": "STRINGS",
+    "24 Piano and bells": "PIANO", "25 Drone": "DRONE", "26 Risers and reverse effects": "RISE"}, {
+    "01 Kick": "KICK", "02 Snare and ghost notes": "SNARE", "03 Hi-hat": "HATS", "04 Cymbals": "CYM",
+    "05 Toms": "TOMS", "06 Hand drums, congas and bongos": "CONGA", "07 Shaker, tambourine, cowbell, claps": "PERC",
+    "08 Electric bass, finger and slap": "BASS", "09 Synth bass": "SYNB", "10 Scratch guitar": "GTL",
+    "11 Chord chops guitar": "GTR", "12 Lead guitar": "GTS", "13 Clavinet": "CLAV", "14 Electric piano": "EP",
+    "15 Organ": "ORGAN", "16 Acoustic piano": "PIANO", "17 Trumpet": "TPT", "18 Alto sax": "SAX",
+    "19 Trombone": "BONE", "20 Tenor sax": "SOLO", "21 Strings": "STRINGS", "22 Mono synth lead": "LEAD",
+    "23 Brass pad": "SYNPAD", "24 Vocal answer oohs": "VOX", "25 Talking synth": "TALK", "26 Vibes": "VIBES",
+    "27 Percussion pickup": "FX"})
+
+
+def keymap_lane(lanes, name, tracks):
+    """MG-4847: the map's lane of a track: its exact name, else its lane code, else its lane number; never words. The
+    song's tracks and the map's names each tell a dialect; when the two differ, no lane is used."""
+    def dialect(names):
+        a, b = (len(set(names) & set(codes)) for codes in LANE_CODES)
+        return None if a == b else 0 if a > b else 1
+
+    def number(text):
+        first = text.split(" ")[0]
+        return int(first) if first.isascii() and first.isdigit() else None
+    song, kit = dialect(tracks), dialect(lanes)
+    if None not in (song, kit) and song != kit:
+        return None
+    if name in lanes:
+        return name
+    for codes in LANE_CODES if song is None else (LANE_CODES[song],):
+        if codes.get(name) in lanes:
+            return codes[name]
+    same = [k for k in lanes if number(name) is not None and number(k) == number(name)]
+    return same[0] if len(same) == 1 else None
+
+
 def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=False, proven=(), chain=None,
                tolerance=2):
     """Newly silent notes: a candidate note whose trigger the kit does not sound while its counterpart in the real
@@ -1311,7 +1352,7 @@ def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=Fal
     per_lane, unknown_lanes, review_lanes, by_ref, first, cells = {}, {}, {}, {r: 0 for r in refs}, [], set()
     resolved_by_group = 0
     for name, idx in final.items():
-        lane = name if name in lanes else next((k for k in lanes if k.lower() in name.lower().split()), None)
+        lane = keymap_lane(lanes, name, final)
         spec = lanes.get(lane)
         if spec is None:   # unmapped lane: a key O's lane already plays sounds; any other key is unknown
             base = refs.get("original", refs["parent"])
@@ -1495,7 +1536,7 @@ def velocity_receipts(cells, title, receipts, studio, setup=None, keymap=None, b
             out["unclearable"].append(dict(c, reason="controller state"))
             continue
         name = c["track"]
-        lane = name if name in lanes else next((k for k in lanes if k.lower() in name.lower().split()), None)
+        lane = keymap_lane(lanes, name, [x["track"] for x in cells])
         if lane is None:
             out["refused"].append(dict(c, reason="no keymap lane: trigger shift unknown"))
             continue
@@ -1617,8 +1658,9 @@ def length_check(child_raw, original_raw, report_only=False, proven=(), keymap=N
     o_min = {}
     for e in note_events(original_raw):
         o_min[e["track_name"]] = min(o_min.get(e["track_name"], e["end"] - e["onset"]), e["end"] - e["onset"])
-    lanes, cells = {}, {}
-    for e in note_events(child_raw):
+    lanes, cells, final = {}, {}, note_events(child_raw)
+    tracks = {e["track_name"] for e in final}
+    for e in final:
         name, gate = e["track_name"], e["end"] - e["onset"]
         if name not in o_min:
             continue
@@ -1632,7 +1674,7 @@ def length_check(child_raw, original_raw, report_only=False, proven=(), keymap=N
                 row["cleared"] += 1
             else:
                 row["below"] += 1
-                lane = name if name in lanes_map else next((k for k in lanes_map if k.lower() in name.lower().split()), None)
+                lane = keymap_lane(lanes_map, name, tracks)
                 cells[cell_key(cell)] = dict(track=name, key=e["pitch"], velocity=e["velocity"], gate_ticks=gate,
                                              cc7=e["cc7"], cc11=e["cc11"],
                                              shift=lanes_map[lane]["shift"] if lane else None)

@@ -32,6 +32,15 @@
       "line": 3,
       "message": "instrument 'electric_bass' is a bass instrument but the track role is lead",
       "path": "/tracks/0/instrument",
+      "place": {
+        "lane": "B",
+        "places": 1,
+        "scope": "track",
+        "section": "A",
+        "section_bar": 1,
+        "song_bar": 1,
+        "tick": 0
+      },
       "quote": "electric_bass",
       "severity": "warning"
     }

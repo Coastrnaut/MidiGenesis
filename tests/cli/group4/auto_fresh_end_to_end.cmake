@@ -5,7 +5,7 @@
 # records with an intact hash chain and fresh steps; a later run (restart) leaves run 1's stored log byte for byte, and
 # the same arguments give the same answer (nothing lost, nothing sent twice). Refusal: fresh samples on the album loop
 # without a budget are not the subject here; fresh_samples with revision_cap 0 is refused with exit 2 and nothing stored.
-# KILL: the same run is killed twelve times, at the 1st..12th change in its project folder (tests/cli/kill_at_write.cmake),
+# KILL: the same run is killed at the 1st..12th change in its project folder (tests/cli/kill_at_write.cmake; more starts under load),
 # at least once after it stored its run; every stored run keeps an intact chain and is
 # finished or named unfinished, run 1's log is unchanged and the next full run gives the reference answer.
 # Planted: a result whose outcome names only the fresh end fails the outcome check.
@@ -94,7 +94,7 @@ endif()
 string(JSON _restart_run ERROR_VARIABLE _e GET "${o2}" result run)
 
 # KILL (brief 3b, template field KILL): the process is killed in the middle of a run (at a stored write, see below),
-# at twelve points, and at least one kill must come after the run was stored (else the test fails); then the same command is started again. Whatever the kill point: every run the workspace holds has
+# at twelve points or more, and at least one kill must come after the run was stored (else the test fails); then the same command is started again. Whatever the kill point: every run the workspace holds has
 # an intact stored chain and is either finished or named unfinished (orch.auto.run_unknown "has no finished loop run");
 # run 1's stored log is unchanged; the next full run gives the reference answer with the same provider requests
 # (nothing sent twice, nothing lost, nothing older written back).
@@ -106,9 +106,30 @@ set(_kills 0)
 # start had stored its run.
 set(_ok_starts 0)
 set(_points 1 2 3 4 5 6 7 8 9 10 11 12)
-list(LENGTH _points _n_points)
+# Under load several changes fall between two looks of the watcher (3 to 6 are seen instead of 5 to 8), so all twelve
+# points can kill before the run is stored or not at all (macOS, 2026-12-25: 20 of 352 copies). Then more starts are made,
+# at changes 3 to 6, until one killed start had stored its run; at most 40 more.
+foreach(_more RANGE 1 10)
+    list(APPEND _points 3 4 5 6)
+endforeach()
+set(_n_points 0)
 foreach(_t IN LISTS _points)
-    kill_at_write(_kw WATCH "${_p}" AT ${_t} WORK "${WORK}/kill-${_t}" CWD "${WORK}"
+    if(_n_points GREATER_EQUAL 12)
+        set(_stored 0)
+        math(EXPR _first "${_restart_run} + 1")
+        math(EXPR _last "${_restart_run} + ${_n_points}")
+        foreach(_r RANGE ${_first} ${_last})
+            run(_lr _lrc studio auto log --project "${_p}" --run ${_r} --json)
+            if(_lrc EQUAL 0)
+                math(EXPR _stored "${_stored} + 1")
+            endif()
+        endforeach()
+        if(_stored GREATER _ok_starts)
+            break()
+        endif()
+    endif()
+    math(EXPR _n_points "${_n_points} + 1")
+    kill_at_write(_kw WATCH "${_p}" AT ${_t} WORK "${WORK}/kill-${_n_points}" CWD "${WORK}"
         COMMAND "${WS}" studio auto run ${_common} --stop "{\"revision_cap\":1,\"fresh_samples\":true}" --budget "{\"evaluations\":4}")
     set(_ko "${_kw_OUT}")
     set(_ke "")

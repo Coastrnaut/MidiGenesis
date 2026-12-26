@@ -53,7 +53,7 @@ reports distinct names, exclusive and independent locks.
 ## Phase 6: Polish
 
 - [X] T019 (2026-12-24: governance.interface_index flags only mg.spend_tariff/1 of MG-1336; neither stream schema needs a row) Check `mg.evidence.spend_stream/1` and `mg.evidence.stream_cap/1` against tests/resources/generated/reference/interfaces/interface-index.json; add schema rows only if `governance.interface_index` requires them for mg_evidence schemas (mg_evidence commands are not listed there today)
-- [ ] T020 Run the targeted tests above and `ctest --preset agent-ninja-product`; record the logs in the feature report; never run a paid lane
+- [X] T020 (2026-12-25: gate 4c, run 20261225T034316Z, is the product run and has the two feature tests, governance.interface_index and governance.r6_test_honesty; evidence.run_preflight_selftest and governance.cmake_script_policy Passed in windows-ci run 51726190600 on main 462811aa3e, whose code is gate 4c's) Run the targeted tests above and `ctest --preset agent-ninja-product`; record the logs in the feature report; never run a paid lane
 
 ## Dependencies
 
@@ -77,5 +77,5 @@ MVP: US1 + US2 (streams exist and the shared-ledger planted failure is refused);
 
 ## Gate 4c review (2026-12-25)
 
-- T020 open: backlog.cap_0048.ac01_run_concurrent_spend_stream_own_ledg, backlog.cap_0272.ac03_run_from_freeze_record, governance.interface_index and r6_test_honesty passed in gate 4c, but evidence.run_preflight_selftest and governance.cmake_script_policy are not in the gate's product run, and no feature report holds the logs.
+- T020 (closed later the same day from the CI full run): backlog.cap_0048.ac01_run_concurrent_spend_stream_own_ledg, backlog.cap_0272.ac03_run_from_freeze_record, governance.interface_index and r6_test_honesty passed in gate 4c, but evidence.run_preflight_selftest and governance.cmake_script_policy are not in the gate's product run, and no feature report holds the logs.
 - T021, T022, T023 open: the run-all lock case, the over_stream_cap/stream_key_mismatch gate test and the stream_unregistered gate test are not written.

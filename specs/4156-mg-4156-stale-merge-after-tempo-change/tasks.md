@@ -83,3 +83,7 @@ US1 first (the fault), then US2 and US3 in the same new test, then US4. One buil
   mg4156_stale_tempo_check (checkLaterTempos) and roles_check merge_stale follow both ways to the end per FR-003, US2 AC4, AC5, SC-002.
   Planted fault: C:/GIT/MidiGenesis-tmp/spec-handover/planted-4156-later-tempos.patch (reader PL, 2026-12-24: plant log spec-handover/MG-4156-plants-run-2026-12-24/planted-4156-later-tempos.log: ws.mg4156_stale_tempo and backlog.cap_0534.ac02_stale_proposal_merged_when_asked fail; baseline-07363538.log 3 of 3 passed)
 - [X] T022 docs/cli/README.md, "What no longer fits": the tempo clash with its two ways, and `skipped` (reader tick02, 2026-12-24: docs/cli/README.md:88-91)
+
+## Phase 10: Convergence
+
+- [ ] T023 Name the first differing place when a tempo of either version is under 8 bpm (`firstTempoDifference`, src/workspace/stale_edit.cpp; at that place the tempo has the decimals that tell the two apart), and prove it with the cases of checkLaterTempos (15,000,000 against 15,000,001 microseconds, at the start and at bar 3) in ws.mg4156_stale_tempo, red with planted-4156-slow-tempo-no-place.patch and planted-4156-place-reads-alike.patch per FR-003 (partial)

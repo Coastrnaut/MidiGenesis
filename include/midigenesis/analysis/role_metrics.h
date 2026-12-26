@@ -1,6 +1,6 @@
 #pragma once
 // MG-3041: every registered metric computed on each role's parts alone (`midigenesis analyze --by-role`).
-// Contract: specs/3041-mg-3041-cap-evaluation-metrics-calibrated-metric-bands-eng/contracts/analyze-by-role.md.
+// Contract: specs/3041-mg-3041-cap-evaluation-metrics-calibrated-metric-bands-eng/contracts/by-role.md.
 // Values only: never read by the CHART, a range profile, a stored score or a gate. Part of mg_core: no Qt, no I/O.
 #include <string>
 #include <vector>

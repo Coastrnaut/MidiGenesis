@@ -15,12 +15,12 @@ std::string normalisedSongPath(std::string_view path) {
     return p;
 }
 
-Notice syncedOpenNotice(const composer::LocationRisk& risk, std::string_view songPath) {
+Notice syncedOpenNotice(const LocationRisk& risk, std::string_view songPath) {
     Notice n;
     n.key = "location:" + normalisedSongPath(songPath);
     n.severity = Severity::Warning;
     n.source = NoticeSource::Save;
-    if (risk.kind == composer::LocationRiskKind::SyncFolder) {
+    if (risk.kind == LocationRiskKind::SyncFolder) {
         n.title = "Song kept in a synchronised folder";
         // The new-song location check's sentence (src/composer/quickstart.cpp, composer.location.sync_folder).
         n.happened = "'" + risk.name + "' is a synchronised folder: syncing a live song database can damage it; prefer a local folder and archive export.";
@@ -36,7 +36,7 @@ Notice syncedOpenNotice(const composer::LocationRisk& risk, std::string_view son
 
 std::optional<Notice> SyncedOpenNotices::onOpened(std::string_view path, bool isWorkspace) {
     if (!isWorkspace || path.empty()) return std::nullopt;
-    const auto risk = composer::locationRisk(path);
+    const auto risk = locationRisk(path);
     if (!risk) return std::nullopt;
     const std::string key = normalisedSongPath(path);
     if (!warned_.insert(key).second) return std::nullopt;

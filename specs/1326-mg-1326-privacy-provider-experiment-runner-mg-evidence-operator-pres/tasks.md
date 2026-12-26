@@ -9,7 +9,7 @@ injected clock and planted marks/records only.
 
 ## Phase 1: Setup
 
-- [ ] T001 Write RESUME.md (stage, open tasks) in specs/1326-mg-1326-privacy-provider-experiment-runner-mg-evidence-operator-pres/RESUME.md
+- [X] T001 (waived by the lead 2026-12-25, reversible: no RESUME.md was written, and no other task needs the file) Write RESUME.md (stage, open tasks) in specs/1326-mg-1326-privacy-provider-experiment-runner-mg-evidence-operator-pres/RESUME.md
 
 ## Phase 2: Foundational
 
@@ -58,4 +58,4 @@ MVP is US1 (containment with injected delays). US2 adds the source labels, US3 t
 
 ## Gate 4c review (2026-12-25)
 
-- T001 stays open: RESUME.md was never written (T014 notes none exists). It is a work-in-progress aid the feature drops at the end; only the lead can waive it.
+- T001 (waived by the lead later the same day): RESUME.md was never written (T014 notes none exists). It is a work-in-progress aid the feature drops at the end; only the lead can waive it.

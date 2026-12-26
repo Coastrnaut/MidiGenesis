@@ -8,7 +8,7 @@ description: "Task list for MG-2701 near-duplicate grouping, suppression, flag r
 
 **Tests**: requested (backlog.r8_428.ac01..ac07).
 
-**Feature CTest regex**: `^backlog\.r8_428\.ac0[1-7]$` | **Regression regex**: `^core\.r6_simrepr_`
+**Feature CTest regex**: `^backlog\.r8_428\.ac0[1-7](_[a-z]+)?$` (ac07 is three tests: ac07_interval, ac07_contour, ac07_onset) | **Regression regex**: `^core\.r6_simrepr_`
 
 **Planted faults** (`MG2701_PLANT=acNN`, check program only): ac01/ac02 grouping disabled; ac03 suppression by objective distance and a rank-1 drop variant; ac04 copy transforms skipped; ac05 "copy" wording; ac06 no verse flag; ac07 contour n changed (only ac07's contour case fails).
 
@@ -60,3 +60,12 @@ T007 (fixtures) and T012 (goldens) are disjoint files; T010 can run beside T008 
 ## Implementation strategy
 
 Ship in the proposed splits: MG-2701a (US1+US2), MG-2701b (US3+US5), MG-2701c (US4); MVP is US1.
+
+## Convergence (outside read, gate 6, 2026-12-25)
+
+- [ ] T017 The altered songs, the flag-rate table and `backlog.r8_428.ac04` (FR-003, SC-003; T007-T009)
+- [ ] T018 One golden per representation and `backlog.r8_428.ac07_interval`, `ac07_contour`, `ac07_onset` (FR-006, SC-005; T012-T013)
+- [ ] T019 Unknown similarity is kept and listed as "unknown", and is no reason to drop another candidate (US2 scenario 3): `backlog.r8_428.ac03`
+- [ ] T020 `^core\.r6_simrepr_` green on this revision (T014); the planted-fault reds recorded (T015, SC-006)
+- [ ] T021 T002 closed: every case is registered in tests/core/CMakeLists.txt
+- [ ] T022 The three candidates that tie (045-047) tie on every rhythm metric (SC-001): `backlog.r8_428.ac02`

@@ -58,3 +58,8 @@ T001 → T002 → T003 → T004 → T006 → T008 → T010 → T011 → T012; T0
 ## Implementation Strategy
 
 About 2.5 hours, no split (the studio display is MG-3042-gui in the studio window slot). MVP = US1 (T002-T005, T010, T013).
+
+## Convergence (outside read, gate 6, 2026-12-25)
+
+- [x] T016 (t1.log: analysis.dynamics_report_accents passed) Notes that start together count as one onset (60, 62 and 90 after a 60: one step; so do 60, 75 and 90, which note by note are two), in `analysis.dynamics_report_accents`
+- [x] T017 (t1.log: analysis.dynamics_report_swell passed) A CC7 event after the last note changes nothing, and controller events stored out of time order (a project file keeps them so) give the same reading: src/analysis/dynamics_report.cpp takes the latest by time; `analysis.dynamics_report_swell`

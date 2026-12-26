@@ -2,6 +2,8 @@
 // specs/327-mg-327-document-bridge/contracts/document-bridge.md.
 #include "midigenesis/workspace/document_bridge.h"
 
+#include <algorithm>
+
 #include "midigenesis/workspace/branch_switch.h"
 
 #include "midigenesis/orchestration/workbench.h"
@@ -221,6 +223,14 @@ Result<CommitResult> DocumentBridge::merge(RevisionEnvelope merged, std::string_
     req.scope = bounded(scope.empty() ? std::string("merge") : std::move(scope), kMaxScopeBytes);
     req.decision = DecisionInput{DecisionKind::Merge, std::nullopt, bounded(std::move(label), kMaxReasonBytes)};
     return submitRequest(std::move(req));
+}
+
+std::size_t DocumentBridge::partialMergeRoom(const RevisionId& incoming, const std::string& label) {
+    // The decision needs the most beside `what`: "partial merge of <version> (<what>): <label>". Of a long label the first
+    // 200 bytes are counted; the rest of it is what the decision's limit cuts.
+    constexpr std::size_t kLabelBytes = 200;
+    const std::size_t beside = ("partial merge of " + incoming.str() + " (): ").size() + std::min(label.size(), kLabelBytes);
+    return std::min(kMaxReasonBytes, kMaxScopeBytes) - beside;
 }
 
 Result<CommitResult> DocumentBridge::partialMerge(RevisionEnvelope merged, std::string_view baseToken, const RevisionId& incoming,

@@ -1,0 +1,337 @@
+{
+ "pairs": [
+  {
+   "a": "main-01",
+   "b": "main-02",
+   "containment_a_in_b": 0.16666666666666666,
+   "containment_b_in_a": 0.20833333333333334,
+   "known": true,
+   "n": 2,
+   "representation": "onset",
+   "resemblance": 0.10204081632653061,
+   "shared": 10,
+   "size_a": 60,
+   "size_b": 48,
+   "unit": "bars",
+   "version": "mg-743/1"
+  },
+  {
+   "a": "main-01",
+   "b": "main-03",
+   "containment_a_in_b": 0.4,
+   "containment_b_in_a": 0.631578947368421,
+   "known": true,
+   "n": 2,
+   "representation": "onset",
+   "resemblance": 0.32432432432432434,
+   "shared": 24,
+   "size_a": 60,
+   "size_b": 38,
+   "unit": "bars",
+   "version": "mg-743/1"
+  },
+  {
+   "a": "main-01",
+   "b": "main-04",
+   "containment_a_in_b": 0.35,
+   "containment_b_in_a": 0.25609756097560976,
+   "known": true,
+   "n": 2,
+   "representation": "onset",
+   "resemblance": 0.17355371900826447,
+   "shared": 21,
+   "size_a": 60,
+   "size_b": 82,
+   "unit": "bars",
+   "version": "mg-743/1"
+  },
+  {
+   "a": "main-02",
+   "b": "main-03",
+   "containment_a_in_b": 0.20833333333333334,
+   "containment_b_in_a": 0.2631578947368421,
+   "known": true,
+   "n": 2,
+   "representation": "onset",
+   "resemblance": 0.13157894736842105,
+   "shared": 10,
+   "size_a": 48,
+   "size_b": 38,
+   "unit": "bars",
+   "version": "mg-743/1"
+  },
+  {
+   "a": "main-02",
+   "b": "main-04",
+   "containment_a_in_b": 0.125,
+   "containment_b_in_a": 0.07317073170731707,
+   "known": true,
+   "n": 2,
+   "representation": "onset",
+   "resemblance": 0.04838709677419355,
+   "shared": 6,
+   "size_a": 48,
+   "size_b": 82,
+   "unit": "bars",
+   "version": "mg-743/1"
+  },
+  {
+   "a": "main-03",
+   "b": "main-04",
+   "containment_a_in_b": 0.47368421052631576,
+   "containment_b_in_a": 0.21951219512195122,
+   "known": true,
+   "n": 2,
+   "representation": "onset",
+   "resemblance": 0.17647058823529413,
+   "shared": 18,
+   "size_a": 38,
+   "size_b": 82,
+   "unit": "bars",
+   "version": "mg-743/1"
+  }
+ ],
+ "sets": [
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 60,
+   "song": "main-01",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 528
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 48,
+   "song": "main-02",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 494
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 38,
+   "song": "main-03",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 720
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 82,
+   "song": "main-04",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 766
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 133,
+   "song": "main-05",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 484
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 63,
+   "song": "main-06",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 334
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 165,
+   "song": "main-07",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 489
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 90,
+   "song": "main-08",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 609
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 172,
+   "song": "main-09",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 484
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 43,
+   "song": "main-10",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 468
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 40,
+   "song": "main-11",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 1140
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 42,
+   "song": "main-12",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 692
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 20,
+   "song": "main-13",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 264
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 13,
+   "song": "main-14",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 242
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 27,
+   "song": "main-15",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 239
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 30,
+   "song": "main-16",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 776
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 24,
+   "song": "main-17",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 320
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 33,
+   "song": "main-18",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 448
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 17,
+   "song": "main-19",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 224
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 113,
+   "song": "main-20",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 695
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 12,
+   "song": "main-21",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 184
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 32,
+   "song": "main-22",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 500
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 23,
+   "song": "main-23",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 294
+  },
+  {
+   "n": 2,
+   "representation": "onset",
+   "size": 20,
+   "song": "main-24",
+   "unit": "bars",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 308
+  }
+ ],
+ "version": "mg-743/1"
+}

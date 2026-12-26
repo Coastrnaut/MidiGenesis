@@ -10,6 +10,7 @@ They are written (b1f0d337f2, 26785c58cc) and not yet built; a test task is tick
 
 - [X] T001 Write the five core.mg4363.* tests first (throw, sweep, out, prose, stdout) in tests/cli/studio/song/paid_answer_check.cpp and register them in tests/core/CMakeLists.txt (written in b1f0d337f2 and 26785c58cc, not built) (reader tick00, 2026-12-24: tests/core/CMakeLists.txt:1689-1700; core.mg4363.answer_after_exception, .answer_after_write_failure, .answer_after_out_failure, .prose_answer_shown, .answer_stdout_fails Passed, gate 2)
 - [ ] T002 Configure, build mg_core_tests through the build token, and run `-R "^core[.]mg4363[.]"` at the test commit on today's code; save the log to C:/GIT/MidiGenesis-tmp/agent-alias-scratch/red-4363.log. Each mode must fail for the reason of its [planted: ...] notes (waits for the lead's wake-up)
+  Open (2026-12-25): this run on the old code was never made and red-4363.log does not exist. Shown red instead, on the finished code: the planted faults, C:/GIT/MidiGenesis-tmp/spec-handover/MG-4363-plants-run-2026-12-24/results.tsv.
 
 ## Phase 2: Foundational (the holder; blocks every story)
 
@@ -54,6 +55,7 @@ They are written (b1f0d337f2, 26785c58cc) and not yet built; a test task is tick
 
 - [X] T015 Output schemas of provider send and song create in the catalog gain `usable` and `received_earlier`; the message of `cutReplyNote` stays true (src/cli/studio/studio_provider.cpp, src/cli/studio/studio_song.cpp) (reader tick00, 2026-12-24: src/cli/studio/studio_song.cpp:1128)
 - [ ] T016 Read the mock scripts and goldens of the registered experiments that call these commands (scripts/experiments e14, e15, e36, e42, e65; tools/evidence/entries); if any registered output moves, stop that part and tell the lead
+  Read on 2026-12-25 (no log, the box stays open for a reader): e14 reads the run manifest only (outcome, error_code, provider_calls, form_check, attempt) and the exit code; e15 the payload categories and endpoints; e36 calls toolsafety commands; e42 and e65 run offline. None reads received, received_earlier or usable, so no registered output moves.
 - [X] T017 Build through the build token (mg_core_tests, midigenesis_ws, midigenesis) and run the quickstart regex; save the log to C:/GIT/MidiGenesis-tmp/agent-alias-scratch/test4363.log (waits for the lead's wake-up) (reader tick00, 2026-12-24: gate 2, .autonomy/evidence/MG-1807/20261224T082002Z/test-product.log, core.mg4363.* Passed)
 - [X] T018 Write each [planted: ...] of paid_answer_check.cpp as a patch C:/GIT/MidiGenesis-tmp/agent-alias-scratch/planted-4363-*.patch, apply each one, and save the red log; then revert (reader R167, 2026-12-24: right; spec-handover/MG-4363-plants-run-2026-12-24/results.tsv:2-23, 22 patches, each red on a core.mg4363 mode)
 - [X] T019 Converge: specs/4363-mg-4363-paid-answer-survives/converge.md, a table of each FR, SC and AC to file:line and test, or the gap (reader tick00, 2026-12-24: specs/4363-mg-4363-paid-answer-survives/converge.md)
