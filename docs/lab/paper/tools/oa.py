@@ -4,7 +4,7 @@ usage (run from docs/lab/paper; --pass review2 selects the RP-180 log and caps, 
   python -I tools/oa.py [--pass review2] --who <name> batch <field> <v1|v2|...>   (N <= 50, health fields)
   python -I tools/oa.py --who <name> search "<query>" [--filter F] [--per-page N] [--abstract]
   python -I tools/oa.py --who <name> cites <W-id> [--sort publication_date:desc] [--per-page N] [--page P] [--abstract]
-  python -I tools/oa.py --who <name> get <W-id | doi:10.x/y> [--abstract]
+  python -I tools/oa.py --who <name> get <W-id | doi:10.x/y> [--abstract]   (health fields)
   python -I tools/oa.py budget
   python -I tools/oa.py selftest
 
@@ -382,7 +382,7 @@ def main(argv):
         params = {"filter": arg + ":" + values, "per-page": "50", "select": sel + HEALTH}
         return request(who, "filter", "/works", params, 0.0001, abstract)
     if cmd == "get":
-        return request(who, "lookup", "/works/" + urllib.parse.quote(arg, safe=":/"), {"select": sel}, 0.0, abstract)
+        return request(who, "lookup", "/works/" + urllib.parse.quote(arg, safe=":/"), {"select": sel + HEALTH}, 0.0, abstract)
     print(__doc__)
     return 1
 
