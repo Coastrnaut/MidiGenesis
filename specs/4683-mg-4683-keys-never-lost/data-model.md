@@ -1,6 +1,7 @@
 # Data model
 
 The key-ring record gets one optional field per entry: `key_mark` (contracts/key-store.md).
+Its form: a random salt and 32 hex characters of a SHA-256 of salt and key.
 
 | Thing | Fields | Rules |
 |---|---|---|
