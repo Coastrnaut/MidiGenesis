@@ -109,6 +109,7 @@ time; callers still get free tokens and still give up at their limit.
 - **Different limits**: callers of one pool that were started with other limits are not ordered among each other.
 - **Several commands of one folder**: the place belongs to the folder, not to the command. Another command of the same folder can
   use the kept place. Of two that try at the same time, one gets it and the other starts at the end.
+- **An entry that can't be renewed**: the caller goes on without the line for the rest of its call and loses its place.
 - **An unknown entry stays**: it switches the line off for every caller until somebody removes it. Each caller records it.
 - **A quiet stretch**: waiting callers keep their places.
 - **The clock is set**: an entry whose sign of life lies in the future is judged by its distance from now, like a past one.

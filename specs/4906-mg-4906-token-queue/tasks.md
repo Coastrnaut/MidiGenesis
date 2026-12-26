@@ -24,7 +24,7 @@ log shows it.
 **Independent Test**: case 1 of tests/governance/build_token_queue_test.cmake
 
 - [ ] T003 [US1] Take a ticket when no token is found, and renew it at every look (15 s) in cmake/build_token.cmake (FR-001)
-- [ ] T004 [US1] Try no shared token while the count of earlier callers is above 0; name the count in the message; exit code 2 without waiting, in cmake/build_token.cmake (FR-002)
+- [ ] T004 [US1] Try no shared token while the count of earlier callers is above 0; name the count in the message; exit code 2 without waiting; a caller without a ticket (an older copy) is not counted, in cmake/build_token.cmake (FR-002, FR-010)
 - [ ] T005 [US1] Take a free token at once when nobody waits, and delete the own ticket when a token is taken, in cmake/build_token.cmake (FR-003)
 - [ ] T006 [US1] Cases earlier_caller_first, killed_caller_skipped and ticket_renewed in tests/governance/build_token_queue_test.cmake (FR-001, FR-002, FR-004)
 
