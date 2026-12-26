@@ -623,8 +623,8 @@ pairs in RR-1 (0.158 to 0.426) and +0.333 over 120 pairs in P3 (0.239 to 0.419 b
 replicated" by its protocol's criterion: the same team, model and 30 prompts, not an independent replication. The
 pairs of one prompt are not independent, so the intervals may be too narrow. Part of the gain is built into the
 comparison, because the checker is also the rule for acceptance and the tool arm could call it while it wrote, and in
-RR-1 and P3 the messages of 66 of the direct arm's 89 failed cells point to `FOLLOW HARMONY` without a harmony name,
-which our reference shows in no example. A tool attempt cost about three times a direct attempt. *Post hoc, P3 only:*
+RR-1 and P3 the messages of 66 of the direct arm's 89 failed cells say that `FOLLOW HARMONY` points to a harmony the plan does not define; in at least 22 of
+them the name was left out, a form that our reference shows in no example. A tool attempt cost about three times a direct attempt. *Post hoc, P3 only:*
 up to three direct attempts, stopped at the first accepted plan, would have reached 0.875 at about 0.20 USD per brief,
 against 0.833 at about 0.36 USD for one tool attempt. So these studies do not show that tools beat more direct
 attempts at equal cost, and they say which plans the validator accepts, not how the music sounds.
