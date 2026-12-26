@@ -176,6 +176,37 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
         return r;
     };
     const RevisionEnvelope base = bridge.head().envelope;
+    const std::string lockLabel = req.label + " (locks declared by the plan)";
+    if (req.newDraft) {  // MG-4256: the draft and its version(s) together; the bridge's own branch stays as it is
+        if (req.baseToken != bridge.token())
+            return R::fail("ws.service.stale", "the song changed since this plan was compiled; no draft was stored");
+        std::vector<ChangeRequest> versions(1);
+        versions[0].baseToken = req.baseToken;
+        versions[0].kind = ChangeKind::MglCompile;
+        versions[0].reason = req.label;
+        versions[0].planOrigin = origin;
+        versions[0].recall = recall;
+        Composition music = withLocksOf(env.value().score, base.score);
+        const bool declaresLocks = lockKeyText(base.locks) != lockKeyText(env.value().locks) &&
+                                   lockKeyText(orch::lockSummaryOf(music)) == lockKeyText(base.locks);
+        if (declaresLocks) {
+            auto first = compiledEnvelope(base, st.project->plan, std::move(music));
+            if (!first.ok()) return first.error();
+            versions[0].proposed = std::move(first).take();
+            ChangeRequest locks;
+            locks.kind = ChangeKind::LockChange;
+            locks.reason = lockLabel;
+            locks.proposed = std::move(env).take();
+            versions.push_back(std::move(locks));
+        } else {
+            versions[0].proposed = std::move(env).take();
+        }
+        auto stored = bridge.service().commitSequenceOnNewBranch(req.newDraft->name, BranchKind::Draft, bridge.head().revision.id.str(),
+                                                                 std::move(versions), req.newDraft->creator, Actor::user());
+        if (!stored.ok() && stored.error().code == "ws.service.noop") return R::fail("ws.bridge.noop", "nothing changed");
+        if (!stored.ok()) return stored.error();
+        return told(stored.value().back());
+    }
     if (lockKeyText(base.locks) == lockKeyText(env.value().locks))
         return told(bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin, recall));
     Composition music = withLocksOf(env.value().score, base.score);
@@ -186,7 +217,7 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
     auto compiled = bridge.commitCompiled(std::move(first).take(), req.baseToken, req.label, origin, recall);
     if (!compiled.ok()) return compiled;
     auto locked = bridge.commitEnvelope(std::move(env).take(), ChangeKind::LockChange, compiled.value().token.str(),
-                                        req.label + " (locks declared by the plan)");
+                                        lockLabel);
     if (!locked.ok())
         return Error{locked.error().code, "the plan was compiled as version " + compiled.value().revision.str() +
                                               ", but the locks it declares were not stored: " + locked.error().message};

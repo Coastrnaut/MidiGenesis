@@ -334,6 +334,12 @@ public:
     // and of commit. Contract: specs/4109-mg-4109-draft-and-first-version-together/contracts/draft-together.md.
     Result<CommitResult> commitOnNewBranch(std::string name, BranchKind kind, std::string_view from, ChangeRequest request,
                                            const Actor& caller);
+    // MG-4256: createBranch (as `creator`) and the ordered `requests` on that new branch (as `caller`) in one transaction, for a
+    // change that is stored as several versions: everything is stored, or nothing. The first base token is checked against
+    // `from`, later requests build on the version before them, as in commitSequence. Errors: those of both.
+    Result<std::vector<CommitResult>> commitSequenceOnNewBranch(std::string name, BranchKind kind, std::string_view from,
+                                                                std::vector<ChangeRequest> requests, const Actor& creator,
+                                                                const Actor& caller);
     // MG-381: an alternative (or draft) starting at a named version (MG-380). Like createBranch, it only adds a branch
     // record and an event: no head, version, name or stored content changes, and the source content is verified first.
     // Errors: createBranch errors, ws.version.unknown, ws.version.content.
@@ -418,6 +424,8 @@ private:
     Result<CommitResult> writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller, bool privateStep = false);
     Result<BranchRecord> branchAt(std::string name, BranchKind kind, std::string_view from, const std::optional<NamedVersion>& version,
                                   const Actor& caller);
+    // MG-4256: the writes of a sequence on one branch inside an open write transaction (no store commit).
+    Result<std::vector<CommitResult>> writeSequence(StoreTransaction& w, std::vector<ChangeRequest>& requests, const Actor& caller);
     // MG-4109: the checks and writes of one new branch inside an open write transaction (no store commit).
     Result<BranchRecord> writeBranch(StoreTransaction& w, std::string name, BranchKind kind, std::string_view from,
                                      const std::optional<NamedVersion>& version, const Actor& caller);

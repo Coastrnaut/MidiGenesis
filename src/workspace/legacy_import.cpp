@@ -303,12 +303,11 @@ Result<ImportOutcome> importLegacy(WorkspaceService& svc, const std::optional<Le
     if (!initial.ok()) return initial.error();
     const std::string initialLocks = lockHashOf(initial->envelope);
 
-    auto commitOn = [&](const std::string& branch, const LegacyRead& src) -> Result<CommitResult> {
-        auto head = svc.snapshot(branch);
-        if (!head.ok()) return head.error();
+    // Both changes start from the initial version: main holds nothing else yet, and the recovered draft forks from it.
+    auto changeOf = [&](const LegacyRead& src) {
         ChangeRequest req;
-        req.branch = branch;
-        req.baseToken = head->token.str();
+        req.branch = "main";
+        req.baseToken = initial->token.str();
         req.proposed = src.envelope;
         if (lockHashOf(src.envelope) != initialLocks) req.kind = ChangeKind::LockChange;  // required for any lock change
         else if (src.format == LegacyFormat::Mgl) req.kind = ChangeKind::MglCompile;
@@ -316,18 +315,17 @@ Result<ImportOutcome> importLegacy(WorkspaceService& svc, const std::optional<Le
         req.reason = "import " + kindLabel(src.format) + " " + src.fileName;
         if (req.reason.size() > kMaxReasonBytes) req.reason.resize(kMaxReasonBytes);
         req.scope = importScope(src);
-        return svc.commit(req, caller);
+        return req;
     };
 
     ImportOutcome out;
     const LegacyRead& mainSrc = primary ? *primary : *journal;
-    auto m = commitOn("main", mainSrc);
+    auto m = svc.commit(changeOf(mainSrc), caller);
     if (!m.ok()) return m.error();
     out.main = m.value();
     if (primary && journal) {
-        auto b = svc.createBranch(kRecoveredBranchName, BranchKind::Draft, initial->revision.id.str(), caller);
-        if (!b.ok()) return b.error();
-        auto rc = commitOn(kRecoveredBranchName, *journal);
+        // MG-4256: the recovered draft and its version in one step, or no draft
+        auto rc = svc.commitOnNewBranch(kRecoveredBranchName, BranchKind::Draft, initial->revision.id.str(), changeOf(*journal), caller);
         if (!rc.ok()) return rc.error();
         out.recovered = rc.value();
     }

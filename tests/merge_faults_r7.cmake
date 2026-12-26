@@ -56,3 +56,16 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(ws.mg4109_draft_second_reader PROPERTIES PASS_REGULAR_EXPRESSION "mg4109_draft_second_reader_check: OK"
         TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-4256: a new draft and everything it holds are stored in one step; a list names every place that creates a branch by itself.
+mg_test_program(mg_core_tests mg4256_draft_in_one_step_check core_standalone/mg4256_draft_in_one_step_check.cpp)
+target_link_libraries(mg4256_draft_in_one_step_check PRIVATE mg_core)
+mg_apply_flags(mg4256_draft_in_one_step_check)
+add_test(NAME backlog.mg_4256.draft_in_one_step COMMAND mg_core_tests mg4256_draft_in_one_step_check)
+set_tests_properties(backlog.mg_4256.draft_in_one_step PROPERTIES PASS_REGULAR_EXPRESSION "mg4256_draft_in_one_step_check: OK" TIMEOUT 120)
+add_test(NAME backlog.mg_4256.branch_places COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
+         -P "${PROJECT_SOURCE_DIR}/tests/core_standalone/mg4256/branch_places.cmake")
+set_tests_properties(backlog.mg_4256.branch_places PROPERTIES PASS_REGULAR_EXPRESSION "branch_places: OK" TIMEOUT 60)
+add_test(NAME backlog.mg_4256.branch_places_planted COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" -DPLANT=1
+         -P "${PROJECT_SOURCE_DIR}/tests/core_standalone/mg4256/branch_places.cmake")
+set_tests_properties(backlog.mg_4256.branch_places_planted PROPERTIES PASS_REGULAR_EXPRESSION "FAIL src/planted/new_place.cpp.*branch_places: 1 failure" TIMEOUT 60)
