@@ -29,7 +29,7 @@ On one pinned build we replayed the 183 plans that an earlier build had accepted
 cells). Every realisation was byte-identical on rerun and matched the earlier build's output, which was expected,
 because the plan language and the engines had not changed. **Main negative result.** Validated is not realised: 79 of
 the 183 plans held constructs that the compiler accepts but does not generate, and the examples we sent to the models
-showed both kinds. On the later RC1 build the composite score ranked trivial patterns above all 24 test songs, and 39
+showed both kinds. On the later RC1 build the composite score ranked trivial chord and arpeggio patterns above all 24 test songs, and 39
 metrics changed under a control that should leave them unchanged; a later check traced those changes to what the first
 MIDI file loses, mostly the track roles.
 
@@ -94,9 +94,9 @@ or not estimable), which fix the verbs the text may use. Paths are relative to d
 src/, scripts/ or tools/. The front matter of the technical report has the full list of terms.
 
 **Contributions.** (1) A system description with status labels, checked against the code (Section 3). (2) A replay of
-183 recorded LLM-written plans under a plan committed before the run (Section 5.1). (3) An audit of the system's own
-metrics from seven offline experiments, two earlier negative results and the RC1 entries E41, E59 and E64 (Section
-5.4). (4) The RC1 entries and the paid comparisons, with every failed cell in the denominators (Sections 5.5-5.7). (5)
+183 recorded LLM-written plans under a plan committed before the run (Section 5.1). (3) Seven offline experiments under a plan committed
+before the runs (X1-X7, Sections 5.2-5.4), and an audit of the system's own metrics from two of them (X6 and X7), two
+earlier negative results and the RC1 entries E41, E59 and E64 (Section 5.4). (4) The RC1 entries and the paid comparisons, with every failed cell in the denominators (Sections 5.5-5.7). (5)
 A closest-work comparison with sixteen systems (Section 2). Byte-identical replay of a seeded procedural generator is a
 generic property of such generators. We report it because everything after a model's output depends on it, not as a
 differentiator.
@@ -165,7 +165,7 @@ only read, analyse or propose.
 ### 3.2 The MGL plan language
 
 MGL describes sections, arrangement, harmony and metre timelines, named themes and motifs, engine choices with
-parameters, patches and explicit notes. The pinned build lists 126 constructs: 101 change the compiled notes, 9 are
+parameters, patches and explicit notes. The pinned build lists 126 constructs: by its own list 101 change the compiled notes (at least one too many, because no engine reads section TENSION), 9 are
 validated only and 16 are recorded only. Energy ramp ends, the DEVELOPMENT and VARIATION intents and voicing are kept in
 the plan but change no notes, and cadence goals are only validated; X8 counts how often model-written plans use such
 constructs. A validator checks syntax, name resolution and parameter ranges, not musical meaning; "validated" means
@@ -183,7 +183,8 @@ constraints, at the cost of encoding them by hand (Fernández and Vico 2013; Her
 
 The workspace holds the score with persistent revisions and branches; commits are atomic and validated. A commit
 naming an older base revision is refused (`ws.service.stale`), and so is a commit that changes a locked item
-(`ws.service.locked`). Locks bind roles, not authenticated callers: the command line and the GUI always act as the
+(`ws.service.locked`; X4 tried locked tracks only). At the pinned build a section lock guarded only the section's own record,
+so a whole-score edit to the notes of a locked section passed; this was repaired before the RC1 build. Locks bind roles, not authenticated callers: the command line and the GUI always act as the
 person, so a script or an agent with shell access can unlock and then edit. An edit supplies a whole replacement score.
 
 ### 3.5 Evaluation layer
@@ -274,8 +275,8 @@ form of `FOLLOW HARMONY`, and where `DEVELOPMENT` may stand (Section 5.6). A lat
 value rule that the default prompt never gives: instrument names 52, cadence rules 28, role names 20, parameter rules
 20 and engine names 7. We recounted the parameter and engine counts from the result files (`cells.jsonl`), by the
 error message of each failed cell, and found the same 20 and 7. The same reading found that the default plan prompt
-says that VARIATION, DEVELOPMENT, VOICING and energy ramps change nothing, while the reference sent with it says that
-they change notes. These counts describe our instructions. They do not show that better instructions would have raised
+says that VARIATION, DEVELOPMENT and energy ramps change nothing, while the reference sent with it says that they change
+notes (read at the RC1 build; there both say that VOICING changes no notes). These counts describe our instructions. They do not show that better instructions would have raised
 the share of accepted plans; that would need a paid comparison of old and new text.
 
 ### 4.6 Deviations
@@ -394,8 +395,8 @@ exploratory rerun of both sets on one later build puts the difference in the pie
 the rule. Our plan misassigned two metrics: interval entropy rises under shuffle, as an entropy should, and accent
 alignment is a rhythm metric. Accent alignment also failed velocity invariance: its formula, the on-beat minus off-beat
 mean velocity divided by 64, scales with velocity. RC1 later marked four of the five pitch metrics that passed, and
-interval entropy and gap fill, as invalid until fixed (E64, below); X6 compared MIDI files with each other, where a
-later control found no such move. Each row of X6 is a sensitivity screen, not an equivalence test.
+interval entropy and gap fill, as invalid until fixed (E64, below); X6 compared project files with each other, with no
+export to MIDI in between, and a later control found no such move. Each row of X6 is a sensitivity screen, not an equivalence test.
 
 *One score against a ranking by dominance (X7).* For each brief, 10 generations were scored on five objectives. A mean
 0.68 of non-dominated candidates lay outside the composite score's top 3. *Post hoc*, a ranking that is random with
@@ -610,8 +611,9 @@ It does not measure musical quality, and nobody listened to the songs for it.
 
 ### 5.8 Later tool studies
 
-Studies started after the freeze are not RC1. Each was fixed in its own protocol before its first send, ran on the same
-30 development prompts and one model, `claude-opus-5-5` at effort medium (T1b also at high), and is never pooled with RC1. Technical report Sections 7.3 and 7.4 give their
+Studies started after the freeze are not RC1. Each was fixed in its own protocol, deviation entry or research
+ruling before its first send and is never pooled with RC1. T1, RR-1 and P3 ran on the same 30 development prompts and
+one model, `claude-opus-5-5` at effort medium (T1b also at high); T2, protocol O, P1 and P2 used other briefs and effort high. Technical report Sections 7.3 and 7.4 give their
 plans, rules and every estimate (Slot K).
 
 With the plan checker and the engine list as tools and at most 6 model calls, more plans were accepted than by direct
@@ -654,7 +656,8 @@ explanations with the result that would falsify each claim, and this section's l
    them stopped at our own limit of two tool turns, and most refused single plans broke rules that our language
    reference leaves out or shows in no example (Sections 4.5 and 5.6). This is no failure rate of a model, the product
    or the language.
-4. *The one registered matched-budget contrast did not show a difference.* Plans of arm C did not score higher than the
+4. *The one registered contrast designed for a matched budget did not show a difference.* The measured budgets matched only
+   roughly (median 0.579 USD per brief for arm C, 0.682 for arm D). Plans of arm C did not score higher than the
    best ranked of ten single plans of arm D (Section 5.7). This does not show that the two are equal: arm C ran after the
    other arms, had other instructions and one repair call, and only 10 of 30 briefs differed.
 5. *Tools as a checker.* In the later studies, one attempt with the plan checker as a tool gave an accepted plan more
@@ -700,8 +703,7 @@ limitations (Sections 9.8 and 9.9) and the earlier version of this section (Sect
 6. **One model id, one effort per line.** Every result holds only for the model id and effort its line names
    (`claude-opus-5-5`, effort medium unless a line says low or high). Results may not hold for other models, versions, routes or effort settings,
    or for another wording of the same instruction (Mizrahi et al. 2024).
-7. **Metrics.** No metric has listener evidence, and construct sensitivity is untested for most of them. Our MIDI export
-   does not write the chord map, motif records, planned section energy and tension, or track roles, so metrics that read
+7. **Metrics.** No metric has listener evidence, and construct sensitivity is untested for most of them. On the pinned and the RC1 build, our MIDI export does not write the chord map, motif records, planned section energy and tension, or track roles, so metrics that read
    them lose or change their input after export and re-import.
 8. **X4** has one principal, sequential command-line edits and no AI actor; **X5 and X8 roundtrips** use compile,
    decompile and compile only, and MIDI export and re-import was not run.
@@ -739,7 +741,7 @@ This internal report does not claim:
 5. That roles, tools, critics or several agents help, or that arm C and arm D are equal.
 6. That Claude and Qwen, or any two models, differ in ability.
 7. That any metric measures musical quality, or that Pareto or composite selection picks better pieces. In E59 the
-   weight-profile composite placed trivial patterns above all 24 test songs, so no sentence here uses it as evidence that
+   weight-profile composite placed trivial chord and arpeggio patterns above all 24 test songs, so no sentence here uses it as evidence that
    a piece is good, better or musical (Section 5.4).
 8. That the plan/engine split causes any result. No ablation isolates it.
 9. Determinism beyond one machine and build, or for the LLM step. Accepted LLM results are recorded but not shown to be
@@ -794,7 +796,7 @@ check out the frozen commit `3190b5597`, put the records of 6486ee3b9 in that fo
 Include the folder's `.gitattributes`, and work in a clone with `core.autocrlf=false`, so that the files keep their
 recorded bytes.
 
-**Linux step.** Its outcome, reviewed on 2026-12-15, is in technical report Section 11.1. It used the same computer and the same project team, so it is not an independent reproduction. The main comparison of E01 and three secondary counts of E49 were not reproduced.
+**Linux step.** Its outcome, reviewed on 2026-12-15, is in technical report Section 11.1. It used the same computer and the same project team, so it is not an independent reproduction. The main comparison of E01 and three secondary counts of E49 were not reproduced, and ten timing-dependent values of E08 differed (its main result is equal).
 
 **Planned reproduction order.** The RC1 build is not byte-reproducible: one rebuild of the same commit, on the same PC in another folder, gave different bytes for 7 of 8 tool binaries; whether the folder is the cause was not tested (the T017 rebuild,
 `paper/v2/reproduction-rules.md:76`).
