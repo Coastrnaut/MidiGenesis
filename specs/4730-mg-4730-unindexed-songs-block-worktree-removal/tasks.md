@@ -3,56 +3,70 @@
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/guard.md, quickstart.md
 
 **Tests**: required, written first. Boxes are ticked by the implementer from the implementer's own logs.
+Every test makes its own small git repository in a fresh temporary folder. No test and no run touches a real worktree.
 
 ## Phase 1: Setup
 
-- [ ] T001 Write a helper in tests/repo_check/song_backup/ that makes a git repository, a worktree with an ignored folder, and a backup in a temporary folder
+- [ ] T001 Create cmake/song_folders.cmake with `MG_TEST_OUTPUT_FOLDERS` exactly as listed in contracts/guard.md and `MG_SONG_ENDINGS` (`mid midi mgl mgchart mgproj`)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write repo_check.cleanup_unindexed_songs in tests/repo_check/song_backup/ and register it in tests/repo_check/batches/song-backup-guard.cmake with the rows of
-  contracts/guard.md; see it red on "untracked song, no index, absent" (SC-001)
+- [ ] T002 Write repo_check.cleanup_unindexed_songs in tests/repo_check/song_backup/unindexed_songs.cmake (own repository, worktrees, backup, junction through
+  tests/evidence/folder_link.cmake) with every row of contracts/guard.md, and register it in tests/repo_check/batches/song-backup-guard.cmake; see it red on "song not in Git, no
+  index, absent" with today's code (SC-001)
 
 ## Phase 3: User Story 1 - A song in no index survives (P1)
 
 **Independent Test**: T002.
 
-- [ ] T003 [P] [US1] Add planted cases to the self-test in tools/repo_check/checks/song_backup_guard.cpp: endings, letter case, several files, empty file, unreadable folder
-  (FR-001, FR-003, FR-006); see them red
-- [ ] T004 [US1] Collect and compare song files in tools/repo_check/checks/song_backup_guard.cpp (FR-001, FR-002, FR-003, FR-006, FR-011)
-- [ ] T005 [US1] Hand over the tracked list and print the advice in cmake/worktree_cleanup.cmake (FR-002, FR-012); exit codes and "never force" stay (FR-007)
+- [ ] T003 [US1] Add planted cases to the self-test in tools/repo_check/checks/song_backup_guard.cpp: endings, letter case, several files, empty file, broken-off copy, Git's list
+  (same, changed, CR LF, mixed line ends, not an ordinary file), test output folders, a cache of another folder (FR-001, FR-002, FR-003, FR-006)
+- [ ] T004 [US1] Collect song files by `symlink_status().type()`, refuse links that aren't symbolic and unreadable entries, and compare with Git's list and the backup in
+  tools/repo_check/checks/song_backup_guard.cpp (FR-001, FR-002, FR-003, FR-006, FR-012); indexed songs as before, an index that is in Git left out (FR-007)
+- [ ] T005 [US1] Find the reachable commit, make Git's list, hand it over with the test output folders, print the advice, and report `remove_incomplete` in
+  cmake/worktree_cleanup.cmake (FR-002, FR-012, FR-013); exit codes and "never force" stay (FR-007)
 
 ## Phase 4: User Story 2 - Closed folders stay closed (P1)
 
-**Independent Test**: T006.
+**Independent Test**: T006 and the closed rows of T002.
 
-- [ ] T006 [P] [US2] Test with a record of every opened folder, several letter cases and a song inside, in the self-test of
-  tools/repo_check/checks/song_backup_guard.cpp (FR-004, SC-002); see the refusal case red
-- [ ] T007 [US2] Refuse for an untracked closed folder in tools/repo_check/checks/song_backup_guard.cpp and cmake/worktree_cleanup.cmake; exclude the word from the git call
-  (FR-004, FR-005)
+- [ ] T006 [US2] Record every opened folder in the self-test of tools/repo_check/checks/song_backup_guard.cpp: several letter cases, a song inside, a song file with a closed name; change
+  `holdout-not-entered` to exit 2 (FR-004, FR-007, SC-002)
+- [ ] T007 [US2] Write closed entries to `--closed-out`, refuse without it, in tools/repo_check/checks/song_backup_guard.cpp; ask Git about each entry in cmake/worktree_cleanup.cmake and
+  leave the word out of Git's list (FR-004, FR-005)
 
 ## Phase 5: User Story 3 - Every way of removal uses the guard (P2)
 
-**Independent Test**: T008 to T010.
+**Independent Test**: T009, T012, T014.
 
-- [ ] T008 [US3] Test and add the call in tools/evidence/cleanroom.cpp, tools/evidence/equiv_run.cpp, scripts/experiments/evidence.py and
-  scripts/experiments/e26/analysis.py (FR-008)
-- [ ] T009 [P] [US3] Test and add the search in cmake/idle_builds.cmake (FR-009)
-- [ ] T010 [US3] Add the check governance.worktree_removal_guarded in tools/repo_check/checks/ (FR-010, SC-003)
+- [ ] T008 [US3] Add `CHECK_ONLY` with an optional `BACKUP` to cmake/worktree_cleanup.cmake, with its rows in T002 (FR-008)
+- [ ] T009 [US3] Write evidence.temporary_worktree_songs in tests/evidence/worktree_songs/worktree_songs.cmake and register it in tests/evidence/CMakeLists.txt: a `post-checkout` hook of
+  the made-up repository plants the song; the four places with and without the song, and with the program missing (FR-008, FR-009)
+- [ ] T010 [US3] Add `worktreeKept` in tools/evidence/worktree_check.cpp and tools/evidence/worktree_check.h; call it in tools/evidence/cleanroom.cpp and tools/evidence/equiv_run.cpp, move the
+  run's songs, add the new fields to tools/evidence/record-schemas.json, tools/evidence/bundle.cpp (`cleanroomMd`) and tools/evidence/CMakeLists.txt (FR-008, FR-009)
+- [ ] T011 [US3] Add `worktree_kept` to scripts/experiments/evidence.py and use it in `freeze_build` and in scripts/experiments/e26/analysis.py, without a second try after a refusal
+  (FR-008, FR-009)
+- [ ] T012 [P] [US3] Add cases for songs outside and inside the test output folders to tests/r6/agent_slot/slot_builds_test.cmake, see them red, then collect song files in `_builds_walk` of
+  cmake/idle_builds.cmake and keep the tree (FR-010)
+- [ ] T013 [US3] Give the made-up repository of `evidence.r7_cleanroom` the two scripts in tests/r6/r7/pipeline_harness.cpp, so that its worktree is still removed (FR-008)
+- [ ] T014 [P] [US3] Add the check worktree-removal-guarded in tools/repo_check/checks/worktree_removal_guarded.cpp with its self-test, registered as governance.worktree_removal_guarded and
+  governance.worktree_removal_guarded_selftest in tests/repo_check/batches/song-backup-guard.cmake (FR-011, SC-003)
 
 ## Phase 6: Polish
 
-- [ ] T011 Measure 100,000 files (SC-004) with the helper of tests/repo_check/song_backup/; keep the log outside the repository
-- [ ] T012 Plant each fault of the table in spec.md; keep patch and CTest log in C:/GIT/MidiGenesis-tmp/spec-uncertain/planted/
-- [ ] T013 Run the tests of quickstart.md through cmake/build_token.cmake with the test pool; keep the log
+- [ ] T015 Say in the heads of cmake/worktree_cleanup.cmake, cmake/idle_builds.cmake and cmake/agent_slot.cmake what is checked now
+- [ ] T016 Measure 100,000 files (SC-004) with a made-up folder; keep the log outside the repository
+- [ ] T017 Plant each fault of the table in spec.md; keep patch and CTest log in C:/GIT/MidiGenesis-tmp/w-4730/planted/
+- [ ] T018 Run the tests of quickstart.md through cmake/build_token.cmake with the test pool; keep the log
+- [ ] T019 Renew the generated lists in a last commit of their own
 
 ## Dependencies
 
-T001 and T002 first. Story 2 after T004 (same file). Story 3 after T007.
+T001 and T002 first. T004 before T005; Story 2 after T005 (same files). T008 before T009 to T011 and T013. T012 needs only T001; T014 comes after T010 to T012, because it counts their lines.
 
 ## Parallel examples
 
-T003 beside T002; T009 beside T008.
+T012 beside T004.
 
 ## Implementation strategy
 
