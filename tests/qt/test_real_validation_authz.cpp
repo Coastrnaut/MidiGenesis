@@ -859,9 +859,10 @@ void TestRealValidationAuthz::aNumberThatCannotBeReadIsRefused() {
 
 void TestRealValidationAuthz::aMissingValueNeverHidesTheNextOption() {
     // An even count of words: "--preflight" would be the value of --target, and the safe option would be gone.
-    for (const char* safe : {"--preflight", "--dry-run", "--mock", "--consent"}) {
+    // Stand-ins, so that this test does not rest on the approval check alone.
+    for (const char* safe : {"--preflight", "--dry-run", "--consent", "--cap"}) {
         const QString out = path("swallow");
-        QVERIFY2(run("bench", {"--out", out, "--require-authorization", "yes", "--target", safe}) == 2, safe);
+        QVERIFY2(run("bench", {"--out", out, "--mock", "yes", "--require-authorization", "yes", "--target", safe}) == 2, safe);
         QVERIFY2(spyZero() && !QFileInfo::exists(out), safe);
     }
     // A value that starts with dashes and is no option of the command is still a value.
