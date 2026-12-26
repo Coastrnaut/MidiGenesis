@@ -413,6 +413,17 @@ MG_TEST_MAIN(factory_drills_check) {
         first.failWriteAt = 1;
         auto wr = w.go(arm, pool(2), first);
         check(wr.ok() && wr.value().state == "stopped" && w.planted.sends == 0, "the first record write fails: nothing sent");
+
+        // MG-4362 US5: a kill during the send can't lose that it went out, because the record is stored before it starts.
+        Drill s(root / "stored-before-send");
+        s.planted.subscription = false;
+        int stored = 0;
+        s.planted.onFolder = [&](const fs::path& dir) {
+            if (has(readFile(dir / "record.json"), "\"sending\"")) ++stored;
+        };
+        RunOptions one;
+        one.jobs = 1;
+        check(s.go(arm, pool(2), one).ok() && s.planted.sends == 2 && stored == 2, "the attempt record is on the disk when the send starts");
     }
 
     // --- quiet windows: QUIET and gate.lock hold every start; the wait is logged in EST; STOP ends it
