@@ -60,6 +60,7 @@ struct Bench {
     fs::path dir;
     std::shared_ptr<mgtest::MemoryVault> vault = std::make_shared<mgtest::MemoryVault>();
     mg::studio::Host host;
+    mg::platform::SaveStep failRemovalSave = mg::platform::SaveStep::None;
     // A ring with k1 and k2, each with its credential.
     explicit Bench(const fs::path& d) : record(mg::pathToUtf8(d / "ring.json")), dir(d) {
         host.program = "host-double";
@@ -67,6 +68,7 @@ struct Bench {
             mg::studio::KeyRingAccess a;
             a.vault = vault;
             a.defaultLedger = record;
+            a.failRemovalSave = failRemovalSave;
             return a;
         };
         for (char c : {'1', '2'}) check(ai::addKeyToRing(record, *vault, std::string("k") + c, key(c)).ok(), "the ring is set up");
@@ -306,6 +308,16 @@ void lostRecord(const fs::path& dir) {
         const auto done = b.run({"remove", "k1", "--confirm-delete"});
         check(done.exit == 0 && !b.vault->has("k1") && b.now().find("k1")->removed, "confirmed: " + done.text);
         check(b.run({"remove", "k2"}).exit == 0, "an entry with a check value needs no flag");
+    }
+    // The disk does not confirm the record: the command still says whether the key was deleted or kept.
+    for (const bool own : {true, false}) {
+        Bench b(dir / (own ? "unconfirmed-own" : "unconfirmed-other"));
+        if (!own) b.vault->place("k1", key('9'));
+        b.failRemovalSave = mg::platform::SaveStep::FolderFlush;
+        const auto r = b.run({"remove", "k1"});
+        check(r.exit != 0 && r.env["error"]["code"].asString() == "keyring.ledger_unconfirmed" && b.now().find("k1")->removed, "remove, not confirmed: " + r.text);
+        check(has(r.text, own ? "is deleted for every ring on this computer" : "was kept") && !has(r.text, "nothing was changed"), "it says what happened to the key: " + r.text);
+        check(b.vault->text("k1") == (own ? std::string() : key('9')), "and that is what happened");
     }
     // Another ring's key lies under this ring's label: remove keeps it and says so. "K1" beside "k1" is refused.
     {

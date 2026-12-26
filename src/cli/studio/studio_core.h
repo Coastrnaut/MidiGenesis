@@ -90,6 +90,7 @@ struct ProjectAccess {
 struct KeyRingAccess {
     std::shared_ptr<ai::KeyVault> vault;
     std::string defaultLedger;
+    platform::SaveStep failRemovalSave = platform::SaveStep::None;  // test switch of `keys remove`; no product caller sets it
     std::function<Result<std::string>()> readClipboard;
 };
 

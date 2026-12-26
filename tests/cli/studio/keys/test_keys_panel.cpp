@@ -274,6 +274,18 @@ void TestKeysPanel::anotherProgramChangesTheRing() {
     t->selectRow(rowOf(t, "k3"));
     panel.removeSelected();
     QVERIFY(!vault->has("k3") && now().find("k3")->removed);
+    // The disk does not confirm the record: the panel still says that the key is deleted, and does not say "not removed".
+    label->setText("k8");
+    panel.addFromClipboard();
+    QVERIFY(vault->has("k8") && rowOf(t, "k8") >= 0);
+    ai::KeyRingUpdateOptions unconfirmed;
+    unconfirmed.save.failAt = mg::platform::SaveStep::FolderFlush;
+    panel.setRemovalSave(unconfirmed);
+    t->selectRow(rowOf(t, "k8"));
+    panel.removeSelected();
+    panel.setRemovalSave({});
+    QVERIFY(!vault->has("k8") && now().find("k8")->removed);
+    QVERIFY2(panel.statusText().contains("is deleted for every ring on this computer") && !panel.statusText().contains("was not removed"), qPrintable(panel.statusText()));
     // The store cannot say: the table does not pretend that the key is missing.
     vault->silent = true;
     panel.refresh();

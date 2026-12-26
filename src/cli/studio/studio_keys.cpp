@@ -183,7 +183,9 @@ R cmdKeysRemove(Invocation& inv) {
     }
     if (!question.empty() && !inv.params["confirm_delete"].asBool(false))
         return R::fail("keyring.confirm_delete", question + "; nothing was changed. To do it, add --confirm-delete");
-    ai::KeyRingSession session(ring->ledger, ai::keyRingStore(ring->ledgerPath));
+    ai::KeyRingUpdateOptions options;
+    options.save.failAt = ring->access.failRemovalSave;
+    ai::KeyRingSession session(ring->ledger, ai::keyRingStore(ring->ledgerPath, options));
     session.setCredentialCheck(hasOf(ring.value()));
     std::string told;  // MG-4683: whether the stored key was deleted or kept
     if (auto s = session.removeKey(label, *ring->access.vault, &told); !s.ok()) return s.error();

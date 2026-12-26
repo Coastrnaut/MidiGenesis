@@ -264,6 +264,20 @@ void removeCases(const fs::path& dir) {
         ai::KeyRingSession s(read(file), ai::keyRingStore(file));
         CHECK(s.removeKey("k1", vault, &told).ok() && vault.labels().empty() && has(told, "is deleted for every ring on this computer"));
     }
+    // The disk did not confirm the record: the removal is in place, and the error itself says what happened to the stored key.
+    for (const bool own : {true, false}) {
+        mgtest::MemoryVault vault;
+        const std::string file = record(dir, own ? "unconfirmed-own" : "unconfirmed-other");
+        CHECK(ai::addKeyToRing(file, vault, "k1", kA).ok());
+        if (!own) vault.place("k1", kB);
+        ai::KeyRingUpdateOptions o;
+        o.save.failAt = mg::platform::SaveStep::FolderFlush;
+        ai::KeyRingSession s(read(file), ai::keyRingStore(file, o));
+        const auto r = s.removeKey("k1", vault);
+        CHECK(!r.ok() && r.error().code == "keyring.ledger_unconfirmed" && read(file).find("k1")->removed);
+        CHECK(has(r.error().message, own ? "is deleted for every ring on this computer" : "was kept") && !has(r.error().message, "nothing was changed") && !showsKey(r.error().message));
+        CHECK(vault.text("k1") == (own ? std::string() : kB));
+    }
     // A ring from before that has both "k1" and "K1": one stored key. It goes only with the last entry that may use it.
     {
         mgtest::MemoryVault vault;

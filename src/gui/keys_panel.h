@@ -33,6 +33,7 @@ public:
     QString statusText() const;
     // MG-4683: asks before a key is deleted for every ring (default: a message box, with No as the default answer).
     void setConfirm(std::function<bool(const QString& question)> confirm) { confirm_ = std::move(confirm); }
+    void setRemovalSave(mg::ai::KeyRingUpdateOptions options) { removalSave_ = std::move(options); }  // test switch; no product caller
     QTableWidget* table() const { return table_; }
     QListWidget* rolloverLog() const { return log_; }
 
@@ -51,6 +52,7 @@ private:
     std::function<QString()> clipboard_;
     std::function<QDateTime()> now_;
     std::function<bool(const QString&)> confirm_;
+    mg::ai::KeyRingUpdateOptions removalSave_;
     QTableWidget* table_ = nullptr;
     QLabel* combined_ = nullptr;
     QListWidget* log_ = nullptr;

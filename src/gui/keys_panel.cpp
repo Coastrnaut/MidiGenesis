@@ -199,7 +199,7 @@ void KeysPanel::removeSelected() {
         text[0] = text[0].toUpper();
         if (!confirm_(text + tr(".\n\nRemove %1?").arg(label))) return setStatus(tr("Nothing was removed."));
     }
-    mg::ai::KeyRingSession session(l.value(), mg::ai::keyRingStore(ledgerPath_.toStdString()));
+    mg::ai::KeyRingSession session(l.value(), mg::ai::keyRingStore(ledgerPath_.toStdString(), removalSave_));
     auto vault = vault_;
     session.setCredentialCheck([vault](const std::string& s) { return vault->has(s); });
     std::string told;  // MG-4683: whether the stored key was deleted or kept

@@ -266,7 +266,7 @@ std::string removalQuestion(const KeyRingLedger& l, const std::string& label);
 struct KeyRingStore {
     std::function<Result<KeyRingLedger>(const KeyRingChange&)> update;
 };
-KeyRingStore keyRingStore(std::string pathUtf8);  // the ledger file, through updateKeyRingLedger
+KeyRingStore keyRingStore(std::string pathUtf8, KeyRingUpdateOptions options = {});  // the ledger file, through updateKeyRingLedger
 
 // ---------------- session ----------------
 struct KeyRingNotice {
@@ -302,7 +302,8 @@ public:
     // Deletes the credential (vault) once the change is accepted, then marks the key removed (spend kept). When it was the active key, the
     // next usable key becomes active with an announced key_removed record.
     // MG-4683: `told` gets what happened to the stored key ("" when none was stored): deleted for every ring on the computer, or
-    // kept because it is not this entry's key, cannot be compared, or another entry uses the same name.
+    // kept because it is not this entry's key, cannot be compared, or another entry uses the same name. The error
+    // keyring.ledger_unconfirmed says it in its own message, because the removal is in place then.
     Status removeKey(const std::string& label, KeyVault& vault, std::string* told = nullptr);
 
     // Request lifecycle (KeyRolloverProvider). preflight applies a rollover (announced, recorded) and reserves `worst`

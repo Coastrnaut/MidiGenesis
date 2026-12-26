@@ -202,7 +202,7 @@ A person removes a key and one of the two steps fails.
 New wording a person can see:
 
 1. `another key is already stored under "k1" on this computer, or one that could not be compared with yours; it was not replaced. Choose another label. If no ring uses the old key, you can delete it in the system's key store; the key you gave was not stored`
-2. `the key store could not say whether a key is already stored under "k1"; the key you gave was not stored` (import: `; nothing was changed`)
+2. `the key store could not say whether a key is already stored under "k1"; unlock the key store and try again; the key you gave was not stored` (import: `; nothing was changed`)
 3. `try again: another program is changing the key store and did not finish within 5 seconds; nothing was changed`, or `the key store could not be locked for this change; nothing was changed`
 4. `this key was already stored under "k1"; the ring now uses it` (a notice, not an error)
 5. `the key given for "k1" is stored but has no entry in the ring, because it could not be deleted again; add the same key as "k1" and then remove it` (replaces text 6 of MG-4756; `may still be stored` when the store cannot say)
@@ -223,7 +223,7 @@ New wording a person can see:
     `the key store could not say whether keys are stored under "k1", "k2"`;
     `this ring has no keys; keys that belong to a lost or another key-ring record are not listed here`
 11. In the panel's State column: `another key is stored`, `the key store could not say whether its key is stored`
-12. When the disk did not confirm the record: `...; the key you gave is stored`, import `...; the imported keys are stored`
+12. When the disk did not confirm the record: `...; the key you gave is stored`, import `...; the imported keys are stored`; after a removal `...; ` and the answer of text 9
 13. `"k1" is removed from the ring, but its key is still stored on this computer; if no other ring uses it, delete it in the system's key store` (MG-4756's text 7 with the condition added; `may be` when the store cannot say)
 14. Before an entry from an older version is removed: `the entry "k1" is from an older version and cannot tell whose key is stored under its label. Removing it deletes that key for every ring on this computer`; command: `; nothing was changed. To do it, add --confirm-delete`; panel: window title `Remove a Claude key`, `Remove k1?`, and after No `Nothing was removed.`
 
@@ -238,7 +238,7 @@ The other wording of a failed removal and of leftovers is MG-4756's.
 - **SC-003**: Of two programs that store different keys under one label at the same moment, exactly one succeeds, in 20 of 20 tries.
 - **SC-004**: Every planted return to today's behaviour (replace, undo by label, delete first) is found by a named test.
 - **SC-005**: Each of the 5 messages for a key that was stored but whose record could not be put back (text 7), and each of the 4 answers
-  after a removal (text 9), says for its label whether the key is stored: 9 of 9.
+  after a removal (text 9), says for its label whether the key is stored: 9 of 9. An answer of text 9 is also given when the disk didn't confirm the record.
 
 ## What this feature proves, and what MG-4756 proves
 
@@ -291,5 +291,9 @@ per store:
   both, and the answer says so; the other then shows "credential missing".
 - The single Claude account key of the studio (not a ring key) has its own path, which already puts the earlier key back.
 - MG-4756 is part of the base: the lock, the fresh record and the refusal of stale changes are its work.
+- MG-4756 and MG-4683 join together. MG-4756 alone can still say "nothing was changed" after a key was deleted, because it doesn't ask the
+  key store again when the store reports a fault (lead's ruling, 2026-12-26).
+- MG-4874 builds on this feature. There a missing key-ring record counts as lost while a key is stored (lead's ruling, 2026-12-26). Here such a
+  record is still read as an empty ring, and the list says so.
 - Tests use a key store in memory and records in their own folder. The exception is T019: entries below `MidiGenesis/test/<random>` in the
   Windows Credential Manager, removed at the end, run only by the gate.
