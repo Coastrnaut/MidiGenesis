@@ -116,10 +116,10 @@ MG_TEST_MAIN_ARGS(key_shape_commands_check, int argc, char** argv) {
               terms.env["result"]["terms"]["source"].asString() == "terms-page" && !terms.env["result"]["terms"]["recorded_at"].asString().empty(),
           "keys terms answers with the terms it recorded: " + terms.text);
     // MG-1377 FR-012: a request refused for credit is listed with its documented fields and without its hash.
-    auto saved = mg::ai::loadKeyRingLedger(b.ledger);
+    auto saved = mg::ai::loadKeyRingLedger(mg::pathToUtf8(b.ledger));
     check(saved.ok() && saved.value().keys.size() == 2, "the ledger names two keys");
     if (saved.ok()) {
-        mg::ai::KeyRingSession s(saved.value(), [&](const mg::ai::KeyRingLedger& x) { return mg::ai::saveKeyRingLedger(b.ledger, x); }, {}, {},
+        mg::ai::KeyRingSession s(saved.value(), [&](const mg::ai::KeyRingLedger& x) { return mg::ai::saveKeyRingLedger(mg::pathToUtf8(b.ledger), x); }, {}, {},
                                  [] { return std::string("2026-12-06T10:00:00.000Z"); });
         s.setCredentialCheck([](const std::string&) { return true; });
         check(s.creditExhausted("k1", std::string(64, 'c'), 3702, true).ok(), "the refusal is recorded");
