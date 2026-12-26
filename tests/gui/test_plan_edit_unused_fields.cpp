@@ -104,7 +104,6 @@ void TestPlanEditUnusedFields::untouchedAndActingFieldsAreQuiet() {
     orch::PlanDraft base = orch::defaultPlanDraft();
     base.brief.prompt = "A calm piece for piano and bass.";
     base.brief.instruments = {"bass, fretless"};
-    base.brief.genre = "ambient ";
     base.brief.tempoBpm = 96;  // as the plan, so that no box decides
     orch::SongSessionPlanner planner(s.svc());
     const auto provider = scripted();
