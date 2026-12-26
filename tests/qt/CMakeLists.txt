@@ -2106,7 +2106,7 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-4888: a rejected proposal is refused at every door (tests/gui/test_mg4888_rejected_everywhere.cpp: the command lines and
     # the MCP server in process, the studio window offscreen; song folders in a temporary directory; no provider).
     foreach(_rj "ac01_rejected_by_command;rejectedByCommand" "ac01_older_record;olderRecord" "ac02_rejected_in_window;rejectedInWindow"
-                "ac03_withdrawn;withdrawn" "ac04_damaged_record;damagedRecord")
+                "ac03_withdrawn;withdrawn" "ac04_damaged_record;damagedRecord" "mg2900_accepted_after_restore;acceptedAfterRestore")
         list(GET _rj 0 _rj_name)
         list(GET _rj 1 _rj_slot)
         add_test(NAME backlog.mg_4888.${_rj_name} COMMAND mg_studio_tests test_mg4888_rejected_everywhere ${_rj_slot})

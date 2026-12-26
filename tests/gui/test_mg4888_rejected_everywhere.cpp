@@ -195,6 +195,7 @@ private slots:
     void rejectedInWindow();
     void withdrawn();
     void damagedRecord();
+    void acceptedAfterRestore();
 };
 
 void TestMg4888RejectedEverywhere::rejectedByCommand() {
@@ -301,6 +302,30 @@ void TestMg4888RejectedEverywhere::withdrawn() {
     QVERIFY(headOf(s.dir) != s.head);
     QCOMPARE(QString::fromStdString(listed(s)["state"].asString()), QStringLiteral("accepted"));
     QCOMPARE(QString::fromStdString(listed(s)["accepted_revision"].asString()), QString::fromStdString(headOf(s.dir)));
+}
+
+// MG-2900 (AC-6): the newest decision counts on the command line too. Rejected, restored, rejected again: rejected at every door.
+// Restored once more: staged, and `studio proposals accept` puts it into the song.
+void TestMg4888RejectedEverywhere::acceptedAfterRestore() {
+    QTemporaryDir tmp;
+    Song s;
+    QString why;
+    QVERIFY2(makeSong(u8(tmp.filePath("song")), s, &why), qPrintable(why));
+    for (const char* reason : {"no", "still no"}) {
+        const Out rej = runWs({"studio", "proposals", "reject", s.proposal, "--reason", reason, "--project", s.dir, "--json"});
+        QVERIFY2(rej.code == 0, (rej.out + rej.err).c_str());
+        QCOMPARE(QString::fromStdString(listed(s)["state"].asString()), QStringLiteral("rejected"));
+        QCOMPARE(QString::fromStdString(listed(s)["reason"].asString()), QString::fromUtf8(reason));
+        why = openDoor(tmp, s);
+        QVERIFY2(why.isEmpty(), qPrintable(why));
+        why = decideInWindow(tmp, s, false, "yes after all");
+        QVERIFY2(why.isEmpty(), qPrintable(why));
+        QCOMPARE(QString::fromStdString(listed(s)["state"].asString()), QStringLiteral("staged"));
+    }
+    const Out accept = runWs({"studio", "proposals", "accept", s.proposal, "--base", s.head, "--project", s.dir, "--json"});
+    QVERIFY2(accept.code == 0, (accept.out + accept.err).c_str());
+    QVERIFY(headOf(s.dir) != s.head);
+    QCOMPARE(QString::fromStdString(listed(s)["state"].asString()), QStringLiteral("accepted"));
 }
 
 MG_QTEST_MAIN(test_mg4888_rejected_everywhere, TestMg4888RejectedEverywhere)

@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `core.rejection_sources` (tests/core_standalone/rejection_sources_check.cpp) in tests/composer_review.cmake; the window test is found by its name in tests/gui
+- [ ] T001 Register `core.rejection_sources` (tests/core_standalone/rejection_sources_check.cpp) in tests/candidate_decisions.cmake; the window test is found by its name in tests/gui
 
 ## Phase 2: Foundational
 
@@ -20,7 +20,7 @@
 **Independent Test**: reject in each place, reopen, restore, promote.
 
 - [ ] T004 [US1] Core test of the 4 places and the 3 older forms: listed, refused, restored, promoted; damaged records; second restore; in tests/core_standalone/rejection_sources_check.cpp
-- [ ] T005 [US1] Window test: reject a row of the running, the reopened and the stored-during-run session, restore in Candidate decisions; a rejection made while the song can't be written is stored by the next save; in tests/gui/test_mg2900_restore_every_rejection.cpp
+- [ ] T005 [US1] Window test: reject a row of the running and the reopened session, restore in Candidate decisions (the row stored during a stopped run: tests/gui/test_mg4103_composer_keeps_each.cpp); a rejection made while the song can't be written is stored by the next save; in tests/gui/test_mg2900_restore_every_rejection.cpp
 - [ ] T006 [US1] Write the shared record with the inbox's rejection in the same transaction in src/orchestration/guided_mode.cpp
 - [ ] T007 [US1] Store the shared record before the session state for the three ways to reject in src/gui/composer_session.cpp; a record that couldn't be stored is tried again at each save
 - [ ] T008 [US1] Read the rejected versions once for a refresh in src/gui/candidate_decisions_panel.cpp
@@ -35,7 +35,7 @@
 
 **Independent Test**: reject on the command line, restore, list, accept.
 
-- [ ] T010 [US3] Test: reject, restore, listed as staged, accepted; and rejected, restored, rejected again, in tests/core_standalone/rejection_sources_check.cpp
+- [ ] T010 [US3] Test: reject, restore, listed as staged, accepted; and rejected, restored, rejected again, in tests/gui/test_mg4888_rejected_everywhere.cpp (it runs the command line and the window)
 - [ ] T011 [US3] Take the state from the shared reader in src/cli/studio/studio_proposals.cpp and in the accepted record of src/gui/document.cpp
 
 ## Phase 6: Polish
@@ -46,7 +46,7 @@
 
 ## Dependencies
 
-T002 before T003; T003 before T006, T007, T008, T011. T004, T009 and T010 share a file and run in order. T005 is independent of them [other file]. T013 needs a build; T014 is last.
+T002 before T003; T003 before T006, T007, T008, T011. T004 and T009 share a file and run in order. T005 is independent of them [other file]. T013 needs a build; T014 is last.
 
 ## Parallel example
 

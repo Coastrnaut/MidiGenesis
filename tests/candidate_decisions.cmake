@@ -128,6 +128,14 @@ mg_apply_flags(rejected_proposal_records_check)
 add_test(NAME core.rejected_proposal_records COMMAND mg_core_tests rejected_proposal_records_check)
 set_tests_properties(core.rejected_proposal_records PROPERTIES PASS_REGULAR_EXPRESSION "rejected_proposal_records_check: OK" TIMEOUT 300)
 
+# MG-2900: a rejection from the inbox, Candidate decisions or the command line, also as older programs wrote it, and one from an
+# older composer session, is listed, refused at promotion, restored as the same proposal and then promoted. In memory, offline.
+mg_test_program(mg_core_tests rejection_sources_check core_standalone/rejection_sources_check.cpp)
+target_link_libraries(rejection_sources_check PRIVATE mg_core)
+mg_apply_flags(rejection_sources_check)
+add_test(NAME core.rejection_sources COMMAND mg_core_tests rejection_sources_check)
+set_tests_properties(core.rejection_sources PROPERTIES PASS_REGULAR_EXPRESSION "rejection_sources_check: OK" TIMEOUT 300)
+
 # MG-3359 (AC-1): the verse of one candidate and the chorus of another accepted together - one preview equal to an oracle,
 # one version and one approve decision naming both parts; overlap, wrong hash, stale head, too long a record and part counts
 # refused with nothing written; one part = the MG-508 preview; undo restores the exact previous version. In memory.
