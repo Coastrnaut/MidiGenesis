@@ -15,6 +15,7 @@
 
 #include "midigenesis/analysis/lead_map.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/mgl/chart.h"
 
 namespace mg::analysis::sound {
 
@@ -282,53 +283,73 @@ std::string pyOpt(const std::optional<int>& v) { return v ? std::to_string(*v) :
 
 Json opt(const std::optional<int>& v) { return v ? Json(static_cast<std::int64_t>(*v)) : Json(); }
 
-// Python str.lower() for ASCII and Latin-1 letters (UTF-8 text); other text is left as it is.
-std::string pyLower(const std::string& s) {
-    std::string out = s;
-    for (std::size_t i = 0; i < out.size(); ++i) {
-        const auto c = static_cast<unsigned char>(out[i]);
-        if (c >= 'A' && c <= 'Z') out[i] = static_cast<char>(c + 32);
-        else if (c == 0xC3 && i + 1 < out.size()) {
-            const auto d = static_cast<unsigned char>(out[i + 1]);
-            if (d >= 0x80 && d <= 0x9E && d != 0x97) out[i + 1] = static_cast<char>(d + 0x20);
-            ++i;
-        }
-    }
-    return out;
+// The dialect most of whose own track names stand in `names`; none when neither or both equally.
+std::optional<chart::Dialect> dialectOf(const std::set<std::string>& names) {
+    auto count = [&](chart::Dialect d) {
+        const auto& lanes = chart::dialectInfo(d).lanes;
+        return std::count_if(lanes.begin(), lanes.end(), [&](const auto& l) { return names.count(l.trackName) > 0; });
+    };
+    const auto industrial = count(chart::Dialect::Industrial), funk = count(chart::Dialect::Funk);
+    if (industrial == funk) return std::nullopt;
+    return industrial > funk ? chart::Dialect::Industrial : chart::Dialect::Funk;
 }
 
-// Python str.split() (no argument) for ASCII and Latin-1 whitespace in UTF-8 text.
-std::vector<std::string> pySplit(const std::string& s) {
-    std::vector<std::string> out;
-    std::string cur;
-    for (std::size_t i = 0; i < s.size(); ++i) {
-        const auto c = static_cast<unsigned char>(s[i]);
-        bool space = c == ' ' || (c >= 0x09 && c <= 0x0D) || (c >= 0x1C && c <= 0x1F);
-        std::size_t width = 1;
-        if (c == 0xC2 && i + 1 < s.size() && (static_cast<unsigned char>(s[i + 1]) == 0x85 || static_cast<unsigned char>(s[i + 1]) == 0xA0)) {
-            space = true;
-            width = 2;
-        }
-        if (space) {
-            if (!cur.empty()) out.push_back(std::move(cur));
-            cur.clear();
-            i += width - 1;
-        } else cur += s[i];
-    }
-    if (!cur.empty()) out.push_back(std::move(cur));
-    return out;
+// The lane number in front of a name: 11 for "11 Chord chops guitar" and "11"; -1 when there is none.
+int laneNumber(const std::string& name) {
+    int n = -1;
+    const auto r = std::from_chars(name.data(), name.data() + name.size(), n);
+    const bool ends = r.ptr == name.data() + name.size() || *r.ptr == ' ';
+    return r.ec == std::errc() && ends && n >= 0 ? n : -1;
 }
 
-// The map's lane for a track: the exact name, else the first lane (file order) whose lower-cased name is a word of the
-// lower-cased track name.
-const LaneSpec* laneFor(const Keymap& km, const std::string& name) {
-    for (const auto& l : km.lanes)
-        if (l.name == name) return &l;
-    const auto words = pySplit(pyLower(name));
-    for (const auto& l : km.lanes)
-        if (std::find(words.begin(), words.end(), pyLower(l.name)) != words.end()) return &l;
-    return nullptr;
-}
+// MG-4847: finds the map's lane of a track: the exact track name, else the track's exact lane code, else the lane number.
+// Words are never compared. Two entries with one number give no lane, and a map of the other dialect gives none at all,
+// because the same number is another instrument there.
+class LaneFinder {
+public:
+    LaneFinder(const Keymap& map, const Events& events) : map_(map), song_(dialectOf(namesOf(events))) {
+        std::set<std::string> names;
+        for (const auto& l : map.lanes) names.insert(l.name);
+        mapDialect_ = dialectOf(names);
+    }
+    // "" when the map can be used.
+    std::string unused() const {
+        if (!song_ || !mapDialect_ || *song_ == *mapDialect_) return {};
+        return std::string("the key map is for the ") + chart::dialectName(*mapDialect_) + " lanes, and this song is " + chart::dialectName(*song_) +
+               ": no key was checked against it";
+    }
+    const LaneSpec* find(const std::string& track) const {
+        if (!unused().empty()) return nullptr;
+        if (const LaneSpec* l = named(track)) return l;
+        for (const auto d : {chart::Dialect::Industrial, chart::Dialect::Funk})
+            if (!song_ || *song_ == d)
+                for (const auto& lane : chart::dialectInfo(d).lanes)
+                    if (lane.trackName == track)
+                        if (const LaneSpec* l = named(lane.code)) return l;
+        const int number = laneNumber(track);
+        const LaneSpec* found = nullptr;
+        for (const auto& l : map_.lanes) {
+            if (number < 0 || laneNumber(l.name) != number) continue;
+            if (found) return nullptr;
+            found = &l;
+        }
+        return found;
+    }
+
+private:
+    static std::set<std::string> namesOf(const Events& events) {
+        std::set<std::string> names;
+        for (const auto& e : events) names.insert(latin1ToUtf8(e.trackName));
+        return names;
+    }
+    const LaneSpec* named(const std::string& name) const {
+        for (const auto& l : map_.lanes)
+            if (l.name == name) return &l;
+        return nullptr;
+    }
+    const Keymap& map_;
+    std::optional<chart::Dialect> song_, mapDialect_;
+};
 
 ProvenCell cellOf(const NoteEvent& e, const std::string& name, std::optional<std::int64_t> gate) {
     return ProvenCell{name, e.pitch, e.velocity, e.cc7, e.cc11, gate};
@@ -513,9 +534,10 @@ Json silentNew(const Keymap& keymap, const Events& finalEvents, const Events& pa
     JsonArray first;
     std::map<std::string, Json> cells;  // Python's str(tuple) -> cell
     int resolvedByGroup = 0;
+    const LaneFinder finder(keymap, finalEvents);
     for (std::size_t t = 0; t < tracks.size(); ++t) {
         const auto& [name, idx] = tracks[t];
-        const LaneSpec* spec = laneFor(keymap, name);
+        const LaneSpec* spec = finder.find(name);
         const std::string lane = spec ? spec->name : name;
         std::set<int> played;
         if (!spec) {
@@ -688,6 +710,8 @@ Json lengthCheck(const Events& finalEvents, const Events& originalEvents, bool r
         int below = 0, exempt = 0, cleared = 0;
     };
     std::map<std::string, Row> lanes;
+    std::optional<LaneFinder> finder;
+    if (keymap) finder.emplace(*keymap, finalEvents);
     std::map<std::string, Json> cells;
     for (const auto& e : finalEvents) {
         const std::string name = latin1ToUtf8(e.trackName);
@@ -704,7 +728,7 @@ Json lengthCheck(const Events& finalEvents, const Events& originalEvents, bool r
                 ++row.cleared;
             } else {
                 ++row.below;
-                const LaneSpec* spec = keymap ? laneFor(*keymap, name) : nullptr;
+                const LaneSpec* spec = finder ? finder->find(name) : nullptr;
                 const std::string key = "(" + pyRepr(e.trackName) + ", " + std::to_string(e.pitch) + ", " + std::to_string(e.velocity) + ", " +
                                         pyOpt(e.cc7) + ", " + pyOpt(e.cc11) + ", " + std::to_string(gate) + ")";
                 JsonObject c;
@@ -753,9 +777,12 @@ Json absoluteSound(const Keymap& keymap, const Events& events) {
     std::map<std::string, std::pair<int, int>> lanes;  // track -> (silent, unknown)
     std::int64_t silent = 0, unknown = 0;
     JsonArray first;
+    const LaneFinder finder(keymap, events);
+    std::map<std::string, const LaneSpec*> found;
     for (const auto& e : events) {
         const std::string name = latin1ToUtf8(e.trackName);
-        const LaneSpec* spec = laneFor(keymap, name);
+        const auto known = found.find(name);
+        const LaneSpec* spec = known != found.end() ? known->second : (found[name] = finder.find(name));
         const KeyState s = spec ? keyState(*spec, e.pitch) : KeyState::Unknown;
         if (s == KeyState::Ok) continue;
         auto& row = lanes[name];
@@ -787,12 +814,14 @@ Json absoluteSound(const Keymap& keymap, const Events& events) {
     return Json(out);
 }
 
+std::string keymapUnused(const Keymap& keymap, const Events& events) { return LaneFinder(keymap, events).unused(); }
+
 std::string soundStatus(const Json& check) {
     const Json& silent = check["silent"];
     const Json& absolute = check["absolute"];
     const Json& lengths = check["lengths"];
     if ((silent.isObject() && silent["silent_new"].asInt() > 0) || (absolute.isObject() && absolute["silent"].asInt() > 0)) return "fail";
-    if (check["keymap_sha256"].isNull()) return "pending";
+    if (check["keymap_sha256"].isNull() || check["keymap_unused"].isString()) return "pending";
     if (silent.isObject() && (silent["unknown_new"].asInt() > 0 || silent["unresolved_new"].asInt() > 0)) return "pending";
     if (absolute.isObject() && absolute["unknown"].asInt() > 0) return "pending";
     if (lengths.isObject() && lengths["below"].asInt() > 0) return "pending";

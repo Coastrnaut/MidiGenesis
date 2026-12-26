@@ -4188,7 +4188,10 @@ midigenesis factory takes DIR [--json]
 - `--keymap KIT.json` (the render setup's `mg.kit.keymap/1`, MG-3678) checks each note's own key state, as
   `studio sound check` does without a parent: `post.json` and the `scores` step event carry `sound` {status
   pass|fail|pending, keymap_sha256, silent, unknown, lanes}. A note the kit does not sound holds the song
-  (`factory.sound_silent`). Without a key map, or with notes on keys the map has not probed, sound is `pending`, never a
+  (`factory.sound_silent`). A track's lane is the map's entry with exactly its name, else with its lane code (`GTR`),
+  else with its lane number (`11 ...` for "11 Chord chops guitar"); words are never compared, and two entries with one
+  number count as none (MG-4847). A map whose names are those of the other dialect judges nothing: sound is `pending` and
+  `sound.reason` says so (`studio sound check`: `reason` and `keymap_unused`). Without a key map, or with notes on keys the map has not probed, sound is `pending`, never a
   pass; `--require-sound` then holds the song (`factory.sound_pending`).
 - `--genre-keymap` (MG-3688) takes the key map from the pinned genre table (`resources/factory/genre-selection.json`,
   the table `accept.py --genre` reads) for the dialect's genre, and `post.json` carries `selection` {genre,
