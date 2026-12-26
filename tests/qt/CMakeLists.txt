@@ -1706,6 +1706,11 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME studio.startup_unknown_shell COMMAND midigenesis_studio --smoke-test --shell=unknown --profile "${_mg_studio_profiles}/startup_unknown_shell")
     set_tests_properties(studio.startup_unknown_shell PROPERTIES TIMEOUT 60 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4856: the real program never makes a song in a folder it was asked to open (RESOURCE_LOCK as studio.startup_workspace).
+    add_test(NAME studio.mg4856_opening_is_safe COMMAND ${CMAKE_COMMAND} "-DSTUDIO=$<TARGET_FILE:midigenesis_studio>"
+        "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4856_studio" -P "${CMAKE_CURRENT_SOURCE_DIR}/qt/studio_opening_is_safe.cmake")
+    set_tests_properties(studio.mg4856_opening_is_safe PROPERTIES TIMEOUT 240 RESOURCE_LOCK qt-offscreen ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3531 (W7-60): the studio program opens an existing song workspace made by midigenesis_ws, shows the window on
     # that song, exits normally and releases the workspace (lock description "released", then a write by the command
     # line). Judged by its exit code; the planted held description is refused inside the script. It keeps RESOURCE_LOCK
