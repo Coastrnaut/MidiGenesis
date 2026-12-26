@@ -852,7 +852,7 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
             if (s.state == "sending") {
                 s.cls = "uncertain";
                 s.nextAction = r ? "the send has no outcome (interrupted); check the account, then factory rerun --cell " + std::to_string(s.number)
-                                 : std::string("the record of this song is gone, so it is not sent again in this plan; check the account for this song, then "
+                                 : std::string("the record of this song is missing or can't be read, so it is not sent again in this plan; check the account for this song, then "
                                                "make a new plan for it if you still need it");  // MG-4833
             }
             if (s.state == "sending") s.state = "uncertain";

@@ -223,7 +223,7 @@ Sentences a person sees are marked in Owner texts and wait for the owner's yes.
   the brief written differently; nothing was sent".
 - W11, batch, release: "the pilot's release <path> <…>, so the rest of the batch is not released. Read the pilot songs and release it again
   with `factory release --run DIR --author NAME`; the old file is kept under another name; nothing was sent".
-- W12, batch, next step of a song without its record: "the record of this song is gone, so it is not sent again in this plan; check the
+- W12, batch, next step of a song without its record: "the record of this song is missing or can't be read, so it is not sent again in this plan; check the
   account for this song, then make a new plan for it if you still need it".
 - Reasons: "it can't be opened", "it is not a file", "it is too large", "it is damaged", "it is damaged: 1 amount can't be read", "it counts in a way
   that this version doesn't know", "a newer
