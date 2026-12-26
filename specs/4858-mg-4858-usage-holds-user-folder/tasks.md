@@ -34,10 +34,17 @@ A box is ticked from a build or test log only.
 
 **Goal**: ruling 294. **Independent test**: send, remove the record, typed figures: refused until a reading succeeded.
 
-- [ ] T011 [US3] `aLostRecordNeedsAReading` (missing, then a failed reading, then a new start, then a good one) `aFirstStartWorks` and `aFirstRecordThatCannotBeMadeStartsNothing` in tests/qt/test_claude_cli_usage_reader.cpp [missing-is-no-hold, failure-ends-it, no-record-at-first-send]
-- [ ] T012 [US3] `usedBefore()`, the used mark, `read_anew` and `keepUsageRecord()` in src/qt/cli_studio_route.cpp
+- [ ] T011 [US3] `aLostRecordNeedsAReading` (missing, then a failed reading, then a new start, then a good one) `aFirstStartWorks` and `aFirstRecordThatCannotBeMadeStartsNothing` in tests/qt/test_claude_cli_usage_reader.cpp [missing-is-no-hold, failure-ends-it, no-record-at-start, record-failure-ignored]
+- [ ] T012 [US3] `usedBefore()`, the used mark, `read_anew` and `recordStart()` in src/qt/cli_studio_route.cpp
 - [ ] T013 [US3] `usageHoldCode` in src/ai/factory/factory_run.cpp knows the new code; batch path in tests/cli/factory/test_factory_hold_before_start.cpp: song 1, record removed, typed figures: exit 4 and no start [factory-code]
 - [ ] T014 [US3] The refused press reads the usage: src/gui/cli_send_preview.cpp and tests/gui/test_cli_send_preview.cpp [press-refused-again]
+
+- [ ] T017 [US3] `recordStart()` in the factory's `beforeStart` (src/qt/factory_cli_route.cpp), set in src/cli_ws/factory_host.cpp, src/gui/factory_ask_view.cpp and src/gui/studio_shell.cpp
+- [ ] T018 [US3] Batch with typed figures: its own start leaves the record; removed: exit 4; the lock held: exit 4, in tests/cli/factory/test_factory_hold_before_start.cpp [only-the-window-records]; Ask view and Run page: `songStartLeavesTheUsageRecord` in tests/gui/test_local_only_stops_claude_code.cpp [ask-does-not-record, run-page-does-not-record]
+- [ ] T019 [US3] `aHoldAtTheLastMomentCounts` and `withoutTheLockNothingStarts` in tests/qt/test_claude_cli_usage_reader.cpp [no-second-look, lock-ignored]
+- [ ] T020 [US2] `holdsOnlyInTheOldestRecordCount`, and the emptied place in `anUnreadableOldRecordHolds`, in tests/qt/test_claude_cli_usage_reader.cpp [v3-ignored, unreadable-not-noted]
+- [ ] T021 [US1] `usageHoldsFolder()` with a planted data root: `theHoldsFolderIsTheUsersData` in tests/qt/test_claude_cli_usage_reader.cpp [temp-folder]
+- [ ] T022 [US3] Texts of an unreadable and of a lost record in src/qt/cli_studio_route.cpp, their words checked in tests/qt/test_claude_cli_usage_reader.cpp [old-words]
 
 ## Phase 6: Polish
 

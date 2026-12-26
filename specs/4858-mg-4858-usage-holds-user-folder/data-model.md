@@ -9,6 +9,9 @@ All names start with the login's record file name `midigenesis-claude-usage-stat
 | `claude-usage/R.taken-<8 hex of the old folder>` | `mg.cli_usage_taken/1`: `print` (sha256 of the old record and notes), `stop_at`, `stop_lane` |
 | `claude-usage-used-<16 hex>` (beside the folder) | one line; its presence says that the login had a record |
 
+Old place, in this order: `R`; without it `midigenesis-claude-usage-shared-v3.json` when it names this login; `R.stop` and `R.extra-usage` in any case.
+Order of writing at a start: used mark, then `R`.
+
 Stricter value of each field when two records meet:
 
 | Field | Result |
@@ -17,6 +20,6 @@ Stricter value of each field when two records meet:
 | stop | either; both: the earlier one |
 | failed readings in a row | the longer row; the running number is the higher one |
 | next reading due, last failure | the later |
-| started reading | the later |
+| started reading | that of the new place only |
 | figures | those of the new place; from the old place only a refused limit, by the usual rule (newest source time) |
 | `read_anew` | either |

@@ -33,7 +33,9 @@ with that sign needs a successful reading before the next send.
    and its notes, hashes them, compares the hash with the taken-over mark, and only then locks, merges with `ai::stricterUsage` and writes: record first, mark last.
 4. **Lost record**: `usedBefore()`; `storedUsageHold()` refuses with `kUsageStateMissingCode`; a new record made in that situation carries `read_anew`, cleared by a
    successful reading or a reply's own figures.
-5. **First send**: `keepUsageRecord()` in `beforeStart` of `send()`, before the call is counted: makes the record if there is none.
+5. **Every start**: `CliStudioRoute::recordStart()`, called last in `beforeStart` of `send()` and of the factory's route (`FactoryCliRouteFacts::usageStart`, set by
+   the command line, the Run page and the Ask view): `storedUsageHold()`, the write lock, the hold in the record once more, the used mark, the record.
+   `unreadableState()` makes every refusal about an unreadable file and writes the used mark. `usageHoldsFolder()` is the folder's one rule, tested with a planted root.
 6. **Send window**: a refusal with the new code reads the usage at that press.
 7. **Factory**: `usageHoldCode` knows the new code (pause). The stand-in is set when the reader is made, so a planted reply never goes to the person's record.
 8. **Help texts**: `storedHelpPath` uses `userClaudeFolder("claude-help")`.
