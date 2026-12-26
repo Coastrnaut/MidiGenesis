@@ -26,6 +26,15 @@ while Lead is selected selects {Lead, Bass}, then makes Bass the roll's track, a
 back to {Bass} (timeline_view.cpp:405-422, studio_shell.cpp:636-641, selection.cpp:26-34); and opening a song would select
 its first track, where nothing is selected today (studio_shell.cpp:596-601).
 
+## Clarifications
+
+### Session 2026-12-25
+
+- Q: When the roll moves to a track that is not selected while notes of the old track are selected, are those notes cleared by this change? → A: No. This change sets only the selected tracks and the active track; notes are kept or dropped only by the roll's own rule, as today.
+- Q: What happens when a roll's active track becomes "none" (an empty song, or the active track removed)? → A: The shared selection is left as it is; only a move to a real track changes it.
+- Q: When a click in the timeline changes the roll's track and the roll answers with its own change, can that answer change the selection again? → A: No. An answer naming the track that is already active and selected changes nothing (no new selection, no extra notice), so a Shift-selection is kept.
+- Q: Must the timeline, Tracks panel and inspector agree as soon as the key press has been handled? → A: Yes, before the next event; the test reads all three right after the press is processed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The inspector and timeline follow the roll's track (Priority: P1)
@@ -84,6 +93,8 @@ A person has selected several tracks (Shift+click in the timeline) and the roll'
 ### Edge Cases
 
 - The bar range of the selection is not changed.
+- A roll moving to no track (an empty song, the active track removed) leaves the shared selection as it is.
+- A roll's answer that names the track already active and selected changes nothing, so the timeline's Shift-selection is kept.
 - Selected notes follow the roll's own rule; while notes stay selected the inspector's table shows the notes, and its track
   fields belong to the active track.
 - A locked track can become active; the inspector then shows it as locked and its fields refuse edits as today.
@@ -99,7 +110,8 @@ A person has selected several tracks (Shift+click in the timeline) and the roll'
   and buttons (Set instrument, Rename, Lock) MUST act on it.
 - **FR-003**: If the new active track is among several selected tracks, all MUST stay selected and only the active one
   changes; otherwise it MUST become the only selected track. Shift+click in the timeline MUST still select two tracks.
-- **FR-004**: The selection's bar range MUST NOT change; selected notes follow the roll's own rule.
+- **FR-004**: The selection's bar range MUST NOT change; selected notes are kept or dropped only by the roll's own rule. A
+  roll moving to no track MUST leave the shared selection as it is.
 - **FR-005**: Alt+Left, Alt+Right and opening a finding MUST follow FR-001..FR-004.
 - **FR-006**: Opening a song MUST NOT select a track that is not selected today.
 - **FR-007**: Alt+Up/Down in a second editor window MUST change only that window's track.
