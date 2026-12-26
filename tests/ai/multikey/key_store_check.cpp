@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <iterator>
 #include <string>
 #include <thread>
@@ -99,7 +100,8 @@ void storeCases(const fs::path& dir) {
         CHECK(ai::storeNewCredential(vault, "k1", kA, mine).ok() && mine.empty());
         CHECK(ai::storeNewCredential(vault, "k2", kB, mine).ok() && ai::storeNewCredential(vault, "k3", kC, mine).ok() && mine.size() == 2);
         vault.place("k3", kA);  // another program
-        CHECK(ai::takeBackCredentials(vault, mine).empty());
+        const std::string kept = ai::takeBackCredentials(vault, mine);
+        CHECK(has(kept, "is stored under \"k3\"; it was kept") && !has(kept, "k2") && !showsKey(kept));
         CHECK(vault.text("k1") == kA && !vault.has("k2") && vault.text("k3") == kA);
         // It cannot be deleted, or the store cannot say: named, without key text.
         vault.place("k2", kB);
@@ -117,6 +119,66 @@ void storeCases(const fs::path& dir) {
         const auto r = ai::addKeyToRing(file, vault, "k1", kA);
         CHECK(!r.ok() && r.error().code == "cred.write_failed" && has(r.error().message, "nothing was changed"));
         CHECK(vault.labels().empty() && read(file).keys.empty());
+    }
+    // Storing fails and the record cannot be put back: the text says what is stored now, so its advice deletes no good key.
+    {
+        ai::KeyRingUpdateOptions notBack;
+        notBack.putBack.failAt = mg::platform::SaveStep::Replace;
+        const auto failed = [&](const std::string& name, const std::function<void(mgtest::MemoryVault&)>& plant) {
+            mgtest::MemoryVault vault;
+            std::vector<ai::StoredCredential> mine;
+            vault.place("k1", kA);
+            ai::KeyRingChange c;
+            c.apply = [](ai::KeyRingLedger& l) {
+                auto s = ai::addKey(l, "k1");
+                return s.ok() ? ai::addKey(l, "k2") : s;
+            };
+            c.credential = [&]() -> mg::Status {
+                CHECK(ai::storeNewCredential(vault, "k1", kA, mine).ok());
+                plant(vault);
+                return ai::storeNewCredential(vault, "k2", kB, mine);
+            };
+            c.takeBack = [&] { ai::takeBackCredentials(vault, mine); };
+            c.tell = [&](bool back) { return back ? ai::stillStoredText(vault, mine) : ai::stillListedText(vault, {{"k1", kA}, {"k2", kB}}, mine); };
+            const auto r = ai::updateKeyRingLedger(record(dir, name), c, notBack);
+            CHECK(!r.ok() && vault.text("k1") == kA && read(record(dir, name)).find("k2"));
+            const std::string text = r.ok() ? std::string() : r.error().message;
+            CHECK(!has(text, "nothing was changed") && !has(text, "remove \"k1\"") && !showsKey(text));
+            return text;
+        };
+        const std::string refused = failed("tell-refused", [](mgtest::MemoryVault& v) { v.failPut = true; });
+        CHECK(has(refused, "\"k1\" is listed in the ring with the key that was already stored before") && has(refused, "\"k2\" is listed in the ring without its key"));
+        const std::string another = failed("tell-another", [](mgtest::MemoryVault& v) { v.place("k2", kC); });
+        CHECK(has(another, "the key stored under it is not yours") && has(another, "do not delete that key") && !has(another, "remove \"k2\""));
+        const std::string stuck = failed("tell-stuck", [](mgtest::MemoryVault& v) { v.faultAfterPut = true; v.failRemove = true; });
+        CHECK(has(stuck, "\"k2\" is listed in the ring and its key is stored") && !has(stuck, "no entry") && !has(stuck, "without its key"));
+        const std::string silent = failed("tell-silent", [](mgtest::MemoryVault& v) { v.silent = true; });
+        CHECK(has(silent, "\"k2\" is listed in the ring, but the key store could not say") && !has(silent, "without its key"));
+    }
+    // A label that differs only in upper and lower case is refused, also when the other one is removed.
+    {
+        mgtest::MemoryVault vault;
+        const std::string file = record(dir, "case");
+        CHECK(ai::addKeyToRing(file, vault, "k1", kA).ok());
+        for (int i = 0; i < 2; ++i) {
+            const auto r = ai::addKeyToRing(file, vault, "K1", kA);
+            CHECK(!r.ok() && r.error().code == "keyring.duplicate_label" && has(r.error().message, "\"k1\"") && read(file).keys.size() == 1);
+            ai::KeyRingSession s(read(file), ai::keyRingStore(file));
+            CHECK(i > 0 || s.removeKey("k1", vault).ok());
+        }
+    }
+    // The record keeps a check value of its own key, never key text, and an older record without one still loads.
+    {
+        mgtest::MemoryVault vault;
+        const std::string file = record(dir, "mark");
+        CHECK(ai::addKeyToRing(file, vault, "k1", kA).ok());
+        const std::string mark = read(file).find("k1")->mark;
+        CHECK(ai::keyHasMark(kA, mark) && !ai::keyHasMark(kB, mark) && !ai::keyHasMark(kA, "") && mark != ai::makeKeyMark(kA) && !showsKey(bytesOf(file)));
+        ai::KeyRingLedger l = read(file);
+        l.keys.front().mark.clear();
+        CHECK(ai::saveKeyRingLedger(file, l).ok() && !has(bytesOf(file), "key_mark") && ai::loadKeyRingLedger(file).ok());
+        l.keys.front().mark = "not a mark";
+        CHECK(!ai::ledgerFromJson(ai::ledgerToJson(l)).ok());
     }
     // Another program is storing and does not finish.
     {
@@ -146,7 +208,7 @@ void removeCases(const fs::path& dir) {
         return s.removeKey("k1", vault);
     };
     const auto leftovers = [](const std::string& file, const mgtest::MemoryVault& vault) {
-        return ai::leftoverKeyNotices(read(file), [&](const std::string& l) { return vault.stored(l).ok() && vault.stored(l).value(); }).size();
+        return ai::leftoverKeyNotices(read(file), vault).size();
     };
     // A fault although the key was deleted: the store says that nothing is there, so the removal is complete.
     {
@@ -176,6 +238,58 @@ void removeCases(const fs::path& dir) {
         CHECK(removeK1(file, vault).ok() && read(file).find("k1")->removed && leftovers(file, vault) == 0);
         vault.place("k1", "damaged");
         CHECK(leftovers(file, vault) == 1);
+    }
+    // Another ring's key is stored under this entry's label, or the stored key cannot be read: it is kept, and the person is told.
+    for (const bool unreadable : {false, true}) {
+        mgtest::MemoryVault vault;
+        const std::string file = record(dir, unreadable ? "kept-unreadable" : "kept-other"), second = record(dir, unreadable ? "second-u" : "second-o");
+        CHECK(ai::addKeyToRing(file, vault, "k1", kA).ok() && vault.remove("k1").ok());
+        CHECK(ai::addKeyToRing(second, vault, "k1", kB).ok());
+        CHECK(leftovers(file, vault) == 1 && leftovers(second, vault) == 0);
+        vault.unreadable = unreadable;
+        std::string told;
+        ai::KeyRingSession s(read(file), ai::keyRingStore(file));
+        CHECK(s.removeKey("k1", vault, &told).ok() && read(file).find("k1")->removed);
+        CHECK(vault.text("k1") == kB && has(told, "was kept") && has(told, unreadable ? "could not be compared" : "is not the one this ring added") && !showsKey(told));
+    }
+    // This ring's own key, and a key of an entry without a check value: deleted, and the answer says for whom.
+    for (const bool marked : {true, false}) {
+        mgtest::MemoryVault vault;
+        const std::string file = record(dir, marked ? "own" : "no-mark");
+        CHECK(ai::addKeyToRing(file, vault, "k1", kA).ok());
+        ai::KeyRingLedger l = read(file);
+        if (!marked) l.keys.front().mark.clear();
+        CHECK(ai::saveKeyRingLedger(file, l).ok());
+        std::string told;
+        ai::KeyRingSession s(read(file), ai::keyRingStore(file));
+        CHECK(s.removeKey("k1", vault, &told).ok() && vault.labels().empty() && has(told, "is deleted for every ring on this computer"));
+    }
+    // A ring from before that has both "k1" and "K1": one stored key. It goes only with the last entry that may use it.
+    {
+        mgtest::MemoryVault vault;
+        const std::string file = record(dir, "both-cases");
+        ai::KeyRingLedger l;
+        for (const char* label : {"k1", "K1"}) {
+            ai::RingKey k;
+            k.label = label;
+            l.keys.push_back(k);
+        }
+        l.active = "k1";
+        CHECK(ai::saveKeyRingLedger(file, l).ok() && vault.put("K1", kA).ok());
+        std::string told;
+        ai::KeyRingSession s(read(file), ai::keyRingStore(file));
+        CHECK(s.removeKey("k1", vault, &told).ok() && vault.text("K1") == kA && has(told, "because \"K1\"") && leftovers(file, vault) == 0);
+        CHECK(s.removeKey("K1", vault, &told).ok() && vault.labels().empty());
+    }
+    // The store cannot say, and an empty ring: the list says so.
+    {
+        mgtest::MemoryVault vault;
+        const std::string file = record(dir, "list");
+        CHECK(leftovers(file, vault) == 1);
+        CHECK(ai::addKeyToRing(file, vault, "k1", kA).ok() && leftovers(file, vault) == 0);
+        vault.silent = true;
+        const auto notices = ai::leftoverKeyNotices(read(file), vault);
+        CHECK(notices.size() == 1 && has(notices.front(), "could not say") && has(notices.front(), "\"k1\""));
     }
 }
 

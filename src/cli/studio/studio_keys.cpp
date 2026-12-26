@@ -85,16 +85,6 @@ ai::HasCredential hasOf(const Ring& r) {
     return [vault](const std::string& label) { return vault && vault->has(label); };
 }
 
-// Whether anything is stored under a label, a damaged value included (MG-4683).
-ai::HasCredential storedOf(const Ring& r) {
-    auto vault = r.access.vault;
-    return [vault](const std::string& label) {
-        if (!vault) return false;
-        const auto s = vault->stored(label);
-        return s.ok() && s.value();
-    };
-}
-
 void wipe(std::string& s) {
     std::fill(s.begin(), s.end(), 'x');
     s.clear();
@@ -104,7 +94,8 @@ void wipe(std::string& s) {
 R cmdKeysList(Invocation& inv) {
     auto ring = openRing(inv, true);
     if (!ring.ok()) return ring.error();
-    for (auto& notice : ai::leftoverKeyNotices(ring->ledger, storedOf(ring.value()))) inv.warnings.push_back(std::move(notice));
+    if (ring->access.vault)
+        for (auto& notice : ai::leftoverKeyNotices(ring->ledger, *ring->access.vault)) inv.warnings.push_back(std::move(notice));
     return ai::keyRingView(ring->ledger, hasOf(ring.value()));
 }
 
@@ -190,7 +181,9 @@ R cmdKeysRemove(Invocation& inv) {
     }
     ai::KeyRingSession session(ring->ledger, ai::keyRingStore(ring->ledgerPath));
     session.setCredentialCheck(hasOf(ring.value()));
-    if (auto s = session.removeKey(label, *ring->access.vault); !s.ok()) return s.error();
+    std::string told;  // MG-4683: whether the stored key was deleted or kept
+    if (auto s = session.removeKey(label, *ring->access.vault, &told); !s.ok()) return s.error();
+    if (!told.empty()) inv.warnings.push_back(told);
     for (const auto& n : session.notices()) inv.warnings.push_back(n.text);
     Json j = Json::object();
     j["label"] = label;
@@ -353,7 +346,7 @@ R cmdKeysImport(Invocation& inv) {
         return ring.error();
     }
     Json imported = Json::array(), skipped = Json::array(), refused = Json::array();
-    std::vector<std::pair<std::string, std::string>> toStore;  // label, key
+    std::vector<ai::StoredCredential> toStore;
     ai::KeyVault& vault = *ring->access.vault;
     // Free labels, duplicates and the ring limit are judged on the ledger the import is saved to. MG-4683: a label is free
     // when the store holds nothing under it either; a key that is stored already keeps its label.
@@ -362,10 +355,10 @@ R cmdKeysImport(Invocation& inv) {
         int n = 0;
         auto labelFor = [&](const std::string& key) -> Result<std::string> {
             for (int i = 1; i <= 64; ++i)
-                if (const std::string l = prefix + "-" + std::to_string(i); !next.find(l) && vault.holdsSecret(l, key)) return l;
+                if (const std::string l = prefix + "-" + std::to_string(i); !next.findAnyCase(l) && vault.holdsSecret(l, key)) return l;
             for (;;) {
                 const std::string l = prefix + "-" + std::to_string(++n);
-                if (next.find(l)) continue;
+                if (next.findAnyCase(l)) continue;
                 const auto free = ai::askStore(vault, l, key);
                 if (free.ok()) return l;
                 if (free.error().code != "keyring.label_stored") return Result<std::string>::fail(free.error().code, free.error().message + "; nothing was changed");
@@ -384,7 +377,7 @@ R cmdKeysImport(Invocation& inv) {
             for (const auto& k : next.keys)
                 if (!k.removed && ring->access.vault->holdsSecret(k.label, l.key)) dupOf = k.label;
             for (std::size_t i = 0; dupOf.empty() && i < toStore.size(); ++i)
-                if (toStore[i].second == l.key) dupOf = toStore[i].first;
+                if (toStore[i].secret == l.key) dupOf = toStore[i].label;
             if (!dupOf.empty()) {
                 Json r = Json::object();
                 r["line"] = l.line;
@@ -404,12 +397,13 @@ R cmdKeysImport(Invocation& inv) {
                 ai::wipeString(l.key);
                 continue;
             }
+            next.find(label)->mark = ai::makeKeyMark(l.key);
             Json r = Json::object();
             r["line"] = l.line;
             r["label"] = label;
             r["cap_usd"] = usdJson(cap);
             imported.push(r);
-            toStore.emplace_back(label, l.key);
+            toStore.push_back({label, l.key});
             ai::wipeString(l.key);
         }
         return okStatus();
@@ -420,12 +414,8 @@ R cmdKeysImport(Invocation& inv) {
             if (auto put = ai::storeNewCredential(vault, label, key, stored); !put.ok()) return put;
         return okStatus();
     };
-    change.takeBack = [&] { return ai::takeBackCredentials(vault, stored); };  // nothing half imported
-    change.notPutBack = [&] {
-        std::vector<std::string> labels;
-        for (const auto& [label, key] : toStore) labels.push_back(label);
-        return ai::listedWithoutKey(labels);
-    };
+    change.takeBack = [&] { ai::takeBackCredentials(vault, stored); };  // nothing half imported
+    change.tell = [&](bool putBack) { return putBack ? ai::stillStoredText(vault, stored) : ai::stillListedText(vault, toStore, stored); };
     auto wipeAll = [&]() {
         for (auto& l : lines) ai::wipeString(l.key);
         for (auto& [label, key] : toStore) ai::wipeString(key);
@@ -437,6 +427,7 @@ R cmdKeysImport(Invocation& inv) {
         auto saved = ai::updateKeyRingLedger(ring->ledgerPath, change);
         if (!saved.ok()) {
             wipeAll();
+            if (saved.error().code == "keyring.ledger_unconfirmed") return R::fail(saved.error().code, saved.error().message + "; the imported keys are stored");
             return saved.error();
         }
         next = std::move(saved).take();

@@ -194,7 +194,7 @@ void updateCases(const fs::path& dir) {
         auto left = removeWith(Step::None, Step::Replace);
         CHECK(!left.ok() && has(left.error().message, "\"k1\" is removed from the ring, but its key is still stored") && !has(left.error().message, "nothing was changed"));
         CHECK(vault.has("k1") && read(file).find("k1")->removed);
-        const auto notices = ai::leftoverKeyNotices(read(file), [&](const std::string& l) { return vault.has(l); });
+        const auto notices = ai::leftoverKeyNotices(read(file), vault);
         CHECK(notices.size() == 1 && has(notices.front(), "\"k1\""));
     }
     // A lock that does not come free: refused in time, nothing touched. A change inside a change is refused at once.
@@ -352,7 +352,9 @@ void processCases(const std::string& self, const fs::path& dir) {
         const Json view = ai::keyRingView(read(file), [](const std::string& l) { return l == "k1"; });
         CHECK(view["keys"].size() == 2 && !view["keys"].asArray()[1]["removed"].asBool() && !view["keys"].asArray()[1]["credential_present"].asBool());
         CHECK(mg::platform::runBounded(self, {program, "child-dies-removing", file}, bounded).exitCode == 9);
-        CHECK(read(file).find("k1")->removed && ai::leftoverKeyNotices(read(file), [](const std::string& l) { return l == "k1"; }).size() == 1);
+        mgtest::MemoryVault left;
+        left.place("k1", kSecret);
+        CHECK(read(file).find("k1")->removed && ai::leftoverKeyNotices(read(file), left).size() == 1);
     }
 }
 // A key store in which the program ends when it is asked to store or to delete.

@@ -268,6 +268,7 @@ void lostRecord(const fs::path& dir) {
         const auto import = b.run({"import", "--file", one});
         check(import.exit == 3 && has(import.text, "nothing was changed") && b.now().keys.empty(), "import, a store that cannot say: " + import.text);
         b.vault->silent = false;
+        check(has(b.run({"list"}).text, "lost or another key-ring record"), "the list of an empty ring says what it does not show");
         const auto same = b.run({"add", "k1", "--key-from", "stdin"}, key('1'));
         check(same.exit == 0 && has(same.text, "was already stored under") && b.now().find("k1"), "the same key: " + same.text);
     }
@@ -290,6 +291,18 @@ void lostRecord(const fs::path& dir) {
         const auto half = b.run({"import", "--file", mixed});
         check(half.exit != 0 && has(half.text, "nothing was changed") && b.now().keys.empty(), "half import: " + half.text);
         check(b.vault->text("key-1") == key('1') && b.vault->text("key-2") == key('2') && !b.vault->has("key-3") && !b.vault->has("key-4"), "half import: the store is as before");
+    }
+    // Another ring's key lies under this ring's label: remove keeps it and says so. "K1" beside "k1" is refused.
+    {
+        Bench b(dir / "other-ring");
+        b.vault->place("k1", key('9'));
+        check(has(b.run({"list"}).text, "is not the one this ring added"), "the list names a key of another ring");
+        const auto r = b.run({"remove", "k1"});
+        check(r.exit == 0 && has(r.text, "was kept") && b.vault->text("k1") == key('9') && b.now().find("k1")->removed, "remove keeps another ring's key: " + r.text);
+        const auto own = b.run({"remove", "k2"});
+        check(own.exit == 0 && has(own.text, "is deleted for every ring") && !b.vault->has("k2"), "remove deletes its own key: " + own.text);
+        const auto upper = b.run({"add", "K2", "--key-from", "stdin"}, key('8'));
+        check(upper.exit != 0 && upper.env["error"]["code"].asString() == "keyring.duplicate_label" && !b.vault->has("k2"), "K2 after k2: " + upper.text);
     }
 }
 }  // namespace

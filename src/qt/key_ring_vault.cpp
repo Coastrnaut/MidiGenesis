@@ -50,6 +50,16 @@ bool CredentialKeyVault::holdsSecret(const std::string& label, const std::string
     return same;
 }
 
+std::optional<bool> CredentialKeyVault::holdsMarked(const std::string& label, const std::string& mark) const {
+    auto k = read(label);
+    if (!k) return std::nullopt;
+    std::string stored = k->toStdString();
+    k->fill(QChar(u'x'));
+    const bool same = mg::ai::keyHasMark(stored, mark);
+    mg::ai::wipeString(stored);
+    return same;
+}
+
 std::optional<QString> CredentialKeyVault::read(const std::string& label) const {
     if (!store_ || !mg::ai::validateKeyLabel(label).ok()) return std::nullopt;
     auto v = readClaudeKey(*store_, targetFor(label));

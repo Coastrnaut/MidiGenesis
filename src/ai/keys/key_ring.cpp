@@ -10,6 +10,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <random>
 #include <set>
 #include <sstream>
 #include <thread>
@@ -77,6 +78,38 @@ Status validateKeyLabel(std::string_view label) {
 // MG-4060: the one shape check of a Claude key; no second list here.
 Result<std::string> validateKeySecret(std::string_view raw) { return validateClaudeKey(raw); }
 
+namespace {
+constexpr std::size_t kSaltChars = 16, kMarkChars = kSaltChars + 1 + 32;
+
+std::string markWith(std::string_view salt, std::string_view secret) {
+    std::string text = "mg.key_mark/1:" + std::string(salt) + ":" + std::string(secret);
+    const std::string hash = sha256Hex(text);
+    wipeString(text);
+    return std::string(salt) + "-" + hash.substr(0, 32);
+}
+bool validKeyMark(std::string_view mark) {
+    if (mark.size() != kMarkChars || mark[kSaltChars] != '-') return false;
+    for (std::size_t i = 0; i < mark.size(); ++i)
+        if (i != kSaltChars && !((mark[i] >= '0' && mark[i] <= '9') || (mark[i] >= 'a' && mark[i] <= 'f'))) return false;
+    return true;
+}
+bool sameAnyCase(std::string_view a, std::string_view b) {
+    const auto lower = [](char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c; };
+    return a.size() == b.size() && std::equal(a.begin(), a.end(), b.begin(), [&](char x, char y) { return lower(x) == lower(y); });
+}
+}  // namespace
+
+std::string makeKeyMark(std::string_view secret) {
+    std::random_device rd;
+    char salt[kSaltChars + 1];
+    std::snprintf(salt, sizeof salt, "%08x%08x", static_cast<unsigned>(rd()), static_cast<unsigned>(rd()));
+    return markWith(salt, secret);
+}
+
+bool keyHasMark(std::string_view secret, std::string_view mark) {
+    return validKeyMark(mark) && markWith(mark.substr(0, kSaltChars), secret) == mark;
+}
+
 std::string formatMicrosUsd(std::int64_t micros) {
     const bool neg = micros < 0;
     const std::uint64_t m = neg ? static_cast<std::uint64_t>(-(micros + 1)) + 1u : static_cast<std::uint64_t>(micros);
@@ -143,6 +176,11 @@ RingKey* KeyRingLedger::find(std::string_view label) {
         if (k.label == label) return &k;
     return nullptr;
 }
+const RingKey* KeyRingLedger::findAnyCase(std::string_view label) const {
+    for (const auto& k : keys)
+        if (sameAnyCase(k.label, label)) return &k;
+    return nullptr;
+}
 std::size_t KeyRingLedger::liveKeys() const {
     return static_cast<std::size_t>(std::count_if(keys.begin(), keys.end(), [](const RingKey& k) { return !k.removed; }));
 }
@@ -169,6 +207,9 @@ Status checkCap(std::int64_t cap, bool ownerOverride) {
 Status addKey(KeyRingLedger& l, std::string_view label, std::int64_t capMicros, bool ownerOverride) {
     if (auto s = validateKeyLabel(label); !s.ok()) return s;
     if (l.find(label)) return bad("keyring.duplicate_label", "a key with this label is or was in the ring; choose another label");
+    if (const RingKey* k = l.findAnyCase(label))
+        return bad("keyring.duplicate_label", "a key with the label \"" + k->label + "\" is or was in the ring, and some key stores do not tell upper and lower "
+                                              "case apart; choose another label");
     if (l.liveKeys() >= kMaxRingKeys) return bad("keyring.too_many_keys", "the ring holds at most 5 keys; remove one first");
     if (auto s = checkCap(capMicros, ownerOverride); !s.ok()) return s;
     RingKey k;
@@ -252,6 +293,7 @@ Json ledgerToJson(const KeyRingLedger& l) {
         o["exhausted"] = Json(k.exhausted);
         o["removed"] = Json(k.removed);
         if (k.terms) o["terms"] = termsJson(k.terms);  // MG-3528: only when set (old ledgers keep their bytes)
+        if (!k.mark.empty()) o["key_mark"] = Json(k.mark);  // MG-4683: only when set, too
         keys.push(o);
     }
     j["keys"] = keys;
@@ -299,6 +341,16 @@ bool closedObject(const Json& j, std::initializer_list<const char*> fields) {
         if (!j.contains(f)) return false;
     return true;
 }
+// The fields of one key: `terms` (MG-3528) and `key_mark` (MG-4683) may be missing, nothing else may, and no other field is known.
+bool keyFields(const Json& j) {
+    if (!j.isObject()) return false;
+    std::size_t fields = 6;
+    for (const char* f : {"terms", "key_mark"}) fields += j.contains(f) ? 1u : 0u;
+    if (j.asObject().size() != fields) return false;
+    for (const char* f : {"label", "cap_micros", "spent_micros", "reserved_micros", "exhausted", "removed"})
+        if (!j.contains(f)) return false;
+    return true;
+}
 bool nonNegInt(const Json& j) { return j.isInt() && j.asInt() >= 0; }
 }  // namespace
 
@@ -314,10 +366,7 @@ Result<KeyRingLedger> ledgerFromJson(const Json& j) {
     if (l.combinedCapMicros == kLegacyCombinedCapMicros) l.combinedCapMicros = kCombinedCapMicros;  // chore C32 (owner 2026-12-07)
     std::set<std::string> seen;
     for (const auto& o : j["keys"].asArray()) {
-        const bool withTerms = o.isObject() && o.contains("terms");  // MG-3528
-        if (!(withTerms ? closedObject(o, {"label", "cap_micros", "spent_micros", "reserved_micros", "exhausted", "removed", "terms"})
-                        : closedObject(o, {"label", "cap_micros", "spent_micros", "reserved_micros", "exhausted", "removed"})))
-            return corrupt("key fields");
+        if (!keyFields(o)) return corrupt("key fields");
         RingKey k;
         k.label = o["label"].asString();
         if (!o["label"].isString() || !validateKeyLabel(k.label).ok() || !seen.insert(k.label).second) return corrupt("key label");
@@ -329,7 +378,11 @@ Result<KeyRingLedger> ledgerFromJson(const Json& j) {
         k.reservedMicros = o["reserved_micros"].asInt();
         k.exhausted = o["exhausted"].asBool();
         k.removed = o["removed"].asBool();
-        if (withTerms) {
+        if (o.contains("key_mark")) {
+            if (!o["key_mark"].isString() || !validKeyMark(o["key_mark"].asString())) return corrupt("key mark");
+            k.mark = o["key_mark"].asString();
+        }
+        if (o.contains("terms")) {
             const Json& t = o["terms"];
             if (!closedObject(t, {"version", "source", "recorded_at"}) || !t["version"].isString() || !t["source"].isString() ||
                 !t["recorded_at"].isString() || !validateKeyTerms(t["version"].asString(), "version").ok() ||
@@ -440,15 +493,47 @@ bool takeLock(platform::NamedProcessLock& lock, std::chrono::milliseconds wait) 
 // One lock for the person's key store, whichever ledger a program uses. Always taken after a ledger's lock, never before.
 constexpr const char* kStoreLock = "mgkeyring-store";
 
-// Deleted, or nothing there. A store that says "nothing deleted" or reports a fault is asked again: only its "nothing is
-// stored" counts.
-Status deleteStored(KeyVault& vault, const std::string& label) {
+// True: deleted; false: nothing was there. A store that says "nothing deleted" or reports a fault is asked again: only its
+// "nothing is stored" counts.
+Result<bool> deleteStored(KeyVault& vault, const std::string& label) {
     const auto r = vault.remove(label);
-    if (r.ok() && r.value()) return okStatus();
+    if (r.ok() && r.value()) return true;
     const auto left = vault.stored(label);
-    if (left.ok() && !left.value()) return okStatus();
+    if (left.ok() && !left.value()) return !r.ok();
     if (!r.ok()) return r.error();
-    return left.ok() ? bad("cred.delete_failed", "the key store did not delete the key") : Status(left.error());
+    return left.ok() ? Result<bool>::fail("cred.delete_failed", "the key store did not delete the key") : Result<bool>(left.error());
+}
+
+Status storeBusy(const platform::NamedProcessLock& lock, std::chrono::milliseconds wait) {
+    return bad("keyring.store_busy", lock.createFailed() ? std::string("the key store could not be locked for this change") : didNotFinish("changing the key store", wait));
+}
+
+// Steps 3 to 5 of a removal, under the store's lock: only this entry's own key is deleted. An entry from before the marks
+// (mark "") has nothing to compare with; its key is deleted, as the person asked.
+Status deleteOwnKey(KeyVault& vault, const std::string& label, const std::string& mark, std::string& told) {
+    platform::NamedProcessLock lock(kStoreLock);
+    if (!takeLock(lock, kKeyRingLockWait)) return storeBusy(lock, kKeyRingLockWait);
+    const std::string kept = "the key stored under \"" + label + "\" was kept, because it ";
+    if (!mark.empty()) {
+        const auto own = vault.holdsMarked(label, mark);
+        if (!own || !*own) {
+            const auto there = vault.stored(label);
+            if (!there.ok()) return there.error();
+            if (there.value()) told = kept + (own ? "is not the one this ring added" : "could not be compared with the one this ring added");
+            return okStatus();
+        }
+    }
+    const auto gone = deleteStored(vault, label);
+    if (!gone.ok()) return gone.error();
+    if (gone.value()) told = "the key stored under \"" + label + "\" is deleted for every ring on this computer";
+    return okStatus();
+}
+
+// The live entry, if any, whose stored key may be the one under `label` too.
+const RingKey* liveWithSameName(const KeyRingLedger& l, const std::string& label) {
+    for (const auto& k : l.keys)
+        if (!k.removed && k.label != label && sameAnyCase(k.label, label)) return &k;
+    return nullptr;
 }
 
 // A change made from an old copy shows here: spend that goes down, a key that is gone or back again.
@@ -496,10 +581,9 @@ Result<KeyRingLedger> updateKeyRingLedger(const std::string& pathUtf8, const Key
     if (!saved.ok() && !unconfirmed) return R::fail(saved.error().code, saved.error().message + "; nothing was changed");
     if (change.credential) {
         if (auto s = change.credential(); !s.ok()) {
-            std::string left = change.takeBack ? change.takeBack() : std::string();
+            if (change.takeBack) change.takeBack();
             const Status back = saveKeyRingLedger(pathUtf8, fresh.value(), options.putBack);
-            if (!back.ok() && back.error().code != "keyring.ledger_unconfirmed" && change.notPutBack)
-                left += (left.empty() ? "" : "; ") + change.notPutBack();
+            const std::string left = change.tell ? change.tell(back.ok() || back.error().code == "keyring.ledger_unconfirmed") : std::string();
             return R::fail(s.error().code, s.error().message + "; " + (left.empty() ? "nothing was changed" : left));
         }
     }
@@ -507,21 +591,30 @@ Result<KeyRingLedger> updateKeyRingLedger(const std::string& pathUtf8, const Key
     return next;
 }
 
-Result<bool> askStore(const KeyVault& vault, const std::string& label, const std::string& secret) {
-    if (vault.holdsSecret(label, secret)) return true;
+StoredKey storedUnder(const KeyVault& vault, const std::string& label, const std::string& secret) {
+    if (vault.holdsSecret(label, secret)) return StoredKey::ThisKey;
     const auto there = vault.stored(label);
-    if (!there.ok())
-        return Result<bool>::fail("keyring.store_unreadable", "the key store could not say whether a key is already stored under \"" + label + "\"");
-    if (there.value())
-        return Result<bool>::fail("keyring.label_stored", "another key is already stored under \"" + label +
-                                                              "\" on this computer; it was not replaced. Choose another label, or delete the old key first");
-    return false;
+    if (!there.ok()) return StoredKey::CannotSay;
+    return there.value() ? StoredKey::Another : StoredKey::Nothing;
+}
+
+Result<bool> askStore(const KeyVault& vault, const std::string& label, const std::string& secret) {
+    switch (storedUnder(vault, label, secret)) {
+        case StoredKey::Nothing: return false;
+        case StoredKey::ThisKey: return true;
+        case StoredKey::Another:
+            return Result<bool>::fail("keyring.label_stored",
+                                      "another key is already stored under \"" + label + "\" on this computer, or one that could not be compared with yours; it was "
+                                      "not replaced. Choose another label. If no ring uses the old key, you can delete it in the system's key store");
+        case StoredKey::CannotSay: break;
+    }
+    return Result<bool>::fail("keyring.store_unreadable", "the key store could not say whether a key is already stored under \"" + label + "\"");
 }
 
 Status storeNewCredential(KeyVault& vault, const std::string& label, const std::string& secret, std::vector<StoredCredential>& storedNow,
                           std::chrono::milliseconds wait) {
     platform::NamedProcessLock lock(kStoreLock);
-    if (!takeLock(lock, wait)) return bad("keyring.store_busy", didNotFinish("storing a key", wait));
+    if (!takeLock(lock, wait)) return storeBusy(lock, wait);
     const auto same = askStore(vault, label, secret);
     if (!same.ok()) return same.error();
     if (same.value()) return okStatus();
@@ -534,32 +627,70 @@ std::string alreadyStoredNotice(const std::string& label) { return "this key was
 std::string takeBackCredentials(KeyVault& vault, const std::vector<StoredCredential>& keys, std::chrono::milliseconds wait) {
     if (keys.empty()) return {};
     platform::NamedProcessLock lock(kStoreLock);
-    const bool locked = takeLock(lock, wait);
+    if (takeLock(lock, wait))
+        for (const auto& k : keys)
+            if (vault.holdsSecret(k.label, k.secret)) (void)deleteStored(vault, k.label);
+    return stillStoredText(vault, keys);
+}
+
+namespace {
+void addSentence(std::string& text, const std::string& sentence) { text += (text.empty() ? "" : "; ") + sentence; }
+}  // namespace
+
+std::string stillStoredText(const KeyVault& vault, const std::vector<StoredCredential>& storedNow) {
     std::string text;
-    for (const auto& k : keys) {
-        const bool ours = vault.holdsSecret(k.label, k.secret);
-        if (ours && locked && deleteStored(vault, k.label).ok()) continue;
-        if (!ours && vault.stored(k.label).ok()) continue;  // nothing there, or another program's key
-        text += (text.empty() ? "" : "; ") + ("the key given for \"" + k.label + (ours ? "\" is stored" : "\" may still be stored") +
-                                              " but has no entry in the ring, because it could not be deleted again; add the same key as \"" + k.label +
-                                              "\" and then remove it");
+    for (const auto& k : storedNow) {
+        const std::string name = "\"" + k.label + "\"";
+        const StoredKey now = storedUnder(vault, k.label, k.secret);
+        if (now == StoredKey::ThisKey || now == StoredKey::CannotSay)
+            addSentence(text, "the key given for " + name + (now == StoredKey::ThisKey ? " is stored" : " may still be stored") +
+                                  " but has no entry in the ring, because it could not be deleted again; add the same key as " + name + " and then remove it");
+        if (now == StoredKey::Another) addSentence(text, "a key that is not yours, or could not be compared with it, is stored under " + name + "; it was kept");
     }
     return text;
 }
 
-std::vector<std::string> leftoverKeyNotices(const KeyRingLedger& l, const HasCredential& has) {
-    std::vector<std::string> notices;
-    for (const auto& k : l.keys)
-        if (k.removed && has && has(k.label))
-            notices.push_back("a key is still stored under \"" + k.label + "\", which is removed from this ring; if no other ring uses it, delete it in the system's key store");
-    return notices;
+std::string stillListedText(const KeyVault& vault, const std::vector<StoredCredential>& listed, const std::vector<StoredCredential>& storedNow) {
+    std::string text;
+    for (const auto& k : listed) {
+        const std::string name = "\"" + k.label + "\"";
+        switch (storedUnder(vault, k.label, k.secret)) {
+            case StoredKey::Nothing:
+                addSentence(text, name + " is listed in the ring without its key; remove " + name + " and add the key under another label");
+                break;
+            case StoredKey::ThisKey: {
+                const bool now = std::any_of(storedNow.begin(), storedNow.end(), [&](const StoredCredential& s) { return s.label == k.label; });
+                addSentence(text, name + (now ? " is listed in the ring and its key is stored" : " is listed in the ring with the key that was already stored before"));
+                break;
+            }
+            case StoredKey::Another:
+                addSentence(text, name + " is listed in the ring, but the key stored under it is not yours, or could not be compared with it; do not delete that key");
+                break;
+            case StoredKey::CannotSay:
+                addSentence(text, name + " is listed in the ring, but the key store could not say whether its key is stored; check studio keys list before you remove it");
+                break;
+        }
+    }
+    return text;
 }
 
-std::string listedWithoutKey(const std::vector<std::string>& labels) {
-    std::string text;
-    for (const auto& label : labels)
-        text += (text.empty() ? "" : "; ") + ("\"" + label + "\" is listed in the ring without its key; remove \"" + label + "\" and add the key under another label");
-    return text;
+std::vector<std::string> leftoverKeyNotices(const KeyRingLedger& l, const KeyVault& vault) {
+    std::vector<std::string> notices;
+    std::string notAsked;
+    for (const auto& k : l.keys) {
+        const std::string name = "\"" + k.label + "\"";
+        const auto there = vault.stored(k.label);
+        if (!there.ok()) {
+            notAsked += (notAsked.empty() ? "" : ", ") + name;
+        } else if (there.value() && k.removed && !liveWithSameName(l, k.label)) {
+            notices.push_back("a key is still stored under " + name + ", which is removed from this ring; if no other ring uses it, delete it in the system's key store");
+        } else if (there.value() && !k.removed && !k.mark.empty() && vault.holdsMarked(k.label, k.mark) == std::optional<bool>(false)) {
+            notices.push_back("the key stored under " + name + " is not the one this ring added; if you remove " + name + ", that key is kept");
+        }
+    }
+    if (!notAsked.empty()) notices.push_back("the key store could not say whether keys are stored under " + notAsked);
+    if (l.keys.empty()) notices.push_back("this ring has no keys; keys that belong to a lost or another key-ring record are not listed here");
+    return notices;
 }
 
 Result<AddedKey> addKeyToRing(const std::string& pathUtf8, KeyVault& vault, const std::string& label, const std::string& secret,
@@ -574,6 +705,7 @@ Result<AddedKey> addKeyToRing(const std::string& pathUtf8, KeyVault& vault, cons
     KeyRingChange c;
     c.apply = [&](KeyRingLedger& l) -> Status {
         if (auto s = addKey(l, label, capMicros, ownerOverride); !s.ok()) return s;
+        l.find(label)->mark = makeKeyMark(key);
         const auto free = askStore(vault, label, key);  // before the ledger is written; asked again when the key is stored
         return free.ok() ? okStatus() : Status(free.error());
     };
@@ -581,12 +713,18 @@ Result<AddedKey> addKeyToRing(const std::string& pathUtf8, KeyVault& vault, cons
         asked = true;
         return storeNewCredential(vault, label, key, storedNow, options.lockWait);
     };
-    c.takeBack = [&] { return takeBackCredentials(vault, storedNow, options.lockWait); };
-    c.notPutBack = [&] { return listedWithoutKey({label}); };
+    c.takeBack = [&] { takeBackCredentials(vault, storedNow, options.lockWait); };
+    c.tell = [&](bool putBack) { 
+        if (putBack) return stillStoredText(vault, storedNow);
+        std::vector<StoredCredential> listed{StoredCredential{label, key}};
+        std::string text = stillListedText(vault, listed, storedNow);
+        wipeString(listed.front().secret);
+        return text;
+    };
     auto r = updateKeyRingLedger(pathUtf8, c, options);
     wipeString(key);
     for (auto& k : storedNow) wipeString(k.secret);
-    if (!r.ok()) return R::fail(r.error().code, r.error().message + (asked ? "" : notStored));
+    if (!r.ok()) return R::fail(r.error().code, r.error().message + (!asked ? notStored : r.error().code == "keyring.ledger_unconfirmed" ? "; the key you gave is stored" : ""));
     return AddedKey{std::move(r).take(), storedNow.empty()};
 }
 
@@ -778,8 +916,9 @@ Status KeyRingSession::changeLocked(const KeyRingChange& change) {
         if (auto s = persist_(next); !s.ok()) return bad("keyring.ledger_write", s.error().message + " (" + s.error().code + "); nothing was changed");
     if (change.credential) {
         if (auto s = change.credential(); !s.ok()) {
-            std::string left = change.takeBack ? change.takeBack() : std::string();
-            if (persist_ && !persist_(ledger_).ok() && change.notPutBack) left += (left.empty() ? "" : "; ") + change.notPutBack();
+            if (change.takeBack) change.takeBack();
+            const bool back = !persist_ || persist_(ledger_).ok();
+            const std::string left = change.tell ? change.tell(back) : std::string();
             return bad(s.error().code, s.error().message + "; " + (left.empty() ? "nothing was changed" : left));
         }
     }
@@ -831,14 +970,18 @@ Status KeyRingSession::recordTerms(const std::string& label, const std::string& 
     return changeLocked(c);
 }
 
-Status KeyRingSession::removeKey(const std::string& label, KeyVault& vault) {
+Status KeyRingSession::removeKey(const std::string& label, KeyVault& vault, std::string* told) {
     std::lock_guard<std::mutex> g(m_);
     std::optional<RolloverRecord> rec;
+    std::string mark, sharedWith, whatHappened;
     KeyRingChange c;
     c.apply = [&](KeyRingLedger& l) -> Status {
         RingKey* k = l.find(label);
         if (!k || k->removed) return bad("keyring.unknown_label", "no key with this label is in the ring");
         k->removed = true;
+        mark = k->mark;
+        const RingKey* other = liveWithSameName(l, label);
+        sharedWith = other ? other->label : std::string();
         if (l.active == label) {
             auto d = decideRollover(l, RolloverTrigger::CreditExhausted, 0, has_);  // any usable key after it
             RolloverRecord r;
@@ -855,10 +998,20 @@ Status KeyRingSession::removeKey(const std::string& label, KeyVault& vault) {
         return okStatus();
     };
     c.credential = [&]() -> Status {
-        return deleteStored(vault, label);
+        if (sharedWith.empty()) return deleteOwnKey(vault, label, mark, whatHappened);
+        if (const auto there = vault.stored(label); !there.ok() || there.value())
+            whatHappened = "the key stored under \"" + label + "\" was kept, because \"" + sharedWith + "\" in this ring may use the same stored key";
+        return okStatus();
     };
-    c.notPutBack = [&] { return "\"" + label + "\" is removed from the ring, but its key is still stored on this computer; delete it in the system's key store"; };
-    if (auto s = changeLocked(c); !s.ok()) return s;
+    c.tell = [&](bool putBack) {
+        if (putBack) return std::string();
+        const auto there = vault.stored(label);
+        return "\"" + label + "\" is removed from the ring, but its key " + (there.ok() && there.value() ? "is" : "may be") +
+               " still stored on this computer; if no other ring uses it, delete it in the system's key store";
+    };
+    const Status changed = changeLocked(c);
+    if (told) *told = whatHappened;
+    if (!changed.ok()) return changed;
     if (rec) recordLocked(*rec, "key_removed");
     return okStatus();
 }

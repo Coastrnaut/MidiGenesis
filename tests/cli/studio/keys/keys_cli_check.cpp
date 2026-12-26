@@ -273,6 +273,10 @@ public:
     }
     mg::Result<bool> remove(const std::string& label) override { return keys.erase(label) > 0; }
     bool has(const std::string& label) const override { return keys.count(label) > 0; }
+    std::optional<bool> holdsMarked(const std::string& label, const std::string& mark) const override {
+        const auto it = keys.find(label);
+        return it == keys.end() ? std::nullopt : std::optional<bool>(ai::keyHasMark(it->second, mark));
+    }
     std::map<std::string, std::string> keys;
 };
 

@@ -2,10 +2,12 @@
 // machine is opened; the record is a file in the test's own folder.
 #pragma once
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <map>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <string>
 #include <thread>
@@ -14,8 +16,17 @@
 
 namespace mgtest {
 
+// Upper and lower case are one name, as in the Windows Credential Manager.
+struct AnyCase {
+    bool operator()(const std::string& a, const std::string& b) const {
+        const auto lower = [](char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c; };
+        return std::lexicographical_compare(a.begin(), a.end(), b.begin(), b.end(), [&](char x, char y) { return lower(x) < lower(y); });
+    }
+};
+
 class MemoryVault : public mg::ai::KeyVault {
 public:
+    std::atomic<bool> unreadable{false};  // MG-4683: something is stored, but this program cannot read it
     std::atomic<bool> failPut{false}, failRemove{false};
     std::atomic<int> putsLeft{1000};  // the store refuses after this many
     // MG-4683: the store cannot be asked; it reports a fault although it stored or deleted; it says "nothing deleted".
@@ -47,7 +58,12 @@ public:
         if (silent) return mg::Result<bool>::fail("cred.read_failed", "planted: the store is locked");
         return !text(label).empty();
     }
-    bool holdsSecret(const std::string& label, const std::string& secret) const override { return !silent && text(label) == secret; }
+    bool holdsSecret(const std::string& label, const std::string& secret) const override { return !silent && !unreadable && text(label) == secret; }
+    std::optional<bool> holdsMarked(const std::string& label, const std::string& mark) const override {
+        const std::string key = text(label);
+        if (silent || unreadable || key.empty()) return std::nullopt;
+        return mg::ai::keyHasMark(key, mark);
+    }
     std::string text(const std::string& label) const {
         std::lock_guard<std::mutex> g(m_);
         const auto it = keys_.find(label);
@@ -62,7 +78,7 @@ public:
 
 private:
     mutable std::mutex m_;
-    std::map<std::string, std::string> keys_;
+    std::map<std::string, std::string, AnyCase> keys_;
 };
 
 inline std::set<std::string> liveLabels(const std::string& record) {
