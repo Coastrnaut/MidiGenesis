@@ -42,6 +42,7 @@
 #include "midigenesis/orchestration/plan_editing.h"
 #include "midigenesis/orchestration/session_controls.h"
 #include "midigenesis/orchestration/specialist_stage.h"
+#include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
 #include "midigenesis/workspace/request_journal.h"
 #include "midigenesis/workspace/service.h"
@@ -337,6 +338,10 @@ private slots:
     void everyPaidAnswerHasAPlace_data();
     void everyPaidAnswerHasAPlace();
     void switchedOffWorkHasAPlace();
+    void planStaysApproved_data();
+    void planStaysApproved();
+    void olderRunAsksBeforeItPaysAgain();
+    void lastCheckNextToTheConnection();
     void noPlaceNoPaidRequest_data();
     void noPlaceNoPaidRequest();
     void lockAfterTheRunStarted();
@@ -1141,6 +1146,127 @@ void TestRunControlsStopSends::switchedOffWorkHasAPlace() {
     ENDS(s);
     QCOMPARE(4 + s.mock->requests.load(), whole);
     QCOMPARE(s.recorded(*sid), whole);
+}
+
+void TestRunControlsStopSends::planStaysApproved_data() {
+    QTest::addColumn<bool>("session");
+    QTest::newRow("AI song") << true;
+    QTest::newRow("Session tab") << false;
+}
+
+// The places for the answers are no part of the plan: it stays approved, and the pause is stored and still there after a restart.
+void TestRunControlsStopSends::planStaysApproved() {
+    QFETCH(bool, session);
+    QTemporaryDir d;
+    std::optional<ws::SessionId> sid;
+    const auto approved = [&sid](Studio& s) {
+        orch::SessionService sessions(s.store().store());
+        return orch::GuidedMode(s.store(), sessions).status(*sid).value().planChoice == orch::DecisionChoice::Approve;
+    };
+    {
+        Studio s(d);
+        s.paid = true;
+        const auto song = s.newSession();
+        QVERIFY(song && s.start(std::make_shared<CountingMock>(1), session ? song : std::nullopt) && s.holding());
+        sid = s.run()->runSession();
+        QVERIFY(sid);
+        QCOMPARE(approved(s), session);
+        SessionControlsBar* bar = s.controls();
+        QVERIFY(bar);
+        button(bar, "sessionPause")->click();
+        SAYS_NOT(bar, "could not be saved");
+        s.mock->released = true;
+        QTRY_VERIFY_WITH_TIMEOUT(bar->statusText().contains(QStringLiteral("Paused: nothing more is sent")), 30000);
+        QVERIFY(s.stored(*sid) == ws::SessionStatus::Paused);
+        QCOMPARE(s.mock->requests.load(), 1);
+    }
+    Studio s(d);
+    QVERIFY(s.stored(*sid) == ws::SessionStatus::Paused);
+    QCOMPARE(approved(s), session);
+}
+
+// The record of a run by an older version doesn't name the music without its locks, and that version kept some answers only in
+// memory. Nothing is paid again before the person says so.
+void TestRunControlsStopSends::olderRunAsksBeforeItPaysAgain() {
+    QTemporaryDir d;
+    {
+        Studio s(d);
+        s.paid = true;
+        pauseAfterTheFourthAnswer(s, d.filePath("paused.txt"));
+        if (QTest::currentTestFailed()) return;
+    }
+    const auto key = QStringLiteral("composer.resume");
+    {
+        Studio s(d);
+        const auto text = s.w->document()->draft(key);
+        QVERIFY(text);
+        auto record = Json::parse(text->toStdString()).value();
+        record["base_music"] = Json("");
+        QVERIFY(s.w->document()->saveDraft(key, QString::fromStdString(record.dump()), true).ok());
+    }
+    Studio s(d);
+    s.useMixedRoles();
+    s.mock = std::make_shared<CountingMock>();
+    s.mock->paid = true;
+    QStringList named;
+    bool answer = false;
+    s.run()->setPayAgainPrompter([&](const QStringList& roles) {
+        named = roles;
+        return answer;
+    });
+    QVERIFY(!s.run()->resumeRun(s.mock));
+    QVERIFY(!named.isEmpty());
+    QVERIFY2(s.run()->statusText().contains(named.first()) && s.run()->statusText().endsWith(QStringLiteral("Nothing was sent.")),
+             qPrintable(s.run()->statusText()));
+    QTest::qWait(300);
+    QCOMPARE(s.mock->requests.load(), 0);
+    answer = true;
+    QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
+    ENDS(s);
+    QVERIFY(s.mock->requests.load() > 0);
+}
+
+// The last question comes after everything that can still ask or change the key: here a lock is set in a step next to the
+// connection, inside consent, accounts and keys.
+void TestRunControlsStopSends::lastCheckNextToTheConnection() {
+    auto counter = std::make_shared<CountingMock>();
+    struct Forward final : ai::ModelProvider {
+        explicit Forward(ai::ModelProvider& p, std::function<void()> f = {}) : to(p), before(std::move(f)) {}
+        ai::ModelProvider& to;
+        std::function<void()> before;
+        std::string name() const override { return to.name(); }
+        bool isMock() const override { return to.isMock(); }
+        ai::ProviderCapabilities capabilities() const override { return to.capabilities(); }
+        ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+            if (before) before();
+            return to.send(r);
+        }
+    };
+    bool locked = false;
+    qt::ProviderFactory factory;
+    factory.setAdapterBuilder([&](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<Forward>(*counter); });
+    qt::ProviderChainOptions o;
+    qt::LlmEndpointConfig local;
+    local.baseUrl = "http://127.0.0.1:9/v1";
+    local.model = "mock-model";
+    local.maxTokens = 64;
+    o.local = local;
+    o.innerGuard = [&](ai::ModelProvider& inner) -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<Forward>(inner, [&] { locked = true; }); };
+    auto chain = factory.build(std::move(o));
+    QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
+    ai::StructuredRequest r;
+    r.model = "mock-model";
+    r.turns = {{"user", "hello", {}, {}}};
+    r.maxTokens = 16;
+    r.content = ai::SongContent::noSong();
+    r.lastCheck = [&] { return locked ? Status::fail("x.locked", "LEAD is locked") : okStatus(); };
+    const auto refused = chain.value()->send(r);
+    QCOMPARE(QString::fromStdString(refused.failure.code), QStringLiteral("x.locked"));
+    QVERIFY(ai::failedBeforeSending(refused.failure));
+    QCOMPARE(counter->requests.load(), 0);
+    r.lastCheck = {};
+    QVERIFY(chain.value()->send(r).ok);
+    QCOMPARE(counter->requests.load(), 1);
 }
 
 void TestRunControlsStopSends::everyPaidAnswerHasAPlace_data() {

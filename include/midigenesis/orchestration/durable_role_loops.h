@@ -72,6 +72,11 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg);
 ai::StructuredResponse sendRecorded(const ToolLoopRunner& runner, std::string_view role, ai::ModelProvider& provider,
                                     const ai::StructuredRequest& req, std::function<bool()> mayGoOn);
 
+// The roles of `roles` for which the song holds no record of this run: a program before MG-4749 kept the answers of some roles only
+// in memory, so asking them again may be paid again. Read-only.
+std::vector<std::string> rolesWithoutRecord(ws::WorkspaceStore& store, const ws::SessionId& session, std::string_view runId,
+                                            const std::vector<std::string>& roles);
+
 // The unfinished loops of a run (in progress or waiting for a decision), from ws::openLoops. Read-only.
 Result<std::vector<ws::LoopInfo>> openRunLoops(ws::WorkspaceStore& store, std::string_view runId);
 

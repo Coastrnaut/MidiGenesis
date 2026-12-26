@@ -164,6 +164,11 @@ public:
     using LoopDecisionPrompter = std::function<LoopChoice(const LoopDecision&)>;
     // Asked for each lost-answer turn when the person resumes (Retry is taken as the acknowledgement that the lost
     // turn may already have been charged). Without a prompter such a run is not resumed.
+    // MG-4749: before a run of an older program goes on, whose song does not hold the answers of these roles: true = ask them again,
+    // which may be paid again. Without a prompter such a paid run is not resumed.
+    using PayAgainPrompter = std::function<bool(const QStringList& roles)>;
+    void setPayAgainPrompter(PayAgainPrompter f) { payAgainPrompter_ = std::move(f); }
+    bool hasPayAgainPrompter() const { return static_cast<bool>(payAgainPrompter_); }
     void setLoopDecisionPrompter(LoopDecisionPrompter f) { loopPrompter_ = std::move(f); }
     bool hasLoopDecisionPrompter() const { return static_cast<bool>(loopPrompter_); }
     // The person's Resume action. `provider` as in startFromPlanText (null: the provider supplier with consent).
@@ -381,6 +386,9 @@ private:
     bool resuming_ = false;
     std::optional<ResumeRecord> resume_;
     LoopDecisionPrompter loopPrompter_;
+    PayAgainPrompter payAgainPrompter_;
+    std::shared_ptr<mg::ai::ModelProvider> modelForRun();  // builds the connection, sends nothing
+    QStringList rolesPaidAgain();
     orch::LoopTaskResolver loopTaskResolver_;
     QString planText_;  // the plan text of the current run (startFromPlanText)
     void loadResumeRecord();

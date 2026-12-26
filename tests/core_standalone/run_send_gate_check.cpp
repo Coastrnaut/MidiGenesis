@@ -11,6 +11,7 @@
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/toolloop.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/run_send_gate.h"
@@ -312,19 +313,34 @@ std::string storedPlace() {
     SG_CHECK(ask("music_theorist").ok && model.calls == 1 && model.unrecorded == 1);
 
     model.paid = true;
+    GuidedMode guided(*w.song, *w.sessions, w.ids, mgtest::StepClock{});
+    const auto approved = [&](const SessionId& s) { return guided.status(s).value().planChoice == DecisionChoice::Approve; };
+    const auto plan = w.sessions->load(w.sid).value().graph;
+    SG_CHECK(planDigest(plan) == sha256Hex(plan.toJson().dump()));  // an approval stored before still counts
     SG_CHECK(ensureRoleTasks(w.store, w.sid, roles).ok());
+    const auto more = w.sessions->load(w.sid).value().graph;
+    SG_CHECK(more.tasks().size() > plan.tasks().size() && planDigest(more) == planDigest(plan) && approved(w.sid));
+    SG_CHECK(readyTasks(more, {}).ready == readyTasks(plan, {}).ready);  // no work to start
     const auto count = [&](const SessionId& s) { return w.sessions->load(s).value().tasks.size(); };
     const auto tasks = count(w.sid);
     SG_CHECK(ensureRoleTasks(w.store, w.sid, roles).ok() && count(w.sid) == tasks);  // once
     SG_CHECK(ask("music_theorist").ok && model.calls == 2 && model.unrecorded == 1);
     SG_CHECK(ask("music_theorist").ok && model.calls == 2);  // answered: read from the song
     SG_CHECK(!ensureRoleTasks(w.store, w.sid, {"no_such_role"}).ok());
+    SG_CHECK((rolesWithoutRecord(w.store, w.sid, "c1", roles) == std::vector<std::string>{"transition_specialist", "bass_specialist"}));
+    SG_CHECK(rolesWithoutRecord(w.store, w.sid, "c2", roles) == roles);
 
     // A run of the Session tab: one session of its own kind, used again until it is closed.
     const auto own = answerSession(w.store, "main", roles);
     SG_CHECK(own.ok() && own.value() != w.sid && count(own.value()) == roles.size());
     SG_CHECK(answerSession(w.store, "main", {"music_theorist", "melody_specialist"}).value() == own.value() && count(own.value()) == roles.size() + 1);
+    // Its run can be paused, though nobody approved a plan for it.
+    SG_CHECK(!w.controls->pause(own.value(), TaskActor::user()).ok());
+    SG_CHECK(w.controls->noteRun(own.value(), TaskActor::user()).ok() && w.controls->pause(own.value(), TaskActor::user()).ok());
+    SG_CHECK(w.sessions->load(own.value()).value().record.status == SessionStatus::Paused);
+    SG_CHECK(w.controls->resume(own.value(), TaskActor::user()).ok());
     SG_CHECK(w.controls->cancel(own.value(), TaskActor::user()).ok());
+    SG_CHECK(!w.controls->noteRun(own.value(), TaskActor::user()).value().started);
     SG_CHECK(!ensureRoleTasks(w.store, own.value(), {"form_specialist"}).ok());
     SG_CHECK(answerSession(w.store, "main", roles).value() != own.value());
     return {};
