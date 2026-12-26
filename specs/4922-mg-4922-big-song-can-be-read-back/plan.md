@@ -68,7 +68,7 @@ include/midigenesis/core/{json,project}.h  include/midigenesis/workspace/blob_st
 src/core/{json,project}.cpp
 src/workspace/{envelope,archive_check,archive_renders,private_present,blob_store,store,kept_edits,disk_fault}.cpp
 src/workspace_qt/sqlite_store.cpp  src/gui/mainwindow.cpp
-src/cli/studio/{studio_commands,studio_album_export,studio_lab,studio_core}.cpp  src/cli_ws/ws_cli.cpp
+src/cli/studio/{studio_commands,studio_album_export,studio_lab}.cpp  src/cli_ws/ws_cli.cpp
 docs/cli/README.md
 tests/core_standalone/project_limits_check.cpp  tests/core/r6_archive/archive_check_check.cpp  tests/core/CMakeLists.txt
 ```

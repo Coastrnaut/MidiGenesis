@@ -210,7 +210,7 @@ R cmdPlant(Invocation& inv) {
         std::string bytes;
         if (fmt == "mgproj") {
             bytes = projectText(r.value().output);
-            if (auto st = checkProjectText(bytes); !st.ok()) return st.error();  // MG-4922
+            if (auto st = checkProjectText(bytes); !st.ok()) return R::fail("studio.export.too_large", st.error().message);  // MG-4922
         } else {
             const auto b = midi::writeSmf(midi::compositionToSmf(r.value().output, midi::SmfExportVersion::V3));
             bytes.assign(b.begin(), b.end());

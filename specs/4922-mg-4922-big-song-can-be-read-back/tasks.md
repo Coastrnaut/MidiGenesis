@@ -30,7 +30,7 @@
 - [ ] T009 [US2] `kMaxProjectJsonElements` "38,347,923", header read with `projectJsonLimits`, `checkProjectText` (`project.too_large`, 256 MiB), `setProjectFileLimitForTest`, both `saveProject` in `include/midigenesis/core/project.h` and `src/core/project.cpp`
 - [ ] T010 [US2] Journal: refuse a state above the limit (`journal.too_large`), read the last 256 MiB, in `src/core/project.cpp`
 - [ ] T011 [P] [US2] Kept edits: size check and `ownTextLimits` in `src/workspace/kept_edits.cpp`; pass the message of a refused recovery copy on in `src/workspace/disk_fault.cpp`
-- [ ] T012 [P] [US2] Call `checkProjectText` in `src/cli/studio/studio_commands.cpp`, `src/cli/studio/studio_album_export.cpp`, `src/cli/studio/studio_lab.cpp` and `src/cli_ws/ws_cli.cpp`; exit code 6 for `project.too_large` in `src/cli/studio/studio_core.cpp`
+- [ ] T012 [P] [US2] Call `checkProjectText` in `src/cli/studio/studio_commands.cpp`, `src/cli/studio/studio_album_export.cpp`, `src/cli/studio/studio_lab.cpp` and `src/cli_ws/ws_cli.cpp` (exit code 6, on `studio` as `studio.export.too_large`)
 - [ ] T013 [P] [US2] Read a library score with `projectJsonLimits` in `src/gui/mainwindow.cpp`
 
 ## Phase 5: User Story 3 - The limit is said in words (P2)
@@ -43,7 +43,7 @@
 ## Phase 6: Polish
 
 - [ ] T016 [P] Say the limits in `docs/cli/README.md` and `docs/lab/engineering/rounds/migrations.md`; state the new number in `tests/core_standalone/project_large_import_check.cpp`
-- [ ] T017 Run the plants: `P4922-1` (general limit for a version) turns `big_song` red, `P4922-2` (no size check), `P4922-3` (a journal above the limit gives nothing) and `P4922-4` (old message) turn `core.project_limits` red
+- [ ] T017 Run the plants: `P4922-1` (general limit for a version) turns `big_song` red, `P4922-2` (no size check), `P4922-3` (a journal above the limit gives nothing), `P4922-4` (old message) and `P4922-5` (the old numbers of values for project file and journal) turn `core.project_limits` red
 - [ ] T018 Run the earlier tests of archive, project, journal, kept edits, envelope and stores (SC-004)
 
 ## Dependencies

@@ -8,6 +8,7 @@
 
 #include "midigenesis/core/validate.h"
 #include "midigenesis/orchestration/lock_check.h"
+#include "midigenesis/workspace/blob_store.h"
 #include "midigenesis/workspace/document_bridge.h"  // MG-4053: envelopeWithScore
 
 namespace mg::ws {
