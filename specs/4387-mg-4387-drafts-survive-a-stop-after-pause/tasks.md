@@ -44,6 +44,19 @@
 - [ ] T010 [US3] Write the check in the file of T003: text on both branches, one stored result by each of the two ways, each branch has its own text (FR-002, FR-007)
 - [ ] T011 [P] [US3] `src/orchestration/autonomy/autonomous_mode.cpp:263` and `src/orchestration/autonomy/autonomy_loop.cpp:729` use `checkpointKeepingDraft` (FR-002)
 
+## Phase 5b: Resume, and the reader (added 2026-12-25)
+
+**Goal**: The record of Resume keeps the text, too, and an empty newest record hides nothing.
+
+**Independent test**: `backlog.mg_4387.ac01_resume`, `ac04_empty_newest`, `ac01_damaged_text`.
+
+- [ ] T017 [US1] Write `ac01_resume` and `ac04_empty_newest` in `tests/core_standalone/mg4387_typed_text_check.cpp`, and in `ac01_damaged_text` the record of Resume, the open and the recovery check; see them fail on the code of main (FR-002, FR-004, FR-008, FR-012)
+- [ ] T018 [US1] `draftCheckpoints` in `include/midigenesis/workspace/store.h`, `src/workspace/store.cpp` and `src/workspace_qt/sqlite_store.cpp`; `draftCheckpoints` and `draftOf` in `include/midigenesis/workspace/service.h` and `src/workspace/service.cpp`; `checkpointKeepingDraft` takes the newest record that has a text (FR-001, FR-012)
+- [ ] T019 [US1] `storedDrafts` in `include/midigenesis/workspace/plan_bridge.h` and `src/workspace/plan_bridge.cpp`; `latestDrafts` gives its text; `src/workspace/startup_recovery.cpp` and `src/workspace/branch_switch.cpp` use it; all rows of the second table of `contracts/record-of-the-run.md` (FR-008, FR-012)
+- [ ] T020 [US1] Resume in `src/orchestration/pause_resume.cpp` uses `checkpointKeepingDraft` instead of reading and writing in two steps (FR-002, FR-004, FR-008)
+- [ ] T021 [US1] Two expectations change because FR-012 replaces what they said: `tests/core_standalone/checkpoint_residual_check.cpp` ac02 (MG-2454: "a checkpoint without drafts lists nothing") and `tests/core_standalone/workspace_plan_bridge_check.cpp` (MG-326: a text of another kind hides the older one); the stand-in stores in `tests/core_standalone/damage_context_check.cpp` and `tests/core_standalone/workspace_durability_check.cpp` pass the new question on (FR-012)
+- [ ] T022 [P] [US1] The paragraph on an open after a crash in `docs/architecture/README.md`; amendments in `specs/2454-*/amendments/` and `specs/326-*/amendments/` (FR-012)
+
 ## Phase 6: Documents and proof
 
 - [ ] T012 [P] One sentence at the session controls in `docs/guides/ai-composer.md`, in both places that describe them; check `ac01_page` (FR-011)
@@ -55,6 +68,7 @@
 ## Dependencies
 
 - T003 and T004 before everything else. T005 before T006 and T007; T008 before T009; T010 before T011.
+- T018 completes T004, T019 after T018, T020 after T004, T021 with T019. All of Phase 5b before T014-T016.
 - The stories don't need each other after T004; T008 uses the check file of T005.
 
 ## Parallel example
