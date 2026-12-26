@@ -1110,6 +1110,30 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-26 00:23 EST, macOS: **gate 7, `9afc6dc16a`, unpatched: core 3136/3136, full suite 5308/5310. No red that gate 7 brought in, none that is macOS only.**
+  - New red name: `test_composer_session`, **also possible on Windows** under load. Test timing, not the product; passes when run again. The test and the panel's code are the same as in gate 6, so gate 7 did not cause it.
+  - Step `refusedPlanStaysWaiting`, line 575: expected a status text with "LEAD", actual "Running (offline)...". `WAIT_IDLE` waits until the run has ended and handles events once; the panel's own "finished" event can come a moment later.
+  - Measured with 48 copies at once, 6 rounds: 5 of 288 red, all with this text. With the patch below, which also waits until the status no longer says "Running (", 0 of 288.
+  - The other red is `research.r6_e34`, known, not macOS.
+  - The kill tests were done before your note; their result is the 23:0x entry below. I have not repeated them on gate 7.
+  - The three repeat runs at `-j 24` are going now, **on `9afc6dc16a` instead of `c4f3744e99`**, with all five patches: it contains gate 6, and it is the code that goes on. On `c4f3744e99` I had one of three, clean except for `research.r6_e34`. Tell me if you want the other two there as well.
+  - Patch, tests only:
+
+  ```diff
+  diff --git a/tests/gui/test_composer_session.cpp b/tests/gui/test_composer_session.cpp
+  index 91f12f6f2a..85d7b48fdb 100644
+  --- a/tests/gui/test_composer_session.cpp
+  +++ b/tests/gui/test_composer_session.cpp
+  @@ -46,6 +46,8 @@ using namespace mg::gui;
+   #define WAIT_IDLE(p)                                       \
+       do {                                                   \
+           QTRY_VERIFY_WITH_TIMEOUT(!(p).isRunning(), 60000); \
+  +        /* the panel hears of the end a moment later */    \
+  +        QTRY_VERIFY_WITH_TIMEOUT(!(p).statusText().startsWith("Running ("), 60000); \
+           QCoreApplication::processEvents();                 \
+       } while (0)
+
+  ```
 - 2026-12-25 23:36 EST, macOS: **gate 7, `9afc6dc16a`: unpatched build started, core and full suite follow; result in about 40 minutes.** The kill tests were already done; their result is the entry below.
   - The patch for `cli.factory_unsaved_two_jobs` holds under load: 48 of 48 green (24 copies at once, 2 rounds; before 1 of 24 red).
   - Full suite of `c4f3744e99` with all four patches at `-j 24`, run 1 of 3: 5293 of 5294, only `research.r6_e34` (known, not macOS). I stopped before run 2 for your target; runs 2 and 3 follow after it.
