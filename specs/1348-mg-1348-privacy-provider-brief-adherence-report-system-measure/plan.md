@@ -5,7 +5,8 @@
 ## Summary
 
 On top of MG-1319's dry-run `price` block in `cmdRoleRun` (src/mcp/studio/studio_roles.cpp:214), add `price.worst_case`
-from the run's own limits: `maxTurns` (lines 175-180, 2..8) and `req.maxTokens` (line 229), with calls = maxTurns + 1
+from the run's own limits: `maxTurns` (lines 175-180, 2..8) and `req.maxTokens` (line 229; default `kDefaultMaxTokens` = 256,
+src/cli/studio/studio_provider.h:27, the 256 of spec User Story 1), with calls = maxTurns + 1
 because `opts.finalTurnWithoutTools` is set (line 233; include/midigenesis/ai/toolloop.h:72-76). The cost comes from the
 same prices through `ai::estimateCost` on the summed tokens. The fixed `upper_bound` sentence is a named constant. The
 text output needs no own renderer: without `--json` the studio prints the result JSON after the "ok" line

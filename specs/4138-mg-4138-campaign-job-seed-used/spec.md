@@ -8,11 +8,11 @@
 
 **Input**: MG-4138 (re-check on 37b6567bed): seeds 11 and 12 with the same `evolutionSeed` give the same file; only
 `evolutionSeed` counts. Confirmed by reading at fb5dd0b012: the campaign runner gives each job's `evolutionSeed` to the
-evolution (src/evolution/campaign.cpp:153), and the evolution replaces the job's request seed by its own seed for every
-candidate (src/evolution/evolution.cpp:35), so a job's `seed` never counts. docs/guides/build.md:454-461 shows both fields
-without saying so. Lead ruling (2026-12-22): version 1 files run as today, byte for byte, and say that `seed` has no effect;
-version 2 refuses `seed` beside `evolutionSeed`. Today a campaign file of any version other than 1 is refused
-(campaign.cpp:250: `campaign.bad_version`, exit 4), so version 2 is new.
+evolution, and the evolution replaces the job's request seed by its own seed for every candidate, so a job's `seed` never
+counts (the code places are listed in plan.md). The build guide shows both fields without saying so. Lead ruling
+(2026-12-22): version 1 files run as today, byte for byte, and say that `seed` has no effect; version 2 refuses `seed`
+beside `evolutionSeed`. Today a campaign file of any version other than 1 is refused (`campaign.bad_version`, exit 4), so
+version 2 is new.
 
 ## Clarifications
 
@@ -31,6 +31,19 @@ version 2 refuses `seed` beside `evolutionSeed`. Today a campaign file of any ve
 
 - Q: Which planted faults does SC-004 count? → A: The two of the test contract C-3 (v1_note, v2_refuse), plus the US1 AS4-AS5 faults caught by the parts both and v1_resume (reader acac, 2026-12-23, seed-versions.md CHK017, requirements.md #7 and #15).
 - Q: What is User Story 4's acceptance scenario? → A: Given docs/guides/build.md, When read, Then it says evolutionSeed sets a job's songs, seed has no effect in version 1 (named in the run) and version 2 refuses it (reader acac, 2026-12-23, requirements.md #9).
+
+### Session 2026-12-25
+
+Checklist repair (requirements review of 2026-12-25, gate 6), wording only; reversible lead decisions, no one asked.
+
+- Q: Where do the code places of the Input and the Assumptions go? → A: To plan.md (section "Code places read for the
+  spec"); the spec keeps what they show in plain words. No requirement changes.
+- Q: What are "the MG-986 pins" and "the guard (MG-4180)"? → A: The MG-986 pins are the ten recorded fingerprints (hashes)
+  of the files that the small sample campaign writes, which an existing test compares on every run; the guard is the
+  campaign's check that turns down a job's chosen song (MG-4180), after which the campaign goes on with the next job.
+- Q: Why are User Stories 3 and 4 priority P2? → A: Neither changes what a person sees in a run: User Story 3 proves that
+  jobs without `seed` keep their songs, and User Story 4 brings the guide in line; both matter once User Stories 1 and 2
+  stand.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -76,8 +89,14 @@ naming evolutionSeed; no output folder content is written.
 
 ### User Story 3 - A job without `seed` gives the same bytes (Priority: P2)
 
+A person who never wrote `seed` moves a campaign file from version 1 to version 2, or keeps an old version 1 file, and gets
+exactly the songs they got before: the change touches only jobs that give `seed`.
+
+**Why this priority**: it protects existing campaigns and their recorded songs, but it adds nothing a person sees; the note
+and the refusal (P1) come first.
+
 **Independent Test**: the same job without `seed` in a version 1 and a version 2 file gives the same best.mid; the MG-986
-pins of campaign_small (a version 1 file) are unchanged.
+pins (the ten recorded fingerprints of the files the small sample campaign writes) are unchanged.
 
 **Acceptance Scenarios**:
 
@@ -86,6 +105,12 @@ pins of campaign_small (a version 1 file) are unchanged.
 2. **Given** tests/fixtures/campaign_small.json, **Then** core.r7_campaign_identity passes with its pins unchanged.
 
 ### User Story 4 - build.md says what each field does (Priority: P2)
+
+A person writing a campaign file reads the build guide and learns that `evolutionSeed` sets a job's songs and that `seed`
+has no effect in version 1 and is refused in version 2.
+
+**Why this priority**: the guide is where a person first meets the two fields, but the run itself already says it (P1), so
+the guide follows.
 
 **Independent Test**: docs/guides/build.md says that `evolutionSeed` sets a job's songs, that `seed` has no effect in a
 campaign (version 1 says so in the run; version 2 refuses it), and describes version 2.
@@ -103,7 +128,7 @@ campaign (version 1 says so in the run; version 2 refuses it), and describes ver
 - A job may give `seed` itself and also a `request` object (with or without `request.seed`). Both places count: version 2
   refuses either, version 1 names each given value. The copy keeps only the request, so after a resume the note names the
   request's seed.
-- A version 2 job rejected by the guard (MG-4180) writes a result.json without a request seed, like a finished job.
+- A version 2 job rejected by the guard (MG-4180: the campaign's check that turns down a job's chosen song) writes a result.json without a request seed, like a finished job.
 - Known limit (research reading B; lead 2026-12-22): the version 1 note is printed when the run ends, not before the first
   job, so a run that stops with a write fault or `campaign.job_failed`, or is killed, gives the note only on its resume.
   Printing it before the first job goes with the later id that checks each job's form before a campaign starts.
@@ -154,11 +179,11 @@ campaign (version 1 says so in the run; version 2 refuses it), and describes ver
 
 ## Assumptions
 
-- The seed has no effect because the evolution reseeds every candidate (evolution.cpp:35); making it count would change the
-  pinned version 1 bytes, which the ruling keeps.
-- No pin covers campaign_report.json: core.r7_campaign_identity (tests/core/CMakeLists.txt, MG-986) pins campaign.json,
-  checkpoint.json without times, best.mid and result.json without times; cmake/campaign.cmake copies a fixed list of report
-  keys that does not include `notes`.
-- Campaign kinds covered: every campaign file run with `midigenesis campaign` (run and `--resume`). Staged campaigns
-  (src/evolution/staged_campaign.cpp, their own `seed`) are not part of this.
+- The seed has no effect because the evolution reseeds every candidate; making it count would change the pinned version 1
+  bytes, which the ruling keeps.
+- No pin covers campaign_report.json: the test core.r7_campaign_identity (MG-986) pins campaign.json, checkpoint.json
+  without times, best.mid and result.json without times, and the script it runs copies a fixed list of report keys that
+  does not include `notes`.
+- Campaign kinds covered: every campaign file run with `midigenesis campaign` (run and `--resume`). Staged campaigns (which
+  have their own `seed`) are not part of this.
 - No provider, no network; the MGL schema and grammar are not changed.

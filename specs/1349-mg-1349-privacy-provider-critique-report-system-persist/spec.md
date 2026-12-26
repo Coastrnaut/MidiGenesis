@@ -33,19 +33,32 @@ proves that skipping it is detected. No provider is contacted.
 Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
 approvals.
 
-- Q: How does the test know the list matches the schemas the send paths really use? → A: The list is built from the real
-  builders (the critic diff request's reply schema and the input schema of each tool the critique tool set offers); the
+- Q: How does the test know the list matches the schemas the send paths really use? → A: The list is built from what the
+  parts of the program that make the requests really produce (the critic diff request's reply schema and the input schema of each tool the critique tool set offers); the
   test compares the critique tool names with the list's tool entries, so a new tool or reply schema without an entry fails.
 - Q: Should the published critique report format get a provider-safe version now? → A: No; it is listed as
   validation-only. A projection is a separate feature if a send path ever needs it.
 - Q: What exactly is the "step skipped" planted case? → A: The test runs the planted schema once through a run with the
   provider-limit step replaced by a step that accepts everything, requires 0 findings there, and requires the finding
   with the real step; it prints its pass line only when both hold.
-- Q: Is it one test or several? → A: One CTest test with the ledger's exact name,
+- Q: Is it one test or several? → A: One test with the ledger's exact name,
   `backlog.cap_0063.ac01_keep_critic_schema_within_provider_l`, running the real list, the planted defects and the
   step-skipped case in one program run.
-- Q: Where does the list live? → A: In the Qt-free orchestration library as one read-only list function next to the
-  critic builders, so tests and any future caller read the same list; no send path calls it or changes.
+- Q: Where does the list live? → A: In the program's core, beside the parts that make the critic requests (the place is
+  in plan.md), as one read-only list, so tests and any future caller read the same list; no send path calls it or changes.
+
+### Session 2026-12-25
+
+Checklist repair (requirements review of 2026-12-25, gate 6). The answers write down what is built at c4f3744e99; each is a
+reversible lead decision (no one asked).
+
+- Q: What path does a failure name when a limit applies to the whole schema, such as too many optional fields? → A: The
+  path `/` (the whole schema), followed by the limit exceeded; as built the planted case reports
+  `planted.size:/: 25 optional parameters exceed the limit of 24`. So every planted defect names the schema and a path, and
+  a whole-schema limit also names the limit (FR-003, US2 scenario 3, SC-002).
+- Q: How are the code places said for a reader without programming? → A: "the program's core", "one test" and "the parts
+  of the program that make the requests" replace the library, test-runner and builder names; the places stay in plan.md.
+  No requirement changes.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -89,7 +102,7 @@ message containing the schema name and that path.
 2. **Given** a critique tool input schema with a planted numeric limit on one parameter, **When** the test runs, **Then**
    it fails naming the tool's schema and the parameter path.
 3. **Given** a planted schema with more optional fields than the provider allows, **When** the test runs, **Then** it
-   fails naming the schema and the limit exceeded.
+   fails naming the schema, the path `/` of the whole schema and the limit exceeded.
 
 ---
 
@@ -130,11 +143,12 @@ that the step-skipped run would have let it through; the real run with the step 
   each with a stable name, its role (reply format or tool input) and whether it is sent or validation-only.
 - **FR-002**: A test MUST run every sent schema in the list through the provider-limit check and fail when any is
   outside the limits.
-- **FR-003**: Each failure MUST name the schema and the path of the offending keyword (or the limit exceeded), in the
-  form `<schema name>:<path>: <reason>`.
+- **FR-003**: Each failure MUST name the schema and the path of the offending keyword, in the form
+  `<schema name>:<path>: <reason>`; for a limit on the whole schema the path is `/` and the reason names the limit
+  exceeded.
 - **FR-004**: The test MUST fail naming the schema when the critique tool set offers a tool that has no list entry, or
-  the critic diff request's reply schema is missing from the list (the list is compared with what those real builders
-  return). A new critic request builder is added to the list in the same change that adds it.
+  the critic diff request's reply schema is missing from the list (the list is compared with what the parts of the
+  program that make those requests really produce). A new kind of critic request is added to the list in the same change that adds it.
 - **FR-005**: A planted copy of a listed schema with one unsupported keyword MUST make the check fail naming that
   schema and path.
 - **FR-006**: The test MUST also run the planted schema with the check step skipped and require that no finding is
@@ -147,7 +161,7 @@ that the step-skipped run would have let it through; the real run with the step 
 ### Key Entities
 
 - **Critic schema entry**: name (for example `critic.mgl_diff`, `critique.tool.evaluate_metrics`), role (reply or tool
-  input), sent or validation-only, and the schema itself as the code builds it.
+  input), sent or validation-only, and the schema itself as the program makes it.
 - **Limit finding**: schema name, path, reason.
 
 ## Success Criteria *(mandatory)*
@@ -156,7 +170,7 @@ that the step-skipped run would have let it through; the real run with the step 
 
 - **SC-001**: 100% of critic and critique schemas sent to a provider are in the list and inside the limits.
 - **SC-002**: Each planted defect (unsupported keyword in a reply schema, in a tool schema, too many optional fields)
-  fails naming the schema and path in 100% of runs.
+  fails naming the schema and path (`/` for the whole-schema limit, with the limit) in 100% of runs.
 - **SC-003**: The step-skipped planted run produces 0 findings and is reported as the detected failure case.
 - **SC-004**: All existing critic, critique and structured-reply tests pass unchanged.
 

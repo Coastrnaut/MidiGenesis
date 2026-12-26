@@ -17,6 +17,11 @@ from a CMake test script like the MG-752 tests (no new Python file; the script t
 client_parity does)
 **Testing**: new `cli.studio_client_archive_deep_path`; MG-752 parity shards unchanged
 **Constraints**: codes for short-path failures unchanged (FR-004)
+**Names moved from spec.md on 2026-12-25**: the backup snapshot step is `createBackup`, the read-back extraction step is
+`inspectArchive`; the test lives in tests/r6/operator/client (client_archive_deep_path.cmake, with the MG-752 Client
+driver); the client's answer is its JSON envelope, and the parity comparison is MG-752's parity normalisation. The code
+comes from the shared up-front check in src/workspace/archive.cpp:357; the test compares exit and code at
+client_archive_deep_path.cmake:49-56 (exit 7 on Windows).
 
 ## Constitution Check
 

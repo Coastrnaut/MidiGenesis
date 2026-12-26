@@ -6,9 +6,9 @@
 
 ## Content Quality
 
-- [x] No implementation details (languages, frameworks, APIs) (met: no code names; report described by what it shows)
+- [ ] No implementation details (languages, frameworks, APIs) (met: no code names; report described by what it shows)
 - [x] Focused on user value and business needs (met: Background: told apart by count only)
-- [x] Written for non-technical stakeholders (met: plain words)
+- [ ] Written for non-technical stakeholders (met: plain words)
 - [x] All mandatory sections completed (met: all mandatory sections)
 
 ## Requirement Completeness
@@ -27,7 +27,7 @@
 - [x] All functional requirements have clear acceptance criteria (met: FR-002..FR-004 map to scenarios 1-4)
 - [x] User scenarios cover primary flows (met: US1)
 - [x] Feature meets measurable outcomes defined in Success Criteria (met: SC-001..SC-003)
-- [x] No implementation details leak into specification (met: no internals)
+- [ ] No implementation details leak into specification (met: no internals)
 
 ## Notes
 

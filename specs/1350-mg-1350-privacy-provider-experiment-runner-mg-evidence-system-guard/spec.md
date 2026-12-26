@@ -31,6 +31,19 @@ approvals.
 - Q: What are the exit codes and output forms? → A: The evidence tool's usual ones: 0 pass, 5 fail, 7 refused, 3
   unreadable file, 2 usage; a text report, or `--json` with schema `mg.evidence.cap_prefix/1`.
 
+### Session 2026-12-25
+
+Checklist repair (requirements review of 2026-12-25, gate 6). The answers write down what is built at c4f3744e99; each is a
+reversible lead decision (no one asked).
+
+- Q: Which refusal code does the per-song cap give, so that it counts as a cap point? → A: It has no code of its own in
+  this check. The check counts exactly four kinds of code as a cap: every `budget.*` code, every `keyring.*` code,
+  `real.prompt_over_price_limit` and `gen.cap_exceeded`; a per-song cap counts only through the code its refusal carries,
+  which must be one of these. Any other code is not a cap point.
+- Q: How is "a reader can tell from the report alone" measured? → A: In every case of SC-001 the report itself states pass
+  or fail, the cap point, the cap code and the prefix length, and on a fail the first differing position with both sides'
+  key and digest; a reader needs no other file to tell whether the cap changed anything before it stopped the run.
+
 ## Background
 
 Paid experiment runs are given a spend cap. A cap must only decide *when* a run stops; it must never change *what* the
@@ -115,8 +128,9 @@ damaged.
   `evidence.cap_prefix.resumed`: only single uninterrupted runs are compared.
 - Mock records are labelled mock in the report; a mock pair proves the rule for the code path only and is never counted
   as a real model's evidence.
-- Which refusal codes count as a cap: the budget refusals (`budget.*`), the key-ring limits (`keyring.*`), the per-song
-  cap and the price limit refusal (`real.prompt_over_price_limit`) and the tools-study cap (`gen.cap_exceeded`). Any other
+- Which refusal codes count as a cap: exactly the budget refusals (`budget.*`), the key-ring limits (`keyring.*`), the
+  price limit refusal (`real.prompt_over_price_limit`) and the tools-study cap (`gen.cap_exceeded`). The per-song cap has
+  no code of its own here: it counts only when its refusal carries one of these codes (Clarification 2026-12-25). Any other
   stop (a provider error, a content refusal, a record write failure) is not a cap point.
 - A tool-loop run (its checkpoint holds `loop_dispatch` lines, one CLI or tool loop per unit) has no per-request digest
   and is refused as `evidence.cap_prefix.unsupported`; a loop-level comparison would need a new id.
@@ -171,7 +185,9 @@ damaged.
 - **SC-002**: On each of 6 planted invalid pairs (no cap point, cell mismatch, damaged line, sealed path, paused run,
   checkpoint without settings) it refuses with the right code, 6 of 6, and nothing is written.
 - **SC-003**: The test run makes 0 outbound connections and starts 0 provider processes.
-- **SC-004**: A reader can tell from the report alone whether the cap altered anything before it stopped the run.
+- **SC-004**: A reader can tell from the report alone whether the cap altered anything before it stopped the run: in 100%
+  of the SC-001 cases the report states pass or fail, the cap point, the cap code and the prefix length, and on a fail the
+  first differing position with both sides' key and digest.
 
 ## Traceability
 
