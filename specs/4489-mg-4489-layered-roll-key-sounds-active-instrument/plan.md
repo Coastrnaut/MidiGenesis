@@ -62,7 +62,7 @@ src/gui/key_audition.h/.cpp        press(pitch, error, velocity, track = asked):
 src/gui/roll_audition_bridge.h/.cpp TransportAuditionOutput(auditioner, trackFn): passes trackFn() on each noteOn
 src/gui/studio_shell.cpp           makes the output with the layered roll editor's active track
 src/gui/mainwindow.cpp             unchanged: KeyAuditionStrip keeps roll_->track()
-tests/gui/test_mg4489_layered_key_sound.cpp  new; registered in tests/gui/CMakeLists.txt as mg4489.layered_key_sound
+tests/gui/test_mg4489_layered_key_sound.cpp  new; added by the tests/gui glob (tests/qt/CMakeLists.txt) as test_mg4489_layered_key_sound; its row in tests/test-audit.tsv
 ```
 
 **Structure Decision**: GUI layer only.
@@ -82,7 +82,7 @@ tests/gui/test_mg4489_layered_key_sound.cpp  new; registered in tests/gui/CMakeL
 
 ## Testing
 
-`mg4489.layered_key_sound` (tests/gui/test_mg4489_layered_key_sound.cpp), offscreen, through `MainWindow` and its shell:
+`test_mg4489_layered_key_sound` (tests/gui/test_mg4489_layered_key_sound.cpp), offscreen, through `MainWindow` and its shell:
 - song: track 1 program 0 channel 0, track 2 program 48 channel 1, track 3 drums channel 9;
 - track 2 made active by Alt+Down in the shell's layered roll (never `roll_->setTrack`); a key on the shell's keyboard →
   the transport's key names `program:48/channel:1` (US1 AS1); the same through the velocity lane and a drag with the drag
