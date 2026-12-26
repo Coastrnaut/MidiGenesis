@@ -87,12 +87,11 @@ inline std::filesystem::path fullPathName(const std::filesystem::path& p) {
     return name.lexically_normal().make_preferred();
 }
 
-namespace detail {
-// How the file system treats letter case at `path`, found by reading only: 1 Insensitive, 0 Exact, -1 no folder answered.
-// The nearest existing folder answers for itself: one of its entries is looked up with the letters of its name in the
-// other case (Windows keeps this rule per folder). A folder without a usable entry is looked up the same way in the
-// folder above it, and so on. Never throws.
-inline int caseAnswerAt(const std::filesystem::path& path) {
+// How the file system treats letter case at `path`, found by reading only. The nearest existing folder answers for itself:
+// one of its entries is looked up with the letters of its name in the other case (Windows keeps this rule per folder).
+// A folder without a usable entry is looked up the same way in the folder above it, and so on; without any answer the
+// platform's usual rule holds. Never throws.
+inline CaseRule caseRuleAt(const std::filesystem::path& path) {
     namespace fs = std::filesystem;
     // -1: this name tells nothing; 0: Exact; 1: Insensitive.
     const auto ask = [](const fs::path& existing) {
@@ -110,6 +109,7 @@ inline int caseAnswerAt(const std::filesystem::path& path) {
         const bool same = fs::equivalent(existing, flipped, ec);
         return ec ? -1 : same ? 1 : 0;
     };
+    const auto rule = [](int answer) { return answer == 1 ? CaseRule::Insensitive : CaseRule::Exact; };
     std::error_code ec;
     fs::path at = fullPathName(path);
     while (!at.empty() && !fs::is_directory(at, ec)) {
@@ -119,94 +119,15 @@ inline int caseAnswerAt(const std::filesystem::path& path) {
     if (!at.empty()) {
         fs::directory_iterator entry(at, fs::directory_options::skip_permission_denied, ec);
         for (; !ec && entry != fs::directory_iterator(); entry.increment(ec))
-            if (const int answer = ask(entry->path()); answer >= 0) return answer;
+            if (const int answer = ask(entry->path()); answer >= 0) return rule(answer);
     }
     while (!at.empty()) {
-        if (const int answer = ask(at); answer >= 0) return answer;
+        if (const int answer = ask(at); answer >= 0) return rule(answer);
         const fs::path parent = at.parent_path();
         if (parent == at) break;
         at = parent;
     }
-    return -1;
-}
-}  // namespace detail
-
-// How the file system treats letter case at `path`, found by reading only (detail::caseAnswerAt); without any answer the
-// platform's usual rule holds. Never throws.
-inline CaseRule caseRuleAt(const std::filesystem::path& path) {
-    const int answer = detail::caseAnswerAt(path);
-    if (answer >= 0) return answer == 1 ? CaseRule::Insensitive : CaseRule::Exact;
     return platform::kCaseInsensitiveFileNames ? CaseRule::Insensitive : CaseRule::Exact;
-}
-
-// MG-4721: true when `a` is `b`, lies inside `b`, or holds `b` (b lies inside a): the two folders overlap, so replacing
-// one can lose the other. Links are resolved as isInsideDir does. overlapCaseRule: letter case is ignored on Windows
-// always, and elsewhere wherever the drive at either path ignores it or cannot tell (refuse more, never less). Never throws.
-inline CaseRule overlapCaseRule(const std::filesystem::path& a, const std::filesystem::path& b) {
-    if constexpr (platform::kCaseInsensitiveFileNames) {
-        return CaseRule::Insensitive;
-    } else {
-        return detail::caseAnswerAt(a) == 0 && detail::caseAnswerAt(b) == 0 ? CaseRule::Exact : CaseRule::Insensitive;
-    }
-}
-
-inline bool overlapsDir(const std::filesystem::path& a, const std::filesystem::path& b) {
-    const CaseRule rule = overlapCaseRule(a, b);
-    return isInsideDir(a, b, rule) || isInsideDir(b, a, rule);
-}
-
-// MG-4721 (FR-002, J4721b N1): folder identity as the file system reports it (fs::equivalent), so another path to the
-// same folder (a UNC or admin-share path, a mapped or subst drive, a bind mount) counts as the same folder. A pair the
-// file system gives no answer for is skipped (the path-part check of overlapsDir still applies). Never throws.
-namespace detail {
-inline bool sameFolderId(const std::filesystem::path& a, const std::filesystem::path& b) {
-    std::error_code ec;
-    const bool same = std::filesystem::equivalent(a, b, ec);
-    return !ec && same;
-}
-
-inline std::filesystem::path absoluteNormal(const std::filesystem::path& p) {
-    std::error_code ec;
-    const std::filesystem::path abs = std::filesystem::absolute(p, ec);
-    return ec ? std::filesystem::path{} : abs.lexically_normal();
-}
-
-// `t` exists and is `dir` or a folder above it.
-inline bool identityHolds(const std::filesystem::path& t, const std::filesystem::path& dir) {
-    namespace fs = std::filesystem;
-    std::error_code ec;
-    const fs::path x = absoluteNormal(t);
-    fs::path d = absoluteNormal(dir);
-    if (x.empty() || d.empty() || !fs::exists(x, ec) || !fs::exists(d, ec)) return false;
-    while (true) {
-        if (sameFolderId(x, d)) return true;
-        const fs::path up = d.parent_path();
-        if (up.empty() || up == d) return false;
-        d = up;
-    }
-}
-
-// `t` (or, when it does not exist, its nearest existing folder) or a folder above it is `dir`: `t` lies inside `dir`.
-inline bool identityInside(const std::filesystem::path& t, const std::filesystem::path& dir) {
-    namespace fs = std::filesystem;
-    std::error_code ec;
-    fs::path x = absoluteNormal(t);
-    const fs::path d = absoluteNormal(dir);
-    if (x.empty() || d.empty() || !fs::exists(d, ec)) return false;
-    while (true) {
-        if (fs::exists(x, ec) && sameFolderId(x, d)) return true;
-        const fs::path up = x.parent_path();
-        if (up.empty() || up == x) return false;
-        x = up;
-    }
-}
-}  // namespace detail
-
-// True when `t` and `dir` are one folder, `t` holds `dir`, or `t` lies inside `dir`, by folder identity: `t` (when it
-// exists) is compared with `dir` and every folder above it, and `t` (or its nearest existing folder) and every folder
-// above it with `dir`. A missing `t` beside `dir` holds nothing.
-inline bool holdsByIdentity(const std::filesystem::path& t, const std::filesystem::path& dir) {
-    return detail::identityHolds(t, dir) || detail::identityInside(t, dir);
 }
 
 // MG-1387: true when both names mean one file; every check that an output is not its own input uses this. Two existing

@@ -15,7 +15,6 @@
 #include <filesystem>
 #include <fstream>
 #include <map>
-#include <random>
 #include <set>
 #include <sstream>
 #include <string>
@@ -584,30 +583,9 @@ R cmdPacket(Invocation& inv) {
         k["status"] = withRecords ? "built" : "drawn";
         return k.dump(1) + "\n";
     };
-    // MG-4721: the render staging folder is <key-dir>/staging-<16 hex>, claimed by this run and the only folder it removes
-    // (at the end and on every refusal below); a person's own staging folder or any other entry is never touched.
-    const fs::path kd(keyDir);
-    fs::create_directories(kd, ec);
+    const fs::path kd(keyDir), staging = kd / "staging";
+    fs::create_directories(staging, ec);
     if (ec) return R::fail("listen.io", "cannot create the key folder");
-    fs::path staging;
-    for (int i = 0; i < 8 && staging.empty(); ++i) {
-        std::random_device rd;
-        char hex[17];
-        std::snprintf(hex, sizeof hex, "%08x%08x", static_cast<unsigned>(rd()), static_cast<unsigned>(rd()));
-        const fs::path name = kd / (std::string("staging-") + std::string(hex, 16));
-        if (fs::create_directory(name, ec)) staging = name;
-        else if (ec) break;
-    }
-    if (staging.empty() && ec) return R::fail("listen.io", "cannot create the key folder");
-    if (staging.empty())  // MG-4721 (owner wording, J4721c): eight fresh names were all taken
-        return R::fail("listen.io", "no free name for the build's own staging folder in the key folder; nothing was written");
-    struct RunOwnedFolder {
-        fs::path path;
-        ~RunOwnedFolder() {
-            std::error_code e;
-            fs::remove_all(path, e);
-        }
-    } stagingOwned{staging};
     auto writeLog = [&]() {
         std::string t;
         for (const auto& l : log) t += l + "\n";
@@ -688,7 +666,7 @@ R cmdPacket(Invocation& inv) {
     logkv("packet_manifest_sha256", manifestSha);
     logkv("key_sha256", keySha);
     if (auto s = writeLog(); !s) return s.error();
-    fs::remove_all(staging, ec);  // also on every earlier refusal (stagingOwned)
+    fs::remove_all(staging, ec);
 
     Json out = Json::object();
     out["schema"] = "mg.listen.packet/1";
