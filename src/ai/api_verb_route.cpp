@@ -371,8 +371,11 @@ namespace {
 std::string answersNotKeptText(const OpenCallsRead& read) {
     std::string text = read.newSongs ? "These requests were made in the New song with AI window for a song that had no folder then. They were answered, but there is"
                                      : "These requests for this song were answered, but there is";
-    text += " no record that the answer was kept: the studio may have stopped before that. If an AI window still shows the answer, save it there."
-            " Otherwise its text is lost; an encrypted copy in the song's transcripts can't be shown by the studio. The studio did not send them again and will not send them again by itself."
+    text += " no record that the answer was kept: the studio may have stopped before that, or the record could not be written. ";
+    text += read.newSongs ? "Look first in your recent songs, in a file that you saved, and in a New song with AI window that is still open."
+                          : "Look first in this song's candidates and draft lines, in a file that you saved, and in an AI window that is still open.";
+    text += " If the answer is in none of them, its text is lost; an encrypted copy in the song's transcripts can't be shown by the studio."
+            " The studio did not send them again and will not send them again by itself."
             " They are listed only this once.\n";
     constexpr std::size_t kListed = 20;
     for (std::size_t i = 0; i < read.answersNotKept.size() && i < kListed; ++i) {
@@ -383,8 +386,9 @@ std::string answersNotKeptText(const OpenCallsRead& read) {
     if (read.answersNotKept.size() > kListed) text += "\nand " + std::to_string(read.answersNotKept.size() - kListed) + " more answers";
     if (read.newSongs) {  // no song leads to them, so the notice says where they are
         const auto where = read.folder.u8string();
-        text += "\n\nWhere to look: a New song with AI window that is still open; the record of these requests, without their text, in " +
-                std::string(where.begin(), where.end()) + "; and your Claude account for what they cost.";
+        text += "\n\nThe record of these requests, without their text, is in " + std::string(where.begin(), where.end()) + ".";
+        if (std::any_of(read.answersNotKept.begin(), read.answersNotKept.end(), [](const AnswerNotKept& a) { return !a.mock; }))
+            text += " Your Claude account shows what they cost.";
         if (const std::string more = unreadableNewSongRecordsText(read); !more.empty()) text += "\n\n" + more;
     }
     return text;
@@ -423,10 +427,11 @@ std::string newerLinesText(const std::vector<std::size_t>& lines) {
 
 std::string reopenNoticeText(const OpenCallsRead& read) {
     const bool open = !read.calls.empty() || !read.damagedLines.empty() || !read.newerLines.empty() || read.folderUnreadable;
-    if (!open) return read.answersNotKept.empty() ? std::string() : "Claude API answers that were not kept\n\n" + answersNotKeptText(read);
+    if (!open && read.answersNotKept.empty()) return {};
     // Wording: specs/4716-mg-4716-open-paid-calls-shown-on-reopen/contracts/reopen-notice-and-journals.md (the held group is
     // owner wording, OD-2; the other groups, "sent again by you" and "mock, never charged" are lead wording for the owner).
-    std::string text = "Claude API requests with no known outcome";
+    // MG-4803: with answers but no such request the title names the answers, also beside a damaged or newer line.
+    std::string text = read.calls.empty() && !read.answersNotKept.empty() ? "Claude API answers with no record that they were kept" : "Claude API requests with no known outcome";
     constexpr std::size_t kListed = 20;
     std::size_t listed = 0;
     for (const OpenCallGroup g : {OpenCallGroup::Held, OpenCallGroup::NoKnownOutcome, OpenCallGroup::Booked, OpenCallGroup::NoCharge}) {
@@ -458,10 +463,11 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
             if (c->mock) text += ", mock, never charged";
         }
     }
+    if (read.calls.size() > listed)  // directly after its own lines; the groups with a known outcome come last
+        text += "\n\nand " + std::to_string(read.calls.size() - listed) + " more requests" + (unknownOutcomeCount(read) == read.calls.size() ? " with no known outcome" : "");
     if (!read.answersNotKept.empty()) text += "\n\n" + answersNotKeptText(read);
     std::string tail;
     const auto add = [&tail](const std::string& t) { tail += (tail.empty() ? "" : "\n") + t; };
-    if (read.calls.size() > listed) add("and " + std::to_string(read.calls.size() - listed) + " more");
     if (!read.damagedLines.empty()) add(damagedLinesText(read.damagedLines));  // MG-4776
     if (!read.newerLines.empty()) add(newerLinesText(read.newerLines));
     if (read.folderUnreadable) add("The record of earlier Claude API requests can't be read.");

@@ -179,7 +179,9 @@ void ApiRouteVerbTransport::answerKept(const std::string& callRecordId, const st
         key = sent->second;
     }
     // A line that can't be written leaves the call to be named at the next opening: once too often, never silently lost.
-    (void)ai::apiroute::recordAnswer(route_->options().folder, key, callRecordId, way);
+    if (!ai::apiroute::recordAnswer(route_->options().folder, key, callRecordId, way).ok()) return;
+    std::lock_guard<std::mutex> l(m_);
+    sentFor_.erase(callRecordId);  // one line per answer: the first way counts
 }
 
 void ApiRouteVerbTransport::recordOutcome(const ai::verbs::VerbOutcome& o) {

@@ -173,6 +173,7 @@ private:
     bool songInMemory_ = false;
     QVBoxLayout* answers_ = nullptr;
     AiAnswerBox* addBox(const SavedReply& reply, const QString& name);
+    void answersInSong(const orch::sentence::Run& run);
     void addBoxes();
     void dropBoxes();
     QString songGone();

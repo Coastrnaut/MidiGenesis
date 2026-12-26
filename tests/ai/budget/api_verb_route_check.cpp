@@ -768,6 +768,7 @@ void openCallsOfCase() {
 }
 
 const std::string kTitle = "Claude API requests with no known outcome";
+const std::string kMore = " requests with no known outcome";
 const std::string kHeldHead =
     "The studio closed while these requests for this song were being sent. They may have been charged. Their reserved amount "
     "still counts against your cost limit. The studio did not send them again and will not send them again by itself.";
@@ -801,7 +802,7 @@ void reopenNoticeTextCase() {
     EXPECT(listed == 20);
     EXPECT(t.find("2026-12-25 06:40 UTC - m (key studio), reserved 1.0000 USD\n") != std::string::npos);
     EXPECT(t.find("2026-12-25 06:59 UTC") != std::string::npos && t.find("2026-12-25 07:00 UTC") == std::string::npos);
-    EXPECT(t.size() >= 12 && t.substr(t.size() - 12) == "\n\nand 5 more");
+    EXPECT(t.size() >= 12 + kMore.size() && t.substr(t.size() - 12 - kMore.size()) == "\n\nand 5 more" + kMore);
     OpenCallsRead torn = one;
     torn.damagedLines = {4};
     const std::string rest = " Requests may be missing here. Check your Claude account before you send anything again.";
@@ -850,7 +851,7 @@ void reopenNoticeTextCase() {
     const std::string o = reopenNoticeText(order);
     EXPECT(o.find("2026-12-25 07:24 UTC") != std::string::npos && o.find("2026-12-25 06:44 UTC") != std::string::npos &&
            o.find("2026-12-25 06:45 UTC") == std::string::npos);
-    EXPECT(o.size() >= 12 && o.substr(o.size() - 12) == "\n\nand 5 more");
+    EXPECT(o.size() >= 12 + kMore.size() && o.substr(o.size() - 12 - kMore.size()) == "\n\nand 5 more" + kMore);
 }
 
 // A shared journal of an earlier version: one settled and one held reservation.
@@ -1129,17 +1130,20 @@ void limitLockScopeCase() {
 // MG-4716: the child of the studio's reopen test (tests/gui/test_api_verb_route.cpp): it books one send and writes its open
 // line, then waits inside the scripted provider until the test kills the process (a studio stopped while a paid request was on
 // its way). Nothing reaches a model; the provider is the scripted mock.
-int holdOpenChild(const fs::path& folder, const std::string& projectId) {
+// answered (MG-4803): the answer arrives, and the program is killed before anything keeps it.
+int holdOpenChild(const fs::path& folder, const std::string& projectId, bool answered = false) {
     auto p = std::make_shared<ScriptProvider>();
-    p->script = {okReply("never answered")};
-    p->during = [] {
+    p->script = {okReply("never kept")};
+    const auto hold = [] {
         std::printf("holding\n");
         std::fflush(stdout);
         std::this_thread::sleep_for(std::chrono::minutes(10));
     };
+    if (!answered) p->during = hold;
     auto r = make(p, options(folder));
     if (!r || !r->grantConsent(projectId).ok()) return 3;
     (void)r->send(projectId, kText, mg::ai::SongContent::noSong());
+    if (answered) hold();
     return 4;  // only when nobody killed it
 }
 
@@ -1291,7 +1295,7 @@ void answersNoticeCase() {
     for (int i = 0; i < 23; ++i) read.answersNotKept.push_back({"api-call-" + std::to_string(i), "k", "claude-test-model", "studio", INT64_C(1798180800000), {}, i == 0});
     read.answersNotKept[1].costMicros = 11000;
     const std::string alone = reopenNoticeText(read);
-    EXPECT(alone.rfind("Claude API answers that were not kept\n\nThese requests for this song were answered, but there is no record that the answer was kept", 0) == 0);
+    EXPECT(alone.rfind("Claude API answers with no record that they were kept\n\nThese requests for this song were answered, but there is no record that the answer was kept", 0) == 0);
     EXPECT(alone.find("2026-12-25 06:40 UTC - claude-test-model (key studio), cost unknown, mock, never charged\n") != std::string::npos);
     EXPECT(alone.find("2026-12-25 06:40 UTC - claude-test-model (key studio), cost 0.0110 USD\n") != std::string::npos);
     EXPECT(alone.size() > 18 && alone.substr(alone.size() - 18) == "and 3 more answers");
@@ -1301,15 +1305,36 @@ void answersNoticeCase() {
     read.calls.push_back(c);
     const std::string both = reopenNoticeText(read);
     EXPECT(both.rfind("Claude API requests with no known outcome\n", 0) == 0 && both.find("claude-open-model") < both.find("These requests for this song were answered, but there is"));
+    // More open requests than fit: their count follows them, before the answers. With an outcome that is known it isn't denied.
+    for (int i = 0; i < 24; ++i) read.calls.push_back(c);
+    const std::string more = reopenNoticeText(read);
+    const auto count = more.find("\n\nand 5 more requests with no known outcome\n\nThese requests for this song were answered");
+    EXPECT(count != std::string::npos && more.find("and 3 more answers") > count && more.find("and 3 more answers") != std::string::npos);
+    read.calls.back().group = OpenCallGroup::NoCharge;
+    EXPECT(reopenNoticeText(read).find("\n\nand 5 more requests\n\nThese requests for this song were answered") != std::string::npos);
+    // An answer beside a damaged or a newer line, or an unreadable folder: no request without a known outcome is claimed.
     read.calls.clear();
+    for (int i = 0; i < 3; ++i) {
+        OpenCallsRead part = read;
+        if (i == 0) part.damagedLines = {4};
+        if (i == 1) part.newerLines = {4};
+        if (i == 2) part.folderUnreadable = true;
+        const std::string said = reopenNoticeText(part);
+        EXPECT(said.rfind("Claude API answers with no record that they were kept\n\nThese requests for this song were answered", 0) == 0);
+        EXPECT(said.find("no known outcome") == std::string::npos && said.size() > alone.size());
+    }
     read.newSongs = true;
     read.folder = "records-here";
     read.unreadableRecords = 1;
     const std::string fresh = reopenNoticeText(read);
     EXPECT(fresh.find("These requests were made in the New song with AI window for a song that had no folder then.") != std::string::npos);
-    EXPECT(fresh.find("Where to look: ") != std::string::npos && fresh.find("records-here") != std::string::npos);
+    EXPECT(fresh.find("Look first in your recent songs, in a file that you saved, and in a New song with AI window that is still open.") != std::string::npos);
+    EXPECT(fresh.find("without their text, is in records-here. Your Claude account shows what they cost.") != std::string::npos);
+    for (auto& a : read.answersNotKept) a.mock = true;
+    EXPECT(reopenNoticeText(read).find("Your Claude account shows") == std::string::npos);  // a stand-in costs nothing
     EXPECT(fresh.find("1 record of Claude API requests can't be read in full") != std::string::npos);
-    EXPECT(alone.find("Where to look: ") == std::string::npos);
+    EXPECT(alone.find("Look first in this song's candidates and draft lines, in a file that you saved, and in an AI window that is still open.") != std::string::npos);
+    EXPECT(alone.find("records-here") == std::string::npos);
 }
 
 MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
@@ -1338,6 +1363,8 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         damagedRecordCase();
     } else if (which == "hold_open" && argc > 3) {
         return holdOpenChild(fs::path(argv[2]), argv[3]);
+    } else if (which == "hold_answered" && argc > 3) {
+        return holdOpenChild(fs::path(argv[2]), argv[3], true);
     } else if (which == "mg4716") {
         mg4716Cases();
     } else if (which == "open_calls_of") {

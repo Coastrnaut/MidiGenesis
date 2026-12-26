@@ -28,6 +28,7 @@
 #include <set>
 
 #include "ai_answer_box.h"
+#include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/ai/model_names.h"
 #include "midigenesis/shell/fallback_notice.h"
 #include "midigenesis/generators/song.h"
@@ -797,6 +798,7 @@ bool ProofEPanel::confirmSend() {
         }
         auto confirm = [self, run](const std::string& request) {
             if (!self || self->stopped_) return false;
+            self->answersInSong(*run);  // MG-4803: before the question, which can stay open for long
             const QString text = q(request);
             if (self->repairConfirm_) return self->repairConfirm_(text) && !self.isNull();
             // No parent: the panel may go away while the question is open; the answer then counts as declined.
@@ -813,7 +815,7 @@ bool ProofEPanel::confirmSend() {
         };
         auto rec = se::sendWrite(*song, flow.value(), *run, send, *approved, run->backend, dispatch, dispatch, confirm);
         if (!self) return false;
-        if (briefBox_ && run->briefStored) briefBox_->setApplied(true);  // MG-4260: the song's record holds the brief
+        answersInSong(*run);
         if (rec.ok()) {
             showResult();
             ok = run->outcome == "kept";
@@ -850,6 +852,12 @@ AiAnswerBox* ProofEPanel::addBox(const SavedReply& reply, const QString& name) {
     box->setVisible(!whole);  // the status names the file; the box asks when it is gone
     connect(box, &AiAnswerBox::said, this, [this](const QString& t) { setStatus(t); });
     return box;
+}
+
+// What the song already holds of this Write: the brief in its record (MG-4260) and the first answer on the draft line (MG-4803).
+void ProofEPanel::answersInSong(const se::Run& run) {
+    if (briefBox_ && run.briefStored) briefBox_->setApplied(true);
+    if (run.songOnDraft && !songInMemory_ && !replies_.empty() && runTransport_) runTransport_->answerKept(replies_.front().callId, ai::apiroute::kInSong);
 }
 
 // The song of the first reply is on the draft line, and so is the song that the last repair made of it.

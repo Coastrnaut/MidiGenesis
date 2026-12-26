@@ -1986,7 +1986,7 @@ std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
             if (!lines.empty())  // MG-4776: also beside a count
                 add += (add.isEmpty() ? QString() : QStringLiteral("  ")) + QString::fromStdString(lines);
         if (!read.answersNotKept.empty())
-            add = (add + QLatin1Char(' ') + tr("%1 answer(s) of the Claude API for this song were not kept.").arg(read.answersNotKept.size())).trimmed();
+            add = (add + QLatin1Char(' ') + tr("%1 answer(s) of the Claude API for this song have no record that they were kept.").arg(read.answersNotKept.size())).trimmed();
         addToStatus(add);
         return openApiCalls_;
     }
@@ -2011,7 +2011,7 @@ void MainWindow::showNewSongAnswersNotKept() {
     const auto read = ai::apiroute::newSongAnswersNotKept(verbApiFolder(opt_.settingsFile));
     // Records that can't be read stay so: a line in the status bar each time, and a box only when an answer is named with them.
     if (read.answersNotKept.empty()) return addToStatus(QString::fromStdString(ai::apiroute::unreadableNewSongRecordsText(read)));
-    if (!opt_.workspaceRecoveryPrompt) return addToStatus(tr("%1 answer(s) of the Claude API for a new song were not kept.").arg(read.answersNotKept.size()));
+    if (!opt_.workspaceRecoveryPrompt) return addToStatus(tr("%1 answer(s) of the Claude API for a new song have no record that they were kept.").arg(read.answersNotKept.size()));
     showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read));
     answersTold(read);
 }
