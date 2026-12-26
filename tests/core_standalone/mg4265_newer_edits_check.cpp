@@ -119,6 +119,9 @@ int refusedByLock() {
     auto next = a.takeDue(600);  // saved by the timer
     CHECK(next && f.answer(*next).outcome == FlushOutcome::Committed);
     CHECK(f.versions() == before + 1 && f.headScore() == canonical(newer) && !a.hasPending() && f.badgeHonest());
+    // T023: the history entry of that version names both edits, the refused one and the one made after it.
+    const auto entry = f.svc->history("main", 1).value();
+    CHECK(entry.size() == 1 && entry.front().record.reason == "first; second");
     return 0;
 }
 

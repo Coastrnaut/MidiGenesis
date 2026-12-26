@@ -45,7 +45,9 @@ T002 → T003 → T001 (survey uses validate) → T004, T005 → T006 → T008; 
 
 - [ ] T014 Register a gate test that runs validate and a writing command over the committed song fixtures and expects no history problem and no refusal, per FR-005 and SC-002 (partial)
 - [ ] T015 Make validate name an unreadable history as `history: CODE: the history cannot be read (...)` and test it, per the edge case "the history cannot be read at all" (partial)
+- [ ] T016 Hidden damage never passes as sound (research R305, JPEND XPP): WorkspaceService::verifyGraph reports every error of a version's records (not only ws.service.metadata), a graph that can't be loaded and an unreadable creation record (src/workspace/service.cpp); test backlog.mg_4050.t016_event_id_damage_named (tests/cli/ws_provider/test_mg4050_history_damage.cpp eventIdDamageNamed): one character further on in an older version's event id, alone and with base_revision, gives validate and health exit 5; plant: report only ws.service.metadata again -> red (C:/GIT/MidiGenesis-tmp/spec-handover/mg-4050/plant-t016.md)
 
 ## Gate 4c review (2026-12-25)
 
 - T014 and T015 open: no gate test over the committed song fixtures and no validate wording for an unreadable history are built (converge gaps); the four backlog.mg_4050.* tests passed in gate 4c. MG-4114 waits on this id.
+- [ ] T017 Judge 2026-12-26: a store that is busy, locked, unreadable right now or without permission (ws.store.busy, ws.store.locked, ws.store.io, ws.store.permission) is passed on as "can't be checked now", also when the history itself can't be loaded (src/workspace/service.cpp checkNotNow); case at the end of revision_graph_residuals_check ac02 (failing subject reads give ws.store.io, no finding); a store busy only once is still to test

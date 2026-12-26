@@ -107,7 +107,9 @@ public:
     // ws.bridge.token, ws.bridge.noop, ws.service.*.
     // MG-4263: a merge limited to tracks or bars that leaves part of `incoming` behind: one parent (kind approval, as
     // acceptPartial), so `incoming` is not recorded as merged; scope "partial-merge <incoming> <what>" and a merge decision.
-    // Errors: as merge.
+    // Errors: as merge. `what` is kept whole in the scope and in the decision when it has at most partialMergeRoom bytes; a
+    // longer one is cut (MG-1621: the merge writes its list of approved findings to fit).
+    static std::size_t partialMergeRoom(const RevisionId& incoming, const std::string& label);
     Result<CommitResult> partialMerge(RevisionEnvelope merged, std::string_view baseToken, const RevisionId& incoming, const std::string& what,
                                       std::string label, const std::optional<BranchId>& origin = std::nullopt);
     Result<CommitResult> acceptPartial(RevisionEnvelope proposed, std::string_view baseToken, const RevisionId& candidate,

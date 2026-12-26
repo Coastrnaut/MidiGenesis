@@ -10,6 +10,7 @@
 #include <optional>
 #include <string>
 
+#include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/service.h"
@@ -115,6 +116,48 @@ std::string dateOf(ws::UtcTime t) {
 
 bool has(const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; }
 
+// Amendment 001: a tool may refuse in its result and not as an error, as chart.patch does. Damage named there is withheld too, a
+// refusal without damage is answered as it is.
+int refusalInAResult() {
+    const std::string damage = "ws.envelope.missing: component 'plan' is missing";
+    for (const std::string& said : {damage, std::string("chart.patch.block: the block has no such row")}) {
+        mcp::ToolRegistry tools;
+        mcp::ToolSpec spec;
+        spec.name = "chart.refuses";
+        spec.title = "Refuses";
+        spec.description = "Stand-in that refuses in its result.";
+        spec.inputSchema = Json::parse(R"({"type":"object","additionalProperties":false,"properties":{}})").value();
+        spec.outputSchema = Json::parse(R"({"type":"object","properties":{"verdict":{"type":"string"},"refusals":{"type":"array","items":{"type":"object"}}}})").value();
+        spec.capabilities = {"mgl.read"};
+        spec.handler = [&said](const Json&, mcp::ToolContext&) {
+            mcp::ToolOutcome o;
+            Json reason = Json::object();
+            reason["code"] = Json("chart.patch.refused");
+            reason["message"] = Json(said);
+            Json reasons = Json::array();
+            reasons.push(std::move(reason));
+            o.structured = Json::object();
+            o.structured["verdict"] = Json("refused");
+            o.structured["refusals"] = std::move(reasons);
+            return o;
+        };
+        const Status added = tools.add(std::move(spec));
+        if (!added.ok()) std::printf("%s\n", added.error().message.c_str());
+        CHECK(added.ok());
+        mcp::ToolContext ctx;
+        const auto answer = tools.call("chart.refuses", Json::object(), ctx);
+        CHECK(answer);
+        if (said == damage) {
+            CHECK(answer->isError && answer->text == "private.refused: This isn't available for this song. " + ws::damagedSongAdvice());
+            CHECK(answer->structured.dump().find("ws.envelope") == std::string::npos);
+            CHECK(answer->withheld.find(damage) != std::string::npos);  // the words for the person's log
+        } else {
+            CHECK(!answer->isError && answer->withheld.empty() && answer->structured.dump().find(said) != std::string::npos);
+        }
+    }
+    return 0;
+}
+
 int run() {
     ws::MemoryWorkspaceStore store;
     auto created = ws::WorkspaceService::create(store, "damage");
@@ -174,6 +217,11 @@ int run() {
     // not damage: unchanged; damage without a hash: unchanged
     CHECK(ws::withDamageContext(store, "ws.service.stale", message) == message);
     CHECK(ws::withDamageContext(store, "ws.envelope.plan", "the plan is missing") == "the plan is missing");
+    // Amendment 001: what an AI is not told; the refusals of its own change stay readable.
+    CHECK(ws::tellsStoredDamage("ws.blob.corrupt: blob does not match its hash"));
+    CHECK(ws::tellsStoredDamage("candidate.record: ws.envelope.missing: component 'plan' is missing"));
+    CHECK(!ws::tellsStoredDamage("ws.blob.too_large: blob exceeds 64 MiB") && !ws::tellsStoredDamage("ws.envelope.locked: the edit changes locked material"));
+    CHECK(!ws::tellsStoredDamage("ws.envelope.plan_state: a plan is present exactly when the plan state is attached or detached"));
     CHECK(ws::isDamageCode("ws.blob.corrupt") && ws::isDamageCode("ws.envelope.state") && !ws::isDamageCode("ws.store.corrupt"));
     // FR-004: only fixed words, ids, numbers, the date and the person's names (no note or score text)
     CHECK(!has(named, "Lead") && !has(named, "not the music"));
@@ -193,6 +241,7 @@ int run() {
         CHECK(ws::withDamageContext(one, "ws.blob.corrupt", m1) == m1 + "; version #" + std::to_string(h1.revision.sequence) + " (" +
                                                                        h1.revision.id.str() + ") of " + dateOf(h1.revision.createdAt) + " UTC, its music");
     }
+    if (refusalInAResult() != 0) return 1;
     std::printf("damage_context_check: OK\n");
     return 0;
 }

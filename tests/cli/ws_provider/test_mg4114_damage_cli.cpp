@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -64,7 +65,7 @@ Composition song(int pitch) {
 }
 
 struct Made {
-    std::string music, revision, date;
+    std::string music, locks, token, revision, date;
     std::uint64_t sequence = 0;
 };
 
@@ -83,7 +84,7 @@ std::optional<Made> makeSong(const std::string& dir) {
     auto head = svc->snapshot("main").value();
     if (!svc->nameVersion(head.revision.id.str(), "Chorus", ws::Actor::user()).ok()) return std::nullopt;
     const std::string t = ws::formatUtc(head.revision.createdAt);
-    return Made{head.revision.scoreHash, head.revision.id.str(), t.substr(0, 10) + " " + t.substr(11, 8), head.revision.sequence};
+    return Made{head.revision.scoreHash, head.revision.lockHash, head.token.str(), head.revision.id.str(), t.substr(0, 10) + " " + t.substr(11, 8), head.revision.sequence};
 }
 
 // One changed byte in the stored object (an outside edit).
@@ -126,8 +127,10 @@ struct ServerRun {
     std::string out, err;
 };
 
-// The real server on the song: initialize, then song.read (id 2), then the end of the input.
-ServerRun askServer(const std::string& dir, const QStringList& flags) {
+constexpr const char* kSongRead = R"({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"song.read","arguments":{}}})";
+
+// The real server on the song: initialize, then `calls` (ids from 2), then the end of the input.
+ServerRun askServer(const std::string& dir, const QStringList& flags, const std::vector<std::string>& calls = {kSongRead}) {
     QProcess p;
     p.start(QStringLiteral(MG_WS_MCP_EXE), QStringList{QStringLiteral("--workspace"), QString::fromStdString(dir)} + flags);
     ServerRun r;
@@ -136,15 +139,27 @@ ServerRun askServer(const std::string& dir, const QStringList& flags) {
         return r;
     }
     for (const char* line : {R"({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"t","version":"1"}}})",
-                             R"({"jsonrpc":"2.0","method":"notifications/initialized"})",
-                             R"({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"song.read","arguments":{}}})"})
+                             R"({"jsonrpc":"2.0","method":"notifications/initialized"})"})
         p.write(QByteArray(line) + "\n");
+    for (const std::string& call : calls) p.write(QByteArray::fromStdString(call) + "\n");
     p.closeWriteChannel();
     r.finished = (p.waitForFinished(60000) || p.state() == QProcess::NotRunning) && p.exitStatus() == QProcess::NormalExit;
     r.exitCode = p.exitCode();
     r.out = p.readAllStandardOutput().toStdString();
     r.err = p.readAllStandardError().toStdString();
     return r;
+}
+
+// The text of each tool answer, by request id.
+std::map<std::int64_t, std::string> answers(const std::string& out) {
+    std::map<std::int64_t, std::string> texts;
+    for (const QByteArray& line : QByteArray::fromStdString(out).split('\n')) {
+        const auto j = Json::parse(line.trimmed().toStdString());
+        if (!j.ok() || !j.value().contains("id")) continue;
+        const Json content = j.value()["result"]["content"];
+        if (content.isArray() && !content.asArray().empty()) texts[j.value()["id"].asInt()] = content.asArray()[0]["text"].asString();
+    }
+    return texts;
 }
 #endif
 
@@ -270,7 +285,7 @@ private slots:
         QVERIFY2(reply["result"]["isError"].asBool(false), reply.dump().c_str());
         const Json content = reply["result"]["content"];  // kept alive for the reads below
         const std::string text = content.asArray().empty() ? std::string() : content.asArray()[0]["text"].asString();
-        QVERIFY2(text.rfind("private.refused", 0) == 0, text.c_str());
+        QCOMPARE(text, "private.refused: This isn't available for this song. " + ws::damagedSongAdvice());  // damaged, nothing written, the steps
         // Nothing of the damage reaches the client, in any answer: not the code, the object, or the person's version name.
         QVERIFY2(r.out.find("ws.blob.") == std::string::npos && r.out.find(m->music) == std::string::npos && r.out.find(words(*m)) == std::string::npos,
                  r.out.c_str());
@@ -278,6 +293,47 @@ private slots:
         QVERIFY2(code != std::string::npos, r.err.c_str());
         const std::string named = r.err.substr(code);
         QVERIFY2(named.find(m->music) != std::string::npos && named.find("; " + words(*m)) != std::string::npos, r.err.c_str());
+#endif
+    }
+
+    // Amendment 001 where the marks themselves can still be read: the newest version's music is whole and its lock list is
+    // damaged, so the request passes the private marks and the tools meet the damage. Every tool that reads the version
+    // answers private.refused, a storing tool says that saving is stopped, and no answer holds the code, the object, the
+    // version or its name. The person's log names all of it.
+    void mcpToolsWithholdDamage() {
+#ifndef MG_WS_MCP_EXE
+        QSKIP("midigenesis_ws_mcp is not built");
+#else
+        QTemporaryDir d;
+        const std::string dir = d.filePath("song").toStdString();
+        const auto m = makeSong(dir);
+        QVERIFY(m);
+        QVERIFY(damageBlob(dir, m->locks));
+        const auto call = [](int id, const std::string& tool, const std::string& args) {
+            return R"({"jsonrpc":"2.0","id":)" + std::to_string(id) + R"(,"method":"tools/call","params":{"name":")" + tool + R"(","arguments":)" + args + "}}";
+        };
+        const ServerRun r = askServer(dir, {QStringLiteral("--send-rights-confirmed"), QStringLiteral("--grant-propose")},
+                                      {kSongRead, call(3, "chart.from_score", R"({"project_id":"any"})"), call(4, "song.info", "{}"),
+                                       call(5, "song.propose", R"({"base_revision":")" + m->token + R"(","score":"{}","reason":"check"})")});
+        QVERIFY2(r.finished, r.err.c_str());
+        const auto texts = answers(r.out);
+        for (int id : {2, 3}) {
+            QVERIFY2(texts.count(id), r.out.c_str());
+            QCOMPARE(texts.at(id), "private.refused: This isn't available for this song. " + ws::damagedSongAdvice());
+        }
+        QVERIFY2(texts.count(4) && texts.at(4).find("saving_stopped") != std::string::npos, r.out.c_str());
+        QVERIFY2(texts.count(5) && texts.at(5).rfind("ws.health.corrupt: ", 0) == 0 && texts.at(5).ends_with("Nothing was run. Do not send this call again until the person has repaired the song.") &&
+                     texts.at(5).find("restore a backup into a new folder") != std::string::npos, r.out.c_str());
+        for (int id : {2, 3, 4, 5})
+            for (const std::string& secret : {std::string("ws.blob."), std::string("ws.envelope."), m->locks, std::string("Chorus"), std::string("version #")})
+                QVERIFY2(texts.at(id).find(secret) == std::string::npos, (secret + " in: " + texts.at(id)).c_str());
+        // The person's log: the held-back answers and the refused write name the object, the version and its name.
+        for (const char* start : {"the answer of song.read was held back", "the answer of chart.from_score was held back", "saving stopped: ws.health.corrupt"}) {
+            const auto at = r.err.find(start);
+            QVERIFY2(at != std::string::npos, r.err.c_str());
+            const std::string line = r.err.substr(at, r.err.find('\n', at) - at);
+            QVERIFY2(line.find(m->locks) != std::string::npos && line.find("named 'Chorus'") != std::string::npos, line.c_str());
+        }
 #endif
     }
 };

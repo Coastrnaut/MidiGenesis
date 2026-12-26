@@ -74,3 +74,8 @@ combinedLabel of the refused steps and the first newer one), T019 (tests/core_st
 arrivedRestStaysKept), T020 (confirmArrived keeps `kept_` for what is left), T021 (P26 in planted-4132-4265-2.patch) and T022
 (docs/guides/professional.md:166) are written. T014-T021 boxes stay open until the joint build and its run (T014, T015 with
 MG_PLANT), then converge.md is renewed with the 5b table (T016).
+
+## Phase 8: Convergence
+
+- [ ] T023 Read the stored version's history entry after the timer save in `refusedByLock` and require the name "first; second" (tests/core_standalone/mg4265_newer_edits_check.cpp), red with planted-4265-refused-name-lost.patch per FR-001 (partial)
+- [ ] T024 Renew the table of converge.md with today's lines (finishAsync, arrivedSteps, confirmArrived in src/workspace/autosave.cpp) and take out the "Open" lines that are closed per plan: converge record (contradicts)
