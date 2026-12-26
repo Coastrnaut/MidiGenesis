@@ -41,12 +41,12 @@ A box is ticked only from a build or test log.
 
 - [ ] T012 [US3] Test `core.mg5009.readers` in tests/core_standalone/mg5009_nothing_compared_check.cpp: the comparison of detectors says "unknown"; the album pair passes the word on; the published lists of `studio screen` and `score.screen` hold the five words; with `eligible_sources` in the report, it equals the number compared (FR-006, FR-007, FR-009, FR-010); the bundle export and the search for varied songs copy the word, which the existing test of the exported file and a run of the search show [planted: the comparison says "no match"; the tool's list holds only hit and clear]
 - [ ] T013 [P] [US3] Widen the lists in src/cli/studio/studio_screen.cpp and src/mcp/tools/inspection_tools.cpp and describe `left_out`; leave the sentence that describes `score.screen` as it is
-- [ ] T014 [P] [US3] Test case `notCompared` in tests/gui/test_originality_panel.cpp: both sentences and the list (FR-006) [planted: "not screened" is shown]
+- [ ] T014 [P] [US3] Test `backlog.mg5009.window_not_compared` (case `notCompared`) in tests/gui/test_originality_panel.cpp, registered in tests/qt/CMakeLists.txt: both sentences and the list (FR-006) [planted: "not screened" is shown]
 - [ ] T015 [US3] Show both in src/gui/originality_panel.cpp
 
 ## Phase 6: Polish
 
-- [ ] T016 [P] Describe the five results in docs/cli/README.md, the page of the window and include/midigenesis/analysis/album/album_duplicates.h
+- [ ] T016 [P] Describe the five results in docs/cli/README.md, the page of the window and include/midigenesis/analysis/album_duplicates.h
 - [ ] T017 Run the tests of quickstart.md and every planted fault from a build log
 - [ ] T018 Renew tests/fixtures/mcp/interop/tools.catalog.txt, tests/cli/studio/toolsafety/census.golden.json and the lists of tests in a last commit of their own
 

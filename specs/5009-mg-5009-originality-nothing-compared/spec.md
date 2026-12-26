@@ -192,7 +192,7 @@ Three places in passed tests expect "clear" for a pair that could not be compare
 | US2-1, FR-005 | the drums-only reference beside a good one isn't named | core.mg5009.some_compared |
 | US2-2, FR-003 | a left-out reference turns a hit into `not_all_compared` | core.mg5009.some_compared |
 | US2-3, SC-003 | the list is written also when it is empty | core.mg5009.same_bytes |
-| US3-1 | the window shows "not screened" | gui.originality_panel |
+| US3-1 | the window shows "not screened" | backlog.mg5009.window_not_compared |
 | US3-2 | the tool's list of possible results holds only hit and clear, so its own check refuses the answer | core.mg5009.readers |
 | US3-3, FR-007 | the detector comparison turns the new word into "no match" | core.mg5009.readers |
 | US3-4, FR-008 | every word except "clear" counts as found | evidence.mg5009.e32_only_hit |

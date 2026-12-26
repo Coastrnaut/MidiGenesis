@@ -117,8 +117,7 @@ std::vector<ScreenLine> screenLinesOf(const Composition& c);
 // in the given order; without any the key is absent.
 //
 // The report (schema kScreenSchema). `callerThreshold`: false = the default 0.35, status "uncalibrated"; true = a
-// value given by the caller, status "caller_set". Outcome "hit" (max overlap >= threshold), "clear", or "not_screened"
-// (no sources). Errors: screen.threshold (not in (0, 1]), screen.sources (more than 64), screen.label (empty, longer
+// value given by the caller, status "caller_set". Errors: screen.threshold (not in (0, 1]), screen.sources (more than 64), screen.label (empty, longer
 // than 128 bytes or duplicate), screen.provenance (not original/approved:..., from the engine corpus rule),
 // screen.reference_record (MG-3807: a version or approver that is not one line of at most 128 bytes). Every report
 // names the measured error rates of its mode (originality_error_rates.h).
