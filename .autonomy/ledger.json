@@ -115495,7 +115495,7 @@
       "attempts": 1,
       "source_revision": "0851a01dcd9fbffd49840469fea7305b35e6e4e2",
       "started_utc": "2026-12-12T14:34:27+00:00",
-      "updated_utc": "2026-12-25T04:54:22+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [
         {
           "name": "configure",
@@ -115534,7 +115534,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-53 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-775, MG-668."
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-53 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-775, MG-668.",
+        "Lead 2026-12-26: stays a library (note only)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -117247,7 +117248,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -117255,7 +117256,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0025 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-341; MG-595. Full review: split (codex-pcps-full-review:26). Corrected AC text pending",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G021 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-7 (719d136aa2), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-7 (719d136aa2), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Lead 2026-12-26 14:42 (cycle-time rule 1a; the 24-hour deadline of 12-26 17:15 was missed because of the usage pause): back to the ready queue, state stays pending. Group 21 was reverted on integ/rolling (a29f9a7077), red then on test_mcp_role_tools composerChartTools; now two reds at 08dc439621: test_mcp_role_tools composerChartTools and test_mg1315_synced_open_notice everyWayOfOpeningInOneWindow; plants of MG-2013, 3060 and 2990 not run. Work kept on check/g6-rejoin. Gate 9 or later."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -119328,7 +119330,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -119336,7 +119338,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0086 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-106. Full review: fix_ac (codex-pcps-full-review:87)",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G022 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-1 (5a67d3aee9), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-1 (5a67d3aee9), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Lead 2026-12-26 14:42 (cycle-time rule 1a; the 24-hour deadline of 12-26 17:15 was missed because of the usage pause): back to the ready queue, state stays pending. Group 21 was reverted on integ/rolling (a29f9a7077), red then on test_mcp_role_tools composerChartTools; now two reds at 08dc439621: test_mcp_role_tools composerChartTools and test_mg1315_synced_open_notice everyWayOfOpeningInOneWindow; plants of MG-2013, 3060 and 2990 not run. Work kept on check/g6-rejoin. Gate 9 or later."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -119387,7 +119390,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T05:52:47+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -119398,7 +119401,8 @@
         "Lead note 2026-12-23: Added after research read the text against its own item (needs-engineering-today-c.md on research/paper, RP-529).",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-1 (5a67d3aee9), merged with integ/specs-only. The feature stays open: nothing is built.",
         "Addition 2026-12-25 (sweep V-2): the amount set aside includes the provider's tool-use prompt and a margin (the reader suggests 20%).",
-        "Note 2026-12-25: \"From MG-4842 (2026-12-25): Haiku 5.5 costs five times as much above 100,000 input tokens. When the estimate before a send is below that limit and the real prompt is above it, the song's record keeps the amount set aside at the lower price. Example: 100,001 tokens in and 1,000 out cost 0.0525 USD, 0.0105 USD is booked. The estimate must be a safe upper bound near a price step, or take the higher price there.\""
+        "Note 2026-12-25: \"From MG-4842 (2026-12-25): Haiku 5.5 costs five times as much above 100,000 input tokens. When the estimate before a send is below that limit and the real prompt is above it, the song's record keeps the amount set aside at the lower price. Example: 100,001 tokens in and 1,000 out cost 0.0525 USD, 0.0105 USD is booked. The estimate must be a safe upper bound near a price step, or take the higher price there.\"",
+        "Lead 2026-12-26 14:42 (cycle-time rule 1a; the 24-hour deadline of 12-26 17:15 was missed because of the usage pause): back to the ready queue, state stays pending. Group 21 was reverted on integ/rolling (a29f9a7077), red then on test_mcp_role_tools composerChartTools; now two reds at 08dc439621: test_mcp_role_tools composerChartTools and test_mg1315_synced_open_notice everyWayOfOpeningInOneWindow; plants of MG-2013, 3060 and 2990 not run. Work kept on check/g6-rejoin. Gate 9 or later."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -123057,7 +123061,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T07:58:19+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -123066,7 +123070,8 @@
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0133 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-367; MG-496; MG-1101; MG-599. Split part 3 of CAP-0133 by the full review",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G137 (roles and MCP) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-7 (719d136aa2), merged with integ/specs-only. The feature stays open: nothing is built.",
-        "Lead 2026-12-26: module edge orchestration to arrange; the lead asks to move the file; no recorded cycle."
+        "Lead 2026-12-26: module edge orchestration to arrange; the lead asks to move the file; no recorded cycle.",
+        "Lead 2026-12-26 14:42 (cycle-time rule 1a; the 24-hour deadline of 12-26 17:15 was missed because of the usage pause): back to the ready queue, state stays pending. Group 21 was reverted on integ/rolling (a29f9a7077), red then on test_mcp_role_tools composerChartTools; now two reds at 08dc439621: test_mcp_role_tools composerChartTools and test_mg1315_synced_open_notice everyWayOfOpeningInOneWindow; plants of MG-2013, 3060 and 2990 not run. Work kept on check/g6-rejoin. Gate 9 or later."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -123233,7 +123238,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -123241,7 +123246,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0136 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-503; MG-039; MG-042; MG-227; MG-080. Full review: fix_ac (full-review-cap1:137)",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G137 (roles and MCP) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-7 (719d136aa2), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-7 (719d136aa2), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Lead 2026-12-26 14:42 (cycle-time rule 1a; the 24-hour deadline of 12-26 17:15 was missed because of the usage pause): back to the ready queue, state stays pending. Group 21 was reverted on integ/rolling (a29f9a7077), red then on test_mcp_role_tools composerChartTools; now two reds at 08dc439621: test_mcp_role_tools composerChartTools and test_mg1315_synced_open_notice everyWayOfOpeningInOneWindow; plants of MG-2013, 3060 and 2990 not run. Work kept on check/g6-rejoin. Gate 9 or later."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -144650,7 +144656,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:52:08+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -144659,7 +144665,8 @@
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0438 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-339; MG-673. Full review: fix_ac (full-review-cap2:123)",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G138 (roles and MCP) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-7 (719d136aa2), merged with integ/specs-only. The feature stays open: nothing is built.",
-        "Order 2026-12-25 (research): MG-4083 AC-1 and AC-2 with MG-2013, then MG-4088; MG-4073 not with MG-4088"
+        "Order 2026-12-25 (research): MG-4083 AC-1 and AC-2 with MG-2013, then MG-4088; MG-4073 not with MG-4088",
+        "Lead 2026-12-26 14:42 (cycle-time rule 1a; the 24-hour deadline of 12-26 17:15 was missed because of the usage pause): back to the ready queue, state stays pending. Group 21 was reverted on integ/rolling (a29f9a7077), red then on test_mcp_role_tools composerChartTools; now two reds at 08dc439621: test_mcp_role_tools composerChartTools and test_mg1315_synced_open_notice everyWayOfOpeningInOneWindow; plants of MG-2013, 3060 and 2990 not run. Work kept on check/g6-rejoin. Gate 9 or later."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -161592,7 +161599,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -161601,7 +161608,8 @@
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-191 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-361 (pass). Full review: partial (r8-full-review-1:192); acceptance narrowed to the residual; drafted: AC-1: trace proposal tool call edited track @ proposal-lineage [extension]. Test backlog.r8_191.ac01 [fail: planted: MG-361 behaviour reverted to its passed state, so this ask fails] | AC-2: show missing operation role tool set @ role-tool-report [extension]. Test backlog.r8_191.ac02 [fail: planted: MG-361 behaviour reverted to its passed state, so this ask fails] Full review adds AC-2 from covered codex-wave-009:316",
         "[on MG-361] full review 2026-12-12: full review covered codex-wave-009:316 (codex-handoff-2-review:393): partial; residual allocated as a new id: Candidate belongs only to A, B head and queue unchanged; profile-level isolation not sufficient.; two-open-songs project scoping is untested",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G137 (roles and MCP) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-7 (719d136aa2), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-7 (719d136aa2), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Lead 2026-12-26 14:42 (cycle-time rule 1a; the 24-hour deadline of 12-26 17:15 was missed because of the usage pause): back to the ready queue, state stays pending. Group 21 was reverted on integ/rolling (a29f9a7077), red then on test_mcp_role_tools composerChartTools; now two reds at 08dc439621: test_mcp_role_tools composerChartTools and test_mg1315_synced_open_notice everyWayOfOpeningInOneWindow; plants of MG-2013, 3060 and 2990 not run. Work kept on check/g6-rejoin. Gate 9 or later."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -181997,7 +182005,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -182005,7 +182013,8 @@
       "notes": [
         "full review bundle: pending_amend CX013-0346",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G064 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-10 (352bcde3df), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-10 (352bcde3df), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Lead 2026-12-26 14:42 (cycle-time rule 1a; the 24-hour deadline of 12-26 17:15 was missed because of the usage pause): back to the ready queue, state stays pending. Group 21 was reverted on integ/rolling (a29f9a7077), red then on test_mcp_role_tools composerChartTools; now two reds at 08dc439621: test_mcp_role_tools composerChartTools and test_mg1315_synced_open_notice everyWayOfOpeningInOneWindow; plants of MG-2013, 3060 and 2990 not run. Work kept on check/g6-rejoin. Gate 9 or later."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -183654,7 +183663,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -183662,7 +183671,8 @@
       "notes": [
         "full review bundle: pending_amend codex-wave-009:4",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G031 (song workspace) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-2 (fd7b3abed3), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-2 (fd7b3abed3), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Lead 2026-12-26 14:42 (cycle-time rule 1a; the 24-hour deadline of 12-26 17:15 was missed because of the usage pause): back to the ready queue, state stays pending. Group 21 was reverted on integ/rolling (a29f9a7077), red then on test_mcp_role_tools composerChartTools; now two reds at 08dc439621: test_mcp_role_tools composerChartTools and test_mg1315_synced_open_notice everyWayOfOpeningInOneWindow; plants of MG-2013, 3060 and 2990 not run. Work kept on check/g6-rejoin. Gate 9 or later."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -184176,7 +184186,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -184186,7 +184196,8 @@
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G067 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-10 (352bcde3df), merged with integ/specs-only. The feature stays open: nothing is built.",
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 2 open boxes in checklists/tasks.md.",
-        "Research 2026-12-26: don't record."
+        "Research 2026-12-26: don't record.",
+        "Lead 2026-12-26: split MG-5211 (a theme at the other speed with odd tick gaps)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -184738,7 +184749,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -184747,7 +184758,8 @@
         "full review bundle: pending_amend codex-wave-010:2",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G031 (song workspace) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-2 (fd7b3abed3), merged with integ/specs-only. The feature stays open: nothing is built. A checklist is empty: fill it and have it read before building.",
-        "Ruling 427 (research, 2026-12-26): it doesn't rejoin."
+        "Ruling 427 (research, 2026-12-26): it doesn't rejoin.",
+        "Lead 2026-12-26 14:42 (cycle-time rule 1a; the 24-hour deadline of 12-26 17:15 was missed because of the usage pause): back to the ready queue, state stays pending. Group 21 was reverted on integ/rolling (a29f9a7077), red then on test_mcp_role_tools composerChartTools; now two reds at 08dc439621: test_mcp_role_tools composerChartTools and test_mg1315_synced_open_notice everyWayOfOpeningInOneWindow; plants of MG-2013, 3060 and 2990 not run. Work kept on check/g6-rejoin. Gate 9 or later."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -194277,7 +194289,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -194285,7 +194297,8 @@
       "notes": [
         "full review traces: pg codex-wave-028:62/child",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G099 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-9 (8d1d90a6d3), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-9 (8d1d90a6d3), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Lead 2026-12-26 14:42 (cycle-time rule 1a; the 24-hour deadline of 12-26 17:15 was missed because of the usage pause): back to the ready queue, state stays pending. Group 21 was reverted on integ/rolling (a29f9a7077), red then on test_mcp_role_tools composerChartTools; now two reds at 08dc439621: test_mcp_role_tools composerChartTools and test_mg1315_synced_open_notice everyWayOfOpeningInOneWindow; plants of MG-2013, 3060 and 2990 not run. Work kept on check/g6-rejoin. Gate 9 or later."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -199787,7 +199800,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -199795,7 +199808,8 @@
       "notes": [
         "Source: CX012-0043 (from MG-1057). Allocated from the lead's list of 2026-12-12 (ledger-owed.md).",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G034 (song workspace) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-4 (50bd3271cc), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-4 (50bd3271cc), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Lead 2026-12-26 14:42 (cycle-time rule 1a; the 24-hour deadline of 12-26 17:15 was missed because of the usage pause): back to the ready queue, state stays pending. Group 21 was reverted on integ/rolling (a29f9a7077), red then on test_mcp_role_tools composerChartTools; now two reds at 08dc439621: test_mcp_role_tools composerChartTools and test_mg1315_synced_open_notice everyWayOfOpeningInOneWindow; plants of MG-2013, 3060 and 2990 not run. Work kept on check/g6-rejoin. Gate 9 or later."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -223810,7 +223824,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T05:17:05+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -223819,7 +223833,8 @@
         "MG-2356 split from passed core work (df571c84cd); lead brief 2026-12-22",
         "Lead note 2026-12-23: its work is on the branch feat/mg-3940-3946-studio-parts (c93d9eb7ac); it is on main since 336579c95f (gate MG-1807/20261223T204027Z). The feature stays open until it is recorded.",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 1 open boxes in checklists/tasks.md."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 1 open boxes in checklists/tasks.md.",
+        "Lead ruling 2026-12-26 (reversible) on SC-006: it stays under 10 ms; the test judges the median of each of the two states (25 checks each) and prints the slowest; amendment 001 beside the spec; gate 9. The Mac's median of all 50 is refused; take the Mac's patch (368c6e5dfd) and write amendments/001 in the same commit."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -226765,7 +226780,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T07:32:26+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -226773,7 +226788,8 @@
       "notes": [
         "split of MG-1405, specs/1405-mg-1405-mgl-plan-and-diagnostics-musician-measure (spec.md Scope)",
         "Research 2026-12-25: the chart specs at f5831e51e2 may be built.",
-        "Research 2026-12-26: the chart 3c1f3c6d00 is ready by reading; two small additions (silenceAsJudge asks the judge; T003 and T009 name the chart)."
+        "Research 2026-12-26: the chart 3c1f3c6d00 is ready by reading; two small additions (silenceAsJudge asks the judge; T003 and T009 name the chart).",
+        "Lead 2026-12-26: in gate 8 (fix/g8-cadence-place 5d564dbcc4 joined for MG-4024 and MG-4837), but plants not run, so recorded from gate 9, not 8."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -232765,13 +232781,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T22:54:45+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research RP-221 and RP-729, 2026-12-22"
+        "research RP-221 and RP-729, 2026-12-22",
+        "Note 2026-12-26 (states unchanged): the build folder named in this record (integ-q-merge, windows-msvc-ninja/Release) no longer holds programs; it was cleared 2026-12-26 14:17 on the lead's list, without first searching the specs for the folder. The folder stood at 336579c95f and was last built 12-23 22:02, so these were probably no longer the recorded builds of 04e0c32c4d and fd41692173. fd41692173 is on main and can be built again. The result files are kept."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -234352,7 +234369,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T05:06:05+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -234362,7 +234379,8 @@
         "Lead note 2026-12-23: By reading, a withdrawn consent can come back when a program that slept writes its older state; that is MG-4365, not this feature.",
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 1 open boxes in checklists/tasks.md.",
         "Research 2026-12-25 (outside read, group E, NOT NEEDED (already built and proven; record it)): Record from the next gate. Nothing to build. A withdrawal overwritten by an older write stays MG-4365.",
-        "Outside converge on c4f3744e99 (engineering reader, 2026-12-25/26), exact gap: Repair spec:7 and US3, then a reader re-reads; then gate 6 may record"
+        "Outside converge on c4f3744e99 (engineering reader, 2026-12-25/26), exact gap: Repair spec:7 and US3, then a reader re-reads; then gate 6 may record",
+        "Note 2026-12-26 (states unchanged): the build folder named in this record (integ-q-merge, windows-msvc-ninja/Release) no longer holds programs; it was cleared 2026-12-26 14:17 on the lead's list, without first searching the specs for the folder. The folder stood at 336579c95f and was last built 12-23 22:02, so these were probably no longer the recorded builds of 04e0c32c4d and fd41692173. fd41692173 is on main and can be built again. The result files are kept."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -246029,7 +246047,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T07:32:26+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -246039,7 +246057,8 @@
         "Research 2026-12-25: the chart specs at f5831e51e2 may be built.",
         "Research 2026-12-26: not ready (repair order after the reset: 5006, 4833, 5022, 4942, 4850/4852, 4538, 4937, 4855, 4575 group).",
         "Research 2026-12-26: the group has one test to fix, mg4575_chart_places_check.cpp:111.",
-        "Research 2026-12-26: the chart 3c1f3c6d00 is ready by reading; two small additions (silenceAsJudge asks the judge; T003 and T009 name the chart)."
+        "Research 2026-12-26: the chart 3c1f3c6d00 is ready by reading; two small additions (silenceAsJudge asks the judge; T003 and T009 name the chart).",
+        "Lead 2026-12-26: in gate 8 (fix/g8-cadence-place 5d564dbcc4 joined for MG-4024 and MG-4837), but plants not run, so recorded from gate 9, not 8."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -246059,7 +246078,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T17:25:31+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -246068,7 +246087,8 @@
         "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
         "Priority 2026-12-25: 164 of 1,457 finished renders have notes on silent keys; match lanes by number, not by word; scenario: 81 silent, 80 heard on the made-up map.",
         "Research 2026-12-25: the chart specs at f5831e51e2 may be built.",
-        "Lead 2026-12-26: gate 8 checklist ticks from outside readers' reports in 011bfd732c (tick rule of 12-26 11:58); its checklists are closed."
+        "Lead 2026-12-26: gate 8 checklist ticks from outside readers' reports in 011bfd732c (tick rule of 12-26 11:58); its checklists are closed.",
+        "Lead 2026-12-26: in gate 8 (fix/g8-cadence-place 5d564dbcc4 joined for MG-4024 and MG-4837), but plants not run, so recorded from gate 9, not 8."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -246088,7 +246108,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T17:25:31+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -246096,7 +246116,8 @@
       "notes": [
         "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
         "Research 2026-12-25: the chart specs at f5831e51e2 may be built.",
-        "Lead 2026-12-26: gate 8 checklist ticks from outside readers' reports in 011bfd732c (tick rule of 12-26 11:58); its checklists are closed."
+        "Lead 2026-12-26: gate 8 checklist ticks from outside readers' reports in 011bfd732c (tick rule of 12-26 11:58); its checklists are closed.",
+        "Lead 2026-12-26: in gate 8 (fix/g8-cadence-place 5d564dbcc4 joined for MG-4024 and MG-4837), but plants not run, so recorded from gate 9, not 8."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -249937,7 +249958,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -249955,7 +249976,8 @@
         "Order 2026-12-26 (research): MG-3506 after MG-4735 and MG-4707",
         "Judge 2026-12-26: ready.",
         "Judge 2026-12-26: a test is needed for \"Choose a folder...\" with an unsaved song when the folder already holds another song.",
-        "Judge 2026-12-26: f717b9c9f9 ready. Left: MG-4707 says why the folder was refused in Compose; MG-4050 busy whole history; 3 tests."
+        "Judge 2026-12-26: f717b9c9f9 ready. Left: MG-4707 says why the folder was refused in Compose; MG-4050 busy whole history; 3 tests.",
+        "Ruling 449 (lead, reversible; narrows ruling 369): the connection check works without a song folder, because its fixed test text and its answer hold no music. It stays behind consent and the limits, and is still refused while saving fails. The request carries the mark (a connection check), set only by checkStatus; every other Claude or remote request without a song folder stays refused. Tests: check without a folder = Done; a role request without a folder = refused, server count 0; check while saving fails = refused. First read where its cost is booked without a folder; if nowhere, book it in the app's own usage record and say so in the spec."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -250203,7 +250225,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T17:25:31+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -250225,7 +250247,8 @@
         "Research 2026-12-26: joint line with MG-4776; code right at bf0d54516f; two test numbers (17 not 18), one expected text and one untrue sentence to fix, old words (research recheck MG-4716-d). Later tip 7da99f00b0: research reads the change.",
         "Judge 2026-12-26: 7da99f00b0 not ready; a break inside a comment (api_verb_route.cpp:429) tells a charged request it ended without a charge; advice after a missing record; older spec sentences; boxes to reopen. Merge its next sha before any join (MG-4833 holds 7da99f00b0).",
         "Lead 2026-12-26: 9798072504 code repaired; not ready only for the spec pass (FR-002, edge cases, data model; one MG-4776 scenario). Owner text: \"The spending record holds amounts for N request(s) that this record doesn't list. They may have been sent. Check your Claude account.\"",
-        "Research 2026-12-26: 3bebf7da63 ready once the joint tests are green; one test and two texts to add; joins only with MG-4833 (which needs research's next read); gate 9."
+        "Research 2026-12-26: 3bebf7da63 ready once the joint tests are green; one test and two texts to add; joins only with MG-4833 (which needs research's next read); gate 9.",
+        "Ruling 450 (lead, 2026-12-26): a paid request sent with no stored song is marked and named at every opening until settled, never resent by itself."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -250615,7 +250638,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T17:25:31+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -250624,7 +250647,8 @@
         "research, reserved 2026-12-25; lost work",
         "Lead ruling 2026-12-25: refuse the removal for every closed folder git tracks (safe default); only songs whose bytes equal the commit count as safe; one check-only mode in worktree_cleanup.cmake that all removal places call.",
         "Lead 2026-12-26: 855d99028e adds .mgarchive; all 29 checklist items met by an outside reader; plants not shown red yet; in gate 8. Song folders with a database: MG-5208.",
-        "Lead 2026-12-26: its checklists are closed by the ticks in 011bfd732c; not recorded before its plant log."
+        "Lead 2026-12-26: its checklists are closed by the ticks in 011bfd732c; not recorded before its plant log.",
+        "Ledger 2026-12-26: its spec folder on main is specs/4730-mg-4730-unindexed-songs-block-worktree-removal; spec_path still names the old slug (mg_ledger has no command that sets it)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251160,7 +251184,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T17:25:31+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -251177,7 +251201,8 @@
         "Order 2026-12-25 (research): MG-4749, MG-4387, MG-4405 T013",
         "Order 2026-12-25 (research): MG-4749, MG-4176",
         "Lead 2026-12-26: the gate 8 check at 8cc55738f6 was red: 8 crashes in test_mg4735_one_count, requests are never sent while the window is busy, and the pause is not stored. Out of gate 8 until repaired. Earlier: run_send_gate_check.cpp had its own main (repair c157d236ec).",
-        "Lead 2026-12-26: 1c3d036991 repairs A to D written, building; don't join yet."
+        "Lead 2026-12-26: 1c3d036991 repairs A to D written, building; don't join yet.",
+        "Lead 2026-12-26: MG-5220 (save points by stage keep the drafts) comes after it."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251600,7 +251625,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T17:25:31+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -251613,7 +251638,8 @@
         "Lead 2026-12-26: 2dd52686ca (four points, 60 plants, not built) goes to a judge, research and build 5.",
         "Lead 2026-12-26: specs 45c7070172 (code 2dd52686ca). Its spec_path already names its folder (checked 2026-12-26).",
         "Research 2026-12-26: 2dd52686ca not ready, most urgent: settings A-B-A pays twice (ruling 412).",
-        "Lead 2026-12-26: 36be6fb038 (ruling 412 repaired; replaces 2dd52686ca; unbuilt; research reads). check/g7-d holds the older 51957e22b7; nothing joins from it before 36be6fb038 is merged into it."
+        "Lead 2026-12-26: 36be6fb038 (ruling 412 repaired; replaces 2dd52686ca; unbuilt; research reads). check/g7-d holds the older 51957e22b7; nothing joins from it before 36be6fb038 is merged into it.",
+        "Research 2026-12-26: 36be6fb038 not ready (the run limit counts only roles already gone through); af6aec71f2 replaces it (36be6fb038 doesn't link). Owner wording: four new lines in MG-4765's contracts (no calls left; Retry line; Not resumed; settings changed too often)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251916,7 +251942,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T17:25:31+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -251935,7 +251961,8 @@
         "Ledger 2026-12-26: bind to specs/4776-mg-4776-damaged-call-record once that folder is on main (it isn't yet). Not ready: with MG-4716, four repairs (research recheck MG-4716-c).",
         "Judge 2026-12-26: 7da99f00b0 not ready; a break inside a comment (api_verb_route.cpp:429) tells a charged request it ended without a charge; advice after a missing record; older spec sentences; boxes to reopen. Merge its next sha before any join (MG-4833 holds 7da99f00b0).",
         "Lead 2026-12-26: 4392e86dcd has one spec line to take into MG-4716's joint branch.",
-        "Research 2026-12-26: 3bebf7da63 ready once the joint tests are green; one test and two texts to add; joins only with MG-4833 (which needs research's next read); gate 9."
+        "Research 2026-12-26: 3bebf7da63 ready once the joint tests are green; one test and two texts to add; joins only with MG-4833 (which needs research's next read); gate 9.",
+        "Ruling 451 (lead, 2026-12-26): FR-016 stays: no send while the call record is empty or missing and its cost record has a damaged line."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -252120,7 +252147,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T17:25:31+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -252133,7 +252160,8 @@
         "Lead 2026-12-26: 2dd52686ca (four points, 60 plants, not built) goes to a judge, research and build 5.",
         "Lead 2026-12-26: specs 45c7070172 (code 2dd52686ca). Its spec_path already names its folder (checked 2026-12-26).",
         "Research 2026-12-26: 2dd52686ca not ready, most urgent: settings A-B-A pays twice (ruling 412).",
-        "Lead 2026-12-26: 36be6fb038 (ruling 412 repaired; replaces 2dd52686ca; unbuilt; research reads). check/g7-d holds the older 51957e22b7; nothing joins from it before 36be6fb038 is merged into it."
+        "Lead 2026-12-26: 36be6fb038 (ruling 412 repaired; replaces 2dd52686ca; unbuilt; research reads). check/g7-d holds the older 51957e22b7; nothing joins from it before 36be6fb038 is merged into it.",
+        "Research 2026-12-26: 36be6fb038 not ready (the run limit counts only roles already gone through); af6aec71f2 replaces it (36be6fb038 doesn't link). Owner wording: four new lines in MG-4765's contracts (no calls left; Retry line; Not resumed; settings changed too often)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253647,13 +253675,16 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T01:33:43+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research R282 items 4 and 5, ruling 286, reserved 2026-12-25"
+        "research R282 items 4 and 5, ruling 286, reserved 2026-12-25",
+        "Lead 2026-12-26: in gate 8 (fix/g8-cadence-place 5d564dbcc4 joined for MG-4024 and MG-4837), but plants not run, so recorded from gate 9, not 8.",
+        "Lead 2026-12-26: T011 moved to MG-4867.",
+        "Ledger 2026-12-26: its spec folder on main is specs/4837-mg-4837-examples-and-guides-are-true; spec_path still names the old slug (mg_ledger has no command that sets it)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253699,14 +253730,16 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T17:25:31+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "research R282 item 6, reserved 2026-12-25; code not read yet",
-        "Lead 2026-12-26: gate 8 checklist ticks from outside readers' reports in 011bfd732c (tick rule of 12-26 11:58); its checklists are closed."
+        "Lead 2026-12-26: gate 8 checklist ticks from outside readers' reports in 011bfd732c (tick rule of 12-26 11:58); its checklists are closed.",
+        "Lead 2026-12-26: in gate 8 (fix/g8-cadence-place 5d564dbcc4 joined for MG-4024 and MG-4837), but plants not run, so recorded from gate 9, not 8.",
+        "Ledger 2026-12-26: its spec folder on main is specs/4839-mg-4839-marks-are-for-the-score; spec_path still names the old slug (mg_ledger has no command that sets it)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253910,14 +253943,16 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T07:32:26+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "found with MG-4576, reserved 2026-12-25",
-        "Owner sentence 2026-12-26: \"this song was checked before MG-4847 ...\"; joins with MG-4837 and MG-4839."
+        "Owner sentence 2026-12-26: \"this song was checked before MG-4847 ...\"; joins with MG-4837 and MG-4839.",
+        "Lead 2026-12-26: in gate 8 (fix/g8-cadence-place 5d564dbcc4 joined for MG-4024 and MG-4837), but plants not run, so recorded from gate 9, not 8.",
+        "Ledger 2026-12-26: its spec folder on main is specs/4847-mg-4847-keymap-lanes-by-number; spec_path still names the old slug (mg_ledger has no command that sets it)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -255541,7 +255576,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T17:25:31+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -255549,7 +255584,8 @@
       "notes": [
         "build session's proposal, reserved 2026-12-25",
         "Judge 2026-12-26: may join gate 8. Lead decision (reversible): CHK010, CHK016 and CHK017 become plain notes \"replaced by\", not ticks.",
-        "Lead 2026-12-26: gate 8 checklist ticks from outside readers' reports in 011bfd732c (tick rule of 12-26 11:58); its checklists are closed."
+        "Lead 2026-12-26: gate 8 checklist ticks from outside readers' reports in 011bfd732c (tick rule of 12-26 11:58); its checklists are closed.",
+        "Ledger 2026-12-26: its spec folder on main is specs/4906-mg-4906-token-queue; spec_path still names the old slug (mg_ledger has no command that sets it)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -261917,7 +261953,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T21:08:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -261927,7 +261963,8 @@
         "Lead 2026-12-26: takes findings 3 (part), 4, 5, 6 (part) and 8 of MG-4783. Ruling 405 (lead, reversible), finding 4: in a resumed run a role is never made offline by itself; the person is asked per role, \"make this part offline\" or leave the run interrupted (the default); the choice is stored, so Resume doesn't stop at the same place twice.",
         "Lead 2026-12-26: spec 11a9c6a977 goes to a judge; code for US1 may start.",
         "Correction 2026-12-26: the ruling in the note above on finding 4 is ruling 407, not 405 (ruling 405 is MG-2178's).",
-        "Judge 2026-12-26: spec 55c4adf79c not ready, 3 points (a question before any request; offline parts outside the step limit; an unfinished run unnamed); code only after the spec repair."
+        "Judge 2026-12-26: spec 55c4adf79c not ready, 3 points (a question before any request; offline parts outside the step limit; an unfinished run unnamed); code only after the spec repair.",
+        "Lead 2026-12-26: FR-018 is the same gap for output tokens; spec a8fc810dde to be read."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -263916,7 +263953,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-26T21:08:20+00:00",
+  "updated_utc": "2026-12-26T21:08:47+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
