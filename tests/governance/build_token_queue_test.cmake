@@ -113,15 +113,18 @@ _run(folder-a 0 ${_two} ${_ok})
 _run(folder-b 2 ${_two} ${_ok})
 _passed()
 
-# 7. A file name in the queue folder that is no ticket: the caller goes on as before the line existed, although an
-# earlier caller is waiting, and the reason stands in waits.log.
-_new_case(unreadable_ticket)
-_plant(build-1-1 -60 0 w)
+# 7. A file name in the queue folder that is no ticket is skipped: the line goes on, and the caller names the file once,
+# also when it looks several times.
+_new_case(unknown_name_skipped)
 file(TOUCH "${_dir}/queue/damaged.ticket")
 _run(folder-a 0 ${_try} ${_ok})
+_plant(build-1-1 -60 0 w)
+_run(folder-a 2 ${_try} ${_ok})
+string(REGEX MATCHALL "not a ticket name, skipped: [^\n]*damaged.ticket" _named "${_out}")
+list(LENGTH _named _n)
 _log_lines(_l)
-if(NOT _l MATCHES "\tno-queue\t[^\t]+\tnot a ticket name: damaged.ticket$")
-    _fail("expected a no-queue line in waits.log, got <${_l}>")
+if(NOT _n EQUAL 1 OR _l MATCHES "no-queue")
+    _fail("expected the file named once and no no-queue line, got ${_n} and <${_l}>")
 endif()
 _passed()
 
@@ -188,6 +191,97 @@ string(APPEND _out "${_err}")
 file(GLOB _left "${_dir}/queue/*.ticket")
 if(NOT _rcs STREQUAL "0;0" OR NOT _left STREQUAL "")
     _fail("expected exits 0;0 and no ticket left, got <${_rcs}>")
+endif()
+_passed()
+
+# 11. A waiting caller is killed. The next call from its folder sees at once that it is gone and has its place: before a
+# caller that came later, without the 120 s of case 9. While the lock beside the ticket is held, the caller counts as
+# alive and nobody takes its place.
+_new_case(place_kept_after_kill)
+_plant(build-1-1 -60 0 w)
+file(GLOB _earlier "${_dir}/queue/*.ticket")
+function(_kill_a_waiting_caller)
+    execute_process(COMMAND ${_wait} ${_ok} WORKING_DIRECTORY "${WORK}/folder-a" TIMEOUT 10 RESULT_VARIABLE rc OUTPUT_QUIET ERROR_QUIET)
+    file(GLOB lock "${_dir}/queue/*.lock")
+    list(LENGTH lock n)
+    if(rc MATCHES "^[0-9]+$" OR NOT n EQUAL 1)
+        _fail("expected a killed caller and its lock file, got <${rc}> and <${lock}>")
+    endif()
+    set(_lock "${lock}" PARENT_SCOPE)
+endfunction()
+_kill_a_waiting_caller()
+file(REMOVE "${_earlier}")
+_plant(build-1-1 2 0 w)
+file(LOCK "${_lock}" GUARD PROCESS TIMEOUT 5)
+_run(folder-a 2 ${_try} ${_ok})
+file(LOCK "${_lock}" RELEASE)
+_run(folder-b 2 ${_try} ${_ok})
+_run(folder-a 0 ${_try} ${_ok})
+if(EXISTS "${_lock}")
+    _fail("the lock file of the killed caller is still there")
+endif()
+_passed()
+
+# 12. The same without a lock file, as an older copy of the wrapper leaves it: the ticket counts for the 120 s.
+_new_case(killed_without_lock_file)
+_plant(build-1-1 -60 0 w)
+_kill_a_waiting_caller()
+file(REMOVE "${_lock}")
+file(GLOB _tickets "${_dir}/queue/*_w_00000000000000000000000000000000_*.ticket")
+file(REMOVE ${_tickets})
+_run(folder-a 2 ${_try} ${_ok})
+_passed()
+
+# 13. Another program has a waiting caller's ticket open for several looks, so it cannot be renamed (Windows; elsewhere
+# the rename works). The caller stays in line, keeps its place and gets the token afterwards.
+_new_case(ticket_open_elsewhere)
+file(WRITE "${WORK}/block.cmake" [=[
+foreach(i RANGE 240)
+    file(GLOB ticket "${QUEUE}/*_w_*.ticket")
+    if(NOT ticket STREQUAL "")
+        break()
+    endif()
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 0.5)
+endforeach()
+file(LOCK "${ticket}" GUARD PROCESS TIMEOUT 5)
+execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 25)
+if(CMAKE_HOST_WIN32 AND NOT EXISTS "${ticket}")
+    message(FATAL_ERROR "the ticket was renamed although it was open")
+endif()
+]=])
+execute_process(COMMAND "${CMAKE_COMMAND}" "-DDIR=${_dir}" "-DWRAP=${_wrap}" -P "${WORK}/second.cmake"
+                COMMAND ${_wait} "${CMAKE_COMMAND}" "-DQUEUE=${_dir}/queue" -P "${WORK}/block.cmake"
+                RESULTS_VARIABLE _rcs OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+string(APPEND _out "${_err}")
+file(GLOB _left "${_dir}/queue/*")
+_log_lines(_l)
+if(NOT _rcs STREQUAL "0;0" OR NOT _left STREQUAL "" OR _l MATCHES "no-queue")
+    _fail("expected exits 0;0, an empty queue folder and no no-queue line, got <${_rcs}> and <${_l}>")
+endif()
+_passed()
+
+# 14. An older copy of the wrapper beside this one. It knows no line, as this copy with the line switched off. It can take
+# a free token out of turn, but it leaves nothing in the line, so the caller behind it gets the token as soon as it ends.
+_new_case(older_copy_beside)
+file(READ "${_wrap}" _text)
+string(REPLACE "set(_queue_on TRUE)" "set(_queue_on FALSE)" _old_text "${_text}")
+if(_old_text STREQUAL _text)
+    _fail("the switch of the waiting line was not found in the wrapper")
+endif()
+file(COPY "${ROOT}/cmake/" DESTINATION "${WORK}/old" FILES_MATCHING PATTERN "*.cmake")
+file(WRITE "${WORK}/old/build_token.cmake" "${_old_text}")
+set(_old ${_one} -P "${WORK}/old/build_token.cmake" --)
+_plant(build-1-1 -60 0 w)
+_run(folder-b 0 ${_old} ${_ok})
+file(GLOB _tickets "${_dir}/queue/*")
+file(REMOVE ${_tickets})
+execute_process(COMMAND "${CMAKE_COMMAND}" "-DDIR=${_dir}" "-DWRAP=${_wrap}" -P "${WORK}/second.cmake"
+                COMMAND ${_old} "${CMAKE_COMMAND}" "-DQUEUE=${_dir}/queue" -P "${WORK}/watch.cmake"
+                RESULTS_VARIABLE _rcs OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+string(APPEND _out "${_err}")
+file(GLOB _left "${_dir}/queue/*")
+if(NOT _rcs STREQUAL "0;0" OR NOT _left STREQUAL "")
+    _fail("expected exits 0;0 and an empty queue folder, got <${_rcs}>")
 endif()
 _passed()
 
