@@ -1298,10 +1298,11 @@ void openCallStatesCase() {
         EXPECT(p11->seen.size() == 2);  // listed, never sent again
         EXPECT(openCallsOf(d11, "another-song").calls.size() == 1);  // at every opening
         // Settled: a closing line for it, and it is listed no more.
+        if (ns.calls.size() == 1)
         std::ofstream(d11 / "projects" / projectKey("new-song-in-memory") / "calls.jsonl", std::ios::binary | std::ios::app)
             << (R"({"schema":"mg.studio_api_call/1","event":"close","call":)" + std::to_string(ns.calls[0].call) + R"(,"id":")" + ns.calls[0].id +
                        R"(","outcome":"cancelled","at":2})") << "\n";
-        EXPECT(openCallsOf(d11, kProject).calls.empty());
+        EXPECT(ns.calls.size() == 1 && openCallsOf(d11, kProject).calls.empty());
     }
     // Reader 4: the journal's name comes from the paths alone: a folder whose real path can't be resolved (a name with "?"),
     // and a journal on another drive, give a name and never throw at the opening of a song.
@@ -1316,6 +1317,18 @@ void openCallStatesCase() {
         }
         EXPECT(!threw && named == "projects/k/budget-journal.jsonl");
         EXPECT(journalNameUnder(fs::path("Q:/claude-api"), fs::path("C:/elsewhere/budget-journal.jsonl")) == "C:/elsewhere/budget-journal.jsonl");
+        // A folder whose path is too long for the system (over 32,767 characters): asking the disk fails with an error that
+        // isn't "not found", so a reader that resolved real paths would throw here; the name is still made from the paths.
+        std::string longFolder = "C:/";
+        while (longFolder.size() < 33000) longFolder += std::string(200, 'a') + "/";
+        const fs::path tooLong = fs::path(longFolder) / "claude-api";
+        threw = false;
+        try {
+            named = journalNameUnder(tooLong, tooLong / "projects" / "k" / "budget-journal.jsonl");
+        } catch (...) {
+            threw = true;
+        }
+        EXPECT(!threw && named == "projects/k/budget-journal.jsonl");
     }
     // RECHECK f 3, g 1: an open line whose `journal` value is unknown: where its entry is can't be told, so an amount may still count.
     {
