@@ -896,5 +896,5 @@ set_tests_properties(backlog.cap_0579.ac01 backlog.cap_0579.ac01_planted PROPERT
 add_test(NAME governance.build_token_queue
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token_queue"
                  ${_mg_token_runner} -P "${CMAKE_CURRENT_LIST_DIR}/build_token_queue_test.cmake")
-set_tests_properties(governance.build_token_queue PROPERTIES TIMEOUT 600
-                     PASS_REGULAR_EXPRESSION "build token queue: OK [(]10 cases[)]")
+set_tests_properties(governance.build_token_queue PROPERTIES TIMEOUT 900
+                     PASS_REGULAR_EXPRESSION "build token queue: OK [(]14 cases[)]")
