@@ -66,6 +66,9 @@ The provider answered "too many requests" and named a wait. The person chooses R
 5. **Given** an answer without a named wait, **When** the person retries, **Then** the request leaves at once, as today.
 6. **Given** a wait that is running, **When** the person looks at the page, **Then** it says for how many seconds it still waits, why, that the request has not been
    sent and that Cancel costs nothing now; when the request leaves, the page says that it asks.
+8. **Given** a plan request that waits, **When** the program ends, also by force, **Then** the reopened song holds no record of that request, no text says that its
+   outcome is unknown, and Retry this step is offered.
+9. **Given** the same, **When** another song or branch is opened, **Then** nothing is sent or stored in either song, and the page says so.
 7. **Given** the same in a composer session, or in the window of an AI action on a marked part, **When** a request is held back there, **Then** its status says the same.
 
 ### User path
@@ -76,9 +79,10 @@ INPUT     (1) a role task with --max-turns 2 whose model keeps asking for tools 
 SEES      (1) call_limit in the result; the warning when it fails (2) "Waiting 2 s before asking ... Nothing has been sent yet; Cancel step now costs nothing.",
           then "Step 2 of 5: asking ...", then the plan; after Cancel in the wait "Cancelled while waiting: ... was not sent and costs nothing." (3) "... was held back: ... N s are left ... nothing was sent. Retry this step ..."
 STORED    (1) nothing new (2, 3) the attempts, as today
-KILL      nothing new is stored or booked; ending the program ends the wait, and nothing is sent at the next start
+KILL      in the wait of a plan request: nothing of it is stored or booked, the restart offers Retry this step; in a composer session the request held back is already
+          recorded, so the restart says that it may have been sent; nothing is sent at the next start
 NOT       a factory run or a one-request command: today's behaviour
-TEST      backlog.mg_4822.ac01 to ac08, gate tier, offscreen
+TEST      backlog.mg_4822.ac01 to ac11, gate tier, offscreen
 ```
 
 ### Edge Cases
@@ -87,6 +91,8 @@ TEST      backlog.mg_4822.ac01 to ac08, gate tier, offscreen
 - A run without a budget session reserves nothing in the ledger; its limit plus one final turn counts as reserved.
 - Generate > Compose builds a new connection for each song, so no wait applies there. A composer session builds one for each run, so a wait applies only within a run.
 - The wait ends at the moment the person cancels: the cancel is looked at once more before the request leaves.
+- The pause becomes known only after the request was recorded (another request on the same connection was rate limited while this one waited for its turn): the page
+  shows the wait and a cancel in it sends nothing, but a program that ends in it leaves a request with an unknown outcome.
 - Cancel after the request has left: today's text; its outcome is unknown and it may be charged.
 - The connection is built anew (other limits, prices, song or network settings): the wait is forgotten, as is everything else of the old connection.
 - A spend refusal is no rate limit and starts no wait.
@@ -98,7 +104,8 @@ TEST      backlog.mg_4822.ac01 to ac08, gate tier, offscreen
 ### Functional Requirements
 
 - **FR-001**: `studio role run` MUST count the requests at the provider itself, below every other layer, with and without a budget session.
-- **FR-002**: Its result MUST name that count, the run's own count, the reserved requests, the limit, whether the limit was kept, and the reason codes if not.
+- **FR-002**: Its result MUST name that count, the run's own count, the reserved requests, the limit, whether the limit was kept, and the reason codes if not. Kept means: the requests at the provider are not more than the reserved ones, equal the run's own
+  count, and are not more than the limit plus the one final turn.
 - **FR-003**: A failed check MUST add a warning and, when events were asked for, an event line. It MUST NOT change the outcome, the exit code, the proposals or the
   stored records, and MUST NOT send or resend anything.
 - **FR-004**: A request refused on this computer before it left MUST NOT count as a missing or hidden call.
@@ -110,6 +117,8 @@ TEST      backlog.mg_4822.ac01 to ac08, gate tier, offscreen
 - **FR-010**: While a request is held back, the page that asked for it MUST show the seconds left, the reason, that the request has not been sent and that Cancel
   costs nothing now. It MUST NOT show the text of a running request, and MUST show that text again when the request leaves.
 - **FR-011**: A cancel during the wait MUST send nothing, and the page MUST say that the request was not sent.
+- **FR-012**: A plan request MUST be stored only when the pause known at the press has passed. Until then a cancel, another song or the end of the program MUST leave no
+  record of it, and Retry this step MUST stay offered for a rate-limited request.
 - **FR-009**: Routes that build a new connection for each request (the factory, one-request commands) keep today's behaviour.
 
 ### Key Entities

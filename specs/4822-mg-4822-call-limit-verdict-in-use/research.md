@@ -14,6 +14,9 @@
 - **Decision**: a remaining hold above `maxRetryWaitMs` is refused with the new code `budget.rate_limit_wait`, kind limit-exceeded. **Rationale**: the policy
   already says that a longer wait is not taken; a silent wait of an hour looks like a hang. The kind is the one of every refusal before sending, so
   `failedBeforeSending` needs no change. The code differs from `budget.pace`, because only this refusal keeps Retry this step.
+- **Decision**: the AI song tab waits the pause out before it stores the request. **Rationale**: a request stored first and held back afterwards has no answer when the
+  program ends, and the restart must call that outcome unknown. **Alternatives**: a stored mark "held back" that is taken away when the request leaves: a second write
+  between the wait and the send, in which a crash or a failed store would call a sent request unsent.
 - **Decision**: the budget layer answers how long it holds the request, the page asks ten times a second. **Rationale**: only that layer knows it, the answer needs no
   callback from the sending thread, and a page that is closed asks no more. **Alternatives**: the page computes the wait from the 429 itself: it would say "waiting" also
   where nothing holds the request.

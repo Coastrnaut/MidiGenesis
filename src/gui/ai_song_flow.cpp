@@ -12,6 +12,7 @@
 #include <QListWidget>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QTimer>
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrent>
 
@@ -46,17 +47,35 @@ QString sourceText(const orch::PlanProvenance& p) {
     if (p.personRepaired) who += AiSongFlow::tr(" (refused plan repaired by you)");  // MG-624
     return who;
 }
+
+QString waitingText(int seconds, const QString& who) {  // MG-4822
+    return AiSongFlow::tr("Waiting %1 s before asking %2, which asked for this pause after too many requests. Nothing has been sent yet; Cancel "
+                          "step now costs nothing.")
+        .arg(seconds)
+        .arg(who);
+}
+QString cancelledWaitText(const QString& who) {
+    return AiSongFlow::tr("Cancelled while waiting: the plan request to %1 was not sent and costs nothing. You can ask again; Continue offline uses "
+                          "the built-in planner.")
+        .arg(who);
+}
 }  // namespace
 
 AiSongFlow::AiSongFlow(StudioDocument* doc, ComposerSessionService* composer, QObject* parent) : QObject(parent), doc_(doc), composer_(composer) {
     watcher_ = new QFutureWatcher<ai::StructuredResponse>(this);
     connect(watcher_, &QFutureWatcher<ai::StructuredResponse>::finished, this, &AiSongFlow::onReply);
     waitNotice_ = std::make_unique<WaitNotice>([this] { return status_; }, [this](const QString& s) { setStatus(s); }, [this](int seconds) {
-        return tr("Waiting %1 s before asking %2, which asked for this pause after too many requests. Nothing has been sent yet; Cancel "
-                  "step now costs nothing.")
-            .arg(seconds)
-            .arg(ask_ ? qs(ask_->who.provider) : tr("the provider"));
+        return waitingText(seconds, ask_ ? qs(ask_->who.provider) : tr("the provider"));
     });
+    pause_ = new QTimer(this);
+    pause_->setInterval(100);
+    connect(pause_, &QTimer::timeout, this, &AiSongFlow::lookAtThePause);
+    const auto otherSong = [this] { dropHeld(tr("Not asked: another song was opened while the plan request waited. Nothing was sent.")); };
+    if (doc_) {
+        connect(doc_, &StudioDocument::workspaceAttached, this, otherSong);
+        connect(doc_, &StudioDocument::songLoaded, this, otherSong);
+        connect(doc_, &StudioDocument::projectOpened, this, otherSong);
+    }
     if (composer_) connect(composer_, &ComposerSessionService::updated, this, &AiSongFlow::composerUpdated);
     status_ = tr("Step 1 of 5: describe the song in the Brief tab, then choose Ask AI for a plan.");
 }
@@ -69,7 +88,7 @@ AiSongFlow::~AiSongFlow() {
 }
 
 // Keep the request reserved through queued completion and any recorded repair.
-bool AiSongFlow::isBusy() const { return ask_.has_value() || (composer_ && composer_->isRunning() && generating_); }
+bool AiSongFlow::isBusy() const { return ask_.has_value() || held_.has_value() || (composer_ && composer_->isRunning() && generating_); }
 
 void AiSongFlow::waitForIdle() {
     for (int i = 0; i < 1000; ++i) {
@@ -79,7 +98,7 @@ void AiSongFlow::waitForIdle() {
             composer_->waitForRun();
             QCoreApplication::processEvents();
         }
-        if (!ask_ && !(composer_ && composer_->isRunning())) return;
+        if (!ask_ && !held_ && !(composer_ && composer_->isRunning())) return;
     }
 }
 
@@ -245,19 +264,54 @@ bool AiSongFlow::askForPlan() {
     orch::PlanPromptOptions options = planner_->promptOptions();
     options.grammarFormat = !grammar.enabled ? std::string() : caps.grammarFormat.empty() ? std::string(ai::kGrammarFormatEbnf) : caps.grammarFormat;
     planner_->setPromptOptions(options);
-    auto ask = planner_->begin(*base_, briefHash_, orch::labelOf(*c.provider, c.model.toStdString()), c.maxTokens);
-    if (!ask.ok()) {
-        setStatus(tr("Nothing was sent: the request could not be recorded (%1).").arg(qs(ask.error().message)));
-        return false;
-    }
-    ask_ = std::move(ask).take();
-    inFlight_ = c.provider;
+    const orch::PlanProviderLabel who = orch::labelOf(*c.provider, c.model.toStdString());
+    return afterThePause(c.provider, qs(who.provider), [this, c, who, namesNote] {
+        auto ask = planner_->begin(*base_, briefHash_, who, c.maxTokens);
+        if (!ask.ok()) {
+            setStatus(tr("Nothing was sent: the request could not be recorded (%1).").arg(qs(ask.error().message)));
+            return false;
+        }
+        ask_ = std::move(ask).take();
+        inFlight_ = c.provider;
+        setStep(composer::AiFlowStep::Plan);
+        setStatus(tr("Step 2 of 5: asking %1 for the plan (the request is recorded; it is not resent automatically)...")
+                      .arg(qs(ask_->who.provider) + (ask_->who.mock ? tr(" (mock provider, not a real model)") : QString())) +
+                  namesNote);
+        sendAsync();
+        return true;
+    });
+}
+
+bool AiSongFlow::afterThePause(const std::shared_ptr<ai::ModelProvider>& provider, const QString& who, std::function<bool()> go) {
+    if (provider->pauseBeforeNextMs() <= 0) return go();
+    fallbackReason_.clear();
+    fallbackShown_ = false;
+    held_ = Held{provider, who, std::move(go), song(), branch()};
     setStep(composer::AiFlowStep::Plan);
-    setStatus(tr("Step 2 of 5: asking %1 for the plan (the request is recorded; it is not resent automatically)...")
-                  .arg(qs(ask_->who.provider) + (ask_->who.mock ? tr(" (mock provider, not a real model)") : QString())) +
-              namesNote);
-    sendAsync();
+    pause_->start();
+    lookAtThePause();
     return true;
+}
+
+void AiSongFlow::lookAtThePause() {
+    if (!held_) return;
+    if (song() != held_->song || branch() != held_->branch)
+        return dropHeld(tr("Not asked: another song or branch was opened while the plan request waited. Nothing was sent."));
+    if (const std::int64_t ms = held_->provider->pauseBeforeNextMs(); ms > 0) {
+        if (const QString s = waitingText(static_cast<int>((ms + 999) / 1000), held_->who); s != status_) setStatus(s);
+        return;
+    }
+    pause_->stop();
+    const Held now = std::move(*held_);
+    held_.reset();
+    now.go();
+}
+
+void AiSongFlow::dropHeld(const QString& why) {
+    if (!held_) return;
+    pause_->stop();
+    held_.reset();
+    if (!why.isEmpty()) setStatus(why);
 }
 
 void AiSongFlow::sendAsync() {
@@ -349,9 +403,7 @@ void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out, const QString& det
                              "Continue offline uses the built-in planner.")
                               .arg(qs(out.provenance.provider), detail));
             else if (out.failureCode == "budget.cancelled" && cancelledWait_)  // MG-4822: refused before it left
-                setStatus(tr("Cancelled while waiting: the plan request to %1 was not sent and costs nothing. You can ask again; "
-                             "Continue offline uses the built-in planner.")
-                              .arg(qs(out.provenance.provider)));
+                setStatus(cancelledWaitText(qs(out.provenance.provider)));
             break;
         default: break;
     }
@@ -452,23 +504,28 @@ bool AiSongFlow::retryPlanStep() {
     options.grammarFormat = !grammar.enabled ? std::string() : caps.grammarFormat.empty() ? std::string(ai::kGrammarFormatEbnf) : caps.grammarFormat;
     planner_->setPromptOptions(options);
     const orch::PlanDraft base = repairBase();  // never the Brief tab: the brief saved for the failed request
-    auto ask = planner_->retryRateLimited(failed.attempt, base, orch::labelOf(*c.provider, c.model.toStdString()), c.maxTokens);
-    if (!ask.ok()) {
-        setStatus(tr("Nothing was sent: %1").arg(qs(ask.error().message)));
-        return false;
-    }
+    const orch::PlanProviderLabel who = orch::labelOf(*c.provider, c.model.toStdString());
     base_ = base;
-    briefHash_ = ask.value().briefHash;
-    refused_ = false;
-    fallbackReason_.clear();
-    fallbackShown_ = false;
-    ask_ = std::move(ask).take();
-    inFlight_ = c.provider;
-    setStep(composer::AiFlowStep::Plan);
-    setStatus(tr("Step 2 of 5: asking %1 again for the plan with the same request (recorded as a retry; it is not resent automatically)...")
-                  .arg(qs(ask_->who.provider) + (ask_->who.mock ? tr(" (mock provider, not a real model)") : QString())));
-    sendAsync();
-    return true;
+    briefHash_ = failed.provenance.briefHash;  // for Continue offline after a cancel in the pause
+    return afterThePause(c.provider, qs(who.provider), [this, c, who, base, failedAttempt = failed.attempt] {
+        auto ask = planner_->retryRateLimited(failedAttempt, base, who, c.maxTokens);
+        if (!ask.ok()) {
+            setStatus(tr("Nothing was sent: %1").arg(qs(ask.error().message)));
+            return false;
+        }
+        base_ = base;
+        briefHash_ = ask.value().briefHash;
+        refused_ = false;
+        fallbackReason_.clear();
+        fallbackShown_ = false;
+        ask_ = std::move(ask).take();
+        inFlight_ = c.provider;
+        setStep(composer::AiFlowStep::Plan);
+        setStatus(tr("Step 2 of 5: asking %1 again for the plan with the same request (recorded as a retry; it is not resent automatically)...")
+                      .arg(qs(ask_->who.provider) + (ask_->who.mock ? tr(" (mock provider, not a real model)") : QString())));
+        sendAsync();
+        return true;
+    });
 }
 
 bool AiSongFlow::continueOffline() {
@@ -742,6 +799,13 @@ QString AiSongFlow::generationEndText(const GenerationEnd& end) {
 }
 
 void AiSongFlow::cancel() {
+    if (held_) {  // MG-4822: nothing of it was stored, so there is no outcome to record
+        const QString who = held_->who;
+        dropHeld(QString());
+        announceFallback(tr("you cancelled the plan request before it was sent"));
+        setStatus(cancelledWaitText(who));
+        return;
+    }
     if (watcher_->isRunning() && inFlight_) {
         cancelledWait_ = inFlight_->waitBeforeSendMs() > 0;  // MG-4822
         waitNotice_->stop();

@@ -517,6 +517,15 @@ std::int64_t BudgetedProvider::waitBeforeSendMs() const {
     return until < 0 ? 0 : std::max<std::int64_t>(1, until - clock_.nowMs());
 }
 
+std::int64_t BudgetedProvider::pauseBeforeNextMs() const {  // the limits, the policy and the start time are set before the first send
+    const std::int64_t until = holdUntilMs_, now = clock_.nowMs();
+    const std::int64_t hold = until - now;
+    if (until < 0 || hold <= 0) return 0;
+    const bool refused = hold > (policy_ ? policy_->maxRetryWaitMs : limits_.maxRetryWaitMs) ||
+                         (limits_.maxDurationMs > 0 && now - startMs_ + hold > limits_.maxDurationMs);  // as pace() decides
+    return refused ? 0 : hold;
+}
+
 std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredRequest& req, const std::string& model, int retryIndex, bool* approved,
                                                            bool* approvedUnpriced) {
     const auto& t = ledger_.totals();
@@ -609,7 +618,7 @@ std::optional<ProviderFailure> BudgetedProvider::pace(std::int64_t* waited) {
                                    0, static_cast<int>(std::min<std::int64_t>(hold, 2147483647)));
             // A cancelled wait keeps the hold: the next send waits out what is left of it.
             // The last look: a cancel that came as the wait ended sends nothing either.
-            waitingUntilMs_ = holdUntilMs_;
+            waitingUntilMs_ = holdUntilMs_.load();
             const bool over = clock_.sleepMs(hold, cancelled_) && !cancelled_;
             waitingUntilMs_ = -1;
             if (!over)

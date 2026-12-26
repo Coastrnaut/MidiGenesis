@@ -363,6 +363,7 @@ struct ArmRun {
     bool secondOk = false;
     std::string secondCode;
     bool thirdOk = false;
+    std::int64_t pauseMs = 0;  // MG-4822: told after the 429, before the next send
 };
 
 // No automatic resend (maxRetries 0); `hold` sets the MG-1363 option. Two sends: the 429 and the arm's next send.
@@ -391,6 +392,7 @@ ArmRun runArm(bool hold, int retryAfterMs, bool cancelDuringHold = false, ArmPla
     const auto first = arm.send(armRequest());
     expect(!first.ok && (plant == ArmPlant::RolloverTrigger || first.failure.kind == ai::FailureKind::RateLimited), "arm: the 429 comes back to the caller");
     out.requests = wire.requests;
+    out.pauseMs = arm.pauseBeforeNextMs();
     if (cancelDuringHold) clock.cancelOnSleep = true;
     const auto second = arm.send(armRequest());
     out.secondOk = second.ok;
@@ -481,6 +483,8 @@ void rateLimitArmWaitCase() {
         const auto passed = runArm(true, 90'000, false, ArmPlant::None, 0, 90'000);
         expect(!passed.secondOk && passed.thirdOk && passed.requests == 2, "long wait: sent after the time has passed");
         const auto rest = runArm(true, 90'000, false, ArmPlant::None, 0, 40'000);
+        expect(r.pauseMs == 0 && runArm(false, 1500).pauseMs == 0 && runArm(true, 1500).pauseMs == 1500,
+               "the pause before the next request is told before it is sent; 0 when it would be refused or is not kept");
         expect(rest.thirdOk && rest.clockAfter == 90'000, "long wait: what is left (50 s) is waited out, not forgotten");
         const auto exact = runArm(true, 60'000);
         expect(exact.secondOk && exact.clockAfter == 60'000, "a wait of exactly 60 s is waited out");

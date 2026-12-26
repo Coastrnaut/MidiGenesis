@@ -123,6 +123,7 @@ public:
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
     std::int64_t waitBeforeSendMs() const override { return inner_.waitBeforeSendMs(); }  // MG-4822
+    std::int64_t pauseBeforeNextMs() const override { return inner_.pauseBeforeNextMs(); }
     bool revoked() const { return revoked_; }
     int requestsSent() const { return sent_; }
     const ConsentRequest& request() const { return request_; }

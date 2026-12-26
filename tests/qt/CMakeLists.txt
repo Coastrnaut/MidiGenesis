@@ -716,7 +716,8 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-4822: after a rate limit the studio's next request waits as long as the provider asked (offscreen window, its own AI
     # connection, a stand-in server on this computer, no real model).
     foreach(_wait "ac03_retry_waits;retryWaits" "ac04_cancel_ends_the_wait;cancelEndsTheWait" "ac05_long_wait_keeps_the_retry;longWaitKeepsTheRetry"
-                  "ac06_no_named_wait;noNamedWait")
+                  "ac06_no_named_wait;noNamedWait" "ac09_program_ends_in_the_wait;programEndsInTheWait"
+                  "ac10_pause_after_the_record;pauseAfterTheRecord" "ac11_other_song_ends_the_wait;otherSongEndsTheWait")
         list(GET _wait 0 _wait_name)
         list(GET _wait 1 _wait_slot)
         add_test(NAME backlog.mg_4822.${_wait_name} COMMAND mg_studio_tests test_mg4822_rate_limit_wait ${_wait_slot})

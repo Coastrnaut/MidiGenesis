@@ -214,6 +214,7 @@ public:
     // MG-832: a cancel stops one request; the send it stopped resets every layer (resetCancel) when it ends.
     void resetCancel() override;
     std::int64_t waitBeforeSendMs() const override;  // MG-4822: asked of the budget layer, the only one that holds a request
+    std::int64_t pauseBeforeNextMs() const override;
     // Same semantics as OpenAiCompatibleProvider::complete: the configured model and output limit; on failure the
     // configured model is reported.
     mg::ai::ProviderResponse complete(const std::string& system, const std::string& user) override;

@@ -230,6 +230,10 @@ public:
     // too many requests, in milliseconds. Above 0: nothing of this attempt has left. 0: it isn't held, or not known here.
     // Thread-safe, unlike send().
     virtual std::int64_t waitBeforeSendMs() const { return 0; }
+    // MG-4822: how long a send() called now would first be held back for such a pause, in milliseconds. 0: not at all, not known here,
+    // or the pause is too long and send() would refuse at once. A caller that waits this out before it stores the request leaves no
+    // record of a request that never left. Sends nothing; thread-safe.
+    virtual std::int64_t pauseBeforeNextMs() const { return 0; }
 };
 
 // MG-4338: refuses a request whose song has a private mark now, or that doesn't say what it holds. Nothing leaves and no layer

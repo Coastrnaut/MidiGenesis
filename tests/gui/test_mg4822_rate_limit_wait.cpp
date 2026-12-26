@@ -4,7 +4,9 @@
 #include "mg_test_main.h"
 #include <QDockWidget>
 #include <QElapsedTimer>
+#include <QFile>
 #include <QLabel>
+#include <QProcess>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSettings>
@@ -14,6 +16,7 @@
 #include <memory>
 
 #include "../support/mock_http_server.h"
+#include "ai_connection.h"
 #include "ai_song_flow.h"
 #include "brief_panel.h"
 #include "document.h"
@@ -64,7 +67,7 @@ struct Limited {
     AiSongFlow* flow = nullptr;
     AiSongFlowPanel* panel = nullptr;
 
-    explicit Limited(const QByteArray& header) {
+    explicit Limited(const QByteArray& header, const QString& song = {}) {
         clock.start();
         QObject::connect(&server.server, &QTcpServer::newConnection, &server, [this] { arrivals << clock.elapsed(); });
         server.script = {tooMany(header)};
@@ -89,7 +92,7 @@ struct Limited {
         o.autosaveMs = 0;
         o.audioDevice = false;
         o.shell = QStringLiteral("studio2");
-        o.workspaceDir = dir.filePath("wait.mgworkspace");
+        o.workspaceDir = song.isEmpty() ? dir.filePath("wait.mgworkspace") : song;
         w = std::make_unique<MainWindow>(o);
         w->show();
         if (!QTest::qWaitForWindowExposed(w.get())) qFatal("the window did not open");
@@ -114,7 +117,39 @@ struct Limited {
     }
     bool askedAndLimited() { return panel && flow->askForPlan() && idle() && server.requests.size() == 1 && flow->retryAvailable(); }
     QString said() const { return panel->statusLabel()->text(); }
+    // The plan requests that the song holds.
+    int recorded() const {
+        orch::SongSessionPlanner planner(*w->document()->workspaceService());
+        const auto h = planner.history();
+        return h.ok() ? static_cast<int>(h.value().size()) : -1;
+    }
 };
+
+// The studio's own connection, except that it does not tell of a pause before the request is recorded. So it is when another
+// request on the same connection is answered 429 while this one waits for its turn.
+class LatePause : public ai::ModelProvider {
+public:
+    explicit LatePause(std::shared_ptr<ai::ModelProvider> real) : real_(std::move(real)) {}
+    std::string name() const override { return real_->name(); }
+    bool isMock() const override { return real_->isMock(); }
+    ai::ProviderCapabilities capabilities() const override { return real_->capabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override { return real_->send(req); }
+    void cancel() override { real_->cancel(); }
+    void resetCancel() override { real_->resetCancel(); }
+    std::int64_t waitBeforeSendMs() const override { return real_->waitBeforeSendMs(); }
+
+private:
+    std::shared_ptr<ai::ModelProvider> real_;
+};
+void pauseComesLate(Limited& t) {
+    auto* conn = findStudioAiConnection(t.w.get());
+    QVERIFY(conn);
+    t.flow->setProviderSource([conn] {
+        auto c = conn->songConnection();
+        if (c.provider) c.provider = std::make_shared<LatePause>(c.provider);
+        return c;
+    });
+}
 }  // namespace
 
 class TestMg4822RateLimitWait : public QObject {
@@ -125,6 +160,10 @@ private slots:
     void cancelEndsTheWait();
     void longWaitKeepsTheRetry();
     void noNamedWait();
+    void programEndsInTheWait();
+    void childWaits();
+    void pauseAfterTheRecord();
+    void otherSongEndsTheWait();
 };
 
 // The person retries at once; exactly one more request arrives, not before the two seconds the provider named. Until it leaves, the
@@ -142,7 +181,7 @@ void TestMg4822RateLimitWait::retryWaits() {
     QCOMPARE(t.arrivals.size(), 2);
     static const QRegularExpression waits("^1\\|Waiting [12] s before asking .+ after too many requests\\. Nothing has been sent yet; Cancel step now costs nothing\\.$");
     const qsizetype first = told.indexOf(waits);
-    QVERIFY2(first > 0, qPrintable(told.join('\n')));
+    QVERIFY2(first == 0, qPrintable(told.join('\n')));
     QVERIFY2(told.filter(QStringLiteral("Waiting ")).size() == told.filter(waits).size(), qPrintable(told.join('\n')));
     const qsizetype last = told.lastIndexOf(waits);
     QVERIFY2(last + 1 < told.size() && told[last + 1].contains("|Step 2 of 5: asking "), qPrintable(told.join('\n')));
@@ -158,14 +197,21 @@ void TestMg4822RateLimitWait::cancelEndsTheWait() {
     QVERIFY(t.flow->isBusy());
     QTRY_VERIFY2_WITH_TIMEOUT(t.said().startsWith("Waiting "), qPrintable(t.said()), 10000);  // the wait has begun
     QVERIFY(t.flow->isBusy());
+    QCOMPARE(t.recorded(), 1);  // the retry is not in the song before it leaves
     const qint64 before = t.clock.elapsed();
     auto* cancel = t.panel->findChild<QPushButton*>("aiSongCancel");
     QVERIFY(cancel);
     cancel->click();
-    QCOMPARE(t.said(), QStringLiteral("Cancelling the wait; the plan request had not been sent when you cancelled."));
-    QVERIFY(t.idle());
+    QVERIFY(!t.flow->isBusy());
     QVERIFY2(t.said().startsWith("Cancelled while waiting: the plan request to ") && t.said().contains(" was not sent and costs nothing."), qPrintable(t.said()));
     QVERIFY2(t.clock.elapsed() - before < 15000, "the cancelled wait was sat out");
+    QCOMPARE(t.server.requests.size(), 1);
+    QCOMPARE(t.recorded(), 1);
+    QVERIFY(t.flow->fallbackAnnounced());
+    QVERIFY(t.panel->retryButton()->isVisible());
+    t.panel->retryButton()->click();  // the rest of the wait is still kept
+    QVERIFY2(t.said().startsWith("Waiting "), qPrintable(t.said()));
+    t.flow->cancel();
     QCOMPARE(t.server.requests.size(), 1);
 }
 
@@ -194,6 +240,77 @@ void TestMg4822RateLimitWait::noNamedWait() {
     QVERIFY(t.idle());
     QCOMPARE(t.server.requests.size(), 2);
     QVERIFY2(t.flow->step() == composer::AiFlowStep::Review, qPrintable(t.said()));
+}
+
+// The program is ended by force during the wait. Nothing had left, so the reopened song holds no request with an unknown outcome,
+// and Retry this step is still offered.
+void TestMg4822RateLimitWait::programEndsInTheWait() {
+    QTemporaryDir d;
+    const QString song = d.filePath("killed.mgworkspace"), ready = d.filePath("ready");
+    QProcess child;
+    auto env = QProcessEnvironment::systemEnvironment();
+    env.insert(QStringLiteral("MG_4822_SONG"), song);
+    env.insert(QStringLiteral("MG_4822_READY"), ready);
+    child.setProcessEnvironment(env);
+    child.setProcessChannelMode(QProcess::ForwardedChannels);
+    child.start(QCoreApplication::applicationFilePath(), {QStringLiteral("test_mg4822_rate_limit_wait"), QStringLiteral("childWaits")});
+    QVERIFY2(child.waitForStarted(30000), qPrintable(child.errorString()));
+    QTRY_VERIFY_WITH_TIMEOUT(QFile::exists(ready) || child.state() == QProcess::NotRunning, 120000);
+    QVERIFY2(QFile::exists(ready), "the child studio ended before it waited");
+    child.kill();
+    QVERIFY(child.waitForFinished(30000));
+
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(song).ok());
+    AiSongFlow flow(&doc, nullptr);
+    QVERIFY(flow.begin());
+    QVERIFY2(flow.statusText().startsWith("The last plan request failed (") && !flow.statusText().contains("unknown"), qPrintable(flow.statusText()));
+    QVERIFY(flow.retryAvailable());
+    orch::SongSessionPlanner planner(*doc.workspaceService());
+    const auto h = planner.history();
+    QVERIFY(h.ok());
+    QCOMPARE(h.value().size(), std::size_t{1});
+}
+
+void TestMg4822RateLimitWait::childWaits() {
+    const QString song = qEnvironmentVariable("MG_4822_SONG");
+    if (song.isEmpty()) QSKIP("started only by programEndsInTheWait");
+    Limited t("retry-after: 50\r\n", song);
+    QVERIFY2(t.askedAndLimited(), qPrintable(t.said()));
+    t.panel->retryButton()->click();
+    QTRY_VERIFY2_WITH_TIMEOUT(t.said().startsWith("Waiting "), qPrintable(t.said()), 10000);
+    QFile f(qEnvironmentVariable("MG_4822_READY"));
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.close();
+    QTest::qWait(40000);  // ended by force long before
+}
+
+// The pause is known only after the retry was recorded: the page shows it all the same, and a cancel in it says that nothing was sent.
+void TestMg4822RateLimitWait::pauseAfterTheRecord() {
+    Limited t("retry-after: 30\r\n");
+    QVERIFY2(t.askedAndLimited(), qPrintable(t.said()));
+    pauseComesLate(t);
+    t.panel->retryButton()->click();
+    QCOMPARE(t.recorded(), 2);
+    QTRY_VERIFY2_WITH_TIMEOUT(t.said().startsWith("Waiting "), qPrintable(t.said()), 10000);
+    t.flow->cancel();
+    QCOMPARE(t.said(), QStringLiteral("Cancelling the wait; the plan request had not been sent when you cancelled."));
+    QVERIFY(t.idle());
+    QVERIFY2(t.said().startsWith("Cancelled while waiting: the plan request to ") && t.said().contains(" was not sent and costs nothing."), qPrintable(t.said()));
+    QCOMPARE(t.server.requests.size(), 1);
+}
+
+// Another song is opened during the wait: the question is dropped; it is asked in neither song.
+void TestMg4822RateLimitWait::otherSongEndsTheWait() {
+    Limited t("retry-after: 2\r\n");
+    QVERIFY2(t.askedAndLimited(), qPrintable(t.said()));
+    t.panel->retryButton()->click();
+    QVERIFY(t.flow->isBusy());
+    QVERIFY(t.w->document()->attachWorkspace(t.dir.filePath("other.mgworkspace")).ok());
+    QVERIFY(!t.flow->isBusy());
+    QTest::qWait(2500);  // past the pause
+    QCOMPARE(t.server.requests.size(), 1);
+    QCOMPARE(t.recorded(), 0);
 }
 
 MG_QTEST_MAIN(test_mg4822_rate_limit_wait, TestMg4822RateLimitWait)

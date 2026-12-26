@@ -543,6 +543,7 @@ public:
         std::lock_guard lock(m_);
         return sending_ ? chain_->waitBeforeSendMs() : 0;
     }
+    std::int64_t pauseBeforeNextMs() const override { return chain_->pauseBeforeNextMs(); }
 
 private:
     mg::ai::StructuredResponse neverSent() const {

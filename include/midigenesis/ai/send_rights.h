@@ -127,6 +127,7 @@ public:
     void cancel() override { inner_->cancel(); }
     void resetCancel() override { inner_->resetCancel(); }
     std::int64_t waitBeforeSendMs() const override { return inner_->waitBeforeSendMs(); }  // MG-4822
+    std::int64_t pauseBeforeNextMs() const override { return inner_->pauseBeforeNextMs(); }
     const Material& material() const { return material_; }
 
 private:

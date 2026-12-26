@@ -323,6 +323,7 @@ public:
     void cancel() override;
     void resetCancel() override;
     std::int64_t waitBeforeSendMs() const override;  // MG-4822
+    std::int64_t pauseBeforeNextMs() const override;
     const BudgetLedger& ledger() const { return ledger_; }
     // MG-4280: count what an earlier provider of the same session used. Call before the first send.
     void continueFrom(BudgetLedger used) { ledger_ = std::move(used); }
@@ -366,7 +367,7 @@ private:
     std::atomic<bool> cancelled_{false};
     std::deque<std::int64_t> sendTimes_;
     BudgetLedger ledger_;
-    std::int64_t holdUntilMs_ = -1;  // MG-1363: the next send waits until this clock time (-1 = no hold)
+    std::atomic<std::int64_t> holdUntilMs_{-1};  // MG-1363: the next send waits until this clock time (-1 = no hold)
     std::atomic<std::int64_t> waitingUntilMs_{-1};  // MG-4822: set only while a send waits out that hold
 
     StructuredResponse sendOnce(const StructuredRequest& req);

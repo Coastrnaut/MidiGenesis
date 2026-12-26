@@ -37,6 +37,7 @@ class QPushButton;
 class QCheckBox;
 class QSpinBox;
 class QListWidget;
+class QTimer;
 
 namespace mg::gui {
 
@@ -162,6 +163,11 @@ private:
     void setStatus(const QString& s);
     void announceFallback(const QString& reason);
     void sendAsync();
+    // MG-4822: calls `go` at once, or after the pause that the provider asked for. Until then nothing of the request is stored or
+    // sent, so Cancel, another song or the end of the program leave the flow as it was.
+    bool afterThePause(const std::shared_ptr<ai::ModelProvider>& provider, const QString& who, std::function<bool()> go);
+    void lookAtThePause();
+    void dropHeld(const QString& why);
     void onReply();
     void showOutcome(const orch::LlmPlanOutcome& out, const QString& detail = {});  // detail: added to a failed request's reason
     void composerUpdated();
@@ -199,7 +205,16 @@ private:
     bool generating_ = false;
     bool refused_ = false;  // MG-624: the newest attempt is refused
     QFutureWatcher<ai::StructuredResponse>* watcher_;
-    std::unique_ptr<WaitNotice> waitNotice_;  // MG-4822
+    std::unique_ptr<WaitNotice> waitNotice_;  // MG-4822: a request that is already recorded and held back in send()
+    struct Held {  // MG-4822: a question that waits, not yet recorded
+        std::shared_ptr<ai::ModelProvider> provider;
+        QString who;
+        std::function<bool()> go;
+        ws::WorkspaceService* song = nullptr;
+        std::string branch;
+    };
+    std::optional<Held> held_;
+    QTimer* pause_ = nullptr;
     bool cancelledWait_ = false;              // MG-4822: Cancel was pressed while the request was held back after a rate limit
 };
 

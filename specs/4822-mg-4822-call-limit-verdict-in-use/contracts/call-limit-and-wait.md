@@ -20,8 +20,12 @@ Studio, after an answer "too many requests" with a named wait:
   - window of an AI action: "Waiting N s before asking the model: its provider asked for this pause after too many requests. This request has not been sent yet;
     Cancel now adds no cost."
 
+  A plan request is recorded only after the wait; opening another song or branch in it says "Not asked: another song was opened while the plan request waited. Nothing
+  was sent." or "Not asked: another song or branch was opened while the plan request waited. Nothing was sent."
+
   When the request leaves, the text from before is back. The seconds appear within a tenth of a second after the wait has begun.
-  Cancel in the wait: "Cancelling the wait; the plan request had not been sent when you cancelled.", then "Cancelled while waiting: the plan request to PROVIDER was not
+  Cancel in the wait, for a request that was recorded before the pause was known first "Cancelling the wait; the plan request had not been sent when you cancelled.",
+  then "Cancelled while waiting: the plan request to PROVIDER was not
   sent and costs nothing. You can ask again; Continue offline uses the built-in planner."; in the session "Cancelling the wait; the request that was held back had not
   been sent when you cancelled.", then today's "Cancelled: no further role runs."; in the action's window today's "Cancelled: nothing was sent, and no candidate was
   stored."
