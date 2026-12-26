@@ -431,7 +431,11 @@ Result<Json> attention(const fs::path& runDir, std::int64_t now, std::int64_t st
             add("usage", 0, "no fresh usage reading (each CLI send needs one)", "factory usage " + dir + " --five-hour P --weekly P");
     }
     const int pilot = static_cast<int>((*pin)["pilot"].asInt(0));
-    if (pilot > 0 && !fs::exists(runDir / "release.json")) {
+    for (const LostRecord& l : lostRecords(runDir))  // MG-4833
+        add("record", l.cell, l.sentence, "put back a copy of the file, or read the plan and factory consent " + dir + " --plan-sha256 SHA");
+    const auto released = pilot > 0 ? releasedBy(runDir) : Result<std::string>(std::string());
+    if (!released.ok()) add("release", 0, released.error().message, "read the pilot, then factory release " + dir + " --author NAME");
+    if (pilot > 0 && released.ok() && released.value().empty()) {
         bool pilotDone = true;
         for (std::size_t i = 0; i < cells.value().size() && static_cast<int>(i) < pilot; ++i)
             if (cells.value()[i].attempt == 0) pilotDone = false;

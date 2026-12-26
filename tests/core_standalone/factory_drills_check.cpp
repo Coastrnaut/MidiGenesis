@@ -413,6 +413,7 @@ MG_TEST_MAIN(factory_drills_check) {
         first.failWriteAt = 1;
         auto wr = w.go(arm, pool(2), first);
         check(wr.ok() && wr.value().state == "stopped" && w.planted.sends == 0, "the first record write fails: nothing sent");
+        check(w.go(arm, pool(2)).ok() && w.planted.sends == 2, "MG-4833: nothing was sent, so the next run needs no decision and sends both songs");
     }
 
     // --- quiet windows: QUIET and gate.lock hold every start; the wait is logged in EST; STOP ends it
@@ -561,6 +562,141 @@ MG_TEST_MAIN(factory_drills_check) {
         m.planted.answer = costly(0);
         auto rm = m.go(arm, pool(4), one);
         check(rm.ok() && rm.value().code == "factory.cap_usd" && m.planted.sends == 2, "a route with no receipt counts at the worst case");
+    }
+
+    // --- MG-4833 (ruling 294): a file that guards money or an approval is never guessed: the next send is refused, the file is named
+    {
+        const auto refused = [](const Result<RunResult>& r, const Drill& d, int sends, const std::string& code, const std::string& file) {
+            return !r.ok() && r.error().code == code && has(r.error().message, file) && has(r.error().message, "nothing was sent") && d.planted.sends == sends;
+        };
+        const auto recordOf = [](const Drill& d, int cell) { return d.run / "cells" / ("00" + std::to_string(cell)) / "attempt-1" / "record.json"; };
+        RunOptions one;
+        one.jobs = 1;
+        RunOptions capped = one;
+        capped.dryRun = true;
+        capped.caps = usdCaps("3", "1").value();
+        capped.replanCaps = true;
+        const auto costly = [](int) {
+            SendOutcome o = ok("SONG \"x\"\n");
+            o.costUsdEq = 0.25;
+            return o;
+        };
+
+        // row 1: a cap that is no amount above 0, or gone although the approval names it
+        const std::vector<Json> badCaps = {Json("3"), Json("word"), Json(-3), Json(0), Json(), Json(200000)};
+        for (std::size_t i = 0; i <= badCaps.size(); ++i) {
+            const std::string tag = i < badCaps.size() ? badCaps[i].dump() : std::string("no caps at all");
+            Drill d(root / ("guard-cap-" + std::to_string(i)));
+            (void)writeConsent(d.run, d.go(arm, pool(3), capped).value().planSha256, d.clock, kTestProgramSha256);
+            Json pin = readJson(d.run / "run.json");
+            if (i < badCaps.size()) pin["caps"]["usd_eq"] = badCaps[i];
+            else pin.mutObject().erase("caps");
+            writeFile(d.run / "run.json", pin.dump(1) + "\n");
+            const std::string before = readFile(d.run / "run.json");
+            check(refused(d.go(arm, pool(3), one), d, 0, "factory.cap_unreadable", "run.json"), "a cap that does not read stops the run: " + tag);
+            check(readFile(d.run / "run.json") == before, "the plan is not written over: " + tag);
+            if (i < badCaps.size())
+                check(writeConsent(d.run, planSha256(pin), d.clock, kTestProgramSha256).error().code == "factory.cap_unreadable",
+                      "an unreadable cap cannot be approved: " + tag);
+            // the way out: the person sets the cap again and approves the new plan
+            const auto again = d.go(arm, pool(3), capped);
+            check(again.ok() && writeConsent(d.run, again.value().planSha256, d.clock, kTestProgramSha256).ok() && d.go(arm, pool(3), one).ok() &&
+                      d.planted.sends == 3, "with the cap set again the run goes on: " + tag);
+        }
+
+        // rows 2 and 3: a record that is missing, empty or damaged, or a session limit without a readable reset time
+        struct Bad {
+            const char* name;
+            std::function<void(const fs::path&)> spoil;
+        };
+        const auto limitWith = [](const Json& resets) {
+            return [resets](const fs::path& p) {
+                Json r = readJson(p);
+                r["limit"] = Json(JsonObject{{"kind", Json("session")}, {"resets_at", resets}});
+                writeFile(p, r.dump());
+            };
+        };
+        const std::vector<Bad> bad = {
+            {"missing", [](const fs::path& p) { fs::remove(p); }},
+            {"empty", [](const fs::path& p) { writeFile(p, ""); }},
+            {"cut", [](const fs::path& p) { writeFile(p, readFile(p).substr(0, 60)); }},
+            {"newer", [](const fs::path& p) { Json r = readJson(p); r["schema"] = Json("mg.factory.attempt/9"); writeFile(p, r.dump()); }},
+            {"reset as text", limitWith(Json("1800003600"))},
+            {"reset negative", limitWith(Json(-5))},
+        };
+        for (std::size_t i = 0; i < bad.size(); ++i) {
+            const std::string tag = bad[i].name;
+            Drill d(root / ("guard-record-" + std::to_string(i)));
+            const std::string sha = d.go(arm, pool(4), capped).value().planSha256;
+            (void)writeConsent(d.run, sha, d.clock, kTestProgramSha256);
+            d.planted.answer = costly;
+            RunOptions first = one;
+            first.onlyCell = 1;
+            check(d.go(arm, pool(4), first).ok() && d.planted.sends == 1, "one song is sent first: " + tag);
+            bad[i].spoil(recordOf(d, 1));
+            const std::string before = readFile(recordOf(d, 1));
+            check(refused(d.go(arm, pool(4), one), d, 1, "factory.record_unreadable", "record.json"), "a lost record stops the next start: " + tag);
+            check(readFile(recordOf(d, 1)) == before, "the record is not written over: " + tag);
+            bool listed = false;
+            for (const auto& item : attention(d.run, d.clock).value()["items"].asArray()) listed = listed || item["kind"].asString() == "record";
+            check(listed, "the needs-a-person list names it: " + tag);
+            if (i < 3) check(spendSoFar(d.run, 1).usdEq == 1.0, "its cost counts at the worst case, never 0: " + tag);
+            // the person approves again: recorded, and only then the run goes on (cap 3, worst 1)
+            check(writeConsent(d.run, sha, d.clock, kTestProgramSha256).ok() && readJson(d.run / "consent.json")[kLostRecordsKey].size() == 1 &&
+                      has(readFile(d.run / "events.log"), "record_lost_accepted"), "the decision is recorded: " + tag);
+            check(d.go(arm, pool(4), one).ok() && d.planted.sends == 4 && readFile(recordOf(d, 1)) == before,
+                  "after the decision the open songs go on and the lost one is not sent again: " + tag);
+            // a second record lost later is not covered by that decision
+            fs::remove(recordOf(d, 2));
+            check(refused(d.go(arm, pool(4), one), d, 4, "factory.record_unreadable", "record.json"), "another lost record asks again: " + tag);
+        }
+
+        // row 4: without its record nobody knows whether the safety check stopped the song: factory rerun sends nothing, also approved
+        for (const bool gone : {true, false}) {
+            const std::string tag = gone ? "missing" : "damaged";
+            Drill d(root / ("guard-safety-" + tag));
+            d.consent(arm, 1);
+            check(d.go(arm, pool(1), one).ok() && d.planted.sends == 1, "the song is sent once: " + tag);
+            if (gone) fs::remove(recordOf(d, 1));
+            else writeFile(recordOf(d, 1), "{\"schema\"");
+            RunOptions again = one;
+            again.rerunCell = 1;
+            check(refused(d.go(arm, pool(1), again), d, 1, "factory.safety_stop_unknown", "record.json"), "no rerun without its record: " + tag);
+            d.consent(arm, 1);
+            check(refused(d.go(arm, pool(1), again), d, 1, "factory.safety_stop_unknown", "record.json"), "also not after a new approval: " + tag);
+        }
+        {  // an older name of a stop is decided by the stream: a stream that is gone decides nothing
+            Drill d(root / "guard-safety-stream");
+            d.consent(arm, 1);
+            (void)d.go(arm, pool(1), one);
+            Json old = readJson(recordOf(d, 1));
+            old["code"] = Json("cli.error_result");
+            old["state"] = Json("failed");
+            writeFile(recordOf(d, 1), old.dump());
+            RunOptions again = one;
+            again.rerunCell = 1;
+            check(refused(d.go(arm, pool(1), again), d, 1, "factory.safety_stop_unknown", "stream.jsonl"), "no rerun without the stream");
+        }
+
+        // row 5: a release counts only when it reads and names who released it
+        for (const char* text : {"", "{\"author\":", "{}", "{\"author\":7,\"released_at\":1800000000}", "{\"author\":\"Ann\"}"}) {
+            Drill d(root / "guard-release");
+            RunOptions pilot = one;
+            pilot.pilot = 1;
+            pilot.dryRun = true;
+            (void)writeConsent(d.run, d.go(arm, pool(3), pilot).value().planSha256, d.clock, kTestProgramSha256);
+            pilot.dryRun = false;
+            check(d.go(arm, pool(3), pilot).ok() && d.planted.sends == 1, "only the pilot is sent");
+            writeFile(d.run / "release.json", text);
+            check(refused(d.go(arm, pool(3), pilot), d, 1, "factory.release_unreadable", "release.json"), std::string("the batch stays held: ") + text);
+            check(readFile(d.run / "release.json") == text, "the release is not written over by a run");
+            check(releaseRun(d.run, "Ann", d.clock).ok() && releasedBy(d.run).value() == "Ann" &&
+                      readFile(d.run / "release.json.unreadable-1") == text && has(readFile(d.run / "release.json.decisions.jsonl"), "release_again"),
+                  "the person releases again: the old file is kept, the decision recorded");
+            check(d.go(arm, pool(3), pilot).ok() && d.planted.sends == 3, "then the rest is sent");
+            check(releaseRun(d.run, "Bob", d.clock).error().code == "factory.release" && releasedBy(d.run).value() == "Ann", "a good release stays");
+            fs::remove_all(d.run, ec);
+        }
     }
 
     fs::remove_all(root, ec);
