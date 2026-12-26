@@ -120,8 +120,6 @@ RoleContext remainder(const RoleContext& ctx, const Provenance& used) {
         }
     }
     if (c.budget.maxCalls == 0) c.provider = nullptr;
-    // MG-4765: a resumed run stops at this role, so its second review is not asked about and sends nothing.
-    if (ctx.budget.runCallLimit && used.failure && leavesRoleOpen(*used.failure)) c.provider = nullptr;
     return c;
 }
 
@@ -544,15 +542,15 @@ RoleContext Coordinator::contextFor(const std::string& role, bool allowProvider)
     const int most = ctx.budget.maxOutputTokens;
     ctx.budget.maxOutputTokens = tokens > 0 ? static_cast<int>(std::min<std::int64_t>(most, tokens)) : most;
     if (earlier && config_.storedRequest && tokens < most)  // the stored answer fits only the request as it was
-        if (const auto was = config_.storedRequest(role, most); was && was->maxTokens > tokens) {
+        if (const auto was = config_.storedRequest(role, most, 1); was && was->maxTokens > tokens) {
             ctx.budget.maxOutputTokens = was->maxTokens;
             if (config_.resumed) ctx.budget.runCallLimit = 0;
         }
     ctx.budget.maxLoopOutputTokens = std::max<std::int64_t>(0, tokens);  // MG-2975: what a second review of the same role may still use
     const ToolLoopRunner& recorder = config_.recorder || !config_.tools ? config_.recorder : config_.tools->runner;
     if (recorder)  // MG-4749: a run that can be resumed never pays twice for a single request
-        ctx.budget.sendSingle = [run = recorder, mayGoOn = config_.mayGoOn, role](ai::ModelProvider& p, const ai::StructuredRequest& req, std::optional<int> allowed) {
-            return sendRecorded(run, role, p, req, mayGoOn, allowed);
+        ctx.budget.sendSingle = [run = recorder, mayGoOn = config_.mayGoOn, role](ai::ModelProvider& p, const ai::StructuredRequest& req, const ProviderBudget& allowed) {
+            return sendRecorded(run, role, p, req, mayGoOn, allowed.runCallLimit, allowed.newCallLimit);
         };
     return ctx;
 }
@@ -593,7 +591,7 @@ void Coordinator::attachTools(const std::string& role, SessionStage stage, const
     int calls = std::min({std::max(b.providerCallsPerRole, policy->turns()), b.providerCallsPerSession - usage_.providerCalls,
                           std::max(kMinRoleToolTurns, fairCallShare())});
     if (calls < kMinRoleToolTurns && (config_.resumed || config_.looksOnly) && policy->runner) {  // MG-4765: asked with tools before, or not at all
-        const auto was = config_.storedRequest ? config_.storedRequest(role, ctx.budget.maxOutputTokens) : std::nullopt;
+        const auto was = config_.storedRequest ? config_.storedRequest(role, ctx.budget.maxOutputTokens, 1) : std::nullopt;
         if (was ? was->withTools : calls <= 0) calls = kMinRoleToolTurns;  // the run's limit still holds
     }
     if (calls < kMinRoleToolTurns) {
@@ -753,6 +751,43 @@ std::string Coordinator::submit(const std::string& role, ChangeRequest request, 
     return queue(role, stage.value_or(SessionStage::Proposal), std::move(request), std::move(summary), author.value_or(ProposalAuthor::person()));
 }
 
+// The second review of the same role gets what the first one left. MG-4765: in a resumed run an answer that the song holds for it is used,
+// however little is left; the request is asked for as it was, and the recording runner sends nothing new beyond the limits.
+RoleContext Coordinator::secondReview(const std::string& role, const RoleContext& ctx, const Provenance& first) const {
+    RoleContext c = remainder(ctx, first);
+    if (!ctx.provider || !(config_.resumed || config_.looksOnly)) return c;
+    if (config_.resumed && first.failure && leavesRoleOpen(*first.failure)) {  // the run stops at this role
+        c.provider = nullptr;
+        return c;
+    }
+    const int most = ctx.budget.maxOutputTokens;
+    const auto was = config_.storedRequest ? config_.storedRequest(role, most, 2) : std::nullopt;
+    if (!was) return c;
+    c.provider = ctx.provider;
+    c.budget.newCallLimit = c.budget.maxCalls;
+    c.budget.maxCalls = std::max(c.budget.maxCalls, was->withTools ? kMinRoleToolTurns : 1);
+    if (!was->withTools)  // it went without tools because the first review, which had them, left one call
+        if (const auto before = config_.storedRequest(role, most, 1); before && before->withTools) c.tools.reset();
+    const std::int64_t left = ctx.budget.maxLoopOutputTokens - first.usage.outputTokens;  // of the run's output tokens
+    if (left < most) {
+        c.budget.maxLoopOutputTokens = std::max<std::int64_t>(0, left);
+        c.budget.maxOutputTokens = was->maxTokens > 0 ? was->maxTokens : most;
+        if (config_.resumed && c.budget.maxOutputTokens > left) c.budget.runCallLimit = 0;  // only the stored answer
+    }
+    return c;
+}
+
+// MG-4765: a second review that a resumed run can't ask the model for is not made offline without a word. run() decides: the run stops when
+// its own limit is used up; otherwise the offline part is named with this reason.
+void Coordinator::sayWhyOffline(const RoleContext& ctx, const RoleContext& second, const Provenance& first, Provenance& p) const {
+    if (!config_.resumed || !ctx.provider || second.provider || (first.failure && leavesRoleOpen(*first.failure))) return;
+    const bool tokens = ctx.budget.maxLoopOutputTokens > 0 && ctx.budget.maxLoopOutputTokens <= first.usage.outputTokens;
+    p.failure = tokens ? ai::makeFailure(ai::FailureKind::LimitExceeded, kRunLimitCode, "the run's limit of output tokens is used up; nothing was sent")
+                       : ai::makeFailure(ai::FailureKind::LimitExceeded, "tool.loop_limit", "the role's calls for this run are used up");
+    p.fallbackReason = p.failure->message;
+    p.fallbackCode = kFallbackBudget;
+}
+
 Coordinator::StepOutput Coordinator::runRole(const std::string& role, const SnapshotPtr& snap, const RoleContext& ctx) const {
     StepOutput out;
     const Snapshot& s = *snap;
@@ -769,13 +804,17 @@ Coordinator::StepOutput Coordinator::runRole(const std::string& role, const Snap
     } else if (role == kHarmonicAnalystRole) {
         const auto t = reviewHarmony(s, {}, ctx);
         for (const auto& f : t.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {}, f.explanation));
-        const auto h = reviewHarmonyPlan(s, {}, remainder(ctx, t.provenance));
+        const RoleContext then = secondReview(role, ctx, t.provenance);
+        auto h = reviewHarmonyPlan(s, {}, then);
+        sayWhyOffline(ctx, then, t.provenance, h.provenance);
         for (const auto& f : h.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {f.track}, f.explanation));
         out.provenance = {t.provenance, h.provenance};
     } else if (role == kRhythmicAnalystRole) {
         const auto r = reviewRhythm(s, {}, ctx);
         for (const auto& f : r.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {f.track}, f.explanation));
-        const auto p = analysePercussion(s, {}, remainder(ctx, r.provenance));
+        const RoleContext then = secondReview(role, ctx, r.provenance);
+        auto p = analysePercussion(s, {}, then);
+        sayWhyOffline(ctx, then, r.provenance, p.provenance);
         if (!p.error.empty()) out.notes.push_back("percussion check: " + p.error);
         for (const auto& f : p.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {f.track}, f.explanation));
         out.provenance = {r.provenance, p.provenance};
@@ -783,7 +822,9 @@ Coordinator::StepOutput Coordinator::runRole(const std::string& role, const Snap
         const auto o = analyseOrchestration(s, {}, ctx);
         if (!o.error.empty()) out.notes.push_back("orchestration check: " + o.error);
         for (const auto& f : o.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, f.tracks, f.explanation));
-        const auto b = analyseBass(s, {}, remainder(ctx, o.provenance));
+        const RoleContext then = secondReview(role, ctx, o.provenance);
+        auto b = analyseBass(s, {}, then);
+        sayWhyOffline(ctx, then, o.provenance, b.provenance);
         if (!b.error.empty()) out.notes.push_back("bass check: " + b.error);
         for (const auto& f : b.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {f.track, f.other}, f.explanation));
         out.provenance = {o.provenance, b.provenance};

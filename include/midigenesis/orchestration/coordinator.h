@@ -105,7 +105,7 @@ struct SessionConfig {
     std::function<bool()> mustStop;
     // MG-4765 (ruling 412): how a role was asked in an earlier part of the run. Used when less of the run's limit is left than then, so that its
     // stored answer still fits; the limit stops new requests only.
-    std::function<std::optional<StoredRequest>(const std::string& role, int maxTokens)> storedRequest;
+    std::function<std::optional<StoredRequest>(const std::string& role, int maxTokens, int review)> storedRequest;
     bool looksOnly = false;  // rolesAskedAgain: nothing is sent, so the run's limit stops nothing
 };
 // Empty when valid, else the reason (error code orch.coord.bad_config).
@@ -303,6 +303,8 @@ private:
     void collect(const std::string& role, SessionStage stage, StepOutput&& out);
     std::string queue(const std::string& role, SessionStage stage, ChangeRequest req, std::string summary, ProposalAuthor author);
     StepOutput runRole(const std::string& role, const SnapshotPtr& snap, const RoleContext& ctx) const;
+    RoleContext secondReview(const std::string& role, const RoleContext& ctx, const Provenance& first) const;
+    void sayWhyOffline(const RoleContext& ctx, const RoleContext& second, const Provenance& first, Provenance& p) const;
     // MG-4044: takes over the locks of the open song and names in the log what is locked when that changed. Proposals that wait
     // for the review move to the new version, where the lock rule judges them. Returns the version to work on.
     SnapshotPtr followLocks(SessionStage stage);

@@ -69,6 +69,8 @@ struct ToolLoopOptions {
     int maxIterations = 8;           // provider calls per loop (1..32)
     // MG-4765: how many requests the whole run may send (0: none any more). A recording runner counts in the records what was sent. Empty: no limit.
     std::optional<int> runCallLimit;
+    // MG-4765: how many new requests this loop may still send, because its role sent others before it. Stored answers are used all the same. Empty: no limit.
+    std::optional<int> newCallLimit;
     int maxToolCallsPerTurn = 8;     // more calls in one assistant turn are refused
     int maxInvalidInputs = 2;        // schema-invalid inputs answered with is_error before the loop gives up
     std::size_t maxResultChars = 16000;

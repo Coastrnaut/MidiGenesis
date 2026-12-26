@@ -58,6 +58,7 @@ struct LoopInfo {
     // MG-4765: a turn whose request ended without an answer (no answer in time, a server fault, stopped by the person) and may have been
     // charged. The status stays as it is; a resumed run asks the person, and resolveUnknownTurn takes the answer.
     std::optional<int> failedTurn;
+    bool retryAgreed = false;  // MG-4765: the person chose "Retry" for a lost request, and it was not sent again yet
     bool withTools = false;           // the request offered tools
     int maxTokens = 0;                // its output limit; 0 = not recorded (an earlier version)
     std::string requestDigest;
@@ -131,5 +132,14 @@ Result<std::vector<LoopInfo>> recordedLoops(WorkspaceStore& store, std::string_v
 // retry without acknowledgement), ws.toolloop.id, ws.toolloop.integrity, ws.service.read_only, ws.store.*.
 Status resolveUnknownTurn(WorkspaceStore& store, const TaskId& task, std::string_view loopId, Resolution choice, const Actor& actor,
                           bool acknowledgePossibleDuplicateCharge, bool billable = true, IdGenerator& ids = processIdGenerator());
+// MG-4765: several decisions, stored together or not at all.
+struct LoopDecision {
+    TaskId task;
+    std::string loop;
+    Resolution choice = Resolution::Abandon;
+    bool acknowledgePossibleDuplicateCharge = false;
+};
+Status resolveUnknownTurns(WorkspaceStore& store, const std::vector<LoopDecision>& decisions, const Actor& actor, bool billable = true,
+                           IdGenerator& ids = processIdGenerator());
 
 }  // namespace mg::ws

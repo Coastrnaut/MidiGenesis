@@ -4,7 +4,7 @@ Prerequisites: a Release build of `mg_studio_tests` (Ninja agent preset), offscr
 
 ```text
 ctest --preset agent-ninja-release -R "^backlog\.mg_4765\." -j 8 --timeout 900
-ctest --preset agent-ninja-release -R "^core\.role_loop_resume" -j 8 --timeout 900
+ctest --preset agent-ninja-release -R "^core\.role_tool_loop_resume" -j 8 --timeout 900
 ctest --preset agent-ninja-release -R "composer|resume|mg_4783|mg4749|role_model|ai_song_flow" -j 8 --timeout 900
 ```
 

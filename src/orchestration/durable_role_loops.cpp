@@ -176,12 +176,14 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
             attempt = ++counters->byRole[std::string(role)];
         }
         const DurableRoleLoopConfig& c = *shared;
+        const auto roleSpent = [](const std::string& calls) { return loopFailure(kNoCallsLeftCode, "the role's " + calls + " of this run are used up; nothing was sent"); };
         const auto noneLeft = [] { return loopFailure(kRunLimitCode, "the run's limit leaves no request; nothing was sent"); };
         auto inMemory = [&] {
             if (ai::mayCharge(provider))  // MG-4749
                 return loopFailure(kNoPlaceCode, "the song has no place to keep this answer, so nothing was sent");
             std::unique_lock<std::mutex> lock(counters->mutex);
             if (opts.runCallLimit && *opts.runCallLimit <= counters->notRecorded) return noneLeft();
+            if (opts.newCallLimit && *opts.newCallLimit <= 0) return roleSpent("calls");
             lock.unlock();
             auto r = ai::runToolLoop(provider, req, tools, opts);
             lock.lock();
@@ -237,6 +239,11 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
         const int own = isNew ? 0 : fit->countedSends;
         // The run's limit, also when the role has calls left. Counted from the records: they hold the requests of the roles that come later, too.
         int free = 0;
+        const bool retried = std::any_of(had.begin(), had.end(), [&](const ws::LoopInfo& l) {
+            return (l.retryAgreed || (c.retryChosen && c.retryChosen(l.loop))) &&
+                   std::none_of(had.begin(), had.end(), [&](const ws::LoopInfo& o) { return o.lastSend > l.lastSend; });  // not used yet
+        });
+        const int roleFree = std::max(opts.newCallLimit.value_or(32), retried ? 1 : 0);  // the person's "Retry" allows the one request
         if (opts.runCallLimit && !complete) {
             const auto sent = runSends(store, c.runId);
             if (!sent.ok()) return loopFailure(sent.error().code, sent.error().message);
@@ -247,20 +254,24 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
         const int most = opts.runCallLimit && !had.empty() ? std::clamp(std::max(asksNow, had.front().maxIterations), 1, 32) : asksNow;
         if (opts.runCallLimit) {  // every stored answer is used, however few requests the run has left; only new ones are limited
             if (!isNew) o.loop.maxIterations = most;
-            o.maxSends = std::clamp(own + free, 0, most);
+            o.maxSends = std::clamp(own + std::min(free, roleFree), 0, most);
         }
-        o.beforeNewSend = [&noneLeft, runSpent]() { return runSpent ? std::optional(noneLeft().failure) : std::nullopt; };
+        o.beforeNewSend = [&noneLeft, &roleSpent, runSpent, roleFree]() -> std::optional<ai::ProviderFailure> {
+            if (runSpent) return noneLeft().failure;
+            if (roleFree == 0) return roleSpent("calls").failure;
+            return std::nullopt;
+        };
         if (had.size() > (isNew ? 0u : 1u)) {
             const int limit = had.front().maxIterations;  // the one that the role's first request was started with
-            before.callsLeft = std::max(0, limit - used - own);
+            before.callsLeft = std::min(std::max(0, limit - used - own), roleFree);
             o.maxSends = std::clamp(limit - used, 0, *o.maxSends);
             if (isNew) o.loop.maxIterations = std::max(1, *o.maxSends);
-            o.beforeNewSend = [&c, &noneLeft, runSpent, before, limit, newerSend]() -> std::optional<ai::ProviderFailure> {
+            o.beforeNewSend = [&c, &noneLeft, &roleSpent, runSpent, before, limit, newerSend]() -> std::optional<ai::ProviderFailure> {
                 if (runSpent) return noneLeft().failure;
                 const bool ask = newerSend && (before.answered || before.withoutAnswer);
                 const bool yes = (!ask && before.callsLeft > 0) || !c.mayAskAgain || c.mayAskAgain(before);
                 if (before.callsLeft == 0)
-                    return loopFailure(kNoCallsLeftCode, "the role's " + std::to_string(limit) + " call(s) of this run are used up; nothing was sent").failure;
+                    return roleSpent(std::to_string(limit) + " call(s)").failure;
                 if (!yes) return loopFailure(kAskAgainCode, "the role was asked before with another request; nothing was sent").failure;
                 return std::nullopt;
             };
@@ -268,6 +279,7 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
                 if (const auto no = o.beforeNewSend()) {
                     ai::ToolLoopResult r;
                     r.failure = *no;
+                    r.earlierCalls = used;
                     return r;
                 }
                 o.beforeNewSend = {};
@@ -285,7 +297,8 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
 }
 
 ai::StructuredResponse sendRecorded(const ToolLoopRunner& runner, std::string_view role, ai::ModelProvider& provider,
-                                    const ai::StructuredRequest& req, std::function<bool()> mayGoOn, std::optional<int> runCallLimit) {
+                                    const ai::StructuredRequest& req, std::function<bool()> mayGoOn, std::optional<int> runCallLimit,
+                                    std::optional<int> newCallLimit) {
     // Keeps the whole answer of a request that is sent. No tool is offered, so a model without tool use will do.
     class KeepsAnswer final : public ai::ModelProvider {
     public:
@@ -313,6 +326,7 @@ ai::StructuredResponse sendRecorded(const ToolLoopRunner& runner, std::string_vi
     opts.maxIterations = 2;  // one request, and one more only when the person decides to repeat a lost one
     opts.mayTakeTurn = std::move(mayGoOn);
     opts.runCallLimit = runCallLimit;
+    opts.newCallLimit = newCallLimit;
     const ai::ToolLoopResult r = runner(role, once, req, {}, opts);
     if (once.answer) {
         once.answer->earlierCalls = r.earlierCalls;
@@ -382,6 +396,7 @@ Result<std::vector<RoleAskedAgain>> rolesAskedAgain(mgl::Project song, SessionCo
                             std::string_view role, ai::ModelProvider& provider, const ai::StructuredRequest& req,
                             const std::vector<ai::ClientTool>& tools, const ai::ToolLoopOptions& opts) {
         auto r = inner(role, provider, req, tools, opts);
+        if (r.failure.code == kAskAgainCode) ++r.earlierCalls;  // it would be sent, so the role's second review has one call less
         left->erase(sameRequest(roleLoopId(run, role, ++(*turns)[std::string(role)]), run));
         return r;
     };
@@ -428,15 +443,15 @@ Result<std::vector<ws::LoopInfo>> openRunLoops(ws::WorkspaceStore& store, std::s
     return R(std::move(out));
 }
 
-std::function<std::optional<StoredRequest>(const std::string&, int)> storedRequests(const DurableRoleLoopConfig& cfg) {
-    return [openStore = cfg.openStore, taskFor = cfg.taskFor, run = cfg.runId](const std::string& role, int maxTokens) -> std::optional<StoredRequest> {
+std::function<std::optional<StoredRequest>(const std::string&, int, int)> storedRequests(const DurableRoleLoopConfig& cfg) {
+    return [openStore = cfg.openStore, taskFor = cfg.taskFor, run = cfg.runId](const std::string& role, int maxTokens, int review) -> std::optional<StoredRequest> {
         if (!openStore || !taskFor || !validRoleLoopRunId(run)) return std::nullopt;
         auto store = openStore();
         if (!store.ok() || !store.value()) return std::nullopt;
         const auto task = taskFor(*store.value(), role);
         if (!task) return std::nullopt;
         std::optional<StoredRequest> found;
-        const auto had = generationsOf(*store.value(), *task, run, role, 1);
+        const auto had = generationsOf(*store.value(), *task, run, role, review);
         if (!had.ok()) return std::nullopt;
         for (const auto& l : had.value()) {
             if (l.countedSends == 0) continue;

@@ -64,8 +64,9 @@ struct ProviderBudget {
     std::int64_t maxLoopOutputTokens = 0;
     // MG-4765: the limit of the whole run in a resumed run (ToolLoopOptions::runCallLimit).
     std::optional<int> runCallLimit;
+    std::optional<int> newCallLimit;  // MG-4765: what the role's call limit leaves for its second review (ToolLoopOptions::newCallLimit)
     // MG-4749: sends a single request and records its answer, or returns the recorded one (sendRecorded). Null: send it directly.
-    std::function<ai::StructuredResponse(ai::ModelProvider&, const ai::StructuredRequest&, std::optional<int> runCallLimit)> sendSingle;
+    std::function<ai::StructuredResponse(ai::ModelProvider&, const ai::StructuredRequest&, const ProviderBudget&)> sendSingle;
 };
 
 class RoleToolSession;  // MG-611, orchestration/role_tool_session.h

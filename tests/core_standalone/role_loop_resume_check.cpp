@@ -733,6 +733,86 @@ MG_TEST_MAIN(role_loop_resume_check) {
         check(asked == 1, "the person was asked once, not about a review that can't be reached");
     }
 
+    // ---- MG-4765: a role with two reviews and two calls. The first review lost its answer, the second one was answered; "Retry" uses the role's
+    // last call. The stored answer is used, nothing is sent for it, and nothing is made offline without a word. ----
+    for (const std::string id : {"df", "dg", "dh"}) {
+        const bool answered = id != "dg";  // dg: the program ended before the second review
+        const bool changed = id == "dh";   // dh: both were answered, and another model is chosen now
+        Fixture f;
+        check(f.setup(), "fixture (second review)");
+        const auto records = [&](bool resume) {
+            auto c = f.records(id);
+            c.resumed = resume;
+            c.taskFor = [task = f.task](ws::WorkspaceStore&, std::string_view) { return std::optional(task); };
+            c.mayAskAgain = [](const RoleAskedAgain&) { return true; };
+            return c;
+        };
+        const auto config = [&](ai::ModelProvider& p, bool resume) {
+            SessionConfig cfg;
+            cfg.roles = {kHarmonicAnalystRole};
+            cfg.provider = &p;
+            cfg.model = resume && changed ? "another-model" : "";
+            cfg.tools = f.policy(records(resume), 2);
+            cfg.recorder = cfg.tools->runner;
+            cfg.storedRequest = storedRequests(records(resume));
+            cfg.budget.providerCallsPerSession = 8;
+            cfg.budget.providerCallsPerRole = 2;
+            cfg.resumed = resume;
+            return cfg;
+        };
+        const auto run = [&](const SessionConfig& cfg) {
+            struct Out {
+                CreateResult st = CompositionState::create(project());
+                std::unique_ptr<Coordinator> run;
+            };
+            auto out = std::make_unique<Out>();
+            out->run = std::make_unique<Coordinator>(*out->st.state, cfg);
+            out->run->run();
+            return out;
+        };
+        const auto lost = failed(ai::FailureKind::Timeout, "test.no_answer", 0);
+        const auto wasSent = [&](bool tools, int review) { return ws::loopStatus(f.store, f.task, roleLoopId(id, kHarmonicAnalystRole, review, 1, tools)).value(); };
+        ai::ScriptedModelProvider first("qwen-mock", ai::localCompatibleCapabilities(false), {changed ? endTurn("{}") : lost, answered ? endTurn("{}") : failed(ai::FailureKind::NotFound, "test.gone", 404)});
+        run(config(first, false));
+        check(first.calls() == 2 && wasSent(true, 1).countedSends == 1 && wasSent(false, 2).turnsAnswered == (answered ? 1 : 0), "the first part: a review with tools and one without");
+        ai::ScriptedModelProvider rest("qwen-mock", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>(4, endTurn("{}")));
+        if (changed) {
+            const auto again = rolesAskedAgain(project(), config(rest, true), records(true));
+            check(again.ok() && again.value().size() == 1 && again.value()[0].callsLeft == 0, "changed settings: Resume knows that the role's calls don't do for both reviews");
+            const auto out = run(config(rest, true));
+            check(rest.calls() <= 1 && out->run->stoppedAt() == kHarmonicAnalystRole && out->run->noAnswer() && out->run->noAnswer()->code == kNoCallsLeftCode,
+                  "the role never sends more than its limit, and the run stops by name");
+            continue;
+        }
+        check(ws::resolveUnknownTurn(f.store, f.task, roleLoopId(id, kHarmonicAnalystRole, 1), ws::Resolution::Retry, ws::Actor::user(), true).ok(), "the person chooses Retry");
+        const auto out = run(config(rest, true));
+        const auto& roles = out->run->roleOutcomes();
+        check(rest.calls() == 1 && out->run->stoppedAt().empty(), "one request: the repeated one");
+        check(roles.size() >= 2 && !roles[0].fallback, "the first review is the model's");
+        if (answered) {
+            check(roles.size() >= 2 && !roles[1].fallback && roles[1].source != "offline", "the stored answer of the second review is used, not an offline one");
+        } else {
+            check(roles.size() >= 2 && roles[1].fallback && !roles[1].limitText.empty(), "a second review that can't be asked for is named as made offline");
+        }
+        for (const auto& o : roles)
+            if (o.source == "offline") check(!o.limitText.empty(), "nothing is made offline without a word");
+    }
+
+    // ---- MG-4765: the decisions about two lost answers are stored together or not at all ----
+    {
+        Fixture f;
+        check(f.setup(), "fixture (two decisions)");
+        ai::ScriptedModelProvider first("qwen-mock", ai::localCompatibleCapabilities(false), {failed(ai::FailureKind::Timeout, "test.no_answer", 0)});
+        runSession(first, f.policy("di"));
+        const std::string loop = roleLoopId("di", kRole, 1);
+        const auto before = eventCount(f);
+        const auto store = [&](const std::string& other) {
+            return ws::resolveUnknownTurns(f.store, {{f.task, loop, ws::Resolution::Abandon, false}, {f.task, other, ws::Resolution::Retry, true}}, ws::Actor::user());
+        };
+        check(!store("di-nobody-1").ok() && eventCount(f) == before && openRunLoops(f.store, "di", true).value().size() == 1,
+              "the second can't be stored: the first is still open");
+    }
+
     // ---- MG-4765: a role whose own name holds "-g" (genre_specialist) is recognised in a later generation too ----
     {
         Fixture f;
@@ -796,7 +876,7 @@ MG_TEST_MAIN(role_loop_resume_check) {
         check(ask(endTurn("{}"), true, true, 2).first == 0 && ask(endTurn("{}"), false, true, 2).first == 0, "both stored answers can be used again");
         auto other = f.records("dd");
         other.taskFor = [task = f.task](ws::WorkspaceStore&, std::string_view) { return std::optional(task); };
-        const auto known = storedRequests(other)("music_theorist", 1000);
+        const auto known = storedRequests(other)("music_theorist", 1000, 1);
         check(known && known->withTools, "the look before the run finds the answer with tools");
     }
 

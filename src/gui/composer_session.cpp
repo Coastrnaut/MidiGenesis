@@ -852,12 +852,13 @@ QString ComposerSessionService::askAgainRefusal(const orch::SessionConfig& cfg, 
 
 // MG-4765: what the person decided about the turns whose answer was lost.
 Status ComposerSessionService::storeDecisions() {
-    for (const auto& [d, choice] : std::exchange(decided_, {}))
-        if (Status st = ws::resolveUnknownTurn(doc_->workspaceService()->store(), d.task, d.loop.toStdString(),
-                                               choice == LoopChoice::Retry ? ws::Resolution::Retry : ws::Resolution::Abandon, ws::Actor::user(),
-                                               choice == LoopChoice::Retry, true);
-            !st.ok())
-            return st;
+    std::vector<ws::LoopDecision> all;  // stored together or not at all
+    for (const auto& [d, choice] : std::exchange(decided_, {})) {
+        const bool retry = choice == LoopChoice::Retry;
+        all.push_back({d.task, d.loop.toStdString(), retry ? ws::Resolution::Retry : ws::Resolution::Abandon, retry});
+    }
+    if (!all.empty())
+        if (Status st = ws::resolveUnknownTurns(doc_->workspaceService()->store(), all, ws::Actor::user(), true); !st.ok()) return st;
     if (!resuming_ || !resume_) return okStatus();
     // MG-4749: the person resumes, so the stored pause (or interruption) is lifted first; without that nothing may be sent.
     auto* svc = doc_->workspaceService();
@@ -986,6 +987,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     cfg.armNote = params_.useTools ? "arm: tool use, up to " + std::to_string(params_.toolTurns) + " turns per role"
                                    : std::string("arm: tools off (no tool definitions, one turn per role)");  // MG-1593
     if (auto bad = orch::validateSessionConfig(cfg)) {
+        releaseRunProvider();
         setStatus(tr("Cannot start: %1").arg(q(*bad)));
         emit updated();
         return false;

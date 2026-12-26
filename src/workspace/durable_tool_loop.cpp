@@ -267,6 +267,7 @@ LoopInfo infoOf(const TaskId& task, std::string loop, const LoopLog& log) {
         if (!t.answered()) i.unansweredSends += std::max(0, t.counted() - t.retriesGranted);
         if (t.unknownPending() && !i.unknownTurn) i.unknownTurn = n;
         if (t.failedPending() && !i.failedTurn) i.failedTurn = n;
+        i.retryAgreed = i.retryAgreed || (!t.answered() && !t.abandoned && t.retriesGranted > 0 && !t.pending());
     }
     for (const auto& [k, tl] : log.tools)
         if (tl.resultHash) ++i.toolResults;
@@ -755,33 +756,42 @@ Result<std::vector<LoopInfo>> recordedLoops(WorkspaceStore& store, std::string_v
 
 Status resolveUnknownTurn(WorkspaceStore& store, const TaskId& task, std::string_view loopId, Resolution choice, const Actor& actor,
                           bool acknowledgePossibleDuplicateCharge, bool billable, IdGenerator& ids) {
-    if (!validLoopId(loopId)) return Status::fail("ws.toolloop.id", "a loop id is 1..48 of [a-z0-9_-]");
+    return resolveUnknownTurns(store, std::vector<LoopDecision>{LoopDecision{task, std::string(loopId), choice, acknowledgePossibleDuplicateCharge}}, actor, billable, ids);
+}
+
+Status resolveUnknownTurns(WorkspaceStore& store, const std::vector<LoopDecision>& decisions, const Actor& actor, bool billable, IdGenerator& ids) {
+    for (const auto& d : decisions)
+        if (!validLoopId(d.loop)) return Status::fail("ws.toolloop.id", "a loop id is 1..48 of [a-z0-9_-]");
     if (actor.kind != ActorKind::User)
         return Status::fail("ws.toolloop.not_permitted", "only the person decides about a turn whose answer was lost");
     if (store.readOnly()) return Status::fail("ws.service.read_only", "workspace is open read-only");
-    if (choice == Resolution::Send) return Status::fail("ws.toolloop.choice", "a sent turn can be retried or abandoned, not sent as new");
-    if (choice == Resolution::Retry && billable && !acknowledgePossibleDuplicateCharge)
-        return Status::fail("ws.toolloop.confirmation",
-                            "the lost turn may already have been charged; retrying may charge again - confirm to retry");
-    auto evt = ids.next<IdKind::Event>();
-    if (!evt.ok()) return evt.error();
+    for (const auto& d : decisions) {
+        if (d.choice == Resolution::Send) return Status::fail("ws.toolloop.choice", "a sent turn can be retried or abandoned, not sent as new");
+        if (d.choice == Resolution::Retry && billable && !d.acknowledgePossibleDuplicateCharge)
+            return Status::fail("ws.toolloop.confirmation",
+                                "the lost turn may already have been charged; retrying may charge again - confirm to retry");
+    }
+    if (decisions.empty()) return okStatus();
     auto tx = store.write();
     if (!tx.ok()) return tx.error();
     auto& w = *tx.value();
-    auto log = readLog(w, task, loopId);
-    if (!log.ok()) return log.error();
-    const LoopInfo info = infoOf(task, std::string(loopId), log.value());
-    const auto turn = info.status == LoopStatus::DecisionNeeded ? info.unknownTurn : info.failedTurn;
-    if (!turn)
-        return Status::fail("ws.toolloop.state", "loop '" + std::string(loopId) + "' has no turn waiting for a decision");
-    Json p = Json::object();
-    p["loop"] = std::string(loopId);
-    p["turn"] = *turn;
-    p["choice"] = choice == Resolution::Retry ? "retry" : "abandon";
-    p["actor"] = actor.label();
-    p["acknowledged"] = acknowledgePossibleDuplicateCharge;
-    p["billable"] = billable;
-    if (auto s = w.appendEvent(EventRecord{evt.value(), kResolved, task.str(), p.dump(), utcNow()}); !s.ok()) return s;
+    for (const auto& d : decisions) {
+        auto evt = ids.next<IdKind::Event>();
+        if (!evt.ok()) return evt.error();
+        auto log = readLog(w, d.task, d.loop);
+        if (!log.ok()) return log.error();
+        const LoopInfo info = infoOf(d.task, d.loop, log.value());
+        const auto turn = info.status == LoopStatus::DecisionNeeded ? info.unknownTurn : info.failedTurn;
+        if (!turn) return Status::fail("ws.toolloop.state", "loop '" + d.loop + "' has no turn waiting for a decision");
+        Json p = Json::object();
+        p["loop"] = d.loop;
+        p["turn"] = *turn;
+        p["choice"] = d.choice == Resolution::Retry ? "retry" : "abandon";
+        p["actor"] = actor.label();
+        p["acknowledged"] = d.acknowledgePossibleDuplicateCharge;
+        p["billable"] = billable;
+        if (auto s = w.appendEvent(EventRecord{evt.value(), kResolved, d.task.str(), p.dump(), utcNow()}); !s.ok()) return s;
+    }
     return w.commit();
 }
 

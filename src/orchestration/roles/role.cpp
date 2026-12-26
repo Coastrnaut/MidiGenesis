@@ -494,6 +494,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             ai::ToolLoopOptions opts;
             opts.maxIterations = turns;
             opts.runCallLimit = budget.runCallLimit;  // MG-4765
+            opts.newCallLimit = budget.newCallLimit;
             opts.maxToolCallsPerTurn = tools->policy().callsPerTurn();  // MG-1953
             // MG-4554: the loop knows the tokens it may still use and needs one turn allowance for a tool round; below that
             // the request goes without tools (MG-1954). A reply without usage keeps the tools: the guard counts it whole.
@@ -554,7 +555,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
     prov.provider = provider.name();
     prov.model = req.model;
     const std::int64_t t0 = clockMs(budget);
-    const ai::StructuredResponse resp = budget.sendSingle ? budget.sendSingle(provider, req, budget.runCallLimit) : provider.send(req);
+    const ai::StructuredResponse resp = budget.sendSingle ? budget.sendSingle(provider, req, budget) : provider.send(req);
     const std::int64_t elapsed = clockMs(budget) - t0;
     if (resp.ok || resp.failure.code != ai::kPrivacyTextTooLong) ++prov.calls;  // MG-4314: a refused text is no call
     prov.calls += resp.earlierCalls;  // MG-4765
