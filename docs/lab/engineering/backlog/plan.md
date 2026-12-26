@@ -15527,3 +15527,127 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5021 — An unreadable new-song draft is kept aside, not overwritten by an empty one
 
 **Dependency:** none. **Spec slug:** mg-5021-unreadable-draft-kept-aside. **Scope:** An unreadable new-song draft in the New song window is replaced by an empty one at the first Next, Back, Cancel or closing. **Acceptance:** AC-1: a planted unreadable draft is kept aside and named, and is never overwritten by an empty one.
+
+#### MG-5022 — Changes of an earlier run stay in the list when the resumed run is cancelled or stops
+
+**Dependency:** none. **Spec slug:** mg-5022-resumed-run-keeps-changes. **Scope:** Changes of an earlier run vanish from the list when the resumed run is cancelled or stops. **Acceptance:** AC-1: When a resumed run ends before every role was reached, or the program stops during it, the change list still holds each stored change of the earlier run that the resumed run has not replaced, and each can be approved or rejected. Nothing is sent.
+
+#### MG-5023 — Key-like text in the plan text is not stored in the song's drafts
+
+**Dependency:** none. **Spec slug:** mg-5023-plan-text-key-not-stored. **Scope:** Key-like text in the plan text is stored in the song's drafts (MG-4498 covers the brief only; read at 514860d7bb). Same check and same words as MG-4498. **Acceptance:** AC-1: planted key-like text in the plan text is not stored in any draft, with MG-4498's check and words.
+
+#### MG-5024 — The history replay reads sound-rules mark 3 as 3
+
+**Dependency:** none. **Spec slug:** mg-5024-replay-sound-rules-mark3. **Scope:** The history replay reads sound-rules mark 3 as 2 (from research group XPP). **Acceptance:** AC-1: a planted history with mark 3 replays with mark 3.
+
+#### MG-5025 — The studio's regenerate follows the same overlap rule as auto revise
+
+**Dependency:** none. **Spec slug:** mg-5025-regenerate-overlap-rule. **Scope:** The studio's regenerate follows the opposite overlap rule to auto revise (from XPP; goes with MG-4033, ruling 364). **Acceptance:** AC-1: a planted overlap is handled the same way by regenerate and auto revise, as ruling 364 states.
+
+#### MG-5026 — A candidate becomes usable again when the song is back to the same content
+
+**Dependency:** none. **Spec slug:** mg-5026-candidate-usable-same-content. **Scope:** A candidate stays unusable when the song is back to the same content (from XPP; MG-4032's AC-2 can't be met as written). **Acceptance:** AC-1: after a planted change and its undo the candidate is usable again.
+
+#### MG-5027 — A project made from a CHART 3 song stores the timing rules it was built with
+
+**Dependency:** none. **Spec slug:** mg-5027-chart3-project-timing-rules. **Scope:** A project made from a CHART 3 song stores timing rules 1 although it was built with rules 2 (chart_project.cpp:131; from XZZ). **Acceptance:** AC-1: a project made from a planted CHART 3 song stores timing rules 2.
+
+#### MG-5028 — studio melody recurrence doesn't let a transposed line pass as a return
+
+**Dependency:** none. **Spec slug:** mg-5028-melody-recurrence-strict. **Scope:** studio melody recurrence lets E F# G A pass as a return of C D E F (YBB). **Acceptance:** AC-1: a planted transposed line isn't counted as a return.
+
+#### MG-5029 — The composite's source list holds declared_style
+
+**Dependency:** none. **Spec slug:** mg-5029-composite-declared-style. **Scope:** The composite's source list lacks declared_style (YBB). **Acceptance:** AC-1: the composite's source list holds declared_style.
+
+#### MG-5030 — Note values like "1/16 synth line" in a brief don't set the metre
+
+**Dependency:** none. **Spec slug:** mg-5030-brief-note-values-not-metre. **Scope:** "1/16 synth line", "1/8 delay" and "1/2 time feel" in a brief still set the metre (YCC, YDD). **Acceptance:** AC-1: each planted phrase leaves the metre unset.
+
+#### MG-5031 — A true parallel fifth is found when a third part crosses
+
+**Dependency:** none. **Spec slug:** mg-5031-parallel-fifth-third-part. **Scope:** A true parallel fifth is missed when a third part crosses (60-62 against 67-69, third part 64-72); the older check too (R306). **Acceptance:** AC-1: the planted case is found by the new check and by the older one.
+
+#### MG-5032 — A song with altered upgrade steps and no backup can still be read
+
+**Dependency:** none. **Spec slug:** mg-5032-altered-steps-no-backup-read. **Scope:** A song whose upgrade steps were altered and that has no backup can't be read by any program (research recheck of MG-4909). **Acceptance:** AC-1: a planted song with altered steps and no backup can be read, or the program names how to recover it.
+
+#### MG-5033 — The drum fill before a section doesn't use a running maximum
+
+**Dependency:** none. **Spec slug:** mg-5033-drum-fill-no-running-max. **Scope:** The drum fill before a section uses a running maximum: 110, 60, 90, 60 all become 110 (YEE). MG-766 stays passed. **Acceptance:** AC-1: planted velocities 110, 60, 90, 60 keep their shape in the fill.
+
+#### MG-5034 — A revision that deletes all pitched notes doesn't pass
+
+**Dependency:** none. **Spec slug:** mg-5034-revision-all-notes-deleted. **Scope:** A revision that deletes all pitched notes passes, because the brief's key then counts as "not stated" (critique_iteration.cpp:234). **Acceptance:** AC-1: a planted revision that deletes all pitched notes fails.
+
+#### MG-5035 — A call refused before sending doesn't make its group's cost unknown
+
+**Dependency:** none. **Spec slug:** mg-5035-audit-refused-call-cost. **Scope:** A call refused before sending makes its whole group's cost "unknown" in the audit export (audit.cpp:872). **Acceptance:** AC-1: with a planted refused call the group's cost is still known.
+
+#### MG-5036 — The label tool doesn't call 1 compared entry of 40 "exact"
+
+**Dependency:** none. **Spec slug:** mg-5036-label-tool-exact-threshold. **Scope:** The label tool can call 1 compared entry of 40 "exact" (before MG-3859). **Acceptance:** AC-1: a planted case with 1 of 40 compared isn't called exact.
+
+#### MG-5037 — Five-string bass and seven-string guitar in the song's hard range check
+
+**Dependency:** none. **Spec slug:** mg-5037-extended-range-instruments. **Scope:** The song's hard range check doesn't know five-string bass and seven-string guitar (YII, text in the TSV). **Acceptance:** AC-1: as research group YII's sentences state.
+
+#### MG-5038 — The New song window gives a paid request a stored place first
+
+**Dependency:** none. **Spec slug:** mg-5038-new-song-window-stored-place. **Scope:** The New song window sends a paid request without a stored place for its answer (ruling 369; with MG-4803). **Acceptance:** AC-1: no paid request leaves before its answer has a stored place [planted: no song folder].
+
+#### MG-5039 — Find out whether the critic's confidence number goes into a request
+
+**Dependency:** none. **Spec slug:** mg-5039-critic-confidence-in-request. **Scope:** Does the critic's confidence number (independent_critic.cpp:157, agent_findings.cpp:268) go into a request? Find out first, then decide. **Acceptance:** AC-1: the answer is recorded with the request text that shows it, and the follow-up is decided.
+
+#### MG-5040 — Delete all records also deletes or names the records of paid requests
+
+**Dependency:** none. **Spec slug:** mg-5040-delete-records-paid-requests. **Scope:** "Delete all records" for a song leaves the records of its paid requests in the claude-api folder. First find out what the button's text promises. **Acceptance:** AC-1: after Delete all records the paid request records are deleted or named, as the button's text promises.
+
+#### MG-5041 — Removing a compatible server connection doesn't say "no token stored" when the key store can't be reached
+
+**Dependency:** none. **Spec slug:** mg-5041-remove-connection-store-unreachable. **Scope:** Removing a compatible server connection says "no token stored" when the key store cannot be reached (removeLocalConnection). **Acceptance:** AC-1: with a planted unreachable key store the removal says the store can't be reached.
+
+#### MG-5042 — album edit changes one song of an album
+
+**Dependency:** none. **Spec slug:** mg-5042-album-edit-one-song. **Scope:** There is no album edit for one song of an album; album set unlinks songs without listing them (YHH, from MG-3783). **Acceptance:** AC-1: album edit changes one song | AC-2: until then album set lists what it unlinks and asks for a flag.
+
+#### MG-5043 — Locks on a range of bars are listed for the AI
+
+**Dependency:** none. **Spec slug:** mg-5043-bar-range-locks-listed. **Scope:** Locks on a range of bars are enforced but not listed for the AI (texts row C13). **Acceptance:** AC-1: a planted bar-range lock is listed in what the AI is given.
+
+#### MG-5044 — Pedal and bend events are kept in sections that aren't kept by name
+
+**Dependency:** none. **Spec slug:** mg-5044-pedal-bend-kept-sections. **Scope:** Pedal and bend events of the source are dropped in sections that aren't kept by name (YOO; gap in passed MG-1066). **Acceptance:** AC-1: planted pedal and bend events are kept in such sections.
+
+#### MG-5045 — The bootstrap draws
+
+**Dependency:** none. **Spec slug:** mg-5045-bootstrap-draws-split. **Scope:** The bootstrap draws, split from MG-3513 (YMM). **Acceptance:** AC-1: as research group YMM's sentences state.
+
+#### MG-5046 — Album links shows a chance figure beside shared figures
+
+**Dependency:** none. **Spec slug:** mg-5046-album-links-chance-figure. **Scope:** Album links names shared figures between unrelated songs without a chance figure (R308: 96 of 96 unrelated pairs named). **Acceptance:** AC-1: a chance figure stands beside shared figures, or the line is left out.
+
+#### MG-5047 — AC-7 of MG-3379
+
+**Dependency:** none. **Spec slug:** mg-5047-mg3379-ac7. **Scope:** AC-7 of MG-3379, called MG-3379c on its branch (YTT). **Acceptance:** AC-1: as MG-3379's AC-7 and research group YTT state.
+
+#### MG-5048 — AC-3, AC-4 and AC-6 of MG-3511
+
+**Dependency:** none. **Spec slug:** mg-5048-mg3511-ac346. **Scope:** AC-3, AC-4 and AC-6 of MG-3511 (YNN). **Acceptance:** AC-1: as MG-3511's AC-3, AC-4 and AC-6 and research group YNN state.
+
+#### MG-5049 — A row of chords or note numbers in a brief isn't a phone number
+
+**Dependency:** none. **Spec slug:** mg-5049-brief-chords-not-phone. **Scope:** A row of chords or note numbers in a brief is taken for a phone number (brief_personal.cpp; passed MG-3450). **Acceptance:** AC-1: as research's message YQQ of 2026-12-26 states, with its tests.
+
+#### MG-5050 — Late bars and same families
+
+**Dependency:** none. **Spec slug:** mg-5050-late-bars-same-families. **Scope:** Late bars and same families, split from MG-3490 (YPP). **Acceptance:** AC-1: as research group YPP's sentences state.
+
+#### MG-5051 — Self-check of the installed studio with its own folder
+
+**Dependency:** none. **Spec slug:** mg-5051-installed-self-check. **Scope:** Self-check of the installed studio with its own folder, split from MG-3484 (YPP). **Acceptance:** AC-1: as research group YPP's sentences state.
+
+#### MG-5052 — Tests for AC-4 and AC-5 of MG-3504
+
+**Dependency:** none. **Spec slug:** mg-5052-mg3504-ac45-tests. **Scope:** Test-only item for AC-4 and AC-5 of MG-3504 (YNN). **Acceptance:** AC-1: a test for each of MG-3504's AC-4 and AC-5 runs in the gate.
