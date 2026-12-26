@@ -155,6 +155,9 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
     brings it back.
 26. **Given** a batch that ended by itself and that the Run page or another program goes on with, **When** the person closes the studio,
     **Then** the question says that it is being made there and may go on sending songs, not that nothing is sent.
+27. **Given** a batch of 12 with song 5 named as started in the event log, whose song folder is missing, and 7 songs never tried, **When** the
+    person presses Resume or Release, or the batch is started again, **Then** song 5 is shown without a certain outcome and isn't sent, the 7
+    are sent once each, and closing the studio before that counts song 5 among the songs without a certain outcome. (Built with MG-4833.)
 
 ### Edge Cases
 
