@@ -87,4 +87,4 @@ Stories 1 and 2 cover the paid requests and are the smallest delivery. Stories 3
 - [x] T018 (t2.log: all five passed) FR-008: the tests that hold the Claude Code routes unchanged are named and green on this tip: `test_claude_cli_provider`,
   `test_claude_cli_preflight`, `test_claude_cli_flags`, `test_claude_cli_studio_route`, `test_claude_cli_studio_entry`
 - [x] T019 (t2.log and t3.log: every neighbour passed; test_spend_safety is registered as two gui.r6_* tests, quickstart.md corrected) SC-006: the neighbours of quickstart.md green on this tip
-- [ ] T020 converge.md's FR-005 row names src/gui/panels.cpp:1053-1056
+- [x] T020 converge.md's FR-005 row names src/gui/panels.cpp:1053-1056 (ticked 2026-12-26: converge.md:50 names src/gui/panels.cpp:1053-1056 and the words are there; confirmed by the outside closeout read of 2026-12-26, section B)
