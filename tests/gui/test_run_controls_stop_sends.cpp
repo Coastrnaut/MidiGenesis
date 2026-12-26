@@ -257,16 +257,16 @@ bool startMixedRun(Studio& s, std::shared_ptr<CountingMock> m, const ws::Session
     return s.start(std::move(m), sid, true);
 }
 
-// Holds the third request, pauses, lets its answer arrive, and writes the session's id to `ready`.
-void pauseAfterTheThirdAnswer(Studio& s, const QString& ready) {
+// Holds the fourth request, pauses, lets its answer arrive, and writes the session's id to `ready`.
+void pauseAfterTheFourthAnswer(Studio& s, const QString& ready) {
     const auto sid = s.newSession();
-    QVERIFY(sid && startMixedRun(s, std::make_shared<CountingMock>(3), *sid) && s.holding());
+    QVERIFY(sid && startMixedRun(s, std::make_shared<CountingMock>(4), *sid) && s.holding());
     SessionControlsBar* bar = s.controls();
     QVERIFY(bar);
     button(bar, "sessionPause")->click();
     s.mock->released = true;
     QTRY_VERIFY_WITH_TIMEOUT(bar->statusText().contains(QStringLiteral("Paused: nothing more is sent")), 30000);
-    QCOMPARE(s.mock->requests.load(), 3);
+    QCOMPARE(s.mock->requests.load(), 4);
     QSaveFile f(ready);
     QVERIFY(f.open(QIODevice::WriteOnly));
     f.write(QByteArray::fromStdString(sid->str()));
@@ -617,7 +617,7 @@ void TestRunControlsStopSends::noAnswerIsPaidTwice() {
         QVERIFY(sid && startMixedRun(s, std::make_shared<CountingMock>(), *sid));
         ENDS(s);
         whole = s.mock->requests.load();
-        QVERIFY(whole > 3 && s.mock->toolTurns.load() > 0 && s.mock->toolTurns.load() < whole);
+        QVERIFY(whole > 4 && s.mock->toolTurns.load() > 0 && s.mock->toolTurns.load() < whole);
     }
     QTemporaryDir d;
     const QString ready = d.filePath("paused.txt");
@@ -637,11 +637,11 @@ void TestRunControlsStopSends::noAnswerIsPaidTwice() {
     } else {
         Studio s(d);
         s.paid = paid;
-        pauseAfterTheThirdAnswer(s, ready);
+        pauseAfterTheFourthAnswer(s, ready);
         if (QTest::currentTestFailed()) return;
         button(s.controls(), "sessionSaveClose")->click();
         QTRY_VERIFY_WITH_TIMEOUT(!s.w->isVisible(), 20000);
-        QCOMPARE(s.mock->requests.load(), 3);
+        QCOMPARE(s.mock->requests.load(), 4);
     }
     QFile f(ready);
     QVERIFY(f.open(QIODevice::ReadOnly));
@@ -650,7 +650,7 @@ void TestRunControlsStopSends::noAnswerIsPaidTwice() {
     Studio s(d);
     if (!paid) s.useOneTask(sid.value());
     s.useMixedRoles();
-    QCOMPARE(s.recorded(sid.value()), 3);
+    QCOMPARE(s.recorded(sid.value()), 4);
     QTest::qWait(300);
     QVERIFY(!s.run()->isRunning());
     SessionControlsBar* bar = s.controls();
@@ -664,7 +664,7 @@ void TestRunControlsStopSends::noAnswerIsPaidTwice() {
     s.mock->paid = paid;
     QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
     ENDS(s);
-    QCOMPARE(3 + s.mock->requests.load(), whole);
+    QCOMPARE(4 + s.mock->requests.load(), whole);
 }
 
 void TestRunControlsStopSends::childPausesThenWaits() {
@@ -672,7 +672,7 @@ void TestRunControlsStopSends::childPausesThenWaits() {
     if (folder.isEmpty()) QSKIP("started only by noAnswerIsPaidTwice");
     Studio s(folder);
     s.paid = qEnvironmentVariableIsSet("MG_4749_CHILD_PAID");
-    pauseAfterTheThirdAnswer(s, QDir(folder).filePath("paused.txt"));
+    pauseAfterTheFourthAnswer(s, QDir(folder).filePath("paused.txt"));
     if (QTest::currentTestFailed()) return;
     QTest::qWait(120000);
     QFAIL("the child studio was not killed");
