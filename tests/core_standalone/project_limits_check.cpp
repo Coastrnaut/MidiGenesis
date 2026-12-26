@@ -198,7 +198,7 @@ void versionTooLarge() {
     ws::MemoryBlobStore blobs(1024 * 1024);
     const auto put = blobs.put(ws::BlobKind::Constraints, std::string(2 * 1024 * 1024, ' '));
     check(!put.ok() && put.error().code == "ws.blob.too_large" &&
-              put.error().message == "the wishes of this version needs 2 MiB, and a song folder holds at most 1 MiB for each version; it was not saved",
+              put.error().message == "the list of wishes of this version needs 2 MiB, and a song folder holds at most 1 MiB for each version; it was not saved",
           "the third store says the same");
     check(blobs.stats().blobs == 0, "nothing is stored");
 }

@@ -56,7 +56,7 @@ Checked again after the design: no change.
 
 | Where | Text |
 |---|---|
-| save above 64 MiB | `this version of the song needs 71.3 MiB, and a song folder holds at most 64 MiB for each version; it was not saved` (also `the plan of this version`, `the wishes of this version`; other stored parts: `this part of the song's record`) |
+| save above 64 MiB | `this version of the song needs 71.3 MiB, and a song folder holds at most 64 MiB for each version; it was not saved` (also `the plan of this version`, `the list of wishes of this version`; other stored parts: `this part of the song's record`) |
 | project file, export, recovery copy above 256 MiB | `the project file would be 301.2 MiB, and a project file can hold at most 256 MiB; nothing was written` |
 | autosave of a song without a folder, above 256 MiB | `this state of the song needs 301.2 MiB, and the recovery journal can hold at most 256 MiB; it was not added` |
 | kept edit above 256 MiB | `the kept edit cannot be written (project.too_large)` |
