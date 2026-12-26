@@ -31,7 +31,7 @@
 ## Acceptance Criteria Quality
 
 - [x] CHK011 Can each success criterion be decided by a number or a yes or no? [Measurability, Spec §SC-001 to SC-003]
-- [ ] CHK012 Is there a planted fault for each requirement that can fail without a visible error? [Acceptance Criteria, Spec §Acceptance points]
+- [x] CHK012 Is there a planted fault for each requirement that can fail without a visible error? [Acceptance Criteria, Spec §Acceptance points]
 
 ## Notes
 
