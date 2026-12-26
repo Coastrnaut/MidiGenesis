@@ -400,6 +400,24 @@ Result<Preview> ApiVerbRoute::preview(const std::string& text) const {
     return Preview{o_.model, o_.keyLabel, armLabel(), micros, o_.capMicros};
 }
 
+namespace {
+constexpr const char* kSongFile = "song.json";  // MG-4776: the title, so that a message about this folder can name the song
+std::string songTitleIn(const fs::path& project) {
+    if (auto text = platform::readLimited(project / kSongFile, 1u << 20); text.ok())
+        if (auto j = Json::parse(text.value()); j.ok() && j.value().isObject()) return j.value()["title"].asString();
+    return {};
+}
+// MG-4776: the refusal names the song and the file and gives the person a way on.
+std::string unreadableRecordText(const fs::path& project, bool own, const std::string& code) {
+    const std::string title = songTitleIn(project), named = title.empty() ? std::string() : "\"" + title + "\"";
+    const std::string which = own ? "this song" + (named.empty() ? named : " (" + named + ")") : named.empty() ? "another song (its name isn't recorded)" : "the song " + named;
+    return "the record of Claude API requests of " + which + " can't be read (" + code + "), so earlier requests can't be checked; nothing was sent. The file is " +
+           pathToUtf8(project / "calls.jsonl") +
+           ". Close other programs that use it, or put it back from a backup, and try again. If it stays unreadable, look in your Claude account for "
+           "requests of that song, then move the file to another folder: the studio can send again, and it no longer lists that song's earlier requests.";
+}
+}  // namespace
+
 fs::path ApiVerbRoute::projectDir(const std::string& projectId) const { return o_.folder / "projects" / projectKey(projectId); }
 
 bool ApiVerbRoute::consentCovers(const std::string& projectId) const {
@@ -427,6 +445,14 @@ Status ApiVerbRoute::grantConsent(const std::string& projectId) {
     return writeTextAtomic((projectDir(projectId) / "consent.json").string(), c.dump() + "\n", false);
 }
 
+void ApiVerbRoute::noteSongTitle(const std::string& projectId, const std::string& title) {
+    if (title.empty() || songTitleIn(projectDir(projectId)) == title) return;
+    std::error_code ec;
+    fs::create_directories(projectDir(projectId), ec);
+    const Json j(JsonObject{{"schema", Json("mg.studio_api_song/1")}, {"title", Json(title)}});
+    (void)writeTextAtomic((projectDir(projectId) / kSongFile).string(), j.dump() + "\n", false);  // without it the message names the file only
+}
+
 Result<std::int64_t> ApiVerbRoute::nextCallNumber(const std::string& projectId) const {
     std::int64_t n = 0;
     std::error_code ec;
@@ -436,9 +462,7 @@ Result<std::int64_t> ApiVerbRoute::nextCallNumber(const std::string& projectId) 
             if (const auto log = readCalls(e.path() / "calls.jsonl"); !log.ok()) {
                 // MG-4776, ruling 294: a record that can't be read may hold any request, so it is never taken for an empty one.
                 return Result<std::int64_t>::fail("route.api.record_unreadable",
-                                                  std::string("the record of Claude API requests of ") +
-                                                      (e.path().filename() == projectKey(projectId) ? "this song" : "another song") +
-                                                      " can't be read (" + log.error().code + "), so earlier requests can't be checked; nothing was sent");
+                                                  unreadableRecordText(e.path(), e.path().filename() == projectKey(projectId), log.error().code));
             } else {
                 for (const auto& rec : log.value().records) n = std::max(n, rec.json["call"].asInt());
                 for (const auto* lines : {&log.value().damaged, &log.value().newer})  // MG-4776

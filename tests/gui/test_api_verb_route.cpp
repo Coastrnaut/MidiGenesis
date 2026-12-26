@@ -392,6 +392,10 @@ private slots:
         QCOMPARE(consentFiles().size(), 1);
         const QString file = consentFiles()[0];
         const QByteArray today = read(file);
+        // MG-4776: the send keeps the song's title beside its record, so that a message about this record can name the song.
+        const auto song = Json::parse(read(QFileInfo(file).dir().filePath("song.json")).toStdString());
+        QVERIFY(song.ok() && !s.svc->info().title.empty());
+        QCOMPARE(song.value()["title"].asString(), s.svc->info().title);
         auto stored = Json::parse(today.toStdString());
         QVERIFY(stored.ok());
 

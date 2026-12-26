@@ -152,6 +152,8 @@ public:
     // single request and the song's name differ from send to send and are not compared (MG-4437).
     bool consentCovers(const std::string& projectId) const;
     Status grantConsent(const std::string& projectId);
+    // MG-4776: keeps the song's title beside its call record, for messages of other songs' sends. Nothing for an empty title.
+    void noteSongTitle(const std::string& projectId, const std::string& title);
 
     // One attempt; blocking; may run off the GUI thread. Every refusal sends nothing (providerCalled false).
     // MG-4338: `content` is what the text holds of a song; a private mark refuses it (private.*) before consent, cost and record.

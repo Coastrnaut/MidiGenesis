@@ -696,8 +696,8 @@ QString ProofEPanel::personalNote(const ai::personal::Review& review) const {
 se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
     QPointer<ProofEPanel> self(this);
     auto t = runTransport_;
-    const std::string projectId = song_->info().id.str();
-    return [self, t, sentence, projectId, marks = song_->privateMarksSource()](const std::string& request) -> cp::Dispatch {
+    const std::string projectId = song_->info().id.str(), title = song_->info().title;
+    return [self, t, sentence, projectId, title, marks = song_->privateMarksSource()](const std::string& request) -> cp::Dispatch {
         if (!t || !self) return {cp::DispatchStatus::Cancelled, {}};
         ai::verbs::VerbRequest req;
         req.verb = ai::verbs::Verb::Create;
@@ -705,6 +705,7 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
         req.text = request;
         req.content = ai::SongContent::askedIn(marks);  // MG-4338
         t->setProject(projectId, QString());
+        t->setSongTitle(title);
         QFuture<VerbSendResult> future = QtConcurrent::run([t, req] { return t->send(req); });
         bool cancelled = false;
         while (!future.isFinished()) {

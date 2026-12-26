@@ -618,18 +618,29 @@ void damagedRecordCase() {
         const std::int64_t before = held(d);
         std::error_code ec;
         for (const bool own : {true, false}) {
-            const fs::path record = own ? file(d) : d / "projects" / "another-song" / "calls.jsonl", aside = d / "aside.jsonl";
+            const fs::path record = own ? file(d) : d / "projects" / projectKey("old-project") / "calls.jsonl", aside = d / "aside.jsonl";
             if (own) fs::rename(record, aside, ec);
             fs::create_directories(record, ec);
+            r->noteSongTitle(own ? std::string(kProject) : "old-project", own ? "Night Train" : "My old song");
             const std::size_t sent = p->seen.size();
             const SendOutcome no = r->send(kProject, kText, mg::ai::SongContent::noSong());
             EXPECT(!no.ok && !no.providerCalled && no.failureCode == "route.api.record_unreadable" && p->seen.size() == sent);
-            EXPECT(no.failureText.find(own ? "of this song can't be read" : "of another song can't be read") != std::string::npos);
-            EXPECT(no.failureText.find("another-song") == std::string::npos && held(d) == before && fs::is_directory(record, ec));
-            fs::remove(record, ec);
+            // The message names the song and the file, and says what the person can do.
+            EXPECT(no.failureText.find(own ? "of this song (\"Night Train\") can't be read" : "of the song \"My old song\" can't be read") != std::string::npos);
+            EXPECT(no.failureText.find(mg::pathToUtf8(record)) != std::string::npos && no.failureText.find("move the file to another folder") != std::string::npos);
+            EXPECT(no.failureText.find(kKeyText) == std::string::npos && no.failureText.find(kText) == std::string::npos);
+            EXPECT(held(d) == before && fs::is_directory(record, ec));
+            if (!own) {  // a song of an earlier version, whose name isn't known
+                fs::remove(record.parent_path() / "song.json", ec);
+                const SendOutcome unnamed = r->send(kProject, kText, mg::ai::SongContent::noSong());
+                EXPECT(!unnamed.providerCalled && unnamed.failureText.find("of another song (its name isn't recorded) can't be read") != std::string::npos);
+                EXPECT(unnamed.failureText.find(mg::pathToUtf8(record)) != std::string::npos);
+            }
+            fs::remove(record, ec);  // the way on that the message names: the file is moved away
             if (own) fs::rename(aside, record, ec);
+            p->script = {okReply("c")};
+            EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok);
         }
-        EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok);
     }
     {
         // MG-4803's answer line is a record like the others: a healthy song isn't called damaged, and an answered call isn't resent.
