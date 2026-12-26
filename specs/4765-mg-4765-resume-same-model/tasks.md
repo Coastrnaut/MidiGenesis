@@ -54,7 +54,41 @@
 - [ ] T015 Plants 1 to 7 outside the repository; each turns its test red (log), then green again without it
 - [ ] T016 Area tests of quickstart.md green; `.specify/feature.json` as on the base
 
+## Phase 7: User Story 4 - A stored answer can't be used again (P1)
+
+**Goal**: no answered role is asked and paid for again without the person's Yes.
+
+**Independent Test**: interrupt a run, switch the tools of its roles off, Resume: a question names the roles, 0 requests.
+
+- [ ] T017 [US4] Tests `toolsSwitchedOffAsks`, `otherAbilitiesAsk` and `toolsOffKeepsAnswersAndPlan` with the real question (Cancel, Enter, Escape, "Ask again"; a window that can't ask), in tests/gui/test_mg4765_resume_model.cpp and tests/qt/CMakeLists.txt
+- [ ] T018 [P] [US4] Checks of the look (names the role, sends 0 requests, records 0 events), of No and Yes before a later generation, and of "Abandon" under a changed request, in tests/core_standalone/role_loop_resume_check.cpp
+- [ ] T019 [US4] `rolesAskedAgain` (the look) and `mayAskAgain` before a later generation is begun, in include/midigenesis/orchestration/durable_role_loops.h and src/orchestration/durable_role_loops.cpp
+- [ ] T020 [US4] The question with the texts of contracts/resume-question.md, after consent and before the record changes; the recorder also for a free model and with the tools off, in src/gui/composer_session.cpp and src/gui/composer_session.h
+
+## Phase 8: User Story 5 - The model gives no answer (P1)
+
+**Goal**: a resumed run is never finished offline in the place of its model.
+
+**Independent Test**: resume while the provider says that the model doesn't exist: one request, the run stops and stays resumable.
+
+- [ ] T021 [US5] Tests `modelGoneKeepsTheRun`, `limitKeepsTheRun`, `noPriceIsNotResumed` and `decisionStoredAfterConsent`, in tests/gui/test_mg4765_resume_model.cpp and tests/qt/CMakeLists.txt
+- [ ] T022 [P] [US5] Checks that a refused request leaves the loop open, that a request without an answer waits for the person, and that a cut-off answer is an answer, in tests/core_standalone/role_loop_resume_check.cpp
+- [ ] T023 [US5] `noAnswerFromModel`, `refusedByProvider` and `priceRefusal` in include/midigenesis/ai/budget.h and src/ai/keys/budget.cpp; the price in the session's provider supplier in src/gui/mainwindow.cpp
+- [ ] T024 [US5] A resumed run stops at the first request without an answer, in include/midigenesis/orchestration/coordinator.h and src/orchestration/coordinator.cpp; the loop stays open, in src/workspace/durable_tool_loop.cpp
+- [ ] T025 [US5] The lines of contracts/resume-question.md for a stopped run and a usage limit; lost-answer decisions and the end of a stored pause stored after consent and the saved record (FR-014), in src/gui/composer_session.cpp
+
+## Phase 9: The author of a change, and the guide
+
+- [ ] T026 Checks that a change of an earlier answer keeps its model, also for an answer stored without a name, and that a change of this part isn't given to the earlier one (FR-012), in tests/core_standalone/role_loop_resume_check.cpp
+- [ ] T027 `model` and `provider` ("the kind of provider, as in the resume record") with each stored answer, carried to the change and its approval, in src/workspace/durable_tool_loop.cpp, src/ai/provider/toolloop.cpp, src/orchestration/roles/role.cpp, src/orchestration/roles/role_tool_session.cpp and src/orchestration/coordinator.cpp
+- [ ] T028 [P] docs/guides/ai-composer.md: when a resumed run asks again, and that it stops at a usage limit and can be resumed
+- [ ] T029 The plants of C:/GIT/MidiGenesis-tmp/w-4783/plants-4765/README.txt: each turns its named test red (log), then green again without it
+- [ ] T030 Area tests of quickstart.md green with the new behaviour of a resumed run
+
 ## Dependencies
+
+- Phases 7 and 8 need US1 (T005) and US3 (T012). T019 before T020; T023 before T024, T024 before T025. T026 and T027 need T024 only for their
+  test's resumed run. T018 and T022 can be written beside the window tests.
 
 - Phase 2 before all stories. US1 (T005) before US3 (T012), which uses the same place. US2 needs only Phase 2.
 - T013 can run beside everything else. All tests share one file, so they are written one after another.
@@ -62,4 +96,4 @@
 ## Implementation Strategy
 
 US1 first (the fault itself), then US2, so that the ordinary case asks nothing, then US3. They join together: US1 alone would ask at
-every resume of a flow's run.
+every resume of a flow's run. US4 and US5 join with them: without US4 a Yes to another model could pay again for finished roles.
