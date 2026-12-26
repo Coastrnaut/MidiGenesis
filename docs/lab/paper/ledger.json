@@ -3893,7 +3893,7 @@
    "kind": "research",
    "priority": "P1",
    "acceptance": "Checker report on the 13 + 7 planted cases gives the expected class each time; origin classes listed in the design; RT PASS",
-   "status":"done","outcome":"covered: The lineage rules are written, the engineering behind them is pending; parked by the owner with the study. 2026-12-25: Met. The independent checker gives the expected class on all planted cases (test ne5.lineage_receipts, passed in gate run 20261225T034316Z). A second reader recomputed all 45 song rows and 9 report rows from the raw records without a difference and passes rule and cases. Design 7.1 section 7 lists the origins. This covers planted songs only: the product does not yet write these records. Accepted: the reader did not write the rule or the cases.",
+   "status":"done","outcome":"covered: The lineage rules are written, the engineering behind them is pending; parked by the owner with the study. 2026-12-25: Met. The independent checker gives the expected class on all planted cases (test ne5.lineage_receipts, passed in gate run 20261225T034316Z). A second reader recomputed all 45 song rows and 9 report rows from the raw records without a difference and passes rule and cases. Design 7.1 section 7 lists the origins. This covers planted songs only: the product does not yet write these records. Accepted: the reader did not write the rule or the cases. 2026-12-26: the product writes them since MG-1134, but two faults were found by reading: a draft taken after a check gets two different hashes, and the checker of MG-1149 cannot read the product's JSON answers. No pilot is judged by it until both are repaired.",
    "evidence": ["docs/lab/research-review-audit/rp-loop-u.md"],
    "blockers": [
     "predecessors: eng: MG-1134 sidecar AC; MG-1149 (B3 NE5')"
@@ -3908,7 +3908,7 @@
    "kind": "research",
    "priority": "P1",
    "acceptance": "result.json negatives (missing, truncated accepted answer, offline material) fail in planted fixtures; rule hash in the design before H1; RT PASS",
-   "status": "pending","outcome":"covered: The outcome-window rules are written but not tested on linked records; parked by the owner with the study. 2026-12-25: A second reader recomputed the 32 planted songs and 5 pilot reports from the rule text: no difference, and every missing, truncated or offline answer fails. Still open: the rule hash is not filled in the design, and the product's own check (oracle.q11_planted) judges roles, not windows, so no report links each window to its request.",
+   "status": "pending","outcome":"covered: The outcome-window rules are written but not tested on linked records; parked by the owner with the study. 2026-12-25: A second reader recomputed the 32 planted songs and 5 pilot reports from the rule text: no difference, and every missing, truncated or offline answer fails. Still open: the rule hash is not filled in the design, and the product's own check (oracle.q11_planted) judges roles, not windows, so no report links each window to its request. 2026-12-26: MG-3175 adds a verdict per window, after the repairs of MG-1134 and MG-1149.",
    "evidence": ["docs/lab/research-review-audit/rp-loop-u.md"],
    "blockers": [
     "predecessors: eng: MG-1134 window-outcome AC"
