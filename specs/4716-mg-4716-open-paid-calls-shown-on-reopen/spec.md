@@ -103,7 +103,8 @@ lead decisions; they replace the third and fourth answers of the session above w
   by the journal's own per-reservation reader (no lock, no write): reserved or dispatched → **held** ("the studio closed while
   ... being sent"); uncertain → **no known outcome** ("ended with no known outcome, record not closed"), amount still counted;
   charged → **answered and booked**, no amount held; rate limited, spend refused or not sent → **ended without a charge**, no
-  amount held; not found, or the journal can't be read → held. A settle line alone never means "booked" (J4716b N1).
+  amount held; not found → not in the spending record, journal can't be read → spending record can't be read (third
+  revision below). A settle line alone never means "booked" (J4716b N1).
 - Q: How is a call the person already sent again shown? → A: It stays in the group its own state gives and keeps its reserved
   amount and the "still counts" sentence when held or of no known outcome; its line adds "sent again by you <time>". Group
   sentences say "The studio did not send them again", which stays true for it (J4716b H5).
@@ -119,6 +120,27 @@ lead decisions; they replace the third and fourth answers of the session above w
   from the sum until the reservation line is written and released before the provider send. The notice lists the groups in the
   order held, no known outcome, answered and booked, ended without a charge, oldest first within each; at most 20 lines in all,
   taken in that order, then "and N more" (J4716b N2, N5).
+
+### Session 2026-12-25 (third revision, after research's JPEND G-code and the lead's ruling 329)
+
+Source: `C:/GIT/MidiGenesis-tmp/research-r/JPEND/G-code.md`; the lead's ruling 329 (reversible). The owner's wording stays
+where it is true; these answers replace the earlier ones where they differ.
+
+- Q: What does the notice say about a call that may still be running in another studio window? → A: When the song opens
+  read-only because another window has it open for writing, the held group (reserved or dispatched) says "These requests may
+  still be running in another window." in place of "The studio closed while these requests for this song were being sent."
+  A running request is never called lost. Its amount still counts and nothing is sent.
+- Q: How is a call worded whose reservation is in no journal (the journal file is missing or has no such entry)? → A: Its own
+  group, **not in the spending record**: listed as possibly charged, with "Their cost isn't in the spending record, so it isn't
+  counted against your cost limit." (the ruling's sentence in the plural); no reserved amount on its lines.
+- Q: How is a call worded whose journal can't be read, and what counts as unreadable? → A: Its own group, **spending record
+  can't be read**: "The spending record can't be read. No paid request is sent until it can." A journal whose existence check
+  itself fails (for example a folder without access rights) is unreadable, never "missing", in the notice and in the cost
+  limit sum (FR-008).
+- Q: What is the notice's title? → A: "Claude API requests whose record wasn't closed", for every notice.
+- Q: When is a call marked "sent again by you"? → A: Only when the open line of the new call that a `resend` line names exists
+  in the record; a resend whose open line was never written marks nothing. (Calls not in the spending record and calls whose
+  record can't be read count among those with an unknown outcome, in the status line and for MG-4666.)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -197,8 +219,13 @@ check counted the held amount.
 - A torn last line in `calls.jsonl` is skipped, never repaired (as `readLines`, `api_verb_route.cpp:35-46`); the notice
   counts only readable open lines and, when any line could not be read, adds the one sentence "Some lines could not be read."
   with no time (an unreadable line has no readable time or model). The notice is shown for that sentence alone too.
-- More than 20 open calls: the notice lists 20 lines in group order (held, no known outcome, answered and booked, ended
-  without a charge; oldest first within each) and says how many more.
+- More than 20 open calls: the notice lists 20 lines in group order (held, no known outcome, not in the spending record,
+  spending record can't be read, answered and booked, ended without a charge; oldest first within each) and says how many more.
+- The song is open for writing in another window (this window opens it read-only): the held calls "may still be running in
+  another window"; none is called lost.
+- An open line whose reservation is in no journal: not in the spending record, possibly charged, not counted against the
+  limit. Its journal can't be read (a folder without access rights included): "The spending record can't be read. No paid
+  request is sent until it can."
 - The claude-api folder can't be read: the notice says that the record of earlier Claude API requests can't be read; nothing
   is sent.
 - A song whose workspace id is empty ("studio-song" key): its open calls are shown when such a song opens; every such song
@@ -208,8 +235,9 @@ check counted the held amount.
   its final state: charged → answered and booked; rate limited, spend refused or not sent → ended without a charge; uncertain
   (a cancel, an answer with no known cost, HTTP 500) → no known outcome, amount still counted. None of these is called held
   because of the settle line alone.
-- An open call the person already sent again (a `resend` line names it) keeps its group, amount and "still counts" sentence and
-  is marked "sent again by you" with that time.
+- An open call the person already sent again (a `resend` line names it and the new call's open line exists) keeps its group,
+  amount and "still counts" sentence and is marked "sent again by you" with that time; a resend whose open line was never
+  written marks nothing.
 - A window that asks no questions (no recovery prompt, for example the smoke test) shows the count of calls with an unknown
   outcome in the status line, after the message already there, never a modal box; a normal `--workspace` start asks questions.
 - A workspace whose id is empty uses the "studio-song" key, the same as the AI panel.
@@ -231,13 +259,17 @@ check counted the held amount.
 - **FR-002**: The notice MUST name, per open call, the open time (UTC, to the minute), the model, the key label and the
   reserved amount (the open line's worst case, in USD with 4 decimals; "reserved amount unknown" when the line has none, never
   0), and "mock, never charged" for mock calls. It MUST group the calls by the journal state of each line's reservation and
-  word each group truthfully: (a) held (reserved or dispatched, or the state can't be read): the studio closed while they were
-  being sent, they may have been charged (said only when one of them is not a mock), the amount stays counted against the cost
-  limit, the studio did not and will not send them again by itself; (b) no known outcome (settled uncertain): they ended with
+  word each group truthfully, under the title "Claude API requests whose record wasn't closed": (a) held (reserved or
+  dispatched): the studio closed while they were being sent (or, when another window has the song open for writing, they may
+  still be running in another window), they may have been charged (said only when one of them is not a mock), the amount stays
+  counted against the cost limit, the studio did not and will not send them again by itself; (b) no known outcome (settled uncertain): they ended with
   no known outcome and their record was not closed, may have been charged (as in a), the amount stays counted, not sent again
   by the studio; (c) answered and booked (charged): record not closed, no amount held; (d) ended without a charge (rate
-  limited, spend refused, not sent): record not closed, no amount held. Groups (a) and (b) show the reserved amount. A call the
-  person sent again stays in its group and is marked "sent again by you" with the resend's time. The group (a) sentences are
+  limited, spend refused, not sent): record not closed, no amount held; (e) not in the spending record (the reservation is in
+  no journal): possibly charged, "Their cost isn't in the spending record, so it isn't counted against your cost limit.";
+  (f) spending record can't be read: possibly charged, "The spending record can't be read. No paid request is sent until it
+  can." The order is a, b, e, f, c, d. Groups (a) and (b) show the reserved amount. A call the person sent again stays in its
+  group and is marked "sent again by you" with the resend's time, only when the new call's open line exists. The group (a) sentences are
   owner wording (OD-2); the others are lead wording for the owner to confirm.
 - **FR-003**: Opening a song, showing the notice and dismissing it MUST send nothing, book nothing and write nothing to the
   call records or journals.
@@ -261,7 +293,8 @@ check counted the held amount.
   A send is refused before its open line, with nothing sent, when the request does not fit the room (`journal.over_pot`),
   when any journal in the sum, or the folder that lists the project journals, cannot be read (`route.api.limit_unreadable`; an
   unreadable journal never counts as zero) or when the lock cannot be taken in time (`journal.lock_timeout`). A journal that
-  does not exist yet counts as zero. An amount held or spent in another project's journal counts exactly as one in the shared
+  is known not to exist yet counts as zero; one whose existence check itself fails (a folder without access rights) is
+  unreadable. An amount held or spent in another project's journal counts exactly as one in the shared
   journal. The lock is held from the sum until the reservation line is written and is released before the provider send, so a
   long send in one window never makes another window's send wait.
 - **FR-009**: No change may resend, settle or close an open call by itself (MG-3655 FR-007, constitution III).
@@ -270,8 +303,9 @@ check counted the held amount.
 ### Key Entities
 
 - **Open call**: an `open` line with no `close` line: id, call number, project key, model, key label, open time, reserved
-  amount, mock flag, its group from the journal state of its reservation (held, no known outcome, answered and booked, ended
-  without a charge) and, when a `resend` line names it, the resend's time.
+  amount, mock flag, its group from the journal state of its reservation (held, no known outcome, not in the spending
+  record, spending record can't be read, answered and booked, ended without a charge) and, when a `resend` line names it and
+  the new call's open line exists, the resend's time.
 - **Project journal**: the budget journal of one project's folder.
 - **Shared journal**: the earlier `claude-api/budget-journal.jsonl`, kept unchanged.
 - **Notice**: the reopen message listing the open calls of the song being opened.

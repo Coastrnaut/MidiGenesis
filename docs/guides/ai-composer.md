@@ -254,6 +254,9 @@ Deleting transcripts never deletes musical work, versions, candidates or the aud
 
 When you reopen a project with unfinished provider work, nothing is sent. The resume overview lists:
 
+- **Requests of the tab AI verbs whose record wasn't closed** (Claude API): shown once each time the song opens, with
+  time, model, key label and amount, grouped by what the song's spending record knows about them. The studio does not send
+  them again; see [details](privacy-security.md#the-tab-ai-verbs-with-the-claude-api).
 - **Requests with an unknown outcome** (sent, but no answer saved). The provider may already have billed them. You can
   retry only after confirming the possible duplicate charge, or abandon them. Agents cannot decide this for you.
 - **Interrupted tool loops**, which resume from their last saved step; a propose tool is never run twice.
