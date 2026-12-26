@@ -27,8 +27,8 @@ struct KeyTestResult {
 // MG-587 seam: checks a key against the provider (e.g. the models list). Must not store or log the key.
 using KeyTester = std::function<KeyTestResult(const QString& key)>;
 
-// Invalid: something is stored but fails the shape check. Unreadable (MG-4855): the store could not say whether a key is stored.
-enum class KeyState { None, Stored, Invalid, Unreadable };
+enum class KeyState { None, Stored, Invalid, Unreadable };  // Invalid: something is stored but fails the shape check
+// Unreadable (MG-4855): the store could not say whether a key is stored.
 QString keyStateText(KeyState s);  // never the key
 
 // MG-4824: StillStored also when the store could not say whether a token is left (a locked store, a failed delete).
