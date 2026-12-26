@@ -170,7 +170,11 @@ The owner approves a run in a record. The tool starts a paid run only when that 
 - `connect` without `--share` can no longer run for real, because every paid record names a share. The key ring route is the usual one.
 - `resolve` cannot tell from its store which model the request went to. It sends nothing; the `resume` that would send asks for its own
   approval, for its own provider and model.
-- docs/lab/engineering/rounds/round6/x38/run-plan.md:89 shows a real `production` command without an approval. It stays unchanged as a
-  historical record; the command now stops with auth.missing, or with auth.mismatch for a local record.
+- docs/lab/engineering/rounds/round6/x38/run-plan.md shows a real `production` command without an approval. No record names the file's
+  hash, so a warning now stands above it; the command itself is unchanged and stops with auth.missing, or with auth.mismatch for a
+  local record.
+- docs/lab/engineering/runs/o-wrap.sh is unchanged: o-run.sh and the records of lane O name its hash. The warning is in
+  docs/lab/engineering/runs/cli-backend-runbook.md.
+- `mg_real_run` calls the same entry point as `real_validation`, so the one check covers both.
 - `provider_smoke` books nothing in the spend ledger; 0.50 USD is above the cost of its two requests at the present price.
 - Messages, codes and the record's format stay as MG-1078 defined them.

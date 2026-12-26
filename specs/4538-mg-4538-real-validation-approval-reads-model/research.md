@@ -25,4 +25,4 @@ Read at c4f3744e99; shown with stand-ins only. No real run was started.
 - `provider_smoke` had no approval check (fixed here, FR-014).
 - Read and found in order: the CLI backend asks for a subscription record; `--preflight yes` stops before any dispatch; the local address of
   aisong, production and connect is always 127.0.0.1; a new chain takes provider and model from the same expressions as the check.
-- docs/lab/engineering/rounds/round6/x38/run-plan.md:89 is a copyable real `production` command without a record; left as history.
+- docs/lab/engineering/rounds/round6/x38/run-plan.md has a copyable real `production` command without a record; it gets a warning above it.
