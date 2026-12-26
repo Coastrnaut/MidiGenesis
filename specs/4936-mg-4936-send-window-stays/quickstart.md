@@ -14,6 +14,7 @@ Expected: all pass, 0 requests at a real provider.
 | US1.3 | Stop isn't passed on | `stopKeepsTheCall` |
 | US1.4 | today's single Stop, forgotten when there is no request yet | `earlyStopStartsNothing` |
 | US1.7 | the look right before the text is handed over is gone | `test_claude_cli_invoker` `cancelDuringTheStartWritesNothing` |
+| US1.8 | the look at Stop after a refusal of the provider is gone | `test_claude_cli_studio_route` `stopDuringAProviderRefusalIsAStop` |
 | US1.5 | the Stop isn't cleared for the next send | `earlyStopStartsNothing` |
 | US2.1, US2.2 | the thread uses the window again, and the window doesn't wait for it | `destroyedWindowKeepsTheCall` |
 | US2.1 | the outcome of a destroyed window is dropped | `destroyedWindowKeepsTheCall` |

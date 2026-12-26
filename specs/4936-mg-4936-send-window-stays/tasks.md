@@ -25,6 +25,7 @@
 - [ ] T007 [US1] Remembered Stop, "cleared by the next press of Send and by the end of the send", looked at right before the call is counted, in src/qt/cli_studio_route.cpp and include/midigenesis/qt/cli_studio_route.h (FR-003, FR-004, FR-008)
 - [ ] T008 [US1] A Stop before the start is a cancelled result that says so, in src/gui/cli_verb_transport.cpp (FR-003)
 - [ ] T018 [US1] Test `cancelDuringTheStartWritesNothing` in tests/qt/test_claude_cli_invoker.cpp, and the look right before the text is handed over in src/qt/claude_cli.cpp (US1.7, FR-003)
+- [ ] T019 [US1] Test `stopDuringAProviderRefusalIsAStop` in tests/qt/test_claude_cli_studio_route.cpp (US1.8, FR-003)
 
 ## Phase 4: User Story 2 - A window that goes away loses nothing (P1)
 
