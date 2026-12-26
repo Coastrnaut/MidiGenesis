@@ -42,6 +42,15 @@ Locale-dependent reads of money, tokens and limits (search of strtod, stod, stof
 | tools/evidence/lane_switch.cpp:264 | weekly usage percent | mg_evidence (no Qt) | not affected; read to the end is checked |
 | tools/evidence/poll/poll_main.cpp:440, :482 | wait limits in seconds | mg_evidence (no Qt) | not affected; trailing text kept quietly |
 
+## Clarifications
+
+### Session 2026-12-26
+
+- Q: Is setting the number format back enough, or must amounts and caps also be read without the locale? → A: Both. The call fixes every reader in the Qt programs; amounts, caps and limits are in addition read by a plain-decimal reader that never looks at the locale, so a later locale change or a new program without the call cannot change money (lead's instruction).
+- Q: Is a comma accepted as the decimal sign in an amount ("1,90")? → A: No. It is refused with the option's message, the same on every system; nothing is guessed.
+- Q: Which reads move to the plain-decimal reader? → A: The money, cap and limit rows of the Background table: factory cap and worst case, factory batch percents, lifecycle budget and reserve, poll waits, spend-stream cap and the lane-switch percent. Other numbers (tempo, length, scores) are fixed by the call.
+- Q: What does the test do when no comma locale is installed? → A: It prints "not run: no comma locale" and returns CTest's skip code, so CTest lists it as Skipped by name. The Linux CI job sets a variable that turns a skip into a failure there.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A spending cap is pinned as written (Priority: P1)
@@ -110,7 +119,7 @@ pinned numbers in run.json.
 - **FR-001**: Every amount of money, every cap and every limit read from an option, a plan file or a prompt MUST be read the
   same under every locale: digits with at most one point, read to the last character; text not read to its end MUST be
   refused with the existing message of that option, and nothing is pinned or sent. The places in the Background table are
-  in scope.
+  in scope; a comma in an amount is refused, never read as a decimal sign.
 - **FR-002**: The factory plan MUST pin `--cap-usd-eq 10 --cell-worst-usd-eq 1.90` as 10 and 1.9 under a comma locale and
   accept 0.50 as 0.5 (AC-6, new).
 - **FR-003**: Each of the five programs in src and the paid tool MUST call one shared function on the line after its
@@ -142,5 +151,5 @@ pinned numbers in run.json.
 
 - Research's reading of Qt's behaviour comes from Qt's documentation and the source; the wrong result was not run. The ledger
   asks to run the first clause without the fix first: if it passes, AC-1 is closed as refuted for the CLI and the guard kept.
-- The mg_evidence tool has no Qt object; its reads are listed and moved to the shared reader only where trailing text is
-  kept quietly (poll waits).
+- The mg_evidence tool has no Qt object; its money and limit reads move to the plain-decimal reader all the same
+  (Clarifications), with their existing messages.
