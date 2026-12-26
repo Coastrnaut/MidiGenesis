@@ -63,6 +63,20 @@ int swell() {
     // A rise of only 15 is no swell; a two-reading rise is no swell.
     const auto small = analysis::dynamicsReport(songOf({part("Small", TrackRole::Lead, {60, 65, 70, 75}), part("Short", TrackRole::Bass, {60, 100})}));
     DY_CHECK(find(small, "Small")->swell == "none" && find(small, "Short")->swell == "none");
+    // A volume event (CC7) after the last note changes nothing: four flat bars with one swell-sized step in bar 6.
+    auto after = part("After", TrackRole::Strings, {80, 80, 80, 80});
+    for (int b = 0; b < 4; ++b) after.controls.push_back({b * kBar, ControlType::ControlChange, 7, 60});
+    const auto quiet = analysis::dynamicsReport(songOf({after}));
+    after.controls.push_back({5 * kBar, ControlType::ControlChange, 7, 120});
+    const auto late = analysis::dynamicsReport(songOf({after}));
+    DY_CHECK(late.parts[0].swell == "none" && late.parts[0].controllerReadings == 4 && quiet.parts[0].controllerReadings == 4 && quiet.parts[0].swell == "none");
+    // Controls stored out of time order, as a project file may hold them (loading keeps the stored order): read by time.
+    auto mixed = part("Mixed", TrackRole::Strings, {80, 80, 80, 80}, {40, 60, 80, 100});
+    std::reverse(mixed.controls.begin(), mixed.controls.end());
+    const auto loaded = compositionFromJson(toJson(songOf({mixed})));
+    DY_CHECK(loaded.ok() && loaded->tracks[0].controls.front().tick == 3 * kBar);
+    const auto byTime = analysis::dynamicsReport(loaded.value());
+    DY_CHECK(byTime.parts[0].swell == "controller" && byTime.parts[0].controllerReadings == 4);
     // A bar without notes breaks a velocity run.
     auto gap = part("Gap", TrackRole::Lead, {60, 75, 90, 105});
     gap.notes.erase(std::remove_if(gap.notes.begin(), gap.notes.end(), [](const Note& n) { return n.start >= kBar && n.start < 2 * kBar; }), gap.notes.end());
@@ -101,6 +115,22 @@ int accents() {
     DY_CHECK(find(steady, "Piano")->accentSteps == 0 && find(steady, "Drums")->accentSteps == 0);
     const auto alt = analysis::dynamicsReport(accentSong(true));
     DY_CHECK(find(alt, "Piano")->accentSteps == 8);
+    // A chord (60, 62, 90 at one start) after a 60 is one onset at its loudest note: one step.
+    Track chord;
+    chord.name = "Chord";
+    chord.role = TrackRole::Piano;
+    const std::pair<Tick, int> played[] = {{0, 60}, {kBeat, 60}, {kBeat, 62}, {kBeat, 90}};
+    for (const auto& [at, velocity] : played) {
+        Note n;
+        n.start = at;
+        n.duration = kBeat / 2;
+        n.pitch = 60 + static_cast<int>(chord.notes.size());
+        n.velocity = velocity;
+        chord.notes.push_back(n);
+    }
+    DY_CHECK(analysis::dynamicsReport(songOf({chord})).parts[0].accentSteps == 1);
+    std::reverse(chord.notes.begin() + 1, chord.notes.end());  // the order inside the chord does not matter
+    DY_CHECK(analysis::dynamicsReport(songOf({chord})).parts[0].accentSteps == 1);
     return 0;
 }
 
