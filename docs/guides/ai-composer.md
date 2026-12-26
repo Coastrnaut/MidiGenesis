@@ -373,7 +373,7 @@ While the composer's run is going, Run controls name it, whichever session the t
 **Pause** lets the request already sent finish and keeps its answer; no new request starts until **Resume**. **Cancel run** stops the
 request under way once; it may still be charged. "Run cancelled." appears once nothing is under way. Before each request the run also
 reads its saved session: when the session is cancelled, closed or can't be read, nothing more is sent. A cancelled run isn't offered by
-**Resume interrupted run**. Opening another song stops the run.
+**Resume interrupted run**. Showing another song or branch stops the run; a paused run waits while you look at another branch. Answers that arrive after that are stored with their own song and branch. Go back there to approve them or to choose **Resume interrupted run**.
 
 **Resume** goes on only while the song still holds the music that the run was made from; changed locks don't matter. Otherwise the run
 stays paused and Run controls say why. If you close the studio while a run is paused, the studio waits until the run has stopped and its

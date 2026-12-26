@@ -56,7 +56,25 @@ Agent defaults again; each is reversible.
   recorded before the next request, single requests as well as tool turns. A request that was sent and whose answer is not recorded is
   never repeated by itself: the person decides, as today.
 - Q: What do Cancel and Pause do for the run of a song that the person left? → A: Opening another song stops that run, once, as Cancel in
-  the Session tab does. Its Run controls are switched off and say that another song is open. Nothing is written to the new song.
+  the Session tab does. Nothing is written to the new song. (The next session says what counts as another song.)
+
+### Session 2026-12-25, after research's judgement J4749b and sweep U
+
+Agent defaults and the lead's ruling on late answers; each is reversible.
+
+- Q: What counts as leaving the run's song? → A: Another branch, another song folder, or other music that is not an edit of the run's song.
+  Open project, New, Import MIDI, Open from library, a song text or a Compose that replaces the song, Undo, Redo and restoring a version
+  can all bring it, with a song folder and without one. The same music loaded again, an edit, and "Kept candidate" (it loads into its own
+  window) do not. Notices of the document are not enough: the run asks directly before each request.
+- Q: What happens to an answer that arrives after the person left the song? → A: It is stored with the song, version and branch it was made
+  for, never with the one shown. Resume interrupted run finds it there, and the text names it when that song is shown again. If it cannot
+  be stored, the person is told at once. (Lead's ruling.)
+- Q: May the person look at another branch while the run is paused? → A: Yes. A paused run sends nothing, so it waits. Resume is refused
+  there and works again on the run's own branch.
+- Q: What does Reject do for a run that waits for the decision about its plan, when the song changed or another branch is shown? → A: It is
+  refused with the reason, because the run would go on with requests whose changes could not be applied. An offline run goes on as before.
+- Q: Are changed locks treated the same for Resume and for Resume interrupted run? → A: No. A held run goes on with changed locks. Resume
+  interrupted run needs the same song with the same locks: its requests name the locks, so a recorded answer would no longer fit.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -106,6 +124,8 @@ finishes and its answer is kept; Resume goes on where it stopped.
    says "Paused", and 0 requests of the run leave until Resume.
 6. **Given** a paused run, **When** the person changes the music and presses Resume, **Then** the run stays paused, the text says why, and
    0 requests are sent. **When** only locks changed, **Then** the run goes on.
+7. **Given** a paused run, **When** the person shows another branch and presses Resume, **Then** 0 requests are sent and the text says why;
+   back on the run's branch Resume goes on.
 
 ---
 
@@ -126,6 +146,12 @@ A person opened Run controls before the run started, or has several sessions in 
 3. **Given** a run that has no saved session (started from a brief in the Session tab), **When** the person uses Cancel run or Pause,
    **Then** that run is stopped or paused, and no saved session is changed. Save & close pauses it, saves the song and closes the studio;
    such a run cannot be resumed after that, and its answers wait for approval.
+4. **Given** a run whose request is under way, **When** another song is shown (Open project, New, Import MIDI or Undo; with a song folder and
+   without one), **Then** the request is asked to stop once, 0 further requests are sent, and the text says that another song or branch is open.
+5. **Given** the same with a song folder, **When** the answer arrives after that and the first song is shown again, in this window or after a
+   restart, **Then** the text names the run, Resume interrupted run is offered, and no answered request is sent again.
+6. **Given** an interrupted run on branch B and a run going on branch A, **When** the person switches to B, **Then** the run of A sends 0
+   further requests, B still offers its own run, and A offers the other one.
 
 ---
 
@@ -152,9 +178,16 @@ A person opened Run controls before the run started, or has several sessions in 
 - A provider that asks to wait and then repeats a refused request (rate limit): the repeat asks the same gate; paused holds it, cancelled
   ends it.
 - The window is closed while the run is paused: nothing is sent, and the run can be resumed later.
-- Another song is opened during a run: the run is stopped once and sends nothing more. Run controls of the song before are switched off and
-  never use its records again; choosing the tab again shows the new song's session. An answer that arrives after that is not stored in
-  either song.
+- Another song is shown during a run: the run is stopped once and sends nothing more, and the text says why. In the same song folder Run
+  controls stay with the saved session. When a folder is opened in a window that had none, they are switched off and never use the records
+  before it; choosing the tab again shows the new song's session.
+- The person switches the branch during a run: the same. The answers and the record for Resume interrupted run go to the run's own branch;
+  the record of an interrupted run on the other branch is not touched, and each branch offers its own run.
+- The run waits for the decision about its plan while another song is shown: it stays waiting and sends nothing. Reject is refused there.
+- A song without a folder: an answer that arrives after leaving it cannot be stored. The text says at once that it is lost when the studio
+  closes.
+- The program ends after a turn was recorded and before its last question: the person is asked about that turn as about a lost answer,
+  although it never left (FR-016).
 - After a restart Resume in Run controls changes only the saved session; no AI run starts. The text then points to Resume interrupted run.
 - Cancel run while a role is not finished: the answers which that role already got are lost although they were paid. The Cancel question
   says so.
@@ -174,8 +207,8 @@ A person opened Run controls before the run started, or has several sessions in 
   its answer does not arrive, the text MUST say that the outcome is not known and that it may be charged.
 - **FR-004**: Pause MUST let the request under way finish and keep its answer, and MUST start no new role and no new request until Resume.
 - **FR-005**: Resume MUST continue the paused run where it stopped, once, and MUST NOT send an answered request again. Before the stored
-  pause is lifted, the song MUST be compared with the one the run was made from, by the rule of Approve (changed locks alone are allowed).
-  If the music differs, the run MUST stay paused, say why and send nothing. The run goes on with the provider it was started with, and the
+  pause is lifted, the song MUST be compared with the one the run was made from, by the rule of Approve (changed locks alone are allowed),
+  and the branch shown with the run's branch. If one differs, the run MUST stay paused, say why and send nothing. The run goes on with the provider it was started with, and the
   text names it.
 - **FR-006**: "Run cancelled." MUST appear only when nothing more will be sent and no request is under way. Until then the text says that
   the run is stopping, in the wording that the Session tab already uses. "Paused" follows the same rule; until then the text says that the
@@ -186,7 +219,8 @@ A person opened Run controls before the run started, or has several sessions in 
 - **FR-009**: If the stored part of Cancel, Pause or Save & close fails, the run MUST stay stopped or held, and the text MUST say that it
   could not be saved and why.
 - **FR-010**: Resume interrupted run MUST NOT be offered for a cancelled or completed session, or for one that cannot be read, and MUST be
-  refused with the reason. A paused or interrupted session can be resumed; resuming makes the session active first, and if that fails
+  refused with the reason. It MUST be offered only on the run's own branch and only for the same song with the same locks, also when that
+  song was left and is shown again. A paused or interrupted session can be resumed; resuming makes the session active first, and if that fails
   nothing is sent. FR-002 then allows the first request.
 - **FR-011**: A run started in the Session tab MUST NOT be tied to the session of an earlier AI song run.
 - **FR-012**: A stop while paused MUST NOT leave a request recorded as answered or as unknown when nothing was sent. A turn that was
@@ -196,13 +230,20 @@ A person opened Run controls before the run started, or has several sessions in 
 - **FR-014**: Requests, prompts and their hashes MUST be unchanged. No outbound data is added; the gate reads only the local song file. No
   request is resent, and no other provider is used.
 - **FR-015**: Closing the studio while a run is held MUST end the run, wait for its end and store its answers before the window goes. It
-  MUST NOT ask again when no paid request is under way.
+  MUST NOT ask again when no paid request is under way. Only when an answer that arrived could not be stored, it asks MG-4399's question.
 - **FR-016**: In a run that can be resumed, every answered request, single or tool turn, MUST be recorded before the next one is sent, and
   Resume interrupted run MUST use the recorded answer. A request without a recorded answer MUST wait for the person's decision.
-- **FR-017**: Opening another song MUST stop the run of the song before, and its Run controls MUST act on nothing and write nothing.
+- **FR-017**: Showing another song or another branch MUST stop the run of the song before, except a paused run while another branch is
+  shown, which waits. Directly before each request the run MUST ask whether its own song, folder and branch are still shown; if not,
+  nothing is sent. Nothing of the run is written to another song or branch.
 - **FR-018**: Pause MUST record a run that was reopened as resumed, not as started a second time.
 - **FR-019**: When a song is opened again, a run that was started before and has no running task MUST be shown as "Opened again: nothing
   runs until you resume", with Resume available, not as "Running."
+- **FR-020**: An answer that arrives after the person left the song, and the record for Resume interrupted run, MUST be stored with the
+  run's own song, version and branch. When that song is shown again, the text MUST name the run and say how many of its changes wait for
+  approval. If an answer cannot be stored, the text MUST say so when the run ends.
+- **FR-021**: Reject of the plan MUST be refused, with the reason and without a request, when the run would go on with an AI model and the
+  comparison of FR-005 fails.
 
 ### Key Entities
 
@@ -220,8 +261,9 @@ A person opened Run controls before the run started, or has several sessions in 
 - **SC-004**: A tab built before the run stops the right run in 100% of the tested cases, and the other session's record is unchanged.
 - **SC-005**: A cancelled run is offered 0 times by Resume interrupted run, before and after the song is opened again.
 - **SC-006**: The tests fail with each of these faults put back, one at a time: Run controls without the run (Cancel, Pause and Save &
-  close each), the stored-status check taken out, the question after the turn taken out, Resume without the comparison of the song, and a
-  single answer that is not recorded.
+  close each), the stored-status check taken out, the question after the turn taken out, Resume without the comparison of the song, a
+  single answer that is not recorded, a run that is not stopped when another song is shown, the question about song and branch taken out, a
+  late answer that Resume does not find, the resume record written on the branch shown, and Reject without the comparison.
 - **SC-007**: After a pause, a close or a forced end of the program, and Resume interrupted run, the requests before and after it add up to
   those of the same run without an interruption.
 
@@ -229,12 +271,15 @@ A person opened Run controls before the run started, or has several sessions in 
 
 - The Session tab's own Cancel stops the run and leaves the saved session open, so such a run can be resumed as today (MG-611). Only Run
   controls' Cancel run cancels the saved session.
+- Two finished tests expected the old behaviour and are changed on purpose: `anotherSongIsNotFollowed` (MG-4044; a run went on after another
+  song was loaded) and `branchChangeStops` (MG-4103; the late answer was only listed, and is now stored). One test of MG-4399, still
+  open, changes too: an unsaved answer is now saved on its own branch, so closing has nothing to ask.
 - MG-459 has passed; its folder and its contract stay as they are. This feature adds the connection that its bar lacks.
 - MG-4486 keeps the durable task dispatch side of a pending pause (`PauseControl::admitTask`, a session with running tasks that settles to
   paused). MG-4749 owns the composer run and its paid requests.
 - Other paid senders keep their own stop: the plan request of Compose with AI ("Cancel step"; this feature adds that no plan repair follows
   a cancel), the generation of the same flow (this run), Generate > Compose, the AI panel's own Stop, actions on a selection, variants, the
   provider batch and the factory Run page. The build agent's report lists each with its stop button.
-- Resume interrupted run uses the model that is chosen then (MG-4765 looks at that); Resume of a held run does not change the model.
+- Until MG-4765, Resume interrupted run uses the model that is chosen then; Resume of a held run does not change the model.
 - Tests use stand-in models only. Nothing is sent over a network.
 - New visible texts are listed for the owner in the report.
