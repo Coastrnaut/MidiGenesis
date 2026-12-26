@@ -2275,6 +2275,54 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg4749.${_sc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4783: after a crash the Session tab says what the interrupted AI run sent, from the run's own send records
+    # (tests/gui/test_mg4783_crash_says_sent.cpp, offscreen; a second studio process with a mock is killed, no network).
+    target_link_libraries(test_mg4783_crash_says_sent PRIVATE mg_workspace_qt Qt6::Sql)
+    foreach(_said "ac01_before_the_first_request;beforeTheFirstRequest" "ac02_request_on_its_way;requestOnItsWay"
+                  "ac03_after_an_answer;afterAnAnswer" "ac04_restored_session;restoredSession"
+                  "ac05_song_changed_since;songChangedSince" "ac06_started_from_a_brief;startedFromABrief"
+                  "ac07_records_unreadable;recordsUnreadable" "ac08_earlier_version;earlierVersion"
+                  "ac09_saved_session_unreadable;savedSessionUnreadable"
+                  "ac10_older_program_reads_the_record;olderProgramReadsTheRecord"
+                  "ac11_after_the_plan_decision;afterThePlanDecision" "ac12_another_kind_of_model;anotherKindOfModel"
+                  "ac13_start_not_stored;startNotStored" "ac14_going_on_not_stored;goingOnNotStored"
+                  "ac15_claude_answers_are_charged;claudeAnswersAreCharged" "ac16_run_record_unreadable;runRecordUnreadable"
+                  "ac17_resume_without_connection;resumeWithoutConnection" "ac18_free_run_of_the_session_tab;freeRunOfTheSessionTab"
+                  "ac19_brief_before_the_first_request;briefBeforeTheFirstRequest"
+                  "ac20_damaged_record_kept;damagedRecordKept" "ac21_free_resume_not_stored;freeResumeNotStored"
+                  "ac22_send_records_unreadable_at_start;sendRecordsUnreadableAtStart")
+        list(GET _said 0 _said_name)
+        list(GET _said 1 _said_slot)
+        add_test(NAME backlog.mg_4783.${_said_name} COMMAND mg_studio_tests test_mg4783_crash_says_sent ${_said_slot})
+        set_tests_properties(backlog.mg_4783.${_said_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4765: a resumed run asks before it goes on with another model (tests/gui/test_mg4765_resume_model.cpp, offscreen, invented
+    # keys, MOCK adapter).
+    foreach(_rm "another_model_is_asked;anotherModelIsAsked" "same_name_other_kind;sameNameOtherKind" "window_that_cannot_ask;windowThatCannotAsk"
+                "same_model_is_not_asked;sameModelIsNotAsked" "flow_names_its_model;flowNamesItsModel" "local_model_has_its_name;localModelHasItsName"
+                "no_ai_is_not_resumed;noAiIsNotResumed" "consent_refused;consentRefused" "older_record_is_asked;olderRecordIsAsked"
+                "model_without_a_name_is_asked;modelWithoutANameIsAsked" "model_changed_while_asked;modelChangedWhileAsked"
+                "lost_request_asks_too;lostRequestAsksToo" "unusable_answer_asks;unusableAnswerAsks" "no_calls_left_is_not_resumed;noCallsLeftIsNotResumed"
+                "tools_switched_off_asks;toolsSwitchedOffAsks" "other_abilities_ask;otherAbilitiesAsk"
+                "tools_off_keeps_answers_and_plan;toolsOffKeepsAnswersAndPlan" "model_gone_keeps_the_run;modelGoneKeepsTheRun"
+                "decision_stored_after_consent;decisionStoredAfterConsent" "no_price_is_not_resumed;noPriceIsNotResumed"
+                "limit_keeps_the_run;limitKeepsTheRun" "going_back_to_the_settings_asks;goingBackToTheSettingsAsks"
+                "run_limit_stops_by_name;runLimitStopsByName" "no_run_calls_left_is_not_resumed;noRunCallsLeftIsNotResumed"
+                "fewer_calls_than_roles_is_said;fewerCallsThanRolesIsSaid"
+                "lost_answer_without_calls_has_no_retry;lostAnswerWithoutCallsHasNoRetry" "plan_not_asked_over_a_damaged_record;planNotAskedOverADamagedRecord")
+        list(GET _rm 0 _rm_name)
+        list(GET _rm 1 _rm_slot)
+        add_test(NAME backlog.mg_4765.${_rm_name} COMMAND mg_studio_tests test_mg4765_resume_model ${_rm_slot})
+        set_tests_properties(backlog.mg_4765.${_rm_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg4765_resume_model)
+        set_tests_properties(test_mg4765_resume_model PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    endif()
+    if(TEST test_mg4783_crash_says_sent)
+        set_tests_properties(test_mg4783_crash_says_sent PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 1500)
+    endif()
     if(TEST test_finding_audition)  # the glob's whole-program test drives the same transport
         set_tests_properties(test_finding_audition PROPERTIES RESOURCE_LOCK qt-offscreen)
     endif()

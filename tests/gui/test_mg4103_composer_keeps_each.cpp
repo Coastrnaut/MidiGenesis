@@ -320,7 +320,7 @@ void TestMg4103ComposerKeepsEach::reopenAfterCrash() {
     QVERIFY(svc2.restoreFromWorkspace());
     QCOMPARE(supplierAsked.load(), 0);  // nothing is prepared or sent on reopen
     QVERIFY2(svc2.statusText().contains(QStringLiteral("interrupted")), qPrintable(svc2.statusText()));
-    QVERIFY2(svc2.statusText().contains(QStringLiteral("nothing was sent again")), qPrintable(svc2.statusText()));  // FR-005
+    QVERIFY2(svc2.statusText().contains(QStringLiteral("opening it sent nothing.")), qPrintable(svc2.statusText()));  // FR-005
     int approvable = 0;
     for (const auto& r : svc2.proposalRows())
         if (early.count(r.id.toStdString())) {

@@ -253,7 +253,9 @@ Deleting transcripts never deletes musical work, versions, candidates or the aud
 
 ## Interrupted work
 
-When you reopen a project with unfinished provider work, nothing is sent. The resume overview lists:
+When you reopen a project with unfinished provider work, nothing is sent. The Session tab says what the interrupted run
+had sent before: how many requests were answered (the Claude API charges them; another server may), and how many have no saved answer and may have been sent and charged. It says
+"nothing was sent" only when the song's own records show it. The resume overview lists:
 
 - **Requests with an unknown outcome** (sent, but no answer saved). The provider may already have billed them. You can
   retry only after confirming the possible duplicate charge, or abandon them. Agents cannot decide this for you.
@@ -378,7 +380,15 @@ reads its saved session: when the session is cancelled, closed or can't be read,
 **Resume** goes on only while the song still holds the music that the run was made from; changed locks don't matter. Otherwise the run
 stays paused and Run controls say why. If you close the studio while a run is paused, the studio waits until the run has stopped and its
 answers are saved. A run with tools can go on later with **Resume interrupted run** in the Session tab: requests that were answered aren't
-sent again. When a request was sent and its answer got lost, you decide.
+sent again without asking you. When a request was sent and its answer got lost, you decide. When another model is chosen than the one the
+run worked with, the studio names both and asks first. An answer can be used again only while its request would be the same. When the tools,
+the output limit or what the model can do is not as it was, the studio names the roles that would be asked again, says whether that can cost
+money and waits for your answer. When the model can't be used, a resumed run stops there and is kept; nothing is made offline in its place.
+The same holds for a request that was sent and got no answer, because it may have been charged. The requests that were made for a role before
+count towards its call limit for the run. If none is left, the studio says so and sends nothing.
+
+A run that can cost money does not start while the records of an earlier AI run in the song can't be read. The message names the file. You
+can still start offline.
 
 ### Routing roles to providers
 
@@ -504,7 +514,10 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   Claude Code has its own usage limits.
 - **When a limit stops a composer run**, the remaining roles work offline. The session says how many, which ones and why
   before you approve anything, also after you close and open the studio, and the changes made offline are marked in the list.
-  Nothing is asked again by itself.
+  Nothing is asked again by itself. A run that you continued with
+  **Resume interrupted run** stops at the limit instead: nothing is made offline, the session says so, and you can resume it again
+  when the limit allows requests. Answers that the song already holds are used even when the run has no calls left. If a role needs
+  another request then, the run stops there and names the role. If a request got no answer, Resume asks you first whether to send it again.
 - **Reserve before sending.** With a workspace project, every other attempt first reserves its preflight estimate (one
   request, the input estimate, the full output limit and, with a price, the estimated cost) in the project, in one save.
   If any session or role limit could be crossed, the attempt is not sent (`budget.persistent_refused`). If the

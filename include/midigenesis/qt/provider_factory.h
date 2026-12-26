@@ -203,6 +203,8 @@ public:
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;  // never throws
     // MG-4314: what this chain's privacy step would refuse; asks no other layer and sends nothing.
     std::optional<mg::ai::ProviderFailure> refusalBeforeSend(const mg::ai::StructuredRequest& req) const override;
+    // MG-4765: the refusal that every request of this chain gets because its model has no price. Sends nothing.
+    std::optional<mg::ai::ProviderFailure> priceRefusal() const { return budget_ ? budget_->priceRefusal() : std::nullopt; }
     void cancel() override;
     // MG-832: a cancel stops one request; the send it stopped resets every layer (resetCancel) when it ends.
     void resetCancel() override;

@@ -181,6 +181,10 @@ struct ProviderFailure {
 ProviderFailure makeFailure(FailureKind kind, std::string code, std::string message, int httpStatus = 0, int retryAfterMs = -1);
 std::string describeFailure(const ProviderFailure& f);  // "[kind] code: message"
 
+// MG-4765: the model that gave a stored answer, as the run named it then: its name and the kind of provider (providerKindName).
+struct AnsweredBy {
+    std::string model, provider;
+};
 struct StructuredResponse {
     bool ok = false;
     std::string text;
@@ -209,6 +213,8 @@ struct StructuredResponse {
     // was stored; nullopt when none was stored. A record annotation, not part of the answer: never sent, hashed, shown or
     // written to a transcript. It lets a result say which exchange it came from.
     std::optional<std::int64_t> recordedExchange;
+    std::optional<AnsweredBy> answeredBy;  // MG-4765: set only when the answer was stored by an earlier part of the run
+    int earlierCalls = 0;  // MG-4765: further requests that earlier parts of the run made for it; they count towards the call limits
     // MG-4260: the words of a reply that arrived and was then refused by the outermost checks (MG-489), or the part of one that
     // came before its stream broke, so `text` is empty.
     // Only for showing it, as plain text, to the person who paid for it: never parsed, applied, sent, hashed, logged or
