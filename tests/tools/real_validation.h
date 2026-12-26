@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <set>
 #include <string>
@@ -17,6 +18,10 @@
 #include "midigenesis/core/platform.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/full_song_workflow.h"
+
+namespace mg::qt {
+class CredentialStore;
+}
 
 namespace mgrv {
 // Hard total Claude spend cap of every real run of this tool across the shared spend ledger, in USD. Owner approval
@@ -41,6 +46,10 @@ TransportSpyCounts transportSpy();
 namespace testing {
 // Plants a defect for the dry-run test: the fullsong dry run sends one request to a scripted mock adapter.
 void plantDryRunSend(bool on);
+// MG-4538: every key this tool reads comes from `store` instead of the Windows credential store (nullptr = the real one again).
+void setCredentialStore(std::shared_ptr<mg::qt::CredentialStore> store);
+// MG-4538: how often this process opened a --key-file.
+int keyFilesOpened();
 // MG-1079: the campaign end of the deadline check (nullopt = the key ring's hard stop on the key-ring route, none otherwise).
 void setCampaignEnd(std::optional<std::int64_t> utcMillis);
 // MG-1079 wire probe: resolves the share from `options` (mock runs only: --mock yes, temporary --spend-file or

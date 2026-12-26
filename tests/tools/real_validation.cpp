@@ -230,6 +230,18 @@ using namespace mg;
 
 namespace {
 
+// MG-4538: the only two places this tool takes a key from. A test puts its own store here and counts what is read.
+std::shared_ptr<qt::CredentialStore> g_testCredentialStore;  // mgrv::testing::setCredentialStore; empty = the real one
+std::atomic<int> g_keyFilesOpened{0};
+std::shared_ptr<qt::CredentialStore> credentialStore() {
+    if (g_testCredentialStore) return g_testCredentialStore;
+    return std::make_shared<qt::WindowsCredentialStore>();
+}
+auto readKeyFile(const QString& file) {
+    ++g_keyFilesOpened;
+    return qt::loadKeyFile(file);
+}
+
 // MG-1078: transport spy. Reset at the start of every command; counts chain builds, wire-guard sends, scripted mock
 // adapter sends and the Qt transport counters' deltas. A dry run must end with every count at 0.
 struct TransportSpyState {
@@ -3289,7 +3301,7 @@ struct ChainBuilder {
                     return QString::fromStdString("sk-ant-mock-c15-" + label + std::string(24, '0'));
                 };
             } else {
-                auto vault = std::make_shared<qt::CredentialKeyVault>(std::make_shared<qt::WindowsCredentialStore>());
+                auto vault = std::make_shared<qt::CredentialKeyVault>(credentialStore());
                 g_ring->setCredentialCheck([vault](const std::string& label) { return vault->has(label); });
                 credential = qt::makeKeyRingCredentialSource(vault, g_ring);
             }
@@ -3299,7 +3311,7 @@ struct ChainBuilder {
                 error = "a real Claude run charges a Round 6 share: give --share research|engineering (chore C15); nothing was sent";
                 return false;
             }
-            auto kf = qt::loadKeyFile(keyFile);
+            auto kf = readKeyFile(keyFile);
             if (!kf) {
                 error = "key file: " + kf.error().code;
                 return false;
@@ -6998,7 +7010,7 @@ int cmdConnect(const Args& a) {
                     const std::string label = g_ring->activeLabel();
                     if (!label.empty()) key = "sk-ant-mock-c15-" + label + std::string(24, '0');  // MOCK key, never real
                 } else {
-                    auto vault = std::make_shared<qt::CredentialKeyVault>(std::make_shared<qt::WindowsCredentialStore>());
+                    auto vault = std::make_shared<qt::CredentialKeyVault>(credentialStore());
                     g_ring->setCredentialCheck([vault](const std::string& label) { return vault->has(label); });
                     credential = qt::makeKeyRingCredentialSource(vault, g_ring);
                     if (auto k = credential()) {
@@ -7019,7 +7031,7 @@ int cmdConnect(const Args& a) {
                     out["key"] = k;
                 }
             }
-        } else if (auto kf = qt::loadKeyFile(a.get("key-file")); !kf || kf.value().accounts.empty()) {
+        } else if (auto kf = readKeyFile(a.get("key-file")); !kf || kf.value().accounts.empty()) {
             c["error_code"] = kf ? std::string("keyfile.no_account") : kf.error().code;
             failed = true;
         } else {
@@ -7038,7 +7050,7 @@ int cmdConnect(const Args& a) {
             const QString target = QStringLiteral("MidiGenesis/test/mg-607-connect-%1-%2")
                                        .arg(QCoreApplication::applicationPid())
                                        .arg(QDateTime::currentMSecsSinceEpoch());
-            auto store = std::make_shared<qt::WindowsCredentialStore>();
+            auto store = credentialStore();
             auto consent = std::make_shared<qt::ConsentStore>(tmp.filePath("consent.ini"));  // never the studio's
             qt::StudioConnectCommitPort commit(store, consent, tmp.filePath("settings.ini"), target);
             qt::ClaudeModelsHttpConfig mc;
@@ -7099,7 +7111,7 @@ int cmdConnect(const Args& a) {
             cr["stored"] = stored;
             auto removed = store->remove(target);
             cr["deleted"] = removed.ok() && (removed.value() || !stored);
-            const bool absent = !qt::WindowsCredentialStore().read(target).has_value();
+            const bool absent = !credentialStore()->read(target).has_value();
             cr["verified_absent"] = absent;
             c["credential"] = cr;
             if (!res.connected || !absent) failed = true;
@@ -9832,7 +9844,7 @@ int cmdPreflightProbe(const Args& a) {
     bool present = false, loaded = false;
     std::string masked;
     if (ringOk) {
-        auto vault = std::make_shared<qt::CredentialKeyVault>(std::make_shared<qt::WindowsCredentialStore>(), prefix);
+        auto vault = std::make_shared<qt::CredentialKeyVault>(credentialStore(), prefix);
         g_ring->setCredentialCheck([vault](const std::string& label) { return vault->has(label); });
         const ai::KeyRingLedger l = g_ring->snapshot();
         const double used = static_cast<double>(l.combinedSpentMicros() + l.combinedReservedMicros()) / 1e6;
@@ -10103,6 +10115,8 @@ TransportSpyCounts transportSpy() {
 }
 namespace testing {
 void plantDryRunSend(bool on) { g_spy.plantDryRunSend = on; }
+void setCredentialStore(std::shared_ptr<mg::qt::CredentialStore> store) { g_testCredentialStore = std::move(store); }
+int keyFilesOpened() { return g_keyFilesOpened; }
 void setCampaignEnd(std::optional<std::int64_t> utcMillis) { g_testCampaignEnd = utcMillis; }
 namespace {
 // MG-1079 probe adapter: a scripted Claude mock (never a transport) that answers, times out after dispatch, or throws

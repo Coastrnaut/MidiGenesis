@@ -14,7 +14,9 @@
 #include <QRegularExpression>
 
 #include "../tools/real_validation.h"
+#include "midigenesis/ai/key_ring.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/qt/credentials.h"
 
 using namespace mg;
 
@@ -51,6 +53,18 @@ bool spyZero() {
     return s.chainBuilds == 0 && s.adapterSends == 0 && s.wireSends == 0 && s.transportAttempts == 0 && s.hostLookups == 0 &&
            s.networkObjects == 0;
 }
+// The key store of these tests: empty, in memory, counts what is read. The real one is never opened.
+class CountingStore : public qt::CredentialStore {
+public:
+    std::optional<QString> read(const QString&) const override {
+        ++reads;
+        return std::nullopt;
+    }
+    Result<bool> write(const QString&, const QString&) override { return Result<bool>::fail("cred.disabled", "test store"); }
+    Result<bool> remove(const QString&) override { return false; }
+    QString backendName() const override { return "counting (test)"; }
+    mutable int reads = 0;
+};
 // A server on this computer that counts who connects and closes at once.
 class CountingServer {
 public:
@@ -78,7 +92,11 @@ private:
 class TestRealValidationAuthz : public QObject {
     Q_OBJECT
 private slots:
-    void initTestCase() { QVERIFY(dir_.isValid()); }
+    void initTestCase() {
+        QVERIFY(dir_.isValid());
+        mgrv::testing::setCredentialStore(keys_);
+    }
+    void cleanupTestCase() { mgrv::testing::setCredentialStore(nullptr); }
     void dryrunFullsongSendsNothing();
     void dryrunFullsongOffline();
     void plantedSendIsCaught();
@@ -102,11 +120,13 @@ private slots:
     void mockOnlyOptionsNeedMock();
     void resolveAsksByItsChoice();
     void everyCommandAsksAndNoDryRunSends();
+    void theCountingKeyStoreIsTheOneThatIsRead();
     void switchesTakeYesOrNoOnly_data();
     void switchesTakeYesOrNoOnly();
     void everyCommandOfTheProgramIsKnownHere();
 
 private:
+    std::shared_ptr<CountingStore> keys_ = std::make_shared<CountingStore>();
     // A fake paid record for `command`; fields overridden by `edit`.
     QString paidRecord(const QString& name, const std::string& command, const std::function<void(Json&)>& edit = {}) const {
         QFile f(path(name));
@@ -723,6 +743,26 @@ void TestRealValidationAuthz::everyCommandAsksAndNoDryRunSends() {
     QCOMPARE(dryRuns, 11);
 }
 
+void TestRealValidationAuthz::theCountingKeyStoreIsTheOneThatIsRead() {
+    // The counter works: "--preflight yes" looks for the key of the invented key ring, in the store of this test. With
+    // "Yes" the same command line is refused and nothing is looked for.
+    ai::KeyRingLedger l;
+    QVERIFY(ai::addKey(l, "k1", 200'000'000).ok());
+    for (auto& k : l.keys) k.terms = ai::KeyTerms{"2026-11-01", "test fixture terms", "2026-12-01T00:00:00.000Z"};
+    const QString ledger = path("count-ring/keyring-ledger.json");
+    QVERIFY(QDir().mkpath(path("count-ring")) && ai::saveKeyRingLedger(ledger.toStdString(), l).ok());
+    for (const char* cmd : {"fullsong", "bench", "aisong", "production", "connect"}) {
+        auto probe = [&](const char* word) {
+            return run(cmd, {"--preflight", word, "--mock", "yes", "--share", "research", "--key-ring-ledger", ledger, "--vault-prefix",
+                             "MidiGenesis/test/mg-4538/", "--now-utc", "2026-12-08T00:00:00.000Z", "--out", path(QString("count-") + cmd)});
+        };
+        int before = keys_->reads;
+        QVERIFY2(probe("Yes") == 2 && keys_->reads == before, cmd);
+        QVERIFY2(probe("yes") == 3, cmd);  // no key is there
+        QVERIFY2(keys_->reads > before && spyZero(), cmd);
+    }
+}
+
 void TestRealValidationAuthz::switchesTakeYesOrNoOnly_data() {
     QTest::addColumn<QString>("cmd");
     QTest::addColumn<QString>("option");
@@ -754,7 +794,10 @@ void TestRealValidationAuthz::switchesTakeYesOrNoOnly() {
         // "--preflight yes" asks for no approval and stops because no share is named (2).
         const bool stopsAtProbe = option == "preflight" && !takes.count("mock");
         const int want = has && word == good && !stopsAtProbe ? 3 : 2;
+        if (takes.count("key-file")) args << "--key-file" << path("no-such-key-file.txt");
+        const int reads = keys_->reads, files = mgrv::testing::keyFilesOpened();
         QVERIFY2(run(cmd, args) == want, qPrintable(name));
+        QVERIFY2(keys_->reads == reads && mgrv::testing::keyFilesOpened() == files, qPrintable(name + ": a key was read"));
         QVERIFY2(spyZero() && server.connections() == 0, qPrintable(name));
         if (want == 2) QVERIFY2(!QFileInfo::exists(out), qPrintable(name));
     }

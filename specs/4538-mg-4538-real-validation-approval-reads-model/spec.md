@@ -164,6 +164,9 @@ The owner approves a run in a record. The tool starts a paid run only when that 
 - **FR-017** (ruling 372): There MUST be a test for each of resume, production, bench, aisong, connect, fullsong, resolve, provider_smoke
   and a run with `--cli-program`, and in each for `--dry-run`, `--mock`, `--preflight` and `--variant`, with yes, Yes, YES, true, 1, an empty
   value and an unknown word. A word that is not recognised is refused before a key is read, and the counting server sees 0 connections.
+  For the seven commands the tests put their own key store into the program; it counts 0 reads, and no `--key-file` is opened. The same
+  counter is shown to count when `--preflight yes` looks for a key. Limit of the proof: provider_smoke is started as a program, which takes
+  no store from a test. It knows only `--key-file`; there the proof is that the file does not exist and the usage text is the answer.
 - **FR-018** (ruling 372): Programs built before this change stay forbidden for good. With a program built from main after this change,
   only the runs that send nothing are free; a paid run needs the owner's approval and its record.
 - **FR-008**: A `--provider` value other than claude or local MUST be a usage error.
@@ -180,7 +183,7 @@ The owner approves a run in a record. The tool starts a paid run only when that 
 
 - **SC-001**: 0 requests and 0 lanes for each refused start.
 - **SC-002**: The cap of an approved run is at most the cap of the record in every tested combination.
-- **SC-003**: Each of the 18 planted faults turns at least one test red; without the fault every test passes.
+- **SC-003**: Each of the 19 planted faults turns at least one test red; without the fault every test passes.
 - **SC-004**: Every command that can contact Claude refuses a real start without an approval.
 
 ## Assumptions
