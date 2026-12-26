@@ -169,7 +169,9 @@ Result<EarlierSends> earlierSends(WorkspaceStore& store, const std::string& fold
     }
     const auto calls = pathFromUtf8(folder) / "provider" / "claude-cli" / "calls.jsonl";
     std::error_code ec;
-    if (!folder.empty() && std::filesystem::exists(calls, ec)) {
+    const bool there = !folder.empty() && std::filesystem::exists(calls, ec);
+    if (ec) return Error{"ws.store.io", "the record of the Claude Code calls can't be read"};  // never taken as "no calls"
+    if (there) {
         const auto lines = readRecordLines(calls);
         if (!lines.ok()) return Error{"ws.store.io", "the record of the Claude Code calls can't be read"};
         for (const auto& line : lines.value()) {

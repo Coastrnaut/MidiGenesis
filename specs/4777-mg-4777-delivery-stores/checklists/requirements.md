@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Each item was checked against spec.md on 2026-12-25. "Lock", "index" and "print store" are the words the factory's own messages use, not a design choice.
+- Not reviewed yet; the boxes are for the outside reader. "Lock", "index" and "print store" are the words the factory's own messages use, not a design choice.

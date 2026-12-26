@@ -27,7 +27,7 @@ The build agent took the recommended answer for each question, as a default that
 
 - Q: Does the answer change from "unchanged" when something was put back? → A: No. Scripts read this word. What was put back is named beside it.
 - Q: What happens when the store holds a different print under the number while the song is already delivered? → A: The store is left alone; the row and the note are still put back.
-- Q: Does this feature finish an album folder whose own files are incomplete? → A: No. Such a folder is refused for the first version, as today.
+- Q: Does this feature finish an album folder whose own files are incomplete? → A: A first version, no: such a folder is refused, as today. A later version, yes: the folder is ours, so the next delivery finishes it (FR-011).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -60,7 +60,8 @@ The computer stopped in the middle of a delivery. The person delivers the same s
 1. **Given** the album files and the delivery record are there but print, row and note are missing, **When** the song is delivered again, **Then** all three are put back, the album files stay as they are, and the answer names what was put back.
 2. **Given** only the row is missing, **When** the song is delivered again, **Then** only the row is added.
 3. **Given** nothing is missing, **When** the song is delivered again, **Then** nothing is written and the answer is "unchanged", as today.
-4. **Given** the index or the print store can't be read, **When** the song is delivered again, **Then** the answer is an error and not "unchanged".
+4. **Given** version 2 whose MIDI file is there but whose delivery record isn't, **When** the song is delivered again, **Then** the missing files, print, row and note are written, the answer is "delivered", and the MIDI file stays as it is.
+5. **Given** the index or the print store can't be read, **When** the song is delivered again, **Then** the answer is an error and not "unchanged".
 
 ### Edge Cases
 
@@ -71,7 +72,11 @@ The computer stopped in the middle of a delivery. The person delivers the same s
 - A person removed a row on purpose: delivering that song again adds it back.
 - A later attempt of the song gives the same MIDI as an earlier delivery: print and row are checked; the note isn't written, since that attempt was not delivered itself.
 - The delivery stops before its delivery record is written: the folder counts as foreign and is refused, as today. The person moves it away and delivers again.
-- The delivery stops between the files of a second or later version: the MIDI is there, so print and row are put back; the missing copies of source and record in the album folder aren't. The song folder still holds them.
+- The delivery stops between the files of a second or later version: the next delivery finishes it. A file that is there with other bytes ends it with an error; nothing is replaced.
+- A delivery record in the folder can't be read: nothing is finished on a guess; the answer is as today.
+- The same song is delivered with another index root, or with other upper and lower case letters in the path: a second row is added, since the path is another text.
+- Two repeats at the same moment: both can write the note, so it can stand twice. Row and print stand once.
+- The lock of a store can't be made: an error that says so, not that another delivery uses it.
 - An older version of the program delivers at the same time: it doesn't know the lock, so an entry can still be lost. Delivering that song again puts it back.
 
 ## Requirements *(mandatory)*
@@ -83,7 +88,8 @@ The computer stopped in the middle of a delivery. The person delivers the same s
 - **FR-003**: A delivery MUST keep all entries that others added since it started.
 - **FR-004**: The index and the print store MUST still be checked before anything is written into the album, with the same refusals as today.
 - **FR-005**: When a song is delivered again and its MIDI is already in the album folder, the delivery MUST add its print and its row where they are missing, and the "delivered" note when this attempt was delivered and has none. A row is there only when the path column holds exactly this path; a longer path that ends the same way is another file.
-- **FR-006**: The answer MUST stay "unchanged" and MUST name each thing that was put back. When nothing was missing, the answer MUST stay as it is today.
+- **FR-011**: When the MIDI file of a second or later version is in the folder but no delivery record names it, delivering again MUST finish that same version: write the files that are missing, keep those with the right bytes, and answer "delivered".
+- **FR-006**: In every other case the answer MUST stay "unchanged" and MUST name each thing that was put back. When nothing was missing, the answer MUST stay as it is today.
 - **FR-007**: An index or a print store that can't be read or looked at, or stays in use for more than 10 seconds, MUST give an error, also when the song is delivered again. It MUST NOT be taken as empty. An index, a print store or an album MUST stay unchanged when the first of them is in use.
 - **FR-008**: Files in the album MUST NOT be changed or replaced by delivering again.
 - **FR-009**: A row or print that is put back MUST have the same bytes as one from a delivery that ran to its end with the same options.
@@ -102,7 +108,7 @@ The computer stopped in the middle of a delivery. The person delivers the same s
 
 - **SC-001**: Four deliveries at the same time give four rows and four prints.
 - **SC-002**: After a delivery that stopped behind its delivery record, one more delivery gives an index and a print store with the same bytes as a delivery that wasn't stopped.
-- **SC-003**: A further delivery changes 0 bytes in the index and the print store.
+- **SC-003**: A further delivery with the same options changes 0 bytes in the index and the print store.
 - **SC-005**: While another program holds a store, a delivery ends with an error after 10 seconds and 0 bytes change in the index and the album, in every tested case.
 - **SC-004**: The existing delivery test passes without a change to its expectations.
 

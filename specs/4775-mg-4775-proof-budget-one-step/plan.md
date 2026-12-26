@@ -73,6 +73,7 @@ tests/qt/test_claude_cli_studio_route.cpp       tests/gui/test_cli_send_preview.
 | P3 | a cut-off line is skipped (free) | `core.cli_send_guard` |
 | P4 | a missing record is made anew (today's code) | `core.cli_send_guard` and the route test |
 | P5 | a record with fewer rows than counted is taken | `core.cli_send_guard` and the route test |
+| P6 | the cap change is logged before the proof run is checked | `test_claude_cli_studio_route` (refused choice) |
 
 ## Complexity Tracking
 

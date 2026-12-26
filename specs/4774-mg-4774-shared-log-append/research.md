@@ -37,7 +37,7 @@ than one file or step.
 | `corrections/<title>.jsonl` | `workspace/revision_store.cpp` | none | no | shared step with check |
 | title memory journal | `workspace/title_memory.cpp` | own, over read, check, append, index | yes | unchanged |
 | `events.jsonl`, `decisions.jsonl` | `orchestration/factory_record.cpp` | none | refuses | MG-4757 |
-| `usage-log.jsonl` | `qt/cli_studio_route.cpp` (Qt file) | none around the readings; the usage lock around some lines about a failed write | no | shared step, at most 2 s; the line about a failed write never waits |
+| `usage-log.jsonl` | `qt/cli_studio_route.cpp` (Qt file) | none around the readings; the usage lock around some lines about a failed write | no | shared step, at most 2 s; the line about a failed write never waits: when the log is in use, it is added without the lock, after a line end of its own |
 | `midigenesis-claude-usage-starts.jsonl` | `qt/cli_studio_route.cpp` (Qt file) | usage lock around the lines | no | unchanged: a second wait under the usage lock could break it |
 | `events.log` of the factory | `factory_watch.cpp` | inside one program only | no | later: a second program that marks a stopped run may write it too |
 | `progress.tsv` | `ai/factory/factory_interleave.cpp` | none | no | later: the run writes it; a second run on the same folder was not examined |
@@ -48,7 +48,7 @@ than one file or step.
 | output of a detached program | `self_detach.cpp` | none | no | no record; unchanged |
 | evidence tools | `tools/evidence` | none | no | not part of the product; not examined |
 
-Where a writer waits: confirmations and outcomes in the window's own thread (outcomes at most 2 s); calls and refusals in the thread that runs the send.
+Where a writer waits: confirmations and outcomes in the window's own thread (at most 2 s); the confirmation of the critique command 10 s; calls and refusals in the thread that runs the send.
 
 ## R5. Listed, not done
 

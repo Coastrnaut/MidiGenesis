@@ -6,6 +6,7 @@
 // before any provider call; the sending transport then writes one `mg.send_rights/1` line to `send-rights.jsonl` beside
 // its call records. Separate from cloud consent: no consent file or call record changes. Qt-free, no network.
 // Contract: specs/3449-mg-3449-send-rights-prompt/contracts/send-rights.md.
+#include <chrono>
 #include <cstdint>
 #include <filesystem>
 #include <memory>
@@ -67,8 +68,9 @@ Status checkSend(const Material& material, const std::optional<Confirmation>& co
 Json recordLine(const Material& material, const Confirmation& confirmation, const std::string& routeLabel);
 
 // Appends recordLine + "\n" durably to dir/send-rights.jsonl (creating dir); failure: send.rights_record_failed.
+// `lockWait`: how long it waits for another program that uses the file; kWindowRecordWait in the window's own thread.
 Status appendRecord(const std::filesystem::path& dir, const Material& material, const Confirmation& confirmation,
-                    const std::string& routeLabel);
+                    const std::string& routeLabel, std::chrono::milliseconds lockWait = std::chrono::seconds(10));
 
 // What a Yes covers, as the last sentences of the question say it. ThisSend: the verb panel, which asks before every send.
 // ThisRun: the AI action dialog and the composer session, which share the run's rights book (one Yes for one import).
@@ -113,7 +115,8 @@ Status checkRequest(const std::optional<Material>& material, const RightsBook& b
 // The song form of the record line (keys in contract order): schema, origin, score_hash, song_key, statement, route, at.
 Json songRecordLine(const Material& material, const std::string& routeLabel, std::int64_t at);
 // Appends songRecordLine + "\n" durably to dir/send-rights.jsonl (creating dir); failure: send.rights_record_failed.
-Status appendSongRecord(const std::filesystem::path& dir, const Material& material, const std::string& routeLabel, std::int64_t at);
+Status appendSongRecord(const std::filesystem::path& dir, const Material& material, const std::string& routeLabel, std::int64_t at,
+                        std::chrono::milliseconds lockWait = std::chrono::seconds(10));
 
 // Puts one song's material on every request it forwards (a way that sends an opened song wraps its provider in it).
 class MaterialTaggingProvider : public ModelProvider {

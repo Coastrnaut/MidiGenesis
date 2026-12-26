@@ -55,7 +55,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     if (request.material.imported()) {
         // MG-3449: the person's Yes is recorded with this request in the project folder, before the preview opens.
         const std::filesystem::path dir(projectDir().toStdWString());
-        if (auto s = ai::sendrights::appendRecord(dir, request.material, *request.rights, label().toStdString()); !s.ok()) {
+        if (auto s = ai::sendrights::appendRecord(dir, request.material, *request.rights, label().toStdString(), kWindowRecordWait); !s.ok()) {
             out.failureCode = s.error().code;
             out.failureText = s.error().message;
             return out;
