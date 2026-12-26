@@ -84,6 +84,7 @@ public:
     void setReviewSource(ReviewSource f) { review_ = std::move(f); }
     // The line before approval: which plan it uses, or why it isn't possible; empty outside the review step.
     QString reviewLine() const;
+    QString unusedLine() const;  // MG-3987: the person's changes that this song will not use, "" when there are none
 
     composer::AiFlowStep step() const { return step_; }
     QString statusText() const { return status_; }
@@ -276,6 +277,7 @@ private:
     QLabel* steps_;
     QLabel* status_;
     QLabel* reviewLine_ = nullptr;  // MG-3985
+    QLabel* unusedLine_ = nullptr;  // MG-3987
     NetworkModeButton* openNetworkMode_;  // MG-4279: under a "Local only" refusal
     QPushButton* primary_;
     QPushButton* offline_;

@@ -108,6 +108,10 @@ struct Studio {
         auto* l = w->findChild<QLabel*>("aiSongReviewLine");
         return l->isHidden() ? QString() : l->text();
     }
+    QString unused() {
+        auto* l = w->findChild<QLabel*>("aiSongUnusedLine");
+        return l->isHidden() ? QString() : l->text();
+    }
     QString status() { return w->findChild<QLabel*>("aiSongStatus")->text(); }
     ws::WorkspaceService& svc() { return *w->document()->workspaceService(); }
     std::size_t records() { return svc().store().read().value()->events(100000).value().size(); }

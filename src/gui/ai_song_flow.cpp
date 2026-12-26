@@ -537,6 +537,12 @@ QString AiSongFlow::reviewLine() const {
     return line + tr(" Where brief and plan differ: %1.").arg(fields.join(QStringLiteral("; ")));
 }
 
+QString AiSongFlow::unusedLine() const {
+    if (step_ != composer::AiFlowStep::Review || !proposal_ || !review_) return {};
+    const std::optional<ReviewedPlan> reviewed = review_();
+    return reviewed && reviewed->refusal.isEmpty() ? reviewed->unused : QString();
+}
+
 bool AiSongFlow::approvePlan() {
     if (isBusy()) return false;
     ws::WorkspaceService* svc = song();
@@ -844,6 +850,12 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     reviewLine_->setWordWrap(true);
     reviewLine_->setTextFormat(Qt::PlainText);
     lay->addWidget(reviewLine_);
+    unusedLine_ = new QLabel(this);
+    unusedLine_->setObjectName(QStringLiteral("aiSongUnusedLine"));
+    unusedLine_->setAccessibleName(tr("Changes that this song will not use"));
+    unusedLine_->setWordWrap(true);
+    unusedLine_->setTextFormat(Qt::PlainText);
+    lay->addWidget(unusedLine_);
     connect(flow_, &AiSongFlow::reviewChanged, this, [this] { refreshReviewLine(); });
     // MG-1280: the per-field plan value choices (shown at plan review only).
     choices_ = new QWidget(this);
@@ -989,6 +1001,9 @@ void AiSongFlowPanel::refreshReviewLine() {
     const QString line = flow_->reviewLine();
     reviewLine_->setText(line);
     reviewLine_->setVisible(!line.isEmpty());
+    const QString unused = flow_->unusedLine();
+    unusedLine_->setText(unused);
+    unusedLine_->setVisible(!unused.isEmpty());
 }
 
 void AiSongFlowPanel::refreshLayers() {

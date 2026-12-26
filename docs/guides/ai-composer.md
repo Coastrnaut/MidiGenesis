@@ -1558,6 +1558,11 @@ if you rejected your saved plan, approval stops, says why, and nothing is starte
 AI's plan back with your saved edits; an unsaved plan in the editor is replaced. **Edit plan** in the Plan card opens the AI's own plan
 when your saved one can't be used.
 
+Not every field of the Plan editor changes this song. The name, the key, the tempo, the metre and the sections (name, bars, order)
+do. The prompt, genre, mood, target duration, instruments, constraints and the boxes of **Work to plan** don't: the AI has already
+written its plan. If you change one of them, a line on the Compose with AI page names it before you press Approve. To have such a
+change used, change the brief and ask for a new plan.
+
 The **key** field takes a note with a mode (`F# minor`, `D minor`, `E dorian`, `E minor pentatonic`) or a short form (`F#m`,
 `Bb`, `B-flat`). A note alone is a major key: `E` is E major. If you empty the field, the plan's key stays; where your key and the plan's differ, the box decides. Any other text,
 such as `E and dark`, is refused.

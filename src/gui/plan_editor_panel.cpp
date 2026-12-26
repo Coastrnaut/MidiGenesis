@@ -2,6 +2,7 @@
 #include "plan_editor_panel.h"
 
 #include <algorithm>
+#include <map>
 #include <set>
 
 #include <QCheckBox>
@@ -501,7 +502,39 @@ void PlanEditorPanel::fillFromAiPlan(const QString& aiPlan, const orch::PlanDraf
     changed();
 }
 
+// MG-3987: the form has no field for some values and writes others in its own way, so changes are measured against what it returns
+// itself, never against `d`. The content of the form stays.
+void PlanEditorPanel::rememberAiForm(const QString& aiPlan, const orch::PlanDraft& d) {
+    if (aiFormOf_ == aiPlan) return;
+    const orch::PlanDraft held = draft();
+    setDraft(d);
+    aiForm_ = draft();
+    aiFormOf_ = aiPlan;
+    setDraft(held);
+}
+
+QString PlanEditorPanel::unusedChanges(const orch::PlanDraft& now) const {
+    const std::map<std::string, QString> names{{"brief.prompt", tr("Prompt")}, {"brief.genre", tr("Genre")}, {"brief.mood", tr("Mood")},
+                                               {"brief.targetSeconds", tr("Target duration")}, {"brief.instruments", tr("Instruments")},
+                                               {"brief.constraints", tr("Constraints")}};
+    QStringList fields, boxes;
+    for (const auto& key : composer::changedWithoutEffect(aiForm_, now))
+        if (const auto name = names.find(key); name != names.end()) fields << name->second;
+    for (const auto kind : kKinds) {
+        const auto ticked = [kind](const orch::PlanDraft& d) {
+            const auto& v = orch::isSongKind(kind) ? d.songKinds : d.sectionKinds;
+            return std::find(v.begin(), v.end(), kind) != v.end();
+        };
+        if (ticked(aiForm_) != ticked(now)) boxes << q(std::string(orch::taskKindName(kind)));
+    }
+    if (!boxes.isEmpty()) fields << tr("Work to plan (%1)").arg(boxes.join(QStringLiteral(", ")));
+    if (fields.isEmpty()) return {};
+    return tr("These changes will not change this song: %1. To have them used, change the brief and ask for a new plan.")
+        .arg(fields.join(QStringLiteral(", ")));
+}
+
 void PlanEditorPanel::openAiPlan(const QString& aiPlan, const orch::PlanDraft& d) {
+    rememberAiForm(aiPlan, d);
     if (holdsUsable(aiPlan)) return;
     // The plan saved last for this AI plan. One that can't be used is shown or named; an older one is never taken instead.
     const orch::PlanRecord* last = nullptr;
@@ -520,6 +553,7 @@ void PlanEditorPanel::openAiPlan(const QString& aiPlan, const orch::PlanDraft& d
 }
 
 void PlanEditorPanel::openAiDraft(const QString& aiPlan, const orch::PlanDraft& d) {
+    rememberAiForm(aiPlan, d);
     if (!holdsUsable(aiPlan)) fillFromAiPlan(aiPlan, d);
 }
 
@@ -540,6 +574,7 @@ ReviewedPlan PlanEditorPanel::reviewFor(const QString& aiPlan) const {
         return out;
     }
     out.draft = draft();
+    if (aiFormOf_ == aiPlan) out.unused = unusedChanges(out.draft);
     const bool edited = !(out.draft == asFilled_);
     if (planId_.isEmpty())
         out.line = edited ? tr("Approve uses the AI's plan with your changes in the Plan editor. They are not saved.")

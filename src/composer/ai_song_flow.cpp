@@ -227,6 +227,24 @@ std::string allowedSectionName(std::string_view wanted, const std::vector<std::s
     return name;
 }
 
+const std::vector<std::string>& planFieldsWithoutEffect() {
+    static const std::vector<std::string> v{"brief.prompt", "brief.genre", "brief.mood", "brief.targetSeconds",
+                                            "brief.instruments", "brief.constraints", "songKinds", "sectionKinds"};
+    return v;
+}
+
+std::vector<std::string> changedWithoutEffect(const orch::PlanDraft& from, const orch::PlanDraft& now) {
+    const auto value = [](const Json& draft, const std::string& key) {
+        const auto dot = key.find('.');
+        return (dot == std::string::npos ? draft[key] : draft[key.substr(0, dot)][key.substr(dot + 1)]).dump();
+    };
+    const Json a = orch::planDraftToJson(from), b = orch::planDraftToJson(now);
+    std::vector<std::string> out;
+    for (const auto& key : planFieldsWithoutEffect())
+        if (value(a, key) != value(b, key)) out.push_back(key);
+    return out;
+}
+
 Result<std::string> generationPlanText(std::string_view proposedMgl, const orch::PlanDraft& reviewed) {
     auto loaded = mgl::loadPlanSource(proposedMgl);
     if (!loaded.document) return Error{"composer.flow.mgl", "the proposed MGL plan no longer loads"};

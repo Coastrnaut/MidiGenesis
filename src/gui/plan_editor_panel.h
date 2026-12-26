@@ -31,6 +31,7 @@ struct ReviewedPlan {
     orch::PlanDraft draft;
     QString line;
     QString refusal;
+    QString unused;  // MG-3987: names the changed fields that this song will not use; empty when there are none
 };
 
 class PlanEditorPanel : public QWidget {
@@ -80,6 +81,8 @@ private:
     void markEdited();
     void changed();
     bool holdsUsable(const QString& aiPlan) const;
+    void rememberAiForm(const QString& aiPlan, const orch::PlanDraft& d);
+    QString unusedChanges(const orch::PlanDraft& now) const;
     void fillFromAiPlan(const QString& aiPlan, const orch::PlanDraft& d);
 
     ws::WorkspaceService* song_;
@@ -91,6 +94,9 @@ private:
     // saved, the stored plan's status, and why the plan saved for the AI plan can't be read.
     QString aiPlan_, unreadable_;
     orch::PlanDraft asFilled_;
+    // MG-3987: what the form returns when it is filled from the AI plan `aiFormOf_`; Save and opening a plan don't change it.
+    orch::PlanDraft aiForm_;
+    QString aiFormOf_;
     orch::PlanStatus stored_ = orch::PlanStatus::Draft;
 
     QComboBox* plans_ = nullptr;
