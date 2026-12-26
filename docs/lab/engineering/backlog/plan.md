@@ -15407,3 +15407,27 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-4991 — Controller lanes
 
 **Dependency:** none. **Spec slug:** mg-4991-controller-lanes-split. **Scope:** Controller lanes (MG-424), split from MG-4520. **Acceptance:** AC-1: as MG-4520's controller-lane text states.
+
+#### MG-4992 — The AI song window doesn't say "generation finished" when a part is missing
+
+**Dependency:** none. **Spec slug:** mg-4992-ai-song-window-missing-part. **Scope:** The AI song window says "generation finished" when a part is missing (from MG-4432). **Acceptance:** AC-1: with a planted missing part the window names the part and doesn't say "generation finished".
+
+#### MG-4993 — release check doesn't end with exit 0 when it found defects
+
+**Dependency:** none. **Spec slug:** mg-4993-release-check-exit-code. **Scope:** release check ends with exit 0 when it found defects (from MG-4429). **Acceptance:** AC-1: a planted defect gives a nonzero exit and is named.
+
+#### MG-4994 — The crossing check looks at a third part too
+
+**Dependency:** none. **Spec slug:** mg-4994-crossing-check-third-part. **Scope:** The crossing check doesn't look at a third part (from MG-4190). **Acceptance:** AC-1: a planted crossing that involves a third part is found.
+
+#### MG-4995 — The checker writes Imaj7 and IVmaj7, not I7 and IV7
+
+**Dependency:** none. **Spec slug:** mg-4995-checker-maj7-names. **Scope:** The chord checker names the major seventh on I and IV as I7 and IV7 (from MG-4191). **Acceptance:** AC-1: the major seventh on I and IV is written Imaj7 and IVmaj7.
+
+#### MG-4996 — In 6/8, "two notes per bar" keeps eighths 1 and 4
+
+**Dependency:** none. **Spec slug:** mg-4996-six-eight-two-per-bar. **Scope:** In 6/8, "two notes per bar" doesn't keep eighths 1 and 4 (a gap in passed MG-1496). **Acceptance:** AC-1: in a planted 6/8 bar "two notes per bar" keeps eighths 1 and 4.
+
+#### MG-4997 — Swing on a triplet grid isn't dropped without a word
+
+**Dependency:** none. **Spec slug:** mg-4997-triplet-swing-named. **Scope:** Swing on a triplet grid is dropped without a word. **Acceptance:** AC-1: planted swing on a triplet grid is kept or the drop is named.
