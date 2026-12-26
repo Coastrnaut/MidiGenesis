@@ -721,9 +721,50 @@ MG_TEST_MAIN(role_loop_resume_check) {
         };
         auto lost = failed(ai::FailureKind::Timeout, "test.no_answer", 0);
         check(ask(lost, false) == 1 && openRunLoops(f.store, "dc", true).value().size() == 1, "the lost request waits for the person");
-        check(ask(endTurn("{}"), true) == 1 && ws::loopStatus(f.store, f.task, roleLoopId("dc", "genre_specialist", 1, 2)).value().turnsAnswered == 1,
+        check(ask(endTurn("{}"), true) == 1 && ws::loopStatus(f.store, f.task, roleLoopId("dc", "genre_specialist", 1, 2, false)).value().turnsAnswered == 1,
               "a changed request took its place");
         check(openRunLoops(f.store, "dc", true).value().empty(), "the replaced request is not asked about again");
+    }
+
+    // ---- MG-4765, MG-4749: the records with and without tools have different names, and count as one role's requests ----
+    {
+        Fixture f;
+        check(f.setup(), "fixture (tools switched off)");
+        std::vector<RoleAskedAgain> asked;
+        const auto ask = [&](ai::StructuredResponse r, bool withTool, bool resume, int runLimit) {
+            auto c = f.records("dd");
+            c.resumed = resume;
+            c.taskFor = [task = f.task](ws::WorkspaceStore&, std::string_view) { return std::optional(task); };
+            c.mayAskAgain = [&](const RoleAskedAgain& a) {
+                asked.push_back(a);
+                return true;
+            };
+            ai::ScriptedModelProvider p("qwen-mock", ai::localCompatibleCapabilities(false), {std::move(r)});
+            ai::StructuredRequest req;
+            req.system = "s";
+            req.turns = {ai::ChatTurn{"user", "u"}};
+            std::vector<ai::ClientTool> tools;
+            if (withTool) {
+                tools.emplace_back();
+                tools.back().definition.name = "song_summary";
+                tools.back().definition.inputSchema = Json::parse(R"({"type":"object","properties":{},"additionalProperties":false})").value();
+            }
+            ai::ToolLoopOptions opts;
+            opts.maxIterations = 4;
+            opts.runCallLimit = runLimit;
+            const auto out = durableRoleLoopRunner(std::move(c))("music_theorist", p, req, tools, opts);
+            return std::pair(p.calls(), out.failure.code);
+        };
+        check(ask(endTurn("{}"), true, false, 2).first == 1, "the role answers with tools");
+        check(ask(endTurn("{}"), false, true, 2).first == 1, "its tools are off now, so it is asked again");
+        check(asked.size() == 1 && asked.front().answered && asked.front().callsLeft == 3, "after the person was asked, who hears of the answer that is there");
+        check(ws::loopStatus(f.store, f.task, roleLoopId("dd", "music_theorist", 1, 1, false)).value().turnsAnswered == 1, "the second record has the name for no tools");
+        check(runSends(f.store, "dd").value().counted == 2 && runSends(f.store, "d").value().counted == 0, "both count for this run, and for no other");
+        check(ask(endTurn("{}"), true, true, 2).first == 0 && ask(endTurn("{}"), false, true, 2).first == 0, "both stored answers can be used again");
+        auto other = f.records("dd");
+        other.taskFor = [task = f.task](ws::WorkspaceStore&, std::string_view) { return std::optional(task); };
+        const auto known = storedRequests(other)("music_theorist", 1000);
+        check(known && known->withTools, "the look before the run finds the answer with tools");
     }
 
     // ---- MG-4765 (ruling 412): a request of the first part that ended without an answer is asked about, not replaced offline ----

@@ -18,7 +18,7 @@ A run that can cost money doesn't start while that record can't be stored, or wh
 
 **Storage**: the song's SQLite file, read only; the resume record (a workspace draft) gets one optional field, `requests`
 
-**Testing**: CTest; `core.role_loop_resume` for the count, `backlog.mg_4783.*` with a killed studio process and the studio window, offscreen, mocks only
+**Testing**: CTest; `core.role_tool_loop_resume` for the count, `backlog.mg_4783.*` with a killed studio process and the studio window, offscreen, mocks only
 
 **Target Platform**: Windows x64 first; no platform code
 
