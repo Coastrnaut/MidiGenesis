@@ -1,0 +1,490 @@
+// MG-4852: Stop, Pause and Resume of both factory windows are certain, whatever the disk does. A stand-in route counts the songs
+// that were started and holds each one until the test lets it end. Synthetic songs in a scratch folder; no provider, no network.
+#include "mg_test_main.h"
+
+#include <QFile>
+#include <QLabel>
+#include <QLineEdit>
+#include <QProcess>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include <atomic>
+#include <chrono>
+#include <condition_variable>
+#include <ctime>
+#include <filesystem>
+#include <fstream>
+#include <memory>
+#include <mutex>
+
+#include "factory_ask_view.h"
+#include "factory_panel.h"
+#include "factory_run_page.h"
+#include "midigenesis/ai/factory.h"
+#include "midigenesis/core/fs.h"
+
+using namespace mg;
+using namespace mg::gui;
+namespace fac = mg::ai::factory;
+namespace fs = std::filesystem;
+
+namespace {
+
+// Lets songs end, or holds them. A held song goes on by itself after 20 s, so a broken Stop fails the test and never hangs it.
+struct Valve {
+    std::mutex m;
+    std::condition_variable cv;
+    bool open = true;
+    std::atomic<int> started{0};
+    void set(bool on) {
+        { std::lock_guard<std::mutex> lock(m); open = on; }
+        cv.notify_all();
+    }
+    void pass() {
+        std::unique_lock<std::mutex> lock(m);
+        cv.wait_for(lock, std::chrono::seconds(20), [this] { return open; });
+    }
+};
+using ValvePtr = std::shared_ptr<Valve>;
+
+class ValveSender : public fac::RouteSender {
+public:
+    ValveSender(std::unique_ptr<fac::RouteSender> inner, ValvePtr valve) : inner_(std::move(inner)), valve_(std::move(valve)) {}
+    fac::SendOutcome send(const ai::StructuredRequest& req, const fs::path& dir) override {
+        ++valve_->started;
+        valve_->pass();
+        return inner_->send(req, dir);
+    }
+
+private:
+    std::unique_ptr<fac::RouteSender> inner_;
+    ValvePtr valve_;
+};
+
+class ValveRoute : public fac::Route {
+public:
+    ValveRoute(std::unique_ptr<fac::Route> inner, ValvePtr valve, bool guarded) : inner_(std::move(inner)), valve_(std::move(valve)), guarded_(guarded) {}
+    std::string name() const override { return inner_->name(); }
+    bool isMock() const override { return true; }
+    bool usesSubscriptionGuard() const override { return guarded_; }
+    Json identity() const override { return inner_->identity(); }
+    std::unique_ptr<fac::RouteSender> makeSender() override { return std::make_unique<ValveSender>(inner_->makeSender(), valve_); }
+
+private:
+    std::unique_ptr<fac::Route> inner_;
+    ValvePtr valve_;
+    bool guarded_;
+};
+
+fac::RouteResolver resolver(ValvePtr valve, bool guarded = false) {
+    return [valve, guarded](const fac::Arm& arm, const fs::path&) -> Result<std::unique_ptr<fac::Route>> {
+        auto inner = fac::makeMockRoute(arm);
+        if (!inner.ok()) return inner;
+        return Result<std::unique_ptr<fac::Route>>(std::make_unique<ValveRoute>(std::move(inner.value()), valve, guarded));
+    };
+}
+
+void put(const fs::path& p, const std::string& text) {
+    fs::create_directories(p.parent_path());
+    std::ofstream(p, std::ios::binary) << text;
+}
+
+QByteArray bytes(const fs::path& p) {
+    QFile f(QString::fromStdString(pathToUtf8(p)));
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+}
+
+void mockFiles(const fs::path& dir) {
+    put(dir / "mock.json", R"({"schema":"mg.factory.mock/1","default":{"text":"SONG \"x\"\nEND OF SONG\n"}})");
+    put(dir / "arm.json", R"({"schema":"mg.factory.arm/1","route":"mock","model":"mock","mock":"mock.json"})");
+}
+
+constexpr const char* kRefused = "planted: the folder refuses the file";
+
+// A run folder that refuses every STOP and PAUSE file; taking one away works.
+Status refuses(const fs::path& run, const std::string& name, bool on) {
+    if (on) return Status::fail("factory.mark_not_written", kRefused);
+    return fac::setFlag(run, name, false);
+}
+
+FactoryAskView::Env askEnv(const fs::path& root, ValvePtr valve, FactoryRunHold::FlagFile flagFile = {}, bool guarded = false) {
+    mockFiles(root);
+    FactoryAskView::Env env;
+    env.runsFolder = QString::fromStdString(pathToUtf8(root / "runs"));
+    env.arm = [root] { return fac::readArm(root / "arm.json"); };
+    env.resolve = resolver(std::move(valve), guarded);
+    env.flagFile = std::move(flagFile);
+    env.author = QStringLiteral("tester");
+    return env;
+}
+
+ai::BatchRequest ask(const char* sentence) {
+    auto r = ai::parseBatchRequest(sentence);
+    if (!r.ok() || !r.value()) qFatal("not a batch: %s", sentence);
+    return *r.value();
+}
+
+fs::path folder(const FactoryAskView& v) { return pathFromUtf8(v.runDir().toStdString()); }
+
+// Every song of the folder that was started has one attempt, and none is left mid-send.
+void oneAttemptEach(const fs::path& run, int songs) {
+    auto cells = fac::cellStates(run);
+    QVERIFY(cells.ok());
+    int tried = 0;
+    for (const auto& c : cells.value()) {
+        QVERIFY2(c.attempt <= 1, qPrintable(QStringLiteral("song %1 was sent %2 times").arg(c.number).arg(c.attempt)));
+        QVERIFY(c.state != "sending" && c.state != "uncertain");
+        tried += c.attempt;
+    }
+    QCOMPARE(tried, songs);
+}
+
+// The pilot of 24 songs is done and eight of the other twenty are going, held by the valve.
+void eightGoing(FactoryAskView& v, Valve& valve) {
+    QVERIFY(v.plan(ask("make 24 funk songs")));
+    QVERIFY(v.approve());
+    QVERIFY(v.waitIdle(60000));
+    QVERIFY2(v.runState() == "waiting_for_release", qPrintable(v.statusText()));
+    QCOMPARE(valve.started.load(), 4);
+    valve.set(false);
+    QVERIFY(v.release());
+    QTRY_COMPARE_WITH_TIMEOUT(valve.started.load(), 12, 15000);
+}
+
+struct Page {
+    fs::path root, run;
+    std::unique_ptr<FactoryPanel> panel;
+    FactoryRunPage* page = nullptr;
+    QLabel* state = nullptr;
+};
+
+// The Run page with twelve songs, two at once.
+Page runPage(const fs::path& root, ValvePtr valve) {
+    mockFiles(root);
+    std::string cells;
+    for (int i = 1; i <= 12; ++i)
+        cells += std::string(i > 1 ? "," : "") + R"({"number":)" + std::to_string(i) + R"(,"title":"Song )" + std::to_string(i) +
+                 R"(","brief":"a made-up song number )" + std::to_string(i) + R"(","seed":)" + std::to_string(i) + "}";
+    put(root / "cells.json", R"({"schema":"mg.factory.cells/1","cells":[)" + cells + "]}");
+    Page p;
+    p.root = root;
+    p.run = root / "run";
+    p.panel = std::make_unique<FactoryPanel>(nullptr, QString::fromStdString(pathToUtf8(root / "settings.ini")));
+    p.page = new FactoryRunPage(resolver(std::move(valve)), p.panel.get());
+    p.panel->setRunPage(p.page);
+    p.panel->setRunDir(QString::fromStdString(pathToUtf8(p.run)));
+    p.page->findChild<QLineEdit*>(QStringLiteral("factoryArmFile"))->setText(QString::fromStdString(pathToUtf8(root / "arm.json")));
+    p.page->findChild<QLineEdit*>(QStringLiteral("factoryPoolFile"))->setText(QString::fromStdString(pathToUtf8(root / "cells.json")));
+    p.page->findChild<QSpinBox*>(QStringLiteral("factoryJobs"))->setValue(2);
+    p.state = p.page->findChild<QLabel*>(QStringLiteral("factoryRunState"));
+    return p;
+}
+
+}  // namespace
+
+class TestMg4852StopIsCertain : public QObject {
+    Q_OBJECT
+private slots:
+    void stopHoldsWithoutTheMark();
+    void pauseHoldsWithoutTheMark();
+    void askedIsSaidAtOnce();
+    void stopDuringTheUsageReading();
+    void stopWhileNothingRuns();
+    void unexaminableMarkHolds();
+    void resumeNamesTheMarkThatStays();
+    void continueNamesTheMarkThatStays();
+    void resumeCommandNamesTheMark();
+    void endOfTheBatchWindowStops();
+    void endOfTheRunPageStops();
+    void runPageStopsItsOwnRun();
+};
+
+// US1: the folder refuses the STOP file. The eight songs going finish, none of the other twelve starts, and the window says why.
+void TestMg4852StopIsCertain::stopHoldsWithoutTheMark() {
+    QTemporaryDir d;
+    auto valve = std::make_shared<Valve>();
+    FactoryAskView v(askEnv(pathFromUtf8(d.path().toStdString()), valve, refuses));
+    eightGoing(v, *valve);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(v.stopButton()->isEnabled());
+    v.stopButton()->click();
+    QVERIFY2(v.statusText().contains(QStringLiteral("Stop asked. No further song is sent")), qPrintable(v.statusText()));
+    QVERIFY2(v.statusText().contains(QStringLiteral("It holds in this window only: ")) && v.statusText().contains(QLatin1String(kRefused)),
+             qPrintable(v.statusText()));
+    valve->set(true);
+    QVERIFY(v.waitIdle(60000));
+    QCOMPARE(valve->started.load(), 12);
+    QCOMPARE(v.runState(), QStringLiteral("stopped"));
+    QVERIFY2(v.statusText().contains(QLatin1String(kRefused)), qPrintable(v.statusText()));  // the reason stays readable at the end
+    QVERIFY(!fs::exists(folder(v) / "STOP"));
+    oneAttemptEach(folder(v), 12);
+}
+
+// US1 and US2: Pause holds the same way; the resumed batch reads Pause again and can be paused again; the end sends each song once,
+// with the plan and the approval as they were.
+void TestMg4852StopIsCertain::pauseHoldsWithoutTheMark() {
+    QTemporaryDir d;
+    auto valve = std::make_shared<Valve>();
+    FactoryAskView v(askEnv(pathFromUtf8(d.path().toStdString()), valve, refuses));
+    eightGoing(v, *valve);
+    if (QTest::currentTestFailed()) return;
+    const QByteArray plan = bytes(folder(v) / "run.json"), consent = bytes(folder(v) / "consent.json");
+    QVERIFY(!plan.isEmpty() && !consent.isEmpty());
+    v.pauseButton()->click();
+    QVERIFY2(v.statusText().contains(QStringLiteral("Pause asked. No further song is sent until you resume")) &&
+                 v.statusText().contains(QLatin1String(kRefused)),
+             qPrintable(v.statusText()));
+    valve->set(true);
+    QVERIFY(v.waitIdle(60000));
+    QCOMPARE(valve->started.load(), 12);
+    QCOMPARE(v.runState(), QStringLiteral("paused"));
+    QVERIFY(v.pauseButton()->text().contains(QStringLiteral("Resume")));
+
+    valve->set(false);
+    v.pauseButton()->click();  // Resume
+    QTRY_COMPARE_WITH_TIMEOUT(valve->started.load(), 20, 15000);
+    QCOMPARE(v.runState(), QStringLiteral("running"));
+    QVERIFY2(v.pauseButton()->isEnabled() && v.pauseButton()->text().contains(QStringLiteral("Pause")), qPrintable(v.pauseButton()->text()));
+    v.pauseButton()->click();  // Pause again
+    valve->set(true);
+    QVERIFY(v.waitIdle(60000));
+    QCOMPARE(valve->started.load(), 20);
+    QCOMPARE(v.runState(), QStringLiteral("paused"));
+
+    QVERIFY(v.resume());
+    QVERIFY(v.waitIdle(60000));
+    QVERIFY2(v.runState() == "done", qPrintable(v.statusText()));
+    QCOMPARE(valve->started.load(), 24);
+    oneAttemptEach(folder(v), 24);
+    QCOMPARE(bytes(folder(v) / "run.json"), plan);
+    QCOMPARE(bytes(folder(v) / "consent.json"), consent);
+}
+
+// US1: on a folder that takes the file, the window still says at once that Stop was asked, and the file is there for other programs.
+void TestMg4852StopIsCertain::askedIsSaidAtOnce() {
+    QTemporaryDir d;
+    auto valve = std::make_shared<Valve>();
+    FactoryAskView v(askEnv(pathFromUtf8(d.path().toStdString()), valve));
+    eightGoing(v, *valve);
+    if (QTest::currentTestFailed()) return;
+    v.stopButton()->click();
+    QVERIFY2(v.statusText().contains(QStringLiteral("Stop asked. No further song is sent")), qPrintable(v.statusText()));
+    QVERIFY(!v.statusText().contains(QStringLiteral("in this window only")));
+    QVERIFY(fs::exists(folder(v) / "STOP"));
+    valve->set(true);
+    QVERIFY(v.waitIdle(60000));
+    QCOMPARE(valve->started.load(), 12);
+    QCOMPARE(v.runState(), QStringLiteral("stopped"));
+}
+
+// US1: Stop while the usage of the next song is read. The checks looked at Stop before the reading, so only the second look, right
+// before the song, holds it.
+void TestMg4852StopIsCertain::stopDuringTheUsageReading() {
+    QTemporaryDir d;
+    auto valve = std::make_shared<Valve>();
+    auto reading = std::make_shared<Valve>();
+    reading->open = false;
+    auto env = askEnv(pathFromUtf8(d.path().toStdString()), valve, {}, true);
+    env.usage = [reading]() -> std::optional<ai::UsageReading> {
+        ++reading->started;
+        reading->pass();
+        ai::UsageReading r;
+        r.fiveHourPercent = 5;
+        r.fiveHourReported = true;
+        r.weeklyPercent = 10;
+        r.readAt = static_cast<std::int64_t>(std::time(nullptr));
+        r.source = "planted";
+        return r;
+    };
+    FactoryAskView v(std::move(env));
+    QVERIFY(v.plan(ask("make 3 funk songs")));
+    QVERIFY(v.approve());
+    QTRY_VERIFY_WITH_TIMEOUT(reading->started.load() > 0, 15000);
+    QVERIFY(v.stop());
+    reading->set(true);
+    QVERIFY(v.waitIdle(60000));
+    QCOMPARE(valve->started.load(), 0);
+    QCOMPARE(v.runState(), QStringLiteral("stopped"));
+    oneAttemptEach(folder(v), 0);
+}
+
+// US1: Stop while the pilot waits for Release. Nothing more is sent, Release is off, and Resume doesn't undo a Stop.
+void TestMg4852StopIsCertain::stopWhileNothingRuns() {
+    QTemporaryDir d;
+    auto valve = std::make_shared<Valve>();
+    FactoryAskView v(askEnv(pathFromUtf8(d.path().toStdString()), valve, refuses));
+    QVERIFY(v.plan(ask("make 12 funk songs")));
+    QVERIFY(v.approve());
+    QVERIFY(v.waitIdle(60000));
+    QCOMPARE(v.runState(), QStringLiteral("waiting_for_release"));
+    QVERIFY(v.stop());
+    QCOMPARE(v.runState(), QStringLiteral("stopped"));
+    QVERIFY2(v.statusText().contains(QStringLiteral("The batch is stopped. No further song is sent.")) &&
+                 v.statusText().contains(QLatin1String(kRefused)),
+             qPrintable(v.statusText()));
+    QVERIFY(!v.releaseButton()->isEnabled());
+    QVERIFY(!v.release());
+    QVERIFY(!v.resume());
+    QCOMPARE(valve->started.load(), 4);
+}
+
+// FR-007: a STOP mark whose presence can't be examined counts as present (as before MG-4852).
+void TestMg4852StopIsCertain::unexaminableMarkHolds() {
+    QTemporaryDir d;
+    auto valve = std::make_shared<Valve>();
+    FactoryAskView v(askEnv(pathFromUtf8(d.path().toStdString()), valve));
+    QVERIFY(v.plan(ask("make 3 funk songs")));
+    std::error_code ec;
+    const fs::path mark = folder(v) / "STOP";
+    fs::create_symlink(mark, mark, ec);  // a link to itself: asking whether it exists is an error
+    if (ec) QSKIP("this account may not make links");
+    (void)fs::exists(mark, ec);
+    if (!ec) QSKIP("this system answers for a link to itself");
+    QVERIFY(v.approve());
+    QVERIFY(v.waitIdle(60000));
+    QCOMPARE(v.runState(), QStringLiteral("stopped"));
+    QCOMPARE(valve->started.load(), 0);
+}
+
+// US2: Resume with a PAUSE mark that can't be taken away (a folder with something in it): it names the mark, sends nothing and stays
+// paused; once the mark can go, Resume goes on.
+void TestMg4852StopIsCertain::resumeNamesTheMarkThatStays() {
+    QTemporaryDir d;
+    auto valve = std::make_shared<Valve>();
+    FactoryAskView v(askEnv(pathFromUtf8(d.path().toStdString()), valve));
+    eightGoing(v, *valve);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(v.pause());
+    valve->set(true);
+    QVERIFY(v.waitIdle(60000));
+    QCOMPARE(v.runState(), QStringLiteral("paused"));
+    const fs::path mark = folder(v) / "PAUSE";
+    QVERIFY(fs::remove(mark));
+    put(mark / "kept.txt", "x");
+    QVERIFY(!v.resume());
+    fs::path shown = mark;
+    const QString named = QString::fromStdString(pathToUtf8(shown.make_preferred()));
+    QVERIFY2(v.statusText().contains(QStringLiteral("factory.mark_not_removed")) && v.statusText().contains(named) &&
+                 v.statusText().contains(QStringLiteral("The batch stays paused; nothing was sent.")),
+             qPrintable(v.statusText()));
+    QCOMPARE(v.runState(), QStringLiteral("paused"));
+    QVERIFY(!v.running());
+    QCOMPARE(valve->started.load(), 12);
+    fs::remove_all(mark);
+    QVERIFY(v.resume());
+    QVERIFY(v.waitIdle(60000));
+    QVERIFY2(v.runState() == "done", qPrintable(v.statusText()));
+    oneAttemptEach(folder(v), 24);
+}
+
+// US2 on the Run page: Continue names a STOP mark that stays.
+void TestMg4852StopIsCertain::continueNamesTheMarkThatStays() {
+    QTemporaryDir d;
+    auto valve = std::make_shared<Valve>();
+    Page p = runPage(pathFromUtf8(d.path().toStdString()), valve);
+    QVERIFY(p.page->plan());
+    put(p.run / "STOP" / "kept.txt", "x");
+    QVERIFY(!p.page->resume());
+    QCOMPARE(p.page->lastCode(), QStringLiteral("factory.mark_not_removed"));
+    fs::path shown = p.run / "STOP";
+    QVERIFY2(p.state->text().contains(QString::fromStdString(pathToUtf8(shown.make_preferred()))), qPrintable(p.state->text()));
+    fs::remove_all(p.run / "STOP");
+    QVERIFY(p.page->resume());
+}
+
+// US2 on the command line: `factory resume` no longer says "done" while a mark stays.
+void TestMg4852StopIsCertain::resumeCommandNamesTheMark() {
+#ifdef MG_WS_EXE
+    QTemporaryDir d;
+    auto valve = std::make_shared<Valve>();
+    Page p = runPage(pathFromUtf8(d.path().toStdString()), valve);
+    QVERIFY(p.page->plan());
+    put(p.run / "PAUSE" / "kept.txt", "x");
+    auto resume = [&](QByteArray& out, QByteArray& err) {
+        QProcess ws;
+        ws.start(QStringLiteral(MG_WS_EXE), {QStringLiteral("factory"), QStringLiteral("resume"), QStringLiteral("--run"),
+                                              QString::fromStdString(pathToUtf8(p.run))});
+        if (!ws.waitForFinished(60000)) return -1;
+        out = ws.readAllStandardOutput();
+        err = ws.readAllStandardError();
+        return ws.exitCode();
+    };
+    QByteArray out, err;
+    QCOMPARE(resume(out, err), 2);
+    QVERIFY2(err.contains("factory.mark_not_removed") && err.contains("PAUSE"), err.constData());
+    QVERIFY(!out.contains("done"));
+    fs::remove_all(p.run / "PAUSE");
+    QCOMPARE(resume(out, err), 0);
+#else
+    QSKIP("midigenesis_ws is not built here");
+#endif
+}
+
+// US3: the batch window goes away mid-run on a folder that refuses the file. It asks before it waits: the eight songs going finish and
+// no other starts. The refused write opens the valve, so the songs can end only after the window has asked.
+void TestMg4852StopIsCertain::endOfTheBatchWindowStops() {
+    QTemporaryDir d;
+    auto valve = std::make_shared<Valve>();
+    auto v = std::make_unique<FactoryAskView>(askEnv(pathFromUtf8(d.path().toStdString()), valve, [valve](const fs::path& run, const std::string& name, bool on) {
+        valve->set(true);
+        return refuses(run, name, on);
+    }));
+    eightGoing(*v, *valve);
+    if (QTest::currentTestFailed()) return;
+    const fs::path run = folder(*v);
+    v.reset();
+    QCOMPARE(valve->started.load(), 12);
+    oneAttemptEach(run, 12);
+}
+
+// US3: the same for the Run page (two songs at once).
+void TestMg4852StopIsCertain::endOfTheRunPageStops() {
+    QTemporaryDir d;
+    auto valve = std::make_shared<Valve>();
+    valve->open = false;
+    Page p = runPage(pathFromUtf8(d.path().toStdString()), valve);
+    p.page->setFlagFile([valve](const fs::path& run, const std::string& name, bool on) {
+        valve->set(true);
+        return refuses(run, name, on);
+    });
+    QVERIFY(p.page->plan());
+    QVERIFY2(p.page->start(), qPrintable(p.state->text()));
+    QTRY_COMPARE_WITH_TIMEOUT(valve->started.load(), 2, 15000);
+    p.panel.reset();
+    QCOMPARE(valve->started.load(), 2);
+    oneAttemptEach(p.run, 2);
+}
+
+// US1 on the Run page: another folder is chosen while a batch runs. Stop belongs to the batch that runs, and the page says the reason
+// when the file could not be written.
+void TestMg4852StopIsCertain::runPageStopsItsOwnRun() {
+    QTemporaryDir d;
+    auto valve = std::make_shared<Valve>();
+    valve->open = false;
+    Page p = runPage(pathFromUtf8(d.path().toStdString()), valve);
+    fs::path asked;
+    p.page->setFlagFile([&asked](const fs::path& run, const std::string& name, bool on) {
+        asked = run;
+        return refuses(run, name, on);
+    });
+    QVERIFY(p.page->plan());
+    QVERIFY2(p.page->start(), qPrintable(p.state->text()));
+    QTRY_COMPARE_WITH_TIMEOUT(valve->started.load(), 2, 15000);
+    p.panel->setRunDir(QString::fromStdString(pathToUtf8(p.root / "other")));
+    QVERIFY(p.page->stop());
+    QVERIFY(asked == p.run);
+    QVERIFY2(p.state->text().contains(QStringLiteral("Stop asked: no further song is sent")) && p.state->text().contains(QLatin1String(kRefused)),
+             qPrintable(p.state->text()));
+    valve->set(true);
+    QTRY_VERIFY_WITH_TIMEOUT(!p.page->running(), 60000);
+    QCOMPARE(valve->started.load(), 2);
+    QCOMPARE(p.page->lastCode(), QStringLiteral("factory.stop_asked"));
+    QVERIFY(!fs::exists(p.root / "other" / "STOP"));
+    oneAttemptEach(p.run, 2);
+}
+
+MG_QTEST_MAIN(test_mg4852_stop_is_certain, TestMg4852StopIsCertain)
+#include "test_mg4852_stop_is_certain.moc"

@@ -482,7 +482,7 @@ void FactoryRunPage::done(const Result<fac::RunResult>& r) {
         result_ = tr("run %1%2%3 (sends %4)").arg(qs(v.state), v.code.empty() ? QString() : QStringLiteral(" ") + qs(v.code),
                                                     v.message.empty() ? QString() : QStringLiteral(": ") + qs(v.message))
                       .arg(v.sends);
-        if (auto c = fac::completion(pathFromUtf8(panel_->runDir().toStdString())); c.ok()) result_ += QStringLiteral("; ") + qs(fac::completionLine(c.value()));
+        if (auto c = fac::completion(runningDir_); c.ok()) result_ += QStringLiteral("; ") + qs(fac::completionLine(c.value()));
         if ((v.state == "stopped" || v.state == "paused") && !hold_.note().isEmpty()) result_ += QLatin1Char('\n') + hold_.note();  // MG-4852
         setState(result_);
         post(result_, !v.code.empty());

@@ -228,8 +228,10 @@ bool FactoryAskView::resume() {
         return false;
     }
     if (auto st = hold_.clear(false); !st.ok()) {  // MG-4852: never a Resume that does nothing
+        QString why = QString::fromStdString(st.error().message);
+        why[0] = why.at(0).toUpper();
         showError(QString::fromStdString(st.error().code),
-                  tr("%1. The batch stays paused; nothing was sent.").arg(QString::fromStdString(st.error().message)));
+                  tr("%1. The batch stays paused; nothing was sent.").arg(why));
         return false;
     }
     runStep();
