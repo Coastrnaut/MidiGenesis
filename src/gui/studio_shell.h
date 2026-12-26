@@ -345,6 +345,9 @@ private:
     void noteViewChange();
     void restartViewHistory();
     void stepView(bool back);
+    // MG-4519: a roll's new active track becomes the shared selection's active track (selected tracks kept when it is
+    // among them, else it alone); the Tracks panel's row follows. 0 or the active track again changes nothing.
+    void followRollTrack(mg::StableId id);
     void showPlace(int track, mg::Tick tick, int pitch);  // MG-3113: a finding's bar in the roll; Alt+Left returns
     void showAllTracks();  // MG-1562
     QString legacyViewKey() const;

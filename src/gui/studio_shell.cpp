@@ -598,6 +598,9 @@ QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
         if (rollEditor_) (void)rollEditor_->setActiveTrack(id);
         (void)selection_.selectTrack(id);  // MG-1076 FR-006: the activated track is the one the inspector edits
     });
+    // MG-4519: Alt+Up/Down in either roll of this window moves the inspector, the timeline and the Tracks row with it.
+    connect(roll_, &LayeredRollWidget::activeTrackChanged, this, &StudioShell::followRollTrack);
+    if (auto* single = w_->pianoRoll()) connect(single, &PianoRollWidget::activeTrackChanged, this, &StudioShell::followRollTrack);
     // MG-2495: resize with clicks only. In the tab row, so the roll keeps its height; only for the layered roll. Set before
     // the tabs are added, so the tab bar sizes its tabs to it (EditTabBar).
     auto* resizeBar = new RollResizeBar(roll_, editViews_);
@@ -2506,7 +2509,7 @@ void StudioShell::stepView(bool back) {
     }
     const std::vector<StableId> held = roll_->gesture().selectedIds();  // MG-4127: before the scope changes back
     viewRestoring_ = true;
-    (void)rollEditor_->setActiveTrack(to->activeTrack);  // a deleted track is refused: the active one stays
+    if (rollEditor_->setActiveTrack(to->activeTrack).ok()) followRollTrack(rollEditor_->layers().active());  // a deleted track is refused: the active one stays
     roll::Viewport vp = roll_->unfoldedViewport();
     vp.zoom = roll::Zoom{to->zoomNum, to->zoomDen};
     vp.rowHeight = to->rowHeight;
@@ -2529,6 +2532,17 @@ void StudioShell::stepView(bool back) {
     w_->statusBar()->showMessage(back ? tr("Previous view.") : tr("Next view."));
 }
 
+// MG-4519 (data-model.md): 0 or the active track again: unchanged; a selected track: it becomes the active one, the
+// others stay; an unselected track: it alone. The Tracks panel's row follows without activating anything.
+void StudioShell::followRollTrack(StableId id) {
+    if (id == 0 || selection_.activeTrack() == id) return;
+    if (selection_.isSelected(id)) (void)selection_.setActiveTrack(id);
+    else (void)selection_.selectTrack(id);
+    const auto& ts = w_->document()->comp().tracks;
+    for (int i = 0; i < int(ts.size()); ++i)
+        if (ts[std::size_t(i)].id == id && w_->trackPanel()) w_->trackPanel()->setCurrentCell(i, TrackPanel::Name);
+}
+
 // MG-3113: the view shown now is recorded first, however short the person rested on it; then the bar is at the left edge.
 void StudioShell::showPlace(int track, Tick tick, int pitch) {
     if (!roll_ || !rollEditor_ || !viewRest_) return;
@@ -2539,8 +2553,8 @@ void StudioShell::showPlace(int track, Tick tick, int pitch) {
     (void)showTopTab(shell::TopTab::Studio);
     if (workspace() != Workspace::Edit) (void)switchTo(Workspace::Edit, CommandSource::Button);
     const Composition& c = w_->document()->comp();
-    if (track >= 0 && static_cast<std::size_t>(track) < c.tracks.size())
-        (void)rollEditor_->setActiveTrack(c.tracks[static_cast<std::size_t>(track)].id);
+    if (track >= 0 && static_cast<std::size_t>(track) < c.tracks.size() && rollEditor_->setActiveTrack(c.tracks[static_cast<std::size_t>(track)].id).ok())
+        followRollTrack(rollEditor_->layers().active());  // MG-4519
     const int bar = c.timeMap.positionAt(tick).bar;
     roll::Viewport vp = roll_->unfoldedViewport();
     vp.scrollX = vp.absX(c.timeMap.barToTick(bar));
