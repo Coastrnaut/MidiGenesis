@@ -69,7 +69,7 @@ The provider answered "too many requests" and named a wait. The person chooses R
 ```
 PATH      midigenesis_ws studio role run (mock provider); studio (offscreen) > AI song > Retry this step
 INPUT     (1) a role task with --max-turns 2 whose model keeps asking for tools (2) a plan request answered 429, retry-after 2, then Retry (3) the same with retry-after 600
-SEES      (1) call_limit in the result; the warning when it fails (2) the plan, after the wait (3) "Nothing was sent: ... wait ... more seconds ... Retry this step ..."
+SEES      (1) call_limit in the result; the warning when it fails (2) the plan, after the wait (3) "... was held back: ... N s are left ... nothing was sent. Retry this step ..."
 STORED    (1) nothing new (2, 3) the attempts, as today
 KILL      nothing new is stored or booked; ending the program ends the wait, and nothing is sent at the next start
 NOT       a factory run or a one-request command: today's behaviour

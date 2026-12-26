@@ -14,6 +14,6 @@ Studio, after an answer "too many requests" with a named wait:
 
 - Remaining wait up to the longest retry wait (60 s by default): the next request on this connection leaves when it has passed.
 - Longer: refused at once, code `budget.rate_limit_wait`, "the provider asked to wait after too many requests; N s are left, longer than the longest wait for a
-  request (M s); nothing was sent". The AI song tab: "Nothing was sent: PROVIDER asked to wait after too many requests, and about N seconds are left. Retry this
-  step sends the same request once when they have passed; Continue offline uses the built-in planner."
+  request (M s); nothing was sent". The AI song tab: "The plan request to PROVIDER was held back: MESSAGE. Retry this step sends the same request once when the
+  wait is over; Continue offline uses the built-in planner."
 - No named wait: as before.
