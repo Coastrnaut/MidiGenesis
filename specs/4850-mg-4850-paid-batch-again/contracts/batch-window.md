@@ -44,9 +44,9 @@ Rerun song needs a chosen song that is held, failed, refused or uncertain. No bu
 - After a step that ended by itself: "[N] songs of this batch are not made yet. They aren't sent until you press Resume."; not readable: "How
   many songs of this batch are not made yet can't be read ([code]). None is sent until you press Resume."
 - With Stop as a choice: in the batch window "A stopped batch can go on with Resume, but only until the studio closes."; on closing the studio "After
-  that, the studio can't go on with a stopped batch."
+  that, the batch window can't go on with a stopped batch."
 - Closing the studio on a batch that waits for the person, title "A batch of songs isn't finished": "11 more songs wait for your
-  Release." "If you close the studio now, the studio can't go on with this batch later. The songs made so far stay in [folder]." Answers "Close
+  Release." "If you close the studio now, the batch window can't go on with this batch later. The songs made so far stay in [folder]." Answers "Close
   the studio", "Back" (preset, also Esc); then "Not closed: a batch of songs waits for you."
 - Status bar of a hidden batch that isn't running: "Show the batch (waits for Release)", "(paused)", "(stopped)", "(done)", "(not finished)";
   once "The batch is kept (waits for Release). Show the batch brings it back."; nothing for a done batch, which isn't kept
@@ -55,8 +55,15 @@ Rerun song needs a chosen song that is held, failed, refused or uncertain. No bu
   status bar button "A batch of songs isn't finished". Its box "A batch of songs was paused": "Windows ended the session before a batch of
   songs was finished. The studio sends none of these songs by itself.", "Songs not sent yet: 3 of 15.", "Songs that had started and have no certain outcome: [N].
   They may have cost; they are not sent again by themselves.", then for the Run page "To go on, choose its folder in the Song factory, then
-  press Continue and then Start on the Run page.", else "The studio can't go on with this batch. The songs made so far stay in its folder.",
+  press Continue and then Start on the Run page.", else "The batch window can't go on with this batch. The songs made so far stay in its folder.",
   and the folder. Answers "Don't show again", "Back" (preset, also Esc)
+
+- A pause by the end of a Windows session: "Windows was closing, so the batch was paused. Press Resume to go on." (Run page: "Press Continue to
+  go on."), while songs are under way followed by how many it waits for
+- Closing the studio with a Stop that couldn't be written: "The studio closes when the batch has stopped. [...]" followed by the reason
+- Continue on the Run page while the studio waits to close: "The studio stays open, because the batch goes on. Close it again when you want to
+  leave."
+- "Stop the batch" in the status bar, and Stop in the window, stay available while the words say "Try Stop again"
 
 ## Consent words (own commit, wait for the owner's yes)
 

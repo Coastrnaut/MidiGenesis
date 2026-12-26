@@ -27,7 +27,11 @@ public:
     Status askStop(const std::function<void()>& held = {});
     Status askPause(const std::function<void()>& held = {});
     // Pause in memory alone: several batches are held first, and then their files are written with askPause().
-    void holdPause() { asked_->control.pause = true; }
+    // The end of a Windows session asks for it, not the person, and the window says so (ruling 325).
+    void holdPause() { asked_->control.pause = asked_->sessionEnd = true; }
+    bool pausedBySessionEnd() const { return asked_->sessionEnd && pauseAsked() && !stopAsked(); }
+    // "Windows was closing, so the batch was paused. Press Resume to go on." button: its name in the window.
+    static QString sessionEndText(const QString& button);
     // Resume: the PAUSE file goes, with `stopToo` the STOP file as well. The requests end only when every file is gone.
     Status clear(bool stopToo);
 
@@ -50,6 +54,7 @@ private:
     struct Asked {
         ai::factory::RunControl control;
         QString stopNote, pauseNote;
+        bool sessionEnd = false;
     };
     static std::shared_ptr<Asked> askedFor(const std::filesystem::path& run);
     std::shared_ptr<Asked> asked_ = std::make_shared<Asked>();

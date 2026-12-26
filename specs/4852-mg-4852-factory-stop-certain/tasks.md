@@ -46,6 +46,7 @@
 - [ ] T018 The full path when the run folder is gone, and unexaminable marks in the wait for a reset, in `src/ai/factory/factory_run.cpp` (FR-003, FR-007)
 - [ ] T019 Test slots stopWhileNothingRuns (changed), stopAfterPause, folderThatIsGoneIsNamed, stopSurvivesAnotherFolder, rerunAfterStopIsHeld, continueDuringARunIsTrue and killedAfterStop in `tests/gui/test_mg4852_stop_is_certain.cpp`
 - [ ] T021 Look at Stop once more right before Claude Code starts, in `include/midigenesis/ai/factory.h`, `src/ai/factory/factory_run.cpp` and `src/qt/factory_cli_route.cpp`; test in `tests/cli/factory/test_factory_cli_route.cpp` (FR-002, FR-013)
+- [ ] T022 The batch window says how many songs the last look held and how one is made, in `src/gui/factory_ask_view.cpp`, `src/gui/factory_run_page.cpp` and `src/ai/factory/factory_run.cpp`; slot lastMomentStopNamesTheRunPage in `tests/gui/test_mg4850_close_batch.cpp` (FR-013; needs T002 of MG-4850)
 - [ ] T020 Stop, Pause and closing in `docs/guides/privacy-security.md` (Batches), on a commit of its own that waits for the owner's yes
 
 ## Phase 7: Polish

@@ -62,7 +62,7 @@ void FactoryBatchStrip::refresh() {
     shownBefore_ = visible;
     show_->setVisible(hidden);
     stop_->setVisible(hidden && making);
-    stop_->setEnabled(making && !batch_.stopAsked());
+    stop_->setEnabled(making && (!batch_.stopAsked() || !batch_.note().isEmpty()));  // "Try Stop again" can be done here
 }
 
 void FactoryBatchStrip::runEnded() {

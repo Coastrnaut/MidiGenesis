@@ -139,6 +139,7 @@ private:
     void showAsked(const QString& text);  // MG-4852: the request, and why its file could not be written
     void showHeld();                     // MG-4852: the batch is stopped or paused and nothing runs
     QString heldText() const;
+    QString lastMomentText() const;  // MG-4852: the songs that Stop held right before Claude Code, and how to make them; or ""
     void updateButtons();
     std::int64_t now() const;
 

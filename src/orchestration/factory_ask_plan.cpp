@@ -3,6 +3,7 @@
 
 #include <utility>
 
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
@@ -10,6 +11,19 @@
 #include "midigenesis/orchestration/factory_prompt.h"
 
 namespace mg::factory {
+
+namespace {
+// MG-4850 FR-001: the arm as a file beside the songs, so that the Run page and the command line can use the batch. "" when the file
+// form would not give the label of the plan.
+std::string armFileText(const ai::factory::Arm& arm, const std::filesystem::path& runDir) {
+    if (!arm.json.isObject()) return {};
+    Json file = arm.json;
+    file.mutObject().erase("model_alias");  // the reader adds it again from the model
+    if (arm.route == "mock") file["mock"] = Json(pathToUtf8(std::filesystem::absolute(arm.baseDir / pathFromUtf8(arm.mockPath))));
+    const auto again = ai::factory::parseArm(file, runDir);
+    return again.ok() && again.value().label == arm.label ? file.dump() + "\n" : std::string();
+}
+}  // namespace
 
 Result<AskPlan> planAsk(const ai::BatchRequest& request, const ai::factory::Arm& arm, const std::filesystem::path& runDir,
                         std::uint64_t seed) {
@@ -50,6 +64,8 @@ Result<AskPlan> planAsk(const ai::BatchRequest& request, const ai::factory::Arm&
         {"ask.json", ask.dump() + "\n"}, {"brief-pool.json", poolToJson(pool.value()).dump() + "\n"}, {"cells.json", cellsText}};
     for (const auto& [name, text] : files)
         if (auto st = platform::saveAtomic(runDir / name, text); !st.ok()) return R(st.error());
+    if (const std::string text = armFileText(arm, runDir); !text.empty())
+        if (auto st = platform::saveAtomic(runDir / "arm.json", text); !st.ok()) return R(st.error());
     plan.cellsFile = runDir / "cells.json";
     return plan;
 }

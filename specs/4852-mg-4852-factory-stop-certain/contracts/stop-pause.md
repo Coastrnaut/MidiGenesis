@@ -19,6 +19,8 @@ A wait for a usage reset looks at the same four. A run without a request object 
 
 The window says that Stop or Pause was asked before it writes the mark, so a slow folder doesn't delay the words.
 
+In the studio the song's next step and the run's message also name Continue and Rerun this cell on the Run page of the Song factory.
+
 ## Marks
 
 `factory.mark_not_written` and `factory.mark_not_removed` name the mark, its full path and the reason. The command line prints them with
@@ -36,3 +38,7 @@ exit code 2, as every refusal of these commands.
 - Resume: "[factory.mark_not_removed] The PAUSE file [path] could not be removed ([reason]). The batch stays held; nothing more was
   sent. Close the program that uses the file, then press Resume again."
 - Continue during a run: "Pause and stop cleared. If this run still ends, press Start to go on with the cells that have no outcome."
+- Songs held right before Claude Code: "Stop held 8 songs right before Claude Code started. Nothing was sent for them, and Resume doesn't make
+  them. To make such a song, choose the folder of this batch in the Song factory, press Continue on the Run page, choose the song and press
+  Rerun this cell." (one song: "Stop held 1 song ... for it, and Resume doesn't make it."; without a file that describes the AI: "To make
+  such a song, use the command factory rerun.")

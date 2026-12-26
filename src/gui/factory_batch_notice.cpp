@@ -51,7 +51,7 @@ FactoryBatchNotice::FactoryBatchNotice(QMainWindow* window, Settings settings) :
             else text << tr("Songs not sent yet: %1 of %2.").arg(unsent).arg(left.total);
             if (uncertain > 0) text << tr("Songs that had started and have no certain outcome: %1. They may have cost; they are not sent again by themselves.").arg(uncertain);
             text << (runPage ? tr("To go on, choose its folder in the Song factory, then press Continue and then Start on the Run page.")
-                             : tr("The studio can't go on with this batch. The songs made so far stay in its folder."));
+                             : tr("The batch window can't go on with this batch. The songs made so far stay in its folder."));
             text << tr("Folder: %1").arg(QDir::toNativeSeparators(folder));
             texts_ << text.join(QLatin1Char('\n'));
         }

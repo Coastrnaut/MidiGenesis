@@ -12,7 +12,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write `arm.json` in `planAsk`, after a check that it gives the plan's label, in `src/orchestration/factory_ask_plan.cpp` (FR-001)
+- [ ] T002 (built with US4, because MG-4852 names the Run page; its fields in `src/gui/factory_run_page.cpp`) Write `arm.json` in `planAsk`, after a check that it gives the plan's label, in `src/orchestration/factory_ask_plan.cpp` (FR-001)
 - [ ] T003 Add `readAsk`, `askState`, `approvalGap` and `earlierAsks` in `include/midigenesis/orchestration/factory_ask_plan.h` and `src/orchestration/factory_ask_plan.cpp` (FR-002, FR-003, FR-006, FR-011, FR-012; states as in data-model.md)
 
 ## Phase 3: User Story 1 - Go on with an earlier batch (P1)
@@ -46,6 +46,7 @@
 - [ ] T023 [US4] Test slots stopThatCannotBeWritten, endOfTheProgramStops, unreadableRecordsAreSaid, sessionEndPausesWithoutAsking, pausedBatchIsNotSaidToGoOn, waitingBatchIsNotLost, batchQuestionComesLast, killedWhileHidden, newRequestShowsTheHiddenBatch, runPageStaysInSight and runPageWindowAsks in `tests/gui/test_mg4850_close_batch.cpp`
 - [ ] T024 [US4] The next start of the studio names a batch that the end of the session paused or that waited then: `src/gui/factory_batch_notice.h`, `src/gui/factory_batch_notice.cpp`, `src/gui/mainwindow.cpp`, `src/gui/studio_shell.cpp`; slots nextStartNamesThePausedBatch and nextStartNamesTheRunPageBatch (FR-018)
 - [ ] T025 [US4] A batch waits for the person by its songs never tried and by Stop, with Resume and Stop after a refused start or an early end, all batches held in memory first at the session end, and no word about a done batch: `src/gui/factory_ask_view.h`, `src/gui/factory_ask_view.cpp`, `src/gui/factory_batch_close.h`, `src/gui/factory_batch_close.cpp`, `src/gui/factory_batch_strip.h`, `src/gui/factory_batch_strip.cpp`, `src/gui/factory_run_hold.h`, `src/gui/mainwindow.cpp`; slots loginEndIsNotLost, refusedReleaseIsNotLost and sessionEndHoldsAllFirst (FR-005, FR-008, FR-015, FR-016)
+- [ ] T026 [US4] After a called-off log-off the windows say who paused the batch and closing asks again; Continue ends the waiting to close; Stop can be tried again and closing names the reason: `src/gui/factory_run_hold.h`, `src/gui/factory_run_hold.cpp`, `src/gui/factory_ask_view.cpp`, `src/gui/factory_run_page.cpp`, `src/gui/factory_batch_strip.cpp`, `src/gui/mainwindow.cpp`; slots calledOffSessionEndAsksAgain, continueKeepsTheStudioOpen and stopCanBeTriedAgain (FR-009, FR-015)
 
 ## Phase 6: User Story 3 - Make one song again (P2)
 

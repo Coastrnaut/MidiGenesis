@@ -32,3 +32,4 @@
 ## Notes
 
 - Read against the spec on 2026-12-25. STOP, PAUSE and `factory resume` are product-facing names.
+- 2026-12-25: the 16 ticks were set by the builder. The outside judge has confirmed them at 70dfe22935 (told to the builder by the lead).

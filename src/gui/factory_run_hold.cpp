@@ -71,6 +71,7 @@ Status FactoryRunHold::clear(bool stopToo) {
         if (auto s = write("STOP", false); !s.ok()) return s;
     asked_->control.pause = false;
     asked_->pauseNote.clear();
+    asked_->sessionEnd = false;
     if (stopToo) {
         asked_->control.stop = false;
         asked_->stopNote.clear();
@@ -86,6 +87,10 @@ QString FactoryRunHold::waitsFor() const {
 }
 
 QString FactoryRunHold::note() const { return stopAsked() ? asked_->stopNote : pauseAsked() ? asked_->pauseNote : QString(); }
+
+QString FactoryRunHold::sessionEndText(const QString& button) {
+    return QCoreApplication::translate("mg::gui::FactoryRunHold", "Windows was closing, so the batch was paused. Press %1 to go on.").arg(button);
+}
 
 const char* FactoryRunHold::heldCode() const {
     if (stopAsked()) return asked_->stopNote.isEmpty() ? "factory.stop_file" : "factory.stop_asked";

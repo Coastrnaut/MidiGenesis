@@ -42,6 +42,9 @@ shows it again. MG-4852 made Stop and Pause certain; this feature is about going
 - Q: What happens to a batch that is paused, waits for Release or ended early by itself? → A: It waits for the person when nothing runs, songs
   are left that were never tried, and the person didn't press Stop, whatever the state is called (rulings 326 and 347, reversible): a new
   request shows it and is refused, the status bar names its state, and closing the studio says what is left and asks (FR-008, FR-016).
+- Q: What when the person calls the log-off off? → A: The windows say that Windows was closing and paused the batch, and which button goes on.
+  From the first key or press, at the latest after a minute, closing the studio asks again (FR-015).
+- Q: What when the person presses Continue while the studio waits to close? → A: The studio stays open and says so; the batch goes on (FR-009).
 - Q: Is a song with a start in the event log, but without a folder, "not tried"? → A: No, it is uncertain; otherwise it would be paid twice (FR-017).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -123,7 +126,7 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
 12. **Given** a batch whose Pause was asked while songs are under way, **When** the question comes, **Then** it says that the others wait for
     Resume, not that they go on being sent.
 13. **Given** a batch that is paused or waits for Release, **When** the person closes the studio, **Then** a question says what is left and that
-    the studio can't go on with the batch afterwards; Enter and Esc keep the studio open. A hidden one says "waits for Release" or "paused".
+    the batch window can't go on with the batch afterwards; Enter and Esc keep the studio open. A hidden one says "waits for Release" or "paused".
 14. **Given** a running batch and a song with unsaved changes, **When** the person closes the studio and stays because of the song, **Then** the
     batch was not asked about and goes on.
 15. **Given** a hidden running batch, **When** the studio is killed and started again, **Then** nothing is sent; the songs under way are
@@ -135,6 +138,16 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
     **Then** the other songs are sent once each; after Stop instead, closing the studio doesn't ask.
 18. **Given** two running batches, **When** Windows ends the session, **Then** both are held before the file of either is written.
 19. **Given** a done batch, **When** the person closes its window, **Then** nothing says that it is kept, and its button goes.
+20. **Given** a batch that the end of a Windows session paused with 3 of 15 songs not sent and 8 under way, **When** the studio starts again,
+    **Then** the status bar says that a batch isn't finished; pressed, it names the 3 songs, the songs without a certain outcome, the folder
+    and how to go on or that the batch window can't. Nothing is sent. It comes at each start until the batch is finished or the person presses
+    "Don't show again".
+21. **Given** a batch that was paused because Windows was closing, **When** the person calls that off and goes on in the studio, **Then** the
+    window says "Windows was closing, so the batch was paused. Press Resume to go on.", and closing the studio asks.
+22. **Given** the studio waits for the songs under way in order to close, **When** the person presses Continue on the Run page, **Then** the
+    batch goes on, the studio says that it stays open, and it doesn't close when the batch ends.
+23. **Given** a Stop that couldn't be written, **When** the words say "Try Stop again", **Then** the Stop buttons of the status bar and of the
+    window can be pressed again; closing the studio names the reason too.
 
 ### Edge Cases
 
@@ -170,17 +183,20 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
   songs never tried, or a number of them that can't be read, unless the person pressed Stop on it. A done batch whose window the person
   closes is not kept. A Stop
   that was already asked is not asked about again.
-- **FR-009**: Closing the studio during a run MUST ask as in User Story 4; Enter and Esc MUST change nothing.
+- **FR-009**: Closing the studio during a run MUST ask as in User Story 4; Enter and Esc MUST change nothing. A studio that waits for a batch in
+  order to close MUST stay open, and say so, when the person lets a batch go on. A Stop button MUST stay available while its request
+  couldn't be written.
 - **FR-010**: Messages of the window MUST name its own buttons for going on, not commands.
 - **FR-011**: A batch that another program is making MUST be shown without a way to send.
 - **FR-012**: A changed song or plan MUST be refused as today.
 - **FR-013**: When the number of songs left can't be read, the question MUST say so with the reason, and the status bar MUST NOT show a number.
 - **FR-014**: FR-008 and FR-009 MUST hold for a run of the Run page as well, whether its page is behind another, closed, floating or never shown.
 - **FR-015**: The end of a Windows session MUST pause every running batch, all of them in memory first and then with their files, without a question and
-  without holding the session up. A window that ends while Pause was asked MUST NOT turn it into a Stop.
+  without holding the session up. A window that ends while Pause was asked MUST NOT turn it into a Stop. The windows MUST
+  say who paused the batch, and closing MUST ask again once the person is back.
 - **FR-016**: Closing the studio MUST say what is left of a batch that has songs never tried and that the person did not stop, and ask. The batch question MUST come after
   the questions about AI answers and unsaved changes. Until an earlier batch can be opened (User Story 1), the questions MUST say that the
-  studio can't go on with the batch after the studio has closed.
+  batch window can't go on with the batch after the studio has closed.
 - **FR-018**: After the end of a Windows session, every next start of the studio MUST name each batch that was being made, was paused or waited
   for Release then: the number of songs not sent yet, the songs without a certain outcome, the folder, and how to go on or that the studio
   can't. It MUST stay until the batch is finished or the person puts it away, and it MUST send nothing.
@@ -206,6 +222,10 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
 
 - FR-017 is built by MG-4833 in the shared runner; the reopening of a batch (User Story 1) must not join before it.
 - A song in a song folder that can't be saved is asked about only when the save was tried, which is after the batch question.
+- The file of FR-001 is written from this part on, because a song that MG-4852 holds at its last look is made again on the Run page, which
+  needs it. The Run page fills in both files of such a folder.
+- The first key or press in the studio counts as the person being back. A studio closed from the taskbar without one, within a minute after
+  the end of the session was announced, isn't asked about a batch that is already paused.
 - The list is in the Tools menu; it reads only the studio's own batch folder.
 - Approving again and going on are two presses, so an approval never sends by itself.
 - New words about approval are a commit of their own and wait for the owner's yes; until then the window keeps today's words there.

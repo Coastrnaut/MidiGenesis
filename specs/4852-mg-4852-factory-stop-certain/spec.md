@@ -26,6 +26,8 @@ Answered by the builder with documented defaults (reversible; no question to the
   covers the end of the window itself (FR-006).
 - Q: Is a Stop seen while the studio still checks Claude Code for a song that is already on record? → A: Yes. It is looked at once more
   right before Claude Code starts; nothing is sent for this song. It is recorded as refused, and only a rerun makes it (FR-002, FR-013).
+- Q: Where does the person make such a song? → A: On the Run page of the Song factory, with Rerun this cell. The batch window says how many
+  songs it held this way (up to 8), that Resume doesn't make them, and this way (FR-013).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -53,6 +55,9 @@ song finish, count the songs sent.
    that next song is not sent.
 5. **Given** a song on record whose Claude Code has not started yet, **When** the person presses Stop, or the stop mark is written,
    **Then** Claude Code doesn't start for it, the song says that nothing was sent, and no other song is tried.
+6. **Given** 8 songs that a Stop held at that moment, **When** the batch has stopped, **Then** the window says that nothing was sent for these
+   8, that Resume doesn't make them, and that one is made with Continue and Rerun this cell on the Run page; done there, that song alone is
+   sent once.
 
 ---
 
@@ -133,7 +138,8 @@ When a factory window goes away while its batch runs, the run ends after the son
 - **FR-012**: A batch held only by the request in the window MUST end with `factory.stop_asked` or `factory.pause_asked`; a batch held by
   a mark keeps `factory.stop_file` and `factory.pause_file`.
 - **FR-013**: A song held at the last look of FR-002 MUST be recorded as refused with the code of FR-012 and the words that nothing was
-  sent, MUST NOT cause a usage reading, and MUST be made only by a rerun that the person asks for.
+  sent, MUST NOT cause a usage reading, and MUST be made only by a rerun that the person asks for. The
+  batch window MUST say how many songs were held this way and where the rerun is, and that way MUST work for its batch.
 
 ### Key Entities
 

@@ -16,7 +16,7 @@ namespace mg::factory {
 // The one planning path of "ask for N" (the studio view and `factory ask`): the MG-3653 pool of the kind (seed recorded),
 // one mg.factory.cells/1 cell per brief with the note on every brief as "The person also said: ...", and MG-3656's plan
 // with a pilot of min(4, N) (no pilot step when N <= 4). The folder gets run.json and the frozen requests, then ask.json,
-// brief-pool.json and cells.json. Nothing is sent and no consent is written.
+// brief-pool.json, cells.json and arm.json (MG-4850: for the Run page and `factory rerun`). Nothing is sent and no consent is written.
 struct AskPlan {
     ai::BatchRequest request;
     std::uint64_t seed = 0;

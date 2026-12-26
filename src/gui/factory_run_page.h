@@ -112,6 +112,7 @@ private:
         int planVersion = 1;  // MG-4574: the pool's plan_version (a pool from before: 1)
     };
     std::optional<Inputs> readInputs();
+    void useBatchFiles();
     ai::factory::RunOptions options();
     bool launch(std::optional<int> rerunCell);
     void done(const Result<ai::factory::RunResult>& r);

@@ -321,7 +321,7 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
     // MG-4462: the stored usage hold, at the runner's look before the song or the route's last look before the start: one mapping.
     if (usageHoldCode(f.code))
         return {"usage_hold", "refused", f.code == "cli.usage.extra_usage" ? "stop" : "pause", "wait until the usage hold ends, " + again};
-    if (stopCode(f.code)) return {"other", "refused", "stop", "nothing was sent; end the Stop, " + again};  // MG-4852: at the route's last look
+    if (stopCode(f.code)) return {"other", "refused", "stop", "nothing was sent; end the Stop (in the studio: Continue and then Rerun this cell on the Run page of the Song factory), " + again};  // MG-4852: at the route's last look
     if (claudeCheckRefused(f.code))
         return {"other", "refused", "stop", "read the message (a new Claude Code version is a new plan), " + again};
     if (f.code == "cli.login") return {"spend", "refused", "stop", "log in to Claude Code again, " + again};
@@ -1825,7 +1825,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     haltMessage = "cell " + std::to_string(cell->number) + ": " + resp.failure.message;
                 } else if (stopCode(code)) {  // MG-4852: Stop, seen right before the program would have started
                     halt = "stopped"; haltCode = code;
-                    haltMessage = at + "; nothing was sent" + stays;
+                    haltMessage = at + "; nothing was sent" + stays + " or, in the studio, by Rerun this cell on the Run page of the Song factory";
                 } else if (claudeCheckRefused(code)) {  // MG-4116
                     halt = "stopped"; haltCode = "factory.claude_check";
                     haltMessage = at + "; the run stops" + stays;

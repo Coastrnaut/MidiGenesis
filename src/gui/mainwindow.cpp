@@ -3578,6 +3578,25 @@ bool MainWindow::mayStopSessionRequest() {
     return false;
 }
 
+namespace {
+// MG-4850: the first key or press after the end of a Windows session was announced: the person is back, so it was called off.
+class PersonIsBack : public QObject {
+public:
+    PersonIsBack(QObject* parent, std::function<void()> then) : QObject(parent), then_(std::move(then)) {}
+    bool eventFilter(QObject*, QEvent* e) override {
+        const auto t = e->type();
+        if (then_ && (t == QEvent::KeyPress || t == QEvent::MouseButtonPress || t == QEvent::NonClientAreaMouseButtonPress || t == QEvent::TouchBegin)) {
+            std::exchange(then_, nullptr)();
+            deleteLater();
+        }
+        return false;
+    }
+
+private:
+    std::function<void()> then_;
+};
+}  // namespace
+
 struct MainWindow::StudioBatch {
     QPointer<QObject> owner;
     QString folder;
@@ -3585,6 +3604,8 @@ struct MainWindow::StudioBatch {
     bool stopAsked = false, held = false;  // held: Stop or Pause was asked
     std::function<void()> stop, pause, holdPause;  // holdPause: in memory alone
     std::function<void(std::function<void()>)> whenEnded;  // once, after the songs under way have ended
+    std::function<void(QObject*, std::function<void()>)> whenChanged;  // while the object lives
+    std::function<QString()> note;  // why the file of a Stop or Pause could not be written, or ""
 };
 
 std::vector<MainWindow::StudioBatch> MainWindow::batchesGoing() {
@@ -3592,16 +3613,18 @@ std::vector<MainWindow::StudioBatch> MainWindow::batchesGoing() {
     std::vector<StudioBatch> out;
     if (FactoryAskView* v = shell_ ? shell_->factoryAskView() : nullptr; v && v->running())
         out.push_back({v, v->runDir(), v->left(), v->stopAsked(), v->stopAsked() || v->pauseAsked(), [v] { (void)v->stop(); }, [v] { (void)v->pause(); }, [v] { v->holdPause(); },
-                       [this, v, once](std::function<void()> f) { connect(v, &FactoryAskView::runFinished, this, [f = std::move(f)] { f(); }, once); }});
+                       [this, v, once](std::function<void()> f) { connect(v, &FactoryAskView::runFinished, this, [f = std::move(f)] { f(); }, once); },
+                       [v](QObject* by, std::function<void()> f) { connect(v, &FactoryAskView::batchChanged, by, std::move(f)); }, [v] { return v->askedNote(); }});
     for (FactoryRunPage* p : findChildren<FactoryRunPage*>())  // also when its panel floats or was never shown in this window
         if (p->running())
             out.push_back({p, p->runFolder(), p->left(), p->stopAsked(), p->stopAsked() || p->pauseAsked(), [p] { (void)p->stop(); }, [p] { (void)p->pause(); }, [p] { p->holdPause(); },
-                           [this, p, once](std::function<void()> f) { connect(p, &FactoryRunPage::finished, this, [f = std::move(f)] { f(); }, once); }});
+                           [this, p, once](std::function<void()> f) { connect(p, &FactoryRunPage::finished, this, [f = std::move(f)] { f(); }, once); },
+                           [p](QObject* by, std::function<void()> f) { connect(p, &FactoryRunPage::batchChanged, by, std::move(f)); }, [p] { return p->askedNote(); }});
     return out;
 }
 
 // MG-4850 (ruling 325): Windows ends the session. No further song is sent, nobody is asked, and it is a Pause, so that the batch can go
-// on another day. When the person calls the end of the session off, closing asks again a minute later.
+// on another day. When the person calls the end of the session off, closing asks again from the first key or press, or a minute later.
 void MainWindow::holdBatchesAtSessionEnd() {
     const auto going = batchesGoing();
     for (const auto& b : going)
@@ -3613,7 +3636,12 @@ void MainWindow::holdBatchesAtSessionEnd() {
         if (FactoryAskView* v = shell_->factoryAskView(); v && v->waitsForPerson()) rememberHeldBatch(*settings, v->runDir(), false);
     }
     sessionEnds_ = true;
-    QTimer::singleShot(60000, this, [this] { sessionEnds_ = false; });
+    auto* back = new PersonIsBack(this, [this] { sessionEnds_ = false; });
+    qApp->installEventFilter(back);
+    QTimer::singleShot(60000, back, [this, back] {
+        sessionEnds_ = false;
+        back->deleteLater();
+    });
 }
 
 // MG-4850 (rulings 315 and 319): the studio never closes on a batch of songs without asking, and it closes when the songs that have
@@ -3649,8 +3677,22 @@ bool MainWindow::mayStopBatch() {
                 if (!std::exchange(closesWhenBatchEnds_, false)) return;
                 close();  // with another batch still going it waits again
             });
+        auto* waits = new QObject(this);  // Continue on the Run page ends the Stop: then the studio stays open
+        for (const auto& b : going)
+            b.whenChanged(waits, [this, waits] {
+                if (closesWhenBatchEnds_) {
+                    const auto now = batchesGoing();
+                    if (std::all_of(now.begin(), now.end(), [](const StudioBatch& n) { return n.stopAsked; })) return;
+                    closesWhenBatchEnds_ = false;
+                    statusBar()->showMessage(tr("The studio stays open, because the batch goes on. Close it again when you want to leave."));
+                }
+                waits->deleteLater();
+            });
     }
-    statusBar()->showMessage(tr("The studio closes when the batch has stopped. %1").arg(batchStartedText(songs)));
+    QString said = tr("The studio closes when the batch has stopped. %1").arg(batchStartedText(songs));
+    for (const auto& b : going)
+        if (const QString note = b.note(); !note.isEmpty()) said += QLatin1Char(' ') + note;  // MG-4852: the reason, here too
+    statusBar()->showMessage(said);
     return false;
 }
 
