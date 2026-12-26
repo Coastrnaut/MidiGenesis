@@ -507,6 +507,26 @@ Status checkedReplace(const std::filesystem::path& tmp, const std::filesystem::p
     return okStatus();
 }
 
+Status checkReplaceable(const std::filesystem::path& target) {
+    const DWORD attributes = GetFileAttributesW(target.c_str());
+    if (attributes == INVALID_FILE_ATTRIBUTES) return okStatus();  // no such file
+    if (attributes & FILE_ATTRIBUTE_DIRECTORY) return Status::fail("io.rename", "it is a folder");
+    if (attributes & FILE_ATTRIBUTE_READONLY) return Status::fail("io.rename", "it is read-only");
+    for (DWORD delay = 1;; delay *= 2) {  // the replacing rename needs the right to delete; the waits are those of replaceDurably
+        const HANDLE h = CreateFileW(target.c_str(), DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
+                                     FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (h != INVALID_HANDLE_VALUE) {
+            CloseHandle(h);
+            return okStatus();
+        }
+        const DWORD error = GetLastError();
+        if (error == ERROR_FILE_NOT_FOUND) return okStatus();
+        if (delay > 16 || (error != ERROR_ACCESS_DENIED && error != ERROR_SHARING_VIOLATION))
+            return Status::fail("io.rename", std::system_category().message(static_cast<int>(error)));
+        Sleep(delay);
+    }
+}
+
 // ---- bounded child run (MG-1027) -----------------------------------------------------------------------------------
 namespace {
 

@@ -1836,6 +1836,14 @@ endforeach()
 add_test(NAME backlog.mg2669.ac01_pinned_build_replay COMMAND mg_core_tests r6_studio_script_check pinned
          "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_script_pinned")
 set_tests_properties(backlog.mg2669.ac01_pinned_build_replay PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_script_check: OK" TIMEOUT 300)
+# MG-4811: studio run says what stays in the song, and tries the transcript's place before the first line.
+foreach(_mg_run "names_what_stays;stays" "place_tried_first;place")
+    list(GET _mg_run 0 _mg_run_name)
+    list(GET _mg_run 1 _mg_run_mode)
+    add_test(NAME backlog.mg_4811.${_mg_run_name} COMMAND mg_core_tests r6_studio_script_check ${_mg_run_mode}
+             "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_script_${_mg_run_mode}")
+    set_tests_properties(backlog.mg_4811.${_mg_run_name} PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_script_check: OK" TIMEOUT 300)
+endforeach()
 # MG-2663 core.r6_studio_branch_stock_<mode>: the MG-690 branch verbs on the stock song examples/morning_canon.mgl
 # (semantic sentences, pinned head hashes with studio-path parity, stale refusals, a named run replayed line by line).
 mg_test_program(mg_core_tests r6_studio_branch_stock_check cli/studio/branch/studio_branch_stock_check.cpp)

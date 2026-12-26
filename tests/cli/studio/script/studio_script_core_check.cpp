@@ -10,7 +10,9 @@
 //   refs    a reference to an earlier line resolves; same line, later line, line 0, missing path, a failed line and a
 //           malformed reference fail with studio.usage.script_ref (exit 2); an array index resolves.
 //   pinned  MG-2669: the transaction rule again and studio replay --require-build (see pinnedChecks).
-// Usage: r6_studio_script_check <atomic|refs|pinned> <song.mgl> <work dir>. Prints "r6_studio_script_check: OK".
+//   stays   MG-4811: a refused line and a transcript that can't be written say what stays in the song (see staysChecks).
+//   place   MG-4811: --overwrite on a folder, a read-only file or an open file is refused before the first line.
+// Usage: r6_studio_script_check <atomic|refs|pinned|stays|place> <song.mgl> <work dir>. Prints "r6_studio_script_check: OK".
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -429,11 +431,154 @@ void refChecks() {
     expectRef("failed", {kFailLine, R"({"command":"info","params":{"branch":{"$ref":"1.revision"}}})"}, false);
 }
 
+// ---------------- stays (MG-4811) ----------------
+// The answer about the song agrees with the song's versions. Planted faults: the writer's own error is returned as before; no
+// line counts as changing.
+void staysChecks() {
+    // A folder takes the transcript's place after the last line, so the write at the end fails.
+    const auto lateFailure = [](const std::string& project, const std::string& scriptFile, std::vector<std::string> extra, std::string* file, int lastLine) {
+        const std::string t = transcriptPath();
+        *file = t;
+        st::setScriptProbeForTest([t, lastLine](std::string_view point, int line) {
+            if (point == "line" && line == lastLine) fs::create_directory(t);
+        });
+        std::vector<std::string> args = {"run", "--script", scriptFile, "--transcript", t, "--overwrite"};
+        for (auto& e : extra) args.push_back(e);
+        for (auto& p : pins()) args.push_back(p);
+        auto r = studio(args, project);
+        st::setScriptProbeForTest({});
+        return r;
+    };
+    const auto expect = [](const RunOut& r, const std::string& what, int code, const std::string& errorCode, const std::vector<std::string>& says,
+                           const std::vector<std::string>& never) {
+        const std::string m = r.env["error"]["message"].asString();
+        EXPECT(r.code == code && r.env["error"]["code"].asString() == errorCode,
+               what + ": exit " + std::to_string(r.code) + " " + r.env["error"]["code"].asString() + ": " + m);
+        for (const auto& s : says) EXPECT(m.find(s) != std::string::npos, what + ": '" + s + "' missing in: " + m);
+        for (const auto& s : never) EXPECT(m.find(s) == std::string::npos, what + ": '" + s + "' must not be in: " + m);
+    };
+    const std::string again = "do not run the script again: its edits would be applied twice", unchanged = "not changed";
+    std::string t;
+    {
+        const std::string p = newProject("s1");
+        const std::size_t n0 = versions(p);
+        const auto r = lateFailure(p, script("s1.jsonl", censusLines()), {}, &t, 5);
+        EXPECT(versions(p) == n0 + 4, "S1 the edits are stored");
+        expect(r, "S1 edits kept", 3, "studio.io.output",
+               {"the song was changed (main is now " + head(p)["revision"].asString() + ")", "only the transcript " + t + " was not written", again}, {unchanged});
+        const Json& result = r.env["result"];
+        EXPECT(result["outcome"].asString() == "completed" && result["ok"].asInt() == 5 && !result["transcript"]["written"].asBool(true) &&
+                   result["transcript"]["sha256"].isString(),
+               "S1 the result comes with the error");
+    }
+    {
+        const std::string p = newProject("s2");
+        const auto r = lateFailure(p, script("s2.jsonl", censusLines()), {"--atomic"}, &t, 5);
+        expect(r, "S2 atomic commit kept", 3, "studio.io.output", {"main is now " + head(p)["revision"].asString(), again}, {unchanged, "script-"});
+        EXPECT(r.env["result"]["commit"]["revision"] == head(p)["revision"], "S2 the result names the commit");
+    }
+    {
+        const std::string p = newProject("s3");
+        const Json before = head(p);
+        auto lines = censusLines();
+        lines.push_back(kFailLine);
+        const auto r = lateFailure(p, script("s3.jsonl", lines), {"--atomic"}, &t, 6);
+        EXPECT(head(p) == before, "S3 main unchanged");
+        expect(r, "S3 atomic, line refused", 3, "studio.io.output",
+               {"line 6 (lock remove) failed", "the script did not change 'main'; the draft '" + r.env["result"]["draft"].asString() + "' was kept", t},
+               {"song was changed", again});
+    }
+    {
+        const std::string p = newProject("s4");
+        const auto r = lateFailure(p, script("s4.jsonl", {R"({"command":"info"})"}), {}, &t, 1);
+        expect(r, "S4 only read", 3, "studio.io.output", {"no line changed the song; the transcript " + t}, {again});
+    }
+    {
+        t = transcriptPath();
+        st::setScriptProbeForTest([&](std::string_view point, int line) {
+            if (point == "line" && line == 5) fs::create_directory(t);
+        });
+        std::vector<std::string> args = {"run", "--script", script("s5.jsonl", censusLines()), "--transcript", t, "--overwrite"};
+        for (auto& x : pins()) args.push_back(x);
+        const auto r = studioInput(args, g_song);
+        st::setScriptProbeForTest({});
+        expect(r, "S5 on a copy", 3, "studio.io.output", {"the script ran on a copy; the song itself was not changed", t}, {"song was changed", again});
+    }
+    {
+        const std::string p = newProject("s6");
+        auto lines = censusLines();
+        lines.insert(lines.begin() + 3, kFailLine);
+        const auto r = runScript(p, script("s6.jsonl", lines), {});
+        expect(r, "S6 line refused, two kept", 2, "studio.usage.base_revision",
+               {"line 4 (lock remove) failed", "2 lines changed the song and were kept (main is now " + head(p)["revision"].asString() + ")",
+                "running the script again applies them again"},
+               {unchanged});
+        const auto both = lateFailure(newProject("s6-both"), script("s6-both.jsonl", lines), {}, &t, 4);
+        expect(both, "S6 and no transcript", 3, "studio.io.output", {"line 4 (lock remove) failed", "the song was changed (main is now ", t, again}, {unchanged});
+    }
+    {
+        const std::string p = newProject("s7");
+        const auto r = runScript(p, script("s7.jsonl", {R"({"command":"info"})", kFailLine}), {});
+        expect(r, "S7 line refused, nothing changed", 2, "studio.usage.base_revision", {"line 2 (lock remove) failed"}, {"kept", "again applies"});
+        const auto a = runScript(newProject("s7-atomic"), script("s7a.jsonl", {R"({"command":"info"})", kFailLine}), {"--atomic"});
+        expect(a, "S7 atomic", 2, "studio.usage.base_revision", {"the script did not change 'main'; the draft 'script-"}, {"again applies"});
+    }
+}
+
+// ---------------- place (MG-4811) ----------------
+// Planted fault: the check before the first line doesn't try to replace. The lines then run and the write fails at the end.
+void placeChecks() {
+    const std::string s = script("place.jsonl", censusLines());
+    const auto refused = [&](const std::string& project, const std::string& t, const std::string& says) {
+        const Json before = head(project);
+        std::vector<std::string> args = {"run", "--script", s, "--transcript", t, "--overwrite"};
+        for (auto& x : pins()) args.push_back(x);
+        const auto r = studio(args, project);
+        const std::string m = r.env["error"]["message"].asString();
+        EXPECT(r.code == 3 && r.env["error"]["code"].asString() == "studio.io.output" && m.find(says) != std::string::npos,
+               project + ": exit " + std::to_string(r.code) + " " + m);
+        EXPECT(head(project) == before, project + ": no line ran");
+    };
+    const std::string folder = transcriptPath();
+    fs::create_directory(folder);
+    std::ofstream(fs::path(folder) / "inside.txt") << "x";
+    refused(newProject("folder"), folder, folder + " is a folder");
+    EXPECT(fs::exists(fs::path(folder) / "inside.txt"), "the folder is as before");
+#ifdef _WIN32
+    const auto bytesOf = [](const std::string& f) {
+        std::ifstream in(f, std::ios::binary);
+        std::stringstream text;
+        text << in.rdbuf();
+        return text.str();
+    };
+    const std::string readOnly = writeFile("read-only.jsonl", "old");
+    fs::permissions(readOnly, fs::perms::owner_write | fs::perms::group_write | fs::perms::others_write, fs::perm_options::remove);
+    refused(newProject("read-only"), readOnly, readOnly + " cannot be replaced: it is read-only");
+    fs::permissions(readOnly, fs::perms::owner_write, fs::perm_options::add);
+    EXPECT(bytesOf(readOnly) == "old", "the read-only file is as before");
+    const std::string open = writeFile("open.jsonl", "old");
+    {
+        std::ifstream holds(open, std::ios::binary);  // as another program would, without permission to replace it
+        EXPECT(holds.is_open(), "the file is held open");
+        refused(newProject("open"), open, open + " cannot be replaced: ");
+    }
+    EXPECT(bytesOf(open) == "old", "the open file is as before");
+#endif
+    const std::string normal = writeFile("normal.jsonl", "old");
+    const std::string p = newProject("normal");
+    std::vector<std::string> args = {"run", "--script", s, "--transcript", normal, "--overwrite"};
+    for (auto& x : pins()) args.push_back(x);
+    const auto r = studio(args, p);
+    EXPECT(r.code == 0 && r.env["result"]["transcript"]["written"].asBool(), "a normal file is replaced: " + r.env["error"]["message"].asString());
+    checkTranscript(normal, "normal");
+    for (const auto& e : fs::directory_iterator(g_work)) EXPECT(e.path().filename().string().find("mg-probe") == std::string::npos, "no trial file is left");
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_studio_script_check, int argc, char** argv) {
     if (argc < 4) {
-        std::printf("usage: r6_studio_script_check <atomic|refs|pinned> <song.mgl> <work dir>\n");
+        std::printf("usage: r6_studio_script_check <atomic|refs|pinned|stays|place> <song.mgl> <work dir>\n");
         return 2;
     }
     const std::string mode = argv[1];
@@ -454,6 +599,10 @@ MG_TEST_MAIN_ARGS(r6_studio_script_check, int argc, char** argv) {
         refChecks();
     } else if (mode == "pinned") {
         pinnedChecks();
+    } else if (mode == "stays") {
+        staysChecks();
+    } else if (mode == "place") {
+        placeChecks();
     } else {
         std::printf("unknown mode %s\n", mode.c_str());
         return 2;

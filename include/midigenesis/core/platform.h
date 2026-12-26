@@ -120,6 +120,11 @@ struct SaveOptions {
 };
 mg::Status saveAtomic(const std::filesystem::path& target, std::string_view bytes, const SaveOptions& options = {});
 
+// MG-4811: could saveAtomic replace `target` at this moment? Nothing is changed. Ok when there is no such file. Refused
+// (io.rename, with the system's reason): a folder and, on Windows, a read-only file or one that another program holds open; a
+// short lock is tried again as long as the real replacement would.
+mg::Status checkReplaceable(const std::filesystem::path& target);
+
 // MG-3838: on macOS each flush of a durable save (the temporary file, flushFileDurably, the folder) first asks the drive to
 // empty its write cache (fcntl F_FULLFSYNC) and falls back to fsync when that is refused; Linux uses fsync; Windows is
 // unchanged. Process-wide counts of those calls, for tests: fullAsked and fullRefused (macOS only), plain (POSIX fsync

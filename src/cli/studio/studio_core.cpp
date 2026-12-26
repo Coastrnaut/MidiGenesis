@@ -404,6 +404,7 @@ Status Invocation::checkOutputPlace(const std::string& path, bool probe, const O
                             "outputs are copies and are never written inside the project directory; choose a path outside it");
     if (fs::exists(target, ec) && !params["overwrite"].asBool())
         return Status::fail("studio.output.exists", "the output file already exists and was not changed; pass --overwrite to replace it");
+    if (fs::is_directory(target, ec)) return Status::fail("studio.io.output", path + " is a folder; choose another file name");  // MG-4811
     const fs::path parent = fs::absolute(target, ec).parent_path();
     if (!fs::is_directory(parent, ec)) return Status::fail("studio.io.output", "the output folder does not exist; create it first");
     if (probe && !dryRun) {  // MG-4363: a file can be made there; the probe is removed at once
@@ -422,6 +423,8 @@ Status Invocation::checkOutputPlace(const std::string& path, bool probe, const O
         }
         fs::remove(probePath, ec);
         if (!made) return Status::fail("studio.io.output", "no file can be made in the output folder " + pathToUtf8(parent));
+        if (const Status s = platform::checkReplaceable(target); !s.ok())  // MG-4811
+            return Status::fail("studio.io.output", path + " cannot be replaced: " + s.error().message);
     }
     return okStatus();
 }
@@ -445,7 +448,7 @@ Result<Json> Invocation::writeOutput(const std::string& path, const std::string&
             warnFolderNotFlushed(s.error().message);
         } else if (!s.ok()) {
             if (save) save->cause = s.error();
-            return Result<Json>::fail("studio.io.output", s.error().message + "; the song was not changed");
+            return Result<Json>::fail("studio.io.output", "the output file " + path + " was not written: " + s.error().message);
         }
         written = true;
     }
