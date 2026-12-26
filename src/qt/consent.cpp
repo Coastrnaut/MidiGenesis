@@ -6,6 +6,7 @@
 #include <QCryptographicHash>
 #include <QSettings>
 
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/privacy_summary.h"
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/workspace/service.h"
