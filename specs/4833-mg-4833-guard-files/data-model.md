@@ -20,7 +20,7 @@ From "unreadable" and "gone" there are two ways back: the file can be read again
 | `claude-api/budget-journal.jsonl`, shared, of earlier versions | a call in any `projects/*/calls.jsonl` that is booked there; a decision about it | `start_new_cost_record`, for this record only |
 | `<run>/run.json`, cap | the approval names a cap | new plan and approval |
 | `<run>/cells/*/attempt-*/record.json` | the attempt folder; a "start" line with this song and attempt in `<run>/events.log` | new approval with the list `lost_records` |
-| `<run>/events.log`, start lines | not asked: without the log only the attempt folders count | new approval with the list `lost_records` (cell 0, attempt 1 stands for the log) |
+| `<run>/events.log`, start lines | `runner.epoch` or any attempt folder; a `log_lost` or `record_lost_accepted` line (cell 0, attempt 1) in a newer log | new approval with the list `lost_records` (cell 0, attempt 1 stands for the log) |
 | `<run>/release.json` | not asked: without the file the batch waits for its release, as today | `release_again` |
 
 ## Decision line, `<file>.decisions.jsonl`
@@ -31,3 +31,8 @@ From "unreadable" and "gone" there are two ways back: the file can be read again
 ## Lost record in the approval
 
 `lost_records`: a list of `cell`, `attempt`, `why`. The approval covers these attempts only.
+
+## A lost cost line
+
+A call counts as missing in its cost record when its open line names a `reservation` that the record doesn't hold, or holds for another
+call, and its `at` is not before the last decision about the record. The amount of a missing call counts in the new record.

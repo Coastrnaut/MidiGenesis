@@ -10,8 +10,9 @@
 | `route.api.limit_unreadable` | Claude API, send and resend | another song's cost record, or the shared one, is unreadable or gone |
 | `journal.amount_unknown` | any user of a cost record of this format | a damaged line has no readable amount; no reservation |
 | `factory.cap_unreadable` | `factory run`, `factory consent` | the plan's cost cap is no amount above 0, or is gone |
-| `factory.record_unreadable` | `factory run` | an attempt has no readable record and the approval doesn't list it |
-| `factory.safety_stop_unknown` | `factory rerun` | it is not known whether a safety check stopped the song |
+| `factory.record_unreadable` | `factory run` | an attempt has no readable record, or `events.log` is lost, and the approval doesn't list it |
+| `factory.request_changed` | `factory run`, `factory rerun` | the planned request or system text of a song that would be sent was changed |
+| `factory.safety_stop_unknown` | `factory rerun` | it is not known whether a safety check stopped the song, or `events.log` names a start without its song |
 | `factory.release_unreadable` | `factory run` after the pilot | the release doesn't say who and when |
 | `guard.not_kept`, `guard.decision_unsaved` | a decision | nothing was changed |
 

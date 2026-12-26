@@ -10,7 +10,8 @@ One small reader in mg_core tells four states apart: never there, readable, unre
 that show an earlier use and what is wrong with a text. The Claude Code settings, the Claude API's cost record and the files of a song
 batch use it: they refuse before anything is sent, and go on only after a recorded decision. A send through the Claude API looks at every
 cost record of MG-4716 (this song's, the other songs', the shared one) under the lock of the cost limit. A cost record also counts any
-amount that a damaged line still names. A batch also reads the start lines of `events.log`.
+amount that a damaged line still names. A record that lacks a recorded call is damaged. A batch also reads the start lines of `events.log`, and
+knows from `runner.epoch` and the attempt folders when the log is lost.
 
 ## Technical Context
 
@@ -58,7 +59,7 @@ After design: unchanged, no violation.
 
 ```text
 specs/4833-mg-4833-guard-files/
-├── spec.md, plan.md, research.md, data-model.md, quickstart.md, tasks.md, converge.md
+├── spec.md, plan.md, research.md, data-model.md, quickstart.md, tasks.md
 ├── contracts/guard-file.md
 └── checklists/requirements.md, money-guard.md
 ```

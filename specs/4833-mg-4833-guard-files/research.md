@@ -50,3 +50,19 @@
   the attempts that a folder or another line shows. If one start line is left over, any song without a trace may be the one, so none of
   them is sent. A cut-off line that can't be a start line, and a damaged line whose attempt is known, stop nothing.
 - **Alternatives considered**: stop at every damaged line: a computer crash in the middle of another event would end the plan.
+
+## R9 A lost log (ruling 349)
+- **Decision**: `runner.epoch` and the attempt folders are the witnesses of the log. The first line that is written after the loss says so.
+- **Rationale**: the approval itself writes into the log. Without that line, the new log would look whole at the next start.
+- **Alternatives considered**: keep the loss in the approval only: each approval replaces the one before, and approvals end after a day.
+
+## R10 A cost record that lost its last lines
+- **Decision**: compare the reservations that the list of calls names with those in the record. The list is read first, so a call that
+  another window books meanwhile is never taken for a missing one.
+- **Rationale**: the reservation is on the disk before the line in the list. The cut record reads as whole, so only the list can tell.
+- **Alternatives considered**: compare the sums: a call that ended without a charge would give a false alarm.
+
+## R11 Planned requests
+- **Decision**: the song list gives the text again, because its sha256 is part of the approved plan. Files are checked only for the songs that
+  are sent now, after the records.
+- **Rationale**: otherwise one lost folder ends the whole plan, and the person can't even read the plan again.
