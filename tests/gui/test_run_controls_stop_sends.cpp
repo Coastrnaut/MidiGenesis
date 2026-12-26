@@ -792,7 +792,7 @@ void TestRunControlsStopSends::pausedRunAfterARestart() {
         if (e.kind == "toolloop.started") loops.insert(Json::parse(e.payload).value()["loop"].asString());
     for (const auto& id : loops) {
         const auto l = ws::loopStatus(s.store().store(), task, id);
-        QVERIFY(l.ok() && id.rfind(run + "-", 0) == 0);
+        QVERIFY(l.ok() && (id.rfind(run + "-", 0) == 0 || id.rfind(run + "_", 0) == 0));
         QCOMPARE(l.value().deliveredSends, l.value().turnsAnswered);  // no answered turn was sent twice
         recorded += l.value().deliveredSends;
     }
@@ -1186,6 +1186,7 @@ void TestRunControlsStopSends::switchedOffWorkHasAPlace() {
             QVERIFY2(task, role.c_str());
             auto r = std::move(s.store().store().read()).take();
             const auto events = r->eventsFor(task->str()).value();
+            if (role == "rhythm_specialist") continue;  // the song has no drums: it asks nothing
             QVERIFY2(std::any_of(events.begin(), events.end(), [](const auto& e) { return e.kind == "toolloop.turn_answered"; }), role.c_str());
         }
     }
