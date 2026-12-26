@@ -1901,9 +1901,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     haltMessage = "cell " + std::to_string(cell->number) + ": " + code + ": the run stops";
                     if (code == "cli.usage_limit") {
                         const std::string resets = out.limit["reset_text"].asString();
-                        haltMessage = "cell " + std::to_string(cell->number) + ": Claude Code refused this song for a usage limit that it did not name" +
+                        haltMessage = "cell " + std::to_string(cell->number) + ": Claude Code refused this song for a usage limit; this program could not tell which one" +
                                       (resets.empty() ? std::string() : "; Claude Code wrote: resets " + resets) + "; the run stops" + stays +
-                                      "; start the run again to go on with the songs that were not sent";
+                                      (more ? "; start the run again to go on with the songs that were not sent" : "");
                     }
                 }
             }

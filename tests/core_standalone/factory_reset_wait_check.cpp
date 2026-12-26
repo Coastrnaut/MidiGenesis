@@ -260,7 +260,7 @@ void resets(const fs::path& root) {
         b.figures = [&](int call) -> std::optional<UsageReading> { return b.reading(call == 1 ? 99 : 100); };
         const auto stopped = a.wait();
         check(ended(stopped, "stopped", "factory.spend_refusal", 5) && a.sent.size() == 1, "a limit refusal the reading does not confirm stops the run");
-        check(stopped.ok() && stopped.value().message.find("a usage limit that it did not name") != std::string::npos &&
+        check(stopped.ok() && stopped.value().message.find("this program could not tell which one") != std::string::npos &&
                   stopped.value().message.find("start the run again") != std::string::npos, "and the message says why and how to go on");
         check(ended(b.wait(), "stopped", "factory.spend_refusal", 5) && b.sent.size() == 1, "a credit refusal stops the run, limit or not");
     }
