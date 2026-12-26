@@ -52,6 +52,8 @@ struct Options {
     // MG-4716 ruling 329 (T050): when set and true for a journal path, the cost limit sum treats that journal's existence check as
     // failed (a folder without access rights), as Windows tests cannot make one.
     std::function<bool(const std::filesystem::path&)> journalExistsErrorForTest;
+    // MG-4833 test seam: how the next new cost record fails while it is written (a full disk). None in the product.
+    platform::AppendFault failNewCostRecordForTest = platform::AppendFault::None;
 };
 
 // MG-4716: the name of the studio-wide cost limit lock of a `claude-api` folder (a named process lock, no file in the folder).

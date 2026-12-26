@@ -1246,8 +1246,73 @@ void costRecordLostAmountsCase() {
     // An earlier decision booked more than the whole call list shows: the calls since then may be missing, and the question says so.
     d = freshDir("lost_after_decision");
     writeLines(d / song / "calls.jsonl", {openLine(1, 1, project)});
-    writeLines(d / song / "budget-journal.jsonl.decisions.jsonl", {R"({"decision":"start_new_cost_record","details":{"booked_micros":3000000}})"});
+    writeLines(d / song / "budget-journal.jsonl.decisions.jsonl", {R"({"at":5000,"decision":"start_new_cost_record","details":{"booked_micros":3000000}})"});
     EXPECT(has(textOf(d), "3.0000 USD") && has(textOf(d), "what else was booked can't be read"));
+    // A call after that decision comes on top of it.
+    writeLines(d / song / "calls.jsonl", {openLine(1, 1, project), openLine(2, 6000, project + R"(,"reservation":"create-3")")});
+    EXPECT(has(textOf(d), "3.0110 USD"));
+    // The decisions can't be read: they are named, and a healthy record is not used without them.
+    d = freshDir("lost_decisions");
+    plantJournal(d / song / "budget-journal.jsonl", 300000, true);
+    EXPECT(textOf(d).empty());
+    fs::create_directories(d / song / "budget-journal.jsonl.decisions.jsonl");
+    EXPECT(has(textOf(d), "budget-journal.jsonl.decisions.jsonl, can't be read"));
+    // Only a copy of damaged lines is left: a record was there.
+    d = freshDir("lost_all_but_quarantine");
+    writeLines(d / song / "budget-journal.jsonl.quarantine", {"#"});
+    EXPECT(has(textOf(d), "0.0000 USD") && has(textOf(d), "what else was booked can't be read"));
+    // A copy from before the decision, or only the first line of the new record, holds less than the person decided on.
+    for (const bool header : {false, true}) {
+        d = freshDir(header ? "lost_opening" : "lost_copy_from_before_decision");
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {okReply("a"), okReply("b")};
+        auto r = make(p, options(d));
+        EXPECT(r->grantConsent(kProject).ok());
+        const fs::path journal = d / song / "budget-journal.jsonl";
+        const auto put = [&](const std::string& bytes) { std::ofstream(journal, std::ios::binary) << bytes; };
+        const SendOutcome a = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        const std::string early = readAll(journal);
+        const SendOutcome b = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        const std::int64_t booked = a.costMicros.value_or(0) + b.costMicros.value_or(0);
+        put("#" + readAll(journal));
+        EXPECT(a.ok && b.ok && r->startNewCostRecord(journal).ok() && textOf(d).empty());
+        const std::string fresh = readAll(journal);
+        put(header ? fresh.substr(0, fresh.find('\n') + 1) : early);
+        const SendOutcome no = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(no.failureCode == "route.api.cost_record" && !no.providerCalled && p->seen.size() == 2);
+        EXPECT(has(no.failureText, "it holds less than the last decision about it booked"));
+        EXPECT(r->startNewCostRecord(journal).ok() && textOf(d).empty());
+        const auto totals = BudgetJournal::readTotalsNoWrite(journal);
+        EXPECT(totals.ok() && booked > 0 && totals.value().pots.at(kPot).settled == booked);
+    }
+    // The first cost record of a new song meets a full disk: no record is left, nothing was booked, and the next send asks nothing.
+    d = freshDir("lost_first_write");
+    {
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {okReply("a")};
+        Options o = options(d);
+        o.failNewCostRecordForTest = mg::platform::AppendFault::ShortWrite;
+        auto r = make(p, o);
+        EXPECT(r->grantConsent(kProject).ok());
+        const SendOutcome no = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(!no.ok && !no.providerCalled && no.failureCode.rfind("journal.", 0) == 0 && textOf(d).empty());
+        EXPECT(!fs::exists(d / song / "budget-journal.jsonl") && !fs::exists(d / song / "budget-journal.jsonl.new"));
+        EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok && p->seen.size() == 1);
+    }
+    // A new record gives the old reservation names again: an old open call never takes the state of the new one.
+    d = freshDir("lost_same_reservation");
+    plantJournal(d / song / "budget-journal.jsonl", 5000, true);  // its request is api-call-1
+    std::string reservation;
+    if (const auto b = journalRequestDetails(readAll(d / song / "budget-journal.jsonl")); b.ok() && !b.value().requests.empty()) reservation = b.value().requests[0].id;
+    const std::string mine = R"(,"worst_micros":11000,"journal":"project","reservation":")" + reservation + "\"";
+    const auto groupOf = [&](int call) {
+        std::string line = openLine(call, 1, mine);
+        line.replace(line.find(R"("project":"p")"), 13, "\"project\":\"" + projectKey(kProject) + "\"");
+        writeLines(d / song / "calls.jsonl", {line});
+        const OpenCallsRead read = openCallsOf(d, kProject);
+        return read.calls.size() == 1 ? read.calls[0].group : OpenCallGroup::Held;
+    };
+    EXPECT(!reservation.empty() && groupOf(1) == OpenCallGroup::Booked && groupOf(7) == OpenCallGroup::NotInRecord);
     // The record lost its last lines: the list names a call that the record doesn't hold. A copy from before that call is the same.
     for (const bool copy : {false, true}) {
         d = freshDir(copy ? "lost_older_copy" : "lost_last_lines");

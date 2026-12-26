@@ -531,7 +531,7 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
     }
     std::error_code ec;
     if (fs::exists(runDir) && !fs::is_empty(runDir, ec))
-        return Result<Json>::fail("factory.mixed", "use a new folder or the run's own folder");
+        return Result<Json>::fail("factory.mixed", planLostText(runDir));
     for (std::size_t i = 0; i < cells.size(); ++i)  // FR-018: the frozen outbound bytes of every cell
     {
         if (auto s = saveText(cellDir(runDir, cells[i].number) / "request.txt", texts[i]); !s.ok()) return Result<Json>(s.error());
@@ -819,6 +819,10 @@ static bool replyFileUnsaved(const Json& record) {
     return false;
 }
 
+static constexpr const char* kLostRecordAction =
+    "the record of this song is missing or can't be read, so it is not sent again in this plan; check the account for this song, then "
+    "make a new plan for it if you still need it";
+
 Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLive) {
     auto pin = loadJson(runDir / "run.json");
     if (!pin) return Result<std::vector<CellState>>::fail("factory.run", "not a factory run folder");
@@ -834,6 +838,8 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
         s.state = "pending";
         if (s.attempt > 0) {
             auto r = loadJson(attemptDir(runDir, s.number, s.attempt) / "record.json");
+            const bool lost = r && !recordProblem(*r).empty();  // MG-4833
+            if (r && !outcomeProblem(*r).empty()) r.reset();  // it doesn't say how the song ended: treated like no record
             s.state = r ? (*r)["state"].asString() : "sending";
             s.code = r ? (*r)["code"].asString() : "";
             s.cls = r ? (*r)["class"].asString() : "";
@@ -862,8 +868,7 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
                 s.cls = "uncertain";
                 s.notSentAgain = !r;
                 s.nextAction = r ? "the send has no outcome (interrupted); check the account, then factory rerun --cell " + std::to_string(s.number)
-                                 : std::string("the record of this song is missing or can't be read, so it is not sent again in this plan; check the account for this song, then "
-                                               "make a new plan for it if you still need it");  // MG-4833
+                                 : std::string(kLostRecordAction);  // MG-4833
             }
             if (s.state == "sending") s.state = "uncertain";
             // MG-3675 FR-005: a recovery is a separate file; it is the attempt's outcome when the record never ended.
@@ -889,6 +894,10 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
                                                          : "the reply file was changed" + rerun + " (it cannot be read: " + bytes.error().message + ")")
                                            : "the reply file is missing" + rerun;
                 }
+            }
+            if (lost && (s.state == "uncertain" || s.state == "failed" || s.state == "refused" || s.state == "incomplete")) {  // no rerun is offered
+                s.notSentAgain = true;
+                s.nextAction = kLostRecordAction;
             }
         }
         out.push_back(s);
@@ -1051,6 +1060,15 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                            "it. No song is sent again in this plan. Put back a copy of the file, or check the account and make a new plan for the songs "
                            "you still need; nothing was sent");
     }
+    // An approval says that the run goes on without a lost record, never that its song may be sent again.
+    if (opt.rerunCell && safetyStop.value().empty())
+        for (const LostRecord& l : lostRecords(run))
+            if (l.cell == *opt.rerunCell || (l.cell == 0 && l.attempt == 0))  // 0, 0: no song's folder can be seen
+                return R::fail("factory.safety_stop_unknown",
+                               "cell " + std::to_string(*opt.rerunCell) + ": " + l.sentence +
+                                   ", so it is not known whether Claude's safety check stopped this song. It is not sent again in this plan. Put back a copy "
+                                   "of the file, or check the account for this song and then make a new plan for it, with the brief written differently; "
+                                   "nothing was sent");
     if (auto s = checkRecords(run, res.planSha256); !s.ok()) return R(s.error());
     if (!safetyStop.value().empty())
         return R::fail("factory.safety_stop_unchanged", "cell " + std::to_string(*opt.rerunCell) +

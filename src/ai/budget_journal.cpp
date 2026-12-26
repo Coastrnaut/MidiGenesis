@@ -552,7 +552,19 @@ struct JournalAccess {
         platform::AppendOptions ao;
         ao.failAt = options.failNextAppend;
         options.failNextAppend = platform::AppendFault::None;
-        auto st = platform::appendDurable(path, bytes, ao);
+        // MG-4833: whole or not at all. A full disk or a kill leaves only the working name, which nobody reads and the next try removes.
+        fs::path tmp = path;
+        tmp += ".new";
+        fs::remove(tmp, ec);
+        auto st = platform::appendDurable(tmp, bytes, ao);
+        if (st) st = platform::placeNewFile(tmp, path);
+        if (!st && st.error().code == "io.no_exclusive_rename") {  // this disk can't refuse a taken name by itself; the journal's lock is held
+            fs::rename(tmp, path, ec);
+            if (!ec) st = okStatus();
+        }
+        std::error_code left;
+        fs::remove(tmp, left);
+        if (!st && st.error().code == "io.exists") return R::fail("journal.exists", "a journal already exists at '" + path.generic_string() + "'");
         if (!st) return R::fail(ioCode(st.error().code), st.error().message);
         return make(path, header, options, 0);
     }

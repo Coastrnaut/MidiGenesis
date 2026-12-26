@@ -677,6 +677,13 @@ MG_TEST_MAIN(factory_drills_check) {
             check(!listed(), "the list no longer names what the person decided: " + tag);
             check(d.go(arm, pool(4), one).ok() && d.planted.sends == 4 && readFile(recordOf(d, 1)) == before,
                   "after the decision the open songs go on and the lost one is not sent again: " + tag);
+            // the decision never lifts the rerun: nobody knows how this song ended, or what it cost
+            RunOptions again = one;
+            again.rerunCell = 1;
+            check(refused(d.go(arm, pool(4), again), d, 4, "factory.safety_stop_unknown", "record.json"), "no rerun of a lost record, also approved: " + tag);
+            if (const auto states = cellStates(d.run); i < 4 || i == 6 || i > 9)
+                check(states.ok() && states.value()[0].cls == "uncertain" && states.value()[0].notSentAgain && !has(states.value()[0].nextAction, "rerun"),
+                      "it is uncertain, never done: " + tag);
             // a second record lost later is not covered by that decision
             fs::remove(recordOf(d, 2));
             check(refused(d.go(arm, pool(4), one), d, 4, "factory.record_unreadable", "record.json"), "another lost record asks again: " + tag);
@@ -710,6 +717,19 @@ MG_TEST_MAIN(factory_drills_check) {
             const auto last = d.go(arm, pool(4), one);
             check(last.ok() && has(last.value().message, "1 without a record: not sent again in this plan") && !has(last.value().message, "rerun"),
                   "the run's last line names no rerun for it: " + tag);
+        }
+        for (const bool gone : {true, false}) {  // the plan itself: named, and no advice that sends every song again
+            const std::string tag = gone ? "is missing" : "can't be read";
+            Drill d(root / (gone ? "guard-plan-gone" : "guard-plan-damaged"));
+            d.consent(arm, 2);
+            RunOptions first = one;
+            first.onlyCell = 1;
+            check(d.go(arm, pool(2), first).ok() && d.planted.sends == 1, "one song is sent first: the plan " + tag);
+            if (gone) fs::remove(d.run / "run.json");
+            else writeFile(d.run / "run.json", "{\"cells\"");
+            const auto next = d.go(arm, pool(2), one);
+            check(refused(next, d, 1, "factory.mixed", "run.json") && has(next.error().message, tag) && has(next.error().message, "only for the songs you still need"),
+                  "the lost plan is named: it " + tag);
         }
         {  // the list of the started songs is there but can't be read
             Drill d(root / "guard-events");

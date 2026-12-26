@@ -14,6 +14,7 @@
 #include <set>
 #include <sstream>
 #include <thread>
+#include <utility>
 
 #include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/core/fs.h"
@@ -86,6 +87,7 @@ struct KnownCalls {
         std::int64_t at = 0, micros = 0;
     };
     std::vector<Booked> booked;  // the calls that name their reservation: it was on the disk before the call's line was
+    std::vector<std::pair<std::int64_t, std::int64_t>> dated;  // time and amount of each call with a readable amount
     bool any() const { return calls > 0 || unreadable > 0 || listUnreadable; }
 };
 
@@ -153,13 +155,14 @@ void addCalls(const fs::path& songDir, bool own, KnownCalls& sum) {
             c->second.at = j.value()["at"].asInt();
         }
         if (worst) c->second.worst = worst;
+        else c->second.at = numberIn(line, "at").value_or(0);
         if (cost) c->second.cost = cost;
     }
     for (const auto& [id, c] : calls) {
         if (c.own != own) continue;
         const auto amount = c.cost ? c.cost : c.worst;
         if (!amount) ++sum.unreadable;
-        else ++sum.calls, sum.micros += std::min(*amount, INT64_C(1000000000000));
+        else ++sum.calls, sum.micros += std::min(*amount, INT64_C(1000000000000)), sum.dated.emplace_back(c.at, std::min(*amount, INT64_C(1000000000000)));
         if (!c.reservation.empty()) sum.booked.push_back({c.reservation, id, c.at, std::min(amount.value_or(0), INT64_C(1000000000000))});
     }
 }
@@ -180,10 +183,13 @@ KnownCalls callsOf(const Options& o, const CostRecord& record) {
 // The last decision about a record, and the largest amount that a decision booked.
 struct Decided {
     std::int64_t at = 0, micros = 0;
+    bool readable = true;
 };
 Decided decidedAbout(const CostRecord& record) {
     Decided out;
-    std::istringstream decisions(guard::look(guard::decisionsFile(record.file), kMaxRecordBytes).text);
+    const guard::Look file = guard::look(guard::decisionsFile(record.file), kMaxRecordBytes);
+    out.readable = file.usable();
+    std::istringstream decisions(file.text);
     for (std::string line; std::getline(decisions, line);) {
         out.at = std::max(out.at, numberIn(line, "at").value_or(0));
         out.micros = std::max(out.micros, numberIn(line, "booked_micros").value_or(0));
@@ -218,6 +224,9 @@ guard::Look lookAtCostRecord(const Options& o, const CostRecord& record, Journal
     const Decided decided = decidedAbout(record);
     const auto usedBefore = [&] {
         std::error_code ec;
+        // Copies of a damaged record lie beside it: its damaged lines, and the ones that a decision kept.
+        for (const char* kept : {".quarantine", ".unreadable-1"})
+            if (fs::exists(fs::path(record.file) += kept, ec) || ec) return true;
         return fs::exists(guard::decisionsFile(record.file), ec) || ec || calls.any();
     };
     // MG-4716 ruling 329: a failed existence check is unreadable, never zero (the seam stands in for one on Windows).
@@ -227,12 +236,20 @@ guard::Look lookAtCostRecord(const Options& o, const CostRecord& record, Journal
         l.reason = "it can't be opened";
         return l;
     }
+    if (!decided.readable) {  // without them nobody knows what the record was started with
+        guard::Look l;
+        l.state = guard::State::Unreadable;
+        l.reason = "the decisions about it, " + pathToUtf8(guard::decisionsFile(record.file).filename()) + ", can't be read";
+        return l;
+    }
     return guard::look(record.file, kMaxRecordBytes, usedBefore, [&](const std::string& text) -> std::string {
         const JournalLook l = lookAtJournal(text);
         if (read) *read = l;
         if (!l.problem.empty()) return l.problem;
         // MG-4716 FR-008: spent + held + reserved is what a journal counts only when its factor is 1.
         if (!l.kappaIsOne) return "it counts in a way that this version doesn't know";
+        // What a record was started with never leaves it: with less than that, it is a copy from before the decision, or cut off.
+        if (l.bookedMicros < decided.micros) return "it is damaged: it holds less than the last decision about it booked";
         const int missing = missingCalls(calls, l, decided.at).calls;
         return missing == 0 ? "" : missing == 1 ? "it is damaged: 1 recorded call is missing in it"
                                                 : "it is damaged: " + std::to_string(missing) + " recorded calls are missing in it";
@@ -253,8 +270,12 @@ StillKnown stillKnown(const Options& o, const CostRecord& record) {
     const Decided earlier = decidedAbout(record);
     const std::int64_t missing = journal.counted ? missingCalls(calls, journal, earlier.at).micros : 0;
     out.micros = std::max(journal.bookedMicros + std::min(missing, std::numeric_limits<std::int64_t>::max() - journal.bookedMicros), calls.micros);
-    // An earlier decision says what was known then; it counts also when the program ended before the new record was there.
-    const std::int64_t decided = earlier.micros;
+    // An earlier decision says what was known then; it counts also when the program ended before the new record was there. The calls
+    // after it come on top.
+    std::int64_t decided = earlier.micros;
+    if (decided > 0)
+        for (const auto& [at, micros] : calls.dated)
+            if (at >= earlier.at) decided += std::min(micros, std::numeric_limits<std::int64_t>::max() - decided);
     out.micros = std::max(out.micros, decided);
     // The call list alone is enough when it is whole, names as many calls as the record did and holds what an earlier decision booked.
     if (decided <= calls.micros && !calls.listUnreadable && calls.unreadable == 0 && calls.calls > 0 && calls.calls >= journal.requests + journal.unknownAmounts) return out;
@@ -445,11 +466,11 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
     }
     // J4716b N1: the state of each line's reservation, read from its journal's bytes (no lock, no write, no quarantine copy).
     // A settle line alone says nothing: an uncertain settle keeps the money held.
-    std::map<fs::path, std::optional<std::map<std::string, JournalRequestState>>> journals;  // nullopt: unreadable
-    const auto statesOf = [&](const fs::path& path) -> const std::optional<std::map<std::string, JournalRequestState>>& {
+    std::map<fs::path, std::optional<std::map<std::string, JournalRequestDetail>>> journals;  // nullopt: unreadable
+    const auto statesOf = [&](const fs::path& path) -> const std::optional<std::map<std::string, JournalRequestDetail>>& {
         auto found = journals.find(path);
         if (found != journals.end()) return found->second;
-        std::optional<std::map<std::string, JournalRequestState>> states = std::map<std::string, JournalRequestState>{};
+        std::optional<std::map<std::string, JournalRequestDetail>> states = std::map<std::string, JournalRequestDetail>{};
         std::error_code je;
         if (fs::exists(path, je)) {
             std::ifstream jin(path, std::ios::binary);
@@ -458,7 +479,7 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
             auto details = journalRequestDetails(bytes.str());
             if (!jin || !details.ok()) states.reset();
             else
-                for (const JournalRequestDetail& d : details.value().requests) (*states)[d.id] = d.state;
+                for (const JournalRequestDetail& d : details.value().requests) (*states)[d.id] = d;
         } else if (je) {
             states.reset();
         }
@@ -473,8 +494,9 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
             c.group = OpenCallGroup::NotInRecord;  // ruling 329: in no journal, so not counted; possibly charged
             if (!states) {
                 c.group = OpenCallGroup::RecordUnreadable;  // ruling 329: nothing about its money can be known
-            } else if (auto s = states->find(j["reservation"].asString()); s != states->end()) {
-                switch (s->second) {
+            } else if (auto s = states->find(j["reservation"].asString());  // MG-4833: a new record gives the old reservation names again
+                       s != states->end() && (s->second.request.empty() || s->second.request == c.id)) {
+                switch (s->second.state) {
                     case JournalRequestState::Uncertain: c.group = OpenCallGroup::NoKnownOutcome; break;
                     case JournalRequestState::Charged: c.group = OpenCallGroup::Booked; break;
                     case JournalRequestState::RateLimited:
@@ -836,8 +858,10 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     std::error_code ec;
     fs::create_directories(projectDir(projectId), ec);
     // MG-4833: made only while nothing shows an earlier one; when another program takes it away after the look, this is refused.
+    JournalOptions newJournal;
+    newJournal.failNextAppend = std::exchange(o_.failNewCostRecordForTest, platform::AppendFault::None);
     const CostRecord own{projectDir(projectId) / "budget-journal.jsonl", projectKey(projectId)};
-    auto journal = lookAtCostRecord(o_, own).state == guard::State::Never ? BudgetJournal::openOrCreate(own.file, journalHeader()) : BudgetJournal::open(own.file);
+    auto journal = lookAtCostRecord(o_, own).state == guard::State::Never ? BudgetJournal::openOrCreate(own.file, journalHeader(), {}, newJournal) : BudgetJournal::open(own.file);
     if (!journal.ok()) return refuse(journal.error().code, journal.error().message);
     BudgetJournal j = std::move(journal).take();
     PriceStamp stamp;

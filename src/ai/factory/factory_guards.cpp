@@ -17,21 +17,17 @@ namespace fs = std::filesystem;
 
 namespace mg::ai::factory {
 
-namespace {
-
-constexpr std::size_t kMaxRecordBytes = std::size_t{64} << 20;
-
-std::string shown(fs::path p) { return pathToUtf8(p.make_preferred()); }
-
-// What is wrong with a stored attempt record, "" when its cost, its limit and its safety stop can be told from it.
-std::string recordProblem(const std::string& text) {
-    const auto j = Json::parse(text);
-    if (!j.ok() || !j.value().isObject()) return "it is damaged";
-    const Json& r = j.value();
+std::string outcomeProblem(const Json& r) {
+    if (!r.isObject()) return "it is damaged";
     const std::string schema = r["schema"].asString();
     if (schema != kAttemptSchema) return schema.rfind("mg.factory.attempt/", 0) == 0 ? "a newer version of MidiGenesis wrote it" : "it is damaged";
     if (!r["state"].isString() || r["state"].asString().empty()) return "it does not say how the song ended";
     if (r.contains("code") && !r["code"].isNull() && !r["code"].isString()) return "the reason why the song ended does not read";
+    return "";
+}
+
+std::string recordProblem(const Json& r) {
+    if (const std::string ended = outcomeProblem(r); !ended.empty()) return ended;
     // No cost at all is a route that gives none: it counts at the worst case. A cost that does not read is a lost amount.
     if (r.contains("cost_usd_eq") && !r["cost_usd_eq"].isNull()) {
         const Json& cost = r["cost_usd_eq"];
@@ -44,6 +40,30 @@ std::string recordProblem(const std::string& text) {
     if (!limit["resets_at"].isInt() || limit["resets_at"].asInt() <= 0 || !r["ended_at"].isInt() || r["ended_at"].asInt() <= 0)
         return "the time at which the session limit resets does not read";
     return "";
+}
+
+std::string planLostText(const fs::path& runDir) {
+    const fs::path file = runDir / "run.json";
+    std::error_code ec;
+    const bool there = fs::exists(file, ec) || ec;
+    bool used = there;
+    for (const char* sign : {"events.log", "runner.epoch"}) used = used || fs::exists(runDir / sign, ec) || ec;
+    if (!used) return "use a new folder or the run's own folder";
+    fs::path native = file;
+    return "the plan " + pathToUtf8(native.make_preferred()) + (there ? " can't be read" : " is missing") +
+           ", but songs of this batch may have been sent. Put back a copy of the file, or check the account and make a new plan in a new folder only "
+           "for the songs you still need; nothing was sent";
+}
+
+namespace {
+
+constexpr std::size_t kMaxRecordBytes = std::size_t{64} << 20;
+
+std::string shown(fs::path p) { return pathToUtf8(p.make_preferred()); }
+
+std::string recordTextProblem(const std::string& text) {
+    const auto j = Json::parse(text);
+    return j.ok() ? recordProblem(j.value()) : "it is damaged";
 }
 
 // The number in "cells/<number>" and "attempt-<number>"; 0 for another name.
@@ -316,7 +336,7 @@ std::vector<LostRecord> lostRecords(const fs::path& runDir) {
             if (attempt == 0 || !fs::is_directory(a, ec)) continue;
             const fs::path file = a / "record.json";
             // The attempt's folder is made with its record, just before the send: a folder without one means that something was sent.
-            const guard::Look look = guard::look(file, kMaxRecordBytes, [] { return true; }, recordProblem);
+            const guard::Look look = guard::look(file, kMaxRecordBytes, [] { return true; }, recordTextProblem);
             if (!look.usable()) out.push_back(LostRecord{cell, attempt, file, guard::sentence(look, file, "the record")});
         }
     }

@@ -29,6 +29,7 @@
 #endif
 
 #include "midigenesis/ai/cli_usage_reader.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/guard_file.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
@@ -291,7 +292,7 @@ Status CliStudioRoute::startNewSettings() {
         kept = pathToUtf8(aside.value().filename());
     }
     {
-        const std::lock_guard lock(stateMutex_);
+        const std::lock_guard stateLock(stateMutex_);
         problem_.reset();
         problemSaysOff_ = false;
         shownIsOld_ = false;
