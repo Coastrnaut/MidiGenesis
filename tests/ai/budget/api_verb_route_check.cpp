@@ -566,8 +566,11 @@ void damagedRecordCase() {
         std::ofstream(file(d), std::ios::binary | std::ios::trunc) << before << half;
         const SendOutcome next = r->send(kProject, kText, mg::ai::SongContent::noSong());
         EXPECT(next.ok && next.callRecordId == "api-call-3");
-        EXPECT(readAll(file(d)).rfind(before + half + "\n{", 0) == 0);
+        const std::string whole = readAll(file(d));
+        EXPECT(whole.rfind(before + half + "\n{", 0) == 0);
+        const std::size_t files = fileCount(d);
         const OpenCallsRead read = openCallsOf(d, kProject);
+        EXPECT(readAll(file(d)) == whole && fileCount(d) == files);  // reading changes and creates nothing
         EXPECT(read.calls.size() == 1 && read.calls[0].id == id && read.damagedLines == std::vector<std::size_t>{2});
         EXPECT(reopenNoticeText(read).find("Line 2 of this song's record of Claude API requests is damaged. One request may be missing here.") != std::string::npos);
         // The damaged line is no longer the last one: the resend is still refused, and the message names the line.
