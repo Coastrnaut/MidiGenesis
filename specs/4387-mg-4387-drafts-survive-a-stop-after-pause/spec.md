@@ -53,7 +53,14 @@ From research's review (JPEND/HH.md); reversible defaults.
 - Q: Is Resume a record of the run, too? → A: Yes. Since MG-2454 it writes one. It carries the text in the same step, and it must not fail because of that text, since the run goes on already.
 - Q: The newest record has no text, but an older one has. Which one counts? → A: The newest one that holds a text record, for the open and for carrying. A song that an older version left like this gets its text back. This replaces the first answer above: the text is carried and also looked up.
 - Q: Does an emptied text count as a text record? → A: Yes. Nothing older comes back.
-- Q: Does typed text that can't be read stop the open of the song? → A: No. It is passed over, the song opens with the newest text that can be read, and the damaged record stays in the file. MG-4555 names it to the person.
+- Q: Does typed text that can't be read stop the open of the song? → A: No. It is passed over, the song opens with the newest text that can be read, and the damaged record stays in the file. MG-4743 names it to the person.
+
+### Session 2026-12-26
+
+The lead's decision, reversible, made when this feature met MG-4743 (a song with a damaged draft opens).
+
+- Q: MG-4743 refused a Resume over damaged typed text. Which holds? → A: This feature: a record of the run takes the text over by name, unread, and the run goes on. The damaged record and its bytes are the same afterwards, byte for byte.
+- Q: What writes a new text made from the one it reads, for example a command that saves one more text? → A: It refuses while a newer text is damaged (MG-4743, FR-005), so that nobody takes the new text for the whole of what was there.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -111,7 +118,7 @@ An autonomous session works on its draft branch. The person looks at this branch
 - No typed text at all: the record holds none, as today.
 - The person emptied the brief: the empty brief is the newest text, and an older one doesn't come back.
 - The typed text of the last record is damaged: Pause and Resume work. They must never fail because of a text that they only carry along.
-- Typed text that can't be read never stops the open: the song opens with the newest text that can be read, and the record stays in the file. The sentence that names it is MG-4555's.
+- Typed text that can't be read never stops the open: the song opens with the newest text that can be read, and the record stays in the file. The sentence that names it, and says that an older text is offered, is MG-4743's.
 - The typed text can't be stored at Pause (a full disk): the run is paused if that is possible, Run controls say that the text isn't kept yet, and the window tries again as today.
 - The person types on after Pause: the window's own record follows, as today.
 - A song that an older version left with an empty newest record gets its text back at the next open (FR-012), unless a window has written since.
@@ -128,7 +135,7 @@ An autonomous session works on its draft branch. The person looks at this branch
 - **FR-005**: When the person presses Pause or "Save and close", the window MUST first store typed text that is in no record yet.
 - **FR-006**: When FR-005 fails, the pause MUST go on, and Run controls MUST say that the typed text isn't kept yet, with the reason.
 - **FR-007**: Typed text of one branch MUST NOT get to another one.
-- **FR-008**: Text that can't be read MUST NOT stop Pause, Resume, "Save and close", an AI session or the open of the song. The record that holds it MUST stay in the file.
+- **FR-008**: Text that can't be read MUST NOT stop Pause, Resume, "Save and close", an AI session or the open of the song. The record that holds it MUST stay in the file, and its bytes MUST be the same as before, byte for byte.
 - **FR-009**: The window's own records, the record of a normal close and the question at the next start MUST stay as they are. A record of the run MUST NOT count as a normal close.
 - **FR-010**: Nothing may be sent to an AI because of this feature.
 - **FR-011**: The user guide MUST say that Pause keeps what was typed.
@@ -148,7 +155,7 @@ An autonomous session works on its draft branch. The person looks at this branch
 | FR-004 | `backlog.mg_4387.ac01_one_step`: a record of the window comes between; the newer text wins | The text is read before the write begins |
 | FR-005 | `backlog.mg_4387.ac01_typed_just_before`: type, Pause at once, killed; the last word is there | Pause doesn't ask the window |
 | FR-006 | `backlog.mg_4387.ac01_text_not_stored`: storing the text fails once; paused, the sentence is shown, and the next record has the text | The failure is swallowed |
-| FR-008 | `backlog.mg_4387.ac01_damaged_text`: the stored text is damaged; Pause and "Save and close" work | The text is read and checked before it is carried |
+| FR-008 | `backlog.mg_4387.ac01_damaged_text`: the stored text is damaged; Pause, Resume and "Save and close" work, and the damaged record and its bytes are unchanged | The text is read and checked before it is carried; the damaged bytes are changed by the record |
 | FR-002, FR-004, FR-008 | `backlog.mg_4387.ac01_resume`: the window stores new text before every write of Resume; no write hides it. Damaged text at Resume: `ac01_damaged_text` | Resume reads the text and writes it later (the code of main since MG-2454) |
 | FR-008 (open) | `backlog.mg_4387.ac01_damaged_text`: the open and the recovery check go on | The open reads the newest text and gives its error back |
 | FR-012 | `backlog.mg_4387.ac04_empty_newest`: a text, then two records without one; the open and the next record of a run have the text; an emptied text stays empty; the other branch has its own | Only the newest record is read |

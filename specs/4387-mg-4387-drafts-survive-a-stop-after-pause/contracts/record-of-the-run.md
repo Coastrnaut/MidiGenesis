@@ -6,7 +6,7 @@
 |---|---|
 | the branch has a record with a text, newest or older | the new record names the text of the newest one that has one |
 | no record of the branch has a text | the new record has none |
-| the text is damaged | the record is written all the same; the reader passes it over (next table) |
+| the text is damaged | the record is written all the same and names it again; the damaged record and its bytes stay byte for byte; the reader passes it over (next table) |
 | read-only song, or the caller is an agent | the errors of `checkpoint` (`ws.service.read_only`, `ws.service.not_permitted`) |
 | unknown branch | the error of `checkpoint` |
 
@@ -19,6 +19,7 @@
 | a text that is missing, damaged or of another kind | passed over and listed as unreadable; the record stays |
 | only unreadable texts, or none | an empty text, and the list |
 | another read error of the song file | that error |
+| a caller that writes a new text made from the one it reads, while a newer text is damaged | it asks `draftsToExtend`, which gives the error (MG-4743) |
 | the same text in several records in a row | the newest one, and the first one of the row (when and by whom it was stored first) |
 
 Texts of Run controls when the window could not store the typed text at the press:

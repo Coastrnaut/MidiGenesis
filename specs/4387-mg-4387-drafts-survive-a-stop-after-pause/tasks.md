@@ -13,7 +13,7 @@
 
 ## Phase 2: Foundation (blocks all stories)
 
-- [ ] T003 Write `ac01_one_step` and `ac01_damaged_text` in a new check file in `tests/core_standalone/`: all rows of `contracts/record-of-the-run.md`, on the store in memory; the damaged text with a song in a file (FR-004, FR-008)
+- [ ] T003 Write `ac01_one_step` and `ac01_damaged_text` in a new check file in `tests/core_standalone/`: all rows of `contracts/record-of-the-run.md`, on the store in memory; in `ac01_damaged_text` the damaged record and its bytes are compared byte for byte after Pause, Resume and "Save and close" (FR-004, FR-008)
 - [ ] T004 `checkpointKeepingDraft` in `include/midigenesis/workspace/service.h` and `src/workspace/service.cpp`: takes over the `draftHash` of the branch's newest record inside the write transaction, without reading the text; `checkpoint` keeps its behaviour; one shared local body (FR-001, FR-003, FR-004, FR-007, FR-008)
 
 ## Phase 3: User Story 1 - Pause, and nothing typed is lost (P1)

@@ -62,6 +62,7 @@ After the design: no change, no violation.
 | `document.cpp` | MG-4259, MG-4350, MG-4370 | one new function; the reason `stage` stays, so that MG-4350 can tell the records apart |
 | `studio_shell.cpp` | MG-4441, MG-4942 (Brief tab) | other lines |
 | `plan_bridge.*`, `document.cpp` | MG-4555 | builds on `storedDrafts` and says where the text comes from |
+| `plan_bridge.*`, `pause_resume.cpp`, `sqlite_store.cpp` | MG-4743 | merged into this branch (2026-12-26): Pause and Resume take damaged text over by name; `readDrafts` and `draftsToExtend` stand on `storedDrafts` |
 | `document.cpp` | MG-4735, MG-4749, MG-4783, MG-4406 | none of them changes the reader; checked with `git merge-tree` |
 
 ## Project Structure
