@@ -37,7 +37,7 @@ std::string failureCode(const ai::ProviderFailure& f, ai::StopReason stop) {
     if (stop == ai::StopReason::ContextWindowExceeded || f.code == "context.exhausted") return kFallbackContextExhausted;
     if (stop == ai::StopReason::Refusal) return kFallbackRefusal;
     if (f.kind == ai::FailureKind::Cancelled) return kFallbackCancelled;
-    if (f.code.rfind("budget.", 0) == 0) return kFallbackBudget;
+    if (f.code.rfind("budget.", 0) == 0 && f.code != ai::kRateLimitWaitCode) return kFallbackBudget;
     return kFallbackProviderFailure;
 }
 

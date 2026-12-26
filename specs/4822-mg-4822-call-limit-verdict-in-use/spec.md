@@ -119,6 +119,7 @@ TEST      backlog.mg_4822.ac01 to ac12, gate tier, offscreen
 - **FR-010**: While a request is held back, the page that asked for it MUST show the seconds left, the reason, that the request has not been sent and that Cancel
   costs nothing now. It MUST NOT show the text of a running request, and MUST show that text again when the request leaves.
 - **FR-011**: A cancel during the wait MUST send nothing, and the page MUST say that the request was not sent.
+- **FR-014**: A role whose request was refused because of a long pause MUST NOT be recorded as one whose budget was used up.
 - **FR-013**: The AI verbs tab MUST show the wait of its Claude API connection as FR-010 has it.
 - **FR-012**: A plan request MUST be stored only when the pause known at the press has passed. Until then a cancel, another song or the end of the program MUST leave no
   record of it, and Retry this step MUST stay offered for a rate-limited request.
