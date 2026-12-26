@@ -1,0 +1,52 @@
+# Tasks: Timeline and inspector follow the active track after Alt+Up/Down
+
+**Input**: `specs/4519-mg-4519-timeline-follows-active-track/` (spec, plan, research, data-model, contracts/follow-roll-track.md, quickstart)
+
+**Tests**: requested (FR-009). **Rule**: no build or test before the lead names a slot; a box is ticked only from a named log
+under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4519/`. Starts after MG-4489's T009 on the same branch (one part).
+
+## Phase 1: Setup
+
+- [ ] T001 Confirm MG-4489's change is on the branch (its T006-T008 commits); build `mg_qt_tests` only through the build token; log `mg-4519/build-base.log`
+
+## Phase 2: Foundational
+
+- [ ] T002 Write tests/gui/test_mg4519_follow_active_track.cpp: an offscreen `MainWindow` with tracks Lead (program 79), Bass (37), Drums (channel 9), each with notes; helpers to activate a track in the Tracks panel, send Alt+Up/Alt+Down to the shell's layered roll view and to the single-track roll, Shift+click a lane in the shell's timeline, read the shared selection (`shell->selection()`), the timeline's marked track, the Tracks panel's current row, and use the inspector's Set instrument, Rename and Lock
+
+## Phase 3: User Story 1 - inspector and timeline follow (P1) 🎯 MVP
+
+- [ ] T003 [US1] Case `layeredMoveFollows`: Lead activated; Alt+Down in the layered roll → selection active Bass, timeline marks Bass, Tracks row Bass; Set instrument 33 → Bass program 32 (from 0), Lead 79 (US1 AS1); run red on the base build, log `mg-4519/red-today.log`
+- [ ] T004 [US1] Case `singleMoveFollows`: the same through the single-track roll (US1 AS2)
+- [ ] T005 [US1] Case `renameAndLockActOnNewTrack`: after Alt+Down, Rename and Lock change Bass, not Lead (US1 AS3)
+- [ ] T006 [US1] In src/gui/studio_shell.h/.cpp: `void followRollTrack(StableId id)` with the rule of data-model.md ("0 (none): unchanged; a selected track: active; an unselected track: only it; the active track again: unchanged, no notice")
+- [ ] T007 [US1] In src/gui/studio_shell.cpp: connect the layered view's `LayeredRollWidget::activeTrackChanged` and the single-track roll's `PianoRollWidget::activeTrackChanged` to `followRollTrack`; make the Tracks panel's current row follow the shared selection's active track without emitting `trackActivated` (TrackPanel::setCurrentCell)
+- [ ] T008 [US1] Plants 01-no-layered-connection and 02-no-single-connection (`C:/GIT/MidiGenesis-tmp/spec-handover/mg-4519-plant-0N-*.patch`): each red on T003 or T004, green after revert; logs `mg-4519/plant-01-red.log`, `plant-01-green.log`, `plant-02-red.log`, `plant-02-green.log`
+
+## Phase 4: User Story 2 - several selected tracks kept (P1)
+
+- [ ] T009 [US2] Case `shiftSelectionKept`: Lead selected, Shift+click Bass in the timeline → {Lead, Bass}, active Bass (US2 AS1); Alt+Up to Lead → both kept, active Lead (AS2); Alt+Down to Bass then to Drums → {Drums} (AS3)
+- [ ] T010 [US2] Plant 03-always-one-track (`followRollTrack` always `selectTrack(id)` and connected to the editor's `activeTrackShown`): red on T009 and on T012's song-open case; green after revert; logs `mg-4519/plant-03-red.log`, `plant-03-green.log`
+
+## Phase 5: User Story 3 - other moves (P2)
+
+- [ ] T011 [US3] In src/gui/studio_shell.cpp: call `followRollTrack(rollEditor_->layers().active())` after a successful `setActiveTrack` at the back/forward step (:2508) and at opening a finding (:2542)
+- [ ] T012 [US3] Cases `backForwardAndFindingFollow`, `songOpenSelectsNothingNew` (selection empty after opening a song with nothing selected), `auxWindowOnlyMovesItself` (Alt+Down in a second editor window leaves the shared selection and main timeline), `movesAddNoUndo` (undo count and revision unchanged by every move), `lockedTrackCanBeActive` and `removedActiveTrackLeavesSelection` (US3 AS1-AS4, edge cases)
+
+## Phase 6: Polish
+
+- [ ] T013 Revert this feature's commits in a scratch tree and run `test_mg4489_layered_key_sound`: green (MG-4489 SC-004); log `mg-4519/mg4489-without-4519.log`
+- [ ] T014 Run the GUI tests of the area (`-R "timeline|inspector|layered_roll|track_panel|test_mg4519|test_mg4489"`) and `ctest --preset agent-ninja-product` through the test token, offscreen; logs `mg-4519/targeted.log`, `mg-4519/product.log`
+- [ ] T015 Run /speckit-converge through the Skill tool (no new person-visible text; say so in converge.md)
+- [ ] T016 Renew the generated lists (tests/test-audit.tsv) in a separate last commit; log `mg-4519/lists.log`
+
+## Dependencies
+
+MG-4489 T009 → T001 → T002 → T003 (red) → T006-T007 → T004/T005 → T008 → US2 (T009-T010) → US3 (T011-T012) → T013-T016.
+
+## Parallel opportunities
+
+T003-T005, T009 and T012 are cases of one file, written together; T006 and T007 are one file and done in order.
+
+## Implementation strategy
+
+MVP: US1 with plants 01-02; US2 must join in the same part (its plant guards the naive build).
