@@ -9,6 +9,19 @@ tokens, which at the program's own planning figure of 40 tokens a second takes a
 not ask for partial messages, so a long answer can come as one piece at its end. When the call is stopped, the usage is
 spent and the answer is lost.
 
+## Clarifications
+
+### Session 2026-12-25
+
+Autonomous run: each answer is the recommended option, a reversible default.
+
+- Q: Does the idle limit stay a setting of its own? → A: Yes, as a test seam only; the shipped value equals the wall
+  limit, and a check asserts the two shipped defaults are equal.
+- Q: Is the waiting notice also written to the call record? → A: No; it is shown in the send window only. The record
+  (calls.jsonl) is unchanged.
+- Q: Which windows show it? → A: The Claude Code send window, which every studio Claude Code send passes through
+  (the AI panel's verbs use the same window).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A long answer is not thrown away (Priority: P1)
