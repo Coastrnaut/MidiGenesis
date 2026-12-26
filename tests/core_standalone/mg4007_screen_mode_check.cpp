@@ -109,7 +109,7 @@ int tool() {
     const auto* entry = inSong.f.registry().find("score.screen");
     CHECK(entry != nullptr);
     const Json& form = entry->outputSchema["properties"]["screen"];
-    CHECK(form["properties"]["mode"]["enum"].dump() == R"(["top","all_voice","combined"])");
+    CHECK(form["properties"]["mode"]["enum"].dump() == "[\"top\",\"all_voice\",\"combined\"]");
     CHECK(form["properties"]["outcome"]["enum"].size() == 5 && form["properties"]["error_rates"]["type"].asString() == "object");
     std::string required;
     for (const auto& k : form["required"].asArray()) required += k.asString() + " ";
