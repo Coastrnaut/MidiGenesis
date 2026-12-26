@@ -88,6 +88,24 @@ Agent defaults and the lead's ruling on late answers; each is reversible.
   (set it back, or start a new run), and that the answers are kept. The content of the locks is compared, so with the same locks as at the
   start Resume works again.
 
+### Session 2026-12-25, after research's judgement J4749c
+
+- Q: What if the studio can't tell whether a version belongs to the run's song? → A: This happens after a restart, when Undo, Redo or
+  Restore brings a version that was not shown since. The run pauses and says so. It goes on only when the person goes back to its version
+  and chooses Resume; otherwise the person cancels it.
+- Q: What does a refused approval of the plan do? → A: Nothing: the plan goes on waiting and no role runs.
+- Q: What if the song takes no record of an answer that arrived? → A: The answer stays in the window and the run sends nothing more.
+- Q: What does making a song folder during a run do? → A: It stops the run as another song does, because the run began without that folder.
+
+### Session 2026-12-25, after research's judgement J4749d
+
+- Q: Do the tasks that hold paid answers belong to the plan that the person approved? → A: No. The approval, the next task and the end of
+  the session leave them out, and an approval stored before still counts.
+- Q: What does Resume do with a run that an older version of the studio started? → A: That version kept some answers only in memory. With a
+  paid model Resume names the roles without an answer in the song and asks before anything is sent; no answer means nothing is sent.
+- Q: Can a paid run that was started from a brief be resumed? → A: No. Its answers are kept in the song, but a new start asks for them again
+  and is paid for again. MG-4783 says so after a restart.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Cancel run stops the paid requests (Priority: P1)
@@ -180,24 +198,6 @@ A person opened Run controls before the run started, or has several sessions in 
 2. **Given** a run whose session is paused or interrupted, **When** the person chooses Resume interrupted run, **Then** it goes on, and
    answered tool turns are not sent again.
 
-### Session 2026-12-25, after research's judgement J4749c
-
-- Q: What if the studio can't tell whether a version belongs to the run's song? → A: This happens after a restart, when Undo, Redo or
-  Restore brings a version that was not shown since. The run pauses and says so. It goes on only when the person goes back to its version
-  and chooses Resume; otherwise the person cancels it.
-- Q: What does a refused approval of the plan do? → A: Nothing: the plan goes on waiting and no role runs.
-- Q: What if the song takes no record of an answer that arrived? → A: The answer stays in the window and the run sends nothing more.
-- Q: What does making a song folder during a run do? → A: It stops the run as another song does, because the run began without that folder.
-
-### Session 2026-12-25, after research's judgement J4749d
-
-- Q: Do the tasks that hold paid answers belong to the plan that the person approved? → A: No. The approval, the next task and the end of
-  the session leave them out, and an approval stored before still counts.
-- Q: What does Resume do with a run that an older version of the studio started? → A: That version kept some answers only in memory. With a
-  paid model Resume names the roles without an answer in the song and asks before anything is sent; no answer means nothing is sent.
-- Q: Can a paid run that was started from a brief be resumed? → A: No. Its answers are kept in the song, but a new start asks for them again
-  and is paid for again. MG-4783 says so after a restart.
-
 ### Edge Cases
 
 - The saved session cannot be read before a request: nothing is sent, the run ends, and the text gives the reason.
@@ -267,7 +267,7 @@ A person opened Run controls before the run started, or has several sessions in 
   shown, which waits. This also holds when the other song comes from an earlier session of the program, by Undo or by restoring a version;
   if it cannot be told whether it is another song, the run MUST pause and say so. Directly before each request the run MUST ask whether its own song, folder and branch are still shown; if not,
   nothing is sent. Nothing of the run is written to another song or branch.
-- **FR-018**: Pause MUST record a run that was reopened as resumed, not as started a second time.
+- **FR-018**: Pause MUST record a run that was not started in Run controls, or that was reopened, as already going, not as started a second time.
 - **FR-019**: When a song is opened again, a run that was started before and has no running task MUST be shown as "Opened again: nothing
   runs until you resume", with Resume available, not as "Running."
 - **FR-020**: An answer that arrives after the person left the song, and the record for Resume interrupted run, MUST be stored with the
@@ -309,14 +309,14 @@ A person opened Run controls before the run started, or has several sessions in 
   single answer that is not recorded, a run that is not stopped when another song is shown, the question about song and branch taken out, a
   late answer that Resume does not find, the resume record written on the branch shown, Reject without the comparison, a paid run without a
   stored place, a role that gets no task, a changed lock that is not named, the last question left out, an older version taken
-  for the run's song, a refused approval that ends the run, a run after changed locks that cannot store, a text without the run, and a
-  failed record that does not stop the run.
+  for the run's song, a refused approval that ends the run, a run after changed locks that cannot store, a text without the run, a
+  failed record that does not stop the run, answer tasks that undo the approval, a pause that needs an approved plan, an older run that is
+  resumed without the question, and the last question not asked next to the connection.
 - **SC-007**: After a pause, a close or a forced end of the program, and Resume interrupted run, the requests before and after it add up to
   those of the same run without an interruption.
 
 - **SC-008**: In a paid run, for an AI song and for the Session tab, with tools and without, the song holds as many answers as requests were
-  sent. Without a place, 0 requests are sent. An answer that could not be stored ends the run and is
-  the only exception.
+  sent. Without a place, 0 requests are sent. An answer that could not be stored ends the run and is the only exception.
 
 ## Assumptions
 
