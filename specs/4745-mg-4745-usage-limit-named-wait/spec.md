@@ -64,6 +64,9 @@ The first four are the writer's defaults, reversible. The others repair the outs
 - Q: Which old codes are read again? → A: `cli.model_swap`, `cli.error_result`, `factory.cli_continued`, `cli.uncertain` and `cli.network`: each can hide a limit
   (table above). Today's rule decides over the stored output, so an answer after a rejected event gets no note.
 - Q: Who owns the rule for limits? → A: this feature. It can join alone. MG-4725 takes the order of endings from contracts/limit-advice.md.
+- Q: Does an advice without a rerun command contradict MG-4047 FR-009 ("only a rerun sends the refused cell again")? → A: no. FR-009 is the older rule and
+  stands unchanged: the song stays open, a later start doesn't send it, and only the person's rerun does. This feature changes no sending. It replaces only
+  MG-4047's words for the next step, which named the rerun (its tasks T015 and T025). docs/cli/README.md and the Run page show how the person sends it again.
 
 ## User paths
 
@@ -183,7 +186,7 @@ Someone lets a batch run over night. The weekly limit stops it. Whatever came be
 - **FR-007**: The Run page MUST ask before a rerun of a song with a usage limit when an answer came before it, or when that can't be read.
 - **FR-008**: `factory status`, `factory watch` and the Run page MUST show old records as in User Story 3, for the codes `cli.model_swap`, `cli.error_result`,
   `factory.cli_continued`, `cli.uncertain` and `cli.network`. They MUST only read.
-- **FR-009**: Nothing MUST be sent again by itself. The holds of MG-4047 and the waiting of MG-3910 MUST stay as they are.
+- **FR-009**: Nothing MUST be sent again by itself. MG-4047 FR-009 stands: the refused song stays open, and only the person's rerun sends it again. The holds of MG-4047 and the waiting of MG-3910 MUST stay as they are.
 - **FR-010**: Fixtures MUST be made up. No line of a real run is copied.
 - **FR-011**: docs/cli/README.md MUST show the new advice, how a person sends such a song again, and the note on old records.
 
@@ -247,7 +250,7 @@ Planted logs: `C:/GIT/MidiGenesis-tmp/w-4730/4745/planted/`.
 | Feature | Owns |
 |---|---|
 | MG-4745 (this) | When a limit is named, with and without a result line; the order of endings around it; the advice; old limit records |
-| MG-4047 | Which words and events are a limit; stop, pause and hold. Built, waits for its record |
+| MG-4047 | Which words and events are a limit; stop, pause and hold. Built, waits for its record. Its FR-009 stands; only its words for the next step are replaced here |
 | MG-3912 | `<synthetic>` is no model; continuations |
 | MG-4119 | Safety stops and their old records |
 | MG-4725 | Endings without a result line that name no limit. It follows this feature's rule |
