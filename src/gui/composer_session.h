@@ -185,6 +185,9 @@ public:
     bool hasAskAgainPrompter() const { return static_cast<bool>(askAgainPrompter_); }
     void setLoopDecisionPrompter(LoopDecisionPrompter f) { loopPrompter_ = std::move(f); }
     bool hasLoopDecisionPrompter() const { return static_cast<bool>(loopPrompter_); }
+    // MG-4783: why no new run with a model starts here: the record of the earlier run can't be read, or (`sendsToo`: for a model that
+    // charges) a record of a sent request. Empty: they can be read.
+    QString unreadableRecords(bool sendsToo = true);
     // The person's Resume action. `provider` and `model` as in startFromPlanText (null: the provider supplier with consent).
     bool resumeRun(std::shared_ptr<ai::ModelProvider> provider = nullptr, const QString& model = {});
     // Test seam: which task a role's loops are recorded on (default: the durable session's task of the role).
@@ -401,7 +404,6 @@ private:
     QString askAgainRefusal(const orch::SessionConfig& cfg, const mgl::Project& project);
     std::vector<std::pair<LoopDecision, LoopChoice>> decided_;  // MG-4765: what the person chose in this Resume; stored once it goes on
     Status storeDecisions();  // also lifts the stored pause of the run
-    QString unreadableRecords();  // MG-4783: why no paid run starts here; empty: every record of an earlier run can be read
     QString placeForAnswers(const std::vector<std::string>& runRoles);
     std::optional<ProviderAccess> nextAccess_;
     QString lockChangeText() const;

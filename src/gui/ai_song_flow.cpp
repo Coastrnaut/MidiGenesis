@@ -188,6 +188,11 @@ std::optional<AiSongFlow::Connection> AiSongFlow::clearedToSend(
         setStatus(qs(no->message));
         return std::nullopt;
     }
+    // MG-4783: the generation would be refused for it, so no plan is asked for and paid first.
+    if (const QString no = composer_ ? composer_->unreadableRecords(false) : QString(); !no.isEmpty()) {
+        setStatus(no);
+        return std::nullopt;
+    }
     if (!planner_) planner_ = std::make_unique<orch::SongSessionPlanner>(*svc);
     std::optional<PlanQuestion> q = question(*svc);
     if (!q) return std::nullopt;
@@ -209,6 +214,11 @@ std::optional<AiSongFlow::Connection> AiSongFlow::clearedToSend(
     base_ = std::move(q->base);
     briefHash_ = std::move(q->briefHash);
     Connection c = provider_ ? provider_() : Connection{nullptr, tr("no AI connection is set up"), {}};
+    if (c.provider && composer_ && ai::mayCharge(*c.provider))
+        if (const QString no = composer_->unreadableRecords(); !no.isEmpty()) {
+            setStatus(no);
+            return std::nullopt;
+        }
     if (c.provider) {  // MG-4149: read anew for each question; a list that cannot be read stops it before it is recorded
         auto list = ws::readNameList(settingsFile_.toStdString());
         if (!list.ok()) {

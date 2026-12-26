@@ -224,6 +224,7 @@ private slots:
     void sameModelIsNotAsked_data();
     void sameModelIsNotAsked();
     void flowNamesItsModel();
+    void planNotAskedOverADamagedRecord();
     void localModelHasItsName();
     void noAiIsNotResumed();
     void consentRefused();
@@ -392,6 +393,33 @@ void TestMg4765ResumeModel::flowNamesItsModel() {
     pressResume(s);
     interrupted(s, planned + 3);
     QVERIFY2(answer.asked.isEmpty(), qPrintable(answer.asked.join('\n')));
+}
+
+// MG-4783: the generation would be refused because of the earlier run's record, so the plan is not asked for and paid first.
+void TestMg4765ResumeModel::planNotAskedOverADamagedRecord() {
+    for (const bool charges : {true, false}) {
+        Song song;
+        auto& s = song.s;
+        song.open(Way::Claude, charges);
+        if (QTest::currentTestFailed()) return;
+        song.run();
+        if (QTest::currentTestFailed()) return;
+        auto* doc = s.w->document();
+        QVERIFY(doc->saveDraftOn(doc->activeBranchId(), kRecord, QStringLiteral("not a record")).ok());
+        service(s)->restoreFromWorkspace();
+        QVERIFY(s.w->composeWithAi());
+        settle();
+        composer::SongBrief brief;
+        brief.prompt = "A warm evening song with a walking bass line and soft keys.";
+        s.w->findChild<BriefPanel*>()->setBrief(brief);
+        AiSongFlow* flow = s.w->studioShell()->aiSongFlow();
+        QVERIFY(!flow->askForPlan());
+        flow->waitForIdle();
+        settle();
+        QCOMPARE(s.requests.count(), 2);
+        QVERIFY2(flow->statusText().startsWith("Not started: the records of an earlier AI run in this song can't be read (composer.resume)"), qPrintable(flow->statusText()));
+        QCOMPARE(record(s), QStringLiteral("not a record"));
+    }
 }
 
 void TestMg4765ResumeModel::localModelHasItsName() {

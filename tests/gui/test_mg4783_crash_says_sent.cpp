@@ -649,33 +649,36 @@ void TestMg4783CrashSaysSent::briefBeforeTheFirstRequest() {
                                   "brief has no Resume."));
 }
 
-// A new paid run does not start and does not replace a run record that can't be read: that one may name charged requests.
+// A new run, with a model that charges or a free one, does not start and does not replace a run record that can't be read: that one may
+// name charged requests.
 void TestMg4783CrashSaysSent::damagedRecordKept() {
-    QTemporaryDir d;
-    const QString song = d.filePath("song.mgworkspace");
-    runAndKill(song, Kill{1});
-    if (QTest::currentTestFailed()) return;
-    {
-        StudioDocument doc;
-        QVERIFY(doc.attachWorkspace(song).ok());
-        QVERIFY(doc.saveDraftOn(doc.activeBranchId(), kResumeKey, QStringLiteral("not a record")).ok());
-        ComposerSessionService svc(&doc);
-        svc.setReplacePrompter([](int) { return true; });
-        svc.restoreFromWorkspace();
-        auto model = std::make_shared<PaidMock>(-1);
-        auto p = paidRun();
-        p.roles = orch::aiSongSessionRoles();
-        const bool started = svc.startFromPlanText(QString::fromUtf8(kPlan), p, model);
-        QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
-        QVERIFY(!started);
-        QCOMPARE(model->requests.load(), 0);
-        QCOMPARE(svc.statusText(), notStarted(song, QStringLiteral("composer.resume")));
-        QCOMPARE(doc.draft(kResumeKey).value_or(QString()), QStringLiteral("not a record"));
-    }  // the studio closes and saves what is open
-    QString said;
-    reopen(song, &said);
-    if (QTest::currentTestFailed()) return;
-    QCOMPARE(said, kRecordDamaged);
+    for (const bool charges : {true, false}) {
+        QTemporaryDir d;
+        const QString song = d.filePath("song.mgworkspace");
+        runAndKill(song, Kill{1});
+        if (QTest::currentTestFailed()) return;
+        {
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(song).ok());
+            QVERIFY(doc.saveDraftOn(doc.activeBranchId(), kResumeKey, QStringLiteral("not a record")).ok());
+            ComposerSessionService svc(&doc);
+            svc.setReplacePrompter([](int) { return true; });
+            svc.restoreFromWorkspace();
+            auto model = std::make_shared<PaidMock>(-1, charges);
+            auto p = paidRun();
+            p.roles = orch::aiSongSessionRoles();
+            const bool started = svc.startFromPlanText(QString::fromUtf8(kPlan), p, model);
+            QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+            QVERIFY(!started);
+            QCOMPARE(model->requests.load(), 0);
+            QCOMPARE(svc.statusText(), notStarted(song, QStringLiteral("composer.resume")));
+            QCOMPARE(doc.draft(kResumeKey).value_or(QString()), QStringLiteral("not a record"));
+        }  // the studio closes and saves what is open
+        QString said;
+        reopen(song, &said);
+        if (QTest::currentTestFailed()) return;
+        QCOMPARE(said, kRecordDamaged);
+    }
 }
 
 // A send record of the earlier run can't be read: a new paid run would store its answers beside it, so it does not start.

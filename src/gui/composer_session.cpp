@@ -691,7 +691,8 @@ QStringList ComposerSessionService::rolesPaidAgain() {
 // of the Session tab gets a session of its own for that. Empty: the place is there, or nothing of this run costs money.
 QString ComposerSessionService::placeForAnswers(const std::vector<std::string>& runRoles) {
     const auto model = modelForRun();
-    if (!model || !ai::mayCharge(*model)) return {};
+    if (!model) return {};
+    if (!ai::mayCharge(*model)) return resuming_ ? QString() : unreadableRecords(false);  // its run would replace the record too
     auto* song = doc_->workspaceService();
     if (!song || !doc_->workerStoreFactory())
         return tr("Not started: this song is not in a song folder, so a paid answer could not be kept. Open or create a song in a song "
@@ -714,11 +715,12 @@ QString ComposerSessionService::placeForAnswers(const std::vector<std::string>& 
         .arg(q(ready.error().message), q(ready.error().code));
 }
 
-// MG-4783 (rulings 294, 367): a new paid run would replace the record of the earlier one, or store its answers among damaged ones.
-QString ComposerSessionService::unreadableRecords() {
+// MG-4783 (rulings 294, 367): a new run would replace the record of the earlier one, or store its answers among damaged ones.
+QString ComposerSessionService::unreadableRecords(bool sendsToo) {
+    if (!doc_->workspaceService()) return {};
     followRecord();
     std::string code = recordUnreadable_ ? "composer.resume" : "";
-    if (code.empty())
+    if (code.empty() && sendsToo)
         if (const auto all = ws::recordedLoops(doc_->workspaceService()->store(), {}); !all.ok()) code = all.error().code;
     if (code.empty()) return {};
     return tr("Not started: the records of an earlier AI run in this song can't be read (%1), and that run may have sent requests that were "
