@@ -76,6 +76,9 @@ In the studio, see [Recovery](professional.md#recovery) in the professional guid
 - When you open another project or song folder and answer **Discard** to *The song has unsaved changes*, the journal of
   the discarded song is deleted once the other song is open. After **Cancel** it stays.
 
+**A plan that Claude had already sent** is not lost when the studio stops, when you cancel late or when the song could not be
+made. **Generate > Kept AI plans...** lists it. **Make the song from this plan** sends nothing.
+
 ## Library database
 
 - Location: `%LOCALAPPDATA%\MidiGenesis\MidiGenesis Studio\library.sqlite` (SQLite through Qt Sql). It is

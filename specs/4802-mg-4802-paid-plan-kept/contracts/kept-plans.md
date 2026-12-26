@@ -4,11 +4,13 @@
 
 Key `compose:plan_kept`, severity Warning, one at a time.
 
-- Title: "A paid AI plan is kept"
-- Text after a job: "The AI's plan had arrived, but its song is not in place." At the start: "A plan from an earlier Compose was not used."
-- Safe: "The plan is saved on this computer. You can make the song from it without asking the AI again."
-- Safe, when a text is only in the window: "The answer could not be saved as a file. It is kept only until you close the studio."
-- Button: "Show the plan" (`showKeptPlans`)
+- Title: "A paid AI plan is kept"; for an answer that is no valid plan "A paid AI answer is kept"
+- Text after a job: "The AI's answer had arrived, but its song is not in place." At the start: "A plan from an earlier Compose was not used."
+- Safe, first sentence: "It is saved on this computer." When a text is only in the window: "The answer could not be saved as a file. It is kept only until you close the studio."
+- Safe, second sentence: "You can make the song from it without asking the AI again." For no valid plan: "You can read it, but no song can be made from it."
+- Button: "Show the plan" or "Show the answer" (`showKeptPlans`)
+
+At the start only valid plans are named.
 
 It is resolved when no unused plan is left. The classic window says in its status line: "The AI's plan is kept: Generate > Kept AI plans..."
 
@@ -16,7 +18,7 @@ It is resolved when no unused plan is left. The classic window says in its statu
 
 Opened by the notice and by Generate > "Kept AI plans...". Not modal to the program's other windows; one per studio window.
 
-- List: newest first; date and time; "(used)" behind a used plan; "(only in this window)" behind an unsaved text.
+- List: newest first; date and time; "(used)" behind a used plan; "(not saved as a file)" behind an unsaved text.
 - Answer box (MG-4260): where it is stored, show, copy, save as a file, delete.
 - "Make the song from this plan": on only for a valid plan; the reason stands beside it otherwise. It starts a Compose job without a request.
 - Without a plan: "No plan is kept."

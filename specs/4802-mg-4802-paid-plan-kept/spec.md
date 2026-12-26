@@ -97,9 +97,9 @@ When the song is made and put in place there is nothing to rescue, so nothing ex
 - **FR-001**: The studio MUST store the full text of each plan answer of Generate > Compose with a paid AI on this computer before it checks the text, sends another request or composes.
 - **FR-002**: Before the first request the studio MUST make sure that an answer can be stored. If not, nothing is sent and the status line gives the reason.
 - **FR-003**: If storing an answer fails, the studio MUST NOT send another request for this Compose and MUST hold the text in the window and say that it is only there.
-- **FR-004**: When a Compose ends without its AI plan in place (cancelled, failed, made offline, or the song not put in place), the studio MUST show one notice that a plan is kept, with a button that opens it. While the composed song itself is still offered ("Use the composed song"), that offer stands alone.
+- **FR-004**: When a Compose ends without its AI plan in place (cancelled, failed, made offline, or the song not put in place), the studio MUST show one notice that a plan is kept, with a button that opens it. When no song can be made from the answer, the notice MUST say so. While the composed song itself is still offered ("Use the composed song"), that offer stands alone.
 - **FR-012**: The Generate menu MUST offer "Kept AI plans..." in both layouts; without a kept plan the window says that there is none.
-- **FR-005**: At its start the studio MUST show that notice when a kept plan was not used. It MUST NOT send anything.
+- **FR-005**: At its start the studio MUST show that notice when a kept plan that can still make a song was not used. It MUST NOT send anything.
 - **FR-006**: The person MUST be able to read, copy, save elsewhere and delete a kept answer.
 - **FR-007**: The person MUST be able to make the song from a kept valid plan without any request. The text goes through the same plan checks as a new answer.
 - **FR-008**: A kept plan MUST count as used only when its song was put in place. A used plan is not offered again.
