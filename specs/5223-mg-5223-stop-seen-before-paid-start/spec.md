@@ -170,7 +170,7 @@ Every new test waits for a signal of the other side, never for a time. A time li
 
 ### Measurable Outcomes
 
-- **SC-001**: For each kind in "Stops", 0 songs start after the stop was there; without the repair each of these cases sends exactly 1 song too many.
+- **SC-001**: For each kind in "Stops", 0 songs start after the stop was there; without the repair each of these cases sends at least 1 song too many.
 - **SC-002**: With a STOP file set during the first usage reading, 0 songs are sent by the real command.
 - **SC-003**: A batch of 4 songs without a stop sends 4 songs, each once, with 1, 2 and 3 jobs.
 - **SC-004**: Each planted fault A to E turns at least one named test red; the unchanged program is green before and after.

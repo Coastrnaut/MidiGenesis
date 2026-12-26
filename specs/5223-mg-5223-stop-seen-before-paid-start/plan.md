@@ -55,6 +55,7 @@ another job holds the start lock during its reading, and most stops are set only
 | song 2 ends while the usage after song 1 is read (weekly) | the reading after song 1 returns when a third song was sent or `onStep("waits", ..)` came | the third song is sent every time |
 | the same on the route without a reading; song 1's record cannot be rewritten | `onStep("reply", 1)` itself waits for the same two signals | as above |
 | STOP, PAUSE, Offline, consent removed, taken over, set by the reading itself (one job) | none needed: the reading sets it and returns | song 1 is sent every time |
+| STOP set while a start waits (one good reply, two jobs) | `onStep("waits", ..)` writes the file; the reading after song 1 returns then or when a second song was sent | song 2 is sent every time |
 | QUIET set by the reading | the test removes QUIET when `events.log` has `quiet_wait` or a `start` line | the `start` line comes before `quiet_wait` |
 | good reply; 2 and 3 jobs | as the first row; the reading after song 1 returns when `onStep("waits", ..)` or a second send came | green before and after: 4 sends, one each |
 | song 2 already booked when song 1 is refused | the existing MG-4562 barrier | green before and after |

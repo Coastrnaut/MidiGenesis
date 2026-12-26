@@ -26,14 +26,14 @@ A box is ticked only from a reader's report or a test log, and the line names it
 
 **Goal**: FR-001 for the person, the other runner and the machine. **Independent test**: one job, the file is written during the reading, nothing is sent.
 
-- [ ] T008 [US2] Cases STOP, PAUSE, Offline, consent removed, taken over and QUIET, each set by the reading itself, in tests/core_standalone/factory_run_check.cpp; seen red with T007's second look taken out by hand in the work tree only after the owner's yes to planted faults (fault A)
+- [ ] T008 [US2] Cases STOP, PAUSE, Offline, consent removed, taken over and QUIET, each set by the reading itself, in tests/core_standalone/factory_run_check.cpp; written and seen red before T007 is built, so no planted fault is needed for that. One more case: STOP is set while a start waits (from `onStep("waits", ..)`): no song starts
 - [ ] T009 [US2] New `cli.factory_stop_during_usage` in tests/cli/factory/test_factory_stop_during_usage.cpp (PATH block of spec.md with KILL and NOT), registered in tests/cli/CMakeLists.txt beside `cli.factory_unsaved_two_jobs`; needs T003
 
 ## Phase 5: User Story 3 - a batch without a stop runs as before (P2)
 
 **Goal**: FR-003, FR-006, FR-007. **Independent test**: 4 songs, 1, 2 and 3 jobs: 4 sends, each song once.
 
-- [ ] T010 [US3] Good reply behind the same barrier with 2 and 3 jobs; one job; a limit whose reset is waited for, in tests/core_standalone/factory_run_check.cpp
+- [ ] T010 [US3] Good reply behind the same barrier with 2 and 3 jobs; one job; a limit whose reset is waited for; after a wait the usage is read again (the readings are counted), in tests/core_standalone/factory_run_check.cpp
 - [ ] T011 [US3] Run `core.factory_run`, `core.factory_reset_wait`, `core.factory_drills`, `cli.factory_auto_usage`, `cli.factory_unsaved_two_jobs` and the other factory tests; expected texts unchanged (FR-005, SC-005)
 
 ## Phase 6: Polish
@@ -46,7 +46,7 @@ A box is ticked only from a reader's report or a test log, and the line names it
 
 ## Dependencies
 
-T001 before all. T002 before T004 to T006; those before T007. T007 before T008 to T011. T003 before T009. T013 after T007. T015 after T012. T016 last.
+T001 before all. T002 before T004 to T006 and T008; those before T007. T007 before T009 to T011. T003 before T009. T013 after T007. T015 after T012. T016 last.
 Parallel: T003 beside T002; T012 beside T010.
 
 ## Strategy
