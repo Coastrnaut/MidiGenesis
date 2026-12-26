@@ -13,3 +13,16 @@
 
 ## Generate > Compose note
 - "the plan answer was cut at the answer limit and was not sent again; Raise Max tokens in the AI settings for a whole plan; built-in planner used"
+
+## The question (default for the owner; No is the default button, Escape means No)
+- Title: "Finish the plan?"
+- "The plan from <provider> (<model>) was cut at the answer limit (<limit> tokens). What arrived is kept: Generate > Kept AI plans. One more request can ask for the rest. It is a request of its own and may be charged<, at most <cost>>."
+- Buttons: "Send one more request", "Don't send"
+
+## No second request (reasons in "could not be continued: <reason>")
+- "you chose not to send one more request"
+- "what arrived could not be stored on this computer, so nothing more is asked"
+- the text of the limit or of the lock, as those say it today
+
+## Kept
+- After an end without a whole plan: "What arrived is kept: Generate > Kept AI plans."

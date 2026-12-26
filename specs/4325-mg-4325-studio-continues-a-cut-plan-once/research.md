@@ -20,3 +20,8 @@
 ## R4 Where the person raises the limit
 - Decision: name "Max tokens" in the AI settings (`src/gui/panels.cpp:684`, "Maximum output tokens per request"), the value the plan request uses
   (`ai_connection.cpp:430`).
+
+## R5 Where the cut part is kept while the question is open
+- Decision: "Kept AI plans" (`PlanAnswers::receive`, `src/gui/kept_plans.h`).
+- Rationale: it writes the file before it returns, tells when it could not, lists after a restart and lets the person read, save or use the text.
+- Alternatives: the refused plan of the attempt (written only when the attempt ends, so not while the question is open); a new pending state in the song (a new record).

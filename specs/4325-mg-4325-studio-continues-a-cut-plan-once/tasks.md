@@ -21,6 +21,9 @@ Tasks made again on 2026-12-23 through the Spec Kit skills; test names follow th
 
 - [ ] T004 [US1] Write red test `gui.ai_plan_cut_continued_once` (the spec's name) in tests/gui/test_ai_song_flow_cut_plan.cpp (offscreen studio as tests/gui/test_ai_song_flow.cpp, scripted provider answering with stop reason length limit): cut once (2 sends, plan in review, "continuing once" seen), cut twice (2 sends, no third, offline offered), cut then invalid (one repair as today), the continuation request bytes equal MG-1128's and use the same connection and consent (FR-007), stored files after the run hold raw text only where transcripts are on (FR-008); planted faults: continuation left off; a third send; a switched provider
 - [ ] T005 [US1] Register it in tests/qt/CMakeLists.txt
+- [ ] T018 [US1] Extend the test of T004 in tests/gui/test_ai_song_flow_cut_plan.cpp: while the question is open the cut part is on disk; No, Escape and a cancel give 1 send and the entry stays, also in a second window on the same folder; a folder that can't be written gives 1 send and no question; the text sent after Yes is byte-identical to MG-1128's; planted faults: the question skipped; stored only after the second request
+- [ ] T019 [US1] `setAnswerKeeper` and `setContinuationAsk` in src/gui/ai_song_flow.h and .cpp, both called from the planner's next-request check; without either of them no continuation is sent
+- [ ] T020 [US1] Give the flow both in src/gui/mainwindow.cpp (the window's `PlanAnswers`; the yes/no box of contracts/words.md) and mark the entry as used after a proposal
 - [ ] T006 [US1] In `AiSongFlow::askForPlan` call `planner_->setContinuation({covered, connection.reserve})` after the precheck of the first request and its worst-case continuation, src/gui/ai_song_flow.cpp
 - [ ] T007 [US1] In `AiSongFlow::onReply` show the continuing sentence of contracts/words.md when `ask_->continuation` is set, src/gui/ai_song_flow.cpp
 - [ ] T008 [US1] In `AiSongFlow::showOutcome` word `provider.max_tokens` (once, twice) with the limit and "Raise Max tokens in the AI settings", through `announceFallback`, src/gui/ai_song_flow.cpp
@@ -49,7 +52,7 @@ Tasks made again on 2026-12-23 through the Spec Kit skills; test names follow th
 
 ## Dependencies
 
-Phase 2 before 3 and 4; Phase 5 independent of 2-4. T004, T009, T012 are written red first.
+T018 before T019 and T020, and those before T006. Phase 2 before 3 and 4; Phase 5 independent of 2-4. T004, T009, T012 are written red first.
 
 ## Parallel
 

@@ -12,7 +12,7 @@ continuation and a second cut in their own sentences, and the Generate > Compose
 
 ## Technical Context
 
-**Language/Version**: C++20; Qt 6 Widgets in `src/gui`, Qt-free in `src/ai` and `src/orchestration`. **Dependencies**: none new. **Storage**: nothing new (MG-1128 already
+**Language/Version**: C++20; Qt 6 Widgets in `src/gui`, Qt-free in `src/ai` and `src/orchestration`. **Dependencies**: none new. **Storage**: the cut part in the existing "Kept AI plans" folder (MG-4802); no new format (MG-1128 already
 records `continuationTurns` and the continuation request). **Testing**: `mg_studio_tests` offscreen with the scripted test provider; `mg_tests` for `requestPlan`.
 **Platform**: Windows x64; Linux and macOS as today. **Project Type**: desktop program. **Scale**: one flow, one connection, one planner function.
 
@@ -20,13 +20,19 @@ records `continuationTurns` and the continuation request). **Testing**: `mg_stud
 
 - Offline default, consent: the continuation goes through the same consented chain; no new provider, no switch; offline is offered, never taken silently. Pass.
 - No automatic resend of an uncertain request: a continuation is a new recorded request after a whole answer, never a resend; an unknown continuation is not sent again. Pass.
-- Spend: both worst cases are checked before the first send; the continuation is reserved again before its own send (MG-1128). Pass.
+- Spend: the person is asked before each continuation; no stored yes. Both worst cases are checked before the first send, and the continuation again before the question. Pass.
+- A paid answer is durable before anything else happens to it (MG-4802's store, no new one). Pass.
 - Texts sent to an AI: the continuation text is MG-1128's constant; nothing else changes. Pass.
 - Qt-free core: `src/ai` and `src/orchestration` changes carry no Qt. Pass.
 
 Checked again after the design: no change.
 
-## Design
+## Design (2026-12-26: the question comes first; it replaces "continue by itself")
+
+0. MG-4740 gave the planner `setNextRequestCheck`, which it asks before a further request is recorded. `AiSongFlow::onReply` uses it: for a cut answer it stores what
+   arrived through `setAnswerKeeper` (the window's `PlanAnswers`, MG-4802), looks at the room (`reserve`), asks through `setContinuationAsk` (a yes/no box, No is the
+   default) and then looks at the locks and the person's Cancel again. One "no" from any of them ends the attempt as a cut answer; no request is recorded.
+   After a proposal the kept entry is marked as used. The question holds no state: a restart finds the entry, never a pending request.
 
 1. `AiSongFlow::Connection` gains `precheck` (a function from the planned requests to an optional refusal text) and `reserve` (MG-1128's callback). `StudioAiConnection::
    songConnection` fills both from the chain's budget (`BudgetedProvider::precheckPlan(plan, 1)`, `include/midigenesis/ai/budget.h:332`, and `planPrecheckGate`, `budget.h:293`).
@@ -52,7 +58,8 @@ Checked again after the design: no change.
 ## Project Structure
 
 ```text
-src/gui/ai_song_flow.h, .cpp          Connection fields, askForPlan, onReply, showOutcome
+src/gui/ai_song_flow.h, .cpp          Connection fields, askForPlan, onReply, showOutcome, setAnswerKeeper, setContinuationAsk
+src/gui/mainwindow.h, .cpp            the keeper and the question for the flow; the entry marked as used
 src/gui/ai_connection.cpp             songConnection, planLimitsText
 include/midigenesis/ai/ai.h           ProviderResponse::cut
 src/ai/ai.cpp                         requestPlan stops at a cut answer
