@@ -73,7 +73,8 @@ a request.
 3. **Given** the paused run, **When** the person starts the runner again, presses Enter or Esc, or restarts the program,
    **Then** nothing is sent; only `factory rerun` for song 3 sends it.
 4. **Given** the planted job failure, **When** the call is refused, **Then** the started program is no longer running
-   when the refusal is reported.
+   when the refusal is reported (the fake program ends at once; a program still running after 5 seconds is the case of
+   FR-002, whose refusal says so).
 
 ---
 
