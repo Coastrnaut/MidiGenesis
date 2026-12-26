@@ -264,6 +264,7 @@ bool networkHolds(const std::string& code) { return code == "net.offline" || cod
 bool usageHoldCode(const std::string& code) { return code == "cli.usage.extra_usage" || code == kUsageStateUnreadableCode; }
 
 // MG-4116: the codes of qt::factoryProgramRefusal, the check of the Claude Code program before every song.
+static bool stopCode(const std::string& code) { return code == "factory.stop_file" || code == "factory.stop_asked"; }  // MG-4852
 static bool claudeCheckRefused(const std::string& code) {
     return code == "cli.flags_missing" || code == "cli.version_unreadable" || code == "cli.binary_unreadable" ||
            code == "factory.cli_version" || code == "factory.cli_effort_unavailable";
@@ -320,6 +321,7 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
     // MG-4462: the stored usage hold, at the runner's look before the song or the route's last look before the start: one mapping.
     if (usageHoldCode(f.code))
         return {"usage_hold", "refused", f.code == "cli.usage.extra_usage" ? "stop" : "pause", "wait until the usage hold ends, " + again};
+    if (stopCode(f.code)) return {"other", "refused", "stop", "nothing was sent; end the Stop, " + again};  // MG-4852: at the route's last look
     if (claudeCheckRefused(f.code))
         return {"other", "refused", "stop", "read the message (a new Claude Code version is a new plan), " + again};
     if (f.code == "cli.login") return {"spend", "refused", "stop", "log in to Claude Code again, " + again};
@@ -1163,15 +1165,19 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
 
     // MG-4852: Stop and Pause, by the file or by the window that started this run. Asked before the checks of a song and again right
     // before its attempt (under m), so one that comes while the usage is read still counts.
+    const auto markHeld = [](const fs::path& p) {  // a file being created or deleted cannot be read: treated as present (hold)
+        std::error_code ec;
+        return fs::exists(p, ec) || static_cast<bool>(ec);
+    };
+    const RunControl* asked = opt.control.get();
+    const auto stopNow = [&run, markHeld, asked]() -> std::optional<Error> {  // no lock needed: the workers ask it from their own threads
+        if (markHeld(run / "STOP")) return Error{"factory.stop_file", "the STOP file is set"};
+        if (asked && asked->stop) return Error{"factory.stop_asked", "Stop was asked"};
+        return std::nullopt;
+    };
     auto personHolds = [&]() -> bool {
-        auto held = [](const fs::path& p) {  // a file being created or deleted cannot be read: treated as present (hold)
-            std::error_code ec;
-            return fs::exists(p, ec) || static_cast<bool>(ec);
-        };
-        const RunControl* asked = opt.control.get();
-        if (held(run / "STOP")) { halt = "stopped"; haltCode = "factory.stop_file"; haltMessage = "the STOP file is set"; }
-        else if (asked && asked->stop) { halt = "stopped"; haltCode = "factory.stop_asked"; haltMessage = "Stop was asked"; }
-        else if (held(run / "PAUSE")) { halt = "paused"; haltCode = "factory.pause_file"; haltMessage = "the PAUSE file is set"; }
+        if (const auto s = stopNow()) { halt = "stopped"; haltCode = s->code; haltMessage = s->message; }
+        else if (markHeld(run / "PAUSE")) { halt = "paused"; haltCode = "factory.pause_file"; haltMessage = "the PAUSE file is set"; }
         else if (asked && asked->pause) { halt = "paused"; haltCode = "factory.pause_asked"; haltMessage = "Pause was asked"; }
         else return false;
         return true;
@@ -1187,10 +1193,6 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             appendEvent(run, now(), "superseded", 0, 0, "stopped", "factory.runner_superseded");
             return kStop;
         }
-        auto held = [](const fs::path& p) {  // a file being created or deleted cannot be read: treated as present (hold)
-            std::error_code ec;
-            return fs::exists(p, ec) || static_cast<bool>(ec);
-        };
         if (personHolds()) return kStop;
         if (aliasArm && pendingOf(modelState).size() > 0) {  // MG-3909 FR-007: never mix models silently
             const Json last = pendingOf(modelState).asArray().back();
@@ -1394,6 +1396,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             sender->plannedArgvSha256.clear();  // MG-4574: the route compares it with the command line before the start
             for (const auto& row : pin.value()["cells"].asArray())
                 if (row["number"].asInt() == cell->number && arm.route == "cli") sender->plannedArgvSha256 = row["argv_sha256"].asString();
+            sender->stopNow = stopNow;  // MG-4852: a Stop while the route checks its program is seen before the start
             SendOutcome out;
             if (heldBefore) {  // MG-4462: as the route's refusal before the start, with the same code and text
                 out.response.failure = makeFailure(FailureKind::PolicyRefused, heldBefore->code, heldBefore->message);
@@ -1727,8 +1730,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             bool settled = true;
             std::optional<UsageReading> after;
             // MG-3675 FR-004: settle the budget receipt with an after-send reading. MG-4462: a song held by the stored usage hold
-            // started nothing, so no reading follows it.
-            if (rt.usesSubscriptionGuard() && !usageHoldCode(resp.failure.code)) {
+            // started nothing, so no reading follows it. MG-4852: nor after a Stop before the start.
+            if (rt.usesSubscriptionGuard() && !usageHoldCode(resp.failure.code) && !stopCode(resp.failure.code)) {
                 // MG-3929: the reply's own rate-limit event first (no usage read), else a reading as before.
                 // The Claude Code route writes the stream itself (stream.jsonl in the attempt folder) and leaves rawStream empty.
                 if (opt.usageFromReply) {
@@ -1820,6 +1823,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 } else if (code == "factory.argv_mismatch") {  // MG-4574: a pause, as consent.stale
                     halt = "paused"; haltCode = code;
                     haltMessage = "cell " + std::to_string(cell->number) + ": " + resp.failure.message;
+                } else if (stopCode(code)) {  // MG-4852: Stop, seen right before the program would have started
+                    halt = "stopped"; haltCode = code;
+                    haltMessage = at + "; nothing was sent" + stays;
                 } else if (claudeCheckRefused(code)) {  // MG-4116
                     halt = "stopped"; haltCode = "factory.claude_check";
                     haltMessage = at + "; the run stops" + stays;

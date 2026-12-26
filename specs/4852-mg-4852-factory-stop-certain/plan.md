@@ -8,7 +8,7 @@ reproduced), at 143b9de2cf.
 ## Summary
 
 The runner gets an optional request object that a window shares with it. Stop and Pause are set there first and in the run folder
-second. The runner looks at both at the start of its checks and once more directly before it records an attempt, so a request that
+second. The runner looks at both at the start of its checks and once more directly before it records an attempt (the Claude Code route looks at Stop a last time right before the program starts), so a request that
 comes during the usage reading still counts. Removing a mark reports a failure. Both windows use one small helper for asking,
 clearing and the words, and their end sets the request before it waits.
 

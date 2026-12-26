@@ -12,11 +12,21 @@ Read at 5403759da5; not reproduced.
 
 ## R2. When the runner looks
 
-- **Decision**: at the start of the checks and once more after them, under the start lock.
+- **Decision**: at the start of the checks, once more after them under the start lock, and for Stop a last time in the Claude Code
+  route right before the program starts. The route first asks the program for its version and help, which can take up to 20 seconds each.
 - **Rationale**: the gate looks at STOP first and then reads the usage, which starts Claude Code and can take seconds. A Stop in that
   time is seen only before the song after the next one.
-- **Alternatives considered**: only a later look (then a stopped batch would still start a usage reading); a look inside the route
-  after the attempt is recorded (it would leave an attempt marked refused for a song that was never sent, which only a rerun repeats).
+- **Alternatives considered**: only a later look (then a stopped batch would still start a usage reading); no look
+  inside the route (a judge found that up to 8 songs, or 16 on the Run page, could still start). Its cost: such a song is marked refused
+  and only a rerun makes it, as with Offline. For Pause this cost isn't worth it, so Pause has no last look.
+- **Where**: `stopNow` in `src/ai/factory/factory_run.cpp` (line 1173, handed over at line 1399), asked in `src/qt/factory_cli_route.cpp`
+  (line 70). Test: the last part of `cli.factory_cli_route` in `tests/cli/factory/test_factory_cli_route.cpp`.
+
+## R2b. A Stop belongs to its folder
+
+- **Finding**: an older revision (c23e3dd224) forgot a Stop when another folder was used. Now `FactoryRunHold::askedFor` (`src/gui/factory_run_hold.cpp`
+  line 34) keeps one request per tidied folder path for the life of the studio, and `useFolder` (line 43) only switches between them.
+- **Tests**: stopSurvivesAnotherFolder, rerunAfterStopIsHeld and runPageStopsItsOwnRun in `tests/gui/test_mg4852_stop_is_certain.cpp`.
 
 ## R3. How many songs are in flight
 

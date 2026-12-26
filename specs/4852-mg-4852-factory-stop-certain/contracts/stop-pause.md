@@ -11,6 +11,10 @@ Before each song, in this order, at the start of the checks and once more direct
 | PAUSE file present, or its presence can't be examined | paused | `factory.pause_file` |
 | pause requested in the window | paused | `factory.pause_asked` |
 
+The Claude Code route looks at the two Stop rows once more, right before the program starts. A song held there is recorded as
+refused with the same code: "nothing was sent; end the Stop, then factory rerun --cell N; factory run goes on with the cells that were
+not sent". The run's message is "cell N: Stop was asked; nothing was sent; the cell stays open and is sent again only by factory rerun".
+
 A wait for a usage reset looks at the same four. A run without a request object uses the files alone.
 
 The window says that Stop or Pause was asked before it writes the mark, so a slow folder doesn't delay the words.

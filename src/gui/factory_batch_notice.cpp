@@ -71,7 +71,7 @@ FactoryBatchNotice::FactoryBatchNotice(QMainWindow* window, Settings settings) :
 
 void FactoryBatchNotice::open() {
     QMessageBox box(QMessageBox::Information, tr("A batch of songs was paused"),
-                    tr("Windows ended the session before a batch of songs was finished. Nothing was sent since then."), QMessageBox::NoButton, window_);
+                    tr("Windows ended the session before a batch of songs was finished. The studio sends none of these songs by itself."), QMessageBox::NoButton, window_);
     box.setObjectName(QStringLiteral("factoryBatchNoticeBox"));
     box.setInformativeText(texts_.join(QStringLiteral("\n\n")));
     auto* away = box.addButton(tr("Don't show again"), QMessageBox::DestructiveRole);

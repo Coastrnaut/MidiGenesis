@@ -51,7 +51,7 @@ Rerun song needs a chosen song that is held, failed, refused or uncertain. No bu
 
 - When the end of a Windows session paused a batch, or came while one waited: at every next start, until it is finished or put away, the
   status bar button "A batch of songs isn't finished". Its box "A batch of songs was paused": "Windows ended the session before a batch of
-  songs was finished. Nothing was sent since then.", "Songs not sent yet: 3 of 15.", "Songs that had started and have no certain outcome: [N].
+  songs was finished. The studio sends none of these songs by itself.", "Songs not sent yet: 3 of 15.", "Songs that had started and have no certain outcome: [N].
   They may have cost; they are not sent again by themselves.", then for the Run page "To go on, choose its folder in the Song factory, then
   press Continue and then Start on the Run page.", else "The studio can't go on with this batch. The songs made so far stay in its folder.",
   and the folder. Answers "Don't show again", "Back" (preset, also Esc)

@@ -1295,6 +1295,71 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         check(updated.ok() && updated.value().state == "stopped" && updated.value().code == "factory.claude_check" &&
                   !QDir(d + "/runUpdated/cells/003/attempt-1").exists(),
               "the run stops there: no further song is tried");
+
+        // MG-4852: Stop while the route still checks its program (the attempt is on record, Claude Code has not started): the
+        // route's last look sees it, for the request of the window and for the STOP file, and no program starts. A Pause at that
+        // moment lets this song go.
+        struct Late : fac::RouteSender {
+            std::unique_ptr<fac::RouteSender> inner;
+            std::function<void()> press;
+            fac::SendOutcome send(const mg::ai::StructuredRequest& req, const std::filesystem::path& dir) override {
+                press();
+                inner->stopNow = stopNow;
+                return inner->send(req, dir);
+            }
+        };
+        struct LateRoute : fac::Route {
+            fac::Route& inner;
+            std::function<void()> press;
+            LateRoute(fac::Route& r, std::function<void()> p) : inner(r), press(std::move(p)) {}
+            std::string name() const override { return inner.name(); }
+            bool isMock() const override { return inner.isMock(); }
+            bool usesSubscriptionGuard() const override { return false; }
+            mg::Json identity() const override { return inner.identity(); }
+            std::unique_ptr<fac::RouteSender> makeSender() override {
+                auto s = std::make_unique<Late>();
+                s->inner = inner.makeSender();
+                s->press = press;
+                return s;
+            }
+        };
+        for (const QString how : {"stop_asked", "stop_file", "pause_asked"}) {
+            const QString folder = d + "/runLate-" + how, lateStarts = d + "/late-" + how + ".txt";
+            mg::qt::FactoryCliRouteFacts l;
+            l.program.program = fake;
+            l.program.prefixArgs = cliBase.programPrefixArgs;
+            l.program.fake = true;
+            l.program.cliVersion = "0.0.0-fake (Claude Code)";
+            l.program.environmentSource = cliBase.environmentSource;
+            l.program.extraEnv = cliBase.extraEnv;
+            l.program.extraEnv["FAKE_CLAUDE_COUNT"] = lateStarts.toStdString();
+            l.model = "claude-opus-5-5";
+            l.timeoutMs = 60000;
+            auto lateInner = mg::qt::makeFactoryCliRoute(std::move(l));
+            auto control = std::make_shared<fac::RunControl>();
+            fac::RunOptions lo;
+            lo.runDir = std::filesystem::path(folder.toStdWString());
+            lo.jobs = 1;
+            lo.control = control;
+            const auto press = [&] {
+                if (how == "stop_asked") control->stop = true;
+                else if (how == "pause_asked") control->pause = true;
+                else write(folder + "/STOP", "stop\n");
+            };
+            const auto late = fac::runFactory(arm.value(), threeSongs.value(), "pool-sha",
+                                              [&](const fac::Arm&, const std::filesystem::path&) -> mg::Result<std::unique_ptr<fac::Route>> {
+                                                  return std::unique_ptr<fac::Route>(new LateRoute(*lateInner, press));
+                                              }, lo);
+            const QJsonObject first = record(folder, 1, 1);
+            const bool stops = how != "pause_asked";
+            const std::string text = how.toStdString() + ": " + QJsonDocument(first).toJson().left(1200).toStdString();
+            check((QFile::exists(lateStarts) ? read(lateStarts).count('\n') : 0) == (stops ? 0 : 1), "programs started, " + text);
+            check(first.value("state").toString() == (stops ? "refused" : "replied") && (!stops || first.value("code").toString() == "factory." + how),
+                  "the song's record says it, " + text);
+            check(late.ok() && late.value().state == (stops ? "stopped" : "paused") && late.value().code == "factory." + how.toStdString() &&
+                      control->going == 0 && !QDir(folder + "/cells/002/attempt-1").exists(),
+                  "the run ends there, no other song is tried and none is counted as going, " + text);
+        }
     }
 
     if (failures == 0) std::printf("factory_cli_route: OK\n");

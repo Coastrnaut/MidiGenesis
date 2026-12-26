@@ -149,8 +149,7 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
 - **FR-003**: Opening MUST compare the plan, the song list and the AI description, and refuse with the file's name when one is missing,
   unreadable or different.
 - **FR-004**: Opening, showing, closing and approving again MUST NOT send anything.
-- **FR-005**: Resume MUST be offered after Pause, Stop and every early end while songs were never tried, and MUST send only those. It
-  replaces the rule of MG-4852 that Resume doesn't end a Stop.
+- **FR-005**: Resume MUST be offered after Pause, Stop and every early end while songs were never tried, and MUST send only those.
 - **FR-006**: Approve MUST be offered again when the approval is missing, unreadable, older than 24 hours, or given for another program,
   login or model; until then no start may happen from the window. In a batch that was opened again Approve MUST only record; only the
   window that planned the batch starts the pilot with its approval.
