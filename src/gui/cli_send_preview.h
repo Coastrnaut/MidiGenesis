@@ -43,6 +43,8 @@ public:
     // MG-3662: when no reading is fresh, read Claude Code's own usage report (on by default). A hand reading that is
     // still fresh is used as it is.
     void setAutoUsageRead(bool on);
+    // MG-4740: asked when Send is pressed, after every other question; an error starts nothing and is shown as the refusal.
+    void setLastCheck(std::function<Status()> check) { lastCheck_ = std::move(check); }
 
     QString outboundText() const;
     QString readingText() const;
@@ -71,6 +73,7 @@ private:
     qt::CliStudioRoute& route_;
     qt::CliSendPreview preview_;
     ConsentAsk ask_;
+    std::function<Status()> lastCheck_;
     std::optional<mg::ai::UsageReading> reading_;
     QString usageFailure_;  // why the last reading gave no figures ("code: reason"; "" = it did, or none was tried)
     bool autoRead_ = true;

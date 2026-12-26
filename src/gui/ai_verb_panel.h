@@ -12,6 +12,7 @@
 #include <QStringList>
 #include <QWidget>
 
+#include <atomic>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -136,6 +137,7 @@ private:
     bool paidRequestRuns() const;
     bool mayStopRequest();
     void requestEnded();
+    std::string lockInTheWay(ai::verbs::Verb verb, const ai::verbs::VerbScope& scope) const;  // MG-4740: in the song as it is now
     bool stopBeforeSend();  // MG-4740: the song changed or a lock is in the way; said on the status line
     void reply(const VerbSendResult& r);
     void record(std::string kind, std::string code, std::string version = {});
@@ -208,6 +210,7 @@ private:
     bool gotText_ = false;  // the last call brought text; the box holds it
     ProofEPanel* proofE_ = nullptr;
     QFutureWatcher<VerbSendResult>* watcher_ = nullptr;
+    std::shared_ptr<std::atomic<bool>> closing_ = std::make_shared<std::atomic<bool>>(false);  // MG-4740: see window_thread.h
     bool awaitingReply_ = false;  // from Send until reply() has handled the result
 };
 

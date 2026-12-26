@@ -988,7 +988,7 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
     if (reply.usage.reported) {
         ask.inputTokens += reply.usage.inputTokens;
         ask.outputTokens += reply.usage.outputTokens;
-    } else {
+    } else if (reply.failure.code != kPlanLocked) {  // MG-4740: a request that was not sent used nothing
         ask.usageReported = false;
     }
     LlmPlanOutcome out;
@@ -1053,6 +1053,17 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
         out.status = LlmPlanStatus::ProviderFailed;
         out.failureKind = reply.stopReason == ai::StopReason::Refusal ? "refusal" : "incomplete";
         out.failureCode = stopCode;
+    } else if (!reply.ok && reply.failure.code == kPlanLocked && ask.repairTurns > 0) {
+        // MG-4740: the repair request was recorded and then not sent. The answer that was paid for stays, refused as it was.
+        out.status = LlmPlanStatus::Refused;
+        out.reasons = ask.rejectedReasons;
+        out.droppedReasons = ask.rejectedDropped;
+        if (out.reasons.size() >= kMaxLlmPlanReasons) {
+            out.reasons.resize(kMaxLlmPlanReasons - 1);
+            ++out.droppedReasons;
+        }
+        out.reasons.push_back(PlanReason{kPlanLocked, "repair", clip("the repair request was not sent: " + reply.failure.message, kMaxLlmPlanReasonBytes), {}});
+        out.refusedMgl = ask.rejectedText;
     } else if (!reply.ok) {
         out.status = LlmPlanStatus::ProviderFailed;
         out.failureKind = ai::failureKindName(reply.failure.kind);
@@ -1085,7 +1096,9 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
             ask.turn += 1;
             ask.repairTurns += 1;
             ask.rejectedMgl = check.sentMgl;  // MG-1982
+            ask.rejectedText = check.mgl;     // MG-4740
             ask.rejectedReasons = check.reasons;
+            ask.rejectedDropped = check.droppedReasons;  // MG-4740
             ask.request = std::move(next);
             ask.digest = digest;
             ask.digests.push_back(digest);

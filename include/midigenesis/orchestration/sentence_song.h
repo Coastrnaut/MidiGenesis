@@ -83,6 +83,10 @@ struct PreparedSend {
 // could not take a new song. Nothing is sent and no sent event is recorded. A repair request is held back in the same way; the run then
 // ends "declined" with this code and Run::lockInTheWay, and the song already written stays on the draft.
 Result<Run> startRun(ws::WorkspaceService& service, std::string backend, bool mock, const ws::Actor& person);
+// The same question for the last moment before a request leaves (StructuredRequest::lastCheck). A window asks it in its own thread.
+// The error names the lock and doesn't say what was sent. A transport that is refused by it answers DispatchStatus::NotSent: the
+// attempt is recorded as not_sent, and the run ends with the code.
+Status lockBeforeSend(ws::WorkspaceService& service, const Run& run);
 
 // The interpreter send for `sentence`. Errors: brief.sentence, proof_e.open_send, proof_e.step_done, proof_e.send_limit.
 Result<PreparedSend> prepareBrief(ws::WorkspaceService& service, const Run& run, std::string_view sentence);

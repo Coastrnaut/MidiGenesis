@@ -238,8 +238,8 @@ bool ApiVerbRoute::retired() const {
     return retired_;
 }
 
-SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& text, const SongContent& content) {
-    return sendImpl(projectId, text, content, nullptr);
+SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& text, const SongContent& content, std::function<Status()> lastCheck) {
+    return sendImpl(projectId, text, content, nullptr, std::move(lastCheck));
 }
 
 SendOutcome ApiVerbRoute::resend(const std::string& projectId, const std::string& callId, const std::string& resendKey,
@@ -280,7 +280,8 @@ std::optional<std::pair<std::string, std::string>> resendRefusal(const fs::path&
 }
 }  // namespace
 
-SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::string& text, const SongContent& content, const Resend* resend) {
+SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::string& text, const SongContent& content, const Resend* resend,
+                                   std::function<Status()> lastCheck) {
     SendOutcome out;
     out.outcome = "refused";
     auto refuse = [&](const std::string& code, const std::string& message) {
@@ -323,6 +324,10 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         return refuse("route.api.consent_required", "the Claude API is not allowed for this song with model " + o_.model + " and this cap; nothing was sent");
     auto pv = preview(text);
     if (!pv.ok()) return refuse(pv.error().code, pv.error().message);
+
+    StructuredRequest req = requestFor(o_, text, content);
+    req.lastCheck = std::move(lastCheck);
+    if (const auto no = refusedAtLast(req)) return refuse(no->code, no->message);  // MG-4740
 
     // The budget reservation (MG-1079): header caps are wide; the current cap applies through potCapMicros.
     std::error_code ec;
@@ -381,7 +386,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
 
     out.callRecordId = id;
     out.providerCalled = true;
-    const StructuredResponse r = provider_->send(requestFor(o_, text, content));  // exactly one call; never repeated here
+    const StructuredResponse r = provider_->send(req);  // exactly one call; never repeated here
     out.recordedExchange = r.recordedExchange;
     out.usage = r.usage;
     // MG-4260: also what came with a failure, before a cancel, or in a reply that the chain refused. Shown, never recorded.

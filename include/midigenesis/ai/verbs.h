@@ -10,6 +10,7 @@
 // Contract: specs/3589-mg-3589-studio-ai-verbs/contracts/verbs.md (+ amendments/001.md).
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <set>
 #include <string>
@@ -98,6 +99,7 @@ struct VerbRequest {
     sendrights::Material material;
     std::optional<sendrights::Confirmation> rights;
     SongContent content;  // MG-4338: what `text` holds of the song; transports ask privateRefusal(content) before anything else
+    std::function<Status()> lastCheck;  // MG-4740: as StructuredRequest::lastCheck; transports ask it last, after their own questions
 };
 
 struct VerbPrepared {  // exactly one is set

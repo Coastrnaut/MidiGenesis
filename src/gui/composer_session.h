@@ -291,6 +291,7 @@ private:
     std::optional<ws::SessionId> runSession_;
     bool leftSong_ = false;  // another song was shown during the run and the run's own song is not open again
     bool awayFromItsSong() const;
+    Status lockBeforeSend();  // MG-4740
     void followShownSong();
     void followRecord();
     int runSong_ = 0;       // StudioDocument::shownSong() of the run

@@ -32,6 +32,7 @@
 #include "midigenesis/shell/fallback_notice.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/workspace/envelope.h"
+#include "window_thread.h"
 
 namespace mg::gui {
 
@@ -436,6 +437,7 @@ ProofEPanel::ProofEPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(
 }
 
 ProofEPanel::~ProofEPanel() {
+    *closing_ = true;
     if (sending_ && runTransport_) runTransport_->cancel();
 }
 
@@ -533,6 +535,19 @@ bool ProofEPanel::storedForSend() {
     const QString why = beforeWrite_ ? beforeWrite_() : QString();
     if (!why.isEmpty()) setStatus(tr("%1 Nothing was sent.").arg(why));
     return why.isEmpty();
+}
+
+Status ProofEPanel::lockBeforeSend(const se::Run& run) const {
+    QString why = beforeWrite_ ? beforeWrite_() : QString();
+    if (why.isEmpty()) return se::lockBeforeSend(*song_, run);
+    if (why.endsWith(QLatin1Char('.'))) why.chop(1);
+    return Status::fail("proof_e.not_stored", why.toStdString());
+}
+
+bool ProofEPanel::lockedNow() {
+    const Status st = se::lockBeforeSend(*song_, *run_);
+    if (!st.ok()) setStatus(tr("Nothing was sent (%1): %2.").arg(q(st.error().code), q(st.error().message)));
+    return !st.ok();
 }
 
 bool ProofEPanel::prepareAiBrief() {
@@ -704,13 +719,21 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
     QPointer<ProofEPanel> self(this);
     auto t = runTransport_;
     const std::string projectId = song_->info().id.str();
-    return [self, t, sentence, projectId, marks = song_->privateMarksSource()](const std::string& request) -> cp::Dispatch {
+    return [self, t, sentence, projectId, closing = closing_, run = run_, marks = song_->privateMarksSource()](const std::string& request) -> cp::Dispatch {
         if (!t || !self) return {cp::DispatchStatus::Cancelled, {}};
         ai::verbs::VerbRequest req;
         req.verb = ai::verbs::Verb::Create;
         req.sentence = sentence;
         req.text = request;
         req.content = ai::SongContent::askedIn(marks);  // MG-4338
+        // MG-4740: the locks once more, after the backend's own questions and waits. The panel waits below with a live window.
+        const auto refused = std::make_shared<Status>(okStatus());
+        req.lastCheck = [self, closing, run, refused] {
+            *refused = inWindowThread<Status>(closing, [self, run] {
+                return self ? self->lockBeforeSend(*run) : Status::fail("proof_e.closed", "the window was closed");
+            }, Status::fail("proof_e.closed", "the window was closed"));
+            return *refused;
+        };
         t->setProject(projectId, QString());
         QFuture<VerbSendResult> future = QtConcurrent::run([t, req] { return t->send(req); });
         bool cancelled = false;
@@ -723,6 +746,11 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
             QThread::msleep(10);
         }
         const VerbSendResult r = future.result();
+        if (!r.ok && !refused->ok()) {
+            cp::Dispatch d{cp::DispatchStatus::NotSent, refused->error().message};
+            d.code = refused->error().code;
+            return d;
+        }
         const bool arrived = !r.reply.empty() || !r.replyFile.empty() || r.unusedReply;
         if (self && arrived) self->replies_.push_back({q(r.replyFile), r.replyFileComplete, r.reply, r.callRecordId, r.unusedReply && r.replyFile.empty()});  // MG-4046
         if (self && !r.repeatsNote.empty()) self->repeatsNotes_ << q(r.repeatsNote);  // MG-4369 FR-007: said, never hidden
@@ -748,6 +776,7 @@ bool ProofEPanel::confirmSend() {
         setStatus(tr("Nothing was sent: whether the open song keeps a copy has changed since this preview. Read the lines above Send again, then press Send."));
         return false;
     }
+    if (!storedForSend() || lockedNow()) return false;  // MG-4740: before the question about an earlier reply, which stays
     std::vector<AiAnswerBox*> lost = answerBoxes_;  // MG-4260: the paid replies that only this window holds
     if (briefBox_ && pending_->step == "brief") lost.push_back(briefBox_);
     for (AiAnswerBox* box : lost)
@@ -755,7 +784,7 @@ bool ProofEPanel::confirmSend() {
             setStatus(tr("Nothing was sent. The earlier reply is kept above."));
             return false;
         }
-    if (!storedForSend()) return false;
+    if (!storedForSend() || lockedNow()) return false;
     // M2: the send holds its own references (run, song, transport); `this` is checked after every wait.
     QPointer<ProofEPanel> self(this);
     const std::shared_ptr<se::Run> run = run_;

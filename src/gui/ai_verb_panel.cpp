@@ -26,10 +26,14 @@
 #include "midigenesis/workspace/chart_project.h"
 #include "network_mode_link.h"
 #include "private_line.h"
+#include "window_thread.h"
 
 namespace mg::gui {
 
 namespace v = ai::verbs;
+
+constexpr const char* kLockedCode = "ai.verb.locked";         // MG-4740: refused before the send
+constexpr const char* kNotStoredCode = "ai.verb.not_stored";  // MG-4740: the newest edits could not be stored first
 
 namespace {
 QString q(const std::string& s) { return QString::fromStdString(s); }
@@ -267,6 +271,7 @@ void AiVerbPanel::selectionFromControls() {
 }
 
 AiVerbPanel::~AiVerbPanel() {
+    *closing_ = true;
     if (watcher_->isRunning()) {
         if (transport_) transport_->cancel();
         watcher_->waitForFinished();
@@ -582,6 +587,13 @@ bool AiVerbPanel::answerQuestion(int choice) {
     return prepare();
 }
 
+std::string AiVerbPanel::lockInTheWay(v::Verb verb, const v::VerbScope& scope) const {
+    if (!song_ || verb == v::Verb::Ask) return {};
+    auto head = song_->snapshot(branch_);
+    if (head.ok()) return v::lockInTheWay(verb, scope, head.value().envelope.score);
+    return preparedToken_.empty() ? std::string() : std::string("the song could not be read");  // empty: there was no song yet
+}
+
 bool AiVerbPanel::stopBeforeSend() {
     if (!song_) return false;
     const bool changes = request_->verb != v::Verb::Ask;
@@ -589,13 +601,12 @@ bool AiVerbPanel::stopBeforeSend() {
         setStatus(tr("%1 Nothing was sent.").arg(why));
         return true;
     }
-    std::string lock;
-    if (auto head = song_->snapshot(branch_); head.ok() && changes) lock = v::lockInTheWay(request_->verb, request_->scope, head.value().envelope.score);
+    const std::string lock = lockInTheWay(request_->verb, request_->scope);
     if (lock.empty() && headToken() == preparedToken_) return false;
     request_.reset();
     if (outbound_) outbound_->clear();
     setStatus(lock.empty() ? tr("Nothing was sent: the song changed after this preview, so its answer could not be applied. Press Prepare for a new preview.")
-                           : tr("Nothing was sent (%1): %2").arg(QStringLiteral("ai.verb.locked"), q(lock)));
+                           : tr("Nothing was sent (%1): %2").arg(q(kLockedCode), q(lock)));
     updateHeader();
     return true;
 }
@@ -655,6 +666,14 @@ bool AiVerbPanel::confirmSend() {
         req.rights = c;
     }
     if (stopBeforeSend()) return false;  // MG-4740: the song can change while a question is open
+    if (req.verb != v::Verb::Ask)  // MG-4740: again after the backend's own questions and waits
+        req.lastCheck = [this, closing = closing_, verb = req.verb, scope = req.scope] {
+            return inWindowThread<Status>(closing, [this, verb, scope]() -> Status {
+                if (const QString why = beforeWrite_ ? beforeWrite_() : QString(); !why.isEmpty()) return Status::fail(kNotStoredCode, why.toStdString());
+                const std::string lock = lockInTheWay(verb, scope);
+                return lock.empty() ? okStatus() : Status::fail(kLockedCode, lock);
+            }, Status::fail(kLockedCode, "the window was closed"));
+        };
     awaitingReply_ = true;
     copyNotice_->sending();
     if (song_) t->setProject(song_->info().id.str(), QString());  // MG-3588: consent and records are per project
@@ -717,6 +736,10 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     if (!r.ok) {
         record("refused", r.failureCode);
         request_.reset();
+        if (r.failureCode == kLockedCode || r.failureCode == kNotStoredCode) {  // MG-4740: refused at the last question before the send
+            setStatus(tr("Nothing was sent (%1): %2").arg(q(r.failureCode), q(r.failureText)));
+            return;
+        }
         notUsed(tr("The AI call did not complete (%1): %2. The song is unchanged; nothing is resent.").arg(q(r.failureCode), q(r.failureText)) + arrived);
         return;
     }

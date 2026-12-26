@@ -10,6 +10,7 @@
 #include <QStringList>
 #include <QWidget>
 
+#include <atomic>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -197,6 +198,9 @@ private:
     std::function<ai::personal::Choice(const QString&)> personalChoice_;  // MG-3450
     std::function<bool()> padBassGuard_;  // MG-1544
     std::function<QString()> beforeWrite_;
+    Status lockBeforeSend(const orch::sentence::Run& run) const;  // MG-4740: with the newest edits stored
+    bool lockedNow();  // MG-4740: true: a lock is in the way of the run, and the status says so
+    std::shared_ptr<std::atomic<bool>> closing_ = std::make_shared<std::atomic<bool>>(false);  // MG-4740: see window_thread.h
     bool storedForSend();  // MG-4740: false: the edits could not be stored, and the status says so
     std::shared_ptr<orch::sentence::Run> run_;  // M2: a running send holds its own reference
     std::shared_ptr<VerbTransport> runTransport_;

@@ -165,7 +165,9 @@ std::string newRunId(const std::string& previous) {
 class RunProviderGate : public ai::ModelProvider {
 public:
     // MG-4749: `gate` decides about each request (paused: it waits; stopped or a stored stop: nothing is sent).
-    RunProviderGate(std::shared_ptr<ai::ModelProvider> inner, std::shared_ptr<orch::RunSendGate> gate) : inner_(std::move(inner)), gate_(std::move(gate)) {}
+    // MG-4740: `locks` is the last question before each request.
+    RunProviderGate(std::shared_ptr<ai::ModelProvider> inner, std::shared_ptr<orch::RunSendGate> gate, std::function<Status()> locks)
+        : inner_(std::move(inner)), gate_(std::move(gate)), locks_(std::move(locks)) {}
     std::string name() const override { return inner_->name(); }
     bool isMock() const override { return inner_->isMock(); }
     ai::ProviderCapabilities capabilities() const override { return inner_->capabilities(); }
@@ -180,8 +182,12 @@ public:
         if (one.ask(ai::SendAsk::WhenAllowed) != ai::SendAnswer::Yes)
             return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, "budget.cancelled",
                                                              "the session was cancelled before request; nothing was sent"));
-        if (auto f = ai::refusedAtLast(req)) return ai::failedResponse(*this, std::move(*f));
         ai::StructuredRequest asked = req;
+        asked.lastCheck = [locks = locks_, own = req.lastCheck]() -> Status {
+            if (Status st = locks ? locks() : okStatus(); !st.ok()) return st;
+            return own ? own() : okStatus();
+        };
+        if (auto f = ai::refusedAtLast(asked)) return ai::failedResponse(*this, std::move(*f));
         asked.askToSend = [&one](ai::SendAsk a) { return one.ask(a); };  // the layers inside answer before send() returns
         ai::StructuredResponse r = inner_->send(asked);
         // MG-4227: Offline chosen in this window also stops it; that call then ends as net.uncertain_delivery.
@@ -200,6 +206,7 @@ public:
 private:
     std::shared_ptr<ai::ModelProvider> inner_;
     std::shared_ptr<orch::RunSendGate> gate_;
+    std::function<Status()> locks_;
     std::atomic<bool> stoppedInFlight_{false};
 };
 
@@ -386,6 +393,15 @@ QString ComposerSessionService::lockInTheWayOf(const QString& planText) const {
     return made.lockInTheWay ? made.why : QString();
 }
 
+// MG-4740: a role may add tracks and bars, so a lock that can be read never refuses every answer (each role's own part: MG-4357).
+// Region locks that cannot be read refuse every change.
+Status ComposerSessionService::lockBeforeSend() {
+    return inWindowThread<Status>(closing_, [this]() -> Status {
+        const QString lock = lockInTheWayOf(QString());
+        return lock.isEmpty() ? okStatus() : Status::fail("session.locked", (tr("nothing was sent: %1").arg(lock)).toStdString());
+    }, Status::fail(orch::kRunStoppedCode, "the session closed"));
+}
+
 // MG-4045: the text of the plan panel, when it is the plan of the open song: the same tracks, and a session over it would keep
 // every lock. The panel can hold the plan of another song, because loading a song does not change its text.
 std::optional<ComposerSessionService::PlanOffer> ComposerSessionService::planOfTheSong() const {
@@ -558,7 +574,7 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
             innerProvider_ = std::make_shared<ai::sendrights::MaterialTaggingProvider>(innerProvider_, material);
         }
     }
-    runGate_ = std::make_shared<RunProviderGate>(innerProvider_, sendGate_);  // MG-832
+    runGate_ = std::make_shared<RunProviderGate>(innerProvider_, sendGate_, [this] { return lockBeforeSend(); });  // MG-832
     runSignal_ = std::make_unique<orch::CancellationSignal>();
     runBinding_ = runSignal_->bindProvider(*runGate_);
     provider_ = runGate_;
