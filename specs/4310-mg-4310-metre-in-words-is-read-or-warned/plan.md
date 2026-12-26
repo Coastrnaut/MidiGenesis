@@ -1,21 +1,22 @@
 # Implementation Plan: A metre written in words is read, or the person is told (MG-4310)
 
-**Branch**: set by the lead | **Date**: 2026-12-23 | **Spec**: [spec.md](spec.md)
+**Branch**: set by the lead | **Date**: 2026-12-23, updated 2026-12-26 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
 `statedMeterInPrompt` learns a small table of words under reading 4 and names what it can't read. `localBrief` calls it instead of
-its own loop, so there is one rule.
+its own loop, so there is one rule. MG-5030 joins: under reading 4 a fraction with the upper number 1 is a metre only before "time",
+"metre", "meter" or "signature". Both Writes ask one function whether the brief is ready.
 
 ## Technical Context
 
 **Language/Version**: C++20 (MSVC, GCC, Clang presets)
 **Primary Dependencies**: none new; mg_core only
 **Storage**: the brief's `reading` field may be 4; mg.brief/1 unchanged
-**Testing**: one standalone check with three CTest entries, one CLI test
+**Testing**: one standalone check with five CTest entries, one CLI test over the three real commands (and its planted run), one window test
 **Target Platform**: Windows x64 of record; Linux and macOS
 **Constraints**: readings 1 to 3 keep every result; no regular expressions (plain word scan)
-**Scale/Scope**: one table, one function, two callers
+**Scale/Scope**: one table ([contracts/words.md](contracts/words.md)), one scan, one reader for four routes
 
 ## Constitution Check
 
@@ -27,18 +28,36 @@ its own loop, so there is one rule.
 
 ```text
 include/midigenesis/ai/ai.h     RequestReading::MetreWords = 4, kNewestRequestReading, statedMeterInPrompt(prompt, reading)
-src/ai/ai.cpp                   the table (upper words, lower words, fixed names), the scan, the line for words that aren't read
-src/ai/brief.cpp                localBrief: the shared reader instead of :451-458; an unresolved row "metre_map" from its line
-src/composer/brief.cpp          meterFromText passes the reading; markNewBrief stores 4 only when 3 reads differently
-tests/core_standalone/mg4310_metre_words_check.cpp, tests/cli/ (one generate run with "in seven")
-docs/cli/README.md              the paragraph on the metre (near "waltz gives 3/4")
+src/ai/metre_words.h, .cpp      the words, the scan (a fraction, a count, a clause), the refusal, the rule for the upper number 1
+src/ai/ai.cpp                   statedMeterInPrompt uses them under reading 4 and writes the lines; "not a waltz" asks for no style;
+                                leastReadingLikeNewest; the differences that a reading note names
+src/ai/brief.cpp, brief.h       localBrief: the shared reader; an unresolved row "metre_map" from its line; readyToWrite, asked by
+                                offlineRequest and by src/orchestration/sentence_song.cpp prepareWrite
+src/composer/brief.cpp          meterFromText passes the reading; markNewBrief stores 4 only when 3 reads differently; the reading note
+                                names a waltz that the plan leaves out; a set metre field answers the line
+src/gui/brief_editor.cpp        typing the shown metre closes the open row
+src/cli/main.cpp                "meter not read from the text" instead of "meter not stated"
+src/mcp/tools/evaluation_tools.cpp   `reading` accepts 4 (the tool list changes: tests/fixtures/mcp/interop/tools.catalog.txt)
+tests/core_standalone/mg4310_metre_words_check.cpp, tests/cli/metre_words.cmake, tests/gui/test_proof_e_gui.cpp
+docs/cli/README.md, docs/mcp/README.md, docs/guides/quickstart.md
 ```
 
-**Structure Decision**: the reader stays in ai.cpp, where the rule for fractions and note values already is.
+**Structure Decision**: the entry stays in ai.cpp, where the rule for fractions and note values is; the word scan has its own file.
 
 ## Other work in the same files
 
 MG-4299 (preview, src/composer and generate), MG-4022 (`localBrief`). MG-4299 first or after: no shared lines.
+MG-4937, MG-4878 and MG-4803 also change src/gui/brief_editor.cpp, in other functions.
+
+## Golden songs
+
+The prompts of the golden songs and the stored brief files were searched for the new words on 2026-12-26: the songs are MGL plans, and the
+brief files that hold such words ("six-eight time", "three beats to the bar", "waltz time") have no reading number, so they are read as
+before. No golden song changes. One golden line does: `evaluate.adherence` in the tool list, because its `reading` accepts 4.
+
+## Results
+
+Not built yet. The plants and the tests that each must turn red are in tasks.md T012; the logs are named here after the shared build.
 
 ## Complexity Tracking
 

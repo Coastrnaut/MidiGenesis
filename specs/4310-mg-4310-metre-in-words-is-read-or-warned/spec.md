@@ -133,9 +133,9 @@ brief editor, with the same expected metre.
   request MUST store 4 only when 4 reads its text differently from 3, so that all other new requests are stored as today.
   Two places always follow the newest reading: the text typed for an adherence check, and the highest number that the MCP tool accepts.
   A stored brief whose metre the plan leaves out MUST be named in the reading note.
+- **FR-008**: The fixed texts sent to an AI MUST NOT change; only the value of the metre in them follows the brief, as today.
 - **FR-009** (MG-5030): In reading 4 a fraction with the upper number 1 MUST be a metre only when "time", "metre", "meter" or "signature"
   follows it directly and "feel" does not follow that word. It MUST never hide a metre that stands elsewhere in the text.
-- **FR-008**: The fixed texts sent to an AI MUST NOT change; only the value of the metre in them follows the brief, as today.
 
 ## Success Criteria *(mandatory)*
 
