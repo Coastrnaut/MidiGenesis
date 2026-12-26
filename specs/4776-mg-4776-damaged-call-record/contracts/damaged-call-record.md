@@ -32,6 +32,14 @@ Code `route.api.resend_record_damaged` again:
 
 > this song's record of Claude API requests can't be read, so call api-call-1 can't be checked; nothing was sent
 
+Reader 5, the record of its costs (FR-004). Code `route.api.resend_record_damaged`:
+
+> the record of this song's costs can't be read, so call api-call-1 can't be checked; nothing was sent
+
+Code `route.api.resend_not_uncertain`, when the cost entry shows that the request ended:
+
+> the record of this song's costs shows that call api-call-1 ended (answered, charged or not sent); check your Claude account; nothing was sent
+
 A new send, code `route.api.record_unreadable` (shown today):
 
 > the record of Claude API requests of this song ("SONG") can't be read (CODE), so earlier requests can't be checked; nothing was sent. The file is FILE. Close other programs that use it, or put it back from a backup, and try again. If it stays unreadable, look in your Claude account for requests of that song, then move the file to another folder and put an empty file with the same name in its place: the studio can send again, and it no longer lists that song's earlier requests.

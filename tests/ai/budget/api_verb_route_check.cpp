@@ -471,8 +471,12 @@ void keyedResendCase() {
     auto r = make(p, options(d));
     EXPECT(r->grantConsent(kProject).ok());
     const fs::path calls = d / "projects" / projectKey(kProject) / "calls.jsonl";
-    r->failNextCloseForTest();  // the first call stays open: uncertain
+    // The first call stays open and uncertain: cancelled during the send (the cost record holds it as uncertain) and its
+    // closing line fails. Reader 5: an answered call whose closing line failed is not uncertain (see below).
+    r->failNextCloseForTest();
+    p->during = [&] { r->cancel(); };
     const SendOutcome first = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    p->during = nullptr;
     EXPECT(first.providerCalled && p->seen.size() == 1);
     std::string key;
     for (const auto& l : lines(calls))
@@ -509,6 +513,25 @@ void keyedResendCase() {
     EXPECT(closed.failureCode == "route.api.resend_not_uncertain" && p->seen.size() == 2);
     const SendOutcome unknown = r->resend(kProject, "api-call-999", key, kText, mg::ai::SongContent::noSong());
     EXPECT(unknown.failureCode == "route.api.resend_not_uncertain" && p->seen.size() == 2);
+    // Reader 5 (MG-4776 FR-004): an answered call whose closing line failed stays open in calls.jsonl, but the record of its
+    // costs shows it charged: no resend, nothing sent.
+    {
+        const fs::path d5 = freshDir("keyed_resend_answered");
+        auto p5 = std::make_shared<ScriptProvider>();
+        p5->script = {okReply("answered"), okReply("never")};
+        auto r5 = make(p5, options(d5));
+        EXPECT(r5->grantConsent(kProject).ok());
+        r5->failNextCloseForTest();
+        const SendOutcome paid = r5->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(paid.ok && p5->seen.size() == 1);
+        std::string paidKey;
+        for (const auto& l : lines(d5 / "projects" / projectKey(kProject) / "calls.jsonl"))
+            if (l["event"].asString() == "open" && l["id"].asString() == paid.callRecordId) paidKey = l["resend_key"].asString();
+        const SendOutcome no = r5->resend(kProject, paid.callRecordId, paidKey, kText, mg::ai::SongContent::noSong());
+        std::printf("resend of an answered call: %s %s\n", no.failureCode.c_str(), no.failureText.c_str());
+        EXPECT(!no.ok && !no.providerCalled && no.failureCode == "route.api.resend_not_uncertain" && p5->seen.size() == 1);
+        EXPECT(no.failureText.find("the record of this song's costs shows that call " + paid.callRecordId + " ended") != std::string::npos);
+    }
     // An open line written before this feature (no resend_key) is never resendable by key.
     std::ofstream(calls, std::ios::binary | std::ios::app)
         << R"({"at":1,"call":77,"event":"open","id":"api-call-77","key_label":"studio","model":"claude-test-model","project":"x","schema":"mg.studio_api_call/1"})"
@@ -559,8 +582,11 @@ void damagedRecordCase() {
     // One open (uncertain) call and its key; the resend that is recorded for it.
     std::string id, key;
     const auto openOne = [&](const std::shared_ptr<ApiVerbRoute>& r, const fs::path& d) {
+        // Uncertain in both records: cancelled during the send (the cost record holds it as uncertain), its closing line fails.
         r->failNextCloseForTest();
+        p->during = [&] { r->cancel(); };
         id = r->send(kProject, kText, mg::ai::SongContent::noSong()).callRecordId;
+        p->during = nullptr;
         std::istringstream in(readAll(file(d)));
         for (std::string line; std::getline(in, line);)
             if (auto l = Json::parse(line); l.ok() && l.value()["id"].asString() == id) key = l.value()["resend_key"].asString();

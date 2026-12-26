@@ -694,7 +694,8 @@ std::string newResendKey() {
     return sha256Hex(seed).substr(0, 32);
 }
 // MG-1364: the refusal of a resend of callId with key, read from the song's calls.jsonl; nothing when it may go.
-std::optional<std::pair<std::string, std::string>> resendRefusal(const fs::path& calls, const std::string& callId, const std::string& key) {
+std::optional<std::pair<std::string, std::string>> resendRefusal(const fs::path& folder, const fs::path& calls, const std::string& callId,
+                                                                  const std::string& key) {
     std::optional<Json> open;
     bool closed = false, used = false;
     std::size_t openAt = 0;
@@ -732,6 +733,30 @@ std::optional<std::pair<std::string, std::string>> resendRefusal(const fs::path&
     if (used)
         return std::make_pair(std::string("route.api.resend_used"), "call " + callId + " was already resent once with its key; nothing was sent");
     if (damaged || newer) return unknownRefusal();
+    // Reader 5 (MG-4776 FR-004): the record of its costs is read too. An older copy of calls.jsonl, or a closing line that failed
+    // after the answer, leaves the call open here although its cost entry shows how it ended: then no resend.
+    if (const auto path = journalPathFor(folder, o)) {
+        std::error_code je;
+        const bool there = fs::exists(*path, je);
+        std::optional<JournalDetails> details;
+        if (there) {
+            std::ifstream jin(*path, std::ios::binary);
+            std::stringstream bytes;
+            if (jin) bytes << jin.rdbuf();
+            if (auto d = journalRequestDetails(bytes.str()); jin && d.ok()) details = std::move(d).take();
+        }
+        if (je || (there && !details))
+            return std::make_pair(std::string("route.api.resend_record_damaged"),
+                                  "the record of this song's costs can't be read, so call " + callId + " can't be checked; nothing was sent");
+        if (details)
+            for (const JournalRequestDetail& d : details->requests)
+                if (d.id == o["reservation"].asString() && (d.request.rfind("api-call-", 0) != 0 || d.request == callId) &&
+                    (d.state == JournalRequestState::Charged || d.state == JournalRequestState::RateLimited ||
+                     d.state == JournalRequestState::SpendRefused || d.state == JournalRequestState::NotSent))
+                    return std::make_pair(std::string("route.api.resend_not_uncertain"),
+                                          "the record of this song's costs shows that call " + callId +
+                                              " ended (answered, charged or not sent); check your Claude account; nothing was sent");
+    }
     return std::nullopt;
 }
 }  // namespace
@@ -771,7 +796,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     if (const int m = recordMissing(projectDir(projectId)); m != 0)
         return refuse("route.api.record_missing", missingRecordText(pathToUtf8(calls), m >= 2, m == 3));  // ruling 451: 3 = empty record
     if (resend)
-        if (const auto no = resendRefusal(calls, resend->callId, resend->key)) return refuse(no->first, no->second);
+        if (const auto no = resendRefusal(o_.folder, calls, resend->callId, resend->key)) return refuse(no->first, no->second);
 
     if (const auto no = privateRefusal(content)) return refuse(no->code, no->message);  // MG-4338
     if (const auto no = privateTextRefusal({text})) return refuse(no->code, no->message);
@@ -872,7 +897,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         rl["at"] = Json(nowMs());
         // MG-4776: checked again under the record's lock; another window may have used the key since the check above.
         auto s = appendRecordLine(calls, [&]() -> Result<std::string> {
-            if (const auto no = resendRefusal(calls, resend->callId, resend->key)) return bad(no->first, no->second);
+            if (const auto no = resendRefusal(o_.folder, calls, resend->callId, resend->key)) return bad(no->first, no->second);
             return rl.dump();
         });
         if (!s.ok()) {
