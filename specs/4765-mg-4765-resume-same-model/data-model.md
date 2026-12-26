@@ -14,13 +14,24 @@
 - The schema name stays: older programs ignore the fields, and this program reads records without them (FR-008).
 - No address, key, account or text (FR-011).
 
+## A stored answer (`toolloop.turn_answered`), an event in the song folder
+
+| Field | Type | Meaning |
+|---|---|---|
+| `model` | text | the model that gave the answer; absent: stored before this feature, then the model in the run's record counts |
+| `provider` | text | the kind of provider, as in the resume record |
+
+The event of a failed request (`toolloop.turn_failed`) gets `http_status`; a refusal by the provider (4xx) may be sent again at Resume.
+
 ## Comparison at Resume
 
 | The run used AI | Record | Now | Result |
 |---|---|---|---|
-| yes | any | no AI | not resumed (FR-007) |
+| yes | any | no AI, no consent, or a paid model without a price | not resumed (FR-007) |
 | yes | same name and kind | | goes on, no question |
 | yes | other name or kind, or `unreported` | | the question |
 | yes | no model | any | the question, which says that the record names none |
+
+After it, for each role with a stored answer: the same request now: the answer is used; another request: the question of FR-013.
 
 Names are compared without the spaces around them, otherwise byte for byte.

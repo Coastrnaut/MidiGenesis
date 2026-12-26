@@ -2,7 +2,8 @@
 
 ## R1. Where the model belongs: the run's record, not the request
 
-- **Decision**: the model's name goes into the resume record. `SessionConfig::model` stays empty and the request's digest unchanged.
+- **Decision**: the model's name goes into the resume record. `SessionConfig::model` stays empty. The request's digest leaves the
+  model's name out, but it changes with the output limit, the output schema and the tools (R6).
 - **Rationale**: the ledger entry proposed to set the session's model, so that it becomes part of each loop's identity
   (`loopRequestDigest` holds `request.model`). A loop whose digest differs is not refused by the composer: `durableRoleLoopRunner`
   starts the next generation of it. So after a change of model every role that had finished would be asked again and paid again,
@@ -37,3 +38,30 @@
 - **Decision**: model, pay again (MG-4749), lost answers (MG-611), consent, imported song.
 - **Rationale**: "send this turn again" and "may be paid again" only make sense for a known model; consent is asked by the start
   itself and names the same model.
+- **Added 2026-12-26**: the question of FR-013 comes after consent, because only the built connection says what the model can do. What
+  the person decided about lost answers is stored after it (FR-014).
+
+## R6. Which stored answers can still be used
+
+- **Decision**: run the session once as a look, with a stand-in for the model that has the same abilities and sends nothing, and with
+  records that are read only. A role whose recorded loop has another digest is one that would be asked again.
+- **Rationale**: read in the source: the digest of a request depends on the tools, the output limit, the schema and the prompt, which
+  are built inside each role. A second place that predicts them would drift. The look uses the same code as the run.
+- **Limit**: a role that comes only after a decision made while the run goes on is not reached. The same rule asks there, before the
+  role's new request (FR-013's edge case).
+- **Alternatives considered**: comparing the settings of the run with those of now: it can't say which roles are meant and would ask
+  when nothing changes. Asking at each role while the run goes on, without a look: the person would be asked in pieces.
+
+## R7. When does a model give no answer?
+
+- **Decision**: every failure except the person's stop, an answer that can't be used (malformed, refused by the model, cut off) and a
+  text that is too long to send.
+- **Rationale**: those exceptions are about the content; the other roles can still be answered. All others mean that the next role
+  would fail the same way, and an offline result would take the place of what the person resumed.
+- **Charge**: a 4xx answer of the provider is a refusal without work, so the request may be sent again at the next Resume. A timeout or
+  a broken connection leaves the turn without an answer, which is MG-611's known case: the person decides.
+
+## R8. Whose work is a change?
+
+- **Decision**: the name and the kind of provider are stored with each answer and go with the change to its approval.
+- **Rationale**: the run's present model was used for all changes of the run. After a change of model that made A's work B's.

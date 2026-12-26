@@ -4,6 +4,7 @@ Prerequisites: a Release build of `mg_studio_tests` (Ninja agent preset), offscr
 
 ```text
 ctest --preset agent-ninja-release -R "^backlog\.mg_4765\." -j 8 --timeout 900
+ctest --preset agent-ninja-release -R "^core\.role_loop_resume" -j 8 --timeout 900
 ctest --preset agent-ninja-release -R "composer|resume|mg_4783|mg4749|role_model|ai_song_flow" -j 8 --timeout 900
 ```
 
@@ -17,5 +18,14 @@ ctest --preset agent-ninja-release -R "composer|resume|mg_4783|mg4749|role_model
 | `no_ai_is_not_resumed` | US3: none chosen: not resumed, still resumable | 4 no refusal before the questions |
 | `consent_refused` | US3: Yes, then no consent: not finished offline | 7 no refusal at the start |
 | `older_record_is_asked` | US3: a record without the field | 5 an unnamed model counts as the same |
+| `tools_switched_off_asks` | US4: the real question; Cancel, Enter, Escape: 0 requests; Yes asks once | look-ignored, look-records, question-pays-by-default |
+| `other_abilities_ask` | US4: another model that can use tools; a window that can't ask | look-ignored |
+| `tools_off_keeps_answers_and_plan` | US4: no tools, then a free model: every answer used, resumable again | free-model-forgets-answers |
+| `model_gone_keeps_the_run` | US5: refused by the provider: stops, not offline, asked again later | goes-on-offline, refusal-ends-the-loop |
+| `decision_stored_after_consent` | FR-014, FR-015: a lost answer, consent refused, then given | decision-before-consent, uncertain-is-final |
+| `no_price_is_not_resumed` | US5: a paid model without a price | price-not-looked-at, price-asked-too-late |
+| `limit_keeps_the_run` | US5: a request limit: the text names it and Resume | limit-not-named |
+| `core.role_loop_resume` | FR-012 (the author of a change), the look, "Abandon" under a changed request, cut-off answers | author-is-the-new-model, unnamed-author-lost, loop-asks-nobody, abandoned-begins-again, cut-off-answer-is-none |
 
-Plants: `C:/GIT/MidiGenesis-tmp/w-4803/4765-*.patch` (outside the repository).
+Plants: 1 to 7 in `C:/GIT/MidiGenesis-tmp/w-4803/4765-*.patch`, the named ones in `C:/GIT/MidiGenesis-tmp/w-4783/plants-4765/`, both
+outside the repository.

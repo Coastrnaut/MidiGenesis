@@ -8,31 +8,52 @@ Title: **Resume interrupted run**
 
 Another model:
 
-> This run started with \<model A\> (\<way\>). Now \<model B\> (\<way\>) is chosen.
+> This run last went on with \<model A\> (\<way\>). Now \<model B\> (\<way\>) is chosen.
 >
-> If you go on, the rest of the run is asked of \<model B\>. Answers that the song already holds are kept and not asked for again. The
-> run's record names both models. To go on with \<model A\>, choose it in the Models panel and resume again. Pressing
-> Resume has sent nothing yet.
+> If you go on, the rest of the run is asked of \<model B\>. Answers that the song already holds are kept. If \<model B\>
+> can't use some of them, you are asked before anything is sent. The run's record names both models. To go on with \<model A\>, choose
+> it in the Models panel and resume again. This Resume has sent nothing yet.
 
 No model in the record:
 
 > The record of this run doesn't say which model it started with. Now \<model B\> (\<way\>) is chosen.
 >
-> If you go on, the rest of the run is asked of \<model B\>. Answers that the song already holds are kept and not asked for again.
-> Pressing Resume has sent nothing yet.
+> If you go on, the rest of the run is asked of \<model B\>. Answers that the song already holds are kept. If \<model B\>
+> can't use some of them, you are asked before anything is sent. This Resume has sent nothing yet.
 
 - A model without a name is written as "a model without a name".
 - \<way\>: `Claude API`, `local AI`, `test provider`.
 - Buttons: **Go on with the chosen model** and **Cancel**. Cancel is the default, and Enter, Escape and closing choose it.
 
+## The question about asking again (FR-013)
+
+Title: **Resume interrupted run**
+
+> \<n\> role(s) that already answered would be asked again: \<roles\>. That can cost money again.
+>
+> Their stored answers can't be used with the settings of now: the tools, the output limit or what the model can do is not as it was.
+> To use the answers, cancel, set these as they were and resume again.
+
+- For a model that doesn't charge, the second sentence is "The model that is chosen now does not charge."
+- Buttons: **Ask again (may charge again)**, or **Ask again** for such a model, and **Cancel**. Cancel is the default, and Enter, Escape
+  and closing choose it.
+
 ## Lines in the Session tab
 
 | Case | Text |
 |---|---|
-| Cancel, another model | Not resumed: this run started with \<A\> (\<way\>), and \<B\> (\<way\>) is chosen now. To go on with \<A\>, choose it in the Models panel and resume again. Resuming sent nothing. |
-| Cancel, no model in the record | Not resumed: the record of this run doesn't say which model it started with, and \<B\> (\<way\>) is chosen now. Resuming sent nothing. |
-| The settings changed while the question was open | Not resumed: the chosen model changed from \<B\> (\<way\>) to \<C\> (\<way\>) while Resume was starting. Resuming sent nothing; resume again to go on with \<C\>. |
+| Cancel, another model | Not resumed: this run last went on with \<A\> (\<way\>), and \<B\> (\<way\>) is chosen now. To go on with \<A\>, choose it in the Models panel and resume again. Nothing was sent by this Resume. |
+| Cancel, no model in the record | Not resumed: the record of this run doesn't say which model it started with, and \<B\> (\<way\>) is chosen now. Nothing was sent by this Resume. |
+| The settings changed while the question was open | Not resumed: the chosen model changed from \<B\> (\<way\>) to \<C\> (\<way\>) while Resume was starting. Nothing was sent by this Resume; resume again to go on with \<C\>. |
 | No AI, or consent refused | Not resumed: \<A\> (\<way\>) can't be used now. The run is kept. \<the known line, which begins with "Offline:"\> |
+| A paid model without a price | Not resumed: \<B\> (\<way\>) can't be used now. The run is kept. \<the known line about the missing price\> |
+| Cancel at the question about asking again | Not resumed: the stored answers of these roles can't be used with the settings of now, so they would be asked again: \<roles\>. The run is kept. Nothing was sent by this Resume. |
+| The records can't be read | Not resumed: the run's records can't be read (\<code\>). Nothing was sent by this Resume. |
+| The model gave no answer while the run went on | Stopped: \<B\> (\<way\>) can't be used now. The run is kept. \<reason\>; when it isn't known whether it was charged, also: The last request may have been charged; Resume asks you about it first. |
+| A usage limit was reached while the run went on | Stopped: a usage limit was reached. The run is kept; its remaining roles were not made offline. Choose Resume interrupted run when the limit allows requests again. \<the known line about the limit\> |
+| No at a role while the run went on | Stopped before \<role\> was asked again. Nothing more was sent and the run is kept. |
 | The same, no model in the record | Not resumed: the AI model of this run can't be used now. The run is kept. \<the same line\> |
 
-A session without a prompter (no window) takes the case "Cancel".
+A session without a prompter (no window) takes the case "Cancel", for both questions.
+
+The hint after an interrupted run ends with "; answered requests are not sent again without asking you."
