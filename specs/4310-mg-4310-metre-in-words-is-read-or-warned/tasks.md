@@ -34,7 +34,7 @@
 
 **Independent test**: `core.metre_words_named`, `core.metre_words_write`, `test_proof_e_gui`
 
-- [ ] T012 [US2] Write the case `named`: 7 sentences that give exactly one line, 8 that give none, the open row in `localBrief`, and "not a waltz"
+- [ ] T012 [US2] Write the case `named`: 9 sentences that give exactly one line, 12 that give none, the open row in `localBrief`, and "not a waltz"
 - [ ] T013 [US2] Add the lines to the conflicts in src/ai/ai.cpp (FR-005), the row `metre_map` in src/ai/brief.cpp (FR-006), and the notice "meter not read from the text" in src/cli/main.cpp
 - [ ] T014 [US2] Write the case `write` and the window test `offlineWriteWaitsForTheMetre` in tests/gui/test_proof_e_gui.cpp
 - [ ] T015 [US2] Add `readyToWrite` in src/ai/brief.cpp and ask it in `offlineRequest` and in `prepareWrite` of src/orchestration/sentence_song.cpp; let src/gui/brief_editor.cpp close the open row when the shown metre is typed

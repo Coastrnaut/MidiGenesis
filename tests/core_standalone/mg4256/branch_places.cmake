@@ -1,7 +1,8 @@
 # MG-4256 FR-005/FR-006: every place in src that creates a branch without its first version stands in the list below with its
 # reason (contracts/places.md). A new draft with a version is stored with commitOnNewBranch or commitSequenceOnNewBranch, so a
 # failure in between leaves nothing. Reads the sources only.
-#   cmake -DROOT=<repository> [-DPLANT=1] -P branch_places.cmake     (PLANT adds one unlisted place, which must be found)
+#   cmake -DROOT=<repository> [-DPLANT=place|order] -P branch_places.cmake
+#   (place: one unlisted place; order: a song command that asks its planner first; both must be found)
 cmake_minimum_required(VERSION 3.25)
 set(places
     "src/workspace/service.cpp|2"           # the functions themselves
@@ -22,7 +23,7 @@ set(places
 set(failures 0)
 set(seen 0)
 file(GLOB_RECURSE sources RELATIVE "${ROOT}" "${ROOT}/src/*.cpp" "${ROOT}/src/*.h" "${ROOT}/src/*.mm")
-if(PLANT)
+if(PLANT STREQUAL "place")
     list(APPEND sources "src/planted/new_place.cpp")
 endif()
 foreach(source IN LISTS sources)
@@ -54,6 +55,10 @@ if(NOT seen EQUAL listed)
 endif()
 # The place comes before the first request of the song command.
 file(READ "${ROOT}/src/cli/studio/studio_song.cpp" song)
+string(REGEX REPLACE "//[^\n]*" "" song "${song}")
+if(PLANT STREQUAL "order")
+    string(PREPEND song "planner.begin(request)")
+endif()
 string(FIND "${song}" "createBranch(" draft)
 string(FIND "${song}" "planner.begin(" request)
 if(draft LESS 0 OR request LESS 0 OR draft GREATER request)

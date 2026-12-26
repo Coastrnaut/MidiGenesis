@@ -66,9 +66,13 @@ set_tests_properties(backlog.mg_4256.draft_in_one_step PROPERTIES PASS_REGULAR_E
 add_test(NAME backlog.mg_4256.branch_places COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
          -P "${PROJECT_SOURCE_DIR}/tests/core_standalone/mg4256/branch_places.cmake")
 set_tests_properties(backlog.mg_4256.branch_places PROPERTIES PASS_REGULAR_EXPRESSION "branch_places: OK" TIMEOUT 60)
-add_test(NAME backlog.mg_4256.branch_places_planted COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" -DPLANT=1
+add_test(NAME backlog.mg_4256.branch_places_planted COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" -DPLANT=place
          -P "${PROJECT_SOURCE_DIR}/tests/core_standalone/mg4256/branch_places.cmake")
 set_tests_properties(backlog.mg_4256.branch_places_planted PROPERTIES PASS_REGULAR_EXPRESSION "FAIL src/planted/new_place.cpp.*branch_places: 1 failure" TIMEOUT 60)
+add_test(NAME backlog.mg_4256.branch_places_order_planted COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" -DPLANT=order
+         -P "${PROJECT_SOURCE_DIR}/tests/core_standalone/mg4256/branch_places.cmake")
+set_tests_properties(backlog.mg_4256.branch_places_order_planted PROPERTIES
+    PASS_REGULAR_EXPRESSION "FAIL src/cli/studio/studio_song.cpp: the draft must be created.*branch_places: 1 failure" TIMEOUT 60)
 
 # MG-4310, MG-5030: a metre in words is read by one rule on every route, or named; both Writes refuse an open metre.
 mg_test_program(mg_core_tests mg4310_metre_words_check core_standalone/mg4310_metre_words_check.cpp)

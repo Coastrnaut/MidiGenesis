@@ -85,7 +85,8 @@ int openMetre(const br::Brief& b) {
 void namedTable(const Reader& generate) {
     struct Named { const char* sentence; const char* words; };
     for (const Named& r : {Named{"funk in seven", "in seven"}, Named{"in seven with a heavy bass", "in seven"}, Named{"a song in compound time", "compound time"},
-                           Named{"an odd metre, please", "odd metre"}, Named{"in three", "in three"}, Named{"three-four with strings", "three-four"}, Named{"five beats to the bar", "five beats to the bar"}}) {
+                           Named{"an odd metre, please", "odd metre"}, Named{"in three", "in three"}, Named{"funk in seven swing", "in seven"}, Named{"in five like Take Five", "in five"},
+                           Named{"three-four with strings", "three-four"}, Named{"five beats to the bar", "five beats to the bar"}}) {
         const std::string line = std::string("\"") + r.words + "\" in the text is not read as a metre; write it as a fraction, for example 7/8";
         const auto c = generate(r.sentence);
         check(lines(c.conflicts) == 1 && std::count(c.conflicts.begin(), c.conflicts.end(), line) == 1, std::string("'") + r.sentence + "': one line naming \"" + r.words + "\"");
@@ -94,7 +95,8 @@ void namedTable(const Reader& generate) {
         const auto e = br::localBrief(r.sentence);
         check(e.ok() && openMetre(e.value()) == 1, std::string("'") + r.sentence + "': the metre stands open in the brief editor");
     }
-    for (const char* t : {"steady metre in 3/4", "in two parts", "in four sections", "three four-bar phrases", "all in one", "a slow waltz", "a time to dance", "in four and a half minutes"}) {
+    for (const char* t : {"steady metre in 3/4", "in two parts", "in four sections", "three four-bar phrases", "all in one", "a slow waltz", "a time to dance", "in four and a half minutes",
+                          "a song in two languages", "in five languages", "in sixteen steps", "in seven or eight bars"}) {
         check(lines(generate(t).conflicts) == 0 && lines(composer::requestNotes(typed(t))) == 0, std::string("'") + t + "': no line");
         const auto e = br::localBrief(t);
         check(e.ok() && openMetre(e.value()) == 0, std::string("'") + t + "': nothing open in the brief editor");

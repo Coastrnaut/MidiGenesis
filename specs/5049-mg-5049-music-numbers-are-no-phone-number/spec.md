@@ -23,6 +23,9 @@ No person was asked. The rule is the lead's; the last answer is the writer's car
   start with 0 (a common way to write phone numbers).
 - Q: Is a missed phone number in single digits ("5 5 5 0 1 0 0") accepted? → A: Yes. It can't be told from scale degrees, and the person
   still sees the whole text before each send.
+- Q: Are phone numbers in pairs that don't start with 0 ("22 34 56 78", usual in Denmark and Norway) also missed now? → A: Yes. They look
+  like MIDI notes ("60 62 64 65"), so the rule can't tell them apart. The person still sees the whole text before each send. The owner is
+  told of this loss.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -54,6 +57,8 @@ A person writes "a bass riff on the degrees 1 5 6 4 1 5 6 4" and sends it. Nobod
 
 - A full stop after the last number ends the sentence; it is no dot inside the run.
 - One group of three or more digits is enough for the earlier rule ("212 5 5 5 0 1").
+- A phone number in pairs that doesn't start with 0, also behind a country code without a plus sign, is no longer found (a named loss).
+- Degrees written with dashes ("1-5-6-4-1-5-6-4") hold dashes and stay flagged; written with spaces they don't.
 - MIDI notes above 99 ("96 98 100 101") form such a group and are flagged as before.
 
 ## Requirements *(mandatory)*

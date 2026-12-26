@@ -51,6 +51,7 @@ on `generate`, `compose`, `studio song create` and the brief editor.
 ### Edge Cases
 
 - "12/8 feel" and "6/8 feel" stay metres; only the upper number 1 is concerned.
+- A limit: "in 1/4" without "time" gives no metre and no line. Such a metre is written "in 1/4 time".
 - "1/2 time feel" speaks of the groove: "feel" after "time" makes it no metre.
 
 ## Requirements *(mandatory)*

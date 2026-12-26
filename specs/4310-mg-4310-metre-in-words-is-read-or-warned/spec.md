@@ -76,6 +76,12 @@ brief editor, with the same expected metre.
 
 ### User Story 2 - Words that aren't understood are named (Priority: P2)
 
+A person writes "funk in seven". The program doesn't guess; it says which words it didn't read and how to write them.
+
+**Why this priority**: a guess in 4/4 without a word is found only after listening, but it is rarer than a metre that can be read.
+
+**Independent Test**: 9 sentences that must give one line and 12 that must give none, on every route.
+
 **Acceptance Scenarios**:
 
 1. **Given** "in seven", "compound time" or "an odd metre" and no other metre, **When** `generate` or `compose` reads it, **Then** a line
@@ -90,6 +96,12 @@ brief editor, with the same expected metre.
 ---
 
 ### User Story 3 - Stored requests stay as they are (Priority: P1)
+
+A person opens or replays a song from last week and gets the same music, although the program reads more words now.
+
+**Why this priority**: a changed old song would be lost work.
+
+**Independent Test**: 5 sentences with metre words under each earlier reading.
 
 **Acceptance Scenarios**:
 
@@ -121,12 +133,17 @@ brief editor, with the same expected metre.
   clause directly after it. Any other pair is not read as a metre and gives the line of FR-005, except before a counted word (bar, beat,
   measure, part, section, phrase, times, minute, second, hour, note, chord, voice, track, layer, verse, chorus or an instrument word),
   where it gives nothing. A pair joined by a space counts only by FR-002: "a" or "an" before it is not enough, because it may be two
-  counts, and it gives no line. A counted word after the pair always wins ("in four eight-bar sections", "a three-four minute song").
+  counts, and it gives no line. A counted word after the pair always wins ("in four eight-bar sections", "a three-four minute song"), and
+  so does a word joined to the pair by a hyphen ("in two four-piece groups"). One exception: "a three-four beat" is named, as a rhythm may
+  be meant.
 - **FR-004**: A fraction in digits MUST win over words. A pair of words MUST win over "waltz". "Not a waltz" and "no waltz" MUST give no
-  metre, ask for no waltz style and give one line.
+  metre and ask for no waltz style; they give one line when no metre was read ("not a waltz, in 4/4" needs none).
 - **FR-005**: When no metre was read and the text holds "time signature", "metre", "meter", "compound time", "triple time", "odd time", more
-  than four "beats to the bar", or "in" with a number word from two to sixteen that no counted word follows ("in seven", "in seven with a
-  heavy bass"), the person MUST get one line that quotes the words and shows the form that is read.
+  than four "beats to the bar", or "in" with a number word as below, the person MUST get one line that quotes the words and shows the form that is read.
+  "In" with a number word from five to sixteen counts here, whatever follows ("in seven", "in seven swing", "in five like Take Five"),
+  except a counted word of FR-003, another number, "to", "or", "different", "more", or octave, key, step, movement, day, week, year,
+  language. From two to four it counts only at the end of a clause or before "time", "metre", "meter", "with", "at", "for", "on", "by",
+  "but", "over", "and", "feel", "groove", "please" or "throughout", because "in two languages" is common. "And a half" never counts.
 - **FR-006**: In the brief editor this line MUST be an unresolved row of the metre; the form of the stored brief MUST NOT change.
   The offline Write MUST refuse a brief that has any open row, by the same rule and in the same words as the paid Write (field and
   reason), and no song is made. Typing a metre closes the row, also when it is the value shown.
@@ -145,13 +162,13 @@ brief editor, with the same expected metre.
 - **SC-001**: For the 41 sentences of contracts/words.md the four readers (generate, compose, studio song create, brief editor) give the
   expected metre in 41 of 41; seven of them also through the three real commands, with the metre read from the written file or plan.
   Planted fault that must turn exactly this test red: the brief editor drops the metre that the reader found (and keeps its line).
-- **SC-002**: 7 of 7 sentences with words that aren't understood give exactly one line, and 8 of 8 sentences without such words give none.
+- **SC-002**: 9 of 9 sentences with words that aren't understood give exactly one line, and 12 of 12 sentences without such words give none.
   Planted fault: the line left out.
-- **SC-003**: Stored requests with readings 1 to 3 and metre words give the same plan as before. Planted fault: the words read under
+- **SC-003**: 5 of 5 sentences with metre words give the same plan as before under readings 2 and 3 and without a number. Planted fault: the words read under
   reading 3.
 - **SC-004**: "Funk in seven" and a metre field that says "waltz" are refused by the offline Write with the field and the reason, 0 songs
   made; after 7/8 (or the shown 4/4) is typed the song is made in that metre. Planted fault: only the profile check is asked.
-- **SC-005** (MG-5030): the note values of contracts/words.md set no metre and hide none. Planted fault: the upper number 1 counts again.
+- **SC-005** (MG-5030): 5 of 5 note values of contracts/words.md set no metre, and 3 of 3 sentences keep the metre stated beside one. Planted fault: the upper number 1 counts again.
 
 ## Assumptions
 

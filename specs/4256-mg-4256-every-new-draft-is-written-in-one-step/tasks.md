@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `backlog.mg_4256.draft_in_one_step`, `backlog.mg_4256.branch_places` and its planted form in tests/merge_faults_r7.cmake
+- [ ] T001 Register `backlog.mg_4256.draft_in_one_step`, `backlog.mg_4256.branch_places` and its two planted forms in tests/merge_faults_r7.cmake
 
 ## Phase 2: Foundational
 
@@ -36,7 +36,7 @@
 
 **Independent test**: `backlog.mg_4256.branch_places` and its planted form
 
-- [ ] T009 [US4] Write tests/core_standalone/mg4256/branch_places.cmake after contracts/places.md, with the order in the song command
+- [ ] T009 [US4] Write tests/core_standalone/mg4256/branch_places.cmake after contracts/places.md, with the order in the song command and one planted run for each of the two faults
 
 ## Phase 7: Polish
 

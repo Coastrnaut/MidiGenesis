@@ -57,6 +57,10 @@ A person starts a paid run from a sentence or with the song command. The draft o
 
 ### User Story 4 - A new two-step place is noticed (Priority: P2)
 
+A developer adds a feature that creates a draft first and fills it later. The check names the file before the feature reaches anybody.
+
+**Why this priority**: it protects nothing by itself, but keeps the first three stories true.
+
 **Independent Test**: a check of the sources compares every place that creates a branch with a list of reasons.
 
 **Acceptance Scenarios**:
@@ -94,7 +98,8 @@ A person starts a paid run from a sentence or with the song command. The draft o
 - **SC-001**: In 3 of 3 failures (a refused name, a failed store for one version, a failed store for two versions) the numbers of drafts and events are unchanged. Planted fault: the draft is created first.
 - **SC-002**: A failed recovered draft leaves 0 drafts besides the song. Planted fault: the two steps of today.
 - **SC-003**: At the stand-in provider's call the run's draft is stored in 1 of 1 runs. Planted fault: the draft is created after the send.
-- **SC-004**: The check names a new place and passes on the sources as they are. Planted fault: one more place.
+- **SC-004**: The check names a new place and a song command that asks its planner first (2 of 2), and passes on the sources as they are. Planted faults: one more
+  place; the planner asked before the draft.
 
 ## Assumptions
 

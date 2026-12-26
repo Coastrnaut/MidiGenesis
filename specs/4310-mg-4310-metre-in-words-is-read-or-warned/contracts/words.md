@@ -21,7 +21,8 @@ text sets no metre; the song then takes the style's metre, or 4/4.
 | three four-bar phrases; two-four bars; in four eight-bar sections; a three-four minute song | none | no |
 | in two parts; in four and a half minutes; all in one; one two three four | none | no |
 | not a waltz; no waltz; not a slow waltz | none | refused |
-| funk in seven; in seven with a heavy bass; in three | none | not read |
+| funk in seven; in seven with a heavy bass; funk in seven swing; in five like Take Five; in three | none | not read |
+| a song in two languages; in five languages; in sixteen steps; in seven or eight bars | none | no |
 | a song in compound time; an odd metre, please; five beats to the bar; three-four with strings | none | not read |
 
 The lines (new wording, for the owner):

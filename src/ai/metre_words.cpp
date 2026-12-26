@@ -144,13 +144,19 @@ Pair pairAt(const Text& t, std::size_t i, std::pair<int, int>& meter) {
     return Pair::Unread;
 }
 
-// "in seven", "in seven with a heavy bass"; "in two parts" and "in four and a half minutes" say nothing about the metre.
+// "in seven", "in seven with a heavy bass"; "in two parts" and "in four and a half minutes" say nothing about the metre. From five up
+// every word that isn't counted leaves it a metre ("in seven swing"); "in two languages" is too common for that.
 bool loneNumber(const Text& t, std::size_t i) {
     if (!t.before(i) || t.words[i - 1].text != "in" || t.words[i].before != Gap::Space) return false;
     const Word* after = t.next(i + 1);
     if (!after) return true;
     if (after->before == Gap::Hyphen) return false;
     if (after->text == "and") return !(t.next(i + 2) && t.words[i + 2].text == "a" && t.next(i + 3) && t.words[i + 3].text == "half");
+    if (numberWord(t.words[i].text) >= 5) {
+        return !counted(after->text) && !numberWord(after->text) &&
+               !in({"to", "or", "different", "more", "octave", "octaves", "key", "keys", "step", "steps", "movement", "movements", "day",
+                    "days", "week", "weeks", "year", "years", "language", "languages"}, after->text);
+    }
     return metreNoun(after->text) ||
            in({"with", "at", "for", "on", "by", "but", "over", "feel", "groove", "please", "throughout"}, after->text);
 }
