@@ -393,6 +393,7 @@ Result<OpenedWorkspace> openWorkspaceDirectory(const std::string& dir, const std
     ws.diagnosis = attempt->diagnosis;
     SqliteOptions options;
     options.readOnly = !attempt->lock;
+    options.checkBeforeUpgrade = !options.readOnly;  // MG-4961
     auto store = SqliteWorkspaceStore::open(db, options);
     if (!store.ok()) return store.error();  // the lock (if any) is released by its destructor
     ws.store = std::shared_ptr<SqliteWorkspaceStore>(std::move(store).take());
@@ -409,7 +410,9 @@ Result<bool> tryUpgrade(OpenedWorkspace& ws, const std::string& dir, const std::
     if (!attempt->lock) return false;
     const std::string db = QDir(QString::fromUtf8(dir.c_str())).filePath(QString::fromLatin1(kDatabaseFileName)).toUtf8().toStdString();
     ws.store.reset();  // close the read-only connection first
-    auto store = SqliteWorkspaceStore::open(db);
+    SqliteOptions options;
+    options.checkBeforeUpgrade = true;  // MG-4961
+    auto store = SqliteWorkspaceStore::open(db, options);
     if (!store.ok()) {
         SqliteOptions ro;
         ro.readOnly = true;

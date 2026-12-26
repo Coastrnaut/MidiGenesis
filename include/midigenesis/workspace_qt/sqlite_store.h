@@ -60,6 +60,10 @@ struct SqliteOptions {
     // schema upgrade, or holds no tables yet, is opened without the schema gate (schemaPending() is then true) and is
     // neither upgraded nor changed; such a store is for fileProblems() only. Requires readOnly.
     bool integrityCheckOnly = false;
+    // MG-4961: a writable open checks a song of an older format in full (olderFormat()) before the safety copy and the
+    // first upgrade step, and refuses a damaged one unchanged (ws.health.corrupt). Off for temporary copies, which are
+    // checked after their upgrade, and for the studio's own open, which made this check before.
+    bool checkBeforeUpgrade = false;
     // MG-4909 test only: called by olderFormat() after its first read (a test upgrades the song here).
     std::function<void()> duringOlderCheckForTest;
 };

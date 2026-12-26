@@ -2323,7 +2323,8 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
                 "ac07_could_not_be_checked;couldNotBeChecked" "ac08_open_elsewhere;openElsewhere"
                 "ac09_records_are_checked;recordsAreChecked" "mg_4911.ac01_upgrade_is_named;upgradeIsNamed"
                 "mg_4947.ac01_altered_steps_change_nothing;alteredStepsChangeNothing"
-                "mg_4946.ac01_library_finds_older_song;libraryFindsOlderSong")
+                "mg_4946.ac01_library_finds_older_song;libraryFindsOlderSong"
+                "mg_4961.ac01_damaged_not_upgraded;damagedIsNotUpgraded")
         list(GET _of 0 _of_name)
         list(GET _of 1 _of_slot)
         if(NOT _of_name MATCHES "^mg_")

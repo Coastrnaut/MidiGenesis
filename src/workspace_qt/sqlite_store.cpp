@@ -1792,6 +1792,16 @@ Result<bool> recordedStepsMatch(const Impl& impl, int schema) {
     return recorded == expected;
 }
 
+// MG-4961: why a damaged song of an older format is not upgraded: what is damaged (the first three findings) and the way out.
+std::string damagedOlderText(int schema, const std::vector<std::string>& problems) {
+    std::string found;
+    for (std::size_t i = 0; i < problems.size() && i < 3; ++i) found += (i ? "; " : "") + problems[i];
+    if (problems.size() > 3) found += "; and " + std::to_string(problems.size() - 3) + " more, which midigenesis_ws validate lists";
+    return "the song file is damaged (" + found + ") and has an older format (" + std::to_string(schema) +
+           "), so it was neither upgraded nor changed. Keep it as it is and restore a backup into a new workspace: "
+           "midigenesis_ws restore BACKUP_FOLDER --into NEWDIR, or in the studio File > Restore Backup as New Workspace";
+}
+
 // Applies pending migrations atomically and verifies the recorded migration hashes.
 Status migrate(Impl& impl, int userVersion,
                const std::function<std::optional<Error>(int version, int statementIndex)>& hook = {}) {
@@ -2165,6 +2175,13 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
                 return R::fail("ws.schema.pin", "the record of earlier upgrades in this song was changed: it does not match format " +
                                                     std::to_string(userVersion.value()) + ". The song was not upgraded; nothing was changed. "
                                                     "Restore a backup into a new workspace");
+            if (options.checkBeforeUpgrade) {  // MG-4961: nothing is written into a damaged song, and its upgrade is a write
+                im.schemaPending = true;
+                auto older = store->olderFormat();
+                im.schemaPending = false;
+                if (!older.ok()) return older.error();
+                if (!older->problems.empty()) return R::fail("ws.health.corrupt", damagedOlderText(userVersion.value(), older->problems));
+            }
             auto copy = writeMigrationBackup(*store, im, options, userVersion.value());
             if (!copy.ok()) return copy.error();
             im.migrationBackup = std::move(copy).take();

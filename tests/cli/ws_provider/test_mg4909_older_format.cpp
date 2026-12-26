@@ -336,7 +336,7 @@ private slots:
         for (const int version : {1, ws::kSchemaVersion - 1}) {
             const QString date = tmp_.filePath(QStringLiteral("date-%1").arg(version));
             QVERIFY(makeOlder(date, source_, version));
-            { RawDb raw(songFile(date)); QVERIFY(raw.exec(QStringLiteral("UPDATE branches SET created_at = '2026-01-0x'"))); }
+            { RawDb raw(songFile(date)); QVERIFY(raw.exec(QStringLiteral("UPDATE branches SET created_at = 'xxxxxxxxxxxxxxxxxxxxxxxx'"))); }
             std::string said;
             QVERIFY(allExit(date, wscli::kExitValidation, &said));
             QVERIFY2(has(said, "branches.created_at"), said.c_str());
@@ -408,6 +408,34 @@ private slots:
             QCOMPARE(runWs({"backup", u8(dir)}).code, wscli::kExitOk);
             QCOMPARE(runWs({"validate", u8(dir)}).code, wscli::kExitOk);
         }
+    }
+
+    // MG-4961: a writing command refuses a damaged older song before the safety copy and the first step: no byte changes,
+    // the damage and the restore are named. A healthy one is upgraded (upgradedWhenOpened).
+    void damagedIsNotUpgraded() {
+        const struct { const char* name; const char* sql; const char* said; } damages[] = {
+            {"object", "UPDATE blobs SET data = zeroblob(length(data)) WHERE hash = (SELECT min(hash) FROM blobs)", "ws.blob."},
+            {"date", "UPDATE branches SET created_at = 'xxxxxxxxxxxxxxxxxxxxxxxx'", "branches.created_at"}};
+        for (const int version : {1, ws::kSchemaVersion - 1})
+            for (const auto& damage : damages) {
+                const QString dir = tmp_.filePath(QStringLiteral("refused-%1-%2").arg(QString::fromLatin1(damage.name)).arg(version));
+                QVERIFY(makeOlder(dir, source_, version));
+                { RawDb raw(songFile(dir)); QVERIFY(raw.exec(QString::fromLatin1(damage.sql))); }
+                const auto songOnly = [&dir] { return folderState(dir).filter(QStringLiteral("workspace.sqlite ")); };
+                const QStringList before = songOnly();
+                QCOMPARE(before.size(), 1);
+                const std::vector<std::vector<std::string>> writers{
+                    {"backup", u8(dir)}, {"compose", u8(dir)}, {"studio", "lock", "add", "--project", u8(dir), "--track", "1"}};
+                for (const auto& args : writers) {
+                    const Out r = runWs(args);
+                    const std::string all = r.out + r.err;
+                    QVERIFY2(r.code == wscli::kExitValidation, all.c_str());
+                    QVERIFY2(has(all, damage.said) && has(all, "neither upgraded nor changed") && has(all, "midigenesis_ws restore"), all.c_str());
+                    QCOMPARE(songOnly(), before);
+                    QVERIFY(!QFileInfo::exists(dir + QStringLiteral("/migration-backups")));
+                }
+                QVERIFY(allExit(dir, wscli::kExitValidation));  // the checks answer as before
+            }
     }
 
     // MG-4946: the library finds an older song where it remembers it, also when a copy that this program can read lies in
