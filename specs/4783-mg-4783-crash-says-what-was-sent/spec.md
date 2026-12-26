@@ -16,6 +16,17 @@ interrupted before its first save; nothing was sent." This is printed without lo
 request of a run that can cost money is recorded in the song before it leaves (MG-4749), so the true answer is stored; it is only not read. The line shown when a
 saved session is restored has the same fault: it ends with "nothing was sent" whatever the run did.
 
+## Clarifications
+
+### Session 2026-12-25
+
+These are documented, reversible defaults of the builder, not answers of the owner.
+
+- Q: What is shown when a run of an earlier version has recorded some requests, but its records may not cover all of them? → A: The counts, with the addition
+  that further requests may not be recorded.
+- Q: Does a finished run that is restored get counts too? → A: No. Its text says that opening the song sent nothing, which is true, and claims nothing about the
+  run.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The person learns that requests went out before the crash (Priority: P1)
@@ -67,6 +78,7 @@ answer and may have been charged, so that they can check the bill and decide whe
    requests may have been sent and charged.
 2. **Given** an online run stored by an earlier version, whose requests without tools were not all recorded, and no recorded send, **When** the song is opened,
    **Then** the status says that the records don't show whether a request was sent.
+3. **Given** the same run with one recorded request, **When** the song is opened, **Then** the counts are named and that further requests may not be recorded.
 
 ### User path
 
@@ -98,6 +110,7 @@ TEST      backlog.mg_4783.ac01 (test_composer_resume_run or its own program), ga
 - **FR-003**: When at least one request left, it MUST name the number of answered requests and the number without a saved answer, and say that the latter may have
   been sent and charged.
 - **FR-004**: When the records can't be read or don't cover every request of the run, it MUST say so and that requests may have been sent and charged.
+  When such a run has recorded requests all the same, their counts MUST be named together with the remark that more may not be recorded.
 - **FR-005**: An interrupted run that sent something MUST be named also when it can't be resumed, with the reason.
 - **FR-006**: The line of a restored saved session MUST follow FR-002 to FR-004 for its run.
 - **FR-007**: Reading and showing this MUST send nothing, ask for no provider and change nothing in the song.
