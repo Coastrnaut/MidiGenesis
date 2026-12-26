@@ -37,6 +37,7 @@ struct SpanReference {
 
 // MG-3382: the passages shared with one reference. They are counted before the list of entries is cut at its cap.
 struct ReferenceSpans {
+    bool canReach = false;           // MG-5009: a line of the reference has the notes, beats and pitches of the minimum
     std::size_t places = 0;
     std::int64_t equalNotes = 0;     // over all places
     Json longest;                    // notes_equal, notes_changed, beats, song_bars, reference_bars; null without a passage
@@ -47,6 +48,7 @@ struct SpanReport {
     Json spans;  // version, lines, minimum, tolerance, entries, dropped, short_matches, longest_short
     Json reuse;  // note, entries, dropped
     std::set<std::pair<std::size_t, std::string>> hits;  // (reference index, song track name) of every span found
+    bool songCanReach = false;  // MG-5009: a line of the song has the notes and pitches of the minimum (beats count in the reference)
     std::vector<ReferenceSpans> perReference;            // MG-3382: in the order of the references
     bool hit() const { return !hits.empty(); }
 };

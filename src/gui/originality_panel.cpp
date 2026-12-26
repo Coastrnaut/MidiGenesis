@@ -48,8 +48,18 @@ void writeOutcome(const Json& report, QStringList& lines) {
     const std::string outcome = report["outcome"].asString();
     if (outcome == "hit") lines << QObject::tr("Outcome: hit. The song shares a passage with a reference.");
     else if (outcome == "clear") lines << QObject::tr("Outcome: clear. No shared passage was found in the chosen references.");
+    else if (outcome == "not_compared") lines << QObject::tr("Outcome: not compared. No reference could be compared with the song in this mode.");
+    else if (outcome == "not_all_compared")
+        lines << QObject::tr("Outcome: not all compared. No shared passage was found, but some references could not be compared.");
     else lines << QObject::tr("Outcome: not screened.");
     lines << QObject::tr("Mode: %1").arg(text(report["mode"]));
+}
+
+// MG-5009: a report without the list compared every reference.
+void writeLeftOut(const Json& report, QStringList& lines) {
+    if (!report.contains("left_out")) return;
+    lines << QString() << QObject::tr("References that were not compared");
+    for (const Json& e : report["left_out"].asArray()) lines << QObject::tr("- %1: %2").arg(text(e["source"]), text(e["text"]));
 }
 
 void writeHits(const Json& report, QStringList& lines) {
@@ -301,6 +311,7 @@ void OriginalityPanel::showResult() {
     QStringList lines;
     if (resultIsOld()) lines << oldBecause_ << QString();
     writeOutcome(*report_, lines);
+    writeLeftOut(*report_, lines);
     writeHits(*report_, lines);
     writeReuse(*report_, lines);
     writeRecord(*report_, lines);

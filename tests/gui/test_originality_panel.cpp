@@ -170,6 +170,33 @@ private slots:
         QVERIFY(!page.run->isEnabled());
     }
 
+    void notCompared() {  // MG-5009: the page never says "clear" or "not screened" when nothing could be compared
+        QTemporaryDir dir;
+        Composition kit = songOf("Kit", std::vector<int>(32, 38));
+        kit.tracks[0].role = TrackRole::Drums;
+        const QString drums = dir.filePath("kit.mgproj"), other = dir.filePath("other.mgproj");
+        QVERIFY(saveProject(drums.toStdString(), kit).ok());
+        QVERIFY(saveProject(other.toStdString(), songOf("Other", madeUpLine(44, 32))).ok());
+        MainWindow window(windowOptions(dir));
+        window.document()->setComposition(songWithPlantedCopy(), "test");
+        Page page{window.evaluation()->originality()};
+        QVERIFY2(page.panel->addReferenceFile(drums), qPrintable(page.status->text()));
+        const QString left = "References that were not compared\n- kit: the reference has no pitched notes to compare";
+        for (int mode = 0; mode < page.mode->count(); ++mode) {
+            page.mode->setCurrentIndex(mode);
+            QVERIFY(page.panel->runScreen());
+            QVERIFY2(page.resultText().startsWith("Outcome: not compared. No reference could be compared with the song in this mode."), qPrintable(page.resultText()));
+            QVERIFY2(page.resultText().contains(left), qPrintable(page.resultText()));
+        }
+        page.mode->setCurrentIndex(0);
+        QVERIFY2(page.panel->addReferenceFile(other), qPrintable(page.status->text()));
+        QVERIFY(page.panel->runScreen());
+        QVERIFY2(page.resultText().startsWith("Outcome: not all compared. No shared passage was found, but some references could not be compared."),
+                 qPrintable(page.resultText()));
+        QVERIFY2(page.resultText().contains(left), qPrintable(page.resultText()));
+        QVERIFY(!page.resultText().contains("- other: the reference"));
+    }
+
     void exportScreenFile() {  // backlog.r8_360.ac11
         QTemporaryDir dir;
         const QString planted = dir.filePath("planted.mgproj");

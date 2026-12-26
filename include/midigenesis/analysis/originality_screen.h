@@ -107,6 +107,15 @@ inline constexpr std::size_t kMaxScreenTracks = 32;  // MG-2304
 // The lines the screen compares: the top line of every pitched track, in track order (tracks without notes skipped).
 std::vector<ScreenLine> screenLinesOf(const Composition& c);
 
+// The outcome of a report, one of five (MG-5009, contract: specs/5009-mg-5009-originality-nothing-compared/contracts/outcomes.md):
+//   hit               a rule of the mode found a shared passage
+//   clear             no hit, and every reference was compared
+//   not_all_compared  no hit, and at least one reference could not be compared
+//   not_compared      references were given and none could be compared
+//   not_screened      no reference, or no screened note starts in the chosen bars
+// A reference is compared when a rule of the mode fits a line on both sides. The others stand in `left_out` [{source, reason, text}],
+// in the given order; without any the key is absent.
+//
 // The report (schema kScreenSchema). `callerThreshold`: false = the default 0.35, status "uncalibrated"; true = a
 // value given by the caller, status "caller_set". Outcome "hit" (max overlap >= threshold), "clear", or "not_screened"
 // (no sources). Errors: screen.threshold (not in (0, 1]), screen.sources (more than 64), screen.label (empty, longer

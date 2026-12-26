@@ -115,7 +115,7 @@ report and the evidence program each take over the new result. None of them turn
 - **FR-001**: For every reference the screen MUST decide whether the song could be compared with it in the chosen mode. It could be
   compared when at least one rule that decides hits in this mode fits a line of the song and a line of the reference:
   - *Top line*: both lines have at least 7 notes; or both have at least 6 notes and last at least 8 beats.
-  - *Every voice*: the rule of Top line; or the melody steps or the melody shape of the voices could be compared for the pair. A
+  - *Every voice*: the rule of Top line. The melody steps and the melody shape of the voices need as many notes or more, so they add no pair. A
     comparison of the rhythm alone does not count, also when the person asked for the rhythm only.
   - *All tracks together*: the song has a line, also one formed from several tracks, with at least 8 notes and 3 different pitches, and the
     reference has a line with at least 8 notes, 8 beats and 3 different pitches.

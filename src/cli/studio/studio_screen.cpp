@@ -226,7 +226,8 @@ CatalogInfo screenCatalog() {
         "error_rates": {"type": "object", "description": "how often this mode erred on planted synthetic pairs, not on real music: detector {name, version, outcome_rules}, mode, basis, threshold, threshold_matches, false_hits {count, of, meaning}, misses {count, of, meaning}, adjudication"},
         "detector": {"type": "object", "description": "name, version, n, unit, symbols, transposition, transposition_rule"},
         "threshold": {"type": "object", "description": "value, status (uncalibrated | caller_set), rule, note"},
-        "outcome": {"type": "string", "enum": ["hit", "clear"]},
+        "outcome": {"type": "string", "enum": ["hit", "clear", "not_all_compared", "not_compared", "not_screened"]},
+        "left_out": {"type": "array", "items": {"type": "object", "description": "MG-5009, only when a reference could not be compared: source, reason (song_no_pitched_notes, reference_no_pitched_notes, song_too_short, reference_too_short or no_common_rule), text"}},
         "max_overlap": {"type": "number"},
         "song_lines": {"type": "array", "items": {"type": "object"}},
         "sources": {"type": "array", "items": {"type": "object", "description": "label, provenance, version, version_source (stated or content), approval (own_work or approved), approved_by, file, sha256, lines"}},
@@ -236,7 +237,7 @@ CatalogInfo screenCatalog() {
         "detector_comparison": {"type": "object", "description": "MG-2634, only with --compare-detectors: statement, entries [{source, verdicts [{subsystem, detector, version, score, verdict, rule, reason}], conflict, match_side, no_match_side}]"},
         "scope": {"type": "object", "description": "MG-2634, only with --bars: tracks [names as given, empty = all], bars [first, last], reason when no screened note starts in them (outcome not_screened)"},
         "reference_set": {"type": "object", "description": "MG-2417, only with --record-reference-set: count, sources [{label, provenance, version}] sorted by label, digest sha256:<hex>, threshold, threshold_status"}}})js");
-    c.outcomes = {"hit", "clear"};
+    c.outcomes = {"hit", "clear", "not_all_compared", "not_compared", "not_screened"};
     c.sideEffect = "read";  // reads the song and the reference files; writes nothing
     c.examples = {{{"studio", "screen", "--references", "{song}", "--score", "{song}", "--json"}, 4,
                    "a song file is not a references manifest (studio.parse.references)"},

@@ -821,8 +821,10 @@ int caseSpans() {
         longLine.insert(longLine.end(), x.pitches.begin(), x.pitches.end());
         for (const auto& reference : {longLine, x.pitches}) {
             const Json r = screened(song, {sourceOf("reference", inSteps(reference, x.step))}, ScreenMode::Combined);
-            if (r["outcome"].asString() != "clear") std::fprintf(stderr, "excerpt: %s\n", x.name);
-            CHECK(r["outcome"].asString() == "clear");
+            // MG-5009: a reference that is only the excerpt can never reach the minimum, so it was not compared.
+            const char* want = reference.size() == x.pitches.size() ? "not_compared" : "clear";
+            if (r["outcome"].asString() != want) std::fprintf(stderr, "excerpt: %s, wanted %s\n", x.name, want);
+            CHECK(r["outcome"].asString() == want);
             CHECK(r["spans"]["entries"].asArray().empty());
             CHECK(r["spans"]["short_matches"].asInt() > 0);  // counted, not hidden
             CHECK(r["spans"]["longest_short"].asArray().size() == 1);
@@ -875,9 +877,10 @@ int caseBothSpans() {
     CHECK(barsAre(reuse[0]["again"], 9, 12));
     CHECK(!reuse[0].contains("source"));
 
-    // The same song against the unrelated reference: the reuse is still listed and the outcome is clear.
+    // The same song against the unrelated reference: the reuse is still listed and there is no hit. The
+    // unrelated reference lasts 4 beats, too short for this mode, so it was not compared (MG-5009).
     const Json clear = screened(song, {refs[0]}, ScreenMode::Combined);
-    CHECK(clear["outcome"].asString() == "clear");
+    CHECK(clear["outcome"].asString() == "not_compared");
     CHECK(clear["spans"]["entries"].asArray().empty());
     CHECK(clear["within_song_reuse"]["entries"].asArray().size() == 1);
 
@@ -930,7 +933,7 @@ int caseCombined() {
     const auto& tracks = entries[0]["song"]["tracks"].asArray();
     CHECK(tracks.size() == 2 && tracks[0].asString() == "LEFT" && tracks[1].asString() == "RIGHT");
     CHECK(barsAre(entries[0]["song"], 1, 8) && barsAre(entries[0]["reference"], 1, 8));
-    CHECK(screened(song, {refs[1]}, ScreenMode::Combined)["outcome"].asString() == "clear");
+    CHECK(screened(song, {refs[1]}, ScreenMode::Combined)["outcome"].asString() == "not_compared");  // 4 beats, too short here (MG-5009)
     CHECK(analysis::screenModeFromName("combined") == ScreenMode::Combined);
     return 0;
 }

@@ -17,7 +17,7 @@ and a line of six eighth notes against itself.
 |---|---|---|---|
 | Top line | overlap of 6-grams | 7 notes in one line | 7 notes in one line |
 | Top line | equal run | 6 notes over 8 beats | 6 notes over 8 beats |
-| Every voice | as Top line, or melody steps or shape | the comparison says `known` | the same |
+| Every voice | as Top line; steps need 8 notes and shape 7 in one voice, whose track then has a top line of 7 | the same | the same |
 | All tracks together | matched passage | 8 notes, 3 pitches | 8 notes, 8 beats, 3 pitches |
 
 The beats of a passage in All tracks together are measured in the reference, so the song's own tempo grid doesn't matter there.

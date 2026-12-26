@@ -132,6 +132,39 @@ ExactRun longestExactRun(const std::vector<Note>& song, int songPpq, const std::
     return best;
 }
 
+// MG-5009: which rules of the top line can run on one song. A pair was compared when one rule fits both sides; without that not even
+// the song against itself would be found, so "clear" would be false. The steps and shapes of the all_voice mode need as many notes
+// or more, and equal rhythm alone is no comparison of a tune.
+struct TopReach {
+    bool pitched = false;  // a pitched track with notes
+    bool ngrams = false;   // a line with at least one n-gram
+    bool run = false;      // a line of kScreenRunMinNotes notes over kScreenRunMinBeats beats
+    bool any() const { return ngrams || run; }
+};
+
+TopReach topReach(const std::vector<ScreenLine>& lines, int ppq) {
+    TopReach r;
+    for (const auto& l : lines) {
+        if (l.melody.empty()) continue;
+        r.pitched = true;
+        if (ngramCount(l.melody) > 0) r.ngrams = true;
+        const Tick span = toGrid(l.melody.back().start, ppq) + toGrid(l.melody.back().duration, ppq) - toGrid(l.melody.front().start, ppq);
+        if (l.melody.size() >= static_cast<std::size_t>(kScreenRunMinNotes) && span >= static_cast<Tick>(kScreenRunMinBeats) * kGridPpq) r.run = true;
+    }
+    return r;
+}
+
+// The reason why a pair was not compared, with its sentence; `minimum` says what the mode needs.
+Json leftOutJson(const std::string& source, const std::string& reason, const std::string& minimum) {
+    std::string text;
+    if (reason == "song_no_pitched_notes") text = "the song has no pitched notes to compare";
+    else if (reason == "reference_no_pitched_notes") text = "the reference has no pitched notes to compare";
+    else if (reason == "song_too_short") text = "every line of the song is too short for this mode (" + minimum + ")";
+    else if (reason == "reference_too_short") text = "every line of the reference is too short for this mode (" + minimum + ")";
+    else text = "no rule of this mode fits both the song and the reference (" + minimum + ")";
+    return JsonObject{{"source", source}, {"reason", reason}, {"text", text}};
+}
+
 int sourcePpq(const ScreenSource& s) { return s.score ? s.score->timeMap.ppq() : kGridPpq; }
 
 // MG-1244: where a run lies in one song: track, first onset, end of the last note and the 1-based bars it covers.
@@ -604,6 +637,17 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
     runRule["rule"] = "run_hit when a shared run has at least min_notes notes and lasts at least min_beats quarter notes";
     runRule["version"] = kScreenRunVersion;
     r["run_rule"] = std::move(runRule);
+    // MG-5009: the reason why a reference was not compared, "" when it was; the combined mode corrects it below.
+    std::vector<std::string> notCompared(sources.size());
+    const TopReach songReach = topReach(candLines, songPpq);
+    for (std::size_t i = 0; i < sources.size(); ++i) {
+        const TopReach ref = topReach(sources[i].lines, sourcePpq(sources[i]));
+        if (!songReach.pitched) notCompared[i] = "song_no_pitched_notes";
+        else if (!ref.pitched) notCompared[i] = "reference_no_pitched_notes";
+        else if (!songReach.any()) notCompared[i] = "song_too_short";
+        else if (!ref.any()) notCompared[i] = "reference_too_short";
+        else if (!(songReach.ngrams && ref.ngrams) && !(songReach.run && ref.run)) notCompared[i] = "no_common_rule";
+    }
     bool hit = maxOverlap >= threshold || runHit;  // overlap at six places, as each match.hit; or an absolute run hit
 
     if (options.mode == ScreenMode::AllVoice) {
@@ -716,6 +760,10 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
     }
     if (combined) {
         hit = spans.hit();
+        for (std::size_t i = 0; i < sources.size(); ++i) {  // MG-5009: this mode has a minimum of its own
+            if (notCompared[i] == "song_no_pitched_notes" || notCompared[i] == "reference_no_pitched_notes") continue;
+            notCompared[i] = !spans.songCanReach ? "song_too_short" : !spans.perReference[i].canReach ? "reference_too_short" : "";
+        }
         std::vector<std::optional<double>> global(sources.size());  // MG-3382
         for (const auto& row : rows) global[row.sourceIndex] = std::max(global[row.sourceIndex].value_or(0.0), row.overlap);
         Json summary = Json::array();
@@ -750,7 +798,18 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
         set["threshold_status"] = callerThreshold ? "caller_set" : "uncalibrated";
         r["reference_set"] = std::move(set);
     }
-    r["outcome"] = sources.empty() ? "not_screened" : (hit ? "hit" : "clear");
+    const std::string minimum = combined ? std::to_string(kSpanMinNotes) + " notes over " + std::to_string(kSpanMinBeats) + " beats with " +
+                                               std::to_string(kSpanMinPitches) + " different pitches"
+                                         : std::to_string(kScreenNgram + 1) + " notes, or " + std::to_string(kScreenRunMinNotes) + " notes over " +
+                                               std::to_string(kScreenRunMinBeats) + " beats";
+    Json leftOut = Json::array();
+    for (std::size_t i = 0; i < sources.size(); ++i)
+        if (!notCompared[i].empty()) leftOut.push(leftOutJson(sources[i].label, notCompared[i], minimum));
+    const std::size_t left = leftOut.size();
+    if (sources.empty()) r["outcome"] = "not_screened";
+    else if (hit) r["outcome"] = "hit";
+    else r["outcome"] = left == sources.size() ? "not_compared" : left > 0 ? "not_all_compared" : "clear";
+    if (left > 0) r["left_out"] = std::move(leftOut);  // absent when every reference was compared, so such reports keep their bytes
     if (options.compareDetectors) {  // MG-2634: each subsystem's own verdict per reference, and the conflicts
         auto d = detectorComparisonJson(candidate, sources, threshold);
         if (!d.ok()) return d;

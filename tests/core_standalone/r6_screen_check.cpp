@@ -128,11 +128,11 @@ int run(const fs::path& work) {
     auto rn = analysis::originalityScreenJson(c, {});
     CHECK(rn.ok() && rn.value()["outcome"].asString() == "not_screened" && rn.value()["sources"].size() == 0 && alwaysPresent(rn.value()));
 
-    // Short lines (< 7 notes) give no n-grams and no match.
+    // Short lines (< 7 notes) give no n-grams and no match. MG-5009: 6 notes over 3 beats fit no rule, so the pair was not compared.
     Composition shortLine;
     shortLine.tracks.push_back(lineTrack("lead", TrackRole::Lead, {72, 74, 76, 79, 81, 79}, kDurations));
     auto rs = analysis::originalityScreenJson(shortLine, {source("short", "original", shortLine)});
-    CHECK(rs.ok() && rs.value()["outcome"].asString() == "clear" && rs.value()["matches"].size() == 0);
+    CHECK(rs.ok() && rs.value()["outcome"].asString() == "not_compared" && rs.value()["matches"].size() == 0);
     CHECK(rs.value()["sources"].asArray()[0]["lines"].asArray()[0]["ngrams"].asInt() == 0);
 
     // Refusals.

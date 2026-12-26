@@ -675,7 +675,7 @@ void registerInspectionTools(ToolRegistry& r) {
                     "schema":{"type":"string"},"kind":{"type":"string"},"statement":{"type":"string"},"disclaimer":{"type":"string"},
                     "detector":{"type":"object","required":["name","version"],"properties":{"name":{"type":"string"},"version":{"type":"string"}}},
                     "threshold":{"type":"object","required":["value","status"],"properties":{"value":{"type":"number"},"status":{"type":"string"}}},
-                    "outcome":{"type":"string","enum":["hit","clear"]},"max_overlap":{"type":"number"},
+                    "outcome":{"type":"string","enum":["hit","clear","not_all_compared","not_compared","not_screened"]},"left_out":{"type":"array","items":{"type":"object"}},"max_overlap":{"type":"number"},
                     "song_lines":{"type":"array","items":{"type":"object"}},"sources":{"type":"array","items":{"type":"object"}},"matches":{"type":"array","items":{"type":"object"}}}}}})"),
                 scoreCaps(), SideEffect::ReadOnly, screen);
     }

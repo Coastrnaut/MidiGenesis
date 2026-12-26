@@ -103,6 +103,19 @@ bool reachesMinimum(const Passage& p) {
     return static_cast<int>(pitches.size()) >= kSpanMinPitches;
 }
 
+// MG-5009: whether a passage on this line could reach the minimum at all; `beats` are measured in the reference only.
+bool lineCanReach(const Line& line, int ppq, bool beats) {
+    if (line.notes.size() < static_cast<std::size_t>(kSpanMinNotes)) return false;
+    std::set<int> pitches;
+    Tick end = 0;
+    for (const auto& n : line.notes) {
+        pitches.insert(n.pitch);
+        end = std::max(end, n.end());
+    }
+    return static_cast<int>(pitches.size()) >= kSpanMinPitches &&
+           (!beats || end - line.notes.front().start >= static_cast<Tick>(kSpanMinBeats) * ppq);
+}
+
 using SeedKey = std::tuple<int, int, int>;  // the intervals of kSpanSeedNotes notes
 static_assert(kSpanSeedNotes == 4);
 
@@ -363,6 +376,7 @@ SpanReport findSpans(const Composition& song, const std::vector<SpanReference>& 
     const Song s = songOf(song);
     const std::vector<Line> songLines = allLines(s, true);
     SpanReport out;
+    out.songCanReach = std::any_of(songLines.begin(), songLines.end(), [](const Line& l) { return lineCanReach(l, 0, false); });
     Json entries = Json::array(), longestShort = Json::array();
     std::int64_t shortMatches = 0;
     std::size_t total = 0;
@@ -377,6 +391,7 @@ SpanReport findSpans(const Composition& song, const std::vector<SpanReference>& 
         for (const auto& p : raw) (reachesMinimum(p) ? longEnough : tooShort).push_back(p);
         const auto kept = onePerPlace(std::move(longEnough));
         ReferenceSpans mine;
+        mine.canReach = std::any_of(refLines.begin(), refLines.end(), [&](const Line& l) { return lineCanReach(l, ref.score->timeMap.ppq(), true); });
         mine.places = kept.size();
         if (!kept.empty()) {  // the longest passage stands first
             const Json e = passageJson(kept.front(), s, ref, "song", "reference");
