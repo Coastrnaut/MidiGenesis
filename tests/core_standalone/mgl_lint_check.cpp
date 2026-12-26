@@ -195,6 +195,12 @@ MG_TEST_MAIN_ARGS(mgl_lint_check, int argc, char** argv) {
                 // peaks at A5 (81), so gate and lint both report it; before MG-618 the role default (brass_section 34..84) hid it.
                 CHECK_MSG(r.findings.size() == 1 && hasFinding(r, "lint.range.role_gate", "HORNS", Severity::Error) && r.rulesSkipped.empty(),
                           name + " should report only the HORNS range:\n" + dump(r));
+            } else if (name == "cinematic_first_light_E.mgl") {
+                // MG-4139 T025: the lint reads the hard gate's range check (version 2). LEAD is ROLE LEAD with PROGRAM 60
+                // (french_horn, 34..77, catalogued as brass) and REGISTER D4..D6; the gate fails its notes above F5, and the
+                // lint now reports it too; before T025 the lint used the lead role default and hid it.
+                CHECK_MSG(r.findings.size() == 1 && hasFinding(r, "lint.range.role_gate", "LEAD", Severity::Error) && r.rulesSkipped.empty(),
+                          name + " should report only the LEAD range:\n" + dump(r));
             } else {
                 CHECK_MSG(r.findings.empty() && r.rulesSkipped.empty(), name + " should be clean:\n" + dump(r));
             }

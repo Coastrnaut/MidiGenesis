@@ -61,8 +61,8 @@ TrackRole resolveRole(const TrackStmt& t) {
     return TrackRole::Other;
 }
 
-// The range the hard gate checks a track's notes against (MG-618, analysis.cpp hardGate): the catalogued instrument with
-// the track's role and compiled GM program, else the role default. The program is resolved as the arrangement does
+// The range the hard gate checks a track's notes against (MG-618, analysis.cpp hardGate; MG-4139 instrumentForRangeCheck):
+// the catalogued instrument of the track's compiled GM program, else the role default. The program is resolved as the arrangement does
 // (src/mgl/arrangement.cpp resolveProgram): PROGRAM, else the INSTRUMENT's program, else the role default's.
 // This is the single place the lint reads the gate range from.
 const theory::InstrumentProfile& gateRange(const TrackStmt& t, TrackRole role, const theory::LowTuning* tuning) {
@@ -70,8 +70,9 @@ const theory::InstrumentProfile& gateRange(const TrackStmt& t, TrackRole role, c
     if (t.program) program = *t.program;
     else if (t.instrument)
         if (auto p = theory::findInstrument(*t.instrument); p.ok()) program = p.value().program;
-    if (const auto* tuned = theory::tunedRange(tuning, role, program)) return *tuned;  // MG-3538: as instrumentInSong
-    return *theory::instrumentForTrack(role, program).profile;
+    // MG-4139 T025: the hard gate's own lookup (version 2): the tuning, the program's entry, the program catalogued under
+    // another role (a cello in the bass role is a cello), then the role default.
+    return *theory::instrumentForRangeCheck(tuning, role, program).profile;
 }
 
 // Range an engine track generates in when it has no REGISTER (compiler.cpp: the instrument, else the role default).
