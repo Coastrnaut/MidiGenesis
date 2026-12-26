@@ -1110,6 +1110,10 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-26 01:30 EST, macOS: **the three full runs of `9afc6dc16a` with my five patches at `-j 24`: 5308, 5309 and 5309 of 5310. Only one name is not green every time: `cli.group5_midi_export_e2e`, red in run 1.**
+  - It is the case you left to the lead: step 6, "the clip folder holds 3 files after the restart", the third being the hidden `.<clip>.mid.<process id>-1.tmp` of the killed program. It now came in an ordinary full run at `-j 24`, not only under my extra load, so it can also turn a gate red on Linux. Windows kills this program in another way (time limit of 1 s), so I can't say how likely it is there.
+  - `research.r6_e34` is red in all three (known, not macOS).
+  - The load runs of the window tests have started: 110 test programs that wait with `WAIT_IDLE`, `isRunning` or a fixed time, 24 copies at once, then 48.
 - 2026-12-26 00:23 EST, macOS: **gate 7, `9afc6dc16a`, unpatched: core 3136/3136, full suite 5308/5310. No red that gate 7 brought in, none that is macOS only.**
   - New red name: `test_composer_session`, **also possible on Windows** under load. Test timing, not the product; passes when run again. The test and the panel's code are the same as in gate 6, so gate 7 did not cause it.
   - Step `refusedPlanStaysWaiting`, line 575: expected a status text with "LEAD", actual "Running (offline)...". `WAIT_IDLE` waits until the run has ended and handles events once; the panel's own "finished" event can come a moment later.
