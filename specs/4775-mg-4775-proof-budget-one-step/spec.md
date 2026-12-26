@@ -104,6 +104,8 @@ The record was deleted, or an older copy was put in its place.
 - The count file is damaged: the lines that can be read count, and its being there still says that the record was made.
 - Another program holds the record for longer than 10 seconds: the send is refused and nothing is booked.
 - An older version of the studio books at the same time: it doesn't know the lock, so the two can pass the limit together, as today. This ends when the older version is closed.
+- The booking is saved but the call counter can't be: nothing starts, and the booking counts as used.
+- The person changes another setting, such as the call cap, in the same step as a refused proof run: none of it is saved, and the settings log stays as it was.
 - The booking can't be written in full: the send is refused. What reached the record counts as used.
 
 ## Requirements *(mandatory)*
@@ -144,7 +146,7 @@ The record was deleted, or an older copy was put in its place.
 
 - "Highest reserved value" of a cut-off booking is one send in every share, since a booking always stands for exactly one send.
 - The person can put back a whole copy of the record, or go on without a proof run. The studio offers no repair.
-- Known limit: a person who deletes the record, the count and the settings, or puts back an older copy of all of them together, starts again at the older state. The studio keeps nothing outside its own folder on this computer.
+- Known limit: a person who deletes the count and puts an older copy of the record, or an empty file, in its place gets sends back, because a record without a count is taken as one of an older version. The same holds for deleting the record, the count and the settings together. The studio keeps nothing outside its own folder on this computer.
 - The shared step of MG-4774 is there.
 - Captured sends on the test program never touch the record, as today.
 - Refusing in another window happens at the booking step; a preview that is already open may still show the older number.

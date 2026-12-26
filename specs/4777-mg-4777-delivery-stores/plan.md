@@ -45,6 +45,7 @@ Checked again after the design: no change.
 - **FR-002** the two calls follow each other; neither is made inside the other. The song record's own lock is taken after both.
 - **FR-004** the same two functions with `write` false, at the place of today's checks.
 - **FR-005, FR-006, FR-008** in the "same MIDI" branch of `deliverSong`: print, row, then the event when no "delivered" event of this attempt exists and a delivery record in the folder names this attempt and this MIDI file. `DeliverResult::putBack` names them; the command prints them and adds `put_back` to the JSON answer only when it isn't empty.
+- **FR-011** `unfinishedVersion` reads the number from " - version N.mid" and looks for a delivery record that names the file; without one `deliverSong` goes on with this version and skips files that have the right bytes.
 - **FR-009** `prepareEntries` builds print and row for both paths.
 - **FR-010** no format changes.
 
@@ -67,6 +68,7 @@ tests/cli/factory_deliver.cmake                    # stopped delivery, only the 
 | P3 | the path is searched as text (the code before the repair) | `cli.factory_deliver` ("two albums") |
 | P4 | only the lock is taken away | `cli.factory_deliver` ("lock index 014") |
 | P2 | no lock; 300 ms between reading and saving, so that the overlap is certain | `cli.factory_deliver` ("race") |
+| P5 | a version without its record counts as delivered (the code before the repair) | `cli.factory_deliver` ("stopped version 2") |
 
 ## Complexity Tracking
 

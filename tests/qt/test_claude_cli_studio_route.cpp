@@ -671,7 +671,12 @@ private slots:
         QVERIFY(QFile::remove(r.route->proofBudgetFile()));
         for (int i = 0; i < 2; ++i) {
             QVERIFY(r.route->setSettings(none).ok());
-            const auto again = r.route->setSettings(s);
+            const QStringList log = r.route->settingsLog();
+            auto withCap = s;
+            withCap.personalCallCap = 77;
+            const auto again = r.route->setSettings(withCap);
+            QCOMPARE(r.route->settingsLog(), log);  // a refused choice is no change of the cap, in the log either
+            QVERIFY(r.route->state().settings.personalCallCap != withCap.personalCallCap);
             QCOMPARE(QString::fromStdString(again.ok() ? "" : again.error().code), QString("cli.proof.budget_unknown"));
             QVERIFY(QString::fromStdString(again.error().message).startsWith("proof-budget.jsonl is missing"));
             QVERIFY(r.route->state().settings.proofRun == ProofRun::None && !QFileInfo::exists(r.route->proofBudgetFile()));

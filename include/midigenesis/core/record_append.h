@@ -13,6 +13,9 @@
 
 namespace mg {
 
+// Ruling 368: the longest wait of a step that runs in the window's own thread. Everything else waits the default below.
+inline constexpr std::chrono::milliseconds kWindowRecordWait{2000};
+
 struct RecordAppendOptions {
     std::chrono::milliseconds lockWait{10000};
     std::string lockName;             // empty: recordLockName(file)
