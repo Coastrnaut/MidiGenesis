@@ -39,7 +39,14 @@ QString rollRefusalAnnouncement(const QString& code, const QString& message, con
 
 void announce(QWidget* source, AlertLevel level, const QString& text) {
     if (text.isEmpty() || !QAccessible::isActive()) return;
-    if ((!source || !source->isVisible()) && QApplication::activeWindow()) source = QApplication::activeWindow();
+    if (!source || !source->isVisible()) {  // the window in use; when another program is in front, any window of the studio that shows
+        QWidget* hidden = source;
+        source = QApplication::activeWindow();
+        const QWidgetList all = QApplication::topLevelWidgets();
+        for (qsizetype i = 0; !source && i < all.size(); ++i)
+            if (all[i]->isVisible() && (all[i]->windowType() == Qt::Window || all[i]->windowType() == Qt::Dialog)) source = all[i];
+        if (!source) source = hidden;
+    }
     if (!source) return;
 #if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
     QAccessibleAnnouncementEvent ev(source, text);
@@ -82,7 +89,8 @@ void AlertCenter::onSaveBadge(const mg::ws::SaveBadge& badge) {
     }
 }
 
-void AlertCenter::onComposer(const QString& status, const QString& providerNotice, int awaitingApproval, int refusals) {
+void AlertCenter::onComposer(const QString& status, const QString& providerNotice, int awaitingApproval, int refusals,
+                             const QString& refusal) {
     // Each source is announced when it changes (a later refresh with the same text stays quiet).
     if (providerNotice != lastNotice_) {
         lastNotice_ = providerNotice;
@@ -92,7 +100,7 @@ void AlertCenter::onComposer(const QString& status, const QString& providerNotic
         lastRefusals_ = refusals;
         lastStatus_ = status;
         last_[int(AlertKind::Provider)].clear();
-        post(AlertKind::Provider, AlertLevel::Assertive, status);
+        post(AlertKind::Provider, AlertLevel::Assertive, refusal.isEmpty() ? status : refusal);
     }
     if (status != lastStatus_) {
         lastStatus_ = status;

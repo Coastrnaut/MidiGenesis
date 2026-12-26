@@ -392,7 +392,9 @@ bool ContextActionDialog::listUnfinished() {
 }
 
 void ContextActionDialog::openApprovals() {
-    if (listUnfinished() || unfinished_->listed) emit approvalsRequested();
+    const bool all = listUnfinished();
+    if (!all) announce(this, AlertLevel::Assertive, status_->text());  // MG-4866: answers that still can't be listed or recorded
+    if (all || unfinished_->listed) emit approvalsRequested();
 }
 
 // MG-4036: before the first send of an imported song in this run, the person confirms they may send it (No by default).
@@ -509,7 +511,7 @@ bool ContextActionDialog::storeCandidates(const ContextProviderSeam& seam) {
     } else {
         status_->setText(stopped_ ? cancelledText(view) : QString::fromStdString(view.stateText()));
     }
-    candidatesStored_ = view.state == ContextActionState::Stored && view.failure.empty() && answersKept_;
+    candidatesStored_ = view.state == ContextActionState::Stored && view.failure.empty() && view.refused == 0 && answersKept_;
     emit created(QString::fromStdString(view.id));
     return view.state == ContextActionState::Stored;
 }

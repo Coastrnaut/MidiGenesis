@@ -780,8 +780,15 @@ void StudioAiConnection::networkSettingsChanged() {
     else stopForbiddenVerbApiSends();  // no kept session is old, but one that was left before may still be sending
 }
 
+void StudioAiConnection::showPanelLimit(bool reached) {
+    MainWindow* w = window_.data();
+    if (auto* wiring = w ? w->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr)
+        wiring->panelLimitReached(reached);
+}
+
 void StudioAiConnection::leaveVerbApiRoute() {
     if (!verbApiRoute_) return;
+    showPanelLimit(false);  // MG-4866: another limit, price, model, connection or song: the last refusal says nothing about the next request
     verbApiRoute_->refuseNewSends();
     leftVerbApiRoutes_.push_back({verbApiRoute_, verbApiEndpoint_});
     verbApiRoute_.reset();
@@ -1292,11 +1299,9 @@ void StudioAiConnection::installVerbApiRoute() {
                                 if (self && self->verbApiConsent_) return self->verbApiConsent_(p, song);
                                 return askApiConsentBox(p, song);
                             },
-                            [self](const std::string& model) {  // MG-4866, on the sending thread
-                                QMetaObject::invokeMethod(qApp, [self, model] {
-                                    MainWindow* w = self ? self->window_.data() : nullptr;
-                                    if (auto* wiring = w ? w->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr)
-                                        wiring->claudeLimitReached(QString::fromStdString(model));
+                            [self](bool reached) {  // MG-4866, on the sending thread
+                                QMetaObject::invokeMethod(qApp, [self, reached] {
+                                    if (self && (!reached || self->verbApiRoute_)) self->showPanelLimit(reached);
                                 }, Qt::QueuedConnection);
                             });
 }

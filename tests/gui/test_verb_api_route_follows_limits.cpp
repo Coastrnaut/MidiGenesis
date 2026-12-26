@@ -310,6 +310,7 @@ private slots:
     void networkStillCounts();
     void priceShowsInNextPreview();
     void windowPriceAndCapFollow();
+    void limitIsNotedAndGoes();
     void windowOfflineRetiresSession();  // MG-4071 FR-005
     void closingTheWindowAfterAPreview();
     void windowStudioCapOrPriceRetiresPreview();
@@ -457,26 +458,88 @@ void TestVerbApiRouteFollowsLimits::windowPriceAndCapFollow() {
     QVERIFY2(!refused.ok && refused.failureCode.rfind("journal.over", 0) == 0, refused.failureCode.c_str());
     QVERIFY(!refused.providerCalled);
     QCOMPARE(adapter->calls(), 0);
+}
 
-    // MG-4866: the same refusal in the AI panel's way sets the status bar's state for a reached limit, said once.
+// MG-4866: a send of the AI panel that the cost limit stops. The panel says it; the status bar notes it beside the state of the
+// connected AI, which here is another one, announces nothing, and drops the note when it no longer holds.
+void TestVerbApiRouteFollowsLimits::limitIsNotedAndGoes() {
+    QTemporaryDir d;
+    const QString ini = d.filePath("settings.ini");
+    {
+        QSettings s(ini, QSettings::IniFormat);
+        qt::saveProviderSettings(s, settings());
+        qt::NetworkSettings n;
+        n.mode = qt::NetworkMode::ApprovedRemote;
+        n.allowlist.push_back({QStringLiteral("api.anthropic.com"), 443, QStringLiteral("Anthropic API"), true});
+        qt::saveNetworkSettings(s, n);
+        s.sync();
+    }
+    auto small = prefs();
+    small.budgetMaxCost = 0.01;
+    storePrefs(ini, small);
+    auto store = std::make_shared<MemoryStore>();
+    store->items[QString::fromLatin1(qt::kClaudeCredentialTarget)] =
+        QStringLiteral("sk-ant-api03-") + QStringLiteral("invented").repeated(5);  // built at run time, never real
+    MainWindow::Options o;
+    o.settingsFile = ini;
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.credentialStore = store;
+    o.shell = QStringLiteral("studio2");
+    o.workspaceDir = d.filePath("noted.mgworkspace");
+    MainWindow w(o);
+    StudioAiConnection* conn = findStudioAiConnection(&w);
+    QVERIFY(conn);
+    auto adapter = std::make_shared<CountingClaude>();
+    w.providerFactory().setAdapterBuilder(
+        [adapter](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<Forwarder>(adapter); });
+    w.consentStore().grant(qt::consentRequestFor(conn->providerSettings()), qt::ConsentScope::Session);
+    QVERIFY2(conn->buildVerbApiRoute().isEmpty(), qPrintable(conn->verbApiUnavailable()));
+    ws::WorkspaceService* song = w.document()->workspaceService();
+    QVERIFY(song);
+    QVERIFY(conn->verbApiRoute()->grantConsent(song->info().id.str()).ok());
+
     auto* status = w.findChild<ConnectionStatusIndicator*>();
     QVERIFY(status);
-    const QString paused = QStringLiteral("AI: paused (budget limit), working offline");
-    QVERIFY2(!status->text().contains(paused), qPrintable(status->text()));
-    const auto panelsWay = currentVerbTransport();
-    QVERIFY(panelsWay);
-    panelsWay->setProject(kProject, {});
-    mg::ai::verbs::VerbRequest ask;
-    ask.verb = mg::ai::verbs::Verb::Ask;
-    ask.text = kText;
-    ask.content = mg::ai::SongContent::noSong();
-    const VerbSendResult stopped = panelsWay->send(ask);
-    QVERIFY2(!stopped.ok && stopped.failureCode.rfind("journal.over", 0) == 0, stopped.failureCode.c_str());
-    QTRY_VERIFY2(status->text().contains(paused), qPrintable(status->text()));
-    int said = 0;
-    for (const Alert& a : w.alertCenter()->history()) said += a.text.startsWith(QStringLiteral("The AI request was stopped at your cost limit.")) ? 1 : 0;
-    QCOMPARE(said, 1);
+    status->onConnectRequested(int(ai::ProviderKind::LocalCompatible), QStringLiteral("LM Studio"), QStringLiteral("local-model"));
+    status->onConnected(QStringLiteral("local-model"));
+    const QString local = status->text(), note = QStringLiteral("; AI panel: cost limit reached");
+    QVERIFY2(local.startsWith(QStringLiteral("AI: connected, LM Studio")) && !local.contains(note), qPrintable(local));
+    const auto alertsBefore = w.alertCenter()->history().size();
+
+    AiVerbPanel panel(*song, "main");
+    panel.setTransport(currentVerbTransport());
+    panel.setVerb(ai::verbs::Verb::Create);
+    panel.setSentence(QStringLiteral("an industrial metal song at 140 BPM with a half-time bridge"));
+    QVERIFY2(panel.prepare(), qPrintable(panel.statusText()));
+    QVERIFY(panel.confirmSend());
+    QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+    QVERIFY2(panel.statusText().startsWith(QStringLiteral("Nothing was sent (journal.over_pot): your cost limit has no room")), qPrintable(panel.statusText()));
     QCOMPARE(adapter->calls(), 0);
+    QTRY_COMPARE(status->text(), local + note);
+    QCOMPARE(status->toolTip(), local + note);
+    QCOMPARE(status->accessibleDescription(), local + note);
+    QCOMPARE(int(status->status().provider), int(ai::ProviderKind::LocalCompatible));
+    QCOMPARE(w.alertCenter()->history().size(), alertsBefore);
+
+    auto more = small;  // a higher limit: the note says nothing about the next request
+    more.budgetMaxCost = 5.0;
+    storePrefs(ini, more);
+    (void)currentVerbTransport();
+    QCOMPARE(status->text(), local);
+
+    status->setPanelLimitReached(true);  // and a request that has room takes it away as well
+    QVERIFY2(conn->buildVerbApiRoute().isEmpty(), qPrintable(conn->verbApiUnavailable()));
+    QVERIFY(conn->verbApiRoute()->grantConsent(song->info().id.str()).ok());
+    panel.setTransport(currentVerbTransport());
+    QVERIFY2(panel.prepare(), qPrintable(panel.statusText()));
+    QVERIFY(panel.confirmSend());
+    QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+    QCOMPARE(adapter->calls(), 1);
+    QTRY_VERIFY2(!status->text().contains(note), qPrintable(status->text()));
 }
 
 // MG-4071 FR-005: the Claude API verb route session built online is not handed out once Offline is chosen in the Models

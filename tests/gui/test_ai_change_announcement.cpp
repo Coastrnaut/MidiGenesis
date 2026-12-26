@@ -179,6 +179,7 @@ private slots:
     void announcedPlanted();
     void refusedAndManual();
     void restoredApproval();
+    void restoredRefusal();
     void repeatedAnnouncements();
 };
 
@@ -278,6 +279,8 @@ void TestAiChangeAnnouncement::refusedAndManual() {
     const QList<Event> refused = aiEvents(ev, QStringLiteral("AI change not applied"));
     QCOMPARE(refused.size(), 1);
     QVERIFY2(refused.front().text.contains(QStringLiteral("ws.service.stale")), qPrintable(refused.front().text));
+    QVERIFY(refused.front().assertive);  // MG-4866: a refusal interrupts, and its status line isn't said a second time
+    for (const Event& e : ev) QVERIFY2(!e.text.startsWith(QStringLiteral("Not applied:")), qPrintable(e.text));
     QCOMPARE(aiEvents(ev, QStringLiteral("AI change applied")).size(), 0);
     qInfo("refused: %s", qPrintable(refused.front().text));
 }
@@ -310,6 +313,40 @@ void TestAiChangeAnnouncement::restoredApproval() {
     const QString finding = appliedFinding(ev, role);
     QVERIFY2(finding.isEmpty(), qPrintable(finding));
     qInfo("restored: %s", qPrintable(text));
+}
+
+// MG-4866: the same, but the song changed meanwhile: the approval is refused, and that is told once, as a refused AI change. It isn't
+// counted as a refusal of the session, which would be announced a second time. A decided change refuses a second decision.
+void TestAiChangeAnnouncement::restoredRefusal() {
+    Studio s;
+    QVERIFY(s.open());
+    QVERIFY(s.approvable() >= 0);
+    s.svc = nullptr;
+    s.w.reset();
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(s.dir.filePath("song")).ok());
+    ComposerSessionService svc(&doc);
+    QVERIFY(svc.restoreFromWorkspace());
+    const auto rows = svc.proposalRows();
+    int row = -1;
+    for (int i = 0; i < int(rows.size()) && row < 0; ++i)
+        if (rows[std::size_t(i)].approvable) row = i;
+    QVERIFY(row >= 0);
+    QVERIFY(doc.apply(QStringLiteral("Manual edit"), [](Composition& c) {
+        c.tracks.front().notes.push_back({c.allocateId(), 0, 240, 72, 80});
+        return okStatus();
+    }));
+    QSignalSpy spy(&svc, &ComposerSessionService::aiChangeDecided);
+    QVERIFY(!svc.approveRow(row));
+    QCOMPARE(spy.count(), 1);
+    QVERIFY(!spy.front().at(0).toBool());
+    QVERIFY2(svc.statusText().startsWith(QStringLiteral("Not applied:")), qPrintable(svc.statusText()));
+    QCOMPARE(svc.refusals(), 0);
+    QVERIFY(svc.rejectRow(row));
+    QCOMPARE(svc.refusals(), 0);
+    QVERIFY(!svc.rejectRow(row));
+    QCOMPARE(svc.refusals(), 1);
+    QCOMPARE(svc.refusalText(), svc.statusText());
 }
 
 MG_QTEST_MAIN(test_ai_change_announcement, TestAiChangeAnnouncement)

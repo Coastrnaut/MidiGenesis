@@ -130,7 +130,8 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
         out.failureCode = o.failureCode;
         out.failureText = o.failureText;
     }
-    if (limitReached_ && (o.failureCode == "journal.over_pot" || o.failureCode == "journal.over_global")) limitReached_(route_->options().model);
+    const bool noRoom = o.failureCode == "journal.over_pot" || o.failureCode == "journal.over_global";
+    if (limitReached_ && (noRoom || o.providerCalled)) limitReached_(noRoom);  // MG-4866
     return out;
 }
 

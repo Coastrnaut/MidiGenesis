@@ -106,7 +106,7 @@ StorageDialog::StorageDialog(StudioDocument* doc, QWidget* parent) : QDialog(par
     preview_ = new QPushButton(tr("&Preview removal"), this);
     preview_->setObjectName("storagePreview");
     preview_->setAccessibleName(tr("Preview what would be removed (nothing is removed)"));
-    remove_ = new QPushButton(tr("&Remove previewed permanently"), this);
+    remove_ = new QPushButton(tr("Remove pre&viewed permanently"), this);
     remove_->setObjectName("storageRemove");
     remove_->setAccessibleName(tr("Remove exactly the previewed candidates permanently"));
     remove_->setEnabled(false);

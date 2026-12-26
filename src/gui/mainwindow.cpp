@@ -822,10 +822,10 @@ void MainWindow::build() {
         connect(svc, &ComposerSessionService::updated, alerts_, [this, svc] {
             int awaiting = 0;
             for (const auto& row : svc->proposalRows()) awaiting += row.approvable ? 1 : 0;
-            alerts_->onComposer(svc->statusText(), svc->providerNotice(), awaiting, svc->refusals());
+            alerts_->onComposer(svc->statusText(), svc->providerNotice(), awaiting, svc->refusals(), svc->refusalText());
         });
-        connect(svc, &ComposerSessionService::aiChangeDecided, alerts_, [this](bool, const QString& text) {
-            if (aiChangeAnnouncements_) alerts_->post(AlertKind::AiChange, AlertLevel::Polite, text);  // MG-2430
+        connect(svc, &ComposerSessionService::aiChangeDecided, alerts_, [this](bool applied, const QString& text) {  // MG-2430; MG-4866: a refused one interrupts
+            if (aiChangeAnnouncements_) alerts_->post(AlertKind::AiChange, applied ? AlertLevel::Polite : AlertLevel::Assertive, text);
         });
         // MG-4207: the accepted score is stored with the exchange the approved change came from, and with no other.
         connect(svc, &ComposerSessionService::aiChangeDecided, this, [this](bool applied, const QString&) {

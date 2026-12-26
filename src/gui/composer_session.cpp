@@ -818,8 +818,9 @@ bool ComposerSessionService::approveRow(int row) {
     // MG-2430: an AI role's change is announced once, applied or not; the person's own proposals are not.
     const bool aiChange = p.author.kind != orch::ProposalAuthorKind::Person;
     const std::string aiRole = p.role;
-    auto refusedAi = [&](const QString& code, const QString& reason) {
+    auto refused = [&](const QString& code, const QString& reason) {  // MG-4866: note_ holds the words; said once either way
         if (aiChange) emit aiChangeDecided(false, q(shell::aiChangeRefusedText(aiRole, code.toStdString(), reason.toStdString())));
+        else countRefusal(note_);
     };
     // MG-327: the song may have changed since the session started (manual edits, another writer). Refuse before the
     // session records an approval, so the panel and the document never disagree; nothing is overwritten. MG-3947, MG-4044: locks that
@@ -828,7 +829,7 @@ bool ComposerSessionService::approveRow(int row) {
     if (songNow != docBase_ && !(!docBase_.isEmpty() && orch::onlyLocksDiffer(docBaseScore_, doc_->comp()))) {
         note_ = tr("Not applied: ws.service.stale the song changed since this session was prepared; start a new session or review again.") +
                 harmonyNote(p.pendingId);
-        refusedAi(QStringLiteral("ws.service.stale"), tr("the song changed since this session was prepared"));
+        refused(QStringLiteral("ws.service.stale"), tr("the song changed since this session was prepared"));
         afterDecision();
         return false;
     }
@@ -842,7 +843,7 @@ bool ComposerSessionService::approveRow(int row) {
     if (const auto no = state_->checkApproval(approval); !no.ok()) {
         (void)state_->approve(approval);  // refused in the same way; marks an outdated change as stale
         note_ = tr("Not applied: %1.").arg(q(no.code + " " + no.message));
-        refusedAi(q(no.code), q(no.message));
+        refused(q(no.code), q(no.message));
         afterDecision();
         return false;
     }
@@ -868,7 +869,7 @@ bool ComposerSessionService::approveRow(int row) {
                                draft != saved_.end() && draft->second.candidateRevision ? q(draft->second.candidateRevision->str())
                                                                                         : QString())) {
         note_ = tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why);
-        refusedAi(doc_->lastErrorCode(), why);
+        refused(doc_->lastErrorCode(), why);
         afterDecision();
         return false;
     }
@@ -890,6 +891,7 @@ bool ComposerSessionService::approveRow(int row) {
     note_ = tr("Approved %1; the composition was updated (undo is available).").arg(q(p.id));
     if (const auto res = state_->approve(approval); !res.ok()) {  // not expected: nothing else uses the state meanwhile
         note_ = tr("The change is in the song (undo is available), but the session could not record it: %1.").arg(q(res.error.code + " " + res.error.message));
+        countRefusal(note_);
         docBase_.clear();  // the session no longer matches the song: its next approval is refused as out of date
     }
     approvedAuthor_ = p.author;  // MG-4207: the exchange this change came from, when known
@@ -922,7 +924,7 @@ bool ComposerSessionService::approveRestored(int row) {
                                      docBranch_)) {
         const bool stale = doc_->lastErrorCode() == QStringLiteral("ws.service.stale");
         emit aiChangeDecided(false, q(shell::aiChangeRefusedText(aiRole, doc_->lastErrorCode().toStdString(), why.toStdString())));
-        setRefusal(tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why) +
+        setStatus(tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why) +
                   (stale ? harmonyNoteRestored(*p.candidateRevision, p.baseToken) : QString()));
         emit updated();
         return false;
@@ -946,7 +948,7 @@ bool ComposerSessionService::approveRestored(int row) {
     if (!persistsHere()) setStatus(done);
     else if (st.ok()) setStatus(done + tr(" The decision is saved in the song."));
     else {
-        setStatus(done + tr(" The session record could not be saved (%1): the decision is lost when the song is reopened unless a "
+        setRefusal(done + tr(" The session record could not be saved (%1): the decision is lost when the song is reopened unless a "
                             "later save succeeds. Retry the save from the save status.").arg(q(st.error().code)));
     }
     emit updated();
@@ -956,9 +958,17 @@ bool ComposerSessionService::approveRestored(int row) {
 bool ComposerSessionService::rejectRow(int row) {
     if (!coordinator_ && restored_) {
         auto& rec = *restored_;
-        if (row < 0 || row >= static_cast<int>(rec.proposals.size())) return false;
+        if (row < 0 || row >= static_cast<int>(rec.proposals.size())) {
+            setRefusal(tr("Select a staged change first."));
+            emit updated();
+            return false;
+        }
         auto& p = rec.proposals[static_cast<std::size_t>(row)];
-        if (p.status != "staged" && p.status != "restaged") return false;
+        if (p.status != "staged" && p.status != "restaged") {
+            setRefusal(tr("%1 is not awaiting approval.").arg(q(p.id)));
+            emit updated();
+            return false;
+        }
         p.status = "rejected";  // the candidate version stays stored (never deleted here)
         const QString id = q(p.id);
         setStatus(QString());
@@ -966,7 +976,7 @@ bool ComposerSessionService::rejectRow(int row) {
         if (!persistsHere()) setStatus(tr("Rejected %1.").arg(id));
         else if (st.ok()) setStatus(tr("Rejected %1. The decision is saved in the song.").arg(id));
         else {
-            setStatus(tr("Rejected %1, but the decision could not be saved (%2): it is lost when the song is reopened unless a later "
+            setRefusal(tr("Rejected %1, but the decision could not be saved (%2): it is lost when the song is reopened unless a later "
                          "save succeeds. Retry the save from the save status.").arg(id, q(st.error().code)));
         }
         emit updated();
@@ -987,6 +997,7 @@ bool ComposerSessionService::rejectRow(int row) {
     }
     const auto err = state_->reject(p.pendingId);
     note_ = err.ok() ? tr("Rejected %1.").arg(q(p.id)) : tr("Not rejected: %1.").arg(q(err.code));
+    if (!err.ok()) countRefusal(note_);
     afterDecision();
     return err.ok();
 }
@@ -1348,8 +1359,8 @@ bool ComposerSessionService::decideKept(int keptRow, bool approve) {
         p.status = "rejected";  // the candidate version stays stored (never deleted here)
         setStatus(QString());
         const Status st = persist();
-        setStatus(st.ok() ? tr("Rejected %1. The decision is saved in the song.").arg(id)
-                          : tr("Rejected %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
+        if (st.ok()) setStatus(tr("Rejected %1. The decision is saved in the song.").arg(id));
+        else setRefusal(tr("Rejected %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
         emit updated();
         return true;
     }
@@ -1359,7 +1370,7 @@ bool ComposerSessionService::decideKept(int keptRow, bool approve) {
                                      QString::fromStdString(p.baseToken), tr("Composer session: approve %1 (%2)").arg(id, q(p.role)), &why,
                                      docBranch_)) {
         emit aiChangeDecided(false, q(shell::aiChangeRefusedText(aiRole, doc_->lastErrorCode().toStdString(), why.toStdString())));
-        setRefusal(tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why));
+        setStatus(tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why));
         emit updated();
         return false;
     }
@@ -1369,8 +1380,8 @@ bool ComposerSessionService::decideKept(int keptRow, bool approve) {
     // docBase_ stays: any change the coordinator still lists was prepared on the replaced version and is refused as stale.
     setStatus(QString());
     const Status st = persist();
-    setStatus(st.ok() ? tr("Approved %1; the composition was updated (undo is available). The decision is saved in the song.").arg(id)
-                      : tr("Approved %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
+    if (st.ok()) setStatus(tr("Approved %1; the composition was updated (undo is available). The decision is saved in the song.").arg(id));
+    else setRefusal(tr("Approved %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
     emit updated();
     return true;
 }

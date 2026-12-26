@@ -213,6 +213,7 @@ private:
     bool retireStaleVerbApiRoute();  // MG-4106: drops a kept session built with other settings; true if it did
     // MG-4260 FR-032: a dropped session sends nothing new, but its running request goes on under the settings it was sent with.
     // It is stopped only when the stored settings don't allow it any more (Offline, Local only, its host no longer approved).
+    void showPanelLimit(bool reached);  // MG-4866: the note in the status bar
     void leaveVerbApiRoute();
     void stopForbiddenVerbApiSends();
     void tellSendsAboutNewSettings() const;  // the panels say that a running request keeps its old settings

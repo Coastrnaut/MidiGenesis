@@ -32,6 +32,10 @@ public:
     // accessible description end with "; N requests with no known outcome, not resent"; the compact text stays the state.
     void setUncertainCount(std::size_t n);
     std::size_t uncertainCount() const { return uncertain_; }
+    // MG-4866: the cost limit had no room for the last request of the AI panel. Said beside the state, which belongs to the connected
+    // provider and stays; not announced, since the panel says it.
+    void setPanelLimitReached(bool reached);
+    bool panelLimitReached() const { return panelLimit_; }
 
 public slots:
     void onConnectRequested(int providerKind, const QString& providerLabel, const QString& model);
@@ -56,6 +60,7 @@ private:
     QToolButton* retry_ = nullptr;
     QString full_;  // the whole status text (the label may show the compact form)
     std::size_t uncertain_ = 0;  // MG-4558
+    bool panelLimit_ = false;  // MG-4866
     void refreshText();  // MG-4558: the texts from the state and the count
 };
 

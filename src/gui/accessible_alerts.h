@@ -62,7 +62,8 @@ public:
     // Composer session: `providerNotice` (why a requested provider is not used), the status text (errors), and the
     // number of changes awaiting approval (polite when it changes). MG-4866: `refusals` counts what the session refused so
     // far; when it has grown, the status text is that refusal and is announced, whatever its first words are.
-    void onComposer(const QString& status, const QString& providerNotice, int awaitingApproval, int refusals = 0);
+    void onComposer(const QString& status, const QString& providerNotice, int awaitingApproval, int refusals = 0,
+                    const QString& refusal = {});
 
 private:
     QWidget* source_;

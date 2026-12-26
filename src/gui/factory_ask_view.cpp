@@ -209,19 +209,30 @@ bool FactoryAskView::release() {
 
 bool FactoryAskView::pause() {
     if (!approved_) return false;
-    return fac::setFlag(run_, "PAUSE", true).ok();
+    return flag("PAUSE", true);
+}
+
+// MG-4866: a press that changes nothing is said.
+bool FactoryAskView::flag(const char* name, bool on) {
+    const auto st = fac::setFlag(run_, name, on);
+    if (!st.ok()) showError(QString::fromStdString(st.error().code), QString::fromStdString(st.error().message));
+    return st.ok();
 }
 
 bool FactoryAskView::resume() {
     if (!approved_ || running()) return false;
-    if (!fac::setFlag(run_, "PAUSE", false).ok()) return false;
+    if (!flag("PAUSE", false)) return false;
     runStep();
     return true;
 }
 
 bool FactoryAskView::stop() {
     if (!approved_) return false;
-    return fac::setFlag(run_, "STOP", true).ok();
+    if (!flag("STOP", true)) return false;
+    if (running()) return true;  // finishStep() says how the step ended
+    setStatus(tr("The batch is stopped. Nothing more is sent."));  // MG-4866
+    announce(this, AlertLevel::Polite, status_->text());
+    return true;
 }
 
 void FactoryAskView::runStep() {
@@ -255,6 +266,15 @@ void FactoryAskView::runStep() {
     }));
 }
 
+// MG-4866: pilot songs with no reply: refused, failed, cut off or with no known outcome. A held song has arrived.
+int FactoryAskView::pilotMissing() const {
+    const auto states = fac::cellStates(run_);
+    int missing = 0;
+    for (std::size_t i = 0; states.ok() && i < states.value().size() && static_cast<int>(i) < plan_->pilot; ++i)
+        if (const std::string& s = states.value()[i].state; s != "replied" && s != "held") ++missing;
+    return missing;
+}
+
 void FactoryAskView::finishStep() {
     const auto res = worker_.result();
     if (!res.ok()) {
@@ -268,7 +288,11 @@ void FactoryAskView::finishStep() {
         code_ = QString::fromStdString(r.code);
         sendsTotal_ += r.sends;
         QString text;
-        if (r.state == "waiting_for_release")
+        const int missing = r.state == "waiting_for_release" ? pilotMissing() : 0;
+        if (missing > 0)  // MG-4866: a pilot song that was refused or failed counts as run
+            text = tr("The pilot has ended, but %1 of its %2 songs did not arrive. Look at the list before you press Release. Nothing more is "
+                      "sent until then.").arg(missing).arg(plan_->pilot);
+        else if (r.state == "waiting_for_release")
             text = tr("The pilot is done: listen to it, then Release the rest (nothing more is sent until then).");
         else if (r.state == "done")
             text = tr("All songs are done.");
@@ -279,7 +303,7 @@ void FactoryAskView::finishStep() {
         setStatus(text);
         // MG-4866: said once. A limit or a fault interrupts; the pilot, the end, and the person's own Pause or Stop don't.
         const bool own = code_ == QLatin1String("factory.stop_file") || code_ == QLatin1String("factory.pause_file");
-        announce(this, r.state == "waiting_for_release" || r.state == "done" || own ? AlertLevel::Polite : AlertLevel::Assertive, status_->text());
+        announce(this, (r.state == "waiting_for_release" && missing == 0) || r.state == "done" || own ? AlertLevel::Polite : AlertLevel::Assertive, status_->text());
     }
     release_->setEnabled(state_ == QLatin1String("waiting_for_release"));
     pause_->setText(state_ == QLatin1String("paused") ? tr("Res&ume") : tr("&Pause"));

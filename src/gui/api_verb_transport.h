@@ -24,8 +24,9 @@ public:
     // session, send() retires that session and refuses with route.api.retired before anything else, so a preview made
     // before a change of cap, price, model or connection never sends. Empty: no such check.
     using CurrentRoute = std::function<std::shared_ptr<ai::apiroute::ApiVerbRoute>()>;
-    // MG-4866: a request was refused because the cost limit has no room for it; called on the sending thread with the model.
-    using LimitReached = std::function<void(const std::string& model)>;
+    // MG-4866: true when a request was refused because the cost limit has no room for it, false when one was sent; called on the
+    // sending thread.
+    using LimitReached = std::function<void(bool reached)>;
     ApiRouteVerbTransport(std::shared_ptr<ai::apiroute::ApiVerbRoute> route, ConsentRunner runner = {}, CurrentRoute current = {},
                           LimitReached limitReached = {});
 

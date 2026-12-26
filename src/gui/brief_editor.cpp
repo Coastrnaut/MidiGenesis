@@ -606,6 +606,7 @@ bool ProofEPanel::write() {
         for (const auto& r : report.padBassRepairs) lines << q(gen::padBassRepairText(r));
         result_->setPlainText(lines.join('\n'));
         setStatus(tr("No AI connected, so Write used the local engines offline (announced; 0 calls). Apply keeps it, Discard drops it."));
+        announce(this, AlertLevel::Polite, statusText());  // MG-4866: so it is
         updateButtons();
         return true;
     }
@@ -1021,6 +1022,7 @@ bool ProofEPanel::apply() {
     if (!offline_ && !run_) return false;
     if (const QString why = beforeWrite_ ? beforeWrite_() : QString(); !why.isEmpty()) {
         setStatus(tr("%1 Nothing was changed; the song made stays for Apply.").arg(why));
+        announce(this, AlertLevel::Assertive, statusText());  // MG-4866
         return false;
     }
     if (offline_) {
@@ -1028,6 +1030,7 @@ bool ProofEPanel::apply() {
         auto head = song_->snapshot("main");
         if (!head.ok() || head.value().token.str() != offline_->mainToken || br::briefHash(now) != br::briefHash(offline_->brief)) {
             setStatus(tr("Apply refused (candidate.stale): the main line or the brief changed after this song was made. Write again."));
+            announce(this, AlertLevel::Assertive, statusText());  // MG-4866
             offline_.reset();
             updateButtons();
             return false;
@@ -1035,6 +1038,7 @@ bool ProofEPanel::apply() {
         auto env = ws::envelopeFromScore(offline_->song);
         if (!env.ok()) {
             setStatus(tr("Apply refused (%1): %2").arg(q(env.error().code), q(env.error().message)));
+            announce(this, AlertLevel::Assertive, statusText());  // MG-4866
             return false;
         }
         ws::ChangeRequest req;
@@ -1047,6 +1051,7 @@ bool ProofEPanel::apply() {
         auto c = song_->commit(req, ws::Actor::user());
         if (!c.ok()) {
             setStatus(tr("Apply refused (%1): %2").arg(q(c.error().code), q(c.error().message)));
+            announce(this, AlertLevel::Assertive, statusText());  // MG-4866
             return false;
         }
         offline_.reset();
@@ -1054,6 +1059,7 @@ bool ProofEPanel::apply() {
         emit applied(q(now.sentence), true);
         setStatus(notStored_.isEmpty() ? tr("Applied the offline song as version %1.").arg(q(c.value().revision.str()))
                                        : tr("The new song was not stored: %1").arg(notStored_));
+        if (!notStored_.isEmpty()) announce(this, AlertLevel::Assertive, statusText());  // MG-4866
         updateButtons();
         emit songChanged();
         return true;
@@ -1067,6 +1073,7 @@ bool ProofEPanel::apply() {
         // again, so closing asks; the song itself stays on the draft line.
         const QString where = songGone();
         setStatus((tr("Apply refused (%1): %2. The main line is unchanged.").arg(q(a.error().code), q(a.error().message)) + QLatin1Char(' ') + where).trimmed());
+        announce(this, AlertLevel::Assertive, statusText());  // MG-4866
         updateButtons();
         return false;
     }
@@ -1081,6 +1088,7 @@ bool ProofEPanel::apply() {
         setStatus(tr("Applied as version %1 on the main line, with the brief and the run recorded.").arg(q(a.value().revision.str())));
     } else {  // MG-4260: as after Create, the replies are unsaved again
         setStatus(tr("The new song was not stored: %1").arg(notStored_) + QLatin1Char(' ') + songGone());
+        announce(this, AlertLevel::Assertive, statusText());  // MG-4866
     }
     updateButtons();
     emit songChanged();

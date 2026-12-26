@@ -197,7 +197,9 @@ public:
     void waitForRun();
 
     QString statusText() const { return status_; }
-    int refusals() const { return refusals_; }  // MG-4866: how often the session refused what it was asked; statusText() says why
+    // MG-4866: how often the session did not do, or could not store, what it was asked; refusalText() says the last one.
+    int refusals() const { return refusals_; }
+    QString refusalText() const { return refusalText_; }
     // MG-4558: the model change lines of the current run's Start (empty when no role changed or the run is offline).
     const std::vector<std::string>& modelChangeLines() const { return modelChanges_; }
     // MG-4278: which engine played in the plan this session started from (or resumed) where the asked one could not; else empty.
@@ -352,12 +354,18 @@ private:
     void afterDecision();
     void finishRefresh();
     void setStatus(const QString& s) { status_ = s; }
-    // MG-4866: the session does not do what was asked. Every refusal goes through here, so that it is announced.
-    void setRefusal(const QString& s) {
-        status_ = s;
+    // MG-4866: the session does not do, or can't store, what was asked: every such answer is counted here, so that it is announced.
+    // One about an AI's change is announced by aiChangeDecided(false, ...) instead, with the role, and isn't counted.
+    void countRefusal(const QString& s) {
+        refusalText_ = s;
         ++refusals_;
     }
+    void setRefusal(const QString& s) {
+        status_ = s;
+        countRefusal(s);
+    }
     int refusals_ = 0;
+    QString refusalText_;
     ws::SessionRecord buildRecord() const;
     bool approveRestored(int row);
     bool mayReplaceSession();
