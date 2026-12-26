@@ -127,6 +127,7 @@ A person chooses All tracks together, reads "hit" and exports the song.
 | FR-003 | the export doesn't pass the mode on | export.bundle_screen_mode |
 | FR-005 | the export's default is `combined` | export.bundle_screen_mode |
 | FR-004 | the window's file stays on Top line | backlog.mg4007.window_export_mode |
+| FR-008 | the page still says "always in the mode Top line" | backlog.mg4007.window_export_mode |
 | FR-007 | the note beside the error numbers is left out | mcp.screen_mode |
 
 ## Assumptions
