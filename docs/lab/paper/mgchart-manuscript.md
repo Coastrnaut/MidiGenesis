@@ -826,6 +826,13 @@ decisions 301-302 in §20; remedy rerun s9-remedy-caa5967027.md 74e25ba8… rule
   limiter stops below full scale. Of 14 further pairs that test a second reading of a description, nine did not move as
   described; for example, neither register-shift metric sees a shift of seven semitones. One pair shows that a metric
   responds in a clear, simple case. It doesn't show that the metric is valid, or that it tracks musical quality.
+  We repeated the check on build c4f3744e99 in 3/4, 5/4, 6/8 and C minor. In 3/4, 5/4 and C minor 151 of 153 metrics
+  moved as expected, two of them only on a replacement pair, and the same two failed. In 6/8 three more did not:
+  `rhythm.meter_coherence` and `rhythm.accent_alignment` treat every eighth note as a beat, and
+  `rhythm.measured_swing_ratio` gives no value. In a song that changes key, `harmony.scale_alignment`,
+  `song.melody_in_scale_time`, `harmony.chromaticism`, `harmony.chromaticism_weighted` and `harmony.cadence_coverage`
+  compare all notes or chords with the opening key, so they mark a correct modulation as a departure. Other compound
+  metres, metre changes and other modes were not tested.
 - *Explanation text.* Three metric explanations omit facts they should state (score and coverage, the shared beat count
   and the right overlap metric, and the number of contributing tracks; MG-1250, MG-1251, MG-1252); they change no value.
 - *Diversity search descriptors.* Under the default descriptor rule (v1) of the diversity search (MG-279), an
