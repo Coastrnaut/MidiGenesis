@@ -231090,13 +231090,46 @@
       "spec_path": "specs/4139-mg-4139-range-check-knows-the-instrument",
       "scope": "analyze passes a cello with ROLE BASS down at E1, because the bass role's range is used (voice_counterpoint_instruments.cpp:344-350). Seen on 37b6567bed",
       "acceptance": "AC-1: a cello at E1 with ROLE BASS gets an objection, a synth bass at E1 does not [planted: today's lookup] | AC-2: when a default range is used, the result names it, also when it passes | AC-3: tuned songs and opened songs keep their range | AC-4: a value the CHART reads changes only under a new version (research rules on it before work starts)",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "9afc6dc16aee873a434a924ad42faa784f0a9866",
       "started_utc": null,
-      "updated_utc": "2026-12-26T06:44:23+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-26T07:02:52+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T051125Z/configure.log",
+          "log_sha256": "665858263c14b43b81a8df696bf4da0ca787b286d714cebcf79ecb3f7a737e6f",
+          "kind": "native-windows",
+          "run_id": "20261226T051125Z",
+          "tests": "mg4139_|^core\\.mgl_lint$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T051125Z/build-release.log",
+          "log_sha256": "7fe4963c91bec4f0b8bb8b41ad5763c25c3815b190453a360bf5d776ff809806",
+          "kind": "native-windows",
+          "run_id": "20261226T051125Z",
+          "tests": "mg4139_|^core\\.mgl_lint$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T051125Z/test-product.log",
+          "log_sha256": "aff1f84dfd89b86fd2d5da5c1e08d6518e02634b2ce9fdf7b3e645c09040ef7e",
+          "kind": "native-windows",
+          "run_id": "20261226T051125Z",
+          "tests": "mg4139_|^core\\.mgl_lint$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261226T051125Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -231104,7 +231137,8 @@
         "Ruling of research 2026-12-22: the CHART does not read this check. instrumentForTrack stays unchanged, the 28 committed plans keep their MIDI, each verdict names the version of the check, old verdicts stay.",
         "Lead note 2026-12-23: its work is on the branch fix/check-faults (9403a941be); it is on main since 336579c95f (gate MG-1807/20261223T204027Z). The feature stays open until it is recorded.",
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 4 open boxes in checklists/tasks.md.",
-        "Lead 2026-12-26: the only id recordable from gate 7."
+        "Lead 2026-12-26: the only id recordable from gate 7.",
+        "Gate 7 (MG-1807 run 20261226T051125Z, gated commit 9afc6dc16a, merged as 9a38e41849): its test-product step had two tests that failed on the first attempt and passed only on the gate's rerun (until-pass:2), both in the run's known-flaky.txt: test_real_validation_cli (likely the test's own two renames; the fix goes to gate 8) and cli.group4.auto_fresh_end_to_end (cause not known yet). MG-4139's own tests (mg4139_*) and core.mgl_lint passed on their first attempt. Outside converge: research (T025/T026, eebc1b0cdb); requirements.md read by an outside reader (c94b7f4389) and the gate 4c review (5dca96697a)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -261257,7 +261291,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-26T06:45:04+00:00",
+  "updated_utc": "2026-12-26T07:03:12+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
