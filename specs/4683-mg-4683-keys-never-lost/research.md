@@ -17,3 +17,12 @@ stored without an entry. Alternative: a "deletion owed" mark in the record; reje
 
 **5. Repeating `remove` on a removed entry.** Decision: refuse as today, show a notice in the list. Rationale: the key under that label can belong
 to another record; deleting it would be the fault this feature fixes.
+
+**6. How an entry knows its own key again.** Decision: an optional field `key_mark` in the entry: a random salt and 128 bits of a SHA-256 of salt
+and key. Rationale: two records can use one label for different keys, and nothing else in the record or the store tells them apart. A Claude key
+is long and random, so it can't be guessed from the hash; the salt keeps two records from showing that they hold the same key. An older program
+refuses such a record and changes nothing, as with the terms field (MG-3528), and a key without terms can't be used for sending anyway.
+Alternatives: only say it in the answer (the key would still be lost); a note in the key store beside the key (a second thing to keep in step).
+
+**7. Labels in upper and lower case.** Decision: refuse them on every system. Rationale: Windows documents the name of a stored credential as not
+case-sensitive, and a record can move between systems. Alternative: a rule for Windows only; rejected, the same record would mean two things.

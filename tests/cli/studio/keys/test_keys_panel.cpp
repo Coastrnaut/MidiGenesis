@@ -40,6 +40,10 @@ public:
     }
     mg::Result<bool> remove(const std::string& label) override { return keys.erase(label) > 0; }
     bool has(const std::string& label) const override { return keys.count(label) > 0; }
+    std::optional<bool> holdsMarked(const std::string& label, const std::string& mark) const override {
+        const auto it = keys.find(label);
+        return it == keys.end() ? std::nullopt : std::optional<bool>(ai::keyHasMark(it->second, mark));
+    }
     std::map<std::string, std::string> keys;
 };
 
@@ -244,6 +248,19 @@ void TestKeysPanel::anotherProgramChangesTheRing() {
     vault->place("k2", "damaged");
     panel.refresh();
     QCOMPARE(t->item(rowOf(t, "k2"), 5)->text(), QString("removed, key still stored"));
+    // The key under k7 is replaced by another ring's: the table says so, and removing the entry keeps that key.
+    vault->place("k7", "sk-ant-api03-pretend-key-k7-000000");
+    panel.refresh();
+    QVERIFY(t->item(rowOf(t, "k7"), 5)->text().contains("another key is stored"));
+    t->selectRow(rowOf(t, "k7"));
+    panel.removeSelected();
+    QVERIFY2(panel.statusText().contains("was kept"), qPrintable(panel.statusText()));
+    QVERIFY(vault->text("k7") == "sk-ant-api03-pretend-key-k7-000000" && now().find("k7")->removed);
+    // The store cannot say: the table does not pretend that the key is missing.
+    vault->silent = true;
+    panel.refresh();
+    QVERIFY(t->item(rowOf(t, "k1"), 5)->text().contains("could not say") && !t->item(rowOf(t, "k1"), 5)->text().contains("missing"));
+    vault->silent = false;
 }
 
 MG_TEST_MAIN_ARGS(test_r6_keys_panel, int argc, char** argv) {

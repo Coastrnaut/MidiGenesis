@@ -285,6 +285,18 @@ public:
         CredFree(cred);
         return same;
     }
+    std::optional<bool> holdsMarked(const std::string& label, const std::string& mark) const override {  // MG-4683
+        if (!ai::validateKeyLabel(label).ok()) return std::nullopt;
+        const std::wstring target = wide(prefix_ + label);
+        PCREDENTIALW cred = nullptr;
+        if (!CredReadW(target.c_str(), CRED_TYPE_GENERIC, 0, &cred)) return std::nullopt;
+        std::string k(reinterpret_cast<const char*>(cred->CredentialBlob), cred->CredentialBlob ? cred->CredentialBlobSize : 0);
+        const bool same = ai::keyHasMark(k, mark);
+        SecureZeroMemory(k.data(), k.size());
+        if (cred->CredentialBlob && cred->CredentialBlobSize) SecureZeroMemory(cred->CredentialBlob, cred->CredentialBlobSize);
+        CredFree(cred);
+        return same;
+    }
 
 private:
     std::string prefix_;
@@ -388,6 +400,11 @@ public:
             for (std::size_t i = 0; i < n; ++i) diff |= static_cast<unsigned char>(p[i] ^ secret[i]);
             same = diff == 0;
         });
+        return same;
+    }
+    std::optional<bool> holdsMarked(const std::string& label, const std::string& mark) const override {  // MG-4683
+        std::optional<bool> same;
+        withStored(label, [&](const char* p, std::size_t n) { same = ai::keyHasMark(std::string_view(p, n), mark); });
         return same;
     }
 
@@ -496,6 +513,14 @@ public:
             for (std::size_t i = 0; i < k.size(); ++i) diff |= static_cast<unsigned char>(k[i] ^ secret[i]);
             same = diff == 0;
         }
+        std::fill(k.begin(), k.end(), '\0');
+        return same;
+    }
+    std::optional<bool> holdsMarked(const std::string& label, const std::string& mark) const override {  // MG-4683
+        if (!ai::validateKeyLabel(label).ok()) return std::nullopt;
+        std::string k = read(label);
+        if (k.empty()) return std::nullopt;
+        const bool same = ai::keyHasMark(k, mark);
         std::fill(k.begin(), k.end(), '\0');
         return same;
     }

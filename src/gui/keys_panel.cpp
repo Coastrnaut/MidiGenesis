@@ -126,9 +126,16 @@ void KeysPanel::refresh() {
         table_->insertRow(r);
         const bool active = !k.removed && k.label == led.active;
         QString state = k.removed ? tr("removed") : k.exhausted ? tr("credit exhausted") : tr("usable");
-        if (!k.removed && vault_ && !vault_->has(k.label)) state += tr(", credential missing");
-        if (k.removed && vault_)
-            if (const auto left = vault_->stored(k.label); left.ok() && left.value()) state += tr(", key still stored");
+        if (vault_) {
+            const auto there = vault_->stored(k.label);
+            const bool shared = std::any_of(led.keys.begin(), led.keys.end(), [&](const auto& o) {  // "K1" may use the key stored as "k1"
+                return !o.removed && QString::fromStdString(o.label).compare(QString::fromStdString(k.label), Qt::CaseInsensitive) == 0;
+            });
+            if (!there.ok()) state += tr(", the key store could not say whether its key is stored");
+            else if (k.removed && there.value() && !shared) state += tr(", key still stored");
+            else if (!k.removed && !vault_->has(k.label)) state += tr(", credential missing");
+            else if (!k.removed && !k.mark.empty() && vault_->holdsMarked(k.label, k.mark) == std::optional<bool>(false)) state += tr(", another key is stored");
+        }
         const QStringList cells{QString::fromStdString(k.label), active ? tr("active") : QString(), usd(k.spentMicros),
                                 usd(std::max<std::int64_t>(0, k.remainingMicros())), usd(k.capMicros), state};
         for (int c = 0; c < cells.size(); ++c) {
@@ -186,10 +193,12 @@ void KeysPanel::removeSelected() {
     mg::ai::KeyRingSession session(l.value(), mg::ai::keyRingStore(ledgerPath_.toStdString()));
     auto vault = vault_;
     session.setCredentialCheck([vault](const std::string& s) { return vault->has(s); });
-    const auto removed = session.removeKey(label.toStdString(), *vault_);
+    std::string told;  // MG-4683: whether the stored key was deleted or kept
+    const auto removed = session.removeKey(label.toStdString(), *vault_, &told);
     refresh();
     if (!removed.ok()) return setStatus(notDone(tr("The key was not removed: %1"), removed.error()));
     QString text = tr("Key %1 removed; its spend stays in the ledger.").arg(label);
+    if (!told.empty()) text += QStringLiteral(" ") + QString::fromStdString(told) + QLatin1Char('.');
     for (const auto& n : session.notices()) text += " " + QString::fromStdString(n.text);
     setStatus(text);
 }

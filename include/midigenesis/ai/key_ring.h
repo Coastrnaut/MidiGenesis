@@ -93,8 +93,14 @@ struct RingKey {
     bool exhausted = false;           // credit-exhausted refusal seen; cleared only by clearExhausted (a person action)
     bool removed = false;             // removed keys keep their spend and never become active
     std::optional<KeyTerms> terms;    // MG-3528: required before a preflight reserves on this key
+    std::string mark;                 // MG-4683: makeKeyMark of the key this entry was made for; "" in entries from before
     std::int64_t remainingMicros() const { return capMicros - spentMicros - reservedMicros; }
 };
+
+// MG-4683: a check value by which an entry knows its own key again, because several rings use one key store. A random salt and
+// a shortened SHA-256 of salt and key; it holds no part of the key. In mg.keyring_ledger/1 it is written only when set.
+std::string makeKeyMark(std::string_view secret);
+bool keyHasMark(std::string_view secret, std::string_view mark);
 
 enum class RolloverReason { KeyCapReached, CreditExhausted, AllKeysExhausted, CombinedCap, KeyRemoved };
 std::string rolloverReasonName(RolloverReason r);  // key_cap_reached | credit_exhausted | all_keys_exhausted | combined_cap | key_removed
@@ -120,12 +126,15 @@ struct KeyRingLedger {
 
     const RingKey* find(std::string_view label) const;
     RingKey* find(std::string_view label);
+    // MG-4683: some key stores (Windows) take "k1" and "K1" for one name, so a ring never gets both.
+    const RingKey* findAnyCase(std::string_view label) const;
     std::size_t liveKeys() const;
     std::int64_t combinedSpentMicros() const;     // every key, removed ones included
     std::int64_t combinedReservedMicros() const;
 };
 
-// Mutators. Errors: keyring.bad_label, keyring.too_many_keys, keyring.duplicate_label (removed labels included),
+// Mutators. Errors: keyring.bad_label, keyring.too_many_keys, keyring.duplicate_label (removed labels and other
+// upper and lower case included),
 // keyring.unknown_label, keyring.cap_invalid (<= 0), keyring.cap_above_default (> 200 USD without ownerOverride),
 // keyring.cap_below_spent (< spent + reserved). addKey makes the key active when none is.
 Status addKey(KeyRingLedger& l, std::string_view label, std::int64_t capMicros = kDefaultKeyCapMicros, bool ownerOverride = false);
@@ -182,6 +191,12 @@ public:
         (void)secret;
         return false;
     }
+    // MG-4683: whether the stored key has this mark (keyHasMark). Nothing when no key can be read under the label.
+    virtual std::optional<bool> holdsMarked(const std::string& label, const std::string& mark) const {
+        (void)label;
+        (void)mark;
+        return std::nullopt;
+    }
 };
 
 // ---------------- one change to the ledger file (MG-4756) ----------------
@@ -193,9 +208,9 @@ struct KeyRingChange {
     // Optional: stores or deletes in the vault, after the changed ledger was saved. A program that ends in between leaves
     // something `studio keys list` shows: an entry without its key, or a removed entry whose key is still stored.
     std::function<Status()> credential;
-    // Optional: runs when `credential` failed, before the ledger is put back. Returns what the person must know, or "".
-    std::function<std::string()> takeBack;
-    std::function<std::string()> notPutBack;  // optional: what the person must know when the ledger could not be put back
+    std::function<void()> takeBack;  // optional: runs when `credential` failed, before the ledger is put back
+    // Optional: runs after that. What the person must know when the ledger was put back (true) or could not be (false), or "".
+    std::function<std::string(bool putBack)> tell;
     bool settles = false;  // the change books a cost: only then may a reservation go down
 };
 inline constexpr std::chrono::milliseconds kKeyRingLockWait{5000};
@@ -214,6 +229,9 @@ Result<KeyRingLedger> updateKeyRingLedger(const std::string& pathUtf8, const Key
 struct StoredCredential {
     std::string label, secret;  // the caller wipes `secret`
 };
+// What the store holds under a label. Another: not this key, or one that cannot be read to compare it.
+enum class StoredKey { Nothing, ThisKey, Another, CannotSay };
+StoredKey storedUnder(const KeyVault& vault, const std::string& label, const std::string& secret);
 // True: exactly this key is stored under the label; false: nothing is. Anything else: keyring.label_stored, or
 // keyring.store_unreadable when the store cannot say.
 Result<bool> askStore(const KeyVault& vault, const std::string& label, const std::string& secret);
@@ -231,11 +249,14 @@ struct AddedKey {
 Result<AddedKey> addKeyToRing(const std::string& pathUtf8, KeyVault& vault, const std::string& label, const std::string& secret,
                                    std::int64_t capMicros = kDefaultKeyCapMicros, bool ownerOverride = false,
                                    const KeyRingUpdateOptions& options = {});
-// Deletes each key whose entry is not kept, when the store still holds exactly that key; names those it could not delete.
+// Deletes each key whose entry is not kept, when the store still holds exactly that key; returns stillStoredText.
 std::string takeBackCredentials(KeyVault& vault, const std::vector<StoredCredential>& keys, std::chrono::milliseconds wait = kKeyRingLockWait);
-std::string listedWithoutKey(const std::vector<std::string>& labels);  // the notPutBack text of an add or import
-// Removed entries under whose label a key is still stored: one sentence each, for `studio keys list`.
-std::vector<std::string> leftoverKeyNotices(const KeyRingLedger& l, const HasCredential& has);
+// The texts of a failed add or import, from the store's answer for each label: the ledger was put back, or it was not.
+std::string stillStoredText(const KeyVault& vault, const std::vector<StoredCredential>& storedNow);
+std::string stillListedText(const KeyVault& vault, const std::vector<StoredCredential>& listed, const std::vector<StoredCredential>& storedNow);
+// What `studio keys list` says beside the entries, one sentence each: a key still stored under a removed entry, an entry
+// under which another key is stored, labels the store could not be asked about, and what an empty ring does not show.
+std::vector<std::string> leftoverKeyNotices(const KeyRingLedger& l, const KeyVault& vault);
 
 // Where a session keeps its ledger when other programs can change it too.
 struct KeyRingStore {
@@ -276,7 +297,9 @@ public:
     Status recordTerms(const std::string& label, const std::string& version, const std::string& source);
     // Deletes the credential (vault) once the change is accepted, then marks the key removed (spend kept). When it was the active key, the
     // next usable key becomes active with an announced key_removed record.
-    Status removeKey(const std::string& label, KeyVault& vault);
+    // MG-4683: `told` gets what happened to the stored key ("" when none was stored): deleted for every ring on the computer, or
+    // kept because it is not this entry's key, cannot be compared, or another entry uses the same name.
+    Status removeKey(const std::string& label, KeyVault& vault, std::string* told = nullptr);
 
     // Request lifecycle (KeyRolloverProvider). preflight applies a rollover (announced, recorded) and reserves `worst`
     // on the resulting active key. Errors (nothing may be sent): keyring.combined_cap, keyring.all_keys_exhausted,
