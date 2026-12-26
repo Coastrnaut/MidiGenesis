@@ -14555,3 +14555,147 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-4778 — A driver writes the timing marks that job-timing reads
 
 **Dependency:** none. **Spec slug:** mg-4778-driver-writes-timing-marks. **Scope:** mg_evidence job-timing reads only a file someone else made (MG-1326); a driver writes the timing marks. **Acceptance:** AC-1: a driver run writes the marks and job-timing reads them.
+
+#### MG-4779 — The local server key has a place to be stored
+
+**Dependency:** none. **Spec slug:** mg-4779-local-server-key-place. **Scope:** The studio has a place to store a local server's key, or the text 'Add it in the AI settings' names a way that exists. Check for an existing id first. **Acceptance:** AC-1: a person can store a local server key where the text says, or the text names a way that exists.
+
+#### MG-4780 — studio listen and New Song with AI leave no stray or deleted folders
+
+**Dependency:** MG-4747. **Spec slug:** mg-4780-listen-and-new-song-folders. **Scope:** studio listen deletes a folder called staging in the key folder that it didn't make (studio_listen.cpp:586, :669), and a failed New Song with AI leaves a folder that opens as an empty titled song. writeSongFolder follows MG-4747's ownership rule. **Acceptance:** AC-1: a staging folder the command didn't make is kept [planted] | AC-2: a failed New Song with AI leaves no folder.
+
+#### MG-4781 — A new form.motif_recurrence version places notes by their nearest grid position
+
+**Dependency:** none. **Spec slug:** mg-4781-motif-recurrence-grid-bars. **Scope:** A new version of form.motif_recurrence assigns a note to a bar by its nearest grid position, or its written position where the plan has one; the old version and its values stay byte for byte; no lock or score changes without a research ruling; check whether self-similarity, structureness and repeat coverage cut bars the same way. **Acceptance:** AC-1: a four-bar loop repeated exactly and then with beat 1 played 10 ms early gives the same value | AC-2: the old version is byte-identical.
+
+#### MG-4782 — theory fixtures write-manifest needs --overwrite to replace a manifest
+
+**Dependency:** none. **Spec slug:** mg-4782-fixtures-manifest-overwrite. **Scope:** theory fixtures write-manifest replaces DIR/manifest.json without asking (studio_theory_fixtures.cpp:350). **Acceptance:** AC-1: an existing manifest is refused without --overwrite and replaced with it.
+
+#### MG-4783 — After a crash the studio says nothing was sent only when nothing was
+
+**Dependency:** none. **Spec slug:** mg-4783-crash-notice-names-sends. **Scope:** After a crash the studio says 'nothing was sent' (composer_session.cpp:1418-1420) even when the run sent; a run with tools saves no session while it runs. It says so only when the run's own send records hold no send; otherwise it names the answered turns and those that may have been charged. **Acceptance:** AC-1: a kill before the first send says nothing was sent | AC-2: a kill after a send, and after an answer, names those turns.
+
+#### MG-4784 — Cancel mentions a possible charge only once a request went out
+
+**Dependency:** none. **Spec slug:** mg-4784-cancel-charge-line-when-sent. **Scope:** Cancel says that a request that already went out may be charged, only once one has gone out (ai_verb_panel.cpp, brief_editor.cpp, sentence_song.cpp, ai_song_flow.cpp). Lead decision 2026-12-25 (reversible, wording from research, shown to the owner by the PM): the text is "Cancelled. A request had already been sent, so it may still be charged.". **Acceptance:** AC-1: Cancel before any send has no charge line; after a send it shows that text.
+
+#### MG-4785 — AI settings confirm a saved or removed local connection only after the write was checked
+
+**Dependency:** none. **Spec slug:** mg-4785-local-connection-save-checked. **Scope:** AI settings say 'Local connection saved' and 'removed' before the write was checked (ai_settings_page.cpp ~223-237). **Acceptance:** AC-1: a planted failed write gives no saved or removed message and names the failure.
+
+#### MG-4786 — The window shows when the song was last confirmed saved
+
+**Dependency:** none. **Spec slug:** mg-4786-last-confirmed-save-shown. **Scope:** The window shows when the song was last confirmed saved (split from MG-1835 by the group 18 agent as a new capability). **Acceptance:** AC-1: after a confirmed save the window shows its time; a failed save doesn't change it.
+
+#### MG-4787 — The chart lint checks DEVELOPMENT and IN transforms against the harmony
+
+**Dependency:** MG-4544. **Spec slug:** mg-4787-lint-checks-transforms-harmony. **Scope:** The chart lint doesn't check DEVELOPMENT and IN transforms against the harmony (an older fault named by the MG-4544 spec). **Acceptance:** AC-1: a planted transform that clashes with the harmony gives a lint finding | AC-2: other charts lint as before.
+
+#### MG-4788 — short_row and swell_low count in strict mode
+
+**Dependency:** MG-4575. **Spec slug:** mg-4788-strict-counts-short-row-swell. **Scope:** Music's two chart warnings short_row and swell_low don't count in strict mode (left out of MG-4575). Music confirms first. **Acceptance:** AC-1: in strict mode a chart with short_row or swell_low is counted as failing.
+
+#### MG-4789 — A task send is recorded before it leaves
+
+**Dependency:** MG-4610. **Spec slug:** mg-4789-task-send-recorded-first. **Scope:** Split from MG-4610 (US1, FR-001..005, 008, 009): a task send is recorded before it leaves. The design starts from the records the composer roles and contextual actions already keep; later requests of one task are never refused after the first closing (request_journal.cpp:317, 346, 597); the reservation and the intent never disagree about a charge after a kill; records are linked by attempt id. **Acceptance:** AC-1: a kill after the send leaves the record of the send [planted] | AC-2: a later request of the same task is not refused after the first closing | AC-3: reservation and intent agree after a kill.
+
+#### MG-4790 — An unreadable crash-recovery file is set aside, never overwritten
+
+**Dependency:** none. **Spec slug:** mg-4790-recovery-file-set-aside. **Scope:** A crash-recovery file that exists but can't be read is named, set aside under another name and never autosaved over or cleared (document.cpp:896-906; sweep K-1). Extends MG-4355 AC-3. **Acceptance:** AC-1: a planted unreadable recovery file is named and kept under another name, and the next autosave doesn't replace it.
+
+#### MG-4791 — Unknown song fields survive a save or the save says why
+
+**Dependency:** none. **Spec slug:** mg-4791-unknown-song-fields-kept. **Scope:** Song fields this build doesn't know survive a save, or the save is refused and says why (score.cpp ~279-427; sweep K-2). Research reproduces it first. **Acceptance:** AC-1: a song with an unknown field keeps it after a save, or the save is refused with the reason [planted].
+
+#### MG-4792 — Saving in the studio keeps the MGL plan stored in a .mgproj
+
+**Dependency:** none. **Spec slug:** mg-4792-studio-save-keeps-plan. **Scope:** Saving in the studio drops the MGL plan stored in a .mgproj (document.cpp:853, 855; sweep K-3). Ruling 287: the plan stays as the plan this song was made from; out of date is decided by comparing the notes with a stored hash; decompile never hands out an out-of-date plan as the song. **Acceptance:** AC-1: after a save the plan is still in the .mgproj | AC-2: after a note edit the plan is marked out of date by the hash and decompile doesn't return it as the song.
+
+#### MG-4793 — Claude Code can't be turned on while cli-route.json can't be read
+
+**Dependency:** none. **Spec slug:** mg-4793-cli-route-file-unreadable. **Scope:** While cli-route.json can't be read, Claude Code can't be turned on and the file is named; the cap and the call count are never reset silently (ai_connection_wiring.cpp:195; sweep K-4). With MG-4321. **Acceptance:** AC-1: a planted unreadable file blocks turning Claude Code on and names the file | AC-2: cap and count are unchanged.
+
+#### MG-4794 — A consent update keeps grants and answers this build doesn't know
+
+**Dependency:** none. **Spec slug:** mg-4794-consent-keeps-unknown-grants. **Scope:** A consent update drops grants and 'no' answers this build doesn't know (consent_store.cpp ~279-287; sweep K-5). **Acceptance:** AC-1: after an update an unknown grant and an unknown 'no' are still stored [planted].
+
+#### MG-4795 — Settings files with one bad entry are never emptied by the next change
+
+**Dependency:** none. **Spec slug:** mg-4795-settings-bad-entry-kept. **Scope:** Newer provider settings, provider profiles and network host lists with one bad entry are emptied and overwritten by the next change (sweep K-6, reader's trace). **Acceptance:** AC-1: after a change the other entries are kept and the bad one is named, for each of the three files [planted].
+
+#### MG-4796 — The library catalogue upgrade is one transaction and a closed library is named
+
+**Dependency:** none. **Spec slug:** mg-4796-library-upgrade-one-transaction. **Scope:** The library catalogue's upgrade doesn't run in one transaction, and a library that can't be opened makes the panel disappear (library.cpp:44-50; sweep K-7). **Acceptance:** AC-1: a planted failure during the upgrade leaves the old catalogue | AC-2: a library that can't be opened is named in the panel.
+
+#### MG-4797 — The album panel shows the percentile and palette marks
+
+**Dependency:** none. **Spec slug:** mg-4797-album-panel-percentile-marks. **Scope:** MG-1421 AC-3, missing in the passed feature: the album panel shows the percentile and palette marks. **Acceptance:** AC-1: the album panel shows the marks of MG-1421 AC-3.
+
+#### MG-4798 — album check fails by an order profile only when one was chosen
+
+**Dependency:** none. **Spec slug:** mg-4798-album-check-order-profile. **Scope:** album check fails an album by an order profile even when the person chose none, unlike album arc (album.cpp:447, ws_cli.cpp:2224). **Acceptance:** AC-1: without a chosen profile album check doesn't fail by order | AC-2: with one, as today.
+
+#### MG-4799 — MG-1321 part B: the retry with another key
+
+**Dependency:** MG-4735, MG-4740, MG-4749. **Spec slug:** mg-4799-mg1321-retry-other-key. **Scope:** The retry with another key itself (MG-1321 part B). Waits until a product path uses a ring with several keys; also after MG-4735, MG-4740 and MG-4749. Stays open, not archived. MG-1321 part A (record fields, three studio keys commands) waits for MG-4756 and MG-4683 and is built together with this part. **Acceptance:** AC-1: a spend refusal on one key retries the same cell on the next key once, named, never silently [planted].
+
+#### MG-4800 — MG-1321 part C: the Keys panel shows and sets the fields
+
+**Dependency:** MG-4799. **Spec slug:** mg-4800-mg1321-keys-panel-fields. **Scope:** The Keys panel shows and sets MG-1321's fields (part C). **Acceptance:** AC-1: the panel shows and sets each field of MG-1321's record.
+
+#### MG-4801 — Old transcript files are encrypted after a message
+
+**Dependency:** none. **Spec slug:** mg-4801-old-transcripts-encrypted. **Scope:** The person's old transcript files are encrypted after a message shown first (split from MG-4620; the step exists, nothing calls it). MG-4620's acceptance for old files: they are named to the person. **Acceptance:** AC-1: after the message the old files are encrypted and named to the person.
+
+#### MG-4802 — Generate > Compose stores the paid plan before it is used
+
+**Dependency:** none. **Spec slug:** mg-4802-compose-stores-plan-first. **Scope:** Generate > Compose stores the paid plan before it is checked or used (mainwindow.cpp ~2291-2311; sweep L1): a crash, a late Cancel or a failed compose never loses it. MG-4441 covers closing the window only. **Acceptance:** AC-1: after a planted crash, late Cancel or failed compose the plan is kept.
+
+#### MG-4803 — An AI verb call is closed as stored only after its answer was kept
+
+**Dependency:** MG-4716, MG-4776. **Spec slug:** mg-4803-verb-call-stored-after-kept. **Scope:** An AI verb call on the Claude API is closed as 'stored' only after its answer was kept; a call without that record is named when the song opens (api_verb_route.cpp:489, ai_verb_panel.cpp ~764; sweep L2). After MG-4716 and MG-4776 (same file). **Acceptance:** AC-1: a planted failed keep leaves the call open and it is named at the next open.
+
+#### MG-4804 — A studio Claude Code answer is streamed to a file while it runs
+
+**Dependency:** MG-4610. **Spec slug:** mg-4804-cli-answer-streamed-to-file. **Scope:** A studio Claude Code answer is streamed to a file while it runs, like the factory's (factory_cli_route.cpp:47; sweep L3). Plain or encrypted is the owner's choice (MG-4607, MG-4638); after MG-4610. **Acceptance:** AC-1: a killed run leaves the answer so far in the file, in the form the owner chose.
+
+#### MG-4805 — One last look directly before a paid AI verb send
+
+**Dependency:** none. **Spec slug:** mg-4805-last-look-before-verb-send. **Scope:** Stop during the Claude Code program check counts (cli_studio_route.cpp:602, 658), a Cancel just before the send is not wiped (api_verb_route.cpp:307), and the song is compared with the preview again after the import and consent questions (ai_verb_panel.cpp:575). **Acceptance:** AC-1: Stop during the program check and Cancel just before the send stop the send [planted each] | AC-2: a song changed during the questions is compared again before the send.
+
+#### MG-4806 — A brief sent with Ask AI for a plan is in the prompt history
+
+**Dependency:** none. **Spec slug:** mg-4806-plan-brief-in-history. **Scope:** ai_song_flow.cpp:247 calls saveForDispatch; saveForDispatchAndRecord has no caller (MG-450), so a brief sent with 'Ask AI for a plan' is not listed in the prompt history. MG-4521 covers this path too. **Acceptance:** AC-1: the brief is listed after the send | AC-2: if the record fails nothing is sent [planted].
+
+#### MG-4807 — A window offers the non-clashing parts of two role edits
+
+**Dependency:** none. **Spec slug:** mg-4807-role-edits-merge-window. **Scope:** A window offers the parts of two role edits that don't clash and a choice between those that do (MG-1581). First fix the empty ReadSet and missing base check (proposal_review.cpp:45, 168-202). **Acceptance:** AC-1: two planted role edits show the non-clashing parts and a choice for the clashing ones | AC-2: a stale base is refused.
+
+#### MG-4808 — studio role run lists staged changes only after the tool-run check
+
+**Dependency:** none. **Spec slug:** mg-4808-role-run-lists-after-check. **Scope:** studio role run lists staged changes before the tool-run check (MG-362; near MG-4520). **Acceptance:** AC-1: a run held by the check lists no staged changes [planted].
+
+#### MG-4809 — Product code adds revisions to the revision store or it is named unused
+
+**Dependency:** none. **Spec slug:** mg-4809-revision-store-used. **Scope:** Product code doesn't add revisions to the revision store (MG-3632). **Acceptance:** AC-1: a product path adds revisions, or the store is recorded as unused.
+
+#### MG-4810 — A factory pause between songs says how many were sent
+
+**Dependency:** none. **Spec slug:** mg-4810-factory-pause-counts-sent. **Scope:** A factory pause between songs says 'nothing was sent' (factory_run.cpp ~141-162; sweep M1; near MG-4588); it says 'no further song was sent; N were sent before'. **Acceptance:** AC-1: a pause after N songs gives that line, never nothing was sent.
+
+#### MG-4811 — studio run names the new version when only its transcript failed
+
+**Dependency:** none. **Spec slug:** mg-4811-studio-run-names-version. **Scope:** studio run says the song was not changed when only its transcript could not be written (studio_script.cpp ~431-439; sweep M3); it names the new version. **Acceptance:** AC-1: a planted transcript failure names the new version and never says the song was not changed.
+
+#### MG-4812 — Moved shortcuts are applied as a set
+
+**Dependency:** none. **Spec slug:** mg-4812-shortcuts-applied-as-set. **Scope:** Moved shortcuts are not applied as a set, and refused entries are lost (keymap.cpp ~284-313; sweep M5). **Acceptance:** AC-1: a set of moves is applied together | AC-2: a refused entry stays stored and named.
+
+#### MG-4813 — The person is told to enter an old API key again when it couldn't be moved
+
+**Dependency:** none. **Spec slug:** mg-4813-old-key-reentry-notice. **Scope:** When an old API key is erased from the settings file and could not be moved to the secure store, the person isn't told (providersettings.cpp ~250-264; sweep M6; near MG-2349). **Acceptance:** AC-1: a planted failed move tells the person to enter the key again.
+
+#### MG-4814 — A failed role run names its staged drafts
+
+**Dependency:** none. **Spec slug:** mg-4814-failed-role-run-names-drafts. **Scope:** A failed role run doesn't name its staged drafts in the plain text (studio_roles.cpp ~496; sweep M7), plus the four small notes of sweep M. **Acceptance:** AC-1: a planted failed run names its staged drafts in the plain text.
