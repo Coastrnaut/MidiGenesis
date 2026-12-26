@@ -22,6 +22,7 @@ ctest --preset agent-ninja-release -R "composer|resume|mg_4783|mg4749|role_model
 | `lost_request_asks_too` | US4.5, US5.6: a request of the first part without an answer, with the same settings and with others | only-answered-counts, 412-no-answer-not-asked, 412-stop-without-the-role |
 | `going_back_to_the_settings_asks` | US4.7: settings A, B, A | 412-later-generations-unread |
 | `run_limit_stops_by_name` | US5.8: no calls left for the run | 412-limit-goes-offline |
+| `no_run_calls_left_is_not_resumed` | FR-018: a changed role has a call left, the run has none: no question, nothing sent | 412-run-spent-not-said |
 | `plan_not_asked_over_a_damaged_record` | MG-4783 FR-016: no plan is paid for first | plan-asked-first (MG-4783) |
 | `no_calls_left_is_not_resumed` | US4.6: no question, nothing sent | no-call-left-asked, limit-starts-afresh |
 | `other_abilities_ask` | US4: another model that can use tools; a window that can't ask | look-ignored |

@@ -235,6 +235,7 @@ private slots:
     void lostRequestAsksToo();
     void goingBackToTheSettingsAsks();
     void runLimitStopsByName();
+    void noRunCallsLeftIsNotResumed();
     void noCallsLeftIsNotResumed();
     void otherAbilitiesAsk();
     void toolsOffKeepsAnswersAndPlan();
@@ -706,6 +707,31 @@ void TestMg4765ResumeModel::runLimitStopsByName() {
     const QString said = service(s)->statusText();
     QVERIFY2(said.startsWith("Stopped at ") && said.contains(": this run has no calls left. Nothing more was sent and the run is kept."), qPrintable(said));
     for (const auto& p : service(s)->coordinator()->proposals()) QVERIFY(p.author.kind != orch::ProposalAuthorKind::OfflineEngine);
+}
+
+// Ruling 412: the first role has a call left, the whole run has none. Its request has changed: no question, and nothing is sent.
+void TestMg4765ResumeModel::noRunCallsLeftIsNotResumed() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    s.requests.shape = [tools = s.requests.shape, &s](const ai::StructuredRequest& req, ai::StructuredResponse& r) {
+        if (s.requests.count() > 1) return tools(req, r);
+        r.text = "{}";  // the first role is done after one of its two calls
+    };
+    song.run(3, 3);
+    if (QTest::currentTestFailed()) return;
+    const QString before = record(s);
+    service(s)->setRoleToolsDisabled([] { return std::set<std::string>{orch::aiSongSessionRoles().front()}; });
+    Presser answer(QStringLiteral("Ask again"));
+    pressResume(s);
+    QVERIFY2(answer.asked.isEmpty(), qPrintable(answer.asked.join('\n')));
+    notResumed(s, before, 3);
+    if (QTest::currentTestFailed()) return;
+    const QString said = service(s)->statusText();
+    QVERIFY2(said.startsWith("Not resumed: with the settings of now these roles would be asked again, but this run has no calls left: ") &&
+                 said.endsWith("The run is kept. Nothing was sent by this Resume."),
+             qPrintable(said));
 }
 
 // The first role has used its four calls. With other settings it can't be asked again: no question, and nothing is sent.
