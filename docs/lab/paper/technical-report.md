@@ -3281,7 +3281,8 @@ Sections 9.1 to 9.5 are first-revision text (X1-X7) with later results added whe
   - stepwise ratio falls when the melody's steps are scrambled into larger intervals;
   - motif recurrence falls when recurring four-interval figures are destroyed;
   - leap recovery falls when leaps are no longer answered by a contrary step;
-  - phrase development falls when consecutive two-bar phrases stop being related.
+  - phrase development falls when consecutive two-bar phrases stop being related (it takes the length of the first bar for the whole
+    piece, so it would misread a piece with a pickup or a change of metre; the X6 pieces have one metre and no pickup).
 
   Leap recovery and phrase development failed the same test in MG-287, and on its pieces stepwise ratio and motif recurrence fail too (later rerun). E64 later marked these four as invalid until fixed (Section 7.1). None of these passes says that a higher value
   marks better music.
