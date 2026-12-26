@@ -75,9 +75,9 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
         out.failureText = p.error().message;
         return out;
     }
-    p.value().lastCheck = request.lastCheck;
     std::optional<qt::CliSendOutcome> o;
     std::string refused, refusedText;
+    p.value().lastCheck = request.lastCheck;  // MG-4805
     {
         CliSendPreviewDialog dialog(*route_, p.value(), QApplication::activeWindow());
         dialog_ = &dialog;
