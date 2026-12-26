@@ -114,7 +114,8 @@ A line was cut off. The person goes on and sends the next request.
 - **FR-012**: A damaged line MUST NOT stop a new send.
 - **FR-013**: A line that a newer version of the studio wrote MUST be named in the same notice and status line with a sentence of its own, and MUST NOT be counted as damaged. It MUST stop a resend in the cases of FR-004, with a code of its own, and MUST NOT stop a new send. Its request number counts for FR-008.
 
-- **FR-014**: When the record of any song can't be read at all, a new send MUST be refused with a code of its own. The message MUST name the song and the file, and MUST say what the person can do: close other programs that use the file, put it back from a backup, or look in the Claude account and move the file away. After each of these a send MUST go again. When the name of another song isn't known (its last send was made in an earlier version), the message MUST say so and still name the file. Nothing MUST be reserved or sent.
+- **FR-014**: When the record of any song can't be read at all, a new send MUST be refused with a code of its own. The message MUST name the song and the file, and MUST say what the person can do: close other programs that use the file, put it back from a backup, or look in the Claude account and move the file away. After each of these a send MUST go again; after moving the file away, a new request can get a number that the moved record already used. When the name of another song isn't known (its last send was made in an earlier version), the message MUST say so and still name the file. Nothing MUST be reserved or sent.
+- **FR-015**: The song's title that is kept for this message MUST go when the person deletes the records of the song's AI exchanges, or deletes or moves its call record away. It MUST NOT be in a song archive or a backup. A title that looks like an access key MUST NOT be written.
 
 ### Key Entities
 

@@ -38,7 +38,7 @@ A new send, code `route.api.record_unreadable` (shown today):
 
 For another song: `of the song "SONG"`, or `of another song (its name isn't recorded)` when no send was made for it since this feature.
 
-Each send keeps the song's title in a new small file `song.json` beside its record (`{"schema":"mg.studio_api_song/1","title":"SONG"}`). It stays on this computer. The consent record doesn't change, and it still holds no title.
+Each send keeps the song's title in a new small file `song.json` beside its record (`{"schema":"mg.studio_api_song/1","title":"SONG"}`). It stays on this computer, goes with the records (FR-015), and is never written when it looks like an access key. The consent record doesn't change, and it still holds no title.
 
 ## Order of a send
 

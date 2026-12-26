@@ -143,7 +143,7 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
             std::lock_guard<std::mutex> l(m_);
             title = songTitle_;
         }
-        route_->noteSongTitle(project, title);
+        ai::apiroute::noteSongTitle(route_->options().folder, project, title);
     }
     if (request.material.imported() && !route_->stopped()) {
         // MG-3449: the person's Yes is recorded with this request, beside the route's call records, before the send.

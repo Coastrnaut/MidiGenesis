@@ -42,6 +42,7 @@
 
 - [ ] T018 [US3] Test and code: a record that can't be read, of this song and of another one, refuses a new send with `route.api.record_unreadable`; nothing reserved; in case `damaged_record` of `tests/ai/budget/api_verb_route_check.cpp` and `nextCallNumber` in `src/ai/api_verb_route.cpp` (FR-014)
 - [ ] T019 [US3] The refusal names the song and the file and says what the person can do; each send keeps the song's title in `song.json`: `src/ai/api_verb_route.cpp`, `src/gui/api_verb_transport.cpp`, callers `src/gui/ai_verb_panel.cpp` and `src/gui/brief_editor.cpp`; tests in `tests/ai/budget/api_verb_route_check.cpp` and `tests/gui/test_api_verb_route.cpp` (FR-014)
+- [ ] T020 [US3] The kept title goes with the records, isn't in an archive or backup, and is never key-like: `src/ai/api_verb_route.cpp`, `src/gui/transcript_controls.cpp`, `src/gui/mainwindow.cpp`; tests in `tests/ai/budget/api_verb_route_check.cpp` and `tests/gui/test_mg4207_session_record.cpp` (FR-015)
 
 ## Phase 6: Polish and proof
 

@@ -621,7 +621,7 @@ void damagedRecordCase() {
             const fs::path record = own ? file(d) : d / "projects" / projectKey("old-project") / "calls.jsonl", aside = d / "aside.jsonl";
             if (own) fs::rename(record, aside, ec);
             fs::create_directories(record, ec);
-            r->noteSongTitle(own ? std::string(kProject) : "old-project", own ? "Night Train" : "My old song");
+            noteSongTitle(d, own ? std::string(kProject) : "old-project", own ? "Night Train" : "My old song");
             const std::size_t sent = p->seen.size();
             const SendOutcome no = r->send(kProject, kText, mg::ai::SongContent::noSong());
             EXPECT(!no.ok && !no.providerCalled && no.failureCode == "route.api.record_unreadable" && p->seen.size() == sent);
@@ -641,6 +641,25 @@ void damagedRecordCase() {
             p->script = {okReply("c")};
             EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok);
         }
+    }
+    {
+        // The title beside a record: never one that looks like an access key, and gone when the record is gone or on request.
+        const fs::path d = start("song_title"), projects = d / "projects";
+        const auto title = [&](const std::string& project) { return readAll(projects / projectKey(project) / "song.json"); };
+        noteSongTitle(d, "one", "Night Train");
+        EXPECT(title("one").find("Night Train") != std::string::npos);
+        std::ofstream(projects / projectKey("one") / "calls.jsonl", std::ios::binary) << "{}\n";
+        noteSongTitle(d, "two", "sk-ant-" + std::string("api03-") + "INVENTEDinvented0123456789");
+        EXPECT(title("two").empty() && !title("one").empty());
+        noteSongTitle(d, "one", "sk-ant-" + std::string("api03-") + "INVENTEDinvented0123456789");  // a title is changed to a key
+        EXPECT(title("one").empty());
+        noteSongTitle(d, "one", "Night Train");
+        std::error_code ec;
+        fs::remove(projects / projectKey("one") / "calls.jsonl", ec);
+        noteSongTitle(d, "two", "Second song");
+        EXPECT(title("one").empty() && title("two").find("Second song") != std::string::npos);
+        forgetSongTitle(d, "two");
+        EXPECT(title("two").empty());
     }
     {
         // MG-4803's answer line is a record like the others: a healthy song isn't called damaged, and an answered call isn't resent.

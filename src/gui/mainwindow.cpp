@@ -3767,6 +3767,8 @@ void MainWindow::openTranscriptControls() {
         return;
     }
     TranscriptControlsDialog dlg(*port, this);
+    if (const auto* song = doc_->workspaceService())  // MG-4776
+        dlg.setRecordsDeleted([folder = verbApiFolder(opt_.settingsFile), id = song->info().id.str()] { ai::apiroute::forgetSongTitle(folder, id); });
     const auto cipher = qt::makePlatformTranscriptCipher();
     dlg.setEncryptionAvailable(cipher && cipher->scheme() != "unavailable");
     if (readOnly) dlg.setReadOnly(true, tr("This song is open read-only here (another window or program edits it); transcripts can only be listed."));

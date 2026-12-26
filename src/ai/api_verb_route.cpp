@@ -15,6 +15,8 @@
 #include <thread>
 
 #include "midigenesis/ai/budget_journal.h"
+#include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/secret_scan.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/record_append.h"
@@ -445,12 +447,26 @@ Status ApiVerbRoute::grantConsent(const std::string& projectId) {
     return writeTextAtomic((projectDir(projectId) / "consent.json").string(), c.dump() + "\n", false);
 }
 
-void ApiVerbRoute::noteSongTitle(const std::string& projectId, const std::string& title) {
-    if (title.empty() || songTitleIn(projectDir(projectId)) == title) return;
+void noteSongTitle(const fs::path& folder, const std::string& projectId, const std::string& title) {
     std::error_code ec;
-    fs::create_directories(projectDir(projectId), ec);
+    const fs::path projects = folder / "projects", own = projects / projectKey(projectId);
+    if (fs::is_directory(projects, ec))  // a title goes with its record: the person deleted or moved that record
+        for (const auto& e : fs::directory_iterator(projects, ec)) {
+            std::error_code missing;
+            if (e.path() != own && !fs::exists(e.path() / "calls.jsonl", missing) && !missing) fs::remove(e.path() / kSongFile, missing);
+        }
+    RedactionReport found;
+    (void)secretscan::redactPatterns(title, found);
+    if (title.empty() || found.secrets > 0) return forgetSongTitle(folder, projectId);  // looks like an access key: never written
+    if (songTitleIn(own) == title) return;
+    fs::create_directories(own, ec);
     const Json j(JsonObject{{"schema", Json("mg.studio_api_song/1")}, {"title", Json(title)}});
-    (void)writeTextAtomic((projectDir(projectId) / kSongFile).string(), j.dump() + "\n", false);  // without it the message names the file only
+    (void)writeTextAtomic((own / kSongFile).string(), j.dump() + "\n", false);  // without it the message names the file only
+}
+
+void forgetSongTitle(const fs::path& folder, const std::string& projectId) {
+    std::error_code ec;
+    fs::remove(folder / "projects" / projectKey(projectId) / kSongFile, ec);
 }
 
 Result<std::int64_t> ApiVerbRoute::nextCallNumber(const std::string& projectId) const {

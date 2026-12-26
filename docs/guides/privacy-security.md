@@ -335,7 +335,7 @@ This tab has its own consent and its own cost limit.
   this tab that is not right: everything the tab ever sent through the Claude API counts, for all songs and all sessions, and
   with 0 it sends nothing. Raise the number to go on. It also sends nothing when the model has no price, and it stops after
   Anthropic refused a request because of spending.
-- **What is kept.** The folder `claude-api` in your application data folder holds your consent, one record per call and
+- **What is kept.** The folder `claude-api` in your application data folder holds your consent, the song's title, one record per call and
   booking, the outcome of each action and, for imported songs, your yes to sending them. It holds no text of requests or answers.
 - **An answer that was not used** is only in the window. You can show and copy it. When the window closes or the program stops,
   it is lost. The studio asks before an answer is lost, except when the program crashes or the power fails.

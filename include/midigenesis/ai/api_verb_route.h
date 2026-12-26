@@ -62,6 +62,12 @@ Status checkArmsNotPooled(const std::vector<Json>& records);
 // The 16-hex folder name of a project id (the id itself is not written as a path).
 std::string projectKey(const std::string& projectId);
 
+// MG-4776: keeps the song's title in `song.json` beside its call record, so that a message about this record can name the song.
+// A title that looks like an access key isn't kept. The titles of other songs whose call record is gone are removed.
+void noteSongTitle(const std::filesystem::path& folder, const std::string& projectId, const std::string& title);
+// Removes it again: the person deleted the records of this song's AI exchanges.
+void forgetSongTitle(const std::filesystem::path& folder, const std::string& projectId);
+
 struct Preview {
     std::string model;
     std::string keyLabel;
@@ -152,8 +158,6 @@ public:
     // single request and the song's name differ from send to send and are not compared (MG-4437).
     bool consentCovers(const std::string& projectId) const;
     Status grantConsent(const std::string& projectId);
-    // MG-4776: keeps the song's title beside its call record, for messages of other songs' sends. Nothing for an empty title.
-    void noteSongTitle(const std::string& projectId, const std::string& title);
 
     // One attempt; blocking; may run off the GUI thread. Every refusal sends nothing (providerCalled false).
     // MG-4338: `content` is what the text holds of a song; a private mark refuses it (private.*) before consent, cost and record.
