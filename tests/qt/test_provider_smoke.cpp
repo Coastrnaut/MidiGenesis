@@ -22,6 +22,7 @@
 #include "../support/mock_http_server.h"
 #include "../tools/provider_smoke_lib.h"
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/ai/structured.h"
 
 using mgtest::MockHttpServer;
@@ -166,6 +167,7 @@ public:
 class TestProviderSmoke : public QObject {
     Q_OBJECT
 private slots:
+    void initTestCase() { QVERIFY2(mg::ai::noLiveCalls(), "run this test through CTest: MG_NO_LIVE_CALLS=1 is not set"); }
     void approvedModelIds();
     void noFittingApprovalNothingIsReadOrSent();
     void anotherSnapshotIsNotTheApprovedModel();
@@ -257,6 +259,14 @@ void TestProviderSmoke::thePracticeOptionsOfTheOtherToolAreRefused() {
             QVERIFY2(p.exitCode() == 2 && p.readAllStandardError().contains("usage: provider_smoke"), qPrintable(name));
             QVERIFY2(!server.waitForNewConnection(0) && !QFileInfo::exists(out), qPrintable(name));
         }
+    // "--revision --skip-claude" would take the safe option as its value, and Claude would be asked.
+    for (const char* option : {"--revision", "--out-root", "--share"}) {
+        QProcess p;
+        p.start(QStringLiteral(MG_QT_TESTS_EXE), {"provider_smoke", "--authorization", dir.filePath("none.json"), "--key-file", dir.filePath("none.txt"),
+                                                  "--local-endpoint", QStringLiteral("http://127.0.0.1:%1").arg(server.serverPort()), option, "--skip-claude"});
+        QVERIFY2(p.waitForFinished(60000) && p.exitStatus() == QProcess::NormalExit, option);
+        QVERIFY2(p.exitCode() == 2 && p.readAllStandardError().contains("usage: provider_smoke") && !server.waitForNewConnection(0), option);
+    }
 }
 
 void TestProviderSmoke::anApprovalIsGoodForOneStart() {
@@ -323,10 +333,18 @@ void TestProviderSmoke::modelOutsideScopeIsRefused() {
     srv.script = {claudeModels({"claude-sonnet-5-5", "claude-opus-5-5"})};
     QTemporaryDir keys, root;
     auto cfg = configFor(srv, nullptr, writeKeyFile(keys));
+    const QString opusRecord = cfg.authorizationFile;
     cfg.claudeModel = "claude-sonnet-5-5";
+    // MG-4538: the approval is checked first, and this record names another model.
     auto r = mgsmoke::runSmoke(cfg, root.path());
     QVERIFY(!r.ok());
+    QCOMPARE(QString::fromStdString(r.error().code), QString("auth.mismatch"));
+    // Even a record for that model does not widen the tool's own scope.
+    cfg.authorizationFile = writeApproval(keys.filePath("sonnet.json"), [](QJsonObject& o) { o["model"] = "claude-sonnet-5-5"; });
+    r = mgsmoke::runSmoke(cfg, root.path());
+    QVERIFY(!r.ok());
     QCOMPARE(QString::fromStdString(r.error().code), QString("smoke.model_scope"));
+    cfg.authorizationFile = opusRecord;
     cfg.claudeModel = mgsmoke::kApprovedClaudeModel;
     cfg.claudeMaxOutputTokens = 4096;
     r = mgsmoke::runSmoke(cfg, root.path());
