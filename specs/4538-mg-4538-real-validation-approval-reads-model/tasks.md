@@ -40,6 +40,13 @@
 
 ## Phase 7: Proof
 
+Only test_real_validation_connect covers the parts below, and it runs only in the gate, because it writes invented keys to the Windows
+credential store. T020 is ticked with the gate log, not before.
+
+- [ ] T020 Gate log of test_real_validation_connect is green on this change: `connect` past the approval check with stand-ins (T004), the
+  key ring options of `connect`, `bench` and `aisong` in the new option lists (T014), and `--preflight yes` stopping before any request (T019's
+  table)
+
 - [ ] T010 The new tests on the old tool: red, log kept in C:/GIT/MidiGenesis-tmp/slot4-next/ (FR-009)
 - [ ] T011 Fourteen planted faults, each red and then green again: pl4538-provider (T002), pl4538-model (T002), pl4538-cap (T002), pl4538-consent (T004), pl4538-connect (T004), pl4538-options (T006), pl4538-giveup (T008), pl4538-resolve (T015), pl4538-mockonly (T013), pl4538-standin (T016), pl4538-smoke (T017), pl4538-smokeused (T018), pl4538-dryrun (T019), pl4538-askfullsong (T019); patches and logs in C:/GIT/MidiGenesis-tmp/slot4-next/
 - [ ] T012 The suites of quickstart.md and the product guards
