@@ -10,6 +10,7 @@ They are written (b1f0d337f2, 26785c58cc) and not yet built; a test task is tick
 
 - [X] T001 Write the five core.mg4363.* tests first (throw, sweep, out, prose, stdout) in tests/cli/studio/song/paid_answer_check.cpp and register them in tests/core/CMakeLists.txt (written in b1f0d337f2 and 26785c58cc, not built) (reader tick00, 2026-12-24: tests/core/CMakeLists.txt:1689-1700; core.mg4363.answer_after_exception, .answer_after_write_failure, .answer_after_out_failure, .prose_answer_shown, .answer_stdout_fails Passed, gate 2)
 - [ ] T002 Configure, build mg_core_tests through the build token, and run `-R "^core[.]mg4363[.]"` at the test commit on today's code; save the log to C:/GIT/MidiGenesis-tmp/agent-alias-scratch/red-4363.log. Each mode must fail for the reason of its [planted: ...] notes (waits for the lead's wake-up)
+  Open (2026-12-25): this run on the old code was never made and red-4363.log does not exist. Shown red instead, on the finished code: the planted faults, C:/GIT/MidiGenesis-tmp/spec-handover/MG-4363-plants-run-2026-12-24/results.tsv.
 
 ## Phase 2: Foundational (the holder; blocks every story)
 
