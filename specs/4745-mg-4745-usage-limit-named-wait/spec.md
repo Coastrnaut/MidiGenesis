@@ -195,8 +195,10 @@ Times are written like the run's other times, in US Eastern standard time.
 |---|---|
 | Reset known | Wait until 2026-12-24 16:00 EST. The weekly usage limit resets then. |
 | Reset not known | Wait until the weekly usage limit resets. Your account page shows when. |
+| Reset not known, but Claude Code wrote a time | Wait until the session usage limit resets (Claude Code wrote: resets 3:45pm). Your account page shows when. |
 | Reset in the past | The weekly usage limit was due to reset on 2026-12-24 16:00 EST. |
 | Credit limit | A spend or credit limit was reached. Add credit or change the limit in your account; waiting alone may not help. |
+| Credit limit with a known reset time, added | It is due to reset on 2026-12-24 16:00 EST. |
 | Model limit, added | Runs of other models can go on. |
 | Nothing came | Claude refused the request before it answered. |
 | Thinking only came | One answer came before the limit, without song text. It used allowance. Sending this song again uses allowance again. |
