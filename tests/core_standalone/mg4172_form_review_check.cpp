@@ -443,6 +443,20 @@ void mcpFailures() {  // T014
     if (failed(h.call("workspace.open_project"))) return;
     const Json noCand = h.call("score.form", {{"candidate_id", Json("c_" + std::string(32, 'b'))}});
     EXPECT(failed(noCand) && mentions(noCand, "mcp.workspace.unknown_candidate"), "unknown candidate");
+    std::string otherSession = h.session;  // T023: well formed, but no session of this server
+    otherSession.back() = otherSession.back() == '0' ? '1' : '0';
+    const Json noSession = h.call("score.form", {{"session_id", Json(otherSession)}});
+    EXPECT(failed(noSession) && mentions(noSession, "mcp.workspace.unknown_session"), "unknown session: " + noSession.dump());
+    EXPECT(!answer(noSession).contains("review"), "unknown session: no review");
+    mcp::Candidate foreign;
+    foreign.id = "c_" + std::string(32, 'd');
+    foreign.projectId = "p_" + std::string(32, 'd');
+    foreign.project = mgl::Project{mgl::Document{}, *c};
+    foreign.revision = mgl::revisionOf(foreign.project);
+    h.sessions->session(h.session)->candidates[foreign.id] = foreign;
+    const Json mismatch = h.call("score.form", {{"candidate_id", Json(foreign.id)}});
+    EXPECT(failed(mismatch) && mentions(mismatch, "mcp.inspect.candidate_mismatch"), "candidate of another project: " + mismatch.dump());
+    EXPECT(!answer(mismatch).contains("review"), "candidate of another project: no review");
     mg::Composition empty = *c;
     empty.sections.clear();
     h.sessions->session(h.session)->open.at(h.project).project = mgl::Project{mgl::Document{}, empty};
