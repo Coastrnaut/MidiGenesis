@@ -10,10 +10,13 @@
 #include <atomic>
 #include <mutex>
 #include "../core_standalone/session_mode_fixture.h"
-
+#include "../support/role_recorder.h"
 #include "composer_session.h"
 #include "document.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/orchestration/provider_handoff.h"
+#include "midigenesis/orchestration/resume_routing.h"
+#include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 
@@ -67,6 +70,31 @@ int armNotes(const orch::Coordinator* c) {
     for (const auto& e : c->log().entries()) n += e.message.rfind("arm: ", 0) == 0 ? 1 : 0;
     return n;
 }
+MainWindow::Options opts(QTemporaryDir& d) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.shell = QStringLiteral("studio2");
+    o.workspaceDir = d.filePath("roles.mgworkspace");
+    return o;
+}
+// A run of the Session tab from a brief with this stand-in.
+void runWith(MainWindow& w, const std::shared_ptr<mgtest::RoleRecorder>& ai) {
+    ComposerSessionService* svc = w.composerSession()->service();
+    svc->setProviderSupplier([ai] { return ComposerSessionService::ProviderAccess{ai, {}, {}}; });
+    ComposerSessionService::StartParams p;
+    p.useProvider = true;
+    p.providerCalls = 32;
+    p.roles = orch::aiSongSessionRoles();
+    p.roles.push_back("lead_composer");
+    QVERIFY2(svc->startFromBrief(p), qPrintable(svc->statusText()));
+    waitIdle(*svc);
+    QVERIFY(!ai->sent().empty());  // the other roles ask in any case
+}
 }  // namespace
 
 class TestRoleToolOption : public QObject {
@@ -76,6 +104,8 @@ private slots:
     void toolTurnsAreUsedAndKept();
     void refusedCombinationsSendNothing();
     void panelControl();
+    void offlineRoleSendsNothing();
+    void handedOffRoleSendsNothing();
 };
 
 void TestRoleToolOption::toolsOffIsItsOwnArm() {
@@ -169,6 +199,54 @@ void TestRoleToolOption::panelControl() {
     QVERIFY(!turns->isEnabled());
     view.toolsCheck()->setChecked(true);
     QVERIFY(turns->isEnabled());
+}
+
+// MG-1313 US1: a role saved as offline sends nothing in a run of the Session tab.
+void TestRoleToolOption::offlineRoleSendsNothing() {
+    for (const bool offline : {false, true}) {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        if (offline) QVERIFY(mgtest::saveOffline(w, QStringLiteral("lead_composer")));
+        auto ai = std::make_shared<mgtest::RoleRecorder>();
+        runWith(w, ai);
+        if (QTest::currentTestFailed()) return;
+        QVERIFY2(offline ? ai->of("lead_composer") == 0 : ai->of("lead_composer") > 0,
+                 qPrintable(QStringLiteral("offline %1: %2 request(s) of the lead composer").arg(offline).arg(ai->of("lead_composer"))));
+    }
+}
+
+// MG-1313: a role whose tasks were handed to offline sends nothing in a later run on that session.
+void TestRoleToolOption::handedOffRoleSendsNothing() {
+    for (const bool handedOff : {false, true}) {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        w.document()->setComposition(mgtest::modeSong(), QStringLiteral("seed"));
+        QVERIFY(w.document()->flushAutosave());
+        ws::WorkspaceService& song = *w.document()->workspaceService();
+        ws::IdGenerator ids;
+        orch::SessionService sessions(song.store(), ids);
+        const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main");
+        QVERIFY2(sid.ok(), sid.ok() ? "" : sid.error().code.c_str());
+        const auto view = sessions.load(sid.value());
+        QVERIFY(view.ok());
+        std::string bass;
+        for (const auto& t : view.value().tasks)
+            if (t.key == "bass@s01") {
+                bass = t.record.role;
+                QVERIFY(orch::ResumeRouter(song.store(), ids).switchProvider(t.record.id, "pp_00112233aabbccdd", true, ws::Actor::user()).ok());
+            }
+        QCOMPARE(bass, std::string("bass_specialist"));
+        if (handedOff) {
+            const auto done = orch::applyHandoff(song, sessions, {sid.value(), bass, {}}, {"offline", "", ""}, "", true, orch::TaskActor::user(), ids);
+            QVERIFY2(done.ok(), done.ok() ? "" : done.error().message.c_str());
+        }
+        w.composerSession()->service()->setDurableLoopSession(sid.value());
+        auto ai = std::make_shared<mgtest::RoleRecorder>();
+        runWith(w, ai);
+        if (QTest::currentTestFailed()) return;
+        QVERIFY2(handedOff ? ai->of(bass) == 0 : ai->of(bass) > 0,
+                 qPrintable(QStringLiteral("handed off %1: %2 request(s) of the bass").arg(handedOff).arg(ai->of(bass))));
+    }
 }
 
 MG_QTEST_MAIN(test_role_tool_option, TestRoleToolOption)
