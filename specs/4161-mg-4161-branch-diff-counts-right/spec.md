@@ -11,20 +11,18 @@ on research/paper). Acceptance: "AC-1: equal notes with new numbers count as unc
 AC-2: a changed release velocity and a changed setting are named (with MG-3955) | AC-3: the counts agree with what a
 merge takes".
 
-Faults confirmed by reading the code at fb5dd0b012 (not cured by batch P):
-- The version comparison matches notes only by number (`src/workspace/version_diff.cpp:164-197`), so a note that is the
-  same in every way but has a new number is counted as one removed and one added.
-- It compares articulation, duration, motif, pitch, start, track and velocity of a note, not its release velocity
-  (`version_diff.cpp:51-62`), and no song setting stored with the song (for example the pad and bass guard), so such a
-  change shows only as "Plan changed" or not at all.
-- A whole-song merge leaves chords and sections out of its scope (`src/workspace/merge_action.cpp:135-150`, owned by
-  another agent) and names nothing: `src/workspace/selective_merge.cpp:693-713` only looks at them in a bar-range merge,
-  and song settings are never looked at.
+Faults confirmed by reading the code (not cured by batch P):
+- The version comparison matches notes only by their number, so a note that is the same in every way but has a new
+  number is counted as one removed and one added.
+- A note's release velocity and the song settings stored with the song (for example the pad and bass guard) are not
+  compared, so such a change shows only as "Plan changed" or not at all.
+- A whole-song merge left chords and sections out of its scope and named nothing; only a bar-range merge looked at
+  them, and song settings were never looked at.
 
 Smallest testable readings: AC-1 = a removed note and an added note with the same track, start, length, pitch,
 loudness, release velocity, articulation and motif are one "renumbered" note, not a removal and an addition. AC-2 =
 the note change lists `release_velocity` (0 and 64 are the same, as MG-3955 AC-4) and the song changes list
-`setting:<name>` for the stored song settings `pad_bass_guard` and `pad_bass_one_note_riff`. AC-3 = for a whole-song merge
+`setting:<name>` for every stored song setting that differs (FR-003), such as `pad_bass_guard`. AC-3 = for a whole-song merge
 of a branch into an unchanged target, every change the diff counts is either taken by the merge or named as left out:
 notes taken = added + removed + changed + moved + 2 x renumbered; each changed chord and section is taken or left out as
 `chord:<tick>` / `section:<bar>` (`outside_scope`); each changed setting is taken (`setting:<name>`) or left out.
@@ -45,6 +43,21 @@ Decided with documented defaults under the standing rule for autonomous work (no
 - Q: Does the merge change which note numbers it keeps for a renumbered note? → A: No: it takes the removal and the
   addition as before (two note items), so the merged song and its numbers are as before; the agreement is stated as
   2 x renumbered.
+
+### Session 2026-12-26
+
+Requirements review of 2026-12-25; answers are the recommended options, taken autonomously under the owner's standing
+rule (decision 449) as reversible decisions.
+
+- Q: Does a whole-song merge take chords and sections, or leave them out? → A: It takes them, like notes (MG-4159,
+  merged in; FR-004, SC-002, as built and tested by core.mg4161.branch_diff). Only a merge whose bars or tracks do not
+  cover a chord or section leaves it out as `outside_scope`; User Story 3 scenario 1 said the opposite and is corrected.
+- Q: Which stored entries count as song settings? → A: FR-003's rule everywhere: every value stored with the song
+  except the entries the merge keeps by their own rules (engine records, preview sounds, region locks, merge numbers,
+  the plan copy, the project id); `pad_bass_guard` and `pad_bass_one_note_riff` are examples, not the list (Input, Key
+  Entities, Edge Cases).
+- Q: May the specification name commits, source files and lines, owning agents or standard-library behaviour? → A: No;
+  it names product-facing names only (commands, report fields, setting names, test names) (Input, Assumptions).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -89,17 +102,20 @@ names it as left out; nothing is dropped without a word.
 
 **Acceptance Scenarios**:
 
-1. **Given** one changed chord and one changed section energy, **When** merged whole-song, **Then** `left_out` names
-   `chord:<tick>` and `section:<bar>` with `outside_scope`.
+1. **Given** one changed chord and one changed section energy, **When** merged whole-song, **Then** the merge takes
+   `chord:<tick>` and `section:<bar>` and `left_out` names neither.
 2. **Given** the guard removed only on the branch, **When** merged whole-song, **Then** `setting:pad_bass_guard` is taken.
 3. **Given** a bar-range merge covering the chord, **When** merged, **Then** the chord is taken (as before).
+4. **Given** a merge of bars 1-4 and a changed section starting at bar 5, **When** merged, **Then** `left_out` names
+   `section:<bar>` with `outside_scope`.
 
 ### Edge Cases
 
 - Several equal notes on one place: each removed note pairs with at most one added note, in note-number order.
 - A setting changed on both sides differently: left out as `both_changed`.
 - A setting in a track-scoped or bar-range merge: left out as `outside_scope`.
-- Bookkeeping entries stored with the song (merge numbers, hashes, engine records) are not settings and are not listed.
+- Entries the merge keeps by their own rules (engine records, preview sounds, region locks, merge numbers, the plan copy,
+  the project id) are not settings and are not listed (FR-003).
 - No provider, no network; the diff and a dry run write nothing.
 
 ## Requirements *(mandatory)*
@@ -121,7 +137,8 @@ names it as left out; nothing is dropped without a word.
 ### Key Entities
 
 - **Renumbered note**: a pair (old number, new number) with equal content.
-- **Song setting**: a value stored with the song that later steps read (the pad and bass guard and its named roles).
+- **Song setting**: a value stored with the song, other than the entries the merge keeps by their own rules (FR-003);
+  for example the pad and bass guard and its named roles.
 
 ## Success Criteria *(mandatory)*
 
@@ -136,13 +153,10 @@ names it as left out; nothing is dropped without a word.
 
 ## Assumptions
 
-- Found on the Mac (lead, 2026-12-22): the renumbering step moved each kept change onto itself while nothing before it
-  was paired, which empties its list of changed fields with the Mac's (and probably Linux's) standard library, in the
-  comparison and in the promotion preview. The kept changes now go into a new list, so no change is moved onto itself.
-  Windows' standard library leaves a self-moved list as it was, so only the Mac and Linux show the old fault: on Windows
-  the tests (core.workspace_version_diff_standalone, backlog.r8_208.ac01, core.mg4161.branch_diff) pass with and without
-  it, and no Windows check can catch it without changing the change record's type.
-- The window's merge preview text is outside this id (merge_action.cpp and the window are owned by other agents); the
-  report the window reads gains the left-out entries automatically.
-- Making a whole-song merge also take chords and sections needs merge_action.cpp:150 and is reported to the lead.
+- Found on the Mac (lead, 2026-12-22): on macOS and Linux the comparison and the promotion preview could empty the
+  list of changed fields of a kept change; this is fixed. Windows never showed it, so the Windows runs of
+  core.workspace_version_diff_standalone, backlog.r8_208.ac01 and core.mg4161.branch_diff pass with and without the fix,
+  and only the macOS and Linux runs can catch it.
+- The window's merge preview text is outside this id; the report the window reads gains the left-out entries.
+- A whole-song merge takes chords and sections through MG-4159, merged into this branch.
 - MG-3955 (pending) adds the same field name; this id uses its name and its 0-equals-64 rule.
