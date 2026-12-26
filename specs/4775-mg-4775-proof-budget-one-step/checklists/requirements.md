@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Checked against spec.md on 2026-12-25. The words "file" and "line" are what the person sees in the message, not a design choice.
+- Not reviewed yet; the boxes are for the outside reader. The words "file" and "line" are what the person sees in the message, not a design choice.

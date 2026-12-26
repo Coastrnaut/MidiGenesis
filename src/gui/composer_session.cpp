@@ -34,6 +34,7 @@
 #include <utility>
 
 #include "midigenesis/ai/send_rights.h"  // MG-4036
+#include "midigenesis/core/record_append.h"
 #include "midigenesis/generators/edit.h"
 
 #include "consentdialog.h"
@@ -525,7 +526,7 @@ bool ComposerSessionService::confirmSendRights(const ai::sendrights::Material& m
     }
     const QString dir = rightsDir_.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) : rightsDir_;
     const std::int64_t at = QDateTime::currentSecsSinceEpoch();
-    if (auto s = ai::sendrights::appendSongRecord(std::filesystem::path(dir.toStdWString()), material, route, at); !s.ok()) {
+    if (auto s = ai::sendrights::appendSongRecord(std::filesystem::path(dir.toStdWString()), material, route, at, kWindowRecordWait); !s.ok()) {
         *why = q(s.error().code + ": " + s.error().message);
         return false;
     }

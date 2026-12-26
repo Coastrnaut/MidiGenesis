@@ -524,6 +524,7 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
     // J4716b N1: the state of each line's reservation, read from its journal's bytes (no lock, no write, no quarantine copy).
     // A settle line alone says nothing: an uncertain settle keeps the money held.
     std::map<fs::path, std::optional<std::map<std::string, JournalRequestDetail>>> journals;  // nullopt: unreadable
+    std::set<fs::path> damagedJournals;  // RECHECK small 1: journals with a damaged line (an entry may be in it, unreadable)
     const auto statesOf = [&](const fs::path& path) -> const std::optional<std::map<std::string, JournalRequestDetail>>& {
         auto found = journals.find(path);
         if (found != journals.end()) return found->second;
@@ -535,8 +536,10 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
             if (jin) bytes << jin.rdbuf();
             auto details = journalRequestDetails(bytes.str());
             if (!jin || !details.ok()) states.reset();
-            else
+            else {
                 for (const JournalRequestDetail& d : details.value().requests) (*states)[d.id] = d;
+                if (details.value().damaged) damagedJournals.insert(path);
+            }
         } else if (je) {
             states.reset();
         }
@@ -548,7 +551,10 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
         if (auto r = resentAt.find(c.id); r != resentAt.end() && reopened.count(c.id) == 1) c.resentAt = r->second;
         if (const auto path = journalPathFor(folder, j)) {
             const auto& states = statesOf(*path);
-            c.group = OpenCallGroup::NotInRecord;  // ruling 329: in no journal, so not counted; possibly charged
+            c.journalFile = fs::relative(*path, folder).generic_string();
+            // Ruling 329: in no journal, so not counted; possibly charged. RECHECK small 1: beside a damaged line its entry
+            // may be there but unreadable, and its amount may still count.
+            c.group = damagedJournals.count(*path) == 1 ? OpenCallGroup::EntryDamaged : OpenCallGroup::NotInRecord;
             if (!states) {
                 c.group = OpenCallGroup::RecordUnreadable;  // ruling 329: nothing about its money can be known
             } else if (auto s = states->find(j["reservation"].asString());  // MG-4833: a new record gives the old reservation names again
@@ -600,7 +606,7 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
     std::string text = "Claude API requests whose record wasn't closed";  // ruling 329: one title for every notice
     constexpr std::size_t kListed = 20;
     std::size_t listed = 0;
-    for (const OpenCallGroup g : {OpenCallGroup::Held, OpenCallGroup::NoKnownOutcome, OpenCallGroup::NotInRecord, OpenCallGroup::RecordUnreadable,
+    for (const OpenCallGroup g : {OpenCallGroup::Held, OpenCallGroup::NoKnownOutcome, OpenCallGroup::NotInRecord, OpenCallGroup::EntryDamaged, OpenCallGroup::RecordUnreadable,
                                   OpenCallGroup::Booked, OpenCallGroup::NoCharge}) {
         std::vector<const OpenCall*> in;
         bool real = false;
@@ -621,7 +627,21 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
                 text += "\n\nThese requests are not in the spending record." + charged +
                         " Their cost isn't in the spending record under their own entry. If a new cost record was started, it counts them at their highest possible cost; otherwise they aren't counted against your cost limit." + notAgain;
                 break;
-            case OpenCallGroup::RecordUnreadable: text += "\n\nThe spending record can't be read. No paid request is sent until it can." + charged + notAgain; break;
+            case OpenCallGroup::EntryDamaged:
+                text += "\n\nThese requests' entries in the spending record can't be read." + charged + " An amount may still count against your cost limit." + notAgain;
+                break;
+            case OpenCallGroup::RecordUnreadable: {
+                // RECHECK small 2: the file is named, and only the AI verbs' Claude API sends stop (other ways don't read it).
+                std::set<std::string> files;
+                for (const OpenCall* c : in)
+                    if (!c->journalFile.empty()) files.insert(c->journalFile);
+                std::string named;
+                for (const std::string& f : files) named += (named.empty() ? " (" : ", ") + f;
+                if (!named.empty()) named += ")";
+                text += "\n\nThe spending record" + named + " can't be read. No request is sent through the Claude API from the AI verbs until it can." +
+                        charged + notAgain;
+                break;
+            }
             case OpenCallGroup::NoKnownOutcome:
                 text += "\n\nThese requests ended with no known outcome, and their record was not closed." + charged +
                         " Their reserved amount still counts against your cost limit. The studio did not send them again and will not send them again by itself.";
@@ -652,7 +672,7 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
 
 std::size_t unknownOutcomeCount(const OpenCallsRead& read) {
     return static_cast<std::size_t>(std::count_if(read.calls.begin(), read.calls.end(), [](const OpenCall& c) {
-        return c.group == OpenCallGroup::Held || c.group == OpenCallGroup::NoKnownOutcome || c.group == OpenCallGroup::NotInRecord ||
+        return c.group == OpenCallGroup::Held || c.group == OpenCallGroup::NoKnownOutcome || c.group == OpenCallGroup::NotInRecord || c.group == OpenCallGroup::EntryDamaged ||
                c.group == OpenCallGroup::RecordUnreadable;
     }));
 }

@@ -1525,8 +1525,9 @@ Result<bool> CliStudioRoute::clearSuspectedStop() {
 void CliStudioRoute::logShareWriteFailure(const std::string& error, std::int64_t at) {
     Json e(JsonObject{{"schema", Json(std::string("mg.cli_usage_share_write_failed/1"))}, {"at", Json(at)},
                       {"error", Json(error)}, {"shared_file_trusted", Json(sharedTrusted(usageStatePath()))}});
-    // Some callers hold the login's usage lock, so this line never waits: when the log is in use, it is added as before MG-4774.
-    if (!appendSharedLine(usageLogFile(), e.dump(), std::chrono::milliseconds(0))) (void)appendLine(usageLogFile(), e.dump());
+    // Some callers hold the login's usage lock, so this line never waits: when the log is in use, it is added without the lock, on a fresh line.
+    if (!appendSharedLine(usageLogFile(), e.dump(), std::chrono::milliseconds(0)))
+        (void)platform::appendDurable(toPath(usageLogFile()), "\n" + e.dump() + "\n");
 }
 
 std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string& rawStream) {

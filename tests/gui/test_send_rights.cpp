@@ -4,21 +4,26 @@
 // call records; a song made here asks nothing and writes no send-rights file; the model-provider and Claude API
 // transports refuse an imported request with no (or another request's) confirmation before any provider call.
 #include "mg_test_main.h"
+#include <QElapsedTimer>
 #include <QTemporaryDir>
 #include <QtTest>
 
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
+#include <future>
 #include <optional>
 #include <sstream>
+#include <thread>
 
 #include "ai_verb_panel.h"
 #include "api_verb_transport.h"
 #include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/ai/send_rights.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/provenance_rights.h"
+#include "midigenesis/core/record_append.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/service.h"
@@ -199,6 +204,42 @@ private slots:
         QVERIFY(!panel.confirmSend());
         QCOMPARE(asked, 2);
         QCOMPARE(p->calls(), p2calls);
+    }
+
+    // MG-4774, ruling 368: another program uses the record: the window waits about 2 seconds, sends nothing and says why.
+    void recordInUseSendsNothing() {
+        QTemporaryDir dir;
+        Song s(true);
+        auto p = provider(fixture("replies/ask_answer.txt"));
+        auto t = std::make_shared<ApiRouteVerbTransport>(route(p, dir.path()), [](const ar::Preview&, const QString&) { return true; });
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(t);
+        panel.setRightsRunner([](const QString&) { return true; });
+        ask(panel);
+        QVERIFY(panel.prepare());
+        const fs::path folder = fs::path(dir.path().toStdWString()) / "projects" / ar::projectKey(s.svc->info().id.str());
+        fs::create_directories(folder);
+        std::promise<bool> taken;
+        std::promise<void> done;
+        std::thread holder([&] {
+            platform::NamedProcessLock lock(recordLockName(folder / sr::kFileName));
+            taken.set_value(lock.acquire(true));
+            done.get_future().wait();
+        });
+        const bool held = taken.get_future().get();
+        QElapsedTimer clock;
+        clock.start();
+        (void)panel.confirmSend();
+        const bool ended = QTest::qWaitFor([&] { return !panel.busy(); }, 30000);
+        const qint64 took = clock.elapsed();
+        done.set_value();
+        holder.join();
+        QVERIFY(held && ended);
+        QVERIFY2(took >= 1500 && took < 8000, qPrintable(QString::number(took)));
+        QCOMPARE(p->calls(), 0);
+        QVERIFY(!fs::exists(folder / sr::kFileName));
+        QCOMPARE(panel.outcomes().back().code, std::string(sr::kRecordFailedCode));
+        QVERIFY2(panel.statusText().contains("could not be saved"), qPrintable(panel.statusText()));
     }
 
     void ownSongAsksNothing() {
