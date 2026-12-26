@@ -15,6 +15,7 @@
 #include <set>
 #include <sstream>
 #include <string>
+#include <utility>
 
 #include "studio_core.h"
 
@@ -189,7 +190,7 @@ R cmdPlan(Invocation& inv) {
         return R::fail("studio.refused.audibility.lease", "the working root is leased (lease.lock): a render may be running");
 
     // MG-4917: a cell id pins the content of its cell.json and of its mix, so a file with other content in a job folder is
-    // not a job file of this command. plan.json and jobs.tsv change with every permit: only earlier ones are replaced.
+    // not a job file of this command. plan.json and jobs.tsv change with every permit: an earlier one is kept under a new name.
     const auto otherContent = [&](const fs::path& file, const std::string* wanted) {
         if (!fs::exists(file, ec)) return false;
         const auto now = midi::readFileBytes(pathToUtf8(file));
@@ -258,8 +259,22 @@ R cmdPlan(Invocation& inv) {
     plan["cells_sha256"] = shaOfBytes(cellsBytes.value());
     plan["cells"] = Json(ids);
     if (!inv.dryRun) {
-        if (auto s = writeNew(root.value() / "plan.json", Json(plan).dump(2) + "\n"); !s) return R::fail("studio.io.audibility", s.error().message);
-        if (auto s = writeNew(root.value() / "jobs.tsv", tsv.str()); !s) return R::fail("studio.io.audibility", s.error().message);
+        // MG-4917: an earlier plan may hold a person's edits, so each file that changes is first kept under a new name.
+        const std::pair<const char*, std::string> planFiles[] = {{"plan.json", Json(plan).dump(2) + "\n"}, {"jobs.tsv", tsv.str()}};
+        for (const auto& [name, content] : planFiles) {
+            const fs::path file = root.value() / name;
+            if (!otherContent(file, &content)) continue;
+            fs::path kept;
+            for (int i = 1; kept.empty(); ++i) {
+                const fs::path next = root.value() / (file.stem().string() + "-earlier-" + std::to_string(i) + file.extension().string());
+                if (!fs::exists(next, ec)) kept = next;
+            }
+            if (!fs::copy_file(file, kept, fs::copy_options::none, ec) || ec)
+                return R::fail("studio.io.audibility", "the earlier plan file could not be kept, so it was not replaced: " + pathToUtf8(file));
+            inv.warnings.push_back("studio.audibility.kept: the earlier " + std::string(name) + " was kept as " + pathToUtf8(kept.filename()));
+        }
+        for (const auto& [name, content] : planFiles)
+            if (auto s = writeNew(root.value() / name, content); !s) return R::fail("studio.io.audibility", s.error().message);
     }
     JsonObject out;
     out["outcome"] = "planned";

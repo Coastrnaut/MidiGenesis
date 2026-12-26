@@ -59,6 +59,7 @@ Checked again after the design: no change.
 | `critique` (paid run), exit 2 | the same with `; nothing was sent` |
 | `listen unblind`, exit 7 | `results.csv in the key folder holds other results and was not changed; nothing was written; pass --overwrite to replace the earlier results` |
 | `listen unblind --overwrite`, help | `replace earlier results.csv and counts.json with other content` |
+| `audibility plan`, warning | `studio.audibility.kept: the earlier plan.json was kept as plan-earlier-1.json` |
 | `audibility plan`, exit 7 | `a file that this command did not write has the name of a job file: PATH; nothing was written; move it away or choose another --root` |
 | `range variants`, exit 7 | `a file with other content has the name of a variant and was not changed: PATH; nothing was written; pass --overwrite to replace it` |
 | `range variants --overwrite`, help | `replace an existing variants.tsv, and variant files with other content` |

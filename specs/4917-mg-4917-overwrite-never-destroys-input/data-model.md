@@ -15,4 +15,4 @@
 | `results.csv`, `counts.json` of `listen unblind` | left alone | refused; replaced with `--overwrite`; never an input |
 | variant of `range variants` | left alone | refused; replaced with `--overwrite`; never an input |
 | `cell.json` and mix copies of `audibility plan` | left alone | refused |
-| `plan.json`, `jobs.tsv` | an earlier plan is replaced, also an edited one | refused when it has not the form of a plan |
+| `plan.json`, `jobs.tsv` | left alone | an earlier plan is kept as `plan-earlier-N.json` or `jobs-earlier-N.tsv` and then replaced; a file that has not the form of a plan is refused |
