@@ -262,6 +262,8 @@ struct CliStreamRecord {
 // The model name under which Claude Code writes its own messages, for example an error (MG-3912). It is no model.
 inline constexpr const char* kCliSyntheticModel = "<synthetic>";
 CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& expect, bool mock);
+// MG-4858: the usage limit that ended this reply, whatever tools its session offered; kind "" when none did.
+CliLimit cliLimitOfReply(std::string_view stream);
 // MG-3912: true for a user message that Claude Code wrote by itself (`"isSynthetic": true`), as it does when a reply
 // reached the output limit and it asks the model to go on. MG-4119: false for its retry after Claude's safety check
 // stopped a reply (`"refusal_retry": true`); that is no continuation (see cliRefusalRetryLine).

@@ -267,7 +267,7 @@ void endLimits(SharedUsage& s, const UsageReading& r) {
 void noteRefusals(SharedUsage& s, const UsageReading& r, std::int64_t latest) {
     const std::int64_t at = std::min(r.readAt, latest);
     const bool both = r.weeklyRejected && r.fiveHourRejected;
-    if (r.weeklyRejected) noteRefusedLimit(s, true, at, both && r.fiveHourResetsAt == 0 ? 0 : r.resetsAt);
+    if (r.weeklyRejected) noteRefusedLimit(s, true, at, both && r.shared && r.fiveHourResetsAt == 0 ? 0 : r.resetsAt);
     if (r.fiveHourRejected) noteRefusedLimit(s, false, at, both ? r.fiveHourResetsAt : r.resetsAt);
 }
 }  // namespace
@@ -277,6 +277,30 @@ void noteRefusedLimit(SharedUsage& s, bool weekly, std::int64_t at, std::int64_t
     // A known time replaces an unknown one: it is that of the same window or of a later one.
     l.until = resetsAt > 0 ? std::max(l.until, std::min(resetsAt, at + windowSeconds(weekly))) : 0;
     l.from = std::max(l.from, at + 1);
+}
+
+SharedUsage::Refused refusedInReply(const StreamUsage& reply, std::int64_t now) {
+    SharedUsage s;
+    if (reply.weeklyRejected) noteRefusedLimit(s, true, reply.weeklyRejectedAt > 0 ? reply.weeklyRejectedAt : now, reply.weeklyResetsAt);
+    if (reply.fiveHourRejected) noteRefusedLimit(s, false, reply.eventAt > 0 ? reply.eventAt : now, reply.fiveHourResetsAt);
+    return s.refused;
+}
+
+void addRefusedLimits(SharedUsage& s, const SharedUsage::Refused& more) {
+    for (const auto window : {&SharedUsage::Refused::weekly, &SharedUsage::Refused::fiveHour}) {
+        SharedUsage::Limit& a = s.refused.*window;
+        const SharedUsage::Limit& b = more.*window;
+        if (b.from <= 0) continue;
+        a.until = b.until > 0 ? std::max(a.until, b.until) : 0;
+        a.from = std::max(a.from, b.from);
+    }
+    if (s.reading) endLimits(s, *s.reading);
+}
+
+void dropFiguresBeforeLimits(SharedUsage& s, std::int64_t now) {
+    if (!s.reading || s.reading->weeklyRejected || s.reading->fiveHourRejected) return;
+    for (const SharedUsage::Limit& l : {s.refused.weekly, s.refused.fiveHour})
+        if (s.reading && l.holds(now) && s.reading->readAt < l.from) s.reading.reset();
 }
 
 std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::string& loginKey, std::int64_t now,
@@ -373,10 +397,7 @@ std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::st
             if (l.until > 0) l.until = std::min(l.until, l.from + windowSeconds(weekly));  // never longer than the window itself
         }
     }
-    // Allowed figures from before a limit was refused or taken over send nothing; the usage is read anew.
-    if (s.reading && !s.reading->weeklyRejected && !s.reading->fiveHourRejected)
-        for (const SharedUsage::Limit& l : {s.refused.weekly, s.refused.fiveHour})
-            if (s.reading && l.holds(now) && s.reading->readAt < l.from) s.reading.reset();
+    dropFiguresBeforeLimits(s, now);
     // FR-009: no lane uses a reading older than an open start record (that read was started because none was valid).
     if (s.reading && s.openStart && s.reading->readAt < s.openStart->at) s.reading.reset();
     return s;
@@ -516,7 +537,7 @@ SharedUsage mergeSharedReading(const std::optional<SharedUsage>& old, const Usag
     SharedUsage out = old.value_or(SharedUsage{});
     UsageReading in = incoming;
     in.shared = false;
-    noteRefusals(out, in, in.readAt);
+    noteRefusals(out, incoming, in.readAt);
     endLimits(out, in);
     if (out.reading) {
         endLimits(out, *out.reading);  // it can be newer than the refusal that comes in
@@ -560,26 +581,29 @@ std::optional<StreamUsage> readingFromStream(std::string_view raw) {
             out->rejectedType = type;
             out->rejectedResetsAt = info["resetsAt"].isNumber() ? static_cast<std::int64_t>(info["resetsAt"].asDouble(0)) : 0;
         }
+        // MG-4858: noted before anything below can skip the event.
+        const bool weeklyRejected = windowStatus == "rejected" || (eventStatus == "rejected" && type == "seven_day");
+        if (weeklyRejected) {
+            const Json reset = hasWeek && week["resetsAt"].isNumber() ? week["resetsAt"] : type == "seven_day" ? info["resetsAt"] : Json();
+            out->weeklyRejected = true;
+            out->weeklyRejectedAt = at.value_or(0);
+            out->weeklyResetsAt = reset.isNumber() ? static_cast<std::int64_t>(reset.asDouble(0)) : 0;
+        }
+        if (eventStatus == "rejected" && type == "five_hour") {
+            out->fiveHourRejected = true;  // the five-hour pause until its reset, never the weekly stop
+            out->fiveHourResetsAt = info["resetsAt"].isNumber() ? static_cast<std::int64_t>(info["resetsAt"].asDouble(0)) : 0;
+        }
         const auto known = [](const std::string& v) { return v == "allowed" || v == "allowed_warning" || v == "rejected"; };
         const std::string status = !windowStatus.empty() ? windowStatus : eventStatus;
         if (!known(status) || (!eventStatus.empty() && !known(eventStatus))) {
             out->unknownStatus = true;  // FR-009: no reading, never shared, the run does not end
             continue;
         }
-        bool weeklyRejected = windowStatus == "rejected";
-        if (eventStatus == "rejected") {
-            if (type == "five_hour") {
-                out->fiveHourRejected = true;  // the five-hour pause until its reset, never the weekly stop
-                out->fiveHourResetsAt = info["resetsAt"].isNumber() ? static_cast<std::int64_t>(info["resetsAt"].asDouble(0)) : 0;
-            } else if (type == "seven_day") {
-                weeklyRejected = true;
-            } else if (type == "seven_day_opus" || type == "seven_day_sonnet") {
-                // One model family only: the login's weekly figure counts as usual; MG-4047 stops that model's run
-                // from the refused reply itself (rejected, rejectedType).
-            } else if (windowStatus != "rejected") {
-                out->unknownStatus = true;  // rejected with no readable type: no reading; a normal read follows
-                continue;
-            }
+        // seven_day_opus, seven_day_sonnet: one model family only. The login's weekly figure counts as usual; MG-4047 stops that
+        // model's run from the refused reply itself (rejected, rejectedType).
+        if (eventStatus == "rejected" && !weeklyRejected && type != "five_hour" && type != "seven_day_opus" && type != "seven_day_sonnet") {
+            out->unknownStatus = true;  // rejected with no readable type: no reading; a normal read follows
+            continue;
         }
         if (!hasWeek || !week["utilization"].isNumber() || !at) continue;
         double u = week["utilization"].asDouble(-1);
@@ -592,9 +616,7 @@ std::optional<StreamUsage> readingFromStream(std::string_view raw) {
         r.readAt = *at;
         r.source = kUsageStreamSource;
         r.weeklyRejected = weeklyRejected;
-        if (weeklyRejected && week["resetsAt"].isNumber()) r.resetsAt = static_cast<std::int64_t>(week["resetsAt"].asDouble(0));
-        else if (weeklyRejected && type == "seven_day" && info["resetsAt"].isNumber())  // MG-4858: the event's own time of the same window
-            r.resetsAt = static_cast<std::int64_t>(info["resetsAt"].asDouble(0));
+        if (weeklyRejected) r.resetsAt = out->weeklyResetsAt;
         out->reading = r;
         out->status = status;
     }

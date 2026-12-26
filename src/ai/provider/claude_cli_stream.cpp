@@ -212,6 +212,15 @@ int syntheticUserKind(std::string_view line) {
 bool cliSyntheticUserLine(std::string_view line) { return syntheticUserKind(line) == 1; }
 bool cliRefusalRetryLine(std::string_view line) { return syntheticUserKind(line) == 2; }
 
+CliLimit cliLimitOfReply(std::string_view stream) {
+    const CliStreamRecord first = parseCliStream(stream, CliExpectations{}, false);
+    if (!first.isError && first.resultSubtype.rfind("error", 0) != 0) return {};
+    CliExpectations offered;
+    offered.allowedTools = first.initTools;
+    offered.allowedMcpServers = first.mcpServers;
+    return parseCliStream(stream, offered, false).limit;
+}
+
 CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& expect, bool mock) {
     CliStreamRecord rec;
     rec.mock = mock;

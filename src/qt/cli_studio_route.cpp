@@ -982,8 +982,44 @@ std::optional<mg::ai::SharedUsage::Stop> readMark(const QString& file) {
     }
     return s;  // a mark that cannot be read still counts (time 0)
 }
-// The marks beside the state file, applied to what the state says (nothing when there are none).
+// MG-4858: refused limits that the record does not hold yet (a full disk, a locked record), for every route of this program.
+struct UnstoredLimits {
+    std::mutex m;
+    std::map<QString, mg::ai::SharedUsage::Refused> of;  // by state file
+};
+UnstoredLimits& unstored() {
+    static UnstoredLimits u;
+    return u;
+}
+bool anyLimit(const mg::ai::SharedUsage::Refused& r) { return r.weekly.from > 0 || r.fiveHour.from > 0; }
+void addTo(mg::ai::SharedUsage::Refused& to, const mg::ai::SharedUsage::Refused& more) {
+    mg::ai::SharedUsage s;
+    s.refused = to;
+    mg::ai::addRefusedLimits(s, more);
+    to = s.refused;
+}
+mg::ai::SharedUsage::Refused unstoredLimits(const QString& path) {
+    UnstoredLimits& u = unstored();
+    std::lock_guard lock(u.m);
+    const auto it = u.of.find(path);
+    return it == u.of.end() ? mg::ai::SharedUsage::Refused{} : it->second;
+}
+// After a write of the record: `left` is what is still unstored. A limit that another thread added since `seen` stays.
+void settleUnstored(const QString& path, const mg::ai::SharedUsage::Refused& seen, const mg::ai::SharedUsage::Refused& left) {
+    UnstoredLimits& u = unstored();
+    std::lock_guard lock(u.m);
+    const auto same = [](const mg::ai::SharedUsage::Limit& a, const mg::ai::SharedUsage::Limit& b) { return a.from == b.from && a.until == b.until; };
+    mg::ai::SharedUsage::Refused& r = u.of[path];
+    if (same(r.weekly, seen.weekly) && same(r.fiveHour, seen.fiveHour)) r = left;
+    else addTo(r, left);
+    if (!anyLimit(r)) u.of.erase(path);
+}
+// The marks beside the state file and the limits not stored yet, applied to what the state says (nothing when there are none).
 void applyMarks(std::optional<mg::ai::SharedUsage>& s, const QString& path, std::int64_t now) {
+    if (const auto limits = unstoredLimits(path); anyLimit(limits)) {
+        if (!s) s = mg::ai::SharedUsage{};
+        mg::ai::addRefusedLimits(*s, limits);
+    }
     const auto stop = readMark(stopMark(path));
     auto extra = readMark(extraUsageMark(path));
     if (extra && extra->at > 0 && now - extra->at > mg::ai::kUsageExtraUsageHoldSeconds) extra.reset();
@@ -1310,7 +1346,7 @@ std::optional<Error> CliStudioRoute::takeOver(const QString& from, const std::st
     if (old.unreadableExtra && !writeWhole(extraUsageMark(own), "0 0\n")) return notStored("its note of extra usage cannot be written");
     if (!noteUsed()) return notStored("the note that this login had a record cannot be written");
     if (const std::string e = writeShared(own, ai::sharedUsageText(m, key), false, key); !e.empty()) return notStored(e);
-    // Last: without this note the next look takes the same record over again, with the same result.
+    // Last: without this note the next look takes the same record over again; a refused limit then needs a reading made after that look.
     (void)writeWhole(takenFile, Json(JsonObject{{"schema", Json(std::string("mg.cli_usage_taken/1"))}, {"print", Json(old.print)},
                                                 {"stop_at", Json(stop ? stop->at : std::int64_t{0})},
                                                 {"stop_lane", Json(stop ? stop->lane : std::int64_t{0})}})
@@ -1602,18 +1638,67 @@ Result<bool> CliStudioRoute::clearSuspectedStop() {
 
 // MG-3929: a write of the shared file that failed after its retries: one usage-log line with the error (no figure).
 void CliStudioRoute::logShareWriteFailure(const std::string& error, std::int64_t at) {
+    if (dataDir_.isEmpty()) return;  // a route that only looks at the holds has no log of its own
     Json e(JsonObject{{"schema", Json(std::string("mg.cli_usage_share_write_failed/1"))}, {"at", Json(at)},
                       {"error", Json(error)}, {"shared_file_trusted", Json(sharedTrusted(usageStatePath()))}});
     (void)appendLine(usageLogFile(), e.dump());
 }
 
+bool CliStudioRoute::rememberRefusedLimits(const std::string& rawStream) const {
+    ai::SharedUsage s;
+    if (const auto got = ai::readingFromStream(rawStream)) s.refused = ai::refusedInReply(*got, now());
+    if (!anyLimit(s.refused)) {  // named only in Claude Code's own words
+        const ai::CliLimit l = ai::cliLimitOfReply(rawStream);
+        if (l.source == "text" && (l.kind == "weekly" || l.kind == "session")) ai::noteRefusedLimit(s, l.kind == "weekly", now(), l.resetsAt);
+    }
+    if (!anyLimit(s.refused)) return false;
+    UnstoredLimits& u = unstored();
+    std::lock_guard lock(u.m);
+    addTo(u.of[usageStatePath()], s.refused);
+    return true;
+}
+
+void CliStudioRoute::storeRefusedLimits() {
+    if (auto refused = prepareUsageState()) return logShareWriteFailure(refused->message, now());
+    const std::string key = usageLoginKeyNow();
+    const QString path = usageStatePath();
+    std::string error;
+    {
+        const UsageStateLock write(usageShareFolder());
+        const SharedRead known = readSharedKnown(path, key, now(), holdSeconds_);
+        if (!write.held()) {
+            error = "another program is writing the usage state file";
+        } else if (known.unknown) {
+            error = known.why;
+        } else {
+            std::optional<ai::SharedUsage> s = known.state ? *known.state : newRecord();
+            const auto seen = unstoredLimits(path);
+            applyMarks(s, path, now());
+            error = writeShared(path, ai::sharedUsageText(*s, key), true, key);
+            if (error.empty()) {
+                noteUsed();
+                settleUnstored(path, seen, {});
+            }
+        }
+    }
+    if (!error.empty()) logShareWriteFailure("a refused limit could not be stored; this program goes on holding its sends (" + error + ")", now());
+}
+
+void CliStudioRoute::keepRefusedLimits(const std::string& rawStream) {
+    if (usageSharing() && !usageShareFolder().isEmpty() && rememberRefusedLimits(rawStream)) storeRefusedLimits();
+}
+
 std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string& rawStream) {
     if (!usageSharing() || usageShareFolder().isEmpty()) return std::nullopt;  // no folder: nothing was sent either
+    const bool limits = rememberRefusedLimits(rawStream);  // MG-4858: first, so no way out below loses them
     const auto got = ai::readingFromStream(rawStream);
-    if (!got) return std::nullopt;  // no parseable rate-limit event changes nothing
+    if (!got) {  // no parseable rate-limit event changes nothing else
+        if (limits) storeRefusedLimits();
+        return std::nullopt;
+    }
     // MG-3929 FR-009/FR-014: an unknown status gives no reading and drops the shared one (a normal read follows);
     // extra usage (isUsingOverage) is written to the shared file and holds every run of the login.
-    if (!got->reading && !got->unknownStatus && !got->usingOverage && !got->fiveHourRejected) return std::nullopt;
+    if (!got->reading && !got->unknownStatus && !got->usingOverage && !limits) return std::nullopt;
     // MG-4198 (reader's check of 2026-12-22): extra usage that the state file cannot take now is written beside it, so
     // every lane of the login is held; this lane is held by its own reply in any case.
     const auto extraUsageBeside = [&]() -> std::optional<UsageReading> {
@@ -1649,6 +1734,7 @@ std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string&
             return extraUsageBeside();
         }
         std::optional<ai::SharedUsage> old = known.state ? *known.state : newRecord();
+        const auto seen = unstoredLimits(path);
         applyMarks(old, path, at);  // a note beside the file binds this lane too, whatever its own reply says
         if (got->reading) {
             merged = ai::mergeSharedReading(old, *got->reading, got->status);
@@ -1664,20 +1750,31 @@ std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string&
             merged.extraUsageAt = got->eventAt > 0 ? got->eventAt : at;  // the reply's own time, not that of an unreadable note
             merged.extraUsageNote.clear();
         }
-        // A five-hour rejection in this reply holds the login's shared reading too (the pause until the reset).
-        if (got->fiveHourRejected) {
-            UsageReading f;
-            f.readAt = got->eventAt > 0 ? got->eventAt : at;
-            f.source = ai::kUsageStreamSource;
-            f.fiveHourReported = f.weeklyReported = false;  // MG-3910 FR-015: the reply named the limit, no figure
-            f.fiveHourRejected = true;
-            f.resetsAt = got->fiveHourResetsAt;
-            if (!got->reading) merged.refused = ai::mergeSharedReading(merged, f, std::string()).refused;  // MG-4858
-            if (!merged.reading) merged.reading = f;
-            merged.reading->fiveHourRejected = true;
-            if (!merged.reading->weeklyRejected) merged.reading->resetsAt = got->fiveHourResetsAt;  // MG-4858: the weekly time stays
+        // A limit refused in this reply holds the login's shared reading too, also without a figure. MG-4858: not one that a newer
+        // reading has shown to be over.
+        const bool week = got->weeklyRejected && merged.refused.weekly.holds(at);
+        const bool five = got->fiveHourRejected && merged.refused.fiveHour.holds(at);
+        if (week || five) {
+            if (!merged.reading) {
+                UsageReading f;
+                f.readAt = got->eventAt > 0 ? got->eventAt : at;
+                f.source = ai::kUsageStreamSource;
+                f.fiveHourReported = f.weeklyReported = false;  // MG-3910 FR-015: the reply named the limit, no figure
+                merged.reading = f;
+            }
+            UsageReading& u = *merged.reading;
+            if (week && !u.weeklyRejected) {
+                u.weeklyRejected = true;
+                u.resetsAt = got->weeklyResetsAt;
+            }
+            if (five) {
+                u.fiveHourRejected = true;
+                u.fiveHourResetsAt = got->fiveHourResetsAt;
+                if (!u.weeklyRejected) u.resetsAt = got->fiveHourResetsAt;
+            }
         }
         writeError = writeShared(path, ai::sharedUsageText(merged, key), true, key);
+        settleUnstored(path, seen, writeError.empty() ? ai::SharedUsage::Refused{} : merged.refused);
         if (writeError.empty()) noteUsed();
     }
     if (!writeError.empty()) {
@@ -1710,7 +1807,7 @@ std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string&
     return r;
 }
 
-Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> delivered, const std::atomic<bool>* stop) {
+Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> delivered, const std::atomic<bool>* stop, bool pastLimit) {
     const auto stopped = [stop] { return stop && stop->load(); };  // MG-4439: a person ended this reading
     const Error stoppedWaiting{"cli.usage.read_stopped", "you stopped the usage reading before Claude Code was started for it"};
     // MG-4439: the send window and a song batch can ask the same route; what a reading keeps in it is not shared between threads.
@@ -1723,6 +1820,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
         return *end;
     }
     std::int64_t at = now();
+    const std::int64_t asked = at;
     std::vector<std::string> names;
     std::string rawFile;
     std::optional<int> exitCode;  // MG-3908: logged on the read's line
@@ -1842,6 +1940,9 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                         }
                         shared = now_.state;
                         applyMarks(shared, sharePath, at);
+                        if (shared) ai::dropFiguresBeforeLimits(*shared, at);
+                        if (pastLimit && shared && shared->reading && shared->reading->readAt <= asked && ai::refusedLimit(*shared, at))
+                            shared->reading.reset();
                     }
                     if (shared && !shared->clamped.empty()) writeBackClamped();
                     if (chargedFailures_ < 0) chargedFailures_ = shared ? shared->failedReads : 0;  // this run's start
@@ -2059,7 +2160,11 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             // may take minutes, and a note written meanwhile must not look "in the future" and be dropped).
             SharedRead end = sharing ? readSharedKnown(sharePath, key, now(), holdSeconds_) : SharedRead{};
             // A stop or extra usage written beside the file while this read ran binds this lane too (and goes into the file).
-            if (sharing && !end.unknown) applyMarks(end.state, sharePath, now());
+            const auto unstoredSeen = unstoredLimits(sharePath);
+            if (sharing && !end.unknown) {
+                if (!end.state) end.state = newRecord();  // MG-4858: a mark never hides that the record was lost
+                applyMarks(end.state, sharePath, now());
+            }
             if (!sharing) {
             } else if (end.unknown) {
                 // MG-4198: the state cannot be read now, so this read is neither used nor counted, and the file is left
@@ -2082,7 +2187,9 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 m.openStart.reset();
                 m.readAnew = false;  // MG-4858
                 chargedFailures_ = m.failedReads;
-                if (const std::string e = writeShared(sharePath, ai::sharedUsageText(m, key), true, key); !e.empty()) logShareWriteFailure(e, at);
+                const std::string e = writeShared(sharePath, ai::sharedUsageText(m, key), true, key);
+                if (!e.empty()) logShareWriteFailure(e, at);
+                settleUnstored(sharePath, unstoredSeen, e.empty() ? ai::SharedUsage::Refused{} : m.refused);
                 // A newer reading written by another lane during this read (a rejection, say) and extra usage recorded
                 // meanwhile bind this lane too: it sends only on what the file now says.
                 const bool ownRejected = r.value().weeklyRejected || r.value().fiveHourRejected;

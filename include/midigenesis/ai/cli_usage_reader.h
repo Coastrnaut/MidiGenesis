@@ -213,7 +213,17 @@ struct StreamUsage {
     bool rejected = false;
     std::string rejectedType;
     std::int64_t rejectedResetsAt = 0;
+    // MG-4858 (ruling 332): the last refusal of the weekly window, also without a figure or with an unknown status elsewhere; its
+    // written_at and reset time (0: not given).
+    bool weeklyRejected = false;
+    std::int64_t weeklyRejectedAt = 0, weeklyResetsAt = 0;
 };
 std::optional<StreamUsage> readingFromStream(std::string_view rawStream);
+// MG-4858: the limits for which Claude Code refused this reply, with a figure or without; `now` for an event without a time.
+SharedUsage::Refused refusedInReply(const StreamUsage& reply, std::int64_t now);
+// Adds limits to a record. One that a newer reading in the record shows to be over is not added.
+void addRefusedLimits(SharedUsage& s, const SharedUsage::Refused& more);
+// Drops allowed figures from before a limit that holds: they send nothing; the usage is read anew.
+void dropFiguresBeforeLimits(SharedUsage& s, std::int64_t now);
 
 }  // namespace mg::ai

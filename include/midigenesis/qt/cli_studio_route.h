@@ -196,7 +196,9 @@ public:
     // be written is cli.usage.log_unwritable. The report text is never kept. Blocking: call it on the person's action.
     // MG-4439: when a person sets `*stop`, the reading ends (a running program within about 250 ms) with cli.usage.read_stopped; it is
     // logged, and it is no failed reading of the login. One reading at a time per route; a second caller waits for the first.
-    Result<mg::ai::UsageReading> readUsage(std::optional<std::int64_t> delivered = std::nullopt, const std::atomic<bool>* stop = nullptr);
+    // MG-4858: `pastLimit`: the person asked to read past a refused limit, so figures from before this call are not used while it holds.
+    Result<mg::ai::UsageReading> readUsage(std::optional<std::int64_t> delivered = std::nullopt, const std::atomic<bool>* stop = nullptr,
+                                           bool pastLimit = false);
     QString usageLogFile() const;  // <dataDir>/usage-log.jsonl
     void setUsageReadTimeoutMs(int ms) { usageTimeoutMs_ = ms; }  // test seam
     // MG-3773: the factory reader keeps the masked text of a report that cannot be read (exit 0) as
@@ -216,6 +218,8 @@ public:
     // data (MG-4858) unless set (test seam). A write that still fails after 2 s of retries is logged, and the shared file is removed
     // or marked untrusted (<file>.invalid, honoured for 300 s), so no lane sends on the older reading it holds.
     std::optional<mg::ai::UsageReading> shareReplyReading(const std::string& rawStream);
+    // MG-4858 (ruling 332): only the limits that refused this reply go into the login's record (a batch without the usage reader).
+    void keepRefusedLimits(const std::string& rawStream);
     // MG-3929 amendment 001: the login's stored hold, looked at before every studio send whatever the source of the
     // figures (no usage read starts): cli.usage.extra_usage for 24 h after extra usage was reported, or the unreadable-state
     // refusal when the file cannot be read. MG-4858: a record of an earlier version in the temporary folder is taken over first;
@@ -299,6 +303,9 @@ private:
     mg::ai::SharedUsage newRecord() const;              // readAnew when usedBefore()
     Error lostRecord() const;
     std::optional<Error> holdInRecord() const;          // storedUsageHold without the takeover
+    // Limits of a reply are kept in this program first, so one that cannot be written holds its next send too. True: there are some.
+    bool rememberRefusedLimits(const std::string& rawStream) const;
+    void storeRefusedLimits();
     std::optional<Error> testFolderRefusal() const;
     bool usageSharing() const;
     bool keepRawUsage_ = false;          // MG-3773

@@ -1437,6 +1437,30 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             } else {
                 out = sender->send(requestFor(arm, texts[cell->number], systems.count(cell->number) ? systems.at(cell->number) : std::string()), dir);
             }
+            // MG-4858: a refused limit that another program stored since the gate: nothing was started, so the attempt is taken back and
+            // the song stays to be sent. If its folder cannot be removed, the song keeps a refused attempt (below).
+            if (!out.response.ok && !out.reachedModel.value_or(true) && refusedLimitCode(out.response.failure.code)) {
+                std::lock_guard<std::mutex> lock(m);
+                std::error_code ec;
+                fs::remove_all(dir, ec);
+                if (!ec && !fs::exists(dir, ec) && !ec) {
+                    const Error limit{out.response.failure.code, out.response.failure.message};
+                    --going;
+                    if (opt.control) --opt.control->going;
+                    --res.sends;
+                    work.insert(work.begin() + static_cast<std::ptrdiff_t>(next), cell);
+                    appendEvent(run, now(), "end", cell->number, attempt, "pending", limit.code);
+                    (void)writeStatusTsv(run, true);
+                    if (halt.empty()) {
+                        if (canWait) {
+                            reachRefusedLimit(limit, std::nullopt);
+                        } else {
+                            halt = usageHoldStops(limit.code) ? "stopped" : "paused"; haltCode = limit.code; haltMessage = limit.message;
+                        }
+                    }
+                    continue;
+                }
+            }
             const StreamFacts facts = out.facts ? *out.facts : streamFacts(out.rawStream);  // MG-3912
             JsonArray unsaved;  // MG-3930: the files that could not be stored, with their text
             const auto store = [&](const std::string& file, const std::string& bytes) {

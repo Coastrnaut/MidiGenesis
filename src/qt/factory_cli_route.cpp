@@ -116,6 +116,7 @@ public:
                 o.streamUnsaved = cli->lastTranscriptUnsaved();
                 o.turns = fac::assistantTurnTexts(cli->lastOutput());
                 o.facts = fac::streamFacts(cli->lastOutput());
+                if (f_.usageLimits) try { f_.usageLimits(cli->lastOutput()); } catch (...) {}  // a paid reply is never lost to this
             }
         }
         const fac::CliCellFacts told = fac::cliCellFacts(cell);
