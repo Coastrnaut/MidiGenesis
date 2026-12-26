@@ -7,7 +7,9 @@
 //   stored view is still V1, and no version is added;
 // - the periodic save of the same oversized view shows nothing again (once per view);
 // - a song change after the refusal is saved: the history grows by exactly one version;
-// - a different oversized view shows the message again.
+// - a different oversized view shows the message again;
+// - the other cause: 256 hidden tracks, not over the track limit, whose long ids make the saved text longer than 4096
+//   bytes: refused with the same message, once, the earlier view and the song kept.
 #include "mg_test_main.h"
 #include <QStatusBar>
 #include <QTemporaryDir>
@@ -62,8 +64,9 @@ MainWindow::Options opts(const QString& dir, const QString& workspace) {
     o.autosaveDebounceMs = 0;
     return o;
 }
-Composition wideSong(int tracks) {
+Composition wideSong(int tracks, StableId firstId = 1) {
     Composition c;
+    c.nextId = firstId;
     c.title = "Wide view fixture";
     for (int t = 0; t < tracks; ++t) {
         Track tr;
@@ -84,6 +87,7 @@ class TestMg1620ViewRefusal : public QObject {
     Q_OBJECT
 private slots:
     void oversizedViewShownOnceSongSaved();
+    void longViewTextShownOnceSongSaved();
 };
 
 void TestMg1620ViewRefusal::oversizedViewShownOnceSongSaved() {
@@ -155,6 +159,61 @@ void TestMg1620ViewRefusal::oversizedViewShownOnceSongSaved() {
     QVERIFY(!sh->saveViewSession());
     QCOMPARE(w.statusBar()->currentMessage(), want);
     qInfo() << "view refused once per view, song saved:" << s3.versions << "versions";
+    w.close();
+}
+
+void TestMg1620ViewRefusal::longViewTextShownOnceSongSaved() {
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    const QString wsDir = d.filePath("song.mgworkspace");
+    MainWindow w(opts(d.path(), wsDir));
+    w.resize(1400, 900);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    w.document()->setComposition(wideSong(258, StableId(1000000000000000)), "seed");  // ids of 16 digits
+    (void)w.document()->revisionToken();
+    settle();
+    StudioShell* sh = w.studioShell();
+    QVERIFY(sh);
+    const auto& tracks = w.document()->comp().tracks;
+    QCOMPARE(int(tracks.size()), 258);
+    shell::ViewSession v1 = sh->captureViewSession();
+    v1.hiddenTracks = {tracks[1].id};
+    sh->applyViewSession(v1);
+    settle();
+    QVERIFY(sh->saveViewSession());
+    const Stored s1 = readStored(wsDir);
+    QVERIFY(s1.view.has_value());
+
+    shell::ViewSession full = v1;
+    full.hiddenTracks.clear();
+    for (std::size_t i = 0; i < shell::kViewSessionMaxTracks; ++i) full.hiddenTracks.push_back(tracks[i].id);
+    sh->applyViewSession(full);
+    settle();
+    const shell::ViewSession shown = sh->captureViewSession();
+    QCOMPARE(shown.hiddenTracks.size(), shell::kViewSessionMaxTracks);  // the track limit itself is kept
+    const auto text = shell::encodeViewSession(shown);
+    QVERIFY(!text.ok());
+    QVERIFY2(text.error().message.find("4096 bytes") != std::string::npos, text.error().message.c_str());
+    w.statusBar()->clearMessage();
+    QVERIFY(!sh->saveViewSession());
+    const QString want = QString::fromStdString(shell::viewNotSavedMessage("shell.view.too_large"));
+    QCOMPARE(w.statusBar()->currentMessage(), want);
+    const Stored s2 = readStored(wsDir);
+    QCOMPARE(s2.view, s1.view);
+    QCOMPARE(s2.versions, s1.versions);
+    w.statusBar()->clearMessage();
+    QVERIFY(!sh->saveViewSession());
+    QCOMPARE(w.statusBar()->currentMessage(), QString());  // once for the same view
+
+    Composition c = w.document()->comp();
+    c.tracks[257].notes.push_back({c.allocateId(), Tick(4) * 480, 240, 72, 90});
+    w.document()->setComposition(c, "one more note");
+    (void)w.document()->revisionToken();
+    settle();
+    const Stored s3 = readStored(wsDir);
+    QCOMPARE(s3.versions, s1.versions + 1);
+    QCOMPARE(s3.view, s1.view);
     w.close();
 }
 
