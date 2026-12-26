@@ -4,7 +4,7 @@
 - Decision: idle = wall = 600 s (ruling 359).
 - Rationale: the program keeps no arrival times (claude_cli.cpp:293-298), so a measured value cannot be had; with equal
   limits no measurement is needed (JPEND XII).
-- Alternatives: a longer idle limit such as 300 s (still below 205 s worst cases plus model variance? not proven).
+- Alternatives: a longer idle limit such as 300 s (rejected: no measured gap supports any value below the wall limit).
 
 ## R2. Where the change sits
 - Decision: the shipped value in CliProgram; the route still passes prog.idleTimeoutMs, so the MG-4067 tests that set
