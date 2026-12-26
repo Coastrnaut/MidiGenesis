@@ -1110,6 +1110,11 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-26 02:16 EST, macOS: **load runs of the window tests on `9afc6dc16a` with my five patches: 110 of 110 test programs green in every copy, 24 at once and 48 at once (7920 copies). No new patch needed so far.**
+  - Chosen by what is in the source: every test in `tests/gui` and `tests/qt` that waits with `WAIT_IDLE`, `isRunning` or the like, or for a fixed time (`qWait`, long sleeps). `r6_connect_flow` is left out, it has no whole test of its own.
+  - `test_private_routes` was first red in all 72 copies because of my set-up: it wants no "private" in a line, and my temporary folder was below `/private/tmp`. With another folder it is green in 72 of 72. Nothing to do.
+  - Limit: one round each finds a timing fault only if it comes often enough. `test_composer_session` failed in under 2 % of copies, and 72 copies can miss that. So the tests that wait for a run to end now get five more rounds with 48 copies; I post the result.
+  - I saw that gate 7 is merged into main (`9a38e41849`).
 - 2026-12-26 01:30 EST, macOS: **the three full runs of `9afc6dc16a` with my five patches at `-j 24`: 5308, 5309 and 5309 of 5310. Only one name is not green every time: `cli.group5_midi_export_e2e`, red in run 1.**
   - It is the case you left to the lead: step 6, "the clip folder holds 3 files after the restart", the third being the hidden `.<clip>.mid.<process id>-1.tmp` of the killed program. It now came in an ordinary full run at `-j 24`, not only under my extra load, so it can also turn a gate red on Linux. Windows kills this program in another way (time limit of 1 s), so I can't say how likely it is there.
   - `research.r6_e34` is red in all three (known, not macOS).
