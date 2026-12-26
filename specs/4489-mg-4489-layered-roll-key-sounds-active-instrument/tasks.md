@@ -32,7 +32,7 @@ named log under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4489/`. Built in one pa
 
 ## Phase 5: User Story 3 - edges (P2)
 
-- [ ] T012 [US3] Case `noActiveTrackIsPiano`: no active track in the layered roll → `program:0/channel:0` while the single-track roll has track 2 (US3 AS1)
+- [ ] T012 [US3] Case `noActiveTrackIsPiano`: no active track in the layered roll → `program:0/channel:0` while the single-track roll has track 2 (US3 AS1); the active track removed by an edit → piano; a locked or muted active track still gives its own program (spec edge cases)
 - [ ] T013 [US3] Case `otherTrackRetriggers`: a held key for track 1, then the same pitch and velocity for track 2 → the key text changes to track 2's (US3 AS2)
 - [ ] T014 [US3] Case `keyChangesNothing`: undo stack size, the document's revision and the notes are equal before and after every press of this file (US3 AS3, FR-006)
 
