@@ -139,7 +139,8 @@ When a factory window goes away while its batch runs, the run ends after the son
   a mark keeps `factory.stop_file` and `factory.pause_file`.
 - **FR-013**: A song held at the last look of FR-002 MUST be recorded as refused with the code of FR-012 and the words that nothing was
   sent, MUST NOT cause a usage reading, and MUST be made only by a rerun that the person asks for. The
-  batch window MUST say how many songs were held this way and where the rerun is, and that way MUST work for its batch.
+  batch window MUST say how many songs were held this way and where the rerun is, and that way MUST work for its batch: the
+  Run page reads the usage before every send of a batch that the batch window planned, as that window does.
 
 ### Key Entities
 

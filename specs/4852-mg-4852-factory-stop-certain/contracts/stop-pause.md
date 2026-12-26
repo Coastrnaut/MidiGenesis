@@ -21,6 +21,11 @@ The window says that Stop or Pause was asked before it writes the mark, so a slo
 
 In the studio the song's next step and the run's message also name Continue and Rerun this cell on the Run page of the Song factory.
 
+## Making a held song on the Run page
+
+For a folder that the batch window planned, the Run page takes the batch's own two files and reads the usage before every send. The
+person's own two file names are back when another folder is chosen; there the usage figures are typed in, as before.
+
 ## Marks
 
 `factory.mark_not_written` and `factory.mark_not_removed` name the mark, its full path and the reason. The command line prints them with

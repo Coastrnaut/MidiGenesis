@@ -66,9 +66,17 @@ Rerun song needs a chosen song that is held, failed, refused or uncertain. No bu
 - A pause by the end of a Windows session: "Windows was closing, so the batch was paused. Press Resume to go on." (Run page: "Press Continue to
   go on."), while songs are under way followed by how many it waits for
 - Closing the studio with a Stop that couldn't be written: "The studio closes when the batch has stopped. [...]" followed by the reason
-- Continue on the Run page while the studio waits to close: "The studio stays open, because the batch goes on. Close it again when you want to
-  leave."
+- Continue on the Run page while the studio waits to close: "The studio stays open, because you pressed Continue. Close it again when you want
+  to leave."
 - "Stop the batch" in the status bar, and Stop in the window, stay available while the words say "Try Stop again"
+
+- Held songs in the questions: "[N] other songs are held: Claude refused them or their reply isn't complete. Resume doesn't send them again."
+  (one: "1 other song is held: Claude refused it or its reply isn't complete. Resume doesn't send it again."); in the box of the next start:
+  "Songs that are held (refused by Claude, or the reply isn't complete): [N]."
+- The question before a Stop ends with "The songs made so far stay in [folder]."; the status bar says the same when the window of a done batch
+  is closed, and "The songs of the earlier batch stay in [folder]." when a new request takes its place
+- Batch window after Continue on the Run page: "Continue was pressed on the Run page, so the batch is no longer stopped. No song is sent from
+  this window until you press Resume." Resume and Stop are both available.
 
 ## Consent words (own commit, wait for the owner's yes)
 

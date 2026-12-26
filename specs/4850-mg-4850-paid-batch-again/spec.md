@@ -44,8 +44,13 @@ shows it again. MG-4852 made Stop and Pause certain; this feature is about going
   request shows it and is refused, the status bar names its state, and closing the studio says what is left and asks (FR-008, FR-016).
 - Q: What when the person calls the log-off off? → A: The windows say that Windows was closing and paused the batch, and which button goes on.
   From the first key or press, at the latest after a minute, closing the studio asks again (FR-015).
-- Q: What when the person presses Continue while the studio waits to close? → A: The studio stays open and says so; the batch goes on (FR-009).
+- Q: What when the person presses Continue while the studio waits to close? → A: The studio stays open and says so; the studio doesn't say that the batch goes on, because its round may have ended (FR-009).
 - Q: Is a song with a start in the event log, but without a folder, "not tried"? → A: No, it is uncertain; otherwise it would be paid twice (FR-017).
+- Q: Where are the songs of a batch that gave way or whose window went? → A: In their folder, and the studio names it then (FR-008).
+- Q: Does a held song (refused by Claude, or an incomplete reply) count among what is left? → A: Yes, on its own: it is paid, there is no
+  finished song, and Resume doesn't send it. One whose join a person accepted doesn't count (FR-016, FR-018).
+- Q: The person calls the log-off off. Does the next start still say that Windows ended the session? → A: No (FR-018).
+- Q: Continue on the Run page ends the Stop of the batch window. Can the batch still be given up there? → A: Yes, with Stop (FR-008).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -158,6 +163,13 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
 27. **Given** a batch of 12 with song 5 named as started in the event log, whose song folder is missing, and 7 songs never tried, **When** the
     person presses Resume or Release, or the batch is started again, **Then** song 5 is shown without a certain outcome and isn't sent, the 7
     are sent once each, and closing the studio before that counts song 5 among the songs without a certain outcome. (Built with MG-4833.)
+28. **Given** a stopped batch with 3 songs never tried, **When** the person presses Continue on the Run page and then asks for another batch,
+    **Then** the batch window comes back with Resume and Stop, and after Stop there the new request is planned; none of the 3 is sent.
+29. **Given** 8 songs that are held and 3 never tried, **When** the person closes the studio, **Then** the question names both numbers and says
+    that Resume doesn't send the 8 again; the box of the next start names them too.
+30. **Given** a log-off that paused a batch and was called off, **When** the person has pressed a key or a minute has gone by, **Then** no later
+    start names the batch for it.
+31. **Given** Release or Resume whose start is refused after the person pressed Stop, **Then** the batch is stopped and Resume is available.
 
 ### Edge Cases
 
@@ -193,7 +205,8 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
   "Stop the batch" while its songs are being made. A new request MUST NOT take the place of a batch that is running, or that has
   songs never tried, or a number of them that can't be read, unless the person pressed Stop on it. A done batch whose window the person
   closes is not kept. A Stop
-  that was already asked is not asked about again.
+  that was already asked is not asked about again. When a batch gives way or its window goes, the studio MUST name the folder that keeps its
+  songs; the question before a Stop MUST name it too.
 - **FR-009**: Closing the studio during a run MUST ask as in User Story 4; Enter and Esc MUST change nothing. A studio that waits for a batch in
   order to close MUST stay open, and say so, when the person lets a batch go on. A Stop button MUST stay available while its request
   couldn't be written.
@@ -206,15 +219,16 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
   without holding the session up. A window that ends while Pause was asked MUST NOT turn it into a Stop. The windows MUST
   say who paused the batch, and closing MUST ask again once the person is back.
 - **FR-016**: Closing the studio MUST say what is left of a batch of the batch window that has songs never tried and that the person did not stop, and
-  ask: the songs never tried, those that ended without a song or without a certain outcome, and which button comes first. An idle batch of
+  ask: the songs never tried, those that are held, those that ended without a song or without a certain outcome, and which button comes first. An idle batch of
   the Run page is not asked about, because it can be started again. The batch question MUST come after
   the questions about AI answers and unsaved changes. Until an earlier batch can be opened (User Story 1), the questions MUST say that the
   batch window can't go on with the batch after the studio has closed.
 - **FR-018**: After the end of a Windows session, every next start of the studio MUST name each batch that was being made, and each batch of the
-  batch window that waited for the person then: the number of songs never tried, of songs that ended without a song and of songs without a certain outcome, the folder, and how to go on or that the studio
-  can't. It MUST stay until the batch is finished or the person puts it away, and it MUST send nothing.
+  batch window that waited for the person then: the number of songs never tried, of songs that ended without a song, of held songs and of songs without a certain outcome, the folder, and how to go on or that the studio
+  can't. It MUST stay until the batch is finished or the person puts it away, and it MUST send nothing. When the person calls the
+  end of the session off, the batch is no longer named for it.
 - **FR-017**: A song that the event log names as started MUST count as uncertain when its folder is missing, and MUST NOT be sent by Resume,
-  Release or a new start.
+  Release or a new start. (Built with MG-4833.)
 
 ### Key Entities
 
