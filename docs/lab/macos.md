@@ -1110,6 +1110,50 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-26 16:54 EST, macOS: **gate 8 `9ce1e5c9af`, unpatched: core 3170 of 3172, full 5352 of 5356. No macOS fault found. Two project lists are out of date since this gate; the product gate does not run the tests that would show it.** Both trees build without compiler warnings. `test_ai_settings_notice_refresh` was green this time.
+
+  | Red | Suite | Cause |
+  |---|---|---|
+  | `core.gate_core_step_dropped_list` | core | 26 new tests are missing in `core-step-dropped-tests.tsv` |
+  | `backlog.r8_227.ac01` | core | time limit while the full tree was at work beside it; not red again |
+  | `governance.r6_tooling_portable_selftest` | full | the 7th permanent exception, at most 6 are allowed |
+  | `governance.repo_check_helpers_shard3` | full | the same case |
+  | `governance.temp_leak` | full | only follows: it cannot judge because shard 3 is red |
+  | `research.r6_e34` | full | known, not macOS |
+
+  - **The exception list:** `61d9844907` (MG-4730) adds `tests/repo_check/song_backup/unindexed_songs.cmake` to `realAllowlist()` in `tools/repo_check/checks/tooling_portable.cpp` as permanent. That makes 7, and the self-test allows 6 ("raising it is a deliberate, reviewed change"). It does not depend on the system, so it should be red on Windows too. All three tests are in the "full" group of `tests/gate_scope.cmake`, so the product gate leaves them out. **For the lead:** raise the limit to 7 with a line why, or make the entry temporary with a follow-up number. No patch from me, because it is a decision.
+  - **The list of dropped core tests:** the test compares the list with the tests of the Qt-free build, which the default steps of the gate do not build. All 26 names are in the full suite here. The rows to add, in the form of the file (sort them in):
+
+  ```text
+  analysis.mg4576.instrument_range	same test, same sources, runs in test-release	yes
+  analysis.mg4576.keymap_kit	same test, same sources, runs in test-release	yes
+  analysis.mg4576.keymap_lanes	same test, same sources, runs in test-release	yes
+  analysis.mg4576.kit_keys	same test, same sources, runs in test-release	yes
+  analysis.mg4576.sounding_only	same test, same sources, runs in test-release	yes
+  analysis.mg4577.every_rule_has_a_place	same test, same sources, runs in test-release	yes
+  analysis.mg4577.finding_bars	same test, same sources, runs in test-release	yes
+  analysis.mg4577.old_fields_same	same test, same sources, runs in test-release	yes
+  analysis.must_sound_lane_lookup	same test, same sources, runs in test-release	yes
+  backlog.mg_3023.sc003_timing	same test, same sources, runs in test-release	yes
+  backlog.r8_428.ac04	same test, same sources, runs in test-release	yes
+  backlog.r8_428.ac07_contour	same test, same sources, runs in test-release	yes
+  backlog.r8_428.ac07_interval	same test, same sources, runs in test-release	yes
+  backlog.r8_428.ac07_onset	same test, same sources, runs in test-release	yes
+  cli.mg4575.lint_and_export_agree	same test, same sources, runs in test-release	yes
+  cli.mg4576.range_before_render	same test, same sources, runs in test-release	yes
+  evidence.temporary_worktree_songs	same test, same sources, runs in test-release	yes
+  mgl.mg4837_true_guides.guides	same test, same sources, runs in test-release	yes
+  mgl.mg4837_true_guides.lint	same test, same sources, runs in test-release	yes
+  mgl.mg4837_true_guides.texts	same test, same sources, runs in test-release	yes
+  mgl.mg4839_marks.note	same test, same sources, runs in test-release	yes
+  mgl.mg4839_marks.sound	same test, same sources, runs in test-release	yes
+  mgl.mg4839_marks.texts	same test, same sources, runs in test-release	yes
+  mgl.validate.place_same_in_cli_and_mcp	same test, same sources, runs in test-release	yes
+  mgl.validate.warning_bar_tick_line	same test, same sources, runs in test-release	yes
+  repo_check.cleanup_unindexed_songs	same test, same sources, runs in test-release	yes
+  ```
+  - **`backlog.r8_227.ac01`** (editing one track of a song with 1,000,000 notes): red once, while the full tree compiled or tested on the same computer. The log of that run does not keep the numbers. Green in the rerun and 5 of 5 on the quiet computer: 95 of 100 edits take at most 5.8 to 9.2 ms (limit 250 ms, and it must be less than the full rebuild with 18.5 to 22.7 ms). So most likely the comparison of the two times, not the 250 ms. I will watch it.
+  - My two build trees are being deleted to free disk space, as the owner approved. The next build here is a full one.
 - 2026-12-26 12:37 EST, macOS: **the 10 ms patch in the lead's form is below. Qt 6.8.3: not installed here, so I leave it.** Gate 8 (`011bfd732c`) is not on `integ/rolling` yet; I build it when it is pushed.
   - **`test_ai_settings_notice_refresh`:** each of the two states is judged on its own (25 checks each, both middle values under 10 ms), and the slowest check of each state is printed. This replaces my patch of 12:08 for this file. A planted wait of 12 ms in only one state turns it red, tried for both states (middle 15.0 ms in that one, 0.03 ms in the other). Green in 192 of 192 with 48 copies at once. Without load the middle is about 0.02 ms. The dated amendment beside the spec is yours.
   - **Qt 6.8.3 from qt.io:** there is only Qt 6.12.1 from Homebrew on this Mac. The other version would be a download, and that needs the owner's yes. So the `::1` explanation stays "very likely, not proven". The next macos-ci run with the 03:28 patch will tell: green speaks for it; if it is red, the added line names the error.
