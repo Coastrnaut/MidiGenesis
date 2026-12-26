@@ -746,6 +746,40 @@ void testPause(const char* variable) {
     for (int i = 0; i < 300 && !fs::exists(g, ec); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(100));
 }
 
+// MG-4458 FR-003 (research R1): one lock per parent folder, named like MG-1041's swap lock but its own prefix.
+bool takeAlbumExportLock(std::unique_ptr<platform::NamedProcessLock>& lock, const fs::path& parent) {
+    std::error_code ec;
+    fs::path folder = fs::canonical(parent, ec);
+    if (ec) folder = fs::absolute(parent, ec);
+    const auto user = platform::getEnv(platform::kWindows ? "USERNAME" : "USER");
+    lock = std::make_unique<platform::NamedProcessLock>("album-" + sha256Hex(pathToGenericUtf8(folder) + "\n" + user.value_or("")).substr(0, 32));
+    const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+    while (!lock->acquire(false)) {
+        if (lock->createFailed() || std::chrono::steady_clock::now() >= end) return false;
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    }
+    return true;
+}
+
+// MG-4458 FR-001 (research R2): folders beside T named exactly <T name>.mgold-<16 hex> or <T name>.mgtmp-<16 hex>, sorted.
+std::vector<fs::path> albumLeftovers(const fs::path& target) {
+    std::vector<fs::path> found;
+    const std::string base = pathToUtf8(target.filename());
+    std::error_code ec;
+    for (fs::directory_iterator it(target.parent_path(), ec); !ec && it != fs::directory_iterator(); it.increment(ec)) {
+        const std::string name = pathToUtf8(it->path().filename());
+        for (const char* tag : {".mgold-", ".mgtmp-"}) {
+            const std::string prefix = base + tag;
+            if (name.size() != prefix.size() + 16 || name.compare(0, prefix.size(), prefix) != 0) continue;
+            if (std::all_of(name.begin() + static_cast<std::ptrdiff_t>(prefix.size()), name.end(),
+                            [](char ch) { return (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f'); }))
+                found.push_back(it->path());
+        }
+    }
+    std::sort(found.begin(), found.end());
+    return found;
+}
+
 fs::path albumTarget(const std::string& out) {
     std::error_code ec;
     fs::path p = fs::absolute(pathFromUtf8(out), ec);
@@ -2082,6 +2116,9 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
     if (verb != "show" && verb != "set" && verb != "add-track" && verb != "sequence" && verb != "check" && verb != "metrics" && verb != "history" &&
         verb != "export")
         return albumUsage(c.err);
+    std::unique_ptr<platform::NamedProcessLock> exportLock;  // MG-4458: held to the end of the command
+    std::vector<fs::path> leftovers;                         // MG-4458 FR-001
+    std::string restored;                                    // MG-4458 FR-002
     if (verb == "export") {  // refuse a bad target before opening anything
         if (!a.has("out")) return albumUsage(c.err);
         const fs::path target = albumTarget(a.get("out"));
@@ -2093,6 +2130,31 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         if (holdsDir(target, pathFromUtf8(dir)) || holdsById(target, pathFromUtf8(dir)))  // MG-4721 FR-001 (owner wording)
             return refuse(c, {"ws.cli.inside_workspace", "the target folder holds the workspace; an export never replaces the folder of the song it "
                                                          "exports, so choose a folder outside it. Nothing was changed"});
+        if (!takeAlbumExportLock(exportLock, target.parent_path()))  // MG-4458 FR-003 (owner wording)
+            return refuse(c, {"ws.cli.busy", "another album export to this folder is running; try again when it has finished. Nothing was changed"});
+        leftovers = albumLeftovers(target);
+        std::vector<fs::path> setAside;
+        for (const auto& l : leftovers)
+            if (pathToUtf8(l.filename()).find(".mgold-", pathToUtf8(target.filename()).size()) != std::string::npos) setAside.push_back(l);
+        std::error_code probe;
+        if (fs::symlink_status(target, probe).type() == fs::file_type::not_found && setAside.size() == 1 &&
+            notAnUnchangedExport(setAside[0]).empty()) {  // MG-4458 FR-002: a stopped export's only old copy goes back first
+            fs::rename(setAside[0], target, ec);
+            if (ec)  // owner wording (MG-4458)
+                return refuse(c, {"ws.cli.io", "the earlier album set aside as '" + pathToUtf8(setAside[0]) + "' could not be put back as '" +
+                                                   pathToUtf8(target) + "': " + ec.message() + ". Nothing was changed"},
+                              kExitIo);
+            restored = pathToUtf8(setAside[0]);
+            leftovers.erase(std::find(leftovers.begin(), leftovers.end(), setAside[0]));
+            c.err << "the earlier album '" << pathToUtf8(target) << "' was found set aside as '" << restored
+                  << "' after a stopped export and is put back\n";  // owner wording (MG-4458)
+        }
+        if (!leftovers.empty()) {  // owner wording (MG-4458): named in every outcome, never removed
+            std::string names;
+            for (std::size_t i = 0; i < leftovers.size() && i < 3; ++i) names += (i ? ", '" : "'") + pathToUtf8(leftovers[i]) + "'";
+            if (leftovers.size() > 3) names += " and " + std::to_string(leftovers.size() - 3) + " more";
+            c.err << "note: folders left by an earlier export that did not finish are kept: " << names << "\n";
+        }
         if (fs::exists(target, ec) && !a.has("overwrite"))
             return refuse(c, {"ws.cli.exists", "the target folder already exists and was not changed; pass --overwrite to replace it"});
         if (a.has("overwrite") && isLinkOrJunction(target))  // MG-4721 FR-012 (owner wording)
@@ -2397,6 +2459,7 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
             return refuse(c, {"ws.cli.io", "cannot replace the existing folder: " + ec.message() + "; nothing was changed"}, kExitIo);
         }
     }
+    if (!old.empty()) testPause("MG_TEST_ALBUM_EXPORT_MOVE_GATE");  // MG-4458 FR-005: between the two moves
     fs::rename(tmp, target, ec);
     if (ec) {
         if (!old.empty()) {
@@ -2447,6 +2510,12 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         j["revision"] = current->token();
         j["pass"] = report.pass;
         if (!oldKept.empty()) j["old_folder_kept"] = oldKept;  // MG-4721
+        if (!restored.empty()) j["restored_folder"] = restored;  // MG-4458
+        if (!leftovers.empty()) {                               // MG-4458
+            Json left = Json::array();
+            for (const auto& l : leftovers) left.push(pathToUtf8(l));
+            j["leftover_folders"] = left;
+        }
         if (!oldKept.empty() && !oldRemoved.empty()) {        // MG-4721 J4721d: exactly which old files are gone
             Json gone = Json::array();
             for (const auto& n : oldRemoved) gone.push(n);
