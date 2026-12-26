@@ -99,6 +99,7 @@ private slots:
     void parameterAndContextValidation();
     void convenienceTools();
     void applyGuardsPadBass();
+    void applyContextSurvivesRenames();
     void applyCreatesCandidate();
     void applyRefusals();
     void boundedResults();
@@ -559,6 +560,48 @@ void TestMcpGenerators::applyGuardsPadBass() {
     QVERIFY(unsaid.structured["pad_bass_repairs"].size() > 0);
     QVERIFY(gen::padBassGuardOf(s->candidates.at(unsaid.structured["candidate_id"].asString()).project.score).on);
     QVERIFY(apply("one_note_riff", Json(true)).isError);  // needs the guard
+}
+
+// MG-3051 T012: the person asks the assistant to write bars 5-8 again in context, renames the track and the section, and
+// asks once more with the same seed: the candidate holds the same new notes. Seed 8 gives others, so the case is not empty.
+void TestMcpGenerators::applyContextSurvivesRenames() {
+    static const char* kTwoSections = "MGL 1\nTEMPO 120\nMETER 4/4\nKEY C_MAJOR\nSECTION A 4 BARS\nSECTION B 4 BARS\n"
+                                      "HARMONY { C F G C }\nTRACK BASS { ENGINE bass_octave; ROLE bass; FOLLOW HARMONY }\n";
+    mgtest::McpWorkspaceFixture f({{"a.mgl", kTwoSections}});
+    const auto o = f.open("a.mgl");
+    auto* s = f.ws()->session(o.session);
+    auto& open = s->open.at(o.project);
+    using Fresh = std::vector<std::tuple<Tick, Tick, int, int>>;
+    const auto barsOfB = [](const Composition& c) {
+        Fresh v;
+        for (const auto& n : c.tracks[0].notes)
+            if (n.start >= c.timeMap.barToTick(4) && n.start < c.timeMap.barToTick(8)) v.emplace_back(n.start, n.duration, n.pitch, n.velocity);
+        std::sort(v.begin(), v.end());
+        return v;
+    };
+    const auto again = [&](const char* track, const char* section, int seed) {
+        auto r = f.call("generator.apply", args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}, {"base_revision", Json(open.revision)},
+                                                {"track", Json(track)}, {"strategy", Json("bass_walking")}, {"seed", Json(seed)},
+                                                {"section", Json(section)}, {"context", Json(true)}}));
+        if (r.isError) {
+            qWarning("%s", r.text.c_str());
+            return Fresh{};
+        }
+        return barsOfB(s->candidates.at(r.structured["candidate_id"].asString()).project.score);
+    };
+    const Fresh old = barsOfB(open.project.score);
+    const Fresh first = again("BASS", "B", 7);
+    QVERIFY(!first.empty() && first != old);
+    QVERIFY(again("BASS", "B", 8) != first);
+    // both names changed in the plan and in the score, as a rename in the studio leaves them
+    open.project.plan.tracks[0].name = "Low end";
+    open.project.score.tracks[0].name = "Low end";
+    open.project.plan.sections[1].name = "Chorus";
+    QCOMPARE(open.project.score.sections.size(), std::size_t{2});
+    open.project.score.sections[1].label = "Chorus";
+    open.revision = mgl::revisionOf(open.project);
+    QVERIFY(open.revision != o.revision);
+    QVERIFY(again("Low end", "Chorus", 7) == first);
 }
 
 void TestMcpGenerators::applyRefusals() {
