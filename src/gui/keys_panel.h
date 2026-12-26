@@ -43,6 +43,7 @@ public slots:
 private:
     QString selectedLabel() const;
     void setStatus(const QString& text);
+    bool recordNamed();  // MG-4741: false, with a status line, when there is no key-ring record to change
 
     std::shared_ptr<mg::ai::KeyVault> vault_;
     QString ledgerPath_;

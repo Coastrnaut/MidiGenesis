@@ -120,6 +120,8 @@ answers, codes and messages as before.
 - **FR-005**: The command-line key ring MUST follow FR-001 to FR-004 for every label of its real ring. With the guard on and no
   test prefix, neither the key commands nor the studio's key window may use the person's key-ring record (labels, caps, spend,
   terms) as their default: a command then asks for `--ledger` with `studio.host.no_key_store`, and the window shows an empty ring.
+  Without a record, the window's add, remove and set-cap actions MUST each say that there is no record and that nothing was
+  changed, before the clipboard is read, a key is stored or a file is written.
 - **FR-006**: Server tokens and the studio's key ring MUST be covered by the same rule, because they are kept in the same store.
 - **FR-007**: Without the variable (or with another value), every answer, code, message and call to the operating system MUST be
   the same as before this feature.
