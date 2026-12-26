@@ -99,7 +99,8 @@ int childMain(const std::vector<std::string>& a) {
         platform::NamedProcessLock lock(recordLockName(log));
         if (!lock.acquire(false)) return 5;
         put(dir / "held", "1");
-        std::this_thread::sleep_for(std::chrono::seconds(60));  // stopped by the parent
+        std::error_code ec;  // for 60 s: stopped by the parent, or until it says so
+        for (int i = 0; i < 1200 && !fs::exists(dir / "release", ec); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(50));
         return 0;
     }
     put(dir / ("ready-" + who), "1");

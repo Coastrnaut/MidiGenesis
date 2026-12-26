@@ -1044,6 +1044,33 @@ std::vector<std::string> csvCells(const std::string& line) {
     out.push_back(cur);
     return out;
 }
+// True when a data row of this CSV text has exactly `value` in column `column`. Quoted cells may hold line ends.
+bool csvHasCell(const std::string& text, std::size_t column, const std::string& value) {
+    std::string cur;
+    std::size_t at = 0;
+    bool q = false, header = true, found = false;
+    const auto cellEnds = [&] {
+        found = found || (!header && at == column && cur == value);
+        cur.clear();
+        ++at;
+    };
+    for (std::size_t i = 0; i < text.size() && !found; ++i) {
+        const char c = text[i];
+        if (q) {
+            if (c != '"') cur += c;
+            else if (i + 1 < text.size() && text[i + 1] == '"') cur += text[++i];
+            else q = false;
+        } else if (c == '"') q = true;
+        else if (c == ',') cellEnds();
+        else if (c == '\n' || c == '\r') {
+            cellEnds();
+            at = 0;
+            header = false;  // the empty line between \r and \n is one empty cell and never a path
+        } else cur += c;
+    }
+    cellEnds();
+    return found;
+}
 std::string csvCell(const std::string& v) {
     if (v.find_first_of(",\"\r\n") == std::string::npos) return v;
     std::string o = "\"";
@@ -1101,7 +1128,9 @@ Result<bool> addPrint(const std::string& file, const std::string& number, const 
     return withStoreLock(file, [&]() -> Result<bool> {
         Json prints = Json::object();
         std::error_code ec;
-        if (fs::exists(pathFromUtf8(file), ec)) {
+        const bool there = fs::exists(pathFromUtf8(file), ec);
+        if (ec) return failR<bool>("factory.catalogue.bad", "cannot look at the print store " + file + ": " + ec.message());  // never taken as empty
+        if (there) {
             auto bytes = readFile(file);
             if (!bytes.ok()) return bytes.error();
             auto j = Json::parse(bytes.value());
@@ -1132,9 +1161,10 @@ Result<bool> addIndexRow(const std::string& file, const std::string& indexPath, 
         if (text.rfind("\xEF\xBB\xBF", 0) == 0) text = text.substr(3);
         const std::string nl = old.substr(0, 3000).find("\r\n") != std::string::npos ? "\r\n" : "\n";
         const std::vector<std::string> head = csvCells(text.substr(0, text.find_first_of("\r\n")));
-        if (text.empty() || head.empty() || std::find(head.begin(), head.end(), "path") == head.end())
+        const auto pathColumn = std::find(head.begin(), head.end(), "path");
+        if (text.empty() || pathColumn == head.end())
             return failR<bool>("factory.index.bad", file + " has no header with a path column");
-        if (text.find(indexPath) != std::string::npos) return false;
+        if (csvHasCell(text, static_cast<std::size_t>(pathColumn - head.begin()), indexPath)) return false;
         if (!write) return true;
         std::string row;
         for (std::size_t i = 0; i < head.size(); ++i) {
@@ -1277,7 +1307,7 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
                  {"arm", o.arm}};
         return okStatus();
     };
-    // The song's "delivered" event for delivery record `d`, saved as `name`.
+    // The song's "delivered" event for delivery record `d`, saved as `name`. `row`, `print`: it is there, added now or before.
     const auto recordDelivered = [&](const Json& d, const std::string& name, const std::string& recordSha, bool row, bool print) -> Status {
         const int v = static_cast<int>(d["version"].asInt());
         frec::EventInput ev = authorInput(author);
@@ -1316,11 +1346,12 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
                 }
                 // MG-4777: put back what a delivery that stopped, or another one that ran beside it, left out.
                 if (auto st = prepareEntries(e.path()); !st.ok()) return st.error();
-                bool print = false, row = false;
+                bool print = false, row = false, printThere = false;
                 if (!o.prints.empty()) {
                     auto added = addPrint(o.prints, number, mine, true);
                     if (!added.ok() && added.error().code != "factory.prints.duplicate") return added.error();
-                    print = added.ok() && added.value();  // another print of this number, from a later version, stays
+                    printThere = added.ok();  // another print of this number, from a later version, stays
+                    print = added.ok() && added.value();
                 }
                 if (!o.index.empty()) {
                     auto added = addIndexRow(o.index, indexPath, cells, true);
@@ -1341,7 +1372,7 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
                     if (!bytes.ok()) continue;
                     auto j = Json::parse(bytes.value());
                     if (!j.ok() || j.value()["attempt"].asInt(-1) != attempt || !j.value()["files"].contains(pathToUtf8(e.path().filename()))) continue;
-                    if (auto st = recordDelivered(j.value(), fn, sha256Hex(bytes.value()), row, print); !st.ok()) return st.error();
+                    if (auto st = recordDelivered(j.value(), fn, sha256Hex(bytes.value()), !o.index.empty(), printThere); !st.ok()) return st.error();
                     r.putBack.push_back("delivered event");
                     break;
                 }
@@ -1412,18 +1443,11 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
     d["files"] = files;
     if (auto st = writeNew(folder / recName, d.dump(1) + "\n"); !st.ok()) return R::fail("factory.io", st.error().message);
     // MG-4777: read again under the lock, so an entry that another delivery added since the check stays.
-    bool print = false, row = false;
-    if (!o.prints.empty()) {
-        auto added = addPrint(o.prints, number, mine, true);
-        if (!added.ok()) return added.error();
-        print = added.value();
-    }
-    if (!o.index.empty()) {
-        auto added = addIndexRow(o.index, indexPath, cells, true);
-        if (!added.ok()) return added.error();
-        row = added.value();
-    }
-    if (auto st = recordDelivered(d, recName, sha256Hex(d.dump(1) + "\n"), row, print); !st.ok()) return st.error();
+    if (!o.prints.empty())
+        if (auto added = addPrint(o.prints, number, mine, true); !added.ok()) return added.error();
+    if (!o.index.empty())
+        if (auto added = addIndexRow(o.index, indexPath, cells, true); !added.ok()) return added.error();
+    if (auto st = recordDelivered(d, recName, sha256Hex(d.dump(1) + "\n"), !o.index.empty(), !o.prints.empty()); !st.ok()) return st.error();
     DeliverResult r;
     r.state = "delivered";
     r.folder = pathToUtf8(folder);
