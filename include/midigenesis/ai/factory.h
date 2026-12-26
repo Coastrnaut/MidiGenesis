@@ -460,6 +460,8 @@ std::string outcomeProblem(const Json& record);
 std::string recordProblem(const Json& record);
 // What a person reads when a run folder holds something but no readable plan (run.json).
 std::string planLostText(const std::filesystem::path& runDir);
+// MG-4833: "look in <folder> first: ...", said before a new plan is advised for a song whose record is lost.
+std::string lookFirstText(std::filesystem::path attemptFolder);
 // The runner writes a "start" line with the song and the attempt into events.log before each send. These are the (cell, attempt)
 // pairs that the log names and whose attempt folder is gone: they were sent, whatever the folder shows. When the log can't be read,
 // or a damaged line may be a start line and no known attempt explains it, every planned song without a trace counts as attempt 1.

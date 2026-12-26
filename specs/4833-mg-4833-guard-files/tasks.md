@@ -6,7 +6,7 @@
 
 **Tests**: required. Each guarded rule has a plant (quickstart.md) that must turn the named test red.
 
-**Rules for every task**: no provider is contacted; every file lies in the test's own temporary folder; visible texts are W1 to W6 and W8 to W15 only;
+**Rules for every task**: no provider is contacted; every file lies in the test's own temporary folder; visible texts are W1 to W6 and W8 to W16 only;
 the formats of existing files do not change.
 
 ## Phase 1: Setup
@@ -23,7 +23,7 @@ the formats of existing files do not change.
 **Goal**: no send on a lost or damaged cost record. **Independent Test**: `core.api_verb_route`, `core.budget_journal_faults`
 
 - [ ] T004 [P] [US1] Write `caseDamagedAmounts` (each line of a request, the opening, zero bytes in the middle, a cut-off last line), with a second program that asks for the room, in tests/ai/budget/budget_journal_check.cpp
-- [ ] T005 [US1] Count damaged amounts once for each request, refuse with `journal.amount_unknown`, and add `lookAtJournal` in src/ai/budget_journal.cpp and include/midigenesis/ai/budget_journal.h
+- [ ] T005 [US1] Count damaged amounts once for each request, settle only a booking that names the same request, refuse with `journal.amount_unknown`, and add `lookAtJournal` in src/ai/budget_journal.cpp and include/midigenesis/ai/budget_journal.h
 - [ ] T006 [P] [US1] Write `costRecordCase` (this song's, another song's, the shared record; each one gone, damaged, with one amount left, and a new song beside them) and `costRecordLostAmountsCase` (also a record that lost its last lines, and an older copy) in tests/ai/budget/api_verb_route_check.cpp
 - [ ] T007 [US1] Look at every cost record under the limit lock, treat one without a recorded call as damaged (FR-009), refuse with `route.api.cost_record` or `route.api.limit_unreadable` before the reservation, and start only the named record anew after the decision ("missing or unreadable", `booked_micros`, `no_longer_counted`), in src/ai/api_verb_route.cpp and include/midigenesis/ai/api_verb_route.h
 - [ ] T008 [US1] Ask the person once for each record before the consent in src/gui/api_verb_transport.cpp and src/gui/api_verb_transport.h; test `costRecordGoneAsksThePerson` in tests/gui/test_send_rights.cpp
@@ -48,7 +48,7 @@ the formats of existing files do not change.
 ## Phase 6: Polish
 
 - [ ] T016 Build and run the tests of specs/4833-mg-4833-guard-files/quickstart.md; keep the log
-- [ ] T017 Run the plants F1 to F6 and G1 to G28 of specs/4833-mg-4833-guard-files/quickstart.md red, each one alone, and take them back; keep the logs
+- [ ] T017 Run the plants F1 to F6 and G1 to G31 of specs/4833-mg-4833-guard-files/quickstart.md red, each one alone, and take them back; keep the logs
 - [ ] T018 The owner says yes to W1 to W6 and W8 to W16 in specs/4833-mg-4833-guard-files/spec.md. If the owner changes a sentence, change it in the code and in spec.md, and change the tests that compare a part of it (tests/ai/budget/api_verb_route_check.cpp, tests/core_standalone/factory_drills_check.cpp, tests/core_standalone/guard_file_check.cpp, tests/gui/test_send_rights.cpp, tests/gui/test_mg4793_unreadable_cli_route.cpp, tests/qt/test_claude_cli_settings_unreadable.cpp), then run T016 again
 
 ## Dependencies

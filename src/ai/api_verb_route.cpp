@@ -221,11 +221,13 @@ KnownCalls callsOf(const Options& o, const CostRecord& record) {
 struct Decided {
     std::int64_t at = 0, micros = 0;
     bool readable = true;
+    std::string reason;  // why they can't be read
 };
 Decided decidedAbout(const CostRecord& record) {
     Decided out;
     const guard::Look file = guard::look(guard::decisionsFile(record.file), kMaxRecordBytes);
     out.readable = file.usable();
+    out.reason = file.reason;
     std::istringstream decisions(file.text);
     for (std::string line; std::getline(decisions, line);) {
         out.at = std::max(out.at, numberIn(line, "at").value_or(0));
@@ -251,6 +253,13 @@ MissingCalls missingCalls(const KnownCalls& calls, const JournalLook& journal, s
     // A damaged line that names no reservation may be the one of such a call; its amount counts already.
     if (out.calls <= journal.unnamedLines) return {};
     return out;
+}
+
+std::string decisionsUnreadable(const CostRecord& record, const std::string& what, const std::string& reason) {
+    return "The Claude API is not used: the decisions about " + what + ", " + pathToUtf8(guard::decisionsFile(record.file).make_preferred()) +
+           ", can't be read (" + reason +
+           "), so it is not known how much of the cost limit is left. Nothing was sent. Close other programs that may be using this file and try "
+           "again, put back a copy of it, or move it to another folder.";
 }
 
 // A missing record was there when a call is booked in it, or when a person already decided about it. A song that never sent
@@ -858,6 +867,9 @@ std::optional<CostRecordProblem> ApiVerbRoute::checkCostRecords(const std::strin
         }
         const std::string what = record.song.empty() ? "the shared cost record of earlier versions"
                                  : record.song == song ? "the cost record of this song" : "the cost record of another song";
+        // Without the decisions nobody knows what the record was started with: no amount is named and no new record is offered.
+        if (const Decided decided = decidedAbout(record); !decided.readable)
+            return CostRecordProblem{bad(record.song == song ? "route.api.cost_record" : "route.api.limit_unreadable", decisionsUnreadable(record, what, decided.reason)), {}};
         const StillKnown known = stillKnown(o_, record);
         return CostRecordProblem{
             bad(record.song == song ? "route.api.cost_record" : "route.api.limit_unreadable",
@@ -890,6 +902,8 @@ Status ApiVerbRoute::startNewCostRecord(const fs::path& file) {
     if (record == records.end()) return bad("route.api.cost_record", "this cost record is not one of the Claude API's; nothing was changed");
     const guard::Look l = lookAtCostRecord(o_, *record);
     if (l.usable()) return okStatus();  // it was put back meanwhile: it counts
+    if (const Decided decided = decidedAbout(*record); !decided.readable)
+        return bad("route.api.cost_record", decisionsUnreadable(*record, "the cost record", decided.reason));
     const StillKnown known = stillKnown(o_, *record);
     const bool there = l.state != guard::State::Gone;
     if (auto s = guard::recordDecision(file, "start_new_cost_record",
@@ -1097,7 +1111,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
             return rl.dump();
         });
         if (!s.ok()) {
-            (void)j.settle(reservation.value(), SettleOutcome::NotSent);
+            (void)j.settle(reservation.value(), SettleOutcome::NotSent, 0, id);
             if (s.error().code.rfind("route.api.", 0) == 0) return refuse(s.error().code, s.error().message);
             return refuse("route.api.record_unwritable", "the resend record could not be written (" + s.error().code + "); nothing was sent");
         }
@@ -1123,7 +1137,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     open["journal"] = "project";  // MG-4716: the reservation is in this project's journal (no field: the shared journal)
     open["at"] = Json(nowMs());
     if (auto s = appendRecordLine(calls, open.dump()); !s.ok()) {  // MG-4776: on a fresh line after a cut-off one
-        (void)j.settle(reservation.value(), SettleOutcome::NotSent);
+        (void)j.settle(reservation.value(), SettleOutcome::NotSent, 0, id);
         return refuse("route.api.record_unwritable", "the call record could not be written (" + s.error().code + "); nothing was sent");
     }
 
@@ -1216,7 +1230,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
             out.outcome = "failed";
         }
     }
-    (void)j.settle(reservation.value(), settle, charge);
+    (void)j.settle(reservation.value(), settle, charge, id);  // MG-4833: never the booking of another call with the same reservation name
 
     Json close = Json::object();
     close["schema"] = kCallSchema;

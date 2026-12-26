@@ -719,7 +719,7 @@ Result<std::string> BudgetJournal::dispatchInBlock(const std::string& blockId, I
     return id;
 }
 
-Status BudgetJournal::settle(const std::string& requestId, SettleOutcome outcome, I64 costMicros) {
+Status BudgetJournal::settle(const std::string& requestId, SettleOutcome outcome, I64 costMicros, const std::string& request) {
     LockGuard g(lockName_, options_.lockWait);
     if (!g.held()) return lockTimeout(path_);
     auto st = replay(path_);
@@ -727,6 +727,7 @@ Status BudgetJournal::settle(const std::string& requestId, SettleOutcome outcome
     auto it = st.value().entries.find(requestId);
     if (it == st.value().entries.end() || it->second.kind != "request") return Status::fail("journal.unknown_id", "no request '" + requestId + "'");
     const Entry& e = it->second;
+    if (!request.empty() && e.request != request) return Status::fail("journal.unknown_id", "the reservation '" + requestId + "' belongs to another request than '" + request + "'");
     if (e.final) return Status::fail("journal.already_settled", "request '" + requestId + "' is already settled");
     if (costMicros < 0) return Status::fail("journal.invalid", "a cost must be >= 0");
     const bool dispatched = e.held > 0;

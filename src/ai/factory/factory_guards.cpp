@@ -42,12 +42,31 @@ std::string recordProblem(const Json& r) {
     return "";
 }
 
+// A folder of an attempt is made just before its song is sent; one that can't be looked for counts as there.
+static bool attemptFolderThere(const fs::path& cells) {
+    std::error_code ec;
+    if (!fs::exists(cells, ec)) return static_cast<bool>(ec);
+    for (fs::directory_iterator song(cells, ec), end; !ec && song != end; song.increment(ec)) {
+        std::error_code in;
+        if (!song->is_directory(in)) continue;
+        for (fs::directory_iterator a(song->path(), in), none; !in && a != none; a.increment(in))
+            if (pathToUtf8(a->path().filename()).rfind("attempt-", 0) == 0) return true;
+        if (in) return true;
+    }
+    return static_cast<bool>(ec);
+}
+
+std::string lookFirstText(fs::path folder) {
+    return "look in " + pathToUtf8(folder.make_preferred()) + " first: if its answer came, it is in reply.txt there";
+}
+
 std::string planLostText(const fs::path& runDir) {
     const fs::path file = runDir / "run.json";
     std::error_code ec;
     const bool there = fs::exists(file, ec) || ec;
     bool used = there;
     for (const char* sign : {"events.log", "runner.epoch"}) used = used || fs::exists(runDir / sign, ec) || ec;
+    used = used || attemptFolderThere(runDir / "cells");
     if (!used) return "use a new folder or the run's own folder";
     fs::path native = file;
     return "the plan " + pathToUtf8(native.make_preferred()) + (there ? " can't be read" : " is missing") +
@@ -370,7 +389,9 @@ Status checkRecords(const fs::path& runDir, const std::string& planSha256) {
                                 "--plan-sha256 SHA` to go on without it (in the studio, press Make the plan and then Approve this plan on the "
                                 "batch page): a cost that can't be read then counts at the planned worst case, and " +
                                 (list ? "a song without a folder is not sent again in this plan; make a new plan for the songs you still need"
-                                      : "this song is not sent again in this plan; make a new plan for it if you still need it") +
+                                 : l.attempt > 0
+                                     ? "this song is not sent again in this plan; " + lookFirstText(l.file.parent_path()) + ". If not, make a new plan for it if you still need it"
+                                     : "this song is not sent again in this plan; make a new plan for it if you still need it") +
                                 "; nothing was sent");
     }
     return okStatus();

@@ -44,6 +44,9 @@ Expected: all pass. No provider is contacted; every file lies in a temporary fol
 | G26 | an open call is compared by its reservation alone | `core.api_verb_route`, `lost_same_reservation` |
 | G27 | a new cost record is written in place | `core.api_verb_route`, `lost_first_write` |
 | G28 | a lost plan names no file (today) | `core.factory_drills`, "the lost plan is named" |
+| G29 | without its decisions a cost record is asked about, with an amount | `core.api_verb_route`, `lost_decisions` |
+| G30 | a call settles another call's booking with the same reservation name (today) | `core.api_verb_route`, `lost_while_sending` |
+| G31 | the folder of an attempt is no sign of a lost plan | `core.factory_drills`, "by the folder of an attempt alone" |
 | G13 | new settings drop the lines about a proof run | `newSettingsKeepTheProofLines` |
 
 Messages and codes: [contracts/guard-file.md](contracts/guard-file.md). States and decisions: [data-model.md](data-model.md).

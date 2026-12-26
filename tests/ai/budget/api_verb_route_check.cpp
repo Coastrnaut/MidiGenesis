@@ -1584,7 +1584,19 @@ void costRecordLostAmountsCase() {
     plantJournal(d / song / "budget-journal.jsonl", 300000, true);
     EXPECT(textOf(d).empty());
     fs::create_directories(d / song / "budget-journal.jsonl.decisions.jsonl");
-    EXPECT(has(textOf(d), "budget-journal.jsonl.decisions.jsonl, can't be read"));
+    {
+        // No amount is named, nothing is asked, and a decision that comes anyway changes nothing.
+        const fs::path journal = d / song / "budget-journal.jsonl";
+        const std::string before = readAll(journal);
+        auto r = make(std::make_shared<ScriptProvider>(), options(d));
+        const auto problem = r->costRecordProblem(kProject);
+        EXPECT(problem && problem->file.empty() && has(textOf(d), "budget-journal.jsonl.decisions.jsonl, can't be read ("));
+        EXPECT(!has(textOf(d), " USD") && !has(textOf(d), "start a new cost record"));
+        EXPECT(!r->startNewCostRecord(journal).ok() && readAll(journal) == before && !fs::exists(fs::path(journal) += ".unreadable-1"));
+        // Another song meets the same record: the same words, no question.
+        const auto other = r->costRecordProblem("project-Z");
+        EXPECT(other && other->file.empty() && !has(other->error.message, " USD"));
+    }
     // Only a copy of damaged lines is left: a record was there.
     d = freshDir("lost_all_but_quarantine");
     writeLines(d / song / "budget-journal.jsonl.quarantine", {"#"});
@@ -1626,6 +1638,39 @@ void costRecordLostAmountsCase() {
         EXPECT(!no.ok && !no.providerCalled && no.failureCode.rfind("journal.", 0) == 0 && textOf(d).empty());
         EXPECT(!fs::exists(d / song / "budget-journal.jsonl") && !fs::exists(d / song / "budget-journal.jsonl.new"));
         EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok && p->seen.size() == 1);
+    }
+    // The record is damaged while a call runs, and a second window starts a new one and books its own call under the same reservation
+    // name: the end of the first call never settles the booking of the second.
+    d = freshDir("lost_while_sending");
+    {
+        const fs::path journal = d / song / "budget-journal.jsonl";
+        plantJournal(journal, 5000, true);
+        { std::ofstream(journal, std::ios::binary) << "#" + readAll(journal); }
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {okReply("a")};
+        auto r = make(p, options(d));
+        auto window2 = make(std::make_shared<ScriptProvider>(), options(d));
+        EXPECT(r->startNewCostRecord(journal).ok() && r->grantConsent(kProject).ok());
+        const std::int64_t worst = r->preview(kText).value().worstMicros;
+        std::string mineId, otherId;
+        p->during = [&] {
+            const auto now = journalRequestDetails(readAll(journal));
+            if (now.ok() && !now.value().requests.empty()) mineId = now.value().requests.back().id;
+            const std::string text = "#" + readAll(journal);
+            { std::ofstream(journal, std::ios::binary) << text; }
+            EXPECT(window2->startNewCostRecord(journal).ok());
+            auto j = BudgetJournal::open(journal);
+            PriceStamp st;
+            st.tableDate = "studio";
+            st.tableSha256 = std::string(64, 'a');
+            auto b = j.ok() ? j.value().reserveAndDispatch(kPot, 7000, st, std::nullopt, "api-call-99") : Result<std::string>::fail("x", "x");
+            if (b.ok()) otherId = b.value();
+        };
+        const SendOutcome a = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(a.ok && !mineId.empty() && mineId == otherId);  // the same name twice, or this case shows nothing
+        const auto totals = BudgetJournal::readTotalsNoWrite(journal);
+        EXPECT(totals.ok() && totals.value().pots.at(kPot).held == 7000);           // the second call stays held at its worst case
+        EXPECT(totals.ok() && totals.value().pots.at(kPot).settled >= worst);        // the first one stays counted at its own
     }
     // A new record gives the old reservation names again: an old open call never takes the state of the new one.
     d = freshDir("lost_same_reservation");

@@ -706,7 +706,7 @@ MG_TEST_MAIN(factory_drills_check) {
             const auto states = cellStates(d.run);
             check(states.ok() && states.value()[0].attempt == 1 && states.value()[0].cls == "uncertain" && states.value()[1].attempt == 0,
                   "it is uncertain and the others are open: " + tag);
-            check(has(states.value()[0].nextAction, "check the account") && has(states.value()[0].nextAction, "new plan") &&
+            check(has(states.value()[0].nextAction, "check the account") && has(states.value()[0].nextAction, "new plan") && has(states.value()[0].nextAction, "reply.txt") &&
                       !has(states.value()[0].nextAction, "rerun"), "the way out is a new plan, not a rerun: " + tag);
             const auto plan = d.go(arm, pool(4), capped);
             check(plan.ok() && plan.value().planSha256 == sha && has(plan.value().cell1Text, "a funk song number 1"), "the plan can be read again: " + tag);
@@ -730,6 +730,9 @@ MG_TEST_MAIN(factory_drills_check) {
             const auto next = d.go(arm, pool(2), one);
             check(refused(next, d, 1, "factory.mixed", "run.json") && has(next.error().message, tag) && has(next.error().message, "only for the songs you still need"),
                   "the lost plan is named: it " + tag);
+            if (!gone) continue;
+            for (const char* sign : {"events.log", "runner.epoch"}) fs::remove(d.run / sign, ec);  // only the attempt's folder is left
+            check(refused(d.go(arm, pool(2), one), d, 1, "factory.mixed", "run.json"), "the lost plan is named by the folder of an attempt alone");
         }
         {  // the list of the started songs is there but can't be read
             Drill d(root / "guard-events");

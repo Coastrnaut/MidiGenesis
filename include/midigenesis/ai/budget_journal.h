@@ -122,8 +122,9 @@ public:
     // the block has less R left.
     Result<std::string> dispatchInBlock(const std::string& blockReservationId, std::int64_t worstMicros);
     // Settles a request once (uncertain keeps it in H and may be followed by one final settlement).
-    // journal.unknown_id, journal.already_settled, journal.invalid.
-    Status settle(const std::string& requestId, SettleOutcome outcome, std::int64_t costMicros = 0);
+    // journal.unknown_id, journal.already_settled, journal.invalid. MG-4833: with `request` the reservation must name that request, or
+    // it is refused (journal.unknown_id): a new journal gives the old reservation names again.
+    Status settle(const std::string& requestId, SettleOutcome outcome, std::int64_t costMicros = 0, const std::string& request = {});
     // A correction a person asked for (MG-1134 FR-024): one more `opening` line adds `micros` to the settled amount of the
     // pot, for the named request when `request` is not empty. Nothing is lowered or rewritten. journal.invalid, io codes.
     Status bookMore(const std::string& pot, std::int64_t micros, const std::string& request = {});

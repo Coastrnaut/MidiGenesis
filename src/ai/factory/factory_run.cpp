@@ -819,9 +819,10 @@ static bool replyFileUnsaved(const Json& record) {
     return false;
 }
 
-static constexpr const char* kLostRecordAction =
-    "the record of this song is missing or can't be read, so it is not sent again in this plan; check the account for this song, then "
-    "make a new plan for it if you still need it";
+static std::string lostRecordAction(const fs::path& attemptFolder) {
+    return "the record of this song is missing or can't be read, so it is not sent again in this plan; " + lookFirstText(attemptFolder) +
+           ". If not, check the account for this song, then make a new plan for it if you still need it";
+}
 
 Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLive) {
     auto pin = loadJson(runDir / "run.json");
@@ -868,7 +869,7 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
                 s.cls = "uncertain";
                 s.notSentAgain = !r;
                 s.nextAction = r ? "the send has no outcome (interrupted); check the account, then factory rerun --cell " + std::to_string(s.number)
-                                 : std::string(kLostRecordAction);  // MG-4833
+                                 : lostRecordAction(attemptDir(runDir, s.number, s.attempt));  // MG-4833
             }
             if (s.state == "sending") s.state = "uncertain";
             // MG-3675 FR-005: a recovery is a separate file; it is the attempt's outcome when the record never ended.
@@ -897,7 +898,7 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
             }
             if (lost && (s.state == "uncertain" || s.state == "failed" || s.state == "refused" || s.state == "incomplete")) {  // no rerun is offered
                 s.notSentAgain = true;
-                s.nextAction = kLostRecordAction;
+                s.nextAction = lostRecordAction(attemptDir(runDir, s.number, s.attempt));
             }
         }
         out.push_back(s);
@@ -1066,9 +1067,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (l.cell == *opt.rerunCell || (l.cell == 0 && l.attempt == 0))  // 0, 0: no song's folder can be seen
                 return R::fail("factory.safety_stop_unknown",
                                "cell " + std::to_string(*opt.rerunCell) + ": " + l.sentence +
-                                   ", so it is not known whether Claude's safety check stopped this song. It is not sent again in this plan. Put back a copy "
-                                   "of the file, or check the account for this song and then make a new plan for it, with the brief written differently; "
-                                   "nothing was sent");
+                                   ", so it is not known whether Claude's safety check stopped this song. It is not sent again in this plan. " +
+                                   (l.attempt > 0 ? "L" + lookFirstText(l.file.parent_path()).substr(1) + ". If not, put" : std::string("Put")) +
+                                   " back a copy of the file, or check the account for this song and then make a new plan for it, with the brief "
+                                   "written differently; nothing was sent");
     if (auto s = checkRecords(run, res.planSha256); !s.ok()) return R(s.error());
     if (!safetyStop.value().empty())
         return R::fail("factory.safety_stop_unchanged", "cell " + std::to_string(*opt.rerunCell) +
