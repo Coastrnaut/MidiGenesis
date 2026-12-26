@@ -51,6 +51,9 @@ struct LoopInfo {
     int toolResults = 0;
     int sends = 0;                    // recorded dispatches (every send of every turn)
     int deliveredSends = 0;           // MG-611 follow-up: dispatches minus refusals that provably sent nothing
+    int countedSends = 0;             // MG-4765: deliveredSends minus requests that the provider refused: they count towards a call limit
+    int unansweredSends = 0;          // MG-4765: counted sends without an answer that no "Retry" of the person covers
+    int maxIterations = 0;            // the call limit that the loop was started with
     std::optional<int> unknownTurn;   // the turn waiting for a person's decision (DecisionNeeded)
     std::string requestDigest;
     std::string finishCode;           // finished loops: "" (ok) or the failure code

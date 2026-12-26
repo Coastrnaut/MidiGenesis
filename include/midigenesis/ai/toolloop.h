@@ -136,6 +136,7 @@ struct ToolLoopResult {
     bool toolsWithheld = false;  // MG-1954: at least one request went without tools because of the output budget
     bool stoppedByTool = false;  // MG-1953: ended by ToolLoopOptions::stopAfterTool
     std::optional<AnsweredBy> answeredBy;  // MG-4765: who gave the last answer, when it is a stored one
+    int earlierCalls = 0;  // MG-4765: requests of earlier parts of the run for this loop that are not among replayedTurns
 };
 
 // Codes: tool.unsupported, tool.definition, tool.schema_unsupported, tool.unknown, tool.bad_id, tool.too_many_calls,

@@ -214,6 +214,7 @@ struct StructuredResponse {
     // written to a transcript. It lets a result say which exchange it came from.
     std::optional<std::int64_t> recordedExchange;
     std::optional<AnsweredBy> answeredBy;  // MG-4765: set only when the answer was stored by an earlier part of the run
+    int earlierCalls = 0;  // MG-4765: further requests that earlier parts of the run made for it; they count towards the call limits
     // MG-4260: the words of a reply that arrived and was then refused by the outermost checks (MG-489), or the part of one that
     // came before its stream broke, so `text` is empty.
     // Only for showing it, as plain text, to the person who paid for it: never parsed, applied, sent, hashed, logged or

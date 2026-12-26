@@ -502,7 +502,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             const ai::ToolLoopResult r = tools->run(guard, req, offered, opts);
             // MG-611 follow-up: turns replayed from a durable loop's records were sent (and paid) by an earlier run of
             // this session; they count against the session's call and token budgets exactly as when they were sent.
-            prov.calls += guard.sent() + r.replayedTurns;
+            prov.calls += guard.sent() + r.replayedTurns + r.earlierCalls;
             if (guard.usage().reported || (r.replayedTurns > 0 && r.usage.reported)) {
                 const bool replayUsage = r.replayedTurns > 0 && r.usage.reported;
                 const ai::TokenUsage& u = replayUsage ? r.usage : guard.usage();  // the loop's sum covers sent + replayed turns
@@ -554,6 +554,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
     const ai::StructuredResponse resp = budget.sendSingle ? budget.sendSingle(provider, req) : provider.send(req);
     const std::int64_t elapsed = clockMs(budget) - t0;
     if (resp.ok || resp.failure.code != ai::kPrivacyTextTooLong) ++prov.calls;  // MG-4314: a refused text is no call
+    prov.calls += resp.earlierCalls;  // MG-4765
     prov.exchange = resp.recordedExchange;  // MG-4207
     // MG-1141: count an answer stopped at the output limit (with or without text) and keep the last raw stop reason.
     if (!(resp.failure.kind != ai::FailureKind::None && ai::failedBeforeSending(resp.failure))) {

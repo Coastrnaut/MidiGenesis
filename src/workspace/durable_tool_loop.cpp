@@ -132,6 +132,9 @@ struct SendRecord {
     std::string code, kind;  // Failed*
     int httpStatus = 0;
 };
+bool refusedByIt(const SendRecord& s) {
+    return s.outcome == SendOutcome::FailedSent && ai::refusedByProvider(ai::makeFailure(failureKindFromName(s.kind), s.code, {}, s.httpStatus));
+}
 struct TurnLog {
     std::vector<SendRecord> sends;
     int retriesGranted = 0;
@@ -143,6 +146,10 @@ struct TurnLog {
     // Sends that reached the provider or whose outcome is unknown (refusals that provably sent nothing excluded).
     int delivered() const {
         return static_cast<int>(std::count_if(sends.begin(), sends.end(), [](const SendRecord& s) { return s.outcome != SendOutcome::FailedUnsent; }));
+    }
+    // MG-4765: delivered sends that the provider did not refuse itself.
+    int counted() const {
+        return delivered() - static_cast<int>(std::count_if(sends.begin(), sends.end(), [](const SendRecord& s) { return refusedByIt(s); }));
     }
     // A dispatch without an answer that no person has resolved yet.
     bool unknownPending() const { return !answered() && unknownSends() > retriesGranted && !abandoned; }
@@ -224,10 +231,13 @@ LoopInfo infoOf(const TaskId& task, std::string loop, const LoopLog& log) {
     i.task = task;
     i.loop = std::move(loop);
     i.requestDigest = log.digest;
+    i.maxIterations = log.maxIterations;
     for (const auto& [n, t] : log.turns) {
         if (t.answered()) ++i.turnsAnswered;
         i.sends += static_cast<int>(t.sends.size());
         i.deliveredSends += t.delivered();
+        i.countedSends += t.counted();
+        if (!t.answered()) i.unansweredSends += std::max(0, t.counted() - t.retriesGranted);
         if (t.unknownPending() && !i.unknownTurn) i.unknownTurn = n;
     }
     for (const auto& [k, tl] : log.tools)
@@ -469,8 +479,7 @@ public:
 private:
     // MG-4765: a refusal by the provider itself, in a loop that is still open.
     bool maySendAgain(const SendRecord& s) const {
-        return opts_.openWithoutAnswer && !log_.finishedOk && s.outcome == SendOutcome::FailedSent &&
-               ai::refusedByProvider(ai::makeFailure(failureKindFromName(s.kind), s.code, {}, s.httpStatus));
+        return opts_.openWithoutAnswer && !log_.finishedOk && refusedByIt(s);
     }
     std::optional<ai::StructuredResponse> integrity(const std::string& why) {
         if (!error) error = Error{"ws.toolloop.integrity", "a saved tool-loop answer cannot be read (" + why + "); nothing was sent"};
