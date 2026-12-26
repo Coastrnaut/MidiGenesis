@@ -462,6 +462,17 @@ std::unique_ptr<QMessageBox> FactoryRunPage::makeRerunQuestion(QWidget* parent, 
     return box;
 }
 
+std::unique_ptr<QMessageBox> FactoryRunPage::makeLimitRerunQuestion(QWidget* parent, int cell, bool paidPart) {
+    auto box = std::make_unique<QMessageBox>(
+        QMessageBox::Question, tr("Send this song again?"),
+        (paidPart ? tr("Part of cell %1 was already paid before the usage limit. Send it again and use allowance again?")
+                  : tr("A usage limit stopped cell %1; whether a part was already paid can't be read. Send it again and use allowance again?"))
+            .arg(cell),
+        QMessageBox::Yes | QMessageBox::No, parent);
+    box->setDefaultButton(QMessageBox::No);
+    return box;
+}
+
 bool FactoryRunPage::rerunSelected() {
     const int r = selectedRow(cells_);
     if (r < 0 || !cells_->item(r, 0)) return refuse("factory.rerun", "choose a held, failed, refused or uncertain cell first");
@@ -469,7 +480,14 @@ bool FactoryRunPage::rerunSelected() {
     if (st != QLatin1String("held") && st != QLatin1String("failed") && st != QLatin1String("refused") && st != QLatin1String("uncertain"))
         return refuse("factory.rerun", "only a held, failed, refused or uncertain cell is rerun");
     const int cell = cells_->item(r, 0)->text().toInt();
-    if (st == QLatin1String("uncertain")) {  // MG-3914: the first try may already have been sent; ask, nothing sent before
+    std::optional<fac::UsageLimit> limit;  // MG-4745: read now, not from the table
+    if (auto states = fac::cellStates(pathFromUtf8(panel_->runDir().toStdString())); states.ok())
+        for (const auto& c : states.value())
+            if (c.number == cell) limit = c.usageLimit;
+    if (limit && limit->answers != 0) {
+        const bool yes = rerunAsk_ ? rerunAsk_(cell) : makeLimitRerunQuestion(this, cell, limit->answers > 0)->exec() == QMessageBox::Yes;
+        if (!yes) return refuse("factory.rerun_cancelled", "the cell was not sent again; nothing was sent");
+    } else if (st == QLatin1String("uncertain")) {  // MG-3914: the first try may already have been sent; ask, nothing sent before
         const bool yes = rerunAsk_ ? rerunAsk_(cell) : makeRerunQuestion(this, cell)->exec() == QMessageBox::Yes;
         if (!yes) return refuse("factory.rerun_cancelled", "the uncertain cell was not rerun; nothing was sent");
     }
@@ -694,6 +712,10 @@ void FactoryRunPage::refresh() {
     cells_->setRowCount(int(states.value().size()));
     int row = 0;
     for (const auto& c : states.value()) {
+        QString next = qs(c.nextAction);
+        if (c.usageLimit && !c.usageLimit->recordedAs.empty()) next = qs(c.nextAction + "  (" + fac::usageLimitNote(*c.usageLimit, c.number) + ")");  // MG-4745
+        // MG-4369: a repeat by Claude Code in spite of the 0 is said in plain words beside the next action
+        if (!c.repeatsNote.empty()) next += qs((next.isEmpty() ? "" : "  ") + c.repeatsNote);
         QString tokens, cost;
         if (c.attempt > 0) {
             if (auto rec = loadJson(fac::attemptFolder(run, c.number, c.attempt) / "record.json")) {
@@ -706,9 +728,7 @@ void FactoryRunPage::refresh() {
         }
         setRow(cells_, row,
                {QString::number(c.number), qs(c.title), QString::number(c.attempt), qs(c.state), qs(c.code),
-                // MG-4369: a repeat by Claude Code in spite of the 0 is said in plain words beside the next action
-                c.repeatsNote.empty() ? qs(c.nextAction) : qs(c.nextAction.empty() ? c.repeatsNote : c.nextAction + "  " + c.repeatsNote),
-                tokens, cost});
+                next, tokens, cost});
         if (row < int(before.size()) && before[std::size_t(row)] != qs(c.state) && !before[std::size_t(row)].isEmpty())
             post(tr("Cell %1 is %2.").arg(c.number).arg(qs(c.state)));
         ++row;

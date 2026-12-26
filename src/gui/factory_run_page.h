@@ -58,6 +58,8 @@ public:
     // MG-3914 (contracts/rerun-question.md): the question asked before an uncertain cell is rerun; Yes and No, No the
     // default. Tests read its title, text and default button.
     static std::unique_ptr<QMessageBox> makeRerunQuestion(QWidget* parent, int cell, bool stored = false);  // stored: MG-1373
+    // MG-4745: the question for a song that a usage limit stopped after an answer (paidPart), or when that can't be read.
+    static std::unique_ptr<QMessageBox> makeLimitRerunQuestion(QWidget* parent, int cell, bool paidPart);
     // Tests: the clock the runner and the readings use (seconds since the epoch).
     void setClock(std::function<std::int64_t()> clock) { clock_ = std::move(clock); }
     // MG-3929 amendment 001: each reply's rate-limit events go to the login's shared reading (extra usage is stored and
