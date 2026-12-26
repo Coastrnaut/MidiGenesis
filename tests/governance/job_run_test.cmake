@@ -79,8 +79,7 @@ execute_process(COMMAND "${CMAKE_COMMAND}" "-DMARK=${WORK}/control_leftover.mark
                 OUTPUT_FILE "${WORK}/control_leftover.out" ERROR_FILE "${WORK}/control_leftover.err")
 execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 12)
 
-# 8-9. Error mode (lead 2026-12-06): a process under the runner, started directly (8) or through cmake, which starts
-# processes the way ctest does (9), inherits SEM_FAILCRITICALERRORS (0x1) and SEM_NOGPFAULTERRORBOX (0x2), so a test
+# 8-9. Error mode (lead 2026-12-06): a process under the runner, started directly (8) or through cmake (9), inherits SEM_FAILCRITICALERRORS (0x1) and SEM_NOGPFAULTERRORBOX (0x2), so a test
 # that fails during loader init (0xC0000142) gets no modal "Application Error" dialog.
 function(_expect_mode name)
     execute_process(COMMAND ${ARGN} RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
@@ -97,6 +96,12 @@ ${err}")
 endfunction()
 _expect_mode(error_mode_direct "${RUNNER}" "${PROBE}")
 _expect_mode(error_mode_through_cmake "${RUNNER}" "${CMAKE_COMMAND}" -E env MG_PROBE=1 "${PROBE}")
+# 9b (2026-12-26): ctest starts every test with the default error mode, so the runner sets the mode on each new process.
+# Without that, a test that cannot start shows an "Application Error" window on the person's screen.
+get_filename_component(_bin "${CMAKE_COMMAND}" DIRECTORY)
+file(MAKE_DIRECTORY "${WORK}/mode_tests")
+file(WRITE "${WORK}/mode_tests/CTestTestfile.cmake" "add_test(mode \"${PROBE}\")\n")
+_expect_mode(error_mode_through_ctest "${RUNNER}" "${_bin}/ctest" --test-dir "${WORK}/mode_tests" -V)
 # Control (reported, not checked): the probe without the runner shows the mode this test itself inherited.
 execute_process(COMMAND "${PROBE}" OUTPUT_VARIABLE _mode_out ERROR_QUIET)
 string(STRIP "${_mode_out}" _mode_out)
@@ -283,4 +288,4 @@ foreach(name control_no_runner control_leftover)
         message(STATUS "job run ${name}: without the runner no orphan survived on this host")
     endif()
 endforeach()
-message(STATUS "job run: OK (19 cases)")
+message(STATUS "job run: OK (20 cases)")
