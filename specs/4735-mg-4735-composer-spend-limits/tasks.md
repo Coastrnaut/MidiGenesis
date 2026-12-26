@@ -92,3 +92,10 @@ T012 (Test connection) and T013 (Provider studio) are in different files and can
 ## Implementation Strategy
 
 Phase 2 already gives every page the one count. US1 shows the reported fault gone, US2 and US3 prove it for the other pages, US4 adds the announcement.
+
+## Phase 8: Convergence
+
+- [ ] T033 The limits of the parameters page are part of what a kept connection and a verb's session are recognised by (include/midigenesis/qt/provider_parameters.h, src/qt/provider_parameters.cpp, src/gui/mainwindow.cpp, src/gui/ai_connection.cpp) per FR-001, FR-007 (partial)
+- [ ] T034 Tests in tests/gui/test_mg4735_one_count.cpp: a request over the flow's connection, one of a verb and a verb's preview, then the page's request or token limit lowered, raised, or no longer readable: the very next request follows it per US2/AC9, SC-001 (partial)
+- [ ] T035 Test in tests/qt/test_consent.cpp: a request that a layer further in refused uses up nothing of a connection's own request limit per FR-005 (partial)
+- [ ] T036 Planted faults for T033 (the flow's key and the verb session's key, one at a time) and T035, each red and then restored per SC-004 (partial)

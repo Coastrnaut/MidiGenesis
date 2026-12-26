@@ -85,3 +85,16 @@ All from the code at integ/rolling 9c3edf840f. No outside source was needed.
 
 - `AiSongFlow::cancel` during the plan request: an invalid answer that arrives all the same starts the paid repair. Fixed here (small).
 - Other senders: see the table in the report; each has its own stop flag that is read before the next send.
+
+## Facts at the copy's commit (integ/rolling 9c3edf840f, read 2026-12-25)
+
+- `SessionControls::cancel` fires its own signal (src/orchestration/session_controls.cpp:264). No product code or test connects anything to
+  `SessionControls::signal()`. The run listens to the composer session's own signal (src/gui/composer_session.cpp:268-271, 500, 755).
+- The two gates that read the stored status before new work, `PauseControl::admit` and `SessionCanceller::admit`, are called by no product
+  code that sends.
+- Pause is also shown as not available during an AI song run: approving the plan does not record a run start, so the reason shown is "the
+  run has not been started", and Start is offered while the run is already sending.
+- Run controls choose their session once, when the tab is built (src/gui/studio_shell.cpp:1457).
+- `ComposerSessionService::resumeInfo` reads the run's own record and its tool loops, not the session status.
+- A run started in the Session tab after an AI song run keeps writing to the AI song run's session (`durableSession_` is never cleared).
+- MG-4486 has a ledger row (state pending) and no spec folder on any branch.

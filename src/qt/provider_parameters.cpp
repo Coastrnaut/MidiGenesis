@@ -212,4 +212,13 @@ std::optional<mg::ai::BudgetLimits> parameterLimits(const QString& settingsFile,
     return l;
 }
 
+QString parameterLimitsKey(const QString& settingsFile) {
+    QString key;
+    for (const auto k : {ProviderKind::Claude, ProviderKind::LocalCompatible})
+        if (const auto l = parameterLimits(settingsFile, k))
+            key += QStringLiteral("%1 %2 %3;").arg(l->maxRequests).arg(l->maxTotalTokens).arg(QString::fromStdString(l->unconfirmed));
+        else key += QLatin1Char(';');
+    return key;
+}
+
 }  // namespace mg::qt

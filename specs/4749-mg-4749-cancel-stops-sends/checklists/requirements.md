@@ -6,7 +6,7 @@
 
 ## Content Quality
 
-- [x] No implementation details (languages, frameworks, APIs)
+- [ ] No implementation details (languages, frameworks, APIs)
 - [x] Focused on user value and business needs
 - [x] Written for non-technical stakeholders
 - [x] All mandatory sections completed
@@ -26,9 +26,10 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [x] Feature meets measurable outcomes defined in Success Criteria
-- [x] No implementation details leak into specification
+- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [ ] No implementation details leak into specification
 
 ## Notes
 
-- Code names appear only in "Facts at the copy's commit" and in the MG-4486 boundary (evidence of the fault, not requirements).
+- Outside reading at 193aa3e301 (26 Dec 2026): 13 of 16 confirmed. Opened again: the two items on implementation details, because the facts from the code stood in
+  spec.md (they are in research.md now), and "Feature meets measurable outcomes", until every plant is red (SC-006).

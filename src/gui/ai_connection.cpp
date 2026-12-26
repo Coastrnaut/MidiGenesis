@@ -1272,14 +1272,17 @@ QString StudioAiConnection::buildVerbApiRoute() {
     verbApiEndpoint_ = qt::claudeConfigFrom(ps, {}, {}, {}).baseUrl;
     verbApiNetKey_ = storedNetworkKey();
     verbApiSongKey_ = openSongKey();
-    verbApiLimitsKey_ = verbApiLimitsKey(prefs, ps);  // the values `o` was just built from
+    verbApiLimitsKey_ = storedVerbApiLimitsKey();
     verbApiProblem_.clear();
     return QString();
 }
 
 QString StudioAiConnection::storedVerbApiLimitsKey() const {
     auto s = openSettings(settingsFile_);
-    return verbApiLimitsKey(qt::loadStudioProviderPrefs(*s), providerSettings());
+    const qt::StudioProviderPrefs p = qt::loadStudioProviderPrefs(*s);
+    // MG-4735: the connection inside the session holds the requests and tokens of both pages as well.
+    return verbApiLimitsKey(p, providerSettings()) + QStringLiteral("|%1|%2|").arg(p.budgetMaxRequests).arg(p.budgetMaxTotalTokens) +
+           qt::parameterLimitsKey(settingsFile_);
 }
 
 bool StudioAiConnection::verbApiSettingsCurrent() const {
