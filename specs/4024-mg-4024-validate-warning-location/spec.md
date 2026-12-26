@@ -36,8 +36,17 @@ No person was asked: this was an unattended run. Each answer is the recommended 
 - Q: The closing line of a cut list has no line, also for a text plan. Which reason? → A: "The list was cut" is a reason for the line too.
 - Q: Which messages count as warnings? → A: Those that a run gives as a warning. The program's list of codes names a usual severity, and some codes are given
   with another one.
-- Q: Which bar does a warning give that compares the length of the song with a brief? → A: None: "whole song", with the line of the song's head.
+- Q: Which bar does a warning give that compares the length of the song with a brief? → A: None: "whole song", with its line of today, that of the first section.
   No person was asked.
+
+### Session 2026-12-25, after the re-read
+
+- Q: Which fields does a place have? → A: Those of the chart checks (ruling 301): `lane` (here the track), `section`, `section_bar`, `song_bar`, `places`; and `tick`.
+  No field is called just `bar`.
+- Q: The lint names a theme note once, though it clashes in several places. What is the number? → A: All places. The check goes on counting after the first and
+  hands over both. (Research.)
+- Q: Does an AI in the studio get answers of `mgl.validate`? → A: Not settled. T001 finds out. If it does, it sees the new fields in the tool's
+  answer; the repair text stays as it is either way.
 
 ## Background (facts at 59a1d5d98b, and by run on the read-only build of fc642405e1)
 
@@ -63,7 +72,8 @@ time from the start of the song, first tick 0, in the ticks per quarter of the p
 | Gives | bar, tick, line | section and bar, song bar, lane, line |
 | Reader | a composer who searches a plan, and programs that read `--json` | a composer who searches a chart |
 
-Neither changes the messages of the other. No code is shared, because the two checks have separate message types.
+Neither changes the messages of the other. No code is shared, because the two checks have separate message types. The fields of
+a place have the same names in both (ruling 301).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -86,6 +96,8 @@ A composer gets a warning and wants to hear the bar.
 6. **Given** a message on "bar 3" of a theme that first sounds from song bar 5 on, **Then** the place is song bar 7, and it says that the message means
    bar 3 of that theme.
 7. **Given** a message on bar 4 of a harmony, **Then** the place is the song bar where that bar of the harmony first sounds, and says so.
+8. **Given** a theme note that clashes with the chord in bars 3 and 6, **Then** there is one message, as today, and it says bar 3 and 2 places.
+9. **Given** a plan whose length doesn't fit the brief, **Then** the line is today's, that of the first section.
 
 ### User Story 2 - Nothing is guessed (Priority: P1)
 
@@ -137,11 +149,12 @@ A composer gets a warning and wants to hear the bar.
 - **FR-009**: When a message names a bar of the song, the place MUST be that bar. When it names a bar of a theme or a
   harmony, the place MUST be the song bar in which that bar first sounds, and it MUST name the theme or harmony and its bar. A message that counts the bars of a harmony which never sound gets
   "never played".
-- **FR-002**: Every warning of a text plan MUST give the source line and column.
+- **FR-002**: Every warning of a text plan MUST give the source line and column, except the closing line of a cut list.
 - **FR-003**: Where a bar and tick don't exist, the warning MUST say why: whole song, never played, plan has errors, or list was cut. Where
   the line doesn't exist, it MUST say so as a second, separate reason: plan is JSON, or list was cut.
-- **FR-004**: A construct with several places MUST give the first and the number of places.
-- **FR-005**: The JSON answer MUST carry the place in new fields. The fields of today MUST stay as they are. The command line and the MCP tool
+- **FR-004**: A construct with several places MUST give the first and the number of places, also when the message itself is
+  given only once for all of them.
+- **FR-005**: The JSON answer MUST carry the place in new fields, named as in the chart checks: `lane`, `section`, `section_bar`, `song_bar`, `places`, beside `tick`. The fields of today MUST stay as they are. The command line and the MCP tool
   MUST give the same.
 - **FR-006**: The repair text that is sent to an AI after a failed plan MUST stay byte for byte the same.
 - **FR-007**: Exit code, number, order, codes and severities of messages MUST NOT change. No note changes, so no version of the language is
@@ -152,7 +165,7 @@ A composer gets a warning and wants to hear the bar.
 
 ### Key Entities
 
-- **Place**: bar, tick, number of places, the bar that the message names and whose it is, a reason when bar and tick are missing, and a reason when
+- **Place**: track, section with its bar, song bar, tick, number of places, the bar that the message names and whose it is, a reason when bar and tick are missing, and a reason when
   the line is missing.
 
 ## Acceptance points and planted faults
@@ -170,6 +183,8 @@ A composer gets a warning and wants to hear the bar.
 | FR-008 | a code that the list calls an error is given as a warning, without a line in either table |
 | FR-003 | a JSON plan's title warning gives one reason only |
 | FR-004 | the number of places is always 1; the last place is given in place of the first |
+| FR-004 | a theme note that clashes twice says 1 place |
+| FR-005 | the brief's warning loses its line of today |
 | FR-001 | a warning of `--brief` or `--lint --json` has no place |
 | FR-005 | the MCP tool leaves the place out |
 | FR-005 | the published form of `mgl.lint` doesn't know the new object |

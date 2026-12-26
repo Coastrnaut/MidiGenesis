@@ -11,8 +11,9 @@
 | side | `low` or `high`; absent for a kit |
 | notes | different notes, low to high, at most 6, then a number of others |
 | limit | nearest allowed note; only for `instrument` |
-| place | section, bar, song bar of the first note's written step |
-| count | all sounding notes concerned, 1 or more |
+| place | `lane`, `section`, `section_bar`, `song_bar` of the first note's own written step; `places`: number of different song bars |
+| line | line of the chart, 1 or more |
+| count | all notes concerned that the export writes, 1 or more |
 | song bars | different, rising, at most 6, then a number of others |
 | map lane | the lane's name in the map; only for a kit |
 

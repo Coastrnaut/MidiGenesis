@@ -44,27 +44,30 @@ Checked again after the design: no violation to justify.
 
 1. **One list.** The ranges of `makeFunk` in `src/analysis/factory_judge.cpp` move to `src/analysis/lane_ranges.cpp`; the judge's profile reads them
    there. `judgeConstantsSha256` must give the same hash.
-2. **Check.** `rangeFindings` in the same file takes the built notes (`BuiltNote` in `include/midigenesis/mgl/chart.h`) after mutes, `over`, TAKE and
+2. **Check.** `rangeFindings` in the same file takes the notes that the MIDI writer keeps (`soundingNotes`, taken out of `src/mgl/chart_smf.cpp`, which then calls it) after mutes, `over`, TAKE and
    transposition, and an optional `sound::Keymap`. It groups by lane, side and kind. Drum lanes are skipped for the instrument range.
 3. **Key states.** Three: sounds, silent, not tested. `keyState` in `src/analysis/must_sound.cpp` calls a key silent when the lane has no `probed`. The
    new check doesn't: without `probed`, a key that didn't sound is not tested. `studio sound check` and `factory post` keep `keyState` as it is.
 4. **Finding the lane in the map.** A new function `keymapLaneFor`: exact lane code, else exact track name, else equal lane number (the digits before
-   the first space of the track name and of the map's lane name). Two map lanes with that number, or none: not checked. `laneFor`, which compares
+   the first space of the dialect's track name and of the map's lane name; a `LANE` line's `name=` isn't read). Two map lanes with that number, or none: not checked. `laneFor`, which compares
    words, isn't used here and isn't changed.
 5. **Dialect of the map.** Count the map's lane names that are exactly the track names of each dialect. More of the other one: say so, and don't use the
    map. Lane 11 is the chord guitar in funk and a synth bass in industrial, so numbers alone would mislead.
 6. **Kit.** The map's `sources.kit_file.sha256` names the kit; the reader accepts `sources` today. `--kit FILE` hashes the given file. Different: the
    map isn't used. No `--kit`, or no hash in the map: used, with the line "not compared". `--kit` without `--keymap` is a usage error.
-7. **Place.** The bar of `hit.written`, the tick of the written step before swing, looseness and `late=`. `songViewFromChart` gives sounding starts only,
+7. **Place.** The bar of `hit.written`, the tick of the note's own written step before swing, looseness and `late=`. For a layered or derived note its `later=` is in it.
+   Fields by ruling 301: `lane`, `section`, `section_bar`, `song_bar`, `places` (here the number of song bars concerned). `songViewFromChart` gives sounding starts only,
    so it isn't used for the place. A TAKE note has its start there. The place function goes to `src/mgl/chart_places.cpp`; if MG-4575 has joined, its
    function is used.
 8. **Commands.** `chart lint` and `midi-export` take `--keymap FILE` and `--kit FILE`. Neither has these options today. `chart lint` counts its
    arguments (`src/cli/chart_identity_cli.cpp`); `midi-export` has its options in three places in `src/cli/main.cpp`: the option table, the help
-   text and the usage check. The export prints the lines after its last `fail`, once the song is written.
+   text and the usage check. Map and kit are read before the song is written. The export prints the lines after its last
+   `fail`, once the song is written, and only with a finding or a map. `--reader-check` with either option is a usage error.
 9. **Not stored.** The findings go to the two commands only: not to the list of chart problems, the check with its rules version, the factory's records or
    the count of `--strict-warnings`.
 10. **Codes**: `chart.range.instrument`, `chart.range.kit_silent`, `chart.range.kit_untested`. `chart.range.*` is used for errors in the written text so
-    far (`chart.range.midi_note`, `chart.range.tempo`); from here on it holds warnings too (lead). T001 looks for readers that take the prefix for an error.
+    far (`chart.range.midi_note`, `chart.range.tempo`); from here on it holds warnings too (lead). T001 looks for readers that take the prefix for an error,
+    and for readers and tests of what the two commands print.
     The lines on lanes, kit and map are notes.
 
 ## Project Structure

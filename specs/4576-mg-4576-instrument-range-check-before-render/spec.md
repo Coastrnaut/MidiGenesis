@@ -40,6 +40,13 @@ The first five answers are the lead's or Music's. The lead has confirmed those o
   calls a note outside an *error*. This one needs no list and only warns. One chart can therefore get an error there and a warning here.
 - Q: Which names do the warnings have? → A: `chart.range.instrument`, `chart.range.kit_silent` and `chart.range.kit_untested` (lead). Until now this prefix stood for
   errors only; from here on it holds warnings too.
+- Q: Which bar does a copied or layered note have? → A: That of its own written step, the layer's `later=` included. A TAKE note: that of its own start. (Research.)
+- Q: `LANE GTR name="09 Guitar"` renames a track. Which number counts for the map? → A: The one in the dialect's own list, never the chart's `name=`. (Research.)
+- Q: Two patterns put the same note at one place, and the export writes one. How many count? → A: One: only notes that the export writes. (Research.)
+- Q: Which fields does a place have? → A: The same in all four checks (ruling 301): `lane`, `section`, `section_bar`, `song_bar`, `places`, with `line` and `message`
+  beside it. No field is called just `bar`.
+- Q: Does an export of a chart without a finding now print "No kit was checked"? → A: No: it stays silent, as today. `chart lint` prints the line, and
+  the export does when it has a range warning or a key map was given. No person was asked.
 - Q: Must this wait for another chart feature? → A: No. It needs neither `CHART 4` nor MG-4575. The place of a finding is made here, and MG-4575 uses it.
 
 ## Background (facts at 59a1d5d98b, and by run on the read-only build of fc642405e1)
@@ -59,8 +66,8 @@ The first five answers are the lead's or Music's. The lead has confirmed those o
 - Music's check of a render looks for silent seconds, so single silent notes inside a chord pass it.
 
 **Words used.** *Lane*: one instrument line of a chart. *Instrument range*: lowest and highest note that the instrument plays. *Key map*: a file that
-tells, for each lane of one render kit, which keys sounded and which were tested. *State of a key*: it *sounds*; it's *silent* (tested, and nothing
-was heard); or it's *not tested* (the map leaves it out). *Lane number*: the number in front of a lane's name, such as 11 in "11 Chord chops guitar".
+tells, for each lane of one render kit, which keys sounded and which were tested. *State of a key*: it *sounds*; it's *silent* (tested, and
+below the map's limit for a sounding key); or it's *not tested* (the map leaves it out). *Lane number*: the number in front of a lane's name, such as 11 in "11 Chord chops guitar".
 
 ## Border to other features
 
@@ -103,14 +110,15 @@ was heard); or it's *not tested* (the map leaves it out). *Lane number*: the num
 2. **Given** a note on C#6 (key 85), which the map leaves out, **Then** the warning says "not tested". It says neither "silent" nor "fine".
 3. **Given** a map that lists only keys that sounded and says nothing about the tested ones, **Then** every other key is "not tested".
 4. **Given** that map, whose lane is named by a number and other words than the track, **Then** GTR is compared with lane 11 and with no other lane.
-5. **Given** a map with a lane "09 Synth bass" and none for BASS, **Then** BASS is "not checked"; it's never compared with lane 9.
-6. **Given** the kit's file, and a map with another hash for the kit, **Then** a line says that the map belongs to another kit, and no key is judged by
+5. **Given** the line `LANE GTR name="09 Guitar"`, **Then** GTR is still compared with lane 11.
+6. **Given** a map with a lane "09 Synth bass" and none for BASS, **Then** BASS is "not checked"; it's never compared with lane 9.
+7. **Given** the kit's file, and a map with another hash for the kit, **Then** a line says that the map belongs to another kit, and no key is judged by
    the map. The instrument ranges are checked all the same.
-7. **Given** a map without the kit's file, **Then** the map is used, and a line says that the kit wasn't compared.
-8. **Given** a map whose lanes are those of the industrial dialect, and a funk chart, **Then** a line says so, and no key is judged by the map.
-9. **Given** a lane that isn't in the map, or whose number stands there twice, **Then** one line says that the kit wasn't checked for it.
-10. **Given** no map, **Then** only story 1 holds, and one line says that no kit was checked.
-11. **Given** a map that can't be read, **Then** the command says so and ends as with any unreadable file.
+8. **Given** a map without the kit's file, **Then** the map is used, and a line says that the kit wasn't compared.
+9. **Given** a map whose lanes are those of the industrial dialect, and a funk chart, **Then** a line says so, and no key is judged by the map.
+10. **Given** a lane that isn't in the map, or whose number stands there twice, **Then** one line says that the kit wasn't checked for it.
+11. **Given** no map, **Then** only story 1 holds, and one line says that no kit was checked.
+12. **Given** a map that can't be read, **Then** the command says so and ends as with any unreadable file.
 
 ### User Story 3 - Nothing is said about notes that don't sound (Priority: P2)
 
@@ -128,8 +136,11 @@ was heard); or it's *not tested* (the map leaves it out). *Lane number*: the num
 ### Edge Cases
 
 - A bend: the struck note counts, not the bent pitch.
-- The bar is that of the written step, not of the sounding start. A TAKE note has no written step of its own; its line gives the place.
-- A copied or layered note has the bar of the note that it copies.
+- The bar is that of the written step, not of the sounding start. A TAKE note has no written step; the bar is that of its own start.
+- A copied or layered note has the bar of its own written step, the layer's `later=` included. With `later=16` the copy of a note in bar 1 is in bar 2.
+- A `LANE` line gives a track another name: the lane keeps the name and number of the dialect's list.
+- The same note from two patterns at one place: the export writes one, so one counts. A note that the export leaves out is never named.
+- `midi-export --reader-check` writes no song and stays as it is: it prints no range line, and `--keymap` or `--kit` with it is a usage error.
 - A note that `up=` lifts above key 127 isn't written into the song, as today. It isn't named here.
 - The lane FX plays from 0 to 127: no note of it can be outside its range.
 - A renderer that plays some notes on another instrument or octave: the written key counts, as in the map.
@@ -155,20 +166,24 @@ was heard); or it's *not tested* (the map leaves it out). *Lane number*: the num
   two separate warnings.
 - **FR-004**: One line MUST list the lanes with notes that weren't checked: against the instrument, melodic lanes without a known range ("no range known");
   against the kit, lanes without a sure entry in the map. Drum lanes have no instrument range, and nothing is said about that.
-- **FR-005**: The range checks MUST look at the notes as they sound after mutes, `over`, TAKE and transposition. The place MUST be the bar of the
-  written step.
+- **FR-005**: The range checks MUST look at the notes as they sound after mutes, `over`, TAKE and transposition, and count only those that the export
+  writes. The place MUST be the bar of the note's own written step, `later=` of a layer included; for a TAKE note, of its own start.
 - **FR-006**: The warnings MUST NOT change exit codes, strict mode, the judge's verdicts, stored records, or any note. No note is moved.
 - **FR-013**: The severity of a finding, not the prefix of its name, MUST say whether it's an error: names with `chart.range.` hold errors and, from here on, warnings.
   The chart page MUST say so.
-- **FR-007**: The JSON answer MUST carry lane, notes, limit, place, number, song bars, the map's lane, and the name and hash of the key map with the result
+- **FR-007**: The JSON answer MUST carry severity, line, message, lane, notes, limit, number, song bars, the place
+  (`lane`, `section`, `section_bar`, `song_bar`, `places`), the map's lane, and the name and hash of the key map with the result
   of the kit's comparison.
 - **FR-008**: The map MUST be a file in the form `mg.kit.keymap/1`, given by its path. A key is *silent* only if the map says that it was tested and it didn't
   sound. Every other key without sound is *not tested*, also in a map that doesn't say what was tested.
-- **FR-009**: A lane MUST be found in the map by its exact code or exact track name, else by its lane number. Words of a name MUST NOT be compared. If two entries have
+- **FR-009**: A lane MUST be found in the map by its exact code or exact track name, else by its lane number. Name and number come from the dialect's
+  own list, never from the chart's `name=`. Words of a name MUST NOT be compared. If two entries have
   the same number, or none has it, the lane isn't checked.
 - **FR-010**: When the kit's file is given and its hash isn't the one in the map, or the map's names are those of the other dialect, a line MUST say so, and no key may be
   judged by the map. When the kit can't be compared, because no file is given or the map has no hash, a line MUST say this, and the map is used.
 - **FR-011**: The export MUST print the warnings after its last possible refusal, so that the reason of a refusal stays the first thing in the error output.
+  A key map or kit file that can't be read MUST be refused before the song is written. A chart without a finding and without a key map MUST be exported without
+  a new line.
 - **FR-012**: The feature MUST work without `CHART 4` and without MG-4575.
 
 ### Key Entities
@@ -189,6 +204,11 @@ was heard); or it's *not tested* (the map leaves it out). *Lane number*: the num
 | FR-008 | a map without a word on tested keys makes all other keys silent |
 | FR-003 | key 80 is named, or key 81 isn't |
 | FR-009 | lanes are found by words (GTR gets none; synth bass gets the bass) |
+| FR-009 | the number in the chart's `name=` is used |
+| FR-001 | a note that two patterns put at one place counts twice |
+| FR-005 | the copy of a layer with `later=16` gets the bar of the note that it copies |
+| FR-011 | the song is written before an unreadable map is refused |
+| FR-011 | a clean export prints a line |
 | FR-009 | of two entries with the same number the first is taken |
 | FR-010 | a map with another kit's hash is used all the same |
 | FR-010 | an industrial map is used by its numbers for a funk chart |

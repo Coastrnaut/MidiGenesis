@@ -6,9 +6,9 @@
 |---|---|
 | lane | lane code; for a silence `ALL` |
 | section | name of the section; empty if the pattern isn't used |
-| bar | bar in the section, 1 or more; 0 if not used |
+| section_bar | bar in the section, 1 or more; 0 if not used |
 | song_bar | bar of the song, 1 or more; 0 if not used |
-| line | line of the chart; 0 for a silence |
+| line (beside the place) | line of the chart; 0 for a silence |
 | places | number of places, 0 if not used |
 
 **Finding**: code, place, text; not stored with a song. Extra fields:

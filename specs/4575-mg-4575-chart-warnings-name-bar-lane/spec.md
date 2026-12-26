@@ -32,6 +32,10 @@ No person was asked: this was an unattended run. Each answer is the recommended 
   built. (Lead.)
 - Q: May the new warnings be stored or stop a strict run? → A: Neither. (Lead.)
 - Q: Where in the output do they stand? → A: After the last possible refusal, because review scripts pass on only the first 360 characters. (Lead.)
+- Q: Is a silence before the first note named? → A: Yes, from song bar 1 on: the judge holds a song for it. (Research.)
+- Q: Which end of the note does the suggestion use? → A: The one after swing and `late=`, before the lane's small random shift; and it counts in the steps
+  of the pattern (`unit=`). (Research.)
+- Q: Which fields does a place have? → A: The same in all four checks (ruling 301): `lane`, `section`, `section_bar`, `song_bar`, `places`.
 - Q: Which bars does a silence name? → A: The first to the last bar that it touches. MG-4577 uses the same rule. No person was asked.
 
 ## Background (facts at 59a1d5d98b, and by run on the read-only build of fc642405e1)
@@ -85,6 +89,11 @@ A bend gets one warning at most. If its notes were taken away, it is MG-4501's.
 3. **Given** a bend that ends at 0, or a note that ends or a next note that starts less than half a step after the pitch
    has fallen back, **Then** no warning.
 4. **Given** A4 for 8 steps with `BEND 5 0 > 1 2`, **Then** the warning suggests `BEND 7 1 > 1 1.7`; with it added, there is no warning.
+5. **Given** the pattern with `late=50`, or strong swing on an off-beat note, **Then** the suggested length is that much longer, and with the bend added there is no warning.
+6. **Given** a pattern with `unit=2`, **Then** the suggestion counts in the pattern's own steps.
+7. **Given** a first bend that ends exactly at the bar line of a pattern of two bars, **Then** the suggestion names the bar: `BEND 2:1 ...` in `CHART 3`,
+   "after a line BAR 2: BEND 1 ..." before it.
+8. **Given** a note that rings past the end of its pattern, where the bend would need steps beyond it, **Then** the warning comes without a suggestion.
 
 ### User Story 3 - I see what a mute takes with it (Priority: P1)
 
@@ -111,9 +120,10 @@ A bend gets one warning at most. If its notes were taken away, it is MG-4501's.
 1. **Given** that chart, **Then** a warning says that all lanes are silent in song bars 2 to 3, for 4.0 seconds, that LEAD plays next, and what
    makes the silence planned.
 2. **Given** a comment line that says stop, rest, break, gap, hole or silence, and a silence of at most 4 seconds, **Then** no warning.
-3. **Given** a silence of 2 seconds or less, before the first or after the last note, or with a note still ringing, **Then** no warning.
+3. **Given** a silence of 2 seconds or less, one after the last note, or one with a note still ringing, **Then** no warning.
 4. **Given** any chart, **Then** the check warns of a silence exactly when the judge would hold the exported song for it.
 5. **Given** a silence that begins and ends inside song bar 9 of a slow song, **Then** it names song bar 9.
+6. **Given** a first note after more than 2 seconds, **Then** the silence is named from song bar 1 on.
 
 ### Edge Cases
 
@@ -126,6 +136,7 @@ A bend gets one warning at most. If its notes were taken away, it is MG-4501's.
   and an ignored short mark.
 - A next note of the lane starts before the bent note ends: the suggested bend lasts until 0.3 of a step before that note.
 - The suggested length has one decimal, rounded down.
+- A chord under a mute: its notes are counted, not the hit.
 - A silence that touches a bar for 12 ticks or less doesn't name that bar.
 - A pickup or a change of metre: song bars are counted as the export counts them.
 - A pattern of two bars with the fault in its second bar: the place gives the bar where the fault is heard.
@@ -147,13 +158,14 @@ A bend gets one warning at most. If its notes were taken away, it is MG-4501's.
 - **FR-004**: A mute MUST be named when it takes notes from a lane that the line does not name and whose own pattern isn't a pattern of the group that is
   muted: the rule that `over` has for KIT. The warning MUST give each such lane with its number of notes.
 - **FR-005**: A silence of all lanes MUST be named by the same rule as the judge's: over 2 seconds, unless a comment line plans it and it is at
-  most 4 seconds. The warning MUST name the first to the last song bar that the silence touches, its length, and the lane that plays next.
+  most 4 seconds. A silence before the first note counts from the start of the song. The warning MUST name the first to the last song bar that the silence touches, its length, and the lane that plays next.
 - **FR-006**: `chart lint` and `midi-export` MUST print the same warnings. The JSON answer of `chart lint` MUST carry the new ones, with the place as
   fields, in a list of its own; its fields of today MUST keep their meaning.
 - **FR-007**: Exit codes, strict mode, the count of unplayed controls and the texts for an AI MUST stay as they are. No chart is refused for a new
   warning.
-- **FR-009**: The warning on a bend MUST suggest a second bend that starts where the first ends and lasts until 0.3 of a step before the written end of the
-  note. A chart with that bend MUST give no warning.
+- **FR-009**: The warning on a bend MUST suggest a second bend that starts where the first ends and lasts until 0.3 of a step before the end of the
+  note after swing and `late=`, before the random shift. It MUST count in the pattern's own steps and name the bar when that isn't the bar of the first bend. A
+  chart with that bend MUST give no warning. Where the bend would reach past the end of the pattern, the warning MUST come without a suggestion.
 - **FR-010**: The three new warnings MUST NOT be part of the check of a chart that is stored, of a song's record, of the judge's counts, or of anything that a
   strict run reads.
 - **FR-011**: The export MUST print the new warnings after its last possible refusal. The number in its summary line stays the one of today.
@@ -161,7 +173,7 @@ A bend gets one warning at most. If its notes were taken away, it is MG-4501's.
 
 ### Key Entities
 
-- **Chart place**: lane, section, bar in the section, song bar, line, number of places.
+- **Chart place**: `lane`, `section`, `section_bar`, `song_bar`, `places`; the line stands beside it. The same in MG-4576, MG-4577 and MG-4024.
 
 ## Acceptance points and planted faults
 
@@ -179,6 +191,11 @@ A bend gets one warning at most. If its notes were taken away, it is MG-4501's.
 | FR-004 | a conga in the KIT pattern is named |
 | FR-005 | the silence names the bar of the next note (bar 4) too |
 | FR-009 | the suggested length is the same for a note of 16 and of 8 steps |
+| FR-009 | the written end is used under `late=50`, so the repaired chart warns again |
+| FR-009 | the suggestion counts sixteenths in a pattern with `unit=2` |
+| FR-009 | a bend that ends on the bar line is answered with `BEND 17` |
+| FR-005 | a silence before the first note is passed over |
+| FR-004 | a muted chord of three notes counts as one |
 | FR-010 | the mute warning is in the stored check or in the song's record |
 | FR-010 | an older record, proved again, differs |
 | FR-011 | the new warnings stand before the reason of a refusal |
@@ -197,14 +214,14 @@ None changes. The feature writes words, no notes.
 - **SC-001**: In the four examples, 4 of 4 warnings name lane and bar; today 0 of 4 do, and 2 of 4 cases give no message at all.
 - **SC-002**: In a set of at least 12 made-up charts on the edges of the four rules, no false and no missing warning.
 - **SC-003**: For every chart of that set, the check and the judge agree on silence.
-- **SC-005**: For two notes of different length, the chart repaired as the warning says gives 0 warnings.
+- **SC-005**: For notes of different length, late, swung and in another step size, each chart repaired as the warning says gives 0 warnings.
 - **SC-004**: All exported songs of the test charts have the same bytes as before.
 
 ## Visible wording for the owner (not approved)
 
 1. In front of an unplayed control: `LEAD, pattern used at section "V" bar 1 (song bar 1), 4 places: ...`
 2. `LEAD, section "A" bar 1 (song bar 1), line 8: the bend to -2 falls back to 0 at step 13, but A4 rings to step 17. To hold it, add BEND 13 -2 > -2 3.7`
-   (start, value and length are worked out for each note)
+   (start, value and length are worked out for each note; without the last sentence when the note rings past its pattern)
 3. `section "A" bar 2 (song bar 2), line 16: mute KIT also silences PERC (8 notes). To keep them, name the drum lanes in place of KIT`
 4. `song bars 2 to 3, section "A": all lanes are silent for 4.0 seconds; LEAD plays next. A silence over 2 seconds is held later, unless a # line says stop, rest, break, gap, hole or silence and it is 4 seconds at most`
 5. `not used in any section`

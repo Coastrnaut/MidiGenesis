@@ -3,10 +3,12 @@
 `midigenesis chart lint FILE --dialect D [--keymap MAP [--kit KIT]] [--json]` and `midigenesis midi-export FILE ... [--keymap MAP [--kit KIT]]`.
 
 - Exit codes stay. A map or kit that can't be read: exit 3 for a missing file, 4 for bad content. `--kit` without `--keymap`: usage error, exit 2.
-- `midi-export` prints the lines after its last possible refusal.
-- JSON entry in `warnings`: `{"code": "chart.range.instrument", "lane": "VIBES", "side": "low", "notes": ["E3"], "more_notes": 0, "limit": "F3", "count": 2,
-  "song_bars": [1, 2], "more_bars": 0, "place": {...}}`; for a kit also `"keymap_lane": "11 Made-up chord guitar"`, without `side` and `limit`.
-- JSON top level: `"keymap": {"file": "...", "sha256": "...", "kit": "same" | "other" | "not_compared", "used": true}` if given, and
+- Lines on standard error: `warning CODE: PLACE: TEXT`, then `note: TEXT` for lanes, kit and map. Standard output stays as it is.
+- `midi-export` reads map and kit before it writes, and prints the lines after its last possible refusal, only with a finding or a map. With `--reader-check`,
+  `--keymap` and `--kit` are usage errors.
+- JSON entry in `warnings`: `{"code": "chart.range.instrument", "severity": "warning", "line": 6, "message": "...", "lane": "VIBES", "side": "low", "notes": ["E3"], "more_notes": 0, "limit": "F3", "count": 2,
+  "song_bars": [1, 2], "more_bars": 0, "place": {"lane": "VIBES", "section": "A", "section_bar": 1, "song_bar": 1, "places": 2}}`; for a kit also `"keymap_lane": "11 Made-up chord guitar"`, without `side` and `limit`.
+- JSON top level: `"keymap": {"file": "...", "sha256": "...", "kit": "same" | "other" | "not_compared", "used": true}` if given, with `"dialect"` for a map of the other dialect, and
   `"not_checked": {"range": ["..."], "kit": ["..."]}`.
 
 ## The map
@@ -19,7 +21,7 @@ Form `mg.kit.keymap/1`, as today. Per lane: `ranges` or `keys` (sounded), `probe
 | in `probed`, not in the above | silent: `chart.range.kit_silent` |
 | neither, or the lane has no `probed` | not tested: `chart.range.kit_untested` |
 
-Lane: exact code, else exact track name, else equal lane number. Never words.
+Lane: exact code, else exact track name, else equal lane number, all from the dialect's list. Never words, never the chart's `name=`.
 
 ## Examples (funk, made-up map)
 

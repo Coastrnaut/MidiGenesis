@@ -47,24 +47,27 @@ Checked again after the design: no violation to justify.
    place beside it. `unplayedControls`, which other callers count, isn't touched.
 3. **Bend.** After `writeBends` in `src/mgl/chart_expand.cpp` the values and the notes of each lane are known. The writer's return to 0 stands 30 ticks after
    a ramp's end. If a note of the same placement rings 60 ticks (half a step) or more past the *return*, it gives `chart.bend.falls_back`.
-   `BEND 13 -2 > -2 3.5` under a note to step 17 returns 30 ticks before the end, so it's silent. Suggested length = end − 0.3 − start, in steps, rounded
-   down to one decimal; end = the earlier of the note's written end and the lane's next note start. MG-4501 adds "not for version 4".
-4. **Mute.** The mute loop in `src/mgl/chart_expand.cpp` counts the notes that it drops for each lane. Left out: lanes that the line names, and notes whose
+   `BEND 13 -2 > -2 3.5` under a note to step 17 returns 30 ticks before the end, so it's silent. Suggested length = end − 0.3 − start, in the
+   pattern's steps (`unit=`, `BEND` lines count in them, src/mgl/chart_reader.cpp), rounded down to one decimal; end = the earlier of the note's end after swing and
+   `late=`, before the random shift, and the lane's next note start. The start is written with its bar when that isn't the bend's own. Past the pattern's end, where
+   `CHART 3` cuts a bend, no suggestion. MG-4501 adds "not for version 4".
+4. **Mute.** The mute loop in `src/mgl/chart_expand.cpp` counts the notes (each of a chord) that it drops for each lane. Left out: lanes that the line names, and notes whose
    pattern was written for the muted group. That is the test that `over` uses (MG-4187, same file); it becomes one shared helper. What is left
    gives `chart.mute.more_lanes`.
 5. **Silence.** The loop of `factory.judge.silence` and `plannedHole` in `src/analysis/factory_judge.cpp` move unchanged into
-   `src/analysis/song_silence.cpp`: input is notes, a tick-to-seconds function and comment lines, output the held silences and
+   `src/analysis/song_silence.cpp`: input is notes, a tick-to-seconds function and comment lines, output the held silences (from tick 0, so also one before the first note) and
    the rule for their bars: every bar of which the silence covers more than 12 ticks. The judge
    and the check call it. Code: `chart.song.silence`. `src/mgl` doesn't call `src/analysis` today, so the two commands call this one.
 6. **Output.** `src/cli/chart_identity_cli.cpp` prints them before the summary line, whose count stays; exit code from unplayed controls only.
-   JSON: a new list `warnings` beside `findings`, and `place` in both. `src/cli/main.cpp` (`midi-export`) prints them on stderr with the other
+   JSON: the list `warnings` beside `findings` (MG-4576 makes it), and `place` in both, with the fields of ruling 301. `src/cli/main.cpp` (`midi-export`) prints them on stderr with the other
    warnings, outside the list that `--strict-warnings` reads.
 7. **Kept apart.** The finds go into fields of `BuiltSong` in `include/midigenesis/mgl/chart.h`, as `takeWins` did for MG-4221, never into the chart's list
    of problems and not into `src/mgl/chart_codes.cpp`, whose list belongs to the check rules. So `chart check`, the record in
    `src/orchestration/factory_post.cpp`, `factory.judge.warnings` and `--strict-warnings` don't see them.
 8. **Lines.** A mute in the built section has no chart line, and a bend neither line nor use. `chart.h` gets both fields and `src/mgl/chart_reader.cpp`
    fills them.
-9. **Order.** `midi-export` prints the new lines after its last `fail`. `warnings=N` in its summary counts unplayed controls only, as today.
+9. **Order.** `midi-export` prints the new lines after its last `fail`. `warnings=N` in its summary keeps today's count: every warning line printed before (unplayed controls,
+   filled drum rows, shared channels, tolerated errors), and none of the new ones.
 
 ## Project Structure
 

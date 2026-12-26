@@ -34,6 +34,11 @@ No person was asked, except where the lead is named.
   are values over the whole song.
 - Q: Is "not measured" or "not applicable" a finding? → A: No. It has no place, like a pass.
 - Q: May an AI get the places? → A: No. If a text for an AI has findings, it keeps today's fields only. (Lead.)
+- Q: When are two bars equal? → A: By the judge's own comparison: lane, step and pitch of all notes. An empty bar equals nothing and ends a run. (Research.)
+- Q: Which bars does the kick and bass read-back name? → A: Those with a pair of notes more than 15 ms apart, the judge's own limit; the first 6 in the order
+  of the song, and how many there are. (Lead.)
+- Q: Which fields does a place have? → A: Those of the chart checks (ruling 301): `lane`, `section`, `section_bar`, `song_bar`, `places`. No field is
+  called just `bar`.
 - Q: When does this join? → A: Last, after MG-4575 and MG-4576. (Lead.)
 
 ## Background (facts at 59a1d5d98b, by reading)
@@ -108,9 +113,13 @@ measured values that the judge prints beside its verdicts.
 - A loop of one bar, eight times: the run is bars 5 to 8 against 1 to 4, because the two sides may not overlap.
 - Several clashes of the same two lanes in one bar: one place.
 - Two copied runs of the same length: the first.
+- Empty bars: they are no copies, as the judge counts today, and they end a run. A copied run of 3 bars in a song with 10 empty bars is still the longest.
+- Copied bars: one run is written out; the total is the number of copied bars.
+- A silence before the first note: from song bar 1 on.
+- Two half bars of one bar with machine notes off the chord: one place.
 - Copied single bars, no run: the bar and the bar that it equals.
 - A song without notes: every finding says "whole song".
-- The kick and bass read-back: the bars with the largest gaps, at most 6. The swing read-back is a median: "whole song".
+- The kick and bass read-back: each bar with a pair more than 15 ms apart is one place. The swing read-back is a median: "whole song".
 
 ## Requirements *(mandatory)*
 
@@ -122,21 +131,23 @@ measured values that the judge prints beside its verdicts.
 - **FR-003**: These MUST say "whole song": length, too few lanes, own parts, track names and order, missing end, flat loudness; in the read-back
   swing, ghost gap, hat spread, chop lengths and horn stabs, with their lanes. Unreadable lines and warnings of the check MUST give chart lines, or "whole
   song" when they have none. A read-back that is "not measured" or "not applicable" MUST have no place.
-- **FR-004**: At most 6 places are written out, in the order of the song, and the total number MUST be given.
+- **FR-004**: At most 6 places are written out, in the order of the song, and the total number MUST be given. For copied bars the total is the number of copied
+  bars. For kick with bass a place is a bar with a pair more than 15 ms apart.
 - **FR-005**: Verdicts, values, limits, rule names, the hash of the rules and today's sentences MUST stay the same.
 - **FR-006**: The place MUST be in the judge's stored result and beside each stored reason of a hold, as an extra field. Records without it
   MUST stay readable, and no stored record may be changed.
 - **FR-008**: A record with places MUST say so by a mark of its own. A record without the mark MUST be proved again without places, so that a song from before
   the feature shows no difference. The rule names of today MUST stay.
 - **FR-009**: The longest copied run MUST be the longest stretch in which each bar equals the bar a fixed number of bars earlier. This number MUST be at least the length
-  of the stretch.
+  of the stretch. Two bars are equal by the judge's comparison (lane, step, pitch), and an empty bar equals nothing.
 - **FR-010**: The bars of a silence MUST come from the rule of MG-4575, by the same code.
 - **FR-011**: No text that is sent to an AI may hold a place or the mark. Only today's fields may be sent.
 - **FR-007**: A check MUST fail when a rule of the judge exists that has no test with a place or "whole song".
 
 ### Key Entities
 
-- **Finding place**: kind (bars, chart lines, whole song), first and last bar, lanes, and the total number.
+- **Finding place**: kind (bars, chart lines, whole song); for each place `lane`, `section`, `section_bar`, `song_bar` and the last song bar; and `places`, the total
+  number.
 
 ## Acceptance points and planted faults
 
@@ -155,6 +166,9 @@ measured values that the judge prints beside its verdicts.
 | FR-008 | an old record is proved again with places |
 | FR-009 | each bar is compared with the first equal bar only (the run in A B A C D B A E has 2 bars in place of 8) |
 | FR-009 | the two sides of a run overlap |
+| FR-009 | empty bars count as equal and give the longest run |
+| FR-004 | kick with bass names a bar whose pairs are all within 15 ms |
+| FR-010 | a silence before the first note has no bars |
 | FR-010 | the bar of the next note is named too |
 | FR-003 | the line isn't found behind the code that the factory puts in front, so an unreadable line says "whole song" |
 | FR-003 | a value that wasn't measured says "whole song" |

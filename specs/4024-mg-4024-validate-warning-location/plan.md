@@ -45,9 +45,10 @@ Checked again after the design: no violation to justify.
 1. **Known place first.** `Diagnostic` and `LintFinding` get an optional `place` at the end. A site whose text names a bar fills it with the
    tick it already has, among them `lint.theme.strong_beat_chord`. `mgl.compile.harmony_unheard` of MG-4569 counts harmony bars and gets `not_played`. The test finds the sites: a message with "bar N"
    and a place with another bar is red, unless the place names a theme or harmony with bar N. Two such sites are known by reading:
-   `lint.theme.barline_crossing` counts the theme's bars, `mgl.harm.cadence_mismatch` the harmony's. They hand over the name and their bar, and the
-   place step finds the song bar in which it first sounds. `lint.theme.strong_beat_chord` counts the song's bars. The check against a brief
-   hands over `whole_song`. A tick is that of the named note or bar.
+   `lint.theme.barline_crossing` counts the theme's bars, `mgl.harm.cadence_mismatch` the harmony's. They hand over the name, their bar and the place of the
+   note that they name inside it, and the place step finds the song bar and tick in which it first sounds. `lint.theme.strong_beat_chord` counts the song's
+   bars. It reports a theme note once and drops the later clashes (`Collector::add`, `dedupe`); from now on a dropped one adds to `places` of the first. The check against a brief
+   hands over `whole_song` and keeps its line, that of the first section. A tick is that of the named note or bar.
 2. **Pointer to place.** For the rest, a helper `placeDiagnostics` in `src/mgl/warning_place.cpp` reads the JSON pointer, which text plans
    have too (`tokenSpan`, `src/mgl/ast_json.cpp`): a section gives its starts, a track the sections in which it plays, a theme, pattern or
    harmony its first use. It uses the timeline and the section order of the preview (`include/midigenesis/mgl/preview.h`). It never
