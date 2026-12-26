@@ -62,7 +62,7 @@ ConnectClaudeDialog::ConnectClaudeDialog(std::shared_ptr<mg::ai::ClaudeModelsPor
     openSettings_ = new QPushButton(tr("Open AI &settings"), this);
     openSettings_->setObjectName("connectClaudeOpenAiSettings");
     openSettings_->setAccessibleName(tr("Open AI settings"));
-    openSettings_->setAccessibleDescription(tr("Fix the local model in the AI settings. Nothing is contacted."));
+    openSettings_->setAccessibleDescription(tr("Fix the local model in the AI settings."));
     openSettings_->setAutoDefault(false);
     openSettings_->setVisible(false);
     composeOffline_ = new QPushButton(tr("Compose o&ffline"), this);
