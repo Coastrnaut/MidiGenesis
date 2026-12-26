@@ -85,6 +85,9 @@ public:
     // Errors (each control): orch.controls.not_permitted (not the person), orch.controls.unavailable (with the reason of
     // state()), ws.service.read_only, and the errors of the underlying authority.
     Result<SessionControlState> start(const ws::SessionId& session, const TaskActor& actor);
+    // MG-4749: records a run that is going already and was not started here (the AI song flow, the Session tab), so that Pause can be
+    // stored. It starts nothing, so it asks for no approved plan.
+    Result<SessionControlState> noteRun(const ws::SessionId& session, const TaskActor& actor);
     Result<SessionControlState> pause(const ws::SessionId& session, const TaskActor& actor, std::string reason = "paused by the person");
     Result<SessionControlState> resume(const ws::SessionId& session, const TaskActor& actor);
     Result<SessionControlState> cancel(const ws::SessionId& session, const TaskActor& actor, std::string reason = "cancelled by the person");

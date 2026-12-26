@@ -269,7 +269,7 @@ int said() {
     // The longest of them: a billable model without a price, with a long name.
     Scripted real;
     BudgetedProvider billed(real, l, prices());
-    billed.setUnpricedPolicy(true, false);
+    billed.setUnpricedAdmission({true, false});
     const std::string unpriced = billed.send(request("claude-some-long-model-name-20260101-extended-thinking-preview")).failure.message;
     CHECK(unpriced.find("nothing was sent") != std::string::npos && real.sends == 0);
     CHECK(("budget: tool loop failed: budget.price_missing after 10 call(s): " + unpriced + "; stop_reason max_tokens").size() <= 300);
@@ -280,7 +280,7 @@ int said() {
 }
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(shared_spend_count_check, int argc, char** argv) {
     const std::string part = argc > 1 ? argv[1] : "";
     const int rc = part == "threads" ? threads() : part == "held" ? held() : part == "booked" ? booked() : part == "batch" ? batch() : part == "said" ? said() : 2;
     if (rc == 0) std::printf("shared_spend_count_check: OK\n");

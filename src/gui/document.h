@@ -250,6 +250,7 @@ public:
     // another program brings, and that this session has not shown before, may be of another song: it gets a number of its own.
     int shownSong() const;
     bool sureOfSong(int number) const;  // false: a number of that kind
+    int lastSong() const { return songs_; }  // a sure number above it belongs to a song that was opened later
     QString activeBranchId() const;  // "brn_..." ("" in legacy mode)
     QStringList branchNames() const; // non-archived branches in creation order ("" list in legacy mode)
     const mg::tl::CarriedSelection* lastCarry() const { return lastCarry_.get(); }
@@ -530,7 +531,8 @@ private:
     void onCheckpointTimer();  // MG-343
     void startSong();          // MG-1562: what is shown now is a song of its own
     void tellStored();         // the same for edits made here that are stored now
-    void tellChanged();        // changed(), and songLoaded() when the version shown now belongs to another song
+    void tellReadAgain();      // changed() for a version that was read, not made here
+    void tellChanged();        // the same, and songLoaded() when the version shown now belongs to another song
     void tellWhenOtherSong();  // MG-1562: after a step to another version: songLoaded() when it belongs to another song
 
     // MG-4303: the song with every private mark it had, for the views at once; a song folder does the same when it stores it.

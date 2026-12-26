@@ -396,7 +396,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         push(std::make_unique<IdentityRecordingProvider>(*cur, *identityLog, identityResolverFor(o, chain->planModel_)), "call_identity");
     }
     // MG-4338: asked again directly before each attempt, because a retry can wait for minutes and a mark can come meanwhile.
-    push(std::make_unique<PrivateGateProvider>(*cur), "private_check");
+    push(std::make_unique<PrivateGateProvider>(*cur, true), "private_check");
     if (o.innerGuard) {
         auto g = o.innerGuard(*cur);
         if (!g) return fail("factory.adapter_null", "the inner guard returned no provider");
