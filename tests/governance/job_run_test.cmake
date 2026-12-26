@@ -15,6 +15,11 @@ if(NOT CMAKE_HOST_WIN32)
     message(STATUS "SKIPPED (windows_only): Win32 job-object runner; the POSIX runner only execs the command")
     return()
 endif()
+foreach(_program RUNNER PROBE)  # a helper that was not built is said as that, not as a tree that ended too early
+    if(NOT EXISTS "${${_program}}")
+        message(FATAL_ERROR "job run: ${_program} is not built: '${${_program}}' (targets mg_job_run and mg_error_mode_probe)")
+    endif()
+endforeach()
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}/tokens")
 # Chore C23: no case may start or touch the real shared sccache server; only cases 11-12 turn the pre-start back on,

@@ -231,8 +231,14 @@ private slots:
             auto* sqlite = dynamic_cast<ws::SqliteWorkspaceStore*>(store.value().get());
             QVERIFY(sqlite);
             ws::HealthGuardedStore guard(*sqlite, nullptr);
+            // The unusable time is also a problem of the database itself, and the refusal names the first problem only,
+            // database problems before the history (FR-004): both are counted, and the history one is in the guard's list.
+            const ws::WriteCheckFacts facts = ws::writeCheckFacts(*sqlite);
+            QCOMPARE(facts.problems.size(), std::size_t(2));
+            QVERIFY2(facts.problems[1].rfind(words, 0) == 0, facts.problems[1].c_str());
             const Status refused = ws::recheckBeforeWrite(guard, *sqlite);
-            QVERIFY2(!refused.ok() && refused.error().code == "ws.health.corrupt" && refused.error().message.find(words) != std::string::npos,
+            QVERIFY2(!refused.ok() && refused.error().code == "ws.health.corrupt" &&
+                         refused.error().message.find("first problem: " + facts.problems[0] + "; 2 problem(s) in all") != std::string::npos,
                      refused.ok() ? "the guard passed" : refused.error().message.c_str());
         }
         QCOMPARE(dbHash(dir), before);
