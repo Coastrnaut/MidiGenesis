@@ -687,7 +687,9 @@ void damagedRecordCase() {
             EXPECT(r->grantConsent("project-B").ok() && openCallsOf(d, "project-B").missingRecord.empty());
             std::ofstream(file(d), std::ios::binary);
             EXPECT(openCallsOf(d, kProject).missingRecord.empty());
-            EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok && p->seen.size() == 2);
+            // RECHECK f 5: the number the cost record names is never given again.
+            const SendOutcome next = r->send(kProject, kText, mg::ai::SongContent::noSong());
+            EXPECT(next.ok && p->seen.size() == 2 && next.callRecordId == "api-call-2");
         }
         // RECHECK c 3: the record is gone and the budget journal is unreadable ("{}") or its reserve line is cut in half:
         // the notice says so and nothing is sent.
@@ -878,7 +880,7 @@ const std::string kNotInRecordHead =
     "them, so their cost may not count against your cost limit. The studio did not send them again and will not send them again by itself.";
 const std::string kRecordUnreadableHead =
     "The spending record can't be read. No request is sent through the Claude API from the AI verbs until it can. Close other "
-    "programs that use it, or put it back from a backup. They may have been charged. The studio did not send them again and will not send them again by itself.";
+    "programs that use it, or put it back from a backup. An older copy leaves out later costs; compare it with your Claude account. They may have been charged. The studio did not send them again and will not send them again by itself.";
 // RECHECK small 1: an entry beside a damaged line of the spending record.
 const std::string kEntryDamagedHead =
     "These requests' entries in the spending record can't be read. They may have been charged. An amount may still count against "
@@ -1233,7 +1235,7 @@ void openCallStatesCase() {
         const std::string unText = reopenNoticeText(un);
         std::printf("unlisted held: %zu, notice: %s\n", un.unlistedHeld, unText.c_str());
         EXPECT(un.calls.empty() && un.unlistedHeld == 1 && unknownOutcomeCount(un) == 1);
-        EXPECT(unText.find("The spending record holds amounts for 1 request that this record doesn't list. They may have been sent. Check your Claude account.") != std::string::npos);
+        EXPECT(unText.find("The spending record holds an amount for 1 request that this song's record of Claude API requests doesn't list. It may have been sent, and its amount still counts against your cost limit. The studio will not send it again by itself. Check your Claude account.") != std::string::npos);
         // Listed by an open line: not counted twice.
         writeLines(d9 / "projects" / projectKey(kProject) / "calls.jsonl",
                    {R"({"schema":"mg.studio_api_call/1","event":"open","call":1,"id":"api-call-1","model":"m","key_label":"studio","at":1000,"worst_micros":5000,"journal":"project","reservation":"none","project":")" +

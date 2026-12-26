@@ -599,7 +599,7 @@ private slots:
             const QString damaged = QStringLiteral(" of this song's record of Claude API requests is damaged. Requests may be missing here. "
                                                    "Check your Claude account before you send anything again.");
             std::filesystem::create_directories(projects / ar::projectKey("damaged-song"));
-            appendLine(projects / ar::projectKey("damaged-song") / "calls.jsonl", R"({"at":1798180800000,"call":80,"event":"op)");
+            appendLine(projects / ar::projectKey("damaged-song") / "calls.jsonl", "{\"at\":1798180800000,\"call\":80,\"event\":\"op");  // a plain string: moc misreads a raw string with an unbalanced brace
             w.statusBar()->showMessage(QStringLiteral("An earlier message."));
             QCOMPARE(w.showOpenApiCalls("damaged-song"), std::size_t(0));
             QCOMPARE(w.statusBar()->currentMessage(), QStringLiteral("An earlier message.  Line 1") + damaged);
@@ -633,7 +633,7 @@ private slots:
             answerRecovery(w);
             QVERIFY(w.openProject(file).ok());
             QCOMPARE(int(shown.size()), 5);
-            QVERIFY2(shown[4].second.contains(QStringLiteral("2026-12-25 06:40 UTC - claude-file-model (key studio), mock, never charged")),
+            QVERIFY2(shown[4].second.contains(QStringLiteral("2026-12-25 06:40 UTC - claude-file-model (key studio), highest possible cost 0.0200 USD, mock, never charged")),
                      qPrintable(shown[4].second));
             QCOMPARE(QString::fromStdString(w.verbApiProjectId()), QStringLiteral("studio-song"));  // no workspace: the panel's key
             w.close();

@@ -18,38 +18,43 @@ Empty when nothing is to be shown (data-model.md). Otherwise exactly this text:
 > Claude API requests whose record wasn't closed
 >
 > [held group, when it has calls:]
-> These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, or they may still be running in another window. [They may have been charged.] Their reserved
-> amount still counts against your cost limit. The studio did not send them again and will not send them again by itself.
+> These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were
+> being sent, they may still be running in this or another window, or their end couldn't be saved.[ They may have been
+> charged.] Their reserved amount still counts against your cost limit. The studio did not send them again and will not send
+> them again by itself.
 >
-> `<yyyy-MM-dd HH:mm UTC>` - `<model>` (key `<key label>`), reserved `<amount> USD`[, sent again by you `<time>`][, mock, never charged]
+> `<time>` - `<model>` (key `<key label>`), reserved `<amount> USD`[, sent again by you `<time>`][, mock, never charged]
 >
 > [no-known-outcome group, when it has calls:]
-> These requests ended with no known outcome, and their record was not closed. [They may have been charged.] Their reserved
+> These requests ended with no known outcome, and their record was not closed.[ They may have been charged.] Their reserved
 > amount still counts against your cost limit. The studio did not send them again and will not send them again by itself.
 >
 > `<time>` - `<model>` (key `<key label>`), reserved `<amount> USD`[, sent again by you `<time>`][, mock, never charged]
 >
 > [not-in-record group, when it has calls:]
-> These requests are not in the spending record.[ They may have been charged.] The spending record has no entry of
-> their own for them, so their cost may not count against your cost limit. The studio did not send them again and will not send them again by itself.
+> These requests are not in the spending record.[ They may have been charged.] The spending record has no entry of their own
+> for them, so their cost may not count against your cost limit. The studio did not send them again and will not send them
+> again by itself.
 >
-> `<time>` - `<model>` (key `<key label>`)[, sent again by you `<time>`][, mock, never charged]
+> `<time>` - `<model>` (key `<key label>`)[, highest possible cost `<amount> USD`][, sent again by you `<time>`][, mock, never charged]
 >
-> [entry-damaged group, when it has calls:]
+> [entry-damaged group (not found beside a damaged journal line, or an unknown `journal` value), when it has calls:]
 > These requests' entries in the spending record can't be read.[ They may have been charged.] An amount may still count against
 > your cost limit. The studio did not send them again and will not send them again by itself.
 >
-> `<time>` - `<model>` (key `<key label>`)[, sent again by you `<time>`][, mock, never charged]
+> `<time>` - `<model>` (key `<key label>`)[, highest possible cost `<amount> USD`][, sent again by you `<time>`][, mock, never charged]
 >
 > [record-unreadable group, when it has calls:]
 > The spending record[ (`<journal files relative to claude-api>`)] can't be read. No request is sent through the Claude API from
-> the AI verbs until it can.[ They may have been charged.] The studio did not send them again and will not send them again by
-> itself.
+> the AI verbs until it can. Close other programs that use it, or put it back from a backup. An older copy leaves out later
+> costs; compare it with your Claude account.[ They may have been charged.] The studio did not send them again and will not
+> send them again by itself.
 >
-> `<time>` - `<model>` (key `<key label>`)[, sent again by you `<time>`][, mock, never charged]
+> `<time>` - `<model>` (key `<key label>`)[, highest possible cost `<amount> USD`][, sent again by you `<time>`][, mock, never charged]
 >
 > [answered group, when it has calls:]
-> These requests were answered and booked, but their record was not closed. No amount is held for them.
+> These requests were answered and booked, but their record was not closed. No amount is held for them.[ Their cost counts
+> against your cost limit.] (the last sentence when one of them is not a mock)
 >
 > `<time>` - `<model>` (key `<key label>`)[, sent again by you `<time>`][, mock, never charged]
 >
@@ -57,11 +62,14 @@ Empty when nothing is to be shown (data-model.md). Otherwise exactly this text:
 > These requests ended without a charge, but their record was not closed. No amount is held for them.
 >
 > `<time>` - `<model>` (key `<key label>`)[, sent again by you `<time>`][, mock, never charged]
-> [and N older ones]
+> [and N older ones] (in any group with calls not among the 20 newest)
 >
-> [unlisted requests, when the spending record holds amounts for requests this record doesn't list:]
-> The spending record holds amounts for N request(s) that this record doesn't list. They may have been sent. Check your Claude
-> account.
+> [unlisted requests (FR-011), when the song's spending record holds amounts for requests its calls.jsonl doesn't list:]
+> The spending record holds an amount for 1 request that this song's record of Claude API requests doesn't list. It may have
+> been sent, and its amount still counts against your cost limit. The studio will not send it again by itself. Check your
+> Claude account.
+> (for N > 1: "holds amounts for N requests ... They may have been sent, and their amounts still count against your cost
+> limit. The studio will not send them again by itself. Check your Claude account.")
 >
 > [Some lines could not be read.]
 > [The record of earlier Claude API requests can't be read.]
