@@ -274,6 +274,7 @@ AiVerbPanel::~AiVerbPanel() {
         if (transport_) transport_->cancel();
         watcher_->waitForFinished();
     }
+    answersLetGo();
 }
 
 void AiVerbPanel::setTransport(std::shared_ptr<VerbTransport> transport) {
@@ -411,6 +412,10 @@ bool AiVerbPanel::mayLoseReply() {
     for (AiAnswerBox* box : findChildren<AiAnswerBox*>())
         if (!box->mayDrop(AiAnswerBox::Leave::Close)) return false;
     return true;
+}
+
+void AiVerbPanel::answersLetGo() {
+    for (AiAnswerBox* box : findChildren<AiAnswerBox*>()) box->letGo();
 }
 
 bool AiVerbPanel::paidRequestRuns() const { return (busy() && transport_ && !transport_->isMock()) || proofE_->paidSend(); }
@@ -659,6 +664,7 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     gotText_ = !r.reply.empty();
     const QString file = r.replyFileComplete ? q(r.replyFile) : QString();
     if (gotText_) {
+        answerBox_->letGo();  // the earlier answer, on the record of its own transport
         answeredBy_ = sentBy_;
         answerBox_->setAnswer({r.reply, r.callRecordId, transport_ && !transport_->isMock(), file});
         if (r.recordedExchange) sayEncryptedCopy(*r.recordedExchange);

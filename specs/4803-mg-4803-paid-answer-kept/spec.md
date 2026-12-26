@@ -101,6 +101,8 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
 - Part of an answer came with a failure or a cancel: it was paid for, so it is treated like a whole one.
 - The person changes the AI settings or opens another song while the answer waits in the window: the "kept" line still goes
   to the record of the song and call that it belongs to.
+- The person discards an answer while closing, and a later question keeps the window or the studio open: the answer is still
+  there, so nothing is recorded; `dropped` is written when the window closes, or the next answer takes its place.
 - An answer is kept twice (a candidate, then applied): one line is enough; more lines do no harm.
 - An applied song could not be stored after all: the earlier "kept" line was not written yet, because it is written only when
   the song is in its folder.

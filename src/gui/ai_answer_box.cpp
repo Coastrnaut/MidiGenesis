@@ -107,6 +107,7 @@ void AiAnswerBox::setAnswer(Answer answer) {
 }
 
 void AiAnswerBox::clear() {
+    letGo();
     answer_.reset();
     applied_ = keptInSong_ = unused_ = toldKept_ = false;
     savedFile_.clear();
@@ -146,6 +147,11 @@ void AiAnswerBox::tellKept(const char* way) {
     if (!answer_ || toldKept_) return;
     toldKept_ = true;
     emit kept(answer_->callId, way);
+}
+
+void AiAnswerBox::letGo() {
+    if (mayGo_) tellKept(ai::apiroute::kDropped);
+    mayGo_ = false;
 }
 
 void AiAnswerBox::setApplied(bool on) {
@@ -272,6 +278,7 @@ void AiAnswerBox::remove() {
 }
 
 bool AiAnswerBox::mayDrop(Leave how) {
+    mayGo_ = false;
     if (!answer_) return true;
     if (onDisk()) {
         tellKept(ai::apiroute::kInFile);
@@ -279,13 +286,10 @@ bool AiAnswerBox::mayDrop(Leave how) {
     }
     if (!songInMemory_ && (applied_ || (how == Leave::Close && keptInSong_))) return true;
     // MG-3939 asks for every reply that was not used; a stand-in's is no loss when the person cancels it.
-    if (!answer_->paid && (how == Leave::Cancel || !unused_)) {
-        tellKept(ai::apiroute::kDropped);
-        return true;
-    }
+    if (!answer_->paid && (how == Leave::Cancel || !unused_)) return mayGo_ = true;
     switch (ask()) {
     case Choice::Save: return save();
-    case Choice::Discard: tellKept(ai::apiroute::kDropped); return true;
+    case Choice::Discard: return mayGo_ = true;
     case Choice::GoBack: break;
     }
     setVisible(true);  // a box whose file is gone was hidden (the brief part)

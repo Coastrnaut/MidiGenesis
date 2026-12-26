@@ -68,6 +68,11 @@ AiNewSongWindow::~AiNewSongWindow() = default;
 
 QString AiNewSongWindow::statusText() const { return status_->text(); }
 
+void AiNewSongWindow::done(int result) {
+    panel_->answersLetGo();
+    QDialog::done(result);
+}
+
 void AiNewSongWindow::reject() {
     if (mayCloseNow()) QDialog::reject();  // MG-3939
 }

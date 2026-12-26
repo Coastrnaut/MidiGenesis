@@ -3667,6 +3667,11 @@ bool MainWindow::mayLoseSessionAnswer() {
 }
 
 void MainWindow::closeEvent(QCloseEvent* e) {
+    // MG-4803: an answer that the person let go is gone only when the window does close; a later question may keep it open.
+    const auto gone = qScopeGuard([this, e] {
+        if (!e->isAccepted()) return;
+        for (AiVerbPanel* panel : findChildren<AiVerbPanel*>()) panel->answersLetGo();
+    });
     // MG-3939, MG-4260: a paid AI reply that only this window holds. Asked before anything is closed, so that "Go back" leaves
     // everything open.
     for (AiVerbPanel* panel : findChildren<AiVerbPanel*>())

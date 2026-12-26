@@ -763,6 +763,7 @@ bool ProofEPanel::confirmSend() {
     repeatsNotes_.clear();
     dropBoxes();
     if (send.step == "brief") {
+        if (briefBox_) briefBox_->letGo();
         delete briefBox_;
         briefBox_ = nullptr;
     }
@@ -891,7 +892,10 @@ QString ProofEPanel::songGone() {
 }
 
 void ProofEPanel::dropBoxes() {
-    for (AiAnswerBox* box : answerBoxes_) delete box;
+    for (AiAnswerBox* box : answerBoxes_) {
+        if (box) box->letGo();
+        delete box;
+    }
     answerBoxes_.clear();
 }
 

@@ -59,6 +59,8 @@ public:
     bool save();  // asks for a place and writes the bytes; false when nothing was written
     // Whether the answer may be dropped now; asks the person when it would be lost. Closing leaves a kept candidate in the song.
     bool mayDrop(Leave how);
+    // MG-4803: the answer that mayDrop let go is gone now. Until then it is still here, so the record doesn't call it dropped.
+    void letGo();
 
     void setQuestionRunner(QuestionRunner runner) { questionRunner_ = std::move(runner); }
     void setDropRunner(DropRunner runner) { dropRunner_ = std::move(runner); }
@@ -74,7 +76,7 @@ private:
     void updateControls();
     bool onDisk() const;  // a file holds all of it now
     void tellKept(const char* way);
-    bool toldKept_ = false;
+    bool toldKept_ = false, mayGo_ = false;  // mayGo_: the person agreed to lose it, or nobody needs to be asked
     void remove();        // the person's Delete: the text here and the route's file
     Choice ask();
 

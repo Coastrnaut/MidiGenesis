@@ -328,6 +328,7 @@ private slots:
                 QCOMPARE(waysOf(api, s.id()), QStringList());
                 choice = AiAnswerBox::Choice::Discard;
                 QVERIFY(panel->mayLoseReply());
+                panel.reset();  // closed
                 QCOMPARE(waysOf(api, s.id()), QStringList{QStringLiteral("dropped")});
             } else {
                 panel.reset();
@@ -371,6 +372,41 @@ private slots:
             QCOMPARE(waysOf(api, s.id()), inMemory ? QStringList() : (QStringList{in, in, in}));  // one line per answer
             QCOMPARE(notKept(api, s.id()), inMemory ? std::size_t(3) : std::size_t(0));
         }
+    }
+
+    // "Discard the answer", and then a later question keeps the studio open: the answer is still there, so the record doesn't
+    // call it dropped. It does once the studio closes.
+    void discardedOnlyWhenTheStudioCloses() {
+        QTemporaryDir d, songs;
+        const QString api = d.filePath("claude-api");
+        const std::string project = "ws_new_song_in_memory";
+        auto p = paid(fixture("replies/create_valid.txt"));
+        MainWindow w(options(d, false, QStringLiteral("studio2")));
+        w.show();
+        int answer = 2, asked = 0;  // 2 = stay, 1 = close without saving
+        w.setCloseDecider([&] { ++asked; return answer; });
+        QVERIFY(w.document()->apply("a change", [](Composition& c) { c.title = "Changed"; return okStatus(); }).ok());
+        w.studioShell()->setNewSongFolder(songs.path());
+        installApiVerbTransport([] { return true; }, [r = route(p, api)] { return r; }, [] {}, [](const ar::Preview&, const QString&) { return true; });
+        const auto clear = qScopeGuard([] { clearVerbRoute("api"); });
+        w.studioShell()->composePage()->promptEdit()->setPlainText(kSong);
+        QVERIFY(w.studioShell()->composePage()->create() && w.studioShell()->newSongWindow());
+        AiVerbPanel* panel = w.studioShell()->newSongWindow()->panel();
+        QVERIFY(panel->confirmSend());
+        QVERIFY(QTest::qWaitFor([&] { return !panel->busy() && panel->preview()->applyEnabled(); }, 20000));
+        int let = 0;
+        panel->answerBox()->setDropRunner([&] { ++let; return AiAnswerBox::Choice::Discard; });
+        QVERIFY(!w.close());
+        QCOMPARE(let, 1);
+        QCOMPARE(asked, 1);
+        QVERIFY(w.isVisible() && panel->answerBox()->hasAnswer());
+        QCOMPARE(waysOf(api, project), QStringList());
+        QCOMPARE(ar::newSongAnswersNotKept(pathOf(api)).answersNotKept.size(), std::size_t(1));  // a crash now would name it
+        answer = 1;
+        QVERIFY(w.close());
+        QCOMPARE(let, 2);
+        QCOMPARE(waysOf(api, project), QStringList{QStringLiteral("dropped")});
+        QCOMPARE(p->calls(), 1);
     }
 
     // US2-5: transcripts are on. The studio can't show their text, so the answer is named all the same, and the notice says why.
@@ -547,6 +583,8 @@ private slots:
             QCOMPARE(notKept(api, s.id()), std::size_t(1));
             choice = AiAnswerBox::Choice::Discard;
             QVERIFY(panel.mayLoseReply());
+            QCOMPARE(waysOf(api, s.id()), QStringList());  // the window is still there, and so is the answer
+            panel.answersLetGo();
             QCOMPARE(waysOf(api, s.id()), QStringList{QStringLiteral("dropped")});
         }
     }
@@ -608,6 +646,7 @@ private slots:
             panel.setTransport(transport(paid("x"), later));
             panel.answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
             QVERIFY(panel.mayLoseReply());
+            panel.answersLetGo();
             QCOMPARE(waysOf(api, s.id()), QStringList{QStringLiteral("dropped")});
             QVERIFY(recordOf(later, s.id()).isEmpty());
         }
@@ -628,6 +667,7 @@ private slots:
         QVERIFY(box);
         box->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
         QVERIFY(panel.mayLoseReply());
+        panel.answersLetGo();
         QCOMPARE(waysOf(api, s.id()), QStringList{QStringLiteral("dropped")});
         QCOMPARE(notKept(api, s.id()), std::size_t(0));
     }

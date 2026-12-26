@@ -8,7 +8,7 @@
 | Apply worked | `in_song` | song in memory: written once its folder is stored |
 | The brief's song is on the draft line, or the brief is in the song's record (written before the repair question) | `in_song` | song in memory |
 | "Save the answer as a file" wrote all of it | `file` | the write failed |
-| "Discard the answer", "Delete the reply", or a stand-in's answer that is let go without a question | `dropped` | "Go back" |
+| "Discard the answer", "Delete the reply", or a stand-in's answer that is let go without a question | `dropped` | "Go back"; and not before the answer is really gone: a later question may keep the window open |
 | The notice was closed with OK | `told` | a window that asks no questions |
 
 The first way that applies is written; later ones add no line.
