@@ -451,6 +451,7 @@ private:
                        const std::function<void()>& show, bool cancellable);  // MG-4049
     bool openingSong_ = false;  // MG-4049: an openSongWorkspace() runs
     std::size_t openApiCalls_ = 0;  // MG-4716
+    QString openCallsStatus_;       // T075: the open-calls text added to the status line in a window that asks no questions
     std::string lastOpenApiCallsProject_;  // MG-4716
     QString lastGenerationFailure_;
     QString lastHistoryNotice_;

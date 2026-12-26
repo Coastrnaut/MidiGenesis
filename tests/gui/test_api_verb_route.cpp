@@ -721,6 +721,17 @@ private slots:
             QCOMPARE(w.openApiCallCount(), std::size_t(1));
             w.close();
         }
+        // T075 (judge 6f): a window that asks no questions, started with a song folder (as --workspace): the count is still in
+        // the status line after the shell restores its page.
+        {
+            MainWindow::Options o = windowOptions(d);
+            o.workspaceDir = d.filePath("fresh.mgworkspace");
+            MainWindow w(o);
+            const QString line = w.statusBar()->currentMessage();
+            QVERIFY2(line.contains(QStringLiteral("1 Claude API request(s) with no known outcome")), qPrintable(line));
+            QCOMPARE(int(shown.size()), 3);  // no box in that window
+            w.close();
+        }
         QCOMPARE(p->calls(), 0);
         QVERIFY(filesUnder(apiFolder) == before);
         clearVerbRoute("api");
