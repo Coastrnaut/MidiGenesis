@@ -29,9 +29,9 @@ namespace {
 #define CHECK(x) do { if (!(x)) { std::printf("record_append_check: FAIL %s (line %d)\n", #x, __LINE__); return 1; } } while (0)
 
 const std::string kHash(64, 'a');
-// The two entries of `writtenForm`, as the program wrote them before MG-4757.
-const char* const kPinnedLog = "PIN_SONG";
-const char* const kPinnedDecisions = "PIN_DECISIONS";
+// The two entries of `writtenForm`, as the program of the drop c3c9a59fe9 wrote them, before MG-4757, with this test's fixed time.
+const char* const kPinnedLog = "d6fec32c5d452febfd560d8858bcb8542bbc3310b53d06f670e46d3eb6a33333";
+const char* const kPinnedDecisions = "3b7e027446105529fe62652b1dd7b8f12b6b90074c7c9adb5ace7d95a9bb83d7";
 
 Json header() {
     return JsonObject{{"schema", kSongSchema}, {"run_id", "run-test"}, {"cell", 1}, {"purpose", "dev"}, {"mock", false},
