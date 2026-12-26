@@ -22,7 +22,7 @@ reproduced. Eight small places; each is its own user story so that they can be b
    says nothing (research, JPEND TT, 2026-12-25).
 4. **Batch export (MG-105)**: `runBatchExport` (`src/qt/library.cpp:178`) is called only by tests (`tests/qt/test_playback_library.cpp:120`,
    `tests/qt/test_mg2321_batch_take_origin.cpp:40`); no window, CLI or MCP route reaches it.
-5. **Factory 'sent' line (MG-3659, SPENDING)**: `appendEvent` (`src/orchestration/factory_record.cpp:515-519`) appends the event and calls
+5. **Factory 'sent' line (MG-3659, SPENDING), struck on 2026-12-25**: `appendEvent` (`src/orchestration/factory_record.cpp:515-519`) appends the event and calls
    `std::ofstream::flush()`, which hands the bytes to the operating system but does not put them on the disk; a power cut after the send can lose the
    line that says a paid request went out.
 6. **Replay message (MG-4170)**: `src/ai/consent/audit.cpp:525` says the request differs "in its prompt, text, model or offered tools" for every other
@@ -50,13 +50,20 @@ Taken in from research's reading (JPEND TT); nobody was asked, each answer is th
 
 - Q: Which places does US3 cover, and which are built here? → A: Three. The AI settings page is MG-4823 and the local connection is MG-4824; both are
   built on their own branch. Here only the Models panel is built.
-- Q: What does the Models panel say when the delete fails? → A: MG-4823's sentence, "The key could not be removed: <reason>.", and, when the key can
-  still be read, "It is still stored in <store>." (MG-4824's words). A successful delete is shown by the state line "No API key stored", as before.
+- Q: What does the Models panel say when the delete fails? → A: Words the program already has: "The key could not be removed: <reason>" and, when the key can
+  still be read, the state line after it ("API key stored in <store>"). A successful delete is shown by the state line "No API key stored", as before.
 - Q: The store reports success, but the key can still be read? → A: That counts as a failed delete.
-- Q: Which stories stay open? → A: US2, US6, US7 and US8 are not built. Whoever builds them first takes in the sentences of JPEND TT for them (US7: a third
-  place; US6: compare the request, not only its settings; US2: `spoke` and "used"). US1 and US4 are closed by the lead's ledger note of 2026-12-24.
-- Q: Is US5 still wanted? → A: Open, for the lead: research shows that the line is not written before a send, and that the attempt record is already on the
-  disk before one (MG-3659), so it proposes to strike US5. It is about spending, so the writer doesn't strike it.
+- Q: Is US5 still wanted? → A: No, struck (lead's decision, reversible). The line that US5 would flush is written by `record from-cell` after the run and is not a
+  send. The real sender saves the attempt record, flushed to the disk, before each send and sends nothing when that fails (`src/ai/factory/factory_run.cpp:1325`,
+  `saveAtomic`). Shown by `core.factory_drills` ("the first record write fails: nothing sent", "the attempt record is on the disk when the send starts") and
+  `core.util_save_atomic_faults` (a failed flush is a failed save). The late line belongs to MG-4698.
+- Q: What does the critique record say about the role (US2)? → A: Which role was asked, whether an answer came back (`spoke`), whether it was used (`used`), and if
+  not, why (`why_not`). A record without `spoke` shows "not known", never "no". This replaces "`spoke` is true only when `provenance.calls >= 1`".
+- Q: How does the replay find what differs (US6)? → A: It computes the fingerprint of the new request with the recorded settings, in the record's own version. Equal:
+  only the settings differ, and each is named with its recorded and its present value. Not equal: the same list, and also "prompt, text, model or offered tools". A
+  setting that an old record doesn't hold is "not recorded", never 0. The settings are in the fingerprint of every version.
+- Q: Which places answer locks that can't be read (US7)? → A: Three: the plan approval, the question before the send, and the start from a brief. They use one
+  cause value that comes with the refusal: a lock that can be released, or locks that can't be read. "Unlock" appears only for the first. Built on top of MG-4740.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -65,7 +72,9 @@ Taken in from research's reading (JPEND TT); nobody was asked, each answer is th
    MG-2980 says the allowance has no user (see Clarifications).
 
 ### User Story 2 - The critique record names only a role that spoke (Priority: P1)
-1. **Given** `studio critique --critic role --role R` with a dry run or a fallback, **Then** the record holds `spoke: false` and the line "the role R did not speak: <reason>".
+1. **Given** `studio critique --critic role --role R` with a dry run or a fallback, **Then** the output holds `spoke: false`, `used: false` and the reason.
+2. **Given** an answer that came and was thrown away (it claims to have listened), **Then** the record holds `spoke: true`, `used: false` and the reason.
+3. **Given** a record of before this feature, **When** it is listed or shown, **Then** it says "not known" about the role.
 
 ### User Story 3 - A failed Remove key says why (Priority: P1)
 1. **Given** a credential store whose delete fails, **When** the person presses Remove key or removes the local connection, **Then** the message
@@ -80,12 +89,11 @@ Taken in from research's reading (JPEND TT); nobody was asked, each answer is th
 ### User Story 4 - The batch export has a caller or its absence is said (Priority: P3)
 1. **Given** the library batch export, **Then** a route reaches it, or the ledger note of MG-105 says it has none.
 
-### User Story 5 - The 'sent' line survives a power cut (Priority: P1, SPENDING)
-1. **Given** a factory send, **When** the request goes out, **Then** the 'send' event is on the disk (flushed by the operating system) before the
-   send starts; a failed flush stops the send with nothing sent.
+### User Story 5 - struck (see Clarifications, 2026-12-25)
 
 ### User Story 6 - The replay message names the real difference (Priority: P2)
-1. **Given** a replay where only the output limit (or reasoning setting, grammar, cache mark) differs, **Then** the message names that setting.
+1. **Given** a replay where only the output limit (or reasoning setting, grammar, cache mark) differs, **Then** the message names that setting with its recorded and its present value.
+2. **Given** a replay where the output limit and the text differ, **Then** the message names both.
 
 ### User Story 7 - Unreadable locks are not answered with 'unlock it' (Priority: P2)
 1. **Given** a song whose region locks cannot be read, **When** the person approves a plan, **Then** the message says the locks cannot be read and
@@ -98,19 +106,18 @@ Taken in from research's reading (JPEND TT); nobody was asked, each answer is th
 ### Edge Cases
 - Remove key when the store cannot be read at all: the read error is named.
 - Replay with two settings different: all are named.
-- Replay of a version-1 record: the settings were not in the fingerprint; the message stays as today.
-- A power cut between the 'send' line and the send: the record shows an open send with no result, which the factory already handles as uncertain (never
-  resent automatically).
+- Replay of a record without stored settings: only what the record holds is compared; a setting it doesn't hold is "not recorded".
 
 ## Requirements *(mandatory)*
 
 - **FR-001** (US1): the allowance MUST be shown when a role is skipped, or the MG-2980 note MUST say it has no user.
-- **FR-002** (US2): the critique record MUST NOT name a role as the speaker when no call was made.
+- **FR-002** (US2): the critique output, record and list MUST say whether the asked role answered and whether its answer was used, and if not, why.
 - **FR-003** (US3): every failed delete in the three places (AI settings page, Models panel, local connection) MUST name its reason, taken from the delete
   itself and not from a read before it, and MUST show no part of the key.
 - **FR-004** (US4): the batch export MUST have a caller, or the MG-105 note MUST say it has none.
-- **FR-005** (US5): the factory 'send' event MUST be on the disk before the send, and a failed flush MUST stop the send.
-- **FR-006** (US6): the replay message MUST name output limit, reasoning setting, grammar or cache mark when one of them differs.
+- **FR-005** (US5): struck.
+- **FR-006** (US6): the replay message MUST name each of output limit, reasoning setting, grammar and cache mark that differs,
+  and MUST NOT hide a difference in prompt, text, model or tools behind them.
 - **FR-007** (US7): unreadable locks MUST NOT be answered with "unlock it".
 - **FR-008** (US8): a window test MUST show the MG-4077 refusal without a second question.
 - **FR-009**: texts sent to an AI MUST NOT change; no new dependency; offline tests only.
@@ -120,16 +127,16 @@ Taken in from research's reading (JPEND TT); nobody was asked, each answer is th
 | Req | Test | Planted fault |
 |-----|------|---------------|
 | FR-001 | header line and ledger note, checked by the lead at the gate (Clarifications Q1) | the note missing |
-| FR-002 | `studio.critique_role_spoke` | today's record |
+| FR-002 | `backlog.mg_4362.critique_spoke` | `spoke` always true; a thrown-away answer shown as used |
 | FR-003 | Models panel: `backlog.mg_4362.*` (made-up store); the other two places: MG-4823, MG-4824 | the swallowed error; a delete that only claims to work |
 | FR-004 | ledger note check by the lead, or the route's test | none |
-| FR-005 | `orchestration.factory_send_line_durable` (a store that fails the flush) | flush only |
-| FR-006 | `ai.replay_names_setting` | today's message |
+| FR-005 | struck; `core.factory_drills` shows the reason | none |
+| FR-006 | `backlog.mg_4362.replay_names_setting` | the settings compared first hide a changed text |
 | FR-007 | `gui.unreadable_locks_no_unlock` | "unlock it" |
 | FR-008 | `gui.song_changed_refusal_shown` | a second question |
 
 ## Success Criteria *(mandatory)*
-- **SC-001**: 8 of 8 places say what happened (by code or by a ledger note for US1/US4).
+- **SC-001**: 7 of 7 places (US5 is struck) say what happened (by code or by a ledger note for US1/US4).
 - **SC-002**: 0 changed bytes in texts sent to an AI.
 
 ## Assumptions
