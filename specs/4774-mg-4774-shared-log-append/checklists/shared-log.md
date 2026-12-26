@@ -8,7 +8,7 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is every log that more than one program can write named, with who changes it here and who doesn't? [Completeness, Spec §FR-007, §FR-008, Assumptions, research R4]
+- [x] CHK001 Is every log that more than one program can write named, with who changes it here and who doesn't? [Completeness, Spec §FR-007, §FR-008, Assumptions, research R4]
 - [x] CHK002 Are requirements given both for a writer with the shared step and for one without a lock? [Completeness, Spec §FR-001, §FR-003]
 - [x] CHK003 Is it stated what happens when the end of a log can't be read? [Completeness, Spec §FR-006]
 - [x] CHK004 Are the parts of H6 and H7 that are not done named? [Completeness, Assumptions, research R5]
@@ -16,8 +16,8 @@
 ## Requirement Clarity
 
 - [x] CHK005 Is the wait limit a number, and is it clear what the caller gets after it? [Clarity, Spec §FR-004]
-- [ ] CHK006 Is "cut-off line" defined so that two readers would mark the same text? [Clarity, Key Entities]
-- [ ] CHK007 Is it clear which programs and computers are kept apart? [Clarity, Edge Cases, Assumptions]
+- [x] CHK006 Is "cut-off line" defined so that two readers would mark the same text? [Clarity, Key Entities]
+- [x] CHK007 Is it clear which programs and computers are kept apart? [Clarity, Edge Cases, Assumptions]
 - [x] CHK008 Is the order of lock, check, fresh line and append unambiguous? [Clarity, Spec §FR-003, contract]
 
 ## Requirement Consistency
@@ -45,4 +45,4 @@
 ## Notes
 
 - The outside reader read the spec at 989756b6cb and 4c67b07422 on 2026-12-25 (report `C:/GIT/MidiGenesis-tmp/judge-files/4774.md`): 15 boxes met, CHK001, CHK006 and CHK007 not met. The 15 boxes were ticked on the lead's order from that report.
-- CHK001, CHK006 and CHK007 stay open until the reader has read the repaired text.
+- Second look at 95746f8c02 with the wording of 879b9adc15 (same report, "Second look"): CHK001, CHK006 and CHK007 met, 18 of 18. The three boxes were ticked on the lead's order from that report.
