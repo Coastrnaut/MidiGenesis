@@ -101,7 +101,7 @@ struct SendOutcome {
 // MG-4716: how an open line's reservation stands in its journal (journalRequestDetails): held (reserved, dispatched), no known
 // outcome (settled uncertain: still held), not in the spending record (no entry, or the journal file known not to exist),
 // spending record can't be read, booked (charged), no charge (rate limited, spend refused, not sent). The notice's order.
-enum class OpenCallGroup { Held, NoKnownOutcome, NotInRecord, RecordUnreadable, Booked, NoCharge };
+enum class OpenCallGroup { Held, NoKnownOutcome, NotInRecord, EntryDamaged, RecordUnreadable, Booked, NoCharge };  // EntryDamaged: RECHECK small 1
 struct OpenCall {
     std::string id;
     std::int64_t call = 0;
@@ -113,7 +113,8 @@ struct OpenCall {
     bool mock = false;              // MG-4716: the open line's `mock`
     std::string journal;            // MG-4716: the open line's `journal`; empty = the shared journal of earlier versions
     OpenCallGroup group = OpenCallGroup::Held;  // MG-4716: from the state of its reservation in its journal
-    std::int64_t resentAt = -1;     // MG-4716: `at` of a later resend line naming this call; -1 when none
+    std::int64_t resentAt = -1;     // MG-4716: `at` of a later resend line naming this call, only when the new call's open line exists; -1 otherwise
+    std::string journalFile;        // MG-4716: its journal, relative to the claude-api folder (named when it can't be read)
 };
 // Open lines without a closing line under folder/projects/*/calls.jsonl, oldest first. These are uncertain calls; the
 // route never resends them.
