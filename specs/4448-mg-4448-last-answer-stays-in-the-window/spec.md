@@ -92,14 +92,18 @@ The person closes the action's window, or the studio, while an answer isn't stor
 - **FR-001**: An answer of an AI action that arrived and couldn't be stored in the song MUST stay in the action's window until it is stored
   or the person discards it. This holds for a usable and for a refused answer, with and without earlier stored ones.
 - **FR-002**: The window MUST say that the answer arrived, that it isn't stored, why, and that nothing is sent again, and MUST show the
-  answer's text, which can be copied.
+  answer's text. The answer's text can be copied and, by the person's own press, saved to a file they choose. A saved file is no storing in
+  the song: the answer stays in the window and closing still asks.
 - **FR-003**: "Store the answer" MUST store it as it would have been stored on arrival (same version of the song, same checks, same
   author) and list it in Approvals, or under Refused AI answers. The action's record MUST then count it as stored.
-- **FR-004**: While an answer is unstored the same window MUST NOT send a request.
+- **FR-004**: While an answer is unstored the same window MUST NOT send a request. Create candidate and Preview again are off from the moment the
+  store fails, also when no earlier answer was kept.
 - **FR-005**: Closing the action's window or the studio with an unstored answer MUST first try once to store it, and MUST ask when that
   fails, before anything is closed. The default and Escape leave everything open. Only the person's own press discards the answer.
+  When Windows ends its session, the studio tries once to store the answer and asks nothing. The window's text has said before that the
+  answer is only in this window.
 - **FR-006**: No request MUST be sent by any of this, and the song's notes MUST NOT change.
-- **FR-007**: The unstored answer MUST NOT be written to any other file by the studio.
+- **FR-007**: The studio MUST NOT write the unstored answer to any other file by itself.
 - **FR-008**: The user guide MUST say what the window does with an answer that can't be stored, and what closing asks.
 
 ### Key Entities
@@ -117,7 +121,8 @@ The person closes the action's window, or the studio, while an answer isn't stor
 
 ## Assumptions
 
-- Predecessors, both on main: MG-4400 (earlier answers are listed) and MG-4399 (the composer session's rule and question).
+- Predecessors: MG-4400 (earlier answers are listed), MG-4399 (the composer session's rule and question), MG-4443 and MG-4441 (the request of an
+  action is stopped before this question comes). The acceptance about the same loss in the other AI windows (AC-3) belongs to MG-4963.
 - MG-4443 takes the three actions off the window's thread. It is built first; this feature then uses its end-of-action path. If the order
   changes, only the place where the unstored answer is handed over differs.
 - MG-4273 shows the whole text of a refused reply in the same window. Both use one place for the text.

@@ -998,7 +998,7 @@ Status ContextActionService::finish(UnfinishedAction& action) {
 
 // The action's own task while it runs or waits for approval. Once its other answers are decided it takes no more candidates.
 Status ContextActionService::openTaskFor(UnfinishedAction& a) {
-    if (!a.candidates.empty() && !a.listed) return okStatus();  // finish() still has to list what this task holds
+    if (!a.stage.empty() && !a.listed) return okStatus();  // finish() still has to list what this task holds
     auto v = sessions_->load(a.session);
     if (!v.ok()) return v.error();
     const auto* t = v.value().task(a.task);

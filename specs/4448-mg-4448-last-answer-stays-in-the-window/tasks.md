@@ -29,7 +29,7 @@
 **Goal**: only the person's press drops the answer. **Independent test**: slots closingTheWindowAsks, closingTheStudioAsks.
 
 - [ ] T007 [US2] The two slots (button, Enter, Escape, free file) in tests/gui/test_unstored_action_answer.cpp
-- [ ] T008 [US2] `mayLoseAnswer()` in src/gui/context_action_dialog.cpp for every way the window closes, and its call for each open window in `closeEvent`, src/gui/mainwindow.cpp (FR-005)
+- [ ] T008 [US2] `mayLoseAnswer()` in src/gui/context_action_dialog.cpp for every way the window closes, its call for each open window in `closeEvent`, and one try without a question when Windows ends its session, src/gui/mainwindow.cpp (FR-005)
 
 ## Phase 4: Guide and proof
 
