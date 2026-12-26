@@ -413,8 +413,9 @@ private slots:
     // MG-4961: a writing command refuses a damaged older song before the safety copy and the first step: no byte changes,
     // the damage and the restore are named. A healthy one is upgraded (upgradedWhenOpened).
     void damagedIsNotUpgraded() {
+        const QString headScore = QStringLiteral("SELECT score_hash FROM revisions ORDER BY sequence DESC LIMIT 1");
         const struct { const char* name; const char* sql; const char* said; } damages[] = {
-            {"object", "UPDATE blobs SET data = zeroblob(length(data)) WHERE hash = (SELECT min(hash) FROM blobs)", "ws.blob."},
+            {"object", "UPDATE blobs SET data = zeroblob(length(data)) WHERE hash = (SELECT score_hash FROM revisions ORDER BY sequence LIMIT 1)", "ws.blob."},
             {"date", "UPDATE branches SET created_at = 'xxxxxxxxxxxxxxxxxxxxxxxx'", "branches.created_at"}};
         for (const int version : {1, ws::kSchemaVersion - 1})
             for (const auto& damage : damages) {
@@ -435,6 +436,14 @@ private slots:
                     QVERIFY(!QFileInfo::exists(dir + QStringLiteral("/migration-backups")));
                 }
                 QVERIFY(allExit(dir, wscli::kExitValidation));  // the checks answer as before
+                if (std::string(damage.name) != "object") continue;
+                // Only the first version is damaged: the current one still goes out, the same as from the healthy song.
+                const QString mid = tmp_.filePath(QStringLiteral("rescued-%1.mid").arg(version));
+                const Out e = runWs({"export", u8(dir), "--out", u8(mid), "--json"});
+                QVERIFY2(e.code == wscli::kExitOk, (e.out + e.err).c_str());
+                QCOMPARE(QString::fromStdString(e.json()["scoreHash"].asString()), RawDb(source_).column(headScore).value(0));
+                QVERIFY(QFileInfo(mid).size() > 0);
+                QCOMPARE(songOnly(), before);
             }
     }
 

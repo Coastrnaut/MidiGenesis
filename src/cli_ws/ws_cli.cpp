@@ -823,9 +823,17 @@ int cmdExport(Ctx& c, const Args& a) {
     if (!fs::is_directory(parent, ec)) return refuse(c, {"ws.cli.io", "the target folder does not exist; create it first"});
     if (format == "archive") return exportWholeSong(c, dir, target, a.has("overwrite"), a.has("compact"));
 
-    auto store = openReadOnly(dir);
-    if (!store.ok()) return refuse(c, store.error());
-    auto svc = WorkspaceService::open(*store.value());
+    std::shared_ptr<WorkspaceStore> store;
+    if (auto asItIs = openReadOnly(dir); asItIs.ok()) {
+        store = std::move(asItIs).take();
+    } else if (asItIs.error().code != "ws.store.read_only") {
+        return refuse(c, asItIs.error());
+    } else {  // MG-4961: an older format; a damaged song is not upgraded, but what it still holds can be taken out
+        auto copy = openUpgradedCopy(dir);
+        if (!copy.ok()) return refuse(c, copy.error());
+        store = copy.value();
+    }
+    auto svc = WorkspaceService::open(*store);
     if (!svc.ok()) return refuse(c, svc.error());
     auto snap = a.has("revision") ? svc->snapshotAt(a.get("revision")) : svc->snapshot(a.get("branch", "main"));
     if (!snap.ok()) return refuse(c, snap.error());

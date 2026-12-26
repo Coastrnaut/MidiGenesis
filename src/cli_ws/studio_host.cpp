@@ -110,51 +110,60 @@ std::optional<std::uint64_t> freeBytesAt(const std::string& dir) {
     return static_cast<std::uint64_t>(info.available);
 }
 
+// What a studio dry run and (MG-4961) an export of an older song work on. `what` names the caller in the refusals.
+Result<std::shared_ptr<DryHold>> openScratchCopy(const std::string& dir, const std::string& what) {
+    using R = Result<std::shared_ptr<DryHold>>;
+    const std::string scratch = what == "dry run" ? "dry-run" : what;
+    // A byte copy of the committed files (database and write-ahead journal, never the shared-memory index) into a
+    // scratch folder: the project is never opened by SQLite, so no project file changes. The copy is consistent
+    // only while no writer runs, so the lock is probed before and after copying; a held lock refuses the dry run
+    // with ws.cli.in_use (exit 7), as the real write would be refused.
+    auto refuseHeld = [&]() -> std::optional<Error> {
+        auto probe = probeLock(dir);
+        if (!probe.ok()) return probe.error();
+        if (probe->held)
+            return Error{"ws.cli.in_use", "the workspace is open in another session; the " + what + " needs a quiet copy and nothing was changed"};
+        return std::nullopt;
+    };
+    if (auto held = refuseHeld()) return *held;
+    auto dry = std::make_shared<DryHold>();
+    std::random_device rd;
+    std::ostringstream name;
+    name << "mg-studio-dry-" << std::hex << rd() << rd();
+    std::error_code ec;
+    // Through the platform seam: POSIX resolves the temp folder (the store refuses to follow a symlinked folder; macOS
+    // /var -> /private/var, docs/lab/macos.md MAC-RUN-006); Windows keeps the path as given.
+    dry->scratch.path = mg::platform::noFollowTempDirectory(ec) / name.str();
+    if (ec || !fs::create_directories(dry->scratch.path, ec))
+        return R::fail("studio.io.scratch", "cannot create the " + scratch + " scratch folder in the temp directory; nothing was changed");
+    const fs::path db = pathFromUtf8(dir) / kDatabaseFileName;
+    const fs::path copy = dry->scratch.path / kDatabaseFileName;
+    fs::copy_file(db, copy, ec);
+    if (ec) return R::fail("studio.io.scratch", "cannot copy the workspace for the " + what + ": " + ec.message() + "; nothing was changed");
+    fs::path wal = db;
+    wal += "-wal";
+    if (fs::exists(wal, ec)) {
+        fs::path walCopy = copy;
+        walCopy += "-wal";
+        fs::copy_file(wal, walCopy, ec);
+        if (ec) return R::fail("studio.io.scratch", "cannot copy the workspace journal for the " + what + "; nothing was changed");
+    }
+    if (auto held = refuseHeld()) return *held;
+    auto rw = SqliteWorkspaceStore::open(pathToUtf8(copy));
+    if (!rw.ok()) return rw.error();
+    dry->store = std::move(rw).take();
+    return dry;
+}
+
 Result<studio::ProjectAccess> openStudioProject(const std::string& dir, bool write, bool dryRun) {
     using R = Result<studio::ProjectAccess>;
     if (auto s = checkProjectDir(dir); !s.ok()) return s.error();
     studio::ProjectAccess access;
     if (dryRun) {
-        // A byte copy of the committed files (database and write-ahead journal, never the shared-memory index) into a
-        // scratch folder: the project is never opened by SQLite, so no project file changes. The copy is consistent
-        // only while no writer runs, so the lock is probed before and after copying; a held lock refuses the dry run
-        // with ws.cli.in_use (exit 7), as the real write would be refused.
-        auto refuseHeld = [&]() -> std::optional<Error> {
-            auto probe = probeLock(dir);
-            if (!probe.ok()) return probe.error();
-            if (probe->held)
-                return Error{"ws.cli.in_use", "the workspace is open in another session; the dry run needs a quiet copy and nothing was changed"};
-            return std::nullopt;
-        };
-        if (auto held = refuseHeld()) return *held;
-        auto dry = std::make_shared<DryHold>();
-        std::random_device rd;
-        std::ostringstream name;
-        name << "mg-studio-dry-" << std::hex << rd() << rd();
-        std::error_code ec;
-        // Through the platform seam: POSIX resolves the temp folder (the store refuses to follow a symlinked folder; macOS
-        // /var -> /private/var, docs/lab/macos.md MAC-RUN-006); Windows keeps the path as given.
-        dry->scratch.path = mg::platform::noFollowTempDirectory(ec) / name.str();
-        if (ec || !fs::create_directories(dry->scratch.path, ec))
-            return R::fail("studio.io.scratch", "cannot create the dry-run scratch folder in the temp directory; nothing was changed");
-        const fs::path db = pathFromUtf8(dir) / kDatabaseFileName;
-        const fs::path copy = dry->scratch.path / kDatabaseFileName;
-        fs::copy_file(db, copy, ec);
-        if (ec) return R::fail("studio.io.scratch", "cannot copy the workspace for the dry run: " + ec.message() + "; nothing was changed");
-        fs::path wal = db;
-        wal += "-wal";
-        if (fs::exists(wal, ec)) {
-            fs::path walCopy = copy;
-            walCopy += "-wal";
-            fs::copy_file(wal, walCopy, ec);
-            if (ec) return R::fail("studio.io.scratch", "cannot copy the workspace journal for the dry run; nothing was changed");
-        }
-        if (auto held = refuseHeld()) return *held;
-        auto rw = SqliteWorkspaceStore::open(pathToUtf8(copy));
-        if (!rw.ok()) return rw.error();
-        dry->store = std::move(rw).take();
-        access.store = std::shared_ptr<WorkspaceStore>(dry, dry->store.get());
-        access.hold = dry;
+        auto dry = openScratchCopy(dir, "dry run");
+        if (!dry.ok()) return dry.error();
+        access.store = std::shared_ptr<WorkspaceStore>(dry.value(), dry.value()->store.get());
+        access.hold = dry.value();
         return access;
     }
     if (!write) {
@@ -724,6 +733,12 @@ studio::LocalModelOutcome callLocalModel(const studio::LocalModelCall& c) {
 }
 
 }  // namespace
+
+Result<std::shared_ptr<WorkspaceStore>> openUpgradedCopy(const std::string& dir) {
+    auto copy = openScratchCopy(dir, "export");
+    if (!copy.ok()) return copy.error();
+    return std::shared_ptr<WorkspaceStore>(copy.value(), copy.value()->store.get());
+}
 
 const studio::Host& studioHost() {
     static const studio::Host host = [] {

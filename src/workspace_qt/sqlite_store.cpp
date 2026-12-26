@@ -1799,7 +1799,8 @@ std::string damagedOlderText(int schema, const std::vector<std::string>& problem
     if (problems.size() > 3) found += "; and " + std::to_string(problems.size() - 3) + " more, which midigenesis_ws validate lists";
     return "the song file is damaged (" + found + ") and has an older format (" + std::to_string(schema) +
            "), so it was neither upgraded nor changed. Keep it as it is and restore a backup into a new workspace: "
-           "midigenesis_ws restore BACKUP_FOLDER --into NEWDIR, or in the studio File > Restore Backup as New Workspace";
+           "midigenesis_ws restore BACKUP_FOLDER --into NEWDIR, or in the studio File > Restore Backup as New Workspace. "
+           "Without a backup, midigenesis_ws export DIR --out FILE.mid can still take out what is readable";
 }
 
 // Applies pending migrations atomically and verifies the recorded migration hashes.
