@@ -130854,13 +130854,46 @@
       "spec_path": "specs/1621-mg-1621-song-workspace-musician-guard-part-3",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor musician; artifact song workspace; class product; drafted by joint. Source CAP-0225; source units: CX013-0182; codex-wave-009:453; RR12-0004; R-IDEA-41348:res1; R-IDEA-31608; R-IDEA-32207; CX013-0149. Nearest: MG-507; MG-691; MG-105; MG-1090; MG-648. Start: owner-start; split from CAP-0225 by the full review; artifact song workspace (merge approval)",
       "acceptance": "AC-3: A merge that carries a theory finding lists the finding and is refused until the person approves; the approval is recorded. Test backlog.cap_0225.ac03_merge_waits_for_finding_approval [fail: The merge proceeds with the finding unlisted.]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c2fe184ad3629e57a05de81be0b6832f090d5fe4",
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-26T21:49:46+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T203601Z/configure.log",
+          "log_sha256": "39f58b23340387f76da8d01a5eec078b59a5f3ab191f23950525ff280230300f",
+          "kind": "native-windows",
+          "run_id": "20261226T203601Z",
+          "tests": "^(backlog\\.cap_0225\\.ac03_merge_waits_for_finding_approval|core\\.r6_semantic_merge|core\\.r6_semantic_merge_scripted_approval|cli\\.ws\\.mg2974_offline_chain)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T203601Z/build-release.log",
+          "log_sha256": "455bb34ab44411548e1bbfbd58e5d8553e65d50e8dc168bf7dd32c36e0b49eb2",
+          "kind": "native-windows",
+          "run_id": "20261226T203601Z",
+          "tests": "^(backlog\\.cap_0225\\.ac03_merge_waits_for_finding_approval|core\\.r6_semantic_merge|core\\.r6_semantic_merge_scripted_approval|cli\\.ws\\.mg2974_offline_chain)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T203601Z/test-product.log",
+          "log_sha256": "73cd2f25ba1508ed34c16f30a7ea925372286059177bac9d0406a42581deb3e3",
+          "kind": "native-windows",
+          "run_id": "20261226T203601Z",
+          "tests": "^(backlog\\.cap_0225\\.ac03_merge_waits_for_finding_approval|core\\.r6_semantic_merge|core\\.r6_semantic_merge_scripted_approval|cli\\.ws\\.mg2974_offline_chain)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261226T203601Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -130868,7 +130901,8 @@
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G039 (song workspace) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-4 (50bd3271cc), merged with integ/specs-only. The feature stays open: nothing is built.",
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 1 open boxes in checklists/tasks.md.",
-        "Order 2026-12-25 (research): MG-1621, MG-4704, MG-4737, MG-4593 with MG-4288 and MG-4695"
+        "Order 2026-12-25 (research): MG-1621, MG-4704, MG-4737, MG-4593 with MG-4288 and MG-4695",
+        "Gate 8 (MG-1807 run 20261226T203601Z, gated commit c2fe184ad3; the second gate 8 run, after the first run 20261226T193411Z on 8fb5b826d4 had five red tests; this run 4909 passed, 8 skipped, none failed, no rerun, known-flaky empty). Its own tests passed on the first attempt: backlog.cap_0225.ac03_merge_waits_for_finding_approval, core.r6_semantic_merge, core.r6_semantic_merge_scripted_approval, and the command path through cli.ws.mg2974_offline_chain. Outside reading 2026-12-26, converged (partial merge keeps whole keys, 39db9931a4). Correction: the older sentence that nothing is built no longer holds; its code is in the gated commit. The Order note (research, 2026-12-25) puts MG-1621 first, so it waits on nothing."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -156162,13 +156196,46 @@
       "spec_path": "specs/2322-mg-2322-extends-mg-106-reproducibility-manifest-privacy-provider-con",
       "scope": "Rule-8 addition to the passed MG-106 (a change to a passed feature gets a new id). Class rule-8. Source R8-049; source units: CX014-0210. Start: owner-start",
       "acceptance": "AC-1: record declared assumed observed model support @ provider-capability-record [extension]. Test backlog.r8_049.ac01 [fail: planted: MG-106 behaviour reverted to its passed state, so this ask fails] | AC-2: reproducible Release rebuilds (binary-level) not specified or tested; reproduce CLI command over generation_settings.json not asserted here; reproducible Release rebuilds not part of MG-106 [r8_covered R-IDEA-6186]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c2fe184ad3629e57a05de81be0b6832f090d5fe4",
       "started_utc": null,
-      "updated_utc": "2026-12-26T03:55:45+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-26T21:50:24+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T203601Z/configure.log",
+          "log_sha256": "39f58b23340387f76da8d01a5eec078b59a5f3ab191f23950525ff280230300f",
+          "kind": "native-windows",
+          "run_id": "20261226T203601Z",
+          "tests": "^(backlog\\.r8_049\\.ac0[12]|cli\\.export|cli\\.reproduce|ai\\.capability_fingerprint|governance\\.(interface_index|r6_test_honesty))$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T203601Z/build-release.log",
+          "log_sha256": "455bb34ab44411548e1bbfbd58e5d8553e65d50e8dc168bf7dd32c36e0b49eb2",
+          "kind": "native-windows",
+          "run_id": "20261226T203601Z",
+          "tests": "^(backlog\\.r8_049\\.ac0[12]|cli\\.export|cli\\.reproduce|ai\\.capability_fingerprint|governance\\.(interface_index|r6_test_honesty))$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T203601Z/test-product.log",
+          "log_sha256": "73cd2f25ba1508ed34c16f30a7ea925372286059177bac9d0406a42581deb3e3",
+          "kind": "native-windows",
+          "run_id": "20261226T203601Z",
+          "tests": "^(backlog\\.r8_049\\.ac0[12]|cli\\.export|cli\\.reproduce|ai\\.capability_fingerprint|governance\\.(interface_index|r6_test_honesty))$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261226T203601Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -156178,7 +156245,8 @@
         "Lead note 2026-12-23: its work is on the branch fix/g011-reader-faults (99a2b741fb); it is on main since 336579c95f (gate MG-1807/20261223T204027Z). The feature stays open until it is recorded.",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-1 (5a67d3aee9), merged with integ/specs-only. Its code is on main since 336579c95f (gate MG-1807/20261223T204027Z). The feature stays open until it is recorded.",
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 3 open boxes in checklists/tasks.md.",
-        "held 2026-12-25: requirements.md has items that an outside reader found not met; the spec text is being repaired. Gate 6 (c4f3744e99, MG-1807 run 20261226T010817Z): test-product attempt 1 red (three load failures), attempt 2 on the same binaries with the agents' builds paused passed 4859/4859; not recorded from it."
+        "held 2026-12-25: requirements.md has items that an outside reader found not met; the spec text is being repaired. Gate 6 (c4f3744e99, MG-1807 run 20261226T010817Z): test-product attempt 1 red (three load failures), attempt 2 on the same binaries with the agents' builds paused passed 4859/4859; not recorded from it.",
+        "Gate 8 (MG-1807 run 20261226T203601Z, gated commit c2fe184ad3; the second gate 8 run, after the first run 20261226T193411Z on 8fb5b826d4 had five red tests; this run 4909 passed, 8 skipped, none failed, no rerun, known-flaky empty). Its own tests passed on the first attempt: backlog.r8_049.ac01 and ac02, cli.export, cli.reproduce, ai.capability_fingerprint, governance.interface_index, governance.r6_test_honesty. Outside reading 2026-12-26, converged (the one record task closed, confirmed in CLOSE-12); the hold of 2026-12-25 ended with the outside requirements.md read at 011bfd732c (all items met). Predecessor MG-106 passed. Correction: the older sentences that nothing is built or that it stays open no longer hold."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -264293,7 +264361,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-26T21:25:36+00:00",
+  "updated_utc": "2026-12-26T21:50:29+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
