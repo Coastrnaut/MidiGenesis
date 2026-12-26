@@ -75,3 +75,9 @@ c213	3	no file was changed	mgl compile small.mgl --out small.mid --project dir.m
 c216	3	no file was changed	generate --bars 8 --seed 1 --out small.mid --project dir.mgproj
 c219	3	no file was changed	mgl import t.abc --out small.mgl --project dir.mgproj
 -	3	no file was changed	mgl compile small.mgl --out small.mid --project small.mgproj --source-map dir.mgproj
+-	2	the input file Bundle/mine.mgproj lies in the folder that --replace would remove	export Bundle/mine.mgproj --dir . --name Bundle --no-audio --replace
+-	2	lies in the folder that --replace would remove	export ./Bundle/../Bundle/mine.mgproj --dir . --name Bundle --no-audio --replace
+-	2	trial clip names the clip of v1	listen package --variants variants.json --out listening --key key.json
+-	5	--out and the MIDI file of candidate c1 name the same file	suggest --score-batch batch-c1.json --midi-dir . --out c1.mid
+-	5	the MIDI file of candidate small names a file it reads	suggest --score-batch batch-small.json --midi-dir . --out n.json
+-	5	--out names a file it reads: song.mgchart	suggest --score-batch batch-c1.json --midi-dir . --out song.mgchart

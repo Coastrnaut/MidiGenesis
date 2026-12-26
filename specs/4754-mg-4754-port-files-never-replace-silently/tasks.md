@@ -23,7 +23,7 @@ description: "Task list for MG-4754: port files never replace a file silently"
 
 **Goal**: FR-001, FR-002, FR-003, FR-006. **Independent test**: `ctest -R cli.export_ports_keep`
 
-- [ ] T005 [US1] Real-binary test `tests/cli/export_ports_keep.cmake`: the input as `song-port1.mid`; the routing file as a port name, existing and missing; a relative and an other-case input name; exit 2, bytes unchanged, no other file; an unrelated older port file is replaced, named and exits 0
+- [ ] T005 [US1] Real-binary test `tests/cli/export_ports_keep.cmake`: the input as `song-port1.mid`; the routing file as a port name; other spellings of the output (other spellings of the input: `tests/core/util/output_files_check.cpp`); exit 2, bytes unchanged, no other file; an unrelated older port file is replaced, named and exits 0
 - [ ] T006 [US1] In `src/cli/main.cpp` `cmdExportPlanned`, compare every planned name with the input and the routing file before the first write; name replaced port files on standard error
 
 ## Phase 4: User Story 2 - the studio asks once (P1)

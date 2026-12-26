@@ -98,6 +98,31 @@ void namesCase(const fs::path& dir) {
     }
     expect(mg::outputClash({{"--out", both}, {"--project", both}}, {}) == "--out and --project name the same file: " + both + "; nothing was written",
            "two outputs that are one file");
+    {   // MG-4755: the song inside the folder that an export would replace
+        const fs::path folder = dir / "bundle";
+        fs::create_directories(folder / "sub");
+        put(folder / "sub" / "song.mid", "input");
+        expect(mg::insideFolder(text(folder / "sub" / "song.mid"), text(folder)), "a file below the folder");
+        expect(mg::insideFolder(text(fs::relative(folder / "sub" / "song.mid")), text(folder / "sub" / "..")), "a relative path and a .. in the folder's name");
+        expect(!mg::insideFolder(text(in), text(folder)) && !mg::insideFolder(text(folder), text(folder)), "a file beside the folder");
+        expect(!mg::insideFolder(text(dir / "bundle2" / "song.mid"), text(folder)), "a folder whose name begins the same");
+        expect(!mg::insideFolder(text(dir / "none" / "song.mid"), text(dir / "none")), "no such folder");
+        fs::create_symlink(folder / "sub" / "song.mid", dir / "into.mid", ec);
+        if (ec) std::cout << "skipped: symbolic link into the folder (" << ec.message() << ")\n";
+        else expect(mg::insideFolder(text(dir / "into.mid"), text(folder)), "a link into the folder");
+    }
+    {   // a list as long as `suggest --score-batch` allows
+        std::vector<mg::NamedFile> made, read;
+        for (int i = 0; i < 4096; ++i) {
+            made.push_back({"made", text(dir / ("c" + std::to_string(i) + ".mid"))});
+            read.push_back({"read", text(dir / ("s" + std::to_string(i) + ".mid"))});
+        }
+        expect(mg::outputClash(made, read).empty(), "4096 names without a clash");
+        read.push_back({"the last", text(dir / "c4095.mid")});
+        expect(mg::outputClash(made, read).rfind("made names the last: ", 0) == 0, "a clash at the end of a long list");
+    }
+    expect(mg::filesInPlace(mg::okStatus()) && mg::filesInPlace(mg::Status::fail("io.folder_flush", "x")) && !mg::filesInPlace(mg::Status::fail("io.write", "x")),
+           "files are in place also when only the disk's confirmation is missing");
     expect(mg::existingFiles({both, text(in), text(dir / "older.mid")}) == std::vector<std::string>{text(in), text(dir / "older.mid")},
            "existingFiles keeps the order and leaves out what is not there");
 }

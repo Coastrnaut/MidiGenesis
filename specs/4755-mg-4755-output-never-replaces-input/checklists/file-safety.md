@@ -22,7 +22,7 @@ done. Every box is left open for an outside judge.
 ## Requirement Consistency
 
 - [ ] CHK007 Do the commands that edit in place on purpose agree between the spec, the table and MG-4759? [Consistency, Spec §Edge Cases]
-- [ ] CHK008 Does refusing `--base X --project X` agree with the clarification and with FR-001? [Consistency, Spec §Clarifications, §FR-001]
+- [ ] CHK008 Do the clarification, FR-001 and FR-009 agree that `--base X --project X` is allowed and told? [Consistency, Spec §Clarifications, §FR-001]
 
 ## Acceptance Criteria Quality
 
@@ -32,7 +32,7 @@ done. Every box is left open for an outside judge.
 ## Scenario and Edge Case Coverage
 
 - [ ] CHK011 Is replacing an unrelated older file specified as unchanged? [Coverage, Spec §FR-007]
-- [ ] CHK012 Is the known gap of a backup copy used as an input recorded? [Edge Case, Spec §Clarifications]
+- [ ] CHK012 Is a backup copy that is also an input covered by a requirement? [Edge Case, Spec §FR-008, §Clarifications]
 
 ## Dependencies & Assumptions
 

@@ -17,6 +17,8 @@
 #include <set>
 #include <system_error>
 
+#include "midigenesis/core/output_files.h"
+#include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/random.h"
 
@@ -403,6 +405,11 @@ Status writeListeningPackage(const LoopPackage& p, const std::string& listeningD
         if (ec || size == 0 || size > kMaxLoopClipBytes) return fail("pref.loop.clip", "clip of " + v.id + " must hold 1 byte to 512 MiB");
         sizes[v.id] = size;
     }
+    std::vector<NamedFile> made, read;  // MG-4755: a clip that lies in the listening folder under the name of a trial clip
+    for (const auto& t : p.trials)
+        for (char side : {'A', 'B'}) made.push_back({"trial clip", pathToUtf8(dir / p.clipName(t.trial, side))});
+    for (const auto& v : p.variants) read.push_back({"the clip of " + v.id, pathToUtf8(fs::path(v.clip))});
+    if (const auto clash = outputClash(made, read); !clash.empty()) return fail("pref.loop.same_file", clash);
     fs::create_directories(dir, ec);
     if (ec) return fail("pref.loop.io", "cannot create the listening folder: " + ec.message());
     for (const auto& t : p.trials) {

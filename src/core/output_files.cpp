@@ -1,6 +1,7 @@
 #include "midigenesis/core/output_files.h"
 
 #include <atomic>
+#include <cstdint>
 #include <filesystem>
 #include <optional>
 #include <system_error>
@@ -18,17 +19,55 @@ std::string outputClash(const std::vector<NamedFile>& given, const std::vector<N
     for (const auto& out : given)
         if (out.keepsBackup && !out.path.empty() && fs::exists(pathFromUtf8(out.path), ec))
             outputs.push_back({"the backup of " + out.what, out.path + ".bak"});
-    const auto same = [](const NamedFile& x, const NamedFile& y) {
-        return !x.path.empty() && !y.path.empty() && isSameFile(pathFromUtf8(x.path), pathFromUtf8(y.path));
+    // Each name is looked up once, so a long list (4096 candidates of `suggest`) asks the disk about few pairs only: one
+    // file has one size, and a file that does not exist yet can only be the same by its full name.
+    struct Seen {
+        NamedFile file;
+        fs::path path;
+        bool exists = false;
+        std::uintmax_t size = 0;
+        std::string lowerName{};
     };
-    for (const auto& out : outputs)
-        for (const auto& in : inputs)
-            if (same(out, in)) return out.what + " names " + in.what + ": " + out.path + "; nothing was written";
-    for (std::size_t i = 0; i < outputs.size(); ++i)
-        for (std::size_t k = i + 1; k < outputs.size(); ++k)
-            if (same(outputs[i], outputs[k]))
-                return outputs[i].what + " and " + outputs[k].what + " name the same file: " + outputs[k].path + "; nothing was written";
+    const auto look = [&ec](const std::vector<NamedFile>& files) {
+        std::vector<Seen> all;
+        for (const auto& f : files) {
+            if (f.path.empty()) continue;
+            Seen s{f, pathFromUtf8(f.path)};
+            s.exists = fs::exists(s.path, ec);
+            if (s.exists) s.size = fs::file_size(s.path, ec);
+            s.lowerName = pathToUtf8(fullPathName(s.path));
+            for (char& c : s.lowerName)
+                if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+            all.push_back(std::move(s));
+        }
+        return all;
+    };
+    const auto same = [](const Seen& a, const Seen& b) {
+        if (a.exists && b.exists ? a.size != b.size : a.lowerName != b.lowerName) return false;
+        return isSameFile(a.path, b.path);
+    };
+    const auto written = look(outputs), read = look(inputs);
+    for (const auto& out : written)
+        for (const auto& in : read)
+            if (same(out, in)) return out.file.what + " names " + in.file.what + ": " + out.file.path + "; nothing was written";
+    for (std::size_t i = 0; i < written.size(); ++i)
+        for (std::size_t k = i + 1; k < written.size(); ++k)
+            if (same(written[i], written[k]))
+                return written[i].file.what + " and " + written[k].file.what + " name the same file: " + written[k].file.path + "; nothing was written";
     return {};
+}
+
+bool insideFolder(const std::string& file, const std::string& folder) {
+    const fs::path root = pathFromUtf8(folder);
+    std::error_code ec;
+    if (file.empty() || !fs::is_directory(root, ec)) return false;
+    const auto below = [&root](fs::path p) {
+        for (fs::path up = p.parent_path(); up != p; p = up, up = p.parent_path())
+            if (isSameFile(up, root)) return true;
+        return false;
+    };
+    const fs::path name = pathFromUtf8(file);
+    return below(fs::absolute(name, ec).lexically_normal()) || below(fullPathName(name));
 }
 
 std::vector<std::string> existingFiles(const std::vector<std::string>& paths) {
@@ -140,6 +179,8 @@ std::string undo(std::vector<Member>& set, const ReplaceFault& fault) {
 }
 
 }  // namespace
+
+bool filesInPlace(const Status& st) { return st.ok() || st.error().code == "io.folder_flush"; }
 
 Status writeFilesTogether(const std::vector<FileToWrite>& files, const ReplaceFault& fault) {
     if (core::guardWrite("file.save")) return Status::fail("gen.not_read_only", "a GEN tool call may not write files");

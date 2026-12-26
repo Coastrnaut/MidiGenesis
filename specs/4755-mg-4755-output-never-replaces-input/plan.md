@@ -57,7 +57,11 @@ groups with their own option reader ask it themselves. The table of all commands
 | `mgl compile --base X --project X`, standard error | `note: --project replaced the --base file X; its earlier content is in X.bak` |
 | a backup that is an input | `error: the backup of --project names the --base file: X.bak; nothing was written` |
 | a file of fixed name | `the report of --dir`, `the envelope.json of --dir` in place of the option |
-| `suggest --score-batch` | `a candidate MIDI in --midi-dir would overwrite an input` |
+| `suggest` | `suggest: --out names a file it reads: X; nothing was written`; `the MIDI file of candidate c1` as the name of a made file |
+| `export --dir --replace` | `error: the input file X lies in the folder that --replace would remove: D/Name; nothing was written` |
+| `listen package` | `error: [pref.loop.same_file] trial clip names the clip of v1: X; nothing was written` |
+| `studio stats validate` | `--out, --record-out and the --record file must be different files; nothing was written`; `--out and --record-out must not replace a file of --reference-dir; nothing was written` |
+| `studio theory fixtures write-manifest` | `manifest.json under --out already exists and was not changed; pass --overwrite` |
 
 ## Project Structure
 

@@ -106,6 +106,9 @@ and the message says so.
 - A port file of an earlier export with more ports (`song-port3.mid` when two are written) is not touched.
 - The program is killed while files are being replaced: every name holds either its old or its new content, never a part of one.
 - Two names in one export mean the same file: refused, nothing is written.
+- A port file that another program makes between the question and the write is replaced without being named.
+- A killed program can leave working files `.mg-NUMBER-N.new` and `.mg-NUMBER-N.old`; the `.old` file is the earlier content.
+- The disk does not confirm the last step: every file is in place, the replaced files are named and the exit code is 3.
 
 ## Requirements *(mandatory)*
 
@@ -143,6 +146,8 @@ and the message says so.
 ## Assumptions
 
 - The studio does not know the file an imported song came from; the question of FR-004 covers that file like any other.
+- Bundle exports (`export --dir`, the studio's bundle) are left out: they write a whole folder and never replace one without a yes (MG-1041);
+  the song inside that folder is MG-4755, the person's other files in it are MG-4876.
 - MCP's export returns bytes and writes no file, so it is not affected.
 - Part-clip exports (group 18) and the failed import that deletes files (MG-4747) are separate work.
 - No network, provider or privacy behaviour is touched.

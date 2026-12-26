@@ -20,21 +20,26 @@ list that replaces an existing file is compared before it runs: each output with
 | `midi-export --dialect` | `--out`, `--occurrences` | chart and each other before; now also both lineage files | closed |
 | `envelope pool` | `--out` | every envelope | closed |
 | `envelope write` | `envelope.json` in `--dir` | `--draft` | closed; an older `envelope.json` is replaced as today |
-| `campaign` | `campaign_report.json` in `--dir` | the campaign file | closed; files in its job folders are not compared |
+| `campaign` | `campaign_report.json` in `--dir` | the campaign file | closed; files in its job folders are named by the program and replaced on a repeated run, as documented |
 | `factory parity` | `--out` | `--status`, `--overrides`, `--reason-map`, `--prints`, `--expected` | closed; refuses a report inside a catalogue already |
 | `factory post`, `deliver`, `from-cell`, `provenance`, `reprove`, `prompt`, `brief`, `pool`, `import`, `record init` | new files or folders | place a file only when the name is free, or refuse a folder that is not empty | already safe |
 | `factory deliver` | `--index`, `--prints` | - | in place on purpose: both are read and extended |
 | `factory rebuild`, `notes write` | the MIDI and `notes.txt` of a recorded song folder | refuses a chart that is the MIDI and any file changed since its record | in place on purpose |
 | `factory plan`, `run` | a run folder | numbered attempt folders | new folders, no output option |
 | `recipes compose` | `--out`, `--manifest` | `--file`, each other | closed |
-| `suggest --batch`, `--score-batch` | `--out`, files in `--midi-dir` | every listed file (full names only before) | closed |
+| `suggest --batch`, `--score-batch` | `--out`, files in `--midi-dir` | every listed file and each other, the made `ID.mid` included | closed |
 | `additive-compare` | files in `--out FOLDER` | reads no file | already safe |
 | `render` (all forms), `export --out` (one file), `shape`, `beat-feel`, `kick-lock`, `harmonize`, `restyle`, `song-from-source`, `chart-extract`, `chart-replace`, `chart-write`, `chart-morph`, `chart-import`, `lanes export`, `lanes album` | `--out`, `--out-b`, `--report` | every file they read | safe before; now through the shared comparison (`lanes` keeps its own) |
 | `export --out --ports` | port files | input, `--routing` | MG-4754 |
 | `occurrences lock`, `lock-check`, `join --by-position`, `factory` files, `target --out`, `midi-export --dir`, `seam-preview` | `--out`, `--dir` | refuse any existing file or a folder that is not empty | already safe |
 | `lanes set`, `lanes remove` | the layout itself | - | in place on purpose |
 | `lanes copy` | `--out` | refuses an existing file unless `--replace` | explicit yes, reported |
-| `export --dir`, `av`, `batch` with `--replace` | a bundle folder | refuses an existing folder unless `--replace`; an input that lies inside the replaced folder is not checked | reported |
+| `export --dir --replace` | a bundle folder | the input, when it lies inside the folder that would be removed | closed (FR-010); other files of the person in it: MG-4876 |
+| `export --dir`, `av`, `batch` without it | a bundle folder | refuse an existing bundle; `av` and `batch` have no `--replace` | already safe |
+| `export-guided` | a bundle folder | asks before it replaces (R278) | already safe |
+| `listen package` | `--out` (trial clips, sheet), `--key` | every clip; an existing sheet or key is refused | closed; an older trial clip that is no input is replaced |
+| `nollm generate`, `nollm run` | a folder | refuse a folder that is not empty | already safe |
+| `mgl scaffold`, `schema`, `examples`, `coverage` | `--out` | read no file | an older file is replaced, as documented |
 | `part-clip` | files in `--dir` | nothing | group 18's work, reported |
 
 ## midigenesis_ws
@@ -42,14 +47,24 @@ list that replaces an existing file is compared before it runs: each output with
 | Command | Outputs | Compared with | State |
 |---|---|---|---|
 | `export`, `candidate export`, `album export` | `--out`, `--dir` | refuse an existing target without `--overwrite`; never inside the workspace | already safe |
+| `backup --into` | a new folder | refuses an existing copy | already safe |
+| `import --into` | a song folder | refuses a folder that is not empty and a source inside it | already safe |
+| `restore --into` | a song folder | makes a new song, never replaces one; never inside its backup or another song | already safe |
+| `reimport` | the song's own store | refuses a MIDI file inside the song's folder | already safe |
 
 ## studio
 
 | Command | Outputs | Compared with | State |
 |---|---|---|---|
-| every command with `--out`, `--report`, `--dir` | through one shared writer | an existing file is refused without `--overwrite`; never inside the project | already safe |
-| the same with `--overwrite` naming an input | | not compared | explicit yes, reported |
-| `range` variants | one `.mid` per variant below `--dir`, in a folder named by content | not compared | reported |
+| commands with `--out`, `--report`, `--dir` that are not listed below | through one shared writer (`writeOutput`) | an existing file is refused without `--overwrite`; never inside the project | already safe |
+| the same with `--overwrite` naming an input | | not compared | open: `--overwrite` is an explicit yes to replacing that file |
+| `stats validate` | `--out`, `--record-out` | `--record`, each other, the files of `--reference-dir` | closed; own writer, an older file is replaced: the document is made to be made again (its contract, MG-905) |
+| `theory fixtures generate`, `write-manifest` | files below `--out` | refuse existing files without `--overwrite`; `manifest.json` was not asked about | closed |
+| `metrics cards` pages | pages in a folder | refuse existing pages without `--overwrite`; made from the program's own list | already safe |
+| `listen` packet | a packet and a key folder | refuse a packet folder that is not empty and an existing key | already safe |
+| `listen` results | `results.csv`, `counts.json` in the key folder | fixed names that it does not read | open: replaced on a repeated run with the same result; no input is lost |
+| `audibility plan` | job folders below `--root` | names made from cell ids | open: a cell list kept as `jobs/ID/cell.json` below the same root is replaced by its own cell; a private research tool, refused while a render runs |
+| `range` variants | one `.mid` per variant below `--out`, in a folder named by the content of its source; `variants.tsv` | the table is refused without `--overwrite` | open: a source kept under exactly its own variant name in that folder would be replaced by the same variant |
 
 ## Edited in place on purpose
 

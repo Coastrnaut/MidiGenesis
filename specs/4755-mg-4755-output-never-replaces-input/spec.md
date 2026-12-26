@@ -94,6 +94,9 @@ unchanged; the table names every command.
 
 ### Edge Cases
 
+- The song lies in the bundle folder that `export --dir --replace` would remove, by its own name or through a link: refused.
+- `suggest --score-batch` makes a MIDI file that is `--out` or a file it reads; `listen package` makes a trial clip whose name is a clip it
+  reads: refused.
 - The output does not exist and the input does: only the same full name counts, so a new name beside the input is allowed.
 - An input option that is absent or empty is not compared.
 - `mgl patch` and `mgl fill` edit in place (`--out-plan` naming the plan, `--out-project` naming the project); that stays, and MG-4759
@@ -116,6 +119,8 @@ unchanged; the table names every command.
 - **FR-006**: Every command of the three programs that takes an output path MUST be listed with the inputs it compares and what is
   missing. In every command of `midigenesis` that replaces an existing file, an output that names an input or another output of the same
   call MUST be refused before anything is written, by one shared comparison. Every gap left MUST be reported with its reason.
+- **FR-010**: `export --dir --replace` MUST refuse with exit 2, naming the file and the folder, when the song it reads lies inside the bundle
+  folder that would be removed. Other files of the person in that folder are MG-4876.
 - **FR-007**: An existing file that is not an input or another output of the command MUST be replaced as today. Successful output bytes
   and messages MUST NOT change, except for the note of FR-009.
 - **FR-008**: A file name that the program makes itself (the backup of a project it replaces, a file of fixed name in `--dir`) MUST be
@@ -131,7 +136,8 @@ unchanged; the table names every command.
 - **SC-003**: Every case of research's table (R278) in which an output names an input or another output is a row of a test table and is
   refused, or is allowed by FR-001 or MG-4759 and named as such. The command table covers 100% of the commands that take an output path, and every difference from research's own table of
   runs is explained.
-- **SC-004**: The existing tests of the changed commands pass unchanged.
+- **SC-004**: The existing tests of the changed commands pass unchanged. Only refusal texts changed: `song-from-source` and `kick-lock` say
+  "the input file" (before "the source file"), `suggest` names the file.
 - **SC-005**: With today's behaviour put back, the tests of User Stories 1, 2 and 3 each fail.
 
 ## Assumptions

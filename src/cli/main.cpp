@@ -1469,8 +1469,10 @@ int cmdExportPlanned(const Args& a) {
         return fail(2, clash);
     // An older file with an output's name is replaced, as one --out file always was; a name the person did not type is told.
     const auto replaced = files.size() > 1 ? existingFiles(names) : std::vector<std::string>();
-    if (const auto st = writeFilesTogether(toWrite); !st) return fail(3, st.error().message);
-    for (const auto& n : replaced) std::cerr << "replaced: " << pathToUtf8(pathFromUtf8(n).filename()) << " (it existed before this export)\n";
+    const auto st = writeFilesTogether(toWrite);
+    if (filesInPlace(st))  // also when the disk did not confirm the last step
+        for (const auto& n : replaced) std::cerr << "replaced: " << pathToUtf8(pathFromUtf8(n).filename()) << " (it existed before this export)\n";
+    if (!st) return fail(3, st.error().message);
     for (const auto& f : files) exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(f.name).filename()), f.midiReport);
     for (const auto& line : routingLines) std::cout << line << "\n";
     for (const auto& line : exporter::plannedExportReportLines(planned.value())) std::cout << line << "\n";
@@ -1501,6 +1503,11 @@ int cmdExport(const Args& a) {
     bo.disclosureSidecar = a.has("ai-disclosure");   // MG-2318: ai_disclosure.json
     if (bo.excludeMuted)  // refused before the destination folder is made
         if (const auto rest = exporter::withoutMutedTracks(c.value()); !rest) return fail(6, "[" + rest.error().code + "] " + rest.error().message);
+    if (bo.replace) {  // MG-4755: the old bundle's folder is removed whole, so the song must not lie in it
+        const std::string folder = pathToUtf8(pathFromUtf8(a.get("dir")) / pathFromUtf8(exporter::safeFileName(a.get("name", c.value().title))));
+        if (insideFolder(a.positional[0], folder))
+            return fail(2, "the input file " + a.positional[0] + " lies in the folder that --replace would remove: " + folder + "; nothing was written");
+    }
     // Projects written by `generate` carry their compose request so the bundle is reproducible.
     auto it = c.value().metadata.find("request");
     if (it != c.value().metadata.end()) {

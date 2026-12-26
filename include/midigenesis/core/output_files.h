@@ -24,6 +24,10 @@ struct NamedFile {
 // "the backup of --project". Writes nothing.
 std::string outputClash(const std::vector<NamedFile>& outputs, const std::vector<NamedFile>& inputs);
 
+// True when `file` lies in `folder` or below it, by its own name or by the file that its links lead to. False when there is no
+// such folder.
+bool insideFolder(const std::string& file, const std::string& folder);
+
 // Those of `paths` that exist, in the given order.
 std::vector<std::string> existingFiles(const std::vector<std::string>& paths);
 
@@ -43,7 +47,9 @@ using ReplaceFault = std::function<platform::SaveStep(const std::string& path, b
 // "; new: ...; as before: ..." and where the earlier content of each new file is kept.
 // Codes: gen.not_read_only, io.same_file (two of the files, a backup included, are one), io.open, io.write, io.backup,
 // io.flush, io.rename; io.folder_flush: every file is in place, but the disk did not confirm it.
+// filesInPlace(status) is true for success and for io.folder_flush: say then what was replaced, also before an error exit.
 Status writeFilesTogether(const std::vector<FileToWrite>& files, const ReplaceFault& fault = {});
+bool filesInPlace(const Status& st);
 
 // The message of a failed writeFilesTogether for a person who gave the names: "no file was changed" is followed by them.
 std::string withFileNames(const std::string& message, const std::vector<FileToWrite>& files);
