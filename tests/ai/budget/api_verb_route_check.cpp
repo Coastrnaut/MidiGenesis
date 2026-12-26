@@ -988,6 +988,7 @@ void limitFolderUnlistableCase() {
     const SendOutcome o = r->send(kProject, kText, mg::ai::SongContent::noSong());
     (void)denyListing(d / "projects", false);
     EXPECT(!o.ok && o.failureCode == "route.api.limit_unreadable" && !o.providerCalled && p->seen.empty());
+    EXPECT(o.failureText.find("projects") != std::string::npos && o.failureText.find("try again") != std::string::npos);
     EXPECT(!fs::exists(d / "projects" / projectKey(kProject) / "calls.jsonl"));
 }
 

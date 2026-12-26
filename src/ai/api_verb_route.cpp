@@ -611,7 +611,10 @@ std::optional<CostRecordProblem> ApiVerbRoute::checkCostRecords(const std::strin
     bool listed = true;
     const auto records = costRecords(o_, song, listed);
     if (!listed)  // never counts the other journals as zero (MG-4716 FR-008)
-        return CostRecordProblem{bad("route.api.limit_unreadable", "the folder of the other songs' budget journals cannot be read, so the cost limit cannot be checked; nothing was sent"), {}};
+        return CostRecordProblem{bad("route.api.limit_unreadable", "The Claude API is not used: the folder " + pathToUtf8(fs::path(o_.folder / "projects").make_preferred()) +
+                                                                            " with the cost records of the songs can't be read, so it is not known how much of the cost limit is "
+                                                                            "left. Close other programs that may be using it and try again. Nothing was sent."),
+                                 {}};
     std::int64_t sum = 0;
     for (const auto& record : records) {
         JournalLook read;
