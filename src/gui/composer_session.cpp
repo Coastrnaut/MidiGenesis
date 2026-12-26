@@ -82,6 +82,7 @@ bool sameDraft(const Composition& draft, const Composition& shown) {
     return a.tracks == b.tracks && a.notes == b.notes && a.chords == b.chords && a.sections == b.sections && a.regions == b.regions;
 }
 
+constexpr const char* kLeftSongCode = "composer.other_song";
 std::string songHash(const Composition& c) { return sha256Hex(toJson(c).dump()); }
 
 // The plan and the score that a session starts with, or why it cannot start.
@@ -244,35 +245,55 @@ ComposerSessionService::ComposerSessionService(StudioDocument* doc, QObject* par
     connect(doc_, &StudioDocument::songLoaded, this, otherSong);
     connect(doc_, &StudioDocument::projectOpened, this, otherSong);
     // MG-4749: Open, New, Import, Undo and Redo can show another song. In a song folder it is a new version (songLoaded).
-    connect(doc_, &StudioDocument::songLoaded, this, &ComposerSessionService::otherSongShown);
-    connect(doc_, &StudioDocument::projectOpened, this, &ComposerSessionService::otherSongShown);
+    // Another branch tells only of a change. The run asks for itself too, directly before each request (openSendGate).
+    connect(doc_, &StudioDocument::changed, this, [this] {
+        if (!doc_->otherSongComing()) followShownSong();
+    });
+    connect(doc_, &StudioDocument::songLoaded, this, &ComposerSessionService::followShownSong);
+    connect(doc_, &StudioDocument::projectOpened, this, &ComposerSessionService::followShownSong);
     watcher_ = new QFutureWatcher<void>(this);
     connect(watcher_, &QFutureWatcher<void>::finished, this, [this] {
         finishRefresh();
         persist();  // MG-330: outcomes are saved before they are listed as approvable in a later panel or session
         noteUnsavedAnswer();  // MG-4103 (reader K 1)
         settleResumeRecord();  // MG-611 follow-up
+        if (const auto why = sendGate_ ? sendGate_->refusal() : std::nullopt; why && why->code == kLeftSongCode) leftSong_ = true;
         if (leftSong_) tellLeftSong();
+        followRecord();
         emit updated();
     });
     setStatus(tr("Offline by default. Start a session from a brief or from the current MGL plan."));
 }
 
-bool ComposerSessionService::awayFromItsSong() const { return songChangedSinceStart() || doc_->activeBranchId() != docBranch_; }
+// MG-4749: another branch, or another song. An edit of the run's own song is neither: its changes are refused at Approve.
+bool ComposerSessionService::awayFromItsSong() const {
+    return doc_->activeBranchId() != docBranch_ || (doc_->shownSong() != runSong_ && songChangedSinceStart());
+}
 
-// MG-4749: the changes of a run could not be applied to another song, so the run is stopped. The same music (the song loaded
-// again) leaves it going.
-void ComposerSessionService::otherSongShown() {
-    if (isRunning()) {
-        if (leftSong_ || !awayFromItsSong()) return;
+// The changes of a run could not be applied to another song, so the run is stopped. The same music (the song loaded again)
+// leaves it going, and a paused run waits while the person looks at another branch: it sends nothing, and Resume compares.
+void ComposerSessionService::followShownSong() {
+    followRecord();
+    if (!coordinator_) return;
+    if (!awayFromItsSong()) {
+        if (!songChangedSinceStart()) runSong_ = doc_->shownSong();
+        if (!isRunning()) followsSong_ = true;
+        if (!leftSong_ || isRunning()) return;
+        tellLeftSong();
+    } else {
+        const bool waits = isPaused() && !docBranch_.isEmpty() && doc_->activeBranchId() != docBranch_;
+        if (!isRunning() || leftSong_ || waits) return;
         leftSong_ = true;
         cancel();
-        setStatus(tr("Another song is open now, so the run was stopped. ") + status_);
-    } else {
-        if (!leftSong_ || awayFromItsSong()) return;
-        tellLeftSong();
+        setStatus(tr("Another song or branch is open now, so the run was stopped. ") + status_);
     }
     emit updated();
+}
+
+// The record of an interrupted run belongs to its branch: the one of the branch shown is offered.
+void ComposerSessionService::followRecord() {
+    if (isRunning() || !doc_->workspaceService() || recordBranch_ == doc_->activeBranchId()) return;
+    loadResumeRecord();
 }
 
 // The run has ended. Its answers were stored with its own version of the song, or the person reads that they are not.
@@ -289,9 +310,21 @@ void ComposerSessionService::tellLeftSong() {
     QString kept;
     if (coordinator_ && coordinator_->usage().providerCalls > 0)
         kept = persistsHere() && recordSaved_ && waitingUnstored() == 0
-                   ? tr(" Answers that arrived are stored with the song they were made for: open it again with Undo to use them.")
+                   ? tr(" Answers that arrived are stored with the song and branch they were made for: go back there to use them.")
                    : tr(" Answers that arrived could not be stored in a song folder: they are lost when the studio closes.");
-    setStatus(tr("Another song is open now, so the run was stopped. ") + status_ + kept);
+    setStatus(tr("Another song or branch is open now, so the run was stopped. ") + status_ + kept);
+}
+
+// The run's thread: runs `f` in the window's thread and waits for its answer; `closed` when the session closes first. `f` then
+// never runs: the destructor waits for the run and the call is dropped with this object.
+template <class T>
+T ComposerSessionService::inWindowThread(std::function<T()> f, T closed) {
+    auto done = std::make_shared<std::promise<T>>();
+    auto answer = done->get_future();
+    QMetaObject::invokeMethod(this, [done, f = std::move(f)] { done->set_value(f()); }, Qt::QueuedConnection);
+    while (answer.wait_for(std::chrono::milliseconds(20)) != std::future_status::ready)
+        if (closing_) return closed;
+    return answer.get();
 }
 
 ComposerSessionService::~ComposerSessionService() {
@@ -696,8 +729,10 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     }
     restored_.reset();
     // MG-611 follow-up: a durable run keeps a resume record before anything is sent; any other run retires the old one.
+    followRecord();
     if (durable) {
         ResumeRecord r;
+        recordBranch_ = docBranch_;
         r.run = runId_;
         r.session = durableSession_->str();
         r.plan = planText_.toStdString();
@@ -720,7 +755,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     // and the lines are recorded with the session first. The start goes on (no question); nothing else changes when none.
     modelChanges_ = roleModelChanges();
     if (!modelChanges_.empty() && doc_) {
-        const auto st = doc_->saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(buildRecord()).dump()), true);
+        const auto st = doc_->saveDraftOn(docBranch_, QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(buildRecord()).dump()));
         recordSaved_ = st.ok();
         noteSaveOutcome(st);
     }
@@ -780,6 +815,7 @@ void ComposerSessionService::runAsync() {
     // While the run is in flight its thread owns the coordinator (log, findings, proposals grow there): the views show
     // the rows taken here, while idle, and nothing in them is approvable until the run ends.
     runRows_ = proposalRows();
+    runSong_ = doc_->shownSong();
     runOffline_ = offlineRoles();  // MG-4735: of the part before a decision
     for (auto& r : runRows_) r.approvable = false;
     runBase_.reset();  // MG-4103: the version this run's answers are made from (stored there if the song moves on)
@@ -801,8 +837,16 @@ void ComposerSessionService::openSendGate() {
             if (!store.ok()) return store.error();
             return orch::storedRunStatus(*store.value(), session);
         };
+    // Is this still the song, the folder and the branch of the run? Asked in the window's thread directly before each request.
+    auto mayGoOn = [this, stored = std::move(stored)]() -> Status {
+        if (stored)
+            if (Status st = stored(); !st.ok()) return st;
+        if (!provider_) return okStatus();
+        return inWindowThread<Status>([this] { return awayFromItsSong() ? Status::fail(kLeftSongCode, "another song or branch is open") : okStatus(); },
+                                      Status::fail(orch::kRunStoppedCode, "the session closed"));
+    };
     sendGate_ = std::make_shared<orch::RunSendGate>(
-        std::move(stored),
+        std::move(mayGoOn),
         [this] {
             QMetaObject::invokeMethod(this, [this] {
                 if (isRunning() && !sendGate_->stopped() && (isPaused() || showsPause_)) showRunning();
@@ -1114,7 +1158,7 @@ bool ComposerSessionService::rejectRow(int row) {
         return false;
     }
     // MG-4749: without the plan the run would go on with requests whose changes this song could not take.
-    if (provider_ && coordinator_->status() == orch::SessionStatus::AwaitingApproval && awayFromItsSong()) {
+    if (provider_ && coordinator_->status() == orch::SessionStatus::AwaitingApproval && !resumeRefusal().isEmpty()) {
         setStatus(tr("Not rejected: the run would go on, but the song changed since it started or another branch is open, so its changes could "
                      "not be applied. Go back to that song, or cancel the run. Nothing was sent."));
         emit updated();
@@ -1187,7 +1231,8 @@ void ComposerSessionService::finishRefresh() {
             int waiting = 0;  // MG-4399: what arrived before the stop
             for (const auto& p : c.proposals()) waiting += awaiting(p.status) ? 1 : 0;
             QString cause;
-            if (const auto why = sendGate_ ? sendGate_->refusal() : std::nullopt)  // MG-4749: the stored status ended the run
+            // MG-4749: the stored status ended the run
+            if (const auto why = sendGate_ ? sendGate_->refusal() : std::nullopt; why && why->code != kLeftSongCode)
                 cause = (why->code == "orch.cancel.cancelled" || why->code == "orch.session.closed"
                              ? tr("The saved session of this run was cancelled or closed, so nothing more was sent. ")
                          : why->code == "orch.session.interrupted"
@@ -1304,12 +1349,12 @@ Status ComposerSessionService::persist() {
     auto* bridge = doc_->bridge();
     auto* svc = doc_->workspaceService();
     if (!bridge || !svc || svc->readOnly()) return okStatus();  // legacy or read-only: nothing durable to write
-    // MG-382: the session belongs to the branch it was started (or restored) on; while another branch is active nothing
-    // of it is written there (it is kept again when the person switches back).
+    // MG-382: the session belongs to the branch it was started (or restored) on. MG-4749: it is written there, also while
+    // another branch is shown.
     // MG-4399: a session started without a song folder belongs to no folder; the one opened later keeps its own session.
-    if (docBranch_ != doc_->activeBranchId()) return okStatus();
+    if (docBranch_.isEmpty()) return okStatus();
     if (restored_ && !coordinator_) {
-        auto st = doc_->saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(*restored_).dump()), true);  // MG-343: stage checkpoint
+        auto st = doc_->saveDraftOn(docBranch_, QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(*restored_).dump()));  // MG-343: stage checkpoint
         noteSaveOutcome(st);  // MG-1590: a failed save of the restored record is said, never silent
         return st;
     }
@@ -1358,7 +1403,7 @@ Status ComposerSessionService::persist() {
         }
     }
     const auto rec = buildRecord();
-    auto st = doc_->saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(rec).dump()), true);  // MG-343: stage checkpoint
+    auto st = doc_->saveDraftOn(docBranch_, QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(rec).dump()));  // MG-343: stage checkpoint
     recordSaved_ = st.ok();
     noteSaveOutcome(st);
     return st;
@@ -1427,14 +1472,8 @@ bool ComposerSessionService::saveUnsavedAnswers() {
 // ends the wait at once with a reason, so the run sends nothing more.
 std::optional<std::string> ComposerSessionService::keepAnswerFromRun(const std::string& role, const orch::Snapshot& base,
                                                                      const std::vector<orch::SessionProposal>& answer) {
-    auto done = std::make_shared<std::promise<std::optional<std::string>>>();
-    auto kept = done->get_future();
-    const orch::Snapshot* basePtr = &base;  // valid while this thread waits below
-    QMetaObject::invokeMethod(
-        this, [this, done, role, basePtr, answer] { done->set_value(keepAnswerNow(role, *basePtr, answer)); }, Qt::QueuedConnection);
-    while (kept.wait_for(std::chrono::milliseconds(20)) != std::future_status::ready)
-        if (closing_) return std::string("the session closed before the answer was stored");
-    return kept.get();
+    return inWindowThread<std::optional<std::string>>([&, this] { return keepAnswerNow(role, base, answer); },
+                                                      std::string("the session closed before the answer was stored"));
 }
 
 // The window's thread (the run's thread waits): one candidate per proposal of the answer, scored as the review would
@@ -1446,11 +1485,6 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
     auto* svc = doc_->workspaceService();
     arrivedUnsaved_ += static_cast<int>(answer.size());  // MG-4399: until all of it is stored
     if (!bridge || !svc || svc->readOnly()) return std::nullopt;  // legacy or read-only: nothing durable here, as before
-    // Reader C 3: the session's record lives on its branch; with another branch active nothing of it can be written, so
-    // the run stops before the next request instead of saying the answer was stored.
-    if (!docBranch_.isEmpty() && !persistsHere())
-        return std::string("the song's branch changed during the run; the answer could not be stored on the session's branch, "
-                           "so nothing more is sent");
     // The person edited the song meanwhile: the candidates are stored on the version the run was made from (approving
     // one later is refused as stale, as for any proposal prepared on an older version).
     const ws::Snapshot* at = bridge->token() == docBase_.toStdString() ? &bridge->head() : (runBase_ ? &*runBase_ : nullptr);
@@ -1595,7 +1629,7 @@ void ComposerSessionService::noteUnsavedAnswer() {
 
 Status ComposerSessionService::persistRunning() {
     const auto rec = buildRecord();
-    const auto st = doc_->saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(rec).dump()), true);
+    const auto st = doc_->saveDraftOn(docBranch_, QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(rec).dump()));
     recordSaved_ = st.ok();
     return st;
 }
@@ -1609,7 +1643,7 @@ bool ComposerSessionService::noteSaveOutcome(const Status& st) {
 bool ComposerSessionService::persistsHere() const {
     auto* svc = doc_->workspaceService();
     if (!doc_->bridge() || !svc || svc->readOnly()) return false;
-    return docBranch_ == doc_->activeBranchId();  // empty: started without a song folder, kept in none
+    return !docBranch_.isEmpty();  // empty: started without a song folder, kept in none
 }
 
 bool ComposerSessionService::restoreFromWorkspace() {
@@ -1676,12 +1710,13 @@ void ComposerSessionService::saveResumeRecord() {
         pj["roles"] = rs;
     }
     j["params"] = pj;
-    auto st = doc_->saveDraft(QString::fromUtf8(kResumeDraftKey), q(j.dump()), true);
+    auto st = doc_->saveDraftOn(recordBranch_, QString::fromUtf8(kResumeDraftKey), q(j.dump()));
     if (!st.ok()) setStatus(status_ + tr(" (resume record not saved: %1)").arg(q(st.error().code)));
 }
 
 void ComposerSessionService::loadResumeRecord() {
     resume_.reset();
+    recordBranch_ = doc_->activeBranchId();
     const auto text = doc_->draft(QString::fromUtf8(kResumeDraftKey));
     if (!text) return;
     auto j = Json::parse(text->toStdString());
@@ -1715,7 +1750,7 @@ void ComposerSessionService::loadResumeRecord() {
 void ComposerSessionService::settleResumeRecord() {
     if (!resume_ || resume_->run != runId_ || resume_->state == "done") return;
     auto* svc = doc_->workspaceService();
-    if (!svc || !persistsHere()) return;  // MG-4749: the record belongs to the run's own song folder and branch
+    if (!svc || svc->readOnly()) return;
     auto open = orch::openRunLoops(svc->store(), runId_);
     const bool cancelled = coordinator_ && coordinator_->status() == orch::SessionStatus::Cancelled;
     resume_->state = (cancelled || !open.ok() || !open.value().empty()) ? "interrupted" : "done";
@@ -1760,8 +1795,8 @@ ComposerSessionService::ResumeInfo ComposerSessionService::resumeInfo() const {
         return i;
     }
     // MG-4749: or the same song again, locks included: a request names them, so with others its recorded answer would not fit.
-    if (doc_->revisionToken().toStdString() != resume_->baseToken &&
-        (!persistsHere() || resume_->baseSong.empty() || songHash(doc_->comp()) != resume_->baseSong)) {
+    if (recordBranch_ != doc_->activeBranchId() ||
+        (doc_->revisionToken().toStdString() != resume_->baseToken && (resume_->baseSong.empty() || songHash(doc_->comp()) != resume_->baseSong))) {
         i.reason = tr("the song changed since the run started; start a new generation instead");
         return i;
     }

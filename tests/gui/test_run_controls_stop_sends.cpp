@@ -291,6 +291,9 @@ private slots:
     void lateAnswerIsKept_data();
     void lateAnswerIsKept();
     void rejectThePlanInAnotherSong();
+    void anotherBranch();
+    void songAskedAlone_data();
+    void songAskedAlone();
     void resumeOnAnotherBranch();
     void noPlanRepairAfterCancel();
 };
@@ -818,12 +821,12 @@ void TestRunControlsStopSends::otherSong() {
         for (int i = 0; i < 5 && doc->comp().title != other.title; ++i) doc->undo();
         QCOMPARE(doc->comp().title, other.title);
     }
-    QVERIFY2(s.run()->statusText().contains(QStringLiteral("Another song is open now, so the run was stopped.")), qPrintable(s.run()->statusText()));
+    QVERIFY2(s.run()->statusText().contains(QStringLiteral("Another song or branch is open now, so the run was stopped.")), qPrintable(s.run()->statusText()));
     s.mock->released = true;  // the answer comes after the switch
     ENDS(s);
     QCOMPARE(s.mock->requests.load(), 1);
     QCOMPARE(s.mock->cancels.load(), 1);
-    QVERIFY2(s.run()->statusText().contains(folder ? QStringLiteral("are stored with the song they were made for") : QStringLiteral("they are lost when the studio closes")),
+    QVERIFY2(s.run()->statusText().contains(folder ? QStringLiteral("are stored with the song and branch they were made for") : QStringLiteral("they are lost when the studio closes")),
              qPrintable(s.run()->statusText()));
 }
 
@@ -880,6 +883,80 @@ void TestRunControlsStopSends::lateAnswerIsKept() {
     QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
     ENDS(s);
     QCOMPARE(1 + s.mock->requests.load(), whole);
+}
+
+// Each branch has its own interrupted run. The switch stops the run of main; both runs are still offered, each on its branch.
+void TestRunControlsStopSends::anotherBranch() {
+    QTemporaryDir d;
+    Studio s(d);
+    auto* doc = s.w->document();
+    const auto sid = s.newSession();
+    QVERIFY(sid && s.store().createBranch("other", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+    QVERIFY(startMixedRun(s, std::make_shared<CountingMock>(), *sid));
+    ENDS(s);
+    const int whole = s.mock->requests.load();
+    QVERIFY(whole > 1);
+    QVERIFY(doc->switchBranch("other"));
+    QVERIFY(startMixedRun(s, std::make_shared<CountingMock>(1), *sid) && s.holding());
+    const QString onOther = s.run()->runId();
+    s.run()->cancel();  // the Session tab's Cancel leaves the run resumable
+    s.mock->released = true;
+    ENDS(s);
+    QVERIFY(s.run()->resumeInfo().available);
+    QVERIFY(doc->switchBranch("main"));
+    QVERIFY(!s.run()->resumeInfo().available);
+    QVERIFY(startMixedRun(s, std::make_shared<CountingMock>(1), *sid) && s.holding());
+    const QString onMain = s.run()->runId();
+    QVERIFY(onMain != onOther);
+    QVERIFY(doc->switchBranch("other"));
+    s.mock->released = true;
+    ENDS(s);
+    QCOMPARE(s.mock->requests.load(), 1);
+    QCOMPARE(s.mock->cancels.load(), 1);
+    QVERIFY2(s.run()->statusText().contains(QStringLiteral("are stored with the song and branch they were made for")), qPrintable(s.run()->statusText()));
+    QVERIFY(s.run()->resumeInfo().available);
+    QCOMPARE(s.run()->resumeInfo().runId, onOther);
+    s.close();
+    s.open();  // the branch shown last, read from the song folder
+    s.useOneTask(*sid);
+    s.useMixedRoles();
+    doc = s.w->document();
+    QCOMPARE(doc->activeBranch(), QStringLiteral("other"));
+    QCOMPARE(s.run()->resumeInfo().runId, onOther);
+    QVERIFY(doc->switchBranch("main"));
+    QCOMPARE(s.run()->resumeInfo().runId, onMain);
+    QVERIFY2(s.run()->resumeInfo().available, qPrintable(s.run()->resumeInfo().reason));
+    s.mock = std::make_shared<CountingMock>();
+    QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
+    ENDS(s);
+    QCOMPARE(1 + s.mock->requests.load(), whole);
+}
+
+void TestRunControlsStopSends::songAskedAlone_data() {
+    QTest::addColumn<bool>("branch");
+    QTest::newRow("another branch") << true;
+    QTest::newRow("another song") << false;
+}
+
+// No signal of the document reaches the session: the question before each request stops the run.
+void TestRunControlsStopSends::songAskedAlone() {
+    QFETCH(bool, branch);
+    QTemporaryDir d;
+    Studio s(d);
+    const auto sid = s.newSession();
+    QVERIFY(sid && s.store().createBranch("other", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+    QVERIFY(s.start(std::make_shared<CountingMock>(1), sid, true) && s.holding());
+    auto* doc = s.w->document();
+    QObject::disconnect(doc, nullptr, s.run(), nullptr);
+    Composition other = doc->comp();
+    other.title = "Another song";
+    other.tracks[0].notes[0].pitch += 2;
+    QVERIFY(branch ? doc->switchBranch("other") : doc->loadSong(other, "Open project").ok());
+    s.mock->released = true;
+    ENDS(s);
+    QCOMPARE(s.mock->requests.load(), 1);
+    QCOMPARE(s.run()->coordinator()->status(), orch::SessionStatus::Cancelled);
+    QVERIFY2(s.run()->statusText().contains(QStringLiteral("Another song or branch is open now")), qPrintable(s.run()->statusText()));
 }
 
 // The run waits for the decision about its plan. In another song Reject would start the other roles.

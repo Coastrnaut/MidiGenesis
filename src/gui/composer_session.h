@@ -238,7 +238,7 @@ public:
     Status persist();
     // MG-1590: appends " (session not saved: <code>)" to the status when `st` failed; returns st.ok().
     bool noteSaveOutcome(const Status& st);
-    // MG-1590: whether persist() wrote anything durable (false: legacy, read-only or another branch).
+    // MG-1590: whether persist() writes anything durable (false: legacy, read-only or started without a song folder).
     bool persistsHere() const;
     // MG-4399: the waiting changes of a session that used an AI connection and that a reopened song would not list (no stored
     // copy, or the session's list could not be written). While a run is under way: the changes that arrived and are not stored.
@@ -290,7 +290,12 @@ private:
     std::optional<ws::SessionId> runSession_;
     bool leftSong_ = false;  // another song was shown during the run and the run's own song is not open again
     bool awayFromItsSong() const;
-    void otherSongShown();
+    void followShownSong();
+    void followRecord();
+    int runSong_ = 0;       // StudioDocument::shownSong() of the run
+    QString recordBranch_;  // the branch of resume_
+    template <class T>
+    T inWindowThread(std::function<T()> f, T closed);
     void tellLeftSong();
     std::string tokenNow(const std::string& baseToken) const;
     bool showsPause_ = false;
