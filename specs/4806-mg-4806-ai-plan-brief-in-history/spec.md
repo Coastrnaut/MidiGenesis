@@ -26,7 +26,7 @@
 
 A musician asks the AI for a plan and later wants the same words back, or wants them gone.
 
-**Why this priority**: the words went to another company; the person must be able to see and delete them here.
+**Why this priority**: the words can go to another company; the person must be able to see and delete them here.
 
 **Independent Test**: ask with a stand-in, open History, use the entry, delete it.
 
@@ -60,7 +60,7 @@ A musician asks the AI for a plan and later wants the same words back, or wants 
 ### Functional Requirements
 
 - **FR-001**: "Ask AI for a plan", also as "Ask for a new plan", MUST record the brief in the prompt history before the AI is asked.
-- **FR-002**: If the brief cannot be recorded, nothing MUST be sent, and the page MUST say why and that the brief is saved as a draft.
+- **FR-002**: If the brief cannot be recorded, nothing MUST be sent, and the page MUST say why and, if the draft was saved, that the brief is saved as a draft.
 - **FR-003**: The History tab MUST show the entry when it is shown next, without reopening the song.
 - **FR-004**: The entry MUST offer the same as the others: search, reuse, delete.
 - **FR-005**: Deleted entries MUST NOT count towards the limit of the history, so that deleting one makes room.
@@ -68,7 +68,7 @@ A musician asks the AI for a plan and later wants the same words back, or wants 
 
 ### Key Entities
 
-- **History entry**: the brief, its time, branch and version; after deleting only the marker and its date.
+- **History entry**: a question that the person asked, not a proof that it was sent; the brief, its time, branch and version; after deleting only the marker and its date.
 
 ## Success Criteria *(mandatory)*
 
