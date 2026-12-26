@@ -18,6 +18,7 @@
 | `keyring.store_unreadable` | the store cannot say | 3 | unchanged | unchanged |
 | `keyring.store_busy` | the store's lock was not free within 5 seconds | 3 | unchanged | unchanged |
 | `keyring.duplicate_label` | the label is or was in the ring, in any upper and lower case | 7 | unchanged | unchanged |
+| `keyring.confirm_delete` | an entry without a check value is removed without `--confirm-delete` | 7 | unchanged | unchanged |
 | `cred.*` from `put` | the store refused the new key | as today | put back | nothing new |
 
 Wording is in the spec under "Owner texts". No message holds key text.

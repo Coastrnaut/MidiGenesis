@@ -258,6 +258,10 @@ std::string stillListedText(const KeyVault& vault, const std::vector<StoredCrede
 // under which another key is stored, labels the store could not be asked about, and what an empty ring does not show.
 std::vector<std::string> leftoverKeyNotices(const KeyRingLedger& l, const KeyVault& vault);
 
+// What a person must agree to before `label` is removed, or "". An entry without a mark cannot tell its own key from another
+// ring's, so removing it deletes whatever key is stored under its label. The callers of removeKey ask.
+std::string removalQuestion(const KeyRingLedger& l, const std::string& label);
+
 // Where a session keeps its ledger when other programs can change it too.
 struct KeyRingStore {
     std::function<Result<KeyRingLedger>(const KeyRingChange&)> update;

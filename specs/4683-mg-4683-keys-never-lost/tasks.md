@@ -62,12 +62,13 @@
 - [ ] T021 [US1] Refuse a label that differs only in upper and lower case, pass over it in an import, and let the test store ignore case (src/ai/keys/key_ring.cpp, src/cli/studio/studio_keys.cpp, tests/support/key_ring_writer.h)
 - [ ] T022 [US3] Put `key_mark` into the entry, compare before deleting, and take the store's lock for a removal, in src/ai/keys/key_ring.cpp; `holdsMarked` in src/qt/key_ring_vault.cpp and the three vaults of src/cli_ws/studio_host.cpp
 - [ ] T023 [US3] Say what happened to the stored key after a removal, and what the store could not say, in src/cli/studio/studio_keys.cpp and src/gui/keys_panel.cpp; cases in tests/cli/studio/keys/keys_race_check.cpp and test_keys_panel.cpp
+- [ ] T025 [US3] Ask before an entry without a check value is removed: `removalQuestion` in src/ai/keys/key_ring.cpp, `--confirm-delete` in src/cli/studio/studio_keys.cpp, the question in src/gui/keys_panel.cpp; cases in tests/cli/studio/keys/keys_race_check.cpp and test_keys_panel.cpp
 - [ ] T024 Plant each of these faults and record its red test: advice without asking the store, exact comparison of labels, deletion without comparison, deletion while "K1" is live, a silent list
 
 ## Dependencies
 
 T001 → T002, T003, T008. T006, T007, T011 and T013 can be written once T001 is done. T008 → T009, T010, T012. T014 is independent of T008.
-T020 to T024 come before T016. T015 to T018 come last, in order. T019 is written with T003 and ticked from the gate log.
+T020 to T025 come before T016. T015 to T018 come last, in order. T019 is written with T003 and ticked from the gate log.
 
 ## Parallel examples
 

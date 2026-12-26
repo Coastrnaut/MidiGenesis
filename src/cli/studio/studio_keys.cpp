@@ -171,7 +171,9 @@ R cmdKeysRemove(Invocation& inv) {
     if (!ring.ok()) return ring.error();
     const ai::RingKey* k = ring->ledger.find(label);
     if (!k || k->removed) return R::fail("keyring.unknown_label", "no key with this label is in the ring");
+    const std::string question = ai::removalQuestion(ring->ledger, label);  // MG-4683: said before anything is deleted
     if (inv.dryRun) {
+        if (!question.empty()) inv.warnings.push_back(question);
         inv.warnings.push_back("dry run: nothing was removed");
         Json j = Json::object();
         j["label"] = label;
@@ -179,6 +181,8 @@ R cmdKeysRemove(Invocation& inv) {
         j["active"] = ring->ledger.active;
         return j;
     }
+    if (!question.empty() && !inv.params["confirm_delete"].asBool(false))
+        return R::fail("keyring.confirm_delete", question + "; nothing was changed. To do it, add --confirm-delete");
     ai::KeyRingSession session(ring->ledger, ai::keyRingStore(ring->ledgerPath));
     session.setCredentialCheck(hasOf(ring.value()));
     std::string told;  // MG-4683: whether the stored key was deleted or kept
@@ -506,7 +510,10 @@ void addKeysCommands(Registry& r) {
          R"J("cap_usd": {"type": "number", "description": "per-key cap in US dollars (default 200; more only with owner_override)"})J",
          R"J("owner_override": {"type": "boolean", "description": "the owner allows a per-key cap above 200 US dollars"})J", kLedgerProp},
         R"J(["args", "key_from"])J");
-    static const std::string removeParams = obj({kLabelArgs, kLedgerProp}, R"J(["args"])J");
+    static const std::string removeParams = obj(
+        {kLabelArgs, R"J("confirm_delete": {"type": "boolean", "description": "remove an entry from an older version although its key is deleted for every ring on this computer"})J",
+         kLedgerProp},
+        R"J(["args"])J");
     static const std::string capsParams = obj(
         {kLabelArgs, R"J("cap_usd": {"type": "number", "description": "new per-key cap in US dollars"})J",
          R"J("owner_override": {"type": "boolean", "description": "the owner allows a per-key cap above 200 US dollars"})J",

@@ -292,6 +292,21 @@ void lostRecord(const fs::path& dir) {
         check(half.exit != 0 && has(half.text, "nothing was changed") && b.now().keys.empty(), "half import: " + half.text);
         check(b.vault->text("key-1") == key('1') && b.vault->text("key-2") == key('2') && !b.vault->has("key-3") && !b.vault->has("key-4"), "half import: the store is as before");
     }
+    // An entry from an older version: its removal is explained first, and nothing happens without the flag.
+    {
+        Bench b(dir / "older-entry");
+        ai::KeyRingLedger l = b.now();
+        l.find("k1")->mark.clear();
+        check(ai::saveKeyRingLedger(b.record, l).ok(), "the entry has no check value");
+        const auto asked = b.run({"remove", "k1"});
+        check(asked.exit == 7 && asked.env["error"]["code"].asString() == "keyring.confirm_delete" && has(asked.text, "for every ring on this computer") &&
+                  has(asked.text, "nothing was changed") && b.vault->text("k1") == key('1') && !b.now().find("k1")->removed, "asked first: " + asked.text);
+        const auto dry = b.run({"remove", "k1", "--dry-run"});
+        check(dry.exit == 0 && has(dry.text, "for every ring on this computer") && b.vault->has("k1") && !b.now().find("k1")->removed, "dry run: " + dry.text);
+        const auto done = b.run({"remove", "k1", "--confirm-delete"});
+        check(done.exit == 0 && !b.vault->has("k1") && b.now().find("k1")->removed, "confirmed: " + done.text);
+        check(b.run({"remove", "k2"}).exit == 0, "an entry with a check value needs no flag");
+    }
     // Another ring's key lies under this ring's label: remove keeps it and says so. "K1" beside "k1" is refused.
     {
         Bench b(dir / "other-ring");
