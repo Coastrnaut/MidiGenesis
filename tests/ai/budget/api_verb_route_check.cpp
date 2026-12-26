@@ -1581,6 +1581,11 @@ void limitLockTimeoutCase() {
     auto r = make(p, o);
     EXPECT(r->grantConsent(kProject).ok());
     EXPECT(limitLockName(d).rfind("mg-claude-api-limit-", 0) == 0 && limitLockName(d).size() == 36);
+    // T077 (judge 6e, RECHECK c 12): two spellings of one folder that differ only in letter case, or by "..", share
+    // one lock; another folder doesn't.
+    EXPECT(limitLockName(fs::path("C:/Songs/Claude-API")) == limitLockName(fs::path("c:/songs/claude-api")));
+    EXPECT(limitLockName(fs::path("C:/Songs/Claude-API")) == limitLockName(fs::path("C:/Songs/x/../Claude-API")));
+    EXPECT(limitLockName(fs::path("C:/Songs/Claude-API")) != limitLockName(fs::path("C:/Other/Claude-API")));
     std::atomic<int> stage{0};
     std::thread holder([&] {
         platform::NamedProcessLock other(limitLockName(d));
