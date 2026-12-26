@@ -74,6 +74,7 @@ QByteArray requestLine(const QByteArray& raw) { return raw.left(raw.indexOf("\r\
 class TestLocalDetect : public QObject {
     Q_OBJECT
 private slots:
+    void initTestCase() { QVERIFY2(mg::ai::noLiveCalls(), "run this test through CTest: MG_NO_LIVE_CALLS=1 is not set"); }
     void detectPortsRule();
     void probeGateRule();
     void plainLaunchMakesNoConnection();
