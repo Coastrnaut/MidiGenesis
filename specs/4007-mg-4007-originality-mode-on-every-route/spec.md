@@ -19,6 +19,19 @@ Read on this branch after MG-4009, not run:
 - On the project's own test pairs (planted synthetic pairs, not real music) Top line misses 100 of 160 copies and All tracks together 20 of 160.
 - Every report already names its mode.
 
+## Clarifications
+
+### Session 2026-12-26
+
+Nobody was asked; these are defaults that can be changed.
+
+- Q: Which mode does the window's export use when the choice changed after the last run? → A: The one that is chosen when the person exports. The file
+  names it, and the page already shows it.
+- Q: Do the export commands get a choice of the mode too? → A: No. This feature covers the assistant tool and the window; the commands keep Top line.
+- Q: Is a reference in chords one track or many? → A: One track with all its notes. Its form for the assistant has no tracks.
+- Q: Do the three choices of the page keep their names? → A: Yes. New names are MG-4008.
+- Q: With what are the bytes of a call without a mode compared? → A: With a call that names `top`, and with an expected result that the test states.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An assistant finds a copied inner voice (Priority: P1)
