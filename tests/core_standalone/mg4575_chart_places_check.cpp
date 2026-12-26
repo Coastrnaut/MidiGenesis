@@ -68,8 +68,7 @@ std::string placeOf(const Built& b, std::size_t i = 0) {
 }
 
 int controlPlace() {
-    const std::string dead = "PAT a LEAD\nN 1:4:A4:90\nBAR 2\nBEND 1 0 > 1 2\n";  // bar 2 of a pattern that BARS 1 cuts to one bar
-    const std::string late = "PAT a LEAD\nM A4 16\nBEND 1 0 > 1 2\n";              // after the pattern's last notes
+    const std::string late = "PAT a LEAD\nM A4 16\nBEND 1 0 > 1 2\n";  // after the pattern's last notes
     // Two sections with two passes each; the first is bar 2 of the second section.
     const std::string text = head() + late + "PAT r LEAD\nN 1:4:C5:90\nSECTION \"I\" bars=2\n1-2 r\nSECTION \"V\" bars=3\n1 r\n2-3 a\nSECTION \"W\" bars=2\n1-2 a\n" + kEnd;
     auto b = build(text);
@@ -102,7 +101,6 @@ int controlPlace() {
     PC_CHECK(placeOf(b) == "LEAD, pattern used at section \"A\" bar 2 (song bar 2)");
     // A control above its notes, and one after a BAR line of its own: no warning.
     PC_CHECK(build(head() + "PAT a LEAD\nBARS 2\nSWELL 1 40 > 90 8\nM A4 16\nBAR 2\nSWELL 1 90 > 40 8\nM C5 16\nSECTION \"A\" bars=2\n1-2 a\n" + kEnd).silent());
-    (void)dead;
     return 0;
 }
 
@@ -111,13 +109,15 @@ int controlPlace() {
 struct Bend {
     std::string options, lines, notes;
     int bars = 1;
-    std::string version, header;
+    std::string version, header, metre = "4/4";
 };
 std::string bendChart(const Bend& x, const std::string& repair = {}) {
     std::string added = repair;
     if (const auto at = added.find(": BEND"); at != std::string::npos)  // "after a line BAR 2: BEND ..."
         added = "BAR 2\n" + added.substr(at + 2) + "\nBAR 1";
-    return head(x.header, x.version) + "PAT a LEAD" + x.options + "\n" + (x.bars > 1 ? "BARS " + std::to_string(x.bars) + "\n" : "") + x.lines + "\n" +
+    std::string top = head(x.header, x.version);
+    top.replace(top.find("4/4"), 3, x.metre);
+    return top + "PAT a LEAD" + x.options + "\n" + (x.bars > 1 ? "BARS " + std::to_string(x.bars) + "\n" : "") + x.lines + "\n" +
            (added.empty() ? "" : added + "\n") + "N " + x.notes + "\nSECTION \"A\" bars=" + std::to_string(x.bars) + "\n1-" + std::to_string(x.bars) +
            " a\n" + kEnd;
 }
@@ -168,8 +168,12 @@ int bendFallsBack() {
         {{"", bend, "1:16:A4:90 15:2:C5:90"}, "BEND 13 -2 > -2 1.7"},                                         // the next note begins at step 15
         {{" late=50", bend, whole}, "BEND 13 -2 > -2 4"},                                                     // no further than the pattern
         {{" late=50", "BEND 5 0 > 1 2", "1:8:A4:90"}, "BEND 7 1 > 1 2.2"},                                    // half a step later
-        {{" unit=2", "BEND 5 0 > -2 2", "1:8:A4:90"}, "BEND 7 -2 > -2 1.8"},                                  // steps of the pattern
-        {{"", "BEND 5 0 > 1 2", "2:8:A4:90", 1, "", "SWING 66\n"}, "BEND 7 1 > 1 3"},                         // the off-beat note comes 0.32 later
+        {{" unit=2", "BEND 5 0 > -2 2", "1:8:A4:90"}, "BEND 7 -2 > -2 1.85"},                                 // steps of the pattern; 0.3 is of a sixteenth
+        {{" unit=4", "BEND 3 0 > -2 1", "1:4:A4:90"}, "BEND 4 -2 > -2 0.92"},
+        {{" unit=6", "BEND 1 0 > 1 1", "1:2:A4:90", 1, "", "", "6/8"}, "BEND 2 1 > 1 0.95"},
+        {{" late=50", "BEND 5 0 > -2 4", "1:12:A4:90", 1, "", "", "6/8"}, "BEND 9 -2 > -2 4"},
+        {{" late=50", "BEND 9 0 > -2 2", "1:12:A4:90"}, "BEND 11 -2 > -2 2.2"}, 
+        {{"", "BEND 5 0 > 1 2", "2:8:A4:90", 1, "", "SWING 66\n"}, "BEND 7 1 > 1 3.02"},                         // the off-beat note comes 0.32 later
         {{"", "BEND 13 0 > -2 4", "13:8:A4:90", 2, kThree, ""}, "BEND 2:1 -2 > -2 3.7"},                      // the bend ends on the bar line
         {{"", "BEND 13 0 > -2 4", "13:8:A4:90", 2, "", ""}, "after a line BAR 2: BEND 1 -2 > -2 3.7"},
     };
@@ -228,7 +232,7 @@ int muteMoreLanes() {
     // A TAKE on the lane plays all the same, so the lane is not among the silenced.
     PC_CHECK(build(chartOf(kit + shaker, "k, s", "2 mute KIT\nTAKE PERC 1920 120 70 90")).silent());
     // Industrial: toms with a pattern of their own.
-    b = build(chartOf(kit + "PAT t TOMS\ntom x...x...........\n", "k, t", "2 mute KIT"), chart::Dialect::Industrial);
+    b = build(chartOf(kit + "PAT t TOMS\ntom1 x...x...........\n", "k, t", "2 mute KIT"), chart::Dialect::Industrial);
     PC_CHECK(b.warnings.size() == 1 && b.warnings[0].message.find("silences TOMS (2 notes)") != std::string::npos);
     return 0;
 }

@@ -69,6 +69,9 @@ expect("a clean export is silent: ${out}${err}" out STREQUAL summary AND err STR
 run(0 chart lint "${DIR}/clean.mgchart" --dialect funk)
 expect("the lint of a clean chart: ${out}${err}" err STREQUAL nokit)
 
+run(0 --help)
+expect("the help does not say what a silent export means" out MATCHES "No range line from midi-export doesn't mean that every note sounds. chart lint names what wasn't checked.")
+
 # 3. The JSON answer.
 run(0 chart lint "${DIR}/range.mgchart" --dialect funk --keymap "${DIR}/map.json" --kit "${DIR}/kit.bin" --json)
 set(j "${out}")

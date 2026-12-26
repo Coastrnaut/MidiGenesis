@@ -62,6 +62,8 @@ std::vector<ChartWarning> chartWarnings(const BuiltSong& song, const ChartDocume
 ChartPlace patternPlace(const BuiltSong& song, const ChartDocument& doc, int line);
 // `LEAD, pattern used at section "V" bar 1 (song bar 1), 4 places`, or `LEAD, not used in any section`
 std::string patternPlaceText(const ChartPlace& p);
+// The line `midi-export` prints for a finding of the reader, with the place between its "line N: " and its text, both unchanged.
+std::string placedLine(const BuiltSong& song, const ChartDocument& doc, const Diagnostic& d);
 // "warning CODE: WHERE: MESSAGE" without a line end
 std::string warningLine(const ChartWarning& w);
 Json warningJson(const ChartWarning& w);

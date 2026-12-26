@@ -261,6 +261,7 @@ const char* usageText() {
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT] [--legacy-reader] [--strict-warnings] [--sound-programs]   (stdout: midi-export: warnings=W unplayed_controls=U programs=N; --strict-warnings: any warning exits 5, nothing written, MG-3742; --sound-programs writes the SOUND programs, one per track, MG-3747)\n"
                  "      [--occurrences FILE.json [--lineage-sidecar PREV.json --lineage-trace TRACE.json]]   (MG-3677 occurrence sidecar)\n"
                  "      [--keymap MAP.json [--kit KITFILE]]   (MG-4576: names the notes that the kit does not sound; without it only notes outside the instrument's range; warnings only)\n"
+                 "       No range line from midi-export doesn't mean that every note sounds. chart lint names what wasn't checked.\n"
                  "  midigenesis occurrences join --trace TRACE.json --before SIDECAR.json --after SIDECAR.json [--out FILE.json]\n"
                  "  midigenesis occurrences join --by-position --before SIDECAR.json --after SIDECAR.json --before-midi A.mid --after-midi B.mid [--out FILE.json]   (MG-3718: no trace; rows matched by lane, onset and duration)\n"
                  "  midigenesis occurrences lock --sidecar SIDECAR.json --lead LANE --hook ITEM[,ITEM...] [--midi EXPORT.mid] [--anchors FILE.json --phrase ID[,ID...]] --out LOCK.json\n"
@@ -278,7 +279,7 @@ const char* usageText() {
                  "  midigenesis chart-morph --catalog | REQUEST.json [--base OLD.mgchart] [--out NEW.mgchart]\n"
                  "      (or CHART --dialect D --section N|NAME|KIND[N]|KIND[last] --lane CODE: morph that lane's section; a section selector such as refrain[last] or verse[2] counts sections of one kind, the name up to its number)\n"
                  "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--transpose N|--transpose-degrees N|--pitch-range LOW,HIGH] [--note-indices I,J] [--notes-from-midi FILE.mid [--track NAME]|--empty] [--legacy-reader] [--out NEW.mgchart]\n"
-                 "  midigenesis chart lint FILE.mgchart --dialect funk|industrial [--keymap MAP.json [--kit KITFILE]] [--json]   (read only: authored controls the MIDI never plays, by line; exit 0 none, 5 some; MG-3742; notes out of range and keys the kit does not sound are named too, without changing the exit code, MG-4576)\n"
+                 "  midigenesis chart lint FILE.mgchart --dialect funk|industrial [--keymap MAP.json [--kit KITFILE]] [--json]   (read only: authored controls the MIDI never plays, by line; exit 0 none, 5 some; MG-3742; notes out of range and keys the kit does not sound are named too, MG-4576, and bends that fall back, lanes that a mute takes along and long silences, MG-4575, without changing the exit code)\n"
                  "  midigenesis chart check --identity PARENT CANDIDATE --anchors ANCHORS.json [--dialect funk|industrial] [--json]   (read only: does CANDIDATE keep PARENT's attacks, timing and anchors? .mid or .mgchart; exit 0 pass, 5 fail, 7 unknown)\n"
                  "  midigenesis chart-replace REQUEST.json --base PARENT.mgchart [--legacy-reader] [--out NEW.mgchart]   (mg.chart.replace/1: full notes of whole lanes or sections; one final-state check; --out only on success)\n"
                  "      request: {\"schema\":\"mg.chart.replace/1\",\"dialect\":\"funk\",\"source_sha256\":\"SHA\",\"scopes\":[{\"lane\":\"BASS\",\"section\":3,\"notes\":NOTES}]}\n"
@@ -2852,7 +2853,7 @@ int cmdChartMidiExport(const Args& a) {
     std::size_t warnings = 0;  // MG-3742: the warning lines printed below
     for (const auto& d : diags)
         if (d.severity != chart::Severity::Error) {
-            std::cerr << chart::diagnosticLine(d) << "\n";
+            std::cerr << (chart::isUnplayedControlCode(d.code) ? chart::placedLine(result.value().song, result.value().doc, d) : chart::diagnosticLine(d)) << "\n";  // MG-4575
             if (d.severity == chart::Severity::Warning) ++warnings;
         }
     // MG-3683 amendment 001: --legacy-reader reads as chart analyze does: a reader error is reported as tolerated and the
@@ -2950,9 +2951,6 @@ int cmdChartMidiExport(const Args& a) {
     if (!sidecar.empty())
         if (auto st = writeTextAtomic(a.get("occurrences"), sidecar, false); !st) return fail(6, st.error().message);
     // MG-4575, MG-4576: after the last refusal and outside the warning count. A clean export without a key map prints nothing.
-    for (const auto& d : unplayed)
-        std::cerr << "warning " << d.code << ": " << chart::patternPlaceText(chart::patternPlace(result.value().song, result.value().doc, d.span.line))
-                  << ": " << d.message << "\n";
     for (const auto& w : analysis::songWarnings(result.value().song, result.value().doc)) std::cerr << chart::warningLine(w) << "\n";
     const auto ranges = analysis::ranges::checkRanges(result.value().song, result.value().doc, kit);
     if (!ranges.findings.empty() || a.has("keymap"))

@@ -4,7 +4,7 @@
 
 - Exit codes stay. A map or kit that can't be read: exit 3 for a missing file, 4 for bad content. `--kit` without `--keymap`: usage error, exit 2.
 - Lines on standard error: `warning CODE: PLACE: TEXT`, then `note: TEXT` for lanes, kit and map. Standard output stays as it is.
-- `midi-export` reads map and kit before it writes, and prints the lines after its last possible refusal, only with a finding or a map. With `--reader-check`,
+- `midi-export` reads map and kit before it writes, and prints the lines after its last possible refusal, only with a finding or a map. Its help says: no range line doesn't mean that every note sounds. With `--reader-check`,
   `--keymap` and `--kit` are usage errors.
 - JSON entry in `warnings`: `{"code": "chart.range.instrument", "severity": "warning", "line": 6, "message": "...", "lane": "VIBES", "side": "low", "notes": ["E3"], "more_notes": 0, "limit": "F3", "count": 2,
   "song_bars": [1, 2], "more_bars": 0, "place": {"lane": "VIBES", "section": "A", "section_bar": 1, "song_bar": 1, "places": 2}}`; for a kit also `"keymap_lane": "11 Made-up chord guitar"`, without `side` and `limit`.

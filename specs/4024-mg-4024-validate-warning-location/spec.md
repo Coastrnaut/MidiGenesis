@@ -131,7 +131,7 @@ A composer gets a warning and wants to hear the bar.
 ### Edge Cases
 
 - A pickup before bar 1: the place is bar 0, as elsewhere in the product; the tick counts from the start of the song, so the pickup starts
-  at tick 0 and bar 1 at the tick after it.
+  at tick 0 and bar 1 at the tick after it. For a pickup, `section` and `section_bar` are missing.
 - Metre changes: bars and ticks follow them.
 - More than 100 messages: the list is cut as today; the closing line gives the reason "list was cut", for the bar and for the line, for text and JSON plans.
 - A message on one note or one bar inside a construct: the tick is that of the note or bar that the message names, not the start of the construct.

@@ -165,7 +165,8 @@ below the map's limit for a sounding key); or it's *not tested* (the map leaves 
 - **FR-003**: When a key map is given, both commands MUST also name each sounding note whose key is silent in it, and each whose key is not tested, in
   two separate warnings.
 - **FR-004**: One line MUST list the lanes with notes that weren't checked: against the instrument, melodic lanes without a known range ("no range known");
-  against the kit, lanes without a sure entry in the map. Drum lanes have no instrument range, and nothing is said about that.
+  against the kit, lanes without a sure entry in the map. Drum lanes have no instrument range, and nothing is said about that. `chart lint` gives this line always; the export only with a
+  finding or a key map.
 - **FR-005**: The range checks MUST look at the notes as they sound after mutes, `over`, TAKE and transposition, and count only those that the export
   writes. The place MUST be the bar of the note's own written step, `later=` of a layer included; for a TAKE note, of its own start.
 - **FR-006**: The warnings MUST NOT change exit codes, strict mode, the judge's verdicts, stored records, or any note. No note is moved.
@@ -184,6 +185,8 @@ below the map's limit for a sounding key); or it's *not tested* (the map leaves 
 - **FR-011**: The export MUST print the warnings after its last possible refusal, so that the reason of a refusal stays the first thing in the error output.
   A key map or kit file that can't be read MUST be refused before the song is written. A chart without a finding and without a key map MUST be exported without
   a new line.
+- **FR-014**: Because of this silence, the help of `midi-export` and the chart page MUST say that no range line from the export doesn't mean that every note sounds, and that
+  `chart lint` names what wasn't checked.
 - **FR-012**: The feature MUST work without `CHART 4` and without MG-4575.
 
 ### Key Entities
@@ -208,6 +211,7 @@ below the map's limit for a sounding key); or it's *not tested* (the map leaves 
 | FR-001 | a note that two patterns put at one place counts twice |
 | FR-005 | the copy of a layer with `later=16` gets the bar of the note that it copies |
 | FR-011 | the song is written before an unreadable map is refused |
+| FR-014 | the help says nothing about a silent export |
 | FR-011 | a clean export prints a line |
 | FR-009 | of two entries with the same number the first is taken |
 | FR-010 | a map with another kit's hash is used all the same |
@@ -250,6 +254,7 @@ None changes. The feature writes words, no notes.
 6. `The key map NAME was measured on another kit. No key was checked against it.`
 7. `The key map NAME is for the industrial lanes, and this chart is funk. No key was checked against it.`
 8. `The kit was not compared with the key map NAME. Give the kit file to compare them.`
+9. In the help of `midi-export` and on the chart page: `No range line from midi-export doesn't mean that every note sounds. chart lint names what wasn't checked.`
 
 ## Assumptions
 

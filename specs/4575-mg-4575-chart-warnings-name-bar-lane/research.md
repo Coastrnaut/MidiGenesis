@@ -32,7 +32,8 @@
 ## R6. The second bend
 
 - The return to 0 stands 30 ticks after the bend's end. Research measured 3.5 as letting go early and 3.7 as right for a note to step 17.
-- **Decision**: 0.3 of a step before the written end, worked out for each note. **Alternative**: a fixed 3.5; wrong for every other note.
+- **Decision** (ruling 323): 0.3 of a sixteenth before the written end, at the latest at the pattern's end, worked out for each note, because the program always waits 30 ticks, whatever
+  `unit=` is. **Alternative**: a fixed 3.5; wrong for every other note.
 
 ## R7. Why not in the chart's list of problems
 

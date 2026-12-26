@@ -5,7 +5,7 @@
 | Field | Meaning | Rule |
 |---|---|---|
 | lane | the track's name | absent when it isn't about one track |
-| section, section_bar | section and its bar, from 1 | only with `song_bar` |
+| section, section_bar | section and its bar, from 1 | only with `song_bar`; missing for a pickup |
 | song_bar | first bar in the song | 1 or more, 0 for a pickup; absent with a `bar_reason` |
 | tick | start of what the message names (note or bar), else of the construct | 0 or more; absent with a `bar_reason` |
 | places | number of places | 1 or more when `song_bar` is there |

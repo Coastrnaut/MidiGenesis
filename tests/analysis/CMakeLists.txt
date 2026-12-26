@@ -117,6 +117,12 @@ foreach(_rc_case instrument_range sounding_only kit_keys keymap_lanes keymap_kit
     add_test(NAME analysis.mg4576.${_rc_case} COMMAND mg_core_tests mg4576_range_check ${_rc_case})
     set_tests_properties(analysis.mg4576.${_rc_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4576_range_check ${_rc_case}: OK" TIMEOUT 300)
 endforeach()
+# MG-4575: a chart is warned about the silences that hold its song later: one rule for the check and the judge.
+mg_test_program(mg_core_tests mg4575_silence_check "${CMAKE_CURRENT_LIST_DIR}/mg4575_silence_check.cpp")
+target_link_libraries(mg4575_silence_check PRIVATE mg_core)
+mg_apply_flags(mg4575_silence_check)
+add_test(NAME core.mg4575.silence_as_judge COMMAND mg_core_tests mg4575_silence_check)
+set_tests_properties(core.mg4575.silence_as_judge PROPERTIES PASS_REGULAR_EXPRESSION "mg4575_silence_check: OK" TIMEOUT 300)
 # MG-3676: the versioned note matcher mg.match/1 and the side-by-side comparison on planted MIDI.
 mg_test_program(mg_core_tests match_check "${CMAKE_CURRENT_LIST_DIR}/match_check.cpp")
 target_link_libraries(match_check PRIVATE mg_core)

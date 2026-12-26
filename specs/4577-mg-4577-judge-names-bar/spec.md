@@ -131,6 +131,7 @@ measured values that the judge prints beside its verdicts.
 - **FR-003**: These MUST say "whole song": length, too few lanes, own parts, track names and order, missing end, flat loudness; in the read-back
   swing, ghost gap, hat spread, chop lengths and horn stabs, with their lanes. Unreadable lines and warnings of the check MUST give chart lines, or "whole
   song" when they have none. A read-back that is "not measured" or "not applicable" MUST have no place.
+- **FR-012**: A place of chart lines MUST have the field `line` and no other.
 - **FR-004**: At most 6 places are written out, in the order of the song, and the total number MUST be given. For copied bars the total is the number of copied
   bars. For kick with bass a place is a bar with a pair more than 15 ms apart.
 - **FR-005**: Verdicts, values, limits, rule names, the hash of the rules and today's sentences MUST stay the same.
@@ -146,7 +147,7 @@ measured values that the judge prints beside its verdicts.
 
 ### Key Entities
 
-- **Finding place**: kind (bars, chart lines, whole song); for each place `lane`, `section`, `section_bar`, `song_bar` and the last song bar; and `places`, the total
+- **Finding place**: kind (bars, chart lines, whole song); for each place `lane`, `section`, `section_bar`, `song_bar` and the last song bar, or for a chart line only `line`; and `places`, the total
   number.
 
 ## Acceptance points and planted faults
@@ -171,6 +172,7 @@ measured values that the judge prints beside its verdicts.
 | FR-010 | a silence before the first note has no bars |
 | FR-010 | the bar of the next note is named too |
 | FR-003 | the line isn't found behind the code that the factory puts in front, so an unreadable line says "whole song" |
+| FR-012 | an unreadable line gives its number in the text only, not as `line` |
 | FR-003 | a value that wasn't measured says "whole song" |
 | FR-011 | the ready text of a place gets into a request to an AI |
 | FR-007 | a new rule is added without a case |

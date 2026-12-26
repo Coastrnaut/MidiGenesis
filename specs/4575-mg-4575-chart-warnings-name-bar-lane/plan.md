@@ -47,10 +47,10 @@ Checked again after the design: no violation to justify.
    place beside it. `unplayedControls`, which other callers count, isn't touched.
 3. **Bend.** After `writeBends` in `src/mgl/chart_expand.cpp` the values and the notes of each lane are known. The writer's return to 0 stands 30 ticks after
    a ramp's end. If a note of the same placement rings 60 ticks (half a step) or more past the *return*, it gives `chart.bend.falls_back`.
-   `BEND 13 -2 > -2 3.5` under a note to step 17 returns 30 ticks before the end, so it's silent. Suggested length = end − 0.3 − start, in the
-   pattern's steps (`unit=`, `BEND` lines count in them, src/mgl/chart_reader.cpp), rounded down to one decimal; end = the earlier of the note's end after swing and
-   `late=`, before the random shift, and the lane's next note start. The start is written with its bar when that isn't the bend's own. Past the pattern's end, where
-   `CHART 3` cuts a bend, no suggestion. MG-4501 adds "not for version 4".
+   `BEND 13 -2 > -2 3.5` under a note to step 17 returns 30 ticks before the end, so it's silent. Suggested length = end − 36 ticks (0.3 of a sixteenth) − start, then given in the
+   pattern's steps (`unit=`, `BEND` lines count in them, src/mgl/chart_reader.cpp), rounded down to two decimals; end = the earlier of the note's end after swing and
+   `late=`, before the random shift, and the lane's next note start. The start is written with its bar when that isn't the bend's own. It never runs past
+   the pattern's end, where the reader cuts a bend; if the note rings 60 ticks or more past the return even then, no suggestion. MG-4501 adds "not for version 4".
 4. **Mute.** The mute loop in `src/mgl/chart_expand.cpp` counts the notes (each of a chord) that it drops for each lane. Left out: lanes that the line names, and notes whose
    pattern was written for the muted group. That is the test that `over` uses (MG-4187, same file); it becomes one shared helper. What is left
    gives `chart.mute.more_lanes`.

@@ -3224,6 +3224,14 @@ target_link_libraries(mg4194_key_signature_check PRIVATE mg_core)
 mg_apply_flags(mg4194_key_signature_check)
 add_test(NAME core.mg4194.key_signature COMMAND mg_core_tests mg4194_key_signature_check)
 set_tests_properties(core.mg4194.key_signature PROPERTIES PASS_REGULAR_EXPRESSION "mg4194_key_signature_check: OK" TIMEOUT 300)
+# MG-4575: chart warnings name lane, section, bar and song bar (unplayed controls, bends that fall back, mutes; made-up charts).
+mg_test_program(mg_core_tests mg4575_chart_places_check core_standalone/mg4575_chart_places_check.cpp)
+target_link_libraries(mg4575_chart_places_check PRIVATE mg_core)
+mg_apply_flags(mg4575_chart_places_check)
+foreach(_mg4575 control_place bend_falls_back mute_more_lanes)
+    add_test(NAME core.mg4575.${_mg4575} COMMAND mg_core_tests mg4575_chart_places_check ${_mg4575})
+    set_tests_properties(core.mg4575.${_mg4575} PROPERTIES PASS_REGULAR_EXPRESSION "mg4575_chart_places_check ${_mg4575}: OK" TIMEOUT 300)
+endforeach()
 # MG-4195 core.mg4195.muted_part: export and midi-export name each muted part and whether it is in the MIDI files
 # (specs/4195-mg-4195-muted-part-named-on-export).
 mg_test_program(mg_core_tests mg4195_muted_part_check core_standalone/mg4195_muted_part_check.cpp)

@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <map>
 
+#include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/mgl/chart_text.h"
 #include "midigenesis/theory/theory.h"
 
@@ -78,14 +79,8 @@ std::string heldBend(const BendFall& f, const Pattern& p, int version) {
     const double room = p.bars * s.bar - f.from;
     const double want = std::min(room, f.rings - f.from - 0.3);
     if (want <= 0) return {};
-    double length = 0;
-    bool holds = false;
-    for (const double places : {10.0, 100.0}) {  // one decimal; two where a step of the pattern is so long that one is too coarse
-        length = std::floor(want / s.unit * places + 1e-6) / places;
-        holds = length > 0 && f.rings - (f.from + length * s.unit + 0.25) < 0.5 - 1e-9;  // the pitch falls a quarter step after a ramp
-        if (holds) break;
-    }
-    if (!holds) return {};
+    const double length = std::floor(want / s.unit * 100 + 1e-6) / 100;
+    if (length <= 0 || f.rings - (f.from + length * s.unit + 0.25) >= 0.5 - 1e-9) return {};  // the pitch falls a quarter of a sixteenth after a ramp
     const int bar = s.barOf(f.from);
     const std::string value = py::formatG(f.value), shape = value + " > " + value + " " + py::formatG(length);
     const std::string step = s.step(f.from, bar);
@@ -207,6 +202,14 @@ std::string patternPlaceText(const ChartPlace& p) {
     if (!p.places) return p.lane + ", not used in any section";
     return p.lane + ", pattern used at section \"" + p.section + "\" bar " + std::to_string(p.bar) + " (song bar " + std::to_string(p.songBar) + ")" +
            placesText(p.places);
+}
+
+std::string placedLine(const BuiltSong& song, const ChartDocument& doc, const Diagnostic& d) {
+    std::string text = diagnosticLine(d);
+    const std::string line = d.code + ": line " + std::to_string(d.span.line) + ": ";
+    const auto at = text.find(line);
+    if (at == std::string::npos) return text;
+    return text.insert(at + line.size(), patternPlaceText(patternPlace(song, doc, d.span.line)) + ": ");
 }
 
 std::string warningLine(const ChartWarning& w) { return "warning " + w.code + ": " + w.where + ": " + w.message; }

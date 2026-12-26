@@ -372,10 +372,31 @@ midigenesis midi-export song.mgchart --dialect funk --out song.mid --keymap kit-
 - **Place.** Each line gives the lane, the section with its bar and the bar of the song of the first such note. The bar is that of the written step,
   also when the note sounds a little earlier.
 - **Not checked.** Lanes without a known range and lanes that the map does not have are listed. `chart lint` always says when no kit was
-  checked; `midi-export` prints nothing for a song without a finding when no key map is given.
+  checked; `midi-export` prints nothing for a song without a finding when no key map is given. No range line from `midi-export` doesn't
+  mean that every note sounds. `chart lint` names what wasn't checked.
 
 `studio chart check --lanes FILE` is another check: it compares the chart with a list of lanes that you write, and a note outside that list is
 the error `chart.lane.out_of_range`.
+
+## Bends that fall back, mutes and silences
+
+`midigenesis chart lint` and `midigenesis midi-export` also say where a chart probably sounds other than meant (MG-4575). The lines go
+to standard error and are **warnings only**, like those of the section above: no note, no exit code and no count changes, and nothing is stored.
+
+| Code | When |
+|---|---|
+| `chart.bend.falls_back` | a BEND ends away from 0 and falls back a quarter of a sixteenth later, while its note rings on for half a sixteenth or more |
+| `chart.mute.more_lanes` | `mute KIT` also takes notes of a lane that has a pattern of its own, such as PERC. A lane that you write into the KIT pattern isn't named |
+| `chart.song.silence` | all lanes are silent for more than 2 seconds, also before the first note. The factory holds a finished song for the same silence. A `#` line that says stop, rest, break, gap, hole or silence allows up to 4 seconds |
+
+- **Place.** Each line gives the lane, the section with its bar and the bar of the song, both counted from 1, the number of places when there
+  are more, and the line of the chart. A silence names the first and the last bar of the song that it touches.
+- **A bend that holds.** The warning gives the second BEND that holds the pitch until just before the note ends: `BEND 9 0 > -2 4` under a
+  note of 16 steps is followed by `BEND 13 -2 > -2 3.7`. Start and length count in the steps of the pattern (`unit=`). The bend never runs
+  past the end of its pattern; when no such bend can hold the note, none is given.
+- **Controls that are never played** (`chart.control.outside` and the four others) name the place where their pattern is used in front of
+  their text: `LEAD, pattern used at section "A" bar 1 (song bar 1), 2 places: BEND is never played: ...`. They still count, and
+  `--strict-warnings` still refuses them.
 
 ## Header directives
 
