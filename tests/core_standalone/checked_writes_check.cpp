@@ -86,7 +86,8 @@ Ran command(int (*run)(int, char**), std::vector<std::string> args) {
     return r;
 }
 
-Ran studio(const std::vector<std::string>& args) {
+Ran studio(std::vector<std::string> args) {
+    args.insert(args.begin(), "studio");
     st::Host h;
     h.program = "checked_writes_check";
     std::ostringstream out, err;
