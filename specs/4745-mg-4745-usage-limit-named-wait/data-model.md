@@ -1,12 +1,15 @@
 # Data Model: MG-4745
 
-No new stored field. Existing ones, with their rule here:
+One new stored field; the others exist.
 
-| Field | Rule |
+| Field of record.json | Rule |
 |---|---|
 | `code` | `cli.session_limit`, `cli.weekly_limit`, `cli.model_limit`, `cli.credit_limit` or `cli.usage_limit` in all cases of the table in spec.md |
-| `limit` | as in MG-4047: `kind`, `source`, `words`, `model`, `reset_text`, `resets_at` |
-| `limit_text` | `{incomplete: true, files: [...]}`, every file with text |
-| `next_action` | text of `limitAdvice`; holds no rerun command |
+| `limit` | as in MG-4047: `kind`, `source`, `words`, `model`, `reset_text`, `resets_at`; only with one of the codes above |
+| `limit_text` | `{incomplete: true, files: [...]}`, every file with text, each once |
+| `limit_answers` | new: the number of answers of the model before the limit, 0 or more; only beside `limit` |
+| `next_action` | text of the advice; holds no rerun command |
 
-Shown only, not stored, for an old record: `note` in the JSON lines of `factory status` and `factory watch`, and `limit_recorded_as` with the older code.
+A record without `limit_answers` (older): the stored output is counted when shown; if it can't be read, the number is not known and nothing is said about it.
+
+Shown only, never stored, for an old record: `note`, and `limit_recorded_as` with the recorded code, in the JSON of `factory status`.
