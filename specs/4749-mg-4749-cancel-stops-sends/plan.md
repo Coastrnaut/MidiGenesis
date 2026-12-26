@@ -60,6 +60,7 @@ include/midigenesis/ai/toolloop.h, src/ai/provider/toolloop.cpp                 
 include/midigenesis/orchestration/{role_tool_session,coordinator}.h, src/orchestration/  before each role and tool turn
 src/gui/composer_session.{h,cpp}                                                        owns the gate; pause, resume, stop, run session
 src/gui/session_controls_bar.{h,cpp}, src/gui/studio_shell.cpp                          the bar follows and acts on the service
+src/gui/ai_connection.cpp, src/gui/window_thread.h                                       the last question after the turn; asking the window from a run's thread
 src/gui/document.{h,cpp}                                                                which song is shown; drafts on the run's own branch
 include/midigenesis/orchestration/durable_role_loops.h, src/orchestration/               a task per role, the session for answers, no paid request without one
 src/workspace/durable_tool_loop.cpp, src/ai/provider/provider.cpp                       the mark "recorded" on a request; which model may cost money

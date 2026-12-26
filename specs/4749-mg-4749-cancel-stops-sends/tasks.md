@@ -91,11 +91,12 @@
 - [ ] T044 [US1] Tests everyPaidAnswerHasAPlace, noPlaceNoPaidRequest and the paid rows of noAnswerIsPaidTwice (closed, and ended by force) in tests/gui/test_run_controls_stop_sends.cpp (FR-022, SC-007, SC-008)
 - [ ] T045 [US4] `lockNames` and `lockNamesText` in src/workspace/lock_rule.cpp; `base_music` and `base_locks` in the resume record, `lockChangeText` and the Resume button in src/gui/composer_session.cpp; test lockAfterTheRunStarted in tests/gui/test_run_controls_stop_sends.cpp (FR-023)
 - [ ] T046 [US4] Change on purpose the text that tests/gui/test_composer_resume_run.cpp expects after a lock is added (FR-023)
-- [ ] T047 Plants, one at a time, each red in tests/gui/test_run_controls_stop_sends.cpp and then restored: a paid run without a stored place, a role that gets no task, a changed lock that is not named (SC-006)
+- [ ] T048 [US1] `lastCheck` and `refusedAtLast` in src/ai/provider/provider.cpp, asked in src/ai/keys/budget.cpp, src/gui/ai_connection.cpp and src/gui/composer_session.cpp; `inWindowThread` in src/gui/window_thread.h; check "last check" in tests/core_standalone/run_send_gate_check.cpp and test lastCheckAfterTheTurn in tests/gui/test_run_controls_stop_sends.cpp (FR-024)
+- [ ] T047 Plants, one at a time, each red in tests/gui/test_run_controls_stop_sends.cpp and then restored: a paid run without a stored place, a role that gets no task, a changed lock that is not named, the last question left out (SC-006)
 
 ## Dependencies
 
-Phase 10 after Phase 9; T041 before T042 before T043 before T044; T045 before T046; T047 last.
+Phase 10 after Phase 9; T041 before T042 before T043 before T044; T045 before T046; T048 before T047, which is last.
 
 Phase 9 after Phase 8; T034 before T035; T040 last.
 

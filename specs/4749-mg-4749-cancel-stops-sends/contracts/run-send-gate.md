@@ -49,3 +49,10 @@ Order in Run controls: the service first, the store second. A failed store never
 ## Changed locks (FR-023)
 
 `ResumeInfo::lockChange` holds the whole text when only locks differ; `available` is false then. Resume shows it and sends nothing.
+
+## The last question (FR-024)
+
+- `ai::StructuredRequest::lastCheck`: a `Status`, asked on the sending thread. `ai::refusedAtLast(req)` turns an error into a refusal of kind
+  `PolicyRefused` with the same code and message. Asked by the run's gate, the shared AI connection and the budget layer, each directly before
+  it passes the request on. Never serialised or hashed.
+- `gui::inWindowThread(closing, f, closed)`: how such a question reads the window's song. After `closing` is set, `f` never runs.

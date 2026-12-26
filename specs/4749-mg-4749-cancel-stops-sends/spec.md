@@ -262,6 +262,10 @@ A person opened Run controls before the run started, or has several sessions in 
 - **FR-023**: When only locks differ from the start of an interrupted run, Resume interrupted run MUST stay available to press, send nothing,
   and name the locks that were added or removed, the way out, and that the answers are kept. The stored answers stay listed. When the locks
   are the same again, it MUST go on.
+- **FR-024**: Every way to send a request MUST have one last question that the sender can give it, asked in this order: stopped, paused, then
+  this question. It is asked directly before each send: after its turn, after a wait for the rate limit, after the question about the cost
+  and after each Resume. Its refusal keeps its own code and text, ends only that request, gives the turn to the next one, and is recorded as
+  not sent. MG-4740 puts the check of the locks there. The questions of the Claude connection itself (preview, usage, consent) come later.
 
 ### Key Entities
 
@@ -282,7 +286,7 @@ A person opened Run controls before the run started, or has several sessions in 
   close each), the stored-status check taken out, the question after the turn taken out, Resume without the comparison of the song, a
   single answer that is not recorded, a run that is not stopped when another song is shown, the question about song and branch taken out, a
   late answer that Resume does not find, the resume record written on the branch shown, Reject without the comparison, a paid run without a
-  stored place, a role that gets no task, and a changed lock that is not named.
+  stored place, a role that gets no task, a changed lock that is not named, and the last question left out.
 - **SC-007**: After a pause, a close or a forced end of the program, and Resume interrupted run, the requests before and after it add up to
   those of the same run without an interruption.
 
