@@ -809,6 +809,8 @@ void limitOverAllJournalsCase() {
 
 // MG-4716 J4716b N1: each open line's group comes from its reservation's state in its journal (never from a settle line
 // alone): a close that failed to append after an answer, a cancel, an HTTP 500 and a 429.
+void plantJournal(const fs::path& file, std::int64_t micros, bool charged);  // below
+
 void openCallStatesCase() {
     std::printf("case open_call_states\n");
     const fs::path d = freshDir("open_call_states");
