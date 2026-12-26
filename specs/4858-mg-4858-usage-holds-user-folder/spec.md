@@ -69,6 +69,10 @@ A person whose login is held because further sends could cost money cleans the t
 10. **Given** a refused limit without a reset time, or an old record with one time for two refused limits, **When** any time passes, **Then** it holds until such a reading; the message says that the time is not known.
 11. **Given** a refused limit and a batch with `--wait-for-reset`, **Then** the batch waits, marks no song, and sends every song after the limit has ended. **Given** a batch without it, **Then** it ends with exit 5 (weekly) or 4 (five-hour) and marks no song.
 12. **Given** a refused limit and typed figures in the send window, **When** the person presses Send, **Then** the usage is read and nothing is sent at that press.
+13. **Given** a send that Claude Code refuses for the weekly or five-hour limit without naming a figure, **When** a person types figures and sends again, **Then** nothing is sent until the reset time.
+14. **Given** the same and a record that cannot be written, **Then** this program's next send is refused with the same code.
+15. **Given** a limit stored by another program during the last look before the last song of a batch, or a song of an interleave, **Then** scenario 11 holds for that song.
+16. **Given** a refusal that the send window has just shown, **When** the person presses Send again, **Then** the usage is read from Claude Code.
 
 ### User Story 3 - A lost record is not "no hold" (Priority: P1)
 
@@ -111,10 +115,13 @@ TEST      gui.cli_send_preview (extended)
 - A reset time further away than the window itself (7 days, 5 hours) counts only for that long from the refusal; looking again does not move the end.
 - A refusal dated ahead of this computer's clock counts from now, and that is stored once.
 - A reading that names no figure for the refused window ends the limit only after the whole window has passed.
-- A refusal that arrives after a newer reading below 100% was stored holds nothing.
+- A refusal that arrives after a newer reading below 100% was stored holds nothing, for the weekly and for the five-hour limit.
+- A refusal cannot be stored (full disk, locked or read-only record): this program holds its sends all the same; another program that runs at the same time does not know of it until it is stored. If the program ends first, the refusal is lost.
+- A refusal that names neither the weekly nor the five-hour limit (a spend limit, one model's limit, an unnamed limit) is not stored here: the batch stops or pauses as before, and nothing is guessed about its end.
+- At the last look a limit is found, but the folder of the song's attempt cannot be removed: the song keeps a refused attempt with the code; `factory rerun` sends it.
 - The same settings folder written in two ways (`C:/x/login`, `C:\x\login\`) counts as two logins; MG-4944 changes that.
 - The new folder cannot be made or written: nothing is started; the message names the file.
-- The program stops between taking a hold over and noting that it did: the next look takes it over again with the same result.
+- The program stops between taking a hold over and noting that it did: the next look takes it over again. The result is the same, but a refused limit then needs a reading made after that second takeover.
 - Another login's record in the earlier version's place is ignored. On Linux and macOS a file there that belongs to another user of the computer is ignored too, so that user can neither stop nor loosen this person's sends.
 - A file that cannot be read, planted there by a program of the same user, blocks sends until the person removes it; it never loosens anything.
 - A note of extra usage in the earlier version's place whose time cannot be read holds, and is copied: it still holds when that place is emptied.
@@ -140,9 +147,9 @@ TEST      gui.cli_send_preview (extended)
 - **FR-009**: In the send window a refusal by FR-006 MUST lead to a reading at that press, without a send.
 - **FR-010**: The usage guard's limits, the 24 hours of an extra-usage hold and the waiting times after failed readings MUST NOT change. The one change of length is that of a refused limit: it held for as long as its reading is used (5 minutes), and now holds as FR-013 says.
 - **FR-011**: The stored help texts of Claude Code MUST be kept in the user's own data too, and those in the temporary folder MUST NOT be used (part of MG-4693).
-- **FR-012**: Every start of Claude Code for a send (send window, batch on the command line, Run page, Ask view) MUST ask the hold again right before it, while no other program can change the record, and MUST then write the used mark first and the record second. If that cannot be done, nothing is started. This comes after every other check before the start, so a send that another check held back writes neither.
-- **FR-013**: A refused limit, taken over or not, MUST refuse every send until its reset time, but no longer than its window (7 days, 5 hours) from the refusal. It MUST end earlier when a reading made by the program, after the refusal and after the takeover, shows that window below 100%. Typed figures MUST NOT end it. The weekly and the five-hour limit MUST each keep their own reset time. When the reset time is not known, only such a reading ends it. The message MUST name the limit, its reset time or that it is not known, and how to read the usage.
-- **FR-014**: With `--wait-for-reset` a batch MUST wait for a refused limit and MUST mark no song; without it the batch MUST end with the code of the limit and mark no song. In the send window a refusal by FR-013 with typed figures MUST lead to a reading at that press, without a send.
+- **FR-012**: Every start of Claude Code for a send (send window, batch on the command line, Run page, Ask view) MUST ask the hold again right before it, while no other program can change the record, and MUST then write the used mark first and the record second. If that cannot be done, nothing is started. This comes after every other check before the start, so a send that another check held back writes neither. A failed write of the call counter after it leaves the record; that is harmless.
+- **FR-013**: A refused limit, taken over or not, MUST refuse every send until its reset time, but no longer than its window (7 days, 5 hours) from the refusal. It counts also when Claude Code names no usage figure or no time with the refusal, or names the limit only in words, and whatever the source of the figures the send went by. It MUST end earlier when figures from Claude Code itself (a usage reading by the program, or a later reply), dated after the refusal and after the takeover, show that window below 100%. A refusal that cannot be stored MUST hold every further send of the same program until it is stored or ended. Typed figures MUST NOT end it. The weekly and the five-hour limit MUST each keep their own reset time. When the reset time is not known, only such a reading ends it. The message MUST name the limit, its reset time or that it is not known, and how to read the usage.
+- **FR-014**: With `--wait-for-reset` a batch MUST wait for a refused limit and MUST mark no song; without it the batch MUST end with the code of the limit and mark no song. Both hold for every song, the last one included, and also when the limit appears only at the last look before the start. In the send window a refusal by FR-013 with typed figures MUST lead to a reading at that press, without a send; after a refusal was shown, the next press MUST read the usage from Claude Code again, whatever figures were read before.
 
 ### Key Entities
 

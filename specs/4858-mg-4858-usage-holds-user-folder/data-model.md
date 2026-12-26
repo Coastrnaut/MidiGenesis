@@ -25,6 +25,6 @@ Stricter value of each field when two records meet:
 | refused limit | per window the later `until` (0 = not known is the latest) and the later `from`; one that comes from the old place gets the time of the takeover as `from` |
 | `read_anew` | either |
 
-A refused limit is set by a refused reading or reply (`from` = one second after it; `until` at most one window after it). It ends at `until`, or when a reading by the program from `from` on
+A refused limit is set by a refused reading or reply (`from` = one second after it; `until` at most one window after it). It ends at `until`, or when a reading by the program from `from` on, or a later reply's own figures,
 shows its window below 100%; a reading without a figure for that window ends it only when the whole window has passed. A record without `refused` (earlier version) gets it from its
 refused reading; that has one reset time, so with both windows refused both are "not known".

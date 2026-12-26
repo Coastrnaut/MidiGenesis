@@ -51,6 +51,12 @@ A box is ticked from a build or test log only.
 - [ ] T026 [US2] Ruling 332, the batch: src/ai/factory/factory_run.cpp; tests/cli/factory/test_factory_reset_wait.cpp and tests/cli/factory/test_factory_hold_before_start.cpp [limit-marks-a-song]
 - [ ] T027 [US2] Ruling 332, the send window: src/gui/cli_send_preview.cpp; `aRefusedLimitIsReadAtThePress` in tests/gui/test_cli_send_preview.cpp [limit-press-refused]
 - [ ] T028 [US3] The record comes after every other last look: `aSendStoppedByTheLastLookLeavesNoTrace` in tests/qt/test_claude_cli_usage_reader.cpp, with MG-4805's look once both are merged [recorded-too-early]
+- [ ] T029 [US2] A refusal without a figure, a time or a known status: `StreamUsage::weeklyRejected`, `refusedInReply()`, `addRefusedLimits()` in src/ai/cli_usage_reader.cpp, `cliLimitOfReply()` in src/ai/provider/claude_cli_stream.cpp, `shareReplyReading()` in src/qt/cli_studio_route.cpp; tests/ai/cli_usage_reader_check.cpp, `aRefusalWithoutAFigureHolds` and `aRefusalInWordsHolds` in tests/qt/test_claude_cli_usage_reader.cpp [weekly-needs-a-figure, words-not-stored]
+- [ ] T030 [US2] A refusal that cannot be written: `rememberRefusedLimits()` in src/qt/cli_studio_route.cpp; `anUnstoredRefusalHoldsInThisProgram` in tests/qt/test_claude_cli_usage_reader.cpp [unwritten-is-forgotten]
+- [ ] T031 [US2] A late refusal holds nothing: src/qt/cli_studio_route.cpp; `aLateRefusalHoldsNothing` in tests/qt/test_claude_cli_usage_reader.cpp [late-refusal-holds]
+- [ ] T032 [US2] The last look, for the last song and an interleave: src/ai/factory/factory_run.cpp; tests/cli/factory/test_factory_hold_before_start.cpp [last-look-marks]
+- [ ] T033 [US2] A batch with typed figures stores a refusal: `FactoryCliRouteFacts::usageLimits` in src/qt/factory_cli_route.cpp, set in src/cli_ws/factory_host.cpp; tests/cli/factory/test_factory_hold_before_start.cpp [typed-batch-stores-nothing]
+- [ ] T034 [US2] Each press after a refusal reads: src/gui/cli_send_preview.cpp and `pastLimit` in src/qt/cli_studio_route.cpp; `afterARefusedLimitEachPressReads` in tests/gui/test_cli_send_preview.cpp [press-shows-refusal-again, old-figures-answer-the-press]
 - [ ] T024 [US3] `withoutTheUsedMarkNothingStarts` in tests/qt/test_claude_cli_usage_reader.cpp [mark-failure-ignored]; an old hold during the check of the program in tests/cli/factory/test_factory_hold_before_start.cpp
 
 ## Phase 6: Polish
