@@ -274,6 +274,7 @@ ComposerSessionService::ComposerSessionService(StudioDocument* doc, QObject* par
     connect(doc_, &StudioDocument::projectOpened, this, &ComposerSessionService::followShownSong);
     watcher_ = new QFutureWatcher<void>(this);
     connect(watcher_, &QFutureWatcher<void>::finished, this, [this] {
+        endTold_ = true;
         finishRefresh();
         persist();  // MG-330: outcomes are saved before they are listed as approvable in a later panel or session
         noteUnsavedAnswer();  // MG-4103 (reader K 1)
@@ -988,6 +989,7 @@ void ComposerSessionService::runAsync() {
     // decided after a lock changed.
     if (runBase_ && runBase_->token.str() != docBase_.toStdString()) runBase_.reset();
     if (auto* bridge = doc_->bridge(); bridge && bridge->token() == docBase_.toStdString()) runBase_ = bridge->head();
+    endTold_ = false;
     watcher_->setFuture(QtConcurrent::run([c] { c->run(); }));
     emit updated();
 }

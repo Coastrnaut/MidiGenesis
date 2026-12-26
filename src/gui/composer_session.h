@@ -212,6 +212,7 @@ public:
     bool isPaused() const;
     bool requestInFlight() const;  // a request to an AI is under way
     bool runGoing() const;         // running, paused, or waiting for the decision about its plan
+    bool endNotToldYet() const { return !endTold_ && !isRunning(); }  // the run's thread has ended; its result comes with updated()
     // The saved session the run belongs to; none for a run started in the Session tab.
     std::optional<ws::SessionId> runSession() const { return runSession_; }
     QString runName() const;  // how texts name the run
@@ -298,6 +299,7 @@ private:
     // MG-4749: the one place each role, tool turn and request of the run asks before it starts; made anew by start().
     std::shared_ptr<orch::RunSendGate> sendGate_;
     std::optional<ws::SessionId> runSession_;
+    bool endTold_ = true;
     bool leftSong_ = false;  // another song was shown during the run and the run's own song is not open again
     bool awayFromItsSong() const;
     Status lockBeforeSend(const StudioDocument::ShownMark& mark);  // MG-4740
