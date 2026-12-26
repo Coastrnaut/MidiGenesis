@@ -1,0 +1,56 @@
+# Tasks: In the layered roll a key sounds with the active track's instrument
+
+**Input**: `specs/4489-mg-4489-layered-roll-key-sounds-active-instrument/` (spec, plan, research, data-model, contracts/key-sound-track.md, quickstart)
+
+**Tests**: requested (FR-007, FR-008). **Rule**: no build or test before the lead names a slot; a box is ticked only from a
+named log under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4489/`. Built in one part with MG-4519, MG-4489 first.
+
+## Phase 1: Setup
+
+- [ ] T001 Merge current main into the branch when the lead names the slot; build `mg_qt_tests` only (`--target`, build token, -j 5); log `mg-4489/build-base.log`
+
+## Phase 2: Foundational
+
+- [ ] T002 Write tests/gui/test_mg4489_layered_key_sound.cpp: a `MainWindow` (offscreen, `audioDevice = false`, as tests/gui/test_layered_roll_audition_bridge.cpp) with a song of track 1 program 0 channel 0, track 2 program 48 channel 1 and track 3 program 0 channel 9, each with four notes; helpers that make a track active by Alt+Down/Alt+Up sent to the shell's layered roll view (never `setTrack` on the single-track roll), press a key on the shell's keyboard, press a key on the single-track strip, and read the transport's loaded key text (`key:program:%1/channel:%2/...`)
+
+## Phase 3: User Story 1 - the layered roll's keys (P1) 🎯 MVP
+
+**Independent test**: `-R "^test_mg4489_layered_key_sound$"`; red today on the first case.
+
+- [ ] T003 [US1] Case `layeredKeyUsesLayeredTrack`: track 1 in the single-track roll, track 2 active in the layered roll → key text has `program:48/channel:1` (US1 AS1); run it red on the base build and keep the log `mg-4489/red-today.log`
+- [ ] T004 [US1] Cases `velocityLaneUsesLayeredTrack` and `dragSoundUsesLayeredTrack` (drag sound switched on, MG-1560): `program:48/channel:1` (US1 AS2)
+- [ ] T005 [US1] Case `drumTrackGivesDrums`: track 3 active → `channel:9` and the pressed pitch (US1 AS3)
+- [ ] T006 [US1] In src/gui/key_audition.h/.cpp: `press(int pitch, QString* error, int velocity, std::optional<StableId> track = std::nullopt)`; an absent track asks the constructor's question, as today; the early return for "same pitch and velocity" also needs the same track, else `finish("retrigger", true)` and a new sound (contract point 5)
+- [ ] T007 [US1] In src/gui/roll_audition_bridge.h/.cpp: `TransportAuditionOutput(KeyAuditioner*, std::function<StableId()> track = {})`; `noteOn` passes `track()` when given, nothing otherwise
+- [ ] T008 [US1] In src/gui/studio_shell.cpp: build `audition_` with `[this] { return rollEditor_ ? rollEditor_->activeTrack() : StableId{0}; }` (the keyboard, the roll and the velocity lane share it, studio_shell.cpp:562-573)
+- [ ] T009 [US1] Write `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4489-plant-01-single-roll-asked.patch` (T008's output made without a track question), apply, build, run: red on T003; revert, green; logs `mg-4489/plant-01-red.log`, `mg-4489/plant-01-green.log`
+
+## Phase 4: User Story 2 - the single-track strip keeps its track (P1)
+
+- [ ] T010 [US2] Case `singleStripKeepsItsTrack`: track 1 in the single-track roll, track 2 in the layered roll, a key on the single-track strip → `program:0/channel:0` (US2 AS1); src/gui/mainwindow.cpp stays unchanged
+- [ ] T011 [US2] Write `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4489-plant-02-one-common-track.patch` (the auditioner's own question in mainwindow.cpp asks the layered roll), apply, build, run: red on T010; revert, green; logs `mg-4489/plant-02-red.log`, `mg-4489/plant-02-green.log`
+
+## Phase 5: User Story 3 - edges (P2)
+
+- [ ] T012 [US3] Case `noActiveTrackIsPiano`: no active track in the layered roll → `program:0/channel:0` while the single-track roll has track 2 (US3 AS1)
+- [ ] T013 [US3] Case `otherTrackRetriggers`: a held key for track 1, then the same pitch and velocity for track 2 → the key text changes to track 2's (US3 AS2)
+- [ ] T014 [US3] Case `keyChangesNothing`: undo stack size, the document's revision and the notes are equal before and after every press of this file (US3 AS3, FR-006)
+
+## Phase 6: Polish
+
+- [ ] T015 Run the GUI tests of the touched area (`-R "audition|key_|layered_roll|test_mg4489"`) and `ctest --preset agent-ninja-product` through the test token (-j 8, --timeout 900), offscreen; logs `mg-4489/targeted.log`, `mg-4489/product.log`
+- [ ] T016 After MG-4519 is written on the branch, run this test with MG-4519's change reverted in a scratch tree: green (SC-004); log `mg-4489/without-4519.log`
+- [ ] T017 Run /speckit-converge through the Skill tool (no new person-visible text expected; say so in converge.md)
+- [ ] T018 Renew the generated lists (tests/test-audit.tsv row of the new test) in a separate last commit; log `mg-4489/lists.log`
+
+## Dependencies
+
+T001 → T002 → T003 (red) → T006-T008 → T004/T005 → T009; US2 (T010-T011) and US3 (T012-T014) after T006-T008; T015-T018 last. MG-4519 starts after T009.
+
+## Parallel opportunities
+
+T006 and T007 touch different files. T004, T005, T010 and T012-T014 are cases of one test file, written together.
+
+## Implementation strategy
+
+MVP: US1 with plant 01. US2 must join in the same part (the naive fix breaks it).
