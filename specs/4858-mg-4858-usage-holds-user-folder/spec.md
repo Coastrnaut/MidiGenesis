@@ -1,0 +1,122 @@
+# Feature Specification: Usage holds survive a cleaned temporary folder
+
+**Feature Branch**: `feat/mg-4858-4853-guards-kept`
+
+**Created**: 2026-12-25
+
+**Status**: Draft
+
+**Input**: MG-4858 (MONEY, VALUE 5): "Holds for Claude Code usage live in the user's data folder, not the temp folder (Z-4; ruling 294; with MG-4693)."
+
+**The gap in this version** (read in the code at 5403759da5): the login's usage record is one small file in the system's temporary folder. It holds the
+24-hour hold after Claude Code reported extra usage, the stop that only a person may clear, and the count of failed readings. When a clean-up removes the
+file, a missing file counts as "no hold", and paid sends go on. Two programs with different temporary folders do not see each other's holds.
+
+**Words**: *usage record* = that file with the notes beside it, one per login. *Reading* = the five-hour and weekly figures, read from Claude Code.
+*Typed figures* = figures a person enters. *Earlier version's place* = the temporary folder.
+
+## Clarifications
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A hold outlives the temporary folder (Priority: P1)
+
+A person whose login is held because further sends could cost money cleans the temporary folder. The hold still counts.
+
+**Why this priority**: losing it lets paid sends go on that the person did not approve.
+
+**Independent Test**: set a hold, empty the temporary folder, start again: no send, the same message.
+
+**Acceptance Scenarios**:
+
+1. **Given** an extra-usage hold, **When** the temporary folder is emptied and the program starts again, **Then** a send is refused with the same message and the hold's end time.
+2. **Given** the stop that only a person clears, **When** the temporary folder is emptied, **Then** no reading starts until a person clears the stop.
+3. **Given** two programs with different temporary folders, **When** one records a hold, **Then** the other is held too.
+
+### User Story 2 - Holds of an earlier version are taken over (Priority: P1)
+
+**Why this priority**: without it the update itself would lose every hold.
+
+**Independent Test**: put a hold in the earlier version's place, start the new version, empty that place: still held.
+
+**Acceptance Scenarios**:
+
+1. **Given** a hold only in the earlier version's place, **When** the new version looks at the holds, **Then** it holds, and it still holds after that place is emptied.
+2. **Given** a hold in one place and a looser record in the other, **Then** the stricter counts, whichever place it is in.
+3. **Given** a stop that was taken over and then cleared by a person, **When** the program looks again, **Then** the stop does not come back from the unchanged old record.
+4. **Given** an old record that cannot be read, **Then** nothing is sent and the message names that file.
+
+### User Story 3 - A lost record is not "no hold" (Priority: P1)
+
+**Why this priority**: ruling 294: a file that guards money is never guessed.
+
+**Independent Test**: make one send, remove the usage record, send with typed figures: refused; after a successful reading: sent.
+
+**Acceptance Scenarios**:
+
+1. **Given** earlier calls and a missing record, **When** a send is asked for, **Then** nothing is sent before the usage was read anew, also with typed figures, and the message says so.
+2. **Given** the same and a reading that fails, **Then** nothing is sent and the reason of the failure is shown; no figure is assumed.
+3. **Given** the same and a reading that succeeds, **Then** the send goes by that reading.
+4. **Given** a login that never sent anything, **When** the person types figures and sends, **Then** the first send works as today.
+
+### User paths
+
+```
+PATH      command: midigenesis_ws factory run --arm ARM.json --pool POOL.json --run DIR --jobs 1 --fake-claude FAKE
+INPUT     3 songs, typed figures; the earlier version's place holds an extra-usage hold
+SEES      exit 5; cli.usage.extra_usage and the hold's end time
+STORED    song 1 has a refused attempt and no answer; the usage record in the new place holds the hold
+KILL      empty the earlier version's place and run again: still exit 5, no start
+NOT       no hold: 3 songs sent
+TEST      cli.factory_hold_before_start (extended)
+```
+```
+PATH      window: the Claude Code send window (offscreen), typed figures, the usage record removed after a first send
+SEES      pressing Send reads the usage first and sends nothing; the second press sends
+TEST      gui.cli_send_preview (extended)
+```
+
+### Edge Cases
+
+- An earlier version of the program still runs and writes a new hold in its place: a changed old record is taken over again; the stricter counts.
+- The new folder cannot be made or written: nothing is started; the message names the file.
+- The program stops between taking a hold over and noting that it did: the next look takes it over again with the same result.
+- Another login's record in the earlier version's place is ignored.
+- An allowed reading in the earlier version's place is not used: other users of the computer may be able to write there. Only what holds is taken.
+- Typed figures while the record is missing: they never replace the reading.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The usage record, its notes and its locks MUST be kept in a folder of the user's own data, the same for the studio, the command line and the factory, whatever temporary folder each has.
+- **FR-002**: Every hold in the earlier version's place MUST count from the first look, and MUST be stored in the new place then, before anything is started.
+- **FR-003**: When both places have a record, the stricter MUST count: the later end of an extra-usage hold, a stop in either, the longer row of failed readings, the later time for the next reading, a refused limit in either.
+- **FR-004**: The program MUST NOT write, rename or remove anything in the earlier version's place, and MUST NOT take the same record over twice while the new record exists.
+- **FR-005**: An old record that cannot be read MUST refuse sends and readings with `cli.usage.state_unreadable`, naming the file.
+- **FR-006**: When the record is missing although earlier calls were made, every send MUST be refused with `cli.usage.state_missing` until a reading succeeded; typed figures MUST NOT end this. A failed reading, or a restart, MUST NOT end it.
+- **FR-007**: A record that exists but cannot be read MUST keep refusing sends and readings and MUST be left as it is (as today, MG-4198).
+- **FR-008**: A login with no sign of earlier calls MUST be able to send as today. The record MUST be made before the first send is started; if it cannot be made, nothing is started.
+- **FR-009**: In the send window a refusal by FR-006 MUST lead to a reading at that press, without a send.
+- **FR-010**: The usage guard's limits and the length of the holds MUST NOT change.
+- **FR-011**: The stored help texts of Claude Code MUST be kept in the user's own data too, and those in the temporary folder MUST NOT be used (part of MG-4693).
+
+### Key Entities
+
+- **Usage record**: per login: the last reading, the failed readings in a row, the next allowed reading, a started reading, the stop, the extra-usage hold, and new: "a reading is needed before the next send".
+- **Used mark**: a small file beside the folder of the usage record that says that the login had a record.
+- **Taken-over mark**: which old record was taken over (a hash) and which stop it held.
+
+## Success Criteria *(mandatory)*
+
+- **SC-001**: With each kind of hold set and the temporary folder emptied, 0 sends start and the message is the same as before.
+- **SC-002**: Two programs with different temporary folders see one hold.
+- **SC-003**: For each kind of hold, in either place or both, the stricter one counts.
+- **SC-004**: With the record removed after a send, 0 sends start before a successful reading, in the studio, on the command line and in a batch.
+- **SC-005**: On a real first start the first send works with typed figures and with a reading.
+
+## Assumptions
+
+- The extra-usage hold, the stop and the failure count keep the meaning they have today; the stop holds readings, not sends with typed figures.
+- "Any sign of earlier calls" means: the login had a record (the used mark or a taken-over mark), the studio's count of started calls is above 0, or the usage log holds a successful reading.
+- Not covered from MG-4693: the check of names of key variables, a failed write of the tool settings, and the kept copy of a failed report.
