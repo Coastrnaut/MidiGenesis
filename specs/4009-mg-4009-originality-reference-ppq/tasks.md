@@ -25,14 +25,14 @@
 
 **Independent test**: `mcp.screen_reference_ppq_named`
 
-- [ ] T007 [US2] Write the case `named`: without the field the report equals the one without this feature plus `ppq` 480 and `ppq_source` assumed; in the core, a stated grid gives "stated", a source with a song "song", and a source with a song built from given notes "stated" or "assumed"; see it red
+- [ ] T007 [US2] Write the case `named` (FR-003, FR-004, FR-008): without the field the report equals the one without this feature plus `ppq` 480 and `ppq_source` assumed; in the core, a stated grid gives "stated", a source with a song "song", and a source with a song built from given notes "stated" or "assumed"; see it red
 - [ ] T008 [US2] Write the two keys on every source in src/analysis/originality_screen.cpp (FR-003, FR-004)
 
 ## Phase 5: User Story 3 - A wrong grid is refused (P2)
 
 **Independent test**: `mcp.screen_reference_ppq_refused`
 
-- [ ] T009 [US3] Write the case `refused`: 0, -480 and 32768 through the tool, and in the core a source with a song in 480 and a stated 960; each refusal names the label; an equal grid passes; see it red
+- [ ] T009 [US3] Write the case `refused` (FR-005): 0, -480 and 32768 through the tool, and in the core a source with a song in 480 and a stated 960; each refusal names the label; an equal grid passes; see it red
 - [ ] T010 [US3] Add the check beside the label checks in src/analysis/originality_screen.cpp, before any time map is built (FR-005); the input form of the tool keeps wide limits, so that the refusal with the label is the one that the caller sees
 
 ## Phase 6: Polish
