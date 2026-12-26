@@ -4,6 +4,7 @@
 // as after a kill, because every line is written before the call that writes it returns.
 #include "mg_test_main.h"
 #include <QMessageBox>
+#include <QPlainTextEdit>
 #include <QProcess>
 #include <QScopeGuard>
 #include <QStatusBar>
@@ -420,7 +421,7 @@ private slots:
         w.show();
         int answer = 2, asked = 0;  // 2 = stay, 1 = close without saving
         w.setCloseDecider([&] { ++asked; return answer; });
-        QVERIFY(w.document()->apply("a change", [](Composition& c) { c.title = "Changed"; return okStatus(); }).ok());
+        QVERIFY(w.document()->apply("a change", [](Composition& c) { c.title = "Changed"; return okStatus(); }));
         w.studioShell()->setNewSongFolder(songs.path());
         installApiVerbTransport([] { return true; }, [r = route(p, api)] { return r; }, [] {}, [](const ar::Preview&, const QString&) { return true; });
         const auto clear = qScopeGuard([] { clearVerbRoute("api"); });
