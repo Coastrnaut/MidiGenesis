@@ -363,7 +363,7 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         r.end = CliRunEnd::Exited;
         r.exitCode = p.exitStatus() == QProcess::NormalExit ? p.exitCode() : -1;
         // MG-4848: Claude Code may have ended before the look above. Without its result line the song isn't finished, whatever the
-        // exit code says; a whole answer that came stays the result.
+        // exit code says. A whole answer with a clean end stays the result.
         if (platform::StopKey::endNow() && (r.exitCode != 0 || !parseCliStream(out.toStdString(), CliExpectations{}, false).sawResult)) {
             r.end = CliRunEnd::Cancelled;
             r.failure = makeFailure(FailureKind::Cancelled, "cli.ended_now", kEndedNow);

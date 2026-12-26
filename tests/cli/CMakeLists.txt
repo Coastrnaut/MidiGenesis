@@ -3052,6 +3052,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     # program. Each run has a hidden console of its own. Synthetic only; never the real claude or the network.
     mg_test_program(mg_qt_tests factory_stop_key cli/factory/test_factory_stop_key.cpp)
     target_link_libraries(factory_stop_key PRIVATE mg_core Qt6::Core)
+    target_include_directories(factory_stop_key PRIVATE ${PROJECT_SOURCE_DIR}/src)  # qt/stop_key_child.h
     target_compile_definitions(factory_stop_key PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
         MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
     mg_apply_flags(factory_stop_key)

@@ -13,6 +13,7 @@
 
 #include "claude_cli_test_util.h"
 #include "midigenesis/ai/claude_cli.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/qt/claude_cli.h"
 
 using namespace mg;
@@ -333,6 +334,35 @@ private slots:
         rep.rows = {{"--max-turns", CliFlagClass::Optional, false, ""}, {"--effort", CliFlagClass::Optional, true, ""}};
         const CliOptionalSupport s = cliOptionalSupport(rep);
         QVERIFY(!s.maxTurns && s.effort);
+    }
+    // MG-4848: the person ends the run just as Claude Code ends by itself, with exit code 0. Only a whole answer is a result.
+    void endedAsItEnds_data() {
+        QTest::addColumn<QString>("answer");
+        QTest::addColumn<bool>("whole");
+        QTest::newRow("no result line") << "net_break_no_result.jsonl" << false;
+        QTest::newRow("a whole answer") << "success.jsonl" << true;
+    }
+    void endedAsItEnds() {
+        QFETCH(QString, answer);
+        QFETCH(bool, whole);
+        QTemporaryDir tmp;
+        const QString go = tmp.filePath("go");
+        std::atomic<bool> stop{false};
+        platform::StopKey key(stop, "", "");
+        ClaudeCliConfig cfg = fakeConfig(tmp.filePath("r.json"), qPrintable(answer));
+        cfg.extraEnv.push_back({"FAKE_CLAUDE_WAIT_FOR", go.toStdString()});
+        cfg.noOutputMs = 200;
+        cfg.onNoOutput = [&](bool spoke) {
+            if (spoke) return platform::StopKey::pressed(platform::StopKey::Press::End);
+            QFile f(go);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.close();
+            std::this_thread::sleep_for(std::chrono::seconds(3));  // meanwhile the fake answers and ends
+        };
+        const CliRunResult r = runClaudeCli(cfg, basicInvocation(), "x");
+        QVERIFY(platform::StopKey::endNow());
+        QCOMPARE(QString::fromStdString(cliRunEndName(r.end)), whole ? QString("exited") : QString("cancelled"));
+        QCOMPARE(QString::fromStdString(r.failure.code), whole ? QString() : QString("cli.ended_now"));
     }
     void credentialNameRule() {
         for (const char* n : {"ANTHROPIC_API_KEY", "anthropic_base_url", "AWS_PROFILE", "OPENAI_API_KEY", "GITHUB_TOKEN_SECRET",

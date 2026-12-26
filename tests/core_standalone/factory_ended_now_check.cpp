@@ -77,7 +77,8 @@ struct Rig {
     Arm arm;
     std::vector<Cell> cells{Cell{1, "Song 1", "a funk song", 1}, Cell{2, "Song 2", "another funk song", 2}};
     Planted planted;
-    explicit Rig(const fs::path& root) : run(root / "run") {
+    explicit Rig(const fs::path& root, std::size_t songs = 2) : run(root / "run") {
+        cells.resize(songs);
         writeFile(root / "mock.json", R"({"schema":"mg.factory.mock/1","default":{"text":"x"}})");
         arm = parseArm(Json(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("mock")}, {"model", Json("m")}, {"mock", Json("mock.json")}}), root).value();
         RunOptions plan;
@@ -124,6 +125,14 @@ MG_TEST_MAIN(factory_ended_now_check) {
         const auto again = r.go({});
         check(again.ok() && again.value().sends == 1 && r.planted.sent == 2, "ended: the next start sends song 2 only");
     }
+    {  // the only song: still a stop
+        Rig r(root / "only", 1);
+        r.planted.endedNow = true;
+        check(stopAsked(r.go({})) && r.planted.sent == 1, "only: the run is called stopped, too");
+        RunOptions again;
+        again.rerunCell = 1;
+        check(stopAsked(r.go(again)), "only: an ended rerun as well");
+    }
     {  // the quiet wait of 30 seconds ends within two
         Rig r(root / "quiet");
         writeFile(root / "quiet" / "tokens" / "QUIET", "x");
@@ -152,10 +161,14 @@ MG_TEST_MAIN(factory_ended_now_check) {
         {
             platform::StopKey key(stop, "first", "second");
             check(!platform::StopKey::asked() && !platform::StopKey::endNow(), "key: no press");
-            platform::StopKey::pressed(false);
+            using Press = platform::StopKey::Press;
+            platform::StopKey::pressed(Press::Key);
+            platform::StopKey::pressed(Press::Key);  // at once: the key is held down
             check(stop && platform::StopKey::asked() && !platform::StopKey::endNow(), "key: the first press stops");
-            platform::StopKey::pressed(false);
+            std::this_thread::sleep_for(std::chrono::milliseconds(1200));
+            platform::StopKey::pressed(Press::Key);
             check(platform::StopKey::endNow(), "key: the second press ends");
+            platform::StopKey::pressed(Press::Close);  // would end this test if it counted as a third press
         }
         check(!platform::StopKey::asked() && !platform::StopKey::endNow(), "key: released");
     }
