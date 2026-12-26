@@ -18,6 +18,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <algorithm>
 #include <memory>
 #include <optional>
 #include <set>
@@ -250,12 +251,12 @@ class TestClaudeCliUsageReader : public QObject {
         return r;
     }
     static QString stateFileOf(const QString& configDir) {
-        return QString::fromStdString(usageStateFileName(usageLoginKey(QDir::toNativeSeparators(configDir).toStdString())));
+        return QString::fromStdString(usageStateFileName(usageLoginKey(claudeLoginFolder(configDir).toStdString())));
     }
     static std::optional<SharedUsage> stateOf(QTemporaryDir& share, const QString& configDir, std::int64_t at) {
         QFile f(share.filePath(stateFileOf(configDir)));
         if (!f.open(QIODevice::ReadOnly)) return std::nullopt;
-        return parseSharedUsage(f.readAll().toStdString(), usageLoginKey(QDir::toNativeSeparators(configDir).toStdString()), at, 60);
+        return parseSharedUsage(f.readAll().toStdString(), usageLoginKey(claudeLoginFolder(configDir).toStdString()), at, 60);
     }
     static QByteArray bytesOf(const QString& path) {
         QFile f(path);
@@ -1325,7 +1326,7 @@ private slots:
         for (const auto& line : QString::fromUtf8(log.readAll()).split('\n', Qt::SkipEmptyParts))
             logins.insert(QJsonDocument::fromJson(line.toUtf8()).object().value("login").toString());
         const auto k16 = [](const QString& dir) {
-            return QString::fromStdString(usageLoginKey(QDir::toNativeSeparators(dir).toStdString()).substr(0, 16));
+            return QString::fromStdString(usageLoginKey(claudeLoginFolder(dir).toStdString()).substr(0, 16));
         };
         QVERIFY2(logins.contains(k16(a)) && logins.contains(k16(b)) && !logins.contains(QString()), startLog(share).constData());
     }
@@ -1998,6 +1999,11 @@ private:  // helpers, not test slots (moc)
         r.route->setUsageShareFolder(root.filePath("data/claude-usage"));
         r.route->setOldUsageFolder(root.filePath("temp"));
     }
+    static void nameLogin(Rig& r, const QString& configDir) {  // MG-4944: CLAUDE_CONFIG_DIR, written as given
+        auto p = r.program("usage_ok.txt");
+        p.extraEnv["CLAUDE_CONFIG_DIR"] = configDir.toStdString();
+        r.route->setProgram(p);
+    }
     static QString ownIn(const QTemporaryDir& root) { return root.filePath("data/claude-usage/") + kOwnState; }
     static QString oldIn(const QTemporaryDir& root) { return root.filePath("temp/") + kOwnState; }
     static std::optional<SharedUsage> recordIn(const QString& path, std::int64_t at) {
@@ -2026,7 +2032,7 @@ private slots:
         });
         QTemporaryDir root;
         const std::string login = root.filePath("login").toStdString();
-        const std::string key = usageLoginKey(login);
+        const std::string key = usageLoginKey(claudeLoginFolder(QString::fromStdString(login)).toStdString());
         const QString file = QString::fromStdString(usageStateFileName(key));
         const auto useTemp = [&](const char* name) {
             const QString dir = root.filePath(name);
@@ -2223,6 +2229,138 @@ private slots:
             QCOMPARE(startsWith(r, false), 1);
             QCOMPARE(codeOf(r), QString());
         }
+    }
+
+    // MG-4944 FR-001, FR-002: which spellings are one login.
+    void oneLoginForEverySpelling() {
+        QTemporaryDir root;
+        const QString name = QStringLiteral("Log in \u00e9"), home = root.filePath("home"), a = root.filePath(name);
+        QVERIFY(QDir().mkpath(home + "/.claude") && QDir().mkpath(a) && QDir().mkpath(root.filePath("other")));
+        const QString login = claudeLoginFolder(a, home);
+        QVERIFY(!login.isEmpty());
+        QStringList same = {a + "/", root.filePath("./" + name), root.filePath("other/../" + name), QDir::toNativeSeparators(a), QDir::toNativeSeparators(a + "/")};
+#ifdef _WIN32
+        same << a.toUpper() << a.toLower();
+#else
+        QVERIFY(QFile::link(a, root.filePath("link")));
+        same << root.filePath("link");
+#endif
+#if !defined(_WIN32) && !defined(__APPLE__)
+        QVERIFY(claudeLoginFolder(root.filePath("OTHER"), home) != claudeLoginFolder(root.filePath("other"), home));
+#endif
+        for (const QString& s : same) QCOMPARE(claudeLoginFolder(s, home), login);
+        QVERIFY(claudeLoginFolder(root.filePath("other"), home) != login);
+        QCOMPARE(claudeLoginFolder(root.filePath("not there/"), home), claudeLoginFolder(root.filePath("not there"), home));
+        QCOMPARE(claudeLoginFolder(QString(), home), QString());
+#ifdef __APPLE__
+        QVERIFY(!claudeLoginFolder(home + "/.claude", home).isEmpty());
+#else
+        QCOMPARE(claudeLoginFolder(home + "/.claude/", home), QString());
+#endif
+        // The keys of earlier versions: the text as it was given, and never the key of today or of another folder.
+        for (const QString& s : {a, a + "/", QDir::toNativeSeparators(a), QDir::toNativeSeparators(a + "/")}) {
+            const auto keys = usageEarlierLoginKeys(s, home);
+            QVERIFY(std::find(keys.begin(), keys.end(), usageLoginKey(a.toStdString())) != keys.end() || usageLoginKey(a.toStdString()) == usageLoginKey(login.toStdString()));
+            QVERIFY(std::find(keys.begin(), keys.end(), usageLoginKey(login.toStdString())) == keys.end());
+            QVERIFY(std::find(keys.begin(), keys.end(), usageLoginKey(root.filePath("other").toStdString())) == keys.end());
+        }
+    }
+
+    // MG-4944 US1: a hold noted under one spelling holds under the others, and a stop cleared under one is cleared under all.
+    void aHoldCountsUnderEverySpelling() {
+        QTemporaryDir root;
+        const QString a = root.filePath("login");
+        QVERIFY(QDir().mkpath(a) && QDir().mkpath(root.filePath("other")));
+        Rig first;
+        openWithOld(first, root);
+        first.t = 1797958269 + 10;  // 2026-12-22T16:51:09Z and 10 s
+        nameLogin(first, QDir::toNativeSeparators(a));
+        QVERIFY(first.route->shareReplyReading(
+            "{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"allowed\",\"rateLimitType\":\"seven_day\",\"isUsingOverage\":true,"
+            "\"unifiedWindows\":{\"seven_day\":{\"utilization\":0.30,\"status\":\"allowed\"}}},\"written_at\":\"2026-12-22T16:51:09Z\"}\n"));
+        QCOMPARE(codeOf(first), QString("cli.usage.extra_usage"));
+        for (const QString& spelling : {a, a + "/", root.filePath("other/../login"), QDir::toNativeSeparators(a + "/")}) {
+            Rig next;
+            openWithOld(next, root);
+            next.t = first.t + 60;
+            nameLogin(next, spelling);
+            const auto sent = next.route->send(next.prepare(), typedAt(next));
+            QVERIFY(!sent.started);
+            QCOMPARE(QString::fromStdString(sent.decision.code), QString("cli.usage.extra_usage"));
+            QCOMPARE(next.starts().size(), 0);
+        }
+        Rig other;
+        openWithOld(other, root);
+        nameLogin(other, root.filePath("other"));
+        QCOMPARE(codeOf(other), QString());
+        // One record for the login, none for the other folder.
+        QCOMPARE(QDir(root.filePath("data/claude-usage")).entryList({"midigenesis-claude-usage-state-v4-*.json"}, QDir::Files).size(), 1);
+    }
+
+    // MG-4944 US2: records that an earlier version stored under a spelling, in either place; the strictest counts, a cleared stop
+    // stays cleared, an unreadable one is named.
+    void holdsUnderAnEarlierSpellingAreTakenOver() {
+        for (const bool ownFolder : {true, false}) {
+            QTemporaryDir root;
+            const QString a = root.filePath("login"), place = root.filePath(ownFolder ? "data/claude-usage/" : "temp/");
+            QVERIFY(QDir().mkpath(a) && QDir().mkpath(place));
+            const auto plantAs = [&](const QString& spelling, const SharedUsage& s) {
+                const std::string key = usageLoginKey(spelling.toStdString()), text = sharedUsageText(s, key);
+                const QString path = place + QString::fromStdString(usageStateFileName(key));
+                QFile f(path);
+                return f.open(QIODevice::WriteOnly) && f.write(text.data(), static_cast<qint64>(text.size())) == static_cast<qint64>(text.size()) ? path : QString();
+            };
+            Rig r;
+            openWithOld(r, root);
+            nameLogin(r, a + "/");
+            SharedUsage stop, limit;
+            stop.modelReplyStop = SharedUsage::Stop{r.t - 600, 3};
+            noteRefusedLimit(limit, true, r.t - 60, r.t + 7200);
+            const QString one = plantAs(a + "/", stop), two = plantAs(a, limit);
+            QVERIFY(!one.isEmpty() && !two.isEmpty());
+            // Where `a` is already the login's own text (Linux), its file in the own folder is today's record and changes.
+            const bool today = ownFolder && usageLoginKey(a.toStdString()) == usageLoginKey(claudeLoginFolder(a).toStdString());
+            const auto old = [&] { return readAll(one) + (today ? QByteArray() : readAll(two)); };
+            const QByteArray left = old();
+            QCOMPARE(codeOf(r), QString("cli.usage.weekly_stop"));
+            const auto read = r.route->readUsage();
+            QVERIFY(!read.ok());
+            QCOMPARE(QString::fromStdString(read.error().code), QString::fromLatin1(kUsageModelReplySuspectedCode));
+            QCOMPARE(r.starts().size(), 0);
+            const auto cleared = r.route->clearSuspectedStop();
+            QVERIFY(cleared.ok() && cleared.value());
+            QCOMPARE(old(), left);
+            r.t += 60;
+            Rig next;
+            openWithOld(next, root);
+            next.t = r.t;
+            nameLogin(next, a);
+            QCOMPARE(codeOf(next), QString("cli.usage.weekly_stop"));
+            QVERIFY(next.route->readUsage().ok());  // the stop does not come back
+            QCOMPARE(codeOf(next), QString());
+            // One that cannot be read.
+            QFile bad(two);
+            QVERIFY(bad.open(QIODevice::WriteOnly) && bad.write("{") == 1);
+            bad.close();
+            const auto h = next.route->storedUsageHold();
+            QVERIFY(h && h->code == kUsageStateUnreadableCode);
+            QVERIFY2(QString::fromStdString(h->message).contains(QFileInfo(two).fileName()), h->message.c_str());
+        }
+    }
+
+    // MG-4944 FR-004: only the used mark of an earlier spelling is left: the usage is read before the next send.
+    void aUsedMarkOfAnEarlierSpellingCounts() {
+        QTemporaryDir root;
+        const QString a = root.filePath("login");
+        QVERIFY(QDir().mkpath(a));
+        Rig r;
+        openWithOld(r, root);
+        nameLogin(r, a);
+        QCOMPARE(codeOf(r), QString());
+        QFile mark(root.filePath("data/claude-usage-used-") + QString::fromStdString(usageLoginKey((a + "/").toStdString()).substr(0, 16)));
+        QVERIFY(mark.open(QIODevice::WriteOnly) && mark.write("x") == 1);
+        mark.close();
+        QCOMPARE(codeOf(r), QString::fromLatin1(kUsageStateMissingCode));
     }
 
     // FR-003: a reply refused for both limits. Each keeps its own reset time; the usage report ends them, typed figures do not.

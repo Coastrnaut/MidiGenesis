@@ -128,7 +128,7 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
         QStringList env;
     };
     // A fresh run folder and share folder, planned and approved; `typed`: typed figures instead of --auto-usage.
-    auto fresh = [&](bool typed) {
+    auto fresh = [&](bool typed, const QStringList& more = {}) {
         Case c;
         ++n;
         c.run = d + "/run" + QString::number(n);
@@ -138,8 +138,8 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
         c.note = c.state + ".extra-usage";
         QStringList plan = {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", c.run};
         if (!typed) plan << "--auto-usage";
-        Out p = run(ws, plan);
-        check(p.code == 0 && run(ws, {"factory", "consent", "--run", c.run, "--plan-sha256", planSha(p.out)}).code == 0,
+        Out p = run(ws, plan, more);
+        check(p.code == 0 && run(ws, {"factory", "consent", "--run", c.run, "--plan-sha256", planSha(p.out)}, more).code == 0,
               "plan and consent: " + p.out.toStdString());
         c.args = {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", c.run, "--jobs", "1"};
         if (!typed) c.args << "--auto-usage";
@@ -302,6 +302,24 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
         check(one.code == (weekly ? 5 : 4) && one.out.contains(weekly ? "cli.usage.weekly_stop" : "cli.usage.five_hour_pause") && one.out.contains("reset at"),
               "MG-4858: a refused limit holds typed figures: exit " + std::to_string(one.code) + "\n" + one.out.toStdString());
         check(!QFileInfo::exists(cell(c, 1)), "MG-4858: a refused limit marks no song");
+    }
+    // ---- MG-4944: an earlier version's hold under one spelling of CLAUDE_CONFIG_DIR holds a run started with another ----
+    {
+        const QString login = d + "/second login";
+        QDir().mkpath(login);
+        const std::string earlier = mg::ai::usageLoginKey(QDir::toNativeSeparators(login).toStdString());
+        Case c = fresh(true, {"CLAUDE_CONFIG_DIR=" + QDir::toNativeSeparators(login)});
+        typedFigures(c);
+        c.env << "MG_TEST_USAGE_OLD_DIR=" + c.share + "-old" << "CLAUDE_CONFIG_DIR=" + login + "/";
+        mg::ai::SharedUsage s;
+        s.extraUsageAt = QDateTime::currentSecsSinceEpoch() - 60;
+        write(c.share + "-old/" + QString::fromStdString(mg::ai::usageStateFileName(earlier)), QByteArray::fromStdString(mg::ai::sharedUsageText(s, earlier)));
+        for (int look = 1; look <= 2; ++look) {
+            Out one = run(ws, withFake(c.args, fake), c.env);
+            check(one.code == 5 && one.out.contains("cli.usage.extra_usage") && !started(c, 1) && !started(c, 2) && !started(c, 3),
+                  "MG-4944: held under the other spelling, look " + std::to_string(look) + ": exit " + std::to_string(one.code) + "\n" + one.out.toStdString());
+            QDir(c.share + "-old").removeRecursively();
+        }
     }
     // ---- MG-4858: another program holds the record's lock: the start cannot be recorded, so there is none ----
     {

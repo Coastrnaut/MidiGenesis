@@ -942,7 +942,8 @@ made, nothing is sent until a usage reading succeeds (`cli.usage.state_missing`,
 reading, `--auto-usage` or the studio's send window makes it. When Claude Code refused a send for the weekly or the five-hour
 limit, that limit holds until its own reset time (`cli.usage.weekly_stop`, exit 5; `cli.usage.five_hour_pause`, exit 4), or
 until a later usage reading by the program shows it below 100%; if the reset time is not known, only such a reading ends it.
-Typed figures never do. No song is marked, and `--wait-for-reset` waits for it. A build before MG-4108 uses
+Typed figures never do. The file belongs to the settings folder itself, however `CLAUDE_CONFIG_DIR` is written (slashes, a
+slash at the end, a link, on Windows letter case); files that earlier versions named after the text are taken over (MG-4944). No song is marked, and `--wait-for-reset` waits for it. A build before MG-4108 uses
 `midigenesis-claude-usage-shared.json` (/2), which this build never reads or writes, so an older build can never erase the
 stop or the count. Lanes of an older and a newer build do not see each other's counts, so do not run both builds on one
 login at the same time. A read's end looks at the shared file as it is then, so extra usage or a rejection another
