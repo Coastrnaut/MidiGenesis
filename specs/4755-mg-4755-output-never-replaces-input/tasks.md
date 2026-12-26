@@ -42,6 +42,9 @@ description: "Task list for MG-4755: a command never writes its output over a fi
 - [ ] T009 [P] [US3] Use `isSameFile` in `src/cli/suggest.cpp` (`--batch`, `--score-batch`, `--midi-dir`) and in `cmdRegisters` of `src/cli/mgl_cli.cpp`
 - [ ] T010 [US3] Compare contracts/command-table.md with research's table of runs and explain every difference in `specs/4755-mg-4755-output-never-replaces-input/contracts/command-table.md`
 
+- [ ] T014 [US3] Refuse `export --dir --replace` of a song inside the bundle folder: `insideFolder` in `src/core/output_files.cpp`, used in `cmdExport` of `src/cli/main.cpp`; core check and two rows of the table (FR-010)
+- [ ] T015 [US3] One call of `outputClash` for `--out` and the made MIDI files in `suggestScoreBatch` of `src/cli/suggest.cpp`; clips in `writeListeningPackage` of `src/analysis/listening/preference_loop.cpp`; files of `src/cli/studio/studio_stats_validate.cpp`; `manifest.json` in `src/cli/studio/studio_theory_fixtures.cpp`
+
 ## Phase 6: Polish
 
 - [ ] T011 [P] State the rule in the existing-files paragraphs of `docs/mgl/README.md` and `docs/cli/README.md`

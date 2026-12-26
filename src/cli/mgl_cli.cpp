@@ -367,8 +367,9 @@ void sayReplacedInput(const std::string& what, const std::string& input, const s
 }
 
 // Writes the files of one command together or not at all; the message names the file that failed and the state of all.
-int writeTogether(const std::vector<FileToWrite>& files) {
+int writeTogether(const std::vector<FileToWrite>& files, const std::function<void()>& whenInPlace = {}) {
     const auto st = writeFilesTogether(files);
+    if (whenInPlace && filesInPlace(st)) whenInPlace();  // also when the disk did not confirm the last step
     if (st) return 0;
     std::cerr << "error: " << st.error().message << "\n";
     return code(CliExit::Io);
@@ -762,9 +763,8 @@ int cmdCompile(const Args& a) {
         files.push_back({a.get("project"), projectText(c, plan.ok() ? *plan.text : std::string()), true});
     }
     if (a.has("source-map")) files.push_back({a.get("source-map"), sourceMapJson(r.sourceMap).dump(1) + "\n"});
-    if (int w = writeTogether(files)) return w;  // MG-4759
+    if (int w = writeTogether(files, [&a] { sayReplacedInput("--project", a.get("base"), "the --base file", a.get("project")); })) return w;  // MG-4759
     exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);
-    sayReplacedInput("--project", a.get("base"), "the --base file", a.get("project"));
     std::size_t notes = 0;
     for (const auto& t : c.tracks) notes += t.notes.size();
     // MG-4292: a locked muted part of --base is kept as it is and written with sound (no --exclude-muted here).
@@ -899,9 +899,8 @@ int refusePairNames(const Args& a, const std::string& patchFile) {
 
 // MG-4759: the plan and its song belong together, so both files are replaced or neither.
 int writePair(const Args& a, const std::string& plan, const Composition& song) {
-    if (int rc = writeTogether({{a.get("out-plan"), plan}, {a.get("out-project"), projectText(song), true}})) return rc;
-    sayReplacedInput("--out-project", a.positional[1], "the project", a.get("out-project"));
-    return 0;
+    return writeTogether({{a.get("out-plan"), plan}, {a.get("out-project"), projectText(song), true}},
+                         [&a] { sayReplacedInput("--out-project", a.positional[1], "the project", a.get("out-project")); });
 }
 
 int cmdPatch(const Args& a) {

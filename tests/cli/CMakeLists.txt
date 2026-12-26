@@ -2972,6 +2972,7 @@ add_test(NAME cli.export_ports_keep COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE
 set_tests_properties(cli.export_ports_keep PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "export_ports_keep: OK")
 # MG-4755: no command replaces a file it reads, under any spelling of its name.
 add_test(NAME cli.output_never_input COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    "-DCORE=$<$<TARGET_EXISTS:midigenesis_studio_core>:$<TARGET_FILE:midigenesis_studio_core>>"
     "-DTABLE=${CMAKE_CURRENT_SOURCE_DIR}/cli/output_never_input.tsv"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/output_never_input" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/output_never_input.cmake")
 set_tests_properties(cli.output_never_input PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "output_never_input: OK")

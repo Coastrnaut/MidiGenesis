@@ -4,8 +4,9 @@
 #      The input is also spelled ./, in another case, by its full path, and through a hard and a
 #      symbolic link; what this system cannot make is printed as skipped.
 #   2. `mgl compile --base X --project X` edits in place and names the .bak;
-#   3. an unrelated older output is replaced as before.
-#   cmake -DEXE=<midigenesis> -DTABLE=<output_never_input.tsv> -DWORK=<scratch dir> -P output_never_input.cmake
+#   3. an unrelated older output is replaced as before;
+#   4. `studio stats validate` (CORE).
+#   cmake -DEXE=<midigenesis> [-DCORE=<midigenesis_studio_core>] -DTABLE=<output_never_input.tsv> -DWORK=<scratch dir> -P output_never_input.cmake
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
@@ -16,7 +17,7 @@ macro(fail msg)
 endmacro()
 # Every file of WORK with its hash.
 function(state var)
-    file(GLOB _all LIST_DIRECTORIES false "${WORK}/*" "${WORK}/.mg-*")
+    file(GLOB_RECURSE _all LIST_DIRECTORIES false "${WORK}/*" "${WORK}/.mg-*")
     list(REMOVE_DUPLICATES _all)
     list(SORT _all)
     set(_s "")
@@ -61,6 +62,20 @@ file(WRITE "${WORK}/patch.json" "{}")
 file(COPY_FILE "${WORK}/small.mgproj" "${WORK}/old.mgproj")
 file(COPY_FILE "${WORK}/small.mgproj" "${WORK}/old.mgproj.bak")
 file(MAKE_DIRECTORY "${WORK}/dir.mgproj")
+# `listen package`: a clip that lies in the listening folder under the name of a trial clip
+file(WRITE "${WORK}/listening/trial001_A.wav" "clip 1")
+file(WRITE "${WORK}/b.wav" "clip 2")
+file(WRITE "${WORK}/variants.json" "{\"variants\": [{\"id\": \"v1\", \"clip\": \"listening/trial001_A.wav\"}, {\"id\": \"v2\", \"clip\": \"b.wav\"}]}")
+# `suggest --score-batch`: a candidate without MIDI, whose file is made in --midi-dir
+foreach(_id c1 small)
+    file(WRITE "${WORK}/batch-${_id}.json" "{\"schema\": \"mg.suggest.score_batch.input/1\", \"dialect\": \"funk\", \"weights\": \"funk\", \"lead\": \"CLAV\", \"original\": {\"source\": \"song.mgchart\", \"midi\": \"small.mid\"}, \"candidates\": [{\"id\": \"${_id}\", \"source\": \"song.mgchart\"}]}")
+endforeach()
+# `export --replace`: the song lies in the bundle folder, which would be removed whole
+run(export small.mgproj --dir . --name Bundle --no-audio)
+if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "output_never_input: the bundle: ${rc} ${err}")
+endif()
+file(COPY_FILE "${WORK}/small.mgproj" "${WORK}/Bundle/mine.mgproj")
 
 # 1 the table: every command line is refused with this exit code and text, and no file is written or changed
 file(STRINGS "${TABLE}" _rows)
@@ -79,7 +94,7 @@ foreach(_row IN LISTS _rows)
     refused("${_want}" "${_text}" ${_arguments})
     math(EXPR _count "${_count} + 1")
 endforeach()
-if(_count LESS 70)
+if(_count LESS 82)
     fail("only ${_count} lines of the table were run")
 endif()
 
@@ -143,6 +158,20 @@ foreach(_from small.mid t.abc)
         fail("${_command} over an unrelated older file: exit ${rc}; ${err}")
     endif()
 endforeach()
+
+file(REMOVE "${WORK}/Bundle/mine.mgproj")
+run(export small.mgproj --dir . --name Bundle --no-audio --replace)
+if(NOT rc EQUAL 0)
+    fail("export --replace of a song that lies beside the bundle: exit ${rc}; ${err}")
+endif()
+
+# 4 `studio stats validate`: its files against each other and against what it reads; an older file is replaced (cli.r7_stats)
+if(CORE)
+    set(EXE "${CORE}")
+    refused(2 "must be different files" studio stats validate --reference-dir listening --record a.json --out a.json)
+    refused(2 "must be different files" studio stats validate --reference-dir listening --simulate --record-out n.json --out n.json)
+    refused(2 "must not replace a file of --reference-dir" studio stats validate --reference-dir listening --out listening/trial001_A.wav)
+endif()
 
 if(_failures GREATER 0)
     message(FATAL_ERROR "output_never_input: ${_failures} failure(s)")

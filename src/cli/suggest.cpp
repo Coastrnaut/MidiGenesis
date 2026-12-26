@@ -5,6 +5,7 @@
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/listening_draw.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/output_files.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart_writer.h"
@@ -1146,7 +1147,10 @@ int suggestBatch(const Options& o) {
     const auto out=pathFromUtf8(get(o,"out"));
     std::vector<std::string> inputs{get(o,"batch")};
     for (const auto& item:items) for (const auto* p:{&item.source,&item.midi}) if (!p->empty()) inputs.push_back(*p);
-    for (const auto& p:inputs) check(!isSameFile(pathFromUtf8(p),out),"--out would overwrite an input");  // MG-4755
+    std::vector<NamedFile> read;
+    for (const auto& p:inputs) read.push_back({"a file it reads",p});
+    const auto clash=outputClash({{"--out",get(o,"out")}},read);  // MG-4755
+    check(clash.empty(),clash);
     const auto reader=reviewReader(chart::ChartDocument{})["executable_sha256"].asString();
     Json rows=Json::array();
     int conditional=0,strict=0;
@@ -1297,16 +1301,17 @@ int suggestScoreBatch(const std::string& positional,const Options& o) {
     const auto b=readScoreBatch(get(o,"score-batch"));
     const auto d=chart::dialectFromName(b.dialect);
     const auto out=pathFromUtf8(get(o,"out"));
-    std::vector<std::string> inputs{get(o,"score-batch"),b.original.source,b.original.midi};
-    for (const auto& c:b.candidates) { inputs.push_back(c.source); inputs.push_back(c.midi); }
-    for (const auto& p:inputs) {
-        if (p.empty()) continue;
-        check(!isSameFile(pathFromUtf8(p),out),"--out would overwrite an input");  // MG-4755
-        if (!o.contains("midi-dir")) continue;
-        for (const auto& c:b.candidates)
-            check(!c.midi.empty() || !isSameFile(pathFromUtf8(p),pathFromUtf8(get(o,"midi-dir"))/pathFromUtf8(c.id+".mid")),
-                  "a candidate MIDI in --midi-dir would overwrite an input");
+    // MG-4755: --out and the MIDI files made in --midi-dir against each other and against every file read.
+    std::vector<NamedFile> read{{"a file it reads",get(o,"score-batch")},{"a file it reads",b.original.source},{"a file it reads",b.original.midi}};
+    std::vector<NamedFile> made{{"--out",get(o,"out")}};
+    for (const auto& c:b.candidates) {
+        read.push_back({"a file it reads",c.source});
+        read.push_back({"a file it reads",c.midi});
+        if (c.midi.empty() && o.contains("midi-dir"))
+            made.push_back({"the MIDI file of candidate "+c.id,pathToUtf8(pathFromUtf8(get(o,"midi-dir"))/pathFromUtf8(c.id+".mid"))});
     }
+    const auto clash=outputClash(made,read);
+    check(clash.empty(),clash);
     const auto originalBytes=midi::readFileBytes(b.original.source,262144);
     check(originalBytes.ok(),"Unreadable or oversized original source");
     const std::string originalText(originalBytes->begin(),originalBytes->end());
