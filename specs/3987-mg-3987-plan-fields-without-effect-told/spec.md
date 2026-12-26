@@ -8,6 +8,17 @@
 
 **Input**: User description: "MG-3987: fields of the Plan editor that don't change the song made from the AI plan in review are named before approval when the person changed them (prompt, genre, mood, target duration, instruments, constraints, each box of Work to plan). Changed means different from what the editor returned right after it was filled from this AI plan; the same after a restart. The sentence stands beside MG-3985's line and follows each edit; none for another plan. A test walks every key of the stored form."
 
+## Clarifications
+
+### Session 2026-12-26
+
+No person was asked; each answer is a reversible lead decision.
+
+- Q: Is the sentence part of the line that says which plan Approve uses, or its own line under it? → A: Its own line directly under it, with its own name for a screen reader, so that each can be read alone.
+- Q: In which order are the fields named? → A: In the order of the form, so the person finds them from top to bottom.
+- Q: How are boxes of Work to plan named? → A: One entry "Work to plan" with the changed boxes in brackets, for ticked and unticked boxes alike.
+- Q: Is a change named when the person makes it and the brief happens to say the same? → A: Yes. The AI's plan was made without it, so this song will not have it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A change without effect is told before the press (Priority: P1)
@@ -77,6 +88,7 @@ A developer adds a field to the plan. Either it changes the song or it is in the
 
 - Spaces at the end of a text field, or a different spacing in the instrument list: the editor reads the same value, so nothing changed.
 - Work to plan with several changed boxes: one entry, "Work to plan (bass, rhythm)".
+- The changed field now says what the brief says: it is still named, because the AI's plan was made without it.
 - The person makes a new song plan (a new AI plan comes into review): the comparison starts again with the new plan.
 - A rejected, started or unreadable saved plan: no sentence, because approval stops.
 - A plan without an AI behind it (offline plan in review): the same rule, since it is made into a song in the same way.
