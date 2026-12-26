@@ -1,0 +1,29 @@
+# Quickstart: check MG-4833
+
+Configure once (new source and test files), then build `mg_core_tests`, `mg_budget_journal_check`, `mg_qt_tests` and `mg_studio_tests`.
+Run offscreen with a time limit:
+
+```text
+ctest --preset agent-ninja-release -j 8 --timeout 900 -R "^(core\.guard_file|core\.factory_.*|core\.budget_journal.*|core\.api_verb_route|backlog\.cap_0078\..*|cli\.factory.*|test_claude_cli_.*|test_mg4793_unreadable_cli_route|test_send_rights|test_verb_reply_kept|test_mg4048_verb_reply_refused|test_mg4314_never_cut_studio|test_factory_ask)$"
+```
+
+Expected: all pass. No provider is contacted; every file lies in a temporary folder of the test.
+
+## Plants (each alone, then taken back)
+
+| Plant | Change | Must be red |
+|---|---|---|
+| F1 | a cap that does not read is no cap (today) | `core.factory_drills`, row 1 |
+| F2 | a missing record costs nothing (today) | `core.factory_drills`, "its cost counts at the worst case" |
+| F3 | a lost record does not stop the start (today) | `core.factory_drills`, rows 2 and 3 |
+| F4 | an unknown safety stop is none (today) | `core.factory_drills`, row 4 |
+| F5 | any release file releases the batch (today) | `core.factory_drills`, row 5 |
+| F6 | a missing file is always a first start | `core.guard_file` |
+| G1 | no other record is asked for the settings (today) | `goneWithEarlierRecords` |
+| G2 | the first press already acts | `startWithNewSettings` |
+| G3 | a cost record that is gone starts at 0 (today) | `core.api_verb_route`, `costRecordGoneAsksThePerson` |
+| G4 | the new cost record forgets the earlier calls | `core.api_verb_route` |
+| G5 | damaged lines count only as reservations (today) | `core.budget_journal_faults` |
+| G6 | lines that can't be read are skipped at a resend (today) | `core.api_verb_route` |
+
+Messages and codes: [contracts/guard-file.md](contracts/guard-file.md). States and decisions: [data-model.md](data-model.md).

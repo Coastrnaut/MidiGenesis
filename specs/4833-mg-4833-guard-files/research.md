@@ -1,0 +1,32 @@
+# Research: files that guard money or an approval
+
+## R1 One reader, or a check in each place
+- **Decision**: one reader with two questions that the caller answers: "do other records show an earlier use?" and "what is wrong with this text?".
+- **Rationale**: the same mistake (a read error taken for "nothing there") was found in eight places.
+- **Alternatives considered**: a common format with a checksum: it would change every file and not help with a file that is gone.
+
+## R2 What shows an earlier use
+- **Decision**: records that the program writes anyway: the call lists, the usage log, the proof budget, the approval, the decisions.
+- **Rationale**: a new marker file could be lost together with the guarded file, and older installations have none.
+- **Limit**: when all of them are gone together, it is a first start (spec, Assumptions).
+
+## R3 Damaged amounts in the cost record
+- **Decision**: read event, id, pot and amount from the damaged line when they are still there. Count an amount once for each request:
+  a request that another good line reserves is held at its worst case already. Without any readable amount, no new reservation.
+- **Rationale**: before, only a reservation without an id conflict was counted, so a damaged charge or opening vanished from the sum.
+- **A torn last line** was never followed by a send, because the send waits for its line on the disk. So it does not stop everything.
+- **Alternatives considered**: refuse at any damaged line: one damaged settle line, whose reservation is good, would stop the person for nothing.
+
+## R4 What a new cost record starts with
+- **Decision**: the larger of two sums: what the old record still shows, and the earlier calls of all songs at their cost or worst case.
+- **Rationale**: both sources can miss calls; the larger one never books less than either.
+
+## R5 The person's decision
+- **Decision**: a button pressed twice for the settings; a question with No as the default for the cost record; `factory consent`,
+  `factory plan` and `factory release` for a batch.
+- **Rationale**: these are the places where the person already gives a limit or an approval.
+- **Alternatives considered**: a new command for each file: more to learn, and easy to script past the person.
+
+## R6 Two programs
+- **Decision**: a new cost record is started under a lock named after the file, and the file is looked at again inside it. A record is
+  created only if none is there. After the look, a send opens the record and does not create one when calls are recorded.
