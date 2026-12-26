@@ -163,7 +163,8 @@ int instrumentRange() {
     const Json w = rg::rangeJson(many.report)["warnings"].asArray().at(0);
     RC_CHECK(w["notes"].size() == 6 && w["more_notes"].asInt() == 2 && w["song_bars"].size() == 6 && w["more_bars"].asInt() == 2);
     RC_CHECK(w["severity"].asString() == "warning" && w["side"].asString() == "low" && w["limit"].asString() == "F3" && w["count"].asInt() == 64);
-    RC_CHECK(w["place"]["song_bar"].asInt() == 1 && w["place"]["section_bar"].asInt() == 1 && w["place"]["places"].asInt() == 8 && !w["place"].contains("bar") && w["place"]["lane"].asString() == "VIBES");
+    RC_CHECK(w["place"]["song_bar"].asInt() == 1 && w["place"]["section_bar"].asInt() == 1 && w["place"]["places"].asInt() == 8 && !w["place"].contains("bar") &&
+             w["place"]["lane"].asString() == "VIBES");
     return 0;
 }
 
