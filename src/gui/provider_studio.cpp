@@ -1145,10 +1145,47 @@ void ProviderStudio::setTranscriptDirectory(const QString& dir) {
     expireTranscripts();  // refreshes
 }
 
+bool ProviderStudio::agreedToDelete(const std::function<QString()>& question) {
+    if (asking_) return false;  // the open question decides first
+    for (QString asked = question(); !asked.isEmpty();) {  // empty: nothing would go
+        asking_ = true;
+        const bool yes = confirmDelete_ && confirmDelete_(asked);
+        asking_ = false;
+        if (!yes) {
+            expiryNote_ = tr("Nothing was deleted.");
+            refresh();
+            return false;
+        }
+        // A reply can have written a transcript while the box was open: a yes counts only for what the box named.
+        const QString now = question();
+        if (now == asked) break;
+        asked = now;
+    }
+    return true;
+}
+
+QString ProviderStudio::deletionQuestion(const QString& what, int retentionDays) const {
+    const auto plan = qt::TranscriptStore(transcriptDir_, retentionDays, qt::defaultPrivacyPolicy())
+                          .planExpiry(clock_ ? clock_() : QDateTime::currentDateTimeUtc());
+    const int files = plan.filesDeleted + plan.filesShortened;
+    if (files == 0) return {};
+    QString text = what + QLatin1Char(' ') +
+                   tr("%1 in %2").arg(plan.entriesRemoved == 1 ? tr("1 transcript entry") : tr("%1 transcript entries").arg(plan.entriesRemoved),
+                                      files == 1 ? tr("1 file") : tr("%1 files").arg(files));
+    if (plan.oldestRemoved.isValid()) text += tr(", dated %1 to %2,").arg(localDate(plan.oldestRemoved), localDate(plan.newestRemoved));
+    text += QLatin1Char(' ') + tr("will be deleted from %1.").arg(QDir::toNativeSeparators(transcriptDir_)) + QLatin1Char(' ');
+    if (plan.filesShortened > 0)
+        text += (plan.filesShortened == 1 ? tr("1 of these files stays with its other entries.")
+                                          : tr("%1 of these files stay with their other entries.").arg(plan.filesShortened)) +
+                QLatin1Char(' ');
+    return text + tr("They can't be brought back. Musical work is not touched.");
+}
+
 qt::TranscriptExpiry ProviderStudio::deleteKeptTranscripts() {
     // The person's own action on the kept entries: the setting counts as confirmed, and they expire as it says.
     const auto stored = readRetention();
     if (!stored.stored() || heldEntries_ <= 0) return {};
+    if (!agreedToDelete([this, days = stored.days] { return deletionQuestion(tr("Delete the kept transcripts?"), days); })) return {};
     {
         auto st = openSettings(settingsFile_);
         qt::saveRetentionAnswer(*st, stored.days, true);
@@ -1157,6 +1194,7 @@ qt::TranscriptExpiry ProviderStudio::deleteKeptTranscripts() {
 }
 
 int ProviderStudio::deleteAllTranscripts() {
+    if (!agreedToDelete([this] { return deletionQuestion(tr("Delete all transcripts?"), 0); })) return 0;  // 0 days: every entry counts
     qt::TranscriptStore store(transcriptDir_, prefs_.transcriptRetentionDays, qt::defaultPrivacyPolicy());
     const int n = store.deleteAll();
     // MG-4173: name what stays: studio transcripts that could not be deleted, and files that are not studio transcripts.
@@ -1164,6 +1202,7 @@ int ProviderStudio::deleteAllTranscripts() {
     QStringList stuck;
     for (const auto& id : store.sessions()) stuck << id + ".json";
     const auto rest = store.planExpiry(clock_ ? clock_() : QDateTime::currentDateTimeUtc());
+    if (stuck.isEmpty()) heldEntries_ = 0;  // MG-4965: the kept ones went too
     stuck << rest.failed;  // files that could not even be read
     if (!stuck.isEmpty()) note += " " + tr("Could not be deleted: %1.").arg(stuck.join(", "));
     if (!rest.foreign.isEmpty()) note += " " + tr("Not studio transcripts, left in place: %1.").arg(rest.foreign.join(", "));

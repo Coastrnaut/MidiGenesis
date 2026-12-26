@@ -21,7 +21,7 @@
 **Goal**: nothing goes without a Yes. **Independent test**: `backlog.mg_4965.all_asks_first`
 
 - [ ] T003 [US1] Test `allAsksFirst` in tests/gui/test_mg4965_transcripts_ask_first.cpp: the real box, five answers, files compared byte for byte, the named numbers, foreign file kept
-- [ ] T004 [US1] Tests `nothingStoredNoQuestion` and `changeWhileOpenAsksAgain` in tests/gui/test_mg4965_transcripts_ask_first.cpp
+- [ ] T004 [US1] Tests `nothingStoredNoQuestion`, `changeWhileOpenAsksAgain` (the hourly check waits too) and `allClearsTheKeptCount` in tests/gui/test_mg4965_transcripts_ask_first.cpp
 - [ ] T005 [US1] `deleteAllTranscripts` in src/gui/provider_studio.cpp asks first
 - [ ] T006 [US1] The two tests of tests/gui/test_provider_studio.cpp that delete all answer the question with yes
 

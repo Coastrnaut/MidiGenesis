@@ -2001,6 +2001,19 @@ if(MIDIGENESIS_BUILD_QT)
     if(TEST test_mg4286_every_page_account)  # the glob's whole-program test opens every window of the file in one run
         set_tests_properties(test_mg4286_every_page_account PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
     endif()
+    # MG-4965: both buttons that delete transcripts ask first; Enter, Escape, closing and No delete nothing
+    # (tests/gui/test_mg4965_transcripts_ask_first.cpp, offscreen, invented transcripts in a fresh temporary folder).
+    foreach(_td "all_asks_first;allAsksFirst" "kept_asks_first;keptAsksFirst" "nothing_stored_no_question;nothingStoredNoQuestion"
+                "change_while_open_asks_again;changeWhileOpenAsksAgain" "all_clears_the_kept_count;allClearsTheKeptCount")
+        list(GET _td 0 _td_name)
+        list(GET _td 1 _td_slot)
+        add_test(NAME backlog.mg_4965.${_td_name} COMMAND mg_studio_tests test_mg4965_transcripts_ask_first ${_td_slot})
+        set_tests_properties(backlog.mg_4965.${_td_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg4965_transcripts_ask_first)
+        set_tests_properties(test_mg4965_transcripts_ask_first PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600)
+    endif()
     # MG-4287: every request follows the limits and is entered in the song's cost record, or the cost view says that it is not
     # (tests/gui/test_mg4287_every_send_booked.cpp, offscreen, invented keys, MOCK adapter and a stand-in on 127.0.0.1).
     foreach(_sb "session_limit_over_runs;sessionLimitOverRuns" "session_cancelled_run_counts;sessionCancelledRunCounts" "session_count_goes_on_in_song;sessionCountGoesOnInSong"

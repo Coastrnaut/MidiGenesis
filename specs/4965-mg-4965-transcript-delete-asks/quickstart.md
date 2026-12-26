@@ -10,8 +10,9 @@ Offscreen, made-up transcripts in a fresh temporary folder. Build `mg_studio_tes
 |-------|-----|
 | "all" deletes without asking | `backlog.mg_4965.all_asks_first` |
 | "kept" deletes without asking | `backlog.mg_4965.kept_asks_first` |
-| Yes is the preset answer | both |
+| Yes is the preset answer | `all_asks_first`, `kept_asks_first` |
 | no second look after Yes | `backlog.mg_4965.change_while_open_asks_again` |
-| a refusal is not said in the note | both |
+| a refusal is not said in the note | `all_asks_first`, `kept_asks_first` |
+| the kept count stays after "all" | `backlog.mg_4965.all_clears_the_kept_count` |
 
 By hand: Provider studio > Transcripts and sharing, keep transcripts for some days, make one request with a mock, press "Delete all transcripts".

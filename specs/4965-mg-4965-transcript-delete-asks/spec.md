@@ -75,6 +75,7 @@ A person said no earlier to deleting older transcripts. The button removes these
 - Entries without a readable date: "Delete all transcripts" counts and deletes them, and leaves the dates out when no entry has one. "Delete the kept
   transcripts" keeps them while a time is set, as before.
 - The kept entries are gone when the button is pressed (deleted by hand): no question.
+- "Delete all transcripts" while entries are kept by an earlier no: after a Yes none counts as kept any more, and the second button goes.
 
 ## Requirements *(mandatory)*
 
