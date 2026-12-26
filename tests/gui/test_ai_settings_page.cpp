@@ -28,12 +28,17 @@ QString fakeKey() { return "sk-ant-fake-" + QUuid::createUuid().toString(QUuid::
 class MemoryStore : public CredentialStore {
 public:
     std::map<QString, QString> items;
+    bool refuseRemove = false;
+    bool locked = false;  // nothing can be read or deleted
     std::optional<QString> read(const QString& t) const override {
         auto it = items.find(t);
-        return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
+        return locked || it == items.end() ? std::nullopt : std::optional<QString>(it->second);
     }
     Result<bool> write(const QString& t, const QString& s) override { items[t] = s; return true; }
-    Result<bool> remove(const QString& t) override { return items.erase(t) > 0; }
+    Result<bool> remove(const QString& t) override {
+        if (refuseRemove || locked) return Result<bool>::fail("cred.delete_failed", "the store refused the delete (test)");
+        return items.erase(t) > 0;
+    }
     QString backendName() const override { return "memory (test)"; }
 };
 
@@ -63,6 +68,8 @@ private slots:
     void keyReplaceTestRemove();
     void detectOnOpenAndUseOffer();
     void localSaveAndRemove();
+    void localTokenThatStaysIsNamed();
+    void lockedStoreIsNotReportedAsEmpty();
     void pinnedModelIsSavedAndCleared();
     void privacyTextFollowsProvider();
     void grammarOptionsAreSavedAndFollowTheServer();
@@ -175,6 +182,43 @@ void TestAiSettingsPage::localSaveAndRemove() {
     QVERIFY(page.removeLocalConnection().contains("token was deleted"));
     QVERIFY(store_->items.empty());
     QVERIFY(page.settings().localEndpoint.isEmpty());
+}
+
+// MG-4824: the token cannot be deleted. The page says that it is still stored, keeps the address, and a second press removes both.
+// Planted fault: 4824-error-ignored.
+void TestAiSettingsPage::localTokenThatStaysIsNamed() {
+    const QString address = "http://127.0.0.1:5678/v1", token = compatibleTokenTarget(address);
+    AiSettingsPage page(deps());
+    page.findChild<QLineEdit*>("aiLocalEndpoint")->setText(address);
+    page.findChild<QLineEdit*>("aiLocalModel")->setText("test-model");
+    QVERIFY(page.saveLocalConnection().startsWith("Local connection saved"));
+    store_->items[token] = "lmstudio-token-fake-000000";
+    auto* remove = page.findChild<QPushButton*>("aiLocalRemove");
+    for (bool* fault : {&store_->refuseRemove, &store_->locked}) {
+        *fault = true;
+        remove->click();
+        *fault = false;
+        QVERIFY2(page.localStatus().contains("could not be deleted: it is still stored in memory (test)"), qPrintable(page.localStatus()));
+        QVERIFY(posts_.back().second);  // announced at once
+        QCOMPARE(page.findChild<QLineEdit*>("aiLocalEndpoint")->text(), address);
+        QCOMPARE(page.settings().localEndpoint, address);
+        QVERIFY(page.settings().provider != ProviderChoice::LocalCompatible);  // not used any more
+        QVERIFY(store_->items.count(token));
+    }
+    remove->click();
+    QVERIFY2(page.localStatus().contains("token was deleted"), qPrintable(page.localStatus()));
+    QVERIFY(store_->items.empty() && page.settings().localEndpoint.isEmpty());
+    remove->click();  // control: no address, no token
+    QCOMPARE(page.localStatus(), QString("Local connection removed."));
+}
+
+// MG-4823: a locked store cannot be read, so "No key was stored" would be a guess; the page says that the removal failed.
+// Planted fault: 4823-locked-reads-as-empty.
+void TestAiSettingsPage::lockedStoreIsNotReportedAsEmpty() {
+    AiSettingsPage page(deps());
+    store_->items[QString(kClaudeCredentialTarget)] = fakeKey();
+    store_->locked = true;
+    QVERIFY2(page.removeKey().startsWith("The key could not be removed"), qPrintable(page.keyStatus()));
 }
 
 void TestAiSettingsPage::privacyTextFollowsProvider() {

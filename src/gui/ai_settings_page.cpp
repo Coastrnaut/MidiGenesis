@@ -430,15 +430,18 @@ QString AiSettingsPage::saveLocalConnection() {
 }
 
 QString AiSettingsPage::removeLocalConnection() {
-    bool tokenDeleted = false;
-    save(account_->removeLocalConnection(stored(), &tokenDeleted));
+    auto token = qt::TokenRemoval::None;
+    save(account_->removeLocalConnection(stored(), &token));
     showLocalConnection();
     offer_.reset();
     useDetected_->setEnabled(false);
-    const QString text = tokenDeleted ? tr("Local connection removed, and its token was deleted from %1.").arg(account_->backendName())
-                                      : tr("Local connection removed.");
+    QString text = tr("Local connection removed.");
+    if (token == qt::TokenRemoval::Deleted) text = tr("Local connection removed, and its token was deleted from %1.").arg(account_->backendName());
+    if (token == qt::TokenRemoval::StillStored)  // MG-4824
+        text = tr("The local connection is off, but its token could not be deleted: it is still stored in %1. The address stays here so that you "
+                  "can press \"Remove local connection\" again.").arg(account_->backendName());
     localStatus_->setText(text);
-    post(text, false);
+    post(text, token == qt::TokenRemoval::StillStored);
     return text;
 }
 

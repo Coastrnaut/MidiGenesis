@@ -149,9 +149,16 @@ void TestAiAccount::localConnectionUpdateAndRemove() {
     const QString tokenTarget = compatibleTokenTarget(s.localEndpoint);
     store->items[tokenTarget] = "lmstudio-token-fake-000000";
     store->items["t"] = fakeKey();
-    bool deleted = false;
-    s = svc.removeLocalConnection(s, &deleted);
-    QVERIFY(deleted);
+    // MG-4824: a token that cannot be deleted is reported, and the address by which it is found stays.
+    TokenRemoval token = TokenRemoval::None;
+    store->failRemove = true;
+    s = svc.removeLocalConnection(s, &token);
+    QVERIFY(token == TokenRemoval::StillStored);
+    QCOMPARE(s.localEndpoint, QString("http://127.0.0.1:1234/v1"));
+    QCOMPARE(s.provider, ProviderChoice::Offline);
+    store->failRemove = false;
+    s = svc.removeLocalConnection(s, &token);
+    QVERIFY(token == TokenRemoval::Deleted);
     QVERIFY(!store->items.count(tokenTarget));
     QVERIFY(store->items.count("t"));  // the Claude key is untouched
     QCOMPARE(s.provider, ProviderChoice::Offline);
@@ -160,7 +167,8 @@ void TestAiAccount::localConnectionUpdateAndRemove() {
     // A Claude choice stays Claude when the local connection is removed.
     ProviderSettings c;
     c.provider = ProviderChoice::Claude;
-    QCOMPARE(svc.removeLocalConnection(c).provider, ProviderChoice::Claude);
+    QCOMPARE(svc.removeLocalConnection(c, &token).provider, ProviderChoice::Claude);
+    QVERIFY(token == TokenRemoval::None);
 }
 
 void TestAiAccount::privacyInputFollowsSettings() {

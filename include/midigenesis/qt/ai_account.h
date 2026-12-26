@@ -30,6 +30,9 @@ using KeyTester = std::function<KeyTestResult(const QString& key)>;
 enum class KeyState { None, Stored, Invalid };  // Invalid: something is stored but fails the shape check
 QString keyStateText(KeyState s);  // never the key
 
+// MG-4824: StillStored also when the store could not say whether a token is left (a locked store, a failed delete).
+enum class TokenRemoval { None, Deleted, StillStored };
+
 class AiAccountService {
 public:
     AiAccountService(std::shared_ptr<CredentialStore> store, QString target = QString::fromLatin1(kClaudeCredentialTarget));
@@ -47,7 +50,9 @@ public:
 
     // Local connection: removes the local provider choice (provider -> offline when it was local), the endpoint, model and
     // context, and deletes the endpoint's optional token (compatibleTokenTarget). Returns the new settings.
-    ProviderSettings removeLocalConnection(ProviderSettings s, bool* tokenDeleted = nullptr);
+    // MG-4824: with StillStored only the provider choice is removed. The address stays, because the token is found by it, so
+    // that a second removal can delete it.
+    ProviderSettings removeLocalConnection(ProviderSettings s, TokenRemoval* token = nullptr);
     // Endpoint must be loopback (validateLoopbackUrl) and the model id valid; context 0 or > output limit.
     // Errors: local.endpoint, model.*, local.context, local.timeout.
     Result<ProviderSettings> updateLocalConnection(ProviderSettings s, const QString& endpoint, const QString& model, int contextTokens) const;

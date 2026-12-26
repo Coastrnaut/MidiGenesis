@@ -1438,7 +1438,8 @@ The status is not saved: a reopened studio starts offline and contacts nobody un
 - **Local model on this computer.** Address (127.0.0.1, ::1 or localhost only), model id and context length; *Detect*
   looks for a running LM Studio (MG-589, also once when the page opens) and *Use local model <name>* applies the
   detected model and its parameters; *Remove local connection* clears these settings and deletes the server's optional
-  token. Removing one connection never touches the other.
+  token. If the token can't be deleted, the page says that it is still stored, the connection is switched off and the
+  address stays, so that you can try again. Removing one connection never touches the other.
 - **What is sent and to whom.** Generated from the payload policy actually used for requests: who receives them
   (nobody when offline; Anthropic for Claude; the local server, which stays on this computer), what is sent (a musical
   summary: tempo, meter, key, sections, per-track role, note count and range), what is not sent (title and track names

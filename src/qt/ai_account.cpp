@@ -60,19 +60,21 @@ Result<bool> AiAccountService::removeKey() {
     return had;
 }
 
-ProviderSettings AiAccountService::removeLocalConnection(ProviderSettings s, bool* tokenDeleted) {
-    bool deleted = false;
+ProviderSettings AiAccountService::removeLocalConnection(ProviderSettings s, TokenRemoval* token) {
+    TokenRemoval outcome = TokenRemoval::None;
     if (!s.localEndpoint.trimmed().isEmpty()) {
         const QString target = compatibleTokenTarget(s.localEndpoint.trimmed());
         const bool had = store_->read(target).has_value();
-        (void)store_->remove(target);
-        deleted = had && !store_->read(target).has_value();
+        const auto removed = store_->remove(target);
+        if (!removed.ok() || store_->read(target).has_value()) outcome = TokenRemoval::StillStored;
+        else if (had || removed.value()) outcome = TokenRemoval::Deleted;
     }
+    if (token) *token = outcome;
     if (s.provider == ProviderChoice::LocalCompatible) s.provider = ProviderChoice::Offline;
+    if (outcome == TokenRemoval::StillStored) return s;
     s.localEndpoint.clear();
     s.localModel.clear();
     s.local = LocalModelSettings{};
-    if (tokenDeleted) *tokenDeleted = deleted;
     return s;
 }
 
