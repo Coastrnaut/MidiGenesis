@@ -15,7 +15,7 @@ file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}/bin")
 set(failures "")
 set(checks 0)
-macro(expect condition label)
+function(expect condition label)  # a function: a macro would read backslashes in a program's output as escapes
     math(EXPR checks "${checks} + 1")
     set(met FALSE)
     cmake_language(EVAL CODE "if(${condition})\nset(met TRUE)\nendif()")
@@ -23,7 +23,9 @@ macro(expect condition label)
         string(REPLACE ";" "," shown "${label}")
         list(APPEND failures "${shown}")
     endif()
-endmacro()
+    set(checks "${checks}" PARENT_SCOPE)
+    set(failures "${failures}" PARENT_SCOPE)
+endfunction()
 function(has var text needle)
     string(FIND "${text}" "${needle}" at)
     if(at EQUAL -1)
@@ -191,7 +193,7 @@ if name == "song":   # a second run must not delete what the first had to keep
     try:
         analysis.analyze(ctx)
         out["again"] = "ran"
-    except evidence.Fail as e:
+    except Exception as e:
         out["again"] = str(e)
     out["again_kept"] = (keep / "new.mid").is_file()
 print(json.dumps(out))
