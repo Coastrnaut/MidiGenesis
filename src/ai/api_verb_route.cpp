@@ -403,7 +403,10 @@ std::string projectKey(const std::string& projectId) { return sha256Hex(projectI
 
 std::string limitLockName(const fs::path& folder) {
     std::error_code ec;
-    return "mg-claude-api-limit-" + sha256Hex(fs::absolute(folder, ec).lexically_normal().generic_string()).substr(0, 16);
+    std::string name = fs::absolute(folder, ec).lexically_normal().generic_string();
+    for (char& c : name)  // RECHECK c 12: one lock for two spellings of one folder, as recordLockName
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    return "mg-claude-api-limit-" + sha256Hex(name).substr(0, 16);
 }
 
 namespace {
@@ -494,7 +497,7 @@ std::string missingRecordText(const std::string& file, bool costUnreadable) {
     return (costUnreadable ? std::string("This song's record of Claude API requests is missing, and the record of its costs is damaged or can't be read, so "
                                          "earlier requests can't be checked.")
                            : std::string("This song's record of Claude API requests is missing, but the record of its costs shows earlier requests.")) +
-           " Nothing is sent for this song until you decide. The missing file is " + file + ". Put it back from a backup. If you have none, look in your Claude account for earlier "
+           " No request for this song is sent through the Claude API until you put the file back or make an empty one. The missing file is " + file + ". Put it back from a backup. If you have none, look in your Claude account for earlier "
                           "requests, then make an empty file with this name: the studio can send again, and it no longer lists the earlier requests.";
 }
 
@@ -562,7 +565,9 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
         OpenCall c = openCallOf(j);
         // Ruling 329: "sent again by you" only when the new call's open line exists (a resend line alone sent nothing).
         if (auto r = resentAt.find(c.id); r != resentAt.end() && reopened.count(c.id) == 1) c.resentAt = r->second;
-        if (const auto path = journalPathFor(folder, j)) {
+        const auto path = journalPathFor(folder, j);
+        if (!path) c.group = OpenCallGroup::NotInRecord;  // RECHECK c 10: an unknown journal value never counts as held or nothing open
+        if (path) {
             const auto& states = statesOf(*path);
             c.journalFile = fs::relative(*path, folder).generic_string();
             // Ruling 329: in no journal, so not counted; possibly charged. RECHECK small 1: beside a damaged line its entry
@@ -643,7 +648,7 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
         switch (g) {
             case OpenCallGroup::Held:
                 // Ruling 377: true in every window (stopped with the studio, or still running in another window); no flag.
-                text += "\n\nThese requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, or they may still be running in another window." + charged + counts;
+                text += "\n\nThese requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, they may still be running in this or another window, or their end couldn't be saved." + charged + counts;
                 break;
             case OpenCallGroup::NotInRecord:
                 text += "\n\nThese requests are not in the spending record." + charged +
@@ -660,15 +665,15 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
                 std::string named;
                 for (const std::string& f : files) named += (named.empty() ? " (" : ", ") + f;
                 if (!named.empty()) named += ")";
-                text += "\n\nThe spending record" + named + " can't be read. No request is sent through the Claude API from the AI verbs until it can." +
-                        charged + notAgain;
+                text += "\n\nThe spending record" + named + " can't be read. No request is sent through the Claude API from the AI verbs until it can. Close other programs that use it, or put it back from a backup." +
+                        charged + notAgain;  // RECHECK c 9
                 break;
             }
             case OpenCallGroup::NoKnownOutcome:
                 text += "\n\nThese requests ended with no known outcome, and their record was not closed." + charged +
                         " Their reserved amount still counts against your cost limit. The studio did not send them again and will not send them again by itself.";
                 break;
-            case OpenCallGroup::Booked: text += "\n\nThese requests were answered and booked, but their record was not closed. No amount is held for them."; break;
+            case OpenCallGroup::Booked: text += "\n\nThese requests were answered and booked, but their record was not closed. No amount is held for them." + std::string(real ? " Their cost counts against your cost limit." : "");  // RECHECK c 11 break;
             case OpenCallGroup::NoCharge: text += "\n\nThese requests ended without a charge, but their record was not closed. No amount is held for them."; break;
         }
         text += "\n";
@@ -680,6 +685,8 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
             }
             text += "\n" + utcMinute(c->at) + " - " + c->model + " (key " + c->keyLabel + ")";
             if (holds) text += c->worstMicros >= 0 ? ", reserved " + usd(c->worstMicros) : std::string(", reserved amount unknown");
+            const bool unknownCost = g == OpenCallGroup::NotInRecord || g == OpenCallGroup::EntryDamaged || g == OpenCallGroup::RecordUnreadable;
+            if (unknownCost && c->worstMicros >= 0) text += ", highest possible cost " + usd(c->worstMicros);  // RECHECK c 7
             if (c->resentAt >= 0) text += ", sent again by you " + utcMinute(c->resentAt);
             if (c->mock) text += ", mock, never charged";
         }

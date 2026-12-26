@@ -857,7 +857,7 @@ void openCallsOfCase() {
 
 const std::string kTitle = "Claude API requests whose record wasn't closed";  // ruling 329
 // Ruling 377 (fourth revision): one held sentence for every window.
-const std::string kHeldFirst = "These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, or they may still be running in another window.";
+const std::string kHeldFirst = "These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, they may still be running in this or another window, or their end couldn't be saved.";
 const std::string kHeldHead =
     kHeldFirst + " They may have been charged. Their reserved amount still counts against your cost limit. The studio did not "
     "send them again and will not send them again by itself.";
@@ -867,7 +867,8 @@ const std::string kHeldHeadMock =
 const std::string kUnknownHead =
     "These requests ended with no known outcome, and their record was not closed. They may have been charged. Their reserved "
     "amount still counts against your cost limit. The studio did not send them again and will not send them again by itself.";
-const std::string kBookedHead = "These requests were answered and booked, but their record was not closed. No amount is held for them.";
+const std::string kBookedHeadMock = "These requests were answered and booked, but their record was not closed. No amount is held for them.";
+const std::string kBookedHead = kBookedHeadMock + " Their cost counts against your cost limit.";  // RECHECK c 11
 const std::string kNoChargeHead = "These requests ended without a charge, but their record was not closed. No amount is held for them.";
 const std::string kNoticeHead = kTitle + "\n\n" + kHeldHead;
 // MG-4716 ruling 329 (third revision): another window holds the song; a reservation in no journal; a journal that can't be read.
@@ -875,8 +876,8 @@ const std::string kNotInRecordHead =
     "These requests are not in the spending record. They may have been charged. The spending record has no entry of their own for "
     "them, so their cost may not count against your cost limit. The studio did not send them again and will not send them again by itself.";
 const std::string kRecordUnreadableHead =
-    "The spending record can't be read. No request is sent through the Claude API from the AI verbs until it can. They may have "
-    "been charged. The studio did not send them again and will not send them again by itself.";
+    "The spending record can't be read. No request is sent through the Claude API from the AI verbs until it can. Close other "
+    "programs that use it, or put it back from a backup. They may have been charged. The studio did not send them again and will not send them again by itself.";
 // RECHECK small 1: an entry beside a damaged line of the spending record.
 const std::string kEntryDamagedHead =
     "These requests' entries in the spending record can't be read. They may have been charged. An amount may still count against "
@@ -942,7 +943,7 @@ void reopenNoticeTextCase() {
                     "\n\n2026-12-25 06:42 UTC - m (key studio), reserved 0.0110 USD, sent again by you 2026-12-25 06:43 UTC"
                     "\n2026-12-25 06:40 UTC - m (key studio), reserved 0.0110 USD, mock, never charged"
                     "\n\n" + kUnknownHead + "\n\n2026-12-25 06:40 UTC - m (key studio), reserved 0.0110 USD"
-                    "\n\n" + kBookedHead + "\n\n2026-12-25 06:40 UTC - m (key studio), mock, never charged"
+                    "\n\n" + kBookedHeadMock + "\n\n2026-12-25 06:40 UTC - m (key studio), mock, never charged"
                     "\n\n" + kNoChargeHead + "\n\n2026-12-25 06:41 UTC - m (key studio)");
     EXPECT(unknownOutcomeCount(groups) == 3);
     // RECHECK c 4: 25 calls over two groups: the 20 newest (all 15 held, the 5 newest of no known outcome); that group says
@@ -976,13 +977,13 @@ void reopenNoticeTextCase() {
     const std::string s6 = reopenNoticeText(six);
     std::printf("six-group notice:\n%s\n", s6.c_str());
     EXPECT(s6 == kTitle + "\n\n" + kHeldHead + "\n\n2026-12-25 06:40 UTC - m (key studio), reserved 0.0110 USD"
-                     "\n\n" + kNotInRecordHead + "\n\n2026-12-25 06:40 UTC - m (key studio)"
-                     "\n\n" + kRecordUnreadableHead + "\n\n2026-12-25 06:40 UTC - m (key studio)"
+                     "\n\n" + kNotInRecordHead + "\n\n2026-12-25 06:40 UTC - m (key studio), highest possible cost 0.0110 USD"
+                     "\n\n" + kRecordUnreadableHead + "\n\n2026-12-25 06:40 UTC - m (key studio), highest possible cost 0.0110 USD"
                      "\n\n" + kBookedHead + "\n\n2026-12-25 06:40 UTC - m (key studio)");
     EXPECT(unknownOutcomeCount(six) == 3);
     OpenCallsRead damaged;
     damaged.calls = {call(1, t0, OpenCallGroup::EntryDamaged)};
-    EXPECT(reopenNoticeText(damaged) == kTitle + "\n\n" + kEntryDamagedHead + "\n\n2026-12-25 06:40 UTC - m (key studio)");
+    EXPECT(reopenNoticeText(damaged) == kTitle + "\n\n" + kEntryDamagedHead + "\n\n2026-12-25 06:40 UTC - m (key studio), highest possible cost 0.0110 USD");
     EXPECT(unknownOutcomeCount(damaged) == 1);
 }
 
@@ -1130,7 +1131,7 @@ void openCallStatesCase() {
     EXPECT(unknownOutcomeCount(got) == 2);
     const std::string text = reopenNoticeText(got);
     EXPECT(text.find(kHeldHead) == std::string::npos && text.find(kUnknownHead) == std::string::npos);  // all mock: no charge sentence
-    EXPECT(text.find("These requests ended with no known outcome") < text.find(kBookedHead) && text.find(kBookedHead) < text.find(kNoChargeHead));
+    EXPECT(text.find("These requests ended with no known outcome") < text.find(kBookedHeadMock) && text.find(kBookedHeadMock) < text.find(kNoChargeHead));
     EXPECT(readAll(d / "projects" / projectKey(kProject) / "budget-journal.jsonl") == before && fileCount(d) == files);  // read only
     EXPECT(!fs::exists(d / "projects" / projectKey(kProject) / "budget-journal.jsonl.quarantine"));
     // Ruling 329 (T049): a resend line alone (its new open line never written) marks nothing; with the new call's open line
