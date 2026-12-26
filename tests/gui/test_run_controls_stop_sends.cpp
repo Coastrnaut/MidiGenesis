@@ -1584,10 +1584,11 @@ void TestRunControlsStopSends::resumedRunKeepsEarlierChanges_data() {
     QTest::newRow("Cancel run") << true << false;
     QTest::newRow("Cancel run, then the studio is opened again") << true << true;
     QTest::newRow("the studio closes during the resumed run") << false << true;
+    QTest::newRow("the resumed run finishes") << false << false;
 }
 
 // MG-5022: a run stored the changes of several roles and was interrupted. The resumed run ends after its first role. The other
-// changes are still listed, each can be approved or rejected, and nothing is sent.
+// changes are still listed, each can be approved or rejected, and nothing is sent. A resumed run that finishes lists only its own.
 void TestRunControlsStopSends::resumedRunKeepsEarlierChanges() {
     QFETCH(bool, cancelled);
     QFETCH(bool, openedAgain);
@@ -1596,6 +1597,12 @@ void TestRunControlsStopSends::resumedRunKeepsEarlierChanges() {
         "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
         "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\nTRACK PAD { ENGINE pad_voice_led; ROLE pad; REGISTER C3..G4 }\n";
     int whole = 0;
+    QStringList rowsOfAWholeRun;
+    const auto rows = [](const Studio& s) {
+        QStringList ids;
+        for (const auto& r : s.run()->proposalRows()) ids << r.id;
+        return ids;
+    };
     {
         QTemporaryDir d;
         Studio s(d);
@@ -1605,6 +1612,7 @@ void TestRunControlsStopSends::resumedRunKeepsEarlierChanges() {
         QVERIFY(sid && s.start(std::make_shared<CountingMock>(), sid));
         ENDS(s);
         whole = s.mock->requests.load();
+        rowsOfAWholeRun = rows(s);
     }
     const auto waiting = [](const Studio& s) {
         QStringList ids;
@@ -1641,7 +1649,7 @@ void TestRunControlsStopSends::resumedRunKeepsEarlierChanges() {
         s.paid = true;
         s.plan = plan;
         sid = s.newSession();
-        QVERIFY(sid && s.start(std::make_shared<CountingMock>(whole), sid) && s.holding());  // the last request
+        QVERIFY(sid && s.start(std::make_shared<CountingMock>(whole - 1), sid) && s.holding());  // the last but one
         button(s.controls(), "sessionPause")->click();
         s.mock->released = true;
         QTRY_VERIFY_WITH_TIMEOUT(s.controls()->statusText().contains(QStringLiteral("Paused: nothing more is sent")) || !s.run()->isRunning(), 30000);
@@ -1681,6 +1689,13 @@ void TestRunControlsStopSends::resumedRunKeepsEarlierChanges() {
             goOn = true;
             ENDS(s);
             QVERIFY(!s.run()->resumeInfo().available);
+        } else if (!openedAgain) {
+            goOn = true;
+            ENDS(s);
+            QVERIFY(s.run()->coordinator()->status() == orch::SessionStatus::Completed);
+            QCOMPARE(s.mock->requests.load(), 1);  // the one that was never sent
+            QCOMPARE(rows(s), rowsOfAWholeRun);
+            return;
         } else {
             Presser stop(QStringLiteral("Stop"));
             auto later = std::async(std::launch::async, [&goOn] {  // the closing window has stopped the run by then
