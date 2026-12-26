@@ -911,3 +911,19 @@ add_test(NAME evidence.spend_reconcile_cli
          COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/spend_reconcile"
                  "-DWORK=${CMAKE_BINARY_DIR}/evidence/spend_reconcile_cli" -P "${CMAKE_CURRENT_LIST_DIR}/spend_reconcile/cli.cmake")
 set_tests_properties(evidence.spend_reconcile_cli PROPERTIES LABELS evidence TIMEOUT 300)
+
+# MG-4089, MG-5003, MG-5004: no bundle, hash, record or check from a part of a folder; each named file has its own hash in
+# its lineage record. The faults come from a test hook; listing_denied takes away the right to list a folder of its own.
+add_executable(mg_evidence_listing_test "${CMAKE_CURRENT_LIST_DIR}/listing/test_listing.cpp")
+target_link_libraries(mg_evidence_listing_test PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_listing_test)
+foreach(_mg_list walks bundle lineage zip64)
+    add_test(NAME evidence.listing_${_mg_list} COMMAND mg_evidence_listing_test ${_mg_list}
+             "${PROJECT_SOURCE_DIR}/tests/r6/paper/lineage/fixtures/run")
+    set_tests_properties(evidence.listing_${_mg_list} PROPERTIES LABELS evidence TIMEOUT 120)
+endforeach()
+add_test(NAME evidence.listing_denied
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWORK=${CMAKE_BINARY_DIR}/evidence/listing_denied"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/listing/denied.cmake")
+set_tests_properties(evidence.listing_denied PROPERTIES LABELS evidence TIMEOUT 120 PASS_REGULAR_EXPRESSION "listing_denied: OK"
+                     FAIL_REGULAR_EXPRESSION "FAIL |listing_denied: FAILED")
