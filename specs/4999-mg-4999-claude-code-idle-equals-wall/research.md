@@ -1,0 +1,22 @@
+# Research: MG-4999
+
+## R1. Equal limits instead of a measured idle limit
+- Decision: idle = wall = 600 s (ruling 359).
+- Rationale: the program keeps no arrival times (claude_cli.cpp:293-298), so a measured value cannot be had; with equal
+  limits no measurement is needed (JPEND XII).
+- Alternatives: a longer idle limit such as 300 s (still below 205 s worst cases plus model variance? not proven).
+
+## R2. Where the change sits
+- Decision: the shipped value in CliProgram; the route still passes prog.idleTimeoutMs, so the MG-4067 tests that set
+  a short idle limit keep working.
+- Rationale: MG-4848 owns the run loop; the loop stays as is.
+- Alternatives: forcing idle = wall inside the route (breaks the MG-4067 tests' seam).
+
+## R3. The waiting sentence
+- Decision: reuse the factory's MG-4200 sentence, "Claude Code has written nothing for N min since its start. The
+  request may have gone out; nothing is sent again by itself.", followed by "It goes on; press Stop to stop it."
+- Rationale: the program's existing wording (lead: use an existing sentence where one fits).
+
+## R4. Thread
+- Decision: the run calls the notice on the send's worker thread; the window posts it to its own thread and drops it
+  once the send has ended.
