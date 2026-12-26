@@ -725,6 +725,7 @@ private slots:
         // the status line after the shell restores its page.
         {
             MainWindow::Options o = windowOptions(d);
+            o.shell = QStringLiteral("studio2");  // the shell whose restored page writes its text in the status line
             o.workspaceDir = d.filePath("fresh.mgworkspace");
             MainWindow w(o);
             const QString line = w.statusBar()->currentMessage();
