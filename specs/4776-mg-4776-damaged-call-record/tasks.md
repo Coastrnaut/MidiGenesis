@@ -63,3 +63,14 @@ T004 can be written beside T003: another file.
 ## Implementation strategy
 
 US1 ends the silence. US2 must be there before any button offers a resend. US3 keeps the damage to one line.
+
+## Phase 7: Convergence
+
+Joint /speckit-converge run with MG-4716 on 94211d72a5, after the independent reader's judge-4716-4776.md. Repairs already
+built, each with its log, for the second reader.
+
+- [ ] T022 Refuse a send while the record is empty and the record of its costs is damaged or can't be read, with its own sentence (owner's list) per FR-016, ruling 451, US4/AC6 (contradicts; built in 3a9cc1ed9e; test record_empty_cut_line; plant N2)
+- [ ] T023 Say in FR-015 when the kept title goes (at once with the deletion of the AI exchanges; for a deleted or moved record at the next Claude API send of any other song) per FR-015 (partial; spec text e7da700319)
+- [ ] T024 Check a resend against the record of the song's costs: refuse an answered, charged, rate-limited or not-sent call (route.api.resend_not_uncertain) and an unreadable cost record (route.api.resend_record_damaged) per FR-004, US2/AC5 (partial; built in 1c4629b09f; test keyed_resend_answered in backlog.cap_0078.ac01_allow_keyed_resend_only_idempotency; plant N5)
+- [ ] T025 Cut plants P1-P7 to the current lines and run each through ctest, red with its own failure per T013 (partial; Q1-Q7 in plants-run.log and plants-summary.md; Q6 re-cut after a build failure)
+- [ ] T026 Replace the old damaged-lines sentence in MG-4716's spec edge case and contract with this feature's sentences per CHK008 (partial; 38635e6e27)

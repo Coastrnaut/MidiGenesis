@@ -232,3 +232,17 @@ Every box above is reopened (lead's order): a box is ticked again only from the 
 - [ ] T069 Plants P11 and P20-P33 from C:/GIT/MidiGenesis-tmp/spec-handover/mg-4716/w/work/plants.py, each red with its own failure through ctest and restored, each build taking and returning its own build token; log plants-run.log and plants-summary.md
 - [ ] T070 Renew the generated lists (ctest --show-only=json-v1, mg_repo_check test-census, test-audit --write) as the last separate commit
 
+
+## Phase 13: Convergence
+
+Run of /speckit-converge on 94211d72a5, after the independent reader's judge-4716-4776.md. T071-T074 record repairs already
+built, each with its log, for the second reader; T075-T078 are the reader's smaller points 6a, 6b, 6e and 6f, still unbuilt.
+
+- [ ] T071 Mark the open line of a request sent for a song with no stored folder (`no_stored_song`, the new-song window) and list such open calls from every project folder at every opening, tagged ", for a new song that wasn't stored" (owner's list), never sent again per FR-001, FR-004, ruling 450 (missing; built in 202a6e0dfa; tests core.api_verb_route open_call_no_stored_song, test_api_verb_route noStoredSongCallShownAtEveryOpening; logs joint-ctest.log, killtest.log; plants N1, N1b)
+- [ ] T072 Make the journal name in the notice from the paths alone (`journalNameUnder`), never asking the disk, with tests for a "?" folder, a folder over 32,767 characters and a journal on another drive per FR-001, reader 4 (contradicts; built in 5adc242637 and 94211d72a5; plant N4)
+- [ ] T073 Plant a call for New Song (T032): a request of the new-song window killed during the send, shown at a New Song opening with 0 provider calls per T032, US1/AC8 (partial; built in 202a6e0dfa; plant P34)
+- [ ] T074 Re-cut plants P5, P6 and P8 to the current lines and run them through ctest per T069 (partial; plants-run.log, plants-summary.md)
+- [ ] T075 Show the status-line count again after `restoreState` in a window that asks no questions started with `--workspace`, as MG-4114 does for a failed opening per FR-001, CHK039 (partial; judge 6f: mainwindow.cpp:172-180, studio_shell.cpp:2229 and 2275)
+- [ ] T076 Read calls.jsonl again when the unlisted count is above 0, so that a send in another window of the same song isn't named as an unlisted request per FR-011, T065 (partial; judge 6a)
+- [ ] T077 Test that the limit lock's name ignores letter case per Clarifications (fourth revision, c 12) (partial; judge 6e)
+- [ ] T078 Name in the spec that the unlisted check and the number check read only the songs' journals, or read the older shared journal too per FR-011 (partial; judge 6b; a spec change: lead's call)
