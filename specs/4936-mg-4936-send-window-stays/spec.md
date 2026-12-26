@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: MG-4936, rulings 324 and 315. Evidence: the reading of the send window on 2026-12-25, and outside reader F on MG-4439.
+**Input**: MG-4936, rulings 324, 315 and 346. Evidence: the reading of the send window on 2026-12-25, and outside reader F on MG-4439.
 
 ## Background
 
@@ -116,7 +116,8 @@ A person who presses Escape or the close button during a send learns how to stop
 
 ## Assumptions
 
-- Ruling 324 takes the place of the question that MG-4865 first planned for this window.
+- Ruling 324 takes the place of the question that MG-4865 first planned for this window. Ruling 346 allows the deliberate choice "Stop the
+  request and close" in the closing question of the studio to end a send; Enter and Escape there keep it running.
 - New words, as defaults for the owner: "Claude Code is still working. Press Stop to stop it."; "Stopping the request. Nothing is sent
   again."; "you stopped it before Claude Code started; nothing was sent" (the words of MG-4805); "The send was stopped before Claude
   Code started, so nothing was sent."

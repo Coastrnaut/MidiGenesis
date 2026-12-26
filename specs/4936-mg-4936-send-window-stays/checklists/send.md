@@ -22,7 +22,7 @@
 ## Requirement Consistency
 
 - [ ] CHK008 Is the border to MG-4865 (what is said about a call) the same in both specs? [Consistency, Spec §Background]
-- [ ] CHK009 Does the closing question of the studio agree with ruling 315 and with the other AI windows? [Consistency, Spec §FR-007]
+- [ ] CHK009 Does the closing question of the studio agree with rulings 315 and 346 and with the other AI windows? [Consistency, Spec §FR-007]
 - [ ] CHK010 Does the rule for an early Stop agree with MG-4805? [Consistency, Spec §Assumptions]
 
 ## Acceptance Criteria Quality
