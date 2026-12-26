@@ -15,6 +15,10 @@ run with that code (C:/GIT/MidiGenesis-tmp/mg4201-proof/).
 - Q: Should the fix move the consent check's early read under the store's lock, or should every read of the store try again? → A: Every read tries again. The early read stays outside the lock (it refuses a damaged store before a song is touched), and provider lookups, which read the same way, get the same protection (FR-001).
 - Q: Which failures does a read try again? → A: Only a store file that exists but cannot be opened. A failure to check whether the file exists, and a file that opens but is damaged, are refused at once as today (FR-001, FR-003).
 
+### Session 2026-12-26
+
+- Q: With the studio's wait of 5 seconds and full load, may a run be refused with `ws.consent.store_busy`? â†’ A: Yes, after the whole wait, with nothing written by the refused call; no `ws.consent.store_io` and no lost consent. The run where each write may wait 20 seconds still allows no refusal (outside reader, judge-gate10.md, accepted by the lead 2026-12-26; SC-001, US1 scenario 1).
+
 ## Background: what was found
 
 - **The run**: 12 rounds of 8 programs at once, each recording consent for two songs (96 runs, from the shared build
@@ -36,13 +40,14 @@ while other songs write the same store.
 
 **Why this priority**: this is the fault that was found. It makes batches fail without anything being wrong.
 
-**Independent Test**: 12 rounds of 8 programs at once on one shared store (T009), against the fixed build. Every run passes, and no song is refused with
+**Independent Test**: 12 rounds of 8 programs at once on one shared store (T009), against the fixed build. Every run passes with the 20-second wait, and no song is refused with
 `ws.consent.store_io`.
 
 **Acceptance Scenarios**:
 
 1. **Given** 8 programs that record consent for two songs each in one store at the same moment, **When** they run 12
-   rounds, **Then** all 96 runs pass and no refusal says `ws.consent.store_io`.
+   rounds, **Then** all 96 runs pass when each write may wait 20 seconds; with the studio's wait no refusal says
+   `ws.consent.store_io`, and a run may only be refused as SC-001 allows.
 2. **Given** a read that meets the moment of another program's replace, **When** the read is tried again within the store's
    lock wait, **Then** it reads the new store and the song's consent is recorded.
 
@@ -131,8 +136,10 @@ that failed wrote nothing, so the refused song had no consent recorded. A consen
 
 ### Measurable Outcomes
 
-- **SC-001**: In 12 rounds of 8 programs on one shared store, 0 of 96 runs fail (before the fix 3 of 96 failed even with a
-  store for each program).
+- **SC-001**: In 12 rounds of 8 programs on one shared store, 0 of 96 runs fail when each write may wait 20 seconds for the
+  store. With the studio's wait of 5 seconds, 0 of 96 runs are refused with `ws.consent.store_io`; under full load a run may
+  still be refused with `ws.consent.store_busy` after the whole wait, with nothing written by the refused call, and no
+  recorded consent is lost (before the fix 3 of 96 failed even with a store for each program).
 - **SC-002**: A store unopenable for less than the wait is read, and the song's consent is recorded. The planted fault,
   a single attempt, fails this check.
 - **SC-003**: A store unopenable for longer than the wait ends with `ws.consent.store_io` after the wait. A damaged store
