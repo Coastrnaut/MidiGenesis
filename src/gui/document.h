@@ -15,11 +15,13 @@
 #include <QObject>
 #include <QString>
 #include <QStringList>
+#include <atomic>
 #include <cstdint>
 #include <functional>
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 
 #include "midigenesis/core/memory_budget.h"
 #include "midigenesis/core/private_marks.h"
@@ -245,6 +247,18 @@ public:
     QString activeBranch() const;    // name ("" in legacy mode)
     // MG-4044: true while changed() tells of another song and songLoaded() or projectOpened() has not said so yet.
     bool otherSongComing() const;
+    // MG-4749: which of this session's songs is shown, by its content; an edit keeps the number. A version that Undo, Redo, Restore or
+    // another program brings, and that this session has not shown before, may be of another song: it gets a number of its own.
+    int shownSong() const;
+    // MG-4749: for a run's thread, which may not read the song. `change` grows with every change of the song, version or branch shown;
+    // `underWay` is above 0 while something that can show another song goes on.
+    struct ShownMark {
+        std::atomic<std::uint64_t> change{1};
+        std::atomic<int> underWay{0};
+    };
+    std::shared_ptr<const ShownMark> shownMark() const { return shownMark_; }
+    bool sureOfSong(int number) const;  // false: a number of that kind
+    int lastSong() const { return songs_; }  // a sure number above it belongs to a song that was opened later
     QString activeBranchId() const;  // "brn_..." ("" in legacy mode)
     QStringList branchNames() const; // non-archived branches in creation order ("" list in legacy mode)
     const mg::tl::CarriedSelection* lastCarry() const { return lastCarry_.get(); }
@@ -311,6 +325,7 @@ public:
     // MG-343: written at once through the periodic checkpoint scheduler, reason manual, or stage when `stage` is true
     // (composer session stage transitions). Reserved AI-outcome keys are refused (ws.checkpoint.kind).
     Status saveDraft(const QString& key, const QString& text, bool stage = false);
+    Status saveDraftOn(const QString& branchId, const QString& key, const QString& text);  // MG-4749: as a stage; also on a branch not shown
     std::optional<QString> draft(const QString& key) const;  // the current (possibly not yet checkpointed) draft
     // MG-343: marks a draft changed; the periodic checkpoint (default every 10 s) keeps it. Nothing is written now.
     Status setDraftDirty(const QString& key, const QString& text);
@@ -522,7 +537,9 @@ private:
     ws::FlushResult settleStore(bool fromFlush);   // waits for the store in flight and applies its answer
     void onCheckpointTimer();  // MG-343
     void startSong();          // MG-1562: what is shown now is a song of its own
-    void tellChanged();        // changed(), and songLoaded() when the version shown now belongs to another song
+    void tellStored();         // the same for edits made here that are stored now
+    void tellReadAgain();      // changed() for a version that was read, not made here
+    void tellChanged();        // the same, and songLoaded() when the version shown now belongs to another song
     void tellWhenOtherSong();  // MG-1562: after a step to another version: songLoaded() when it belongs to another song
 
     // MG-4303: the song with every private mark it had, for the views at once; a song folder does the same when it stores it.
@@ -553,8 +570,14 @@ private:
     QString lastErrorCode_;
     // MG-1562: which song each version seen in this session belongs to, by a number made from its tracks and notes.
     std::map<std::uint64_t, int> songOf_;
+    std::map<std::uint64_t, int> numberOf_;  // MG-4749: see shownSong()
+    std::set<int> unsure_;
+    int number_ = 0;
+    bool readAgain_ = false;  // the version shown now was read from the history, not made here
     int song_ = 0, songs_ = 0;  // the song shown; how many there were
     bool loadingSong_ = false;  // MG-4044: see otherSongComing()
+    std::shared_ptr<ShownMark> shownMark_ = std::make_shared<ShownMark>();
+    struct ShowsSong;
     std::map<int, std::shared_ptr<const midi::ImportReport>> importReports_;  // MG-3794: by song number
     std::unique_ptr<WorkspaceLink> ws_;
     SongDamage damage_;  // MG-4049: the integrity report of the attached song
