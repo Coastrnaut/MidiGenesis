@@ -125,6 +125,8 @@ Result<fs::path> outFolder(Invocation& inv) {
 
 // Refuses when any planned name exists and --overwrite is not given (nothing is written then).
 Status checkTargets(Invocation& inv, const fs::path& dir, const std::vector<std::string>& names) {
+    for (const auto& n : names)
+        if (auto kept = inv.keepInputs({pathToUtf8(dir / pathFromUtf8(n))}); !kept.ok()) return kept;  // MG-4917
     if (inv.params["overwrite"].asBool()) return okStatus();
     std::error_code ec;
     for (const auto& n : names)

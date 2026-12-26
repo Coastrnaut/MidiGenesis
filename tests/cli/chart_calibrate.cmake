@@ -77,6 +77,18 @@ file(SHA256 "${WORK}/a/report.json" _after)
 if(NOT _before STREQUAL _after)
     fail("an existing report was changed without --overwrite")
 endif()
+# MG-4917: a chart of the list that has the name of an output is never replaced, --overwrite or not, and nothing is written.
+file(MAKE_DIRECTORY "${WORK}/d")
+file(COPY_FILE "${CHART}" "${WORK}/d/report.json")
+file(WRITE "${WORK}/inside.tsv" "901\td/report.json\n902\tsong.mgchart\n903\tsong.mgchart\n904\tsong.mgchart\n905\tsong.mgchart\n")
+foreach(_more "" --overwrite)
+    calibrate(_x 2 "${WORK}/inside.tsv" --out-dir "${WORK}/d" --split-seed 3683 --exclude 905 ${_more})
+endforeach()
+file(SHA256 "${WORK}/d/report.json" _after)
+file(SHA256 "${CHART}" _before)
+if(NOT _before STREQUAL _after OR EXISTS "${WORK}/d/split.tsv")
+    fail("calibrate replaced a chart of its list or wrote beside it")
+endif()
 
 execute_process(COMMAND "${CLI}" suggest "${WORK}/song.mgchart" --dialect industrial --weights industrial-v2 --lead LEAD
     --reference-midi "${WORK}/none.mid" --json OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc)

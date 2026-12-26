@@ -188,6 +188,42 @@ R cmdPlan(Invocation& inv) {
     if (fs::exists(root.value() / "lease.lock", ec))
         return R::fail("studio.refused.audibility.lease", "the working root is leased (lease.lock): a render may be running");
 
+    // MG-4917: a cell id pins the content of its cell.json and of its mix, so a file with other content in a job folder is
+    // not a job file of this command. plan.json and jobs.tsv change with every permit: only earlier ones are replaced.
+    const auto otherContent = [&](const fs::path& file, const std::string* wanted) {
+        if (!fs::exists(file, ec)) return false;
+        const auto now = midi::readFileBytes(pathToUtf8(file));
+        return !wanted || !now || std::string(now.value().begin(), now.value().end()) != *wanted;
+    };
+    std::string inTheWay;
+    for (const auto& c : cells.value()) {
+        const fs::path dir = root.value() / "jobs" / c.id;
+        const std::string cellText = c.json.dump(2) + "\n";
+        if (inTheWay.empty() && otherContent(dir / "cell.json", &cellText)) inTheWay = pathToUtf8(dir / "cell.json");
+        for (const char* n : kMixFiles) {
+            const fs::path src = mix / pathFromUtf8(c.json["title"].asString()) / n;
+            std::string mixText;
+            const bool given = fs::exists(src, ec);
+            if (given) {
+                const auto b = midi::readFileBytes(pathToUtf8(src));
+                if (!b) return R::fail("studio.io.audibility", "cannot read " + pathToUtf8(src));
+                mixText.assign(b.value().begin(), b.value().end());
+            }
+            if (inTheWay.empty() && otherContent(dir / n, given ? &mixText : nullptr)) inTheWay = pathToUtf8(dir / n);
+        }
+    }
+    if (const fs::path file = root.value() / "plan.json"; inTheWay.empty() && fs::exists(file, ec)) {
+        const auto old = jsonOf(pathToUtf8(file), "plan.json");
+        if (!old || old.value()["schema"].asString() != kPlanSchema) inTheWay = pathToUtf8(file);
+    }
+    if (const fs::path file = root.value() / "jobs.tsv"; inTheWay.empty() && fs::exists(file, ec)) {
+        const auto old = midi::readFileBytes(pathToUtf8(file));
+        if (!old || std::string(old.value().begin(), old.value().end()).rfind("permit\t", 0) != 0) inTheWay = pathToUtf8(file);
+    }
+    if (!inTheWay.empty())
+        return R::fail("studio.output.exists", "a file that this command did not write has the name of a job file: " + inTheWay +
+                                                   "; nothing was written; move it away or choose another --root");
+
     // Jobs: <root>/jobs/<cell id>/ with cell.json and the title's mix files; jobs.tsv for the REAPER script.
     std::ostringstream tsv;
     tsv << "permit\t" << permitSha << "\ttemplate\t" << pathToGenericUtf8(tpl) << "\tkit\t" << pathToGenericUtf8(kit) << "\n";
@@ -198,8 +234,9 @@ R cmdPlan(Invocation& inv) {
             if (auto s = writeNew(dir / "cell.json", c.json.dump(2) + "\n"); !s) return R::fail("studio.io.audibility", s.error().message);
             for (const char* n : kMixFiles) {
                 const fs::path src = mix / pathFromUtf8(c.json["title"].asString()) / n;
-                if (fs::exists(src, ec)) fs::copy_file(src, dir / n, fs::copy_options::overwrite_existing, ec);
-                else fs::remove(dir / n, ec);
+                if (!fs::exists(src, ec) || fs::exists(dir / n, ec)) continue;  // one that exists has the same content
+                fs::copy_file(src, dir / n, ec);
+                if (ec) return R::fail("studio.io.audibility", "cannot write " + pathToUtf8(dir / n));
             }
         }
         const Json& cc = c.json["cc"];
@@ -681,6 +718,7 @@ R cmdProbeCells(Invocation& inv) {
         if (!p["track"].isString() || !p["key"].isInt() || (!p["tick"].isNull() && !p["tick"].isInt()) || !p["velocities"].isArray() ||
             !p["midi"].isString() || !p["setup"].isString())
             return R::fail("studio.validation.audibility", where + ": needs title, midi, setup, track, key and velocities (tick optional)");
+        inv.alsoReads.insert(inv.alsoReads.end(), {rel(p["midi"].asString()), rel(p["setup"].asString())});  // MG-4917
         auto midiBytes = bytesOf(rel(p["midi"].asString()), "the probe MIDI");
         if (!midiBytes) return R(midiBytes.error());
         auto setup = jsonOf(rel(p["setup"].asString()), "the setup");

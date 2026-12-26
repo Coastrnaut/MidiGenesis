@@ -176,6 +176,8 @@ R cmdCritiqueS5a(Invocation& inv) {
     const fs::path dir = pathFromUtf8(outDir);
     if (!fs::is_directory(dir, ec)) return failJ("studio.io.output", "the output folder '" + outDir + "' does not exist; create it first; nothing was sent");
     const auto file = [&](const char* name) { return pathToUtf8(dir / name); };
+    if (auto kept = inv.keepInputs({file("prompt.json"), file("reply.txt"), file("hashes.json")}); !kept.ok())  // MG-4917
+        return R(Error{kept.error().code, kept.error().message + "; nothing was sent"});
     for (const char* name : {"prompt.json", "reply.txt", "hashes.json"})
         if (fs::exists(dir / name, ec) && !inv.params["overwrite"].asBool())
             return failJ("studio.output.exists", std::string(name) + " already exists in the output folder; pass --overwrite or choose a new folder; nothing was sent");

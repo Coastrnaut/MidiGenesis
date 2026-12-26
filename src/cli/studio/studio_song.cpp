@@ -398,6 +398,8 @@ R cmdSongCreate(Invocation& inv) {
         outPath = pathToUtf8(dir / "song.mid");
         planOutPath = pathToUtf8(dir / "song.mgl");
     }
+    if (auto kept = inv.keepInputs({outPath, planOutPath}); !kept.ok())  // MG-4917: before anything is saved or sent
+        return R(Error{kept.error().code, kept.error().message + "; nothing was saved or sent"});
     // MG-1406: --attempts N makes the reviewed plan at N seeds and keeps the best composite; checked before anything is saved.
     std::int64_t attemptCount = 1;
     if (!prm["attempts"].isNull()) {

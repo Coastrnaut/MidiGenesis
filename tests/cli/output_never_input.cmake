@@ -5,7 +5,8 @@
 #      symbolic link; what this system cannot make is printed as skipped.
 #   2. `mgl compile --base X --project X` edits in place and names the .bak;
 #   3. an unrelated older output is replaced as before;
-#   4. `studio stats validate` (CORE).
+#   4. `studio stats validate` (CORE);
+#   5. MG-4917, the studio commands (CORE): --overwrite gives a yes to replacing an earlier output, never an input.
 #   cmake -DEXE=<midigenesis> [-DCORE=<midigenesis_studio_core>] -DTABLE=<output_never_input.tsv> -DWORK=<scratch dir> -P output_never_input.cmake
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${WORK}")
@@ -173,6 +174,37 @@ if(CORE)
     refused(2 "must be different files" studio stats validate --reference-dir listening --record a.json --out a.json)
     refused(2 "must be different files" studio stats validate --reference-dir listening --simulate --record-out n.json --out n.json)
     refused(2 "must not replace a file of --reference-dir" studio stats validate --reference-dir listening --out listening/trial001_A.wav)
+
+    # 5 the shared writer of the studio commands: the song, an option, a file of a list, one file of two outputs, a script
+    file(WRITE "${WORK}/list.txt" "small.mid\n")
+    set(_batch studio metrics batch --list list.txt --all)
+    refused(2 "the output names the song: small.mid" studio snapshot --input small.mid --out small.mid --overwrite)
+    refused(2 "the output names the song: small.mid" studio snapshot --input small.mid --out small.mid)
+    refused(2 "the output names --list: list.txt" ${_batch} --out list.txt --overwrite)
+    refused(2 "the output names a file that this command reads: small.mid" ${_batch} --out small.mid --overwrite)
+    refused(2 "the output names a file that this command reads: small.mid" ${_batch} --out table.tsv --coverage small.mid --overwrite)
+    refused(2 "the output names --song: small.mgl" studio lab plant --song small.mgl --transform exact --level 1 --seed 1 --out copy.mid --labels-out small.mgl --overwrite)
+    file(CREATE_LINK "${WORK}/small.mid" "${WORK}/linked.mid" RESULT _linked)
+    if(_linked STREQUAL "0")
+        refused(2 "the output names the song: linked.mid" studio snapshot --input small.mid --out linked.mid --overwrite)
+    else()
+        message("skipped: hard link (${_linked})")
+    endif()
+    # a line of a script that names the script: the line is refused and the script stays
+    file(WRITE "${WORK}/script.jsonl" "{\"command\": \"snapshot\", \"params\": {\"out\": \"script.jsonl\", \"format\": \"json\", \"overwrite\": true}}\n")
+    file(SHA256 "${WORK}/script.jsonl" _script)
+    run(studio run --script script.jsonl --transcript transcript.jsonl --input small.mid)
+    file(SHA256 "${WORK}/script.jsonl" _now)
+    if(rc EQUAL 0 OR NOT _script STREQUAL _now)
+        fail("a script line replaced its script: exit ${rc}; ${out}${err}")
+    endif()
+    # an unrelated earlier file is still replaced with --overwrite
+    file(WRITE "${WORK}/table.tsv" "an unrelated older file")
+    run(${_batch} --out table.tsv --overwrite)
+    file(READ "${WORK}/table.tsv" _text)
+    if(NOT rc EQUAL 0 OR _text STREQUAL "an unrelated older file")
+        fail("--overwrite of an unrelated older table: exit ${rc}; ${err}")
+    endif()
 endif()
 
 if(_failures GREATER 0)

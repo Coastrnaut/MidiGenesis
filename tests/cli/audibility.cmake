@@ -90,6 +90,22 @@ if(NOT EXISTS "${WORK}/root/jobs/${CELL}/cell.json" OR NOT EXISTS "${WORK}/root/
     fail("plan did not write the job folder and jobs.tsv")
 endif()
 
+# MG-4917: the same plan again is fine; a file with other content under the name of a job file is refused and stays.
+set(PLAN_ROOT "${CMAKE_COMMAND}" -E env MG_AUDIBILITY_PERMIT=${PERMIT} "${CORE}" ${PLAN} --root "${WORK}/root")
+run(out 0 ${PLAN_ROOT})
+expect("${out}" "planned" "the same plan again" result outcome)
+foreach(_file "jobs/${CELL}/cell.json" "jobs/${CELL}/gain.tsv" "plan.json" "jobs.tsv")
+    file(COPY_FILE "${WORK}/root/${_file}" "${WORK}/aside")
+    file(WRITE "${WORK}/root/${_file}" "my own notes")
+    run(out 7 ${PLAN_ROOT})
+    expect("${out}" "studio.output.exists" "a person's ${_file}" error code)
+    file(READ "${WORK}/root/${_file}" _text)
+    if(NOT _text STREQUAL "my own notes")
+        fail("plan replaced a person's ${_file}")
+    endif()
+    file(COPY_FILE "${WORK}/aside" "${WORK}/root/${_file}")
+endforeach()
+
 # 3. Simulated REAPER render (what tools/daw/audibility_probe.lua writes): attack at 1.0 s, render to 1.0 + 1.9875 + 0.3.
 run(_ 0 "${TESTS}" audibility_check write-wav "${WORK}/root/jobs/${CELL}/probe.wav" -48.7 0.1448 1.9875 3.2875)
 file(WRITE "${WORK}/root/jobs/${CELL}/fx-state.tsv" "track\t15 Organ\t0\t1\n")

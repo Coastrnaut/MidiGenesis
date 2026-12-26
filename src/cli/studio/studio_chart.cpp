@@ -85,6 +85,8 @@ Result<Json> cmdParity(Invocation& inv) {
     for (const auto& r : rows.value())
         for (const auto& p : {r.rawReply, r.effectiveSource, r.deliveredMidi})
             if (auto e = holdout(p)) return R(*e);
+    for (const auto& r : rows.value()) inv.alsoReads.insert(inv.alsoReads.end(), {r.rawReply, r.effectiveSource, r.deliveredMidi});
+    if (auto kept = inv.keepInputs({out}); !kept.ok()) return R(kept.error());  // MG-4917
     const auto run = chart::runParity(rows.value());
     auto w = inv.writeOutput(out, chart::tableText(run), "tsv");
     if (!w.ok()) return R(w.error());
@@ -141,6 +143,8 @@ Result<Json> cmdManifest(Invocation& inv) {
             if (auto e = holdout(p)) return R(*e);
     // Reads the status file and the delivered files only now (FR-005, FR-010).
     if (auto st = chart::fillBuildDates(scan.value(), status); !st.ok()) return R::fail("studio.io.chart", st.error().message);
+    for (const auto& r : scan.value().rows)  // MG-4917
+        inv.alsoReads.insert(inv.alsoReads.end(), {r.row.rawReply, r.row.effectiveSource, r.row.deliveredMidi});
     Json dateFrom = Json::object();
     for (const char* k : {"status", "delivered", "none"}) dateFrom[k] = Json(std::int64_t{0});
     for (const auto& r : scan.value().rows)
@@ -189,6 +193,8 @@ Result<Json> cmdCorpus(Invocation& inv) {
     for (const auto& r : rows)  // every path of every row is checked before any song is read
         for (const auto& p : {r.row.rawReply, r.row.effectiveSource, r.row.deliveredMidi})
             if (auto e = holdout(p)) return R(*e);
+    for (const auto& r : rows) inv.alsoReads.insert(inv.alsoReads.end(), {r.row.rawReply, r.row.effectiveSource, r.row.deliveredMidi});
+    if (auto kept = inv.keepInputs({out}); !kept.ok()) return R(kept.error());  // MG-4917
     const auto run = chart::runCorpus(rows);
     auto w = inv.writeOutput(out, chart::corpusTableText(run), "tsv");
     if (!w.ok()) return R(w.error());
@@ -356,6 +362,7 @@ Result<Json> cmdCalibrate(Invocation& inv) {
         auto chartText = readText(chartFile, 262144);
         if (!chartText.ok()) return R::fail("studio.io.chart", "title " + title + ": " + chartText.error().message);
         in.titles.push_back({title, chartText.value()});
+        inv.alsoReads.push_back(chartFile);  // MG-4917
     }
     if (inv.params["exclude"].isString()) {
         const std::string ex = inv.params["exclude"].asString();
@@ -376,6 +383,8 @@ Result<Json> cmdCalibrate(Invocation& inv) {
     const fs::path dir = pathFromUtf8(inv.params["out_dir"].asString());
     const std::string names[] = {"industrial-v2.json", "split.tsv", "report.json"};
     std::error_code ec;
+    for (const auto& n : names)
+        if (auto kept = inv.keepInputs({pathToUtf8(dir / n)}); !kept.ok()) return R(kept.error());  // MG-4917
     for (const auto& n : names)
         if (fs::exists(dir / n, ec) && !inv.params["overwrite"].asBool())
             return R::fail("studio.output.exists", pathToUtf8(dir / n) + " already exists and was not changed; pass --overwrite to replace it");
@@ -606,6 +615,8 @@ Result<Json> cmdCheckCorpus(Invocation& inv) {
     for (const auto& r : rows)  // every path of every row is checked before any chart is read
         for (const auto& p : {r.row.rawReply, r.row.effectiveSource})
             if (auto e = holdout(p)) return R(*e);
+    for (const auto& r : rows) inv.alsoReads.insert(inv.alsoReads.end(), {r.row.rawReply, r.row.effectiveSource});
+    if (auto kept = inv.keepInputs({out}); !kept.ok()) return R(kept.error());  // MG-4917
     const auto run = chart::runCheckCorpus(rows);
     auto w = inv.writeOutput(out, chart::checkCorpusTableText(run), "tsv");
     if (!w.ok()) return R(w.error());

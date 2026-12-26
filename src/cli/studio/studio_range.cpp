@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -111,17 +112,39 @@ Result<Json> cmdVariants(Invocation& inv) {
     const fs::path table = dir / "variants.tsv";
     if (fs::exists(table, ec) && !p["overwrite"].asBool())
         return Result<Json>::fail("studio.output.exists", "the variant table already exists and was not changed; pass --overwrite to replace it");
+    inv.alsoReads.insert(inv.alsoReads.end(), batch.paths.begin(), batch.paths.end());
+    if (auto kept = inv.keepInputs({pathToUtf8(table)}); !kept.ok()) return kept.error();  // MG-4917
     const auto rows = analysis::makeVariants(batch);
+    const auto variantFile = [&](const analysis::VariantRow& r) {
+        return dir / r.sourceSha256 / (analysis::editOperatorName(r.op) + "-s" + std::to_string(r.seed) + ".mid");
+    };
+    // MG-4917: every refusal before the first write. A file that already holds the variant is left alone.
+    std::set<const analysis::VariantRow*> inPlace;
+    for (const auto& r : rows) {
+        if (r.result.status != "ok") continue;
+        const fs::path file = variantFile(r);
+        if (!fs::exists(file, ec)) continue;
+        const auto now = midi::readFileBytes(pathToUtf8(file));
+        if (now.ok() && now.value() == r.result.bytes) {
+            inPlace.insert(&r);
+            continue;
+        }
+        if (auto kept = inv.keepInputs({pathToUtf8(file)}); !kept.ok()) return kept.error();
+        if (!p["overwrite"].asBool())
+            return Result<Json>::fail("studio.output.exists", "a file with other content has the name of a variant and was not changed: " + pathToUtf8(file) +
+                                                                  "; nothing was written; pass --overwrite to replace it");
+    }
     std::uint64_t written = 0, eligible = 0, failed = 0, noLead = 0;
     for (const auto& r : rows) {
         if (r.result.status == "failed") ++failed;
         if (r.result.status == "no_lead") ++noLead;
         if (r.result.status != "ok") continue;
         eligible += r.result.eligible ? 1 : 0;
-        fs::create_directories(dir / r.sourceSha256, ec);
-        const fs::path file = dir / r.sourceSha256 / (analysis::editOperatorName(r.op) + "-s" + std::to_string(r.seed) + ".mid");
-        auto st = midi::writeFileAtomic(pathToUtf8(file), r.result.bytes);
-        if (!st) return Result<Json>::fail("studio.io.range", "cannot write a variant: " + st.error().message);
+        if (!inPlace.count(&r)) {
+            fs::create_directories(dir / r.sourceSha256, ec);
+            auto st = midi::writeFileAtomic(pathToUtf8(variantFile(r)), r.result.bytes);
+            if (!st) return Result<Json>::fail("studio.io.range", "cannot write a variant: " + st.error().message);
+        }
         ++written;
     }
     const std::string tableText = analysis::variantsTable(rows, batch.genreMedian);
@@ -356,7 +379,7 @@ void addRangeCommands(Registry& r) {
         "genre_median": {"type": "string", "description": "G, the genre's lead median pitch P50 (required by C10)"},
         "out": {"type": "string", "minLength": 1, "description": "existing output folder"},
         "jobs": {"type": "string", "pattern": "^[0-9]{1,2}$", "description": "threads, 1 to 16"},
-        "overwrite": {"type": "boolean", "description": "replace an existing variants.tsv"}}})json",
+        "overwrite": {"type": "boolean", "description": "replace an existing variants.tsv, and variant files with other content"}}})json",
                                R"json({"type": "object", "required": ["schema", "rows", "written", "eligible", "failed", "no_lead", "table_sha256", "interpretation"], "properties": {
         "schema": {"type": "string", "enum": ["mg.range_variants/1"]}, "rows": {"type": "integer"}, "written": {"type": "integer"},
         "eligible": {"type": "integer"}, "failed": {"type": "integer"}, "no_lead": {"type": "integer"}, "table_sha256": {"type": "string"},
