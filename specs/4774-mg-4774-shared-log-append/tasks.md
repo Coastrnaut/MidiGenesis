@@ -51,6 +51,7 @@
 
 - [ ] T023 [US2] The usage log through the shared step, at most 2 s, and without a wait for the line about a failed write, in `src/qt/cli_studio_route.cpp`; test `usageLogAfterACutOffLine` in `tests/qt/test_claude_cli_usage_reader.cpp` (FR-007)
 - [ ] T024 [US2] The readers of the Claude Code call record go on after a damaged line and name it: `src/workspace/private_present.cpp`, `src/cli/studio/studio_proof_d.cpp`; tests in `tests/gui/test_private_marks_panel.cpp` and `tests/cli/proof_d_record.cmake` (FR-014, SC-002)
+- [ ] T025 [US1] A confirmation waits at most 2 s in the window and 10 s elsewhere; nothing is sent and the person is told: `include/midigenesis/ai/send_rights.h`, `src/ai/consent/send_rights.cpp` and its four callers in `src/gui/`; tests in `tests/ai/send_rights_check.cpp` and `tests/gui/test_send_rights.cpp` (`recordInUseSendsNothing`); plant P8 (FR-004)
 
 ## Phase 8: Polish
 
@@ -60,7 +61,7 @@
 
 ## Dependencies
 
-T001 and T002 first. US1 (T003 to T007), US2 (T008 to T011) and US3 (T012 to T014) need T002 only. T018 to T021 after them, then T023 and T024. T015 to T017 last. The branch joins only together with MG-4776. One new test file, so no task runs in parallel.
+T001 and T002 first. US1 (T003 to T007), US2 (T008 to T011) and US3 (T012 to T014) need T002 only. T018 to T021 after them, then T023 to T025. T015 to T017 last. The branch joins only together with MG-4776. One new test file, so no task runs in parallel.
 
 ## Implementation Strategy
 

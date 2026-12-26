@@ -853,8 +853,12 @@ const std::string kNotInRecordHead =
     "their own entry. If a new cost record was started, it counts them at their highest possible cost; otherwise they aren't "
     "counted against your cost limit. The studio did not send them again and will not send them again by itself.";
 const std::string kRecordUnreadableHead =
-    "The spending record can't be read. No paid request is sent until it can. They may have been charged. The studio did not "
-    "send them again and will not send them again by itself.";
+    "The spending record can't be read. No request is sent through the Claude API from the AI verbs until it can. They may have "
+    "been charged. The studio did not send them again and will not send them again by itself.";
+// RECHECK small 1: an entry beside a damaged line of the spending record.
+const std::string kEntryDamagedHead =
+    "These requests' entries in the spending record can't be read. They may have been charged. An amount may still count against "
+    "your cost limit. The studio did not send them again and will not send them again by itself.";
 
 void reopenNoticeTextCase() {
     std::printf("case reopen_notice_text\n");
@@ -946,6 +950,10 @@ void reopenNoticeTextCase() {
                      "\n\n" + kRecordUnreadableHead + "\n\n2026-12-25 06:40 UTC - m (key studio)"
                      "\n\n" + kBookedHead + "\n\n2026-12-25 06:40 UTC - m (key studio)");
     EXPECT(unknownOutcomeCount(six) == 3);
+    OpenCallsRead damaged;
+    damaged.calls = {call(1, t0, OpenCallGroup::EntryDamaged)};
+    EXPECT(reopenNoticeText(damaged) == kTitle + "\n\n" + kEntryDamagedHead + "\n\n2026-12-25 06:40 UTC - m (key studio)");
+    EXPECT(unknownOutcomeCount(damaged) == 1);
 }
 
 // A shared journal of an earlier version: one settled and one held reservation.
@@ -1114,7 +1122,7 @@ void openCallStatesCase() {
     writeLines(d3 / "projects" / projectKey(kProject) / "budget-journal.jsonl", {"{}"});
     const OpenCallsRead bj = openCallsOf(d3, kProject);
     EXPECT(bj.calls.size() == 1 && bj.calls[0].group == OpenCallGroup::RecordUnreadable && !bj.folderUnreadable);
-    EXPECT(reopenNoticeText(bj).find("The spending record can't be read. No paid request is sent until it can.") != std::string::npos);
+    EXPECT(reopenNoticeText(bj).find("The spending record (projects/" + projectKey(kProject) + "/budget-journal.jsonl) can't be read. No request is sent through the Claude API from the AI verbs until it can.") != std::string::npos);
     EXPECT(reopenNoticeText(bj).find("still counts") == std::string::npos);
     // Ruling 329 (T047): a line whose journal file is missing (the reservation was never written) is not in the spending
     // record: possibly charged, not counted against the limit; the record is not called unreadable.
@@ -1162,6 +1170,17 @@ void openCallStatesCase() {
                {R"({"schema":"mg.studio_api_call/1","event":"open","call":1,"id":"api-call-1","model":"m","key_label":"studio","at":1000,"worst_micros":11000,"journal":"project","reservation":"r-missing","project":")" +
                 projectKey(kProject) + "\"}"});
     const OpenCallsRead ne = openCallsOf(d6, kProject);
+    // RECHECK small 1: the same, beside a damaged line of that journal: its entry may be the damaged one.
+    {
+        const fs::path d7 = freshDir("open_call_damaged_entry");
+        plantJournal(d7 / "projects" / projectKey(kProject) / "budget-journal.jsonl", 5000, true);
+        std::ofstream(d7 / "projects" / projectKey(kProject) / "budget-journal.jsonl", std::ios::binary | std::ios::app) << "{damaged line\n";
+        fs::copy_file(d6 / "projects" / projectKey(kProject) / "calls.jsonl", d7 / "projects" / projectKey(kProject) / "calls.jsonl");
+        const OpenCallsRead de = openCallsOf(d7, kProject);
+        std::printf("damaged entry: %zu calls, group %d, folderUnreadable %d\n", de.calls.size(), de.calls.empty() ? -1 : int(de.calls[0].group), int(de.folderUnreadable));
+        EXPECT(de.calls.size() == 1 && de.calls[0].group == OpenCallGroup::EntryDamaged);
+        EXPECT(reopenNoticeText(de).find("An amount may still count against your cost limit.") != std::string::npos);
+    }
     EXPECT(ne.calls.size() == 1 && ne.calls[0].group == OpenCallGroup::NotInRecord && !ne.folderUnreadable);
 }
 

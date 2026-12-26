@@ -30,11 +30,12 @@
 - [ ] T006 [US2] Test: all three put back with the same bytes, a further delivery adds nothing, only the row missing, a damaged store, a damaged index, two albums where one name ends the other, in `tests/cli/factory_deliver.cmake` (SC-002, SC-003, FR-005 to FR-009)
 - [ ] T007 [US2] The "same MIDI" branch of `deliverSong` in `src/orchestration/factory_post.cpp`: a print when "the number is missing", a row when "no row has exactly this path in the path column", the event when there is "no such event for this attempt, and a delivery record names the attempt and the MIDI" (FR-005, FR-007, FR-008)
 - [ ] T008 [US2] `DeliverResult::putBack` in `include/midigenesis/orchestration/factory_post.h` and the answer in `src/cli/factory_post_cli.cpp` (FR-006)
+- [ ] T014 [US2] Finish a later version that has no delivery record, in `src/orchestration/factory_post.cpp`; test "stopped version 2" in `tests/cli/factory_deliver.cmake` (FR-011)
 
 ## Phase 5: Polish and proof
 
 - [ ] T009 Build and run the test of quickstart.md; the older expectations of `tests/cli/factory_deliver.cmake` are unchanged (SC-004); name the logs in the report
-- [ ] T010 Run the plants P1 to P4 of plan.md; the test must turn red at the named place
+- [ ] T010 Run the plants P1 to P5 of plan.md; the test must turn red at the named place
 - [ ] T011 Read `withStoreLock` in `src/orchestration/factory_post.cpp`: the wait ends after 10 s with `factory.busy`, and no lock is taken inside another (FR-002)
 - [ ] T012 List the new wording of research.md R5 for the owner in the report
 

@@ -22,6 +22,7 @@
 #include <QVBoxLayout>
 
 #include "midigenesis/ai/send_rights.h"
+#include "midigenesis/core/record_append.h"
 #include "midigenesis/generators/edit.h"
 
 namespace mg::gui {
@@ -417,7 +418,7 @@ bool ContextActionDialog::confirmRights(QString* why) {
     }
     const QString dir = rightsDir_.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) : rightsDir_;
     const std::int64_t at = QDateTime::currentSecsSinceEpoch();
-    if (auto s = ai::sendrights::appendSongRecord(std::filesystem::path(dir.toStdWString()), material, route, at); !s.ok()) {
+    if (auto s = ai::sendrights::appendSongRecord(std::filesystem::path(dir.toStdWString()), material, route, at, kWindowRecordWait); !s.ok()) {
         *why = QString::fromStdString(s.error().code + ": " + s.error().message);
         return false;
     }

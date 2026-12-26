@@ -159,6 +159,12 @@ the owner's list). These answers replace the earlier ones where they differ.
 - Q: Can MG-4716 join main without MG-4776? → A: No. Two windows can take the same call number until the call number is
   taken and the open line written under the limit lock, and a cut-off line can swallow the next open line; MG-4776 holds both
   fixes. MG-4716 joins only together with MG-4776, from the joint branch.
+- Q: What is said when the spending record has a damaged line, and what does "can't be read" stop? → A: An open call whose
+  reservation isn't found in a journal with a damaged line goes in its own group, **entry can't be read**: "These requests'
+  entries in the spending record can't be read." then the charge sentence and "An amount may still count against your cost
+  limit." (its entry may be the damaged line). The can't-be-read group names the file and stops only the AI verbs' Claude API
+  sends: "The spending record (`<file relative to claude-api>`) can't be read. No request is sent through the Claude API from
+  the AI verbs until it can." (RECHECK small 1 and 2, lead's order.)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -285,8 +291,9 @@ check counted the held amount.
   by the studio; (c) answered and booked (charged): record not closed, no amount held; (d) ended without a charge (rate
   limited, spend refused, not sent): record not closed, no amount held; (e) not in the spending record (the reservation is in
   no journal): possibly charged, "Their cost isn't in the spending record under their own entry. If a new cost record was started, it counts them at their highest possible cost; otherwise they aren't counted against your cost limit.";
-  (f) spending record can't be read: possibly charged, "The spending record can't be read. No paid request is sent until it
-  can." The order is a, b, e, f, c, d. Groups (a) and (b) show the reserved amount. A call the person sent again stays in its
+  (e2) entry can't be read (not found in a journal with a damaged line): possibly charged, "An amount may still count against
+  your cost limit."; (f) spending record can't be read: possibly charged, "The spending record (`<file>`) can't be read. No
+  request is sent through the Claude API from the AI verbs until it can." The order is a, b, e, e2, f, c, d. Groups (a) and (b) show the reserved amount. A call the person sent again stays in its
   group and is marked "sent again by you" with the resend's time, only when the new call's open line exists. The group (a) first
   sentence is the lead's ruling 377 for the owner's list (it replaces the OD-2 sentence, which was untrue for a running
   request); the rest of group (a) is owner wording (OD-2); the others are lead wording for the owner to confirm.

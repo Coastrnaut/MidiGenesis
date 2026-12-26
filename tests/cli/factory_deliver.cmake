@@ -256,11 +256,32 @@ string(JSON prints2 SET "${prints}" 002 "{\"riffs\":[],\"hook\":[]}")
 file(WRITE "${DIR}/prints2.json" "${prints2}")
 run(5 factory deliver "${S}" --album "${ALBUM}" --run "${DIR}" --idea "Dev funk" --prints "${DIR}/prints2.json")
 expect("print duplicate: ${err}" err MATCHES "factory.prints.duplicate")
+# MG-4777: the song as it was before this delivery, for the delivery that stops.
+file(COPY "${S}" DESTINATION "${DIR}/before")
+get_filename_component(song_name "${S}" NAME)
 run(0 factory deliver "${S}" --album "${ALBUM}" --run "${DIR}" --idea "Dev funk" --json)
 string(JSON version GET "${out}" version)
 expect("version 2: ${out}" version EQUAL 2 AND EXISTS "${F}/source - version 2.txt" AND EXISTS "${F}/delivery - version 2.json")
 file(SHA256 "${mids}" album_sha_after)
 expect("old MIDI changed" album_sha STREQUAL album_sha_after)
+
+# MG-4777: a delivery of version 2 that stopped after its MIDI file: the next one finishes it, with the same record, and
+# changes no file that is there. A further one says unchanged.
+set(U "${DIR}/before/${song_name}")
+file(READ "${F}/delivery - version 2.json" record2)
+file(GLOB midi2 "${F}/* - version 2.mid")
+file(SHA256 "${midi2}" midi2_sha)
+file(REMOVE "${F}/delivery - version 2.json" "${F}/source - version 2.txt" "${F}/post - version 2.json")
+run(0 factory deliver "${U}" --album "${ALBUM}" --run "${DIR}" --idea "Dev funk")
+expect("stopped version 2: ${out}" out MATCHES "factory deliver delivered" AND EXISTS "${F}/source - version 2.txt" AND EXISTS "${F}/post - version 2.json")
+file(READ "${F}/delivery - version 2.json" record2_after)
+file(SHA256 "${midi2}" midi2_after)
+expect("stopped version 2: another record" record2 STREQUAL record2_after)
+expect("stopped version 2: its MIDI changed" midi2_sha STREQUAL midi2_after AND NOT EXISTS "${F}/delivery - version 3.json")
+run(0 factory record check "${U}")
+expect("stopped version 2: no delivered event: ${out}" out MATCHES "state delivered")
+run(0 factory deliver "${U}" --album "${ALBUM}" --run "${DIR}" --idea "Dev funk")
+expect("stopped version 2, again: ${out}" out MATCHES "factory deliver unchanged" AND NOT out MATCHES "put back")
 
 # A hand-changed song folder is refused.
 file(APPEND "${S}/attempt-2/chart.mgchart" "# hand edit\n")

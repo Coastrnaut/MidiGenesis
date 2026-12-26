@@ -148,7 +148,7 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
     if (request.material.imported() && !route_->stopped()) {
         // MG-3449: the person's Yes is recorded with this request, beside the route's call records, before the send.
         const std::filesystem::path dir = route_->options().folder / "projects" / ai::apiroute::projectKey(project);
-        if (auto s = ai::sendrights::appendRecord(dir, request.material, *request.rights, label().toStdString()); !s.ok()) {
+        if (auto s = ai::sendrights::appendRecord(dir, request.material, *request.rights, label().toStdString(), kWindowRecordWait); !s.ok()) {
             out.failureCode = s.error().code;
             out.failureText = s.error().message;
             return out;

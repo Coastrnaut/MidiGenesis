@@ -36,9 +36,16 @@ Empty when nothing is to be shown (data-model.md). Otherwise exactly this text:
 >
 > `<time>` - `<model>` (key `<key label>`)[, sent again by you `<time>`][, mock, never charged]
 >
+> [entry-damaged group, when it has calls:]
+> These requests' entries in the spending record can't be read.[ They may have been charged.] An amount may still count against
+> your cost limit. The studio did not send them again and will not send them again by itself.
+>
+> `<time>` - `<model>` (key `<key label>`)[, sent again by you `<time>`][, mock, never charged]
+>
 > [record-unreadable group, when it has calls:]
-> The spending record can't be read. No paid request is sent until it can.[ They may have been charged.] The studio did not
-> send them again and will not send them again by itself.
+> The spending record[ (`<journal files relative to claude-api>`)] can't be read. No request is sent through the Claude API from
+> the AI verbs until it can.[ They may have been charged.] The studio did not send them again and will not send them again by
+> itself.
 >
 > `<time>` - `<model>` (key `<key label>`)[, sent again by you `<time>`][, mock, never charged]
 >
@@ -58,7 +65,7 @@ Empty when nothing is to be shown (data-model.md). Otherwise exactly this text:
 
 "They may have been charged." appears in a group only when one of its calls is not a mock. "sent again by you `<time>`" appears
 only when the open line of the new call named by the `resend` line exists. Groups appear in the order shown (held, no known
-outcome, not in the spending record, spending record can't be read, answered, no charge),
+outcome, not in the spending record, entry can't be read, spending record can't be read, answered, no charge),
 oldest first within each; at most 20 call lines in all, taken in that order, then "and N more". The held-group sentences are
 owner wording (OD-2) except its first sentence, which is the lead's ruling 377 for the owner's list; the other group sentences, "sent again by you" and "mock, never charged" are lead wording for the owner
 to confirm; ruling 329 (lead, reversible) gave the title and the record-unreadable sentence; ruling 377 the held first sentence and the not-in-record sentence.
