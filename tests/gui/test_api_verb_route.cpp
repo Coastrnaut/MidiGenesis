@@ -520,7 +520,7 @@ private slots:
             QCOMPARE(int(shown.size()), 3);
             // Ruling 377 (T057): one held sentence in every window, writable or read-only; nothing claims the studio closed.
             for (int i : {1, 2}) {
-                QVERIFY2(shown[i].second.contains(QStringLiteral("These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, or they may still be running in another window.")), qPrintable(shown[i].second));
+                QVERIFY2(shown[i].second.contains(QStringLiteral("These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, they may still be running in this or another window, or their end couldn't be saved.")), qPrintable(shown[i].second));
                 QVERIFY2(!shown[i].second.contains(QStringLiteral("The studio closed")), qPrintable(shown[i].second));
             }
             ro.close();
@@ -546,7 +546,7 @@ private slots:
             QCOMPARE(int(shown.size()), 4);
             QVERIFY2(shown[3].second.contains(QStringLiteral("These requests were answered and booked, but their record was not closed. No amount is held for them.")),
                      qPrintable(shown[3].second));
-            QVERIFY(shown[3].second.contains(QStringLiteral("These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, or they may still be running in another window.")));
+            QVERIFY(shown[3].second.contains(QStringLiteral("These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, they may still be running in this or another window, or their end couldn't be saved.")));
             QCOMPARE(w.openApiCallCount(), std::size_t(1));  // the booked call has a known outcome
             w.close();
         }
