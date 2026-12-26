@@ -27,12 +27,14 @@
 
 - [ ] T007 [US2] Answer the last look with the look of MG-4740 and show its reason in src/gui/ai_verb_panel.cpp (FR-005, FR-007)
 - [ ] T008 [US2] Ask it before the Claude Code preview opens and before the start in src/gui/cli_verb_transport.cpp (FR-001)
-- [ ] T009 [US2] Write the tests for a changed song, a lock and the wait in tests/gui/test_mg4805_last_look.cpp (SC-001, FR-008)
+- [ ] T009 [US2] Write the tests for a changed song, a lock, edits that are not stored, a closed window and the wait in tests/gui/test_mg4805_last_look.cpp: song_changed_behind_consent, song_changed_behind_preview, lock_set_behind_consent, edits_not_stored, window_closed_during_look, look_after_the_wait (SC-001, FR-005, FR-008)
 
 ## Phase 5: Polish
 
+- [ ] T012 [US1] Release the reservation of a Cancel that the connection answers before anything left, in src/ai/api_verb_route.cpp; test cancel_during_the_wait (FR-004)
+- [ ] T013 [US1] Test stop_at_the_last_look in tests/gui/test_mg4805_last_look.cpp (FR-002)
 - [ ] T010 Build; run `^backlog\.mg_4805\.` and the tests of the touched areas
-- [ ] T011 Plant each of the three faults, see its tests red, restore (SC-003)
+- [ ] T011 Plant each of the five faults, see its tests red, restore (SC-003)
 
 ## Dependencies & Execution Order
 

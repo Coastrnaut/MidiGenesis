@@ -5,11 +5,13 @@
 #include "mg_test_main.h"
 #include <QDateTime>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QTemporaryDir>
 #include <QThread>
 #include <QtTest>
 
+#include <atomic>
 #include <filesystem>
 #include <memory>
 #include <optional>
@@ -53,19 +55,27 @@ ai::StructuredResponse answer() {
     return r;
 }
 
-// The connection's wait for its turn: something happens meanwhile, then it asks the request's last look, as the studio's shared
-// connection does (ai_connection.cpp).
+// The connection's wait for its turn: something happens meanwhile. Like the studio's shared connection (ai_connection.cpp) it
+// answers a Cancel itself, with nothing sent, and otherwise asks the request's last look.
 class WaitingProvider : public ai::ScriptedModelProvider {
 public:
     WaitingProvider() : ScriptedModelProvider("api-stand-in", ai::localCompatibleCapabilities(false), {answer()}) {}
     std::function<void()> meanwhile;
     int left = 0;
+    void cancel() override { gone_ = true; }
+    void resetCancel() override { gone_ = false; }
     ai::StructuredResponse send(const ai::StructuredRequest& r) override {
         if (meanwhile) QMetaObject::invokeMethod(qApp, meanwhile, Qt::BlockingQueuedConnection);
+        if (gone_.exchange(false))
+            return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, "budget.cancelled",
+                                                             "cancelled while another AI request was running; nothing was sent"));
         if (auto f = ai::refusedAtLast(r)) return ai::failedResponse(*this, std::move(*f));
         ++left;
         return ScriptedModelProvider::send(r);
     }
+
+private:
+    std::atomic<bool> gone_{false};
 };
 
 struct Bench {
@@ -146,6 +156,18 @@ struct Bench {
     fs::path apiFolder() const { return fs::path(tmp.filePath("api").toStdWString()); }
     QByteArray journal() const { return readAll(tmp.filePath("api/budget-journal.jsonl")); }
 
+    // A new song instead of the question: only a request for a change can be refused by a lock or by edits that aren't stored.
+    void askForASong() {
+        panel->setVerb(v::Verb::Create);
+        panel->setSentence(QStringLiteral("an industrial metal song at 140 BPM with a half-time bridge"));
+    }
+    bool lockSong() {
+        auto b = ws::DocumentBridge::attach(*svc);
+        if (!b.ok()) return false;
+        Composition c = b.value().score();
+        for (Track& t : c.tracks) t.locked = true;
+        return !c.tracks.empty() && b.value().edit(c, "lock").ok();
+    }
     // Another program writes to the same song.
     bool changeSong() {
         auto b = ws::DocumentBridge::attach(*svc);
@@ -276,6 +298,91 @@ private slots:
         QVERIFY(!QFile::exists(b.record()));
         QCOMPARE(b.panel->outcomes().back().code, std::string("ai.verb.song_changed"));
         QVERIFY2(b.panel->statusText().startsWith(kChanged), qPrintable(b.panel->statusText()));
+    }
+
+    // Planted fault: a Cancel is always booked as possibly sent. The worst price then stays reserved for a request that never left.
+    void cancelDuringTheWait() {
+        Bench b;
+        QVERIFY(b.open());
+        b.claudeApi({});
+        b.provider->meanwhile = [&] { b.panel->cancel(); };
+        QVERIFY2(b.send(), qPrintable(b.panel->statusText()));
+        QCOMPARE(b.provider->left, 0);
+        QVERIFY2(b.journal().contains("not_sent") && !b.journal().contains("uncertain"), b.journal().constData());
+        QVERIFY(ar::openCalls(b.apiFolder()).empty());
+        QCOMPARE(b.panel->outcomes().back().kind, std::string("cancelled"));
+        b.provider->meanwhile = nullptr;
+        QVERIFY2(b.send(), qPrintable(b.panel->statusText()));
+        QCOMPARE(b.provider->left, 1);
+    }
+
+    // The lock is set while the question about the Claude API is open.
+    void lockSetBehindConsent() {
+        Bench b;
+        QVERIFY(b.open());
+        b.askForASong();
+        bool locked = false;
+        b.claudeApi([&] { locked = b.lockSong(); });
+        QVERIFY2(b.send(), qPrintable(b.panel->statusText()));
+        QVERIFY(locked);
+        QCOMPARE(b.provider->left, 0);
+        QVERIFY(b.journal().isEmpty());
+        QCOMPARE(b.panel->outcomes().back().code, std::string("ai.verb.locked"));
+        QVERIFY2(b.panel->statusText().startsWith("Nothing was sent (ai.verb.locked): "), qPrintable(b.panel->statusText()));
+    }
+
+    // The newest edits can no longer be stored when the question has been answered.
+    void editsNotStored() {
+        Bench b;
+        QVERIFY(b.open());
+        b.askForASong();
+        QString why;
+        b.panel->setBeforeWrite([&] { return why; });
+        b.claudeApi([&] { why = QStringLiteral("The newest edits are not saved."); });
+        QVERIFY2(b.send(), qPrintable(b.panel->statusText()));
+        QCOMPARE(b.provider->left, 0);
+        QVERIFY(b.journal().isEmpty());
+        QCOMPARE(b.panel->outcomes().back().code, std::string("ai.verb.not_stored"));
+        QVERIFY2(b.panel->statusText().contains(why), qPrintable(b.panel->statusText()));
+    }
+
+    // The window goes while the request waits; its last look then has no window to ask.
+    void windowClosedDuringLook() {
+        Bench b;
+        QVERIFY(b.open());
+        b.claudeApi({});
+        b.provider->meanwhile = [&] { QMetaObject::invokeMethod(qApp, [&] { b.panel.reset(); }, Qt::QueuedConnection); };
+        QVERIFY(b.panel->prepare() && b.panel->confirmSend());
+        QElapsedTimer took;
+        took.start();
+        QVERIFY(QTest::qWaitFor([&] { return !b.panel; }, 30000));
+        QVERIFY2(took.elapsed() < 5000, qPrintable(QString::number(took.elapsed())));
+        QCOMPARE(b.provider->left, 0);
+        QVERIFY2(b.journal().contains("not_sent"), b.journal().constData());
+        QVERIFY(ar::openCalls(b.apiFolder()).empty());
+    }
+
+    // Stop inside the last look, directly before Claude Code starts. Planted fault: no Stop check after the look.
+    void stopAtTheLastLook() {
+        Bench b;
+        QVERIFY(b.open());
+        QVERIFY(b.claudeCode([](CliSendPreviewDialog&) -> std::optional<CliSendOutcome> { return std::nullopt; }));
+        auto p = b.route->prepare(b.svc->info().id.str(), b.tmp.filePath("project"), "ask", "", "what is the tempo of this song", ai::SongContent::noSong());
+        QVERIFY2(p.ok(), p.ok() ? "" : p.error().message.c_str());
+        int looks = 0;
+        p.value().lastCheck = [&] {
+            ++looks;
+            b.route->cancel();
+            return okStatus();
+        };
+        const auto counted = b.route->state().personalCallsStarted;
+        const CliSendOutcome out = b.route->send(p.value(), ai::UsageReading{10, 10, b.route->clockNow(), "entered"});
+        QCOMPARE(looks, 1);
+        QVERIFY(!out.started);
+        QCOMPARE(QString::fromStdString(out.decision.code), QStringLiteral("cli.stopped"));
+        QCOMPARE(b.route->programStarts(), 0);
+        QCOMPARE(b.route->state().personalCallsStarted, counted);
+        QVERIFY(!QFile::exists(b.record()));
     }
 
     // The song changes while the request waits for its turn: the reservation is given back.

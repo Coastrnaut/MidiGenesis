@@ -11,4 +11,4 @@ MG-4740's question about the locks is asked first, MG-4805's own (song unchanged
 
 Claude Code window, Stop before the start: "cli.stopped: you stopped it before Claude Code started; nothing was sent" (new).
 
-Outcome record: `refused` with the code, or `cancelled`. Claude Code: no counter, no proof budget row, no call record. Claude API, look before the reservation: no reservation, no call record; look after the wait: the call record is closed as failed and the reservation is released as not sent.
+Outcome record: `refused` with the code, or `cancelled`. Claude Code: no counter, no proof budget row, no call record. Claude API, look before the reservation: no reservation, no call record; look after the wait: the call record is closed as failed and the reservation is released as not sent; a Cancel during the wait: the call record is closed as cancelled and the reservation is released as not sent.

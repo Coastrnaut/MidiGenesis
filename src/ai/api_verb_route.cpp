@@ -413,6 +413,8 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         std::lock_guard<std::mutex> l(m_);
         stoppedBySettings = retiredStop_;
     }
+    // MG-4805: a Cancel while the request waited, or right after the last question: the connection says itself that nothing left.
+    const bool nothingLeft = !r.ok && !r.usage.reported && failedBeforeSending(r.failure);
     const bool endsCancelled = !heldBack && cancelled_ && (!stoppedBySettings || (!r.ok && r.failure.kind == FailureKind::Cancelled));
     if (endsCancelled) {
         out.cancelled = true;
@@ -425,7 +427,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
                 out.failureText = retiredWhy_;
             }
         }
-        settle = SettleOutcome::Uncertain;  // it may have reached the provider: held, never resent
+        settle = nothingLeft ? SettleOutcome::NotSent : SettleOutcome::Uncertain;  // else it may have reached the provider: held, never resent
     } else if (r.ok && r.stopReason == StopReason::MaxTokens) {
         // MG-4048 x MG-4131: a reply cut at the output limit was received and paid for, but it is not used (the words of
         // MG-4205); the call record keeps its code, usage and served model, and nothing is sent again.
@@ -446,7 +448,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     } else {
         out.failureCode = r.failure.code.empty() ? std::string("ai.provider.failed") : r.failure.code;
         out.failureText = r.failure.message;
-        settle = settleFor(r.failure);
+        settle = nothingLeft && r.failure.kind == FailureKind::Cancelled ? SettleOutcome::NotSent : settleFor(r.failure);
         // MG-4131: a reply the chain refused after it arrived (response.*, provider.malformed) was paid for: booked as
         // charged when its cost is known, not as uncertain.
         if ((out.failureCode.rfind("response.", 0) == 0 || out.failureCode == "provider.malformed") && out.costMicros) {

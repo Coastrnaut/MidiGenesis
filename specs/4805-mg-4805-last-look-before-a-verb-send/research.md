@@ -9,7 +9,7 @@
 ## R2 Two places for the Claude API
 
 - Decision: ask before the reservation, and again inside the connection after the wait for its turn.
-- Rationale: the first keeps the budget and the records clean in the usual case. The second covers the wait. Held back there, the reservation is released as not sent, also when a Cancel came at the same time.
+- Rationale: the first keeps the budget and the records clean in the usual case. The second covers the wait. Held back there, the reservation is released as not sent, also when a Cancel came at the same time. A Cancel during the wait never reaches the look: the connection answers it itself, and says that nothing left. The route takes its word and releases the reservation; it books a Cancel as uncertain only when the connection does not say so.
 
 ## R3 Stop in the Claude Code route
 

@@ -38,7 +38,7 @@ A person presses Send, sees that it was a mistake and presses Stop or Cancel at 
 **Acceptance Scenarios**:
 
 1. **Given** a Claude Code send whose program is still being checked, **When** the person presses Stop, **Then** Claude Code is not started for the song, no call is counted, and the window says that nothing was sent.
-2. **Given** a verb on its way to the Claude API, **When** the person presses Cancel before the request leaves, **Then** nothing is sent or booked and the page says it was cancelled.
+2. **Given** a verb on its way to the Claude API, **When** the person presses Cancel before the request leaves, also while it waits its turn, **Then** nothing is sent or booked and the page says it was cancelled.
 3. **Given** a stopped send, **When** the person presses Send again, **Then** it is sent.
 
 ---
@@ -67,9 +67,9 @@ A person presses Send, sees that it was a mistake and presses Stop or Cancel at 
 ### Functional Requirements
 
 - **FR-001**: Directly before a verb leaves, after every question and wait, the studio MUST look whether the person cancelled it and whether the song still is the one of the preview.
-- **FR-002**: A Stop pressed at any time between Send and the start of Claude Code MUST prevent the start.
+- **FR-002**: A Stop pressed between Send and the last look directly before the start MUST prevent the start. A Stop after that look ends the call; it counts and may be charged.
 - **FR-003**: A Cancel pressed before a request to the Claude API leaves MUST prevent it, whatever the route resets.
-- **FR-004**: A send that is held back MUST NOT be counted, booked or resent.
+- **FR-004**: A send that is held back MUST NOT be counted, booked or resent. This also holds for a Cancel during a wait or directly after the look: when the connection reports that it was cancelled before anything left, the reservation is released as not sent and the call record is closed as cancelled, not sent. Only a request that had left stays uncertain.
 - **FR-005**: The page MUST say that nothing was sent and why: cancelled, song changed, lock in the way, or newest edits not stored.
 - **FR-006**: A Stop or Cancel MUST count only for its own send.
 - **FR-007**: The look MUST be the one of MG-4740 and MG-4749; there MUST NOT be a second list of reasons.
@@ -85,7 +85,7 @@ A person presses Send, sees that it was a mistake and presses Stop or Cancel at 
 
 - **SC-001**: In each case of stories 1 and 2, 0 requests leave and 0 calls are counted or booked.
 - **SC-002**: The next send after a stopped one leaves, once.
-- **SC-003**: With each of today's three gaps planted back, its test fails.
+- **SC-003**: With each of the five gaps of quickstart.md planted back, its test fails.
 
 ## Assumptions
 

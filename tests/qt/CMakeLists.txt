@@ -1938,7 +1938,9 @@ if(MIDIGENESIS_BUILD_QT)
     # scripted providers only).
     foreach(_ll "stop_during_program_check;stopDuringProgramCheck" "cancel_before_api_send;cancelBeforeApiSend"
                 "song_changed_behind_consent;songChangedBehindConsent" "song_changed_behind_preview;songChangedBehindPreview"
-                "look_after_the_wait;lookAfterTheWait" "cancel_in_the_sentence_window;cancelInTheSentenceWindow")
+                "look_after_the_wait;lookAfterTheWait" "cancel_during_the_wait;cancelDuringTheWait"
+                "lock_set_behind_consent;lockSetBehindConsent" "edits_not_stored;editsNotStored"
+                "window_closed_during_look;windowClosedDuringLook" "stop_at_the_last_look;stopAtTheLastLook" "cancel_in_the_sentence_window;cancelInTheSentenceWindow")
         list(GET _ll 0 _ll_name)
         list(GET _ll 1 _ll_slot)
         add_test(NAME backlog.mg_4805.${_ll_name} COMMAND mg_studio_tests test_mg4805_last_look ${_ll_slot})
