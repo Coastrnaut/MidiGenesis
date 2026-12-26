@@ -103,5 +103,5 @@ private slots:
     }
 };
 
-MG_QTEST_MAIN("test_mg4793_unreadable_cli_route", TestMg4793UnreadableCliRoute)
+MG_QTEST_MAIN(test_mg4793_unreadable_cli_route, TestMg4793UnreadableCliRoute)
 #include "test_mg4793_unreadable_cli_route.moc"
