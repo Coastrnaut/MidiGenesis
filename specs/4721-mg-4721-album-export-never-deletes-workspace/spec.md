@@ -82,7 +82,7 @@ defaults, the conservative option where data could be lost.
 
 - Q: Must the export also refuse a target that is DIR or lies inside DIR when it is named through another path (a UNC or admin-share path, a mapped drive, a bind mount), so the path parts show no overlap? → A: Yes (N1). The folder identity check walks both ways: the command refuses when DIR or any existing folder above DIR is the same folder as T, and also when T or any existing folder above T is the same folder as DIR. The same two-way walk runs in the re-check just before the set-aside copy is removed, and in `export` and `candidate export` for their file targets. A folder whose identity the file system cannot answer for counts as "maybe the same" only in tests: the planted second-path case fails when the identity answer is missing, it is never skipped.
 - Q: Does the edge case "a set-aside or temporary name is taken between choosing and creating it" promise more than FR-004? → A: No (M5 note). It now says the command never writes into or removes a folder it did not create, other than the empty-folder case of FR-004 (on Linux and macOS a rename may replace an empty folder that appeared under the set-aside name).
-- Q: What does the check before removing the set-aside copy promise? → A: It is a best-effort pre-check (N3): the copy is removed only when every folder and file in it may be changed by its owner (the owner-write permission); otherwise it is kept whole and named. A folder owned by another user, or a file held open on Windows, can still make the removal stop part way; FR-005 covers that outcome (the folder holding what is left is named).
+- Q: What does the check before removing the set-aside copy promise? → A: It is a best-effort pre-check (N3): the copy is removed only when every folder and file in it may be changed by its owner (the owner-write permission); otherwise it is kept whole and named. A folder owned by another user, or a file held open on Windows, can still make the removal stop part way; FR-005 covers that outcome (the folder holding what is left is named). (Replaced by the J4721d answer below: the removal goes through FR-015.)
 
 ### Session 2026-12-25 (lead decision after Music's review and research's re-check J4721c)
 
@@ -94,6 +94,16 @@ replaced").
 - Q: What happens when no `--overwrite` was given and the target appears after the first check? → A: Refused with `ws.cli.exists` and the existing text, nothing changed: the replace step checks the flag again, not only whether T exists, so a second export to the same new folder never removes the first.
 - Q: How is a failed final removal planted now that T may hold only exported files? → A: ALB-057 removes the owner-write permission from T itself (holding only the exported files); renaming T within its parent still works, removing its files does not, so the best-effort pre-check keeps the copy whole and every old file keeps its bytes under the named set-aside folder.
 - Q: What does `studio listen packet` say when no fresh staging name can be claimed? → A: Its own owner-wording text, `listen.io` "no free name for the build's own staging folder in the key folder; nothing was written", not "cannot create the key folder".
+
+### Session 2026-12-25 (lead decision after the Mac run at 7d4177fc14, J4721d)
+
+The Mac found that with one old file locked in the Finder (`chflags uchg`), `--overwrite` removed 8 of 9 old files and still
+said the old folder "is kept", because the pre-check read only the write permission. Answered with reversible lead
+decisions; research's reading of the ledger texts (MidiGenesis-tmp/research-r/JPEND/J.md) was checked at the tip.
+
+- Q: How is the set-aside old copy removed so that a locked or held file never leaves it part removed and reported as kept? → A: Through one platform-seam call (FR-015). Windows: every entry is opened for deletion and marked for deletion first; when any open or mark fails (a file open without share-delete, a deletion denied by an ACL, a read-only file), every mark is cleared and nothing is removed, so the copy stays whole. macOS and Linux: every file and the folder are checked first for the immutable and append-only flags (macOS UF_IMMUTABLE, SF_IMMUTABLE, UF_APPEND, SF_APPEND; Linux the immutable and append-only attributes) and for write access to the folder; any hit keeps the copy whole. If a removal still fails part way, it stops at once, and the notice and the JSON name exactly which old files were removed and which are kept.
+- Q: Does a `.DS_Store` file count against an unchanged export? → A: No. A `.DS_Store` file at the top level of T is ignored by the FR-013 check (the Finder writes one when the folder is opened). A refused folder is never touched, its `.DS_Store` included; a replaced one is removed with the old copy.
+- Q: Which of research's ledger-text findings (J.md) does MG-4721 cover at its tip? → A: Met at the tip: a person's `mix.wav` beside the manifest stops the export (FR-013); a folder that contains the workspace is refused (FR-001); a failed put-back names both folders and never says "nothing was changed" (FR-005); a target that appears without `--overwrite` is refused (FR-014). Left to MG-4458, built next on this branch: a stop between the two moves that leaves the only old copy under its set-aside name (it must be found, named and put back, never removed unasked), and the lock and second check of the swap. Changed files written by `studio album export` are MG-4478.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -192,6 +202,10 @@ key are as before and the marker is unchanged.
   or refuses with nothing changed.
 - With `--overwrite`, T holds anything an earlier export did not write (a `mix.wav`, a sub-folder, a `.git` file), an edited
   exported file, or no readable manifest: refused with `ws.cli.exists`, every byte and name unchanged (FR-013).
+- With `--overwrite`, one old file is locked (macOS `chflags uchg`), held open without share-delete or denied deletion by
+  an ACL (Windows), or read-only (Windows): the album is exported and the old copy is kept whole and named (FR-015).
+- T holds a top-level `.DS_Store` besides an unchanged export: replaced; besides anything else: refused, the `.DS_Store`
+  kept (FR-013).
 - Without `--overwrite`, T appears after the first check (another program or a second export): refused with
   `ws.cli.exists`, untouched (FR-014).
 - The final removal of the set-aside old target fails (a file in it is open or a folder in it is protected): the new album is
@@ -230,9 +244,10 @@ key are as before and the marker is unchanged.
   in between is replaced only if empty, on Windows never). Both names derive from the normalized T and sit beside it. If no
   fresh name can be found, the command MUST refuse with nothing changed.
 - **FR-005**: When setting the old target aside or moving the new album into place fails, the command MUST put the old target
-  back under its own name, remove only the folders this run created, and say that nothing was changed. When only the final
-  removal of the set-aside old copy fails, it MUST say the export is complete and name the folder that holds what is left
-  of the old copy (some old files may already have been removed).
+  back under its own name, remove only the folders this run created, and say that nothing was changed. When the final
+  removal of the set-aside old copy does not remove all of it (FR-015), it MUST say the export is complete, name the folder
+  that holds the old copy, and, when some old files were removed, name exactly which were removed and which are kept
+  (stderr notice; JSON `old_folder_kept` and `old_files_removed`). It never calls a part-removed copy simply "kept".
 - **FR-006**: The same containment check (FR-001, FR-002) MUST be used by `midigenesis_ws export` and `candidate export` for
   their file targets, so a file target that holds the workspace is refused with the same code before anything is written.
   (Today these write files only and cannot remove a folder; this keeps one rule across the commands.)
@@ -275,7 +290,8 @@ key are as before and the marker is unchanged.
 - **FR-011**: The core library MUST stay free of Qt and network code; no new scripting language or script is added.
 - **FR-013**: With `--overwrite`, `album export` MUST replace T only when T is an unchanged earlier album export: every entry
   in T at any depth is a file listed in T's `manifest.json` (schema `mg.album.export/1`, each track's `mgl` and `mid` with
-  `mgl_sha256` and `mid_sha256`) with a matching SHA-256, `manifest.json` itself being the only other entry allowed.
+  `mgl_sha256` and `mid_sha256`) with a matching SHA-256, `manifest.json` itself and a top-level `.DS_Store` file being the
+  only other entries allowed (the `.DS_Store` is ignored, not checked).
   Otherwise, and when the manifest is missing, unreadable or of another schema, it MUST refuse with `ws.cli.exists` before
   anything is created, renamed or removed, naming up to three entries and how many more there are (owner wording,
   contracts/album-export-target.md). The check MUST run again just before T is set aside. Planted tests (FR-009): (k) an
@@ -286,6 +302,18 @@ key are as before and the marker is unchanged.
   `ws.cli.exists` and the existing text, and left untouched. Planted test (FR-009 p): the test creates T while the export
   waits after its checks (a test-only pause set by the environment variable `MG_TEST_ALBUM_EXPORT_GATE`, which the real
   program ignores unless set).
+- **FR-015**: The final removal of the set-aside old copy MUST go through one platform-seam call that removes nothing
+  unless it can remove everything it was given. Windows: every entry is opened for deletion and marked before any is
+  removed; when an open or a mark fails (a file open without share-delete, a deletion denied by an ACL, a read-only file),
+  every mark is cleared and nothing is removed. macOS and Linux: before anything is removed, every file and the folder are
+  checked for the immutable and append-only flags (macOS `UF_IMMUTABLE`, `SF_IMMUTABLE`, `UF_APPEND`, `SF_APPEND`; Linux the
+  immutable and append-only attributes) and the folder for write access; any hit, an entry that is a folder or a link, or a
+  check that cannot be made keeps the copy whole. When a removal still fails part way, it stops at once and reports the
+  removed and the kept names (FR-005). Planted tests (FR-009): (q) Windows, one old file held open by the test without
+  share-delete; (r) Windows, deletion of one old file denied by an ACL (deny delete on the file and delete-child on the
+  folder); (s) macOS, one old file locked with `chflags uchg` (Linux prints a skip: setting the immutable attribute needs
+  root); each: exit 0, the album in place, `old_folder_kept` named, no `old_files_removed`, and every old file with its bytes
+  under the kept name; (t) a top-level `.DS_Store` in an unchanged old export: replaced; in a refused one: kept with its bytes.
 - **FR-012**: With `--overwrite`, `album export` MUST refuse a target T that is itself a link (a symbolic link or a
   junction), with `ws.cli.exists`, before any workspace is opened; it MUST never rename, remove or write through the link or
   the folder it points to. The refusal text is owner wording (contracts/album-export-target.md).
@@ -310,8 +338,9 @@ key are as before and the marker is unchanged.
 - **SC-003**: In the planted listen build, the pre-existing staging marker keeps its bytes, and the packet's file list and
   WAV hashes equal those of the same build without the marker.
 - **SC-004**: The existing checks ALB-021..ALB-046 in `workspace.album_cli` and the listen tests pass unchanged.
-- **SC-005**: In the planted failed final removal (T write-protected), the album is in place, the kept folder is named in the
-  notice and the JSON, and 100% of the old files keep their bytes under that name.
+- **SC-005**: In the planted failed final removals (T write-protected, a held file, an ACL denial, a locked file), the album
+  is in place, the kept folder is named in the notice and the JSON, and 100% of the old files keep their bytes under that
+  name; no run reports a copy as kept while any of its files is gone without naming them.
 - **SC-006**: In the planted overwrite refusals of FR-013 and FR-014, 0 files in T change, appear or disappear, and the
   refusal names the first offending entries; the unchanged old album is replaced.
 
