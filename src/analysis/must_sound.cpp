@@ -433,6 +433,28 @@ KeyState keyState(const LaneSpec& lane, int written) {
     return KeyState::Silent;
 }
 
+const LaneSpec* keymapLaneFor(const Keymap& keymap, const std::string& code, const std::string& trackName) {
+    for (const auto& name : {code, trackName})
+        for (const auto& l : keymap.lanes)
+            if (l.name == name) return &l;
+    // the digits before the first space of a name, as a number; -1 when the name does not begin so
+    const auto numberOf = [](const std::string& name) {
+        int n = 0;
+        std::size_t i = 0;
+        for (; i < name.size() && i < 4 && name[i] >= '0' && name[i] <= '9'; ++i) n = n * 10 + (name[i] - '0');
+        return i > 0 && i < name.size() && name[i] == ' ' ? n : -1;
+    };
+    const int wanted = numberOf(trackName);
+    if (wanted < 0) return nullptr;
+    const LaneSpec* found = nullptr;
+    for (const auto& l : keymap.lanes) {
+        if (numberOf(l.name) != wanted) continue;
+        if (found) return nullptr;
+        found = &l;
+    }
+    return found;
+}
+
 const char* keyStateName(KeyState s) {
     return s == KeyState::Ok ? "ok" : s == KeyState::Silent ? "silent" : "unknown";
 }

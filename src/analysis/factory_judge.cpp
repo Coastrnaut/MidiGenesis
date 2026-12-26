@@ -3,6 +3,7 @@
 // Positions are in the song's ticks; the old judge's tick constants (PPQ 480) are scaled to the song's PPQ.
 #include "midigenesis/analysis/factory_judge.h"
 
+#include "midigenesis/analysis/lane_ranges.h"
 #include "midigenesis/core/project.h"
 
 #include <algorithm>
@@ -458,10 +459,7 @@ JudgeProfile makeFunk() {
     p.roleSkip = {"FX"};
     p.flatHold = {"SNARE", "HATS", "BASS", "GTL", "GTR"};
     p.flatRemark = {"KICK"};
-    p.ranges = {{"BASS", {23, 67}}, {"SYNB", {21, 67}}, {"GTL", {40, 86}}, {"GTR", {40, 88}}, {"GTS", {40, 90}}, {"CLAV", {29, 88}},
-                {"EP", {28, 100}}, {"ORGAN", {24, 96}}, {"PIANO", {21, 108}}, {"TPT", {52, 84}}, {"SAX", {49, 81}}, {"BONE", {40, 74}},
-                {"SOLO", {44, 77}}, {"STRINGS", {28, 100}}, {"LEAD", {36, 96}}, {"SYNPAD", {28, 96}}, {"VOX", {40, 81}}, {"TALK", {40, 84}},
-                {"VIBES", {53, 89}}, {"FX", {0, 127}}};
+    p.ranges = ranges::laneRanges(chart::Dialect::Funk);  // MG-4576: one list for the judge and the check before rendering
     p.stuckGuard = true;
     p.pads = {"SYNPAD", "STRINGS", "ORGAN", "VOX", "EP", "FX", "VIBES", "PIANO"};
     p.drumLanes = chart::dialectInfo(chart::Dialect::Funk).drumLanes;

@@ -417,6 +417,8 @@ Result<BuiltSong> expandChart(ChartDocument& doc, const ExpandOptions& options =
 
 // The builder's Standard MIDI file bytes (kit.Song.save): format 1, PPQ 480, conductor track then one track per lane.
 std::vector<int> wirePitchOrder(const BuiltLane& lane);
+// MG-4576: the notes of a lane that the writer puts into the MIDI, by pitch and then time.
+std::vector<const BuiltNote*> soundingNotes(const BuiltLane& lane);
 std::vector<std::uint8_t> writeSmf(const BuiltSong& song);
 // MG-4221: every place where a softer drum hit is in the MIDI and a louder one of the same drum is not, by lane and time. The
 // writer starts each hit at its shifted time and cuts it at the next of its pitch, so of two hits at one place the later stays.
