@@ -44,7 +44,7 @@ names below `MidiGenesis/test/real-store/`.
 - [ ] T009 [US3] Mark the gate's steps with `MG_GATE_RUN=1` in `cmake/gate.cmake`; start the program only with that mark or `GITHUB_ACTIONS=true` in `tests/qt/real_store/run_in_gate_only.cmake` (FR-006)
 - [ ] T010 [US3] Write `tests/qt/real_store/windows_real_store_check.cpp`: both stores, the cases of FR-008 (T019 of MG-4683, taken out of `tests/qt/test_credentials_multikey.cpp`), and the clean-up of ended runs (FR-008, FR-009)
 - [ ] T011 [US3] Register test and clean-up fixture in `tests/qt/real_store/real_store.cmake` with label `real_credential_store`, lock `windows-credential-store`, 120 s and 60 s; list them in `tests/windows_only.cmake`
-- [ ] T012 [US3] Point MG-4683's T019 and its section "What is not proven yet" here, in `specs/4683-mg-4683-keys-never-lost/spec.md`, `tasks.md` and `quickstart.md`
+- [ ] T012 [US3] Say in `specs/4683-mg-4683-keys-never-lost/amendments/001.md` that T019 of MG-4683 is shown by this test
 
 ## Phase 6: User Story 4 - A new test can't bring the fault back (P2)
 
