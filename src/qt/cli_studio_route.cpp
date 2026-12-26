@@ -1053,7 +1053,7 @@ SharedRead readSharedKnown(const QString& path, const std::string& key, std::int
 std::string unreadableStateText(const QString& path, const std::string& why) {
     return "the usage state file " + path.toStdString() + " cannot be read as this login's usage state (" + why +
            "), so no usage read was started and nothing is sent. A person can check the file and then repair or remove "
-           "it; the program never changes it";
+           "it; the program never changes it. Once it is removed, the usage is read again before the next send";
 }
 // Replaces the shared file in one step (a reader never sees half a file), retrying for at most 2 s while another
 // process holds it (the caller holds the write lock). Empty on success, else the last error. markOnFailure (a write of
