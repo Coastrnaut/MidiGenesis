@@ -168,7 +168,7 @@ folder and project id, calls them and shows the text; the CLI only calls the exi
    read. No request is sent through the Claude API from the AI verbs until it can"). Held and NoKnownOutcome show the amount and "still counts"; "They may have been charged" only when a call of the group
    is not a mock; a resent call keeps its group and adds "sent again by you <time>" only when the new call's open line exists
    (H5, G-code 2). One title, "Claude API requests whose record wasn't closed". Fourth revision (ruling 377,
-   RECHECK 2): `reopenNoticeText(read)` takes no window flag; the held group says "These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, or they may still be running in another window." in every window. NotInRecord
+   RECHECK 2): `reopenNoticeText(read)` takes no window flag; the held group says "These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, they may still be running in this or another window, or their end couldn't be saved. (RECHECK c 5)" in every window. NotInRecord
    says "The spending record has no entry of their own for them, so their cost may not count against your cost limit." (RECHECK c 2:
    true with and without MG-4833's new record). RECHECK c: an entry belongs to a call only when it names that call's request
    (a block's entry, not "api-call-N", by its id alone); EntryDamaged is a reservation not found beside a damaged journal line;
