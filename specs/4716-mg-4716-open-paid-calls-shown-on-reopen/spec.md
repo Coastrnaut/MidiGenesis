@@ -133,7 +133,7 @@ where it is true; these answers replace the earlier ones where they differ.
   counted against your cost limit." (the ruling's sentence in the plural; reworded in the fourth revision below); no reserved
   amount on its lines.
 - Q: How is a call worded whose journal can't be read, and what counts as unreadable? → A: Its own group, **spending record
-  can't be read**: "The spending record can't be read. No paid request is sent until it can." A journal whose existence check
+  can't be read** (its sentence is the fifth revision's). A journal whose existence check
   itself fails (for example a folder without access rights) is unreadable, never "missing", in the notice and in the cost
   limit sum (FR-008).
 - Q: What is the notice's title? → A: "Claude API requests whose record wasn't closed", for every notice.
@@ -147,12 +147,12 @@ Source: `C:/GIT/MidiGenesis-tmp/research-r/RECHECK/MG-4716.md`; the lead's rulin
 the owner's list). These answers replace the earlier ones where they differ.
 
 - Q: What does the held group say, given that a read-only window can mean another window, a recovery choice after a crash or a
-  damaged song? → A: One sentence for every window, with no flag: "These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, or they may still be running in another window."
+  damaged song? → A: One sentence for every window, with no flag: "These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, they may still be running in this or another window, or their end couldn't be saved."
   Then the charge sentence (non-mock only), "Their reserved amount still counts against your cost limit." and "The studio did
   not send them again and will not send them again by itself." A running request is never called lost, and no other window
   is claimed.
 - Q: How is a call not in the spending record worded, given that a new cost record (MG-4833) books earlier calls at their
-  worst case? → A: "Their cost isn't in the spending record under their own entry. If a new cost record was started, it counts them at their highest possible cost; otherwise they aren't counted against your cost limit."
+  worst case? → A: replaced in the fifth revision (see there).
 - Q: Who names and refuses a missing calls.jsonl beside a song's spending record? → A: MG-4776 (ruling 367): it makes an empty
   record before a song's first reservation, refuses the song's sends with `route.api.record_missing` and names the missing file
   in this notice. MG-4716 adds no second sentence for it.
@@ -204,6 +204,10 @@ check the notice text and that the scripted provider received zero requests.
    is listed as answered and booked with its record not closed, with no "still counts against your cost limit" sentence for it.
 6. **Given** an open record, **When** the song is opened by File > Open of a `.mgproj` or by New Song in a window that asks no
    questions, **Then** the notice (or, in that window, the status-line count) appears for the key the AI panel would send with.
+7. **Given** a song whose spending record holds an uncertain amount for a request that its calls.jsonl doesn't list (an older
+   copy was put back), **When** the song opens, **Then** the notice says "The spending record holds amounts for 1 request
+   that this record doesn't list. They may have been sent. Check your Claude account.", the request counts in the status-line
+   number, and the next request gets a higher number than the one the spending record holds (FR-011).
 
 ---
 
@@ -247,19 +251,54 @@ check counted the held amount.
 5. **Given** another studio window holds the cost limit lock, **When** a send waits past its lock wait, **Then** it is refused
    with `journal.lock_timeout`, 0 requests are sent and no open line is written.
 
+### Session 2026-12-26 (fifth revision, after RECHECK c and d, T065 and the judge's 4716.md)
+
+Source: `C:/GIT/MidiGenesis-tmp/research-r/RECHECK/MG-4716-c.md`, `MG-4716-d.md`,
+`C:/GIT/MidiGenesis-tmp/judge-uncertain/4716.md`; the lead's orders (reversible; the sentences are lead wording for the
+owner's list). These answers replace the earlier ones where they differ.
+
+- Q: Which sentences does each group carry beyond its first? → A: Held: the first sentence names this or another window and an
+  end that couldn't be saved (RECHECK c 5). Not in the spending record, entry can't be read and spending record can't be read:
+  each listed line adds ", highest possible cost X USD" when the open line has a worst case (c 7). Can't be read adds "Close
+  other programs that use it, or put it back from a backup." (c 9). Answered and booked adds "Their cost counts against your
+  cost limit." when one of its calls is not a mock (c 11).
+- Q: What happens to an open line whose `journal` value is unknown? → A: It is "not in the spending record", never held or
+  left out (c 10, research small 3).
+- Q: What does the missing-record message say when the cost record is damaged or can't be read? → A: "This song's record of
+  Claude API requests is missing, and the record of its costs is damaged or can't be read, so earlier requests can't be
+  checked. No request for this song is sent through the Claude API until you put the file back or make an empty one. The
+  missing file is FILE. Put it back from a backup. If you have none, look in your Claude account for earlier requests, then
+  make an empty file with this name. The record of its costs is budget-journal.jsonl in the same folder; if it can't be read,
+  put it back from a backup too. Once it can be read, the studio can send again, and it no longer lists the earlier
+  requests." With a readable cost record the way on ends ": the studio can send again, and it no longer lists the earlier
+  requests." (c 3, c 8, d 3).
+- Q: What if calls.jsonl is an older copy, or an open line was lost, while the song's spending record still holds amounts? →
+  A: Requests the song's spending record holds as reserved, dispatched or uncertain under an "api-call-N" name that no open
+  line lists are named: "The spending record holds amounts for N request(s) that this record doesn't list. They may have been
+  sent. Check your Claude account." They count in the status-line number, and their numbers are never given again (T065, c 6).
+- Q: Is the limit lock one lock for two spellings of one folder? → A: Yes: its name ignores letter case, as the record lock's
+  does (c 12, research small 6).
+
 ### Edge Cases
 
 - A torn last line in `calls.jsonl` is skipped, never repaired (as `readLines`, `api_verb_route.cpp:35-46`); the notice
   counts only readable open lines and, when any line could not be read, adds the one sentence "Some lines could not be read."
   with no time (an unreadable line has no readable time or model). The notice is shown for that sentence alone too.
-- More than 20 open calls: the notice lists 20 lines in group order (held, no known outcome, not in the spending record,
-  spending record can't be read, answered and booked, ended without a charge; newest first within each) and says how many older ones each group has.
-- A held call (reserved or dispatched) may have stopped with the studio, or may still be running in another window, whatever
-  this window's read-only state; the held sentence says both (ruling 377) and calls none lost.
-- A missing calls.jsonl beside the song's spending record is named and refused by MG-4776 (ruling 367).
-- An open line whose reservation is in no journal: not in the spending record, possibly charged, not counted against the
-  limit. Its journal can't be read (a folder without access rights included): "The spending record can't be read. No paid
-  request is sent until it can."
+- More than 20 open calls: the 20 newest are listed, newest first within each group (held, no known outcome, not in the
+  spending record, entry can't be read, spending record can't be read, answered and booked, ended without a charge); every
+  group with calls keeps its sentence, and a group with calls not listed ends "and N older ones".
+- A held call (reserved or dispatched) may have stopped with the studio, may still be running in this or another window, or
+  its end may not have been saved (a full disk); the held sentence says all three (ruling 377, RECHECK c 5) and calls none lost.
+- A missing calls.jsonl beside the song's spending record is named and refused by MG-4776 (ruling 367), also when that
+  spending record is damaged or can't be read (its own sentence, fifth revision).
+- An older copy of calls.jsonl, or an open line lost after its reservation: the song's spending record still holds amounts for
+  requests it doesn't list; the notice names how many (T065).
+- An open line whose `journal` value is unknown: not in the spending record.
+- An open line whose reservation is in no journal, or whose journal entry names another request (ids repeat after a new
+  cost record): not in the spending record, possibly charged, its cost may not count. Beside a damaged journal line: entry
+  can't be read, an amount may still count. Its journal can't be read (a folder without access rights included): "The
+  spending record (`<file>`) can't be read. No request is sent through the Claude API from the AI verbs until it can. Close
+  other programs that use it, or put it back from a backup."
 - The claude-api folder can't be read: the notice says that the record of earlier Claude API requests can't be read; nothing
   is sent.
 - A song whose workspace id is empty ("studio-song" key): its open calls are shown when such a song opens; every such song
@@ -294,7 +333,7 @@ check counted the held amount.
   reserved amount (the open line's worst case, in USD with 4 decimals; "reserved amount unknown" when the line has none, never
   0), and "mock, never charged" for mock calls. It MUST group the calls by the journal state of each line's reservation and
   word each group truthfully, under the title "Claude API requests whose record wasn't closed": (a) held (reserved or
-  dispatched): "These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, or they may still be running in another window." (ruling 377, one sentence for every window), they may have been charged (said only when one of them is not a mock), the amount stays
+  dispatched): "These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, they may still be running in this or another window, or their end couldn't be saved." (ruling 377, one sentence for every window), they may have been charged (said only when one of them is not a mock), the amount stays
   counted against the cost limit, the studio did not and will not send them again by itself; (b) no known outcome (settled uncertain): they ended with
   no known outcome and their record was not closed, may have been charged (as in a), the amount stays counted, not sent again
   by the studio; (c) answered and booked (charged): record not closed, no amount held; (d) ended without a charge (rate
@@ -302,7 +341,14 @@ check counted the held amount.
   no journal, or its entry names another request): possibly charged, "The spending record has no entry of their own for them, so their cost may not count against your cost limit." (RECHECK c 2);
   (e2) entry can't be read (not found in a journal with a damaged line): possibly charged, "An amount may still count against
   your cost limit."; (f) spending record can't be read: possibly charged, "The spending record (`<file>`) can't be read. No
-  request is sent through the Claude API from the AI verbs until it can." The order is a, b, e, e2, f, c, d. Groups (a) and (b) show the reserved amount. A call the person sent again stays in its
+  request is sent through the Claude API from the AI verbs until it can. Close other programs that use it, or put it back
+  from a backup." Group (c) adds "Their cost counts against your cost limit." when one of its calls is not a mock. The order
+  is a, b, e, e2, f, c, d. Groups (a) and (b) show the reserved amount; (e), (e2) and (f) show ", highest possible cost X USD"
+  when the open line has a worst case. A reservation belongs to a call only when its entry also names that call's request (an
+  entry not named "api-call-N", a block's, by its id alone). An open line with an unknown `journal` value is in group (e).
+  Every group with calls MUST be named with its sentence; at most 20 calls are listed in all, the newest, newest first within
+  each group, and a group with calls not listed ends "and N older ones". Requests the song's spending record holds as
+  reserved, dispatched or uncertain that no open line lists MUST be named with their number (T065). A call the person sent again stays in its
   group and is marked "sent again by you" with the resend's time, only when the new call's open line exists. The group (a) first
   sentence is the lead's ruling 377 for the owner's list (it replaces the OD-2 sentence, which was untrue for a running
   request); the rest of group (a) is owner wording (OD-2); the others are lead wording for the owner to confirm.
@@ -333,6 +379,10 @@ check counted the held amount.
   journal. The lock is held from the sum until the reservation line is written and is released before the provider send, so a
   long send in one window never makes another window's send wait.
 - **FR-009**: No change may resend, settle or close an open call by itself (MG-3655 FR-007, constitution III).
+- **FR-011**: Requests the song's spending record holds as reserved, dispatched or uncertain under an "api-call-N" name that
+  no open line of the song's calls.jsonl lists MUST be named in the notice with their number ("The spending record holds
+  amounts for N request(s) that this record doesn't list. They may have been sent. Check your Claude account."), MUST count
+  as calls with an unknown outcome, and their numbers MUST never be given to a new request (T065, RECHECK c 6).
 - **FR-010**: Tests MUST use the scripted mock provider only and make no outbound connection; the studio runs offscreen.
 
 ### Key Entities
@@ -358,6 +408,8 @@ check counted the held amount.
 
 ## Assumptions
 
+- Until MG-4833 is in, a song whose spending record has vanished starts a new one at 0, and paid sends go on; the
+  not-in-record sentence ("may not count") is true with and without MG-4833 (RECHECK c 2).
 - MG-4716 joins main only together with MG-4776, which takes the call number and writes the open line under the limit lock and
   writes record lines that a cut-off line can't swallow (fourth revision).
 

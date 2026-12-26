@@ -19,13 +19,13 @@ an open call.
 | worstMicros | **new** | `worst_micros`; -1 when missing or unreadable (the notice then says "reserved amount unknown", never 0) |
 | mock | **new** | `mock`; false when missing |
 | journal | **new** | `journal`; empty = shared |
-| group | **new** | from the state of the line's `reservation` in the journal from `journalPathFor`, read with `journalRequestDetails` (`budget_journal.h`): `reserved`/`dispatched` → Held; `uncertain` → NoKnownOutcome; `charged` → Booked; `rate_limited`/`spend_refused`/`not_sent` → NoCharge; not found (or the journal file known not to exist) → NotInRecord; journal unreadable (its existence check failing included) → RecordUnreadable |
+| group | **new** | from the state of the line's `reservation` in the journal from `journalPathFor`, read with `journalRequestDetails` (`budget_journal.h`): `reserved`/`dispatched` → Held; `uncertain` → NoKnownOutcome; `charged` → Booked; `rate_limited`/`spend_refused`/`not_sent` → NoCharge; an entry counts only when it also names this call's request (an entry not named "api-call-N" by its id alone); not found (or the journal file known not to exist, or an unknown `journal` value) → NotInRecord; not found in a journal with a damaged line → EntryDamaged; journal unreadable (its existence check failing included) → RecordUnreadable |
 | resentAt | **new** | `at` of a later `resend` line whose `resend_of` is this call's id, only when the new call's open line (the open line written for that resend) exists; -1 otherwise (a mark only; the group is unchanged) |
 
-Held and NoKnownOutcome calls count against the cost limit; NotInRecord calls do not, RecordUnreadable calls cannot be known
-(every paid send is refused while the journal can't be read). All four are "with no known outcome" (the status count and
-MG-4666's number); Booked and NoCharge hold no amount. Group order: Held, NoKnownOutcome, NotInRecord, RecordUnreadable,
-Booked, NoCharge. A settle line alone never makes a call Booked.
+Held and NoKnownOutcome calls count against the cost limit; NotInRecord calls may not, EntryDamaged calls may, RecordUnreadable
+calls cannot be known (the AI verbs' Claude API sends are refused while the journal can't be read). All five are "with no
+known outcome" (the status count and MG-4666's number), and so are the unlisted held requests (`unlistedHeld`); Booked and
+NoCharge hold no amount. Group order: Held, NoKnownOutcome, NotInRecord, EntryDamaged, RecordUnreadable, Booked, NoCharge. A settle line alone never makes a call Booked.
 
 ## OpenCallsRead (new)
 
@@ -34,6 +34,8 @@ Booked, NoCharge. A settle line alone never makes a call Booked.
 | calls | open calls of one project, oldest first (`at`, then `call`) |
 | unreadableLines | lines of `calls.jsonl` that could not be parsed (torn or corrupt); skipped, never repaired |
 | folderUnreadable | true when `claude-api/` or the project folder exists but cannot be listed or read |
+| missingRecord, missingRecordCostUnreadable | MG-4776: calls.jsonl gone beside a spending record that shows requests, or that is damaged or can't be read |
+| unlistedHeld | requests the song's spending record holds as reserved, dispatched or uncertain under "api-call-N" that no open line lists (FR-011) |
 
 States: no folder or no file -> empty, not an error, nothing created.
 
@@ -41,8 +43,8 @@ States: no folder or no file -> empty, not an error, nothing created.
 
 | Element | Rule |
 |---------|------|
-| shown | `calls` not empty, or `unreadableLines > 0`, or `folderUnreadable` |
-| lines | at most 20 calls in all, in group order Held, NoKnownOutcome, NotInRecord, RecordUnreadable, Booked, NoCharge (newest first within each; the 20 newest calls in all; every group with calls keeps its sentence), each: time (UTC), model, key label, reserved amount in USD (Held and NoKnownOutcome), ", sent again by you <time>" when resent, ", mock, never charged" for mock calls |
+| shown | `calls` not empty, or damaged or newer lines, or `missingRecord`, or `folderUnreadable`, or `unlistedHeld > 0` |
+| lines | at most 20 calls in all, in group order Held, NoKnownOutcome, NotInRecord, EntryDamaged, RecordUnreadable, Booked, NoCharge (newest first within each; the 20 newest calls in all; every group with calls keeps its sentence), each: time (UTC), model, key label, reserved amount in USD (Held and NoKnownOutcome), ", highest possible cost X USD" (NotInRecord, EntryDamaged, RecordUnreadable, when known), ", sent again by you <time>" when resent, ", mock, never charged" for mock calls |
 | where | message box, or the status-line count in a window that asks no questions |
 | overflow | "and N older ones" at the end of a group with calls not listed |
 | effects | none: no route, no provider, no file written, no reservation settled |
