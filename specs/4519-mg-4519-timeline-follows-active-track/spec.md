@@ -98,6 +98,9 @@ A person has selected several tracks (Shift+click in the timeline) and the roll'
 - Selected notes follow the roll's own rule; while notes stay selected the inspector's table shows the notes, and its track
   fields belong to the active track.
 - A locked track can become active; the inspector then shows it as locked and its fields refuse edits as today.
+- Other paths that set the roll's track for the person's own request (the selection of a bar range from the arrangement,
+  studio_shell.cpp:1044-1050) already select the track and keep their own rule.
+- Commands that read the single-track roll's track (Record arm, Regenerate selection and others) are MG-4986's.
 - MG-4489 changes the same place in studio_shell.cpp and is built first; MG-4489's test stays green with this change taken out.
 
 ## Requirements *(mandatory)*
