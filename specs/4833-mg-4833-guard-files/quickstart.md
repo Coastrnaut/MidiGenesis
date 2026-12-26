@@ -24,6 +24,11 @@ Expected: all pass. No provider is contacted; every file lies in a temporary fol
 | G3 | a cost record that is gone starts at 0 (today) | `core.api_verb_route`, `costRecordGoneAsksThePerson` |
 | G4 | the new cost record forgets the earlier calls | `core.api_verb_route` |
 | G5 | damaged lines count only as reservations (today) | `core.budget_journal_faults` |
-| G6 | lines that can't be read are skipped at a resend (today) | `core.api_verb_route` |
+| G6, G7, G8 | this song's, the other songs', the shared cost record is left out of the look | `core.api_verb_route` |
+| G9 | the start lines of `events.log` are not read (today) | `core.factory_drills`, "a song without its folder" |
+| G10 | every damaged line without its end counts as never sent | `core.budget_journal_faults` |
+| G11 | a damaged first line hides the others | `core.api_verb_route` |
+| G12 | the question doesn't say what no longer counts | `core.api_verb_route` |
+| G13 | new settings drop the lines about a proof run | `newSettingsKeepTheProofLines` |
 
 Messages and codes: [contracts/guard-file.md](contracts/guard-file.md). States and decisions: [data-model.md](data-model.md).

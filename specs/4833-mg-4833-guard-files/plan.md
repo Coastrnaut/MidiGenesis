@@ -1,6 +1,6 @@
 # Implementation Plan: Files that guard money or an approval are never guessed
 
-**Branch**: `feat/mg-4833-guard-files-2` | **Date**: 2026-12-25 | **Spec**: [spec.md](spec.md)
+**Branch**: `feat/mg-4833-guard-files-3` | **Date**: 2026-12-25 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/4833-mg-4833-guard-files/spec.md`
 
@@ -8,8 +8,9 @@
 
 One small reader in mg_core tells four states apart: never there, readable, unreadable, gone. Each user of it names the other records
 that show an earlier use and what is wrong with a text. The Claude Code settings, the Claude API's cost record and the files of a song
-batch use it: they refuse before anything is sent, and go on only after a recorded decision. The cost record also counts any amount that
-a damaged line still names.
+batch use it: they refuse before anything is sent, and go on only after a recorded decision. A send through the Claude API looks at every
+cost record of MG-4716 (this song's, the other songs', the shared one) under the lock of the cost limit. A cost record also counts any
+amount that a damaged line still names. A batch also reads the start lines of `events.log`.
 
 ## Technical Context
 
@@ -28,7 +29,8 @@ the claude program only
 
 **Project Type**: desktop application with a command line
 
-**Performance Goals**: one more read of the cost record and one listing of the song folders for each send; none while a song plays
+**Performance Goals**: one read of each cost record and each list of calls for each send; the start lines of a batch are read again only when
+`events.log` changed; none while a song plays
 
 **Constraints**: offline default; no resend by itself; no silent switch to another AI; mg_core stays free of Qt
 
@@ -66,7 +68,7 @@ specs/4833-mg-4833-guard-files/
 ```text
 include/midigenesis/core/guard_file.h, src/core/guard_file.cpp            the shared reader, the kept file, the decision
 include/midigenesis/ai/budget_journal.h, src/ai/budget_journal.cpp        damaged amounts; lookAtJournal
-include/midigenesis/ai/api_verb_route.h, src/ai/api_verb_route.cpp        the cost record and the list of calls
+include/midigenesis/ai/api_verb_route.h, src/ai/api_verb_route.cpp        the look at every cost record; one new record after a decision
 src/gui/api_verb_transport.h, src/gui/api_verb_transport.cpp              the question before the consent
 include/midigenesis/qt/cli_studio_route.h, src/qt/cli_studio_route.cpp    the settings file that is gone; new settings
 src/gui/cli_route_settings_panel.h, src/gui/cli_route_settings_panel.cpp  the button "Start with new settings"

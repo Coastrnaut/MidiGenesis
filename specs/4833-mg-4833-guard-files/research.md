@@ -15,11 +15,16 @@
   a request that another good line reserves is held at its worst case already. Without any readable amount, no new reservation.
 - **Rationale**: before, only a reservation without an id conflict was counted, so a damaged charge or opening vanished from the sum.
 - **A torn last line** was never followed by a send, because the send waits for its line on the disk. So it does not stop everything.
+- **In the middle of the file** only a clean beginning of a record is taken as such a line. Zero bytes, or the end of a record without
+  its beginning, can be a line that a send did follow; they are an unknown amount. An opening amount is never taken as cut off.
+- **A damaged first line** hides only itself: the lines after it are still read for the sum.
 - **Alternatives considered**: refuse at any damaged line: one damaged settle line, whose reservation is good, would stop the person for nothing.
 
 ## R4 What a new cost record starts with
-- **Decision**: the larger of two sums: what the old record still shows, and the earlier calls of all songs at their cost or worst case.
-- **Rationale**: both sources can miss calls; the larger one never books less than either.
+- **Decision**: the larger of two sums: what the old record still shows, and the recorded calls that are booked in this one record, at their
+  cost or worst case. An earlier decision about the same record adds the amount that it booked.
+- **Rationale**: both sources can miss calls; the larger one never books less than either. What neither can show is named in the question, with its number.
+- **Alternatives considered**: book the missing calls at the largest worst case: a guess, which ruling 294 forbids.
 
 ## R5 The person's decision
 - **Decision**: a button pressed twice for the settings; a question with No as the default for the cost record; `factory consent`,
@@ -30,3 +35,14 @@
 ## R6 Two programs
 - **Decision**: a new cost record is started under a lock named after the file, and the file is looked at again inside it. A record is
   created only if none is there. After the look, a send opens the record and does not create one when calls are recorded.
+- New settings for Claude Code are started under a lock of the same kind.
+
+## R7 One cost record for each song (MG-4716)
+- **Decision**: a send looks at all of them, and the person decides about one record at a time.
+- **Rationale**: the cost limit goes over all songs, so a missing record of another song hides spending in the same way as this song's.
+- **Alternatives considered**: one decision that resets every record: it would drop amounts that can still be read.
+
+## R8 A batch song without its folder
+- **Decision**: the start lines of `events.log` are the second witness. The program writes one before each send.
+- **Rationale**: the log lies beside the song folders, so it survives when they are deleted.
+- **Limit**: a damaged start line can't name its song and is skipped; a log that can't be opened stops the start.

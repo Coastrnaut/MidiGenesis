@@ -6,7 +6,7 @@
 
 **Tests**: required. Each guarded rule has a plant (quickstart.md) that must turn the named test red.
 
-**Rules for every task**: no provider is contacted; every file lies in the test's own temporary folder; visible texts are W1 to W11 only;
+**Rules for every task**: no provider is contacted; every file lies in the test's own temporary folder; visible texts are W1 to W6 and W8 to W11 only;
 the formats of existing files do not change.
 
 ## Phase 1: Setup
@@ -22,47 +22,40 @@ the formats of existing files do not change.
 
 **Goal**: no send on a lost or damaged cost record. **Independent Test**: `core.api_verb_route`, `core.budget_journal_faults`
 
-- [ ] T004 [P] [US1] Write `caseDamagedAmounts`, with a second program that asks for the room, in tests/ai/budget/budget_journal_check.cpp
+- [ ] T004 [P] [US1] Write `caseDamagedAmounts` (each line of a request, the opening, zero bytes in the middle, a cut-off last line), with a second program that asks for the room, in tests/ai/budget/budget_journal_check.cpp
 - [ ] T005 [US1] Count damaged amounts once for each request, refuse with `journal.amount_unknown`, and add `lookAtJournal` in src/ai/budget_journal.cpp and include/midigenesis/ai/budget_journal.h
-- [ ] T006 [P] [US1] Write `costRecordCase` (gone, damaged, one amount) in tests/ai/budget/api_verb_route_check.cpp
-- [ ] T007 [US1] Refuse with `route.api.cost_record` before the reservation, and start a new record after the decision with the earlier calls, in src/ai/api_verb_route.cpp and include/midigenesis/ai/api_verb_route.h
-- [ ] T008 [US1] Ask the person before the consent in src/gui/api_verb_transport.cpp and src/gui/api_verb_transport.h; test `costRecordGoneAsksThePerson` in tests/gui/test_send_rights.cpp
+- [ ] T006 [P] [US1] Write `costRecordCase` (this song's, another song's, the shared record; each one gone, damaged, with one amount left, and a new song beside them) and `costRecordLostAmountsCase` in tests/ai/budget/api_verb_route_check.cpp
+- [ ] T007 [US1] Look at every cost record under the limit lock, refuse with `route.api.cost_record` or `route.api.limit_unreadable` before the reservation, and start only the named record anew after the decision ("missing or unreadable", `booked_micros`, `no_longer_counted`), in src/ai/api_verb_route.cpp and include/midigenesis/ai/api_verb_route.h
+- [ ] T008 [US1] Ask the person once for each record before the consent in src/gui/api_verb_transport.cpp and src/gui/api_verb_transport.h; test `costRecordGoneAsksThePerson` in tests/gui/test_send_rights.cpp
 
 ## Phase 4: User Story 2 - the call cap survives (P1)
 
 **Goal**: Claude Code stays off without its settings. **Independent Test**: `test_claude_cli_settings_unreadable`
 
-- [ ] T009 [US2] Write `goneWithEarlierRecords`, `goneBetweenSendAndStart`, `newSettingsOnlyByTheDecision` and `theDecisionReadsAgain` in tests/qt/test_claude_cli_settings_unreadable.cpp
-- [ ] T010 [US2] Tell a first start from a file that is gone, and add `startNewSettings`, in src/qt/cli_studio_route.cpp and include/midigenesis/qt/cli_studio_route.h
+- [ ] T009 [US2] Write `goneWithEarlierRecords`, `goneBetweenSendAndStart`, `newSettingsOnlyByTheDecision`, `newSettingsKeepTheProofLines` and `theDecisionReadsAgain` in tests/qt/test_claude_cli_settings_unreadable.cpp
+- [ ] T010 [US2] Tell a first start from a file that is gone, and add `startNewSettings` (under a lock; keeps the lines about a proof run), in src/qt/cli_studio_route.cpp and include/midigenesis/qt/cli_studio_route.h
 - [ ] T011 [US2] Add the button with two presses in src/gui/cli_route_settings_panel.cpp and src/gui/cli_route_settings_panel.h; test `startWithNewSettings` in tests/gui/test_mg4793_unreadable_cli_route.cpp
 
 ## Phase 5: User Story 4 - a batch keeps its cap, records and release (P1)
 
 **Goal**: no song is sent on a guess. **Independent Test**: `core.factory_drills`
 
-- [ ] T012 [US4] Write the five rows (cap, records, reset time, safety stop, release) in tests/core_standalone/factory_drills_check.cpp
-- [ ] T013 [US4] Write the checks in src/ai/factory/factory_guards.cpp and declare them in include/midigenesis/ai/factory.h
+- [ ] T012 [US4] Write the five rows (cap, records, reset time, safety stop, release) and the rows about `events.log` (every folder gone, one folder gone, the log can't be read) in tests/core_standalone/factory_drills_check.cpp
+- [ ] T013 [US4] Write the checks, and read the start lines of `events.log`, in src/ai/factory/factory_guards.cpp and declare them in include/midigenesis/ai/factory.h
 - [ ] T014 [US4] Refuse the start, record the decisions and count lost records at the worst case in src/ai/factory/factory_run.cpp and src/ai/factory/factory_cells.cpp
 - [ ] T015 [US4] Name lost records and an unreadable release in src/ai/factory/factory_watch.cpp and src/cli/factory_batch_cli.cpp
 
-## Phase 6: User Story 3 - never resent twice (P2)
+## Phase 6: Polish
 
-**Goal**: no resend on a damaged list. **Independent Test**: `core.api_verb_route`
-
-- [ ] T016 [US3] Write `damagedCallListCase` in tests/ai/budget/api_verb_route_check.cpp
-- [ ] T017 [US3] Refuse with `route.api.calls_unreadable`, and never use a call number twice, in src/ai/api_verb_route.cpp
-
-## Phase 7: Polish
-
-- [ ] T018 Build and run the tests of specs/4833-mg-4833-guard-files/quickstart.md; keep the log
-- [ ] T019 Run the plants F1 to F6 and G1 to G6 of specs/4833-mg-4833-guard-files/quickstart.md red, each one alone, and take them back; keep the logs
-- [ ] T020 The owner says yes to W1 to W11 in specs/4833-mg-4833-guard-files/spec.md
+- [ ] T016 Build and run the tests of specs/4833-mg-4833-guard-files/quickstart.md; keep the log
+- [ ] T017 Run the plants F1 to F6 and G1 to G13 of specs/4833-mg-4833-guard-files/quickstart.md red, each one alone, and take them back; keep the logs
+- [ ] T018 The owner says yes to W1 to W6 and W8 to W11 in specs/4833-mg-4833-guard-files/spec.md. If the owner changes a sentence, change it in the code and in spec.md, and change the tests that compare a part of it (tests/ai/budget/api_verb_route_check.cpp, tests/core_standalone/factory_drills_check.cpp, tests/core_standalone/guard_file_check.cpp, tests/gui/test_send_rights.cpp, tests/gui/test_mg4793_unreadable_cli_route.cpp, tests/qt/test_claude_cli_settings_unreadable.cpp), then run T016 again
 
 ## Dependencies
 
-T002 and T003 come first. The four stories are independent of each other; US3 and US1 share src/ai/api_verb_route.cpp. T018 and T019
-come last. T020 waits for the owner. US2 builds on MG-4793.
+T002 and T003 come first. The three stories are independent of each other. User story 3 moved to MG-4776. US1 builds on MG-4716. T016 and T017
+come last. T018 waits for the owner. US2 builds on MG-4793.
 
 **Parallel**: T004 with T006; US2 with US4 (different files).
 
-**Implementation strategy**: US1 and US4 guard money directly and can ship alone; US2 closes the gap that MG-4793 leaves; US3 last.
+**Implementation strategy**: US1 and US4 guard money directly and can ship alone; US2 closes the gap that MG-4793 leaves.
