@@ -1098,6 +1098,7 @@ void costRecordCase() {
             fs::remove(d / "projects" / projectKey(which == "shared" ? "project-C" : sender) / "calls.jsonl");
             const auto again = next->costRecordProblem(kProject);
             EXPECT(again && again->file == journal && next->startNewCostRecord(journal).ok());
+            EXPECT(again && again->error.message.find("no longer count") != std::string::npos);  // the call after the decision is gone
             totals = BudgetJournal::readTotalsNoWrite(journal);
             EXPECT(totals.ok() && totals.value().pots.at(kPot).settled >= known);
         }
@@ -1124,6 +1125,11 @@ void costRecordLostAmountsCase() {
     const std::string project = R"(,"worst_micros":11000,"journal":"project")";
     writeLines(d / song / "calls.jsonl", {openLine(1, 1, project), R"(#"event":"open","id":"api-call-2","journal":"project","worst_micros":20000})", "####", "#####"});
     EXPECT(has(textOf(d), "0.0310 USD") && has(textOf(d), "2 more calls can't be read and no longer count; check the Claude account"));
+    // An earlier decision booked more than the whole call list shows: the calls since then may be missing, and the question says so.
+    d = freshDir("lost_after_decision");
+    writeLines(d / song / "calls.jsonl", {openLine(1, 1, project)});
+    writeLines(d / song / "budget-journal.jsonl.decisions.jsonl", {R"({"decision":"start_new_cost_record","details":{"booked_micros":3000000}})"});
+    EXPECT(has(textOf(d), "3.0000 USD") && has(textOf(d), "what else was booked can't be read"));
     // The call list can't be read at all.
     d = freshDir("lost_call_list");
     fs::create_directories(d / song / "calls.jsonl");

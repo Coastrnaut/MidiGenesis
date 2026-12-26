@@ -193,9 +193,11 @@ StillKnown stillKnown(const Options& o, const CostRecord& record) {
     out.micros = std::max(journal.bookedMicros, calls.micros);
     // An earlier decision says what was known then; it counts also when the program ended before the new record was there.
     std::istringstream decisions(guard::look(guard::decisionsFile(record.file), kMaxRecordBytes).text);
-    for (std::string line; std::getline(decisions, line);) out.micros = std::max(out.micros, numberIn(line, "booked_micros").value_or(0));
-    // The call list alone is enough when it is whole and names as many calls as the record did.
-    if (!calls.listUnreadable && calls.unreadable == 0 && calls.calls > 0 && calls.calls >= journal.requests + journal.unknownAmounts) return out;
+    std::int64_t decided = 0;
+    for (std::string line; std::getline(decisions, line);) decided = std::max(decided, numberIn(line, "booked_micros").value_or(0));
+    out.micros = std::max(out.micros, decided);
+    // The call list alone is enough when it is whole, names as many calls as the record did and holds what an earlier decision booked.
+    if (decided <= calls.micros && !calls.listUnreadable && calls.unreadable == 0 && calls.calls > 0 && calls.calls >= journal.requests + journal.unknownAmounts) return out;
     const int unreadable = std::max(calls.unreadable, journal.unknownAmounts);
     if (unreadable > 0)
         out.lost = unreadable == 1 ? "1 more call can't be read and no longer counts" : std::to_string(unreadable) + " more calls can't be read and no longer count";

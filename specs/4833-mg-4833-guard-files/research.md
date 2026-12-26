@@ -22,7 +22,8 @@
 
 ## R4 What a new cost record starts with
 - **Decision**: the larger of two sums: what the old record still shows, and the recorded calls that are booked in this one record, at their
-  cost or worst case. An earlier decision about the same record adds the amount that it booked.
+  cost or worst case. An earlier decision about the same record counts as a third source, with the amount that it booked;
+  when that is more than the call list shows, the question says that something can't be read.
 - **Rationale**: both sources can miss calls; the larger one never books less than either. What neither can show is named in the question, with its number.
 - **Alternatives considered**: book the missing calls at the largest worst case: a guess, which ruling 294 forbids.
 
