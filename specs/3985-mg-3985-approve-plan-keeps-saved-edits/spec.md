@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-3985: after Save the Plan editor's plan is no longer handed to approval; the AI's own plan is used without a message and up to 32 paid requests start. Approval uses what the Plan editor shows when it comes from the AI plan in review, saved or not. A saved plan stores the AI plan's id (ruling 361), so the edits also survive a restart. If the saved plan and the AI plan can't be matched, approval stops and says why; it never falls back silently."
 
+## Clarifications
+
+### Session 2026-12-25
+
+No person was asked; each answer is a reversible lead decision.
+
+- Q: Does approval stop, or use the AI's plan as it came, when the editor holds another plan? → A: It stops. Ruling 361 says that approval never falls back silently, and the person would otherwise pay for a plan that isn't on the screen.
+- Q: Does Compose with AI replace another plan in the editor that wasn't saved? → A: Yes, as before this feature. It is the way back that the reason names, so the person chooses it.
+- Q: What does the editor show after a restart when the newest saved plan of this AI plan is rejected or can't be read? → A: The rejected plan is opened and the unreadable one is named; approval stops until the person saves it again or chooses Edit plan. An older saved plan is never taken instead.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Saved edits are in the song (Priority: P1)
@@ -80,6 +90,8 @@ Before the person presses Approve, a line tells which plan it uses.
 
 ### Edge Cases
 
+- Compose with AI while the editor holds another, unsaved plan: the AI plan's content replaces it, as before.
+- The newest saved plan of this AI plan is rejected, started or unreadable at a restart: an older saved plan is not used instead; FR-005 applies.
 - Save fails (for example a plan name that is too long): nothing is stored, the content stays and still belongs to the AI plan.
 - The person asks for a new plan: the editor shows the new plan. A plan that was saved for the earlier AI plan is another plan.
 - The plan history can't be read: the editor names it, approval stops with that reason, and Edit plan opens the AI's own plan.
