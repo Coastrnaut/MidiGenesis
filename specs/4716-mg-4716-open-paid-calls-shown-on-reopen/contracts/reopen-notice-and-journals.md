@@ -59,6 +59,10 @@ Empty when nothing is to be shown (data-model.md). Otherwise exactly this text:
 > `<time>` - `<model>` (key `<key label>`)[, sent again by you `<time>`][, mock, never charged]
 > [and N older ones]
 >
+> [unlisted requests, when the spending record holds amounts for requests this record doesn't list:]
+> The spending record holds amounts for N request(s) that this record doesn't list. They may have been sent. Check your Claude
+> account.
+>
 > [Some lines could not be read.]
 > [The record of earlier Claude API requests can't be read.]
 
@@ -94,7 +98,8 @@ with `route.api.limit_unreadable`.
 - It shows one modal `QMessageBox` with one button, OK, when `reopenNoticeText` is not empty. In a window that asks no
   questions (no recovery prompt; a normal `--workspace` start asks) it adds to the status line, after the message already
   there, "%n Claude API request(s) with no known outcome for this song; see the record before sending again." (n = held,
-  no-known-outcome, not-in-record and record-unreadable calls); with n = 0 it adds the unreadable sentence that applies, else nothing; it opens no box. Tests
+  no-known-outcome, not-in-record, entry-damaged and record-unreadable calls, plus the requests the song's spending record
+  holds as reserved, dispatched or uncertain that no open line lists, T065); with n = 0 it adds the unreadable sentence that applies, else nothing; it opens no box. Tests
   replace the box with a sink that records title and body.
 - `openApiCallCount()` (for MG-4666's indicator) is the same n.
 - Effects: none. No route built, no settings or key read, no provider called, no file written.

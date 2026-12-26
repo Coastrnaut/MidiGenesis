@@ -1223,6 +1223,23 @@ void openCallStatesCase() {
         const OpenCallsRead other = openCallsOf(d8, kProject);
         EXPECT(other.calls.size() == 1 && other.calls[0].group == OpenCallGroup::NotInRecord && unknownOutcomeCount(other) == 1);
     }
+    // T065 (RECHECK c 6): an older copy of calls.jsonl: the journal still holds an uncertain amount for api-call-1, which no
+    // open line lists; the notice names it and it counts as unknown.
+    {
+        const fs::path d9 = freshDir("open_call_unlisted_held");
+        plantJournal(d9 / "projects" / projectKey(kProject) / "budget-journal.jsonl", 5000, false);
+        writeLines(d9 / "projects" / projectKey(kProject) / "calls.jsonl", {});
+        const OpenCallsRead un = openCallsOf(d9, kProject);
+        const std::string unText = reopenNoticeText(un);
+        std::printf("unlisted held: %zu, notice: %s\n", un.unlistedHeld, unText.c_str());
+        EXPECT(un.calls.empty() && un.unlistedHeld == 1 && unknownOutcomeCount(un) == 1);
+        EXPECT(unText.find("The spending record holds amounts for 1 request that this record doesn't list. They may have been sent. Check your Claude account.") != std::string::npos);
+        // Listed by an open line: not counted twice.
+        writeLines(d9 / "projects" / projectKey(kProject) / "calls.jsonl",
+                   {R"({"schema":"mg.studio_api_call/1","event":"open","call":1,"id":"api-call-1","model":"m","key_label":"studio","at":1000,"worst_micros":5000,"journal":"project","reservation":"none","project":")" +
+                    projectKey(kProject) + "\"}"});
+        EXPECT(openCallsOf(d9, kProject).unlistedHeld == 0);
+    }
     // RECHECK small 1: the same, beside a damaged line of that journal: its entry may be the damaged one.
     {
         const fs::path d7 = freshDir("open_call_damaged_entry");

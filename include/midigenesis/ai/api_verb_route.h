@@ -128,6 +128,9 @@ struct OpenCallsRead {
     std::string missingRecord;              // MG-4776: the path of calls.jsonl when it is gone although the budget journal shows requests
     bool missingRecordCostUnreadable = false;  // RECHECK c 3: ... or the budget journal is damaged or can't be read
     bool folderUnreadable = false;  // the claude-api folder or the project folder exists but cannot be read
+    // T065 (RECHECK c 6): requests the song's budget journal holds as reserved, dispatched or uncertain that no open line of
+    // calls.jsonl names (an older copy of the record, a damaged open line, a stop between reservation and open line).
+    std::size_t unlistedHeld = 0;
 };
 // Reads only folder/projects/<projectKey(projectId)>/calls.jsonl. Never writes or creates; a missing folder or file gives
 // an empty result.
