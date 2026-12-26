@@ -6,6 +6,7 @@
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QDir>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
@@ -2171,7 +2172,7 @@ QString ComposerSessionService::withoutAnswerText() const {
                                "interrupted run when the limit allows requests again.")
                           : tr("Stopped: %1 can't be used now. The run is kept.").arg(modelText({providerModel_.toStdString(), providerProfile_.toStdString()}))) +
                    QLatin1Char(' ') + q(no->message);
-    if (!ai::failedBeforeSending(*no) && !ai::refusedByProvider(*no))
+    if (paidRun_ && !ai::failedBeforeSending(*no) && !ai::refusedByProvider(*no))
         said += tr(" The last request may have been charged; Resume asks you about it first.");
     return said;
 }
