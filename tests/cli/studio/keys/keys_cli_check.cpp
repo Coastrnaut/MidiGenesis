@@ -6,7 +6,7 @@
 //   r6_studio_keys_cli_check redaction <midigenesis_ws> <midigenesis_studio_core> <work dir> <report file>
 //       cli.r6_studio_keys_redaction: planted fake keys through every command and refusal; every stdout, stderr, JSON
 //       envelope, the ledger file and the run log are scanned for each key and each 8-character run of one; a positive
-//       control proves the scanner. Every scratch credential is removed afterwards.
+//       control proves the scanner.
 //   r6_studio_keys_cli_check import <midigenesis_ws> <midigenesis_studio_core> <work dir> <transcript file>
 //       cli.r6_studio_keys_import (chore C34): studio keys import --file on planted key files of fake keys under the
 //       isolated credential prefix: counts (imported, skipped duplicate, refused), refusals by line number only, no key
@@ -20,6 +20,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <random>
@@ -34,13 +35,6 @@
 #include "midigenesis/core/project.h"
 #include "studio_core.h"
 
-#ifdef _WIN32
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
-#include <wincred.h>
-#endif
 #if !defined(_WIN32)
 #include <sys/wait.h>
 #endif
@@ -150,83 +144,24 @@ Proc runProc(const std::string& exe, const std::vector<std::string>& args, const
 // ---------------- scratch credentials ----------------
 std::string g_prefix;
 
-#ifdef _WIN32
-std::wstring wide(const std::string& s) { return std::wstring(s.begin(), s.end()); }  // ASCII targets only
-
-bool credentialExists(const std::string& label) {
-    PCREDENTIALW c = nullptr;
-    if (!CredReadW(wide(g_prefix + label).c_str(), CRED_TYPE_GENERIC, 0, &c)) return false;
-    if (c->CredentialBlob && c->CredentialBlobSize) SecureZeroMemory(c->CredentialBlob, c->CredentialBlobSize);
-    CredFree(c);
-    return true;
+// MG-4831: midigenesis_ws keeps the made-up keys of a test run in the folder "<test ledger>.test-vault" on every platform, one
+// file per key named by the first 32 hex characters of the SHA-256 of prefix and label (src/cli_ws/studio_host.cpp). Only file
+// names are used here. The folder lies in the work folder, so a killed test leaves nothing in this computer's key store.
+fs::path scratchVault() {
+    const char* ledger = std::getenv("MIDIGENESIS_KEYRING_TEST_LEDGER");
+    return ledger && *ledger ? mg::pathFromUtf8(std::string(ledger) + ".test-vault") : fs::path();
 }
 
-int removeScratchCredentials() {
-    int n = 0;
-    DWORD count = 0;
-    PCREDENTIALW* creds = nullptr;
-    const std::wstring filter = wide(g_prefix) + L"*";
-    if (CredEnumerateW(filter.c_str(), 0, &count, &creds)) {
-        std::vector<std::wstring> targets;
-        for (DWORD i = 0; i < count; ++i) targets.emplace_back(creds[i]->TargetName);
-        CredFree(creds);
-        for (const auto& t : targets) n += CredDeleteW(t.c_str(), CRED_TYPE_GENERIC, 0) ? 1 : 0;
-    }
-    return n;
+bool credentialExists(const std::string& label) {
+    std::error_code ec;
+    return !scratchVault().empty() && fs::exists(scratchVault() / mg::sha256Hex(g_prefix + label).substr(0, 32), ec);
 }
 
 int scratchCredentialCount() {
-    DWORD count = 0;
-    PCREDENTIALW* creds = nullptr;
-    const std::wstring filter = wide(g_prefix) + L"*";
-    if (!CredEnumerateW(filter.c_str(), 0, &count, &creds)) return 0;
-    CredFree(creds);
-    return static_cast<int>(count);
-}
-#else
-// Off Windows (Linux has no secure key store; macOS test runs never touch the real Keychain): midigenesis_ws keeps the
-// scratch credentials of an isolated test run in its test-only file store, one file per credential named by the hex of prefix + label, in "<test ledger>.test-vault"
-// (src/cli_ws/studio_host.cpp TestFileKeyVault). Only file names are listed here, never the key bytes.
-fs::path scratchVault() {
-    const char* ledger = std::getenv("MIDIGENESIS_KEYRING_TEST_LEDGER");
-    return ledger && *ledger ? fs::path(std::string(ledger) + ".test-vault") : fs::path();
-}
-
-std::string hexName(const std::string& s) {
-    static const char* d = "0123456789abcdef";
-    std::string out;
-    for (unsigned char c : s) {
-        out += d[c >> 4];
-        out += d[c & 15];
-    }
-    return out;
-}
-
-std::vector<fs::path> scratchFiles() {
-    std::vector<fs::path> out;
+    std::error_code ec;
     const fs::path dir = scratchVault();
-    std::error_code ec;
-    if (dir.empty() || !fs::is_directory(dir, ec)) return out;
-    const std::string start = hexName(g_prefix);
-    for (const auto& e : fs::directory_iterator(dir, ec))
-        if (e.path().filename().string().rfind(start, 0) == 0) out.push_back(e.path());
-    return out;
+    return dir.empty() || !fs::is_directory(dir, ec) ? 0 : static_cast<int>(std::distance(fs::directory_iterator(dir, ec), fs::directory_iterator()));
 }
-
-bool credentialExists(const std::string& label) {
-    std::error_code ec;
-    return !scratchVault().empty() && fs::exists(scratchVault() / hexName(g_prefix + label), ec);
-}
-
-int removeScratchCredentials() {
-    int n = 0;
-    std::error_code ec;
-    for (const auto& f : scratchFiles()) n += fs::remove(f, ec) ? 1 : 0;
-    return n;
-}
-
-int scratchCredentialCount() { return static_cast<int>(scratchFiles().size()); }
-#endif
 
 void setEnv(const char* k, const std::string& v) {
 #ifdef _WIN32
@@ -464,6 +399,43 @@ int modeCli(const std::string& ws, const std::string& core, const fs::path& tran
         EXPECT(p.exit == 0 && p.out.find("was already stored under") != std::string::npos, "11: the first key is still the stored one");
     }
 
+    // 12. MG-4831: the test key store takes only made-up keys, and only a test run opens it.
+    {
+        const int before = scratchCredentialCount();
+        EXPECT(before > 0, "12: the test's keys are in the test's own folder");
+        const std::string unmarked = "sk-ant-live-" + hex(40);  // made up too, but without the mark of a made-up key
+        const auto nowhere = [&](const Proc& q) {
+            EXPECT(q.out.find(unmarked.substr(12)) == std::string::npos && q.err.find(unmarked.substr(12)) == std::string::npos, "12: the refusal shows no key");
+            for (const auto& e : fs::recursive_directory_iterator(g_work))
+                if (e.is_regular_file()) EXPECT(readFile(e.path()).find(unmarked.substr(12)) == std::string::npos, "12: no file holds the key");
+        };
+        p = runWs({"studio", "keys", "add", "real", "--key-from", "stdin", "--json"}, unmarked);
+        EXPECT(p.exit == 5 && p.code() == "cred.test_keys_only" && scratchCredentialCount() == before, "12: add refuses a key without the mark");
+        nowhere(p);
+        const fs::path file = g_work / "unmarked.txt";
+        writeFile(file, unmarked + "\n");
+        p = runWs({"studio", "keys", "import", "--file", file.string(), "--label-prefix", "real", "--json"});
+        fs::remove(file);
+        EXPECT(p.out.find("cred.test_keys_only") != std::string::npos && scratchCredentialCount() == before, "12: import refuses a key without the mark");
+        nowhere(p);
+        EXPECT(!keyOf(list().env["result"], "real") && !keyOf(list().env["result"], "real-1"), "12: the ring has no entry for it");
+
+        // Each case leaves out what opens the store; none may reach this computer's store, so the made-up prefix stays set.
+        setEnv("MG_NO_LIVE_CALLS", "0");
+        p = runWs({"studio", "keys", "add", "other", "--key-from", "stdin", "--json"}, fakeKey());
+        setEnv("MG_NO_LIVE_CALLS", "1");
+        EXPECT(p.exit == 7 && p.code() == "studio.host.no_key_store" && scratchCredentialCount() == before, "12: refused without the mark of a test run");
+        setEnv("MIDIGENESIS_KEYRING_TEST_LEDGER", "");
+        p = runWs({"studio", "keys", "add", "other", "--key-from", "stdin", "--ledger", ledger, "--json"}, fakeKey());
+        setEnv("MIDIGENESIS_KEYRING_TEST_LEDGER", ledger);
+        EXPECT(p.exit == 7 && p.code() == "studio.host.no_key_store" && scratchCredentialCount() == before, "12: refused without a test record");
+        // The real-store setting beside a test record changes nothing: the key goes into the test's folder.
+        setEnv("MIDIGENESIS_KEYRING_TEST_REAL_STORE", "1");
+        p = runWs({"studio", "keys", "remove", "m1", "--json"});
+        setEnv("MIDIGENESIS_KEYRING_TEST_REAL_STORE", "");
+        EXPECT(p.exit == 0 && scratchCredentialCount() == before - 1 && !credentialExists("m1"), "12: a test record always means the test's folder");
+    }
+
     hostDouble(g_work);
 
     // The ledger never holds key text: it has labels and amounts only (checked in depth by the redaction mode).
@@ -693,8 +665,6 @@ MG_TEST_MAIN_ARGS(r6_studio_keys_cli_check, int argc, char** argv) {
     } catch (const std::exception& e) {
         EXPECT(false, e.what());
     }
-    removeScratchCredentials();
-    EXPECT(scratchCredentialCount() == 0, "every scratch credential removed");
     if (rc != 0 || g_failures) {
         std::printf("r6_studio_keys_cli_check: %d failure(s)\n", g_failures);
         return 1;
