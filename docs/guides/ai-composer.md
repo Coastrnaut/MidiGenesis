@@ -380,8 +380,10 @@ reads its saved session: when the session is cancelled, closed or can't be read,
 **Resume** goes on only while the song still holds the music that the run was made from; changed locks don't matter. Otherwise the run
 stays paused and Run controls say why. If you close the studio while a run is paused, the studio waits until the run has stopped and its
 answers are saved. A run with tools can go on later with **Resume interrupted run** in the Session tab: requests that were answered aren't
-sent again. When a request was sent and its answer got lost, you decide. When another model is chosen than the one the run worked with,
-the studio names both and asks first.
+sent again without asking you. When a request was sent and its answer got lost, you decide. When another model is chosen than the one the
+run worked with, the studio names both and asks first. An answer can be used again only while its request would be the same. When the tools,
+the output limit or what the model can do is not as it was, the studio names the roles that would be asked again, says whether that can cost
+money and waits for your answer. When the model can't be used, a resumed run stops there and is kept; nothing is made offline in its place.
 
 ### Routing roles to providers
 
@@ -507,7 +509,7 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   Claude Code has its own usage limits.
 - **When a limit stops a composer run**, the remaining roles work offline. The session says how many, which ones and why
   before you approve anything, also after you close and open the studio, and the changes made offline are marked in the list.
-  Nothing is asked again by itself.
+  Nothing is asked again by itself. A resumed run stops there instead, and you can resume it again later.
 - **Reserve before sending.** With a workspace project, every other attempt first reserves its preflight estimate (one
   request, the input estimate, the full output limit and, with a price, the estimated cost) in the project, in one save.
   If any session or role limit could be crossed, the attempt is not sent (`budget.persistent_refused`). If the
