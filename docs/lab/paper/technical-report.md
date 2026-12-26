@@ -2727,6 +2727,18 @@ How to read the table:
 The closeout records count the role answers that were cut at the token limit (for example 89 in RR-3 and 84 in RR-5). Which
 of them were lost, and from which songs, was not traced in these studies (Section 8.2, item 19; rulings §186).
 
+**Section ends and written themes in finished songs (exploratory, not registered; RP-573 and RP-571).** We checked the planned section ends of 36 made-up songs (12 plans written by a research agent, three seeds each, build c3c9a59fe9, not gated) in the
+MIDI notes. Within half a beat of the end, the bass struck the tonic in 57% of 138 section ends, and the last bar held the tonic or dominant chord in
+50%. Other bar lines gave 17% and 33%. But the fourth-bar lines inside sections gave 71% and 54%: these signs come from the repeating four-bar chord
+pattern, not from the section end. A long last melody note was as rare as elsewhere (5% and 5%), and a rest hardly more common (26% and 22%). With a
+tolerance of one beat the picture is the same. This is agreement with the declared border. It says nothing about how a transition sounds. None of these plans uses CADENCE or PHRASE, and the three seeds of a plan are not independent.
+
+A search for the written themes in the notes of nine theme tracks (seven plans of the same made-up set) found them in 0 to 100% of the sounding bars.
+With the pitches shuffled inside each section, the mean was at most 0.4% and the 95th percentile 0. Four of the five tracks at 75% or more have no
+FOLLOW line; the four tracks at 14% or less all have FOLLOW, which moves single notes to the chord. Sections planned as the same (same type and
+harmony) shared more notes than other pairs in all nine plans that have such pairs. Only three plans
+exceed the 95% limit of shuffled section labels; one stays below it, and five have too few sections for that test to reach 5%. The search counts whole statements only.
+
 ### 7.4 The later exploratory studies: plans and rules
 
 Moved word for word from the manuscript on 2026-12-23. Unprefixed section, slot, table, item and limitation numbers in it are the manuscript's.
@@ -3273,6 +3285,9 @@ First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 
   `evaluateStructureAdherence` in `src/analysis/structure_adherence.cpp`). A later notes-only option is listed in
   Section 4. In an exploratory check on a later build (a9fe87a1e0, not gated) it named the stated key in 22 of 26 of our own plans (95% interval 0.651 to 0.956;
   `research-review-audit/rp501-reader-errors.md`), and the asked key in 215 of 419 later funk songs (0.513, 0.464 to 0.562; `research-review-audit/rp452-key-accuracy.md`), so the scored key remains the declared key.
+  On 480 made-up passages with a known key, this notes-only estimate failed a rule fixed before the run (420 right, 444 needed; build c3c9a59fe9, not gated).
+  In 50 of its 60 errors it named the major key a fifth above. The other profile in the product (Temperley) got all 480 right, a comparison that was not planned as a test
+  (`research-review-audit/rp403-key-accuracy-plan.md`). So a key verdict in our later adherence scores can be an error of the estimate; how many are is not known.
 
 #### 9.1.2 Internal validity
 

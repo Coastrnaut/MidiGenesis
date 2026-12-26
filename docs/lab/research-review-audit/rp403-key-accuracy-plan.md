@@ -28,3 +28,24 @@ Replaces nothing: E52 stays "not run" (deviations.md item 67). This is a new, la
 - `list-planted-wrong.json`: sha256 35e7474a68fd675989d61ac3af8280b41cc8deb6901898b69a1b0c0147f35d71.
 - The files are kept outside the repository, in `C:/GIT/MidiGenesis-tmp/research-r/RPSET/out/RP-403/`.
 - The rule is not changed after the run. If a command refuses an input, the entry is reported as not run, with the reason.
+
+## Result (run on 25 December 2026, 20:45 EST, after the freeze commit f696b4bad6)
+
+**The Krumhansl-Kessler estimate (`kk`) fails the rule: 420 of 480 right (0.875), and 444 were needed.** All three commands ended with
+code 0, and no answer was undefined.
+
+| Estimator, notes only | Right | Major | Minor | Interval over the 20 seeds (bootstrap) | Lowest and highest seed |
+|---|---:|---:|---:|---|---|
+| `kk` (main test) | 420 of 480 | 184 of 240 | 236 of 240 | 0.842 to 0.904 | 0.667, 0.958 |
+| `temperley` | 480 of 480 | 240 of 240 | 240 of 240 | 1.000 to 1.000 | 1.000, 1.000 |
+
+- **The errors go one way.** 50 of the 60 wrong answers name the major key a fifth above a major key. Six name the relative
+  minor of a major key, three the major key a fifth above a minor key, and one the minor key a fourth above.
+- **Agreement with the independent key check:** 420 of 480 for `kk`, 480 of 480 for `temperley` (the check names the built key every time).
+- **Control:** 3 of 24 labels a fifth too high were counted as right. The plan expected a score near 0. These three are the error above,
+  not a fault of the scoring.
+- **What it does not show.** The passages are clear, made up in one style by one script, and end on V-I. A perfect score of `temperley` here
+  does not show that it is right on real songs. Only the `kk` rule was fixed before the run; the comparison of the two is exploratory.
+- **Why it matters.** The product's check of the key a brief asks for uses `kk` with notes only. A song in the right major key can therefore
+  be counted as wrong. How often this changes recorded verdicts is not known yet.
+- E52 stays "not run". Scoring script: `rp403-score.py`, beside the files above.
