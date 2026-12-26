@@ -19,3 +19,6 @@ The record `mg.keyring_ledger/1` is unchanged (specs/871-*/data-model.md). New a
 
 The guard is a second line of defence for these fields only. It cannot see a cap that comes back, lost terms or a cleared "exhausted"
 mark; these are safe because every writer changes the fresh copy.
+
+A paid session keeps in memory only the record as it was at its last change (for the label of the request now being sent, and for
+display) and the fact that it has stopped. It never decides on that copy (FR-004).
