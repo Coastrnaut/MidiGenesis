@@ -2,7 +2,9 @@
 // programs and controllers are heard), so a change only a score reader sees never reads as a sound change and a sound
 // change is never hidden. One case per source ask (specs/3335-mg-3335-full-review-group-draft-04b/spec.md, AC table);
 // AC-6 (file times) is checked at the command line in cli.r7_smf. The files are built here as bytes, in memory, and read
-// with the product reader (doc::read). Usage: smf_layers_check <case>; prints "smf_layers_check: OK <case>".
+// with the product reader (doc::read). Three more cases: note_length_velocity (FR-004: a note that keeps its channel,
+// pitch and start and changes only its length or only its velocity is one "changed" note), edge_ppq (another PPQ; a tick
+// that does not scale exactly has exact false) and edge_marks_sysex (song marks are notation, a SysEx is heard). Usage: smf_layers_check <case>; prints "smf_layers_check: OK <case>".
 #include "mg_test_main.h"
 #include <algorithm>
 #include <cstdint>
@@ -241,6 +243,61 @@ int run(const std::string& c) {
         const auto r = compare(a, build(s));
         show(r);
         CHECK(count(r, "notes") == 2 && count(r, "timing") == 1 && count(r, "programs") == 1 && count(r, "controllers") == 0);
+    } else if (c == "note_length_velocity") {  // FR-004: length alone, velocity alone, both on different notes
+        const auto song = [](std::int64_t length, int velocity) {
+            Trk piano;
+            note(piano, 0, 60, 0, 960);
+            note(piano, 0, 62, 2 * kBar + 480, length);
+            note(piano, 0, 64, 5 * kBar, 960, velocity);
+            return smf(1, {piano});
+        };
+        const Bytes plain = song(960, 90);
+        const auto shorter = compare(plain, song(480, 90));
+        show(shorter);
+        CHECK(shorter.layerOutcome == "sounding" && count(shorter, "notes") == 1 && heard(shorter) == 1);
+        const auto& l = shorter.layer("notes").changes[0];
+        CHECK(l.kind == "changed" && l.channel == 0 && l.tick == 2 * kBar + 480 && l.bar == 3 && l.beat == 2);
+        CHECK(l.a.dump() == "[0,62,4320,960,90]" && l.b.dump() == "[0,62,4320,480,90]");  // channel, pitch, start, length, velocity
+        const auto softer = compare(plain, song(960, 60));
+        CHECK(softer.layerOutcome == "sounding" && count(softer, "notes") == 1 && heard(softer) == 1);
+        const auto& v = softer.layer("notes").changes[0];
+        CHECK(v.kind == "changed" && v.bar == 6 && v.beat == 1);
+        CHECK(v.a.dump() == "[0,64,9600,960,90]" && v.b.dump() == "[0,64,9600,960,60]");
+        const auto two = compare(plain, song(480, 60));
+        CHECK(count(two, "notes") == 2 && two.layer("notes").changes[0].tick < two.layer("notes").changes[1].tick);  // in tick order
+        for (const auto& ch : two.layer("notes").changes) CHECK(ch.kind == "changed");
+    } else if (c == "edge_ppq") {  // B's ticks are scaled to A's PPQ
+        const auto song = [](int ppq, std::int64_t at, std::int64_t length, int pitch) {
+            Trk piano;
+            note(piano, 0, pitch, at, length);
+            return smf(1, {piano}, false, ppq);
+        };
+        CHECK(compare(song(480, 1920, 480, 60), song(960, 3840, 960, 60)).layerOutcome == "identical");
+        const auto r = compare(song(480, 240, 480, 60), song(320, 161, 320, 62));  // 161 * 480 / 320 = 241.5
+        show(r);
+        CHECK(r.layerOutcome == "sounding" && count(r, "notes") == 2);
+        for (const auto& ch : r.layer("notes").changes) {
+            if (ch.kind == "lost") CHECK(ch.exact && ch.tick == 240);
+            else CHECK(ch.kind == "added" && !ch.exact && ch.tick == 241);
+        }
+    } else if (c == "edge_marks_sysex") {  // song marks carry the plan (seen); a SysEx can change a synthesizer (heard)
+        for (const char* mark : {"mg:chord 0 C major", "mg:role lead", "mg:key C major"}) {
+            Song s;
+            s.extraText = mark;
+            const auto r = compare(a, build(s));
+            CHECK(r.layerOutcome == "structure_only" && count(r, "notation") == 1 && count(r, "metadata") == 0 && heard(r) == 0);
+        }
+        const auto song = [](bool sysex) {
+            Trk piano;
+            if (sysex) piano.events.push_back({kBar, {0xF0, 5, 0x7E, 0x7F, 0x09, 0x01, 0xF7}});
+            note(piano, 0, 60, 0, 960);
+            return smf(1, {piano});
+        };
+        const auto r = compare(song(false), song(true));
+        show(r);
+        CHECK(r.layerOutcome == "sounding" && count(r, "controllers") == 1 && heard(r) == 1);
+        const auto& ch = r.layer("controllers").changes[0];
+        CHECK(ch.kind == "added" && ch.channel == -1 && ch.bar == 2 && ch.beat == 1);
     } else {
         std::fprintf(stderr, "unknown case %s\n", c.c_str());
         return 2;

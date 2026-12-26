@@ -742,7 +742,8 @@ set_tests_properties(core.musicxml_voices PROPERTIES PASS_REGULAR_EXPRESSION "mu
 mg_test_program(mg_core_tests smf_layers_check core_standalone/smf_layers_check.cpp)
 target_link_libraries(smf_layers_check PRIVATE mg_core)
 mg_apply_flags(smf_layers_check)
-foreach(_mg_case ac01_rename ac02_key_metre ac02_pitch ac03_markers_lost ac03_program ac04_heard_seen ac05_reencoded ac07_metadata_hash ac08_pedal ac08_transpose ac09_reencoded_program ac10_separate)
+foreach(_mg_case ac01_rename ac02_key_metre ac02_pitch ac03_markers_lost ac03_program ac04_heard_seen ac05_reencoded ac07_metadata_hash ac08_pedal ac08_transpose ac09_reencoded_program ac10_separate
+        note_length_velocity edge_ppq edge_marks_sysex)
     add_test(NAME backlog.mg3335.${_mg_case} COMMAND mg_core_tests smf_layers_check ${_mg_case})
     set_tests_properties(backlog.mg3335.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "smf_layers_check: OK ${_mg_case}" TIMEOUT 120)
 endforeach()

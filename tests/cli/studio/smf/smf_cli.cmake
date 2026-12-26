@@ -11,6 +11,9 @@
 #               output; D3 failure exits 2, 3, 5; D4 a repeat run is byte-identical and no output holds an absolute path.
 #               L1 (MG-3335) diff --what layers: a file against itself and against a copy with another file time is
 #               identical with equal bytes and no file time in the reply; the usage refusals name layers.
+#               L2 (MG-3335 FR-006, SC-003) the replies of --what events, notes, maps and notes --events on two pairs of
+#               different fixtures have the sha256 of the replies written by the build before MG-3335 (c3c9a59fe9, line ends
+#               as LF); --what layers with an unreadable file fails as the other values do and gives no layer report.
 #   MODE write: W1 write --from (a dump) has smf.write's sha256; W2 --like rebuild has the e64 sha256; W3 voices and
 #               control layouts have validity.smf_bytes and e59 write_smf sha256; W4 exits 2, 3, 5, 7; dry run writes
 #               nothing; repeat byte-identical.
@@ -217,6 +220,39 @@ if(MODE STREQUAL "smf")
         if(NOT _rc EQUAL 3)
             fail("smf risks ${_hn} without a file: exit ${_rc}, want 3")
         endif()
+        foreach(_pin "reference;layered;events;adc20698d59d34bf6c0a39685d43ae4bea1c02955cfd3e44053ea057d9627a38"
+                     "reference;layered;notes;9947ce26e0f596a909f4e0cb38106d8c2f0981d003ad210c8b1337d32996316f"
+                     "reference;layered;maps;13ccb796ca561486799b153388aba6dc3b65ceb23ef1d463a23809fd370d9093"
+                     "reference;layered;notes_events;69b2f7617061478829d5ddc55e05cb9c5ee6a28a33012665c6d1e2701c282898"
+                     "mixed_meter;pickup_compound;events;0666d17c9ab23ee5d1931072687f3a06391f218be7d934ee0716bb8b06dd4205"
+                     "mixed_meter;pickup_compound;notes;df028d93a8d727dfe8f856535351548e4ba2ddff6c0a6ea0700be110bc37749a"
+                     "mixed_meter;pickup_compound;maps;3cea9e6aebff8aacabd9a424e67566fa0d5229e5a8cc7807ca84ae98a9f79adb"
+                     "mixed_meter;pickup_compound;notes_events;ce1c110665a8b4a19722e2ad6a0d2c8a4415f26b9b85dd77d9727427b1f5be05")
+            list(GET _pin 0 _a)
+            list(GET _pin 1 _b)
+            list(GET _pin 2 _what)
+            list(GET _pin 3 _want)
+            set(_opts --what ${_what})
+            if(_what STREQUAL "notes_events")
+                set(_opts --what notes --events)
+            endif()
+            run(_rc _o "${_h}" studio smf diff --a "${FIX}/${_a}.mid" --b "${FIX}/${_b}.mid" ${_opts})
+            string(REPLACE "\r" "" _o "${_o}")
+            string(SHA256 _got "${_o}")
+            if(NOT _rc EQUAL 0 OR NOT _got STREQUAL _want)
+                fail("L2 ${_hn} ${_a} against ${_b} ${_opts}: exit ${_rc}, reply sha256 ${_got}, the build before MG-3335 wrote ${_want}")
+            endif()
+        endforeach()
+        foreach(_pin "${WORK}/missing.mid;3" "${REPO}/tests/fixtures/mgl/compile/reference.mgl;5")
+            list(GET _pin 0 _b)
+            list(GET _pin 1 _want)
+            foreach(_what notes layers)
+                run(_rc _o "${_h}" studio smf diff --a "${FIX}/reference.mid" --b "${_b}" --what ${_what})
+                if(NOT _rc EQUAL _want OR _o MATCHES "layer_outcome")
+                    fail("L2 ${_hn} --what ${_what} with an unreadable file: exit ${_rc}, want ${_want} and no layer report")
+                endif()
+            endforeach()
+        endforeach()
     endforeach()
 elseif(MODE STREQUAL "write")
     file(READ "${REPO}/tests/fixtures/r7/smf/expected/core_oracle.json" _oracle)
