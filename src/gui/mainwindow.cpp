@@ -633,6 +633,7 @@ void MainWindow::build() {
                 return a;
             }
             o.local = *cfg;
+            a.model = cfg->model;  // MG-4765
             // MG-486: a local route that needs consent under the policy gets the same consent gate as Claude; the
             // panel asks before it starts (the chain reports requiresConsent).
             if (ai::consentRequired(ai::ProviderKind::LocalCompatible, !qt::endpointIsLoopback(cfg->baseUrl), cfg->consentPolicy)) {
@@ -647,6 +648,7 @@ void MainWindow::build() {
             return a;
         } else {
             a.request = qt::consentRequestFor(ps);
+            a.model = ps.claudeModel;
             const int epoch = consentEpoch_->load();
             auto cfg = models_->claudeConfig([e = consentEpoch_, epoch] { return e->load() == epoch; });
             if (!cfg) {

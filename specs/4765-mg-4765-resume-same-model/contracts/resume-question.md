@@ -28,8 +28,8 @@ No model in the record:
 | Case | Text |
 |---|---|
 | Cancel, another model | Not resumed: this run started with \<A\> (\<way\>), and \<B\> (\<way\>) is chosen now. To go on with \<A\>, choose it in the Models panel and resume again. Nothing was sent. |
-| Cancel, no model in the record | Not resumed: the record of this run doesn't say which model it started with. Nothing was sent. |
-| No AI | Not resumed: this run uses AI (\<A\>, \<way\>), and no AI can be used now: \<reason\>. Nothing was sent. |
-| No AI, no model in the record | Not resumed: this run uses AI, and no AI can be used now: \<reason\>. Nothing was sent. |
+| Cancel, no model in the record | Not resumed: the record of this run doesn't say which model it started with, and \<B\> (\<way\>) is chosen now. Nothing was sent. |
+| No AI, or consent refused | Not resumed: this run uses AI, \<A\> (\<way\>), and no AI can be used now. \<the known line, which begins with "Offline:"\> The run can still be resumed. |
+| The same, no model in the record | Not resumed: this run uses AI, and no AI can be used now. \<the same line\> The run can still be resumed. |
 
 A session without a prompter (no window) takes the case "Cancel".

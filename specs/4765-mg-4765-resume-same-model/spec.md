@@ -91,7 +91,7 @@ No AI is available when the person presses Resume, or the run was recorded by a 
    run is not resumed, nothing is sent or made offline in its place, the text names A and the reason, and the run stays resumable.
 2. **Given** a record without a model, **When** the person presses Resume with B chosen, **Then** a question says that the record
    doesn't name the model of the start and that B would go on; Yes and No work as in User Story 1.
-3. **Given** a run without AI (made offline), **When** it is resumed, **Then** nothing about a model is asked.
+3. **Given** a run without AI (made offline), **When** it stops, **Then** it is not offered for resuming, as before.
 
 ### Edge Cases
 
@@ -119,7 +119,7 @@ No AI is available when the person presses Resume, or the run was recorded by a 
 - **FR-006**: After Yes the record MUST name the new model as the run's model and keep every earlier one, in the order they worked (A, then B, then A again gives A and B as earlier ones).
 - **FR-007**: When no AI can be used at Resume (none is set up, none can be reached by its settings, or consent was refused), a run that uses AI MUST NOT be resumed and MUST NOT go on offline; the text names the
   run's model and the reason. The run stays resumable.
-- **FR-008**: A record that names no model MUST lead to the question of FR-003, with "not recorded" in the place of the first name.
+- **FR-008**: A record that names no model MUST lead to the question of FR-003, which says in the place of the first name that the record names none.
 - **FR-009**: A local AI (on this computer or on the network) MUST be known to the session by the name in the Models panel, not as "unreported".
 - **FR-010**: The question and the comparison MUST send nothing, contact nothing and grant no consent.
 - **FR-011**: The record MUST hold only the model's name and the kind of provider: no address, key or account.

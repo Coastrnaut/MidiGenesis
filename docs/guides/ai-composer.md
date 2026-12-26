@@ -380,7 +380,8 @@ reads its saved session: when the session is cancelled, closed or can't be read,
 **Resume** goes on only while the song still holds the music that the run was made from; changed locks don't matter. Otherwise the run
 stays paused and Run controls say why. If you close the studio while a run is paused, the studio waits until the run has stopped and its
 answers are saved. A run with tools can go on later with **Resume interrupted run** in the Session tab: requests that were answered aren't
-sent again. When a request was sent and its answer got lost, you decide.
+sent again. When a request was sent and its answer got lost, you decide. When another model is chosen than the one the run worked with,
+the studio names both and asks first.
 
 ### Routing roles to providers
 
