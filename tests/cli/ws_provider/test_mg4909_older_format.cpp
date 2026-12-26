@@ -472,6 +472,12 @@ private slots:
             for (const char* fact : {"state", "title", "versions", "branches", "headSequence", "lastCommit"})
                 QVERIFY2(older[fact].dump() == now[fact].dump(), fact);
             QCOMPARE(folderState(song), before);
+            std::string other = id;  // another older song at that place is never taken for the one asked for
+            other.back() = other.back() == '0' ? '1' : '0';
+            { RawDb raw(songFile(song)); QVERIFY(raw.exec(QStringLiteral("UPDATE workspace SET uuid = '%1'").arg(QString::fromStdString(other)))); }
+            r = runWs(resolve);
+            QCOMPARE(r.code, wscli::kExitRefused);
+            QVERIFY(r.json()["kind"].asString() == "missing" && r.json()["oldPathRejected"].asBool());
         }
     }
 
