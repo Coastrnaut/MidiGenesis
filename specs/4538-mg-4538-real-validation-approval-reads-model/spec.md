@@ -194,7 +194,8 @@ The owner approves a run in a record. The tool starts a paid run only when that 
 - **FR-022**: A result MUST name the approval record of its own run by its id, or say that the run had none. A `fullsong` run with stand-ins
   MUST NOT be reported as performed with a real provider.
 - **FR-008**: A `--provider` value other than claude or local MUST be a usage error.
-- **FR-009**: Tests MUST use stand-in models and invented records only, and a planted return of each fault MUST turn them red.
+- **FR-009**: Tests MUST use stand-in models and invented records only. In the test program of the approval check a run without stand-ins
+  MUST end before a share, a key or a request, whatever the checks let through. And a planted return of each fault MUST turn them red.
   No test and no proof compiles or starts an older version of these programs. With a planted fault in place, nothing may leave the
   computer and no real key may be read. Every run of these tests has MG_NO_LIVE_CALLS=1, which stops a request to anything but a registered
   stand-in; the counting server is registered, and one allowed run shows that it counts.

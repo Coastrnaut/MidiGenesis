@@ -233,6 +233,8 @@ namespace {
 // MG-4538: the only two places this tool takes a key from. A test puts its own store here and counts what is read.
 std::shared_ptr<qt::CredentialStore> g_testCredentialStore;  // mgrv::testing::setCredentialStore; empty = the real one
 std::atomic<int> g_keyFilesOpened{0};
+bool g_realRunBarrier = false;  // mgrv::testing::setRealRunBarrier; off in the tool itself
+std::atomic<int> g_realRunsStopped{0};
 std::shared_ptr<qt::CredentialStore> credentialStore() {
     if (g_testCredentialStore) return g_testCredentialStore;
     return std::make_shared<qt::WindowsCredentialStore>();
@@ -10193,6 +10195,15 @@ int run(const QStringList& args) {
         if (const int code = fullsongCheckpointGate(a); code != 0) return code;
     if (const int code = runFolderGate(a, cmd); code != 0) return code;
     if (const int code = authorizationGate(a, cmd); code != 0) return code;
+    // MG-4538: in a test program a run without stand-ins ends here, before the share, the key ring's ledger, a key, a program or a
+    // request, whatever a check above let through. Free: what stops by itself (a dry run, fullsong offline, a preflight without a
+    // share) and resolve, which cannot send.
+    const bool stopsItself = a.get("dry-run") == "yes" || (cmd == "fullsong" && a.get("variant") == "offline") || cmd == "resolve" ||
+                             (a.get("preflight") == "yes" && a.get("share").isEmpty());
+    if (g_realRunBarrier && a.get("mock") != "yes" && !stopsItself) {
+        ++g_realRunsStopped;
+        return testing::kStoppedAtBarrier;
+    }
     if (const int code = resolveShare(a); code != 0) return code;
     RingRunLock ringLock;
     if (g_share.ring && !g_share.mock && !ringLock.acquire()) {
@@ -10239,6 +10250,8 @@ namespace testing {
 void plantDryRunSend(bool on) { g_spy.plantDryRunSend = on; }
 void setCredentialStore(std::shared_ptr<mg::qt::CredentialStore> store) { g_testCredentialStore = std::move(store); }
 int keyFilesOpened() { return g_keyFilesOpened; }
+void setRealRunBarrier(bool on) { g_realRunBarrier = on; }
+int realRunsStopped() { return g_realRunsStopped; }
 void setCampaignEnd(std::optional<std::int64_t> utcMillis) { g_testCampaignEnd = utcMillis; }
 namespace {
 // MG-1079 probe adapter: a scripted Claude mock (never a transport) that answers, times out after dispatch, or throws

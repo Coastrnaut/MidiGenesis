@@ -48,7 +48,8 @@
 - [ ] T028 [US3] Test practiceAndRealRunsNeverShareAFolder in tests/qt/test_real_validation_authz.cpp, the practice marks and the check in tests/tools/real_validation.cpp (FR-020)
 - [ ] T029 [US3] Test aSecondSongNeverDeletesTheFirst in tests/qt/test_real_validation_authz.cpp and the run's mark in tests/tools/real_validation.cpp (FR-021)
 - [ ] T030 [US1] The record's id in the results: aSecondSongNeverDeletesTheFirst and test_provider_smoke, tests/tools/real_validation.cpp, tests/tools/provider_smoke_lib.cpp (FR-022)
-- [ ] T024 The rule of FR-018 stands in contracts/approval-question.md; MG-4538 is not recorded while T023 to T030 are open, T020 with the gate log (FR-018)
+- [ ] T031 [US3] Test theBarrierStopsARunWithoutStandIns in tests/qt/test_real_validation_authz.cpp and the barrier for test programs in tests/tools/real_validation.cpp: no planted fault rests on the approval check alone (FR-009)
+- [ ] T024 The rule of FR-018 stands in contracts/approval-question.md; MG-4538 is not recorded while T023 to T030 and T031 are open, T020 with the gate log (FR-018)
 
 ## Phase 7: Proof
 

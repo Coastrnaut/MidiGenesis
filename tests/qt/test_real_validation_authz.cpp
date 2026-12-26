@@ -97,8 +97,14 @@ private slots:
     void initTestCase() {
         QVERIFY(dir_.isValid());
         mgrv::testing::setCredentialStore(keys_);
+        mgrv::testing::setRealRunBarrier(true);  // no run of this program without stand-ins gets past the checks
     }
-    void cleanupTestCase() { mgrv::testing::setCredentialStore(nullptr); }
+    void cleanupTestCase() {
+        QCOMPARE(mgrv::testing::realRunsStopped(), barrierRuns_);  // only those of theBarrierStopsARunWithoutStandIns
+        mgrv::testing::setRealRunBarrier(false);
+        mgrv::testing::setCredentialStore(nullptr);
+    }
+    void theBarrierStopsARunWithoutStandIns();
     void dryrunFullsongSendsNothing();
     void dryrunFullsongOffline();
     void plantedSendIsCaught();
@@ -133,6 +139,7 @@ private slots:
 
 private:
     std::shared_ptr<CountingStore> keys_ = std::make_shared<CountingStore>();
+    int barrierRuns_ = 0;
     // A fake paid record for `command`; fields overridden by `edit`.
     QString paidRecord(const QString& name, const std::string& command, const std::function<void(Json&)>& edit = {}) const {
         QFile f(path(name));
@@ -647,6 +654,33 @@ void TestRealValidationAuthz::sharedOptionsPerCommand() {
         QVERIFY2(have == want, text.c_str());
     }
     QVERIFY(!mgrv::optionNames().count("retry"));  // no command acts on it
+}
+
+void TestRealValidationAuthz::theBarrierStopsARunWithoutStandIns() {
+    // A fitting invented record for the local model, no stand-ins, and the counting server as the model server: every check lets
+    // it pass, and it still ends before anything is opened. Without the barrier it would reach the counting server.
+    CountingServer server;
+    QVERIFY(server.start());
+    const QString file = path("barrier-local.json"), out = path("barrier"), work = path("barrier-work");
+    {
+        QFile f(file);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(record([](Json& j) {
+            j["model"] = "qwen/qwen3.8-27b";
+            Json c = Json::array();
+            c.mutArray().push_back(Json("aisong"));
+            j["commands"] = c;
+        }));
+    }
+    mgrv::testing::setAuthorizationClock(std::optional<std::int64_t>(1796428800000LL));
+    const int before = mgrv::testing::realRunsStopped(), reads = keys_->reads;
+    const int code = run("aisong", {"--provider", "local", "--local-url", server.url(), "--authorization", file, "--out", out, "--work", work});
+    mgrv::testing::setAuthorizationClock(std::nullopt);
+    QCOMPARE(code, mgrv::testing::kStoppedAtBarrier);
+    QCOMPARE(mgrv::testing::realRunsStopped(), before + 1);
+    ++barrierRuns_;
+    QVERIFY(spyZero() && keys_->reads == reads && server.connections() == 0);
+    QVERIFY(!QFileInfo::exists(out) && !QFileInfo::exists(work));
 }
 
 void TestRealValidationAuthz::mockOnlyOptionsNeedMock() {
