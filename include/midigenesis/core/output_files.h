@@ -51,7 +51,8 @@ using ReplaceFault = std::function<platform::SaveStep(const std::string& path, b
 Status writeFilesTogether(const std::vector<FileToWrite>& files, const ReplaceFault& fault = {});
 bool filesInPlace(const Status& st);
 
-// The message of a failed writeFilesTogether for a person who gave the names: "no file was changed" is followed by them.
-std::string withFileNames(const std::string& message, const std::vector<FileToWrite>& files);
+// The message of a failed writeFilesTogether for a person who gave the names: "no file was changed" is followed by them, and
+// so is "all files are new", which io.folder_flush gets.
+std::string withFileNames(const Error& error, const std::vector<FileToWrite>& files);
 
 }  // namespace mg

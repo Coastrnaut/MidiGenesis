@@ -236,8 +236,10 @@ Status writeFilesTogether(const std::vector<FileToWrite>& files, const ReplaceFa
     return okStatus();
 }
 
-std::string withFileNames(const std::string& message, const std::vector<FileToWrite>& files) {
-    if (!message.ends_with("no file was changed")) return message;  // that message names the state of each file itself
+std::string withFileNames(const Error& error, const std::vector<FileToWrite>& files) {
+    std::string message = error.message;
+    if (error.code == "io.folder_flush") message += "; all files are new";
+    else if (!message.ends_with("no file was changed")) return message;  // that message names the state of each file itself
     std::vector<std::string> names;
     for (const auto& f : files) names.push_back(f.path);
     return message + " (" + join(names) + ")";

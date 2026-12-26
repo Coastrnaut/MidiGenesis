@@ -147,8 +147,9 @@ void setCase(const fs::path& work) {
         const Set s = makeSet(dir);
         // MG-4846: the names go to the message only when that message does not name the state of each file itself.
         const std::string mixed = "cannot write 'b': x; new: a; as before: b";
-        expect(mg::withFileNames("cannot write 'b': x; no file was changed", {{"a", ""}, {"b", ""}}) == "cannot write 'b': x; no file was changed (a, b)" &&
-                   mg::withFileNames(mixed, {{"a", ""}, {"b", ""}}) == mixed, "the names of all files in the message");
+        expect(mg::withFileNames({"io.open", "cannot write 'b': x; no file was changed"}, {{"a", ""}, {"b", ""}}) == "cannot write 'b': x; no file was changed (a, b)" &&
+                   mg::withFileNames({"io.rename", mixed}, {{"a", ""}, {"b", ""}}) == mixed &&
+                   mg::withFileNames({"io.folder_flush", "'b' was replaced"}, {{"a", ""}, {"b", ""}}) == "'b' was replaced; all files are new (a, b)", "the names of all files in the message");
         const auto st = mg::writeFilesTogether(s.files);
         expect(st.ok() && get(s.a) == "new a" && get(s.b) == "new b" && get(s.c) == "new c" && get(dir / "c.mgproj.bak") == "old c", "a whole set");
         expect(names(dir) == std::set<std::string>{"a.mid", "b.mid", "c.mgproj", "c.mgproj.bak"}, "a whole set leaves no working file");

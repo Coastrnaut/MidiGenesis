@@ -99,6 +99,14 @@ macro(refused bad name earlier)
     endif()
 endmacro()
 
+# One output only: the message says that no file was changed.
+list(GET _options 0 _first)
+run(${_command} --${_first} dir.json)
+string(FIND "${err}" "cannot write 'dir.json': a folder has that name; no file was changed (dir.json)" _at)
+if(NOT rc EQUAL _exit OR _at EQUAL -1)
+    fail("${ROUTE}: only --${_first}, a folder: exit ${rc}: ${err}")
+endif()
+
 list(SUBLIST _options 1 -1 _later)
 foreach(_bad ${_later})
     foreach(_earlier older none)

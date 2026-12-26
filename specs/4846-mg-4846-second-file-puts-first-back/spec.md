@@ -19,7 +19,10 @@ Four commands of `midigenesis` can write more than one file and write them one a
 | `recipes compose` | `--out` MIDI, `--manifest` | 3 |
 | `preview` | `--manifest`, `--out` MIDI, `--fit-report` | 3 |
 
-When a later file cannot be written, the command exits with an error that names only that file. An older file under an earlier output
+A fifth command, `additive-compare --out FOLDER`, writes several MIDI files into one folder, one after the other. It prints a "wrote" line for
+each, so nothing happens without a word, and its files are made by the program and can be made again. It is left as it is.
+
+When a later file of the four cannot be written, the command exits with an error that names only that file. An older file under an earlier output
 name has already been replaced, without a backup and without a word. For `chart-import` that can be a chart edited by hand.
 
 ## Clarifications
@@ -76,7 +79,8 @@ A person writes a MIDI file with its occurrence file, manifest or fit report. If
 ### Edge Cases
 
 - A file cannot be put back: the message lists the new files, the files that are as before and where the earlier content is kept.
-- All files are in place but the disk does not confirm it: the message says so and the exit code is that of a failed write, as today.
+- All files are in place but the disk does not confirm it: the message says so, says that all files are new and names them, and the exit code
+  is that of a failed write, as today.
 - One output only: it is written as before; the message after a failure says that no file was changed.
 - The program is killed between two files: each name holds a whole file, old or new, as MG-4759 describes.
 
@@ -89,7 +93,7 @@ A person writes a MIDI file with its occurrence file, manifest or fit report. If
 - **FR-002**: The same MUST hold for `midi-export` of a chart (`--out`, `--occurrences`), `recipes compose` (`--out`, `--manifest`) and
   `preview` (`--manifest`, `--out`, `--fit-report`).
 - **FR-003**: The message MUST name the file that failed and the state of every file of the command: "no file was changed" with the names of
-  all files in brackets, or, when putting back
+  all files in brackets, "all files are new" with the names when only the disk's confirmation is missing, or, when putting back
   failed, each file that is new, each that is as before and where the earlier content is kept.
 - **FR-004**: The exit codes of a failed write MUST stay (6 for `chart-import` and `midi-export`, 3 for `recipes compose` and `preview`).
 - **FR-005**: After a failed write a command MUST NOT print that it wrote a file.

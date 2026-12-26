@@ -2855,7 +2855,7 @@ int cmdChartImport(const Args& a) {
     if (!result.leftOutTracks.empty()) std::cerr << "warning: chart.import.tracks_left_out: " << result.leftOutTracks << "\n";  // MG-4264
     std::vector<FileToWrite> files{{a.get("out"), result.chart}};  // MG-4846: written together or not at all
     if (a.has("report")) files.push_back({a.get("report"), report});
-    if (const auto st = writeFilesTogether(files); !st) return fail(6, withFileNames(st.error().message, files));
+    if (const auto st = writeFilesTogether(files); !st) return fail(6, withFileNames(st.error(), files));
     return 0;
 }
 
@@ -2985,7 +2985,7 @@ int cmdChartMidiExport(const Args& a) {
     const auto& smf = result.value().smf;
     std::vector<FileToWrite> files{{a.get("out"), std::string(smf.begin(), smf.end())}};  // MG-4846: written together or not at all
     if (!sidecar.empty()) files.push_back({a.get("occurrences"), sidecar});
-    if (const auto st = writeFilesTogether(files); !st) return fail(6, withFileNames(st.error().message, files));
+    if (const auto st = writeFilesTogether(files); !st) return fail(6, withFileNames(st.error(), files));
     std::cout << "midi-export: warnings=" << warnings << " unplayed_controls=" << unplayed.size();  // MG-3742
     if (!unplayed.empty()) {
         std::string per;
@@ -3629,7 +3629,7 @@ int cmdPreview(const Args& a) {
     if (fit.value().on && a.has("fit-report"))
         files.push_back({a.get("fit-report"), fitReportText(fit.value(), fx.chords, fx.timeMap, fitTracks, fitMoves)});
     if (!files.empty())
-        if (const auto st = writeFilesTogether(files); !st) return fail(3, withFileNames(st.error().message, files));
+        if (const auto st = writeFilesTogether(files); !st) return fail(3, withFileNames(st.error(), files));
     if (a.has("out")) {
         std::cout << "wrote " << a.get("out") << "\n";
         exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);  // MG-4193

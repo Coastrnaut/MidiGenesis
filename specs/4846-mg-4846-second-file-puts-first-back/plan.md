@@ -38,7 +38,8 @@ Checked again after the design: no change.
 ## Design
 
 1. `src/core/output_files.cpp` `withFileNames(message, files)`: adds the names in brackets when the message ends with "no file was
-   changed". Any other message already names the state of each file.
+   changed". For a write the disk did not confirm it adds
+   "all files are new" with the names. Any other message already names the state of each file.
 2. `src/cli/main.cpp` `cmdChartImport`: chart, then report. Exit 6.
 3. `src/cli/main.cpp` `cmdChartMidiExport`: MIDI file, then occurrence file. Exit 6.
 4. `src/cli/main.cpp` `cmdPreview`: manifest, MIDI file, fit report; the lines about the files are printed after the write. With no output
@@ -50,6 +51,7 @@ Checked again after the design: no change.
 | Where | Text |
 |---|---|
 | exit 6 or 3 | `error: cannot write 'report.json': a folder has that name; no file was changed (song.mgchart, report.json)` |
+| exit 6 or 3, not confirmed by the disk | `error: 'report.json' was REASON; all files are new (song.mgchart, report.json)` |
 | exit 6 or 3, putting back failed | `error: cannot write 'report.json': REASON; new: song.mgchart; as before: report.json; the earlier content of song.mgchart is kept in PATH` |
 
 ## Project Structure

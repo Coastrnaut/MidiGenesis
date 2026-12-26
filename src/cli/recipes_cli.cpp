@@ -233,7 +233,7 @@ int cmdCompose(const cli::ParsedOptions& p) {
     if (p.values.count("out")) {
         std::vector<FileToWrite> files{{p.values.at("out"), std::string(bytes.begin(), bytes.end())}};  // MG-4846: written together or not at all
         if (p.values.count("manifest")) files.push_back({p.values.at("manifest"), manifest.dump(2) + "\n"});
-        if (const auto st = writeFilesTogether(files); !st) return recipesFail(exitcode::kIo, withFileNames(st.error().message, files));
+        if (const auto st = writeFilesTogether(files); !st) return recipesFail(exitcode::kIo, withFileNames(st.error(), files));
         std::cout << "wrote " << p.values.at("out") << "\n";
         if (p.values.count("manifest")) std::cout << "manifest " << p.values.at("manifest") << "\n";
         exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(p.values.at("out")).filename()), midiReport);  // MG-4193: after the lines about the files
