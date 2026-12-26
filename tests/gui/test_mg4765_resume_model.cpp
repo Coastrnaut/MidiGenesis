@@ -155,10 +155,10 @@ struct Song {
         service(s)->setDurableLoopSession(sr.id);
     }
     // A run with the AI that is chosen in the settings (the Session tab's way), interrupted during its request `n`.
-    void run(int n = 2) {
+    void run(int n = 2, int limit = 32) {
         ComposerSessionService::StartParams p;
         p.useProvider = p.useTools = true;
-        p.providerCalls = 32;
+        p.providerCalls = limit;
         p.roles = orch::aiSongSessionRoles();
         interruptAt(s, n);
         QVERIFY2(service(s)->startFromPlanText(kPlan, p), qPrintable(service(s)->statusText()));
@@ -232,6 +232,8 @@ private slots:
     void modelChangedWhileAsked();
     void toolsSwitchedOffAsks();
     void lostRequestAsksToo();
+    void goingBackToTheSettingsAsks();
+    void runLimitStopsByName();
     void noCallsLeftIsNotResumed();
     void otherAbilitiesAsk();
     void toolsOffKeepsAnswersAndPlan();
@@ -574,14 +576,15 @@ void TestMg4765ResumeModel::toolsSwitchedOffAsks() {
     QVERIFY(std::any_of(now.begin(), now.end(), [](const std::string& l) { return l.ends_with("-g2"); }));
 }
 
-// The first request of the run got no answer and may have been charged. Its changed request is not sent without the question.
+// A request of the first part got no answer and may have been charged. With the same settings too, the person decides about it before the
+// run goes on; without an answer again the run stops at that role. With other settings the question about asking again follows.
 void TestMg4765ResumeModel::lostRequestAsksToo() {
     Song song;
     auto& s = song.s;
     song.open(Way::Claude, true);
     if (QTest::currentTestFailed()) return;
     s.requests.shape = [tools = s.requests.shape, &s](const ai::StructuredRequest& req, ai::StructuredResponse& r) {
-        if (s.requests.count() > 1) return tools(req, r);
+        if (s.requests.count() != 1 && s.requests.count() != 3) return tools(req, r);
         r.ok = false;
         r.text.clear();
         r.stopReason = ai::StopReason::None;
@@ -590,18 +593,91 @@ void TestMg4765ResumeModel::lostRequestAsksToo() {
     };
     song.run();
     if (QTest::currentTestFailed()) return;
+    {
+        const QString before = record(s);
+        Presser answer({});
+        pressResume(s);
+        QCOMPARE(answer.asked.size(), 1);
+        QVERIFY2(answer.asked.front().startsWith("Turn 1 of ") && answer.asked.front().contains("was sent, but no answer came. It may already have been charged."),
+                 qPrintable(answer.asked.front()));
+        notResumed(s, before, 2);
+        if (QTest::currentTestFailed()) return;
+    }
+    {
+        Presser answer(QStringLiteral("Retry"));
+        pressResume(s);
+        interrupted(s, 3);
+        if (QTest::currentTestFailed()) return;
+        const QString said = service(s)->statusText();
+        QVERIFY2(said.startsWith("Stopped at ") && said.contains("The last request may have been charged; Resume asks you about it first."), qPrintable(said));
+        for (const auto& p : service(s)->coordinator()->proposals()) QVERIFY(p.author.kind != orch::ProposalAuthorKind::OfflineEngine);
+    }
     const QString before = record(s);
     service(s)->setRoleToolsDisabled([] {
         const auto all = orch::aiSongSessionRoles();
         return std::set<std::string>(all.begin(), all.end());
     });
-    Presser answer({});
+    Presser answer(QStringLiteral("Retry"));  // the second question has no such button: Escape
     pressResume(s);
+    QCOMPARE(answer.asked.size(), 2);
+    QVERIFY2(answer.asked.back().contains(" role(s) were asked and the song holds no answer; they would be asked again: ") &&
+                 answer.asked.back().contains("The earlier request may have been charged. That can cost money again."),
+             qPrintable(answer.asked.back()));
+    notResumed(s, before, 3);
+}
+
+// Ruling 412: other settings, and then the first ones again. What was sent in between counts, and nothing is paid twice without the question.
+void TestMg4765ResumeModel::goingBackToTheSettingsAsks() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    song.run();
+    if (QTest::currentTestFailed()) return;
+    service(s)->setRoleToolsDisabled([] {
+        const auto all = orch::aiSongSessionRoles();
+        return std::set<std::string>(all.begin(), all.end());
+    });
+    {
+        Presser answer(QStringLiteral("Ask again (may charge again)"));
+        interruptAt(s, 1);
+        pressResume(s);
+        interrupted(s, 3);
+        if (QTest::currentTestFailed()) return;
+        QCOMPARE(answer.asked.size(), 1);
+    }
+    service(s)->setRoleToolsDisabled([] { return std::set<std::string>(); });
+    const QString before = record(s);
+    {
+        Presser answer(QStringLiteral("Cancel"));
+        pressResume(s);
+        QCOMPARE(answer.asked.size(), 1);
+        QVERIFY2(answer.asked.front().contains("1 role(s) that already answered would be asked again: "), qPrintable(answer.asked.front()));
+        notResumed(s, before, 3);
+        if (QTest::currentTestFailed()) return;
+    }
+    Presser answer(QStringLiteral("Ask again (may charge again)"));
+    interruptAt(s, 1);
+    pressResume(s);
+    interrupted(s, 4);
+    if (QTest::currentTestFailed()) return;
     QCOMPARE(answer.asked.size(), 1);
-    QVERIFY2(answer.asked.front().contains("1 role(s) were asked and the song holds no answer; they would be asked again: ") &&
-                 answer.asked.front().contains("The earlier request may have been charged. That can cost money again."),
-             qPrintable(answer.asked.front()));
-    notResumed(s, before, 2);
+}
+
+// Ruling 412: the run may send two requests, and both are sent. The role that needs a third stops the run; nothing is made offline.
+void TestMg4765ResumeModel::runLimitStopsByName() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    song.run(2, 2);
+    if (QTest::currentTestFailed()) return;
+    pressResume(s);
+    interrupted(s, 2);
+    if (QTest::currentTestFailed()) return;
+    const QString said = service(s)->statusText();
+    QVERIFY2(said.startsWith("Stopped at ") && said.contains(": this run has no calls left. Nothing more was sent and the run is kept."), qPrintable(said));
+    for (const auto& p : service(s)->coordinator()->proposals()) QVERIFY(p.author.kind != orch::ProposalAuthorKind::OfflineEngine);
 }
 
 // The first role has used its four calls. With other settings it can't be asked again: no question, and nothing is sent.
@@ -704,7 +780,7 @@ void TestMg4765ResumeModel::modelGoneKeepsTheRun() {
     interrupted(s, 3);  // one request, and the run can be resumed
     if (QTest::currentTestFailed()) return;
     const QString said = service(s)->statusText();
-    QVERIFY2(said.startsWith("Stopped: claude-test-model (Claude API) can't be used now. The run is kept. no such model (test)"), qPrintable(said));
+    QVERIFY2(said.startsWith("Stopped at ") && said.contains(": claude-test-model (Claude API) can't be used now. The run is kept. no such model (test)"), qPrintable(said));
     QVERIFY2(!said.contains("may have been charged"), qPrintable(said));
     QVERIFY2(!said.contains("offline", Qt::CaseInsensitive), qPrintable(said));
     QCOMPARE(service(s)->coordinator()->status(), orch::SessionStatus::Cancelled);
@@ -811,7 +887,7 @@ void TestMg4765ResumeModel::limitKeepsTheRun() {
     interrupted(s, 3);  // one more, then the limit
     if (QTest::currentTestFailed()) return;
     const QString said = service(s)->statusText();
-    QVERIFY2(said.startsWith("Stopped: a usage limit was reached. The run is kept; its remaining roles were not made offline. Choose Resume interrupted run"),
+    QVERIFY2(said.startsWith("Stopped at ") && said.contains(": a usage limit was reached. The run is kept; its remaining roles were not made offline. Choose Resume interrupted run"),
              qPrintable(said));
     QCOMPARE(service(s)->coordinator()->status(), orch::SessionStatus::Cancelled);
     how.maxRequests = 0;
