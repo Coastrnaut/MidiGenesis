@@ -197,7 +197,7 @@ void TestKeysPanel::deleteAsksAndEnterKeepsTheKey() {
     panel.table()->selectRow(rowOf(panel.table(), "k1"));
     QTest::keyClick(&panel, Qt::Key_Delete);
     QTRY_COMPARE(panel.statusText(), QString("Nothing was removed."));
-    QVERIFY2(asked == 1 && cancelIsDefault && question.contains("k1"), qPrintable(question));
+    QVERIFY2(asked == 1 && cancelIsDefault && question.contains("k1") && question.contains("can't be brought back"), qPrintable(question));
     QVERIFY(vault->has("k1") && !ai::loadKeyRingLedger(record).value().find("k1")->removed);
     // Yes removes this key and no other.
     yes = true;
@@ -335,7 +335,7 @@ void TestKeysPanel::anotherProgramChangesTheRing() {
     question.clear();
     bool unlocked = false;
     panel.setConfirm([&](const QString& q) {
-        if (!q.contains("for every ring")) return true;  // the question that every removal asks
+        if (!q.contains("from an older version")) return true;  // the question that every removal asks
         question = q;
         std::thread([&] { unlocked = ai::updateKeyRingLedger(record, capTo("k1", 21'000'000)).ok(); }).join();
         return false;

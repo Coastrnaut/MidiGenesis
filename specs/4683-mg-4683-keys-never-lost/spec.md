@@ -239,8 +239,8 @@ New wording a person can see:
 12. When the disk did not confirm the record: `...; the key you gave is stored`, import `...; the imported keys are stored`; after a removal `...; ` and the answer of text 9
 13. `"k1" is removed from the ring, but its key is still stored on this computer; if no other ring uses it, delete it in the system's key store` (MG-4756's text 7 with the condition added; `may be` when the store cannot say)
 14. Before an entry from an older version is removed: `the entry "k1" is from an older version and cannot tell whose key is stored under its label. Removing it deletes that key for every ring on this computer`; command: `; nothing was changed. To do it, add --confirm-delete`; panel: window title `Remove a Claude key`, `Remove k1?`, and after Cancel `Nothing was removed.`
-15. Before every other removal in the panel: the same window with `Remove k1?` only. The final wording waits for the owner on the branch
-    `feat/mg-4683-wording`.
+15. Before every other removal in the panel: the same window with `Remove the key "k1"? If this ring added the stored key, it is deleted on this computer for
+    every ring and can't be brought back.`
 
 The other wording of a failed removal and of leftovers is MG-4756's.
 
