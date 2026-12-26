@@ -34,6 +34,11 @@ No shared prerequisite; the two stories touch different files.
 - [ ] T009 [US2] Add tests/gui/test_mg4822_rate_limit_wait.cpp (retryWaits, cancelEndsTheWait, longWaitKeepsTheRetry, noNamedWait) and register it in tests/qt/CMakeLists.txt (FR-005 to FR-008)
 - [ ] T010 [P] [US2] Describe the wait in docs/guides/ai-composer.md
 
+- [ ] T014 [US2] Let a provider chain say how long it still holds the request back: include/midigenesis/ai/provider.h, include/midigenesis/ai/budget.h, src/ai/keys/budget.cpp (with the last look at the cancel) and the layers above in src/qt/provider_factory.cpp, include/midigenesis/qt/consent.h, include/midigenesis/ai/send_rights.h (FR-010, FR-011)
+- [ ] T015 [US2] Show the wait and the cancel in it in the AI song tab: src/gui/wait_notice.h, src/gui/ai_song_flow.cpp, src/gui/ai_connection.cpp, with retryWaits and cancelEndsTheWait in tests/gui/test_mg4822_rate_limit_wait.cpp (FR-010, FR-011)
+- [ ] T016 [US2] Show it in the composer session: src/gui/composer_session.cpp, with pauseAfterRateLimitShown in tests/gui/test_composer_session.cpp, registered as ac07_wait_shown_in_session in tests/qt/CMakeLists.txt (FR-010, FR-011)
+- [ ] T017 [US2] Show it in the window of an AI action: src/gui/context_action_dialog.cpp and src/gui/ai_connection.cpp, with pauseIsShown in tests/gui/test_mg4443_actions_reach_the_model.cpp, registered as ac08_wait_shown_in_action in tests/qt/CMakeLists.txt (FR-010, FR-011)
+
 ## Phase 5: Polish & Cross-Cutting Concerns
 
 - [ ] T011 Build the targets of quickstart.md and run its tests green (log)
@@ -42,7 +47,7 @@ No shared prerequisite; the two stories touch different files.
 
 ## Dependencies & Execution Order
 
-T001 first. T002 → T003. T005 → T006 → T007 → T008 → T009. T011 needs all code; T012 needs T011; T013 is last.
+T001 first. T002 → T003. T005 → T006 → T007 → T008 → T009 → T014 → T015 → T016 → T017. T011 needs all code; T012 needs T011; T013 is last.
 
 ### Parallel Opportunities
 
