@@ -83,11 +83,12 @@ ExportPlan planExport(const fs::path& folder, const fs::path& target, const fs::
     std::error_code ec;
     const fs::path absFolder = fs::absolute(folder, ec);
     if (ec) return plan;
-    // Beside the target: the target, the partial file, each sibling's temporary save name (".<name>.<pid>-<n>.tmp",
-    // at most 24 characters more than the name) and the sibling itself.
+    // Beside the target: the target, the partial file, each sibling's temporary save name (".<name>.<mark>.<pid>-<n>.tmp",
+    // at most 41 characters more than the name: 24, plus MG-4970's 16-character computer mark and its dot) and the
+    // sibling itself.
     std::size_t beside = fs::absolute(target, ec).native().size();
     beside = std::max(beside, fs::absolute(partial, ec).native().size());
-    for (const auto& s : siblings) beside = std::max(beside, (absFolder / pathFromUtf8(s)).native().size() + 24);
+    for (const auto& s : siblings) beside = std::max(beside, (absFolder / pathFromUtf8(s)).native().size() + 41);
     const std::size_t here = (absFolder / stagingName).native().size() + depth;
     std::size_t there = static_cast<std::size_t>(-1);
     const fs::path temp = fs::temp_directory_path(ec);
