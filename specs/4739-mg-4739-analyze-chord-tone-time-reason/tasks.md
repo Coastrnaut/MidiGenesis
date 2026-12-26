@@ -21,7 +21,7 @@ None. The change has one place and needs nothing before it.
 
 **Independent Test**: analyze one song without chords and one with chords through the real program.
 
-- [ ] T003 [US1] Test both songs in tests/cli/analyze_no_chords_mg4739.cmake: null, null and "no chord map" without chords (FR-001, FR-002, SC-001); numbers and no `reason` with chords (FR-004)
+- [ ] T003 [US1] Test a plan without chords, a MIDI file and a project with chords in tests/cli/analyze_no_chords_mg4739.cmake: null, null and "no chord map" without chords (FR-001, FR-002, SC-001); numbers and no `reason` with chords (FR-004)
 - [ ] T004 [US1] For a song without chords print null for `chord_tone_time` and `strong_beat_chord_tones` and add `reason` "no chord map" to each track of `melodyChordFit` in src/cli/main.cpp; the other values stay (FR-001 to FR-004)
 - [ ] T005 [P] [US1] Say in docs/cli/README.md when the two shares are null (FR-005)
 
