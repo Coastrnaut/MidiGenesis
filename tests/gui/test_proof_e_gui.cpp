@@ -346,7 +346,7 @@ private slots:
             QCOMPARE(text.contains("Nothing was sent"), lockedAt == 1);
             QCOMPARE(text.contains("The repair request was not sent"), lockedAt == 2);
             QCOMPARE(panel->run()->sends, lockedAt - 1);
-            QVERIFY(se::openSongSends(st.song()).value().empty());
+            QVERIFY(orch::sentence::openSongSends(st.song()).value().empty());
         }
         Studio st;
         QVERIFY(st.open());
