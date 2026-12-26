@@ -42,9 +42,9 @@ States: no folder or no file -> empty, not an error, nothing created.
 | Element | Rule |
 |---------|------|
 | shown | `calls` not empty, or `unreadableLines > 0`, or `folderUnreadable` |
-| lines | at most 20 calls in all, in group order Held, NoKnownOutcome, NotInRecord, RecordUnreadable, Booked, NoCharge (oldest first within each), each: time (UTC), model, key label, reserved amount in USD (Held and NoKnownOutcome), ", sent again by you <time>" when resent, ", mock, never charged" for mock calls |
+| lines | at most 20 calls in all, in group order Held, NoKnownOutcome, NotInRecord, RecordUnreadable, Booked, NoCharge (newest first within each; the 20 newest calls in all; every group with calls keeps its sentence), each: time (UTC), model, key label, reserved amount in USD (Held and NoKnownOutcome), ", sent again by you <time>" when resent, ", mock, never charged" for mock calls |
 | where | message box, or the status-line count in a window that asks no questions |
-| overflow | "and N more" when more than 20 |
+| overflow | "and N older ones" at the end of a group with calls not listed |
 | effects | none: no route, no provider, no file written, no reservation settled |
 
 Lifecycle: shown at every opening while a call stays open; it goes only when a close line exists for the call, written by

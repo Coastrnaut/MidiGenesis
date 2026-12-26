@@ -507,7 +507,10 @@ std::string missingRecordText(const std::string& file, bool costUnreadable) {
                                          "earlier requests can't be checked.")
                            : std::string("This song's record of Claude API requests is missing, but the record of its costs shows earlier requests.")) +
            " No request for this song is sent through the Claude API until you put the file back or make an empty one. The missing file is " + file + ". Put it back from a backup. If you have none, look in your Claude account for earlier "
-                          "requests, then make an empty file with this name: the studio can send again, and it no longer lists the earlier requests.";
+                          "requests, then make an empty file with this name" +
+           (costUnreadable ? std::string(". The record of its costs is budget-journal.jsonl in the same folder; if it can't be read, put it back from a "
+                                         "backup too. Once it can be read, the studio can send again, and it no longer lists the earlier requests.")
+                           : std::string(": the studio can send again, and it no longer lists the earlier requests."));  // RECHECK d 3
 }
 
 OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) {
@@ -536,9 +539,11 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
     std::map<std::int64_t, Json> open;
     std::map<std::string, std::int64_t> resentAt;  // original call id -> the first resend line's time
     std::set<std::string> reopened;                // ids named by `resend_of` on a new call's open line (G-code 2d)
+    std::set<std::string> listed;                  // T065: every call id that has an open line
     for (const auto& [line, r] : log.value().records) {
         if (r["event"].asString() == "open") {
             open[r["call"].asInt()] = r;
+            listed.insert(r["id"].asString());
             if (r["resend_of"].isString()) reopened.insert(r["resend_of"].asString());
         }
         else if (r["event"].asString() == "close") open.erase(r["call"].asInt());
@@ -600,6 +605,12 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
         }
         out.calls.push_back(std::move(c));
     }
+    // T065 (RECHECK c 6): amounts the song's own journal still holds for requests this record doesn't list.
+    if (const auto& own = statesOf(dir / "budget-journal.jsonl"))
+        for (const auto& [id, entry] : *own)
+            if (entry.second.rfind("api-call-", 0) == 0 && listed.count(entry.second) == 0 &&
+                (entry.first == JournalRequestState::Reserved || entry.first == JournalRequestState::Dispatched || entry.first == JournalRequestState::Uncertain))
+                ++out.unlistedHeld;
     std::stable_sort(out.calls.begin(), out.calls.end(), [](const OpenCall& a, const OpenCall& b) { return a.at < b.at || (a.at == b.at && a.call < b.call); });
     return out;
 }
@@ -629,7 +640,8 @@ std::string newerLinesText(const std::vector<std::size_t>& lines) {
 }
 
 std::string reopenNoticeText(const OpenCallsRead& read) {
-    if (read.calls.empty() && read.damagedLines.empty() && read.newerLines.empty() && read.missingRecord.empty() && !read.folderUnreadable) return {};
+    if (read.calls.empty() && read.damagedLines.empty() && read.newerLines.empty() && read.missingRecord.empty() && !read.folderUnreadable && read.unlistedHeld == 0)
+        return {};
     // Wording: specs/4716-mg-4716-open-paid-calls-shown-on-reopen/contracts/reopen-notice-and-journals.md (the held group is
     // owner wording, OD-2; the other groups, "sent again by you" and "mock, never charged" are lead wording for the owner).
     std::string text = "Claude API requests whose record wasn't closed";  // ruling 329: one title for every notice
@@ -682,7 +694,8 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
                 text += "\n\nThese requests ended with no known outcome, and their record was not closed." + charged +
                         " Their reserved amount still counts against your cost limit. The studio did not send them again and will not send them again by itself.";
                 break;
-            case OpenCallGroup::Booked: text += "\n\nThese requests were answered and booked, but their record was not closed. No amount is held for them." + std::string(real ? " Their cost counts against your cost limit." : "");  // RECHECK c 11 break;
+            case OpenCallGroup::Booked: text += "\n\nThese requests were answered and booked, but their record was not closed. No amount is held for them." + std::string(real ? " Their cost counts against your cost limit." : "");
+                break;  // RECHECK c 11
             case OpenCallGroup::NoCharge: text += "\n\nThese requests ended without a charge, but their record was not closed. No amount is held for them."; break;
         }
         text += "\n";
@@ -703,6 +716,9 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
     }
     std::string tail;
     const auto add = [&tail](const std::string& t) { tail += (tail.empty() ? "" : "\n") + t; };
+    if (read.unlistedHeld > 0)  // T065 (RECHECK c 6)
+        add("The spending record holds amounts for " + std::to_string(read.unlistedHeld) + (read.unlistedHeld == 1 ? " request" : " requests") +
+            " that this record doesn't list. They may have been sent. Check your Claude account.");
     if (!read.damagedLines.empty()) add(damagedLinesText(read.damagedLines));  // MG-4776
     if (!read.newerLines.empty()) add(newerLinesText(read.newerLines));
     if (!read.missingRecord.empty()) add(missingRecordText(read.missingRecord, read.missingRecordCostUnreadable));
@@ -715,7 +731,7 @@ std::size_t unknownOutcomeCount(const OpenCallsRead& read) {
     return static_cast<std::size_t>(std::count_if(read.calls.begin(), read.calls.end(), [](const OpenCall& c) {
         return c.group == OpenCallGroup::Held || c.group == OpenCallGroup::NoKnownOutcome || c.group == OpenCallGroup::NotInRecord || c.group == OpenCallGroup::EntryDamaged ||
                c.group == OpenCallGroup::RecordUnreadable;
-    }));
+    })) + read.unlistedHeld;  // T065
 }
 
 std::optional<fs::path> journalPathFor(const fs::path& folder, const Json& openLine) {
@@ -839,6 +855,13 @@ Result<std::int64_t> ApiVerbRoute::nextCallNumber(const std::string& projectId) 
                 for (const auto& rec : log.value().records) n = std::max(n, rec.json["call"].asInt());
                 for (const auto* lines : {&log.value().damaged, &log.value().newer})  // MG-4776
                     for (const auto& line : *lines) n = std::max(n, callNumberIn(line.text));
+                // T065 (RECHECK c 6): a request the journal names but the record doesn't list keeps its number.
+                std::ifstream jin(e.path() / "budget-journal.jsonl", std::ios::binary);
+                std::stringstream bytes;
+                if (jin) bytes << jin.rdbuf();
+                if (const auto details = journalRequestDetails(bytes.str()); jin && details.ok())
+                    for (const JournalRequestDetail& d : details.value().requests)
+                        if (d.request.rfind("api-call-", 0) == 0) n = std::max(n, callNumberIn(d.request));
             }
     return n + 1;
 }
