@@ -1,0 +1,148 @@
+# Feature Specification: Enter and Escape never spend, delete, stop paid work or give consent
+
+**Feature Branch**: `feat/mg-4864-safe-questions` (ledger id MG-4864, spec folder `specs/4864-mg-4864-safe-questions`)
+
+**Created**: 2026-12-25
+
+**Status**: Draft
+
+**Input**: MG-4864, ruling 299. Evidence: sweep AA (AA-2, AA-3, AA-5, AA-6, AA-7, AA-11) and sweep W (W-1 to W-6), both read at
+143b9de2cf and not run.
+
+## Background (read at 5403759da5)
+
+- "Answer lost", "Send a repair request?", "Remove candidates", "Delete this request?" and "A factory run is going" name no
+  preset answer. By Qt's rules the answer that sends, deletes or stops is then the one that Enter gives. Sweep AA derived this
+  and did not run it; this feature's test settles it for each box.
+- The Delete key in the Claude keys window removes the selected key and its stored secret without a question.
+- A held Alt+R in the approval inbox can reject one waiting item after another.
+- The question about an imported song (three places), the offer to use Claude after a local failure, both paid consent boxes, the
+  three places that open the consent dialog, and the question at closing during a factory run have a harmless preset or a harmless
+  Escape in the code, but no test answers the real question. A wrong answer there would go unseen.
+- The test "no cost is booked for a private song" counts a kind of record that the program does not write.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A key pressed by habit costs nothing and gives no consent (Priority: P1)
+
+A person who presses Enter or Escape at a question about a paid request, a consent or an imported song sends nothing.
+
+**Why this priority**: money and consent; the send cannot be taken back.
+
+**Independent Test**: open each real question over a stand-in that counts as paid, and answer with Enter, Escape, No and Yes.
+
+**Acceptance Scenarios**:
+
+1. **Given** the question about an imported song (AI panel, composer session or AI action), **When** the person presses Enter,
+   Escape or No, **Then** 0 requests go out and no Yes is stored; **When** they choose Yes, **Then** the request goes out.
+2. **Given** a model on this computer that failed and a Claude consent stored earlier, **When** the person presses Enter, Escape
+   or No at the offer, **Then** Claude gets 0 requests; **When** Yes, **Then** exactly 1.
+3. **Given** a song without consent, **When** the person presses Enter, Escape or the refusing answer at the Claude API or the
+   Claude Code question, **Then** 0 requests or program starts and no stored consent.
+4. **Given** any of the three places that open the consent dialog, **When** the person presses Enter, Escape or "Do not allow",
+   **Then** nothing is allowed; **When** "Allow", **Then** the session is allowed.
+5. **Given** an answer that was lost, **When** the person presses Enter or Escape, **Then** nothing is sent and the turn stays
+   undecided.
+6. **Given** a song with chart errors after a paid Write, **When** the person presses Enter, Escape or No at the repair question,
+   **Then** the count of requests does not rise; **When** Yes, **Then** it rises by exactly 1.
+7. **Given** an uncertain factory cell, **When** the person presses Enter, Escape or No, **Then** no new attempt exists.
+
+---
+
+### User Story 2 - A key pressed by habit deletes and stops nothing (Priority: P1)
+
+**Why this priority**: removed candidates, erased words, a removed key and a stopped paid run cannot be brought back.
+
+**Independent Test**: open each real question and answer with Enter, Escape, No and Yes; look at what is stored afterwards.
+
+**Acceptance Scenarios**:
+
+1. **Given** chosen candidates, **When** the person presses Enter, Escape or No, **Then** every candidate is still there.
+2. **Given** a request in the history, **When** the person presses Enter, Escape or No, **Then** its words are still there.
+3. **Given** a selected Claude key, **When** the person presses Delete and then Enter or Escape, **Then** the key and its secret
+   are still there; **When** they choose "Remove the key", **Then** both are gone.
+4. **Given** a factory run of three songs that is sending the first, **When** the person closes the window and presses Enter,
+   Escape or No, **Then** the window stays and the run goes on; **When** Yes, **Then** songs 2 and 3 are never started and the
+   window closes after song 1.
+5. **Given** three waiting items in the approval inbox, **When** the person holds the reject key, **Then** exactly one is rejected.
+
+---
+
+### User Story 3 - A new question cannot slip in unseen (Priority: P2)
+
+**Why this priority**: the rule must also hold for questions that are written later.
+
+**Independent Test**: the test's list is compared with the questions in the program's source.
+
+**Acceptance Scenarios**:
+
+1. **Given** a question box in the program that the list does not name, **When** the test runs, **Then** it fails and names the
+   file and the title.
+2. **Given** a listed question whose preset answer in the source is not the harmless one named in the list, **When** the test runs,
+   **Then** it fails.
+3. **Given** a listed question that no longer exists, **When** the test runs, **Then** it fails.
+4. **Given** a song marked private whose AI request is refused, **When** the booked requests are counted, **Then** the count is 0,
+   and the same count rises for the same song without the mark.
+
+### Edge Cases
+
+- The question's own window is gone while it is open (the repair question has no parent): the answer counts as No, as today.
+- A question where Enter keeps work (save, retry the save, recover, put edits back, start in a new song): Enter may do that. The
+  list names each with its reason. Escape changes nothing there.
+- A question with more than two answers: every answer other than the harmless one needs a deliberate choice.
+- Holding the approve key: one decision for one press, as for reject.
+- A finding of the sweeps that turns out harmless on the real box is reported as such; its preset is named in the code all the same.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The preset answer of every question that can send, spend, give consent, delete, or stop paid work MUST be the answer
+  that does none of these, and Escape and the close button MUST give that same answer.
+- **FR-002**: "Answer lost" MUST preset Cancel, "Send a repair request?" No, "Remove candidates" No, "Delete this request?" No,
+  "A factory run is going" No.
+- **FR-003**: Removing a Claude key in the keys window, by key or by button, MUST ask first, name the key's label and preset
+  "Keep the key".
+- **FR-004**: Decision keys of the approval inbox and of the candidate decisions MUST NOT repeat while held.
+- **FR-005**: The questions "Start a new composer session", "Restore version", "Promote candidate", "Replace the brief?" and
+  "Delete composition" MUST preset No.
+- **FR-006**: The test `test_safe_questions` MUST open the real question of each scenario in User Stories 1 and 2 with no injected
+  answer, press Enter, Escape, the refusing answer and the accepting answer, and count requests at a stand-in that counts as paid.
+- **FR-007**: The same test MUST hold a list of every question box in the program: its file, its title, its harmless answer or the
+  reason why Enter may act, and whether the test opens it. It MUST fail for a box that is missing from the list, for a list row
+  without a box, and for a preset in the source that differs from the list.
+- **FR-008**: The three places that open the consent dialog MUST hand on the dialog's own answer; the test MUST answer the real
+  dialog in each place.
+- **FR-009**: The private-song test MUST count the kind of record that a plan request writes and the budget attempts, and MUST show
+  that the count rises for the same song without the mark.
+- **FR-010**: The wording of every consent question MUST stay as it is.
+- **FR-011**: No test of this feature may reach a real provider, the real key store or the person's own folders.
+
+### Key Entities
+
+- **Question box**: a window that waits for an answer; it has a title, a preset answer and an answer for Escape.
+- **Harmless answer**: the answer after which nothing was sent, spent, allowed, deleted or stopped.
+- **List of questions**: one row for each question box in the program.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: For each question of User Stories 1 and 2, Enter and Escape lead to 0 requests, 0 stored consents, 0 deletions and
+  0 stopped runs.
+- **SC-002**: The accepting answer still does exactly what it says, once.
+- **SC-003**: 100 % of the question boxes in the program are on the list.
+- **SC-004**: Holding the reject key for one press and two repeats rejects 1 of 3 items.
+- **SC-005**: Each acceptance point has a planted fault that turns its named test red.
+
+## Assumptions
+
+- "Opens every real question box" is met by opening those that can send, spend, allow, delete or stop paid work. The remaining boxes
+  are on the list, with the preset read from the source, and are not opened here. The rows say which is which.
+- The Remove button of the keys window asks too, since it does the same as the key.
+- "Remove key" in the AI settings has no key of its own and needs its own button press; it stays as it is.
+- In Regenerate, Vary and Revise, Enter in a number field starts the request. The code says this is meant; it is a choice for the
+  owner and stays as it is.
+- Closing during a paid Claude Code send is MG-4865; announcements and the meaning of Alt+R are MG-4866.
+- The new words "Remove key", "Remove key %1 and its stored secret? Its spend stays in the ledger.", "Remove the key", "Keep the key"
+  and "Key %1 was not removed." are defaults for the owner to see.
