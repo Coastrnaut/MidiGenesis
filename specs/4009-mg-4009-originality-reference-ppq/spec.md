@@ -109,7 +109,8 @@ An assistant gives a melody in 960 ticks for each quarter and says so. A copied 
   only for a reference that was read from a song file, also when a tool builds a whole song from given notes.
 - **FR-005**: A grid outside the limits, or one that differs from the reference's own song, MUST be refused with the reference's label,
   before anything is built from it.
-- **FR-006**: The description of the tool MUST name the field and the assumed value.
+- **FR-006**: The input form of the tool MUST name the field and the assumed value. The tool's own sentence isn't changed here; it waits for the owner
+  with MG-4007 and MG-5009.
 - **FR-007**: The album duplicate check MUST give each song's own grid. Its `hit_tracks` MUST also name the tracks that hit only by the exact run.
 - **FR-008**: Every other value of a report MUST be that of today for references in 480 ticks, except `hit_tracks` (FR-007). Thresholds MUST NOT change.
 

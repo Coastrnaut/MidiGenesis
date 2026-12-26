@@ -507,6 +507,8 @@ ToolOutcome screen(const Json& a, ToolContext& ctx) {
         Composition ref;
         ref.tracks.push_back(std::move(tr));
         s.lines = analysis::screenLinesOf(ref);
+        s.notesGiven = true;  // MG-4009: the report calls the grid stated or assumed
+        if (e.contains("ppq")) s.ppq = static_cast<int>(e["ppq"].asInt());
         sources.push_back(std::move(s));
     }
     if (sources.empty()) return fail("mcp.screen.references", "give 1 to 64 reference sources");
@@ -654,7 +656,9 @@ void registerInspectionTools(ToolRegistry& r) {
         notesArr["items"] = std::move(note);
         Json ref = objectSchema({{"label", stringSchema(1, analysis::kMaxScreenLabelBytes, "source label, unique, kept in the report")},
                                  {"provenance", stringSchema(1, 256, "declared provenance: original or approved:<note> (others are refused)")},
-                                 {"notes", std::move(notesArr)}},
+                                 {"notes", std::move(notesArr)},
+                                 // MG-4009: wide limits here, so that the refusal with the label comes from the screen (1 to 32767)
+                                 {"ppq", intSchema(-1000000000, 1000000000, "ticks per quarter note of start and duration; 480 is assumed when left out")}},
                                 {"label", "provenance", "notes"});
         Json refs = Json::object();
         refs["type"] = Json("array");

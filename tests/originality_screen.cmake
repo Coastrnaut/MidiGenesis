@@ -27,3 +27,14 @@ foreach(_mg2634 "ac01_conflict_observable;conflict" "ac02_selected_scope;scope" 
              "${PROJECT_SOURCE_DIR}")
     set_tests_properties(backlog.r8_361.${_mg2634_name} PROPERTIES PASS_REGULAR_EXPRESSION "screen_part2_check ${_mg2634_mode}: OK" TIMEOUT 300)
 endforeach()
+# MG-4009: the time grid of a reference that is given as notes, through score.screen, the core and the album report.
+mg_test_program(mg_core_tests mg4009_screen_ppq_check core_standalone/mg4009_screen_ppq_check.cpp)
+target_link_libraries(mg4009_screen_ppq_check PRIVATE mg_mcp)
+mg_apply_flags(mg4009_screen_ppq_check)
+foreach(_mg4009 "mcp.screen_reference_ppq;read" "core.screen_ppq_combined;combined" "mcp.screen_reference_ppq_named;named"
+                "mcp.screen_reference_ppq_refused;refused" "core.album_screen_ppq;album")
+    list(GET _mg4009 0 _mg4009_name)
+    list(GET _mg4009 1 _mg4009_case)
+    add_test(NAME ${_mg4009_name} COMMAND mg_core_tests mg4009_screen_ppq_check ${_mg4009_case})
+    set_tests_properties(${_mg4009_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg4009_screen_ppq_check ${_mg4009_case}: OK" TIMEOUT 300)
+endforeach()

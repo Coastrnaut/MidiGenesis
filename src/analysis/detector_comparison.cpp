@@ -28,6 +28,7 @@ DetectorVerdict screenVerdict(const Json& report, const char* mode) {
 Composition referenceSong(const ScreenSource& s) {
     if (s.score) return *s.score;
     Composition c;
+    c.timeMap = TimeMap(screenReferencePpq(s));
     StableId id = 1;
     for (const auto& line : s.lines) {
         Track t;

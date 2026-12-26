@@ -72,7 +72,7 @@ struct DupFlag {
 struct DupScreenSide {
     std::string outcome;  // hit | clear | not_compared (MG-5009: nothing in the pair fits a rule)
     double maxOverlap = 0.0;
-    std::vector<std::string> hitTracks;  // candidate tracks with a hit (sorted, distinct)
+    std::vector<std::string> hitTracks;  // candidate tracks with a hit by overlap or by the exact run (sorted, distinct)
 };
 
 struct DupPair {

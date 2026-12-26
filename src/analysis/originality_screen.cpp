@@ -70,6 +70,7 @@ Json detectorJson() {
 Composition referenceSong(const ScreenSource& s) {
     if (s.score) return *s.score;
     Composition c;
+    c.timeMap = TimeMap(screenReferencePpq(s));
     for (const auto& l : s.lines) {
         Track t;
         t.name = l.track;
@@ -165,7 +166,10 @@ Json leftOutJson(const std::string& source, const std::string& reason, const std
     return JsonObject{{"source", source}, {"reason", reason}, {"text", text}};
 }
 
-int sourcePpq(const ScreenSource& s) { return s.score ? s.score->timeMap.ppq() : kGridPpq; }
+const char* ppqSource(const ScreenSource& s) {
+    if (s.score && !s.notesGiven) return "song";
+    return s.ppq ? "stated" : "assumed";
+}
 
 // MG-1244: where a run lies in one song: track, first onset, end of the last note and the 1-based bars it covers.
 Json spanJson(const std::string& track, const std::vector<Note>& line, std::size_t first, int notes, const TimeMap& tm) {
@@ -327,6 +331,8 @@ Json classificationJson(bool hit, const std::vector<std::uint64_t>& shared, cons
 }  // namespace
 
 // MG-3807: a stated version or approver: one line of at most 128 bytes ("" = not stated).
+int screenReferencePpq(const ScreenSource& s) { return s.score ? s.score->timeMap.ppq() : s.ppq.value_or(kGridPpq); }
+
 static bool oneShortLine(const std::string& s) {
     return s.size() <= 128 && std::none_of(s.begin(), s.end(), [](unsigned char c) { return c < 0x20 || c == 0x7f; });
 }
@@ -388,6 +394,11 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
         if (!labels.insert(s.label).second) return Result<Json>::fail("screen.label", "duplicate source label '" + s.label + "'");
         if (!oneShortLine(s.version) || !oneShortLine(s.approvedBy))
             return Result<Json>::fail("screen.reference_record", "source '" + s.label + "': the version and the approver must be one line of at most 128 bytes");
+        if (s.ppq && (*s.ppq < 1 || *s.ppq > 32767))
+            return Result<Json>::fail("screen.ppq", "source '" + s.label + "': ppq must be 1 to 32767");
+        if (s.ppq && s.score && *s.ppq != s.score->timeMap.ppq())
+            return Result<Json>::fail("screen.ppq", "source '" + s.label + "': ppq " + std::to_string(*s.ppq) + " differs from the " +
+                                                        std::to_string(s.score->timeMap.ppq()) + " of its song");
     }
 
     // MG-1242: background corpus checks (labels unique within the background) and document frequencies.
@@ -467,6 +478,8 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
         if (s.identity.isObject())
             for (const auto& [k, v] : s.identity.asObject()) e[k] = v;
         writeApproval(s, e);
+        e["ppq"] = static_cast<std::int64_t>(screenReferencePpq(s));
+        e["ppq_source"] = ppqSource(s);
         Json lines = Json::array();
         for (const auto& l : s.lines) lines.push(lineJson(l.track, l.melody));
         e["lines"] = std::move(lines);
@@ -515,7 +528,7 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
         for (std::size_t j = 0; j < sources[i].lines.size(); ++j)
             for (std::size_t k = 0; k < candLines.size(); ++k) {
                 const auto& cl = candLines[k];
-                ExactRun run = longestExactRun(cl.melody, songPpq, sources[i].lines[j].melody, sourcePpq(sources[i]));
+                ExactRun run = longestExactRun(cl.melody, songPpq, sources[i].lines[j].melody, screenReferencePpq(sources[i]));
                 run.songLine = k;
                 auto& slot = runs[{i, j, cl.track}];
                 if (run.notes > slot.notes) slot = run;
@@ -585,7 +598,7 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
         Json passage = Json::object();  // MG-1244: each row's span comes from its own source line
         if (row.run.notes >= 2) {
             const auto& refSource = sources[row.sourceIndex];
-            const TimeMap refMap = refSource.score ? refSource.score->timeMap : TimeMap(kGridPpq);
+            const TimeMap refMap = refSource.score ? refSource.score->timeMap : TimeMap(screenReferencePpq(refSource));
             passage["located"] = true;
             passage["song"] = spanJson(row.track, candLines[row.run.songLine].melody, row.run.songFirst, row.run.notes,
                                        candidate.timeMap);
@@ -641,7 +654,7 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
     std::vector<std::string> notCompared(sources.size());
     const TopReach songReach = topReach(candLines, songPpq);
     for (std::size_t i = 0; i < sources.size(); ++i) {
-        const TopReach ref = topReach(sources[i].lines, sourcePpq(sources[i]));
+        const TopReach ref = topReach(sources[i].lines, screenReferencePpq(sources[i]));
         if (!songReach.pitched) notCompared[i] = "song_no_pitched_notes";
         else if (!ref.pitched) notCompared[i] = "reference_no_pitched_notes";
         else if (!songReach.any()) notCompared[i] = "song_too_short";
