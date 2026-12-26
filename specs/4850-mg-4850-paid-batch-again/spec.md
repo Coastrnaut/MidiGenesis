@@ -173,6 +173,10 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
 
 ### Edge Cases
 
+- Known limit until User Story 1 is built: a pilot that waits for Release can't go on in the studio after the studio has closed, not on the Run page either. The
+  question before closing says that the batch window can't go on and where the songs are. When Windows ends the session nobody is asked; the
+  box of the next start says it then.
+
 - Another program is making the batch: it can be looked at, and nothing can be sent from this window until that ends.
 - The batch is already open in the window: the list shows that window and opens no second one.
 - A folder from before this feature has no file describing the AI. The Run page opens it as before, with the files the person chooses there. For
