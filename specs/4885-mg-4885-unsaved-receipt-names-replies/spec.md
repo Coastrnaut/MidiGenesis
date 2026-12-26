@@ -46,6 +46,9 @@ Writer's defaults, reversible.
   file name.
 - Q: Where is it shown? → A: in the recovery note's next action, so `factory status`, status.tsv and the Run page show it as they
   show the note today; and in status before any runner took the folder, which reads the same files.
+- Q: Does the next action of a refused receipt also give the refusal reason in words? → A: no. The reason stays in the note's
+  `receipt_refused` field (MG-1373 FR-004); the three sentences are the same for every reason, so one table of words covers all.
+- Q: Are kept files named with their folder? → A: by file name only; they are always in the attempt folder that the status line names.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -90,7 +93,8 @@ next step with its cost; no "Kept:" and no file name.
 ### Edge Cases
 
 - A receipt that checks out: MG-1373 adopts the reply; this feature changes nothing there.
-- A refused receipt (any MG-1373 FR-004 reason): the song stays uncertain with its reason; the kept files are named the same way.
+- A refused receipt (any MG-1373 FR-004 reason): the song stays uncertain with its reason in `receipt_refused`; the next action is the
+  same three sentences, with the kept files named the same way.
 - A kept file that cannot be read (removed between the look and the read, no permission) is not named.
 - `reply-N.txt` numbers with gaps (reply-1.txt and reply-3.txt): each existing file is named in number order.
 - A live runner holds the folder: no note is written (MG-1373 FR-009); status says the live runner is sending it, as today.
