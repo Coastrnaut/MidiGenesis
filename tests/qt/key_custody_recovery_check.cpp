@@ -117,7 +117,7 @@ Outcome runSession(const QString& root, SecretStatus keyring, bool plant) {
         std::shared_ptr<CredentialStore> store = std::make_shared<SecretServiceCredentialStore>(backend);
         if (plant) store = std::make_shared<PlaintextFallbackStore>(store, settingsFile);
         auto consent = std::make_shared<ConsentStore>(consentFile);
-        StudioConnectCommitPort commit(store, consent, settingsFile);
+        StudioConnectCommitPort commit(store, consent, settingsFile, QStringLiteral("MidiGenesis/test/cap0014"));
         OnePageModels models;
         ClaudeConnector conn(models, commit);
         std::atomic<bool> cancel{false};

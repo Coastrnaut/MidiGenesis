@@ -606,6 +606,7 @@ struct ShareConfig {
 ShareConfig g_share;
 // MG-1079b: the budget profile of this run (--budget-profile), its share files beside the key-ring ledger.
 std::optional<ai::BudgetProfile> g_profile;
+bool g_paidClient = false;  // MG-4742: true only in the program mg_real_run (runPaidClient)
 std::string g_shareRefusal;  // MG-1079b: the budget.* code of the last resolveShare refusal (the wire probe reports it)
 QString profileShareFileFor(const QString& ledger, const std::string& profileId, const std::string& share) {
     return QDir(QFileInfo(ledger).absolutePath()).filePath(QString::fromStdString("budget-" + profileId + "-share-" + share + ".jsonl"));
@@ -3113,7 +3114,8 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
             };
         }
     }
-    clibridge::ProcessCliInvoker invoker;
+    // MG-4742: the one place that lets the tool loop start the real program: mg_real_run, `--backend cli` without `--mock yes`.
+    clibridge::ProcessCliInvoker invoker(g_paidClient && !c.mock ? clibridge::CliPrograms::RealAllowed : clibridge::CliPrograms::StandInsOnly);
     const auto t0 = std::chrono::steady_clock::now();
     clibridge::CliLoopOutcome out = clibridge::runCliToolLoop(req, runTools, opts, ro, invoker);
     const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
@@ -9861,6 +9863,11 @@ std::set<std::string> optionNamesFor(const std::string& command) {
     std::set<std::string> k = commonOptionNames();
     k.insert(row->begin(), row->end());
     return k;
+}
+
+int runPaidClient(const QStringList& args) {
+    g_paidClient = true;
+    return run(args);
 }
 
 int run(const QStringList& args) {

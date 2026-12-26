@@ -1133,12 +1133,15 @@ reasoning token count is.
 1. Load the model of your choice in LM Studio and start the server. Check that it is listed:
    `curl -s http://127.0.0.1:1234/v1/models`.
 2. Build (`cmake --build --preset windows-msvc-release --target hybrid_run`) and run with the Qt `bin`
-   directory on `PATH`:
+   directory on `PATH`. A test runner refuses real models unless `MG_NO_LIVE_CALLS` is exactly `0`, so set it for
+   this run and clear it afterwards:
 
    ```powershell
+   $env:MG_NO_LIVE_CALLS = '0'
    build\windows-msvc\Release\mg_qt_tests.exe hybrid_run --model qwen/qwen3.8-27b `
      --endpoint http://127.0.0.1:1234/v1 --out-root .autonomy\evidence\MG-128\real-run `
      --revision (git rev-parse HEAD)
+   Remove-Item Env:MG_NO_LIVE_CALLS
    ```
 
    Options: `--max-tokens` (default 4096, the structured plan request cap), `--timeout-s` (default 900),
@@ -1177,10 +1180,13 @@ Hard limits, enforced in code and covered by `test_provider_smoke` on loopback m
   automatic retries. A failure (authentication, rate or spend limit, 4xx) is recorded as the typed failure and
   the section stops.
 - Local model: loopback only, `qwen/qwen3.8-27b`, MG-128 settings (4096 output tokens, 900 s timeout).
+- A test runner refuses real models unless `MG_NO_LIVE_CALLS` is exactly `0`; set it for this run only.
 
 ```powershell
+$env:MG_NO_LIVE_CALLS = '0'
 build\windows-msvc\Release\mg_qt_tests.exe provider_smoke --key-file C:\path\to\claude-api.txt `
   --out-root .autonomy\evidence\MG-181\real-smoke --revision (git rev-parse HEAD)
+Remove-Item Env:MG_NO_LIVE_CALLS
 ```
 
 Results go to `<out-root>/<UTC timestamp>/`. `evidence.json` and `summary.md` hold the listed model ids,

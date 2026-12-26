@@ -5,6 +5,7 @@
 #include "mg_test_main.h"
 #include <QDir>
 #include <QFileInfo>
+#include <QScopeGuard>
 #include <QTemporaryDir>
 #include <algorithm>
 #include <chrono>
@@ -440,6 +441,33 @@ private slots:
         QVERIFY(!inv.runs.empty() && !inv.runs[0].started);
         QVERIFY(!QFileInfo::exists(tmp.filePath("started.txt")));
         // The planted fake (the test runner carries the marker) still runs: runnerOptions uses it everywhere above.
+    }
+    // MG-4742: a run by hand without the variable refuses the same program. The file here is no program at all, so it could
+    // not start even if the check were gone; the planted fake still runs.
+    void onlyStandInsStartWithoutTheVariable() {
+        QTemporaryDir tmp;
+        const QString program = tmp.filePath("claude-planted.exe");
+        QFile f(program);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("not a program");
+        f.close();
+        CliRunnerOptions planted = runnerOptions("three_turn.json");
+        planted.program = program.toStdString();
+        planted.programArgs.clear();
+        const auto restore = qScopeGuard([] { qputenv("MG_NO_LIVE_CALLS", "1"); });
+        qunsetenv("MG_NO_LIVE_CALLS");
+        ProcessCliInvoker byHand;
+        const auto refused = runCliToolLoop(startRequest(), cellTools(), {}, planted, byHand);
+        QCOMPARE(refused.result.failure.code, std::string("provider.live_refused"));
+        QVERIFY(refused.result.failure.message.find("stand-in") != std::string::npos);
+        const auto fake = runCliToolLoop(startRequest(), cellTools(), {}, runnerOptions("three_turn.json"), byHand);
+        QVERIFY2(fake.result.ok, fake.result.failure.message.c_str());
+        // Where a real program was asked for (mg_real_run without --mock yes) the rule lets it go on to the start ...
+        ProcessCliInvoker consented(CliPrograms::RealAllowed);
+        QCOMPARE(runCliToolLoop(startRequest(), cellTools(), {}, planted, consented).result.failure.code, std::string("cli.start_failed"));
+        // ... and the variable still stops it.
+        qputenv("MG_NO_LIVE_CALLS", "1");
+        QCOMPARE(runCliToolLoop(startRequest(), cellTools(), {}, planted, consented).result.failure.code, std::string("provider.live_refused"));
     }
     // FR-001: the orch::ToolLoopRunner seam; the provider is never called.
     // MG-4369: the tool loop's environment gets the number of Claude Code's own repeats from the same function as every other

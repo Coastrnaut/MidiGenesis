@@ -11,6 +11,8 @@
 
 #include <utility>
 
+#include "midigenesis/ai/credential_guard.h"
+
 #if defined(__APPLE__)
 #include <CoreFoundation/CoreFoundation.h>
 #include <Security/Security.h>
@@ -42,7 +44,7 @@ std::string detailOf(const SecretReply& r, const QStringList& secrets) {
 KeychainCredentialStore::KeychainCredentialStore(std::shared_ptr<SecretServiceBackend> backend) : backend_(std::move(backend)) {}
 
 std::optional<QString> KeychainCredentialStore::read(const QString& target) const {
-    if (!backend_) return std::nullopt;
+    if (!backend_ || mg::ai::credentialRefusal(target.toStdString())) return std::nullopt;
     SecretReply r = backend_->lookup(target);
     std::optional<QString> out;
     if (r.status == SecretStatus::Ok && !r.secret.isEmpty()) out = QString::fromUtf8(r.secret);
@@ -51,6 +53,7 @@ std::optional<QString> KeychainCredentialStore::read(const QString& target) cons
 }
 
 Result<bool> KeychainCredentialStore::holds(const QString& target) const {
+    if (mg::ai::credentialRefusal(target.toStdString())) return false;  // MG-4741: as for a read, "nothing stored"
     if (!backend_) return Result<bool>::fail("cred.keychain_unavailable", "the macOS Keychain could not be reached");
     SecretReply r = backend_->lookup(target);
     wipe(r.secret);
@@ -62,6 +65,7 @@ Result<bool> KeychainCredentialStore::holds(const QString& target) const {
 Result<bool> KeychainCredentialStore::write(const QString& target, const QString& secret) {
     auto v = validateApiKey(secret);
     if (!v) return Result<bool>::fail(v.error().code, v.error().message);
+    if (const auto refused = mg::ai::credentialRefusal(target.toStdString())) return *refused;
     if (!backend_) return Result<bool>::fail("cred.keychain_unavailable", unavailableMessage());
     QByteArray blob = v.value().toUtf8();
     SecretReply r = backend_->store(target, blob);
@@ -78,6 +82,7 @@ Result<bool> KeychainCredentialStore::write(const QString& target, const QString
 }
 
 Result<bool> KeychainCredentialStore::remove(const QString& target) {
+    if (const auto refused = mg::ai::credentialRefusal(target.toStdString())) return *refused;
     if (!backend_) return false;
     SecretReply r = backend_->clear(target);
     wipe(r.secret);

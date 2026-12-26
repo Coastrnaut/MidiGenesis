@@ -219,17 +219,15 @@ std::map<std::string, std::string> allowListedEnvironment(const std::map<std::st
 
 CliRun ProcessCliInvoker::run(const CliInvocation& inv, const std::function<void()>& pump) {
     CliRun out;
-    // MG-3774: with MG_NO_LIVE_CALLS=1 only a planted stand-in (a program file with the planted marker) may start.
+    // MG-3774, MG-4742: only a planted stand-in (a program file with the planted marker) may start, whether or not
+    // MG_NO_LIVE_CALLS is set, unless the caller allowed a real program and the variable is not 1.
     // A program file that does not exist cannot start either; it keeps its cli.start_failed below.
-    if (ai::noLiveCalls()) {
+    if (ai::noLiveCalls() || allowed_ != CliPrograms::RealAllowed) {
         QString path = QString::fromStdString(inv.program);
         if (const QString found = QStandardPaths::findExecutable(path); !QFileInfo::exists(path) && !found.isEmpty()) path = found;
-        const std::optional<Error> live =
-            !QFileInfo(path).isFile() ? std::nullopt
-                                      : ai::liveCallRefusal(ai::LiveRoute::ClaudeCli, QFileInfo(path).fileName().toStdString(),
-                                                            ai::fileCarriesPlantedMarker(path.toStdString()));
-        if (live) {
-            out.refusal = live->code;
+        if (QFileInfo(path).isFile() && !ai::fileCarriesPlantedMarker(path.toStdString())) {
+            (void)ai::liveCallRefusal(ai::LiveRoute::ClaudeCli, QFileInfo(path).fileName().toStdString(), false);  // its stderr line
+            out.refusal = ai::kLiveRefusedCode;
             return out;
         }
     }
@@ -414,7 +412,8 @@ CliLoopOutcome runCliToolLoop(const ai::StructuredRequest& req, const std::vecto
 
     if (!run.refusal.empty()) {
         fail(ai::FailureKind::PolicyRefused, run.refusal,
-             "MG_NO_LIVE_CALLS=1 is set: no live model call outside a consented run; nothing was started");
+             ai::noLiveCalls() ? "MG_NO_LIVE_CALLS=1 is set: no live model call outside a consented run; nothing was started"
+                               : "only a planted stand-in may start here: this caller asked for no real program; nothing was started");
     } else if (!run.started) {
         fail(ai::FailureKind::Unsupported, "cli.start_failed", "the CLI process did not start; nothing was retried");
     } else if (run.timedOut) {
