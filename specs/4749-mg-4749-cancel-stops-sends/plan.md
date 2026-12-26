@@ -60,9 +60,15 @@ include/midigenesis/ai/toolloop.h, src/ai/provider/toolloop.cpp                 
 include/midigenesis/orchestration/{role_tool_session,coordinator}.h, src/orchestration/  before each role and tool turn
 src/gui/composer_session.{h,cpp}                                                        owns the gate; pause, resume, stop, run session
 src/gui/session_controls_bar.{h,cpp}, src/gui/studio_shell.cpp                          the bar follows and acts on the service
+src/gui/document.{h,cpp}                                                                which song is shown; drafts on the run's own branch
+include/midigenesis/orchestration/durable_role_loops.h, src/orchestration/               a task per role, the session for answers, no paid request without one
+src/workspace/durable_tool_loop.cpp, src/ai/provider/provider.cpp                       the mark "recorded" on a request; which model may cost money
+include/midigenesis/workspace/lock_rule.h, src/workspace/lock_rule.cpp                  the locks of a song, named for a person
 src/gui/ai_song_flow.{h,cpp}                                                            Cancel step sends no plan repair
 tests/core_standalone/run_send_gate_check.cpp, tests/composer_controls.cmake            the gate, repeat, tool turns, coordinator
 tests/gui/test_run_controls_stop_sends.cpp, tests/qt/CMakeLists.txt                     the window test
+tests/gui/test_composer_session.cpp, test_mg4103_composer_keeps_each.cpp,
+tests/gui/test_unsaved_answer_kept.cpp, test_composer_resume_run.cpp                    expected the old behaviour; changed on purpose
 docs/guides/ai-composer.md                                                              what the buttons do
 ```
 

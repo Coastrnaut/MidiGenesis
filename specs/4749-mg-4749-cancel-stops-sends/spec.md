@@ -76,6 +76,18 @@ Agent defaults and the lead's ruling on late answers; each is reversible.
 - Q: Are changed locks treated the same for Resume and for Resume interrupted run? → A: No. A held run goes on with changed locks. Resume
   interrupted run needs the same song with the same locks: its requests name the locks, so a recorded answer would no longer fit.
 
+### Session 2026-12-25, after research's ruling 300 and its answer on changed locks
+
+- Q: May a paid request leave when the song has no place to store its answer? → A: No. A role without a task in the saved session gets one
+  before the run starts. This happens in every AI song today: its plan has no task for, among others, the music theorist and the transition
+  specialist. If no task can be made, the run is not started and the text says why. Offline roles, stand-ins and models on this computer
+  cost nothing and may run in memory.
+- Q: And a run of the Session tab, which has no saved session? → A: In a song folder its answers get a saved session of their own, used again
+  by later runs on that branch until it is closed. Without a song folder there is no place at all, so a paid run is not started.
+- Q: What does the person read when only a lock changed after an interrupted run started? → A: Which lock was added or removed, how to go on
+  (set it back, or start a new run), and that the answers are kept. The content of the locks is compared, so with the same locks as at the
+  start Resume works again.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Cancel run stops the paid requests (Priority: P1)
@@ -143,7 +155,7 @@ A person opened Run controls before the run started, or has several sessions in 
    stops it: 0 further requests.
 2. **Given** the tab showed another session, **When** the person presses Cancel run, **Then** the question names the run that would be
    stopped, and the other session is unchanged.
-3. **Given** a run that has no saved session (started from a brief in the Session tab), **When** the person uses Cancel run or Pause,
+3. **Given** a run that has no saved session (a free model, started from a brief in the Session tab), **When** the person uses Cancel run or Pause,
    **Then** that run is stopped or paused, and no saved session is changed. Save & close pauses it, saves the song and closes the studio;
    such a run cannot be resumed after that, and its answers wait for approval.
 4. **Given** a run whose request is under way, **When** another song is shown (Open project, New, Import MIDI or Undo; with a song folder and
@@ -244,6 +256,12 @@ A person opened Run controls before the run started, or has several sessions in 
   approval. If an answer cannot be stored, the text MUST say so when the run ends.
 - **FR-021**: Reject of the plan MUST be refused, with the reason and without a request, when the run would go on with an AI model and the
   comparison of FR-005 fails.
+- **FR-022**: No request that may cost money MUST leave without a stored place for its answer. Before a paid run starts, every role that may
+  use the model MUST have a task in a saved session of this song. If that is not possible, or the song is in no song folder, the run MUST NOT
+  start, nothing is sent, and the text says why. The gate MUST refuse a paid request that has no record, whatever way it comes.
+- **FR-023**: When only locks differ from the start of an interrupted run, Resume interrupted run MUST stay available to press, send nothing,
+  and name the locks that were added or removed, the way out, and that the answers are kept. The stored answers stay listed. When the locks
+  are the same again, it MUST go on.
 
 ### Key Entities
 
@@ -263,9 +281,13 @@ A person opened Run controls before the run started, or has several sessions in 
 - **SC-006**: The tests fail with each of these faults put back, one at a time: Run controls without the run (Cancel, Pause and Save &
   close each), the stored-status check taken out, the question after the turn taken out, Resume without the comparison of the song, a
   single answer that is not recorded, a run that is not stopped when another song is shown, the question about song and branch taken out, a
-  late answer that Resume does not find, the resume record written on the branch shown, and Reject without the comparison.
+  late answer that Resume does not find, the resume record written on the branch shown, Reject without the comparison, a paid run without a
+  stored place, a role that gets no task, and a changed lock that is not named.
 - **SC-007**: After a pause, a close or a forced end of the program, and Resume interrupted run, the requests before and after it add up to
   those of the same run without an interruption.
+
+- **SC-008**: In a paid run, for an AI song and for the Session tab, with tools and without, the song holds as many answers as requests were
+  sent. Without a place, 0 requests are sent.
 
 ## Assumptions
 

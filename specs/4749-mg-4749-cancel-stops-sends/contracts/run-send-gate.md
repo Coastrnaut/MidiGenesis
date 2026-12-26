@@ -36,3 +36,16 @@ draft on a branch that need not be shown.
 answer is returned.
 
 Order in Run controls: the service first, the store second. A failed store never lets the run go on.
+
+## A stored place for each paid answer (FR-022)
+
+- `ai::mayCharge(provider)`: a real model that is not on this computer or that uses the person's account.
+- `ai::StructuredRequest::recorded`: set by the durable tool loop once the song holds the record of the loop. Never serialised or hashed.
+- `orch::ensureRoleTasks`, `orch::answerSession`: make the places before the run starts (see data-model.md).
+- Refusal `orch.run.no_place` (`PolicyRefused`, nothing was sent): from the loop runner when the role has no task, and from the run's gate for
+  every paid request that is not marked as recorded. A free model may answer in memory.
+- `orch::SessionConfig::recorder`: records single requests also when the tools are off.
+
+## Changed locks (FR-023)
+
+`ResumeInfo::lockChange` holds the whole text when only locks differ; `available` is false then. Resume shows it and sends nothing.
