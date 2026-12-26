@@ -12,7 +12,7 @@ description: "Task list for MG-4911: the upgrade of a song and its safety copy a
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `backlog.mg_4909.mg4911_upgrade_is_named` in `tests/cli/CMakeLists.txt`
+- [ ] T001 Register `backlog.mg_4911.ac01_upgrade_is_named` in `tests/cli/CMakeLists.txt`
 
 ## Phase 2: Foundational
 
@@ -20,7 +20,7 @@ description: "Task list for MG-4911: the upgrade of a song and its safety copy a
 
 ## Phase 3: User Story 1 - The upgrade and the copy are named (P1, MVP)
 
-**Goal**: one note on the error stream. **Independent test**: `ctest -R mg4911`
+**Goal**: one note on the error stream. **Independent test**: `ctest -R mg_4911`
 
 - [ ] T003 [US1] Test `upgradeIsNamed` in `tests/cli/ws_provider/test_mg4909_older_format.cpp`: the note with the format before and the copy's folder, `--json` still one document, no second note, the named restore command works, a studio command names it too. Plant p1 turns it red
 - [ ] T004 [US1] Print the note in the shared writing open in `src/cli_ws/ws_cli.cpp` (FR-001, FR-002)
@@ -43,7 +43,7 @@ description: "Task list for MG-4911: the upgrade of a song and its safety copy a
 ## Phase 6: Polish
 
 - [ ] T010 [P] Describe the note and the two ways to restore a copy in `docs/architecture/README.md` (FR-006)
-- [ ] T011 Build the targets of `quickstart.md` and run `mg_4909|legacy_import|older_song|workspace_migration|test_ws_cli` green
+- [ ] T011 Build the targets of `quickstart.md` and run `mg_4909|mg_4911|legacy_import|older_song|workspace_migration|test_ws_cli` green
 - [ ] T012 Run the three plants of `quickstart.md` and record the red test of each (SC-004)
 
 ## Dependencies

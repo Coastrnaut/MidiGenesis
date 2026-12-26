@@ -40,8 +40,8 @@ cost nothing more
 | II Local-first, offline, deterministic core | no network; wording and report are pure functions in mg_core | pass |
 | III Safe optional integrations | none touched | pass |
 | IV Verified MIDI correctness | no music is read or written | pass |
-| V Proportionate verification | one test per user story, four plants | pass |
-| VI Honest quality | the answer says what was checked and that the history is checked later | pass |
+| V Proportionate verification | each scenario has a test, eight plants | pass |
+| VI Honest quality | the answer names what was not checked | pass |
 | VII Provenance and privacy | no new data leaves the song folder | pass |
 | Studio 2.0 | the song is never changed by a check | pass |
 
@@ -51,11 +51,13 @@ Post-design re-check: unchanged, pass.
 
 | FR | Where | Change |
 |---|---|---|
-| FR-001 | `src/cli_ws/ws_cli.cpp` (olderFormatOf, cmdHealth, cmdValidate), `src/workspace/health.cpp` | a failed reading open with `ws.store.read_only` is checked as an older format; the issue `ws.health.older_format` keeps saving allowed |
+| FR-001 | `src/cli_ws/ws_cli.cpp` (openForCheck, cmdHealth, cmdValidate), `src/workspace/health.cpp` | a failed reading open with `ws.store.read_only` is checked as an older format; the issue `ws.health.older_format` keeps saving allowed |
 | FR-002 | `src/workspace/migration_safety.cpp` (olderFormatText, olderFormatChecked, olderFormatJson) | one wording and one JSON object for both commands |
 | FR-003 | `src/cli_ws/ws_cli.cpp` | the second open is read-only and for the integrity check only |
-| FR-004 | `src/workspace_qt/sqlite_store.cpp` (olderFormat) | pages, links and stored objects as in fileProblems, plus the song record and the recorded steps |
+| FR-004 | `src/workspace_qt/sqlite_store.cpp` (olderFormat) | pages, links and stored objects as in fileProblems, plus the record checks whose columns exist, the song record and the recorded steps, in one read transaction |
 | FR-005 | `src/cli_ws/ws_cli.cpp` (cmdHealth) | `ws.schema.newer` is refused |
+| FR-007 | `src/cli_ws/ws_cli.cpp` (openForCheck, couldNotCheck), `src/workspace_qt/sqlite_store.cpp` (open, olderFormat) | one repeat; busy, I/O and permission faults are no finding; the unchangeable retry returns its own answer |
+| FR-008 | `src/workspace/health.cpp` (corruptIssue), `src/cli_ws/ws_cli.cpp` | only a restore for a damaged older song |
 | FR-006 | `docs/cli/README.md`, `docs/architecture/README.md` | the third answer |
 
 ## Project Structure
@@ -77,6 +79,7 @@ include/midigenesis/workspace_qt/       sqlite_store.h
 src/workspace/                          health.cpp, migration_safety.cpp
 src/workspace_qt/sqlite_store.cpp
 src/cli_ws/ws_cli.cpp
+tests/support/                          protected_folder.h
 tests/cli/ws_provider/                  test_mg4909_older_format.cpp
 tests/core_standalone/                  workspace_health_check.cpp
 ```
