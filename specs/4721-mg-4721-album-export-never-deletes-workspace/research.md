@@ -200,5 +200,7 @@ All facts at main b75329331c. Updated after the re-check J4721b (MidiGenesis-tmp
 
 ## R12 - .DS_Store (FR-013, J4721d)
 
-- Decision: a regular file named `.DS_Store` at the top level of T is skipped by the FR-013 walk. Elsewhere it counts like
+- Decision: the FR-013 walk is MG-4915's shared `mg::notAsWritten(T, listed files and hashes, {"manifest.json"}, false)`
+  (written_folder.h/.cpp taken unchanged from e73f3d183e, so both branches hold the same bytes); with `false` a
+  `.DS_Store`, `Thumbs.db` or `desktop.ini` file is skipped. A regular file named `.DS_Store` at the top level of T is skipped by the FR-013 walk. Elsewhere it counts like
   any other entry. A refused T is never touched. Rationale: the Finder writes it when the folder is shown; it holds no music.

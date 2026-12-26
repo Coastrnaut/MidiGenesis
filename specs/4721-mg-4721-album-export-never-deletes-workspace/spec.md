@@ -102,7 +102,7 @@ said the old folder "is kept", because the pre-check read only the write permiss
 decisions; research's reading of the ledger texts (MidiGenesis-tmp/research-r/JPEND/J.md) was checked at the tip.
 
 - Q: How is the set-aside old copy removed so that a locked or held file never leaves it part removed and reported as kept? → A: Through one platform-seam call (FR-015). Windows: every entry is opened for deletion and marked for deletion first; when any open or mark fails (a file open without share-delete, a deletion denied by an ACL, a read-only file), every mark is cleared and nothing is removed, so the copy stays whole. macOS and Linux: every file and the folder are checked first for the immutable and append-only flags (macOS UF_IMMUTABLE, SF_IMMUTABLE, UF_APPEND, SF_APPEND; Linux the immutable and append-only attributes) and for write access to the folder; any hit keeps the copy whole. If a removal still fails part way, it stops at once, and the notice and the JSON name exactly which old files were removed and which are kept.
-- Q: Does a `.DS_Store` file count against an unchanged export? → A: No. A `.DS_Store` file at the top level of T is ignored by the FR-013 check (the Finder writes one when the folder is opened). A refused folder is never touched, its `.DS_Store` included; a replaced one is removed with the old copy.
+- Q: Does a `.DS_Store` file count against an unchanged export? → A: No. A `.DS_Store` file at the top level of T is ignored by the FR-013 check (the Finder writes one when the folder is opened). A refused folder is never touched, its `.DS_Store` included; a replaced one is removed with the old copy. Lead follow-up (reversible): the check uses MG-4915's shared `notAsWritten` (include/midigenesis/core/written_folder.h, taken unchanged from e73f3d183e) with its system-file rule, so Windows' `Thumbs.db` and `desktop.ini` are ignored the same way.
 - Q: Which of research's ledger-text findings (J.md) does MG-4721 cover at its tip? → A: Met at the tip: a person's `mix.wav` beside the manifest stops the export (FR-013); a folder that contains the workspace is refused (FR-001); a failed put-back names both folders and never says "nothing was changed" (FR-005); a target that appears without `--overwrite` is refused (FR-014). Left to MG-4458, built next on this branch: a stop between the two moves that leaves the only old copy under its set-aside name (it must be found, named and put back, never removed unasked), and the lock and second check of the swap. Changed files written by `studio album export` are MG-4478.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -290,8 +290,9 @@ key are as before and the marker is unchanged.
 - **FR-011**: The core library MUST stay free of Qt and network code; no new scripting language or script is added.
 - **FR-013**: With `--overwrite`, `album export` MUST replace T only when T is an unchanged earlier album export: every entry
   in T at any depth is a file listed in T's `manifest.json` (schema `mg.album.export/1`, each track's `mgl` and `mid` with
-  `mgl_sha256` and `mid_sha256`) with a matching SHA-256, `manifest.json` itself and a top-level `.DS_Store` file being the
-  only other entries allowed (the `.DS_Store` is ignored, not checked).
+  `mgl_sha256` and `mid_sha256`) with a matching SHA-256, `manifest.json` itself and a top-level `.DS_Store`, `Thumbs.db` or
+  `desktop.ini` file being the only other entries allowed (those system files are ignored, not checked; MG-4915's shared
+  rule).
   Otherwise, and when the manifest is missing, unreadable or of another schema, it MUST refuse with `ws.cli.exists` before
   anything is created, renamed or removed, naming up to three entries and how many more there are (owner wording,
   contracts/album-export-target.md). The check MUST run again just before T is set aside. Planted tests (FR-009): (k) an
