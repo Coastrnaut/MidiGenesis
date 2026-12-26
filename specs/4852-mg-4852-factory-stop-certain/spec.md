@@ -99,7 +99,7 @@ When a factory window goes away while its batch runs, the run ends after the son
   mark in the run folder could be written.
 - **FR-002**: The batch MUST look at Stop and Pause directly before it starts each song, after every other check of that song,
   the usage reading included.
-- **FR-003**: Each window MUST say at once that Stop or Pause was asked and that songs already started finish. When the mark could not
+- **FR-003**: Each window MUST say at once that Stop or Pause was asked, how many songs already started it waits for, and that these can still cost; the number follows the songs as they end. When the mark could not
   be written it MUST also name the mark's full path and the reason, and say that another program would not see the request.
 - **FR-004**: The final message of the batch MUST keep the reason of FR-003.
 - **FR-005**: Removing a mark MUST report a failure. Resume (batch window), Continue (Run page) and the `factory resume` command

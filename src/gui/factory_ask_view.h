@@ -114,6 +114,7 @@ private:
     void refreshSongs();
     void showError(const QString& code, const QString& message);
     void setStatus(const QString& text);
+    void showWaiting();                  // MG-4852: Stop or Pause was asked and songs are still going
     void showAsked(const QString& text);  // MG-4852: the request, and why its file could not be written
     void updateButtons();
     std::int64_t now() const;

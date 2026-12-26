@@ -20,8 +20,10 @@ exit code 2, as every refusal of these commands.
 
 ## Words in the windows (defaults, for the owner)
 
-- "Stop asked. No further song is sent; songs already started finish first."
-- "Pause asked. No further song is sent until you resume; songs already started finish first."
+- "Stop asked. No further song is sent. It waits for 8 songs that have already started; these can still cost."
+- "Pause asked. No further song is sent until you resume." with the same second sentence
+- with one song: "It waits for 1 song that has already started; this song can still cost."; with none: "No song is under way."
+- the number goes down as songs end; a wait counts at most the songs made at once
 - "The batch is stopped. No further song is sent."
 - added when the mark failed: "It holds in this window only: [reason with the full path]. Another program doesn't see it."
 - Resume: "[factory.mark_not_removed] The PAUSE file [path] could not be removed ([reason]). The batch stays paused; nothing was sent."

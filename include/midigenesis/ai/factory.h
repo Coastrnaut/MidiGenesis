@@ -327,6 +327,7 @@ inline constexpr int kResetMaxWaitHours = 168, kResetMaxWaitHoursLow = 1, kReset
 struct RunControl {
     std::atomic<bool> stop{false};
     std::atomic<bool> pause{false};
+    std::atomic<int> going{0};  // written by the runner: songs started and not yet ended; they can still cost
 };
 
 struct RunOptions {

@@ -1322,9 +1322,14 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 const int g = gate();
                 if (g == kStop) return;
                 waitQuiet = g == kWait;
-                if (!waitQuiet && personHolds()) {  // MG-4852: asked while the checks ran (the usage reading takes seconds)
-                    gateHold.reset();
-                    return;
+                if (!waitQuiet) {  // MG-4852: asked while the checks ran (the usage reading takes seconds)
+                    // Counted first, looked at second: a window that asks now either holds this song or sees it in the count.
+                    if (opt.control) ++opt.control->going;
+                    if (personHolds()) {
+                        if (opt.control) --opt.control->going;
+                        gateHold.reset();
+                        return;
+                    }
                 }
                 if (!waitQuiet) {
                 cell = work[next++];
@@ -1350,6 +1355,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                          "sending", "", Json(), false);  // MG-3526: a dead runner leaves a stopped cell
                 if (auto s = writeRecord(dir / "record.json", rec); !s.ok()) {  // FR-005: no record, no send
                     halt = "stopped"; haltCode = s.error().code; haltMessage = "the record could not be written: " + s.error().message;
+                    if (opt.control) --opt.control->going;  // MG-4852: it never started
                     return;
                 }
                 lastSend = started;
@@ -1766,6 +1772,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             const Status saved = writeRecord(dir / "record.json", rec);  // before display (FR-005)
             std::lock_guard<std::mutex> lock(m);
             --going;  // MG-4573: an ended song reserves nothing, settled or not
+            if (opt.control) --opt.control->going;  // MG-4852
             if (!saved.ok()) { halt = "stopped"; haltCode = saved.error().code; haltMessage = "the record could not be rewritten"; }
             appendEvent(run, ended, "end", cell->number, attempt, state, code);
             (void)writeStatusTsv(run, true);

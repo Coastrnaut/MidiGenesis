@@ -29,6 +29,8 @@ public:
 
     bool stopAsked() const { return control_->stop; }
     bool pauseAsked() const { return control_->pause; }
+    // What a running batch still waits for after Stop or Pause: how many songs, and that they can still cost.
+    QString waitsFor() const;
     // Why the file of a request that still holds could not be written, as a sentence for the window ("" when it was).
     QString note() const;
 

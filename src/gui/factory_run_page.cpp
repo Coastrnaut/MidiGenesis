@@ -445,7 +445,9 @@ bool FactoryRunPage::launch(std::optional<int> rerunCell) {
     QPointer<FactoryRunPage> self(this);
     ro.print = [self](const std::string&) {  // after each finished attempt's record: re-read the folder
         QMetaObject::invokeMethod(qApp, [self] {
-            if (self) self->refresh();
+            if (!self) return;
+            self->refresh();
+            if (self->running_ && (self->hold_.stopAsked() || self->hold_.pauseAsked())) self->sayAsked(false);  // MG-4852: the count goes down
         }, Qt::QueuedConnection);
     };
     runningDir_ = ro.runDir;  // MG-4852
@@ -503,8 +505,10 @@ fs::path FactoryRunPage::controlledFolder() const {
 }
 
 // MG-4852: on the page at once, with the reason when the file could not be written. The run's own end replaces it.
-void FactoryRunPage::sayAsked(const QString& text, bool assertive) {
+void FactoryRunPage::sayAsked(bool assertive) {
     const QString why = hold_.note();
+    QString text = hold_.stopAsked() ? tr("Stop asked: no further song is sent.") : tr("Pause asked: no further song is sent until you continue.");
+    if (running_) text += QLatin1Char(' ') + hold_.waitsFor();
     if (running_ || !why.isEmpty()) setState(why.isEmpty() ? text : text + QLatin1Char('\n') + why);
     post(why.isEmpty() ? text : text + QLatin1Char(' ') + why, assertive);
 }
@@ -515,7 +519,7 @@ bool FactoryRunPage::pause() {
     hold_.useFolder(run);
     auto s = hold_.askPause();
     if (!s.ok() && !running_) return refuse(s.error().code, s.error().message);  // a run of another program doesn't see it
-    sayAsked(tr("Pause asked: no further song is sent until you continue; songs already started finish first."), false);
+    sayAsked(false);
     return true;
 }
 
@@ -535,7 +539,7 @@ bool FactoryRunPage::stop() {
     hold_.useFolder(run);
     auto s = hold_.askStop();
     if (!s.ok() && !running_) return refuse(s.error().code, s.error().message);  // a run of another program doesn't see it
-    sayAsked(tr("Stop asked: no further song is sent; songs already started finish first."), true);
+    sayAsked(true);
     return true;
 }
 

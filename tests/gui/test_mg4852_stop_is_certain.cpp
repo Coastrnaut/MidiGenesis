@@ -212,6 +212,7 @@ void TestMg4852StopIsCertain::stopHoldsWithoutTheMark() {
     QVERIFY(v.stopButton()->isEnabled());
     v.stopButton()->click();
     QVERIFY2(v.statusText().contains(QStringLiteral("Stop asked. No further song is sent")), qPrintable(v.statusText()));
+    QVERIFY2(v.statusText().contains(QStringLiteral("It waits for 8 songs that have already started; these can still cost.")), qPrintable(v.statusText()));
     QVERIFY2(v.statusText().contains(QStringLiteral("It holds in this window only: ")) && v.statusText().contains(QLatin1String(kRefused)),
              qPrintable(v.statusText()));
     valve->set(true);
@@ -304,6 +305,7 @@ void TestMg4852StopIsCertain::stopDuringTheUsageReading() {
     QVERIFY(v.approve());
     QTRY_VERIFY_WITH_TIMEOUT(reading->started.load() > 0, 15000);
     QVERIFY(v.stop());
+    QVERIFY2(v.statusText().contains(QStringLiteral("No song is under way.")), qPrintable(v.statusText()));
     reading->set(true);
     QVERIFY(v.waitIdle(60000));
     QCOMPARE(valve->started.load(), 0);
@@ -476,7 +478,7 @@ void TestMg4852StopIsCertain::runPageStopsItsOwnRun() {
     p.panel->setRunDir(QString::fromStdString(pathToUtf8(p.root / "other")));
     QVERIFY(p.page->stop());
     QVERIFY(asked == p.run);
-    QVERIFY2(p.state->text().contains(QStringLiteral("Stop asked: no further song is sent")) && p.state->text().contains(QLatin1String(kRefused)),
+    QVERIFY2(p.state->text().contains(QStringLiteral("Stop asked: no further song is sent. It waits for 2 songs that have already started; these can still cost.")) && p.state->text().contains(QLatin1String(kRefused)),
              qPrintable(p.state->text()));
     valve->set(true);
     QTRY_VERIFY_WITH_TIMEOUT(!p.page->running(), 60000);

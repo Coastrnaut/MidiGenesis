@@ -52,6 +52,13 @@ Status FactoryRunHold::clear(bool stopToo) {
     return okStatus();
 }
 
+QString FactoryRunHold::waitsFor() const {
+    const int n = control_->going;
+    if (n <= 0) return QCoreApplication::translate("mg::gui::FactoryRunHold", "No song is under way.");
+    if (n == 1) return QCoreApplication::translate("mg::gui::FactoryRunHold", "It waits for 1 song that has already started; this song can still cost.");
+    return QCoreApplication::translate("mg::gui::FactoryRunHold", "It waits for %1 songs that have already started; these can still cost.").arg(n);
+}
+
 QString FactoryRunHold::note() const { return stopAsked() ? stopNote_ : pauseAsked() ? pauseNote_ : QString(); }
 
 }  // namespace mg::gui

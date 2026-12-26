@@ -111,7 +111,7 @@ private:
     void post(const QString& text, bool assertive = false);
     std::int64_t now() const;
     std::filesystem::path controlledFolder() const;  // MG-4852: the running batch's folder, else the chosen one
-    void sayAsked(const QString& text, bool assertive);
+    void sayAsked(bool assertive);
     QString pickFile(const QString& title, const QString& filter);
     void showReading();
     void planRowSelected();

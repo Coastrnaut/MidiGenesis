@@ -212,7 +212,7 @@ bool FactoryAskView::pause() {
     if (!approved_) return false;
     (void)hold_.askPause();  // a failed file is told by showAsked
     if (running()) {
-        showAsked(tr("Pause asked. No further song is sent until you resume; songs already started finish first."));
+        showWaiting();
         return true;
     }
     if (state_ == QLatin1String("waiting_for_release")) state_ = QStringLiteral("paused");
@@ -242,13 +242,18 @@ bool FactoryAskView::stop() {
     if (!approved_) return false;
     (void)hold_.askStop();  // a failed file is told by showAsked
     if (running()) {
-        showAsked(tr("Stop asked. No further song is sent; songs already started finish first."));
+        showWaiting();
         return true;
     }
     if (state_ != QLatin1String("done")) state_ = QStringLiteral("stopped");
     updateButtons();
     showAsked(tr("The batch is stopped. No further song is sent."));
     return true;
+}
+
+void FactoryAskView::showWaiting() {
+    showAsked((hold_.stopAsked() ? tr("Stop asked. No further song is sent.") : tr("Pause asked. No further song is sent until you resume.")) +
+              QLatin1Char(' ') + hold_.waitsFor());
 }
 
 void FactoryAskView::showAsked(const QString& text) {
@@ -287,7 +292,9 @@ void FactoryAskView::runStep() {
     QPointer<FactoryAskView> self(this);
     ro.print = [self](const std::string&) {
         QMetaObject::invokeMethod(QCoreApplication::instance(), [self] {
-            if (self) self->refreshSongs();
+            if (!self) return;
+            self->refreshSongs();
+            if (self->running() && (self->hold_.stopAsked() || self->hold_.pauseAsked())) self->showWaiting();  // MG-4852: the count goes down
         }, Qt::QueuedConnection);
     };
     setStatus(tr("Making songs..."));
