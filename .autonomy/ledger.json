@@ -263427,9 +263427,139 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5206",
+      "name": "A lost tempo isn't hidden by a trackless drop item",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5206-lost-tempo-not-hidden",
+      "spec_path": "specs/5206-mg-5206-lost-tempo-not-hidden",
+      "scope": "The drop report hides a lost tempo behind any trackless item (smf_doc.cpp:188-202; tuning_gap, package.cpp:1447)",
+      "acceptance": "AC-1: a planted lost tempo is named in the drop report even with a trackless item | AC-2: the E07 rule is unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T17:22:25+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26; low"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5207",
+      "name": "File Save refuses a project that couldn't be opened again",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5207-save-refuses-oversize-project",
+      "spec_path": "specs/5207-mg-5207-save-refuses-oversize-project",
+      "scope": "File > Save can write a project above 256 MiB or 12 million values that can't be opened again",
+      "acceptance": "AC-1: Save refuses before writing such a project and says why | AC-2: the old file is kept unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T17:22:25+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26; saved work"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5208",
+      "name": "Removing a work folder notices a song folder with its database",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5208-removal-notices-workspace",
+      "spec_path": "specs/5208-mg-5208-removal-notices-workspace",
+      "scope": "Removing a work folder doesn't notice a song folder with its database (workspace), and MusicXML scores (.musicxml, .xml) opened as songs; the script says \"safe to remove\"",
+      "acceptance": "AC-1: a planted workspace or MusicXML score in a folder blocks \"safe to remove\" and is named",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T17:22:25+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26; saved work; until then nobody removes a folder that holds a workspace"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5209",
+      "name": "A busy store during the history check says it can't be checked now",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5209-busy-store-cant-check-now",
+      "spec_path": "specs/5209-mg-5209-busy-store-cant-check-now",
+      "scope": "When the store is busy during the history check the person reads that the data failed its check (from MG-4050)",
+      "acceptance": "AC-1: with a planted busy, locked, unreadable-now or permission-less store the person reads \"can't be checked now\", and nothing counts as damage",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T17:22:25+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from MG-4050, reserved 2026-12-26; wrong result, low"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5210",
+      "name": "agent_slot clear-build removes only compiler files",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5210-slot-clear-build",
+      "spec_path": "specs/5210-mg-5210-slot-clear-build",
+      "scope": "agent_slot.cmake has no -DACTION=clear-build",
+      "acceptance": "AC-1: it refuses while a program runs from the folder or a token is held | AC-2: it deletes compiler file types only, never through links or below evidence, r6-recorded, songs or runs | AC-3: one log line names the folder and size",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T17:22:25+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26; tool, low; after MG-4730 is on main"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-26T16:56:43+00:00",
+  "updated_utc": "2026-12-26T17:24:07+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -263705,7 +263835,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 3919,
+    "count": 3924,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

@@ -16263,3 +16263,23 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5205 — Only tests that need it share the qt-offscreen lock
 
 **Dependency:** none. **Spec slug:** mg-5205-qt-offscreen-lock-trim. **Scope:** The shared lock RESOURCE_LOCK qt-offscreen is on 438 tests that don't need it (build engineer's proposal; about 12 to 17 minutes less per gate). **Acceptance:** AC-1: the tests that don't need it lose the lock, the others keep it, and the product guards stay green.
+
+#### MG-5206 — A lost tempo isn't hidden by a trackless drop item
+
+**Dependency:** none. **Spec slug:** mg-5206-lost-tempo-not-hidden. **Scope:** The drop report hides a lost tempo behind any trackless item (smf_doc.cpp:188-202; tuning_gap, package.cpp:1447). **Acceptance:** AC-1: a planted lost tempo is named in the drop report even with a trackless item | AC-2: the E07 rule is unchanged.
+
+#### MG-5207 — File Save refuses a project that couldn't be opened again
+
+**Dependency:** none. **Spec slug:** mg-5207-save-refuses-oversize-project. **Scope:** File > Save can write a project above 256 MiB or 12 million values that can't be opened again. **Acceptance:** AC-1: Save refuses before writing such a project and says why | AC-2: the old file is kept unchanged.
+
+#### MG-5208 — Removing a work folder notices a song folder with its database
+
+**Dependency:** none. **Spec slug:** mg-5208-removal-notices-workspace. **Scope:** Removing a work folder doesn't notice a song folder with its database (workspace), and MusicXML scores (.musicxml, .xml) opened as songs; the script says "safe to remove". **Acceptance:** AC-1: a planted workspace or MusicXML score in a folder blocks "safe to remove" and is named.
+
+#### MG-5209 — A busy store during the history check says it can't be checked now
+
+**Dependency:** none. **Spec slug:** mg-5209-busy-store-cant-check-now. **Scope:** When the store is busy during the history check the person reads that the data failed its check (from MG-4050). **Acceptance:** AC-1: with a planted busy, locked, unreadable-now or permission-less store the person reads "can't be checked now", and nothing counts as damage.
+
+#### MG-5210 — agent_slot clear-build removes only compiler files
+
+**Dependency:** none. **Spec slug:** mg-5210-slot-clear-build. **Scope:** agent_slot.cmake has no -DACTION=clear-build. **Acceptance:** AC-1: it refuses while a program runs from the folder or a token is held | AC-2: it deletes compiler file types only, never through links or below evidence, r6-recorded, songs or runs | AC-3: one log line names the folder and size.
