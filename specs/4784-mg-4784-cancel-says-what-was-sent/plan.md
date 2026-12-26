@@ -26,7 +26,7 @@ Each connection of the AI verbs reports, for a cancelled send, whether its reque
 
 **Constraints**: requests, booking, outcome codes and texts before a send unchanged
 
-**Scale/Scope**: about ten source files with small edits, one new test file
+**Scale/Scope**: about ten source files with small edits, three existing test files
 
 ## Constitution Check
 
@@ -61,10 +61,10 @@ src/gui/brief_editor.cpp                             # the sentence window
 include/midigenesis/orchestration/chart_patch.h, src/orchestration/chart_repair.cpp
 include/midigenesis/orchestration/sentence_song.h, src/orchestration/sentence_song.cpp
 src/gui/ai_song_flow.h, ai_song_flow.cpp             # the plan request
-tests/gui/test_mg4784_cancel_words.cpp, tests/qt/CMakeLists.txt
+tests/gui/test_mg4805_last_look.cpp, test_proof_e_gui.cpp, test_ai_song_flow.cpp; tests/qt/CMakeLists.txt
 ```
 
-**Structure Decision**: existing files; one new test file.
+**Structure Decision**: existing files; the tests join the test programs that already hold the stand-ins for each window.
 
 ## Complexity Tracking
 

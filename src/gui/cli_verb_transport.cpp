@@ -118,6 +118,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     if (r.response.failure.kind == ai::FailureKind::Cancelled || r.response.failure.code == "cancelled" ||
         r.response.failure.code == "cli.cancelled") {
         out.cancelled = true;
+        out.requestLeft = true;  // MG-4784: the program ran; whether it had sent by then can't be seen here
         // MG-4260 (reader AA 8): Offline or "Local only" ended it (MG-4104, MG-4279), not the person's Cancel
         if (const auto hold = route_->networkHold(); hold) {
             out.failureCode = "route.cli.stopped_by_settings";

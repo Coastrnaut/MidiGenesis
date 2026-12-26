@@ -2010,7 +2010,7 @@ void TestVerbReplyKept::stoppedWholeAnswerThatWasNotSaved() {
     panel.setTransport(stopped);
     const std::string before = dumpOf(*s.svc);
     QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
-    QVERIFY2(panel.statusText().startsWith("Cancelled. Nothing was written and nothing will be resent. The answer had arrived whole, but it could not be saved on this computer."),
+    QVERIFY2(panel.statusText().startsWith("Cancelled. A request had already been sent, so it may still be charged. Nothing was written and nothing will be resent. The answer had arrived whole, but it could not be saved on this computer."),
              qPrintable(panel.statusText()));
     QCOMPARE(panel.answerBox()->shownText().toStdString(), reply);
     QVERIFY(!panel.preview()->applyEnabled());

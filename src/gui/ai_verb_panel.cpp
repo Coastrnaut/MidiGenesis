@@ -746,10 +746,12 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     if (r.cancelled || r.failureCode == v::kStoppedBeforeSendCode) {
         record("cancelled", {});
         request_.reset();
+        const QString said = (r.requestLeft ? q(v::cancelledAfterSend()) : tr("Cancelled.")) + QLatin1Char(' ') +  // MG-4784
+                             tr("Nothing was written and nothing will be resent.");
         if (gotText_ && r.unusedReply && r.replyFile.empty())
-            notUsed(tr("Cancelled. Nothing was written and nothing will be resent. The answer had arrived whole, but it could not be saved on this computer."));
-        else if (gotText_) notUsed(tr("Cancelled. Nothing was written and nothing will be resent. This is what had arrived before the call was cancelled."));
-        else setStatus(tr("Cancelled. Nothing was written and nothing will be resent.") + arrived);
+            notUsed(said + QLatin1Char(' ') + tr("The answer had arrived whole, but it could not be saved on this computer."));
+        else if (gotText_) notUsed(said + QLatin1Char(' ') + tr("This is what had arrived before the call was cancelled."));
+        else setStatus(said + arrived);
         return;
     }
     if (!r.ok) {

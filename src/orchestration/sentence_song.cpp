@@ -1,8 +1,10 @@
 // MG-3602 (proof E): one sentence to a kept song (see include/midigenesis/orchestration/sentence_song.h).
 #include "midigenesis/orchestration/sentence_song.h"
 
+#include <algorithm>
 #include <atomic>
 
+#include "midigenesis/ai/verbs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/workspace/chart_project.h"
@@ -116,6 +118,7 @@ Result<std::string> sendOnce(ws::WorkspaceService& service, Run& run, const Prep
     out["attempt"] = Json(attempt);
     out["status"] = row["status"];
     if (row.contains("reply_sha256")) out["reply_sha256"] = row["reply_sha256"];
+    if (d.status == cp::DispatchStatus::Cancelled && d.requestLeft) out["request_left"] = Json(true);  // MG-4784
     if (auto st = appendEvent(service, bid.value(), cp::kRepairOutcomeEvent, out); !st.ok()) {
         row["status"] = Json("failed");
         run.steps.push(row);
@@ -141,6 +144,7 @@ Result<std::string> sendOnce(ws::WorkspaceService& service, Run& run, const Prep
                 return R::fail(run.code, "the " + send.step + " send was stopped: " + d.reply + "; it is never resent, and the person closes it");
             }
             run.code = "proof_e.send_cancelled";
+            if (d.requestLeft) return R::fail(run.code, ai::verbs::cancelledAfterSend() + " The " + send.step + " send is never resent, and the person closes it");  // MG-4784
             return R::fail(run.code, "the " + send.step + " send was cancelled after it started; it is never resent, and the person closes it");
         case cp::DispatchStatus::Failed:
             run.outcome = "failed";
@@ -370,6 +374,7 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
             cp::Dispatch d = repairTransport(request);
             if (d.status != cp::DispatchStatus::NotSent) ++run.sends;
             else run.lockInTheWay = d.reply, lockCode = d.code;
+            if (d.status == cp::DispatchStatus::Cancelled && d.requestLeft) run.repairMayBeCharged = true;  // MG-4784
             return d;
         };
         // Each repair send is the caller's to confirm (its own preview); the transport is the run's backend.
@@ -524,9 +529,10 @@ Result<std::vector<OpenSend>> openSongSends(ws::WorkspaceService& service) {
     std::vector<OpenSend> out;
     for (const auto& b : branches.value()) {
         if (b.name.rfind("brief/", 0) != 0) continue;
-        auto open = cp::openRepairSends(service, b.name);
+        std::vector<std::string> left;
+        auto open = cp::openRepairSends(service, b.name, &left);
         if (!open.ok()) return open.error();
-        for (const auto& k : open.value()) out.push_back(OpenSend{b.name, k.substr(0, k.rfind('/')), k});
+        for (const auto& k : open.value()) out.push_back(OpenSend{b.name, k.substr(0, k.rfind('/')), k, std::count(left.begin(), left.end(), k) > 0});
     }
     return out;
 }

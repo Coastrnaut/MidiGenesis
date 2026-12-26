@@ -207,6 +207,7 @@ private:
     QString repairLock_;  // MG-4740: why the repair request of the last answer was not sent
     std::shared_ptr<ai::ModelProvider> inFlight_;
     std::optional<orch::PlanAsk> ask_;
+    bool requestLeft_ = false;  // MG-4784: a request of this question has gone out
     bool cancelled_ = false;  // MG-4749: the person cancelled the plan request; no repair is asked for
     std::optional<orch::LlmPlanOutcome> proposal_;
     QString attempt_;

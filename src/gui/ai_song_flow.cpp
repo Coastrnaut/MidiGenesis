@@ -22,6 +22,7 @@
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/factory.h"
+#include "midigenesis/ai/verbs.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/guided_mode.h"
@@ -311,6 +312,7 @@ void AiSongFlow::sendAsync() {
 void AiSongFlow::onReply() {
     if (!ask_ || !planner_) return;
     ai::StructuredResponse reply = watcher_->result();
+    requestLeft_ = requestLeft_ || reply.ok || reply.usage.reported || !ai::failedBeforeSending(reply.failure);  // MG-4784
     // The repair is a second paid request, so the song is asked again before it is recorded or sent: MG-4740 the locks, unless the
     // person has cancelled (MG-4749), which is told in its own words below.
     repairLock_.clear();
@@ -329,6 +331,7 @@ void AiSongFlow::onReply() {
     if (!step.ok()) {
         ask_.reset();
         inFlight_.reset();
+        requestLeft_ = false;
         setStatus(tr("The answer could not be stored, so it is not shown: %1. The request keeps an unknown outcome.").arg(qs(step.error().message)));
         return;
     }
@@ -349,6 +352,10 @@ void AiSongFlow::onReply() {
     const bool told = !reply.ok && (limit || code == "net.uncertain_delivery" || code == kNotAskedAgain || code == ai::kPrivacyTextTooLong || code == ai::kLimitsUnconfirmedCode ||
                                     ai::factory::networkHolds(code));
     showOutcome(*step.value().outcome, told ? qs(reply.failure.message) : QString());
+    // MG-4784: after a Cancel; net.uncertain_delivery has said it in its own words.
+    if (cancelled_ && requestLeft_ && step.value().status == orch::LlmPlanStatus::ProviderFailed && code != "net.uncertain_delivery")
+        setStatus(qs(ai::verbs::cancelledAfterSend()) + QLatin1Char(' ') + status_);
+    requestLeft_ = false;
     repairLock_.clear();
 }
 

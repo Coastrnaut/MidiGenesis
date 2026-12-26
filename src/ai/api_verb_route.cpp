@@ -416,6 +416,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     }
     // MG-4805: a Cancel while the request waited, or right after the last question: the connection says itself that nothing left.
     const bool nothingLeft = !r.ok && !r.usage.reported && failedBeforeSending(r.failure);
+    out.requestLeft = !nothingLeft && !heldBack;  // MG-4784
     const bool endsCancelled = !heldBack && cancelled_ && (!stoppedBySettings || (!r.ok && r.failure.kind == FailureKind::Cancelled));
     if (endsCancelled) {
         out.cancelled = true;

@@ -125,13 +125,13 @@ Status appendRunEvent(ws::WorkspaceService& service, const std::string& branchId
 
 // "run/attempt" of every open send of the branch, oldest first: a sent event without an outcome, or whose outcome is
 // uncertain or cancelled, and that the person has not closed.
-Result<std::vector<std::string>> openSends(ws::WorkspaceService& service, const std::string& branchId) {
+Result<std::vector<std::string>> openSends(ws::WorkspaceService& service, const std::string& branchId, std::vector<std::string>* requestLeft = nullptr) {
     auto rd = service.store().read();
     if (!rd.ok()) return rd.error();
     auto evs = rd.value()->eventsFor(branchId);
     if (!evs.ok()) return evs.error();
     std::vector<std::string> sent;
-    std::set<std::string> done;
+    std::set<std::string> done, left;
     for (const auto& e : evs.value()) {
         if (e.kind != kRepairSentEvent && e.kind != kRepairOutcomeEvent) continue;
         auto p = Json::parse(e.payload);
@@ -145,10 +145,14 @@ Result<std::vector<std::string>> openSends(ws::WorkspaceService& service, const 
         // send open until the person closes it (uncertain_closed); every other outcome ends it.
         const std::string status = p.value()["status"].asString();
         if (status != "uncertain" && status != "cancelled") done.insert(key);
+        else if (p.value()["request_left"].asBool(false)) left.insert(key);  // MG-4784
     }
     std::vector<std::string> open;
     for (const auto& k : sent)
-        if (!done.count(k)) open.push_back(k);
+        if (!done.count(k)) {
+            open.push_back(k);
+            if (requestLeft && left.count(k)) requestLeft->push_back(k);
+        }
     return open;
 }
 
@@ -166,10 +170,10 @@ std::size_t utf8Chars(std::string_view s) {
 
 }  // namespace
 
-Result<std::vector<std::string>> openRepairSends(ws::WorkspaceService& service, const std::string& branch) {
+Result<std::vector<std::string>> openRepairSends(ws::WorkspaceService& service, const std::string& branch, std::vector<std::string>* requestLeft) {
     auto head = service.snapshot(branch);
     if (!head.ok()) return head.error();
-    return openSends(service, head.value().branch.id.str());
+    return openSends(service, head.value().branch.id.str(), requestLeft);
 }
 
 Result<Json> closeOpenSend(ws::WorkspaceService& service, const std::string& branch, const std::string& run, const ws::Actor& person) {
@@ -420,6 +424,7 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
                 e["reply_sha256"] = Json(sha256Hex(dispatch.reply));
                 e["reply_bytes"] = actual["reply_bytes"];
             }
+            if (dispatch.status == DispatchStatus::Cancelled && dispatch.requestLeft) e["request_left"] = Json(true);  // MG-4784
             e["progress"] = att.contains("progress") ? att["progress"] : Json(false);
             e["verdict"] = att.contains("verdict") ? att["verdict"] : Json("");
             Json codes = Json::array();

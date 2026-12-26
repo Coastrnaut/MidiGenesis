@@ -17,14 +17,14 @@
 
 **Goal**: the verb page tells the truth. **Independent test**: `backlog.mg_4784.verb_page`
 
-- [ ] T004 [US1] Test in tests/gui/test_mg4784_cancel_words.cpp: Claude API and Claude Code, before and after (SC-001, SC-002)
+- [ ] T004 [US1] Test in tests/gui/test_mg4805_last_look.cpp: Claude API and Claude Code, before and after (SC-001, SC-002)
 - [ ] T005 [US1] The three texts in src/gui/ai_verb_panel.cpp; the changed expectation in tests/gui/test_verb_reply_kept.cpp (FR-001, FR-002, FR-004)
 
 ## Phase 4: User Story 2 - Stop in the sentence window names it too (P1)
 
 **Goal**: brief, Write, repair and closing. **Independent test**: `backlog.mg_4784.sentence_window`
 
-- [ ] T006 [US2] Test in tests/gui/test_mg4784_cancel_words.cpp (SC-001, SC-002)
+- [ ] T006 [US2] Test in tests/gui/test_proof_e_gui.cpp (SC-001, SC-002)
 - [ ] T007 [US2] Hand the fact on and record it as `request_left` ("written only with status `cancelled`, and only as `true`") in src/orchestration/sentence_song.cpp and src/orchestration/chart_repair.cpp (FR-005)
 - [ ] T008 [US2] The texts in src/orchestration/sentence_song.cpp and src/gui/brief_editor.cpp (FR-001, FR-002, FR-004, FR-005)
 
@@ -32,7 +32,7 @@
 
 **Goal**: the plan request. **Independent test**: `backlog.mg_4784.plan_request`
 
-- [ ] T009 [US3] Test in tests/gui/test_mg4784_cancel_words.cpp (SC-001, SC-002)
+- [ ] T009 [US3] Test in tests/gui/test_ai_song_flow.cpp (SC-001, SC-002)
 - [ ] T010 [US3] The sentence in front of today's text in src/gui/ai_song_flow.cpp (FR-001, FR-002, FR-004)
 
 ## Phase 6: Polish

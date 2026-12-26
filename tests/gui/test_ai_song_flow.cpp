@@ -206,6 +206,7 @@ private slots:
     void lockSetDuringTheRequest();
     void lockSetBeforeTheRepair();
     void cancelStopsTheRepair();
+    void cancelNamesTheCharge();
     void lockWhileARequestWaits();
     void editedKeyAndNameAreUsedOrRefused();
     void retryRateLimitedPlanStep();
@@ -820,6 +821,53 @@ void TestAiSongFlow::cancelStopsTheRepair() {
     QCOMPARE(p.mock->calls(), 1);
     const QString text = p.flow->statusText();
     QVERIFY2(text.contains("you cancelled") && text.contains("it was not asked for again"), qPrintable(text));
+    QVERIFY2(text.startsWith("Cancelled. A request had already been sent, so it may still be charged. "), qPrintable(text));  // MG-4784: the first one
+}
+
+// MG-4784: the person cancels a plan request while it waits for its turn, or when it has left. Only then a possible charge is named,
+// before today's words. Planted fault: the words of before.
+void TestAiSongFlow::cancelNamesTheCharge() {
+    class Held : public ai::ScriptedModelProvider {
+    public:
+        explicit Held(bool left) : ScriptedModelProvider("scripted-flow-mock", ai::localCompatibleCapabilities(false), {}), left_(left) {}
+        ai::StructuredResponse send(const ai::StructuredRequest&) override {
+            held = true;
+            for (int i = 0; i < 2000 && !gone; ++i) QThread::msleep(5);
+            return ai::failedResponse(*this, left_ ? ai::makeFailure(ai::FailureKind::Cancelled, "provider.cancelled", "cancelled")
+                                                   : ai::makeFailure(ai::FailureKind::Cancelled, "budget.cancelled", "cancelled before request; nothing was sent"));
+        }
+        void cancel() override { gone = true; }
+        std::atomic<bool> held{false}, gone{false};
+
+    private:
+        bool left_;
+    };
+    const QString sentence = QStringLiteral("Cancelled. A request had already been sent, so it may still be charged. ");
+    const QString today = QStringLiteral("AI planning is not available: the plan request failed (");
+    for (const bool left : {false, true}) {
+        Page p(ownSong());
+        auto held = std::make_shared<Held>(left);
+        p.mock = held;
+        const auto end = qScopeGuard([&] { held->gone = true; });
+        QVERIFY(p.flow->askForPlan());
+        QTRY_VERIFY_WITH_TIMEOUT(held->held.load(), 20000);
+        p.flow->cancel();
+        p.flow->waitForIdle();
+        settle();
+        const QString text = p.flow->statusText();
+        QVERIFY2(text.startsWith(left ? sentence + today : today), qPrintable(text));
+        QCOMPARE(text.contains("charged"), left);
+        // The next question starts afresh: a failure that never left says nothing about a charge.
+        auto waits = std::make_shared<Held>(false);
+        p.mock = waits;
+        const auto endToo = qScopeGuard([&] { waits->gone = true; });
+        QVERIFY(p.flow->askForPlan());
+        QTRY_VERIFY_WITH_TIMEOUT(waits->held.load(), 20000);
+        p.flow->cancel();
+        p.flow->waitForIdle();
+        settle();
+        QVERIFY2(p.flow->statusText().startsWith(today), qPrintable(p.flow->statusText()));
+    }
 }
 
 // MG-4740: a request that waits for its turn or for a rate limit. The connection asks the last question when the wait is over; this

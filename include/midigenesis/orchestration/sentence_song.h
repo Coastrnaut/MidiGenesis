@@ -52,6 +52,7 @@ struct Run {
     std::string outcome = "open";  // open | kept | refused | declined | failed | uncertain | cancelled | cut_off (MG-4619)
     std::string code;              // the refusal or failure code
     std::string mainToken;         // MG-3603: main's head when the result was kept (Apply is stale after it moves)
+    bool repairMayBeCharged = false;  // MG-4784: a repair was cancelled after its request had gone out
     std::string lockInTheWay;      // MG-4740: why the last repair request was not sent (code proof_e.locked), else empty
     bool songOnDraft = false;      // MG-4260: the draft branch holds the writer's song, whatever the check found
     bool briefStored = false;      // MG-4260: the draft branch holds the brief's text, not only its hash
@@ -122,6 +123,7 @@ struct OpenSend {
     std::string branch;  // "brief/<run>"
     std::string run;
     std::string key;     // "<run>/<attempt>"
+    bool requestLeft = false;  // MG-4784: it is recorded that the request had gone out when it was cancelled
 };
 Result<std::vector<OpenSend>> openSongSends(ws::WorkspaceService& service);
 // The person's close of an open send (chartpatch::closeOpenSend: uncertain_closed, never resent). Errors:

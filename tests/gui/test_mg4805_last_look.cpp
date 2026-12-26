@@ -44,6 +44,7 @@ const fs::path kProofD = fs::path(MG_PROOF_D_FIXTURES);
 const std::string kModel = "claude-opus-5-5";
 const QString kAnswer = QStringLiteral("The tempo is steady.");
 const QString kCancelled = QStringLiteral("Cancelled. Nothing was written and nothing will be resent.");
+const QString kCancelledAfterSend = QStringLiteral("Cancelled. A request had already been sent, so it may still be charged. Nothing was written and nothing will be resent.");
 const QString kChanged = QStringLiteral("Nothing was sent: the song changed after this preview");
 
 ai::StructuredResponse answer() {
@@ -61,6 +62,7 @@ class WaitingProvider : public ai::ScriptedModelProvider {
 public:
     WaitingProvider() : ScriptedModelProvider("api-stand-in", ai::localCompatibleCapabilities(false), {answer()}) {}
     std::function<void()> meanwhile;
+    std::function<void()> underWay;  // MG-4784: when the request has left
     int left = 0;
     void cancel() override { gone_ = true; }
     void resetCancel() override { gone_ = false; }
@@ -71,6 +73,8 @@ public:
                                                              "cancelled while another AI request was running; nothing was sent"));
         if (auto f = ai::refusedAtLast(r)) return ai::failedResponse(*this, std::move(*f));
         ++left;
+        if (underWay) QMetaObject::invokeMethod(qApp, underWay, Qt::BlockingQueuedConnection);
+        if (gone_.exchange(false)) return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, "provider.cancelled", "cancelled"));
         return ScriptedModelProvider::send(r);
     }
 
@@ -314,6 +318,38 @@ private slots:
         b.provider->meanwhile = nullptr;
         QVERIFY2(b.send(), qPrintable(b.panel->statusText()));
         QCOMPARE(b.provider->left, 1);
+    }
+
+    // MG-4784: the page names a possible charge only when the request had left. Planted fault: the words of before.
+    void cancelNamesTheCharge() {
+        for (const bool api : {true, false})
+            for (const bool left : {false, true}) {
+                Bench b;
+                QVERIFY(b.open());
+                if (api) b.claudeApi({});
+                else b.panel->setTransport(std::make_shared<ModelProviderVerbTransport>(b.provider, QStringLiteral("a stand-in"), 1024));
+                (left ? b.provider->underWay : b.provider->meanwhile) = [&] { b.panel->cancel(); };
+                QVERIFY2(b.send(), qPrintable(b.panel->statusText()));
+                QCOMPARE(b.provider->left, left ? 1 : 0);
+                QCOMPARE(b.panel->outcomes().back().kind, std::string("cancelled"));
+                QCOMPARE(b.panel->statusText(), left ? kCancelledAfterSend : kCancelled);
+                if (api) QCOMPARE(b.journal().contains("not_sent"), !left);  // the words and the booking agree
+            }
+        // Claude Code: the preview is closed, or the program that was started is stopped.
+        for (const bool left : {false, true}) {
+            Bench b;
+            QVERIFY(b.open());
+            QVERIFY(b.claudeCode([&](CliSendPreviewDialog&) -> std::optional<CliSendOutcome> {
+                if (!left) return std::nullopt;
+                CliSendOutcome o;
+                o.started = true;
+                o.callNumber = 1;
+                o.response.failure = ai::makeFailure(ai::FailureKind::Cancelled, "cli.cancelled", "the CLI run was cancelled");
+                return o;
+            }));
+            QVERIFY2(b.send(), qPrintable(b.panel->statusText()));
+            QCOMPARE(b.panel->statusText(), left ? kCancelledAfterSend : kCancelled);
+        }
     }
 
     // The lock is set while the question about the Claude API is open.

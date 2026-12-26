@@ -127,6 +127,7 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
     const ai::apiroute::SendOutcome o = route_->send(project, request.text, request.content, request.lastCheck);
     out.callRecordId = o.callRecordId;
     out.cancelled = o.cancelled;
+    out.requestLeft = o.requestLeft;
     out.ok = o.ok;
     out.reply = o.reply;
     out.recordedExchange = o.recordedExchange;

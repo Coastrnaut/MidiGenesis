@@ -74,6 +74,7 @@ struct SendOutcome {
     TokenUsage usage;
     std::optional<std::int64_t> costMicros;
     bool providerCalled = false;
+    bool requestLeft = false;  // MG-4784: the request left this computer, so it may be charged however the call ended
     // MG-4207, MG-4260: the row of this call in the song's record, when the provider's chain stored one.
     std::optional<std::int64_t> recordedExchange;
 };
