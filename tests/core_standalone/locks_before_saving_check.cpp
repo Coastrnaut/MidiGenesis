@@ -895,7 +895,8 @@ std::vector<Writer> writersIn(const std::string& file, const std::string& source
             continue;
         }
         if (has(line, "refuseLocked(")) checked = true;
-        if (!listed && (has(line, "saveAny(") || has(line, "saveProject(") || has(line, "compositionToSmf("))) {
+        if (!listed && (has(line, "saveAny(") || has(line, "saveProject(") || has(line, "projectText(") || has(line, "writePair(") ||
+                        has(line, "compositionToSmf("))) {
             found.push_back({file, function, checked});
             listed = true;
         }

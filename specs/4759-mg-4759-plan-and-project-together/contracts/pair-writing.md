@@ -17,7 +17,7 @@
 | success | 0 | as before this feature |
 | a file cannot be prepared or replaced | 3 | all as before; message ends `; no file was changed` |
 
-Not covered, a second file can fail after the first is written: `preview`, `recipes compose`, `chart-import`, `midi-export` for a chart,
-`render --ab`.
+Not covered: `preview`, `recipes compose`, `chart-import`, `midi-export` for a chart. When their second file fails, the first is already
+new, and an older file of that name is lost without a word. `render --ab` already puts both files back.
 
 The set rules are those of `specs/4754-mg-4754-port-files-never-replace-silently/contracts/output-files.md`.
