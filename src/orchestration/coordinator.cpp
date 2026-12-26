@@ -1090,6 +1090,7 @@ SessionStatus Coordinator::run() {
         attachTools(role, stage, snap, ctx);
         StepOutput out = runRole(role, snap, ctx);
         bool stop = config_.mustStop && config_.mustStop();
+        std::string why;
         if (config_.resumed && ctx.provider && !stop && !cancelRequested_.load())
             for (auto& pv : out.provenance) {
                 if (!pv.failure) continue;
@@ -1103,6 +1104,7 @@ SessionStatus Coordinator::run() {
                 }
                 if (!leavesRoleOpen(*pv.failure)) continue;
                 stopReason_ = pv.failure;
+                why = pv.failure->code == kRunLimitCode ? pv.failure->message : pv.fallbackReason;
                 stop = true;
                 break;
             }
@@ -1115,6 +1117,7 @@ SessionStatus Coordinator::run() {
             std::erase_if(out.provenance, [](const auto& pv) { return pv.source == ProvenanceSource::Offline && pv.calls == 0; });
             for (auto& pv : out.provenance) pv.limitText.clear();
             log_.add(role, sessionStageName(stage), "cancel", "stopped at " + role + ": its model was not asked or gave no answer; nothing was made offline in its place");
+            if (!why.empty()) log_.add(role, sessionStageName(stage), "note", "why it stopped: " + why);  // MG-4735: which limit and where it is set
         }
         // MG-4399: stopped before any answer of this role arrived: what the offline engine put in its place isn't an answer.
         if (ctx.provider && cancelRequested_.load() &&
