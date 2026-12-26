@@ -680,18 +680,21 @@ void cutMode() {
                "cut + fallback without --json: text in the result, warning: " + f.err);
     }
     // A later error of the same command doesn't lose the text: the cut is followed by the offline plan, and then the
-    // second file stops the command: it has the name of the first (MG-4834: a file that is there before the start is refused first).
+    // plan file stops the command: another program made it meanwhile (MG-4834: one that is there before the start is refused first).
     // [planted: cutReply not kept on the invocation -> no text]
     {
         for (const bool json : {true, false}) {
             const std::string name = json ? "cut-later-json" : "cut-later";
-            const std::string taken = writeFile(name + ".mid", "");
+            const std::string midi = writeFile(name + ".mid", ""), taken = writeFile(name + ".plan.mgl", "");
+            fs::remove(mg::pathFromUtf8(midi));
             fs::remove(mg::pathFromUtf8(taken));
+            st::setOutputProbeForTest([&](const auto&) { writeFile(name + ".plan.mgl", "theirs"); });
             project(name);
             consentAndBudget(name);
             const auto args = create(name, brief("01"), "generate",
-                                     {"--provider", "mock:" + mockScript(name, {whole}, "", {"max_tokens"}), "--fallback", "offline", "--out", taken, "--plan-out", taken});
+                                     {"--provider", "mock:" + mockScript(name, {whole}, "", {"max_tokens"}), "--fallback", "offline", "--out", midi, "--plan-out", taken});
             auto r = json ? run(args) : runPlain(args);
+            st::setOutputProbeForTest({});
             EXPECT(r.code != 0 && r.err.find("studio.output.exists") != std::string::npos, name + ": the later error: " + r.err);
             if (json) EXPECT(r.result()["received"]["text"].asString() == whole, name + ": received in the error result: " + describe(r));
             else EXPECT(r.out.find("\n" + whole + "\n----- end of the cut-off reply") != std::string::npos, name + ": the text is printed: " + r.out);

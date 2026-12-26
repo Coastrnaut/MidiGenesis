@@ -460,7 +460,16 @@ Result<Json> Invocation::writeOutput(const std::string& path, const std::string&
     return j;
 }
 
+namespace {
+std::function<void(const std::vector<OutputItem>&)>& outputProbe() {
+    static std::function<void(const std::vector<OutputItem>&)> p;
+    return p;
+}
+}  // namespace
+void setOutputProbeForTest(std::function<void(const std::vector<OutputItem>& items)> p) { outputProbe() = std::move(p); }
+
 Result<std::vector<Json>> Invocation::writeOutputs(const std::vector<OutputItem>& items) {
+    if (outputProbe()) outputProbe()(items);
     std::vector<Json> done;
     std::string written, replaced, missing;
     const auto name = [](std::string& list, const std::string& path) { list += (list.empty() ? "" : ", ") + path; };

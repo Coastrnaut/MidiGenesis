@@ -31,6 +31,7 @@
 #include "midigenesis/composer/ai_song_flow.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/generators/genre_profiles.h"
@@ -451,6 +452,8 @@ R cmdSongCreate(Invocation& inv) {
     std::optional<Json> record;
     const auto placesOk = [&]() -> Status {  // MG-4834: before a draft is stored or a provider is asked
         if (untilIdx < stepIndex("generate")) return okStatus();
+        if (!outPath.empty() && !planOutPath.empty() && isSameFile(pathFromUtf8(outPath), pathFromUtf8(planOutPath)))
+            return Status::fail("studio.usage.same_output", "--out and --plan-out name the same file; give each its own name; nothing was changed");
         for (const std::string& path : {outPath, planOutPath})
             if (!path.empty())
                 if (auto place = inv.checkOutputPlace(path, true); !place.ok()) return place;
@@ -833,7 +836,9 @@ R cmdSongCreate(Invocation& inv) {
     if (accept.empty() && !prm["accept_plan_value"].isArray() && rec["accept_plan_value"].isArray())
         for (const auto& v : rec["accept_plan_value"].asArray()) accept.push_back(v.asString());
     auto decided = orch::planValueDecisions(view->divergences, accept);
-    if (!decided.ok()) return fail("studio.usage.accept_plan_value", decided.error().message + "; nothing was changed");
+    if (!decided.ok())  // MG-4834: the plan of this very command may be stored already
+        return fail("studio.usage.accept_plan_value",
+                    decided.error().message + (inv.dryRun || !inv.inputPath.empty() ? "; nothing was changed" : "; the plan stays on draft " + draft + " and no song was made"));
     std::vector<orch::PlanValueDecision> decisions = std::move(decided).take();
     reviewed = orch::applyPlanValueDecisions(reviewed, view->divergences, decisions);
     for (const auto& f : accept) {
@@ -1022,7 +1027,14 @@ R cmdSongCreate(Invocation& inv) {
         rec["approved"] = true;
         rec["approved_by"] = "user";
         rec["approved_note"] = "studio song create --approve";
-        if (auto s = saveRec("approve"); !s.ok()) return R(s.error());
+        if (auto s = saveRec("approve"); !s.ok()) {
+            if (inv.dryRun || !inv.inputPath.empty()) return R(s.error());
+            inv.errorResult = Json(JsonObject{{"draft", Json(draft)}, {"revision", out["revision"]}});  // MG-4834: the song and its files stand
+            return fail(s.error().code, s.error().message + "; the song was made and is on draft " + draft + " (version " + head->revision.id.str() + ")" +
+                                            (files.empty() ? "" : " and its files were written") +
+                                            "; only the approval was not recorded. Run the same command with --resume" +
+                                            (files.empty() ? "" : " and --overwrite") + " to approve it; no provider is asked again");
+        }
     }
     return finish("approve", "approved");
 }

@@ -139,36 +139,46 @@ std::string draftOf(const std::string& name) {
     return "";
 }
 
-// The second file has the name of the first, so it is there by the time it is written.
+// Another program makes the second file while the song is being made.
+struct FileAppears {
+    explicit FileAppears(std::string path) {
+        st::setOutputProbeForTest([p = std::move(path)](const std::vector<st::OutputItem>&) { std::ofstream(mg::pathFromUtf8(p), std::ios::binary) << "theirs"; });
+    }
+    ~FileAppears() { st::setOutputProbeForTest({}); }
+};
+
 void madeSongIsNamed() {
     for (const bool approve : {false, true}) {
         const std::string name = approve ? "approve" : "generate";
         g_stores[name] = buildFresh();
-        const std::string twice = at(name + ".mid");
-        std::vector<std::string> extra = {"--until", name, "--out", twice, "--plan-out", twice};
+        const std::string midi = at(name + ".mid"), plan = at(name + ".mgl");
+        std::vector<std::string> extra = {"--until", name, "--out", midi, "--plan-out", plan};
         if (approve) extra.push_back("--approve");
-        const auto r = run(create(name, extra));
+        const auto r = [&] {
+            const FileAppears other(plan);
+            return run(create(name, extra));
+        }();
         const std::string draft = draftOf(name), text = r.errMessage();
         EXPECT(r.code == 7 && r.errCode() == "studio.output.exists", name + ": the code stays: " + r.describe());
         EXPECT(!draft.empty() && has(text, "the song was made and is on draft " + draft + " (version rev_"), name + ": draft and version: " + text);
-        EXPECT(has(text, "already written: " + twice + "; not written: " + twice), name + ": the files: " + text);
+        EXPECT(has(text, "already written: " + midi + "; not written: " + plan), name + ": the files: " + text);
         EXPECT(has(text, "--resume") && has(text, "--overwrite"), name + ": what to do: " + text);
         EXPECT(has(text, "the approval was not recorded") == approve, name + ": the approval: " + text);
         EXPECT(!has(text, "song was not changed"), name + ": no false sentence: " + text);
         EXPECT(r.result()["draft"].asString() == draft && !r.result()["revision"]["id"].asString().empty(), name + ": the error result: " + r.env.dump());
 
-        const std::string plan = at(name + ".mgl");
-        std::vector<std::string> again = {"--until", name, "--out", twice, "--plan-out", plan, "--overwrite", "--resume"};
+        std::vector<std::string> again = {"--until", name, "--out", midi, "--plan-out", plan, "--overwrite", "--resume"};
         if (approve) again.push_back("--approve");
         const auto w = run(create(name, again));
-        EXPECT(w.code == 0 && fs::is_regular_file(mg::pathFromUtf8(plan)), name + ": the files are written later: " + w.describe());
+        EXPECT(w.code == 0 && fs::file_size(mg::pathFromUtf8(plan)) > 6, name + ": the files are written later: " + w.describe());
         EXPECT(w.result()["revision"]["id"].asString() == r.result()["revision"]["id"].asString(), name + ": from the stored song");
     }
 }
 
 void copyIsNotNamedAsKept(const std::string& song) {
-    const std::string twice = at("copy.mid");
-    const auto r = run(create(song, {"--until", "generate", "--out", twice, "--plan-out", twice}));
+    const std::string plan = at("copy.mgl");
+    const FileAppears other(plan);
+    const auto r = run(create(song, {"--until", "generate", "--out", at("copy.mid"), "--plan-out", plan}));
     EXPECT(r.code == 7 && has(r.errMessage(), "the song was made on a copy and was not kept"), "a copy: " + r.describe());
     EXPECT(!has(r.errMessage(), "on draft") && !has(r.errMessage(), "--resume"), "a copy names no draft: " + r.errMessage());
 }
@@ -190,6 +200,11 @@ void placeIsRefusedFirst() {
             EXPECT(r.code == c.exit && r.errCode() == c.code, c.what + " (" + provider + "): " + r.describe());
             EXPECT(songBranches(name) == 0, c.what + " (" + provider + "): no draft, so nothing was asked either");
         }
+    // One name for both files: the second would replace the first. [planted: no comparison -> the song is made]
+    g_stores["same"] = buildFresh();
+    const auto same = run(create("same", {"--until", "generate", "--out", at("same.mid"), "--plan-out", mg::pathToUtf8(g_work / "." / "same.mid"), "--overwrite"}));
+    EXPECT(same.code == 2 && same.errCode() == "studio.usage.same_output" && songBranches("same") == 0 && !fs::exists(g_work / "same.mid"),
+           "one name for both files: " + same.describe());
     g_stores["early"] = buildFresh();
     const auto early = run(create("early", {"--until", "plan", "--out", there}));
     EXPECT(early.code == 0, "a run that ends before the song is made ignores the place: " + early.describe());

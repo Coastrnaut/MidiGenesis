@@ -479,6 +479,9 @@ Executed executeRequest(const Registry& registry, ws::WorkspaceService& service,
 // number) and right before the atomic commit ("commit", 0). Pass an empty function to remove.
 void setScriptProbeForTest(std::function<void(std::string_view point, int line)> probe);
 
+// MG-4834 test only: called right before a command writes its output files, with their places. Pass an empty function to remove.
+void setOutputProbeForTest(std::function<void(const std::vector<OutputItem>& items)> probe);
+
 // MG-3066 test only (backlog.mg3066.ac01_max_seconds_incomplete): replaces the elapsed seconds that `studio validity
 // metamorphic --max-seconds` compares with its budget before each pair. Pass an empty function to remove.
 void setValidityElapsedForTest(std::function<double()> elapsedSeconds);
