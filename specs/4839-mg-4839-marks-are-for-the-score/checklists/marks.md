@@ -20,7 +20,7 @@
 ## Requirement Consistency
 
 - [x] CHK006 Do FR-002 and User Story 3 agree on when the texts must be written anew? [Consistency, Spec §FR-002]
-- [x] CHK007 Does FR-006 agree with the shared version of MG-4837 and MG-4867? [Consistency, Spec §Assumptions]
+- [ ] CHK007 Does FR-006 agree with the shared version of MG-4837 and MG-4867? [Consistency, Spec §Assumptions]
 
 ## Scenario and Edge Case Coverage
 

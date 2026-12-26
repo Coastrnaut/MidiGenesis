@@ -30,7 +30,7 @@ No person was asked: this was an unattended run. Each answer is the recommended 
 - Q: Is an unrealised cadence an error in the lint? → A: No, a warning. The song is playable, and the exit code stays.
 - Q: Does every lint name it? → A: Only the one that already compiles the plan (`mgl validate --lint` and the MCP tool `mgl.lint`). The quick check of the text alone stays as it is.
 - Q: What if a cadence is realised with one seed and not with another? → A: The lint uses seed 1 and says so in the finding.
-- Q: Does the reference for AI models change here? → A: Only as a new version beside the old one, used after the owner's yes, in a commit of its own.
+- Q: Does the reference for AI models change here? → A: No. The corrected text is a new version in MG-4867, used after the owner's yes.
 - Q: Is the older copy of the language in grammar.md removed? → A: No. Its false sentences are corrected. Removing it is a decision of its own.
 
 ## User Scenarios & Testing *(mandatory)*

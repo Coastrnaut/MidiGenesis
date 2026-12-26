@@ -27,7 +27,7 @@ No person was asked: this was an unattended run. Each answer is the recommended 
 - Q: One note for each mark, or one for the song? → A: One for the song, at the first mark.
 - Q: Does a mark together with a short length still give the note? → A: Yes. The program can't know what the writer expects, and it is only a note.
 - Q: Does `mgl validate` say it too? → A: Where it compiles the plan, yes. The check of the text alone doesn't.
-- Q: Does the reference for AI models change here? → A: Only as a new version beside the old one, used after the owner's yes, in a commit of its own.
+- Q: Does the reference for AI models change here? → A: No. The corrected text is a new version in MG-4867, used after the owner's yes.
 - Q: Are the 108 templates that all use I, IV, V, I (named in the ledger line) part of this? → A: No. Ruling 297 is about the marks. It stays open and is reported.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -82,7 +82,7 @@ No person was asked: this was an unattended run. Each answer is the recommended 
 - **FR-003**: Compile MUST give exactly one note for a plan with one or more marks, at the first mark, and none for a plan without.
 - **FR-004**: Lengths, velocities, starts, pitches and the usual MIDI file MUST stay byte for byte as they are.
 - **FR-005**: The new message MUST be in the program's list of messages, with an example.
-- **FR-006**: The new wording for AI models MUST be a new version. The old text MUST stay available byte for byte, and the new one MUST stay unused until the owner says yes.
+- **FR-006**: The reference for AI models MUST keep its bytes. Its new wording is MG-4867's: a new version that stays unused until the owner says yes.
 
 ### Acceptance points and planted faults
 
