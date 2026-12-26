@@ -1,13 +1,13 @@
 # Implementation Plan: Songs in no index block the removal of a worktree
 
-**Branch**: `spec/uncertain-sends` (MG-4730) | **Date**: 2026-12-25 | **Spec**: [spec.md](spec.md)
+**Branch**: `feat/mg-4730-safe-removal` | **Date**: 2026-12-25 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/4730-mg-4730-unindexed-songs-block-worktree-removal/spec.md`
 
 ## Summary
 
-The guard's existing walk also collects song files. The cleanup script hands it git's list of tracked songs and of tracked folders. Everything else needs a copy in the
-backup. The other places that remove a worktree call the same guard.
+The guard's existing walk also collects song files, junctions and closed names. The cleanup script hands it the songs of the reachable commit; the guard compares their bytes itself. Everything
+else needs a copy in the backup. The script gets a check-only mode, and every other place that removes a worktree calls it.
 
 ## Technical Context
 
@@ -27,7 +27,7 @@ backup. The other places that remove a worktree call the same guard.
 
 **Constraints**: the guard starts no program; never force in the cleanup; closed folders are never opened
 
-**Scale/Scope**: 7 changed files, 4 new tests
+**Scale/Scope**: 8 changed files, 2 new ones, 3 new tests and 3 extended ones
 
 ## Constitution Check
 
@@ -44,20 +44,23 @@ Check after the design: unchanged.
 
 | Requirement | Where | Change |
 |---|---|---|
-| FR-001, FR-003, FR-006 | tools/repo_check/checks/song_backup_guard.cpp, `guard()` | in the walk, collect files by ending (lower case); a file error refuses; one sorted set with the indexed rows |
-| FR-002 | same | option `--tracked FILE` (paths separated by a zero byte); found and not in it → needs the backup, hashed on both sides |
-| FR-004, FR-005 | same | the name check stays before the entry; a closed name is remembered only as "found"; option `--tracked-closed yes` when git tracks it |
-| FR-004 | cmake/worktree_cleanup.cmake | `git ls-files -z` with the endings and an exclusion of the closed word in any letter case |
-| FR-005 | same | `git ls-tree -d` for the exact folder names that the guard gives back by exit code only; it lists the folder's entry, never its content |
-| FR-007 | same | exit codes as before; the self-test `no-index` keeps its case and gets the new success line |
-| FR-008 | tools/evidence/cleanroom.cpp:301-307, tools/evidence/equiv_run.cpp:28-31, scripts/experiments/evidence.py:1748, scripts/experiments/e26/analysis.py:57 | call the guard first; on a refusal no removal and no `remove_all` |
-| FR-009 | cmake/idle_builds.cmake:433,459 | the guard with `--list-only` on the build folder |
-| FR-010 | new check in tools/repo_check/checks/ | text search for removals; a list of allowed places with their guard call |
-| FR-011 | guard | the list comes from the script |
-| FR-012 | cmake/worktree_cleanup.cmake | one advice line |
+| FR-001, FR-003, FR-006 | tools/repo_check/checks/song_backup_guard.cpp, `guard()` | each entry is judged by `symlink_status().type()`; files by ending (lower case); one sorted set with the indexed rows; an error refuses |
+| FR-001 | same | `--test-output`: these names are skipped directly below `build/<name>` when its cache names this worktree (`fs::equivalent`) |
+| FR-002 | same | `--tracked`: Git's object ids; `sha1Hex` of release_util.h over header and bytes; CR LF only when it can be undone |
+| FR-004, FR-005 | same | the name check stays before the entry; closed entries go into `--closed-out` |
+| FR-002, FR-004 | cmake/worktree_cleanup.cmake | reachable commit (`for-each-ref --contains`, else the first boundary of `rev-list --boundary`); `git diff-tree -r -z` with the endings and `:(exclude,icase)` for the closed word |
+| FR-005 | same | for each closed entry `git ls-files -v`, `git diff --quiet <commit>`, `git ls-files --others`; only empty or not is used |
+| FR-007, FR-013 | same | exit codes as before; one advice line after exit 1 |
+| FR-008 | same | `CHECK_ONLY`; `BACKUP` may be missing there |
+| FR-008, FR-009 | new tools/evidence/worktree_check.cpp and .h | `std::vector<std::string> worktreeKept(root, worktree)`: empty means safe. Used by cleanroom.cpp and equiv_run.cpp |
+| FR-008, FR-009 | tools/evidence/equiv_run.cpp | `Worktree::remove()` returns the lines; called in the normal way, by the destructor only after an error, and then printed. Songs that the run copies into its own folder are moved there |
+| FR-008, FR-009 | scripts/experiments/evidence.py, e26/analysis.py | one function `worktree_kept(root, src)`, used by both |
+| FR-010 | cmake/idle_builds.cmake, `_builds_walk` | collects song endings; one check before `_builds_remove` covers both removals |
+| FR-010, FR-001 | new cmake/song_folders.cmake | the list of test output folders and of endings |
+| FR-011 | new tools/repo_check/checks/worktree_removal_guarded.cpp | counts of removals in each file that speaks of worktrees, against the reviewed list in the same file |
 
-How the script learns of a closed folder without its name in the output: the guard writes the names into a file given by `--closed-out`, which the script reads for the
-`git ls-tree` call and deletes. The names are never printed.
+The moved songs in `equiv run`: today the run copies the songs of each side into the run folder and then deletes the originals with the worktree. A move keeps the one set of songs, so the check has
+nothing to refuse there. When a move isn't possible, the songs are copied as before and the check then keeps the worktree.
 
 ## Project Structure
 
@@ -71,8 +74,11 @@ tests/repo_check/song_backup/, tests/repo_check/batches/
 
 ## Risks
 
-- Old worktrees with test songs in build folders will be refused until the build folder is deleted. This is wanted, but it costs time; the lead is told.
-- The evidence tools have no backup folder as an argument. Without one, any untracked song keeps the worktree.
+- A worktree with songs in a build folder outside the test output folders is refused until somebody has looked. This is wanted; the lead is told.
+- A new test that writes songs into a new folder of the build tree makes worktrees stay until the folder is added to the list. That is the safe side.
+- The evidence tools have no backup folder as an argument. Without one, any song that isn't in Git keeps the worktree.
+- An evidence build of an old commit has an old `mg_repo_check` that doesn't know the new arguments: exit 2, the worktree stays.
+- Junctions in test output folders aren't seen by the guard; Git doesn't follow them, and the cleanup then reports `remove_incomplete`.
 
 ## Complexity Tracking
 
