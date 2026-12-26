@@ -1934,6 +1934,16 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_4806.${_ph_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4969: the answer of another model than the pinned one is kept, not used (offscreen, MOCK providers).
+    foreach(_om "other_model_compose_kept;test_mg4802_paid_plan_kept;otherModelPlanKept" "other_model_plan_kept;test_mg4806_ai_plan_in_history;otherModelPlanIsRefusedAndKept"
+                "other_model_session_listed;test_composer_session;otherModelAnswerListed")
+        list(GET _om 0 _om_name)
+        list(GET _om 1 _om_program)
+        list(GET _om 2 _om_slot)
+        add_test(NAME backlog.mg_4969.${_om_name} COMMAND mg_studio_tests ${_om_program} ${_om_slot})
+        set_tests_properties(backlog.mg_4969.${_om_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4805: one last look before a paid AI verb is sent (tests/gui/test_mg4805_last_look.cpp, offscreen; the stand-in program and
     # scripted providers only).
     foreach(_ll "stop_during_program_check;stopDuringProgramCheck" "cancel_before_api_send;cancelBeforeApiSend"

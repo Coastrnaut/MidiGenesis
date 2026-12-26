@@ -817,9 +817,11 @@ Errors are typed, and none of them repeats the key:
 | cancelled | You stopped the check. Nothing was stored. |
 | pinned model unavailable | The pinned model is not listed for the key, or retired. Nothing was stored; pin another model or clear the pin. |
 
-With a pinned model, an answer is kept only when it names exactly that model. An answer from another model
-(`connect.served_model_mismatch`) and an answer that names no model (`connect.served_model_not_reported`) are not kept;
+With a pinned model, an answer is used only when it names exactly that model. An answer from another model
+(`connect.served_model_mismatch`) and an answer that names no model (`connect.served_model_not_reported`) are not used;
 the window then sends nothing more until you connect again. The tokens of that answer still count, because it was billed.
+The answer is kept: under "Refused AI answers" in AI activity, behind "Show refused plan", in "Kept AI plans", or in the
+window that asked. It names both models, and nothing of it reaches the song unless you use it.
 Two routes do not have this check yet: a batch of requests and Claude Code.
 
 Other features reuse the flow through `mg::gui::ConnectClaudeDialog::forStudio()` or, without a window, through the

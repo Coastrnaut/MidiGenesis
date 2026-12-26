@@ -13,6 +13,7 @@
 #include <system_error>
 #include <utility>
 
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/grammar_decoding.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/counterexamples.h"
@@ -1011,9 +1012,9 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
 
     // MG-1128: the joined text of a continued reply (the cut-off part, then the continuation).
     const bool continued = ask.continuation;
-    const std::string replyText = continued ? ask.cutText + reply.text : reply.text;
+    const std::string cutText = std::exchange(ask.cutText, {});
+    const std::string replyText = continued ? cutText + reply.text : reply.text;
     ask.continuation = false;
-    ask.cutText.clear();
     const std::string stopCode = planStopCode(reply);
     // MG-1254: a constrained reply is not continued: the grammar describes a whole plan, not the rest of one.
     const bool canContinue = continuation_.enabled && !ask.request.grammar && ask.repairTurns == 0 && ask.continuationTurns < kMaxLlmPlanContinuationTurns && reply.ok &&
@@ -1047,6 +1048,11 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
         out.failureKind = ai::failureKindName(ai::FailureKind::LimitExceeded);
         out.failureCode = kPlanStopReserve;
         out.reasons.push_back(PlanReason{kPlanStopReserve, "continuation", clip(*refused, kMaxLlmPlanReasonBytes), {}});
+    } else if (const std::string text = cutText + reply.refusedText; ai::answeredByOtherModel(reply) && !reply.refusedText.empty() && text.size() <= kMaxLlmPlanReplyBytes) {
+        // MG-4969: a plan of another model was paid for: kept as a refused plan, which the person can read and repair.
+        out.status = LlmPlanStatus::Refused;
+        out.reasons.push_back(PlanReason{reply.failure.code, "", clip(reply.failure.message, kMaxLlmPlanReasonBytes), {}});
+        out.refusedMgl = extractMgl(text).value_or(text);
     } else if (!stopCode.empty()) {
         // MG-1128: one code per stop reason (an empty max-token reply is provider.max_tokens too, never
         // response.truncated, and a second cut after the continuation ends the attempt the same way).

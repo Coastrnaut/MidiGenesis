@@ -8,6 +8,7 @@
 #include <QMessageBox>
 #include <QProcess>
 #include <QPushButton>
+#include <QSettings>
 #include <QStatusBar>
 #include <QTemporaryDir>
 #include <QThread>
@@ -83,13 +84,14 @@ struct ScriptedMock : ai::ModelProvider {
         ai::StructuredResponse r;
         r.ok = true;
         r.isMock = true;
-        r.model = req.model;
+        r.model = served.empty() ? req.model : served;
         r.providerKind = caps.kind;
         r.stopReason = ai::StopReason::EndTurn;
         r.text = answers(++sends);
         return r;
     }
     ai::ProviderCapabilities caps;
+    std::string served;  // MG-4969: the model that the answer names; empty = the one that was asked
     Answers answers;
     std::atomic<int>& sends;
 };
@@ -97,12 +99,15 @@ struct ScriptedMock : ai::ModelProvider {
 struct Studio {
     std::atomic<int> sends{0};
     int consents = 0;
+    std::string served;
     MainWindow w;
     Studio(const QDir& d, Answers answers, const QString& shell = QStringLiteral("studio2")) : w(opts(d, shell)) {
         w.providerFactory().setAdapterBuilder([this, answers](const qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
             auto caps = ai::claudeCapabilities();
             caps.maxOutputTokens = spec.claude->maxTokens;
-            return std::make_unique<ScriptedMock>(caps, answers, sends);
+            auto mock = std::make_unique<ScriptedMock>(caps, answers, sends);
+            mock->served = served;
+            return mock;
         });
         auto* m = w.models();
         m->setProvider(qt::ProviderChoice::Claude);
@@ -324,6 +329,27 @@ private slots:
         QCOMPARE(window->list()->count(), s.sends.load());
         QCOMPARE(window->answer()->bytes(), prose);
         QVERIFY(!window->makeButton()->isEnabled());
+    }
+
+    // MG-4969: the plan of another model than the pinned one isn't used by itself, but it was paid for: it is kept like every other one.
+    void otherModelPlanKept() {
+        QTemporaryDir t;
+        const QDir d(t.path());
+        {
+            QSettings stored(d.filePath("settings.ini"), QSettings::IniFormat);
+            auto p = qt::loadProviderSettings(stored);
+            p.claudePinnedModel = "test-model";
+            qt::saveProviderSettings(stored, p);
+        }
+        Studio s(d, [](int) { return std::string(kPlan); });
+        s.served = "model-b";
+        QVERIFY(s.ends(s.compose(), "done"));  // made offline
+        QCOMPARE(s.sends.load(), 1);
+        QCOMPARE(unused(d), std::vector<std::string>{kPlan});
+        QVERIFY(s.notice());
+        auto* window = s.open();
+        QCOMPARE(window->answer()->bytes(), std::string(kPlan));
+        QVERIFY(window->makeButton()->isEnabled());
     }
 
     // The folder can be written when Compose starts and not any more when the answer comes: no second request, and the window says that

@@ -292,6 +292,7 @@ private:
     bool leftSong_ = false;  // another song was shown during the run and the run's own song is not open again
     bool awayFromItsSong() const;
     Status lockBeforeSend();  // MG-4740
+    Status keepOtherModelAnswer(const ai::StructuredResponse& answer);  // MG-4969
     void followShownSong();
     void followRecord();
     void tellOffer();

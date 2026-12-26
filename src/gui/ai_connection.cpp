@@ -31,6 +31,7 @@
 #include "off_ui_thread.h"
 #include "provider_parameters_panel.h"
 #include "provider_studio.h"
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/consent_policy.h"
 #include "midigenesis/ai/structured.h"
@@ -593,6 +594,11 @@ namespace {
 // MG-4048: why one reply of a contextual action ends the action, or nullopt when it can be read. MG-4131: a reply that
 // was received keeps the model that served it, so its record under "Refused AI answers" names that model.
 std::optional<orch::ContextProviderFailure> contextReplyFailure(const mg::ai::StructuredResponse& resp) {
+    if (mg::ai::answeredByOtherModel(resp)) {  // MG-4969: before the cut, because it also explains why nothing more is sent
+        orch::ContextProviderFailure f{resp.failure.code, resp.failure.message, resp.model, true, std::nullopt};
+        if (auto j = mg::ai::parseStructuredReply(resp.refusedText, false); j.ok() && j.value().isObject()) f.answer = std::move(j).take();
+        return f;
+    }
     // The cut is named first: the studio's validating provider refuses a reply cut inside its JSON as malformed but keeps
     // its stop reason (the words of MG-4205 on the command line).
     if (resp.stopReason == mg::ai::StopReason::MaxTokens)

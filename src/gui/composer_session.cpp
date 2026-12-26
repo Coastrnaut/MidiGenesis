@@ -39,10 +39,13 @@
 
 #include "consentdialog.h"
 #include "private_line.h"
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/structured.h"
 #include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mcp/role_tools.h"
+#include "midigenesis/orchestration/refused_answer.h"     // MG-4969
 #include "midigenesis/orchestration/role_model_change.h"  // MG-4558
 #include "midigenesis/orchestration/run_send_gate.h"      // MG-4749
 #include "midigenesis/orchestration/session_controls.h"
@@ -167,8 +170,10 @@ class RunProviderGate : public ai::ModelProvider {
 public:
     // MG-4749: `gate` decides about each request (paused: it waits; stopped or a stored stop: nothing is sent).
     // MG-4740: `locks` is the last question before each request.
-    RunProviderGate(std::shared_ptr<ai::ModelProvider> inner, std::shared_ptr<orch::RunSendGate> gate, std::function<Status()> locks)
-        : inner_(std::move(inner)), gate_(std::move(gate)), locks_(std::move(locks)) {}
+    // MG-4969: `keep` stores the paid answer of another model, which the run doesn't use.
+    using KeepOther = std::function<Status(const ai::StructuredResponse&)>;
+    RunProviderGate(std::shared_ptr<ai::ModelProvider> inner, std::shared_ptr<orch::RunSendGate> gate, std::function<Status()> locks, KeepOther keep)
+        : inner_(std::move(inner)), gate_(std::move(gate)), locks_(std::move(locks)), keep_(std::move(keep)) {}
     std::string name() const override { return inner_->name(); }
     bool isMock() const override { return inner_->isMock(); }
     ai::ProviderCapabilities capabilities() const override { return inner_->capabilities(); }
@@ -194,6 +199,8 @@ public:
         // MG-4227: Offline chosen in this window also stops it; that call then ends as net.uncertain_delivery.
         const bool stopped = r.failure.kind == ai::FailureKind::Cancelled || (gate_->stopped() && r.failure.code == "net.uncertain_delivery");
         if (!r.ok && stopped && !ai::failedBeforeSending(r.failure)) stoppedInFlight_ = true;
+        if (ai::answeredByOtherModel(r))
+            if (const Status kept = keep_(r); !kept.ok()) r.failure.message += ". The answer could not be kept in the song: " + kept.error().message;
         return r;
     }
     void cancel() override {
@@ -208,6 +215,7 @@ private:
     std::shared_ptr<ai::ModelProvider> inner_;
     std::shared_ptr<orch::RunSendGate> gate_;
     std::function<Status()> locks_;
+    KeepOther keep_;
     std::atomic<bool> stoppedInFlight_{false};
 };
 
@@ -447,6 +455,29 @@ Status ComposerSessionService::lockBeforeSend() {
     }, Status::fail(orch::kRunStoppedCode, "the session closed"));
 }
 
+// MG-4969: listed in AI activity under "Refused AI answers", with its notes when it has any. Without a song folder that can be
+// written nothing of a session is kept.
+Status ComposerSessionService::keepOtherModelAnswer(const ai::StructuredResponse& answer) {
+    return inWindowThread<Status>(closing_, [&answer, this]() -> Status {
+        ws::WorkspaceService* svc = doc_->workspaceService();
+        if (!svc || svc->readOnly()) return okStatus();
+        auto& ids = ws::processIdGenerator();
+        auto task = ids.next<ws::IdKind::Task>();
+        if (!task.ok()) return task.error();
+        orch::RefusedAnswer kept;
+        if (auto j = ai::parseStructuredReply(answer.refusedText, false); j.ok() && j.value().isObject())
+            kept = orch::describeRefusedAnswer(docBaseScore_, j.value(), {});
+        kept.title = tr("AI session %1: an answer of another model").arg(q(runId_)).toStdString();
+        kept.of = runId_;
+        kept.task = task.value();
+        kept.code = answer.failure.code;
+        kept.reasons = {answer.failure.message};
+        kept.model = answer.model;
+        kept.mock = answer.isMock;
+        return orch::keepRefusedAnswer(*svc, ids, kept, ws::utcNow());
+    }, Status::fail(orch::kRunStoppedCode, "the session closed"));
+}
+
 // MG-4045: the text of the plan panel, when it is the plan of the open song: the same tracks, and a session over it would keep
 // every lock. The panel can hold the plan of another song, because loading a song does not change its text.
 std::optional<ComposerSessionService::PlanOffer> ComposerSessionService::planOfTheSong() const {
@@ -619,7 +650,8 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
             innerProvider_ = std::make_shared<ai::sendrights::MaterialTaggingProvider>(innerProvider_, material);
         }
     }
-    runGate_ = std::make_shared<RunProviderGate>(innerProvider_, sendGate_, [this] { return lockBeforeSend(); });  // MG-832
+    runGate_ = std::make_shared<RunProviderGate>(innerProvider_, sendGate_, [this] { return lockBeforeSend(); },  // MG-832
+                                                 [this](const ai::StructuredResponse& r) { return keepOtherModelAnswer(r); });
     runSignal_ = std::make_unique<orch::CancellationSignal>();
     runBinding_ = runSignal_->bindProvider(*runGate_);
     provider_ = runGate_;

@@ -12,6 +12,7 @@
 #include <set>
 #include <sstream>
 
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
@@ -451,7 +452,8 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         settle = nothingLeft && r.failure.kind == FailureKind::Cancelled ? SettleOutcome::NotSent : settleFor(r.failure);
         // MG-4131: a reply the chain refused after it arrived (response.*, provider.malformed) was paid for: booked as
         // charged when its cost is known, not as uncertain.
-        if ((out.failureCode.rfind("response.", 0) == 0 || out.failureCode == "provider.malformed") && out.costMicros) {
+        // MG-4969: and so was the answer of another model.
+        if ((out.failureCode.rfind("response.", 0) == 0 || out.failureCode == "provider.malformed" || answeredByOtherModel(r)) && out.costMicros) {
             settle = SettleOutcome::Charged;
             charge = *out.costMicros;
         }

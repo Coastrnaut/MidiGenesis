@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "midigenesis/ai/api_verb_route.h"
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/core/project.h"
 
@@ -169,6 +170,29 @@ void sendCase() {
         EXPECT(ro.ok() && ro.value().pots.at("create").settled == 11000 && ro.value().pots.at("create").held == 0);
     }
     EXPECT(openCalls(d).empty());
+}
+
+// MG-4969: the answer of another model than the pinned one was paid for: its text comes back and its cost is booked as spent.
+void otherModelCase() {
+    const fs::path d = freshDir("other_model");
+    auto p = std::make_shared<ScriptProvider>();
+    auto reply = failReply(FailureKind::PolicyRefused, kPinMismatchCode, 200);
+    reply.refusedText = "CHART v1 ...";
+    reply.usage = okReply("").usage;
+    p->script = {reply, failReply(FailureKind::PolicyRefused, kPinMismatchCode, 0)};
+    auto r = make(p, options(d));
+    EXPECT(r->grantConsent(kProject).ok());
+    const SendOutcome o = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    EXPECT(!o.ok && o.failureCode == kPinMismatchCode && o.reply == "CHART v1 ...");
+    const auto spent = [&] {
+        auto j = BudgetJournal::open(d / "budget-journal.jsonl");
+        if (!j.ok() || !j.value().readOut().ok()) return std::int64_t(-1);
+        const auto pots = j.value().readOut().value().pots;
+        return pots.at("create").held == 0 ? pots.at("create").settled : std::int64_t(-1);
+    };
+    EXPECT(spent() == 11000);
+    (void)r->send(kProject, kText, mg::ai::SongContent::noSong());  // the same code before a request left: costs nothing
+    EXPECT(spent() == 11000);
 }
 
 void consentCase() {
@@ -527,6 +551,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "all";
     if (which == "all") {
         sendCase();
+        otherModelCase();
         consentCase();
         consentTextCase();
         refusalCases();

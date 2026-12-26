@@ -18,6 +18,7 @@
 
 #include "composer_session.h"
 #include "document.h"
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/factory.h"
@@ -396,7 +397,9 @@ void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out, const QString& det
             }
             QStringList rs;
             for (const auto& r : out.reasons) rs << qs(r.code) + (r.where.empty() ? QString() : QStringLiteral(" (") + qs(r.where) + QStringLiteral(")"));
-            announceFallback(tr("the model's plan was refused after one repair turn: %1").arg(rs.join(QStringLiteral(", "))));
+            if (!out.reasons.empty() && (out.reasons.front().code == ai::kPinMismatchCode || out.reasons.front().code == ai::kPinNotReportedCode))
+                announceFallback(tr("the model's plan was not used: %1").arg(qs(out.reasons.front().message)));  // MG-4969
+            else announceFallback(tr("the model's plan was refused after one repair turn: %1").arg(rs.join(QStringLiteral(", "))));
             // MG-624: the refused text was saved beside its reasons before this is shown.
             setStatus(status_ + QLatin1Char(' ') + kept);
             break;

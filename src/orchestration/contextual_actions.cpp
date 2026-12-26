@@ -5,6 +5,7 @@
 #include <set>
 #include <tuple>
 
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/project.h"
@@ -813,7 +814,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
             r.of = actionId;
             r.task = tid;
             r.title = contextActionLabel(req.action, req.target) + ": " + p.target.label;
-            r.model = served.empty() ? req.model : served;
+            r.model = served.empty() && r.code != ai::kPinNotReportedCode ? req.model : served;  // MG-4969: no model was named
             r.mock = req.mock;
             if (auto s = keepRefusedAnswer(*song_, *ids_, r, now()); !s.ok()) {
                 storeError = s.error();
@@ -882,11 +883,13 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
             }
             if (reply.value().failure && !storeError) {
                 failure = reply.value().failure->code.empty() ? std::string("provider.failed") : reply.value().failure->code;
-                if (contextFailureIsRefusedReply(failure)) {  // received and paid for, but not readable or refused by the chain
+                const ContextProviderFailure& why = *reply.value().failure;
+                if (why.otherModel || contextFailureIsRefusedReply(failure)) {  // received and paid for, but not readable or refused by the chain
                     RefusedAnswer unread;
+                    if (why.answer) unread = describeRefusedAnswer(base, *why.answer, {});  // MG-4969: its notes
                     unread.code = failure;
                     unread.reasons = {reply.value().failure->message};
-                    if (auto s = keepRefused(std::move(unread), reply.value().failure->servedModel); !s.ok()) {
+                    if (auto s = keepRefused(std::move(unread), why.servedModel); !s.ok()) {
                         if (keptNothing()) return s.error();
                         unstored = 1;
                     }
