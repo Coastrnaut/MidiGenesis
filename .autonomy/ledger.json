@@ -162587,7 +162587,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T23:31:19+00:00",
+      "updated_utc": "2026-12-26T07:14:41+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -162598,7 +162598,8 @@
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G117 (studio window and piano roll) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "no code at fc642405e1 (gate 2): outside converge 2026-12-24 found nothing built; back to building (decision 446)",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
-        "Lead correction under the owner's standing rule of 2026-12-06: the gate-3 note \"built and gated at 8d6b3e0d23\" was wrong; an outside converge (conv-r, decision 450) found no code and no registered test for this id at 8d6b3e0d23. Not built; back in the build ready queue."
+        "Lead correction under the owner's standing rule of 2026-12-06: the gate-3 note \"built and gated at 8d6b3e0d23\" was wrong; an outside converge (conv-r, decision 450) found no code and no registered test for this id at 8d6b3e0d23. Not built; back in the build ready queue.",
+        "Correction 2026-12-26: not \"Not built\": it is built at feaf1fa5da. Repair \"assumed (the song names no key)\" before it joins; it does not go back into the queue."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -261291,7 +261292,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-26T07:03:12+00:00",
+  "updated_utc": "2026-12-26T07:16:49+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
