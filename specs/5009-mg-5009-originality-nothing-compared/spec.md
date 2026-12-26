@@ -179,7 +179,7 @@ Three places in passed tests expect "clear" for a pair that could not be compare
 - **SC-002**: In every report without a hit, the number of references listed as left out plus the number compared equals the number given.
 - **SC-003**: Every report in which all references could be compared is byte for byte the report of the version before.
 - **SC-004**: Each of the eight readers named in User Story 3 gives the new word, or its own word for "unknown", for a pair that could not be
-  compared, and none of them says "clear" or counts a hit.
+  compared, and none of them says "clear" or counts a hit. The bundle export and the search for varied songs copy the word as it is.
 
 ## Planted faults
 

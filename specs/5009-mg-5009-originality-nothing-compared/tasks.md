@@ -14,7 +14,7 @@ A box is ticked only from a build or test log.
 
 **Purpose**: E32 must know the new words before the screen can write them.
 
-- [ ] T002 Test `evidence.mg5009.e32_only_hit` in tests/evidence/entries/test_e32_not_compared.cpp, registered in tests/evidence/entries/CMakeLists.txt (FR-008) [planted: every word except "clear" is found; a pair without a value scores 0.0]
+- [ ] T002 Test `evidence.mg5009.e32_only_hit` in tests/evidence/entries/test_e32_not_compared.cpp, registered in tests/evidence/entries/CMakeLists.txt (FR-008, FR-009) [planted: every word except "clear" is found; a pair without a value scores 0.0]
 - [ ] T003 `screenVerdict` and `pairScore` in tools/evidence/entries/e32_guards.h and e32.cpp, used where a pair is scored
 
 ## Phase 3: User Story 1 - Nothing could be compared (P1)
@@ -32,14 +32,14 @@ A box is ticked only from a build or test log.
 **Goal**: the reference that was left out is named. **Independent test**: one good reference and one with drums only.
 
 - [ ] T009 [US2] Test `core.mg5009.some_compared` in tests/core_standalone/mg5009_nothing_compared_check.cpp: no hit, a hit, two left out in the given order; listed plus compared is the number given (FR-003, FR-005, SC-002) [planted: the drums-only reference isn't named; a left-out reference turns a hit into `not_all_compared`]
-- [ ] T010 [US2] Test `core.mg5009.same_bytes` in the same file: with every reference compared there is no `left_out`, in all modes, and the report has the hash that a build before this change gives (SC-003) [planted: an empty list is written]
+- [ ] T010 [US2] Test `core.mg5009.same_bytes` in the same file: with every reference compared there is no `left_out` and the report has exactly the top-level keys of before, in all modes; the stored hashes of older tests cover the bytes (SC-003) [planted: an empty list is written]
 - [ ] T011 [US2] Write `left_out` in src/analysis/originality_screen.cpp
 
 ## Phase 5: User Story 3 - Every reader knows the new words (P2)
 
 **Goal**: no reader turns the word back into a false one. **Independent test**: each reader gets a report in which nothing was compared.
 
-- [ ] T012 [US3] Test `core.mg5009.readers` in tests/core_standalone/mg5009_nothing_compared_check.cpp: the comparison of detectors says "unknown"; the album pair passes the word on; the published lists of `studio screen` and `score.screen` hold the five words; with `eligible_sources` in the report, it equals the number compared (FR-006, FR-007, FR-010) [planted: the comparison says "no match"; the tool's list holds only hit and clear]
+- [ ] T012 [US3] Test `core.mg5009.readers` in tests/core_standalone/mg5009_nothing_compared_check.cpp: the comparison of detectors says "unknown"; the album pair passes the word on; the published lists of `studio screen` and `score.screen` hold the five words; with `eligible_sources` in the report, it equals the number compared (FR-006, FR-007, FR-009, FR-010); the bundle export and the search for varied songs copy the word, which the existing test of the exported file and a run of the search show [planted: the comparison says "no match"; the tool's list holds only hit and clear]
 - [ ] T013 [P] [US3] Widen the lists in src/cli/studio/studio_screen.cpp and src/mcp/tools/inspection_tools.cpp and describe `left_out`; leave the sentence that describes `score.screen` as it is
 - [ ] T014 [P] [US3] Test case `notCompared` in tests/gui/test_originality_panel.cpp: both sentences and the list (FR-006) [planted: "not screened" is shown]
 - [ ] T015 [US3] Show both in src/gui/originality_panel.cpp
