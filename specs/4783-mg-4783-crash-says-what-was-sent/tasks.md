@@ -47,6 +47,13 @@ until that log exists.
 - [ ] T019 [US3] Promise "not sent again" for complete records only, in every line that offers Resume, in src/gui/composer_session.cpp, with the whole text in earlierVersion and the field after another kind of model in anotherKindOfModel (FR-011)
 - [ ] T020 [US1] Refuse the start of a paid run, and end one that goes on after a decision, when its record can't be stored, in src/gui/composer_session.cpp and src/gui/composer_session.h, with startNotStored, goingOnNotStored and afterThePlanDecision in tests/gui/test_mg4783_crash_says_sent.cpp (FR-012)
 
+- [ ] T021 [US1] Merge MG-4765 and keep its one check for a resume without its model, with the text of ruling 344, in src/gui/composer_session.cpp, with resumeWithoutConnection in tests/gui/test_mg4783_crash_says_sent.cpp and the two texts in tests/gui/test_mg4765_resume_model.cpp (FR-013)
+- [ ] T022 [US1] Call answers charged only when every model of the run was reached through the Claude API, and say of requests without an answer that they may have been sent, in src/gui/composer_session.cpp, with claudeAnswersAreCharged in tests/gui/test_mg4783_crash_says_sent.cpp (FR-003)
+- [ ] T023 [US3] Name a run record that can't be read and keep it until a new one is stored, in src/gui/composer_session.cpp and src/gui/composer_session.h, with runRecordUnreadable in tests/gui/test_mg4783_crash_says_sent.cpp (FR-014)
+- [ ] T024 [US3] Keep a run record for a run of a free model in the Session tab, in src/gui/composer_session.cpp, with freeRunOfTheSessionTab in tests/gui/test_mg4783_crash_says_sent.cpp (FR-015, FR-008)
+- [ ] T025 [US2] Say "nothing was sent" and the reason for an interrupted run without Resume, in src/gui/composer_session.cpp, with briefBeforeTheFirstRequest in tests/gui/test_mg4783_crash_says_sent.cpp (FR-002, FR-005)
+- [ ] T026 [US3] Treat a send record that names no loop as unreadable in src/workspace/durable_tool_loop.cpp, with its case in tests/core_standalone/role_loop_resume_check.cpp, and promise nothing about answers while records can't be read, with the second round of recordsUnreadable in tests/gui/test_mg4783_crash_says_sent.cpp (FR-004, FR-011)
+
 ## Phase 6: Polish & Cross-Cutting Concerns
 
 - [ ] T013 [P] Add one sentence to "Interrupted work" in docs/guides/ai-composer.md
@@ -55,7 +62,7 @@ until that log exists.
 
 ## Dependencies & Execution Order
 
-T001, then T002 → T003 → T004. The stories follow in order, because T007, T009 and T012 edit the same function. T014 needs all code; T015 needs T014.
+T001, then T002 → T003 → T004. The stories follow in order, because T007, T009 and T012 edit the same function. T021 to T026 come after T020. T014 needs all code; T015 needs T014.
 
 ### Parallel Opportunities
 
