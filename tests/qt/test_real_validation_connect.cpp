@@ -437,6 +437,7 @@ void TestRealValidationConnect::aisongUnknownOutcomeNotResent() {
     const QString cp = path("checkpoint-uncertain.jsonl");
     QFile f(cp);
     QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(R"({"event":"practice_run","utc":"2026-12-02T00:00:00Z"})" "\n");  // MG-4538: begun by a practice run
     f.write(R"({"event":"dispatch","key":"single#1","utc":"2026-12-02T00:00:00Z"})" "\n");
     f.close();
     const QString out = path("aisong-uncertain");

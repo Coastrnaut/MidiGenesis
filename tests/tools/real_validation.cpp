@@ -1501,6 +1501,9 @@ ai::StructuredResponse responseFromJson(const Json& j) {
     return r;
 }
 
+// MG-4538: the first line of a checkpoint that a practice run (--mock yes) began. Without it a checkpoint belongs to a real run.
+constexpr const char* kPracticeEvent = "practice_run";
+
 struct Checkpoint {
     QString path;
     std::mutex m;
@@ -1564,7 +1567,7 @@ private:
             build = o["build_sha256"].asString();
             return;
         }
-        if (ev == "settings" || ev == "paused") return;  // MG-1134: no answers and no dispatches
+        if (ev == "settings" || ev == "paused" || ev == kPracticeEvent) return;  // MG-1134: no answers and no dispatches
         fresh = false;
         if (ev == "checkpoint_backend") backend = o["backend"].asString();
         else if (ev == "loop_dispatch") loopDispatched.insert(o["key"].asString());
@@ -1779,11 +1782,29 @@ struct Args {
     }
 };
 
+// MG-4538: the file in a work folder that names its run: a practice run or a real one, and its checkpoint.
+constexpr const char* kRunMark = "run-mark.json";
+bool writeRunMark(const QString& workDir, const Args& a) {
+    Json j = Json::object();
+    j["schema"] = "mg.real.run_mark/1";
+    j["mock"] = a.get("mock") == "yes";
+    j["checkpoint"] = a.get("checkpoint").isEmpty() ? std::string() : QFileInfo(a.get("checkpoint")).absoluteFilePath().toStdString();
+    if (writeFile(QDir(workDir).filePath(kRunMark), j.dump())) return true;
+    std::fprintf(stderr, "real.record_write: %s cannot be written; nothing was sent\n", kRunMark);
+    return false;
+}
+
 std::shared_ptr<Checkpoint> makeCheckpoint(const Args& a) {
     if (a.get("checkpoint").isEmpty()) return nullptr;
     auto cp = std::make_shared<Checkpoint>();
     cp->path = a.get("checkpoint");
     QDir().mkpath(QFileInfo(cp->path).absolutePath());
+    if (a.get("mock") == "yes" && QFileInfo(cp->path).size() == 0) {  // new or empty; fullsong has its settings line by now
+        Json b = Json::object();
+        b["event"] = kPracticeEvent;
+        b["utc"] = nowUtc();
+        recordLine(cp->path, b);
+    }
     cp->load();
     // MG-1218: a checkpoint belongs to one backend (owner Q4: a backend switch is a new attempt, never a resume).
     const std::string want = a.get("backend", "api").toStdString();
@@ -5876,6 +5897,7 @@ int cmdFullSong(const Args& a) {
     const QString workDir = a.get("work", outDir);
     QDir().mkpath(workDir);
     const QString dbPath = QDir(workDir).filePath("study.sqlite");
+    if (a.get("mock") == "yes" && !writeRunMark(workDir, a)) return 4;
     for (const QString& f : {dbPath, dbPath + "-wal", dbPath + "-shm", dbPath + "-journal"})
         if (QFileInfo::exists(f)) QFile::remove(f);
     auto opened = ws::SqliteWorkspaceStore::open(dbPath.toStdString());
@@ -6847,6 +6869,7 @@ int cmdBench(const Args& a) {
                 }
                 Json row = cellJson(cell);
                 row["replayed_requests"] = static_cast<std::int64_t>(replayedNow() - replayedBefore);
+                if (g_share.mock) row["mock"] = true;  // MG-4538: a real run never counts it as done
                 recordLine(cellsPath, row);
                 done.insert(key);
                 ++ran;
@@ -6855,6 +6878,7 @@ int cmdBench(const Args& a) {
                     bench::refineToA4(comp.value(), prompt, seed, cfg, cell, &c4);
                     Json row4 = cellJson(c4);
                     row4["replayed_requests"] = std::int64_t{0};  // MG-1354: A4 sends no request
+                    if (g_share.mock) row4["mock"] = true;
                     recordLine(cellsPath, row4);
                 }
                 std::printf("%s %s %s requests %d tokens %lld/%lld %s\n", key.c_str(), cell.status.c_str(), cell.error.c_str(), cell.requests,
@@ -7435,7 +7459,9 @@ int cmdAiSong(const Args& a) {
     }
     QDir().mkpath(outDir);
     QDir().mkpath(workDir);
-    // A fresh workspace per process (a resumed run replays the saved answers from --checkpoint into it).
+    // A fresh workspace per process (a resumed run replays the saved answers from --checkpoint into it). MG-4538: runFolderGate has
+    // refused a folder with another run's project; the mark says whose project this one is.
+    if (!writeRunMark(workDir, a)) return 4;
     const QString dbPath = QDir(workDir).filePath("aisong.sqlite");
     for (const QString& f : {dbPath, dbPath + "-wal", dbPath + "-shm", dbPath + "-journal"})
         if (QFileInfo::exists(f)) QFile::remove(f);
@@ -9112,6 +9138,11 @@ int cmdProduction(const Args& a) {
     QDir().mkpath(workDir);
     const QString dbPath = QDir(workDir).filePath("song.sqlite");
     const bool fresh = !QFileInfo::exists(dbPath);
+    if (mock && !saved.isObject()) {  // MG-4538: marked before the campaign exists, so a stop here leaves no unmarked folder
+        Json mark = Json::object();
+        mark["mock"] = true;
+        if (!writeFile(statePath, mark.dump())) return finishSummary(4);
+    }
     auto opened = ws::SqliteWorkspaceStore::open(dbPath.toStdString());
     if (!opened.ok()) {
         summary["error"] = "workspace: " + opened.error().code;
@@ -9172,6 +9203,7 @@ int cmdProduction(const Args& a) {
         campaignId = created.value();
         workState = Json::object();
         workState["campaign"] = campaignId;
+        if (mock) workState["mock"] = true;  // MG-4538: a file without it belongs to a real run
         workState["label"] = label;
         workState["album"] = pf.album;
         workState["stop_line_usd"] = pf.stopLine;
@@ -9414,6 +9446,57 @@ int loadBudgetProfile(const Args& a, bool quiet = false) {
 // contact a provider needs --authorization <mg.auth/1 file> matching the command line; a mock run needs one only with
 // --require-authorization yes. A given record is always validated (dry runs too) and reported. Exit 3 on refusal,
 // before the share, the run lock or any chain. Never prints or copies the approval quote.
+// MG-4538: a practice run never opens the work folder or the checkpoint of a real run, and a real run never those of a practice
+// run; a folder or file without a practice mark counts as real. aisong rebuilds its song project at every start, so a second run
+// in the folder must be the same run: the checkpoint that the folder's mark names. Reads only. 0 = go on, 2 = refused.
+int runFolderGate(const Args& a, const QString& cmd) {
+    if (a.get("dry-run") == "yes" || a.get("preflight") == "yes") return 0;  // these open neither
+    const bool mock = a.get("mock") == "yes";
+    const QString work = a.get("work", cmd == "fullsong" ? a.get("out") : QString()), checkpoint = a.get("checkpoint");
+    auto mixed = [mock](const QString& what, bool practice) {
+        if (practice == mock) return false;
+        std::fprintf(stderr, "real.practice_mixed: %s belongs to a %s run and this is a %s run; nothing was done. Name another folder or file.\n",
+                     what.toStdString().c_str(), practice ? "practice" : "real", mock ? "practice" : "real");
+        return true;
+    };
+    auto firstLine = [](const QString& path) {
+        QFile f(path);
+        const auto j = f.open(QIODevice::ReadOnly) ? Json::parse(f.readLine().trimmed().toStdString()) : Json::parse("");
+        return j.ok() && j.value().isObject() ? j.value() : Json::object();
+    };
+    if ((cmd == "aisong" || cmd == "bench") && QFileInfo(checkpoint).size() > 0 &&  // fullsong compares all its settings
+        mixed(checkpoint, firstLine(checkpoint)["event"].asString() == kPracticeEvent))
+        return 2;
+    if (cmd == "bench") {
+        const QString cells = QDir(a.get("out")).filePath("cells.jsonl");
+        if (!a.get("out").isEmpty() && QFileInfo(cells).size() > 0 && mixed(cells, firstLine(cells)["mock"].asBool())) return 2;
+    }
+    if (work.isEmpty()) return 0;
+    const QDir folder(work);
+    if (cmd == "production") {
+        const QString state = folder.filePath("production.json");
+        if (QFileInfo::exists(state) || QFileInfo::exists(folder.filePath("song.sqlite")))
+            if (const Json saved = prod::readJsonFile(state); mixed(work, saved.isObject() && saved["mock"].asBool())) return 2;
+        return 0;
+    }
+    const QString project = cmd == "aisong" ? "aisong.sqlite" : cmd == "fullsong" ? "study.sqlite" : "";
+    if (project.isEmpty()) return 0;
+    bool used = false;
+    for (const char* tail : {"", "-wal", "-shm", "-journal"}) used = used || QFileInfo::exists(folder.filePath(project + tail));
+    if (!used) return 0;
+    const Json mark = prod::readJsonFile(folder.filePath(kRunMark));
+    if (mixed(work, mark.isObject() && mark["mock"].asBool())) return 2;
+    if (cmd != "aisong") return 0;
+    const QString own = mark.isObject() ? QString::fromStdString(mark["checkpoint"].asString()) : QString();
+    if (own.isEmpty() || checkpoint.isEmpty() || QFileInfo(checkpoint).size() == 0 || QFileInfo(own) != QFileInfo(checkpoint)) {
+        std::fprintf(stderr, "real.work_folder_used: %s holds the song project of an earlier run, and this start does not continue that run with its "
+                             "own --checkpoint; nothing was done. Name a new --work folder; the same --checkpoint replays the saved answers there.\n",
+                     work.toStdString().c_str());
+        return 2;
+    }
+    return 0;
+}
+
 // MG-4538: a number that cannot be read is a usage error. It used to become the default: "--prompts 1O" meant every prompt.
 // fullsong checks its own numbers, and --seed, --cap and --allowance-usd are checked where they are read.
 bool numbersReadable(const Args& a, const QString& cmd) {
@@ -10108,6 +10191,7 @@ int run(const QStringList& args) {
     if (const int code = paidCheckpointGate(a, cmd); code != 0) return code;
     if (cmd == "fullsong")  // MG-1134: a checkpoint of other settings is refused before the authorization and the share
         if (const int code = fullsongCheckpointGate(a); code != 0) return code;
+    if (const int code = runFolderGate(a, cmd); code != 0) return code;
     if (const int code = authorizationGate(a, cmd); code != 0) return code;
     if (const int code = resolveShare(a); code != 0) return code;
     RingRunLock ringLock;

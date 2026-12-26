@@ -126,6 +126,8 @@ private slots:
     void switchesTakeYesOrNoOnly();
     void aNumberThatCannotBeReadIsRefused();
     void aMissingValueNeverHidesTheNextOption();
+    void aSecondSongNeverDeletesTheFirst();
+    void practiceAndRealRunsNeverShareAFolder();
     void everyCommandOfTheProgramIsKnownHere();
 
 private:
@@ -855,6 +857,89 @@ void TestRealValidationAuthz::aMissingValueNeverHidesTheNextOption() {
     }
     // A value that starts with dashes and is no option of the command is still a value.
     QCOMPARE(run("bench", {"--out", path("dashes"), "--require-authorization", "yes", "--mock", "yes", "--target", "--my-label"}), 3);
+}
+
+namespace {
+QByteArray bytesOf(const QString& file) {
+    QFile f(file);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray("(no file)");
+}
+bool putBytes(const QString& file, const QByteArray& bytes) {
+    (void)QDir().mkpath(QFileInfo(file).absolutePath());
+    QFile f(file);
+    return f.open(QIODevice::WriteOnly) && f.write(bytes) == bytes.size();
+}
+}  // namespace
+
+void TestRealValidationAuthz::aSecondSongNeverDeletesTheFirst() {
+    // aisong removed the aisong.sqlite in --work at every start, whoever had made it. Stand-ins only.
+    const QString work = path("song-work"), project = work + "/aisong.sqlite", cp = path("song-cp.jsonl");
+    int n = 0;
+    auto song = [&](const QStringList& more) {
+        return run("aisong", QStringList{"--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes", "--work", work, "--out",
+                                         path(QString("song-out-%1").arg(++n))} + more);
+    };
+    QCOMPARE(song({"--checkpoint", cp}), 0);
+    const QByteArray first = bytesOf(project);
+    QVERIFY(first.size() > 100);
+    const QString other = path("song-other-cp.jsonl"), gone = path("song-gone-cp.jsonl");
+    QVERIFY(putBytes(other, bytesOf(cp)));
+    for (const QStringList& more : {QStringList{}, QStringList{"--checkpoint", other}, QStringList{"--checkpoint", gone}}) {
+        QCOMPARE(song(more), 2);
+        QVERIFY(spyZero());
+        QVERIFY(bytesOf(project) == first);
+        QVERIFY(!QFileInfo::exists(path(QString("song-out-%1").arg(n))));
+    }
+    // A folder of an older program has no mark: nobody knows whose project it is.
+    const QByteArray mark = bytesOf(work + "/run-mark.json");
+    QVERIFY(QFile::remove(work + "/run-mark.json"));
+    QCOMPARE(song({"--checkpoint", cp}), 2);
+    QVERIFY(bytesOf(project) == first);
+    // The run's own checkpoint continues it: every answer is replayed, none is asked again.
+    QVERIFY(putBytes(work + "/run-mark.json", mark));
+    QCOMPARE(song({"--checkpoint", cp}), 0);
+    QCOMPARE(readJson(path(QString("song-out-%1/result.json").arg(n)))["mock_adapter_calls"].asInt(), std::int64_t(0));
+}
+
+void TestRealValidationAuthz::practiceAndRealRunsNeverShareAFolder() {
+    // Invented answers must never get into a paid song, nor be served as real ones. A folder without a practice mark is a real one.
+    struct Case {
+        const char* cmd;
+        QString file;          // what the earlier run left
+        QByteArray real, practice;
+        QStringList args;
+    };
+    const QByteArray sent = R"({"event":"dispatch","key":"single#1","utc":"2026-12-02T00:00:00Z"})";
+    const QByteArray practiceLine = R"({"event":"practice_run","utc":"2026-12-02T00:00:00Z"})";
+    const std::vector<Case> cases = {
+        {"aisong", "cp.jsonl", sent, practiceLine + "\n" + sent, {"--checkpoint", "@/cp.jsonl", "--work", "@/new-work"}},
+        {"bench", "cp.jsonl", sent, practiceLine + "\n" + sent, {"--checkpoint", "@/cp.jsonl"}},
+        {"bench", "run/cells.jsonl", R"({"arm":"x"})", R"({"arm":"x","mock":true})", {}},
+        {"production", "work/production.json", R"({"campaign":"c"})", R"({"campaign":"c","mock":true})", {"--work", "@/work"}},
+        {"production", "work/production.json", R"({"campaign":"c"})", R"({"campaign":"c","mock":true})",
+         {"--work", "@/work", "--resolve", "req-1", "--choice", "retry"}},
+        {"production", "work/production.json", R"({"campaign":"c"})", R"({"campaign":"c","mock":true})",
+         {"--work", "@/work", "--resolve", "req-1", "--choice", "abandon"}},
+        {"production", "work/song.sqlite", "a real campaign", {}, {"--work", "@/work"}},
+        {"fullsong", "work/study.sqlite", "a real study", {}, {"--work", "@/work"}},
+    };
+    int n = 0;
+    for (const Case& c : cases)
+        for (const bool mock : {true, false}) {
+            const QByteArray left = mock ? c.real : c.practice;
+            if (left.isEmpty()) continue;
+            const QString root = path(QString("mix-%1").arg(++n)), out = root + "/run", file = root + "/" + c.file;
+            QVERIFY(putBytes(file, left));
+            const bool outThere = QFileInfo::exists(out);
+            QStringList args{"--out", out};
+            for (QString arg : c.args) args << arg.replace("@", root);
+            if (mock) args << "--mock" << "yes";
+            const QString name = QString("%1 %2 %3").arg(c.cmd, c.file, mock ? "practice on real" : "real on practice");
+            const int reads = keys_->reads;
+            QVERIFY2(run(c.cmd, args) == 2, qPrintable(name));  // without the check: 3 (no approval) or a run
+            QVERIFY2(spyZero() && keys_->reads == reads, qPrintable(name));
+            QVERIFY2(bytesOf(file) == left && QFileInfo::exists(out) == outThere, qPrintable(name));
+        }
 }
 
 void TestRealValidationAuthz::everyCommandOfTheProgramIsKnownHere() {
