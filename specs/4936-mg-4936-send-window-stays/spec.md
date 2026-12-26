@@ -18,6 +18,17 @@
 - What is said about a stopped or unsent call afterwards belongs to MG-4865. This feature owns the window, the Stop button and the end
   of the studio during a send.
 
+## Clarifications
+
+### Session 2026-12-25
+
+Autonomous run: each question is answered with the recommended option (reversible, for the lead to see).
+
+- Q: What does the studio do when its window goes away during a send: leave the send running, or stop it? → A: Stop it and wait for its end, so that the outcome is known.
+- Q: How long may that wait last? → A: Claude Code's process is ended at once, not asked to finish; the waits for its end have limits of their own (at most 5 s for a call).
+- Q: The answer arrives before the person has answered the studio's closing question with "Stop the request and close"; does the studio close? → A: No. It stays open and says that an answer isn't saved.
+- Q: Does a Stop before the start count as a call in the records? → A: No. Nothing is counted, and no call number is given.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Only Stop ends a running send (Priority: P1)
@@ -88,6 +99,7 @@ A person who presses Escape or the close button during a send learns how to stop
 - **FR-007**: Closing the studio during a send MUST ask the question that the other AI windows use, with the same preset.
 - **FR-008**: One press of Send MUST start Claude Code at most once.
 - **FR-009**: The consent text and the text shown before Send MUST stay as they are.
+- **FR-010**: When a window is destroyed during a send, the studio MUST end Claude Code's process at once and wait for its end.
 
 ### Key Entities
 
