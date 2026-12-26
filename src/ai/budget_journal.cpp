@@ -106,7 +106,7 @@ struct State {
     struct Lost {
         std::string pot;
         I64 amount = 0;
-        bool whole = false;  // at least one of them is a whole line, so not only a torn write
+        bool whole = false;  // at least one of them is no cut-off write
     };
     std::map<std::string, Lost> lost;
     int unknownAmounts = 0;  // damaged lines or requests without any readable amount: no reservation until a person decides
@@ -288,7 +288,7 @@ void holdDamaged(State& s, const std::string& pot, I64 a) {
 
 // MG-4833 (SWEEP-S S-6): what a set-aside line may have booked. Any amount it still names counts, once per request; `j` is null when
 // the line is not whole JSON, and then its fields are read from the text.
-void countDamaged(State& s, const Json* j, const std::string& line) {
+void countDamaged(State& s, const Json* j, const std::string& line, bool last) {
     const auto text = [&](const std::string& key) -> std::string {
         if (j && (*j)[key].isString()) return (*j)[key].asString();
         const std::string k = "\"" + key + "\":";
@@ -311,13 +311,17 @@ void countDamaged(State& s, const Json* j, const std::string& line) {
         return std::stoll(t);
     };
     const std::string event = text("event"), id = text("id"), pot = text("pot");
-    const bool whole = !line.empty() && line.back() == '}';  // else a torn write: what it was for was never sent
+    // Never sent is only a write that was cut off: the last line, or an earlier one that is a clean beginning of a record (the program
+    // went on after it). An opening amount is no request, and before the first request a line without a readable event may be one.
+    const bool beginning = (line == "{" || line.rfind("{\"", 0) == 0) && line.back() != '}' &&
+                           std::none_of(line.begin(), line.end(), [](unsigned char c) { return c < 0x20; });
+    const bool cutOff = event != "opening" && (last || (beginning && (!event.empty() || !s.entries.empty())));
     const bool reserve = event == "reserve";
-    const I64 a = whole || reserve ? std::max(amount("amount_micros"), amount("cost_micros")) : 0;
+    const I64 a = std::max(amount("amount_micros"), amount("cost_micros"));
     const auto known = s.entries.find(id);
     if (id.empty() || (reserve && known != s.entries.end())) {
         if (a > 0) holdDamaged(s, pot, a);
-        else if (whole && id.empty()) ++s.unknownAmounts;
+        else if (!cutOff && id.empty()) ++s.unknownAmounts;
         return;
     }
     if (known != s.entries.end()) {  // its reservation still counts at the worst case; only a larger amount is added
@@ -329,7 +333,7 @@ void countDamaged(State& s, const Json* j, const std::string& line) {
     State::Lost& l = s.lost[id];
     if (l.pot.empty()) l.pot = pot;
     l.amount = std::max(l.amount, a);
-    l.whole = l.whole || whole;
+    l.whole = l.whole || !cutOff;
 }
 
 // Pure part of the replay (MG-1336): rebuilds the state from the journal text; `where` names the journal in messages.
@@ -359,7 +363,7 @@ Result<Replayed> replayText(std::string_view t, const std::string& where) {
         }
         if (j && j.value().isObject() && apply(s, j.value())) continue;
         ++s.quarantined;
-        countDamaged(s, j && j.value().isObject() ? &j.value() : nullptr, line);
+        countDamaged(s, j && j.value().isObject() ? &j.value() : nullptr, line, !complete);
         out.quarantinedLines.emplace_back(s.lines, line);
     }
     if (!s.headerOk) return R::fail("journal.header_invalid", "'" + where + "' has no header line");
@@ -782,13 +786,9 @@ Result<BlockState> BudgetJournal::blockState(const std::string& blockReservation
     return b;
 }
 
-Result<JournalReadOut> BudgetJournal::readOut() {
+namespace {
+Result<JournalReadOut> readOutOf(const State& s) {
     using R = Result<JournalReadOut>;
-    LockGuard g(lockName_, options_.lockWait);
-    if (!g.held()) return R(lockTimeout(path_).error());
-    auto st = replay(path_);
-    if (!st) return R::fail(st.error().code, st.error().message);
-    const State& s = st.value();
     JournalReadOut out;
     for (const auto& [pot, cap] : s.header.pots) out.pots[pot] = totalsOf(s.header.kappa, potSums(s, pot), cap);
     out.global = totalsOf(s.header.kappa, globalSums(s), s.header.globalCapMicros);
@@ -808,6 +808,28 @@ Result<JournalReadOut> BudgetJournal::readOut() {
         if (!addOk(r.micros, more, r.micros)) return R::fail("journal.overflow", "a request's amount does not fit in 64-bit micro-USD arithmetic");
     }
     return out;
+}
+}  // namespace
+
+Result<JournalReadOut> BudgetJournal::readOut() {
+    using R = Result<JournalReadOut>;
+    LockGuard g(lockName_, options_.lockWait);
+    if (!g.held()) return R(lockTimeout(path_).error());
+    auto st = replay(path_);
+    if (!st) return R::fail(st.error().code, st.error().message);
+    return readOutOf(st.value());
+}
+
+// MG-4716: the replay of open() + readOut() with every write step left out: no journal lock, no quarantine copy, no file made.
+Result<JournalReadOut> BudgetJournal::readTotalsNoWrite(const fs::path& path) {
+    using R = Result<JournalReadOut>;
+    std::error_code ec;
+    if (!fs::exists(path, ec)) return R::fail("journal.not_found", "no journal at '" + path.generic_string() + "'");
+    auto text = platform::readLimited(path, kMaxJournalBytes);
+    if (!text) return R::fail(text.error().code == "io.too_large" ? "journal.invalid" : "journal.io_open", text.error().message);
+    auto r = replayText(text.value(), path.generic_string());
+    if (!r) return R::fail(r.error().code, r.error().message);
+    return readOutOf(r.value().state);
 }
 
 std::string journalRequestStateName(JournalRequestState s) {
@@ -832,10 +854,33 @@ JournalLook lookAtJournal(std::string_view bytes) {
         const auto h = Json::parse(first);
         const bool newer = h && h.value()["schema"].asString().rfind("mg.budget_journal/", 0) == 0 && h.value()["schema"].asString() != kSchema;
         out.problem = newer ? "a newer version of MidiGenesis wrote it" : "it is damaged";
+        out.counted = false;
+        const auto nl = bytes.find('\n');
+        if (newer || bytes.size() > kMaxJournalBytes || nl == std::string_view::npos || nl + 1 == bytes.size()) return out;
+        // Only the first line is lost: what the lines after it name still counts (with the pots that they name).
+        JournalHeader wide;
+        wide.globalCapMicros = std::numeric_limits<I64>::max();
+        const std::string rest(h && h.value().isObject() && h.value()["event"].isString() ? bytes : bytes.substr(nl + 1));
+        static const std::string kPotKey = "\"pot\":\"";
+        for (auto at = rest.find(kPotKey); at != std::string::npos; at = rest.find(kPotKey, at + 1)) {
+            const std::string pot = rest.substr(at + kPotKey.size(), std::min<std::size_t>(rest.find('"', at + kPotKey.size()), rest.size()) - at - kPotKey.size());
+            if (validName(pot)) wide.pots[pot] = wide.globalCapMicros;
+        }
+        if (wide.pots.empty()) wide.pots["unknown"] = wide.globalCapMicros;
+        const JournalLook body = lookAtJournal(headerJson(wide).dump() + "\n" + rest);
+        out.bookedMicros = body.bookedMicros;
+        out.damagedLines = body.damagedLines;
+        out.requests = body.requests;
+        out.unknownAmounts = body.unknownAmounts;
+        out.counted = body.counted;
         return out;
     }
     const State& s = r.value().state;
     out.damagedLines = s.quarantined;
+    out.unknownAmounts = s.unknownAmounts;
+    out.kappaIsOne = s.header.kappa.num == s.header.kappa.den;
+    for (const auto& [id, e] : s.entries) out.requests += e.kind == "request" ? 1 : 0;
+    for (const auto& [id, l] : s.lost) out.requests += l.amount > 0 ? 1 : 0;
     const Sums g = globalSums(s);
     I64 sh = 0;
     if (g.overflow || !addOk(g.S, g.H, sh) || !addOk(sh, g.R, out.bookedMicros)) {

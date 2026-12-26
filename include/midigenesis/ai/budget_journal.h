@@ -130,6 +130,10 @@ public:
     // Releases a block's unspent R; returns the released micros.
     Result<std::int64_t> releaseRemainder(const std::string& blockReservationId);
     Result<JournalReadOut> readOut();
+    // MG-4716: the totals of the journal at `path` by the same replay as open() + readOut(), without taking the journal lock,
+    // writing a quarantine copy or creating the file (a corrupt line's readable worst case still counts as held).
+    // journal.not_found when the file is missing, journal.header_invalid, journal.io_open, journal.invalid, journal.overflow.
+    static Result<JournalReadOut> readTotalsNoWrite(const std::filesystem::path& path);
     // The replayed state of one block reservation: its unspent remainder, whether it was released, and its dispatched,
     // unsettled requests (the holds a restart must keep; MG-1151 resume).
     Result<BlockState> blockState(const std::string& blockReservationId);
@@ -154,6 +158,10 @@ struct JournalLook {
     std::string problem;
     std::int64_t bookedMicros = 0;  // spent, held and reserved, as far as it can be read
     int damagedLines = 0;
+    int requests = 0;        // reservations with a readable amount
+    int unknownAmounts = 0;  // amounts that can't be read
+    bool counted = true;     // false: nothing in it can be read, so bookedMicros says nothing
+    bool kappaIsOne = true;  // MG-4716: only then spent + held + reserved is what the journal itself counts
 };
 JournalLook lookAtJournal(std::string_view bytes);
 

@@ -5,6 +5,7 @@
 // (naming the model, the key label and the cap). One attempt; nothing is resent; no other key, AI or offline path runs in
 // its place. Tests pass a consent runner and a scripted mock provider; nothing reaches a real model or the network.
 #include <QString>
+#include <QWidget>
 
 #include <functional>
 #include <memory>
@@ -55,6 +56,13 @@ private:
 
 // The default consent question (modal, GUI thread): model, key label, cap and this request's worst case; true = allowed.
 bool askApiConsentBox(const ai::apiroute::Preview& preview, const QString& songName);
+
+// MG-4716: the reopen notice of open Claude API calls: one modal box with one button, OK. `text` is
+// ai::apiroute::reopenNoticeText (its first line the title, the rest the body); nothing is shown for an empty text. A sink, when
+// set, receives title and body in place of the box (tests).
+using OpenCallsNoticeSink = std::function<void(const QString& title, const QString& body)>;
+void setOpenCallsNoticeSink(OpenCallsNoticeSink sink);
+void showOpenCallsNotice(QWidget* parent, const std::string& text);
 
 // The "api" verb route: chosen() says the person chose the Claude API; route() returns the current route session
 // (cached state only, null when not built or not available); probe() builds it on the person's click.

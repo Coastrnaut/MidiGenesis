@@ -305,6 +305,10 @@ void caseDamagedAmounts() {
         {"reserve cut", R"({"amount_micros":400000,"event":"reserve")", R"(#"event":"reserve")", true},
         {"opening", R"("amount_micros":3000000)", R"("amount_micros":"3#00000")", false},
         {"opening pot", R"("pot":"p")", R"("pot":"#")", true},
+        {"opening zero bytes", "", "0", false},
+        {"opening end", "", "o", true},
+        {"both lines of the request", "", "rd", false},
+        {"end of the request", "", "e", true},
     };
     for (const Row& row : rows) {
         const fs::path p = freshJournal(std::string("damaged-") + std::to_string(&row - rows));
@@ -316,6 +320,19 @@ void caseDamagedAmounts() {
         const auto at = text.find(from, text.find('\n'));  // never the header
         CHECK(from.empty() || at != std::string::npos);
         if (!from.empty() && at != std::string::npos) text.replace(at, from.size(), row.to);
+        // Whole lines: 2 is the opening, 3 the reservation, 4 its dispatch. Damage in the middle is never "never sent".
+        const auto damageLine = [&text](int line, bool endOnly, char with) {
+            std::size_t begin = 0;
+            for (int i = 1; i < line; ++i) begin = text.find('\n', begin) + 1;
+            const std::size_t end = text.find('\n', begin);
+            const std::size_t first = endOnly ? end - 5 : begin;
+            text.replace(first, end - first, end - first, with);
+        };
+        const std::string whole = from.empty() ? row.to : "";
+        if (whole == "0") damageLine(2, false, '\0');
+        if (whole == "o") damageLine(2, true, '#');
+        if (whole == "e") damageLine(3, true, '#');
+        if (whole == "rd") damageLine(3, false, '#'), damageLine(4, false, '#');
         { std::ofstream(p, std::ios::binary) << text; }
         const mg::ai::JournalLook l = mg::ai::lookAtJournal(text);
         auto more = child({"--child", "reserve", p.string(), "1600001"});  // 5.00 - 3.40 = 1.60 USD are left
@@ -482,6 +499,45 @@ void caseRequestNames() {
 
 // ---- child modes -----------------------------------------------------------------------------------------------------
 
+// MG-4716: readTotalsNoWrite gives the totals of open() + readOut() and writes nothing (no quarantine copy, no lock line, no
+// file created); a missing journal is journal.not_found.
+void caseReadTotalsNoWrite() {
+    const fs::path p = freshJournal("no_write");
+    auto j = mustCreate(p, header(1000, 1000), {{"p", 50}});
+    CHECK(j.reserveRequest("p", 100, stamp()).ok());
+    {
+        std::ofstream out(p, std::ios::binary | std::ios::app);
+        out << "{not json\n";
+        out << R"({"event":"reserve","pot":"p","kind":"request","amount_micros":300})" << "\n";
+    }
+    const std::string before = readFile(p);
+    fs::path q = p;
+    q += ".quarantine";
+    auto t = BudgetJournal::readTotalsNoWrite(p);
+    CHECK(t.ok());
+    if (t) {
+        CHECK(t.value().pots["p"].settled == 50 && t.value().pots["p"].reserved == 100 && t.value().pots["p"].held == 300);
+        CHECK(t.value().quarantined == 2 && t.value().global.settled == 50);
+    }
+    CHECK(readFile(p) == before);
+    CHECK(!fs::exists(q));
+    // The same totals as the journal's own replay (which does quarantine).
+    auto o = BudgetJournal::open(p);
+    CHECK(o.ok());
+    if (o && t) {
+        auto r = readOut(o.value());
+        CHECK(r.pots["p"].settled == t.value().pots["p"].settled && r.pots["p"].held == t.value().pots["p"].held &&
+              r.pots["p"].reserved == t.value().pots["p"].reserved);
+    }
+    const fs::path missing = p.parent_path() / "none.journal";
+    auto m = BudgetJournal::readTotalsNoWrite(missing);
+    CHECK(!m && m.error().code == "journal.not_found" && !fs::exists(missing));
+    const fs::path bad = freshJournal("no_write_bad_header");
+    { std::ofstream(bad, std::ios::binary) << "{}\n"; }
+    auto b = BudgetJournal::readTotalsNoWrite(bad);
+    CHECK(!b && b.error().code == "journal.header_invalid");
+}
+
 int childMain(int argc, char** argv) {
     const std::string mode = argv[2];
     const fs::path p = argv[3];
@@ -585,7 +641,7 @@ int main(int argc, char** argv) {
         {"crash_points", caseCrashPoints}, {"corrupt_line", caseCorruptLine}, {"damaged_amounts", caseDamagedAmounts}, {"lock_holders", caseLockHolders},
         {"prices", casePrices},   {"rate_limit_vs_refusal", caseRateLimitVersusRefusal}, {"blocks", caseBlocks},
         {"line_fields", caseLineFields}, {"reserve_and_dispatch", caseReserveAndDispatch},
-        {"request_names", caseRequestNames}};
+        {"request_names", caseRequestNames}, {"read_totals_no_write", caseReadTotalsNoWrite}};
     int failedCases = 0;
     for (const auto& [name, fn] : cases) {
         const int before = g_fail;

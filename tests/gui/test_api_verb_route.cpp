@@ -4,26 +4,37 @@
 // chosen but not connected never falls to the API even when the API is chosen and available; with only the API chosen,
 // the API transport is the current one, labelled with the model and key. MG-4260: nothing of an answer's text is stored by
 // itself; with transcripts on, the song keeps one encrypted copy; text that came before a failure is shown.
+// MG-4716: a call left open by a crash (the route's open line, no close line) is shown once at every opening of its song
+// (workspace, read-only, and a plain song file under the "studio-song" key), never for another song; reopening sends nothing
+// and writes nothing.
 #include "mg_test_main.h"
 #include <QApplication>
 #include <QDirIterator>
 #include <QFile>
 #include <QMessageBox>
+#include <QProcess>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSignalSpy>
+#include <QStatusBar>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QCryptographicHash>
 #include <QtTest>
 
 #include <fstream>
+#include <map>
 #include <sstream>
 
 #include "ai_answer_box.h"
+#include "ai_connection.h"
+#include "document.h"
+#include "mainwindow.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_preview.h"
 #include "api_verb_transport.h"
 #include "midigenesis/ai/api_verb_route.h"
+#include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/chart_project.h"
@@ -167,6 +178,31 @@ struct Song {
     std::optional<ws::WorkspaceService> svc;
     Song() { svc.emplace(ws::WorkspaceService::create(store, "api-route-gui").take()); }
 };
+
+// MG-4716 helpers.
+MainWindow::Options windowOptions(QTemporaryDir& d) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    return o;
+}
+// path -> sha256 of every file under the folder (the call records and journals).
+std::map<QString, QByteArray> filesUnder(const QString& folder) {
+    std::map<QString, QByteArray> out;
+    QDirIterator it(folder, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        QFile f(it.next());
+        if (f.open(QIODevice::ReadOnly)) out[f.fileName()] = QCryptographicHash::hash(f.readAll(), QCryptographicHash::Sha256);
+    }
+    return out;
+}
+void appendLine(const std::filesystem::path& file, const std::string& line) {
+    std::filesystem::create_directories(file.parent_path());
+    std::ofstream(file, std::ios::binary | std::ios::app) << line << "\n";
+}
 }  // namespace
 
 class TestApiVerbRoute : public QObject {
@@ -377,6 +413,219 @@ private slots:
             QCOMPARE(sendOnce(), 1);
             QCOMPARE(questions.size(), before + 2);
         }
+    }
+
+    // MG-4716 US1: a studio process is killed between the open line and the close line of a paid call (a real kill of a child
+    // process holding the send), then the studio starts again: the song's opening shows the call once, every time, sends nothing and
+    // writes nothing; another song's open call is not shown; a read-only opening shows it; a song file without a workspace
+    // shows the calls of the "studio-song" key.
+    void openCallsShownAtReopen() {
+        QTemporaryDir d;
+        std::vector<std::pair<QString, QString>> shown;
+        setOpenCallsNoticeSink([&](const QString& t, const QString& b) { shown.emplace_back(t, b); });
+        struct Unset {
+            ~Unset() { setOpenCallsNoticeSink({}); }
+        } unset;
+        const QString song = d.filePath("song.mgworkspace");
+        const QString apiFolder = d.filePath("claude-api");
+        std::string id;
+        {
+            MainWindow w(windowOptions(d));
+            const Status st = w.openSongWorkspace(song, QStringLiteral("Reopen"));
+            QVERIFY2(st.ok(), st.ok() ? "" : st.error().message.c_str());
+            id = w.document()->workspaceService()->info().id.str();
+            QCOMPARE(w.openApiCallCount(), std::size_t(0));
+            w.close();
+        }
+        QVERIFY(!id.empty());
+        QCOMPARE(int(shown.size()), 0);              // SC-002: no API calls, no box
+        QVERIFY(!QDir(apiFolder).exists());          // and no folder made
+        QCOMPARE(std::filesystem::path(verbApiFolder(d.filePath("settings.ini"))), std::filesystem::path(apiFolder.toStdWString()));
+        // The crash: a studio process books a send of this song, writes its open line and is killed while the request is on its
+        // way (the child waits inside the scripted provider; nothing reaches a model). Its close line is never written.
+        QProcess child;
+        child.setProcessChannelMode(QProcess::MergedChannels);
+        child.start(QStringLiteral(MG_CORE_TESTS_EXE), {QStringLiteral("api_verb_route_check"), QStringLiteral("hold_open"), apiFolder, QString::fromStdString(id)});
+        QVERIFY(child.waitForStarted(30000));
+        QByteArray said;
+        QVERIFY(QTest::qWaitFor([&] { said += child.readAll(); return said.contains("holding"); }, 60000));
+        child.kill();
+        QVERIFY(child.waitForFinished(30000));
+        const QString calls = QDir(apiFolder).filePath(QStringLiteral("projects/%1/calls.jsonl").arg(QString::fromStdString(ar::projectKey(id))));
+        QFile record(calls);
+        QVERIFY(record.open(QIODevice::ReadOnly));
+        const QByteArray lines = record.readAll();
+        record.close();
+        QVERIFY(lines.contains("\"event\":\"open\"") && !lines.contains("\"event\":\"close\""));
+        auto p = provider("CHART v1");  // the restarted studio's scripted route: it must never be called at reopen
+        // Another song's open call (a planted line of a crash there).
+        appendLine(std::filesystem::path(apiFolder.toStdWString()) / "projects" / ar::projectKey("another-song") / "calls.jsonl",
+                   R"({"schema":"mg.studio_api_call/1","event":"open","call":50,"id":"api-call-50","model":"claude-other-model","key_label":"studio","project":"x","worst_micros":7,"at":1})");
+        {   // written before each song had its own journal: the shared one is there (MG-4833 stops a send when it is gone)
+            ai::JournalHeader h;
+            h.globalCapMicros = INT64_C(1000000000000000);
+            h.pots[ar::kPot] = INT64_C(1000000000000000);
+            QVERIFY(ai::BudgetJournal::create(std::filesystem::path(apiFolder.toStdWString()) / "budget-journal.jsonl", h).ok());
+        }
+        installApiVerbTransport([] { return true; }, [p, apiFolder] { return route(p, apiFolder); }, [] {});
+        const auto before = filesUnder(apiFolder);
+        // A window that asks questions (as a normal --workspace start); a window built with the default false asks none.
+        const auto asking = [&d] {
+            MainWindow::Options o = windowOptions(d);
+            o.workspaceRecoveryPrompt = true;
+            return o;
+        };
+        // J4716c: an asking window installs the "Recover song" question; offscreen it is answered here (Recover), never left
+        // to a modal box, and counted. A watchdog closes any modal box left open so the test fails instead of hanging.
+        int recoverAsked = 0;
+        const auto answerRecovery = [&recoverAsked](MainWindow& w) {
+            w.document()->setRecoveryDecider([&recoverAsked](const ws::RecoveryScan&) {
+                ++recoverAsked;
+                return StudioDocument::RecoveryChoice{ws::RecoveryAction::Recover, {}};
+            });
+        };
+        QTimer watchdog;
+        int modalClosed = 0;
+        QObject::connect(&watchdog, &QTimer::timeout, [&modalClosed] {
+            if (QWidget* m = QApplication::activeModalWidget()) {
+                ++modalClosed;
+                m->close();
+            }
+        });
+        watchdog.start(2000);
+        // Restart: open the song again.
+        {
+            MainWindow w(asking());
+            answerRecovery(w);
+            QVERIFY(w.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
+            QCOMPARE(int(shown.size()), 1);
+            QCOMPARE(w.openApiCallCount(), std::size_t(1));
+            QCOMPARE(shown[0].first, QStringLiteral("Claude API requests with no known outcome"));
+            QVERIFY2(shown[0].second.contains(QStringLiteral(" - claude-test-model (key studio), reserved ")), qPrintable(shown[0].second));
+            QVERIFY(shown[0].second.contains(QStringLiteral("The studio did not send them again and will not send them again by itself.")));
+            QCOMPARE(QString::fromStdString(w.verbApiProjectId()), QString::fromStdString(id));  // the key the AI panel sends with
+            QVERIFY(!shown[0].second.contains(QStringLiteral("claude-other-model")));  // US1-2: another song's call is not shown
+            QVERIFY(shown[0].second.contains(QStringLiteral(", mock, never charged")));  // the scripted stand-in is a mock: named as one
+            w.close();
+        }
+        // US1-3: dismissed (the sink is the OK button) and reopened: shown again.
+        {
+            MainWindow w(asking());
+            answerRecovery(w);
+            QVERIFY(w.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
+            QCOMPARE(int(shown.size()), 2);
+            // US1-4: a second window opens the same song read-only: shown, nothing written.
+            MainWindow ro(asking());
+            answerRecovery(ro);
+            QVERIFY(ro.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
+            QVERIFY(ro.document()->workspaceReadOnly());
+            QCOMPARE(int(shown.size()), 3);
+            ro.close();
+            w.close();
+        }
+        QCOMPARE(p->calls(), 0);  // SC-001: nothing sent at any opening
+        QVERIFY(filesUnder(apiFolder) == before);  // SC-001: every record and journal byte-identical, no file created
+        // J4716b N1: a real send of this song whose close line failed after a known-cost answer: shown as answered and booked,
+        // the killed call still held; a window that asks no questions shows only the count of calls with no known outcome, after
+        // the message already in its status line, and no box.
+        {
+            auto p2 = provider("CHART v1");
+            auto r2 = route(p2, apiFolder);
+            QVERIFY(r2->grantConsent(id).ok());
+            r2->failNextCloseForTest();
+            QVERIFY(r2->send(id, "make a chart", ai::SongContent::noSong()).ok);
+            QCOMPARE(p2->calls(), 1);
+        }
+        {
+            MainWindow w(asking());
+            answerRecovery(w);
+            QVERIFY(w.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
+            QCOMPARE(int(shown.size()), 4);
+            QVERIFY2(shown[3].second.contains(QStringLiteral("These requests were answered and booked, but their record was not closed. No amount is held for them.")),
+                     qPrintable(shown[3].second));
+            QVERIFY(shown[3].second.contains(QStringLiteral("The studio closed while these requests for this song were being sent.")));
+            QCOMPARE(w.openApiCallCount(), std::size_t(1));  // the booked call has a known outcome
+            w.close();
+        }
+        // Converge T041: a call with no known outcome (settled uncertain) and one ended without a charge (rate limited) of this
+        // song, planted in its project journal, beside the held (killed) and booked ones.
+        {
+            const std::filesystem::path pdir = std::filesystem::path(apiFolder.toStdWString()) / "projects" / ar::projectKey(id);
+            auto j = ai::BudgetJournal::open(pdir / "budget-journal.jsonl");
+            QVERIFY(j.ok());
+            ai::PriceStamp st;
+            st.tableDate = "studio";
+            st.tableSha256 = std::string(64, 'a');
+            auto u = j.value().reserveAndDispatch(ar::kPot, 3000, st, std::nullopt, "api-call-70");
+            auto n = j.value().reserveAndDispatch(ar::kPot, 3000, st, std::nullopt, "api-call-71");
+            QVERIFY(u.ok() && n.ok());
+            QVERIFY(j.value().settle(u.value(), ai::SettleOutcome::Uncertain).ok());
+            QVERIFY(j.value().settle(n.value(), ai::SettleOutcome::RateLimited).ok());
+            for (const auto& [call, res] : {std::make_pair(70, u.value()), std::make_pair(71, n.value())})
+                appendLine(pdir / "calls.jsonl",
+                           R"({"schema":"mg.studio_api_call/1","event":"open","call":)" + std::to_string(call) + R"(,"id":"api-call-)" + std::to_string(call) +
+                               R"(","model":"claude-test-model","key_label":"studio","project":")" + ar::projectKey(id) +
+                               R"(","worst_micros":3000,"mock":true,"journal":"project","reservation":")" + res + R"(","at":1798180800000})");
+        }
+        {
+            MainWindow::Options quiet = windowOptions(d);
+            quiet.workspaceRecoveryPrompt = false;  // asks no questions (as the smoke test)
+            MainWindow w(quiet);
+            QVERIFY(w.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
+            QCOMPARE(int(shown.size()), 4);  // no box
+            const QString sentence = QStringLiteral("2 Claude API request(s) with no known outcome for this song; see the record before sending again.");  // held + no known outcome
+            QVERIFY2(w.statusBar()->currentMessage().endsWith(sentence), qPrintable(w.statusBar()->currentMessage()));
+            // Added after the message already there (a kept-edits or MG-4667 message), never in its place.
+            w.statusBar()->showMessage(QStringLiteral("An earlier message."));
+            QCOMPARE(w.showOpenApiCalls(id), std::size_t(2));
+            QCOMPARE(w.statusBar()->currentMessage(), QStringLiteral("An earlier message.  ") + sentence);
+            // A song with 0 such calls whose record cannot be read: the unreadable sentence, added, no box.
+            QVERIFY(QDir().mkpath(QDir(apiFolder).filePath(QStringLiteral("projects/%1/calls.jsonl").arg(QString::fromStdString(ar::projectKey("unreadable-song"))))));
+            w.statusBar()->showMessage(QStringLiteral("An earlier message."));
+            QCOMPARE(w.showOpenApiCalls("unreadable-song"), std::size_t(0));
+            QCOMPARE(w.statusBar()->currentMessage(), QStringLiteral("An earlier message.  The record of earlier Claude API requests can't be read."));
+            QCOMPARE(int(shown.size()), 4);
+            w.close();
+        }
+        // A plain song file (no workspace): the calls of the "studio-song" key.
+        appendLine(std::filesystem::path(apiFolder.toStdWString()) / "projects" / ar::projectKey("studio-song") / "calls.jsonl",
+                   R"({"schema":"mg.studio_api_call/1","event":"open","call":60,"id":"api-call-60","model":"claude-file-model","key_label":"studio","project":"y","worst_micros":20000,"mock":true,"at":1798180800000})");
+        const QString file = d.filePath("plain.mgproj");
+        Composition c;
+        c.title = "Plain";
+        QVERIFY(saveProject(file.toStdString(), c).ok());
+        const auto beforeFile = filesUnder(apiFolder);
+        {
+            MainWindow w(asking());
+            answerRecovery(w);
+            QVERIFY(w.openProject(file).ok());
+            QCOMPARE(int(shown.size()), 5);
+            QVERIFY2(shown[4].second.contains(QStringLiteral("2026-12-25 06:40 UTC - claude-file-model (key studio), reserved 0.0200 USD, mock, never charged")),
+                     qPrintable(shown[4].second));
+            QCOMPARE(QString::fromStdString(w.verbApiProjectId()), QStringLiteral("studio-song"));  // no workspace: the panel's key
+            w.close();
+        }
+        QVERIFY(filesUnder(apiFolder) == beforeFile);
+        QCOMPARE(p->calls(), 0);
+        // J4716b N4: the key is the AI panel's: the workspace id, and "studio-song" only when that id is empty.
+        QCOMPARE(QString::fromStdString(MainWindow::verbApiProjectIdFor("")), QStringLiteral("studio-song"));
+        QCOMPARE(QString::fromStdString(MainWindow::verbApiProjectIdFor(id)), QString::fromStdString(id));
+        // New Song (a workspace attached outside openSongWorkspace): the notice check runs for the new song's own id.
+        {
+            MainWindow w(asking());
+            answerRecovery(w);
+            QVERIFY(w.document()->attachWorkspace(d.filePath("new.mgworkspace"), QStringLiteral("New")).ok());
+            QVERIFY(w.document()->workspaceService());
+            QCOMPARE(QString::fromStdString(w.lastOpenApiCallsProject()), QString::fromStdString(w.document()->workspaceService()->info().id.str()));
+            QCOMPARE(w.openApiCallCount(), std::size_t(0));
+            w.close();
+        }
+        QCOMPARE(int(shown.size()), 5);  // no calls for the new song: no box
+        QCOMPARE(modalClosed, 0);        // no modal box was left open
+        QCOMPARE(p->calls(), 0);
+        clearVerbRoute("api");
+        qInfo("mg4716 reopen: shown %d times (4 song openings, one read-only, and 1 song file; none in the window that asks no questions), provider calls after the restart 0",
+              int(shown.size()));
     }
 
     void chosenCliNeverFallsToApi() {

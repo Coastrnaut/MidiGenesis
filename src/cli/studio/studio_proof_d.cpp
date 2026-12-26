@@ -13,6 +13,7 @@
 
 #include "studio_core.h"
 
+#include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/ai/proof_budget.h"
 #include "midigenesis/core/fs.h"
@@ -79,6 +80,8 @@ Result<Json> cmdRecord(Invocation& inv) {
     if (!budget) return R::fail("studio.refused.proofd.no_budget", budget.error().message);
     auto calls = readJsonLines(provider / "calls.jsonl", "calls.jsonl");
     if (!calls) return R(calls.error());
+    // MG-4716 (MG-3655 FR-010): records of different arms (the Claude API route beside Claude Code) are never read as one set.
+    if (const Status pooled = ai::apiroute::checkArmsNotPooled(calls.value()); !pooled.ok()) return R(pooled.error());
     std::vector<Json> refusals;
     if (fs::exists(provider / "refusals.jsonl", ec)) {
         auto r = readJsonLines(provider / "refusals.jsonl", "refusals.jsonl");

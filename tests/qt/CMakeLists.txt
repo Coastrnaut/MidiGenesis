@@ -636,6 +636,10 @@ if(MIDIGENESIS_BUILD_QT)
             add_dependencies(${n} midigenesis)
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
+        if(n STREQUAL "test_api_verb_route")  # MG-4716: a child (mg_core_tests api_verb_route_check hold_open) is killed mid-send
+            target_compile_definitions(${n} PRIVATE MG_CORE_TESTS_EXE="$<TARGET_FILE:mg_core_tests>")
+            add_dependencies(${n} mg_core_tests)
+        endif()
         if(n STREQUAL "test_failure_class_card")  # MG-3780: the adherence card against the real adherence CLI
             target_compile_definitions(${n} PRIVATE MG_CLI_EXE="$<TARGET_FILE:midigenesis>")
             add_dependencies(${n} midigenesis)

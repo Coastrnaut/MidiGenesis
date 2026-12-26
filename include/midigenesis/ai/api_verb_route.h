@@ -8,7 +8,9 @@
 // Records hold hashes, counts and labels only (no key, no request or reply text). Qt-free, never throws.
 #pragma once
 
+#include <functional>
 #include <atomic>
+#include <chrono>
 #include <cstdint>
 #include <filesystem>
 #include <memory>
@@ -21,6 +23,7 @@
 #include "midigenesis/ai/private_gate.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/result.h"
 
 namespace mg::ai::apiroute {
@@ -39,7 +42,17 @@ struct Options {
     std::filesystem::path folder;       // the `claude-api` data folder
     std::string sheet = kDefaultSheet;  // prompt sheet id
     std::vector<std::string> chainLayers;  // the provider chain's layer names; a `key_ring` layer is refused
+    // MG-4716: how long a send waits for the studio-wide cost limit lock (another studio window may hold it); then
+    // journal.lock_timeout, nothing sent.
+    std::chrono::milliseconds limitLockWait{30000};
+    // MG-4716 test seam: runs between the limit sum and the reservation, with the limit lock held. Empty in the product.
+    std::function<void()> afterLimitSumForTest;
+    // MG-4716 test seam: runs once the reservation is stored, with the limit lock still held. Empty in the product.
+    std::function<void()> afterReservationForTest;
 };
+
+// MG-4716: the name of the studio-wide cost limit lock of a `claude-api` folder (a named process lock, no file in the folder).
+std::string limitLockName(const std::filesystem::path& folder);
 
 // `<route>/<sheet>/<model>`, e.g. api/create-v1/<model id>.
 std::string armLabel(const std::string& route, const std::string& sheet, const std::string& model);
@@ -77,6 +90,10 @@ struct SendOutcome {
     std::optional<std::int64_t> recordedExchange;
 };
 
+// MG-4716: how an open line's reservation stands in its journal (journalRequestDetails): held (reserved, dispatched, not found
+// or unreadable), no known outcome (settled uncertain: still held), booked (charged), no charge (rate limited, spend refused,
+// not sent).
+enum class OpenCallGroup { Held, NoKnownOutcome, Booked, NoCharge };
 struct OpenCall {
     std::string id;
     std::int64_t call = 0;
@@ -84,10 +101,39 @@ struct OpenCall {
     std::string model;
     std::string keyLabel;
     std::int64_t at = 0;
+    std::int64_t worstMicros = -1;  // MG-4716: the open line's `worst_micros`; -1 when missing (shown as unknown, never 0)
+    bool mock = false;              // MG-4716: the open line's `mock`
+    std::string journal;            // MG-4716: the open line's `journal`; empty = the shared journal of earlier versions
+    OpenCallGroup group = OpenCallGroup::Held;  // MG-4716: from the state of its reservation in its journal
+    std::int64_t resentAt = -1;     // MG-4716: `at` of a later resend line naming this call; -1 when none
 };
 // Open lines without a closing line under folder/projects/*/calls.jsonl, oldest first. These are uncertain calls; the
 // route never resends them.
 std::vector<OpenCall> openCalls(const std::filesystem::path& folder);
+
+// MG-4716: the open calls of one song's project, as read at reopen.
+struct OpenCallsRead {
+    std::vector<OpenCall> calls;  // oldest first (`at`, then `call`)
+    int unreadableLines = 0;      // lines of calls.jsonl that could not be parsed: skipped, never repaired
+    bool folderUnreadable = false;  // the claude-api folder or the project folder exists but cannot be read
+};
+// Reads only folder/projects/<projectKey(projectId)>/calls.jsonl. Never writes or creates; a missing folder or file gives
+// an empty result.
+OpenCallsRead openCallsOf(const std::filesystem::path& folder, const std::string& projectId);
+// MG-4716: the reopen notice (owner wording, OD-2): the first line is the box title, the rest the body. Empty when there is
+// nothing to show. At most 20 calls are listed, then "and N more".
+std::string reopenNoticeText(const OpenCallsRead& read);
+// MG-4716: the calls with no known outcome (held and no known outcome): the status count and MG-4666's number.
+std::size_t unknownOutcomeCount(const OpenCallsRead& read);
+// MG-4716: the journal that holds the reservation of an open line: `"journal": "project"` gives the project's journal,
+// no field the shared journal of earlier versions, any other value none. For MG-4666's settling door; nothing here settles.
+std::optional<std::filesystem::path> journalPathFor(const std::filesystem::path& folder, const Json& openLine);
+
+// MG-4833 (ruling 294): a cost record that doesn't count. `file` is the one that a person may start anew; empty when that is no way out.
+struct CostRecordProblem {
+    Error error;
+    std::filesystem::path file;
+};
 
 class ApiVerbRoute {
 public:
@@ -109,12 +155,14 @@ public:
     bool consentCovers(const std::string& projectId) const;
     Status grantConsent(const std::string& projectId);
 
-    // MG-4833 (ruling 294): why the cost record of this route doesn't count (route.api.cost_record: it can't be read, an amount in it
-    // can't be read, or it is missing although calls are recorded), or nothing. send() and resend() refuse with it.
-    std::optional<Error> costRecordProblem() const;
-    // The person's decision to go on: recorded beside the file; an unreadable record is kept under another name; the new one starts
-    // with the earlier calls that are still known, each at its cost or its worst case. Does nothing when the record counts again.
-    Status startNewCostRecord();
+    // MG-4833 (ruling 294): the first cost record that doesn't count, or nothing: this song's (route.api.cost_record), another song's or
+    // the shared one of earlier versions (route.api.limit_unreadable). It can't be read, an amount in it can't be read, or it is
+    // missing although calls are booked in it. A song that never sent anything has none. send() and resend() refuse with it.
+    std::optional<CostRecordProblem> costRecordProblem(const std::string& projectId) const;
+    // The person's decision to go on without that one record: recorded beside the file; an unreadable record is kept under another
+    // name; the new one starts with its calls that are still known, each at its cost or its worst case. The other records stay as
+    // they are. Does nothing when the record counts again.
+    Status startNewCostRecord(const std::filesystem::path& file);
 
     // One attempt; blocking; may run off the GUI thread. Every refusal sends nothing (providerCalled false).
     // MG-4338: `content` is what the text holds of a song; a private mark refuses it (private.*) before consent, cost and record.
@@ -123,7 +171,7 @@ public:
     // before its send. A resend is allowed only for a call of this song whose record is still open (uncertain), only with
     // that key and only once per key: route.api.resend_not_uncertain (no such open call, or it closed),
     // route.api.resend_no_key (no key given, a different key, or an old open line without one), route.api.resend_used (a
-    // resend of that call was already recorded), route.api.calls_unreadable (MG-4833: a line of the song's calls.jsonl can't be read). It passes the same checks, consent and reservation as send(), appends a
+    // resend of that call was already recorded). It passes the same checks, consent and reservation as send(), appends a
     // durable `resend` line before its own open line (which names `resend_of`) and is a new call. Every refusal sends nothing.
     SendOutcome resend(const std::string& projectId, const std::string& callId, const std::string& resendKey,
                        const std::string& text, const SongContent& content);
@@ -149,7 +197,8 @@ private:
     ApiVerbRoute(std::shared_ptr<ModelProvider> p, Options o) : provider_(std::move(p)), o_(std::move(o)) {}
     std::filesystem::path projectDir(const std::string& projectId) const;
     std::int64_t nextCallNumber() const;
-    std::int64_t knownSpendMicros() const;
+    std::optional<CostRecordProblem> checkCostRecords(const std::string& projectId, std::int64_t* elsewhere) const;
+    bool takeLimitLock(std::optional<platform::NamedProcessLock>& lock) const;
     struct Resend {
         std::string callId;
         std::string key;

@@ -293,6 +293,11 @@ private slots:
         std::filesystem::create_directories(other);
         std::ofstream(other / "calls.jsonl", std::ios::binary)
             << R"({"call":7,"event":"open","id":"api-call-7","schema":"mg.studio_api_call/1","worst_micros":1000})" << "\n";
+        // Another song's own record is gone too: one question for each record.
+        const std::filesystem::path third = root / "projects" / "fedcba9876543210";
+        std::filesystem::create_directories(third);
+        std::ofstream(third / "calls.jsonl", std::ios::binary)
+            << R"({"call":8,"event":"open","id":"api-call-8","journal":"project","schema":"mg.studio_api_call/1","worst_micros":1000})" << "\n";
         int consents = 0, asked = 0;
         bool yes = false;
         ApiRouteVerbTransport api(rt, [&](const ar::Preview&, const QString&) {
@@ -308,15 +313,15 @@ private slots:
         req.text = "a text without a song";
         req.textSha256 = sha256Hex(req.text);
         req.content = mg::ai::SongContent::noSong();
-        QCOMPARE(api.send(req).failureCode, std::string("route.api.cost_record"));
+        QCOMPARE(api.send(req).failureCode, std::string("route.api.limit_unreadable"));
         QCOMPARE(asked, 1);
         QCOMPARE(consents, 0);
-        QVERIFY(!std::filesystem::exists(root / "budget-journal.jsonl"));
+        QVERIFY(!std::filesystem::exists(root / "budget-journal.jsonl") && !std::filesystem::exists(third / "budget-journal.jsonl"));
         yes = true;
         QCOMPARE(api.send(req).failureCode, std::string("route.api.consent_declined"));  // on to the next question
-        QCOMPARE(asked, 2);
+        QCOMPARE(asked, 3);
         QCOMPARE(consents, 1);
-        QVERIFY(std::filesystem::exists(root / "budget-journal.jsonl"));
+        QVERIFY(std::filesystem::exists(root / "budget-journal.jsonl") && std::filesystem::exists(third / "budget-journal.jsonl"));
         QCOMPARE(p->calls(), 0);
     }
 

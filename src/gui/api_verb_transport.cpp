@@ -49,6 +49,30 @@ bool askApiConsentBox(const ai::apiroute::Preview& p, const QString& songName) {
            QMessageBox::Yes;
 }
 
+namespace {
+OpenCallsNoticeSink& openCallsSink() {
+    static OpenCallsNoticeSink sink;
+    return sink;
+}
+}  // namespace
+
+void setOpenCallsNoticeSink(OpenCallsNoticeSink sink) { openCallsSink() = std::move(sink); }
+
+void showOpenCallsNotice(QWidget* parent, const std::string& text) {
+    if (text.empty()) return;
+    const QString all = QString::fromStdString(text);
+    const qsizetype cut = all.indexOf(QLatin1Char('\n'));
+    const QString title = cut < 0 ? all : all.left(cut);
+    const QString body = cut < 0 ? QString() : all.mid(cut + 1).trimmed();
+    if (openCallsSink()) {
+        openCallsSink()(title, body);
+        return;
+    }
+    QMessageBox box(QMessageBox::Warning, title, body, QMessageBox::Ok, parent);
+    box.setObjectName(QStringLiteral("openApiCallsBox"));
+    box.exec();
+}
+
 bool ApiRouteVerbTransport::askConsent(const ai::apiroute::Preview& p) {
     const QString song = QString::fromStdString(projectId());
     return runner_ ? runner_(p, song) : askApiConsentBox(p, song);
@@ -87,18 +111,24 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
             return out;
         }
     }
-    if (const auto problem = route_->stopped() ? std::nullopt : route_->costRecordProblem()) {  // MG-4833: the person decides, before the consent
+    // MG-4833: the person decides before the consent, about one cost record at a time.
+    for (std::filesystem::path decided; !route_->stopped();) {
+        const auto problem = route_->costRecordProblem(project);
+        if (!problem) break;
         bool startNew = false;
         const auto ask = [this, &startNew, &problem] {
-            const QString text = QString::fromStdString(problem->message);
+            const QString text = QString::fromStdString(problem->error.message);
             startNew = costRecordRunner_ ? costRecordRunner_(text)
                                          : QMessageBox::question(nullptr, QObject::tr("Cost record of the Claude API"),
                                                                  text + QStringLiteral("\n\n") + QObject::tr("Start a new cost record?"),
                                                                  QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;
         };
-        if (!qApp || QThread::currentThread() == qApp->thread()) ask();
-        else QMetaObject::invokeMethod(qApp, ask, Qt::BlockingQueuedConnection);
-        const Status made = startNew ? route_->startNewCostRecord() : Status(*problem);
+        if (!problem->file.empty() && problem->file != decided) {  // a new record that doesn't count either is no way out
+            if (!qApp || QThread::currentThread() == qApp->thread()) ask();
+            else QMetaObject::invokeMethod(qApp, ask, Qt::BlockingQueuedConnection);
+        }
+        decided = problem->file;
+        const Status made = startNew ? route_->startNewCostRecord(problem->file) : Status(problem->error);
         if (!made.ok()) {
             out.failureCode = made.error().code;
             out.failureText = made.error().message;

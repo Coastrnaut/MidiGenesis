@@ -37,6 +37,7 @@
 #include "ai_activity_view.h"
 #include "notification_area.h"  // MG-1696
 #include "ai_connection.h"       // MG-4105: networkSettingsKey
+#include "api_verb_transport.h"  // MG-4716: the reopen notice
 #include "ai_verb_panel.h"       // MG-4260: a paid answer is asked about before the studio closes
 
 #include "midigenesis/export/export_planned.h"
@@ -1691,6 +1692,8 @@ Status MainWindow::openProject(const QString& path) {
     const QString why = st ? QString() : QString::fromStdString(st.error().message);
     const bool kept = !st && st.error().code == "doc.open.cancelled";  // MG-4349: no failure, the person's answer
     statusBar()->showMessage(st ? tr("Opened %1").arg(path) : kept ? why : tr("Could not open project: %1").arg(why));
+    // MG-4716: a song file without a workspace keeps its Claude API records under the "studio-song" key (api_verb_transport.cpp).
+    if (st && !doc_->workspaceService()) (void)showOpenApiCalls(verbApiProjectId());
     return st;
 }
 
@@ -1950,6 +1953,42 @@ void MainWindow::afterSongAttached() {
     updateSaveBadge();
     startBackups();  // MG-348
     offerKeptEdits();
+    // MG-4716: the song's paid Claude API requests with no known outcome, after the other opening messages; read-only too.
+    if (doc_->workspaceService()) (void)showOpenApiCalls(verbApiProjectId());
+}
+
+std::string MainWindow::verbApiProjectId() const {
+    // As the AI panel sends (ai_verb_panel.cpp:628, api_verb_transport.cpp:41-44): the workspace's id; "studio-song" without one.
+    const ws::WorkspaceService* svc = doc_ ? doc_->workspaceService() : nullptr;
+    return verbApiProjectIdFor(svc ? svc->info().id.str() : std::string());
+}
+
+std::string MainWindow::verbApiProjectIdFor(const std::string& workspaceId) {
+    return workspaceId.empty() ? std::string("studio-song") : workspaceId;
+}
+
+std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
+    // Reads only: no route is built, no settings or key are read, nothing is sent or written (constitution III).
+    lastOpenApiCallsProject_ = projectId;
+    const auto read = ai::apiroute::openCallsOf(verbApiFolder(opt_.settingsFile), projectId);
+    openApiCalls_ = ai::apiroute::unknownOutcomeCount(read);  // J4716b N3: booked and no-charge calls have a known outcome
+    if (!opt_.workspaceRecoveryPrompt) {
+        // A window that asks no questions (the :1973 rule): a status line added after the message already there, never a box.
+        QString add;
+        if (openApiCalls_ > 0)
+            add = tr("%1 Claude API request(s) with no known outcome for this song; see the record before sending again.").arg(openApiCalls_);
+        else if (read.folderUnreadable)
+            add = tr("The record of earlier Claude API requests can't be read.");
+        else if (read.unreadableLines > 0)
+            add = tr("Some lines could not be read.");
+        if (!add.isEmpty()) {
+            const QString now = statusBar()->currentMessage();
+            statusBar()->showMessage(now.isEmpty() ? add : now + QStringLiteral("  ") + add);
+        }
+        return openApiCalls_;
+    }
+    showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read));
+    return openApiCalls_;
 }
 
 void MainWindow::offerKeptEdits() {

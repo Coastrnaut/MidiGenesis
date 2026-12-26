@@ -22,6 +22,7 @@
 #include <QPointer>
 #include <QString>
 #include <atomic>
+#include <filesystem>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -57,6 +58,9 @@ class ContextAiActions;
 mg::ai::ProviderTarget targetForSettings(const qt::ProviderSettings& p);
 // The target accepted while looking for a local model (before a model is chosen).
 mg::ai::ProviderTarget localSearchTarget();
+// MG-4716: the Claude API route's data folder (`claude-api` beside the settings file, or in the app data folder when the
+// settings file is the default one). The route and the reopen notice both use it.
+std::filesystem::path verbApiFolder(const QString& settingsFile);
 
 class StudioAiConnection : public QObject {
     Q_OBJECT
