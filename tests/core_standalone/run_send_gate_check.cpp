@@ -357,7 +357,7 @@ std::string lockText() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(run_send_gate_check) {
     const std::pair<const char*, std::string (*)()> steps[] = {
         {"gate", gateGoesWaitsStops}, {"stored status", storedStatuses}, {"late sends", lateSends}, {"tool turns", toolTurns},
         {"last check", lastCheck}, {"stored place", storedPlace}, {"lock text", lockText}};
