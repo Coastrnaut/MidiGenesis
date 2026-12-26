@@ -23,6 +23,8 @@
 
 Autonomous run: each question is answered with a documented default (reversible).
 
+- Q: Are other commands with two outputs covered? → A: `mgl compile`, `mgl import` and `generate`, which use the same way of writing. The others are listed as not covered.
+- Q: Is a project that is replaced in place named? → A: Yes. A note on standard error names the backup that holds the earlier project.
 - Q: Which file is replaced first? → A: The plan, then the project's backup, then the project. The order does not matter to the person because a failure puts everything back.
 - Q: Is the backup of the project put back too when the project cannot be replaced? → A: Yes. The backup is part of the set, so an older backup is not lost for a run that changed nothing.
 - Q: Is a failure of the disk to confirm the last step a failed run? → A: As today it is reported and the exit code is 3, but the files are not put back, because they are in place.
@@ -63,6 +65,21 @@ folder). Both files are then exactly as they were, and the message says so.
 3. **Given** `--out-plan` naming the plan and `--out-project` naming the project, **When** patch or fill runs, **Then** both are
    replaced and the command exits 0, as today.
 
+### User Story 3 - Compile, import and generate leave no half-written set (Priority: P2)
+
+A person compiles or generates to a MIDI file and a project. The project cannot be written. The older MIDI file is as it was.
+
+**Why this priority**: these commands replace the first file before they fail on the second; the older MIDI file is lost, though it is
+no input.
+
+**Independent Test**: each command with a project output that cannot be written exits 3 and the older `--out` file has its old bytes.
+
+**Acceptance Scenarios**:
+
+1. **Given** an older MIDI file named by `--out`, **When** `mgl compile` or `generate` cannot write `--project`, **Then** it exits 3, the
+   MIDI file has its old bytes and the message says that no file was changed.
+2. **Given** `mgl import` with both outputs, **When** the project cannot be written, **Then** the older plan output has its old bytes.
+
 ### Edge Cases
 
 - The program is killed between the two replacements: each file is whole, old or new; the earlier plan is still beside it under a
@@ -84,7 +101,10 @@ folder). Both files are then exactly as they were, and the message says so.
   project or the patch file, or when `--out-project` names the plan or the patch file.
 - **FR-005**: `--out-plan` naming the plan and `--out-project` naming the project MUST stay allowed.
 - **FR-006**: The bytes of the plan, the project and the backup, and the printed receipt of a successful run MUST stay as they are. No
-  working file may be left.
+  working file may be left. The one addition is the note of FR-008 on standard error.
+- **FR-007**: `mgl compile` (MIDI, project, source map), `mgl import` (plan, project) and `generate` (MIDI, project, fit report) MUST write
+  their files in the same way as FR-001..FR-003.
+- **FR-008**: When `mgl patch` or `mgl fill` replaces the project it read, it MUST say so on standard error and name the backup.
 
 ## Success Criteria *(mandatory)*
 
@@ -97,9 +117,12 @@ folder). Both files are then exactly as they were, and the message says so.
 - **SC-005**: With today's order put back (plan first, then project), the tests of User Story 1 fail; without the name check, those of
   User Story 2 fail.
 
+- **SC-006**: With the project's write failing, the older `--out` file of `mgl compile`, `mgl import` and `generate` has its old bytes; with
+  today's order put back, that test fails.
+
 ## Assumptions
 
 - Depends on the shared set writer of MG-4754.
-- Other commands that write a second file after the first (`mgl compile`, `mgl import`, `generate`, chart exports, `recipes`) do not
-  replace their inputs after MG-4755; their half-written sets are reported, not changed here.
+- `preview`, `recipes compose`, `chart-import`, `midi-export` for a chart and `render --ab` still write a second file after the first. They
+  do not replace their inputs after MG-4755; a half-written set there is reported, not changed here.
 - No network, provider or privacy behaviour is touched.

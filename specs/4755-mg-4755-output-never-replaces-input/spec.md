@@ -24,10 +24,11 @@
 
 Autonomous run: each question is answered with a documented default (reversible).
 
-- Q: May `mgl compile --base X --project X` update the base in place? → A: No, it is refused. The lead asked for every input; no document or test uses that form, and `mgl patch` edits in place.
+- Q: May `mgl compile --base X --project X` update the base in place? → A: Yes (lead, 25 December). It is editing in place, as with `mgl patch`; the earlier project stays in its backup and the message names that backup. Every other output naming the base is refused.
 - Q: Which exit code do the newly closed commands use? → A: 2, except `mgl registers` and `suggest` (5), which keep the code they already use for this refusal.
 - Q: Is `lanes copy X --out X --replace` a fault? → A: No. `--replace` is the person's explicit yes to writing over an existing file, so it stays, as `--overwrite` does in `studio` and `midigenesis_ws`.
-- Q: Is a project's backup copy (`X.mgproj.bak`) compared with the inputs? → A: No; naming a backup as the base while writing the project it belongs to is reported as a known gap.
+- Q: Is a project's backup copy (`X.mgproj.bak`) compared with the inputs? → A: Yes. A name the program makes itself counts like a typed one: the backup, a port file (MG-4754), a report or envelope of fixed name in `--dir`.
+- Q: Where is the comparison made? → A: Once, before a command does anything, from one list that says what each command reads and writes. Commands with their own option reader ask the same comparison. Commands that refuse every existing file need no comparison.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -45,13 +46,15 @@ files are byte for byte the same.
 
 1. **Given** a plan `song.mgl`, **When** `mgl compile song.mgl` runs with `--out`, `--project` or `--source-map` naming `song.mgl`,
    **Then** it exits 2, the message names the option and the file, and nothing is written.
-2. **Given** a base song, **When** `mgl compile song.mgl --base base.mgproj` runs with an output naming `base.mgproj`, **Then** it
-   exits 2 and `base.mgproj` and its backup are unchanged.
+2. **Given** a base song, **When** `mgl compile song.mgl --base base.mgproj` runs with `--out` or `--source-map` naming `base.mgproj`,
+   **Then** it exits 2 and `base.mgproj` and its backup are unchanged.
 3. **Given** a song, **When** `mgl decompile` runs with `--out` naming it, **Then** it exits 2 and the song is unchanged.
 4. **Given** a file to import, **When** `mgl import` runs with `--out` or `--project` naming it, **Then** it exits 2 and the file is
    unchanged.
 5. **Given** two outputs of one command that name one file, **When** it runs, **Then** it exits 2 and nothing is written.
-6. **Given** an older file that is no input, **When** it is named as `--out`, **Then** it is replaced and the command exits 0, as today.
+6. **Given** the same base song, **When** `--project` names it, **Then** the command exits 0, `base.mgproj.bak` holds the earlier project
+   and the message names it.
+7. **Given** an older file that is no input, **When** it is named as `--out`, **Then** it is replaced and the command exits 0, as today.
 
 ---
 
@@ -74,8 +77,8 @@ The output names the input through other letter case, a relative path, a short n
 
 ### User Story 3 - Every other command is checked and the gaps are known (Priority: P2)
 
-Every command of `midigenesis`, `midigenesis_ws` and `studio` that takes an output path is listed with the inputs it compares. A gap
-that takes one line is closed; the others are reported.
+No command of `midigenesis` lets an output name an input or another output of the same call. Every command of `midigenesis`,
+`midigenesis_ws` and `studio` that takes an output path is listed with the inputs it compares; what stays open is reported.
 
 **Why this priority**: the same loss sits in less used commands, and an unlisted gap is found only by losing a file.
 
@@ -96,22 +99,28 @@ unchanged; the table names every command.
 - `mgl patch` and `mgl fill` edit in place (`--out-plan` naming the plan, `--out-project` naming the project); that stays, and MG-4759
   deals with their failed writes.
 - `format` and `transitions` keep their own messages.
+- A project output leaves a backup only when the project exists; only then is the backup name compared.
+- `generate --out X --project X` and every other pair of outputs of one call that name one file: refused.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: `mgl compile` MUST refuse when `--out`, `--project` or `--source-map` names the plan or the `--base` song, or when two of
-  them name one file.
+- **FR-001**: `mgl compile` MUST refuse when `--out`, `--project` or `--source-map` names the plan, when `--out` or `--source-map` names
+  the `--base` song, or when two of them name one file. `--project` naming the `--base` song MUST stay allowed.
 - **FR-002**: `mgl decompile` MUST refuse when `--out` names the song it reads.
 - **FR-003**: `mgl import` MUST refuse when `--out` or `--project` names the file it reads, or when both name one file.
 - **FR-004**: These refusals MUST exit 2 before anything is written, and MUST name the option, the file and that nothing was written.
 - **FR-005**: The comparison MUST catch another letter case where the disk ignores case, a relative path, a short name, a hard link and
   a symbolic link, wherever the system can tell.
 - **FR-006**: Every command of the three programs that takes an output path MUST be listed with the inputs it compares and what is
-  missing. A gap that one comparison closes MUST be closed; every other gap MUST be reported with its reason.
+  missing. In every command of `midigenesis` that replaces an existing file, an output that names an input or another output of the same
+  call MUST be refused before anything is written, by one shared comparison. Every gap left MUST be reported with its reason.
 - **FR-007**: An existing file that is not an input or another output of the command MUST be replaced as today. Successful output bytes
-  and messages MUST NOT change.
+  and messages MUST NOT change, except for the note of FR-009.
+- **FR-008**: A file name that the program makes itself (the backup of a project it replaces, a file of fixed name in `--dir`) MUST be
+  compared like a typed one.
+- **FR-009**: When `mgl compile` replaces its base project, it MUST say so on standard error and name the backup.
 
 ## Success Criteria *(mandatory)*
 
@@ -119,14 +128,14 @@ unchanged; the table names every command.
 
 - **SC-001**: In every refused case all files named in the command are byte for byte unchanged and no new file exists.
 - **SC-002**: Every spelling the system supports is refused; every skipped spelling is named in the test output.
-- **SC-003**: The command table covers 100% of the commands that take an output path, and every difference from research's own table of
+- **SC-003**: Every case of research's table (R278) in which an output names an input or another output is a row of a test table and is
+  refused, or is allowed by FR-001 or MG-4759 and named as such. The command table covers 100% of the commands that take an output path, and every difference from research's own table of
   runs is explained.
 - **SC-004**: The existing tests of the changed commands pass unchanged.
 - **SC-005**: With today's behaviour put back, the tests of User Stories 1, 2 and 3 each fail.
 
 ## Assumptions
 
-- Compiling a plan onto its own base song with `--project` naming the base is refused too: the lead asked for every input, no document
-  or test uses that form, and `mgl patch` is the command that edits in place.
+- Replacing an unrelated older file without a question is documented behaviour and stays.
 - Part-clip exports (group 18) and the failed import (MG-4747) are separate work.
 - No network, provider or privacy behaviour is touched.

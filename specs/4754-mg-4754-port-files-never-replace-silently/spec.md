@@ -28,6 +28,7 @@ Autonomous run: each question is answered with a documented default (reversible)
 - Q: Does the command line refuse an existing older port file that is not an input? → A: No. It is replaced, as a single-file export does with an existing `--out`, because repeating a split export in a script must keep working. But the person never typed the port names, so each replaced one is named on standard error; nothing is lost silently.
 - Q: Does the studio ask again about the one name the save dialog already asked about? → A: No. The question covers only names the dialog could not know, that is the port names of a split export.
 - Q: What happens to files already replaced when a later one cannot be written? → A: They are put back. Only when putting back fails does the message list what is new and what is as before.
+- Q: What does the studio show after a failed export? → A: The sentence that states what every file holds now. The general sentence "Nothing was changed" is not used, because it can be false.
 - Q: Is a missing routing file, which the export would create, one of the files to compare? → A: Yes, by name, because it would otherwise be written and then replaced by a port file.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -94,6 +95,9 @@ and the message says so.
 3. **Given** a file cannot be put back, **When** the export fails, **Then** the message names the files that are new, the files that
    are as before and where the earlier content is kept.
 
+4. **Given** the studio, **When** a port file cannot be written, **Then** the status bar shows the file that failed and the state of the
+   files, not a general sentence.
+
 ### Edge Cases
 
 - The song needs only one port: the names and the behaviour stay as today, including the existing refusal of `--out` naming the input.
@@ -107,8 +111,8 @@ and the message says so.
 
 ### Functional Requirements
 
-- **FR-001**: Before its first write, an export MUST compare every file name it will write with the song it reads and with every
-  other file named in the command. If two mean the same file it MUST exit 2, name both and write nothing.
+- **FR-001**: Before its first write, an export MUST compare every file name it will write, the port names it makes itself included, with
+  the song it reads and with every other file named in the command. An input that is itself called `X-port1.mid` is such a case. If two mean the same file it MUST exit 2, name both and write nothing.
 - **FR-002**: "The same file" MUST include another letter case where the disk ignores case, a relative path, a short name, a hard
   link and a symbolic link, wherever the system can tell.
 - **FR-003**: On the command line, any other existing file MUST be replaced as in a single-file export. When the export is split by
@@ -116,8 +120,11 @@ and the message says so.
 - **FR-004**: In the studio, a split export that would replace existing files MUST ask one question that lists all of them, with
   "no" as the default. Any answer but "yes" MUST write nothing and say so.
 - **FR-005**: The files of one export MUST be written as a set: when one cannot be written, the files already replaced are put back
-  and new ones are removed. The message MUST say that no file was changed, or name each file that is new and each that is as before.
+  and new ones are removed. The message MUST name the file that failed and say that no file was changed, or name each file that is new
+  and each that is as before.
 - **FR-006**: The bytes of every written file, the file names and the standard output of a successful export MUST stay as they are.
+- **FR-007**: After a failed export the studio MUST show the message of FR-005 itself. It MUST NOT show a general sentence that says
+  nothing was changed. If all files are in place and only the confirmation of the disk failed, it MUST say that the files are written.
 
 ### Key Entities
 
