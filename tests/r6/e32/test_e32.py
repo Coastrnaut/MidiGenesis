@@ -125,7 +125,7 @@ class Sim:
                   "whole": [{"representation": "interval", "resemblance": 0.5 * self.score(name, t)},
                             {"representation": "onset", "resemblance": 0.0}],
                   "span_max": {"interval": None, "onset": 1.0},
-                  "reference": {"a_vs_b": {"outcome": "flagged" if self.score(name, t) >= 1.5 else "clear"},
+                  "reference": {"a_vs_b": {"outcome": "hit" if self.score(name, t) >= 1.5 else "clear"},
                                 "b_vs_a": {"outcome": "clear"}}}
                  for t in state[1:]]
         nm = [t for t in state if (name, t) in self.unmeasured]

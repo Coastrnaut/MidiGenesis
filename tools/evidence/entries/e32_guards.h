@@ -9,6 +9,7 @@
 
 #include "midigenesis/core/json.h"
 
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -30,5 +31,14 @@ mg::Json rtAuc(const std::vector<double>& positive, const std::vector<double>& r
 // t_interval(): mean +/- t(df) sd / sqrt(n) as [lo, hi] and the SD. Fewer than two values, or a non-finite bound, give
 // a null interval (the SD is then NaN when n < 2).
 std::pair<mg::Json, double> tInterval(const std::vector<double>& vals, double level = 0.95);
+
+// MG-5009: the screen's verdict on a pair from its two results (a against b, b against a). True when one is "hit"; false when
+// none is and at least one compared the songs ("clear", "not_all_compared"); none when nothing was compared, or for a word this
+// program does not know. Such a pair is neither found nor missed.
+std::optional<bool> screenVerdict(const mg::Json& aVsB, const mg::Json& bVsA);
+
+// MG-5009: a pair's score, the largest of its ratios value / threshold. None when no value was measured: 0 would say that
+// the songs were compared and share nothing.
+std::optional<double> pairScore(const std::vector<double>& ratios);
 
 }  // namespace mgevidence::entries::e32guards

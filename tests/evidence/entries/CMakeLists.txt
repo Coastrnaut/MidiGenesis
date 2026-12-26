@@ -236,6 +236,13 @@ if(TARGET mg_evidence_lib)
     mg_apply_flags(mg_evidence_e32_nonfinite_tests)
     add_test(NAME evidence.r8_e32_nonfinite COMMAND mg_evidence_e32_nonfinite_tests)
     set_tests_properties(evidence.r8_e32_nonfinite PROPERTIES LABELS evidence TIMEOUT 120 FAIL_REGULAR_EXPRESSION "FAIL:")
+    # MG-5009: E32 counts a pair as found by the screen only on "hit", and a pair in which nothing was compared has no score.
+    add_executable(mg_evidence_e32_not_compared_tests "${CMAKE_CURRENT_LIST_DIR}/test_e32_not_compared.cpp")
+    target_link_libraries(mg_evidence_e32_not_compared_tests PRIVATE mg_evidence_lib)
+    mg_apply_flags(mg_evidence_e32_not_compared_tests)
+    add_test(NAME evidence.mg5009.e32_only_hit COMMAND mg_evidence_e32_not_compared_tests)
+    set_tests_properties(evidence.mg5009.e32_only_hit PROPERTIES LABELS evidence TIMEOUT 120 PASS_REGULAR_EXPRESSION "e32_not_compared: OK"
+                         FAIL_REGULAR_EXPRESSION "FAIL:")
     # MG-1136 (research rulings section 46, b63 P3): planted checks of the E31 summary helper; an arm with no values
     # writes null and a no_source entry, never 0; non-empty means keep their bytes. Qt-free.
     add_executable(mg_evidence_e31_empty_arm_tests "${CMAKE_CURRENT_LIST_DIR}/test_e31_empty_arm.cpp")

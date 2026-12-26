@@ -81,6 +81,20 @@ std::pair<Json, double> tInterval(const std::vector<double>& vals, double level)
     return {Json(mg::JsonArray{Json(m - h), Json(m + h)}), sd};
 }
 
+std::optional<bool> screenVerdict(const Json& aVsB, const Json& bVsA) {
+    const auto is = [&](const char* word) {
+        return (aVsB.isString() && aVsB.asString() == word) || (bVsA.isString() && bVsA.asString() == word);
+    };
+    if (is("hit")) return true;
+    if (is("clear") || is("not_all_compared")) return false;
+    return std::nullopt;
+}
+
+std::optional<double> pairScore(const std::vector<double>& ratios) {
+    if (ratios.empty()) return std::nullopt;
+    return *std::max_element(ratios.begin(), ratios.end());
+}
+
 }  // namespace e32guards
 
 namespace {
@@ -334,21 +348,22 @@ struct E32 {
             const Json& t = th.count(r) ? get(th[r], "span") : kNull;
             if (truthy(t) && !v.isNull()) rs.push_back(v.asDouble() / t.asDouble());
         }
-        p.score = rs.empty() ? 0.0 : *std::max_element(rs.begin(), rs.end());
         const Json& ref = needObject(pair, "reference", "result.report.pairs[]", reportFile);
-        bool flagged = false;
-        for (const char* k : {"a_vs_b", "b_vs_a"}) {
-            const Json& o = need(needObject(ref, k, "result.report.pairs[].reference", reportFile), "outcome",
-                                 std::string("result.report.pairs[].reference.") + k, reportFile);
-            flagged = flagged || !(o.isString() && o.asString() == "clear");
-        }
-        p.reference = flagged;
+        const auto outcomeOf = [&](const char* k) -> const Json& {
+            return need(needObject(ref, k, "result.report.pairs[].reference", reportFile), "outcome",
+                        std::string("result.report.pairs[].reference.") + k, reportFile);
+        };
+        const Json& ab = outcomeOf("a_vs_b");
+        p.reference = e32guards::screenVerdict(ab, outcomeOf("b_vs_a"));
         const Json& fp = get(pair, "fingerprint");  // optional: never emitted on this build (old None kept)
         if (fp.isObject() && fp.contains("flagged")) {
             if (fp["flagged"].isBool()) p.fingerprint = fp["flagged"].asBool();
             else if (!fp["flagged"].isNull()) p.fingerprint = truthy(fp["flagged"]);
         }
-        p.excluded = false;
+        const auto score = e32guards::pairScore(rs);
+        p.excluded = !score;
+        if (score) p.score = *score;
+        else p.excludedWhy = "nothing in the pair could be compared";
         pairs.push_back(p);
     }
 
