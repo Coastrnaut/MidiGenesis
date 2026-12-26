@@ -1,0 +1,33 @@
+# Contract: kept plans of Compose
+
+## Notice
+
+Key `compose:plan_kept`, severity Warning, one at a time.
+
+- Title: "A paid AI plan is kept"
+- Text after a job: "The AI's plan had arrived, but its song is not in place." At the start: "A plan from an earlier Compose was not used."
+- Safe: "The plan is saved on this computer. You can make the song from it without asking the AI again."
+- Safe, when a text is only in the window: "The answer could not be saved as a file. It is kept only until you close the studio."
+- Button: "Show the plan" (`showKeptPlans`)
+
+It is resolved when no unused plan is left. The classic window says in its status line: "The AI's plan is kept: Generate > Kept AI plans..."
+
+## Window "Kept AI plans"
+
+Opened by the notice and by Generate > "Kept AI plans...". Not modal to the program's other windows; one per studio window.
+
+- List: newest first; date and time; "(used)" behind a used plan; "(only in this window)" behind an unsaved text.
+- Answer box (MG-4260): where it is stored, show, copy, save as a file, delete.
+- "Make the song from this plan": on only for a valid plan; the reason stands beside it otherwise. It starts a Compose job without a request.
+- Without a plan: "No plan is kept."
+
+## Refusals before a send
+
+- "Not sent: the AI's plan could not be kept on this computer (<folder> cannot be written)."
+
+## Promises
+
+1. A plan answer is on disk before its text is checked, a second request is sent or a song is composed.
+2. No request at the start, on opening the window or on making the song.
+3. A failed write is followed by no further request of this Compose.
+4. A denied answer is never written.
