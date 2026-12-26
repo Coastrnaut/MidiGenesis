@@ -52,7 +52,7 @@
 - [x] T013 [P] One sentence at "Resume interrupted run" in docs/guides/ai-composer.md
 - [x] T014 Existing tests that resume a run with another or no provider answer the new question or keep the same names, in tests/gui/test_composer_resume_run.cpp, tests/gui/test_run_controls_stop_sends.cpp and tests/gui/test_mg4783_crash_says_sent.cpp
 - [ ] T015 Plants 1 to 7 outside the repository; each turns its test red (log), then green again without it
-- [ ] T016 Area tests of quickstart.md green; `.specify/feature.json` as on the base
+- [x] T016 Area tests of quickstart.md green; `.specify/feature.json` as on the base
 
 ## Phase 7: User Story 4 - A stored answer can't be used again (P1)
 
@@ -104,7 +104,7 @@
 - [x] T027 `model` and `provider` ("the kind of provider, as in the resume record") with each stored answer, carried to the change and its approval, in src/workspace/durable_tool_loop.cpp, src/ai/provider/toolloop.cpp, src/orchestration/roles/role.cpp, src/orchestration/roles/role_tool_session.cpp and src/orchestration/coordinator.cpp
 - [x] T028 [P] docs/guides/ai-composer.md: when a resumed run asks again, and that it stops at a usage limit and can be resumed
 - [ ] T029 The plants of C:/GIT/MidiGenesis-tmp/w-4783/plants-4765/README.txt: each turns its named test red (log), then green again without it
-- [ ] T030 Area tests of quickstart.md green with the new behaviour of a resumed run
+- [x] T030 Area tests of quickstart.md green with the new behaviour of a resumed run
 
 ## Dependencies
 
@@ -126,7 +126,7 @@ every resume of a flow's run. US4 and US5 join with them: without US4 a Yes to a
 - [x] T046 Use the stored answer of a role's second review in a resumed run however few calls or tokens are left, ask for it as it was asked before, and send nothing beyond the role's limit, in src/orchestration/coordinator.cpp and src/orchestration/durable_role_loops.cpp, with the run ids df, dg and dh in tests/core_standalone/role_loop_resume_check.cpp, per FR-018, US5/AC7, SC-006 (contradicts)
 - [x] T047 Name a second review that can't be asked for as made offline, with its reason, or stop when the run's own limit is used up, in src/orchestration/coordinator.cpp and contracts/resume-question.md per SC-006 (partial)
 - [x] T048 Store several decisions about lost answers together or not at all, in src/workspace/durable_tool_loop.cpp and src/gui/composer_session.cpp, with run id di in tests/core_standalone/role_loop_resume_check.cpp, per FR-014 (partial)
-- [ ] T049 Take out the wrapper around the model of a resumed run and the second number of turns of a stored loop, so that the plants goes-on-offline and 412-stored-turns-cut-by-the-limit turn a test red, in src/orchestration/coordinator.cpp and src/orchestration/durable_role_loops.cpp per plan: a resumed run stops without an answer (unrequested)
+- [x] T049 Take out the wrapper around the model of a resumed run and the second number of turns of a stored loop, so that the plants goes-on-offline and 412-stored-turns-cut-by-the-limit turn a test red, in src/orchestration/coordinator.cpp and src/orchestration/durable_role_loops.cpp per plan: a resumed run stops without an answer (unrequested)
 
 ## Open points for a later id
 
