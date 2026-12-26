@@ -134,7 +134,7 @@ struct ConnectError {
     std::string code;     // connect.<name>
     std::string message;  // user-facing, redacted
     int httpStatus = 0;
-    std::string reason;   // MG-1300: keyShapeIssueName for a KeyFormat error; empty otherwise
+    std::string reason;   // MG-1300: keyShapeIssueName for a KeyFormat error; MG-4855: "not_put_back" for a StoreFailed one; else empty
 };
 // The fixed user-facing sentence of a kind (what happened and what to do).
 std::string connectErrorMessage(ConnectErrorKind k);
@@ -171,7 +171,8 @@ public:
     virtual Status storeKey(const std::string& key) = 0;
     virtual Status recordConsent(const ListedClaudeModel& model) = 0;
     virtual Status applyProfile(const ListedClaudeModel& model) = 0;
-    virtual void rollback() = 0;
+    // MG-4855: a fault names, for the person, what could not be put back; the connector then never says "Nothing was changed".
+    virtual Status rollback() = 0;
     // MG-588: notices from the last successful applyProfile (e.g. saved parameter overrides reset for the new model).
     virtual std::vector<std::string> notices() const { return {}; }
     // Fix 2026-12-03: the model id the person pinned in the settings (empty = the newest-Opus default). Read on the

@@ -46,6 +46,8 @@ Result<bool> SecretServiceCredentialStore::holds(const QString& target) const {
     wipe(r.secret);
     if (r.status == SecretStatus::Ok) return true;
     if (r.status == SecretStatus::NotFound) return false;
+    if (r.status == SecretStatus::Unavailable) return Result<bool>::fail("cred.read_failed", "no desktop keyring can be reached; start or install one");
+    if (r.status == SecretStatus::Locked) return Result<bool>::fail("cred.read_failed", "the desktop keyring is locked; unlock it");
     return Result<bool>::fail("cred.read_failed", "the desktop keyring could not say whether a key is stored");
 }
 

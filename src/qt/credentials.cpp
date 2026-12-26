@@ -55,6 +55,13 @@ Result<bool> writeClaudeKey(CredentialStore& store, const QString& target, const
 
 Result<QString> readClaudeKey(const CredentialStore& store, const QString& target) {
     const auto stored = store.read(target);
+    if (!stored) {  // MG-4855: only "not found" means that there is no key
+        const auto there = store.holds(target);
+        if (!there.ok() && there.error().code != "cred.unsupported")
+            return Result<QString>::fail(kKeyStoreUnreadableCode, "this computer's key store can't be read right now, so it is not known whether a Claude key is stored; "
+                                                                  "try again later (" + there.error().message + ")");
+        if (there.ok() && there.value()) return Result<QString>::fail("cred.unreadable", "what is stored holds no key");
+    }
     if (!stored || stored->isEmpty()) return Result<QString>::fail("cred.none", "no Claude key is stored");
     auto v = validateClaudeApiKey(*stored);
     if (v) mg::ai::registerSessionSecret(v.value().toStdString());

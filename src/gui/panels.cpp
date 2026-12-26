@@ -1143,8 +1143,9 @@ void ModelManager::refreshProvider() {
         loopbackConsent_->setChecked(loopbackConsentRequired());
     }
     capabilities_->setText(qt::describeCapabilities(qt::capabilitiesFor(prov_)));
-    const QString bad = storedKeyProblem();
-    apiKeyStatus_->setText(hasApiKey()     ? tr("API key stored in %1").arg(store_->backendName())
+    const QString bad = storedKeyProblem(), unread = keyStoreProblem();
+    apiKeyStatus_->setText(!unread.isEmpty() ? tr("Not known: %1").arg(unread)
+                           : hasApiKey()   ? tr("API key stored in %1").arg(store_->backendName())
                            : bad.isEmpty() ? tr("No API key stored")
                                            : tr("The stored value is not a usable Claude key and is never sent: %1").arg(bad));
     refreshAccounts();
@@ -1238,8 +1239,12 @@ bool ModelManager::hasApiKey() const {
 }
 QString ModelManager::storedKeyProblem() const {
     const auto k = qt::readClaudeKey(*store_, credentialTarget_);
-    if (k.ok() || k.error().code == "cred.none") return {};
+    if (k.ok() || k.error().code == "cred.none" || k.error().code == qt::kKeyStoreUnreadableCode) return {};
     return QString::fromStdString(k.error().message);
+}
+QString ModelManager::keyStoreProblem() const {
+    const auto k = qt::readClaudeKey(*store_, credentialTarget_);
+    return !k.ok() && k.error().code == qt::kKeyStoreUnreadableCode ? QString::fromStdString(k.error().message) : QString();
 }
 bool ModelManager::saveApiKey(const QString& key) {
     auto r = qt::writeClaudeKey(*store_, credentialTarget_, key);  // MG-4060: checks first; the old key stays on a refusal
@@ -1301,6 +1306,7 @@ QString ModelManager::providerGateReason() const {
     if (const QString why = chosenAccountProblem(); !why.isEmpty()) return why;  // MG-4286: never another account's key
     if (const QString bad = hasUsableKey() ? QString() : storedKeyProblem(); !bad.isEmpty())
         return tr("the stored value is not a usable Claude key (%1); replace or remove it").arg(bad);
+    if (const QString unread = hasUsableKey() ? QString() : keyStoreProblem(); !unread.isEmpty()) return unread;  // MG-4855
     if (!hasUsableKey() && pool_->size() > 0)
         return tr("the Credential Manager key is chosen in the Models panel, but there is no API key stored; nothing was sent and no other key "
                   "was used. Store the key again or choose an account of the key file there");

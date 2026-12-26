@@ -155,7 +155,7 @@ private slots:
         const auto o = runSession(dir.path(), SecretStatus::Unavailable, false);
         QVERIFY(!o.result.connected);
         QCOMPARE(o.result.error.kind, ConnectErrorKind::StoreFailed);
-        QCOMPARE(o.keyringStores, 1);
+        QCOMPARE(o.keyringStores, 0);  // MG-4855: a keyring that can't say what it holds is not written to
         const auto offers = connectRecoveryOffers(o.result.error);
         QCOMPARE(offers.size(), std::size_t(2));
         QCOMPARE(recoveryOfferName(offers[0]), std::string("work_offline"));

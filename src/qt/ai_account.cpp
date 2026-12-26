@@ -17,6 +17,8 @@ QString keyStateText(KeyState s) {
         case KeyState::None: return QStringLiteral("No Claude key is stored. Claude stays off until you add one.");
         case KeyState::Stored: return QStringLiteral("A Claude key is stored in Windows Credential Manager. It is never shown.");
         case KeyState::Invalid: return QStringLiteral("The stored value is not a usable Claude key and is never sent. Replace or remove it.");
+        case KeyState::Unreadable:
+            return QStringLiteral("This computer's key store can't be read right now, so it is not known whether a Claude key is stored. Nothing is sent with it until it can be read.");
     }
     return {};
 }
@@ -27,6 +29,7 @@ AiAccountService::AiAccountService(std::shared_ptr<CredentialStore> store, QStri
 KeyState AiAccountService::keyState() const {
     const auto v = readClaudeKey(*store_, target_);
     if (v.ok()) return KeyState::Stored;
+    if (v.error().code == kKeyStoreUnreadableCode) return KeyState::Unreadable;
     return v.error().code == "cred.none" ? KeyState::None : KeyState::Invalid;
 }
 
@@ -40,6 +43,8 @@ KeyTestResult AiAccountService::testKey(const KeyTester& tester) const {
     const auto v = readClaudeKey(*store_, target_);
     if (!v.ok() && v.error().code == "cred.none")
         return {false, QStringLiteral("key.missing"), QStringLiteral("No Claude key is stored; add one first.")};
+    if (!v.ok() && v.error().code == kKeyStoreUnreadableCode)
+        return {false, QStringLiteral("key.unreadable"), keyStateText(KeyState::Unreadable)};
     if (!v.ok())
         return {false, QStringLiteral("key.invalid_format"),
                 QStringLiteral("The stored key is not usable (%1); nothing was sent. Replace or remove it.").arg(QString::fromStdString(v.error().message))};

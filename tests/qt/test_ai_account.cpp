@@ -24,7 +24,13 @@ class MemoryStore : public CredentialStore {
 public:
     std::map<QString, QString> items;
     bool failRemove = false;
+    bool unreadable = false;  // MG-4855
+    Result<bool> holds(const QString& t) const override {
+        if (unreadable) return Result<bool>::fail("cred.read_failed", "denied");
+        return items.count(t) > 0;
+    }
     std::optional<QString> read(const QString& t) const override {
+        if (unreadable) return std::nullopt;
         auto it = items.find(t);
         return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
     }
@@ -106,6 +112,17 @@ void TestAiAccount::testKeyUsesTesterAndRedacts() {
     QCOMPARE(res.code, QString("key.invalid"));
     QVERIFY(!res.message.contains(key));
     QVERIFY(svc.testKey([](const QString&) { return KeyTestResult{true, "key.valid", "accepted"}; }).ok);
+    // MG-4855 (Z-10): a store that can't be read is not "no key", and no one is asked to add one.
+    store->unreadable = true;
+    QCOMPARE(svc.keyState(), KeyState::Unreadable);
+    bool asked = false;
+    const auto unread = svc.testKey([&asked](const QString&) {
+        asked = true;
+        return KeyTestResult{true, "key.valid", "ok"};
+    });
+    QVERIFY(!unread.ok && !asked);
+    QCOMPARE(unread.code, QString("key.unreadable"));
+    QVERIFY(unread.message.contains("can't be read right now") && !unread.message.contains("add"));
 }
 
 void TestAiAccount::removeKeyReportsLeftovers() {
