@@ -114,6 +114,12 @@ public:
     ~CliStudioRoute();
 
     Status load();  // a missing file is the default state (not chosen)
+    // MG-4793: why the settings file cannot be read (cli.settings.unreadable: a newer version wrote it, damaged, cannot be opened, a
+    // value that is not allowed). While it is set the route is off, choose(true), setSettings, recordConsent and the sends are refused
+    // with it, and nothing writes the file. Each of these actions reads the file again first, so a repaired file counts at once.
+    const std::optional<Error>& settingsProblem() const { return problem_; }
+    // Chosen, or perhaps chosen: the file cannot be read and does not say "off". Then no other AI takes its place (no silent switch).
+    bool chosenOrUnknown() const { return state_.chosen || (problem_ && !problemSaysOff_); }
     Status save() const;
     const CliRouteState& state() const { return state_; }
     QString proofBudgetFile() const;
@@ -154,7 +160,7 @@ public:
     // MG-4110: answers false while the studio has no stored network mode; unset counts as chosen (no note).
     void setModeChosenCheck(std::function<bool()> chosen) { modeChosen_ = std::move(chosen); }
     // "Claude Code (subscription) <version>" when chosen and connected; the not-connected text when chosen without a
-    // program; empty when not chosen.
+    // program; empty when not chosen; the settings problem while there is one (MG-4793).
     QString announcement() const;
 
     // ---- consent (per project, CLI version + model; FR-003, FR-015; MG-4374: a changed wording asks again) ----
@@ -245,6 +251,13 @@ public:
     void recordRefusal(const CliSendPreview& p, const mg::ai::GuardDecision& d);
 
 private:
+    struct Stored {
+        CliRouteState state;
+        QStringList log;
+        bool saysOff = false;  // of an unreadable file: its text still holds "chosen": false
+    };
+    std::optional<Error> readStored(Stored& out) const;
+    Status ready();  // the settings file can be read now, so it may be written
     std::int64_t now() const;
     mg::ai::SendFacts facts(const CliSendPreview& p, const std::optional<mg::ai::UsageReading>& reading,
                             const std::vector<std::string>& args, const std::vector<std::string>& apiKeyNames) const;
@@ -258,6 +271,8 @@ private:
     CliRouteState state_;
     std::optional<CliProgram> program_;
     QStringList settingsLog_;
+    std::optional<Error> problem_;  // MG-4793; set on the window's thread only
+    bool problemSaysOff_ = false;
     bool sessionStopped_ = false;
     std::optional<std::int64_t> lastSendStartedAt_;
     std::function<std::int64_t()> clock_;

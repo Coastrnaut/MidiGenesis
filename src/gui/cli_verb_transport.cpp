@@ -188,7 +188,7 @@ void installCliVerbTransport(std::shared_ptr<qt::CliStudioRoute> route, QString 
     VerbRoute r;
     r.chosen = [weak] {
         auto rt = weak.lock();
-        return rt && rt->state().chosen;
+        return rt && rt->chosenOrUnknown();  // MG-4793: with an unreadable settings file the API does not take its place
     };
     r.transport = [weak, dataDir, runner]() -> std::shared_ptr<VerbTransport> {
         auto rt = weak.lock();

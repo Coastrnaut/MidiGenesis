@@ -1,0 +1,224 @@
+// MG-4793: while cli-route.json cannot be read, Claude Code cannot be turned on and nothing writes the file. The refusal names the
+// file. Before the repair, turning Claude Code on wrote the default settings over the file: no call cap, 0 calls started.
+// Fake claude only; every file lies in the test's own temporary folder.
+#include "mg_test_main.h"
+#include <QDir>
+#include <QFile>
+#include <QTemporaryDir>
+#include <QtTest>
+#include <functional>
+
+#include "claude_cli_test_util.h"
+#include "midigenesis/ai/privacy.h"
+#include "midigenesis/qt/cli_studio_route.h"
+
+using namespace mg;
+using namespace mg::ai;
+using namespace mg::qt;
+using namespace mg::test::cli;
+
+namespace {
+constexpr std::int64_t kT0 = 1800000000;
+const QString kUnreadable = QStringLiteral("cli.settings.unreadable");
+
+struct Rig {
+    QTemporaryDir tmp;
+    std::int64_t t = kT0;
+    std::unique_ptr<CliStudioRoute> route;
+    QString file() const { return tmp.filePath("settings/cli-route.json"); }
+
+    // The route as the studio opens it at a start.
+    Status start() {
+        route = std::make_unique<CliStudioRoute>(file(), tmp.filePath("data"));
+        route->setClock([this] { return t; });
+        const Status read = route->load();
+        CliProgram p;
+        p.program = fakeProgram();
+        p.prefixArgs = {fakeName()};
+        p.cliVersion = "0.0.0-fake (Claude Code fake)";
+        p.fake = true;
+        p.environmentSource = cleanEnvironment;
+        p.extraEnv = {{"FAKE_CLAUDE_RECORD", tmp.filePath("record.json").toStdString()},
+                      {"FAKE_CLAUDE_FIXTURE", fixture("success.jsonl").toStdString()},
+                      {"FAKE_CLAUDE_MODE", "replay"}};
+        p.timeoutMs = 20000;
+        p.idleTimeoutMs = 10000;
+        route->setProgram(p);
+        return read;
+    }
+    // A person who chose Claude Code, set a cap of `cap` calls and gave the consent.
+    bool setUp(int cap) {
+        if (!start().ok() || !route->choose(true).ok()) return false;
+        auto s = route->state().settings;
+        s.model = "claude-opus-5-5";
+        s.personalCallCap = cap;
+        return route->setSettings(s).ok() && route->recordConsent("proj-1").ok();
+    }
+    Result<CliSendPreview> prepare() {
+        return route->prepare("proj-1", tmp.filePath("project"), "section_edit", "You edit songs.", "make the chorus brighter", SongContent::noSong());
+    }
+    CliSendOutcome send(const CliSendPreview& p) { return route->send(p, UsageReading{40, 30, t, "entered"}); }
+    bool write(const QByteArray& b) const {
+        QFile f(file());
+        return f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write(b) == b.size();
+    }
+};
+
+QString codeOf(const Status& s) { return s.ok() ? QStringLiteral("ok") : QString::fromStdString(s.error().code); }
+QByteArray replaced(QByteArray text, const char* from, const char* to) {
+    if (text.count(from) != 1) return {};
+    return text.replace(from, to);
+}
+}  // namespace
+
+class TestClaudeCliSettingsUnreadable : public QObject {
+    Q_OBJECT
+private slots:
+    void refusedAndKept_data() {
+        QTest::addColumn<QByteArray>("from");
+        QTest::addColumn<QByteArray>("to");
+        QTest::addColumn<QString>("why");
+        auto row = [](const char* name, const char* from, const char* to, const char* why) {
+            QTest::newRow(name) << QByteArray(from) << QByteArray(to) << QString::fromUtf8(why);
+        };
+        row("newer version", "mg.studio_cli_route/1", "mg.studio_cli_route/2", "a newer version of MidiGenesis wrote it");
+        row("cut off", "", "", "it is damaged");  // half of the bytes
+        row("pause limit 100", "\"pause_limit_percent\": 95", "\"pause_limit_percent\": 100", "the five-hour pause limit");
+        row("cap is a text", "\"personal_call_cap\": 5", "\"personal_call_cap\": \"5\"", "personal_call_cap");
+        row("count is a text", "\"personal_calls_started\": 1", "\"personal_calls_started\": \"1\"", "personal_calls_started");
+        row("count is missing", "\"personal_calls_started\"", "\"personal_calls\"", "personal_calls_started");
+        row("unknown proof run", "\"proof_run\": \"none\"", "\"proof_run\": \"Z\"", "proof_run");
+        row("withdrawn is a text", "\"withdrawn\": false", "\"withdrawn\": \"no\"", "consents");
+    }
+    // Every way to write the file is refused by name, no program is started, and the bytes stay.
+    void refusedAndKept() {
+        QFETCH(QByteArray, from);
+        QFETCH(QByteArray, to);
+        QFETCH(QString, why);
+        Rig r;
+        QVERIFY(r.setUp(5));
+        const auto shown = r.prepare();
+        QVERIFY2(shown.ok(), shown.ok() ? "" : shown.error().code.c_str());
+        QVERIFY(r.send(shown.value()).started);
+        const QByteArray good = readAll(r.file());
+        const QByteArray bad = from.isEmpty() ? good.left(good.size() / 2) : replaced(good, from.constData(), to.constData());
+        QVERIFY2(!bad.isEmpty(), "precondition: the value is stored once");
+        QVERIFY(r.write(bad));
+
+        const Status read = r.start();
+        QCOMPARE(codeOf(read), kUnreadable);
+        const QString text = QString::fromStdString(read.error().message);
+        QVERIFY2(text.contains(QDir::toNativeSeparators(r.file())) && text.contains(why), qPrintable(text));
+        QVERIFY(r.route->settingsProblem().has_value());
+        QCOMPARE(r.route->announcement(), text);
+        QCOMPARE(codeOf(r.route->choose(true)), kUnreadable);
+        QVERIFY(!r.route->state().chosen);
+        QCOMPARE(codeOf(r.route->choose(false)), kUnreadable);
+        CliRouteSettings s;
+        s.model = "claude-opus-5-5";
+        QCOMPARE(codeOf(r.route->setSettings(s)), kUnreadable);
+        QCOMPARE(codeOf(r.route->recordConsent("proj-1")), kUnreadable);
+        QCOMPARE(codeOf(r.route->withdrawAllConsent()), kUnreadable);
+        const auto p = r.prepare();
+        QVERIFY(!p.ok());
+        QCOMPARE(QString::fromStdString(p.error().code), kUnreadable);
+        const auto out = r.send(shown.value());  // a preview from before
+        QVERIFY(!out.started);
+        QCOMPARE(QString::fromStdString(out.decision.code), kUnreadable);
+        QCOMPARE(r.route->programStarts(), 0);
+        QCOMPARE(readAll(r.file()), bad);
+
+        // The person puts the file back: it counts at once, with its cap and its count.
+        QVERIFY(r.write(good));
+        QCOMPARE(codeOf(r.route->choose(true)), QString("ok"));
+        QVERIFY(!r.route->settingsProblem());
+        QCOMPARE(r.route->state().settings.personalCallCap.value_or(-1), 5);
+        QCOMPARE(r.route->state().personalCallsStarted, std::int64_t(1));
+    }
+    // The money case: a cap of 1 call that is used up still holds after a newer version wrote the file and it was put back.
+    void aUsedUpCapStillHolds() {
+        Rig r;
+        QVERIFY(r.setUp(1));
+        const auto p = r.prepare();
+        QVERIFY(p.ok() && r.send(p.value()).started);
+        const QByteArray good = readAll(r.file());
+        QVERIFY(r.write(replaced(good, "mg.studio_cli_route/1", "mg.studio_cli_route/2")));
+        QCOMPARE(codeOf(r.start()), kUnreadable);
+        (void)r.route->choose(true);
+        QVERIFY(r.write(good));
+        QCOMPARE(codeOf(r.start()), QString("ok"));
+        r.t += 10;
+        const auto out = r.send(p.value());
+        QVERIFY(!out.started);
+        QCOMPARE(QString::fromStdString(out.decision.code), QString("cli.calls.cap"));
+    }
+    // A second program (a newer version) writes the file while this route is open: this route does not write over it and starts
+    // nothing, because the call could not be counted.
+    void writtenByANewerProgramMeanwhile() {
+        Rig r;
+        QVERIFY(r.setUp(5));
+        const auto p = r.prepare();
+        QVERIFY(p.ok());
+        const QByteArray newer = replaced(readAll(r.file()), "mg.studio_cli_route/1", "mg.studio_cli_route/2");
+        QVERIFY(r.write(newer));
+        const auto out = r.send(p.value());
+        QCOMPARE(QString::fromStdString(out.decision.code), kUnreadable);
+        QCOMPARE(r.route->programStarts(), 0);
+        QVERIFY(!QFile::exists(r.tmp.filePath("record.json")));
+        CliRouteSettings s = r.route->state().settings;
+        s.personalCallCap = 50;
+        QCOMPARE(codeOf(r.route->setSettings(s)), kUnreadable);
+        QCOMPARE(readAll(r.file()), newer);
+    }
+    // The values the person sees while the file cannot be read are defaults: Apply never writes them into the repaired file.
+    void applyAfterARepairAsksAgain() {
+        Rig r;
+        QVERIFY(r.setUp(5));
+        const QByteArray good = readAll(r.file());
+        QVERIFY(r.write("{"));
+        QCOMPARE(codeOf(r.start()), kUnreadable);
+        const CliRouteSettings seen = r.route->state().settings;
+        QVERIFY(!seen.personalCallCap);
+        QVERIFY(r.write(good));
+        QCOMPARE(codeOf(r.route->setSettings(seen)), QString("cli.settings.read_again"));
+        QCOMPARE(readAll(r.file()), good);
+        QCOMPARE(r.route->state().settings.personalCallCap.value_or(-1), 5);
+    }
+    // The way out the message names: the person renames the file and starts with new settings.
+    void renamedFileStartsNew() {
+        Rig r;
+        QVERIFY(r.setUp(5));
+        QVERIFY(r.write("{"));
+        QCOMPARE(codeOf(r.start()), kUnreadable);
+        QVERIFY(QFile::rename(r.file(), r.tmp.filePath("settings/old.json")));
+        QCOMPARE(codeOf(r.route->choose(true)), QString("ok"));
+        QVERIFY(!r.route->state().settings.personalCallCap && r.route->state().consents.empty());
+        QCOMPARE(readAll(r.tmp.filePath("settings/old.json")), QByteArray("{"));
+    }
+    // No other AI takes the place of a Claude Code that may be chosen; a file that says "off" holds nothing back.
+    void chosenOrUnknown() {
+        Rig r;
+        QVERIFY(r.setUp(5));
+        const QByteArray newer = replaced(readAll(r.file()), "mg.studio_cli_route/1", "mg.studio_cli_route/2");
+        QVERIFY(r.write(newer));
+        (void)r.start();
+        QVERIFY(!r.route->state().chosen && r.route->chosenOrUnknown());
+        QVERIFY(r.write(replaced(newer, "\"chosen\": true", "\"chosen\": false")));
+        (void)r.start();
+        QVERIFY(!r.route->chosenOrUnknown());
+    }
+    // A file that can be read is written back byte for byte, and a first start has no problem.
+    void readableFilesAreUnchanged() {
+        Rig r;
+        QVERIFY(r.start().ok() && !r.route->settingsProblem() && !r.route->chosenOrUnknown());
+        QVERIFY(!QFile::exists(r.file()));
+        QVERIFY(r.setUp(5));
+        const QByteArray good = readAll(r.file());
+        QVERIFY(r.start().ok());
+        QVERIFY(r.route->setSettings(r.route->state().settings).ok());
+        QCOMPARE(readAll(r.file()), good);
+    }
+};
+
+MG_QTEST_GUILESS_MAIN("test_claude_cli_settings_unreadable", TestClaudeCliSettingsUnreadable)
+#include "test_claude_cli_settings_unreadable.moc"

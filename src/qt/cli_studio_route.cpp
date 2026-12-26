@@ -147,15 +147,51 @@ QString CliStudioRoute::providerFolder(const QString& projectDir) {
     return QDir(projectDir).filePath(QStringLiteral("provider/claude-cli"));
 }
 
-Status CliStudioRoute::load() {
+namespace {
+constexpr const char* kRouteSchema = "mg.studio_cli_route/";  // then the version
+
+// MG-4793: a value of another type is not read as its default: a lost call cap or call count costs money, a lost "withdrawn" a consent.
+// Returns the first key whose value has a type this version does not know, or "". A missing key keeps its default, as before.
+std::string wrongRouteValue(const Json& o) {
+    auto is = [&o](const char* key, bool (Json::*type)() const) { return !o.contains(key) || (o[key].*type)(); };
+    for (const char* key : {"program_path", "model", "effort", "proof_run"})
+        if (!is(key, &Json::isString)) return key;
+    if (!is("chosen", &Json::isBool)) return "chosen";
+    if (!is("pause_limit_percent", &Json::isNumber)) return "pause_limit_percent";
+    if (!is("size_limit_bytes", &Json::isNumber)) return "size_limit_bytes";
+    if (!is("personal_call_cap", &Json::isNumber) && !o["personal_call_cap"].isNull()) return "personal_call_cap";
+    if (!is("personal_calls_started", &Json::isInt) || o["personal_calls_started"].asInt(0) < 0) return "personal_calls_started";
+    if (o["personal_call_cap"].isNumber() && !o.contains("personal_calls_started")) return "personal_calls_started";  // a cap needs its count
+    if (!parseProofRun(o["proof_run"].asString("none"))) return "proof_run";
+    if (!is("consents", &Json::isObject)) return "consents";
+    if (!is("settings_log", &Json::isArray)) return "settings_log";
+    if (o.contains("consents"))
+        for (const auto& [pid, c] : o["consents"].asObject())
+            if (!c.isObject() || (c.contains("withdrawn") && !c["withdrawn"].isBool())) return "consents";
+    return {};
+}
+}  // namespace
+
+std::optional<Error> CliStudioRoute::readStored(Stored& out) const {
     QFile f(settingsFile_);
-    if (!f.exists()) return Unit{};
-    if (!f.open(QIODevice::ReadOnly)) return Error{"cli.settings.unreadable", "the Claude Code route settings cannot be read"};
-    auto j = Json::parse(f.readAll().toStdString());
-    if (!j || !j.value().isObject() || j.value()["schema"].asString() != "mg.studio_cli_route/1")
-        return Error{"cli.settings.unreadable", "the Claude Code route settings do not read"};
+    if (!f.exists()) return std::nullopt;
+    auto unreadable = [this](const std::string& why) {
+        return Error{"cli.settings.unreadable",
+                     "Claude Code stays off: its settings file " + QDir::toNativeSeparators(settingsFile_).toStdString() + " can't be read (" + why +
+                         "). The file was not changed. Open it with the MidiGenesis version that wrote it or put back a copy, then turn Claude Code on "
+                         "again. To start with new settings, rename the file: your call cap is then gone and the call count starts at 0."};
+    };
+    if (!f.open(QIODevice::ReadOnly)) return unreadable("it can't be opened");
+    const QByteArray text = f.readAll();
+    if (f.error() != QFileDevice::NoError) return unreadable("it can't be opened");
+    auto j = Json::parse(text.toStdString());
+    if (!j || !j.value().isObject()) return unreadable("it is damaged");
     const Json& o = j.value();
-    CliRouteState s;
+    out.saysOff = o["chosen"].isBool() && !o["chosen"].asBool(true);
+    const std::string schema = o["schema"].asString(), known = std::string(kRouteSchema) + "1";
+    if (schema != known) return unreadable(schema.rfind(kRouteSchema, 0) == 0 ? "a newer version of MidiGenesis wrote it" : "it is damaged");
+    if (const std::string key = wrongRouteValue(o); !key.empty()) return unreadable("this version does not know the value of " + key);
+    CliRouteState& s = out.state;
     s.chosen = o["chosen"].asBool(false);
     s.programPath = QString::fromStdString(o["program_path"].asString());
     s.settings.model = o["model"].asString("");
@@ -169,15 +205,38 @@ Status CliStudioRoute::load() {
     if (o["consents"].isObject())
         for (const auto& [pid, c] : o["consents"].asObject())
             s.consents[pid] = CliConsentEntry{c["cli_version"].asString(), c["model"].asString(), c["accepted_at"].asString(),
-                                              c["wording_sha256"].asString(), c["withdrawn"].asBool(false)};
+                                              c["wording_sha256"].asString(), c["withdrawn"].asBool(true)};  // MG-4793: only a stored "not withdrawn" counts
     if (o["settings_log"].isArray())
-        for (const auto& l : o["settings_log"].asArray()) settingsLog_ << QString::fromStdString(l.asString());
-    if (auto v = validateCliRouteSettings(s.settings); !v) return v.error();
-    state_ = std::move(s);
+        for (const auto& l : o["settings_log"].asArray()) out.log << QString::fromStdString(l.asString());
+    if (auto v = validateCliRouteSettings(s.settings); !v) return unreadable(v.error().message);
+    return std::nullopt;
+}
+
+Status CliStudioRoute::load() {
+    Stored stored;
+    if (auto e = readStored(stored)) {
+        problem_ = std::move(e);
+        problemSaysOff_ = stored.saysOff;
+        state_.chosen = false;
+        return *problem_;
+    }
+    if (!problem_ && !QFileInfo::exists(settingsFile_)) return Unit{};
+    problem_.reset();
+    state_ = std::move(stored.state);
+    settingsLog_ = stored.log;
     return Unit{};
 }
 
+Status CliStudioRoute::ready() {
+    if (problem_) return load();
+    Stored now;
+    return readStored(now) ? load() : Status(Unit{});
+}
+
 Status CliStudioRoute::save() const {
+    // MG-4793: a file that cannot be read is never written over. Asked again here for a file that changed after the last look.
+    if (problem_) return *problem_;
+    if (Stored now; auto e = readStored(now)) return *e;
     JsonObject consents;
     for (const auto& [pid, c] : state_.consents)
         consents[pid] = Json(JsonObject{{"cli_version", c.cliVersion},
@@ -209,6 +268,7 @@ Status CliStudioRoute::save() const {
 }
 
 Status CliStudioRoute::choose(bool on) {
+    if (auto r = ready(); !r) return r;  // MG-4793: the route is off in both cases
     state_.chosen = on;
     settingsLog_ << QStringLiteral("%1 backend %2 by the person")
                         .arg(QString::fromStdString(isoTime(now())), on ? QStringLiteral("chosen") : QStringLiteral("turned off"));
@@ -216,6 +276,10 @@ Status CliStudioRoute::choose(bool on) {
 }
 
 Status CliStudioRoute::setSettings(const CliRouteSettings& s) {
+    const bool wasUnreadable = problem_.has_value();
+    if (auto r = ready(); !r) return r;
+    if (wasUnreadable)  // MG-4793: `s` was made from the default values the person saw, not from the file
+        return Error{"cli.settings.read_again", "Claude Code's settings can be read again and are shown now. Nothing was changed; check them and press Apply again."};
     if (auto v = validateCliRouteSettings(s); !v) return v.error();
     if (s.personalCallCap != state_.settings.personalCallCap)
         settingsLog_ << QStringLiteral("%1 personal call cap %2 -> %3")
@@ -393,6 +457,7 @@ bool CliStudioRoute::ensureProgram() {
 }
 
 QString CliStudioRoute::announcement() const {
+    if (problem_) return QString::fromStdString(problem_->message);  // MG-4793
     if (!state_.chosen) return {};
     if (!program_) return QString::fromUtf8(kCliNotConnectedText);
     return QStringLiteral("%1 %2").arg(QString::fromUtf8(kCliRouteLabel), QString::fromStdString(program_->cliVersion)).trimmed();
@@ -428,12 +493,14 @@ bool CliStudioRoute::hasConsent(const std::string& projectId) const {
 
 Status CliStudioRoute::recordConsent(const std::string& projectId) {
     if (!program_) return Error{"cli.not_connected", kCliNotConnectedText};
+    if (auto r = ready(); !r) return r;
     state_.consents[projectId] = CliConsentEntry{program_->cliVersion, state_.settings.model, isoTime(now()),
                                                  consentFingerprint(program_->cliVersion, state_.settings.model), false};
     return save();
 }
 
 Status CliStudioRoute::withdrawAllConsent() {
+    if (auto r = ready(); !r) return r;  // MG-4793: the route is off, so no consent is used
     for (auto& [pid, c] : state_.consents) c.withdrawn = true;
     settingsLog_ << QStringLiteral("%1 consent withdrawn for every project").arg(QString::fromStdString(isoTime(now())));
     return save();
@@ -486,6 +553,7 @@ Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, con
     if (auto no = privateRefusal(content)) return *no;  // MG-4338: before everything, so also before the preview
     if (auto no = privateTextRefusal({system, user})) return *no;
     if (auto off = offlineRefusal(offline_)) return *off;  // MG-4104: before the preview
+    if (!state_.chosen && problem_) return *problem_;  // MG-4793
     if (!state_.chosen) return Error{"route.not_chosen", "Claude Code is not the chosen AI; nothing was prepared"};
     if (!program_) return Error{"cli.not_connected", kCliNotConnectedText};
     // MG-4116: before the preview (so before consent), a needed flag the help does not confirm refuses the send. A program
@@ -635,6 +703,11 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         out.decision.message = off->message;
         return out;
     }
+    if (!state_.chosen && problem_) {  // MG-4793
+        out.decision.code = problem_->code;
+        out.decision.message = problem_->message;
+        return out;
+    }
     if (!state_.chosen || !program_) {
         out.decision.code = state_.chosen ? "cli.not_connected" : "route.not_chosen";
         out.decision.message = state_.chosen ? kCliNotConnectedText : "Claude Code is not the chosen AI; nothing was started";
@@ -732,7 +805,13 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
             }
         }
         state_.personalCallsStarted = call;
-        if (auto s = save(); !s) {
+        if (auto s = save(); !s && s.error().code == "cli.settings.unreadable") {  // MG-4793: the file changed under the window
+            GuardDecision u;
+            u.code = s.error().code;
+            u.message = s.error().message + " Nothing was started.";
+            out.decision = u;
+            return makeFailure(FailureKind::PolicyRefused, u.code, u.message);
+        } else if (!s) {
             // The counter could not be saved: still counted in memory; the attempt goes ahead only when the record of
             // a proof run was written (above). Outside a proof run the personal cap is refused rather than lost.
             GuardDecision u;

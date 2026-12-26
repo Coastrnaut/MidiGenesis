@@ -124,7 +124,10 @@ void CliRouteSettingsPanel::refresh() {
     size_->setValue(static_cast<int>(st.settings.sizeLimitBytes));
     proof_->setCurrentIndex(std::max(0, proof_->findData(QString::fromStdString(mg::ai::proofRunName(st.settings.proofRun)))));
     program_->setText(route_->program() ? route_->program()->program : st.programPath);
-    announcement_->setText(st.chosen ? tr("Connected AI: %1").arg(route_->announcement())
+    // MG-4793: an unreadable settings file is named here as long as the status line below does not say it already.
+    const QString problem = route_->settingsProblem() ? QString::fromStdString(route_->settingsProblem()->message) : QString();
+    if (!problem.isEmpty() && !status_->text().contains(problem)) announcement_->setText(problem);
+    else announcement_->setText(st.chosen ? tr("Connected AI: %1").arg(route_->announcement())
                                      : tr("Claude Code is not used. Turn it on above to choose it."));
 }
 
