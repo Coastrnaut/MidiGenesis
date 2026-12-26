@@ -33,6 +33,8 @@
 namespace mg::gui {
 
 namespace {
+constexpr const char* kNotAskedAgain = "plan.cancelled";  // MG-4749
+
 QString qs(const std::string& s) { return QString::fromStdString(s); }
 QString qs(std::string_view s) { return QString::fromUtf8(s.data(), static_cast<int>(s.size())); }
 
@@ -157,8 +159,11 @@ bool AiSongFlow::begin() {
             emit planReady(proposal_->draft, qs(proposal_->mgl), sourceText(proposal_->provenance));
             break;
         case composer::AiFlowStep::Generate:
-            setStatus(tr("Step 4 of 5: the plan is approved and its session started. If the generation was interrupted, "
-                         "choose Resume interrupted run in the composer Session tab (answered turns are not sent again)."));
+            // MG-4749: Resume is named only when it is offered (a cancelled run isn't).
+            setStatus(composer_ && composer_->resumeInfo().available
+                          ? tr("Step 4 of 5: the plan is approved and its session started. If the generation was interrupted, "
+                               "choose Resume interrupted run in the composer Session tab (answered turns are not sent again).")
+                          : tr("Step 4 of 5: the plan is approved and its session started."));
             break;
         case composer::AiFlowStep::Approve:
             setStatus(tr("Step 5 of 5: approve or reject each generated change in the Session tab."));
@@ -281,19 +286,28 @@ bool AiSongFlow::askForPlan() {
 void AiSongFlow::sendAsync() {
     std::shared_ptr<ai::ModelProvider> p = inFlight_;
     ai::StructuredRequest req = ask_->request;
+    cancelled_ = false;
     watcher_->setFuture(QtConcurrent::run([p, req] { return p->send(req); }));
 }
 
 void AiSongFlow::onReply() {
     if (!ask_ || !planner_) return;
-    const ai::StructuredResponse reply = watcher_->result();
-    // MG-4740: the repair is a second paid request, so the locks are asked again before it is recorded or sent.
+    ai::StructuredResponse reply = watcher_->result();
+    // The repair is a second paid request, so the song is asked again before it is recorded or sent: MG-4740 the locks, unless the
+    // person has cancelled (MG-4749), which is told in its own words below.
     repairLock_.clear();
     planner_->setNextRequestCheck([this] {
-        repairLock_ = base_ ? lockInTheWayOf(*base_) : QString();
+        repairLock_ = base_ && !cancelled_ ? lockInTheWayOf(*base_) : QString();
         return repairLock_.isEmpty();
     });
     auto step = planner_->receive(*ask_, reply);
+    if (cancelled_ && step.ok() && step.value().status == orch::LlmPlanStatus::NeedsRepair) {
+        // MG-4749: the answer that was paid for needs another request; after Cancel it is recorded as not sent.
+        reply = ai::failedResponse(*inFlight_, ai::makeFailure(ai::FailureKind::Cancelled, kNotAskedAgain,
+                                                               tr("you cancelled, and the plan that arrived was not complete or not valid; it was not asked "
+                                                                  "for again").toStdString()));
+        step = planner_->receive(*ask_, reply);
+    }
     if (!step.ok()) {
         ask_.reset();
         inFlight_.reset();
@@ -311,7 +325,9 @@ void AiSongFlow::onReply() {
     // a text that is too long, with what to do.
     const std::string& code = reply.failure.code;
     // MG-4379: and so is a lost limit, with the way to confirm it.
-    const bool told = !reply.ok && (code == "net.uncertain_delivery" || code == ai::kPrivacyTextTooLong || code == ai::kLimitsUnconfirmedCode ||
+    // MG-4735: and so is a spending limit, with its value, what is used and where it is set.
+    const bool limit = reply.failure.kind == ai::FailureKind::LimitExceeded && (code.rfind("budget.", 0) == 0 || code == "consent.max_requests");
+    const bool told = !reply.ok && (limit || code == "net.uncertain_delivery" || code == kNotAskedAgain || code == ai::kPrivacyTextTooLong || code == ai::kLimitsUnconfirmedCode ||
                                     ai::factory::networkHolds(code));
     showOutcome(*step.value().outcome, told ? qs(reply.failure.message) : QString());
     repairLock_.clear();
@@ -746,6 +762,7 @@ QString AiSongFlow::generationEndText(const GenerationEnd& end) {
 }
 
 void AiSongFlow::cancel() {
+    if (ask_) cancelled_ = true;  // MG-4749
     if (watcher_->isRunning() && inFlight_) {
         inFlight_->cancel();
         setStatus(tr("Cancelling the plan request; its recorded outcome stays unknown until it answers. Nothing is resent."));

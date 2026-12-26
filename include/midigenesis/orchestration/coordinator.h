@@ -93,6 +93,9 @@ struct SessionConfig {
     // each role and before the review; the session's score then takes over its locks. Never asks a model.
     std::function<std::shared_ptr<const Composition>()> openSong;
     KeepAnswerHook keepAnswer;  // MG-4103 (empty = proposals are kept only by the caller at the end of the run)
+    // MG-4749: asked on the run's thread before each role and each new tool turn; it may wait while the run is paused.
+    // False: the run ends as cancelled and nothing more starts. Empty = no question.
+    std::function<bool()> mayGoOn;
 };
 // Empty when valid, else the reason (error code orch.coord.bad_config).
 std::optional<std::string> validateSessionConfig(const SessionConfig& config);
@@ -159,6 +162,7 @@ struct SessionProposal {
     ProposalStatus status = ProposalStatus::NotStaged;
     ProposalAuthor author;  // MG-834
     std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: of the staged notes, set with pendingId; beside `summary`, not in it
+    std::string limitText;  // MG-4735: an offline engine made it because this limit stopped the role's request ("" = no)
 };
 // Deterministic merge (FR-004): stable order by (stage, order); invalid -> Invalid; overlapping an earlier Kept
 // footprint -> Conflict ("conflicts with <id> on <cells>; first wins"); else Kept. Proposals already decided
@@ -197,6 +201,7 @@ struct RoleOutcome {
     bool fallback = false;
     std::string fallbackReasonCode;
     std::string fallbackReason;
+    std::string limitText;       // MG-4735: set when a spending limit stopped the role's request (not in the JSON)
     bool toolsWithheld = false;  // MG-4554: a tool-loop request went without tools (JSON "tools_withheld" only when true)
 };
 RoleOutcome roleOutcomeOf(const Provenance& p, const std::string& stage);

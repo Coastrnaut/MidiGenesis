@@ -42,6 +42,10 @@
 #include "midigenesis/workspace/session_record.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
+namespace mg::orch {
+class RunSendGate;  // MG-4749
+}
+
 namespace mg::gui {
 class RunProviderGate;  // MG-832, composer_session.cpp
 class OpenSong;         // MG-4044, composer_session.cpp
@@ -149,7 +153,7 @@ public:
     };
     struct ResumeInfo {
         bool available = false;
-        QString runId, state;  // state: running (the studio closed during the run) | interrupted | done
+        QString runId, session, state;  // state: running (the studio closed during the run) | interrupted | done
         int openLoops = 0;
         std::vector<LoopDecision> decisions;  // turns whose answer was lost: the person decides before resuming
         QString reason;                       // why resuming is not offered
@@ -190,6 +194,18 @@ public:
     };
     ProviderGrant grantProvider();
     void cancel();
+    // MG-4749: the person's pause of the run that is going. The request under way finishes and its answer is kept; the run then
+    // waits before the next role or request until resumePaused() (or ends with cancel()). False: no run is going.
+    bool pause();
+    bool resumePaused();
+    // Why the paused run may not go on: the song changed, so Approve would refuse what it makes. Changed locks are no reason.
+    QString resumeRefusal() const;
+    bool isPaused() const;
+    bool requestInFlight() const;  // a request to an AI is under way
+    bool runGoing() const;         // running, paused, or waiting for the decision about its plan
+    // The saved session the run belongs to; none for a run started in the Session tab.
+    std::optional<ws::SessionId> runSession() const { return runSession_; }
+    QString runName() const;  // how texts name the run
     bool approveRow(int row);
     bool rejectRow(int row);
     bool isRunning() const;
@@ -222,13 +238,16 @@ public:
     Status persist();
     // MG-1590: appends " (session not saved: <code>)" to the status when `st` failed; returns st.ok().
     bool noteSaveOutcome(const Status& st);
-    // MG-1590: whether persist() wrote anything durable (false: legacy, read-only or another branch).
+    // MG-1590: whether persist() writes anything durable (false: legacy, read-only or started without a song folder).
     bool persistsHere() const;
     // MG-4399: the waiting changes of a session that used an AI connection and that a reopened song would not list (no stored
     // copy, or the session's list could not be written). While a run is under way: the changes that arrived and are not stored.
     int unsavedAnswers() const;
     // MG-4399: a request to an AI that costs money (not a stand-in) is under way.
     bool paidRequestRuns() const;
+    // MG-4749: the studio closes. A held run, or a real one between two requests, must end and store its answers first.
+    bool endsBeforeClose() const;
+    void endForClose();
     // MG-4399: tries once to store what waits and is not stored (an offline session's changes too); true when nothing is left.
     // Sends nothing. Called after every save of the song, by Retry save, at the close and before a new session.
     bool saveUnsavedAnswers();
@@ -266,6 +285,23 @@ private:
     // forwards the cancel to the chain only while a request is in flight, so an idle cancel never touches the shared
     // connection. A request stopped in flight is reported as uncertain (may be charged) and never resent.
     std::shared_ptr<RunProviderGate> runGate_;
+    // MG-4749: the one place each role, tool turn and request of the run asks before it starts; made anew by start().
+    std::shared_ptr<orch::RunSendGate> sendGate_;
+    std::optional<ws::SessionId> runSession_;
+    bool leftSong_ = false;  // another song was shown during the run and the run's own song is not open again
+    bool awayFromItsSong() const;
+    void followShownSong();
+    void followRecord();
+    int runSong_ = 0;       // StudioDocument::shownSong() of the run
+    QString recordBranch_;  // the branch of resume_
+    template <class T>
+    T inWindowThread(std::function<T()> f, T closed);
+    void tellLeftSong();
+    std::string tokenNow(const std::string& baseToken) const;
+    bool showsPause_ = false;
+    void openSendGate();
+    void showPause();  // the status text of a paused run
+    void showRunning();
     std::unique_ptr<orch::CancellationSignal> runSignal_;
     std::unique_ptr<orch::CancellationSignal::ProviderBinding> runBinding_;
     void releaseRunProvider();
@@ -309,6 +345,7 @@ private:
     int waitingUnstored() const;     // MG-4399: after a run: unsavedAnswers() for every session, offline ones included
     bool recordSaved_ = true;        // MG-4399: the last write of this session's record succeeded
     bool savingAnswers_ = false, retryQueued_ = false;  // MG-4399: a try is under way or comes from the event loop
+    std::vector<ws::SessionOfflineRole> runOffline_;  // MG-4735: offlineRoles() while the run goes on
     std::vector<ws::SessionProposalRecord> runKept_;  // MG-4103: proposals stored during the run, in order
     std::optional<ws::Snapshot> runBase_;  // MG-4103: the version the changes are made from; MG-4399: follows docBase_
     std::vector<std::size_t> keptOnly() const;         // MG-4103: runKept_ indices the coordinator does not list
@@ -316,13 +353,14 @@ private:
     std::atomic<bool> closing_{false};                // MG-4103: set when the session closes; a waiting hook gives up
     // MG-611 tool use
     std::function<std::set<std::string>()> toolsDisabled_;
+    bool songChangedSinceStart() const;  // MG-327, MG-4044: other music than the run was made from; locks don't count
     std::optional<ws::SessionId> durableSession_;
     std::shared_ptr<const orch::RoleToolPolicy> toolPolicy_;
     std::shared_ptr<mcp::ToolRegistry> toolRegistry_;  // the in-app registry the resolver calls (outlives the policy's runs)
     std::shared_ptr<const orch::RoleToolPolicy> buildToolPolicy();
     // MG-611 follow-up: resumable runs.
     struct ResumeRecord {
-        std::string run, session, plan, origin, state, baseToken;
+        std::string run, session, plan, origin, state, baseToken, baseSong;
         StartParams params;
         std::optional<bool> padBassGuard;  // MG-1544: the setting the run started with (unset: a record from before it)
     };
@@ -352,6 +390,8 @@ private:
     void finishRefresh();
     void setStatus(const QString& s) { status_ = s; }
     ws::SessionRecord buildRecord() const;
+    std::vector<ws::SessionOfflineRole> offlineRoles() const;                              // MG-4735
+    static QString offlineRolesText(const std::vector<ws::SessionOfflineRole>& roles);
     bool approveRestored(int row);
     bool mayReplaceSession();
 };

@@ -2,6 +2,7 @@
 #include "midigenesis/orchestration/durable_role_loops.h"
 
 #include <algorithm>
+#include <functional>
 #include <map>
 #include <mutex>
 #include <utility>
@@ -103,6 +104,47 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
         }
         return loopFailure("ws.toolloop.changed", "the role's request changed too often in this run; nothing was sent");
     };
+}
+
+ai::StructuredResponse sendRecorded(const ToolLoopRunner& runner, std::string_view role, ai::ModelProvider& provider,
+                                    const ai::StructuredRequest& req, std::function<bool()> mayGoOn) {
+    // Keeps the whole answer of a request that is sent. No tool is offered, so a model without tool use will do.
+    class KeepsAnswer final : public ai::ModelProvider {
+    public:
+        explicit KeepsAnswer(ai::ModelProvider& p) : p_(p) {}
+        std::string name() const override { return p_.name(); }
+        bool isMock() const override { return p_.isMock(); }
+        ai::ProviderCapabilities capabilities() const override {
+            auto c = p_.capabilities();
+            c.toolUse = true;
+            return c;
+        }
+        std::optional<ai::ProviderFailure> refusalBeforeSend(const ai::StructuredRequest& r) const override { return p_.refusalBeforeSend(r); }
+        void cancel() override { p_.cancel(); }
+        void resetCancel() override { p_.resetCancel(); }
+        ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+            answer = p_.send(r);
+            return *answer;
+        }
+        std::optional<ai::StructuredResponse> answer;
+
+    private:
+        ai::ModelProvider& p_;
+    } once(provider);
+    ai::ToolLoopOptions opts;
+    opts.maxIterations = 2;  // one request, and one more only when the person decides to repeat a lost one
+    opts.mayTakeTurn = std::move(mayGoOn);
+    const ai::ToolLoopResult r = runner(role, once, req, {}, opts);
+    if (once.answer) return *once.answer;
+    ai::StructuredResponse out;  // answered in an earlier part of this run, or refused before sending
+    out.ok = r.ok;
+    out.providerName = provider.name();
+    out.text = r.text;
+    out.stopReason = r.stopReason;
+    out.stopReasonRaw = r.stopReasonRaw;
+    out.usage = r.usage;
+    out.failure = r.failure;
+    return out;
 }
 
 Result<std::vector<ws::LoopInfo>> openRunLoops(ws::WorkspaceStore& store, std::string_view runId) {

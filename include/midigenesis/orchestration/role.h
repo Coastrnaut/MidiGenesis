@@ -57,6 +57,8 @@ struct ProviderBudget {
     // MG-611: output tokens a whole tool loop may use (0 = maxOutputTokens x remaining calls). The coordinator sets the
     // session's remaining output tokens.
     std::int64_t maxLoopOutputTokens = 0;
+    // MG-4749: sends a single request and records its answer, or returns the recorded one (sendRecorded). Null: send it directly.
+    std::function<ai::StructuredResponse(ai::ModelProvider&, const ai::StructuredRequest&)> sendSingle;
 };
 
 class RoleToolSession;  // MG-611, orchestration/role_tool_session.h
@@ -95,6 +97,7 @@ struct Provenance {
     int truncatedResponses = 0;
     std::string stopReasonRaw;
     std::string fallbackCode;
+    std::string limitText;  // MG-4735: the limit that stopped the role's request, in the words of the budget layer. Not in the JSON record.
     // MG-4554: a request of the role's tool loop went without tools because the loop's output tokens left were below one
     // turn allowance (so no tool round was cut off and paid for). JSON "tools_withheld" only when true.
     bool toolsWithheld = false;
