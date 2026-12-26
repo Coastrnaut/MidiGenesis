@@ -16,7 +16,7 @@ The layer that refuses an answer of another model drops its text today. It now h
 
 **Storage**: the song project (`answer.refused` records, refused plan drafts) and the folder of kept plans; no new kind of data
 
-**Testing**: core check programs and one offscreen window test; stand-ins for the provider, own temporary folders
+**Testing**: core check programs and offscreen window tests; stand-ins for the provider, own temporary folders
 
 **Target Platform**: Windows x64 of record; Linux and macOS development builds
 
@@ -26,7 +26,7 @@ The layer that refuses an answer of another model drops its text today. It now h
 
 **Constraints**: requests byte-identical; the stop of later requests unchanged; no words of an answer in `answer.refused`
 
-**Scale/Scope**: nine source files, three test files, one guide paragraph
+**Scale/Scope**: nine source files, eight test files, one guide paragraph
 
 ## Constitution Check
 
@@ -66,8 +66,12 @@ docs/guides/ai-composer.md
 tests/core_standalone/r6_pin_model_check.cpp
 tests/core_standalone/refused_answer_check.cpp
 tests/gui/test_mg4131_tuned_answers.cpp
+tests/gui/test_mg4802_paid_plan_kept.cpp
+tests/gui/test_mg4806_ai_plan_in_history.cpp
+tests/gui/test_composer_session.cpp
+tests/ai/budget/api_verb_route_check.cpp
 tests/gui/test_served_model_text.cpp
-tests/qt/CMakeLists.txt
+tests/qt/CMakeLists.txt, tests/ai_actions.cmake
 ```
 
 **Structure Decision**: existing files only.

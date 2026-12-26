@@ -1936,7 +1936,7 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-4969: the answer of another model than the pinned one is kept, not used (offscreen, MOCK providers).
     foreach(_om "other_model_compose_kept;test_mg4802_paid_plan_kept;otherModelPlanKept" "other_model_plan_kept;test_mg4806_ai_plan_in_history;otherModelPlanIsRefusedAndKept"
-                "other_model_session_listed;test_composer_session;otherModelAnswerListed")
+                "other_model_window_kept;test_mg4131_tuned_answers;otherModelKept" "other_model_session_listed;test_composer_session;otherModelAnswerListed")
         list(GET _om 0 _om_name)
         list(GET _om 1 _om_program)
         list(GET _om 2 _om_slot)
