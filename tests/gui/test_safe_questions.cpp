@@ -4,7 +4,9 @@
 // the program and compares it with the source. Stand-ins and temporary folders only: no provider, key store or personal file.
 #include "mg_test_main.h"
 #include <QApplication>
+#include <QAction>
 #include <QCheckBox>
+#include <QDialogButtonBox>
 #include <QDirIterator>
 #include <QFile>
 #include <QLabel>
@@ -39,6 +41,7 @@
 #include "ai_answer_box.h"
 #include "ai_connection.h"
 #include "ai_connection_wiring.h"
+#include "ai_new_song_window.h"
 #include "ai_verb_panel.h"
 #include "api_verb_transport.h"
 #include "approval_inbox_panel.h"
@@ -86,6 +89,7 @@
 #include "midigenesis/workspace/workbench_bridge.h"
 #include "prompt_history_panel.h"
 #include "provider_studio.h"
+#include "panels.h"
 #include "resume_choice.h"
 #include "revision_request_panel.h"
 #include "role_config_panel.h"
@@ -556,6 +560,57 @@ QStringList boxesIn(const QString& file, QString text) {
     return out;
 }
 
+// MG-5007: every window of the program that is a dialog, and why Enter in one of its fields sends, allows, deletes and stops nothing:
+// the test that presses Enter (as in kQuestions), or a reason. The comparison finds a new dialog that has no row.
+struct Dialog {
+    const char* name;  // the class, or the file (under src/) that builds a plain QDialog
+    const char* proof;
+};
+const Dialog kDialogs[] = {
+    {"AiNewSongWindow", "enterInTheNewSongWindow"},
+    {"CliSendPreviewDialog", "enterInTheSendWindow"},
+    {"CompositionWizard", "enterInAFieldOfCompose"},
+    {"ConnectClaudeDialog", "test_connect_claude_dialog::layoutAndAccessibility"},
+    {"ConsentDialog", "consentDialogOfTheStudio"},
+    {"ContextActionDialog", "enterInAFieldOfAnAiAction"},
+    {"ExportAssistantDialog", "source only: writes files of the song; asks before it replaces one"},
+    {"ExtensionsDialog", "source only: turns an extension of this computer on or off; sends nothing"},
+    {"FactoryAskView", "factoryAskWindow"},
+    {"GuidedTourDialog", "source only: shows text"},
+    {"HistorySearchDialog", "source only: searches the song's history"},
+    {"ImportPreviewDialog", "source only: imports the chosen file"},
+    {"KeyboardReferenceDialog", "source only: shows text"},
+    {"KeyboardShortcutsDialog", "source only: changes keys"},
+    {"LocalModelOfferDialog", "localModelOffer"},
+    {"LyricFitDialog", "source only: saves lyrics in the song"},
+    {"MergeDialog", "source only: merges versions of the song; Undo takes it back"},
+    {"MidiDevicesDialog", "source only: lists MIDI devices"},
+    {"PayloadInspectorDialog", "source only: 'Do not send' is preset"},
+    {"PrivateMarksDialog", "source only: no button is preset"},
+    {"ProviderHandoffDialog", "source only: no button is preset, and nothing is sent until a task runs"},
+    {"QuickStartWizard", "source only: makes a song folder and stores the choice of a provider; sends nothing"},
+    {"RefusedPlanDialog", "source only: checks the typed plan on this computer"},
+    {"RegisterPlannerDialog", "source only: applies a proposal to the song; Undo takes it back"},
+    {"ResumeChoiceDialog", "resumeChoice"},
+    {"SettingsWindow", "test_settings_window::enterPressesNoButton"},
+    {"StartScreenDialog", "source only: opens the page or window that connects an AI; sends nothing"},
+    {"StorageDialog", "removeCandidates"},
+    {"TakeReviewDialog", "source only: Keep is preset"},
+    {"TranscriptControlsDialog", "source only: Apply stores the box that the person ticked; each deletion asks first"},
+    {"gui/approval_inbox_panel.cpp", "source only: Save keeps an edit beside the original"},
+    {"gui/mainwindow.cpp", "source only: the choices of a MIDI export"},
+    {"gui/provider_studio.cpp", "removeKey"},
+};
+
+QStringList dialogsIn(const QString& file, const QString& text) {
+    static const QRegularExpression own(QStringLiteral("class (\\w+)(?: final)? : public QDialog\\b"));
+    static const QRegularExpression plain(QStringLiteral("\\bQDialog \\w+\\(|\\bnew QDialog\\("));
+    QStringList out;
+    for (auto it = own.globalMatch(text); it.hasNext();) out << it.next().captured(1);
+    for (auto it = plain.globalMatch(text); it.hasNext(); (void)it.next()) out << file;
+    return out;
+}
+
 // "file | title | preset | Escape answer" as the line of kQuestions that a builder copies.
 QString rowsOf(const QStringList& boxes) {
     QStringList out;
@@ -580,6 +635,10 @@ private slots:
     void importedSongInTheComposerSession();
     void importedSongInAnAiAction();
     void enterInAFieldOfAnAiAction();
+    void enterInTheNewSongWindow();
+    void enterInTheSendWindow();
+    void enterInAFieldOfCompose();
+    void thePanelNamesItsWindow();
     void claudeAfterLocalFailure();
     void apiConsent();
     void cliConsent();
@@ -607,8 +666,15 @@ private slots:
     void heldRejectKey();
     void heldKeepKeyOfACandidate();
     void listMatchesSource();
+    void everyDialogHasARow();
 
 private:
+    // A test named in a list exists: a slot here, or "file::slot" of another test in tests/gui.
+    bool named(const QString& by) {
+        if (!by.contains(QStringLiteral("::"))) return metaObject()->indexOfSlot(by.toLatin1() + "()") >= 0;
+        QFile other(QDir(QStringLiteral(MG_SRC_DIR)).filePath(QStringLiteral("../tests/gui/%1.cpp").arg(by.section(QStringLiteral("::"), 0, 0))));
+        return other.open(QIODevice::ReadOnly) && QString::fromUtf8(other.readAll()).contains(by.section(QStringLiteral("::"), 1) + QStringLiteral("() {"));
+    }
     static void forget() {  // a new start of the program
         sr::rightsBook().clear();
         sr::importMarks().clear();
@@ -697,6 +763,19 @@ void TestSafeQuestions::importedSongInAnAiAction() {
     }
 }
 
+namespace {
+// Every control of a window that takes the keyboard and isn't a push button or a text box, where Enter is a new line.
+QList<QWidget*> fieldsOf(const QWidget& window) {
+    QList<QWidget*> out;
+    for (QWidget* w : window.findChildren<QWidget*>()) {
+        auto* text = qobject_cast<QPlainTextEdit*>(w);
+        if (qobject_cast<QPushButton*>(w) || (text && !text->isReadOnly())) continue;
+        if ((w->focusPolicy() & Qt::TabFocus) == Qt::TabFocus && w->isEnabled() && w->isVisibleTo(&window)) out << w;
+    }
+    return out;
+}
+}  // namespace
+
 // Ruling 345: Enter in a field of Regenerate, Vary or Revise starts nothing; only the button does.
 void TestSafeQuestions::enterInAFieldOfAnAiAction() {
     for (const auto action : {orch::ContextActionKind::Regenerate, orch::ContextActionKind::Vary, orch::ContextActionKind::Revise}) {
@@ -729,23 +808,139 @@ void TestSafeQuestions::enterInAFieldOfAnAiAction() {
         QVERIFY(dlg.createButton()->isEnabled());
         for (const QPushButton* b : dlg.findChildren<QPushButton*>()) QVERIFY2(!b->isDefault(), qPrintable(b->text()));
         int fields = 0;
-        for (auto* field : dlg.findChildren<QSpinBox*>()) {
-            if (!field->isVisible() || !field->isEnabled()) continue;
+        for (QWidget* field : fieldsOf(dlg)) {
             ++fields;
             field->setFocus(Qt::TabFocusReason);
             for (const auto key : {Qt::Key_Return, Qt::Key_Enter}) QTest::keyClick(field, key);
         }
-        QVERIFY(fields > 0);
+        QVERIFY(fields > 2);  // number fields and lists of choices
+        dlg.wordsBox()->setFocus(Qt::TabFocusReason);
+        QTest::keyClick(dlg.wordsBox(), Qt::Key_Return);  // a new line in the words
+        QVERIFY(dlg.createButton()->isEnabled());
         // Enter does nothing on the button itself either, and the button says which keys work.
         dlg.createButton()->setFocus(Qt::TabFocusReason);
         QTest::keyClick(dlg.createButton(), Qt::Key_Return);
         QCOMPARE(sends, 0);
         QVERIFY(dlg.isVisible());
         for (const QString& told : {dlg.createButton()->toolTip(), dlg.createButton()->accessibleDescription()})
+#ifdef Q_OS_MACOS
+            QVERIFY2(told.contains(QStringLiteral("Press Space to start it. Enter doesn't start it.")), qPrintable(told));
+#else
             QVERIFY2(told.contains(QStringLiteral("Press Space or Alt+C to start it. Enter doesn't start it.")), qPrintable(told));
+#endif
         QTest::keyClick(dlg.createButton(), Qt::Key_Space);
         QVERIFY(sends > 0);
     }
+}
+
+// FR-013: the real New song with AI window with a request prepared in both parts, and consent given. Enter sends nothing, in a
+// field or on "Send" and "Send once"; the space key on Send sends once.
+void TestSafeQuestions::enterInTheNewSongWindow() {
+    QTemporaryDir d;
+    StudioDocument doc;
+    AiNewSongWindow window(&doc, d.filePath("songs"));
+    AiVerbPanel* panel = window.panel();
+    auto paid = std::make_shared<Paid>(ai::localCompatibleCapabilities(false), fixture("ai_verbs/replies/create_valid.txt"));
+    panel->setTransport(std::make_shared<ApiRouteVerbTransport>(apiRoute(paid, d.path()), [](const ar::Preview&, const QString&) { return true; }));
+    panel->setVerb(ai::verbs::Verb::Create);
+    panel->setSentence("an industrial metal song at 140 BPM with a half-time bridge");
+    QVERIFY2(panel->prepare(), qPrintable(panel->statusText()));
+    panel->proofE()->setSentence("an industrial metal song at 140 BPM with a half-time bridge");
+    QVERIFY2(panel->proofE()->prepareAiBrief(), qPrintable(panel->proofE()->statusText()));
+    window.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    auto* send = window.findChild<QPushButton*>("aiVerbSend");
+    auto* sendOnce = window.findChild<QPushButton*>("proofESend");
+    QVERIFY(send && sendOnce);
+    int fields = 0;
+    for (QWidget* field : fieldsOf(window)) {
+        ++fields;
+        field->setFocus(Qt::TabFocusReason);
+        for (const auto key : {Qt::Key_Return, Qt::Key_Enter}) QTest::keyClick(field, key);
+    }
+    QVERIFY(fields > 0);
+    for (QPushButton* b : {send, sendOnce}) {
+        QVERIFY2(b->isEnabled(), qPrintable(b->text()));  // it could send
+        b->setFocus(Qt::TabFocusReason);
+        QVERIFY2(!b->isDefault(), qPrintable(b->text()));
+        for (const auto key : {Qt::Key_Return, Qt::Key_Enter}) QTest::keyClick(b, key);
+    }
+    QTest::qWait(100);
+    QVERIFY(!panel->busy());
+    QCOMPARE(paid->calls.load(), 0);
+    QTest::keyClick(send, Qt::Key_Space);
+    QTRY_COMPARE_WITH_TIMEOUT(paid->calls.load(), 1, 10000);
+    QTRY_VERIFY_WITH_TIMEOUT(!panel->busy(), 10000);
+}
+
+// MG-5007: Generate > Compose with "Plan with" the connected Claude ticked and consent given earlier, for good. Enter starts
+// nothing, in a field or on OK; the space key on OK does.
+void TestSafeQuestions::enterInAFieldOfCompose() {
+    Window t;
+    t.open(qt::ProviderChoice::Claude);
+    t.w->consentStore().grant(qt::consentRequestFor(Window::settings(qt::ProviderChoice::Claude)), qt::ConsentScope::Persistent);
+    t.w->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    t.w->show();
+    bool seen = false, could = false, stayed = false;
+    int fields = 0, sentByEnter = -1;
+    QTimer person;
+    connect(&person, &QTimer::timeout, &person, [&] {
+        QPointer<CompositionWizard> dlg = qobject_cast<CompositionWizard*>(QApplication::activeModalWidget());
+        if (!dlg || seen) return;
+        seen = true;
+        dlg->promptEdit()->setPlainText(QStringLiteral("pop at 110 bpm in C major, 1 minute"));
+        could = dlg->llmCheck()->isEnabled() && dlg->validate().isEmpty();
+        dlg->llmCheck()->setChecked(true);
+        auto* ok = dlg->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok);
+        QList<QWidget*> all = fieldsOf(*dlg);
+        all << ok;
+        for (QWidget* field : all) {
+            if (!dlg->isVisible()) break;  // Enter accepted the window
+            ++fields;
+            field->setFocus(Qt::TabFocusReason);
+            for (const auto key : {Qt::Key_Return, Qt::Key_Enter}) QTest::keyClick(field, key);
+        }
+        stayed = dlg->isVisible();
+        sentByEnter = t.claude->calls;
+        if (stayed) QTest::keyClick(ok, Qt::Key_Space);
+        if (dlg->isVisible()) dlg->reject();  // the test never hangs; the count below fails
+    });
+    person.start(20);
+    auto* compose = t.w->findChild<QAction*>(QStringLiteral("actionCompose"));
+    QVERIFY(compose);
+    compose->trigger();
+    person.stop();
+    QVERIFY(seen && could && fields > 3);
+    QVERIFY(stayed);
+    QCOMPARE(sentByEnter, 0);
+    QTRY_VERIFY_WITH_TIMEOUT(t.claude->calls > 0, 20000);
+}
+
+// MG-4936: both parts of the panel tell the route which window asks, before each send.
+void TestSafeQuestions::thePanelNamesItsWindow() {
+    class Names : public ModelProviderVerbTransport {
+    public:
+        using ModelProviderVerbTransport::ModelProviderVerbTransport;
+        void setAskingWindow(QWidget* w) override { asked << w; }
+        QList<QWidget*> asked;
+    };
+    ws::MemoryWorkspaceStore store;
+    auto svc = ws::WorkspaceService::create(store, "asking window").take();
+    QWidget window;
+    AiVerbPanel panel(svc, "main", &window);
+    auto names = std::make_shared<Names>(std::make_shared<Paid>(), QStringLiteral("mock"));
+    panel.setTransport(names);
+    panel.answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
+    panel.setVerb(ai::verbs::Verb::Create);
+    panel.setSentence("an industrial metal song at 140 BPM with a half-time bridge");
+    QVERIFY2(panel.prepare(), qPrintable(panel.statusText()));
+    QVERIFY(panel.confirmSend());
+    QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+    QCOMPARE(names->asked, QList<QWidget*>{&window});
+    panel.proofE()->setSentence("an industrial metal song at 140 BPM with a half-time bridge");
+    QVERIFY(panel.proofE()->prepareAiBrief());
+    (void)panel.proofE()->confirmSend();
+    QCOMPARE(names->asked, (QList<QWidget*>{&window, &window}));
 }
 
 void TestSafeQuestions::claudeAfterLocalFailure() {
@@ -1576,13 +1771,7 @@ void TestSafeQuestions::listMatchesSource() {
         const QString by = QLatin1String(q.opened);
         QVERIFY2(q.kind != Kind::Risky || !by.isEmpty(), qPrintable(QStringLiteral("no test and no reason: ") + listed.last()));
         if (by.isEmpty() || by.startsWith(QStringLiteral("source only: "))) continue;
-        if (!by.contains(QStringLiteral("::"))) {
-            QVERIFY2(metaObject()->indexOfSlot(QByteArray(q.opened) + "()") >= 0, q.opened);
-            continue;
-        }
-        QFile other(src.filePath(QStringLiteral("../tests/gui/%1.cpp").arg(by.section(QStringLiteral("::"), 0, 0))));
-        QVERIFY2(other.open(QIODevice::ReadOnly), q.opened);
-        QVERIFY2(QString::fromUtf8(other.readAll()).contains(by.section(QStringLiteral("::"), 1) + QStringLiteral("() {")), q.opened);
+        QVERIFY2(named(by), q.opened);
     }
     for (QDirIterator it(src.path(), {QStringLiteral("*.cpp"), QStringLiteral("*.h")}, QDir::Files, QDirIterator::Subdirectories); it.hasNext();) {
         QFile f(it.next());
@@ -1598,6 +1787,52 @@ void TestSafeQuestions::listMatchesSource() {
              qPrintable(QStringLiteral("Question boxes of the program and the rows of kQuestions differ.\nAdd to kQuestions (the preset must be the "
                                        "answer that sends, allows, deletes and stops nothing; name the test that opens the box):\n%1\nRemove from kQuestions:\n%2")
                             .arg(rowsOf(unknown), rowsOf(gone))));
+}
+
+// The window before a Claude Code send: Enter in a field sends nothing; Cancel is preset.
+void TestSafeQuestions::enterInTheSendWindow() {
+    StudioSend s;
+    QVERIFY(s.open("slow:50"));
+    auto p = s.route->prepare("proj-1", s.t.d.filePath("project"), "create", "", "a funk song", ai::SongContent::noSong());
+    QVERIFY(p.ok());
+    int fields = 0;
+    for (int i = 0;; ++i) {
+        CliSendPreviewDialog dlg(*s.route, p.value());
+        dlg.setAutoUsageRead(false);
+        dlg.enterReading(12, 34);
+        dlg.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&dlg));
+        QVERIFY(dlg.sendButton()->isEnabled() && !dlg.sendButton()->isDefault());
+        QList<QWidget*> all = fieldsOf(dlg);
+        all << dlg.sendButton();
+        if (i >= all.size()) break;
+        ++fields;
+        all[i]->setFocus(Qt::TabFocusReason);
+        QTest::keyClick(all[i], Qt::Key_Return);
+        QVERIFY(!dlg.sendRuns());
+    }
+    QVERIFY(fields > 1);
+    QCOMPARE(s.route->programStarts(), 0);
+}
+
+void TestSafeQuestions::everyDialogHasARow() {
+    const QDir src(QStringLiteral(MG_SRC_DIR));
+    QStringList listed, inSource;
+    for (const Dialog& w : kDialogs) {
+        listed << QLatin1String(w.name);
+        const QString by = QLatin1String(w.proof);
+        QVERIFY2(by.startsWith(QStringLiteral("source only: ")) || named(by), w.proof);
+    }
+    for (QDirIterator it(src.path(), {QStringLiteral("*.cpp"), QStringLiteral("*.h")}, QDir::Files, QDirIterator::Subdirectories); it.hasNext();) {
+        QFile f(it.next());
+        QVERIFY(f.open(QIODevice::ReadOnly | QIODevice::Text));
+        inSource << dialogsIn(src.relativeFilePath(f.fileName()), QString::fromUtf8(f.readAll()));
+    }
+    listed.sort();
+    inSource.removeDuplicates();
+    inSource.sort();
+    QVERIFY2(listed == inSource, qPrintable(QStringLiteral("Dialogs of the program and the rows of kDialogs differ (say why Enter is harmless there).\nProgram:\n%1\nList:\n%2")
+                                                .arg(inSource.join(QLatin1Char('\n')), listed.join(QLatin1Char('\n')))));
 }
 
 MG_QTEST_MAIN(test_safe_questions, TestSafeQuestions)

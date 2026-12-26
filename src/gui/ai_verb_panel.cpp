@@ -156,6 +156,7 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     send_->setAutoDefault(false);  // MG-4864: Enter elsewhere in the New song window never sends
     send_->setAccessibleName(tr("Send the text shown above, once"));
     cancel_ = new QPushButton(tr("&Cancel send"), this);
+    cancel_->setAutoDefault(false);  // nor stops a paid request
     cancel_->setObjectName("aiVerbCancelSend");
     cancel_->setAccessibleName(tr("Stop the running request"));
     srow->addWidget(send_);
@@ -627,6 +628,7 @@ bool AiVerbPanel::confirmSend() {
     awaitingReply_ = true;
     copyNotice_->sending();
     if (song_) t->setProject(song_->info().id.str(), QString());  // MG-3588: consent and records are per project
+    t->setAskingWindow(window());
     repeatsNote_.clear();  // MG-4369: a note belongs to one send's result
     setStatus(tr("Sending once to %1...").arg(transport_->label()));
     watcher_->setFuture(QtConcurrent::run([t, req] { return t->send(req); }));

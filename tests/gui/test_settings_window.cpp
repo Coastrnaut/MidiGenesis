@@ -76,6 +76,7 @@ private slots:
     void bindingsFollowCommands();
     void searchOpensEntry();
     void aiPageOnePath();
+    void enterPressesNoButton();
 };
 
 void TestSettingsWindow::installAndSections() {
@@ -218,6 +219,35 @@ void TestSettingsWindow::searchOpensEntry() {
     QCOMPARE(sw->results()->count(), 1);  // the "no setting matches" line
     QVERIFY(sw->results()->item(0)->text().contains("zzqx"));
     sw->close();
+}
+
+// MG-5007 (ruling 299): Enter on the AI page removes no key and starts no test, on a button or in a field, also when a button is preset.
+void TestSettingsWindow::enterPressesNoButton() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    std::atomic<int> detects{0};
+    scriptDetection(w, detects);
+    AiSettingsPage* page = w.findChild<AiConnectionWiring*>("aiConnectionWiring")->openAiSettings();
+    QVERIFY(page);
+    QTRY_COMPARE(detects.load(), 1);
+    int clicks = 0, buttons = 0;
+    QPushButton* last = nullptr;
+    for (QPushButton* b : page->findChildren<QPushButton*>()) {
+        if (!b->isEnabled() || !b->isVisibleTo(page) || b->objectName() == QLatin1String("aiPrivacyRefresh")) continue;
+        connect(b, &QPushButton::clicked, this, [&clicks] { ++clicks; });
+        b->setFocus(Qt::TabFocusReason);
+        QTest::keyClick(b, Qt::Key_Return);
+        ++buttons;
+        last = b;
+    }
+    QVERIFY(buttons > 2);
+    QCOMPARE(clicks, 0);
+    last->setDefault(true);
+    auto* field = page->findChild<QLineEdit*>();
+    QVERIFY(field);
+    field->setFocus(Qt::TabFocusReason);
+    for (const auto key : {Qt::Key_Return, Qt::Key_Enter}) QTest::keyClick(field, key);
+    QCOMPARE(clicks, 0);
 }
 
 void TestSettingsWindow::aiPageOnePath() {

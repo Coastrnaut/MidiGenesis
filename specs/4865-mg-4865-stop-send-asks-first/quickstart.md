@@ -11,6 +11,7 @@ Expected: all pass, 0 requests at a real provider.
 | Acceptance point | Planted fault | Must turn red |
 |---|---|---|
 | US1.1 | the sentence about the call is left out | `stopKeepsTheCall`, `stoppedWholeAnswerThatWasNotSaved` |
+| US1.1 | in the brief part the reason comes before the call | `stoppedWholeAnswerThatWasNotSaved` |
 | US1.2 | the saved stream isn't named | `stoppedAnswerFileIsNamed` |
 | US1.3 | the outcome record leaves out the call number | `stopKeepsTheCall` |
 | US2.1 | an unsent window says nothing | `closedBeforeSendSaysSo` |

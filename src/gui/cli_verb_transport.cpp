@@ -74,7 +74,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     {
         // MG-4936: the window has a parent, which may go first and take it along; so it isn't on the stack, and its outcome is
         // read from what it shares.
-        dialog_ = new CliSendPreviewDialog(*route_, p.value(), QApplication::activeWindow());
+        dialog_ = new CliSendPreviewDialog(*route_, p.value(), asking_ ? asking_.data() : QApplication::activeWindow());
         const auto shared = dialog_->sharedOutcome();
         if (runner_) {
             o = runner_(*dialog_);

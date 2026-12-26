@@ -63,8 +63,14 @@ A person who presses Enter or Escape at a question about a paid request, a conse
    may start; **When** Resume, **Then** the run goes on.
 10. **Given** a model found on this computer, **When** the person presses Enter, Escape or Cancel at the offer, **Then** neither the model
     nor a network mode is stored; **When** they choose the model, **Then** both are.
-11. **Given** Regenerate, Vary or Revise with a connected model, **When** the person presses Enter in a number field, **Then** 0 requests
+11. **Given** Regenerate, Vary or Revise with a connected model, **When** the person presses Enter in any field, **Then** 0 requests
     go out; **When** they press "Create candidate", **Then** the request goes out.
+12. **Given** the New song with AI window with a prepared request in both parts and consent given, **When** the person presses Enter in any
+    field, on "Send" or on "Send once", **Then** 0 requests go out; **When** they press the space key on "Send", **Then** exactly 1 does.
+13. **Given** Generate > Compose with the plan of the connected Claude ticked and consent given for good, **When** the person presses Enter
+    in any field or on OK, **Then** the window stays and 0 requests go out; **When** they press the space key on OK, **Then** the plan is requested.
+14. **Given** the window before a Claude Code send, **When** the person presses Enter in any field or on Send, **Then** Claude Code isn't started.
+15. **Given** the AI page of the settings, **When** the person presses Enter in a field or on a button, **Then** no button is pressed.
 
 ---
 
@@ -139,8 +145,13 @@ A person who presses Enter or Escape at a question about a paid request, a conse
 - **FR-012**: The test MUST open the resume choice, the factory's Ask window and the offer of a model on this computer directly. The
   offer MUST preset Cancel.
 - **FR-013**: No button that starts a request MUST be preset in the AI panel, the brief part, or Regenerate, Vary and Revise; Enter in a
-  field there MUST start nothing. "Create candidate" MUST say, in its tooltip and for a screen reader, that Space or its letter starts it
-  and that Enter doesn't.
+  field or on that button MUST start nothing, also when consent was given earlier. "Create candidate" MUST say, in its tooltip and for a
+  screen reader, that Space or its letter starts it and that Enter doesn't; on macOS, which has no underlined letters, it names Space only.
+- **FR-014**: In Generate > Compose, while the plan is to come from an AI, Enter in a field or on OK MUST start nothing, and OK MUST say so
+  as in FR-013. Without an AI, Enter composes as before.
+- **FR-015**: In the settings window, Enter in a field MUST press no button, and no button of the AI page MUST answer to Enter.
+- **FR-016**: The same test MUST hold a list of every window of the program that is a dialog, with the test that presses Enter in it or the
+  reason why Enter is harmless there. It MUST fail for a dialog without a row and for a row without a dialog.
 
 ### Key Entities
 
@@ -164,11 +175,11 @@ A person who presses Enter or Escape at a question about a paid request, a conse
 - "Opens every real question box" is met by answering the real box wherever it can send, spend, allow, stop paid work, or lose a paid
   answer, a stored request, a candidate or a key: here, or in the test that the row names. The remaining boxes replace or delete parts
   of a song or a local file. They are "source only": their row gives the reason, and preset and Escape answer are compared with the source.
-- The list holds the program's message boxes. The comparison doesn't find question windows of another kind. This test opens five of
-  those directly: the consent dialog, the preview before a Claude Code send, the resume choice, the factory's Ask window and the offer
-  of a model on this computer. Others can lead to a send or to a consent too, and are not opened here as questions: the window that
-  connects Claude, the view of the outbound content, the handoff to another provider, the AI action window and the New song with AI
-  window. A new window of that kind needs its own test; nothing reports it.
+- The list of questions holds the program's message boxes. Windows of another kind are on the list of dialogs (FR-016). Three of those
+  that can lead to a send or a consent are not opened by this test: the window that connects Claude has a test of its own; the view of the
+  outbound content presets "Do not send"; the handoff to another provider presets no button and sends nothing by itself.
+- The description field of the start page: Enter is a new line there. Its preset "Create song" composes on this computer or, with an AI
+  chosen, prepares the request and shows it; it never sends.
 - The Remove button of the keys window asks too, since it does the same as the key.
 - "Remove key" in the AI settings has no key of its own and needs its own button press; it stays as it is.
 - In Regenerate, Vary and Revise, Enter in a field started the request before; ruling 345 ends that. The start button is used with the
@@ -178,4 +189,5 @@ A person who presses Enter or Escape at a question about a paid request, a conse
   and Escape are Back.
 - Closing during a paid Claude Code send is MG-4936, the words about a stopped call are MG-4865; announcements and the meaning of Alt+R are MG-4866.
 - The new words "Remove key", "Remove key %1 and its stored secret? Its spend stays in the ledger.", "Remove the key", "Keep the key",
-  "Key %1 was not removed." and "Press Space or Alt+C to start it. Enter doesn't start it." are defaults for the owner to see.
+  "Key %1 was not removed." and "Press Space or Alt+C to start it. Enter doesn't start it." (on macOS and in Compose: "Press Space to start it. Enter doesn't
+  start it.") are defaults for the owner to see.

@@ -25,7 +25,9 @@
 Autonomous run: each question is answered with the recommended option (reversible, for the lead to see).
 
 - Q: What does the studio do when its window goes away during a send: leave the send running, or stop it? → A: Stop it and wait for its end, so that the outcome is known.
-- Q: How long may that wait last? → A: Claude Code's process is ended at once, not asked to finish; the waits for its end have limits of their own (at most 5 s for a call).
+- Q: How long may that wait last? → A: Claude Code's process is ended at once, not asked to finish; the waits for its end have limits of their own (at most 5 s for a call). Before a call, the
+  program may be asked about its version and options: each question has at most 10 s to start and 20 s to answer, and there are at most
+  four, only when Claude Code was replaced since the last look.
 - Q: The answer arrives before the person has answered the studio's closing question with "Stop the request and close"; does the studio close? → A: No. It stays open and says that an answer isn't saved.
 - Q: Does a Stop before the start count as a call in the records? → A: No. Nothing is counted, and no call number is given.
 
@@ -47,6 +49,8 @@ A person who presses Escape or the close button during a send learns how to stop
 3. **Given** a running send, **When** the person presses Stop, **Then** the send ends and the window closes by itself.
 4. **Given** a send that hasn't started Claude Code yet, **When** the person presses Stop, **Then** nothing is started and no call is counted.
 5. **Given** a send that was stopped, **When** the person sends again, **Then** the earlier Stop has no effect on it.
+6. **Given** a prepared request, **When** the window opens and asks for consent, **Then** the consent text and the text shown before Send
+   read as they did before this feature (FR-009).
 
 ---
 
@@ -76,6 +80,8 @@ A person who presses Escape or the close button during a send learns how to stop
    window open" as its preset and Escape answer.
 2. **Given** that question, **When** the answer is Enter, Escape, the close button or "Keep the window open", **Then** the studio and the send go on.
 3. **Given** that question, **When** the person chooses "Stop the request and close", **Then** the send is stopped once and the studio closes when it has ended.
+4. **Given** a send asked for in one window while another window is the active one, **When** the send window opens, **Then** it belongs to the
+   window that asked, so that closing the studio finds it.
 
 ### Edge Cases
 
@@ -96,7 +102,8 @@ A person who presses Escape or the close button during a send learns how to stop
 - **FR-004**: A Stop MUST NOT affect a later send.
 - **FR-005**: The send MUST NOT depend on the window: the end of the window during a send MUST NOT end the program.
 - **FR-006**: The outcome of a send that had begun MUST reach the caller however the window ended, and MUST NOT be reported as unsent.
-- **FR-007**: Closing the studio during a send MUST ask the question that the other AI windows use, with the same preset.
+- **FR-007**: Closing the studio during a send MUST ask the question that the other AI windows use, with the same preset. The send
+  window MUST belong to the window that asked for the send, whichever window is active.
 - **FR-008**: One press of Send MUST start Claude Code at most once.
 - **FR-009**: The consent text and the text shown before Send MUST stay as they are.
 - **FR-010**: When a window is destroyed during a send, the studio MUST end Claude Code's process at once and wait for its end.
@@ -122,6 +129,6 @@ A person who presses Escape or the close button during a send learns how to stop
   again."; "you stopped it before Claude Code started; nothing was sent" (the words of MG-4805); "The send was stopped before Claude
   Code started, so nothing was sent."
 - The rule for a Stop before the start is the one of MG-4805, with the same code and words, so that both branches hold one rule.
-- The studio that waits for a destroyed window's send waits as long as ending Claude Code takes: its process is ended at once, with a
-  limit of a few seconds. A question to the program about its version has its own time limit.
+- The studio that waits for a destroyed window's send waits as long as ending Claude Code takes: its process is ended at once, within
+  5 s. The questions to the program about its version and options have the limits named in the Clarifications.
 - Other windows with the same pattern are listed in research.md. The revision request panel and the variant panel belong to MG-4956.

@@ -43,6 +43,7 @@
 
 - [ ] T012 [US3] Tests `closeStudioDuringASend` (also told to close again: no second question) and `answerDuringTheClosingQuestion` in tests/gui/test_safe_questions.cpp (US3.1, US3.2, US3.3, Edge Cases)
 - [ ] T013 [US3] The closing question also looks for a running send, and the studio closes when the send has ended, in src/gui/mainwindow.h and src/gui/mainwindow.cpp (FR-007)
+- [ ] T017 [US3] The send window belongs to the asking window (FR-007, US3.4) in src/gui/ai_verb_transport.h, src/gui/cli_verb_transport.h, src/gui/cli_verb_transport.cpp, src/gui/ai_verb_panel.cpp and src/gui/brief_editor.cpp, with tests in tests/gui/test_cli_send_preview.cpp and tests/gui/test_safe_questions.cpp
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
