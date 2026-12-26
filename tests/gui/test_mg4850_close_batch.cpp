@@ -271,6 +271,7 @@ private slots:
     void continueKeepsTheStudioOpen();
     void stopCanBeTriedAgain();
     void lastMomentStopNamesTheRunPage();
+    void folderWithoutArmFileIsAsBefore();
     void sessionEndHoldsAllFirst();
     void runPageStaysInSight();
     void runPageWindowAsks();
@@ -870,6 +871,34 @@ void TestMg4850CloseBatch::lastMomentStopNamesTheRunPage() {
     QTRY_VERIFY_WITH_TIMEOUT(!page->running(), 60000);
     QCOMPARE(attempts(run), before + 1);
     QVERIFY2(page->cells()->item(row, 3)->text() == "replied", qPrintable(page->runStateText()));
+}
+
+// A batch folder from before this feature has no arm.json: the Run page opens it and leaves the person's own files in its fields, and the
+// window names the command, not a way that isn't there.
+void TestMg4850CloseBatch::folderWithoutArmFileIsAsBefore() {
+    Stage s;
+    s.begin();
+    if (QTest::currentTestFailed()) return;
+    const fs::path run = pathFromUtf8(s.v->runDir().toStdString());
+    QVERIFY(fs::remove(run / "arm.json"));
+    s.valve->lastLook = true;
+    QVERIFY(s.v->stop());
+    s.finish();
+    QVERIFY2(s.v->statusText().contains(QStringLiteral("To make such a song, use the command factory rerun.")) &&
+                 !s.v->statusText().contains(QStringLiteral("press Continue on the Run page")),
+             qPrintable(s.v->statusText()));
+    auto* page = s.w->findChild<FactoryRunPage*>();
+    auto* arm = page->findChild<QLineEdit*>(QStringLiteral("factoryArmFile"));
+    auto* cells = page->findChild<QLineEdit*>(QStringLiteral("factoryPoolFile"));
+    const QString mine = QString::fromStdString(pathToUtf8(pathFromUtf8(s.d.path().toStdString()) / "arm.json"));
+    arm->setText(mine);
+    cells->setText(QString::fromStdString(pathToUtf8(run / "cells.json")));
+    s.w->findChild<FactoryPanel*>()->setRunDir(s.v->runDir());
+    QCOMPARE(arm->text(), mine);
+    QCOMPARE(page->cells()->rowCount(), 15);
+    QVERIFY(page->resume());
+    QVERIFY2(page->plan(), qPrintable(page->runStateText()));
+    QCOMPARE(s.valve->started.load(), 12);
 }
 
 // Two batches at the end of the Windows session: both are held before the file of the first is written, which can take long.

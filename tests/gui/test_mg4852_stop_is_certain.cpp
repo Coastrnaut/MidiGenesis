@@ -266,6 +266,9 @@ void TestMg4852StopIsCertain::pauseHoldsWithoutTheMark() {
     QCOMPARE(valve->started.load(), 12);
     QCOMPARE(v.runState(), QStringLiteral("paused"));
     QVERIFY(v.pauseButton()->text().contains(QStringLiteral("Resume")));
+    QVERIFY2(v.statusText().contains(QStringLiteral("Keep the studio open until you want to go on.")) &&  // nothing here reads Pause now
+                 !v.statusText().contains(QStringLiteral("Pause again")),
+             qPrintable(v.statusText()));
 
     valve->set(false);
     v.pauseButton()->click();  // Resume

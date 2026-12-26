@@ -153,7 +153,8 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
 
 - Another program is making the batch: it can be looked at, and nothing can be sent from this window until that ends.
 - The batch is already open in the window: the list shows that window and opens no second one.
-- A folder from before this feature has no file describing the AI: for Claude Code it is taken from the plan itself; a file that is there
+- A folder from before this feature has no file describing the AI. The Run page opens it as before, with the files the person chooses there. For
+  opening it again in the batch window: for Claude Code it is taken from the plan itself; a file that is there
   and doesn't fit the plan is refused.
 - STOP or PAUSE was asked by another program: Resume clears both, as the Run page and `factory resume` do, or names the mark that stays.
 - Every song has an outcome: the batch is done; Resume and Release are off, and songs can still be opened.
@@ -225,7 +226,9 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
 - The file of FR-001 is written from this part on, because a song that MG-4852 holds at its last look is made again on the Run page, which
   needs it. The Run page fills in both files of such a folder.
 - The first key or press in the studio counts as the person being back. A studio closed from the taskbar without one, within a minute after
-  the end of the session was announced, isn't asked about a batch that is already paused.
+  the end of the session was announced, isn't asked about a batch that is already paused. No further song is sent: the Pause holds in memory
+  and in the folder before that, only songs already started are waited for, and the next start names the batch. If the folder refused
+  the PAUSE file, the next start names it all the same, and nothing is sent without a press.
 - The list is in the Tools menu; it reads only the studio's own batch folder.
 - Approving again and going on are two presses, so an approval never sends by itself.
 - New words about approval are a commit of their own and wait for the owner's yes; until then the window keeps today's words there.

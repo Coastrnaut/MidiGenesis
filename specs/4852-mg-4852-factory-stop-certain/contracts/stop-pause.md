@@ -34,7 +34,8 @@ exit code 2, as every refusal of these commands.
 - the number goes down as songs end; a wait counts at most the songs made at once
 - "The batch is stopped. No further song is sent until you press Resume." and the same with "paused"
 - added when the mark failed: "It holds in this studio only: [reason with the full path]. Another program doesn't see it. Try Stop
-  again, or keep the studio open." (after Pause: "Try Pause again")
+  again, or keep the studio open." (after Pause the last
+  sentence is "Keep the studio open until you want to go on.", because the button reads Resume once the round has ended)
 - Resume: "[factory.mark_not_removed] The PAUSE file [path] could not be removed ([reason]). The batch stays held; nothing more was
   sent. Close the program that uses the file, then press Resume again."
 - Continue during a run: "Pause and stop cleared. If this run still ends, press Start to go on with the cells that have no outcome."
