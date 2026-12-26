@@ -3649,10 +3649,8 @@ void MainWindow::holdBatchesAtSessionEnd() {
     auto* back = new PersonIsBack(this, calledOff);
     sessionEndWatch_ = back;
     qApp->installEventFilter(back);
-    QTimer::singleShot(60000, back, [calledOff, back] {
-        calledOff();
-        back->deleteLater();
-    });
+    // The minute only brings the question back. A log-off can take longer, so the folders stay kept until the person is there.
+    QTimer::singleShot(sessionEndWaitMs_, back, [this] { sessionEnds_ = false; });
 }
 
 // MG-4850 (rulings 315 and 319): the studio never closes on a batch of songs without asking, and it closes when the songs that have

@@ -283,6 +283,8 @@ private slots:
     void stoppedBatchGivesWayQuietly();
     void batchMadeElsewhereIsSaid();
     void calledOffSessionEndAsksAgain();
+    void slowLogOffStaysNamed();
+    void laterLogOffIsNotCutShort();
     void continueKeepsTheStudioOpen();
     void stopCanBeTriedAgain();
     void lastMomentStopNamesTheRunPage();
@@ -984,6 +986,37 @@ void TestMg4850CloseBatch::calledOffSessionEndAsksAgain() {
     s.v->pauseButton()->click();
     QVERIFY(s.v->waitIdle(60000));
     QCOMPARE(s.valve->started.load(), 15);
+}
+
+// Nobody pressed a key within the minute: closing asks again, but the batch stays named, because the log-off may only be slow.
+void TestMg4850CloseBatch::slowLogOffStaysNamed() {
+    Stage s;
+    s.w->setSessionEndWaitForTest(100);
+    s.begin();
+    if (QTest::currentTestFailed()) return;
+    int notUsed = 0;
+    emit qApp->commitDataRequest(reinterpret_cast<QSessionManager&>(notUsed));
+    QTest::qWait(500);
+    QCOMPARE(QSettings(s.d.filePath("settings.ini"), QSettings::IniFormat).value(QStringLiteral("factory/heldBatches")).toStringList(), QStringList{s.v->runDir()});
+    Answer a(QString(), Qt::Key_Escape);
+    QVERIFY(!s.w->close());
+    QCOMPARE(a.asked, 1);
+}
+
+// A second log-off soon after the first: the end of the first one's minute doesn't make the studio ask during the second.
+void TestMg4850CloseBatch::laterLogOffIsNotCutShort() {
+    Stage s;
+    s.w->setSessionEndWaitForTest(6000);
+    s.begin();
+    if (QTest::currentTestFailed()) return;
+    int notUsed = 0;
+    emit qApp->commitDataRequest(reinterpret_cast<QSessionManager&>(notUsed));
+    QTest::qWait(4000);
+    emit qApp->commitDataRequest(reinterpret_cast<QSessionManager&>(notUsed));
+    QTest::qWait(3000);  // the first one's time is over, the second one's is not
+    Answer a(QString(), Qt::Key_Escape);
+    QVERIFY(s.w->close());
+    QCOMPARE(a.asked, 0);
 }
 
 // The studio waits for the songs under way in order to close, and the person presses Continue on the Run page: it stays open.

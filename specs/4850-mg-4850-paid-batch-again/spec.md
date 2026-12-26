@@ -167,7 +167,7 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
     **Then** the batch window comes back with Resume and Stop, and after Stop there the new request is planned; none of the 3 is sent.
 29. **Given** 8 songs that are held and 3 never tried, **When** the person closes the studio, **Then** the question names both numbers and says
     that Resume doesn't send the 8 again; the box of the next start names them too.
-30. **Given** a log-off that paused a batch and was called off, **When** the person has pressed a key or a minute has gone by, **Then** no later
+30. **Given** a log-off that paused a batch and was called off, **When** the person has pressed a key or a mouse button, **Then** no later
     start names the batch for it.
 31. **Given** Release or Resume whose start is refused after the person pressed Stop, **Then** the batch is stopped and Resume is available.
 
@@ -232,7 +232,8 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
 - **FR-018**: After the end of a Windows session, every next start of the studio MUST name each batch that was being made, and each batch of the
   batch window that waited for the person then: the number of songs never tried, of songs that ended without a song, of held songs and of songs without a certain outcome, the folder, and how to go on or that the studio
   can't. It MUST stay until the batch is finished or the person puts it away, and it MUST send nothing. When the person calls the
-  end of the session off, the batch is no longer named for it.
+  end of the session off, the batch is no longer named for it; that counts from their first key or press, because a log-off can take
+  longer than a minute.
 - **FR-017**: A song that the event log names as started MUST count as uncertain when its folder is missing, and MUST NOT be sent by Resume,
   Release or a new start. (Built with MG-4833.)
 

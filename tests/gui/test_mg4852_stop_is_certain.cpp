@@ -678,9 +678,10 @@ void TestMg4852StopIsCertain::rerunReadsTheUsage() {
     auto* page = new FactoryRunPage(resolver(valve, true), &panel);
     panel.setRunPage(page);
     auto readings = std::make_shared<std::atomic<int>>(0);
-    page->setBatchUsage([readings] {
+    auto readable = std::make_shared<std::atomic<bool>>(false);
+    page->setBatchUsage([readings, readable]() -> std::optional<ai::UsageReading> {
         ++*readings;
-        return freshReading();
+        return *readable ? freshReading() : std::nullopt;
     });
     auto* arm = page->findChild<QLineEdit*>(QStringLiteral("factoryArmFile"));
     arm->setText(QStringLiteral("my-own-arm.json"));
@@ -693,10 +694,17 @@ void TestMg4852StopIsCertain::rerunReadsTheUsage() {
     QVERIFY(row >= 0);
     QCOMPARE(page->cells()->item(row, 3)->text(), QStringLiteral("refused"));
     page->cells()->selectRow(row);
+    (void)page->rerunSelected();  // the usage can't be read: nothing starts
+    QTRY_VERIFY_WITH_TIMEOUT(!page->running(), 60000);
+    QCOMPARE(page->lastCode(), QStringLiteral("factory.usage_unknown"));
+    QCOMPARE(readings->load(), 1);
+    QCOMPARE(valve->started.load(), 12);
+    *readable = true;
+    page->cells()->selectRow(row);
     QVERIFY(page->rerunSelected());
     QTRY_VERIFY_WITH_TIMEOUT(!page->running(), 60000);
     QVERIFY2(page->cells()->item(row, 3)->text() == "replied", qPrintable(page->runStateText()));
-    QCOMPARE(readings->load(), 1);
+    QCOMPARE(readings->load(), 2);
     QCOMPARE(valve->started.load(), 13);
     panel.setRunDir(d.filePath("another-folder"));
     QCOMPARE(arm->text(), QStringLiteral("my-own-arm.json"));
