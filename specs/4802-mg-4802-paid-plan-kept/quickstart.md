@@ -17,4 +17,4 @@ ctest --preset agent-ninja-release -R "^backlog\.mg_4802\."
 | `denied_answer_not_on_disk` | held in the window, no file |
 | `success_is_quiet` | no notice, the file is marked as used |
 
-Planted faults: `MG_PLANT_MG4802_NO_STORE` (today's behaviour) turns the first five red; `MG_PLANT_MG4802_NO_PROBE` turns the sixth red.
+Planted faults (patches applied by hand in the work copy, never committed; logs named in tasks.md): *no store* (the hook is not passed on: today's behaviour) turns the first five red; *no probe* turns the sixth red; *denied written* turns the seventh red; *never used* (no rename) turns the eighth red.
