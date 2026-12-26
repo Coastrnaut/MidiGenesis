@@ -15,4 +15,5 @@ Expected: all pass, 0 requests at a real provider.
 | US1.2 | the saved stream isn't named | `stoppedAnswerFileIsNamed` |
 | US1.3 | the outcome record leaves out the call number | `stopKeepsTheCall` |
 | US2.1 | an unsent window says nothing | `closedBeforeSendSaysSo` |
+| US2.2 | "so nothing was sent" is said beside a paid Write | `paidWriteWithAnUnsentRepair` |
 | US3.1 | a cancelled API request says nothing | `cancelledApiRequestSaysItWent` |

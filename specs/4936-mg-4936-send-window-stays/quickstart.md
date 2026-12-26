@@ -3,7 +3,7 @@
 Build `mg_studio_tests` and `mg_core_tests` (the fake Claude Code program), then run offscreen:
 
 ```text
-ctest --preset agent-ninja-release -R "cli_send_preview|safe_questions|claude_cli_studio_route|verb_reply_kept"
+ctest --preset agent-ninja-release -R "cli_send_preview|safe_questions|claude_cli_studio_route|claude_cli_invoker|verb_reply_kept"
 ```
 
 Expected: all pass, 0 requests at a real provider.
@@ -13,6 +13,7 @@ Expected: all pass, 0 requests at a real provider.
 | US1.1, US1.2 | Escape and the close button end the window during a send | `aRunningSendKeepsTheWindow`, `slowSendKeepsItsReply` |
 | US1.3 | Stop isn't passed on | `stopKeepsTheCall` |
 | US1.4 | today's single Stop, forgotten when there is no request yet | `earlyStopStartsNothing` |
+| US1.7 | the look right before the text is handed over is gone | `test_claude_cli_invoker` `cancelDuringTheStartWritesNothing` |
 | US1.5 | the Stop isn't cleared for the next send | `earlyStopStartsNothing` |
 | US2.1, US2.2 | the thread uses the window again, and the window doesn't wait for it | `destroyedWindowKeepsTheCall` |
 | US2.1 | the outcome of a destroyed window is dropped | `destroyedWindowKeepsTheCall` |

@@ -35,6 +35,7 @@ No setup: the test programs, the fake Claude Code and the Claude API stand-in ex
 
 - [ ] T009 [US2] Test the window closed before Send (US2.1) in tests/gui/test_cli_send_preview.cpp
 - [ ] T010 [US2] Write that sentence (FR-002) in src/gui/cli_verb_transport.cpp
+- [ ] T014 [US2] Test an unsent repair after a paid Write (US2.2) in tests/gui/test_verb_reply_kept.cpp
 
 ## Phase 6: Polish
 
