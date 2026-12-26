@@ -233,11 +233,7 @@ Result<br::Brief> sendBrief(ws::WorkspaceService& service, Run& run, const Prepa
 
 Result<PreparedSend> prepareWrite(ws::WorkspaceService& service, const Run& run, const br::Brief& approved) {
     using R = Result<PreparedSend>;
-    const auto rows = br::checkBrief(approved);
-    if (!rows.empty() || !approved.unresolved.empty()) {
-        const auto& first = rows.empty() ? approved.unresolved.front() : rows.front();
-        return R::fail("brief.unresolved", "the brief has unresolved values (" + first.field + ": " + first.reason + "); resolve them before Write");
-    }
+    if (auto st = br::readyToWrite(approved); !st.ok()) return st.error();
     if (auto st = refuseBefore(service, run, "write"); !st.ok()) return st.error();
     ai::verbs::VerbInput in;
     in.verb = ai::verbs::Verb::Create;

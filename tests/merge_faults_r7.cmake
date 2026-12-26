@@ -69,3 +69,28 @@ set_tests_properties(backlog.mg_4256.branch_places PROPERTIES PASS_REGULAR_EXPRE
 add_test(NAME backlog.mg_4256.branch_places_planted COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" -DPLANT=1
          -P "${PROJECT_SOURCE_DIR}/tests/core_standalone/mg4256/branch_places.cmake")
 set_tests_properties(backlog.mg_4256.branch_places_planted PROPERTIES PASS_REGULAR_EXPRESSION "FAIL src/planted/new_place.cpp.*branch_places: 1 failure" TIMEOUT 60)
+
+# MG-4310, MG-5030: a metre in words is read by one rule on every route, or named; both Writes refuse an open metre.
+mg_test_program(mg_core_tests mg4310_metre_words_check core_standalone/mg4310_metre_words_check.cpp)
+target_link_libraries(mg4310_metre_words_check PRIVATE mg_core)
+mg_apply_flags(mg4310_metre_words_check)
+foreach(_case read named write stored planted)
+    add_test(NAME core.metre_words_${_case} COMMAND mg_core_tests mg4310_metre_words_check ${_case})
+    set_tests_properties(core.metre_words_${_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4310_metre_words_check: OK" TIMEOUT 120)
+endforeach()
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws)
+    foreach(_plant OFF ON)
+        set(_name "cli.metre_words")
+        set(_pass "metre_words: OK")
+        if(_plant)
+            set(_name "cli.metre_words_planted")
+            set(_pass "metre_words: [0-9]+ failure")
+        endif()
+        add_test(NAME ${_name}
+            COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/metre_words_${_plant}" -DPLANT=${_plant}
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/metre_words.cmake")
+        set_tests_properties(${_name} PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "${_pass}"
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    endforeach()
+endif()

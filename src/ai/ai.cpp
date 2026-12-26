@@ -1,5 +1,6 @@
 // Optional AI layer core contracts (MG-061, MG-064..MG-067, MG-069, MG-076).
 #include "midigenesis/ai/ai.h"
+#include "metre_words.h"
 #include "midigenesis/ai/number_words.h"
 #include "midigenesis/ai/beat_unit.h"
 
@@ -939,10 +940,17 @@ std::optional<std::string> noteWordAfter(const std::string& s, std::size_t end) 
     }
     return std::nullopt;
 }
+constexpr const char* kMetreUnread = " in the text is not read as a metre";
+constexpr const char* kMetreRefused = " is refused, so it gives no metre";
 }  // namespace
 
-StatedMeter statedMeterInPrompt(const std::string& prompt) {
+bool metreNoteLine(const std::string& conflict) {
+    return conflict.find(kMetreUnread) != std::string::npos || conflict.find(kMetreRefused) != std::string::npos;
+}
+
+StatedMeter statedMeterInPrompt(const std::string& prompt, RequestReading reading) {
     const std::string s = lower(prompt);
+    const bool words = reading >= RequestReading::MetreWords;
     StatedMeter out;
     std::size_t i = 0;
     while (i < s.size()) {
@@ -971,6 +979,7 @@ StatedMeter statedMeterInPrompt(const std::string& prompt) {
         const int n = std::stoi(s.substr(from, numEnd - from));
         const int d = std::stoi(den);
         if (const auto word = noteWordAfter(s, end); word && (n == 1 || *word == "note")) continue;  // a note value
+        if (words && n == 1 && !detail::oneBeatMetreAt(s, end)) continue;  // MG-5030: also "1/16 synth line", "1/8 delay"
         const std::string text = prompt.substr(from, end - from);
         if (n < 1 || n > 32) {
             out.conflicts.push_back("metre " + text + " in the text is not used: a metre has 1 to 32 beats");
@@ -981,6 +990,20 @@ StatedMeter statedMeterInPrompt(const std::string& prompt) {
             out.text = text;
             out.source = "explicit";
         }
+    }
+    if (words) {  // MG-4310
+        if (out.meter) return out;
+        const auto said = detail::metreWords(prompt);
+        out.meter = said.meter;
+        out.text = said.text;
+        out.source = !said.meter ? "" : said.genreWord ? "inherited" : "explicit";
+        if (!said.meter && !said.unread.empty())
+            out.conflicts.push_back("\"" + said.unread + "\"" + kMetreUnread + "; write it as a fraction, for example 7/8");
+        else if (!said.meter && !said.refused.empty()) {
+            out.refused = out.conflicts.empty();
+            out.conflicts.push_back("\"" + said.refused + "\"" + kMetreRefused);
+        }
+        return out;
     }
     if (!out.meter && s.find("waltz") != std::string::npos) {
         out.meter = std::make_pair(3, 4);
@@ -1009,7 +1032,10 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
     if (s.empty()) { c.presetResolution = gen::resolvePromptPreset(s); return c; }
     // MG-634: the deterministic alias table (every preset id and name plus curated synonyms, whole words, earliest
     // then longest wins); on no match the genre stays unset and the resolution carries the fallback announcement.
-    c.presetResolution = gen::resolvePromptPreset(s);
+    std::string genreText = s;
+    if (reading >= RequestReading::MetreWords)  // MG-4310: "not a waltz" doesn't ask for a waltz
+        if (const auto said = detail::metreWords(prompt); !said.refused.empty()) genreText.replace(said.refusedAt, said.refused.size(), said.refused.size(), ' ');
+    c.presetResolution = gen::resolvePromptPreset(genreText);
     if (!c.presetResolution.fallback) c.genre = c.presetResolution.preset;
     if (c.genre) c.explicitChoices.push_back("genre=" + *c.genre);
     std::smatch m;
@@ -1060,7 +1086,7 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
     if (std::regex_search(s, m, std::regex(R"((\d+(?:\.\d+)?)\s*(?:minutes|minute|mins|min)\b)"))) { c.durationSeconds = std::stod(m[1]) * 60.0; c.durationText = m[0]; }
     else if (std::regex_search(s, m, std::regex(R"((\d+)\s*(?:seconds|second|secs|sec)\b)"))) { c.durationSeconds = std::stod(m[1]); c.durationText = m[0]; }
     if (reading >= RequestReading::NoteValues) {  // MG-3952: note values are no metre; an impossible metre is named
-        StatedMeter sm = statedMeterInPrompt(s);
+        StatedMeter sm = statedMeterInPrompt(prompt, reading);
         c.meter = sm.meter;
         c.meterText = sm.text;
         c.meterSource = sm.source;
@@ -1229,6 +1255,10 @@ bool requestReadingsDiffer(const std::string& prompt, RequestReading a, RequestR
     return a != b && read(a) != read(b);
 }
 
+RequestReading leastReadingLikeNewest(const std::string& prompt) {
+    return requestReadingsDiffer(prompt, RequestReading::NoteValues, kNewestRequestReading) ? kNewestRequestReading : RequestReading::NoteValues;
+}
+
 std::vector<std::string> statedInstrumentWords(const std::string& prompt, RequestReading reading) {
     const std::string s = lower(prompt);
     const bool whole = reading >= RequestReading::WholeWords;
@@ -1251,6 +1281,7 @@ std::vector<std::string> requestNoteLines(const ConstraintSet& c) {
             (line.rfind("tempo ", 0) == 0 && line.find(" corrected to ") != std::string::npos) ||
             line.find("\" is not read as a new tempo, so the tempo stays ") != std::string::npos ||
             line.find("\" is refused, so it is not the tempo") != std::string::npos ||
+            metreNoteLine(line) ||  // MG-4310
             line.rfind("several tempi stated; using the first", 0) == 0)  // "120 bpm, no, let's do 126 bpm" (the reader's finding)
             out.push_back(line);
     return out;
@@ -1265,6 +1296,10 @@ std::vector<std::string> earlierReadingDifferences(const std::string& prompt) {
         for (const auto& w : wordsReadInside(prompt)) out.push_back("\"" + w.word + "\" counts inside \"" + w.inside + "\"");
     if (earlier.meter && earlier.meterSource == "explicit" && earlier.meterText != newest.meterText)
         out.push_back("\"" + earlier.meterText + "\" is the metre");
+    else if (earlier.meter && earlier.meterText != newest.meterText)  // MG-4310: a waltz beside words, or a refused one
+        out.push_back("\"" + earlier.meterText + "\" is the metre");
+    else if (!earlier.meter && newest.meter)
+        out.push_back("\"" + newest.meterText + "\" is not read as the metre");
     // MG-4134: the tempo (spoken form, correction) and the refusals
     if (earlier.tempo != newest.tempo && earlier.tempoResolution.stated)
         out.push_back("\"" + earlier.tempoResolution.matched + "\" is " + formatBpm(*earlier.tempo) + " BPM");

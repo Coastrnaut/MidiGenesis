@@ -198,8 +198,8 @@ void replay(const std::function<std::string(const composer::SongBrief&)>& replay
     composer::SongBrief fresh;
     fresh.prompt = "jazz in C sharp minor";
     composer::markNewBrief(fresh);
-    check(fresh.reading == static_cast<int>(ai::kNewestRequestReading), "a new text with 'sharp' is marked");
-    check(composer::parseBrief(R"({"schema": "mg.composer.brief/1", "prompt": "x", "reading": 3})").ok(), "the newest mark is read");
+    check(fresh.reading == static_cast<int>(ai::leastReadingLikeNewest(fresh.prompt)), "a new text with 'sharp' is marked");
+    check(composer::parseBrief(R"({"schema": "mg.composer.brief/1", "prompt": "x", "reading": 4})").ok(), "the newest mark is read");
     for (const char* text : {"jazz in D minor with piano", "", "a dark waltz in 3/4"}) {
         composer::SongBrief b;
         b.prompt = text;
@@ -211,9 +211,9 @@ void replay(const std::function<std::string(const composer::SongBrief&)>& replay
     composer::SongBrief timed;  // MG-4136: a length in words is new to this reading, so the text is marked
     timed.prompt = "a dark waltz in 3/4, two minutes";
     composer::markNewBrief(timed);
-    check(timed.reading == static_cast<int>(ai::kNewestRequestReading), "a new text with a length in words is marked");
+    check(timed.reading == static_cast<int>(ai::leastReadingLikeNewest(timed.prompt)), "a new text with a length in words is marked");
     // The offline plan of a draft made from the brief reads the text as the brief says.
-    const int newest = static_cast<int>(ai::kNewestRequestReading);
+    const int newest = static_cast<int>(ai::leastReadingLikeNewest(fresh.prompt));
     check(composer::planDraftFromBrief(stored).defaults.reading == 1 && composer::planDraftFromBrief(fresh).defaults.reading == newest,
           "the plan draft carries the brief's reading");
     check(composer::toCompositionBrief(stored).reading == 1 && composer::toCompositionBrief(fresh).reading == newest, "the lead composer brief carries it");

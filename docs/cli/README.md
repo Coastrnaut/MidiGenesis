@@ -3412,12 +3412,12 @@ track ROLEs). `--prompt TEXT` checks a prompt alone; the prompt is compiled offl
 
 The prompt is read as a song brief's prompt is (MG-4254). `--prompt TEXT` and the studio's adherence card take a text
 typed now and read it with the newest reading, as a new brief is planned: whole words only, so "jazz in C sharp minor"
-asks for no arpeggio part. A brief file or MCP brief object is read with its `reading` field, a whole number from 2 to 3
+asks for no arpeggio part. A brief file or MCP brief object is read with its `reading` field, a whole number from 2 to 4
 (other values are refused with `adherence.brief.value` on the command line, and by the listed schema with
 `mcp.tool.invalid_arguments` over MCP; neither gives a reading); without it the brief is read with reading 1, as when it was
-stored, so its recorded result stays. The `prompt` member names the reading (`"reading": 1`, `2` or `3`), and an
+stored, so its recorded result stays. The `prompt` member names the reading (`"reading": 1`, `2`, `3` or `4`), and an
 unmarked brief that the newest reading reads differently gets a `reading_note` naming each difference (for example
-`"arp" counts inside "sharp"`) and saying to add `"reading": 3`. `studio adherence` names the reading of a prompt brief
+`"arp" counts inside "sharp"`) and saying to add `"reading": 4`. `studio adherence` names the reading of a prompt brief
 as `brief_reading`.
 
 A section's `theme_return` (MG-2376) names the label of an earlier section whose theme should come back here on any
@@ -5082,6 +5082,14 @@ the options above win over it. What to expect:
   stated. A fraction outside 1 to 32 beats gives no metre: `generate` prints "metre 0/4 in the text is not used: a metre
   has 1 to 32 beats" and `compose` lists it among the words with no effect. The studio's brief reads the metre by the
   same rule.
+- A new request also reads a metre in words (MG-4310): "three-four", "in six eight", "three four time", "a three-four feel",
+  "three-quarter time", "common time" (4/4), "cut time" (2/2) and "three beats to the bar" (two to four beats). A fraction wins
+  over words, and words win over "waltz". Counts are no metre ("three four-bar phrases", "in four eight-bar sections"). A
+  fraction with the upper number 1 is a metre only before "time", "metre", "meter" or "signature": "1/16 synth line", "1/8
+  delay" and "1/2 time feel" set none, and a metre stated beside them counts ("1/8 delay on the lead, in 3/4" is 3/4).
+  "not a waltz" gives no metre and asks for no waltz. Words that speak of a metre and give none are named: "in seven" prints
+  `"in seven" in the text is not read as a metre; write it as a fraction, for example 7/8`; in the brief editor the metre stays
+  open until you set it, and neither Write starts before that.
 - Tempo words, refusals and corrections (MG-4134): "one forty BPM" is 140, "one seventy-four beats per minute" 174
   (a ones word, then a number from ten to ninety-nine, before a tempo unit); "forty BPM" stays 40. A correction after a
   tempo wins: "120 bpm, no, 126" is 126 (correction words: no, sorry, actually, I mean, make that, or rather, rather),
@@ -5095,7 +5103,8 @@ the options above win over it. What to expect:
   corrections are read the earlier way, and when that changes the song a note
   says so ("note: this brief file has no "reading" field, so it is read as when it was stored: "arp" counts inside
   "sharp"; add "reading": 3 to read it as a new request"; `reading_note` with `--json`). `"reading": 2` reads whole words
-  with the earlier metre and tempo rules, `"reading": 3` all of them. The studio writes the field only when it reads a new or changed
+  with the earlier metre and tempo rules, `"reading": 3` all of them but the metre in words, `"reading": 4` that too. A file without the field whose text says "waltz"
+  keeps the default metre in `studio song create`, and the note says so. The studio writes the field only when it reads a new or changed
   text differently. Any other value of `reading` is refused (`composer.brief.reading`).
 
 A song with a missing part is never called complete (MG-4432). When a planned bar range has no notes in the draft, the

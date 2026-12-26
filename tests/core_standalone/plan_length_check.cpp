@@ -104,7 +104,7 @@ int stated(const Drafter& draft) {
     for (const Case& c : {Case{"a calm piano piece, 90 seconds", 90, 0, "90 s"}, Case{"a slow jazz tune, 3 minutes", 180, 0, "180 s"},
                           Case{"a 32 bar song in 4/4", 0, 32, "32 bars"}}) {
         const auto b = newBrief(c.text);
-        check(b.reading == static_cast<int>(ai::kNewestRequestReading), std::string("'") + c.text + "' is marked with the newest reading");
+        check(b.reading == static_cast<int>(ai::leastReadingLikeNewest(c.text)), std::string("'") + c.text + "' is marked with the reading of a new brief");
         const auto d = draft(b);
         const auto p = planOffline(d);
         check(p.ok, std::string("'") + c.text + "' is planned offline");
@@ -383,7 +383,7 @@ void fieldMark(const std::function<void(composer::SongBrief&)>& mark) {
     f.prompt = "a calm piano piece, 32 bars";
     f.durationSeconds = 60;
     mark(f);
-    check(f.reading == static_cast<int>(ai::kNewestRequestReading), "a brief with its length field set is marked when its text states a length");
+    check(f.reading == static_cast<int>(ai::leastReadingLikeNewest(f.prompt)), "a brief with its length field set is marked when its text states a length");
     check(composer::planDraftFromBrief(f).brief.targetSeconds == 60, "while the field is set it wins");
     f.durationSeconds.reset();
     const auto d = composer::planDraftFromBrief(f);

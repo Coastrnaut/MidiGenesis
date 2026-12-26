@@ -681,6 +681,28 @@ private slots:
         }
     }
 
+    // MG-4310: a metre that the text names but does not give stops the offline Write too, until the person sets it.
+    void offlineWriteWaitsForTheMetre() {
+        Song s;
+        ProofEPanel panel(*s.svc);
+        panel.setSentence("funk in seven at 104 BPM");
+        QVERIFY(panel.localBrief());
+        QVERIFY(panel.editor()->markText("metre_map").contains("\"in seven\" in the text is not read as a metre"));
+        QVERIFY(!panel.write());
+        QVERIFY(!panel.offlineResult());
+        QVERIFY2(panel.statusText().contains("brief.unresolved") && panel.statusText().contains("in seven"), qPrintable(panel.statusText()));
+        auto* metre = panel.editor()->metreEdit();
+        metre->selectAll();
+        QTest::keyClicks(metre, "waltz");  // no metre: never composed in the old one
+        QVERIFY(!panel.write());
+        QVERIFY2(panel.statusText().contains("cannot read the metre"), qPrintable(panel.statusText()));
+        metre->selectAll();
+        QTest::keyClicks(metre, "4/4");  // the value that was shown: it answers the open row
+        QVERIFY2(panel.write(), qPrintable(panel.statusText()));
+        QVERIFY(panel.offlineResult());
+        QVERIFY(panel.run() == nullptr);
+    }
+
     void offlineWriteAnnounced() {
         Song s;
         const std::string main0 = s.mainRevision();

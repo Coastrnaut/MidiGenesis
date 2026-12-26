@@ -263,7 +263,9 @@ br::Brief BriefEditor::brief() const {
         markSaid(b, "tempo");
         changed = true;
     }
-    if (metre_->text().trimmed() != metreText(*base_)) {
+    // MG-4310: a metre that stands open is answered also by typing the value that is shown (4/4)
+    const bool open = std::any_of(base_->unresolved.begin(), base_->unresolved.end(), [](const br::Unresolved& u) { return u.field == "metre_map"; });
+    if (metre_->text().trimmed() != metreText(*base_) || (open && metre_->isModified())) {
         std::vector<br::MetreRow> rows;
         if (readMetre(metre_->text(), rows)) b.metreMap = rows;
         else unreadable.push_back(br::Unresolved{"metre_map", "cannot read the metre; write 4/4 or 1:4/4, 9:3/4"});
