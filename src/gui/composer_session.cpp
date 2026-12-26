@@ -77,6 +77,11 @@ std::string draftRole(const std::string& role) {
                     std::all_of(role.begin(), role.end(), [](char ch) { return (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_' || ch == '-'; });
     return ok ? role : std::string(kSessionAgentRole);
 }
+// MG-4319: is `d` a draft of this change by its role and summary? The id alone doesn't say it: a resumed run uses the ids
+// again. Records from before that have no role; their music decides.
+bool sameChange(const ws::SessionProposalRecord& d, const orch::SessionProposal& p) {
+    return d.role.empty() || (d.role == p.role && d.summary == p.summary.substr(0, ws::kMaxSessionText));
+}
 // MG-4147: the stored draft is the music shown only when the two scores are equal (notes, tracks, chords, sections and locks).
 bool sameDraft(const Composition& draft, const Composition& shown) {
     if (!ws::sameMusic(draft, shown)) return false;
@@ -1179,7 +1184,7 @@ bool ComposerSessionService::approveRow(int row) {
     bool exact = false;
     const auto ownDraft = [&]() -> std::optional<ws::SessionProposalRecord> {
         const auto it = saved_.find(p.id);
-        if (it == saved_.end() || !it->second.candidateRevision || !doc_->workspaceService()) return std::nullopt;
+        if (it == saved_.end() || !sameChange(it->second, p) || !it->second.candidateRevision || !doc_->workspaceService()) return std::nullopt;
         const auto stored = doc_->workspaceService()->snapshotAt(it->second.candidateRevision->str());
         if (!stored.ok() || !ws::sameMusic(stored.value().envelope.score, prepared->project.score)) return std::nullopt;
         exact = it->second.baseToken == songNow.toStdString() && sameDraft(stored.value().envelope.score, shown);
@@ -1540,11 +1545,10 @@ Status ComposerSessionService::persist() {
             const Composition music = orch::withLocksOf(shown ? doc_->comp() : docBaseScore_, result->project.score);
             if (auto it = saved_.find(p.id); it != saved_.end()) {
                 // MG-611 follow-up: a candidate carried over from before a resume is reused only for the same proposal.
-                const bool same = it->second.role.empty() || (it->second.role == p.role && it->second.summary == p.summary.substr(0, ws::kMaxSessionText));
                 // MG-4147: and only while it was made on this version and holds this change's music. Otherwise (an earlier
                 // approval moved the song on, a resumed run shows other notes) it is stored again, so every Approve names its
                 // draft and a reopened session holds the music shown.
-                if (same && it->second.baseToken == docBase_.toStdString() && it->second.candidateRevision) {
+                if (sameChange(it->second, p) && it->second.baseToken == docBase_.toStdString() && it->second.candidateRevision) {
                     const auto stored = svc->snapshotAt(it->second.candidateRevision->str());
                     // MG-4319: also when the song has moved on. A lock set since makes no new draft then: the music decides.
                     if (stored.ok() && (shown ? sameDraft(stored.value().envelope.score, music) : ws::sameMusic(stored.value().envelope.score, music))) continue;
@@ -1680,7 +1684,8 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
             notStored.push_back(p.id + " (no result)");
             continue;
         }
-        if (const auto it = saved_.find(p.id); it != saved_.end() && it->second.candidateRevision && it->second.baseToken == docBase_.toStdString())
+        if (const auto it = saved_.find(p.id); it != saved_.end() && sameChange(it->second, p) && it->second.candidateRevision &&
+            it->second.baseToken == docBase_.toStdString())
             if (const auto stored = svc->snapshotAt(it->second.candidateRevision->str());
                 stored.ok() && sameDraft(stored.value().envelope.score, result->project.score)) {  // MG-4749: stored before the interruption
                 runKept_.push_back(it->second);
