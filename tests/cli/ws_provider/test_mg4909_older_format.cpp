@@ -9,6 +9,7 @@
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
+#include <QFileInfo>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -380,6 +381,33 @@ private slots:
         QVERIFY(makeOlder(studio, source_, 3));
         const Out s = runWs({"studio", "lock", "add", "--project", u8(studio), "--track", "1"});
         QVERIFY2(has(s.err, "upgraded from format 3 to "), (s.out + s.err).c_str());
+    }
+
+    // MG-4947: a song whose recorded upgrade steps were altered is refused before the first step: no byte changes, no
+    // safety copy is made, and with the record put right it opens and is upgraded.
+    void alteredStepsChangeNothing() {
+        const QString hash = QStringLiteral("(SELECT sha256 FROM schema_migrations WHERE version = 1)");
+        for (const int version : {1, ws::kSchemaVersion - 1}) {
+            const QString dir = tmp_.filePath(QStringLiteral("altered-%1").arg(version));
+            QVERIFY(makeOlder(dir, source_, version));
+            QString was;
+            {
+                RawDb raw(songFile(dir));
+                was = raw.column(QStringLiteral("SELECT ") + hash).value(0);
+                QVERIFY(raw.exec(QStringLiteral("UPDATE schema_migrations SET sha256 = '%1' WHERE version = 1").arg(QString(64, QLatin1Char('0')))));
+            }
+            const auto songOnly = [&dir] { return folderState(dir).filter(QStringLiteral("workspace.sqlite ")); };
+            const QStringList before = songOnly();
+            QCOMPARE(before.size(), 1);
+            const Out r = runWs({"backup", u8(dir)});
+            QVERIFY(r.code != wscli::kExitOk);
+            QVERIFY2(has(r.err, "ws.schema.pin") && has(r.err, "was not upgraded; nothing was changed"), r.err.c_str());
+            QCOMPARE(songOnly(), before);
+            QVERIFY(!QFileInfo::exists(dir + QStringLiteral("/migration-backups")));
+            { RawDb raw(songFile(dir)); QVERIFY(raw.exec(QStringLiteral("UPDATE schema_migrations SET sha256 = '%1' WHERE version = 1").arg(was))); }
+            QCOMPARE(runWs({"backup", u8(dir)}).code, wscli::kExitOk);
+            QCOMPARE(runWs({"validate", u8(dir)}).code, wscli::kExitOk);
+        }
     }
 
     void damagedStillExitsFive() {

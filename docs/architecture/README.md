@@ -881,7 +881,8 @@ Opening a workspace made by an earlier MidiGenesis version upgrades it in one tr
 statement the program writes a safety copy to `migration-backups/pre-v<from>-to-v<to>-<UTC time>-<8 hex>/`
 (`backup.sqlite` plus `manifest.json`, `mg.migration-backup/1`) and verifies it. A failure or a killed process at any
 statement leaves the workspace at its old version with every row (`core.workspace_migration_safety_standalone`,
-`test_workspace_migration`). Safety copies are never removed by the program. An older workspace is never upgraded
+`test_workspace_migration`). A song whose record of earlier upgrades was changed is refused (`ws.schema.pin`) before the
+safety copy and the first statement, so nothing in it changes (MG-4947). Safety copies are never removed by the program. An older workspace is never upgraded
 through a read-only opening: that opening is refused until the song is opened once for writing. A workspace from a newer MidiGenesis is refused
 and left unchanged; this version cannot know what a newer layout means. The command line programs say on the error stream that they upgraded a song and where its
 safety copy is (MG-4911). **File > Restore Backup as New Workspace...** and `midigenesis_ws restore` make a new song from a

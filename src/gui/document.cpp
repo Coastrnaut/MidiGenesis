@@ -1786,7 +1786,14 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
             return r;
         }
         r.beforeUpgrade = store.value()->schemaPending();
-        auto found = r.beforeUpgrade ? store.value()->fileProblems() : store.value()->integrityProblems();
+        auto found = [&]() -> Result<std::vector<std::string>> {
+            if (!r.beforeUpgrade) return store.value()->integrityProblems();
+            // MG-4947: the whole check of an older song, its recorded upgrade steps included, before the upgrade.
+            auto older = store.value()->olderFormat();
+            if (older.ok()) return std::move(older.value().problems);
+            if (older.error().code == "ws.store.invalid") return store.value()->fileProblems();  // a file without tables
+            return older.error();
+        }();
         if (!found.ok()) {
             r.error = found.error().code + ": " + found.error().message;
             return r;

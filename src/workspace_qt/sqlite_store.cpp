@@ -1781,6 +1781,17 @@ std::int64_t walFileBytes(const Impl& impl) {
     return f.exists() ? static_cast<std::int64_t>(f.size()) : 0;
 }
 
+// MG-4947: whether the upgrade steps recorded in the file are exactly this program's own up to format `schema`.
+Result<bool> recordedStepsMatch(const Impl& impl, int schema) {
+    auto q = runSql(impl, "SELECT version, sha256 FROM schema_migrations ORDER BY version");
+    if (!q.ok()) return q.error();
+    std::vector<std::pair<int, std::string>> recorded, expected;
+    while (q.value().next()) recorded.emplace_back(q.value().value(0).toInt(), str(q.value().value(1)));
+    for (const auto& m : migrations())
+        if (m.version <= schema) expected.emplace_back(m.version, std::string(m.sha256));
+    return recorded == expected;
+}
+
 // Applies pending migrations atomically and verifies the recorded migration hashes.
 Status migrate(Impl& impl, int userVersion,
                const std::function<std::optional<Error>(int version, int statementIndex)>& hook = {}) {
@@ -2146,6 +2157,14 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
                                                          "run a command that writes to it, for example midigenesis_ws backup DIR; a safety copy "
                                                          "is made first");
             if (auto plan = planMigrations(userVersion.value()); !plan.ok()) return plan.error();
+            // MG-4947: compared before the safety copy and the first step. Compared only afterwards, the song was already
+            // changed when the open was refused, and no program could open it again.
+            auto same = recordedStepsMatch(im, userVersion.value());
+            if (!same.ok()) return same.error();
+            if (!same.value())
+                return R::fail("ws.schema.pin", "the record of earlier upgrades in this song was changed: it does not match format " +
+                                                    std::to_string(userVersion.value()) + ". The song was not upgraded; nothing was changed. "
+                                                    "Restore a backup into a new workspace");
             auto copy = writeMigrationBackup(*store, im, options, userVersion.value());
             if (!copy.ok()) return copy.error();
             im.migrationBackup = std::move(copy).take();
@@ -2532,17 +2551,14 @@ Result<SqliteWorkspaceStore::OlderFormat> SqliteWorkspaceStore::olderFormatInTra
     if (!song.ok() && unreadable(song.error())) return song.error();
     if (!song.ok()) out.problems.push_back("song record: " + song.error().code + ": " + song.error().message);
     else if (song.value() != 1) out.problems.push_back("song record: the file holds " + std::to_string(song.value()) + " song records instead of one");
-    auto steps = runSql(*impl_, "SELECT version, sha256 FROM schema_migrations ORDER BY version");
-    if (!steps.ok()) {
-        if (unreadable(steps.error())) return steps.error();
-        out.problems.push_back("upgrade steps: " + steps.error().code + ": " + steps.error().message);
-        return out;
+    auto same = recordedStepsMatch(*impl_, out.schema);
+    if (!same.ok()) {
+        if (unreadable(same.error())) return same.error();
+        out.problems.push_back("upgrade steps: " + same.error().code + ": " + same.error().message);
+    } else if (!same.value()) {
+        out.problems.push_back("upgrade steps: the recorded steps do not match format " + std::to_string(out.schema) +
+                               "; the record of earlier upgrades was changed");
     }
-    std::vector<std::pair<int, std::string>> recorded, expected;
-    while (steps.value().next()) recorded.emplace_back(steps.value().value(0).toInt(), str(steps.value().value(1)));
-    for (const auto& m : migrations())
-        if (m.version <= out.schema) expected.emplace_back(m.version, std::string(m.sha256));
-    if (recorded != expected) out.problems.push_back("upgrade steps: the recorded steps do not match format " + std::to_string(out.schema) + "; the record of earlier upgrades was changed");
     return out;
 }
 

@@ -2030,6 +2030,7 @@ if(MIDIGENESIS_BUILD_QT)
                  "backlog.mg4049.ac03_intact_song_saves;intactSongSaves"
                  "backlog.mg4049.ac04_older_song_upgraded;olderSongUpgraded" "backlog.mg4049.ac05_empty_file_opens;emptyFileOpens"
                  "backlog.mg4049.ac06_old_and_damaged_refused;oldAndDamagedRefused"
+                 "backlog.mg_4947.ac02_studio_refuses_altered_steps;oldWithAlteredStepsRefused"
                  "backlog.mg4049.ac07_recent_song_shows_notice;recentSongShowsNotice"
                  "backlog.mg4049.ac08_check_shows_progress;checkShowsProgress"
                  "backlog.mg4049.ac09_new_song_way_busy;newSongWayBusy"
