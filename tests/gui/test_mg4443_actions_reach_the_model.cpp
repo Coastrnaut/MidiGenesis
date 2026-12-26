@@ -50,6 +50,7 @@
 #include "../support/studio_accounts.h"
 #include "ai_connection.h"
 #include "ai_connection_wiring.h"
+#include "brief_panel.h"
 #include "context_action_dialog.h"
 #include "context_ai_actions.h"
 #include "document.h"
