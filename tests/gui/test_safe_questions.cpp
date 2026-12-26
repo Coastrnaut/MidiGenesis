@@ -574,7 +574,7 @@ const Dialog kDialogs[] = {
     {"ConsentDialog", "consentDialogOfTheStudio"},
     {"ContextActionDialog", "enterInAFieldOfAnAiAction"},
     {"ExportAssistantDialog", "source only: writes files of the song; asks before it replaces one"},
-    {"ExtensionsDialog", "source only: turns an extension of this computer on or off; sends nothing"},
+    {"ExtensionsDialog", "enterInTheExtensionsWindow"},
     {"FactoryAskView", "factoryAskWindow"},
     {"GuidedTourDialog", "source only: shows text"},
     {"HistorySearchDialog", "source only: searches the song's history"},
@@ -638,6 +638,7 @@ private slots:
     void enterInTheNewSongWindow();
     void enterInTheSendWindow();
     void enterInAFieldOfCompose();
+    void enterInTheExtensionsWindow();
     void thePanelNamesItsWindow();
     void claudeAfterLocalFailure();
     void apiConsent();
@@ -914,6 +915,31 @@ void TestSafeQuestions::enterInAFieldOfCompose() {
     QVERIFY(stayed);
     QCOMPARE(sentByEnter, 0);
     QTRY_VERIFY_WITH_TIMEOUT(t.claude->calls > 0, 20000);
+}
+
+// MG-5007: Enter turns no extension on or off, in the table or on a button; nothing is preset.
+void TestSafeQuestions::enterInTheExtensionsWindow() {
+    QTemporaryDir d;
+    qt::ExtensionHost host;
+    ExtensionsDialog dlg(&host, d.path());
+    dlg.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&dlg));
+    int clicks = 0;
+    QList<QWidget*> all = fieldsOf(dlg);
+    QVERIFY(!all.isEmpty());  // the table
+    for (const char* name : {"extensionEnable", "extensionDisable", "extensionRescan"}) {
+        auto* b = dlg.findChild<QPushButton*>(QLatin1String(name));
+        QVERIFY2(b, name);
+        connect(b, &QPushButton::clicked, &dlg, [&clicks] { ++clicks; });
+        all << b;
+    }
+    for (const QPushButton* b : dlg.findChildren<QPushButton*>()) QVERIFY2(!b->isDefault() && !b->autoDefault(), qPrintable(b->text()));
+    for (QWidget* w : all) {
+        w->setFocus(Qt::TabFocusReason);
+        for (const auto key : {Qt::Key_Return, Qt::Key_Enter}) QTest::keyClick(w, key);
+    }
+    QCOMPARE(clicks, 0);
+    QVERIFY(dlg.isVisible());
 }
 
 // MG-4936: both parts of the panel tell the route which window asks, before each send.

@@ -67,11 +67,12 @@
 - [ ] T035 [P] [US1] Press no button of the settings window by Enter, with its test (FR-015, US1.15) in src/gui/settings_window.cpp, src/gui/ai_settings_page.cpp and tests/gui/test_settings_window.cpp
 - [ ] T036 [US3] Hold a list of every dialog and compare it with the source (FR-016) in tests/gui/test_safe_questions.cpp
 - [ ] T037 [P] [US1] Name only the space key on macOS (FR-013) in src/gui/context_action_dialog.cpp
+- [ ] T038 [US1] Turn no extension on by Enter, with its test (FR-017, US1.16) in src/gui/panels.cpp and tests/gui/test_safe_questions.cpp
 
 ## Dependencies
 
 T001 and T002 come first. T003 to T007, T010 and T017 share one file and are done in order. T008, T009, T011 to T016 and T018 touch different
-files and can be done side by side. T023 to T037 come before T019, which needs all of them; T020 to T022 need T019.
+files and can be done side by side. T023 to T038 come before T019, which needs all of them; T020 to T022 need T019.
 
 ## Strategy
 

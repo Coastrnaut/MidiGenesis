@@ -25,6 +25,7 @@ Expected: all pass, 0 requests at a real provider.
 | US1.13 | Enter reaches the preset OK of Compose again | `enterInAFieldOfCompose` |
 | US1.14 | Send is preset in the window before a Claude Code send | `enterInTheSendWindow` |
 | US1.15 | the AI page's buttons answer to Enter; Enter in a field presses the preset button (one fault each) | `test_settings_window` `enterPressesNoButton` |
+| US1.16 | the buttons of the Extensions window answer to Enter | `enterInTheExtensionsWindow` |
 | US2.1 to US2.4 | each preset removed | `removeCandidates`, `eraseRequest`, `removeKey`, `closeDuringRun` |
 | US2.5 | key repeat on in the approval inbox (reject, approve) | `heldRejectKey` |
 | FR-004 | key repeat on in the candidate decisions | `heldKeepKeyOfACandidate` |
