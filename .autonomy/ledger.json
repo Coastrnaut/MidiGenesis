@@ -117302,7 +117302,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T07:58:19+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -117317,7 +117317,8 @@
         "Research 2026-12-25 (outside read, group POO, READY AFTER THESE SENTENCES): FR-006: The offline roles and their reason are stored in the session record in MG-4735's form; there is no second list.",
         "Research 2026-12-25 (outside read, group POO, READY AFTER THESE SENTENCES): FR-002: After a stop and a resume, requests that the role had already sent count against its saved number.",
         "Urgent 2026-12-26: a role saved offline still asks the AI; code on feat/mg-4496-4498-audit 604d963bce and 8f98d93b89; needs a spec; order MG-4735, MG-4749, MG-1313, MG-1374, MG-4589. Owner question: the interim sentence.",
-        "Lead 2026-12-26: work in progress at 219d071af7."
+        "Lead 2026-12-26: work in progress at 219d071af7.",
+        "Lead 2026-12-26: 219d071af7 unbuilt."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -118175,7 +118176,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -118183,7 +118184,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0051 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Full review: fix_ac (codex-pcps-full-review:52)",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G023 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-1 (5a67d3aee9), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-1 (5a67d3aee9), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Owner texts 2026-12-26 (group 22)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -119052,7 +119054,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -119061,7 +119063,9 @@
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0077 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Full review: fix_ac (codex-pcps-full-review:78)",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G020 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-7 (719d136aa2), merged with integ/specs-only. The feature stays open: nothing is built.",
-        "Order 2026-12-25 (research): MG-1363, MG-1369, MG-4735"
+        "Order 2026-12-25 (research): MG-1363, MG-1369, MG-4735",
+        "Lead 2026-12-26 (group 22): no caller until MG-4822; don't record.",
+        "Owner texts 2026-12-26 (group 22)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -119081,7 +119085,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T05:17:05+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -119092,7 +119096,8 @@
         "Lead note 2026-12-23: AC-1 asked for a key that no provider documents (research, safe-repeat-note.md). Claude Code's own repeats are MG-4369.",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-7 (719d136aa2), merged with integ/specs-only. The feature stays open: nothing is built.",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 12 open boxes in checklists/tasks.md."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 12 open boxes in checklists/tasks.md.",
+        "Owner texts 2026-12-26 (group 22): four warnings; need the owner's yes before joining."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -119196,7 +119201,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -119204,7 +119209,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0082 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-139; MG-660; MG-341. Full review: retain; relate 0044 (codex-pcps-full-review:83)",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G020 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-7 (719d136aa2), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-7 (719d136aa2), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Lead 2026-12-26 (group 22): its option is switched on nowhere. Owner texts: tooltip and guide."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -119293,7 +119299,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -119301,7 +119307,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0085 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Full review: retain separately; conflict 0081.2 (codex-pcps-full-review:86)",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G021 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-7 (719d136aa2), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-7 (719d136aa2), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Lead 2026-12-26 (group 22): four hashes missing; its notice is switched on nowhere."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -119480,7 +119487,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -119488,7 +119495,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0091 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Full review: fix_ac (codex-pcps-full-review:92)",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G024 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-1 (5a67d3aee9), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-1 (5a67d3aee9), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Owner texts 2026-12-26 (group 22)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -119508,7 +119516,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -119516,7 +119524,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0092 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Full review: fix_ac (codex-pcps-full-review:93)",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G024 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-1 (5a67d3aee9), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-1 (5a67d3aee9), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Owner texts 2026-12-26 (group 22)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -166259,7 +166268,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T07:58:19+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -166271,7 +166280,8 @@
         "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4587",
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 4 open boxes in checklists/tasks.md.",
         "Lead 2026-12-26: merge rolling and MG-4734, T014, a warning.",
-        "Lead 2026-12-26: afeaae5077."
+        "Lead 2026-12-26: afeaae5077.",
+        "Lead 2026-12-26: 0e40898ff3 unbuilt."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -176908,14 +176918,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review bundle: covered RR26-0016",
-        "[on MG-939] full review 2026-12-12: full review covered RR26-0016 (codex-handoff-3-review:52): partial; residual allocated as a new id: SMF comparison has first-difference fixtures; end-to-end tempo-only roundtrip assertion remains.; planted tempo-map change on roundtrip not asserted"
+        "[on MG-939] full review 2026-12-12: full review covered RR26-0016 (codex-handoff-3-review:52): partial; residual allocated as a new id: SMF comparison has first-difference fixtures; end-to-end tempo-only roundtrip assertion remains.; planted tempo-map change on roundtrip not asserted",
+        "Research 2026-12-26: tests only, with MG-2755."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -176966,13 +176977,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "full review bundle: covered RR26-0018"
+        "full review bundle: covered RR26-0018",
+        "Research 2026-12-26: nothing to build."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -177051,13 +177063,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "full review bundle: covered RR26-0021"
+        "full review bundle: covered RR26-0021",
+        "Ruling 448 (research, 2026-12-26): the 0.05 limit for \"small\" is a display choice, not calibrated. After MG-5123."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -177079,13 +177092,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "full review bundle: covered RR26-0024"
+        "full review bundle: covered RR26-0024",
+        "Research 2026-12-26: nothing to build."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -177369,14 +177383,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review bundle: covered eng-e1-remainder-receipts:159",
-        "[on MG-727] full review 2026-12-12: full review covered eng-e1-remainder-receipts:159 (codex-handoff-2-review:321): partial; residual allocated as a new id: Recorded outcome comparator exists; check old-document no-mutation plus specific breaking/additive decisions. || full review research_a R-IDEA-2024 (research-a-review-03:6): delivered; covered by MG-727 tests/r6/mgl/versions/version_corpus.cpp:112 core.r6_mgl_version_corpus/core.r6_mgl_migration_registry; tools/repo_check/checks/mgl_grammar_diff.cpp:1 governance.r6_mgl_grammar_diff || full review research_a R-IDEA-3134 (research-a-review-02:92): delivered; covered by MG-727 tests/r6/mgl/versions/version_corpus.cpp:152 core.r6_mgl_version_corpus; core.r6_mgl_migration_registry; governance.r6_mgl_grammar_diff || full review research_a R-IDEA-5083 (research-a-review-06:59): delivered; covered by MG-727 tests/r6/mgl/versions/version_corpus.cpp corpus|registry (core.r6_mgl_version_corpus, core.r6_mgl_migration_registry: recorded outcomes, no silent migration, planted cases); tests/repo_check/batches/mg-727.cmake (governance.r6_mgl_grammar_diff: structural change without revision bump fails) || full review research_a R-IDEA-31535 (research-a-review-08:32): delivered; covered by MG-727 tests/repo_check/batches/mg-727.cmake:5 (governance.r6_mgl_grammar_diff); tools/repo_check/checks/mgl_grammar_diff.cpp:10 || full review research_a R-IDEA-31950 (research-a-review-08:96): delivered; covered by MG-727 tests/core/CMakeLists.txt:758 (MG-727 version corpus); tests/repo_check/batches/mg-727.cmake:5 (governance.r6_mgl_grammar_diff) || full review research_a R-IDEA-32158 (research-a-review-09:43): delivered; covered by MG-727 tests/r6/mgl/versions/version_corpus.cpp:1 (core.r6_mgl_version_corpus, core.r6_mgl_migration_registry); tests/repo_check/batches/mg-727.cmake:1 (mgl-grammar-diff)"
+        "[on MG-727] full review 2026-12-12: full review covered eng-e1-remainder-receipts:159 (codex-handoff-2-review:321): partial; residual allocated as a new id: Recorded outcome comparator exists; check old-document no-mutation plus specific breaking/additive decisions. || full review research_a R-IDEA-2024 (research-a-review-03:6): delivered; covered by MG-727 tests/r6/mgl/versions/version_corpus.cpp:112 core.r6_mgl_version_corpus/core.r6_mgl_migration_registry; tools/repo_check/checks/mgl_grammar_diff.cpp:1 governance.r6_mgl_grammar_diff || full review research_a R-IDEA-3134 (research-a-review-02:92): delivered; covered by MG-727 tests/r6/mgl/versions/version_corpus.cpp:152 core.r6_mgl_version_corpus; core.r6_mgl_migration_registry; governance.r6_mgl_grammar_diff || full review research_a R-IDEA-5083 (research-a-review-06:59): delivered; covered by MG-727 tests/r6/mgl/versions/version_corpus.cpp corpus|registry (core.r6_mgl_version_corpus, core.r6_mgl_migration_registry: recorded outcomes, no silent migration, planted cases); tests/repo_check/batches/mg-727.cmake (governance.r6_mgl_grammar_diff: structural change without revision bump fails) || full review research_a R-IDEA-31535 (research-a-review-08:32): delivered; covered by MG-727 tests/repo_check/batches/mg-727.cmake:5 (governance.r6_mgl_grammar_diff); tools/repo_check/checks/mgl_grammar_diff.cpp:10 || full review research_a R-IDEA-31950 (research-a-review-08:96): delivered; covered by MG-727 tests/core/CMakeLists.txt:758 (MG-727 version corpus); tests/repo_check/batches/mg-727.cmake:5 (governance.r6_mgl_grammar_diff) || full review research_a R-IDEA-32158 (research-a-review-09:43): delivered; covered by MG-727 tests/r6/mgl/versions/version_corpus.cpp:1 (core.r6_mgl_version_corpus, core.r6_mgl_migration_registry); tests/repo_check/batches/mg-727.cmake:1 (mgl-grammar-diff)",
+        "Ruling 446 (research, 2026-12-26): opening an older plan names the version and the steps."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -178266,7 +178281,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T07:58:19+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -178279,7 +178294,8 @@
         "Urgent 2026-12-26 (gate 8): the piano roll selects all notes of a bar range after each edit, and Delete removes unchosen notes (timeline_view.cpp:91, pianoroll_edit.cpp:107; research PVV).",
         "Ruling 406 (lead, reversible): choosing bars keeps BARS as the shared selection; the roll may show its active track's notes chosen, but never writes them there or into other tracks. Not ready at cf4b153073 (the range writes the roll's notes into the shared selection).",
         "Judge 2026-12-26: 83e05de987 ready; to gate 8 when its build is green and 3 plants are red.",
-        "Correction 2026-12-26: the ruling in the note above on choosing bars is ruling 409, not 406 (ruling 406 is the relative key, MG-2192 and MG-4832)."
+        "Correction 2026-12-26: the ruling in the note above on choosing bars is ruling 409, not 406 (ruling 406 is the relative key, MG-2192 and MG-4832).",
+        "Lead 2026-12-26: never built (the token wait ran out)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -199737,7 +199753,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -199748,7 +199764,8 @@
         "Research 2026-12-25 (outside read, group TT, SPLIT): After a repair the result is one of: gone / still there / cannot tell. For note.hanging it is judged by the end of the repaired note. `not_estimable` is 'cannot tell'.",
         "Research 2026-12-25 (outside read, group TT, SPLIT): Findings before and after are compared by code, track and note ids. New ones are listed by name with 'the song length changed' where it did; the repair is not undone by itself.",
         "Research 2026-12-25 (outside read, group TT, SPLIT): Each refusal gives the code, the revision id (or 'not saved') and the content hash, under separate names. A repair for another revision than the present one is refused as stale and changes nothing.",
-        "Research 2026-12-25 (outside read, group TT, SPLIT): Unlock is offered only for `repair.locked` when every key names a lock that can be released; never for `region:malformed`, and never for `repair.outside_scope`."
+        "Research 2026-12-25 (outside read, group TT, SPLIT): Unlock is offered only for `repair.locked` when every key names a lock that can be released; never for `region:malformed`, and never for `repair.outside_scope`.",
+        "Ruling 447 (research, 2026-12-26): \"not estimable\" is never shown as \"gone\"."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -215614,7 +215631,7 @@
       "attempts": 1,
       "source_revision": "b37ce5114716873ff6a5a8beae843dbbde5c5a35",
       "started_utc": null,
-      "updated_utc": "2026-12-20T11:37:59+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [
         {
           "name": "configure",
@@ -215653,7 +215670,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Lead 2026-12-20 under decision 322: Music saw two reader failures during concurrent funk/industrial F200 runs (cli.usage.reader_failed), with no text to diagnose."
+        "Lead 2026-12-20 under decision 322: Music saw two reader failures during concurrent funk/industrial F200 runs (cli.usage.reader_failed), with no text to diagnose.",
+        "Owner question 2026-12-26: keep the masked copy of a failed usage report on opt-in, against MG-3662 FR-009."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -227794,7 +227812,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -227812,7 +227830,9 @@
         "Order 2026-12-26 (research): MG-4050, MG-4039, MG-4033, MG-4040 (shared files)",
         "Lead 2026-12-26: T016 at 1762bd3838 (run fixturesStayHealthy).",
         "Judge 2026-12-26: T016 ready at 1762bd3838; a busy file must not count as damage (MG-4859).",
-        "Judge 2026-12-26: f717b9c9f9 ready. Left: MG-4707 says why the folder was refused in Compose; MG-4050 busy whole history; 3 tests."
+        "Judge 2026-12-26: f717b9c9f9 ready. Left: MG-4707 says why the folder was refused in Compose; MG-4050 busy whole history; 3 tests.",
+        "Judge 2026-12-26: may join gate 8.",
+        "Lead 2026-12-26: split MG-5209 (a busy store reads as damage)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -231420,15 +231440,16 @@
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-23T02:27:14+00:00",
+      "started_utc": "2026-12-22T23:29:51+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "research 2026-12-22 (page rp409-rp760-briefs-and-workflows.md)",
-        "Note 2026-12-22: changes one phrase of an MG-3329 test (brief_readback_check, ac04), see the note there."
+        "Note 2026-12-22: changes one phrase of an MG-3329 test (brief_readback_check, ac04), see the note there.",
+        "Owner texts 2026-12-26 (group 22)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -243716,7 +243737,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -243729,7 +243750,8 @@
         "Ruling 371 (research 2026-12-26, reversible): what counts as a key, as research ruled it.",
         "Lead 2026-12-26: 3f956ca3ec ready by a judge but waits for MG-5023. Research: also a key behind a written-out \\n, an invisible character or a line break inside a key (findKey); four spec sentences.",
         "Lead 2026-12-26: 616112407f replaces 0f3eed0c3c (20 plants), goes to research and a judge; built with MG-4942, MG-5018 and MG-5019; owner wording on feat/mg-5023-wording. Known limit: a line break ends a key. Open: whether createSong over MCP stores a plan text with a key on disk.",
-        "Research 2026-12-26: not ready (5023: three small points; 4498: one sentence); this overrides the judge's ready. Later 5023 tip b4a766c9c5 still needs auto run --plan and auto album, a macOS const reference and the 4498 sentence."
+        "Research 2026-12-26: not ready (5023: three small points; 4498: one sentence); this overrides the judge's ready. Later 5023 tip b4a766c9c5 still needs auto run --plan and auto album, a macOS const reference and the 4498 sentence.",
+        "Lead 2026-12-26: 85ec2a317e unbuilt; to be read since b4a766c9c5."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -244921,7 +244943,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -244939,7 +244961,8 @@
         "Research 2026-12-26 extra: resolve --billable Yes, production --finish-offline \"\", production --album No, the --consent spellings, a practice run into a real work folder, wrong numbers taken as defaults, a control for the counting server, and a second aisong run on the same folder deleting the first song project (real_validation.cpp:7403). Then run it.",
         "Lead 2026-12-26: 6108325197 has every point and the second aisong run (not built); 28 plants; its run script is out of date and needs a new script and a new owner question; three plants and half of the mixed start commands lack stand-ins.",
         "Lead decision 2026-12-26 (reversible): it may join with mockonly and the real half of mixed as named gaps; the ban is lifted only when both are shown red with stand-ins. 00c5a5bb40 has one test edit after 6108325197; its new plant script (27 faults) is not started; ask the person only after green tests and research's \"safe to run\".",
-        "Correction 2026-12-26: the lead decision in the note above (join with mockonly and the real half of mixed as named gaps) is ruling 445."
+        "Correction 2026-12-26: the lead decision in the note above (join with mockonly and the real half of mixed as named gaps) is ruling 445.",
+        "Lead 2026-12-26: 7008768b84 building (the red test was the test's own); its plant script wasn't started."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -245942,7 +245965,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-24T08:55:17+00:00",
-      "updated_utc": "2026-12-26T04:52:08+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -245958,7 +245981,8 @@
         "Research 2026-12-25 (outside read, group E, READY AFTER THESE SENTENCES): T011 stays; the test runs FactoryRunPage offscreen and compares the whole sentence. Plant: message left out of the page's result line.",
         "Research 2026-12-25 (outside read, group E, READY AFTER THESE SENTENCES): FR-004: the words are 'would reach or pass the limit'.",
         "Research 2026-12-25 22:00: hold its record.",
-        "Ruling 327 (research 2026-12-25, reversible): weekly has no estimate; 100% stops. Ruling 356: a weekly-only reading never answers the five-hour check; a full reading before the next song, else the batch pauses. Note: \"At most N points for one song\" isn't a true upper limit when songs differ."
+        "Ruling 327 (research 2026-12-25, reversible): weekly has no estimate; 100% stops. Ruling 356: a weekly-only reading never answers the five-hour check; a full reading before the next song, else the batch pauses. Note: \"At most N points for one song\" isn't a true upper limit when songs differ.",
+        "Lead 2026-12-26: 0801206b27 builds; tests, 8 plants and converge open."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -246035,7 +246059,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -246043,7 +246067,8 @@
       "notes": [
         "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
         "Priority 2026-12-25: 164 of 1,457 finished renders have notes on silent keys; match lanes by number, not by word; scenario: 81 silent, 80 heard on the made-up map.",
-        "Research 2026-12-25: the chart specs at f5831e51e2 may be built."
+        "Research 2026-12-25: the chart specs at f5831e51e2 may be built.",
+        "Lead 2026-12-26: gate 8 checklist ticks from outside readers' reports in 011bfd732c (tick rule of 12-26 11:58); its checklists are closed."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -246063,14 +246088,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
-        "Research 2026-12-25: the chart specs at f5831e51e2 may be built."
+        "Research 2026-12-25: the chart specs at f5831e51e2 may be built.",
+        "Lead 2026-12-26: gate 8 checklist ticks from outside readers' reports in 011bfd732c (tick rule of 12-26 11:58); its checklists are closed."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -249168,7 +249194,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -249178,7 +249204,8 @@
         "Join 2026-12-26: MG-4756 with MG-4683 in one go, then MG-4874.",
         "Lead 2026-12-26 01:40: merge only MG-4683 (7b16b8d355, which holds MG-4756), then repair in it \"key removed without question when a same-named entry goes at that moment\"; the new sha is judged by three readers. Owner texts for MG-4683 and MG-4962 in the builder's report and specs.",
         "Ruling 404 (reversible): removing a key asks first, names its label, and Cancel is the default; test Delete then Enter = key still there (keys_panel.cpp:77, 93, 171).",
-        "Research 2026-12-26: c08c9526e5 not ready (paperwork, two tests)."
+        "Research 2026-12-26: c08c9526e5 not ready (paperwork, two tests).",
+        "Lead 2026-12-26: d678fc60f4 (research's points in; unbuilt; needs gui.r6_keys_panel and a last judge look). Wording branch now 03778c188a (owner); never use 956762f90d."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -249498,13 +249525,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T23:39:51+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "d451-046 security, reserved 2026-12-24"
+        "d451-046 security, reserved 2026-12-24",
+        "Lead 2026-12-26: 38f5bdb6c6 nearly written; analyze open; feature.json to reset."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -250175,7 +250203,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -250196,7 +250224,8 @@
         "Ruling 377 (research 2026-12-26, reversible, owner bundle): its notice reads: \"These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, or they may still be running in another window.\" Join rule: never without MG-4776.",
         "Research 2026-12-26: joint line with MG-4776; code right at bf0d54516f; two test numbers (17 not 18), one expected text and one untrue sentence to fix, old words (research recheck MG-4716-d). Later tip 7da99f00b0: research reads the change.",
         "Judge 2026-12-26: 7da99f00b0 not ready; a break inside a comment (api_verb_route.cpp:429) tells a charged request it ended without a charge; advice after a missing record; older spec sentences; boxes to reopen. Merge its next sha before any join (MG-4833 holds 7da99f00b0).",
-        "Lead 2026-12-26: 9798072504 code repaired; not ready only for the spec pass (FR-002, edge cases, data model; one MG-4776 scenario). Owner text: \"The spending record holds amounts for N request(s) that this record doesn't list. They may have been sent. Check your Claude account.\""
+        "Lead 2026-12-26: 9798072504 code repaired; not ready only for the spec pass (FR-002, edge cases, data model; one MG-4776 scenario). Owner text: \"The spending record holds amounts for N request(s) that this record doesn't list. They may have been sent. Check your Claude account.\"",
+        "Research 2026-12-26: 3bebf7da63 ready once the joint tests are green; one test and two texts to add; joins only with MG-4833 (which needs research's next read); gate 9."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -250586,14 +250615,16 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T00:16:21+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "research, reserved 2026-12-25; lost work",
-        "Lead ruling 2026-12-25: refuse the removal for every closed folder git tracks (safe default); only songs whose bytes equal the commit count as safe; one check-only mode in worktree_cleanup.cmake that all removal places call."
+        "Lead ruling 2026-12-25: refuse the removal for every closed folder git tracks (safe default); only songs whose bytes equal the commit count as safe; one check-only mode in worktree_cleanup.cmake that all removal places call.",
+        "Lead 2026-12-26: 855d99028e adds .mgarchive; all 29 checklist items met by an outside reader; plants not shown red yet; in gate 8. Song folders with a database: MG-5208.",
+        "Lead 2026-12-26: its checklists are closed by the ticks in 011bfd732c; not recorded before its plant log."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -250693,7 +250724,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T07:58:19+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -250707,7 +250738,8 @@
         "Research 2026-12-25 (outside read, group U, READY): Replace in FR-001 \"MUST NOT read or send any stored key\" by \"MUST NOT read any stored key for a request or send one; after the look the page may ask whether a key is stored, and never shows or sends it\".",
         "Order 2026-12-25 (research): MG-4734, MG-4056, MG-4057",
         "Lead 2026-12-26: not built; its plant script is blocked until the person allows it; restore .specify/feature.json.",
-        "Ledger 2026-12-26: its real spec folder is specs/4734-mg-4734-no-key-in-first-look on 9fce82c082 (not on main yet); its spec_path still says specs/4734-mg-4734-local-probe-sends-no-key. Bind it once the folder is on main (mg_ledger has no command that sets spec_path here)."
+        "Ledger 2026-12-26: its real spec folder is specs/4734-mg-4734-no-key-in-first-look on 9fce82c082 (not on main yet); its spec_path still says specs/4734-mg-4734-local-probe-sends-no-key. Bind it once the folder is on main (mg_ledger has no command that sets spec_path here).",
+        "Ledger 2026-12-26: spec_path can't be set by mg_ledger (tool gap); notes only."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251128,7 +251160,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -251144,7 +251176,8 @@
         "Order 2026-12-25 (research): MG-4749, MG-4486, MG-4492",
         "Order 2026-12-25 (research): MG-4749, MG-4387, MG-4405 T013",
         "Order 2026-12-25 (research): MG-4749, MG-4176",
-        "Lead 2026-12-26: the gate 8 check at 8cc55738f6 was red: 8 crashes in test_mg4735_one_count, requests are never sent while the window is busy, and the pause is not stored. Out of gate 8 until repaired. Earlier: run_send_gate_check.cpp had its own main (repair c157d236ec)."
+        "Lead 2026-12-26: the gate 8 check at 8cc55738f6 was red: 8 crashes in test_mg4735_one_count, requests are never sent while the window is busy, and the pause is not stored. Out of gate 8 until repaired. Earlier: run_send_gate_check.cpp had its own main (repair c157d236ec).",
+        "Lead 2026-12-26: 1c3d036991 repairs A to D written, building; don't join yet."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251567,7 +251600,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -251579,7 +251612,8 @@
         "Research 2026-12-26: not ready, f393c985cc needs four repairs (research recheck MG-4783-c). Ruling 392: one call limit per role and run over all generations is done in MG-4783 (covers MG-5126).",
         "Lead 2026-12-26: 2dd52686ca (four points, 60 plants, not built) goes to a judge, research and build 5.",
         "Lead 2026-12-26: specs 45c7070172 (code 2dd52686ca). Its spec_path already names its folder (checked 2026-12-26).",
-        "Research 2026-12-26: 2dd52686ca not ready, most urgent: settings A-B-A pays twice (ruling 412)."
+        "Research 2026-12-26: 2dd52686ca not ready, most urgent: settings A-B-A pays twice (ruling 412).",
+        "Lead 2026-12-26: 36be6fb038 (ruling 412 repaired; replaces 2dd52686ca; unbuilt; research reads). check/g7-d holds the older 51957e22b7; nothing joins from it before 36be6fb038 is merged into it."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251882,7 +251916,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -251900,7 +251934,8 @@
         "Join rule 2026-12-26: MG-4716 never joins without it.",
         "Ledger 2026-12-26: bind to specs/4776-mg-4776-damaged-call-record once that folder is on main (it isn't yet). Not ready: with MG-4716, four repairs (research recheck MG-4716-c).",
         "Judge 2026-12-26: 7da99f00b0 not ready; a break inside a comment (api_verb_route.cpp:429) tells a charged request it ended without a charge; advice after a missing record; older spec sentences; boxes to reopen. Merge its next sha before any join (MG-4833 holds 7da99f00b0).",
-        "Lead 2026-12-26: 4392e86dcd has one spec line to take into MG-4716's joint branch."
+        "Lead 2026-12-26: 4392e86dcd has one spec line to take into MG-4716's joint branch.",
+        "Research 2026-12-26: 3bebf7da63 ready once the joint tests are green; one test and two texts to add; joins only with MG-4833 (which needs research's next read); gate 9."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -252085,7 +252120,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -252097,7 +252132,8 @@
         "Research 2026-12-26: not ready, f393c985cc needs four repairs (research recheck MG-4783-c). Ruling 392: one call limit per role and run over all generations is done in MG-4783 (covers MG-5126).",
         "Lead 2026-12-26: 2dd52686ca (four points, 60 plants, not built) goes to a judge, research and build 5.",
         "Lead 2026-12-26: specs 45c7070172 (code 2dd52686ca). Its spec_path already names its folder (checked 2026-12-26).",
-        "Research 2026-12-26: 2dd52686ca not ready, most urgent: settings A-B-A pays twice (ruling 412)."
+        "Research 2026-12-26: 2dd52686ca not ready, most urgent: settings A-B-A pays twice (ruling 412).",
+        "Lead 2026-12-26: 36be6fb038 (ruling 412 repaired; replaces 2dd52686ca; unbuilt; research reads). check/g7-d holds the older 51957e22b7; nothing joins from it before 36be6fb038 is merged into it."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -252284,7 +252320,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T06:37:37+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -252295,7 +252331,8 @@
         "Research 2026-12-25, replaces the acceptance text: In MG-4355: AC-3 is removed; MG-4790 covers a recovery file without a readable record.",
         "Research 2026-12-25, replaces the acceptance text: If it cannot be renamed, it stays where it is, the message says so, and this window autosaves under another free name.",
         "Research 2026-12-25 21:55: MG-4355 AC-3 moves here.",
-        "Ledger text 2026-12-26: its folder is specs/4790-mg-4790-unreadable-recovery-kept."
+        "Ledger text 2026-12-26: its folder is specs/4790-mg-4790-unreadable-recovery-kept.",
+        "Lead 2026-12-26: bba821d1f6 message repair open."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -252670,7 +252707,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T06:01:00+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -252679,7 +252716,8 @@
         "sweep L2, reserved 2026-12-25; lost paid answer; after MG-4716 and MG-4776 (deps field)",
         "Research 2026-12-25 (outside read at 5ff486f57e), replaces AC-1: the build closes the call and names it from a second line, because an open call could be sent and paid again. AC-1: after a planted failed keep the call's closing line says that an answer arrived, no line says that it was kept, the call can't be sent again, and the next opening of the song names it once.",
         "Order 2026-12-25 (research): MG-4774, MG-4716, MG-4776, MG-4803, MG-4666",
-        "Ledger text 2026-12-26 (research recheck b, point 4): AC-1: \"after a planted failed keep the call's closing line says that an answer arrived, no line says that it was kept, the call can't be sent again, and the next opening of the song names it once.\" spec_path: specs/4803-mg-4803-paid-answer-kept, bound when it reaches main."
+        "Ledger text 2026-12-26 (research recheck b, point 4): AC-1: \"after a planted failed keep the call's closing line says that an answer arrived, no line says that it was kept, the call can't be sent again, and the next opening of the song names it once.\" spec_path: specs/4803-mg-4803-paid-answer-kept, bound when it reaches main.",
+        "Lead 2026-12-26: 2d6d019ddf ready to build; 3bebf7da63 still to merge."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253192,13 +253230,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T00:14:16+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "the caller for MG-1363, reserved 2026-12-25"
+        "the caller for MG-1363, reserved 2026-12-25",
+        "Lead 2026-12-26: 4c871be73e doesn't build (needs 3a20b45e8d of MG-4749)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253353,13 +253392,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T00:14:16+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "from MG-177, reserved 2026-12-25"
+        "from MG-177, reserved 2026-12-25",
+        "Lead 2026-12-26: 319d1b64a3, spec only."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253488,7 +253528,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -253500,7 +253540,8 @@
         "Research 2026-12-26: not ready (repair order after the reset: 5006, 4833, 5022, 4942, 4850/4852, 4538, 4937, 4855, 4575 group).",
         "Research 2026-12-26: 1eff877fab not ready; an unreadable decisions file names a wrong amount (api_verb_route.cpp:276-281); settle must compare the request name; texts W9, W10 and W12 (research recheck MG-4833-c).",
         "Lead 2026-12-26: 7339970ee9 has both money repairs and 37 plants; it holds MG-4716 at 7da99f00b0, which still has the break fault; goes to research.",
-        "Lead 2026-12-26: fd6b8c51db then 2f9eea9305 (holds MG-4716 at 9798072504); spec_path should be specs/4833-mg-4833-guard-files. Research 05:30: not ready (test lost_while_sending and two texts)."
+        "Lead 2026-12-26: fd6b8c51db then 2f9eea9305 (holds MG-4716 at 9798072504); spec_path should be specs/4833-mg-4833-guard-files. Research 05:30: not ready (test lost_while_sending and two texts).",
+        "Lead 2026-12-26: 176dbfe73e (has 3bebf7da63; needs neither MG-4749 nor MG-4735; unbuilt; unread since fd6b8c51db); spec_path open (mg_ledger can't set it); record only with MG-4916 and MG-4776."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253658,13 +253699,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T01:33:43+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research R282 item 6, reserved 2026-12-25; code not read yet"
+        "research R282 item 6, reserved 2026-12-25; code not read yet",
+        "Lead 2026-12-26: gate 8 checklist ticks from outside readers' reports in 011bfd732c (tick rule of 12-26 11:58); its checklists are closed."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253895,7 +253937,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -253904,7 +253946,8 @@
         "found with MG-4749, reserved 2026-12-25; money",
         "Lead 2026-12-26: 44975f4b32 not compiled; three owner texts.",
         "Lead 2026-12-26: read by judges first.",
-        "Judge 2026-12-26: 483545a489 ready."
+        "Judge 2026-12-26: 483545a489 ready.",
+        "Judge 2026-12-26: 4c8b13bf0c ready to join (needs MG-4852's stop request; T023 by hand before recording)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254042,7 +254085,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -254052,7 +254095,8 @@
         "Ledger 2026-12-26: it has a spec folder now (bind when on main).",
         "Research 2026-12-26: not ready with MG-5006 (research recheck MG-5006-b); bind specs/4853-mg-4853-settings-not-saved.",
         "Owner text 2026-12-26: \"NAME: after a restart VALUE applies again; until then NEW VALUE holds in this program only.\"",
-        "Research 2026-12-26: 6976d97ac5 not ready (3 points)."
+        "Research 2026-12-26: 6976d97ac5 not ready (3 points).",
+        "Lead 2026-12-26: not ready; 431e1de642 does not compile."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254187,7 +254231,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T07:32:26+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -254200,7 +254244,8 @@
         "Ledger text 2026-12-26: its spec_path is the folder on fix/mg-4858-refused-limits (its name ends usage-holds-user-folder), not ...-cli-holds-in-user-data; bound when it joins.",
         "Ledger text 2026-12-26: its folder is specs/4858-mg-4858-usage-holds-user-folder.",
         "Research 2026-12-26: ready, join 6c8f820806; bind specs/4858-mg-4858-usage-holds-user-folder.",
-        "Lead 2026-12-26: 920260555f alone, joinable after build 5 pass 1."
+        "Lead 2026-12-26: 920260555f alone, joinable after build 5 pass 1.",
+        "Lead 2026-12-26: 920260555f joins without MG-4749 and MG-4735; it carries MG-4850 and MG-4852; gate 9, together with them."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254354,7 +254399,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -254364,7 +254409,8 @@
         "Ruling 345 (research 2026-12-25, reversible): Enter in a number field never starts a request.",
         "Research 2026-12-26: MG-5007 and MG-4975 close with it.",
         "Join 2026-12-26: only with or after MG-4850. Ledger text: bind again (another folder is on main).",
-        "Lead 2026-12-26: 934b9340b0; held until the syntax-check result."
+        "Lead 2026-12-26: 934b9340b0; held until the syntax-check result.",
+        "Lead 2026-12-26: new tip 5df1931c80 (syntax check with moc ok); drop 1baba72de3 and 934b9340b0."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254384,7 +254430,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -254393,7 +254439,8 @@
         "sweep AA-1, reserved 2026-12-25; money",
         "Ledger text 2026-12-26: bind again (other folders are on main).",
         "Judge 2026-12-26: ready.",
-        "Lead 2026-12-26: 934b9340b0; held until the syntax-check result."
+        "Lead 2026-12-26: 934b9340b0; held until the syntax-check result.",
+        "Lead 2026-12-26: new tip 5df1931c80 (syntax check with moc ok); drop 1baba72de3 and 934b9340b0."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254413,7 +254460,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -254421,7 +254468,8 @@
       "notes": [
         "sweep AA, reserved 2026-12-25",
         "Join 2026-12-26: 218d8117a1 after feat/mg-4864-judge-fixes ab24c43b14 and its own judge; panel-reference --write as the last commit.",
-        "Judge 2026-12-26: ready at 56e12d592b."
+        "Judge 2026-12-26: ready at 56e12d592b.",
+        "Lead 2026-12-26: new tip 4b2fa1acee; drop a34819feac. MG-5100: plant p110 decides."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254635,14 +254683,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T06:37:37+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "split from MG-4833, ruling 294, reserved 2026-12-25; money",
-        "Join 2026-12-26: after MG-4683, on top of it with MG-4756. Lead ruling 2026-12-26 01:25 (reversible): a missing key-ring record with a stored key counts as lost; the same key may be added under --new-ledger, under MG-4756's lock."
+        "Join 2026-12-26: after MG-4683, on top of it with MG-4756. Lead ruling 2026-12-26 01:25 (reversible): a missing key-ring record with a stored key counts as lost; the same key may be added under --new-ledger, under MG-4756's lock.",
+        "Lead 2026-12-26: f7e101aa5c unbuilt."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254662,7 +254711,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T06:01:00+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -254670,7 +254719,9 @@
       "notes": [
         "reserved 2026-12-25",
         "Note 2026-12-25: the Mac ran 360 of 360 at -j 24, auto_fresh_end_to_end included, and works on it next. Mac full suite at c4f3744e99: core 3125/3125, full 5293/5294 (research.r6_e34 known).",
-        "Bind at the join (2026-12-26): specs/4875-mg-4875-auto-fresh-steady-under-load."
+        "Bind at the join (2026-12-26): specs/4875-mg-4875-auto-fresh-steady-under-load.",
+        "Judge 2026-12-26: may join gate 8.",
+        "Lead 2026-12-26: gate 8 checklist ticks from outside readers' reports in 011bfd732c (tick rule of 12-26 11:58); its checklists are closed."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -255490,13 +255541,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T01:51:01+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "build session's proposal, reserved 2026-12-25"
+        "build session's proposal, reserved 2026-12-25",
+        "Judge 2026-12-26: may join gate 8. Lead decision (reversible): CHK010, CHK016 and CHK017 become plain notes \"replaced by\", not ticks.",
+        "Lead 2026-12-26: gate 8 checklist ticks from outside readers' reports in 011bfd732c (tick rule of 12-26 11:58); its checklists are closed."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -256280,7 +256333,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -256290,7 +256343,8 @@
         "Ruling 346 (research 2026-12-25, reversible): \"Stop the request and close\" may end a send; Enter and Esc there keep it running.",
         "Ledger text 2026-12-26: bind again (other folders are on main).",
         "Judge 2026-12-26: ready.",
-        "Lead 2026-12-26: 934b9340b0; held until the syntax-check result."
+        "Lead 2026-12-26: 934b9340b0; held until the syntax-check result.",
+        "Lead 2026-12-26: new tip 5df1931c80 (syntax check with moc ok); drop 1baba72de3 and 934b9340b0."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -256502,7 +256556,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T07:32:26+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -256510,7 +256564,8 @@
       "notes": [
         "reserved 2026-12-25; money",
         "Note 2026-12-25: on macOS, two letter cases of one folder get two records.",
-        "Lead 2026-12-26: 920260555f alone, joinable after build 5 pass 1."
+        "Lead 2026-12-26: 920260555f alone, joinable after build 5 pass 1.",
+        "Lead 2026-12-26: 920260555f joins without MG-4749 and MG-4735; it carries MG-4850 and MG-4852; gate 9, together with them."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -256608,14 +256663,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "split from MG-4667, reserved 2026-12-25; money",
-        "Judge 2026-12-26: cf241e684f ready, with its named limit. Join: keep both sides against MG-4735 in provider_studio.cpp."
+        "Judge 2026-12-26: cf241e684f ready, with its named limit. Join: keep both sides against MG-4735 in provider_studio.cpp.",
+        "Lead 2026-12-26: check before joining whether a kept \"submitted\" can overwrite another window's \"finished\"."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -256661,14 +256717,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "split from MG-4554, reserved 2026-12-25; money",
-        "Lead 2026-12-26: 9bb86cdde0 to a judge; split: MG-5163."
+        "Lead 2026-12-26: 9bb86cdde0 to a judge; split: MG-5163.",
+        "Judge 2026-12-26: 9bb86cdde0 ready."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -256819,14 +256876,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "reserved 2026-12-25; money and work",
-        "Lead 2026-12-26: b637875abd needs a judge; held until the syntax-check result. No provider may be connected to the revision panel before it is on main."
+        "Lead 2026-12-26: b637875abd needs a judge; held until the syntax-check result. No provider may be connected to the revision panel before it is on main.",
+        "Lead 2026-12-26: aa88664d02 (CHK003 repaired, one judge look owed); drop b637875abd."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -257561,14 +257619,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:52:08+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "CI fault, reserved 2026-12-25; A11 deadline 2026-12-26 22:15 EST",
-        "Note 2026-12-25: \"Cause shown to exist by a fixed-clock run, with the same failing check; very likely the cause of run 51885861049, whose log does not print the ids.\""
+        "Note 2026-12-25: \"Cause shown to exist by a fixed-clock run, with the same failing check; very likely the cause of run 51885861049, whose log does not print the ids.\"",
+        "Lead decision 2026-12-26 (reversible): a routine test repair of MG-1642 (1c787482d4, e5f04c0ff9, bff4da6a4e; judged right by an outside reader). It has no spec folder and is never recorded passed."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -257965,13 +258024,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:50:02+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "from MG-4080, ruling 359, reserved 2026-12-25; money"
+        "from MG-4080, ruling 359, reserved 2026-12-25; money",
+        "Lead 2026-12-26: 07c784b0fe 11 of 11 green."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -258149,7 +258209,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -258160,7 +258220,8 @@
         "Ruling 360 (research 2026-12-25, reversible): cli.isolation_void and cli.api_key_source stop the batch; the reply is kept.",
         "Order 2026-12-25 (research): MG-5006, MG-4061, MG-4062",
         "Research 2026-12-26: not ready (repair order after the reset: 5006, 4833, 5022, 4942, 4850/4852, 4538, 4937, 4855, 4575 group).",
-        "Research 2026-12-26: 54e815a0d8 ready (S1 and S2 before the join), after MG-4858 with MG-4944 (920260555f)."
+        "Research 2026-12-26: 54e815a0d8 ready (S1 and S2 before the join), after MG-4858 with MG-4944 (920260555f).",
+        "Lead 2026-12-26: 4b998c7040 after MG-4858 (syntax check only; unread since 54e815a0d8)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -258180,7 +258241,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -258191,7 +258252,8 @@
         "Research 2026-12-26: closes with MG-4864 (as MG-4975).",
         "Ledger text 2026-12-26: it needs a spec folder.",
         "Judge 2026-12-26: ready.",
-        "Lead 2026-12-26: 934b9340b0; held until the syntax-check result."
+        "Lead 2026-12-26: 934b9340b0; held until the syntax-check result.",
+        "Lead 2026-12-26: new tip 5df1931c80 (syntax check with moc ok); drop 1baba72de3 and 934b9340b0."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -258550,14 +258612,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "reserved 2026-12-25",
-        "Judge 2026-12-26: 4d57b55ecf ready."
+        "Judge 2026-12-26: 4d57b55ecf ready.",
+        "Lead 2026-12-26: tips 7eb7568f76 and 049d365fb1 only add merges with 3bebf7da63 (no syntax check since). Judge: MG-5040 97d8780c43 ready."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -258603,7 +258666,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -258612,7 +258675,8 @@
         "reserved 2026-12-26; paid work",
         "Research 2026-12-26: not ready (repair order after the reset: 5006, 4833, 5022, 4942, 4850/4852, 4538, 4937, 4855, 4575 group).",
         "Research 2026-12-26: d87312250b not ready; resumeRun must save unsaved changes first (pay twice; also on main), keep changes of abandoned roles, and set aside another before the first return (research recheck MG-5022-b).",
-        "Lead 2026-12-26: 310aa96798 (A, B, C and compile repairs); research 05:30: not ready (one must, one should). Join: keep both sides against MG-4963 in resumeRun, unsaved answers first."
+        "Lead 2026-12-26: 310aa96798 (A, B, C and compile repairs); research 05:30: not ready (one must, one should). Join: keep both sides against MG-4963 in resumeRun, unsaved answers first.",
+        "Lead 2026-12-26: 1c07e41782 never compiled; it still holds the unrepaired MG-4749."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -258632,7 +258696,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -258644,7 +258708,8 @@
         "Owner text to write 2026-12-26: \"an old key was taken out; older saved states can still hold it\". Joins with MG-4498 and MG-4942; build 3 later pass included (lead decision), its own pass after MG-4319 joined (conflicts in 8 files).",
         "Lead 2026-12-26: not ready; importing song.mgl makes a version unchecked (legacy_import.cpp:221); three checkpoint writers skip the check (pause_resume.cpp:294, session_controls.cpp:278, checkpoint.create).",
         "Lead 2026-12-26: 616112407f replaces 0f3eed0c3c (20 plants), goes to research and a judge; built with MG-4942, MG-5018 and MG-5019; owner wording on feat/mg-5023-wording. Known limit: a line break ends a key. Open: whether createSong over MCP stores a plan text with a key on disk.",
-        "Research 2026-12-26: not ready (5023: three small points; 4498: one sentence); this overrides the judge's ready. Later 5023 tip b4a766c9c5 still needs auto run --plan and auto album, a macOS const reference and the 4498 sentence."
+        "Research 2026-12-26: not ready (5023: three small points; 4498: one sentence); this overrides the judge's ready. Later 5023 tip b4a766c9c5 still needs auto run --plan and auto album, a macOS const reference and the 4498 sentence.",
+        "Lead 2026-12-26: 85ec2a317e unbuilt; to be read since b4a766c9c5."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -259090,14 +259155,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "reserved 2026-12-26; privacy; first find out what the button promises",
-        "Lead 2026-12-26: 97d8780c43 after MG-4716 and MG-4776, to a judge."
+        "Lead 2026-12-26: 97d8780c43 after MG-4716 and MG-4776, to a judge.",
+        "Lead 2026-12-26: tips 7eb7568f76 and 049d365fb1 only add merges with 3bebf7da63 (no syntax check since). Judge: MG-5040 97d8780c43 ready."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -260673,14 +260739,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "reserved 2026-12-26; after MG-4855",
-        "Judge 2026-12-26: ready (QVERIFY instead of QCOMPARE, so keys never print)."
+        "Judge 2026-12-26: ready (QVERIFY instead of QCOMPARE, so keys never print).",
+        "Lead 2026-12-26: new tip 4b2fa1acee; drop a34819feac. MG-5100: plant p110 decides."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -261277,13 +261344,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-26"
+        "reserved 2026-12-26",
+        "Research 2026-12-26: its text is in research group RBF."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -262349,13 +262417,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:53:44+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-26; do before recording MG-4877"
+        "reserved 2026-12-26; do before recording MG-4877",
+        "Lead 2026-12-26: cbabce6cfb needs a judge."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -262817,13 +262886,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:53:44+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-26; HIGH; ruling 404"
+        "reserved 2026-12-26; HIGH; ruling 404",
+        "Lead 2026-12-26: only a merged base f80bc377e9; no spec yet."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -263415,13 +263485,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:53:44+00:00",
+      "updated_utc": "2026-12-26T17:25:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-26; build engineer's proposal"
+        "reserved 2026-12-26; build engineer's proposal",
+        "Lead 2026-12-26: perf/mg-5205-window-lock e384bff681 (specs/5205-mg-5205-window-tests-without-shared-lock): 441 of 459 tests lose the lock, 18 keep it; unbuilt, no converge, needs an outside reader. Gate 9 only after five clean runs of its changed tests at -j 8 under load; any failure gives that test its lock back."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -263559,7 +263630,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-26T17:24:07+00:00",
+  "updated_utc": "2026-12-26T17:27:08+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
