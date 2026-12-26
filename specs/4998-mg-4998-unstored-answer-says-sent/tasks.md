@@ -14,7 +14,7 @@
 - [ ] T002 [US1] In storeCandidates (src/gui/context_action_dialog.cpp), when `!v.ok()`, no unfinished record and `asked_ > 0`, show the contract text (singular for 1, plural for N; "No answer could be stored: <reason>." when `arrived_ == 0`) instead of "Not created: %1" (FR-001, FR-002); the Create button and the ctx.stale refresh as today.
 - [ ] T003 [US1] Slot `firstStoreFails` in tests/gui/test_mg4400_earlier_answers_listed.cpp: the trigger on `candidate.stored` from the first answer; the model is asked once; the text starts "1 request was sent to the AI and may be charged. Its answer arrived but could not be stored: " and contains "no space left" and "Nothing is sent again by itself."; it never contains "Not created".
 - [ ] T004 [US1] Slot `noAnswerStoreFails` in the same file: after one request the stand-in model returns no usable answer and the store's write of the action's request record fails (trigger on the `events` insert that follows the request), so no answer is handed over; the text says the request was sent and "No answer could be stored: " and never "arrived".
-- [ ] T004a [US1] Slot `severalSentStoreFails` in the same file: three alternatives, answers 1 and 2 refused by the stand-in (not stored, as MG-4400's refused answers), the store of answer 3 fails; the text starts "3 requests were sent to the AI and may be charged. Their answers arrived" and the model is asked 3 times. If the service lists the refused answers as unfinished (MG-4400 path), the slot records that the plural case is covered by MG-4400's text instead and research.md R4 says so.
+- [ ] T004a [US1] The plural case: research.md R4 records from the code that it cannot be reached through a store failure (refused answers are kept and take MG-4400's path; a failed store stops further requests); no slot is written, and the plural wording is a named, untested limitation. Closed by reading, not by a log.
 
 ## Phase 3: User Story 2 - Nothing sent, nothing changes (P2)
 
@@ -31,7 +31,8 @@
 - Code f6f81db349, tests e181e956d5; syntax check (cl /Zs) OK for both changed .cpp files. No box is ticked before a build log.
 - T004 is written with an unreadable answer from the stand-in (it comes back but is never handed over), not a store trigger;
   the effect named in T004 is the same (sent, nothing handed over).
-- T004a (the plural slot) is not yet written; it stays open.
+- T004a: answered by reading (research R4): the plural case through a store failure cannot be reached; no slot.
+- Open risk for the build: whether an unreadable answer (T004) ends as an error with nothing kept or as a failed record; the log decides.
 - Plants: three in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4998/ with README.txt; git apply --check passed.
 
 ## Dependencies

@@ -15,6 +15,10 @@
 - Decision: unchanged (spec clarification).
 
 ## R4 The plural case
-- Decision: tested by slot severalSentStoreFails (T004a): earlier answers refused without being stored, the last one's
-  store fails. If MG-4400's unfinished path takes it, the plural is MG-4400's text and this research note says so after
-  the test log.
+- Finding (read 2026-12-26, src/orchestration/contextual_actions.cpp:800-845): a refused answer is kept
+  (keepRefused raises `refused`), and the first failed store stops further requests (onAnswer returns the error). So
+  "nothing kept" after a store failure means the failure came at the first answer: one request. Earlier refused answers
+  make the action take MG-4400's unfinished path, whose text already counts the requests. Through a store failure the
+  plural form cannot be reached today.
+- Decision: no slot severalSentStoreFails. The plural wording stays in the code for a failed reply after several requests
+  (onRequest counted N, nothing kept); it is not tested and is named here as a limitation.
