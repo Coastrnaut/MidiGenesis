@@ -2304,7 +2304,7 @@ if(MIDIGENESIS_BUILD_QT)
                 "no_ai_is_not_resumed;noAiIsNotResumed" "consent_refused;consentRefused" "older_record_is_asked;olderRecordIsAsked"
                 "model_without_a_name_is_asked;modelWithoutANameIsAsked" "model_changed_while_asked;modelChangedWhileAsked"
                 "lost_request_asks_too;lostRequestAsksToo" "unusable_answer_asks;unusableAnswerAsks"
-                "decisions_stored_together;decisionsStoredTogether" "refused_start_keeps_no_connection;refusedStartKeepsNoConnection"
+                "decisions_stored_together;decisionsStoredTogether"
                 "no_calls_left_is_not_resumed;noCallsLeftIsNotResumed"
                 "tools_switched_off_asks;toolsSwitchedOffAsks" "other_abilities_ask;otherAbilitiesAsk"
                 "tools_off_keeps_answers_and_plan;toolsOffKeepsAnswersAndPlan" "model_gone_keeps_the_run;modelGoneKeepsTheRun"

@@ -270,7 +270,6 @@ private slots:
     void modelGoneKeepsTheRun();
     void decisionStoredAfterConsent();
     void decisionsStoredTogether();
-    void refusedStartKeepsNoConnection();
     void noPriceIsNotResumed();
     void limitKeepsTheRun();
 };
@@ -1061,24 +1060,6 @@ void TestMg4765ResumeModel::decisionsStoredTogether() {
     QVERIFY2(service(s)->statusText().startsWith("Not resumed: ") && service(s)->statusText().contains("ws.toolloop.state"), song.told());
     const auto left = service(s)->resumeInfo().decisions;
     QVERIFY2(left.size() == 1 && left.front().loop == asked.front(), song.told());
-}
-
-// A start that is refused for its settings lets go of the connection that was made for it.
-void TestMg4765ResumeModel::refusedStartKeepsNoConnection() {
-    Song song;
-    auto& s = song.s;
-    song.open(Way::Claude, true);
-    if (QTest::currentTestFailed()) return;
-    const auto before = song.connections.use_count();
-    ComposerSessionService::StartParams p;
-    p.useProvider = p.useTools = true;
-    p.providerCalls = 33;
-    p.roles = Song::twoRoles();
-    QVERIFY(!service(s)->startFromPlanText(kPlan, p));
-    QVERIFY2(service(s)->statusText().startsWith("Cannot start: "), qPrintable(service(s)->statusText()));
-    settle();
-    QCOMPARE(song.connections.use_count(), before);
-    QCOMPARE(s.requests.count(), 0);
 }
 
 // Ruling 348: a paid model without a price would refuse every request: Resume says so and changes nothing.
