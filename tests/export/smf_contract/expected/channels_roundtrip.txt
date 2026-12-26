@@ -11,3 +11,4 @@ control Keys bend 480 0 -8192
 control Keys bend 960 0 0
 control Keys program 1920 5 0
 note Keys 60 0 1920 80
+warning import.channel_instrument_change tick 1920

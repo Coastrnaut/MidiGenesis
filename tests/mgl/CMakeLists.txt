@@ -789,7 +789,7 @@ set_tests_properties(cli.mg4137_cadence_names PROPERTIES PASS_REGULAR_EXPRESSION
 mg_test_program(mg_core_tests mg4139_range_check_check core_standalone/mg4139_range_check_check.cpp)
 target_link_libraries(mg4139_range_check_check PRIVATE mg_core)
 mg_apply_flags(mg4139_range_check_check)
-foreach(_mg4139_case IN ITEMS ac01 ac02 ac03 ac04 ac05)
+foreach(_mg4139_case IN ITEMS ac01 ac02 ac03 ac04 ac05 ac06)
     add_test(NAME mgl.mg4139_range_check.${_mg4139_case} COMMAND mg_core_tests mg4139_range_check_check ${_mg4139_case})
     set_tests_properties(mgl.mg4139_range_check.${_mg4139_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4139_range_check_check ${_mg4139_case}: OK" TIMEOUT 300)
 endforeach()

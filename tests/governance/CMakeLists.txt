@@ -472,14 +472,28 @@ add_test(NAME governance.generated_staleness_labels
                  -P "${PROJECT_SOURCE_DIR}/cmake/regen_generated.cmake")
 set_tests_properties(governance.generated_staleness_labels PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "generated-staleness labels: OK [(]7 tests[)]")
+# The cases of the token wrapper in three parts, each starting nested cmake processes in a private token folder and scratch
+# tree (no file shared with other tests, so not RUN_SERIAL). As one test they took about 5 s alone, 77-104 s in a loaded
+# gate and 517 s beside many builds (2026-12-25): process starts slow down under load, so each part keeps the limit of
+# 600 s. A part checks that every case belongs to a registered part; the number of its results stands here.
 add_test(NAME governance.build_token
-         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token"
-                 ${_mg_token_runner} -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
-# 54 cases, each starting nested cmake processes in a private token folder and scratch tree (no file shared with other
-# tests, so not RUN_SERIAL). About 5 s alone, 77-104 s in a loaded gate, and over 180 s in two batch J gates: process starts
-# slow down under load, so the limit is 600 s, as for the other heavy tests.
+         COMMAND "${CMAKE_COMMAND}" "-DPART=basics" "-DROOT=${PROJECT_SOURCE_DIR}"
+                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token" ${_mg_token_runner}
+                 -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
 set_tests_properties(governance.build_token PROPERTIES TIMEOUT 600
-                     PASS_REGULAR_EXPRESSION "build token: OK [(]54 cases[)]")
+                     PASS_REGULAR_EXPRESSION "build token: OK [(]basics, 20 results[)]")
+add_test(NAME governance.build_token_pools
+         COMMAND "${CMAKE_COMMAND}" "-DPART=pools" "-DROOT=${PROJECT_SOURCE_DIR}"
+                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token_pools" ${_mg_token_runner}
+                 -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
+set_tests_properties(governance.build_token_pools PROPERTIES TIMEOUT 600
+                     PASS_REGULAR_EXPRESSION "build token: OK [(]pools, 24 results[)]")
+add_test(NAME governance.build_token_reserve
+         COMMAND "${CMAKE_COMMAND}" "-DPART=reserve" "-DROOT=${PROJECT_SOURCE_DIR}"
+                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token_reserve" ${_mg_token_runner}
+                 -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
+set_tests_properties(governance.build_token_reserve PROPERTIES TIMEOUT 600
+                     PASS_REGULAR_EXPRESSION "build token: OK [(]reserve, 20 results[)]")
 # Chore C6: the token wrapper's job runner (tools/job_run) ends the whole tree when the runner or the wrapper is killed.
 # MG-988: the repository checks on the platform seam (no _WIN32 outside the offline probe's two platform
 # layers; one layer per host) and the agent, slot and gate scripts on the host rule (simulated POSIX host).

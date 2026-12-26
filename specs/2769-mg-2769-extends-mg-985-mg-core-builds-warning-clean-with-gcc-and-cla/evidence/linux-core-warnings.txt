@@ -1,0 +1,14 @@
+MG-2769 T012, SC-001: warnings of the core library in a Linux CI build
+
+Run: linux-ci 51854166609, commit 4fd72c77b9 (main), 2026-12-25, GCC 15, preset linux-gcc; the run succeeded.
+Counted in the build job's log: lines with "warning:", each given to the target of the object that the build had just finished.
+
+Core library (mg_platform, mg_core and its units, 382 objects listed): 0 warnings
+All other targets:                                                      562 lines with "warning:"
+  mg_evidence_lib 442, mg_repo_check 16, all others 13 or fewer each. They are out of scope and stay non-fatal (FR-004).
+In 2026-12-12's measurement the core library had 273 distinct warnings.
+
+Also in this run, on GCC: build.core_warnings_fatal passed (the planted unused function stops the build, US1/AC2), and
+core.unspecified_order, core.note_identity_receipts, core.r7_note_identity, core.r7_linux_build_part1 and _part2,
+governance.r7_linux_presets and governance.r7_fp_flags passed.
+quickstart.md step 1 on Windows: the same eight tests passed in windows-ci 51726190600 (commit 462811aa3e).
