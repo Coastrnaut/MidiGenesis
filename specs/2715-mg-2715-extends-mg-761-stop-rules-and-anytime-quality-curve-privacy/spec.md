@@ -56,7 +56,8 @@ owner's standing rule (decision 449) as reversible lead decisions, not owner app
 
 - Q: Which evaluated songs compete to be the song the run keeps? → A: Every song the run evaluated that it may keep:
   iteration 0, every repair candidate that passes the recheck (breaks no met check) and the recurrence guard, including
-  one the selection refused only because it improved by less than the margin, and every fresh sample. The kept song is
+  one the selection refused as not better (the selection ranks by its own order, not by the MG-761 objective), and
+  every fresh sample. The kept song is
   the best of these by the MG-761 objective (ties: earliest), and the fresh phase starts from it. A repair candidate the
   recheck or the recurrence guard refuses is never kept (MG-758's rule). This holds when any new option is on; with every
   new option off, MG-761's behaviour is unchanged (FR-007) (FR-004, SC-003).
@@ -100,15 +101,15 @@ the MG-761 objective across all repair iterations and fresh samples; ties keep t
 
 **Independent Test**: A mock script whose round-2 song is better than round 3 keeps round 2; with fresh samples on and an
 evaluation budget of 7, iteration 0 and three repair rounds use 4 evaluations, three fresh samples use the other 3, and a
-fresh sample that is better is kept. A repair candidate that improves by less than the margin is kept at the end when it is
-the best song of the run.
+fresh sample that is better is kept. A repair candidate that the selection refused as not better is kept at the end when it is
+the best song of the run by the MG-761 objective.
 
 **Acceptance Scenarios**:
 
 1. **Given** `revision_cap` 3, **When** three repair rounds have run, **Then** the repair phase stops with rule
    `revision_cap`.
-2. **Given** a later round worse than an earlier one, or a repair candidate refused only by the selection margin that is
-   better than every other song the run may keep, **When** the run ends, **Then** the kept song is the best one.
+2. **Given** a later round worse than an earlier one, or a repair candidate refused by the selection that is better by the
+   MG-761 objective than every other song the run may keep, **When** the run ends, **Then** the kept song is the best one.
 3. **Given** fresh samples on and budget left, **When** the repair phase stops, **Then** fresh samples run until the
    budget is spent; each has an anytime record marked `phase: fresh`; the outcome names the repair stop rule and the
    fresh phase's end (`budget_evaluations`, `satisfied`, `budget_seconds` or `cancelled`).
@@ -160,7 +161,7 @@ anytime record and the run summary name the same rule and iteration; a planted m
   fresh sample and end the phase; the best song so far is kept.
 - **FR-004**: When any new option is on, the kept song MUST be the best by the MG-761 lexicographic objective (ties:
   earliest) over every evaluated song the run may keep: iteration 0, each repair candidate that passes the recheck and
-  the recurrence guard (including one the MG-758 selection refused only for the margin) and each fresh sample. The
+  the recurrence guard (including one the MG-758 selection refused as not better) and each fresh sample. The
   fresh phase starts from that song. A candidate the recheck or the recurrence guard refuses is never kept. When the
   kept song is not the draft head at the end, it is staged once more as the final revision with a `select` step; main
   is never touched.
@@ -194,7 +195,7 @@ anytime record and the run summary name the same rule and iteration; a planted m
   evaluation budget is used or the run is satisfied; an end of `budget_seconds` or `cancelled` stops before the next
   sample and is named in the outcome.
 - **SC-003**: With any new option on, the kept song's objective is never worse than any evaluated song the run may keep
-  (FR-004), checked over all scripted runs, including one whose best song is a repair candidate refused for the margin.
+  (FR-004), checked over all scripted runs, including one whose best song is a repair candidate the selection refused.
 - **SC-005**: In 100% of runs with fresh samples, no two evaluated songs share a seed (iteration 0, repair rounds and
   fresh samples).
 - **SC-004**: 0 changes in outcome or steps for the existing MG-761 mock scripts at defaults.

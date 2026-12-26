@@ -7,7 +7,8 @@ the fresh phase (a fresh sample may be better or worse than the repair best); th
 scripted run whose round 3 is worse (guards against a regression to last-wins).
 
 Amended 2026-12-26 (outside converge of 2026-12-25; spec Session 2026-12-26): the decision above was wrong. The greedy
-selection refuses a candidate that improves by less than the margin (and the recheck refuses one that breaks a met
+selection ranks by satisfied count, then failed distance (`betterLexicographic`), not by the MG-761 objective (satisfied,
+guard, Chebyshev), so it can refuse a candidate the objective ranks higher (and the recheck refuses one that breaks a met
 check), so the draft head is not always the best evaluated song, and the fresh phase started from the draft head.
 Decision: when `marksPhases()` (any new option on), the loop keeps a run-best candidate, updated after every evaluated
 song the run may keep (iteration 0; a repair candidate that passed the recheck and the recurrence guard, whether or not
@@ -45,7 +46,7 @@ Outcome = repair rule, or `<repair rule>+<fresh end>` (e.g. `fixed_point+budget_
 - R-c last fresh sample kept instead of best -> ac02 fails.
 - R-d remaining budget not spent (fresh phase skipped) -> ac02 fails.
 - R-e outcome names `budget_evaluations` alone while the last anytime record is phase fresh after a fixed_point stop -> ac03 fails.
-- R-g (2026-12-26) the run-best ignores a margin-refused repair candidate (greedy draft head kept) -> ac02's best-kept case
+- R-g (2026-12-26) the run-best ignores a repair candidate the selection refused (greedy draft head kept) -> ac02's best-kept case
   fails.
 - R-h (2026-12-26) fresh sample k uses run seed + k again -> ac02's seed case fails (seeds overlap the repair seeds).
 - R-f defaults changed: an MG-761 script's steps differ -> ac03's default-replay case fails.
