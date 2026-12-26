@@ -206,11 +206,13 @@ private slots:
             std::string said;
             QVERIFY2(allExit(dir, wscli::kExitOk, &said), qPrintable(dir));
             QVERIFY(has(said, "older format ("));
+            QVERIFY(has(said, "the history is checked after the upgrade"));  // the limit of this check, where the person reads it
             QVERIFY(has(said, "not damaged; it is upgraded when you next open it, and a safety copy is made first"));
             for (const char* never : {"integrity check (", "restore", "recover", "do not keep editing", "problem:"}) QVERIFY2(!has(said, never), never);
             for (const char* verb : {"health", "validate"}) {
                 const Json j = runWs({verb, u8(dir), "--json"}).json();
                 QVERIFY(j["ok"].asBool());
+                QVERIFY(has(j["olderFormat"]["message"].asString(), "the history is checked after the upgrade"));
                 QCOMPARE(j["problems"].size(), std::size_t{0});
                 QCOMPARE(static_cast<int>(j["olderFormat"]["schema"].asInt()), version);
                 QCOMPARE(static_cast<int>(j["olderFormat"]["current"].asInt()), ws::kSchemaVersion);

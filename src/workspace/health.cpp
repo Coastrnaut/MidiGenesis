@@ -146,7 +146,7 @@ Json healthToJson(const HealthReport& r) {
         is.push(x);
     }
     j["issues"] = is;
-    if (r.olderSchema > 0) j["olderFormat"] = olderFormatJson(r.olderSchema);
+    if (r.olderSchema > 0 && r.integrity == IntegrityState::Ok) j["olderFormat"] = olderFormatJson(r.olderSchema);
     return j;
 }
 
