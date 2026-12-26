@@ -1,0 +1,63 @@
+# Tasks: The originality screen doesn't say "clear" when nothing could be compared
+
+**Input**: Design documents from `specs/5009-mg-5009-originality-nothing-compared/`
+
+**Tests**: required; each stands before its code and names the planted fault that must turn it red.
+
+A box is ticked only from a build or test log.
+
+## Phase 1: Setup
+
+- [ ] T001 Register `core.mg5009.nothing_compared`, `.limits`, `.some_compared`, `.same_bytes` and `.readers` in tests/screen_modes_core.cmake with the new program tests/core_standalone/mg5009_nothing_compared_check.cpp
+
+## Phase 2: Foundational
+
+**Purpose**: E32 must know the new words before the screen can write them.
+
+- [ ] T002 Test `evidence.mg5009.e32_only_hit` in tests/evidence/entries/test_e32_not_compared.cpp, registered in tests/evidence/entries/CMakeLists.txt (FR-008) [planted: every word except "clear" is found; a pair without a value scores 0.0]
+- [ ] T003 `screenVerdict` and `pairScore` in tools/evidence/entries/e32_guards.h and e32.cpp, used where a pair is scored
+
+## Phase 3: User Story 1 - Nothing could be compared (P1)
+
+**Goal**: no false "clear". **Independent test**: a drums-only song against one good reference.
+
+- [ ] T004 [US1] Test `core.mg5009.nothing_compared` in tests/core_standalone/mg5009_nothing_compared_check.cpp: drums-only song, drums-only reference, a reference without tracks and six short notes, in all three modes, each with word and reason; no reference and an empty bar range stay `not_screened` (FR-002, FR-004, SC-001) [planted: "clear" whenever nothing hit]
+- [ ] T005 [US1] Test `core.mg5009.limits` in the same file: six notes over eight beats against itself hit in Top line; seven quarter notes against itself hit in Top line and are not compared in All tracks together; two pitches; two short tracks that form one long line; rhythm alone in Every voice; `no_common_rule` (FR-001) [planted: 6 notes are always too short; All tracks together uses the limits of Top line; rhythm alone counts]
+- [ ] T006 [US1] Say in include/midigenesis/analysis/originality_spans.h and src/analysis/originality_spans.cpp whether the song and each reference have a line that can reach the minimum
+- [ ] T007 [US1] Decide the reason per reference and the outcome in src/analysis/originality_screen.cpp; describe both in include/midigenesis/analysis/originality_screen.h
+- [ ] T008 [US1] Change the expectations that the spec names in tests/core_standalone/r6_screen_check.cpp and tests/core_standalone/screen_modes_check.cpp, each with its reason
+
+## Phase 4: User Story 2 - Only some references could be compared (P1)
+
+**Goal**: the reference that was left out is named. **Independent test**: one good reference and one with drums only.
+
+- [ ] T009 [US2] Test `core.mg5009.some_compared` in tests/core_standalone/mg5009_nothing_compared_check.cpp: no hit, a hit, two left out in the given order; listed plus compared is the number given (FR-003, FR-005, SC-002) [planted: the drums-only reference isn't named; a left-out reference turns a hit into `not_all_compared`]
+- [ ] T010 [US2] Test `core.mg5009.same_bytes` in the same file: with every reference compared there is no `left_out`, in all modes, and the report has the hash that a build before this change gives (SC-003) [planted: an empty list is written]
+- [ ] T011 [US2] Write `left_out` in src/analysis/originality_screen.cpp
+
+## Phase 5: User Story 3 - Every reader knows the new words (P2)
+
+**Goal**: no reader turns the word back into a false one. **Independent test**: each reader gets a report in which nothing was compared.
+
+- [ ] T012 [US3] Test `core.mg5009.readers` in tests/core_standalone/mg5009_nothing_compared_check.cpp: the comparison of detectors says "unknown"; the album pair passes the word on; the published lists of `studio screen` and `score.screen` hold the five words; with `eligible_sources` in the report, it equals the number compared (FR-006, FR-007, FR-010) [planted: the comparison says "no match"; the tool's list holds only hit and clear]
+- [ ] T013 [P] [US3] Widen the lists in src/cli/studio/studio_screen.cpp and src/mcp/tools/inspection_tools.cpp and describe `left_out`; leave the sentence that describes `score.screen` as it is
+- [ ] T014 [P] [US3] Test case `notCompared` in tests/gui/test_originality_panel.cpp: both sentences and the list (FR-006) [planted: "not screened" is shown]
+- [ ] T015 [US3] Show both in src/gui/originality_panel.cpp
+
+## Phase 6: Polish
+
+- [ ] T016 [P] Describe the five results in docs/cli/README.md, the page of the window and include/midigenesis/analysis/album/album_duplicates.h
+- [ ] T017 Run the tests of quickstart.md and every planted fault from a build log
+- [ ] T018 Renew tests/fixtures/mcp/interop/tools.catalog.txt, tests/cli/studio/toolsafety/census.golden.json and the lists of tests in a last commit of their own
+
+## Dependencies
+
+T002-T003 before the rest. T006 before T007, T007 before T011. US2 needs US1; US3 needs US1 and US2. T018 is last and needs a build.
+
+## Parallel work
+
+T013, T014 and T016 touch different files.
+
+## Implementation strategy
+
+US1 alone already removes the false "clear". US2 names what was left out. All three join together, with MG-4007 and the owner's sentence for `score.screen`.
