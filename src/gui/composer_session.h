@@ -293,6 +293,11 @@ private:
     bool awayFromItsSong() const;
     void followShownSong();
     void followRecord();
+    void tellOffer();
+    void noteOffer() { offeredRun_ = resumeInfo().available ? resumeInfo().runId : QString(); }  // the status says it already
+    QString songOpenAgain(const QString& run, int waiting) const;
+    QString offeredRun_;
+    std::shared_ptr<std::atomic<bool>> notRecorded_ = std::make_shared<std::atomic<bool>>(false);  // an answer of the run wasn't stored
     bool mayBeItsSong() const;  // away, but nobody can tell whether it is another song
     int runSong_ = 0;       // StudioDocument::shownSong() of the run
     QString recordBranch_;  // the branch of resume_

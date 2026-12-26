@@ -54,6 +54,7 @@ std::string roleLoopId(std::string_view runId, std::string_view role, int attemp
 struct DurableRoleLoopConfig {
     LoopStoreOpener openStore;
     LoopTaskResolver taskFor;
+    std::function<void()> onNotRecorded;  // MG-4749: an answer or a dispatch couldn't be stored: the run should send nothing more
     std::string runId;  // stable for one composer run, kept with the run so the person can resume it
     // Tools whose handlers run again on replay (default: the propose tool, whose staging lives in the run's memory).
     std::function<bool(std::string_view providerToolName)> recompute;

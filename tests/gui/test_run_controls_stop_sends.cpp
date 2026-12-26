@@ -273,6 +273,19 @@ void pauseAfterTheFourthAnswer(Studio& s, const QString& ready) {
     QVERIFY(f.commit());
 }
 
+// Runs until the plan waits for the person; its row, or -1.
+int stagedPlan(Studio& s) {
+    const auto sid = s.newSession();
+    s.allRoles = true;
+    if (!sid || !s.start(std::make_shared<CountingMock>(), sid) || !QTest::qWaitFor([&] { return !s.run()->isRunning(); }, 60000)) return -1;
+    if (s.run()->coordinator()->status() != orch::SessionStatus::AwaitingApproval) return -1;
+    const auto& all = s.run()->coordinator()->proposals();
+    int row = -1;
+    for (std::size_t i = 0; i < all.size(); ++i)
+        if (all[i].status == orch::ProposalStatus::Staged) row = static_cast<int>(i);
+    return row;
+}
+
 }  // namespace
 
 class TestRunControlsStopSends : public QObject {
@@ -315,6 +328,9 @@ private slots:
     void noPlaceNoPaidRequest();
     void lockAfterTheRunStarted();
     void lastCheckAfterTheTurn();
+    void planWaitsOnAnotherBranch();
+    void rejectThePlanAfterALock();
+    void answerNotRecorded();
     void versionFromBeforeTheRestart_data();
     void versionFromBeforeTheRestart();
 };
@@ -902,6 +918,8 @@ void TestRunControlsStopSends::lateAnswerIsKept() {
         QCOMPARE(toJson(s.w->document()->comp()).dump(), shown);
         QVERIFY(!s.run()->resumeInfo().available);
         QVERIFY(s.w->document()->loadSong(first, "Open project").ok());
+        QVERIFY2(s.run()->statusText().startsWith(QStringLiteral("The song of run %1 is open again.").arg(s.run()->resumeInfo().runId)),
+                 qPrintable(s.run()->statusText()));
     } else {
         s.w->document()->undo();
         QVERIFY2(s.run()->statusText().contains(QStringLiteral("is open again.")), qPrintable(s.run()->statusText()));
@@ -946,6 +964,9 @@ void TestRunControlsStopSends::anotherBranch() {
     QVERIFY2(s.run()->statusText().contains(QStringLiteral("are stored with the song and branch they were made for")), qPrintable(s.run()->statusText()));
     QVERIFY(s.run()->resumeInfo().available);
     QCOMPARE(s.run()->resumeInfo().runId, onOther);
+    QVERIFY(doc->switchBranch("main"));
+    QVERIFY(doc->switchBranch("other"));  // the text names the run that Resume would start here
+    QVERIFY2(s.run()->statusText().contains(onOther) && !s.run()->statusText().contains(onMain), qPrintable(s.run()->statusText()));
     s.close();
     s.open();  // the branch shown last, read from the song folder
     s.useOneTask(*sid);
@@ -955,6 +976,7 @@ void TestRunControlsStopSends::anotherBranch() {
     QCOMPARE(s.run()->resumeInfo().runId, onOther);
     QVERIFY(doc->switchBranch("main"));
     QCOMPARE(s.run()->resumeInfo().runId, onMain);
+    QVERIFY2(s.run()->statusText().contains(onMain), qPrintable(s.run()->statusText()));
     QVERIFY2(s.run()->resumeInfo().available, qPrintable(s.run()->resumeInfo().reason));
     s.mock = std::make_shared<CountingMock>();
     QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
@@ -993,17 +1015,9 @@ void TestRunControlsStopSends::songAskedAlone() {
 void TestRunControlsStopSends::rejectThePlanInAnotherSong() {
     QTemporaryDir d;
     Studio s(d);
-    const auto sid = s.newSession();
-    s.allRoles = true;
-    QVERIFY(sid && s.start(std::make_shared<CountingMock>(), sid));
-    ENDS(s);
-    QCOMPARE(s.run()->coordinator()->status(), orch::SessionStatus::AwaitingApproval);
-    const int before = s.mock->requests.load();
-    const auto& all = s.run()->coordinator()->proposals();
-    int row = -1;
-    for (std::size_t i = 0; i < all.size(); ++i)
-        if (all[i].status == orch::ProposalStatus::Staged) row = static_cast<int>(i);
+    const int row = stagedPlan(s);
     QVERIFY(row >= 0);
+    const int before = s.mock->requests.load();
     Composition other = s.w->document()->comp();
     other.tracks[0].notes[0].pitch += 2;
     QVERIFY(s.w->document()->loadSong(other, "Open project").ok());
@@ -1162,6 +1176,58 @@ void TestRunControlsStopSends::lastCheckAfterTheTurn() {
     QCOMPARE(chain->requests.load(), 1);
     QVERIFY(send({}).get().ok);  // the turn is free again
     QCOMPARE(chain->requests.load(), 2);
+}
+
+// Approve is refused while another branch is shown, and the plan goes on waiting.
+void TestRunControlsStopSends::planWaitsOnAnotherBranch() {
+    QTemporaryDir d;
+    Studio s(d);
+    const int row = stagedPlan(s);
+    QVERIFY(row >= 0);
+    const int before = s.mock->requests.load();
+    QVERIFY(s.store().createBranch("other", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+    QVERIFY(s.w->document()->switchBranch("other"));
+    QVERIFY(!s.run()->approveRow(row));
+    QTest::qWait(500);
+    QCOMPARE(s.run()->coordinator()->status(), orch::SessionStatus::AwaitingApproval);
+    QCOMPARE(s.mock->requests.load(), before);
+    QVERIFY(s.w->document()->switchBranch("main"));
+    QVERIFY2(s.run()->approveRow(row), qPrintable(s.run()->statusText()));
+    ENDS(s);
+    QVERIFY(s.mock->requests.load() > before);
+}
+
+// A lock changes no music, so the run goes on, and its answers are stored with the version it was made from.
+void TestRunControlsStopSends::rejectThePlanAfterALock() {
+    QTemporaryDir d;
+    Studio s(d);
+    const int row = stagedPlan(s);
+    QVERIFY(row >= 0);
+    const int before = s.mock->requests.load();
+    QVERIFY(s.w->document()->apply("lock", [](Composition& c) { c.tracks[0].locked = true; return okStatus(); }));
+    QVERIFY2(s.run()->rejectRow(row), qPrintable(s.run()->statusText()));
+    ENDS(s);
+    QVERIFY2(s.run()->coordinator()->status() == orch::SessionStatus::Completed || s.run()->coordinator()->status() == orch::SessionStatus::BudgetExhausted,
+             qPrintable(s.run()->statusText()));
+    QVERIFY(s.mock->requests.load() > before + 1);
+}
+
+// The song takes no record of the first answer: it stays in the window, and nothing more is sent.
+void TestRunControlsStopSends::answerNotRecorded() {
+    QTemporaryDir d;
+    Studio s(d);
+    const auto sid = s.newSession();
+    QVERIFY(sid && s.start(std::make_shared<CountingMock>(1), sid, true) && s.holding());
+    {
+        OtherProgram other(s.song);
+        QVERIFY(other.run(QStringLiteral("CREATE TRIGGER mg4749 BEFORE INSERT ON events WHEN NEW.kind = 'toolloop.turn_answered' "
+                                         "BEGIN SELECT RAISE(ABORT, 'full'); END")));
+    }
+    s.mock->released = true;
+    ENDS(s);
+    QCOMPARE(s.mock->requests.load(), 1);
+    QVERIFY2(s.run()->statusText().contains(QStringLiteral("An answer could not be stored in the song, so nothing more was sent.")),
+             qPrintable(s.run()->statusText()));
 }
 
 void TestRunControlsStopSends::versionFromBeforeTheRestart_data() {
