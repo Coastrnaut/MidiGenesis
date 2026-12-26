@@ -186,7 +186,7 @@ public:
 private:
     ApiVerbRoute(std::shared_ptr<ModelProvider> p, Options o) : provider_(std::move(p)), o_(std::move(o)) {}
     std::filesystem::path projectDir(const std::string& projectId) const;
-    std::int64_t nextCallNumber() const;
+    Result<std::int64_t> nextCallNumber(const std::string& projectId) const;  // refuses when a song's record can't be read
     struct Resend {
         std::string callId;
         std::string key;

@@ -427,13 +427,19 @@ Status ApiVerbRoute::grantConsent(const std::string& projectId) {
     return writeTextAtomic((projectDir(projectId) / "consent.json").string(), c.dump() + "\n", false);
 }
 
-std::int64_t ApiVerbRoute::nextCallNumber() const {
+Result<std::int64_t> ApiVerbRoute::nextCallNumber(const std::string& projectId) const {
     std::int64_t n = 0;
     std::error_code ec;
     const fs::path projects = o_.folder / "projects";
     if (fs::is_directory(projects, ec))
         for (const auto& e : fs::directory_iterator(projects, ec))
-            if (const auto log = readCalls(e.path() / "calls.jsonl"); log.ok()) {
+            if (const auto log = readCalls(e.path() / "calls.jsonl"); !log.ok()) {
+                // MG-4776, ruling 294: a record that can't be read may hold any request, so it is never taken for an empty one.
+                return Result<std::int64_t>::fail("route.api.record_unreadable",
+                                                  std::string("the record of Claude API requests of ") +
+                                                      (e.path().filename() == projectKey(projectId) ? "this song" : "another song") +
+                                                      " can't be read (" + log.error().code + "), so earlier requests can't be checked; nothing was sent");
+            } else {
                 for (const auto& rec : log.value().records) n = std::max(n, rec.json["call"].asInt());
                 for (const auto* lines : {&log.value().damaged, &log.value().newer})  // MG-4776
                     for (const auto& line : *lines) n = std::max(n, callNumberIn(line.text));
@@ -643,7 +649,9 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     PriceStamp stamp;
     stamp.tableDate = "studio";
     stamp.tableSha256 = sha256Hex(o_.model + "|" + o_.keyLabel);
-    const std::int64_t call = nextCallNumber();
+    const auto number = nextCallNumber(projectId);
+    if (!number.ok()) return refuse(number.error().code, number.error().message);
+    const std::int64_t call = number.value();
     const std::string id = "api-call-" + std::to_string(call);
     const std::int64_t room = std::max<std::int64_t>(0, o_.capMicros - spentElsewhere);
     if (o_.afterLimitSumForTest) o_.afterLimitSumForTest();  // test seam: the lock is still held here

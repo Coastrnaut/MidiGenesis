@@ -28,6 +28,7 @@ The build agent took these defaults in an autonomous run. Each can be changed la
 - Q: Can the person mark a damaged line as checked, so that the notice stops? → A: Not in this feature. The notice comes at each opening, and the record is never changed. A way to settle it is listed for the lead.
 - Q: Does a damaged line count against the cost limit? → A: No. The amount is held by the budget journal, which is a separate record with its own checks.
 - Q: Is a line that a newer version of the studio wrote damaged? → A: No (the lead's rule). It is named with a sentence of its own and isn't counted as damaged. It may still be about a request, so a resend is refused as with a damaged line.
+- Q: Does a record that can't be read at all stop a new send? → A: Yes (ruling 294). Nobody can tell what was sent before. One damaged line in a record that can be read doesn't.
 - Q: Does a damaged line in one song's record stop sends of that song or of others? → A: No. Only a resend of the same song is refused. A new send goes on as before.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -89,7 +90,7 @@ A line was cut off. The person goes on and sends the next request.
 - One damaged line hides several requests: the message gives no number of requests, because the studio can't know it.
 - The damaged line doesn't show its request number: a later request can get the same number. The two are never mixed up in the record, because the damaged line is never read as a request.
 - More than five damaged lines: the first five are named, then the number of the others.
-- The record can't be read at all: MG-4716's sentence about that stays, and a resend is refused.
+- The record can't be read at all: MG-4716's sentence about that stays, and nothing is sent, neither again nor new, until it can be read (ruling 294). This holds for the record of any song, as with the budget journals, since the request numbers are shared.
 - The damaged line stays in the record, so the notice comes at each opening of the song.
 - A damaged line never stops a new send, and never counts against the cost limit; the budget journal holds the amount.
 - Two windows send at nearly the same time: they never get the same request number.
@@ -106,12 +107,14 @@ A line was cut off. The person goes on and sends the next request.
 - **FR-005**: The resend checks MUST be made again in the same locked step that writes the resend line. A refusal there MUST send nothing and MUST let the reserved amount go.
 - **FR-006**: Each new line MUST start on a line of its own.
 - **FR-007**: The bytes of a normal line MUST stay as they are, and older records MUST read as before.
-- **FR-008**: A new request MUST get a number higher than every number that the readable and the damaged lines show, in every record that can be read. The numbers of a record that can't be read at all aren't known. Two windows MUST NOT get the same number at the same time.
+- **FR-008**: A new request MUST get a number higher than every number that the readable and the damaged lines show, in every record (one that can't be read at all: FR-014). Two windows MUST NOT get the same number at the same time.
 - **FR-009**: The lock of the studio-wide cost limit MUST NOT be held while a request is at the provider.
 - **FR-010**: This feature MUST NOT add a button or any other door that resends.
 - **FR-011**: The messages MUST NOT show a key, a folder or any text of a request.
 - **FR-012**: A damaged line MUST NOT stop a new send.
 - **FR-013**: A line that a newer version of the studio wrote MUST be named in the same notice and status line with a sentence of its own, and MUST NOT be counted as damaged. It MUST stop a resend in the cases of FR-004, with a code of its own, and MUST NOT stop a new send. Its request number counts for FR-008.
+
+- **FR-014**: When the record of any song can't be read at all, a new send MUST be refused with a code of its own. The message MUST say whether it is this song's record or another one's. Nothing MUST be reserved or sent.
 
 ### Key Entities
 
