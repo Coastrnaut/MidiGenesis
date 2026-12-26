@@ -80,6 +80,8 @@ private slots:
     void mockOnlyOptionsNeedMock();
     void resolveAsksByItsChoice();
     void everyCommandAsksAndNoDryRunSends();
+    void switchesTakeYesOrNoOnly();
+    void everyCommandOfTheProgramIsKnownHere();
 
 private:
     // A fake paid record for `command`; fields overridden by `edit`.
@@ -657,8 +659,8 @@ void TestRealValidationAuthz::everyCommandAsksAndNoDryRunSends() {
     struct Row { const char* cmd; QStringList args; };
     const std::vector<Row> rows = {
         {"fullsong", {"--provider", "claude", "--variant", "plan_only"}},
-        {"fullsong", {"--provider", "claude", "--variant", "tool_use"}},
-        {"fullsong", {"--provider", "claude", "--variant", "plan_feedback"}},
+        {"fullsong", {"--provider", "claude", "--variant", "tool_use", "--repairs", "0", "--critique", "0"}},  // below the cap
+        {"fullsong", {"--provider", "claude", "--variant", "plan_feedback", "--repairs", "0", "--critique", "0"}},
         {"fullsong", {"--provider", "local", "--variant", "plan_only"}},
         {"fullsong", {"--provider", "local", "--variant", "tool_use"}},
         {"fullsong", {"--provider", "local", "--variant", "plan_feedback"}},
@@ -673,7 +675,7 @@ void TestRealValidationAuthz::everyCommandAsksAndNoDryRunSends() {
         {"resume", {"--provider", "local"}},
         {"resolve", {"--provider", "claude"}},
         {"resolve", {"--provider", "local"}}};
-    int i = 0;
+    int i = 0, dryRuns = 0;
     for (const auto& r : rows) {
         const std::set<std::string> takes = mgrv::optionNamesFor(r.cmd);
         const QString name = QString(r.cmd) + " " + r.args.join(' ');
@@ -697,7 +699,56 @@ void TestRealValidationAuthz::everyCommandAsksAndNoDryRunSends() {
         if (takes.count("work")) plan << "--work" << dry + "-work";
         QVERIFY2(run(r.cmd, plan) == 0, qPrintable(name + " (dry run)"));
         QVERIFY2(nothingSent(dry) && !QFileInfo::exists(dry + "-spend.jsonl"), qPrintable(name + " (dry run)"));
+        ++dryRuns;
     }
+    std::printf("every command: %d of %d rows without an approval, %d dry runs, %d connections\n", i, int(rows.size()), dryRuns, connections.load());
+    QCOMPARE(i, int(rows.size()));
+    QCOMPARE(dryRuns, 11);
+}
+
+void TestRealValidationAuthz::switchesTakeYesOrNoOnly() {
+    // "--preflight Yes" was read as "no". Stand-ins where the command has them; no row has an approval, so none could send.
+    int rows = 0;
+    for (const char* cmd : {"fullsong", "bench", "aisong", "production", "connect", "resume", "resolve"}) {
+        const std::set<std::string> takes = mgrv::optionNamesFor(cmd);
+        for (const char* option : {"preflight", "mock", "dry-run", "require-authorization", "claude", "local"}) {
+            if (!takes.count(option)) continue;
+            for (const char* word : {"Yes", "true", "1", ""}) {
+                const QString out = path(QString("switch-%1").arg(++rows)), name = QString("%1 --%2 '%3'").arg(cmd, option, word);
+                QStringList args{"--out", out, QString("--") + option, word};
+                if (takes.count("mock") && QString(option) != "mock") args << "--mock" << "yes";
+                if (QString(cmd) == "connect" && QString(option) != "claude") args << "--claude" << "no";
+                if (QString(cmd) == "connect" && QString(option) != "local") args << "--local" << "no";
+                QVERIFY2(run(cmd, args) == 2, qPrintable(name));
+                QVERIFY2(spyZero() && !QFileInfo::exists(out), qPrintable(name));
+            }
+        }
+    }
+    QVERIFY(rows >= 80);
+}
+
+void TestRealValidationAuthz::everyCommandOfTheProgramIsKnownHere() {
+    // A command that is added to the program must be added here too: to those that ask (and to the rows of
+    // everyCommandAsksAndNoDryRunSends) or to those that contact nobody.
+    const std::set<QString> asks = {"resume", "resolve", "fullsong", "bench", "connect", "aisong", "production"},
+                            nobody = {"spend-total", "gen-census", "gen-replay", "fullsong-summary"}, special = {"--help", "tool-bridge"};
+    QFile f(QStringLiteral(MG_RV_SOURCE));
+    QVERIFY(f.open(QIODevice::ReadOnly));
+    const QString src = QString::fromUtf8(f.readAll()).remove(QLatin1Char('\r'));
+    const qsizetype at = src.indexOf(QStringLiteral("\nint run(const QStringList& args) {")), end = src.indexOf(QStringLiteral("\n}\n"), at);
+    QVERIFY(at >= 0 && end > at);
+    const QString body = src.mid(at, end - at);
+    std::set<QString> found;
+    const QRegularExpression re(QStringLiteral(R"re(\b(?:cmd|command) == "([^"]+)")re"));
+    for (auto it = re.globalMatch(body); it.hasNext();) found.insert(it.next().captured(1));
+    std::set<QString> known = asks;
+    known.insert(nobody.begin(), nobody.end());
+    known.insert(special.begin(), special.end());
+    for (const auto& c : found) QVERIFY2(known.count(c), qPrintable("a command this test does not know: " + c));
+    for (const auto& c : known) QVERIFY2(found.count(c), qPrintable("not in the program any more: " + c));
+    for (const auto& c : asks) QVERIFY2(!mgrv::contactsNobody(c.toStdString()), qPrintable(c));
+    for (const auto& c : nobody) QVERIFY2(mgrv::contactsNobody(c.toStdString()), qPrintable(c));
+    QVERIFY(!mgrv::contactsNobody("a-new-command"));  // unknown means: ask
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_authz, TestRealValidationAuthz)

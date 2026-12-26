@@ -16,7 +16,7 @@ and with which model. Options that a command does not read leave that command's 
 **Target Platform**: Windows x64; Linux and macOS build the same file
 **Project Type**: command line developer tool
 **Constraints**: no real run, no key read, no change of messages, codes or the record's format
-**Scale/Scope**: one source file and two test files
+**Scale/Scope**: six files under tests/tools and four test files
 
 ## Constitution Check
 

@@ -9409,8 +9409,8 @@ int loadBudgetProfile(const Args& a, bool quiet = false) {
 // before the share, the run lock or any chain. Never prints or copies the approval quote.
 int authorizationGate(Args& a, const QString& cmd) {
     g_auth = Json();
-    static const std::set<QString> kSending = {"fullsong", "bench", "aisong", "production", "resume", "resolve", "connect"};
-    if (!kSending.count(cmd)) return 0;
+    if (mgrv::contactsNobody(cmd.toStdString())) return 0;  // every other command asks, also one that is added later
+    if (mgrv::optionNamesFor(cmd.toStdString()).empty()) return 2;  // not a command
     const auto requireOpt = strictYesNo(a, "require-authorization", false);
     if (!requireOpt) return 2;
     const bool mock = a.get("mock") == "yes";
@@ -9927,6 +9927,11 @@ const std::set<std::string>& sharedNamesOf(const std::string& cmd) {
     const auto it = k.find(cmd);
     return it == k.end() ? none : it->second;
 }
+// MG-4538: the commands that never contact a provider. A command that is not named here needs an approval.
+bool contactsNobody(const std::string& cmd) {
+    static const std::set<std::string> k = {"spend-total", "gen-census", "gen-replay", "fullsong-summary"};
+    return k.count(cmd) != 0;
+}
 const std::set<std::string>* commandRow(const std::string& cmd) {
     static const std::map<std::string, std::set<std::string>> rows = {
         {"resume", {"db", "effort", "key-file", "kill-ms", "kill-send", "kill-tool", "max-iterations", "max-tokens", "target", "timeout"}},
@@ -10031,6 +10036,10 @@ int run(const QStringList& args) {
         a.v[name] = args[i + 1];
     }
     const QString cmd = args[1];
+    // MG-4538: a switch that decides whether something is sent takes yes or no only, on every command and before anything reads
+    // it: "--preflight Yes" would otherwise count as "no" and start the real run.
+    for (const char* k : {"dry-run", "mock", "preflight", "require-authorization", "claude", "local"})
+        if (!strictYesNo(a, k, false)) return 2;
     resetSpy();
     {
         std::lock_guard<std::mutex> rl(g_runSpend.m);

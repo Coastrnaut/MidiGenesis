@@ -34,6 +34,8 @@ approval for a free local model with a cap of 0 USD let a paid Claude run throug
 - Q: How often may one approval be used with `provider_smoke`? → A: Once. It books no spend, so its cap would otherwise hold per start only.
 - Q: Which test covers the fault of 8 December 2026 (`fullsong --dry-run yes` sent 44 requests)? → A: One test runs every command that can
   send, without an approval and as a dry run, and counts requests and connections.
+- Q: What does `--preflight Yes` do? → A: It is a usage error. It used to count as "no", so an approved run would have sent.
+- Q: What if a later command forgets the approval check? → A: It asks by itself: only the four commands named as contacting nobody do not.
 - Q: Is a new sentence shown to a person in the studio? → A: No. This is a developer tool; its messages keep their present form.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -142,7 +144,9 @@ The owner approves a run in a record. The tool starts a paid run only when that 
 - **FR-006**: `production --resolve ID --choice abandon` MUST need no approval, build no lane and send nothing. `--choice retry` MUST need the
   paid approval.
 - **FR-007**: An option that a command does not read MUST NOT switch the approval off: `--dry-run` on `resume`, `resolve` and `connect`,
-  `--mock` on `resume` (it has no stand-ins), and `--variant` on every command except `fullsong`, are usage errors.
+  `--mock` on `resume` (it has no stand-ins), and `--variant` on every command except `fullsong`, are usage errors. A value of
+  `--dry-run`, `--mock`, `--preflight`, `--require-authorization`, `--claude` or `--local` other than yes or no MUST be a usage error
+  (exit 2) on every command that takes the option, before anything reads it.
 - **FR-010**: Each command MUST accept exactly the options it reads and refuse every other one (exit 2) before a key, a file or a
   provider is touched.
 - **FR-011**: `resolve` MUST need the approval for `--choice retry` (its default) and MUST NOT need it for `--choice abandon`.
@@ -154,7 +158,8 @@ The owner approves a run in a record. The tool starts a paid run only when that 
 - **FR-015**: `provider_smoke` MUST mark a paid approval as used, by its id, before its first request and refuse it at the next
   start, also as a copy under another file name (auth.already_used).
 - **FR-016**: Every command that can send MUST be in one test that proves 0 requests and 0 connections without an approval and in its dry
-  run; `fullsong` in each variant that sends.
+  run; `fullsong` in each variant that sends. The check MUST apply to every command that is not on the short list of commands that
+  contact nobody. A test MUST read the command names from the program and fail for a name it does not know.
 - **FR-008**: A `--provider` value other than claude or local MUST be a usage error.
 - **FR-009**: Tests MUST use stand-in models and invented records only, and a planted return of each fault MUST turn them red.
 
@@ -169,7 +174,7 @@ The owner approves a run in a record. The tool starts a paid run only when that 
 
 - **SC-001**: 0 requests and 0 lanes for each refused start.
 - **SC-002**: The cap of an approved run is at most the cap of the record in every tested combination.
-- **SC-003**: Each of the 14 planted faults turns at least one test red; without the fault every test passes.
+- **SC-003**: Each of the 17 planted faults turns at least one test red; without the fault every test passes.
 - **SC-004**: Every command that can contact Claude refuses a real start without an approval.
 
 ## Assumptions

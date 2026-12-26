@@ -28,6 +28,8 @@ int run(const QStringList& args);
 const std::set<std::string>& optionNames();
 // MG-1078 T026: the names one command accepts (the common names + that command's row); empty for an unknown command.
 std::set<std::string> optionNamesFor(const std::string& command);
+// MG-4538: true for the commands that never contact a provider; every other command needs an approval.
+bool contactsNobody(const std::string& cmd);
 
 // MG-1078: counts of the last (or running) command, reset at the start of every run(): chains built, scripted mock
 // adapter sends, wire-guard sends and the Qt transport counters' deltas. A dry run must leave every count at 0.

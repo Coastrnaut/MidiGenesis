@@ -13,7 +13,8 @@
 
 Order in every command: usage errors (exit 2), then consent.denied (exit 3), then auth.* (exit 3), then the share, the run lock and the key.
 
-`production --resolve ID --choice abandon`: no approval and no consent is asked; a given record is not looked at. Exit 0 when the decision is
+`production --resolve ID --choice abandon`: no approval and no consent is asked; a given record is not looked at. Give it
+without `--share`: with a share, disagreeing spend records stop it first. Exit 0 when the decision is
 recorded, 3 when the work folder has no campaign or the request cannot be given up.
 
 `provider_smoke`: record command `provider-smoke`, cap at least 0.50 USD (`auth.cap_too_low`), exit 3 before the key file is read. A used
@@ -34,7 +35,7 @@ Unknown option for the command: `real.unknown_option`, exit 2, nothing written.
 | `bench` | yes | the same two | every command; authz dryrunBenchAndAisongSendNothing |
 | `aisong` | yes | the same two | every command; authz dryrunBenchAndAisongSendNothing |
 | `production` | yes; not to give up a held request | `--dry-run yes` writes preflight.json and stops; `--mock yes` uses scripted answers | every command; test_real_song_production |
-| `connect` | yes, also with `--claude no` | `--dry-run` is refused; `--mock yes` uses the local address it is given | every command; authz unreadOptionsCannotSwitchTheCheckOff |
+| `connect` | yes, also with `--claude no` | `--dry-run` is refused; `--mock yes` uses invented Claude answers, but asks the local address for its model list (127.0.0.1:1234 when none is given); `--local no` leaves that out | every command; authz unreadOptionsCannotSwitchTheCheckOff |
 | `resume` | yes | none: `--dry-run` and `--mock` are refused | every command; authz unreadOptionsCannotSwitchTheCheckOff |
 | `resolve` | yes for retry, no for abandon; sends nothing itself | none: both are refused | every command; authz resolveAsksByItsChoice |
 | any of these with `--preflight yes` | no | checks the settings and stops before any request | test_real_validation_connect |
