@@ -102,3 +102,5 @@
   remove_all, removeRecursively, removeTree, rename and MoveFileEx call in src/cli_ws and src/cli on the branch falls under
   a row of the audit table; rows 2, 7 and 8 refreshed in spec.md). CHK034 and CHK035 (Music's review, FR-013/FR-014) are
   new and open for research's judgement.
+- [x] CHK036 Is "all or nothing" for the final removal defined for each platform, naming read-only, held (no share-delete), ACL-denied and immutable or append-only files, and does the spec say what is reported when a removal still stops part way? [Completeness, Spec §FR-015, §FR-005] (met: FR-015 lists each case per platform; FR-005 requires the removed and kept names and forbids calling a part-removed copy "kept")
+- [x] CHK037 Is the `.DS_Store` exception bounded (top level only, a regular file) and is it stated that a refused folder, its `.DS_Store` included, is never touched? [Clarity, Spec §FR-013, Edge Cases] (met: FR-013 allows only a top-level `.DS_Store`; the edge case keeps it in a refused folder)
