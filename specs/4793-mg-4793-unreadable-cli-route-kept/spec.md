@@ -116,7 +116,7 @@ Sentences a person sees are marked **(waits for the owner's yes)** and listed un
   notification at the start, in the Claude Code settings, and in the refusals of Create, of a send and of a song batch.
   Plant P4: drop the notification at the start → test red.
 - **FR-008**: While the file is unreadable and does not say "off", the Claude API MUST NOT take Claude Code's place.
-  Plant P5: → test red.
+  Plant P5: ask only whether Claude Code is on → test red.
 - **FR-009**: A stored consent MUST count only when it says "not withdrawn".
 - **FR-010**: A readable file MUST be handled as today, with the same bytes written. The existing Claude Code tests stay unchanged
   and green.
