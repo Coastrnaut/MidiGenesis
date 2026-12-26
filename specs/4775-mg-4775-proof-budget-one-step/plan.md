@@ -14,7 +14,7 @@ Booking a proof send reads the record again, checks the limits and appends, all 
 
 **Primary Dependencies**: `mg_core` (`appendRecordLine`, `readRecordLines` of MG-4774); Qt only in the route and the preview
 
-**Storage**: `proof-budget.jsonl`, `mg.proof_budget_row/1`, unchanged
+**Storage**: `proof-budget.jsonl`, `mg.proof_budget_row/1`, unchanged; new `proof-budget-count.jsonl`, `mg.proof_budget_count/1`, beside `cli-route.json`
 
 **Testing**: CTest `core.cli_send_guard`, `core.shared_log`, `cli.proof_d_record`, the Claude Code route test and the send preview test
 
@@ -44,8 +44,9 @@ Checked again after the design: no change.
 - **FR-001, FR-002** `src/ai/proof_budget.cpp` `appendProofBudgetRow`: inside the check of `appendRecordLine` it reads the record, asks `proofSpentRefusal` and returns the row. Codes: `proof.budget_spent`, `proof.budget_unreadable`, `proof.budget_write`. `src/qt/cli_studio_route.cpp` turns the first into `cli.proof.budget_spent`, the others into `cli.proof.budget_unknown`, before the program starts and before the call is counted.
 - **FR-003, FR-004** `readProofBudget`: a line that isn't a row but is the start of one gives a row with `cutOff`. `proofUse` counts it in the total and in every share.
 - **FR-005** the shared step starts a fresh line and never changes earlier bytes.
-- **FR-006** any other line: `proof.budget_unreadable` with file name, line number and the two ways out. `SendFacts::proofRecordProblem` carries the text into the refusal.
+- **FR-006** any other line: `proof.budget_unreadable` with file name, line number and what to do. `SendFacts::proofRecordProblem` carries the text into the refusal.
 - **FR-007** `CliSendPreview::proofRecordProblem`; `callsLeft.proof` is empty; `src/gui/cli_send_preview.cpp` says "not known" and why.
+- **FR-008** `countedRows` and `noteRows` in `src/ai/proof_budget.cpp`: the count is read before the record and written after the booking, so it is never higher than the record. `readProofBudget` refuses a record with fewer rows; `initProofBudget` refuses a missing record when the count file is there or the settings log has an earlier "proof run" entry. `CliStudioRoute::setSettings` gives `cli.proof.budget_unknown` and leaves the settings as they were.
 - **FR-008, FR-009** no function removes or changes a row; `proofBudgetRowLine` is unchanged.
 - **FR-010** `src/cli/studio/studio_proof_d.cpp`: counts from `proofUse`; `budget_cut_off_lines` only when there are any; `over_cap` looks at whole D bookings and at the total.
 - **FR-011** `proofUse` and `proofSpentRefusal` in `src/ai/cli_send_guard.cpp` serve the guard, the preview, the booking and the report.
@@ -70,6 +71,8 @@ tests/qt/test_claude_cli_studio_route.cpp       tests/gui/test_cli_send_preview.
 | P1 | the booking appends without reading and checking again | `core.shared_log` (`proof_race`) and `core.cli_send_guard` |
 | P2 | a cut-off line refuses like other damage | `core.cli_send_guard` |
 | P3 | a cut-off line is skipped (free) | `core.cli_send_guard` |
+| P4 | a missing record is made anew (today's code) | `core.cli_send_guard` and the route test |
+| P5 | a record with fewer rows than counted is taken | `core.cli_send_guard` and the route test |
 
 ## Complexity Tracking
 

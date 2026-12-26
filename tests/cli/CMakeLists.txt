@@ -416,6 +416,7 @@ add_test(NAME cli.factory_deliver
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_deliver"
+            "-DHOLDER=$<TARGET_FILE:mg_core_tests>"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_deliver.cmake")
 set_tests_properties(cli.factory_deliver PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_deliver: OK" TIMEOUT 300)
 # MG-3652: binding record check (specs/3652-*).

@@ -64,6 +64,8 @@ The computer stopped in the middle of a delivery. The person delivers the same s
 
 ### Edge Cases
 
+- Two albums where one name is the end of the other, such as `best-album` and `album`: each gets its own row.
+- The note is put back when the row or print was already there: the note says that they are there.
 - The print store holds a different print under the song's number while the song's files are already in the album: the store is left alone, since a later version may have written it. The row and the note are still put back.
 - The first delivery had no index or no print store and the second names one: the row or print is added, since it is missing there.
 - A person removed a row on purpose: delivering that song again adds it back.
@@ -80,9 +82,9 @@ The computer stopped in the middle of a delivery. The person delivers the same s
 - **FR-002**: A delivery MUST NOT hold both locks at once.
 - **FR-003**: A delivery MUST keep all entries that others added since it started.
 - **FR-004**: The index and the print store MUST still be checked before anything is written into the album, with the same refusals as today.
-- **FR-005**: When a song is delivered again and its MIDI is already in the album folder, the delivery MUST add its print and its row where they are missing, and the "delivered" note when this attempt was delivered and has none.
+- **FR-005**: When a song is delivered again and its MIDI is already in the album folder, the delivery MUST add its print and its row where they are missing, and the "delivered" note when this attempt was delivered and has none. A row is there only when the path column holds exactly this path; a longer path that ends the same way is another file.
 - **FR-006**: The answer MUST stay "unchanged" and MUST name each thing that was put back. When nothing was missing, the answer MUST stay as it is today.
-- **FR-007**: An index or a print store that can't be read, or stays in use for more than 10 seconds, MUST give an error, also when the song is delivered again.
+- **FR-007**: An index or a print store that can't be read or looked at, or stays in use for more than 10 seconds, MUST give an error, also when the song is delivered again. It MUST NOT be taken as empty. An index, a print store or an album MUST stay unchanged when the first of them is in use.
 - **FR-008**: Files in the album MUST NOT be changed or replaced by delivering again.
 - **FR-009**: A row or print that is put back MUST have the same bytes as one from a delivery that ran to its end with the same options.
 - **FR-010**: The formats of the index, the print store, the delivery record and the note MUST stay as they are.
@@ -101,6 +103,7 @@ The computer stopped in the middle of a delivery. The person delivers the same s
 - **SC-001**: Four deliveries at the same time give four rows and four prints.
 - **SC-002**: After a delivery that stopped behind its delivery record, one more delivery gives an index and a print store with the same bytes as a delivery that wasn't stopped.
 - **SC-003**: A further delivery changes 0 bytes in the index and the print store.
+- **SC-005**: While another program holds a store, a delivery ends with an error after 10 seconds and 0 bytes change in the index and the album, in every tested case.
 - **SC-004**: The existing delivery test passes without a change to its expectations.
 
 ## Assumptions

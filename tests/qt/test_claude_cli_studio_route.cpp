@@ -662,8 +662,25 @@ private slots:
         r.t += 10;
         QVERIFY(r.route->send(prepared(), r.reading()).started);
         QVERIFY(r.route->setSettings(s).ok());
+        // An older copy put back gives no send back.
         QVERIFY(put(good));
-        // A missing record refuses budget_unknown.
+        QVERIFY2(QString::fromStdString(prepared().proofRecordProblem).startsWith("proof-budget.jsonl shows fewer proof sends (5) than were counted (7)"), prepared().proofRecordProblem.c_str());
+        r.t += 10;
+        QCOMPARE(QString::fromStdString(r.route->send(prepared(), r.reading()).decision.code), QString("cli.proof.budget_unknown"));
+        // A missing record refuses budget_unknown, also when the proof run is set to none and chosen again, and after a restart.
+        QVERIFY(QFile::remove(r.route->proofBudgetFile()));
+        for (int i = 0; i < 2; ++i) {
+            QVERIFY(r.route->setSettings(none).ok());
+            const auto again = r.route->setSettings(s);
+            QCOMPARE(QString::fromStdString(again.ok() ? "" : again.error().code), QString("cli.proof.budget_unknown"));
+            QVERIFY(QString::fromStdString(again.error().message).startsWith("proof-budget.jsonl is missing"));
+            QVERIFY(r.route->state().settings.proofRun == ProofRun::None && !QFileInfo::exists(r.route->proofBudgetFile()));
+            // The second time without the count: the settings log alone says that the record was made.
+            if (i == 0) QVERIFY(QFile::remove(r.route->proofCountFile()));
+            r.open(true, "success.jsonl", "replay", false);
+        }
+        QVERIFY(put(good));
+        QVERIFY(r.route->setSettings(s).ok());
         QVERIFY(QFile::remove(r.route->proofBudgetFile()));
         r.t += 10;
         QCOMPARE(QString::fromStdString(r.route->send(r.route->prepare("proj-2", r.tmp.filePath("project-2"), "ask", "", "hello", mg::ai::SongContent::noSong()).value(),

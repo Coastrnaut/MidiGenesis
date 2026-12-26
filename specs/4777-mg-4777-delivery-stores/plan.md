@@ -41,7 +41,7 @@ Checked again after the design: no change.
 
 ## Design by requirement
 
-- **FR-001, FR-003, FR-007** `withStoreLock` waits at most 10 s for the lock named after the store (`factory.busy`). `addPrint` and `addIndexRow` read, check, add what is missing and save, all inside it.
+- **FR-001, FR-003, FR-007** `withStoreLock` waits at most 10 s for the lock named after the store (`factory.busy`). `addPrint` and `addIndexRow` read, check, add what is missing and save, all inside it. `csvHasCell` compares whole cells of the path column.
 - **FR-002** the two calls follow each other; neither is made inside the other. The song record's own lock is taken after both.
 - **FR-004** the same two functions with `write` false, at the place of today's checks.
 - **FR-005, FR-006, FR-008** in the "same MIDI" branch of `deliverSong`: print, row, then the event when no "delivered" event of this attempt exists and a delivery record in the folder names this attempt and this MIDI file. `DeliverResult::putBack` names them; the command prints them and adds `put_back` to the JSON answer only when it isn't empty.
@@ -64,6 +64,8 @@ tests/cli/factory_deliver.cmake                    # stopped delivery, only the 
 | Plant | Change back to today's behaviour | Must turn red |
 |---|---|---|
 | P1 | "unchanged" returns before anything is put back | `cli.factory_deliver` ("put back") |
+| P3 | the path is searched as text (the code before the repair) | `cli.factory_deliver` ("two albums") |
+| P4 | only the lock is taken away | `cli.factory_deliver` ("lock index 014") |
 | P2 | no lock; 300 ms between reading and saving, so that the overlap is certain | `cli.factory_deliver` ("race") |
 
 ## Complexity Tracking

@@ -20,9 +20,18 @@
 
 The preview and the first check read without the lock. A line that is being written at that moment could look cut off for a moment and count in every share. This can only refuse too early, never too late, and the next try is right.
 
+## R6. Where the count is kept
+
+**Decision**: a second file beside the settings, only ever added to, with the settings log as a second witness.
+**Rationale**: the settings file is written whole from the memory of each window, so an older window could write the note away. An added line can't be lost this way. The count is written after the booking: written before, a stop in between would leave a count that is too high, and proof sends would be refused for good.
+**Alternatives**: a field in the settings file (see above); refusing for ever when the count is damaged (the record itself is still whole).
+
 ## R5. New wording for the owner
 
-- `line N of proof-budget.jsonl is damaged, so the studio can't tell how many proof sends are used. Put back a whole copy of this file, or set the proof run to none in the Claude Code settings; nothing was started`
-- In the preview: `Proof D sends left: not known (...)`, with the text above or `the proof budget record does not exist`.
+- `line N of proof-budget.jsonl is damaged, so the studio can't tell how many proof sends are used. Put back the whole file, for example from a backup. Sends outside a proof run still work; nothing was started`
+- `proof-budget.jsonl is missing, so the studio can't tell how many proof sends are used. Put back the whole file, ...`, with `; the settings are unchanged` when a proof run was being chosen
+- `proof-budget.jsonl shows fewer proof sends (5) than were counted (7); it may be an older copy. Put back the whole file, ...`
+- `proof-budget-count.jsonl cannot be read, so the studio can't tell how many proof sends are used`
+- In the preview: `Proof D sends left: not known (...)`, with one of the texts above.
 - `the proof budget record could not be written (another program is using this log; nothing was written); nothing was started`
 - In the proof D report: `Lines cut off while they were written: N; each counts as one used send of every proof`.

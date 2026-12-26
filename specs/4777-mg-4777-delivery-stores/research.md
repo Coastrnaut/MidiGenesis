@@ -19,7 +19,7 @@
 
 - A stop before the delivery record is written leaves a folder that is refused as foreign.
 - A stop between the files of a later version leaves copies missing in the album folder.
-- An index row is searched as text, as before: a path that is part of another path counts as present.
+- The stores this feature doesn't cover have second writers too: `events.log` (factory watch and re-plan), `progress.tsv` (interleaved runs) and the older result folder of the experiment monitor. They are listed for the lead.
 
 ## R5. New wording for the owner
 

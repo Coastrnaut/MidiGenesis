@@ -119,6 +119,7 @@ public:
     Status save() const;
     const CliRouteState& state() const { return state_; }
     QString proofBudgetFile() const;
+    QString proofCountFile() const;  // MG-4775: beside the settings; empty without a settings file
     QString settingsFile() const { return settingsFile_; }
 
     // ---- choice and settings (the AI settings) ----

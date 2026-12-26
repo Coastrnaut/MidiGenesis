@@ -150,6 +150,9 @@ CliStudioRoute::~CliStudioRoute() = default;
 std::int64_t CliStudioRoute::now() const { return clock_ ? clock_() : QDateTime::currentSecsSinceEpoch(); }
 
 QString CliStudioRoute::proofBudgetFile() const { return QDir(dataDir_).filePath(QStringLiteral("proof-budget.jsonl")); }
+QString CliStudioRoute::proofCountFile() const {
+    return settingsFile_.isEmpty() ? QString() : QFileInfo(settingsFile_).dir().filePath(QStringLiteral("proof-budget-count.jsonl"));
+}
 
 QString CliStudioRoute::providerFolder(const QString& projectDir) {
     return QDir(projectDir).filePath(QStringLiteral("provider/claude-cli"));
@@ -231,8 +234,11 @@ Status CliStudioRoute::setSettings(const CliRouteSettings& s) {
                                  state_.settings.personalCallCap ? QString::number(*state_.settings.personalCallCap) : QStringLiteral("none"),
                                  s.personalCallCap ? QString::number(*s.personalCallCap) : QStringLiteral("none"));
     if (s.proofRun != ProofRun::None && s.proofRun != state_.settings.proofRun) {
-        // Choosing a proof run creates the record once; afterwards a missing record refuses cli.proof.budget_unknown.
-        if (auto i = initProofBudget(toPath(proofBudgetFile())); !i) return i.error();
+        // Choosing a proof run creates the record once; afterwards a missing record refuses cli.proof.budget_unknown, here
+        // too (MG-4775). The settings log tells of a record that was made before the count file existed.
+        const bool madeBefore = !settingsLog_.filter(QStringLiteral(" proof run ")).isEmpty();
+        if (auto i = initProofBudget(toPath(proofBudgetFile()), toPath(proofCountFile()), madeBefore); !i)
+            return i.error().code == "proof.budget_unreadable" ? Error{"cli.proof.budget_unknown", i.error().message + "; the settings are unchanged"} : i.error();
         settingsLog_ << QStringLiteral("%1 proof run %2").arg(QString::fromStdString(isoTime(now())),
                                                               QString::fromStdString(proofRunName(s.proofRun)));
     }
@@ -529,7 +535,7 @@ Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, con
     p.proofRun = state_.settings.proofRun;
     std::vector<ProofBudgetRow> rows;
     if (p.proofRun != ProofRun::None) {
-        if (auto r = readProofBudget(toPath(proofBudgetFile()), false); r) rows = std::move(r).take();
+        if (auto r = readProofBudget(toPath(proofBudgetFile()), false, toPath(proofCountFile())); r) rows = std::move(r).take();
         else p.proofRecordProblem = r.error().message;
     }
     p.callsLeft = callsLeft(state_.settings, state_.personalCallsStarted, rows);
@@ -552,7 +558,7 @@ SendFacts CliStudioRoute::facts(const CliSendPreview& p, const std::optional<Usa
     f.reading = reading;
     f.lastSendStartedAt = lastSendStartedAt_;
     if (state_.settings.proofRun != ProofRun::None) {
-        if (auto r = readProofBudget(toPath(proofBudgetFile()), false); r) f.proofRows = std::move(r).take();
+        if (auto r = readProofBudget(toPath(proofBudgetFile()), false, toPath(proofCountFile())); r) f.proofRows = std::move(r).take();
         else f.proofRecordProblem = r.error().message;
     }
     f.personalCallsStarted = state_.personalCallsStarted;
@@ -734,7 +740,8 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         const std::int64_t t = now();
         const std::int64_t call = state_.personalCallsStarted + 1;
         if (state_.settings.proofRun != ProofRun::None && !prog.fake) {
-            if (auto w = appendProofBudgetRow(toPath(proofBudgetFile()), ProofBudgetRow{state_.settings.proofRun, p.projectId, call, t}); !w) {
+            if (auto w = appendProofBudgetRow(toPath(proofBudgetFile()), ProofBudgetRow{state_.settings.proofRun, p.projectId, call, t},
+                                                  toPath(proofCountFile())); !w) {
                 GuardDecision u;
                 // MG-4775: checked again under the record's lock; another window may have taken the last send since.
                 const bool spent = w.error().code == "proof.budget_spent";
