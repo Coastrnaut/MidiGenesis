@@ -263628,9 +263628,295 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5211",
+      "name": "Theme at the other speed with odd tick gaps",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5211-theme-other-speed-odd-gaps",
+      "spec_path": "specs/5211-mg-5211-theme-other-speed-odd-gaps",
+      "scope": "A theme at the other speed with odd tick gaps (from MG-3047)",
+      "acceptance": "AC-1: a planted theme with odd tick gaps keeps its notes at the other speed",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T21:07:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from MG-3047, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5212",
+      "name": "A studio run without a pinned model records newest or best_available",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5212-unpinned-run-records-selection",
+      "spec_path": "specs/5212-mg-5212-unpinned-run-records-selection",
+      "scope": "A studio run without a pinned model records selection none instead of newest or best_available (src/qt/provider_factory.cpp:494-501); a gap of MG-657 (passed)",
+      "acceptance": "AC-1: an unpinned run records newest or best_available as chosen",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T21:07:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "gap of MG-657, reserved 2026-12-26; beside MG-2621"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5213",
+      "name": "Two missing tests for MG-1982 and MG-4123",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5213-tests-1982-4123",
+      "spec_path": "specs/5213-mg-5213-tests-1982-4123",
+      "scope": "Two missing tests: MG-1982's finding in the built program's output; MG-4123's file per track without muted parts",
+      "acceptance": "AC-1: a test reads MG-1982's finding from the built program's output | AC-2: a test shows MG-4123's file per track without muted parts",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T21:07:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5214",
+      "name": "A pad with a wider REGISTER keeps an authentic cadence",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5214-wide-register-keeps-cadence",
+      "spec_path": "specs/5214-mg-5214-wide-register-keeps-cadence",
+      "scope": "A pad with REGISTER C3..D5 misses an authentic cadence that C3..G4 holds (applyCadence in directives.cpp); the docs' \"a wider REGISTER helps\" is then untrue",
+      "acceptance": "AC-1: the planted pad with C3..D5 holds the authentic cadence | AC-2: the docs say what is true",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T21:07:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26; low; seen with gate 7's program"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5215",
+      "name": "The part that leaves private tracks out of a request is used by the product",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5215-private-tracks-left-out-used",
+      "spec_path": "specs/5215-mg-5215-private-tracks-left-out-used",
+      "scope": "The part that leaves private tracks out of a request isn't used by the product (a gap of MG-488)",
+      "acceptance": "AC-1: a planted private track is left out of every product request",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T21:07:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "gap of MG-488, reserved 2026-12-26; first check whether MG-4676 or MG-4808 cover it, then this id is only a pointer"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5216",
+      "name": "Applying a provider handoff shows what will be sent",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5216-handoff-shows-what-is-sent",
+      "spec_path": "specs/5216-mg-5216-handoff-shows-what-is-sent",
+      "scope": "Applying a provider handoff doesn't show what will be sent (a gap of MG-461)",
+      "acceptance": "AC-1: before any send the person sees what will be sent",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T21:07:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "gap of MG-461, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5217",
+      "name": "A no to the cloud offer after a local failure is recorded",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5217-cloud-no-recorded",
+      "spec_path": "specs/5217-mg-5217-cloud-no-recorded",
+      "scope": "A \"no\" to the cloud offer after a local failure isn't recorded, and \"Continue offline\" isn't offered (a gap of MG-2574)",
+      "acceptance": "AC-1: the \"no\" is recorded | AC-2: \"Continue offline\" is offered",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T21:07:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "gap of MG-2574, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5218",
+      "name": "A drag lost in a crash isn't shown as saved",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5218-crash-lost-drag-not-saved",
+      "spec_path": "specs/5218-mg-5218-crash-lost-drag-not-saved",
+      "scope": "A drag lost in a crash is shown as \"saved\" (a gap of MG-562)",
+      "acceptance": "AC-1: after a planted crash a lost drag is not shown as saved",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T21:07:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "gap of MG-562, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5219",
+      "name": "The risk register counts open risks",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5219-risk-register-open-count",
+      "spec_path": "specs/5219-mg-5219-risk-register-open-count",
+      "scope": "The risk register says 0 open risks while MG-4621 is open (a gap of MG-144)",
+      "acceptance": "AC-1: the register counts MG-4621 among the open risks",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T21:07:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "gap of MG-144, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5220",
+      "name": "Save points by stage keep the drafts",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5220-stage-save-points-keep-drafts",
+      "spec_path": "specs/5220-mg-5220-stage-save-points-keep-drafts",
+      "scope": "The save points written by stage (autonomy/autonomous_mode.cpp:263, autonomy/autonomy_loop.cpp:733) pass no drafts, so a draft kept on that branch, also a paid run's resume record, is lost if the program ends after them",
+      "acceptance": "AC-1: kill after a stage, reopen: the draft and the resume record are still there | AC-2: one shared helper keeps the drafts of the latest checkpoint, as MG-4749's settle does",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T21:07:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26; after MG-4749; gate 9"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5221",
+      "name": "The connect test reads its mock key back before the preflight",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5221-connect-test-reads-key",
+      "spec_path": "specs/5221-mg-5221-connect-test-reads-key",
+      "scope": "test_real_validation_connect preflightProbeStopsBeforeDispatch passed only on the second try in gate 8 (keyring.all_keys_exhausted right after the mock key was written)",
+      "acceptance": "AC-1: the test reads its mock key back before the preflight, so a store fault is named as one",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T21:07:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26; known-flaky of gate 8 run 20261226T193411Z"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-26T17:27:08+00:00",
+  "updated_utc": "2026-12-26T21:08:20+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -263906,7 +264192,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 3924,
+    "count": 3935,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

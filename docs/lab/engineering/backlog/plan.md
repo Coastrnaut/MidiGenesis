@@ -16283,3 +16283,47 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5210 — agent_slot clear-build removes only compiler files
 
 **Dependency:** none. **Spec slug:** mg-5210-slot-clear-build. **Scope:** agent_slot.cmake has no -DACTION=clear-build. **Acceptance:** AC-1: it refuses while a program runs from the folder or a token is held | AC-2: it deletes compiler file types only, never through links or below evidence, r6-recorded, songs or runs | AC-3: one log line names the folder and size.
+
+#### MG-5211 — Theme at the other speed with odd tick gaps
+
+**Dependency:** none. **Spec slug:** mg-5211-theme-other-speed-odd-gaps. **Scope:** A theme at the other speed with odd tick gaps (from MG-3047). **Acceptance:** AC-1: a planted theme with odd tick gaps keeps its notes at the other speed.
+
+#### MG-5212 — A studio run without a pinned model records newest or best_available
+
+**Dependency:** none. **Spec slug:** mg-5212-unpinned-run-records-selection. **Scope:** A studio run without a pinned model records selection none instead of newest or best_available (src/qt/provider_factory.cpp:494-501); a gap of MG-657 (passed). **Acceptance:** AC-1: an unpinned run records newest or best_available as chosen.
+
+#### MG-5213 — Two missing tests for MG-1982 and MG-4123
+
+**Dependency:** none. **Spec slug:** mg-5213-tests-1982-4123. **Scope:** Two missing tests: MG-1982's finding in the built program's output; MG-4123's file per track without muted parts. **Acceptance:** AC-1: a test reads MG-1982's finding from the built program's output | AC-2: a test shows MG-4123's file per track without muted parts.
+
+#### MG-5214 — A pad with a wider REGISTER keeps an authentic cadence
+
+**Dependency:** none. **Spec slug:** mg-5214-wide-register-keeps-cadence. **Scope:** A pad with REGISTER C3..D5 misses an authentic cadence that C3..G4 holds (applyCadence in directives.cpp); the docs' "a wider REGISTER helps" is then untrue. **Acceptance:** AC-1: the planted pad with C3..D5 holds the authentic cadence | AC-2: the docs say what is true.
+
+#### MG-5215 — The part that leaves private tracks out of a request is used by the product
+
+**Dependency:** none. **Spec slug:** mg-5215-private-tracks-left-out-used. **Scope:** The part that leaves private tracks out of a request isn't used by the product (a gap of MG-488). **Acceptance:** AC-1: a planted private track is left out of every product request.
+
+#### MG-5216 — Applying a provider handoff shows what will be sent
+
+**Dependency:** none. **Spec slug:** mg-5216-handoff-shows-what-is-sent. **Scope:** Applying a provider handoff doesn't show what will be sent (a gap of MG-461). **Acceptance:** AC-1: before any send the person sees what will be sent.
+
+#### MG-5217 — A no to the cloud offer after a local failure is recorded
+
+**Dependency:** none. **Spec slug:** mg-5217-cloud-no-recorded. **Scope:** A "no" to the cloud offer after a local failure isn't recorded, and "Continue offline" isn't offered (a gap of MG-2574). **Acceptance:** AC-1: the "no" is recorded | AC-2: "Continue offline" is offered.
+
+#### MG-5218 — A drag lost in a crash isn't shown as saved
+
+**Dependency:** none. **Spec slug:** mg-5218-crash-lost-drag-not-saved. **Scope:** A drag lost in a crash is shown as "saved" (a gap of MG-562). **Acceptance:** AC-1: after a planted crash a lost drag is not shown as saved.
+
+#### MG-5219 — The risk register counts open risks
+
+**Dependency:** none. **Spec slug:** mg-5219-risk-register-open-count. **Scope:** The risk register says 0 open risks while MG-4621 is open (a gap of MG-144). **Acceptance:** AC-1: the register counts MG-4621 among the open risks.
+
+#### MG-5220 — Save points by stage keep the drafts
+
+**Dependency:** none. **Spec slug:** mg-5220-stage-save-points-keep-drafts. **Scope:** The save points written by stage (autonomy/autonomous_mode.cpp:263, autonomy/autonomy_loop.cpp:733) pass no drafts, so a draft kept on that branch, also a paid run's resume record, is lost if the program ends after them. **Acceptance:** AC-1: kill after a stage, reopen: the draft and the resume record are still there | AC-2: one shared helper keeps the drafts of the latest checkpoint, as MG-4749's settle does.
+
+#### MG-5221 — The connect test reads its mock key back before the preflight
+
+**Dependency:** none. **Spec slug:** mg-5221-connect-test-reads-key. **Scope:** test_real_validation_connect preflightProbeStopsBeforeDispatch passed only on the second try in gate 8 (keyring.all_keys_exhausted right after the mock key was written). **Acceptance:** AC-1: the test reads its mock key back before the preflight, so a store fault is named as one.
