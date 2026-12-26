@@ -9,6 +9,7 @@
 #include <set>
 
 #include "midigenesis/core/project.h"
+#include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/lexer.h"
 
 namespace mg::mgl {
@@ -268,7 +269,7 @@ std::vector<GrammarProduction> buildProductions() {
     add({"clear_target", "value", R"('NOTES' | 'CONTROLS' | 'ALL')", "", {"mgl.parse.bad_enum"}, {}, {}, "MGL 1\nPATCH TRACK L BAR 1 { CLEAR %s }\n",
          {"NOTES", "all"}, "Default ALL."});
     add({"articulation", "value", R"('NORMAL' | 'STACCATO' | 'LEGATO' | 'ACCENT' | 'TENUTO' | 'MARCATO')", "", {"mgl.parse.bad_enum"}, {}, {},
-         "MGL 1\nPATCH TRACK L BAR 1 { ARTICULATION %s }\n", {"STACCATO", "tenuto"}, "Note articulation."});
+         "MGL 1\nPATCH TRACK L BAR 1 { ARTICULATION %s }\n", {"STACCATO", "tenuto"}, std::string("NORMAL is no mark; the others are ") + kMarkOnlyText});
     return v;
 }
 

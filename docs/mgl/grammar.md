@@ -370,7 +370,9 @@ art   = NORMAL | STACCATO | LEGATO | ACCENT | TENUTO | MARCATO ;
 
 A patch writes exact events into a bar region of a track after generation; locked material is never changed.
 `CLEAR` alone clears everything in the region (`ALL`). `VELOCITY` (1..127) and `ARTICULATION` without `NOTE` apply to
-every note of the region. `CC n = v` writes controller n (0..127) with value v (0..127); `BEND` writes a pitch bend
+every unlocked note of the region. `STACCATO`, `LEGATO`, `ACCENT`, `TENUTO` and `MARCATO` are each a mark for the score and for
+instruments with key switches; it doesn't change length or velocity. For a short note write a shorter `LENGTH`, for an accent
+a higher `VELOCITY`. Compile says so in one note, `mgl.compile.mark_only`. `CC n = v` writes controller n (0..127) with value v (0..127); `BEND` writes a pitch bend
 -8192..8191. `PRESSURE` writes channel pressure, or with a pitch the poly pressure of that key (0..127). A patch needs at least one operation.
 
 ```mgl
@@ -732,7 +734,9 @@ art   = NORMAL | STACCATO | LEGATO | ACCENT | TENUTO | MARCATO ;
 
 A patch writes exact events into a bar region of a track after generation; locked material is never changed.
 `CLEAR` alone clears everything in the region (`ALL`). `VELOCITY` (1..127) and `ARTICULATION` without `NOTE` apply to
-every note of the region. `CC n = v` writes controller n (0..127) with value v (0..127); `BEND` writes a pitch bend
+every unlocked note of the region. `STACCATO`, `LEGATO`, `ACCENT`, `TENUTO` and `MARCATO` are each a mark for the score and for
+instruments with key switches; it doesn't change length or velocity. For a short note write a shorter `LENGTH`, for an accent
+a higher `VELOCITY`. Compile says so in one note, `mgl.compile.mark_only`. `CC n = v` writes controller n (0..127) with value v (0..127); `BEND` writes a pitch bend
 -8192..8191. A patch needs at least one operation.
 
 ```mgl

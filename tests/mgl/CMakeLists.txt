@@ -785,6 +785,14 @@ endforeach()
 add_test(NAME cli.mg4137_cadence_names COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/mg4137_cadence_names" "-DROOT=${PROJECT_SOURCE_DIR}"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mg4137_cadence_names.cmake")
 set_tests_properties(cli.mg4137_cadence_names PROPERTIES PASS_REGULAR_EXPRESSION "mg4137_cadence_names: OK" TIMEOUT 600)
+# MG-4839: a mark in a PATCH changes no length and no velocity, and the texts say so (specs/4839-mg-4839-marks-are-for-the-score).
+mg_test_program(mg_core_tests mg4839_marks_check core_standalone/mg4839_marks_check.cpp)
+target_link_libraries(mg4839_marks_check PRIVATE mg_core)
+mg_apply_flags(mg4839_marks_check)
+foreach(_mg4839_case IN ITEMS sound note texts)
+    add_test(NAME mgl.mg4839_marks.${_mg4839_case} COMMAND mg_core_tests mg4839_marks_check ${_mg4839_case} "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(mgl.mg4839_marks.${_mg4839_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4839_marks_check ${_mg4839_case}: OK" TIMEOUT 120)
+endforeach()
 # MG-4139: the range check judges an instrument by its own range in every role (specs/4139-mg-4139-range-check-knows-the-instrument).
 mg_test_program(mg_core_tests mg4139_range_check_check core_standalone/mg4139_range_check_check.cpp)
 target_link_libraries(mg4139_range_check_check PRIVATE mg_core)

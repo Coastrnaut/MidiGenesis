@@ -1526,6 +1526,19 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
         return fail();
     }
 
+    // MG-4839: one note for the song at its first mark. A mark is a label; the notes keep their length and velocity.
+    const auto marked = [&]() -> std::pair<std::size_t, const PatchOp*> {
+        for (std::size_t p = 0; p < doc.patches.size(); ++p)
+            for (const PatchOp& op : doc.patches[p].ops)
+                if (op.articulation && *op.articulation != "normal") return {p, &op};
+        return {0, nullptr};
+    }();
+    if (marked.second) {
+        std::string word = *marked.second->articulation;
+        for (char& ch : word) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+        note(ds, kMarkOnlyCode, "ARTICULATION " + word + " is " + kMarkOnlyText, idx("patches", marked.first), marked.second->loc);
+    }
+
     append(ds, trackPromiseDiagnostics(doc, c, tl));  // MG-1404
 
     // 7b. song key map from MODULATE (after generation, so the notes never depend on it)

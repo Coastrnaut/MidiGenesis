@@ -93,6 +93,7 @@ const Row kRows[] = {
     {"mgl.compile.locked_chord", 'e', 's', "{lock message}", kBase},
     {"mgl.compile.locked_section", 'e', 's', "locked section '{x}' (score bar {x}, {x} bars) ...", kBase},
     {"mgl.compile.locked_track", 'e', 's', "track '{x}' of the base composition is locked or holds locked notes but the plan has no such track", kBase},
+    {"mgl.compile.mark_only", 'n', 'n', "", ""},  // MG-4839
     {"mgl.compile.max_leap", 'w', 'a', "", ""},
     {"mgl.compile.no_effect", 'w', 'a', "", ""},  // MG-1401: emitted (directiveNoEffectDiagnostics, VOICING and CADENCE in compile)
     {"mgl.compile.no_sections", 'n', 'a', "", ""},
