@@ -36,6 +36,7 @@
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/orchestration/approval_inbox.h"
 #include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
@@ -1174,6 +1175,10 @@ void TestRunControlsStopSends::planStaysApproved() {
         sid = s.run()->runSession();
         QVERIFY(sid);
         QCOMPARE(approved(s), session);
+        orch::SessionService sessions(s.store().store());  // the run's own session holds only places for answers: no plan to approve
+        const auto inbox = orch::buildApprovalInbox(s.store(), sessions);
+        QVERIFY(inbox.ok());
+        for (const auto& i : inbox.value().items) QVERIFY(i.session != *sid || i.kind != orch::InboxItemKind::Plan);
         SessionControlsBar* bar = s.controls();
         QVERIFY(bar);
         button(bar, "sessionPause")->click();
@@ -1438,6 +1443,9 @@ void TestRunControlsStopSends::answerNotRecorded() {
     QCOMPARE(s.mock->requests.load(), holdAt);
     const bool answer = kind == "toolloop.turn_answered";
     QCOMPARE(s.run()->statusText().count(QStringLiteral("An answer could not be stored in the song, so nothing more was sent.")), answer ? 1 : 0);
+    // the person learns what became of the paid answer, and nothing says that it is kept
+    QCOMPARE(s.run()->statusText().contains(QStringLiteral(" is lost; it may have been charged. The offline engine did that part.")), answer);
+    if (answer) QVERIFY2(!s.run()->statusText().contains(QStringLiteral("answered turns are not sent again")), qPrintable(s.run()->statusText()));
     QCOMPARE(s.run()->statusText().count(QStringLiteral("The song could not record a step of the run, so nothing more was sent.")), answer ? 0 : 1);
 }
 

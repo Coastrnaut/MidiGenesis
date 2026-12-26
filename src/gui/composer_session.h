@@ -23,6 +23,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <set>
 #include <string>
@@ -303,8 +304,13 @@ private:
     QString songOpenAgain(const QString& run, int waiting) const;
     QString offeredRun_, offerBranch_;
     int offerSong_ = 0;
-    enum NotRecorded { AllRecorded, RequestNotRecorded, ReplyNotRecorded };
-    std::shared_ptr<std::atomic<int>> notRecorded_ = std::make_shared<std::atomic<int>>(AllRecorded);  // what the song did not take from the run
+    struct NotRecorded {  // what the song did not take from the run; written in the run's threads
+        std::mutex mutex;
+        bool request = false;
+        std::set<std::string> lostAnswers;  // roles
+        bool any() { const std::scoped_lock l(mutex); return request || !lostAnswers.empty(); }
+    };
+    std::shared_ptr<NotRecorded> notRecorded_ = std::make_shared<NotRecorded>();
     bool mayBeItsSong() const;  // away, but nobody can tell whether it is another song
     int runSong_ = 0;       // StudioDocument::shownSong() of the run
     int runLastSong_ = 0;   // StudioDocument::lastSong() when the run started

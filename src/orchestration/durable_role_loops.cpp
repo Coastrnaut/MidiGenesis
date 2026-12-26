@@ -160,7 +160,7 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
             auto r = ws::runDurableToolLoop(store, *task, id, provider, req, tools, o);
             if (r.ok()) {
                 if (c.observe) c.observe(role, id, r.value());
-                if (c.onNotRecorded && r.value().result.failure.code == "toolloop.record") c.onNotRecorded(r.value().replyNotRecorded);
+                if (c.onNotRecorded && r.value().result.failure.code == "toolloop.record") c.onNotRecorded(role, r.value().replyNotRecorded);
                 return r.value().result;
             }
             if (r.error().code != "ws.toolloop.changed") return loopFailure(r.error().code, r.error().message);

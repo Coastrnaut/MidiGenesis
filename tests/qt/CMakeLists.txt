@@ -2267,7 +2267,7 @@ if(MIDIGENESIS_BUILD_QT)
                 "last_check_after_the_turn;lastCheckAfterTheTurn"
                 "version_from_before_the_restart;versionFromBeforeTheRestart"
                 "plan_waits_on_another_branch;planWaitsOnAnotherBranch" "reject_the_plan_after_a_lock;rejectThePlanAfterALock"
-                "answer_not_recorded;answerNotRecorded")
+                "song_opened_over_an_older_version;songOpenedOverAnOlderVersion" "answer_not_recorded;answerNotRecorded")
         list(GET _sc 0 _sc_name)
         list(GET _sc 1 _sc_slot)
         add_test(NAME backlog.mg4749.${_sc_name} COMMAND mg_studio_tests test_run_controls_stop_sends ${_sc_slot})

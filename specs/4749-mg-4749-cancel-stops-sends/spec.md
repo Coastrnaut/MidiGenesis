@@ -95,7 +95,8 @@ Agent defaults and the lead's ruling on late answers; each is reversible.
   and chooses Resume; otherwise the person cancels it.
 - Q: What does a refused approval of the plan do? → A: Nothing: the plan goes on waiting and no role runs.
 - Q: What if the song takes no record of an answer that arrived? → A: The run sends nothing more and says so at its end. The answer
-  of a single request stays in the window; the answer of a tool turn is not used and is lost. MG-4708 owns keeping it.
+  of a single request stays in the window; the answer of a tool turn is not used and is lost. The end of the run says for which role, that it may have
+  been charged and that the offline engine did that part. MG-4708 owns keeping it: it tries the record once more.
 - Q: What does making a song folder during a run do? → A: It stops the run as another song does, because the run began without that folder.
 
 ### Session 2026-12-25, after research's judgement J4749d
@@ -298,8 +299,8 @@ A person opened Run controls before the run started, or has several sessions in 
   and name the locks that were added or removed, the way out, and that the answers are kept. The stored answers stay listed. When the locks
   are the same again, it MUST go on.
 - **FR-024**: Every way to send a request MUST have one last question that the sender can give it, asked in this order: stopped, paused, then
-  this question. It is asked after its turn, after a wait for the rate limit, after the question about the cost and after each Resume, and
-  again directly before each send, next to the connection: after consent and after every change of key or account. Its refusal keeps its own
+  this question. All three are asked after its turn, after a wait for the rate limit, after the question about the cost and after each
+  Resume. Only this question is asked again directly before each send, next to the connection: after consent and after every change of key or account. Its refusal keeps its own
   code and text, ends only that request, gives the turn to the next one, and is recorded as not sent. MG-4740 gives the question about the
   locks. The Claude Code window asks its own questions (preview, usage, consent) before it makes its request; MG-4740 asks after them.
 

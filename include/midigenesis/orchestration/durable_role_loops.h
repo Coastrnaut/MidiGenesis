@@ -54,8 +54,9 @@ std::string roleLoopId(std::string_view runId, std::string_view role, int attemp
 struct DurableRoleLoopConfig {
     LoopStoreOpener openStore;
     LoopTaskResolver taskFor;
-    // MG-4749: a record couldn't be stored, so the run should send nothing more. True: the reply to a request that was sent.
-    std::function<void(bool reply)> onNotRecorded;
+    // MG-4749: a record couldn't be stored, so the run should send nothing more. True: the reply to a request that was sent;
+    // that answer is lost and the offline engine does the role.
+    std::function<void(const std::string& role, bool reply)> onNotRecorded;
     std::string runId;  // stable for one composer run, kept with the run so the person can resume it
     // Tools whose handlers run again on replay (default: the propose tool, whose staging lives in the run's memory).
     std::function<bool(std::string_view providerToolName)> recompute;

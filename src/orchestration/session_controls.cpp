@@ -111,7 +111,8 @@ Result<SessionControlState> SessionControls::state(const ws::SessionId& session)
     s.session = session;
     s.mode = v.record.mode;
     s.status = v.record.status;
-    for (const auto& t : v.tasks) ++s.counts[static_cast<std::size_t>(t.state)];
+    for (const auto& t : v.tasks)
+        if (!isAnswerTask(t.key)) ++s.counts[static_cast<std::size_t>(t.state)];  // MG-4749: places for answers, never finished
     PauseControl pc(*song_, *sessions_, *journal_, *ids_, clock_);
     auto ps = pc.state(session);
     if (!ps.ok()) return ps.error();

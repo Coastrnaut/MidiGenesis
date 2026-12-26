@@ -737,8 +737,10 @@ orch::ToolLoopRunner ComposerSessionService::recordingRunner() const {
     };
     c.taskFor = loopTaskResolver_ ? loopTaskResolver_ : orch::sessionRoleTask(*durableSession_);
     c.runId = runId_;
-    c.onNotRecorded = [what = notRecorded_](bool reply) {
-        if (*what != ReplyNotRecorded) *what = reply ? ReplyNotRecorded : RequestNotRecorded;
+    c.onNotRecorded = [what = notRecorded_](const std::string& role, bool reply) {
+        const std::scoped_lock l(what->mutex);
+        if (reply) what->lostAnswers.insert(role);
+        else what->request = true;
     };
     return orch::durableRoleLoopRunner(std::move(c));
 }
@@ -952,7 +954,7 @@ void ComposerSessionService::runAsync() {
 // connections belong to one thread).
 void ComposerSessionService::openSendGate() {
     leftSong_ = showsPause_ = false;
-    *notRecorded_ = AllRecorded;
+    notRecorded_ = std::make_shared<NotRecorded>();
     runSession_ = doc_->workspaceService() ? durableSession_ : std::nullopt;
     orch::RunSendGate::StatusReader stored;
     if (runSession_)
@@ -964,7 +966,7 @@ void ComposerSessionService::openSendGate() {
         };
     // Is this still the song, the folder and the branch of the run? Asked in the window's thread directly before each request.
     auto mayGoOn = [this, stored = std::move(stored), lost = notRecorded_]() -> Status {
-        if (*lost != AllRecorded) return Status::fail(kNotRecordedCode, "a request or an answer of this run could not be stored");
+        if (lost->any()) return Status::fail(kNotRecordedCode, "a request or an answer of this run could not be stored");
         if (stored)
             if (Status st = stored(); !st.ok()) return st;
         if (!provider_) return okStatus();
@@ -1386,11 +1388,14 @@ void ComposerSessionService::finishRefresh() {
         default: break;
     }
     // MG-4749: also when no role came after the one whose record failed
-    const int lost = c.status() == orch::SessionStatus::Idle ? AllRecorded : notRecorded_->load();
-    if (lost == ReplyNotRecorded)
-        setStatus(tr("An answer could not be stored in the song, so nothing more was sent. ") + status_);
-    else if (lost == RequestNotRecorded)
+    if (c.status() != orch::SessionStatus::Idle && !notRecorded_->lostAnswers.empty()) {
+        QStringList roles;
+        for (const auto& r : notRecorded_->lostAnswers) roles << q(r);
+        setStatus(tr("An answer could not be stored in the song, so nothing more was sent. The answer for %1 is lost; it may have been charged. "
+                     "The offline engine did that part. ").arg(roles.join(QStringLiteral(", "))) + status_);
+    } else if (c.status() != orch::SessionStatus::Idle && notRecorded_->request) {
         setStatus(tr("The song could not record a step of the run, so nothing more was sent. ") + status_);
+    }
     if (const QString said = offlineRolesText(offlineRoles()); !said.isEmpty()) setStatus(status_ + QLatin1Char(' ') + said);  // MG-4735
     if (!note_.isEmpty()) {  // keep the outcome of the last decision visible
         setStatus(note_ + QLatin1Char(' ') + status_);
@@ -1907,7 +1912,9 @@ void ComposerSessionService::settleResumeRecord() {
     resume_->state = (cancelled || !open.ok() || !open.value().empty()) ? "interrupted" : "done";
     saveResumeRecord();
     if (resume_->state == "interrupted" && resumeInfo().available)
-        setStatus(status_ + tr(" The AI run did not finish; choose Resume interrupted run to continue it (answered turns are not sent again)."));
+        setStatus(status_ + (notRecorded_->lostAnswers.empty()
+                                 ? tr(" The AI run did not finish; choose Resume interrupted run to continue it (answered turns are not sent again).")
+                                 : tr(" The AI run did not finish; choose Resume interrupted run to continue it. It asks before the lost part is sent again.")));
 }
 
 // MG-4749: what changed and the way out when only the locks are not as they were at the start of the interrupted run.
@@ -2012,7 +2019,7 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
     const QStringList again = rolesPaidAgain();
     overrideProvider_.reset();
     if (!again.isEmpty() && !(payAgainPrompter_ && payAgainPrompter_(again)))
-        return refuse(tr("Not resumed: this run was started by an older version of the studio, and the song holds no answer of %1. They may be "
+        return refuse(tr("Not resumed: this run was started by an older version of the studio, and the song holds no answer of at least %1. They may be "
                          "asked and paid for again. Nothing was sent.")
                           .arg(again.join(QStringLiteral(", "))));
     auto* svc = doc_->workspaceService();
@@ -2220,7 +2227,7 @@ void ComposerSessionPanel::build() {
         svc_->setPayAgainPrompter([](const QStringList& roles) {
             QMessageBox box(QMessageBox::Warning, tr("Resume interrupted run"),
                             tr("This run was started by an older version of the studio, which did not keep every answer. The song holds no answer "
-                               "of: %1.\n\nIf one of them had answered already, its request is sent again and may be paid for again. Answers that the "
+                               "of at least: %1.\n\nIf one of them had answered already, its request is sent again and may be paid for again. Answers that the "
                                "song holds are not asked for again.")
                                 .arg(roles.join(QStringLiteral(", "))),
                             QMessageBox::NoButton, QApplication::activeWindow());
