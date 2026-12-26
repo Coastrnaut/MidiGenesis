@@ -21,7 +21,8 @@ mg_test_program(mg_core_tests project_large_import_check core_standalone/project
 target_link_libraries(project_large_import_check PRIVATE mg_core)
 mg_apply_flags(project_large_import_check)
 add_test(NAME core.project_large_import COMMAND mg_core_tests project_large_import_check)
-set_tests_properties(core.project_large_import PROPERTIES PASS_REGULAR_EXPRESSION "project_large_import_check: OK" TIMEOUT 1200)
+set_tests_properties(core.project_large_import PROPERTIES PASS_REGULAR_EXPRESSION "project_large_import_check: OK" TIMEOUT 1200
+    RUN_SERIAL TRUE)  # MG-4922: its refused file has 38 million values, about 2 to 4 GB of memory (estimate, not measured yet)
 # MG-551 follow-up ("Optimize 1M-note path"): the faster validation, envelope id check and in-place score reading give
 # the same results as before; notes1m timing smoke bounds in optimized builds only. Kept RUN_SERIAL: it fails when
 # validating 1M notes takes over 1.5 s or a one-note rebuild over 250 ms (large_song_path_check.cpp), and other tests
