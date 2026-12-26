@@ -838,12 +838,19 @@ decisions 301-302 in §20; remedy rerun s9-remedy-caa5967027.md 74e25ba8… rule
   change, or one on a separate set-up track, reads as program 0 and the bass program is missed. Engineering adds a new
   reading beside the current one (MG-4724). Under research ruling 277 the CHART does not switch in place: genre ranges
   are recomputed under the new reading as a candidate and replace the lock only after the section 9 check and the damage
-  check pass. Until then the recorded ranges and grades stand, and how much the bass-dependent ranges move is open.
+  check pass. Until then the recorded ranges and grades stand.
+  An exploratory run on all 2,941 labelled Lakh files of the eight CHART genres shows that the effect on CHART is small.
+  `groove.kick_bass_alignment` is not a CHART term, and of the 40 terms only `harmony.voice_leading_smoothness` reads the
+  bass role systematically. With the bass program read wherever it stands, no bound that CHART uses moves by more than
+  1.6% of its P5-P95 span, and none of 595 songs of ours changes grade. The alignment metric itself is biased low at its
+  lower bound: P5 rises from .22 to .38 in RnB, .08 to .29 in Pop and .19 to .30 in Rock. Limits: GigaMIDI was not
+  measured, so the combined thresholds were not recomputed, and no person has labelled the bass parts.
 <!-- src (outside the repository, MidiGenesis-tmp/research-r): R262/report.md items 1-5 (1,230 Lakh files, Rock 300, Pop
 300, Country 300, Electronic 167, RnB 163; name 567, guess 266, other 182, none 215; kick_bass_alignment mean 0.6202 name,
 n 556, 0.5686 guess, n 252); R261/report.md items 1-3 (183 songs, 99 funk, 84 industrial; no mg:role marks; marked and
 stripped runs equal in every metric). Cause from engineering's check: src/midi/smf.cpp:1049-1050, 1110-1112, set-up
-track dropped at :1138 (not re-read here). RP-793 outcome in docs/lab/paper/ledger.json; ruling 277. -->
+track dropped at :1138 (not re-read here). RP-793 outcome in docs/lab/paper/ledger.json; ruling 277;
+R264/report.md items 1-3, 7 (2,941 files; 595 songs; exploratory, no locked profile changed). -->
 <!-- src (outside the repository, MidiGenesis-tmp/research-r): R257/report.md (two rules: analysis.cpp:915-927,
 range_profile.cpp, v4_target.cpp:468-517, MG-3706 spec 127-129; recomputation of lock/v1-check-songs.json and
 remedy-caa5967027 rows-locked-c0.tsv, 1013 rows and 165 songs; ruling 275 on 042 and 105); R255/report.md (MG-4712,
