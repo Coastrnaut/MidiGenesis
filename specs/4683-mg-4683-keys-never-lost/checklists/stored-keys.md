@@ -41,7 +41,7 @@
 ## Limits and measurement
 
 - [ ] CHK019 Are the cases that are not covered (other tools, two records sharing one stored key) stated? [Assumption, Spec §Assumptions]
-- [ ] CHK020 Can each success criterion be measured without judgement, apart from SC-005? [Measurability, Spec §SC-001 to SC-004]
+- [ ] CHK020 Can each success criterion be measured without judgement? [Measurability, Spec §SC-001 to SC-006]
 - [ ] CHK021 Is it stated that no test touches the person's own key store or record? [Assumption, Spec §Assumptions]
 
 ## Notes

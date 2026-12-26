@@ -293,6 +293,7 @@ per store:
   them. A key that an undo could not delete is named once, in that message. Listing the store's own entries would be a new feature.
 - **A send does not compare the key.** When another ring's key lies under an entry's label, the list says so, but a run still uses that key. That is MG-4882.
 - **Entries from before the check value**: a removal deletes whatever key lies under the label, after the person agreed to that.
+- **An import keeps the ring's turn while it asks the store**: with a slow store another program can be told to try again. That is MG-5146.
 - **One sign-in session**: the locks work between programs of one sign-in session of the person (MG-4756 states the same); Windows shows
   the keys in all of them.
 - **Two parts of the ledger's scope are left out and have ids of their own**:
