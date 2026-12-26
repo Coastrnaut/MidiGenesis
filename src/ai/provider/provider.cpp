@@ -41,6 +41,11 @@ ProviderCapabilities claudeCapabilities() {
     return c;
 }
 
+bool mayCharge(const ModelProvider& p) {
+    const auto c = p.capabilities();
+    return !p.isMock() && (c.remote || c.requiresCredential || c.kind == ProviderKind::Claude);
+}
+
 StopReason parseStopReason(std::string_view v) {
     if (v.empty()) return StopReason::None;
     if (v == "end_turn") return StopReason::EndTurn;

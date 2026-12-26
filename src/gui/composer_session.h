@@ -157,6 +157,7 @@ public:
         int openLoops = 0;
         std::vector<LoopDecision> decisions;  // turns whose answer was lost: the person decides before resuming
         QString reason;                       // why resuming is not offered
+        QString lockChange;                   // MG-4749: only locks changed since the start: which, and the way out
     };
     ResumeInfo resumeInfo() const;
     enum class LoopChoice { Retry, Abandon, Cancel };
@@ -358,9 +359,14 @@ private:
     std::shared_ptr<const orch::RoleToolPolicy> toolPolicy_;
     std::shared_ptr<mcp::ToolRegistry> toolRegistry_;  // the in-app registry the resolver calls (outlives the policy's runs)
     std::shared_ptr<const orch::RoleToolPolicy> buildToolPolicy();
+    orch::ToolLoopRunner recordingRunner() const;
+    QString placeForAnswers(const std::vector<std::string>& runRoles);
+    std::optional<ProviderAccess> nextAccess_;
+    QString lockChangeText() const;
     // MG-611 follow-up: resumable runs.
     struct ResumeRecord {
-        std::string run, session, plan, origin, state, baseToken, baseSong;
+        std::string run, session, plan, origin, state, baseToken, baseSong, baseMusic;  // MG-4749: hashes of the song, and without its locks
+        std::set<std::string> baseLocks;
         StartParams params;
         std::optional<bool> padBassGuard;  // MG-1544: the setting the run started with (unset: a record from before it)
     };

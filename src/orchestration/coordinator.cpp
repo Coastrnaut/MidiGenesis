@@ -502,8 +502,9 @@ RoleContext Coordinator::contextFor(const std::string& role, bool allowProvider)
     ctx.budget.maxCalls = calls;
     ctx.budget.maxOutputTokens = static_cast<int>(std::min<std::int64_t>(ctx.budget.maxOutputTokens, tokens));
     ctx.budget.maxLoopOutputTokens = tokens;  // MG-2975: what a second review of the same role may still use
-    if (config_.tools && config_.tools->runner)  // MG-4749: a run that can be resumed never pays twice for a single request
-        ctx.budget.sendSingle = [run = config_.tools->runner, mayGoOn = config_.mayGoOn, role](ai::ModelProvider& p, const ai::StructuredRequest& req) {
+    const ToolLoopRunner& recorder = config_.recorder || !config_.tools ? config_.recorder : config_.tools->runner;
+    if (recorder)  // MG-4749: a run that can be resumed never pays twice for a single request
+        ctx.budget.sendSingle = [run = recorder, mayGoOn = config_.mayGoOn, role](ai::ModelProvider& p, const ai::StructuredRequest& req) {
             return sendRecorded(run, role, p, req, mayGoOn);
         };
     return ctx;

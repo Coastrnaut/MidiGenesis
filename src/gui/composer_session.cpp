@@ -28,6 +28,7 @@
 #include <atomic>
 #include <chrono>
 #include <future>
+#include <iterator>
 #include <mutex>
 #include <filesystem>
 #include <set>
@@ -57,6 +58,7 @@
 #include "midigenesis/shell/ai_change_announcement.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/envelope.h"
+#include "midigenesis/workspace/lock_rule.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/stale_edit.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -84,6 +86,7 @@ bool sameDraft(const Composition& draft, const Composition& shown) {
 
 constexpr const char* kLeftSongCode = "composer.other_song";
 std::string songHash(const Composition& c) { return sha256Hex(toJson(c).dump()); }
+std::string musicHash(const Composition& c) { return songHash(orch::withLocksOf(Composition{}, c)); }  // locks don't count
 
 // The plan and the score that a session starts with, or why it cannot start.
 struct StartingScore {
@@ -170,6 +173,9 @@ public:
         return inner_->refusalBeforeSend(req);
     }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        if (ai::mayCharge(*inner_) && !req.recorded)  // MG-4749: a paid answer always has a stored place
+            return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::PolicyRefused, orch::kNoPlaceCode,
+                                                             "the song has no place to keep this answer, so nothing was sent"));
         orch::GatedRequest one(gate_);
         if (one.ask(ai::SendAsk::WhenAllowed) != ai::SendAnswer::Yes)
             return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, "budget.cancelled",
@@ -478,7 +484,8 @@ ComposerSessionService::ProviderGrant ComposerSessionService::grantProvider() {
         g.notice = tr("Offline: no provider is configured.");
         return g;
     }
-    auto access = providerSupplier_();
+    auto access = nextAccess_ ? std::move(*nextAccess_) : providerSupplier_();
+    nextAccess_.reset();
     if (!access.provider) {
         g.notice = tr("Offline: provider unavailable (%1).").arg(access.unavailable);
         return g;
@@ -603,6 +610,37 @@ QString ComposerSessionService::toolCostNote() {
     return tr("tool-capable providers only; more requests, about 2x the cost");
 }
 
+// MG-4749: a paid answer needs a stored place before it is asked for: a task of the role in a saved session of this song. A run
+// of the Session tab gets a session of its own for that. Empty: the place is there, or nothing of this run costs money.
+QString ComposerSessionService::placeForAnswers(const std::vector<std::string>& runRoles) {
+    std::shared_ptr<ai::ModelProvider> model = overrideProvider_;
+    if (!model && providerSupplier_) {
+        nextAccess_ = providerSupplier_();  // builds the connection, sends nothing; grantProvider() takes it
+        model = nextAccess_->provider;
+    }
+    if (!model || !ai::mayCharge(*model)) return {};
+    auto* song = doc_->workspaceService();
+    if (!song || !doc_->workerStoreFactory())
+        return tr("Not started: this song is not in a song folder, so a paid answer could not be kept. Open or create a song in a song "
+                  "folder and start again. Nothing was sent.");
+    std::vector<std::string> roles;
+    for (const auto& r : runRoles)
+        if (const auto* profile = orch::findRoleProfile(r); profile && profile->mayUseProvider) roles.push_back(r);
+    Status ready = okStatus();
+    if (song->readOnly()) {
+        ready = Status::fail("ws.service.read_only", "the song folder is open read-only");
+    } else if (durableSession_) {
+        ready = orch::ensureRoleTasks(song->store(), *durableSession_, roles);
+    } else if (auto made = orch::answerSession(song->store(), doc_->activeBranchId().toStdString(), roles); made.ok()) {
+        durableSession_ = made.value();
+    } else {
+        ready = made.error();
+    }
+    if (ready.ok()) return {};
+    return tr("Not started: the song could not make a place to keep the paid answers: %1 (%2). Nothing was sent.")
+        .arg(q(ready.error().message), q(ready.error().code));
+}
+
 // MG-611: the session's tool policy. Registry tools come from the in-app registry (material and catalog tools only);
 // per-role switches come from the Roles panel; with the AI song flow's adopted durable session, each loop is recorded on
 // that session's task of the same role through a store opened on the run's own thread (SQLite stores are thread-bound).
@@ -614,22 +652,26 @@ std::shared_ptr<const orch::RoleToolPolicy> ComposerSessionService::buildToolPol
     auto resolve = mcp::registryToolResolver(*registry);
     policy->registryTool = [registry, resolve](const orch::RoleToolEntry& e) { return resolve(e); };
     if (toolsDisabled_) policy->disabledRoles = toolsDisabled_();
-    const StudioDocument::WorkerStoreFactory openStore = doc_->workerStoreFactory();
-    if (durableSession_ && openStore) {
-        // MG-611 follow-up: stable loop ids per (run, role, attempt), so the person can resume an interrupted run.
-        orch::DurableRoleLoopConfig c;
-        c.openStore = [openStore]() -> Result<std::shared_ptr<ws::WorkspaceStore>> {
-            auto s = openStore();  // this run's thread gets its own connection
-            if (!s.ok()) return s.error();
-            return std::shared_ptr<ws::WorkspaceStore>(std::move(s).take());
-        };
-        c.taskFor = loopTaskResolver_ ? loopTaskResolver_ : orch::sessionRoleTask(*durableSession_);
-        c.runId = runId_;
+    policy->runner = recordingRunner();
+    if (policy->runner)
         policy->loopLabel = "durably on the AI song session's task of the role, run " + runId_ +
-                            " (resumable after an interruption; in memory when the role has no task)";
-        policy->runner = orch::durableRoleLoopRunner(std::move(c));
-    }
+                            " (resumable after an interruption; in memory when the role has no task and the model is free)";
     return policy;
+}
+
+// MG-611 follow-up: stable loop ids per (run, role, attempt), so the person can resume an interrupted run.
+orch::ToolLoopRunner ComposerSessionService::recordingRunner() const {
+    const StudioDocument::WorkerStoreFactory openStore = doc_->workerStoreFactory();
+    if (!durableSession_ || !openStore) return {};
+    orch::DurableRoleLoopConfig c;
+    c.openStore = [openStore]() -> Result<std::shared_ptr<ws::WorkspaceStore>> {
+        auto s = openStore();  // this run's thread gets its own connection
+        if (!s.ok()) return s.error();
+        return std::shared_ptr<ws::WorkspaceStore>(std::move(s).take());
+    };
+    c.taskFor = loopTaskResolver_ ? loopTaskResolver_ : orch::sessionRoleTask(*durableSession_);
+    c.runId = runId_;
+    return orch::durableRoleLoopRunner(std::move(c));
 }
 
 bool ComposerSessionService::mayReplaceSession() {
@@ -689,6 +731,13 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     cfg.budget.maxSteps = params_.maxSteps;
     cfg.budget.providerCallsPerSession = params_.providerCalls;
     cfg.roles = params_.roles;  // MG-614: empty = the default session
+    if (params_.useProvider)
+        if (const QString no = placeForAnswers(orch::sessionRoleOrder(cfg)); !no.isEmpty()) {  // MG-4749: before the consent question
+            nextAccess_.reset();
+            setStatus(no);
+            emit updated();
+            return false;
+        }
     setStatus(tr("Starting offline."));
     openSendGate();
     cfg.mayGoOn = [gate = sendGate_] { return gate->admit().ok(); };
@@ -696,7 +745,8 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     toolPolicy_.reset();
     if (!resuming_) runId_ = newRunId(runId_);  // MG-611 follow-up: a resumed run keeps its id (and so its loop records)
     if (cfg.provider && params_.useTools) cfg.tools = toolPolicy_ = buildToolPolicy();  // MG-611
-    const bool durable = cfg.tools && cfg.tools->runner && origin_ == QStringLiteral("plan") && durableSession_;
+    if (cfg.provider && ai::mayCharge(*cfg.provider)) cfg.recorder = recordingRunner();  // MG-4749: also with the tools off
+    const bool durable = ((cfg.tools && cfg.tools->runner) || cfg.recorder) && origin_ == QStringLiteral("plan") && durableSession_;
     // MG-4103: every answer's proposals are stored before the next request is sent. MG-4749: also in a run that can be resumed.
     if (cfg.provider)
         cfg.keepAnswer = [this](const std::string& role, const orch::Snapshot& base, const std::vector<orch::SessionProposal>& answer) {
@@ -740,6 +790,8 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         r.state = "running";
         r.baseToken = docBase_.toStdString();
         r.baseSong = songHash(doc_->comp());
+        r.baseMusic = musicHash(doc_->comp());
+        r.baseLocks = ws::lockNames(doc_->comp());
         r.params = params_;
         r.padBassGuard = planGuard_;
         resume_ = r;
@@ -1693,6 +1745,10 @@ void ComposerSessionService::saveResumeRecord() {
     j["state"] = resume_->state;
     j["base_token"] = resume_->baseToken;
     j["base_song"] = resume_->baseSong;  // MG-4749: absent in older records
+    j["base_music"] = resume_->baseMusic;
+    Json locks = Json::array();
+    for (const auto& l : resume_->baseLocks) locks.push(l);
+    j["base_locks"] = locks;
     if (resume_->padBassGuard) j["pad_bass_guard"] = *resume_->padBassGuard;  // MG-1544: absent in older records
     const auto& p = resume_->params;
     Json pj = Json::object();
@@ -1730,6 +1786,9 @@ void ComposerSessionService::loadResumeRecord() {
     r.state = v["state"].asString();
     r.baseToken = v["base_token"].asString();
     r.baseSong = v["base_song"].asString();
+    r.baseMusic = v["base_music"].asString();
+    if (v["base_locks"].isArray())
+        for (const auto& l : v["base_locks"].asArray()) r.baseLocks.insert(l.asString());
     if (v["pad_bass_guard"].isBool()) r.padBassGuard = v["pad_bass_guard"].asBool();
     const Json& p = v["params"];
     r.params.genre = q(p["genre"].asString());
@@ -1757,6 +1816,24 @@ void ComposerSessionService::settleResumeRecord() {
     saveResumeRecord();
     if (resume_->state == "interrupted" && resumeInfo().available)
         setStatus(status_ + tr(" The AI run did not finish; choose Resume interrupted run to continue it (answered turns are not sent again)."));
+}
+
+// MG-4749: what changed and the way out when only the locks are not as they were at the start of the interrupted run.
+QString ComposerSessionService::lockChangeText() const {
+    if (resume_->baseMusic.empty() || musicHash(doc_->comp()) != resume_->baseMusic) return {};
+    const auto now = ws::lockNames(doc_->comp());
+    std::set<std::string> added, removed;
+    std::set_difference(now.begin(), now.end(), resume_->baseLocks.begin(), resume_->baseLocks.end(), std::inserter(added, added.end()));
+    std::set_difference(resume_->baseLocks.begin(), resume_->baseLocks.end(), now.begin(), now.end(), std::inserter(removed, removed.end()));
+    if (added.empty() && removed.empty()) return {};
+    QStringList out;
+    if (!added.empty()) out << tr("The lock on %1 was added after this run started.").arg(q(ws::lockNamesText(added)));
+    if (!removed.empty()) out << tr("The lock on %1 was removed after this run started.").arg(q(ws::lockNamesText(removed)));
+    out << (removed.empty() ? tr("Remove it to continue the run, or start a new run.")
+            : added.empty() ? tr("Set it again to continue the run, or start a new run.")
+                            : tr("Set the locks as they were to continue the run, or start a new run."))
+        << tr("The answers you already have are kept.");
+    return out.join(QLatin1Char(' '));
 }
 
 ComposerSessionService::ResumeInfo ComposerSessionService::resumeInfo() const {
@@ -1798,6 +1875,7 @@ ComposerSessionService::ResumeInfo ComposerSessionService::resumeInfo() const {
     if (recordBranch_ != doc_->activeBranchId() ||
         (doc_->revisionToken().toStdString() != resume_->baseToken && (resume_->baseSong.empty() || songHash(doc_->comp()) != resume_->baseSong))) {
         i.reason = tr("the song changed since the run started; start a new generation instead");
+        if (recordBranch_ == doc_->activeBranchId()) i.lockChange = lockChangeText();
         return i;
     }
     auto open = orch::openRunLoops(svc->store(), resume_->run);
@@ -1829,6 +1907,7 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
         emit updated();
         return false;
     };
+    if (!info.lockChange.isEmpty()) return refuse(info.lockChange + QLatin1Char(' ') + tr("Nothing was sent."));
     if (!info.available) return refuse(tr("Nothing to resume: %1.").arg(info.reason));
     if (!info.decisions.empty() && !loopPrompter_)
         return refuse(tr("Not resumed: %n turn(s) were sent but their answers were lost; decide each one first.", "", int(info.decisions.size())));
@@ -2083,7 +2162,8 @@ void ComposerSessionPanel::refreshViews() {
     const bool any = !rows.empty();
     approve_->setEnabled(!running && any);
     reject_->setEnabled(!running && any);
-    resume_->setEnabled(!running && svc_->resumeInfo().available);  // MG-611 follow-up
+    const auto resumable = svc_->resumeInfo();
+    resume_->setEnabled(!running && (resumable.available || !resumable.lockChange.isEmpty()));  // MG-4749: then it says which lock
     const QString engines = svc_->engineNotice();  // MG-4278: the status changes with every step, this stays
     statusLabel_->setText(engines.isEmpty() ? svc_->statusText() : svc_->statusText() + QLatin1Char(' ') + engines);
     const QString offered = svc_->offeredPlan();

@@ -121,6 +121,8 @@ struct StructuredRequest {
     // MG-4749: for a layer that waits before it sends this request; see SendAsk. False: end the request, nothing is sent.
     // Empty = no question. Never serialised or hashed.
     std::function<SendAnswer(SendAsk)> askToSend;
+    // MG-4749: the song already holds a record of this request, where its answer goes. Never serialised or hashed.
+    bool recorded = false;
 };
 bool validReasoningSetting(std::string_view value);  // "", off, low, medium, high
 
@@ -228,6 +230,9 @@ public:
     // forward it to their inner provider. It sends, books and changes nothing; nothing also means "not known here".
     virtual std::optional<ProviderFailure> refusalBeforeSend(const StructuredRequest&) const { return std::nullopt; }
 };
+// MG-4749: a request may cost money: a real model that is not on this computer or that uses the person's account. A model on
+// this computer and a stand-in are free.
+bool mayCharge(const ModelProvider& p);
 
 // MG-4338: refuses a request whose song has a private mark now, or that doesn't say what it holds. Nothing leaves and no layer
 // inside it is asked, so a refusal costs nothing.

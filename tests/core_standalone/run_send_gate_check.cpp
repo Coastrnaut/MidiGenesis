@@ -11,9 +11,12 @@
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/toolloop.h"
+#include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/run_send_gate.h"
 #include "midigenesis/orchestration/session_controls.h"
+#include "midigenesis/workspace/durable_tool_loop.h"
+#include "midigenesis/workspace/lock_rule.h"
 #include "session_mode_fixture.h"
 
 using namespace mg;
@@ -223,11 +226,82 @@ std::string toolTurns() {
     return {};
 }
 
+// Counts as a model that costs money, or as one on this computer.
+struct Model : ai::ModelProvider {
+    bool paid = true;
+    int calls = 0, unrecorded = 0;
+    std::string name() const override { return "stand-in"; }
+    bool isMock() const override { return false; }
+    ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(paid); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        ++calls;
+        unrecorded += req.recorded ? 0 : 1;
+        ai::StructuredResponse r;
+        r.ok = true;
+        r.text = "{}";
+        r.stopReason = ai::StopReason::EndTurn;
+        return r;
+    }
+};
+
+// No paid request without a stored place for its answer.
+std::string storedPlace() {
+    World w;
+    SG_CHECK(w.ok);
+    const std::vector<std::string> roles = {"music_theorist", "transition_specialist", "bass_specialist"};
+    const auto runner = [&](LoopTaskResolver taskFor) {
+        DurableRoleLoopConfig c;
+        c.openStore = [&w] { return Result<std::shared_ptr<WorkspaceStore>>(std::shared_ptr<WorkspaceStore>(&w.store, [](WorkspaceStore*) {})); };
+        c.taskFor = std::move(taskFor);
+        c.runId = "c1";
+        return durableRoleLoopRunner(std::move(c));
+    };
+    ai::StructuredRequest req;
+    req.system = "s";
+    req.turns = {{"user", "u", {}, {}}};
+    Model model;
+    const auto ask = [&](const std::string& role) { return sendRecorded(runner(sessionRoleTask(w.sid)), role, model, req, {}); };
+
+    SG_CHECK(!sessionRoleTask(w.sid)(w.store, "music_theorist"));  // the song's plan has no task for this role
+    auto r = ask("music_theorist");
+    SG_CHECK(!r.ok && r.failure.code == kNoPlaceCode && ai::failedBeforeSending(r.failure) && model.calls == 0);
+    model.paid = false;  // a free model may answer in memory
+    SG_CHECK(ask("music_theorist").ok && model.calls == 1 && model.unrecorded == 1);
+
+    model.paid = true;
+    SG_CHECK(ensureRoleTasks(w.store, w.sid, roles).ok());
+    const auto count = [&](const SessionId& s) { return w.sessions->load(s).value().tasks.size(); };
+    const auto tasks = count(w.sid);
+    SG_CHECK(ensureRoleTasks(w.store, w.sid, roles).ok() && count(w.sid) == tasks);  // once
+    SG_CHECK(ask("music_theorist").ok && model.calls == 2 && model.unrecorded == 1);
+    SG_CHECK(ask("music_theorist").ok && model.calls == 2);  // answered: read from the song
+    SG_CHECK(!ensureRoleTasks(w.store, w.sid, {"no_such_role"}).ok());
+
+    // A run of the Session tab: one session of its own kind, used again until it is closed.
+    const auto own = answerSession(w.store, "main", roles);
+    SG_CHECK(own.ok() && own.value() != w.sid && count(own.value()) == roles.size());
+    SG_CHECK(answerSession(w.store, "main", {"music_theorist", "melody_specialist"}).value() == own.value() && count(own.value()) == roles.size() + 1);
+    SG_CHECK(w.controls->cancel(own.value(), TaskActor::user()).ok());
+    SG_CHECK(!ensureRoleTasks(w.store, own.value(), {"form_specialist"}).ok());
+    SG_CHECK(answerSession(w.store, "main", roles).value() != own.value());
+    return {};
+}
+
+std::string lockText() {
+    Composition c = mgtest::modeSong();
+    SG_CHECK(ws::lockNames(c).empty());
+    c.tracks[0].locked = true;
+    SG_CHECK(ws::lockNamesText(ws::lockNames(c)) == c.tracks[0].name);
+    SG_CHECK(ws::lockNamesText({"track:LEAD", "section:B", "chord:0", "note:7", "note:9", "region:x"}) == "chord 1, section B, LEAD, 2 notes, 1 region");
+    return {};
+}
+
 }  // namespace
 
 int main() {
     const std::pair<const char*, std::string (*)()> steps[] = {
-        {"gate", gateGoesWaitsStops}, {"stored status", storedStatuses}, {"late sends", lateSends}, {"tool turns", toolTurns}};
+        {"gate", gateGoesWaitsStops}, {"stored status", storedStatuses}, {"late sends", lateSends}, {"tool turns", toolTurns},
+        {"stored place", storedPlace}, {"lock text", lockText}};
     for (const auto& [name, step] : steps)
         if (const std::string why = step(); !why.empty()) {
             std::printf("run_send_gate_check: %s: %s\n", name, why.c_str());

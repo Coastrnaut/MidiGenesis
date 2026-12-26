@@ -580,7 +580,9 @@ Result<DurableLoopRun> runDurableToolLoop(WorkspaceStore& store, const TaskId& t
     lo.maxIterations = maxIterations;
     lo.journal = &journal;
     if (lo.correlationId.empty()) lo.correlationId = loopId;
-    run.result = ai::runToolLoop(provider, request, tools, lo);
+    ai::StructuredRequest asked = request;
+    asked.recorded = true;  // MG-4749: the journal writes each send before it happens
+    run.result = ai::runToolLoop(provider, asked, tools, lo);
     if (journal.error) return journal.error.value();
     run.providerCalls = run.result.providerCalls;
     run.replayedTurns = run.result.replayedTurns;
