@@ -71,7 +71,10 @@ Empty when nothing is to be shown (data-model.md). Otherwise exactly this text:
 > (for N > 1: "holds amounts for N requests ... They may have been sent, and their amounts still count against your cost
 > limit. The studio will not send them again by itself. Check your Claude account.")
 >
-> [Some lines could not be read.]
+> [MG-4776's damaged-lines sentence: "Line N of this song's record of Claude API requests is damaged. Requests may be
+> missing here. Check your Claude account before you send anything again." (lines named, the first five, then "and N more")]
+> [MG-4776's newer-version sentence, for lines a newer version wrote]
+> [The missing-record or empty-record sentence of MG-4776's contract (FR-016)]
 > [The record of earlier Claude API requests can't be read.]
 
 "They may have been charged." appears in a group only when one of its calls is not a mock. "sent again by you `<time>`" appears

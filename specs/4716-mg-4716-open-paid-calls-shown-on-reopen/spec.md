@@ -176,6 +176,50 @@ the owner's list). These answers replace the earlier ones where they differ.
   are listed, every group keeps its sentence and says "and N older ones". Until MG-4833 is in, a song whose spending record
   has vanished starts a new one at 0, and paid sends go on (Assumption).
 
+### Session 2026-12-26 (fifth revision, after RECHECK c and d, T065 and the judge's 4716.md)
+
+Source: `C:/GIT/MidiGenesis-tmp/research-r/RECHECK/MG-4716-c.md`, `MG-4716-d.md`,
+`C:/GIT/MidiGenesis-tmp/judge-uncertain/4716.md`; the lead's orders (reversible; the sentences are lead wording for the
+owner's list). These answers replace the earlier ones where they differ.
+
+- Q: Which sentences does each group carry beyond its first? → A: Held: the first sentence names this or another window and an
+  end that couldn't be saved (RECHECK c 5). Not in the spending record, entry can't be read and spending record can't be read:
+  each listed line adds ", highest possible cost X USD" when the open line has a worst case (c 7). Can't be read adds "Close
+  other programs that use it, or put it back from a backup." (c 9). Answered and booked adds "Their cost counts against your
+  cost limit." when one of its calls is not a mock (c 11).
+- Q: What happens to an open line whose `journal` value is unknown? → A: It is "entry can't be read" (where its entry is can't be
+  told, so an amount may still count), never held or left out (RECHECK f 3, replacing c 10).
+- Q: What does the missing-record message say when the cost record is damaged or can't be read? → A: "This song's record of
+  Claude API requests is missing, and the record of its costs is damaged or can't be read, so earlier requests can't be
+  checked. No request for this song is sent through the Claude API from the AI verbs until you put the file back or make an empty one. The
+  missing file is FILE. Put it back from a backup. If you have none, look in your Claude account for earlier requests, then
+  make an empty file with this name. The record of its costs is budget-journal.jsonl in the same folder; if it can't be read,
+  put it back from a backup too. An older copy leaves out later costs; compare it with your Claude account. Once it can be read, the studio can send again, and it no longer lists the earlier
+  requests." With a readable cost record the way on ends ": the studio can send again, and it no longer lists the earlier
+  requests." (c 3, c 8, d 3).
+- Q: What if calls.jsonl is an older copy, or an open line was lost, while the song's spending record still holds amounts? →
+  A: Requests the song's spending record holds as reserved, dispatched or uncertain under an "api-call-N" name that no open
+  line lists are counted in the notice: "The spending record holds amounts for N request(s) that this record doesn't list. They may have been
+  sent. Check your Claude account." (replaced: see the contract's unlisted wording, RECHECK f 2) They count in the status-line number, and their numbers are never given again (T065, c 6).
+- Q: Is the limit lock one lock for two spellings of one folder? → A: Yes: its name ignores letter case, as the record lock's
+  does (c 12, research small 6).
+
+### Session 2026-12-26 (sixth revision, after the independent reader's judge-4716-4776.md and rulings 450, 451)
+
+Source: `C:/GIT/MidiGenesis-tmp/judge-4716-4776.md` (faults 1, 2 and 4); the lead's rulings 450 and 451 (the new sentences
+are lead wording for the owner's list). These answers replace the earlier ones where they differ.
+
+- Q: What happens to a paid request sent from the new-song window (the song only in memory) when the studio stops before it
+  ends? → A: Its open line carries the mark `no_stored_song`. Every opening of any song (a stored song, New Song, a read-only
+  opening, a `.mgproj`) lists the open calls with that mark from every project folder, in the same notice and groups, each line
+  ending ", for a new song that wasn't stored" (owner's list), until the person settles them. They count in the status-line
+  number; nothing sends them again by itself (ruling 450).
+- Q: Can opening a song fail on a folder whose real path can't be resolved? → A: No: the name of a journal in the notice is
+  made from the paths alone, never by reading the disk, and a journal outside the folder is named in full (reader 4).
+- Q: Does an empty call record let a song send while its cost record is damaged? → A: No: an empty `calls.jsonl` beside a
+  damaged or unreadable budget journal refuses the send with `route.api.record_missing` and its own sentence (owner's list):
+  the cost record must be put back too (ruling 451, MG-4776 FR-016).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An unanswered paid request is shown when the song reopens (Priority: P1)
@@ -257,55 +301,13 @@ check counted the held amount.
 5. **Given** another studio window holds the cost limit lock, **When** a send waits past its lock wait, **Then** it is refused
    with `journal.lock_timeout`, 0 requests are sent and no open line is written.
 
-### Session 2026-12-26 (fifth revision, after RECHECK c and d, T065 and the judge's 4716.md)
-
-Source: `C:/GIT/MidiGenesis-tmp/research-r/RECHECK/MG-4716-c.md`, `MG-4716-d.md`,
-`C:/GIT/MidiGenesis-tmp/judge-uncertain/4716.md`; the lead's orders (reversible; the sentences are lead wording for the
-owner's list). These answers replace the earlier ones where they differ.
-
-- Q: Which sentences does each group carry beyond its first? → A: Held: the first sentence names this or another window and an
-  end that couldn't be saved (RECHECK c 5). Not in the spending record, entry can't be read and spending record can't be read:
-  each listed line adds ", highest possible cost X USD" when the open line has a worst case (c 7). Can't be read adds "Close
-  other programs that use it, or put it back from a backup." (c 9). Answered and booked adds "Their cost counts against your
-  cost limit." when one of its calls is not a mock (c 11).
-- Q: What happens to an open line whose `journal` value is unknown? → A: It is "entry can't be read" (where its entry is can't be
-  told, so an amount may still count), never held or left out (RECHECK f 3, replacing c 10).
-- Q: What does the missing-record message say when the cost record is damaged or can't be read? → A: "This song's record of
-  Claude API requests is missing, and the record of its costs is damaged or can't be read, so earlier requests can't be
-  checked. No request for this song is sent through the Claude API from the AI verbs until you put the file back or make an empty one. The
-  missing file is FILE. Put it back from a backup. If you have none, look in your Claude account for earlier requests, then
-  make an empty file with this name. The record of its costs is budget-journal.jsonl in the same folder; if it can't be read,
-  put it back from a backup too. An older copy leaves out later costs; compare it with your Claude account. Once it can be read, the studio can send again, and it no longer lists the earlier
-  requests." With a readable cost record the way on ends ": the studio can send again, and it no longer lists the earlier
-  requests." (c 3, c 8, d 3).
-- Q: What if calls.jsonl is an older copy, or an open line was lost, while the song's spending record still holds amounts? →
-  A: Requests the song's spending record holds as reserved, dispatched or uncertain under an "api-call-N" name that no open
-  line lists are counted in the notice: "The spending record holds amounts for N request(s) that this record doesn't list. They may have been
-  sent. Check your Claude account." (replaced: see the contract's unlisted wording, RECHECK f 2) They count in the status-line number, and their numbers are never given again (T065, c 6).
-- Q: Is the limit lock one lock for two spellings of one folder? → A: Yes: its name ignores letter case, as the record lock's
-  does (c 12, research small 6).
-
-### Session 2026-12-26 (sixth revision, after the independent reader's judge-4716-4776.md and rulings 450, 451)
-
-Source: `C:/GIT/MidiGenesis-tmp/judge-4716-4776.md` (faults 1, 2 and 4); the lead's rulings 450 and 451 (the new sentences
-are lead wording for the owner's list). These answers replace the earlier ones where they differ.
-
-- Q: What happens to a paid request sent from the new-song window (the song only in memory) when the studio stops before it
-  ends? → A: Its open line carries the mark `no_stored_song`. Every opening of any song (a stored song, New Song, a read-only
-  opening, a `.mgproj`) lists the open calls with that mark from every project folder, in the same notice and groups, each line
-  ending ", for a new song that wasn't stored" (owner's list), until the person settles them. They count in the status-line
-  number; nothing sends them again by itself (ruling 450).
-- Q: Can opening a song fail on a folder whose real path can't be resolved? → A: No: the name of a journal in the notice is
-  made from the paths alone, never by reading the disk, and a journal outside the folder is named in full (reader 4).
-- Q: Does an empty call record let a song send while its cost record is damaged? → A: No: an empty `calls.jsonl` beside a
-  damaged or unreadable budget journal refuses the send with `route.api.record_missing` and its own sentence (owner's list):
-  the cost record must be put back too (ruling 451, MG-4776 FR-016).
-
 ### Edge Cases
 
-- A torn last line in `calls.jsonl` is skipped, never repaired (as `readLines`, `api_verb_route.cpp:35-46`); the notice
-  counts only readable open lines and, when any line could not be read, adds the one sentence "Some lines could not be read."
-  with no time (an unreadable line has no readable time or model). The notice is shown for that sentence alone too.
+- A torn or damaged line in `calls.jsonl` is skipped, never repaired; the notice counts only readable open lines and, when
+  any line is damaged, adds MG-4776's sentence that names the lines ("Line N of this song's record of Claude API requests is
+  damaged. Requests may be missing here. Check your Claude account before you send anything again.", MG-4776 FR-002), with
+  no time (a damaged line has no readable time or model). The notice is shown for that sentence alone too. A line written by
+  a newer version gets MG-4776's newer-version sentence instead.
 - A request sent from the new-song window, with no song stored, is cut off by a stop: its song is gone, so its open line's
   `no_stored_song` mark makes every later opening of any song list it, tagged ", for a new song that wasn't stored", until it
   is settled (ruling 450).
