@@ -164,14 +164,17 @@ folder and project id, calls them and shows the text; the CLI only calls the exi
    state, J4716b N1). Groups (third revision, ruling 329): Held (reserved, dispatched), NoKnownOutcome (uncertain: a cancel, an answer
    with no known cost, HTTP 500; the money stays held, `budget_journal.h:124`), Booked (charged), NoCharge (rate limited, spend
    refused, not sent), NotInRecord (reservation in no journal, or the journal file known not to exist: possibly charged, not
-   counted), RecordUnreadable (the journal can't be read, its existence check failing included: "No paid request is sent until it
-   can"). Held and NoKnownOutcome show the amount and "still counts"; "They may have been charged" only when a call of the group
+   counted), RecordUnreadable (the journal can't be read, its existence check failing included: "The spending record (<file>) can't be
+   read. No request is sent through the Claude API from the AI verbs until it can"). Held and NoKnownOutcome show the amount and "still counts"; "They may have been charged" only when a call of the group
    is not a mock; a resent call keeps its group and adds "sent again by you <time>" only when the new call's open line exists
    (H5, G-code 2). One title, "Claude API requests whose record wasn't closed". Fourth revision (ruling 377,
    RECHECK 2): `reopenNoticeText(read)` takes no window flag; the held group says "These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, or they may still be running in another window." in every window. NotInRecord
-   says "Their cost isn't in the spending record under their own entry. If a new cost record was started, it counts them at
-   their highest possible cost; otherwise they aren't counted against your cost limit." (MG-4833's new record books earlier calls
-   at their worst case). A missing calls.jsonl beside a spending record is MG-4776's (ruling 367), and so are the call number
+   says "The spending record has no entry of their own for them, so their cost may not count against your cost limit." (RECHECK c 2:
+   true with and without MG-4833's new record). RECHECK c: an entry belongs to a call only when it names that call's request
+   (a block's entry, not "api-call-N", by its id alone); EntryDamaged is a reservation not found beside a damaged journal line;
+   RecordUnreadable names the journal file and stops only the AI verbs' Claude API sends; calls.jsonl gone with a damaged or
+   unreadable journal is named and refused (route.api.record_missing); the 20 listed calls are the newest, newest first in each
+   group, and every group with calls keeps its sentence and says "and N older ones". A missing calls.jsonl beside a spending record is MG-4776's (ruling 367), and so are the call number
    taken under the limit lock and the record lines a cut-off line can't swallow: MG-4716 joins only together with MG-4776. `BudgetJournal::readTotalsNoWrite` and the limit sum use the error-code
    form of `exists`: an error is `journal.unreadable`, never zero (G-code 3, FR-008, `budget_journal.cpp:793`). Nothing writes a close line
    here and nothing records a late answer (FR-004, FR-009).
