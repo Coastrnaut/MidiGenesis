@@ -88,6 +88,7 @@ std::unique_ptr<ProviderChain> claudeChain(const MockHttpServer& srv, bool conse
     BudgetLimits limits;
     limits.maxRateLimitRetries = 0;
     o.budget = limits;
+    o.unpricedApproved = !baseUrl.isEmpty();  // else a missing price refuses the request before the network policy is asked
     ProviderFactory f;
     auto chain = f.build(o);
     return chain.ok() ? std::move(chain.value()) : nullptr;
