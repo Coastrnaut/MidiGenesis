@@ -58,6 +58,7 @@ until that log exists.
 - [ ] T028 [US1] Don't go on with a resumed run of a model that does not charge when its record can't be stored, in src/gui/composer_session.cpp, with freeResumeNotStored in tests/gui/test_mg4783_crash_says_sent.cpp (FR-012)
 - [ ] T029 [US3] Promise "not sent again without asking you" in every line that offers Resume, in src/gui/composer_session.cpp, with the whole texts in tests/gui/test_mg4783_crash_says_sent.cpp (FR-011)
 - [ ] T030 [US3] Refuse a new paid run while a send record in the song can't be read, in src/gui/composer_session.cpp, with sendRecordsUnreadableAtStart in tests/gui/test_mg4783_crash_says_sent.cpp (FR-016)
+- [ ] T031 [US3] Refuse a new run of a free model over a run record that can't be read, and check it in the AI song flow before a plan is asked for, in src/gui/composer_session.cpp and src/gui/ai_song_flow.cpp, with damagedRecordKept in tests/gui/test_mg4783_crash_says_sent.cpp and planNotAskedOverADamagedRecord in tests/gui/test_mg4765_resume_model.cpp (FR-016)
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 

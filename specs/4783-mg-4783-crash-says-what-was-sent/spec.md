@@ -42,7 +42,9 @@ Answered by the lead's rulings 343, 348 and 366 and research's second reading.
 - Q: Does the rule about a record that can't be stored also hold for a resumed run of a model that does not charge? → A: Yes. Otherwise the record would still name the
   model before.
 - Q: May a new paid run start while the run record or a send record in the song can't be read? → A: No (rulings 294 and 367). It would replace the record that may
-  name charged requests, or store its answers among damaged ones. The text names the file. A run without a model that charges is not held back.
+  name charged requests, or store its answers among damaged ones. The text names the file. An offline start is not held back.
+- Q: And a new run with a model that does not charge (ruling 412)? → A: It would replace the run record too, so it doesn't start over a run record that can't be read.
+  "Compose with AI" checks this before it asks for a plan, so that no plan is paid for that could not be used.
 - Q: What does a resumed run do when its model gives no answer? → A: It stops and is kept; nothing is made offline in its place.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -171,6 +173,7 @@ TEST      backlog.mg_4783.ac01 to ac22, gate tier, offscreen
 - **FR-015**: Every run with an AI model in a song folder MUST have a run record from before its first request, also one that can't be resumed.
 - **FR-016**: A new run that can cost money MUST NOT start while the run record of the shown branch or any send record in the song can't be read. This is checked before
   the consent question. Nothing is sent, the records stay as they are, and the text says why and names the file.
+  A run with a model that does not charge MUST NOT replace a run record that can't be read. The AI song flow checks this before it asks for a plan.
 
 ### Key Entities
 
