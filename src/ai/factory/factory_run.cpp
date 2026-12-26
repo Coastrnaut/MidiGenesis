@@ -180,14 +180,6 @@ std::string figures(const UsageReading& r) {
            " weekly=" + (r.weeklyReported ? Json(r.weeklyPercent).dump() : std::string("unknown"));
 }
 
-// "YYYY-MM-DD HH:MM EST" (US Eastern standard time, UTC-5) for the quiet-window lines (MG-3675 FR-007).
-std::string estTime(std::int64_t t) {
-    const std::tm tm = platform::utcCalendar(static_cast<std::time_t>(t - 5 * 3600));
-    char buf[32];
-    std::strftime(buf, sizeof buf, "%Y-%m-%d %H:%M EST", &tm);
-    return buf;
-}
-
 std::optional<std::int64_t> lastSendStart(const fs::path& run) {
     std::optional<std::int64_t> last;
     std::error_code ec;
@@ -498,9 +490,12 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
                 "you ended the run while this song was being written, so it may have been charged; check the account, " + again +
                     " (a rerun may be charged again)"};
     }
-    if (f.code == "cli.session_limit") return {"rate_limit", "refused", "pause", "wait until the session limit resets, " + again};
-    if (f.code == "cli.model_limit")
-        return {"spend", "refused", "stop", "wait until the limit of this model resets, " + again + "; runs of other models can go on"};
+    if (usageLimitCode(f.code)) {  // MG-4745: the advice is to wait; it never names a rerun, which would pay again
+        UsageLimit u;
+        u.limit = limitOfCode(f.code);
+        const bool session = u.limit.kind == "session";
+        return {session ? "rate_limit" : "spend", "refused", session ? "pause" : "stop", limitAdvice(u, false, 0)};
+    }
     // MG-4116: Claude Code changed during the run and the check before the song refused it. The next song would meet the same
     // refusal, so the run stops with the songs that are left untouched.
     // MG-4574: the command line differs from the approved plan; nothing started, the person approves the plan again.
@@ -1353,6 +1348,7 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
     std::vector<int> numbers;
     for (const auto& c : (*pin)["cells"].asArray()) numbers.push_back(static_cast<int>(c["number"].asInt()));
     const std::vector<int> attempts = lastStartedAttempts(runDir, numbers);
+    const Json arm = (*pin)["arm"];
     for (const auto& c : (*pin)["cells"].asArray()) {
         CellState s;
         s.number = numbers[out.size()];
@@ -1427,9 +1423,14 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
                 s.notSentAgain = true;
                 s.nextAction = lostRecordAction(attemptDir(runDir, s.number, s.attempt));
             }
+            if (r && !s.notSentAgain && s.state != "incomplete") s.usageLimit = usageLimitOf(attemptDir(runDir, s.number, s.attempt), *r, arm);  // MG-4745
         }
         out.push_back(s);
     }
+    // MG-4745: the advice is written when it is shown, so it fits the time of day and older records too.
+    const bool othersWait = std::any_of(out.begin(), out.end(), [](const CellState& s) { return s.attempt == 0; });
+    for (CellState& s : out)
+        if (s.usageLimit) s.nextAction = limitAdvice(*s.usageLimit, othersWait, systemNow());
     return out;
 }
 
@@ -1468,7 +1469,10 @@ Result<Json> runStatus(const fs::path& runDir, std::int64_t now, const Liveness&
                              {"next_action", Json(s.nextAction)}});
         if (s.repeats.isObject()) line["repeats"] = s.repeats;  // MG-4369: whenever measured
         if (!s.repeatsNote.empty()) line["repeats_note"] = Json(s.repeatsNote);
-        if (s.cls == "safety_stop") line["note"] = Json("stopped by Claude's safety check");
+        if (s.usageLimit && !s.usageLimit->recordedAs.empty()) {  // MG-4745: an older record of a usage limit is named, never rewritten
+            line["note"] = Json(usageLimitNote(*s.usageLimit, s.number));
+            line["limit_recorded_as"] = Json(s.usageLimit->recordedAs);
+        } else if (s.cls == "safety_stop") line["note"] = Json("stopped by Claude's safety check");
         else if (s.cls == "safety_retried") line["note"] = Json("answered on Claude Code's own second try after Claude's safety check; waits for a person");
         else if (s.safetyStop) line["note"] = Json("answered after Claude's safety check stopped it once (its own group in comparisons)");
         else if (s.attempt > 0)  // MG-4119 FR-010: an older record of a safety stop is named, never rewritten
@@ -2616,6 +2620,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                        {"text", Json(!resp.text.empty())},
                                                        {"message", Json(facts.errorText)}});
             }
+            // MG-4745: the factory ended the program at a continuation, and the cell's record of its stream names the usage limit that
+            // refused it: the limit is the outcome. Any other ending keeps its name and has no limit in the record.
+            if (resp.failure.code == "cli.continued" && out.limit["kind"].isString() && !out.limit["kind"].asString().empty())
+                resp.failure = cliLimitFailure(cliLimitFromJson(out.limit));
+            if (!usageLimitCode(resp.failure.code)) out.limit = Json();
             // MG-4119: Claude's safety check comes before every continuation and output-limit rule. Claude Code's own second
             // try is let finish; its answer is held for a person (factory.safety_retried).
             // Research's ruling (2026-12-22) on an answer after Claude Code's own retry: held when the arm allows no
@@ -2859,15 +2868,27 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 const Json& n = sentIdentity["cell"]["stream"]["network"];
                 rec["network"] = n.isObject() ? n : Json(JsonObject{{"processed", Json("unknown")}});
             }
-            if (!out.limit.isNull()) rec["limit"] = out.limit;  // MG-4047: which limit, and when it resets
+            if (!out.limit.isNull()) {  // MG-4047: which limit, and when it resets
+                rec["limit"] = out.limit;
+                rec["limit_answers"] = Json(static_cast<std::int64_t>(facts.replies.size()));  // MG-4745: 0: refused before it answered
+            }
+            std::string limitText;  // MG-4745: the advice for a song that a usage limit stopped
+            if (usageLimitCode(code)) {
+                rec["code"] = Json(code);
+                if (auto u = usageLimitOf(dir, rec, Json())) {
+                    bool others = false;
+                    {
+                        std::lock_guard<std::mutex> lock(m);
+                        others = next < work.size();
+                    }
+                    limitText = limitAdvice(*u, others, now());
+                }
+            }
             rec["next_action"] = Json(heldUnsaved ? "make room on the disk; the text is in this attempt's record.json (unsaved); factory rerun --cell " +
                                                          std::to_string(cell->number) + " sends the song again and is paid again"
                                       : state == "held" && oc.cls == "ok"
                                           ? (signs.empty() ? "read joined turns by hand or factory rerun --cell " : "read the seam, then factory accept-join --cell " + std::to_string(cell->number) + " or factory rerun --cell ") + std::to_string(cell->number)
-                                          : rec.contains("limit_text")  // never read with []: that would add the key
-                                              ? oc.nextAction + "; the text that came before the limit is in " + rec["limit_text"]["files"].asArray()[0].asString() +
-                                                    ", an incomplete song"
-                                              : oc.nextAction);
+                                          : !limitText.empty() ? limitText : oc.nextAction);
             const std::int64_t ended = now();
             rec["state"] = Json(state);
             rec["code"] = Json(code);
@@ -3042,6 +3063,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (!oc.runEffect.empty() && (halt.empty() || (halt == "paused" && oc.runEffect != "pause") || unsavedOwn || faultOwn)) {
                 const std::string at = "cell " + std::to_string(cell->number) + ": " + resp.failure.message;
                 const std::string stays = "; the cell stays open and is sent again only by factory rerun";
+                const std::string waits = "; the cell stays open. " + limitText;  // MG-4745
                 const bool loginLimit = code == "cli.usage_limit" || code == "cli.session_limit" || code == "cli.weekly_limit";
                 const bool more = next < work.size();  // MG-3910: with no song left to send there is nothing to wait for
                 const bool mayWait = canWait && more && loginLimit && !unsavedOwn;  // MG-4562: an unsaved reply stops the run; no wait
@@ -3061,15 +3083,13 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     if (keyToo) haltMessage += ". It also used an API key. " + batchFaultAdvice("cli.api_key_source");  // MG-5006 FR-006
                 } else if (code == "cli.session_limit") {  // MG-4047: the halt names the limit
                     halt = "paused"; haltCode = "factory.session_limit";
-                    haltMessage = at + "; the run pauses" + stays;
+                    haltMessage = at + "; the run pauses" + waits;
                 } else if (code == "cli.weekly_limit" || code == "cli.credit_limit") {
                     halt = "stopped"; haltCode = code == "cli.weekly_limit" ? "factory.weekly_limit" : "factory.credit_limit";
-                    haltMessage = at + "; the run stops" + stays;
-                    if (out.limit["resets_at"].isNumber())  // MG-4047 FR-018: the reset time of the event, not of the words
-                        haltMessage += "; the limit resets at " + iso(out.limit["resets_at"].asInt());
+                    haltMessage = at + "; the run stops" + waits;
                 } else if (code == "cli.model_limit") {
                     halt = "stopped"; haltCode = "factory.model_limit";
-                    haltMessage = at + "; the run stops" + stays + "; runs of other models can go on";
+                    haltMessage = at + "; the run stops" + waits;
                     res.modelLimit = out.limit["model"].asString();
                     if (res.modelLimit.empty()) res.modelLimit = arm.model;
                 } else if (code == "cli.login") {
@@ -3117,14 +3137,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                   "; the run pauses (no switch)";
                 } else {
                     halt = "stopped"; haltCode = "factory.spend_refusal";
-                    haltMessage = "cell " + std::to_string(cell->number) + ": " + code + ": the run stops";
-                    if (code == "cli.usage_limit") {
-                        const std::string resets = out.limit["reset_text"].asString();
-                        const std::string n = std::to_string(cell->number);
-                        haltMessage = "Song " + n + ": Claude Code refused this song because of a usage limit and did not say clearly which one. " +
-                                      (resets.empty() ? std::string() : "Claude Code wrote: resets " + asSentence(resets) + " ") + "The batch stops. " +
-                                      (more ? "Start the run again to send the songs that are left. " : "") + "`factory rerun --cell " + n + "` sends this one.";
-                    }
+                    haltMessage = "cell " + std::to_string(cell->number) + ": " + code + ": the run stops" + (limitText.empty() ? std::string() : waits);
+                    if (code == "cli.usage_limit")  // MG-5006 says which song and why; MG-4745 says what to do, and never names a rerun
+                        haltMessage = "Song " + std::to_string(cell->number) +
+                                      ": Claude Code refused this song because of a usage limit and did not say clearly which one. The batch stops. " + limitText;
                 }
             }
             // MG-4562 FR-005 (README.md:1162-1163): only a weekly, credit or login stop keeps its own code over the early unsaved stop.
@@ -3345,10 +3361,13 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
 
     auto states = cellStates(run);
     if (!states.ok() && halt.empty()) return R(states.error());
-    int open = 0, lost = 0;
+    int open = 0, lost = 0, openByLimit = 0;
     for (const auto& s : states.ok() ? states.value() : std::vector<CellState>{})  // MG-3910: run.json may be gone after a wait
-        if (s.state == "pending" || s.state == "uncertain" || s.state == "failed" || s.state == "refused" || s.state == "incomplete")
-            ++open, lost += s.notSentAgain ? 1 : 0;  // MG-4047: refused; MG-3386: incomplete
+        if (s.state == "pending" || s.state == "uncertain" || s.state == "failed" || s.state == "refused" || s.state == "incomplete") {
+            ++open;  // MG-4047: refused; MG-3386: incomplete
+            if (s.notSentAgain) ++lost;
+            if (s.usageLimit) ++openByLimit;  // MG-4745
+        }
     if (!halt.empty()) {
         res.state = halt;
         res.code = haltCode;
@@ -3374,11 +3393,13 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     } else {
         res.state = "incomplete";
         res.code = "factory.uncertain";
-        res.message = std::to_string(open) + " cells are pending, uncertain, refused, failed or incomplete";
-        if (lost < open) res.message += "; rerun them only with `factory rerun`";
+        const int others = open - openByLimit;  // MG-4745: a song that a usage limit stopped is counted apart
+        if (others > 0) res.message = std::to_string(others) + " cells are pending, uncertain, refused, failed or incomplete";
+        if (lost < others) res.message += "; rerun them only with `factory rerun`";
         if (lost > 0)  // MG-4833
-            res.message += (lost < open ? ", except " + std::to_string(lost) : "; " + std::to_string(lost)) +
+            res.message += (lost < others ? ", except " + std::to_string(lost) : "; " + std::to_string(lost)) +
                            " without a record: not sent again in this plan; check the account for them, then make a new plan for those you still need";
+        if (openByLimit > 0) res.message += (res.message.empty() ? "" : "; ") + limitOpenCells(openByLimit);  // MG-4745: never a rerun
         res.exitCode = 3;
     }
     if (const Status s = checkRunnerLock(run, owner); !s.ok() && s.error().code == "factory.runner_superseded") superseded = true;  // MG-5245

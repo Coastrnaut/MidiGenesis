@@ -1132,8 +1132,16 @@ MG_TEST_MAIN(factory_run_check) {
             const Json rec = readJson(r.run / "cells" / "002" / "attempt-1" / "record.json");
             check(rec["state"].asString() == "refused" && rec["code"].asString() == "cli." + kind + "_limit" && rec["limit"]["kind"].asString() == kind &&
                       rec["limit"]["reset_text"].asString() == "3:45pm" && rec["limit"]["resets_at"].isNull() &&
-                      rec["next_action"].asString().find("factory rerun --cell 2") != std::string::npos,
+                      rec["limit_answers"].isInt() && rec["limit_answers"].asInt() == 0,
                   kind + " limit: the record names the limit");
+            const std::string next = rec["next_action"].asString();  // MG-4745: wait, or add credit; never a rerun
+            check(next.find("rerun") == std::string::npos && res.value().message.find("rerun") == std::string::npos &&
+                      next.find("Songs that were not sent yet go on with factory run after that.") != std::string::npos &&
+                      next.find("Claude refused the request before it answered.") != std::string::npos &&
+                      (kind == "credit" ? next.rfind("A spend or credit limit was reached. Add credit", 0) == 0 && next.find("Wait until") == std::string::npos
+                                        : next.rfind("Wait until the ", 0) == 0 && next.find("usage limit") != std::string::npos) &&
+                      (next.find("Runs of other models can go on.") != std::string::npos) == (kind == "model"),
+                  kind + " limit: the advice is to wait or add credit: " + next);
             check(res.value().message.find(kind + " limit") != std::string::npos && res.value().message.find("stays open") != std::string::npos,
                   kind + " limit: the run says which");
             check(!readJson(r.run / "cells" / "001" / "attempt-1" / "record.json").contains("limit"), "a normal cell has no limit block");
@@ -1143,11 +1151,82 @@ MG_TEST_MAIN(factory_run_check) {
             check(more.ok() && r.planted.sends == 2 && more.value().state == "incomplete" && more.value().exitCode == 3 &&
                       !fs::exists(r.run / "cells" / "002" / "attempt-2"),
                   kind + " limit: a later run sends cells 3 and 4 only and does not end as done");
+            check(more.ok() && more.value().message == "1 cell was stopped by a usage limit and stays open; `factory status` shows what to do",
+                  kind + " limit: the closing message names no rerun for it: " + (more.ok() ? more.value().message : std::string()));
             RunOptions again = o;
             again.rerunCell = 2;
             r.planted.sends = 0;
             check(r.go(arm, pool(4), again).ok() && r.planted.sends == 1 && r.go(arm, pool(4), o).value().state == "done",
                   kind + " limit: factory rerun sends the same cell; then the run is done");
+        }
+        // MG-4745: the words of the advice: reset known, not known and past; answers 0, 1, 2 and not known; the files; the other songs
+        {
+            UsageLimit u;
+            u.limit.kind = "weekly";
+            u.limit.resetsAt = 1798146000;
+            const std::string open = "Wait until 2026-12-24 16:00 EST. The weekly usage limit resets then.";
+            check(limitAdvice(u, false, 1798145999) == open, "reset known, answers not known: nothing is said about them");
+            check(limitAdvice(u, true, 1798146000) == "The weekly usage limit was due to reset on 2026-12-24 16:00 EST. Songs that were not sent yet go on with factory run after that.",
+                  "reset in the past: " + limitAdvice(u, true, 1798146000));
+            u.answers = 0;
+            check(limitAdvice(u, false, 1) == open + " Claude refused the request before it answered.", "no answer came");
+            u.answers = 1;
+            check(limitAdvice(u, false, 1) == open + " One answer came before the limit, without song text. It used allowance. Sending this song again uses allowance again.", "one answer without text");
+            u.answers = 2;
+            check(limitAdvice(u, false, 1) == open + " 2 answers came before the limit, without song text. They used allowance. Sending this song again uses allowance again.", "two answers without text");
+            u.files = {"reply-1.txt", "reply-2.txt"};
+            check(limitAdvice(u, false, 1) == open + " Text came before the limit: reply-1.txt, reply-2.txt. It is incomplete. Sending this song again is a new request and uses allowance again.", "every file is named");
+            UsageLimit c;
+            c.limit.kind = "credit";
+            check(limitAdvice(c, false, 1) == "A spend or credit limit was reached. Add credit or change the limit in your account; waiting alone may not help.", "credit: waiting alone may not help");
+            UsageLimit s;
+            s.limit.kind = "session";
+            s.limit.resetText = "3:45pm";
+            check(limitAdvice(s, false, 1) == "Wait until the session usage limit resets (Claude Code wrote: resets 3:45pm). Your account page shows when.", "reset not known");
+            s.limit = limitOfCode("cli.model_limit");
+            s.limit.model = "opus";
+            check(limitAdvice(s, false, 1) == "Wait until the usage limit of the model family opus resets. Your account page shows when. Runs of other models can go on.", "a model limit");
+            check(limitOfCode("cli.usage_limit").kind == "unknown" && limitOfCode("cli.weekly_limit").kind == "weekly" && limitOfCode("cli.max_turns").kind.empty() &&
+                      limitOpenCells(2) == "2 cells were stopped by a usage limit and stay open; `factory status` shows what to do", "the codes and the closing words");
+        }
+        // MG-4745: a mixed end counts both groups; a limit in the cell's record replaces an ended continuation; another ending keeps its name
+        {
+            Runner mix;
+            mix.run = root / "limit-mixed";
+            mix.planted.answer = [&](int n) { return n == 1 ? failed(FailureKind::Timeout, "cli.timeout", "planted") : n == 2 ? limited("weekly", 0) : ok("x"); };
+            (void)mix.go(arm, pool(3), o);
+            const auto end = mix.go(arm, pool(3), o);
+            check(end.ok() && end.value().message == "1 cells are pending, uncertain, refused, failed or incomplete; rerun them only with `factory rerun`; "
+                                                     "1 cell was stopped by a usage limit and stays open; `factory status` shows what to do",
+                  "the closing message counts both: " + (end.ok() ? end.value().message : std::string()));
+            for (const char* code : {"cli.continued", "cli.timeout"}) {
+                const bool ended = std::string(code) == "cli.continued";
+                Runner c;
+                c.run = root / ("limit-ended-" + std::string(ended ? "continued" : "timeout"));
+                c.planted.answer = [&](int n) {
+                    if (n > 1) return ok("x");
+                    SendOutcome x = limited("weekly", 0);
+                    x.response.failure = makeFailure(ended ? FailureKind::LimitExceeded : FailureKind::Timeout, code, "planted");
+                    StreamFacts f;
+                    f.synthetic = true;
+                    f.replies = {StreamReply{"a", "SONG 1\n", "", {}, true}, StreamReply{"b", "", "", {}, true}, StreamReply{"c", "SONG 3\n", "", {}, true}};
+                    x.facts = f;
+                    return x;
+                };
+                const auto res = c.go(arm, pool(3), o);
+                const Json rec = readJson(c.run / "cells" / "001" / "attempt-1" / "record.json");
+                if (!ended) {
+                    check(rec["code"].asString() == "cli.timeout" && !rec.contains("limit") && !rec.contains("limit_answers"), "a time limit stays what it is, without a limit in the record");
+                    continue;
+                }
+                check(res.ok() && res.value().code == "factory.weekly_limit" && c.planted.sends == 1 && rec["code"].asString() == "cli.weekly_limit" &&
+                          rec["state"].asString() == "refused" && rec["class"].asString() == "spend" && rec["limit_answers"].asInt() == 3,
+                      "an ended continuation with a limit is that limit, and the run stops: " + rec["code"].asString());
+                const JsonArray files = rec["limit_text"]["files"].isArray() ? rec["limit_text"]["files"].asArray() : JsonArray{};
+                check(files.size() == 2 && files[0].asString() == "reply-1.txt" && files[1].asString() == "reply-3.txt" &&
+                          rec["next_action"].asString().find("reply-1.txt, reply-3.txt") != std::string::npos,
+                      "every text is listed once and named: " + rec["next_action"].asString());
+            }
         }
         // a reset time in seconds holds the run until then, also a rerun; a time that cannot be a session's end is ignored
         Runner h;
@@ -2998,9 +3077,9 @@ MG_TEST_MAIN(factory_run_check) {
         check(w["code"].asString() == "cli.weekly_limit" && w["limit"]["resets_at"].asInt() == 1798146000 && w["state"].asString() == "refused",
               "the weekly limit is named with the reset time of the event: " + w["code"].asString());
         check(w["limit_text"]["incomplete"].asBool() && readFile(wk.run / "cells" / "001" / "attempt-1" / "reply-1.txt") == "SONG \"x\"\nTEMPO 96\n" &&
-                  !fs::exists(wk.run / "cells" / "001" / "attempt-1" / "reply.txt") && w["next_action"].asString().find("an incomplete song") != std::string::npos,
+                  !fs::exists(wk.run / "cells" / "001" / "attempt-1" / "reply.txt") && w["next_action"].asString().find("reply-1.txt. It is incomplete.") != std::string::npos,
               "the text before the limit is kept and named incomplete");
-        check(res.ok() && res.value().code == "factory.weekly_limit" && res.value().message.find("2026-12-24T21:00:00Z") != std::string::npos &&
+        check(res.ok() && res.value().code == "factory.weekly_limit" && res.value().message.find("2026-12-24 16:00 EST") != std::string::npos &&
                   wk.planted.sends == 1, "the run stops with the reset time named and sends nothing more: " + (res.ok() ? res.value().message : std::string()));
         wk.planted.sends = 0;
         (void)wk.go(more, pool(2), o);

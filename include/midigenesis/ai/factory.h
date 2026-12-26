@@ -712,6 +712,24 @@ std::int64_t sessionLimitUntil(const std::filesystem::path& runDir, std::int64_t
 
 // Latest state per cell: pending | sending (uncertain) | replied | held | refused | failed | incomplete (MG-3386: a reply on record
 // whose reply.txt is missing or changed).
+// ---- MG-4745: a song that a usage limit stopped (contracts/limit-advice.md of spec 4745) ----------------------------
+struct UsageLimit {
+    CliLimit limit;
+    int answers = -1;                // the answers of the model before the limit; -1: not known
+    std::vector<std::string> files;  // the files that hold their texts
+    std::string recordedAs;          // "" when the record names the limit, else the older code it was recorded under
+};
+bool usageLimitCode(const std::string& code);         // cli.session_limit | weekly | model | credit | cli.usage_limit
+CliLimit limitOfCode(const std::string& code);        // only the kind; kind "" for another code
+// The limit that ended this attempt, or none. A record under an older code is decided by today's stream reader over its stored
+// stream.jsonl, with the arm of run.json. Reads only.
+std::optional<UsageLimit> usageLimitOf(const std::filesystem::path& attemptDir, const Json& record, const Json& arm);
+// What the person does now: wait (or add credit), what came, what a second send costs. It names no rerun command.
+std::string limitAdvice(const UsageLimit& limit, bool othersWait, std::int64_t now);
+std::string usageLimitNote(const UsageLimit& limit, int cell);  // "" unless recordedAs is set
+std::string limitOpenCells(int count);                          // the closing message's part about these cells
+std::string estTime(std::int64_t t);                            // "YYYY-MM-DD HH:MM EST" (US Eastern standard time, UTC-5)
+
 struct CellState {
     int number = 0;
     std::string title;
@@ -721,6 +739,7 @@ struct CellState {
     std::string cls;         // MG-3668
     std::string nextAction;
     bool notSentAgain = false;  // MG-4833: a send without a readable record: no rerun in this plan, only a new plan
+    std::optional<UsageLimit> usageLimit;  // MG-4745: a usage limit stopped the last attempt; nextAction is then its advice
     bool safetyStop = false;  // MG-4119: the last attempt's record holds a safety_stop block
     bool insideLine = false;  // MG-4182: the last attempt's join holds a seam decided inside a line
     Json repeats;             // MG-4369: the last attempt's repeats block; null when not measured (older records)

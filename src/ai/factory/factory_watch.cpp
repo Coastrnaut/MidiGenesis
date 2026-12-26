@@ -674,7 +674,9 @@ Result<Json> attention(const fs::path& runDir, std::int64_t now, std::int64_t st
     for (const auto& c : cells.value()) {
         if (c.attempt == 0) ++waiting;
         if (needsPerson(c.state))
-            add("cell", c.number, "cell " + std::to_string(c.number) + " is " + c.state + (c.code.empty() ? "" : " (" + c.code + ")"),
+            add("cell", c.number,
+                "cell " + std::to_string(c.number) + " is " + c.state + (c.code.empty() ? "" : " (" + c.code + ")") +
+                    (c.usageLimit && !c.usageLimit->recordedAs.empty() ? "; " + usageLimitNote(*c.usageLimit, c.number) : std::string()),  // MG-4745
                 c.nextAction.empty() ? "factory rerun " + dir + " --cell " + std::to_string(c.number) : c.nextAction);
     }
     const std::string route = (*pin)["arm"]["route"].asString();

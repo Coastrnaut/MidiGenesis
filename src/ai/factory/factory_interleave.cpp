@@ -397,11 +397,14 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
             break;
         }
     }
-    int open = 0;
+    int open = 0, openByLimit = 0;
     for (const auto& p : order) {
         const auto [done, cs] = attempted(static_cast<std::size_t>(p.run), p.cell);
         if (done) ++res.handled;
-        if (!done || cs.state == "uncertain" || cs.state == "failed" || cs.state == "refused" || cs.state == "held" || cs.state == "sending") ++open;
+        if (!done || cs.state == "uncertain" || cs.state == "failed" || cs.state == "refused" || cs.state == "held" || cs.state == "sending") {
+            ++open;
+            if (done && cs.usageLimit) ++openByLimit;  // MG-4745
+        }
     }
     if (halt.empty() && !limitedModels.empty()) {
         std::string names;
@@ -409,7 +412,7 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
         res.state = halt = "stopped";
         res.code = "factory.model_limit";
         res.message = "the limit for the model family " + names + " was reached; " + std::to_string(limitedPositions) +
-                      " positions of its arms were not sent, the other arms went on; refused cells are sent again only by factory rerun";
+                      " positions of its arms were not sent, the other arms went on; the refused cells stay open; `factory status` on their runs shows what to do";
         res.exitCode = 5;
     }
     if (halt.empty()) {
@@ -419,7 +422,8 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
         } else {
             res.state = "incomplete";
             res.code = "factory.uncertain";
-            res.message = std::to_string(open) + " cells are open; settle them with `factory rerun` on their runs";
+            if (open > openByLimit) res.message = std::to_string(open - openByLimit) + " cells are open; settle them with `factory rerun` on their runs";
+            if (openByLimit > 0) res.message += (res.message.empty() ? "" : "; ") + limitOpenCells(openByLimit);
             res.exitCode = 3;
         }
     }
