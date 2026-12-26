@@ -23,6 +23,7 @@
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/localserver.h"
+#include "midigenesis/qt/transport_counters.h"
 
 using namespace mg;
 using namespace mg::ai;
