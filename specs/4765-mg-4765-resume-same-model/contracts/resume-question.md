@@ -76,4 +76,7 @@ Title: **Resume interrupted run**
 
 A session without a prompter (no window) takes the case "Cancel", for both questions.
 
+A run that stops at a role writes one more line into the session's log: "why it stopped: ", then the code and, for a limit of the person, the known line about
+the limit with its value and the page where it is set.
+
 The hint after an interrupted run ends with "; answered requests are not sent again without asking you."
