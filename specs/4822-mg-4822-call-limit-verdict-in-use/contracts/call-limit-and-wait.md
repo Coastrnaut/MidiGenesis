@@ -13,6 +13,18 @@
 Studio, after an answer "too many requests" with a named wait:
 
 - Remaining wait up to the longest retry wait (60 s by default): the next request on this connection leaves when it has passed.
+  While it waits, once a second:
+  - AI song tab: "Waiting N s before asking PROVIDER, which asked for this pause after too many requests. Nothing has been sent yet; Cancel step now costs nothing."
+  - composer session: "Waiting N s before the next request (PROVIDER): the provider asked for this pause after too many requests. That request has not been sent yet;
+    Cancel now adds no cost."
+  - window of an AI action: "Waiting N s before asking the model: its provider asked for this pause after too many requests. This request has not been sent yet;
+    Cancel now adds no cost."
+
+  When the request leaves, the text from before is back. The seconds appear within a tenth of a second after the wait has begun.
+  Cancel in the wait: "Cancelling the wait; the plan request had not been sent when you cancelled.", then "Cancelled while waiting: the plan request to PROVIDER was not
+  sent and costs nothing. You can ask again; Continue offline uses the built-in planner."; in the session "Cancelling the wait; the request that was held back had not
+  been sent when you cancelled.", then today's "Cancelled: no further role runs."; in the action's window today's "Cancelled: nothing was sent, and no candidate was
+  stored."
 - Longer: refused at once, code `budget.rate_limit_wait`, "the provider asked to wait after too many requests; N s are left, longer than the longest wait for a
   request (M s); nothing was sent". The AI song tab: "The plan request to PROVIDER was held back: MESSAGE. Retry this step sends the same request once when the
   wait is over; Continue offline uses the built-in planner."

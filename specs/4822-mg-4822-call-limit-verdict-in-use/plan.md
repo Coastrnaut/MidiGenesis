@@ -58,6 +58,8 @@ src/mcp/studio/studio_roles.cpp                                     the count at
 include/midigenesis/ai/budget.h, src/ai/keys/budget.cpp             the refusal of a hold that is too long
 include/midigenesis/qt/provider_factory.h, src/qt/provider_factory.cpp   the option of a chain
 src/gui/mainwindow.cpp                                              the studio's connections switch it on
+include/midigenesis/ai/provider.h, src/gui/wait_notice.h            how long a request is held back, and the text that shows it
+src/gui/ai_song_flow.cpp, composer_session.cpp, context_action_dialog.cpp, ai_connection.cpp   the three pages that show it
 include/midigenesis/orchestration/llm_song_plan.h, src/orchestration/llm_song_plan.cpp, src/gui/ai_song_flow.cpp   Retry this step after the refusal
 tests/cli/studio/roles/                                             the command
 tests/core_standalone/budget_limits_check.cpp, tests/gui/test_mg4822_rate_limit_wait.cpp, tests/qt/CMakeLists.txt   the wait

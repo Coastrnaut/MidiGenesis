@@ -59,27 +59,35 @@ The provider answered "too many requests" and named a wait. The person chooses R
 
 1. **Given** a rate-limited request with a named wait, **When** the person retries at once, **Then** exactly one more request arrives, not earlier than the wait.
 2. **Given** the same, **When** the person does nothing, **Then** no request is sent.
-3. **Given** a wait that is running, **When** the person cancels, **Then** nothing is sent; the request after that still waits for the rest.
+3. **Given** a wait that is running, **When** the person cancels, **Then** nothing is sent, the page says so and that it costs nothing; the request after that still
+   waits for the rest.
 4. **Given** a named wait longer than the longest retry wait, **When** the person retries, **Then** the request is refused at once with the seconds left,
    nothing is sent, and Retry this step stays offered; after the time has passed it is sent.
 5. **Given** an answer without a named wait, **When** the person retries, **Then** the request leaves at once, as today.
+6. **Given** a wait that is running, **When** the person looks at the page, **Then** it says for how many seconds it still waits, why, that the request has not been
+   sent and that Cancel costs nothing now; when the request leaves, the page says that it asks.
+7. **Given** the same in a composer session, or in the window of an AI action on a marked part, **When** a request is held back there, **Then** its status says the same.
 
 ### User path
 
 ```
 PATH      midigenesis_ws studio role run (mock provider); studio (offscreen) > AI song > Retry this step
 INPUT     (1) a role task with --max-turns 2 whose model keeps asking for tools (2) a plan request answered 429, retry-after 2, then Retry (3) the same with retry-after 600
-SEES      (1) call_limit in the result; the warning when it fails (2) the plan, after the wait (3) "... was held back: ... N s are left ... nothing was sent. Retry this step ..."
+SEES      (1) call_limit in the result; the warning when it fails (2) "Waiting 2 s before asking ... Nothing has been sent yet; Cancel step now costs nothing.",
+          then "Step 2 of 5: asking ...", then the plan; after Cancel in the wait "Cancelled while waiting: ... was not sent and costs nothing." (3) "... was held back: ... N s are left ... nothing was sent. Retry this step ..."
 STORED    (1) nothing new (2, 3) the attempts, as today
 KILL      nothing new is stored or booked; ending the program ends the wait, and nothing is sent at the next start
 NOT       a factory run or a one-request command: today's behaviour
-TEST      backlog.mg_4822.ac01 to ac06, gate tier, offscreen
+TEST      backlog.mg_4822.ac01 to ac08, gate tier, offscreen
 ```
 
 ### Edge Cases
 
 - A dry run sends nothing and shows no check.
 - A run without a budget session reserves nothing in the ledger; its limit plus one final turn counts as reserved.
+- Generate > Compose builds a new connection for each song, so no wait applies there. A composer session builds one for each run, so a wait applies only within a run.
+- The wait ends at the moment the person cancels: the cancel is looked at once more before the request leaves.
+- Cancel after the request has left: today's text; its outcome is unknown and it may be charged.
 - The connection is built anew (other limits, prices, song or network settings): the wait is forgotten, as is everything else of the old connection.
 - A spend refusal is no rate limit and starts no wait.
 - The wait would pass the session's time limit: refused at once, as MG-1363 has it.
@@ -99,6 +107,9 @@ TEST      backlog.mg_4822.ac01 to ac06, gate tier, offscreen
   person cancels.
 - **FR-007**: A remaining wait longer than the longest retry wait of the connection MUST be refused at once, with the seconds left and nothing sent.
 - **FR-008**: Retry this step MUST stay offered after such a refusal, for the same request.
+- **FR-010**: While a request is held back, the page that asked for it MUST show the seconds left, the reason, that the request has not been sent and that Cancel
+  costs nothing now. It MUST NOT show the text of a running request, and MUST show that text again when the request leaves.
+- **FR-011**: A cancel during the wait MUST send nothing, and the page MUST say that the request was not sent.
 - **FR-009**: Routes that build a new connection for each request (the factory, one-request commands) keep today's behaviour.
 
 ### Key Entities
@@ -114,6 +125,8 @@ TEST      backlog.mg_4822.ac01 to ac06, gate tier, offscreen
   received, and the check's result is the expected one.
 - **SC-002**: A planted secret repeat is reported in 1 of 1 runs.
 - **SC-003**: After a rate limit with a named wait of 2 seconds, 0 requests arrive before the wait has passed and exactly 1 after the person's retry.
+- **SC-005**: While the stand-in has received only the rate-limited request, 0 texts of the page say that the next one is asked after the wait has begun; each one shown
+  during the wait names the seconds and that nothing has been sent.
 - **SC-004**: With a named wait of 600 seconds, the request is refused without any waiting and 0 requests arrive.
 
 ## Assumptions
