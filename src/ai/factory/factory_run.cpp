@@ -1389,8 +1389,10 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
                 s.cls = "uncertain";
                 s.notSentAgain = !r;
                 // MG-4885: the kept reply files first, then the rerun and its cost (a recovery note's own words replace it below).
-                s.nextAction = r ? uncertainNextAction(s.number, keptReplyFiles(attemptDir(runDir, s.number, s.attempt)))
-                                 : lostRecordAction(attemptDir(runDir, s.number, s.attempt));  // MG-4833
+                const fs::path at = attemptDir(runDir, s.number, s.attempt);
+                std::error_code none;  // FR-007: the same receipt check as the recovery, so status and the note agree
+                const bool unmatched = r && fs::exists(at / kReplyReceiptFile, none) && !replyReceiptMismatch(runDir, s.number, s.attempt, *r).empty();
+                s.nextAction = r ? uncertainNextAction(s.number, keptReplyFiles(at), unmatched) : lostRecordAction(at);  // MG-4833: without a record no rerun
             }
             if (s.state == "sending") s.state = "uncertain";
             // MG-3675 FR-005: a recovery is a separate file; it is the attempt's outcome when the record never ended.

@@ -59,8 +59,9 @@ inline constexpr const char* kReceiptParts[] = {"send_identity", "bench",       
 // exist and can be read.
 std::vector<std::string> keptReplyFiles(const std::filesystem::path& attemptDir);
 // MG-4885: the next action of a song whose send may have left and whose outcome is not known (MG-4725's owner-pending words):
-// the common sentence, "Kept: ... This answer is incomplete." when kept is not empty, then the rerun step and its cost.
-std::string uncertainNextAction(int cell, const std::vector<std::string>& kept);
+// the common sentence, "Kept: ... This answer may be incomplete." when kept is not empty (or, when unmatched, the sentence that
+// a refused receipt's files are not used), then the rerun step and its cost.
+std::string uncertainNextAction(int cell, const std::vector<std::string>& kept, bool unmatched = false);
 inline constexpr std::int64_t kConsentMaxAgeSeconds = 86400;            // MG-3675 FR-003 default
 inline constexpr const char* kAttemptSchema = "mg.factory.attempt/1";  // eng-r8-assessment §3 (was mg.factory.cell/1)
 inline constexpr const char* kSheetCreateV1 = "create-v1";  // MG-3589's built-in Create request (MG-3654 adds others)

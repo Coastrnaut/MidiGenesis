@@ -444,8 +444,11 @@ void part3(const fs::path& root, const Arm& arm) {
 const std::string kCommon =
     "The request may have been sent, but how it ended is not known. It may have been charged or counted against your plan. It was not sent again.";
 std::string rerunStep(int cell) { return "Check your account first, then: factory rerun --cell " + std::to_string(cell) + " (this can cost again)."; }
-std::string expectedNext(int cell, const std::string& kept) {
-    return kCommon + (kept.empty() ? std::string() : " Kept: " + kept + ". This answer is incomplete.") + " " + rerunStep(cell);
+std::string expectedNext(int cell, const std::string& kept, bool unmatched = false) {
+    return kCommon +
+           (kept.empty() ? std::string()
+                         : " Kept: " + kept + (unmatched ? ". It could not be matched to this request, so it is not used." : ". This answer may be incomplete.")) +
+           " " + rerunStep(cell);
 }
 std::string names(const Json& list) {
     std::string out;
@@ -515,11 +518,18 @@ void part4(const fs::path& root, const Arm& arm) {
     Json rc = readJson(bad.attempt(1) / kReplyReceiptFile);
     rc["run_id"] = Json("run-from-an-earlier-batch");
     writeFile(bad.attempt(1) / kReplyReceiptFile, rc.dump());
+    {  // FR-007: status before any runner took the folder uses the same check
+        std::string onDisk;
+        for (const auto& k : keptReplyFiles(bad.attempt(1))) onDisk += (onDisk.empty() ? "" : ", ") + k;
+        const auto pre = cellStates(bad.run).value()[0];
+        check(pre.nextAction == expectedNext(1, onDisk, true), "k5: status before reopening gives the unmatched words: " + pre.nextAction);
+    }
     (void)bad.go(arm, 2);
     const Json bn = readJson(bad.attempt(1) / "recovery.json");
     check(bad.planted.sendsByCell[1] == 1 && bn["receipt_refused"].asString() == "run_id" &&
-              bn["next_action"].asString() == expectedNext(1, names(bn["kept_files"])) && names(bn["kept_files"]).rfind("reply.txt", 0) == 0,
-          "k5: a refused receipt keeps its reason and names the kept files " + bn.dump());
+              bn["next_action"].asString() == expectedNext(1, names(bn["kept_files"]), true) && names(bn["kept_files"]).rfind("reply.txt", 0) == 0,
+          "k5: a refused receipt keeps its reason and its files are not offered as this song's " + bn.dump());
+    check(bn["next_action"].asString().find("may be incomplete") == std::string::npos, "k5: a refused receipt's file is not called this answer");
     // An adopted reply (MG-1373) has no kept_files and keeps its own words.
     Folder good(root / "k6");
     good.crashAfterReply(arm);

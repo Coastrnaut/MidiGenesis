@@ -343,7 +343,9 @@ namespace {
 constexpr const char* kUncertainCommon =
     "The request may have been sent, but how it ended is not known. It may have been charged or counted against your plan. "
     "It was not sent again.";
-constexpr const char* kKeptIncomplete = "This answer is incomplete.";
+constexpr const char* kKeptIncomplete = "This answer may be incomplete.";
+// MG-4885 FR-007: a receipt on disk that MG-1373 refuses; not in MG-4725 (new words, owner-pending).
+constexpr const char* kKeptUnmatched = "It could not be matched to this request, so it is not used.";
 constexpr const char* kRerunCost = " (this can cost again).";
 bool readable(const fs::path& file) {
     std::error_code none;
@@ -371,13 +373,13 @@ std::vector<std::string> keptReplyFiles(const fs::path& dir) {
     return kept;
 }
 
-std::string uncertainNextAction(int cell, const std::vector<std::string>& kept) {
+std::string uncertainNextAction(int cell, const std::vector<std::string>& kept, bool unmatched) {
     std::string out = kUncertainCommon;
     if (!kept.empty()) {
         out += " Kept: ";
         for (std::size_t i = 0; i < kept.size(); ++i) out += (i ? ", " : "") + kept[i];
         out += ". ";
-        out += kKeptIncomplete;
+        out += unmatched ? kKeptUnmatched : kKeptIncomplete;
     }
     out += " Check your account first, then: factory rerun --cell " + std::to_string(cell) + kRerunCost;
     return out;

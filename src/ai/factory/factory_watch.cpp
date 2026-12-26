@@ -469,7 +469,6 @@ std::vector<int> recoverSending(const fs::path& runDir, std::int64_t now) {
                             {"epoch", Json(lockNow ? (*lockNow)["epoch"].asInt(0) : 0)}});
         // MG-4885: name each kept reply file before the rerun, and say that a rerun can cost again (outcome as MG-1373 FR-007).
         const std::vector<std::string> kept = keptReplyFiles(dir);
-        rec["next_action"] = Json(uncertainNextAction(c.number, kept));
         // MG-1373 FR-005: the record's budget was never settled, so the spend stays counted at the worst case.
         rec["spend"] = Json("unknown_at_bound");
         // MG-1373: a reply saved before the runner ended is kept when its receipt checks out; it is never resent.
@@ -509,6 +508,7 @@ std::vector<int> recoverSending(const fs::path& runDir, std::int64_t now) {
                 event = "recovered";
             }
         if (event != "recovered") {  // MG-4885: the kept files of a reply that was not adopted (absent on an adopted note)
+            rec["next_action"] = Json(uncertainNextAction(c.number, kept, rec.contains("receipt_refused")));  // FR-007
             JsonArray keptNames;
             for (const auto& k : kept) keptNames.push_back(Json(k));
             rec["kept_files"] = Json(std::move(keptNames));
