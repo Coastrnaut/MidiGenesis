@@ -2584,7 +2584,9 @@ void ComposerSessionPanel::build() {
                             QMessageBox::NoButton, QApplication::activeWindow());
             auto* retry = box.addButton(tr("Retry (may charge again)"), QMessageBox::AcceptRole);
             auto* abandon = box.addButton(tr("Abandon"), QMessageBox::DestructiveRole);
-            box.addButton(QMessageBox::Cancel);
+            auto* cancel = box.addButton(QMessageBox::Cancel);  // MG-4765: Enter never pays, and Escape decides nothing
+            box.setDefaultButton(cancel);
+            box.setEscapeButton(cancel);
             box.exec();
             if (box.clickedButton() == retry) return ComposerSessionService::LoopChoice::Retry;
             if (box.clickedButton() == abandon) return ComposerSessionService::LoopChoice::Abandon;
