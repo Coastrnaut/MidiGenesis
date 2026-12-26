@@ -84,6 +84,25 @@ std::optional<RuleSet> ruleSetFromName(const std::string& name);
 // The chart check's findings as the judge reads them (error and warning texts, "<code>@<line>: message").
 struct ChartFindings {
     std::vector<std::string> errors, warnings;
+    std::vector<int> errorLines, warningLines;  // MG-4577: the chart line of each text, from 1; 0 or missing: no line
+};
+
+// MG-4577: where a finding is. The sentence stays as it is; the place stands beside it.
+inline constexpr const char* kPlacesRules = "mg.factory.places/1";  // the mark of a judge result with places
+inline constexpr std::size_t kPlacesListed = 6;
+struct FindingSpot {
+    std::vector<std::string> lanes;  // in track order; "ALL" for a silence; empty when no lane is meant
+    std::string section;             // "" in a song without sections
+    int sectionBar = 0;              // from 1; 0 without a section
+    int songBar = 0, lastSongBar = 0;  // from 1
+    int equalsSongBar = 0;           // copied bars: the first bar of the model
+    int line = 0;                    // a place in the chart has only this
+};
+struct FindingPlace {
+    std::string kind;             // bars | chart_lines | whole_song; "" when there is no finding
+    std::vector<FindingSpot> at;  // at most kPlacesListed, in song order
+    int places = 0;               // all places found (copied bars: the number of copied bars)
+    std::string where;            // the place in words
 };
 // The sha256 of profileConstantsJson plus the rule set: the judge constants hash recorded per song.
 std::string judgeConstantsSha256(const JudgeProfile& p, RuleSet r);
@@ -96,12 +115,14 @@ struct GuardResult {
     std::string verdict;
     double value = 0;
     std::string message;
+    FindingPlace place;  // of a hold or a remark
 };
 // One read-back metric: verdict pass | inspect | not_measured.
 struct ReadbackResult {
     std::string code;
     std::string verdict;
     std::string message;
+    FindingPlace place;  // of an inspect
 };
 struct Judgement {
     std::string profile;
@@ -118,7 +139,8 @@ struct Judgement {
 // The rule set's unreadable and warnings guards come first (from `findings`), then the song's guards and read-back.
 Judgement judgeSong(const SongView& song, const JudgeProfile& profile, RuleSet rules = RuleSet::Strict,
                     const ChartFindings& findings = {});
-Json judgementJson(const Judgement& j);
+// `places` false: the result as it was before MG-4577, for a record that was made without them.
+Json judgementJson(const Judgement& j, bool places = true);
 
 // The product score of a built chart as a SongView (notes after the writer's same-pitch trim).
 SongView songViewFromChart(const chart::BuiltSong& song, const chart::ChartDocument& doc);

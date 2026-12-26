@@ -298,7 +298,11 @@ The notes of MG-4187 (`chart.note.over_kit`, `chart.note.layer_skipped`, `chart.
 but never counted, so no exit code changes.
 The chart check's note `chart.note.louder_hit_lost` (MG-4221: a softer drum hit replaces a louder one at the same place) is
 listed by `studio chart check` and not printed here.
-`--strict-warnings` makes any warning exit 5 before a file is written. A drum row longer than one bar that stops inside a
+`--strict-warnings` makes any warning exit 5 before a file is written, except the warnings of the next two sentences. `--keymap MAP.json
+[--kit KITFILE]`, also for `chart lint`, names notes on keys that a kit does not sound; notes outside an instrument's range are named without it
+(MG-4576, [Notes out of range and silent keys](../mgl/chart.md#notes-out-of-range-and-silent-keys)); neither changes an exit code or a count. Both commands
+also name bends that fall back under a ringing note, lanes that `mute KIT` takes along and silences over 2 seconds, in the same way
+(MG-4575, [Bends that fall back, mutes and silences](../mgl/chart.md#bends-that-fall-back-mutes-and-silences)). A drum row longer than one bar that stops inside a
 bar is filled with rests and named on standard error with its line, its steps and the steps of a bar
 (`warning chart.count.bar_steps: line 10: ...`, MG-4253). `kick-lock`, `chart lint`, `chart check --identity`, `chart-extract`,
 `chart-write`, `chart-morph`, `chart-replace`, `target` and `suggest` print the same warning; it changes no exit code. The JSON results of
@@ -4175,7 +4179,8 @@ midigenesis factory takes DIR [--json]
   were delivered under (more than 4 unreadable lines hold, 1-4 are a remark and the song is still built, recorded as
   `built_with_errors`). Checker warnings never hold under either set. The record names the rule set, the rule id of every
   guard, the judge constants hash and the song's facts (bars, seconds, lanes, own parts, doubles, track roles, industrial
-  tuning) (MG-3670).
+  tuning) (MG-3670). Each finding gives its bars, its chart lines or "whole song" (MG-4577,
+  [Where a finding of the judge is](../mgl/chart.md#where-a-finding-of-the-judge-is)).
 - A song asked for in 6/8, 9/8 or 12/8 that starts at the felt number instead of 1.5 times that number plays at two thirds
   of the asked speed. `post` then prints `remark factory.tempo.felt: ...`, and `post.json` has the list `remarks` {code,
   message, felt, expected, metre, request_sha256} (MG-4204). A remark never holds a song and changes no note, state or

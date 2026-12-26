@@ -503,6 +503,19 @@ add_test(NAME cli.chart_louder_hit
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_louder_hit.cmake")
 set_tests_properties(cli.chart_louder_hit PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_louder_hit: OK"
                      ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 300)
+# MG-4576: notes out of range and silent keys of a kit are named by `chart lint` and `midi-export`; exit codes, counts, MIDI bytes
+# and stored records stay.
+add_test(NAME cli.mg4576.range_before_render
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURES=${MG_FIXTURE_DIR}" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/mg4576_range_before_render"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/range_before_render.cmake")
+set_tests_properties(cli.mg4576.range_before_render PROPERTIES PASS_REGULAR_EXPRESSION "cli.mg4576.range_before_render: OK" TIMEOUT 300)
+# MG-4575: `chart lint` and `midi-export` name bends that fall back, lanes that a mute takes along, silences, and the place of an
+# unplayed control; exit codes, counts, MIDI bytes and stored records stay.
+add_test(NAME cli.mg4575.lint_and_export_agree
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/mg4575_chart_warnings_place"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_warnings_place.cmake")
+set_tests_properties(cli.mg4575.lint_and_export_agree PROPERTIES PASS_REGULAR_EXPRESSION "cli.mg4575.lint_and_export_agree: OK" TIMEOUT 300)
 # MG-4253: a drum row that stops inside a bar: export, --strict-warnings, song record, index note, stored answer, re-proof.
 add_test(NAME cli.chart_filled_row
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"

@@ -610,8 +610,10 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
         record["check"] = c;
         judge::ChartFindings findings;
         for (const auto& d : check.findings) {
-            if (d.severity == chart::Severity::Error) findings.errors.push_back(d.code + ": " + d.text());
-            else if (d.severity == chart::Severity::Warning) findings.warnings.push_back(d.code + ": " + d.text());
+            const bool error = d.severity == chart::Severity::Error;
+            if (!error && d.severity != chart::Severity::Warning) continue;
+            (error ? findings.errors : findings.warnings).push_back(d.code + ": " + d.text());
+            (error ? findings.errorLines : findings.warningLines).push_back(d.songLevel ? 0 : d.span.line);  // MG-4577
         }
         // judge-400 builds a chart with 1-4 unreadable lines, as the 400 were delivered (MG-3670 FR-004).
         const bool tolerated = *ruleSet == judge::RuleSet::Judge400 && !findings.errors.empty() && findings.errors.size() <= 4;
@@ -652,10 +654,14 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
                 if (tolerated) record["built_with_errors"] = static_cast<std::int64_t>(findings.errors.size());
                 const auto view = judge::songViewFromChart(out.song, out.doc);
                 const auto jd = judge::judgeSong(view, profile, *ruleSet, findings);
-                Json jj = judge::judgementJson(jd);
+                Json jj = judge::judgementJson(jd, o.judgePlaces);
                 jj["midi_sha256"] = midiSha;
                 record["judge"] = jj;
-                for (const auto* g : jd.holds()) reasons.push(reason(g->code, g->message));
+                for (const auto* g : jd.holds()) {
+                    Json r = reason(g->code, g->message);
+                    if (o.judgePlaces) r["where"] = g->place.where;  // MG-4577
+                    reasons.push(r);
+                }
                 if (keymap) {  // MG-3678: each note's own key state under the render setup's kit (no parent: absolute)
                     auto ev = midi::noteEvents(out.smf);
                     if (ev.ok()) soundAbs = analysis::sound::absoluteSound(*keymap, ev.value());

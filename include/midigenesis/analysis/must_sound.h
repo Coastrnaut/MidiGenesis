@@ -57,6 +57,9 @@ std::string canonicalAscii(const Json& value);
 
 enum class KeyState { Ok, Silent, Unknown };
 KeyState keyState(const LaneSpec& lane, int written);
+// MG-4576: the map's lane for a chart lane, without comparing words: the exact lane code, else the exact track name, else the
+// one lane with the same number in front of its name ("11 Chord chops guitar"). nullptr when none, or when two share the number.
+const LaneSpec* keymapLaneFor(const Keymap& keymap, const std::string& code, const std::string& trackName);
 const char* keyStateName(KeyState s);
 
 // An audibility cell proven by an MG-3608 receipt: (track, key, velocity, cc7, cc11, gate_ticks); a key cell has no gate.

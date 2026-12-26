@@ -21,7 +21,9 @@
 #include "midigenesis/mgl/preview.h"
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/theme_follow.h"
+#include "midigenesis/mgl/theme_tiles.h"
 #include "midigenesis/mgl/timeline.h"
+#include "midigenesis/mgl/warning_place.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/theory.h"
 
@@ -166,10 +168,19 @@ int meterNumerator(const Document& doc, int bar) {
 
 struct Collector {
     std::vector<LintFinding> out;
-    std::set<std::tuple<std::string, std::string, std::string>> seen;  // rule, subject key, detail key
+    // MG-4024: by rule and subject, the finding that was reported and every tick at which it holds. A subject is named once; what
+    // is dropped still counts as a place of the one that is named.
+    std::map<std::pair<std::string, std::string>, std::pair<std::size_t, std::set<Tick>>> seen;
     void add(const char* rule, Severity sev, const SourceLocation& loc, std::string path, std::string message, std::string hint, std::string track = {},
-             std::string section = {}, std::string theme = {}, std::string dedupe = {}) {
-        if (!dedupe.empty() && !seen.insert({rule, dedupe, ""}).second) return;
+             std::string section = {}, std::string theme = {}, std::string dedupe = {}, std::optional<Tick> at = {}) {
+        if (!dedupe.empty()) {
+            const auto [known, first] = seen.try_emplace(std::pair<std::string, std::string>(rule, dedupe), out.size(), std::set<Tick>{});
+            if (at) known->second.second.insert(*at);
+            if (!first) {
+                if (auto& place = out[known->second.first].place; at && place) place->places = known->second.second.size();
+                return;
+            }
+        }
         LintFinding f;
         f.rule = rule;
         f.severity = sev;
@@ -180,6 +191,12 @@ struct Collector {
         f.track = std::move(track);
         f.section = std::move(section);
         f.theme = std::move(theme);
+        if (at) {
+            f.place = WarningPlace{};
+            f.place->lane = f.track;
+            f.place->tick = *at;
+            f.place->places = 1;
+        }
         out.push_back(std::move(f));
     }
 };
@@ -318,6 +335,10 @@ void checkEngineRegisters(Collector& c, const Document& doc, const gen::Generato
             c.add(kEngineMin, Severity::Error, t.loc, tpath(i) + "/register",
                   "engine " + e + " refuses track '" + t.name + "' register " + rangeText(lo, hi) + " (" + std::to_string(hi - lo) + " semitones): " + p.failure,
                   hint, t.name, {}, {}, t.name + "|" + e);
+            if (c.out.back().rule == kEngineMin && !c.out.back().place) {  // MG-4024: only where the track plays this engine
+                c.out.back().place = WarningPlace{};
+                c.out.back().place->engine = e;
+            }
         }
     }
 }
@@ -346,6 +367,7 @@ void checkBands(Collector& c, const Document& doc, const Arrangement& a, const g
     };
     // pair (track a, track b) -> sections where both hold notes in one band
     std::map<std::pair<std::size_t, std::size_t>, std::vector<std::string>> pairs;
+    std::map<std::pair<std::size_t, std::size_t>, Tick> firstShared;  // MG-4024: the start of the first of those sections
     for (std::size_t s = 0; s < a.sections.size(); ++s) {
         std::vector<Part> parts;
         for (const auto& cell : a.cells) {
@@ -361,7 +383,9 @@ void checkBands(Collector& c, const Document& doc, const Arrangement& a, const g
                 const int overlap = std::min(parts[x].hi, parts[y].hi) - std::max(parts[x].lo, parts[y].lo);
                 const int narrow = std::min(parts[x].hi - parts[x].lo, parts[y].hi - parts[y].lo);
                 if (overlap <= 0 || narrow <= 0 || double(overlap) <= kBandOverlapShare * double(narrow)) continue;
-                pairs[{std::min(parts[x].track, parts[y].track), std::max(parts[x].track, parts[y].track)}].push_back(a.sections[s].name);
+                const std::pair<std::size_t, std::size_t> pair = std::minmax(parts[x].track, parts[y].track);
+                pairs[pair].push_back(a.sections[s].name);
+                firstShared.try_emplace(pair, a.sections[s].startTick);
             }
     }
     for (const auto& [ab, secs] : pairs) {
@@ -374,7 +398,8 @@ void checkBands(Collector& c, const Document& doc, const Arrangement& a, const g
                   " share one band in " + join(secs),
               "keep one sustained harmony part per band per section: mute one of them there (IN " + secs.front() + " { MUTE }) or move one to its own band (" +
                   "for example above the lead or an octave lower)",
-              tb.name, join(secs));
+              tb.name, join(secs), {}, {}, firstShared.at(ab));
+        c.out.back().place->places = secs.size();
     }
 }
 
@@ -461,6 +486,13 @@ void checkThemeBars(Collector& c, const Document& doc, const MotifResolution& m)
                           std::to_string(barIndex + 1 - barsBefore) + " and sounds past the bar line",
                       "split it at the bar line (" + ratText(first) + " then " + ratText(n.length - first) + ") or shorten it to " + ratText(first), {}, {}, name,
                       name + "|" + std::to_string(k));
+                // MG-4024: the message counts the theme's bars; the place finds the song bar in which this note first sounds.
+                WarningPlace noteAt;
+                noteAt.namesKind = "theme";
+                noteAt.namesName = name;
+                noteAt.namesBar = static_cast<int>(barIndex + 1 - barsBefore);
+                noteAt.themeItem = k;
+                c.out.back().place = std::move(noteAt);
             }
             pos = pos + n.length;
         }
@@ -497,7 +529,7 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
                           " bars, so the melody drifts against the chords (track '" + t.name + "')",
                       "make the theme " + std::to_string(loop) + " bars (or a multiple or divisor of it), or change the harmony loop" +
                           std::string(followsHarmony(t) ? "" : ", or add FOLLOW HARMONY to the track"),
-                      t.name, sec.name, *theme, *theme + "|" + hname);
+                      t.name, sec.name, *theme, *theme + "|" + hname, sec.startTick);
             }
         }
         if (wholeBars && sec.bars % lenBars.num != 0)
@@ -506,48 +538,20 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
                   "section " + sec.name + " is " + std::to_string(sec.bars) + " bars, not a whole number of " + std::to_string(lenBars.num) + "-bar THEME " +
                       *theme + " cycles, so the theme is cut mid-phrase (track '" + t.name + "')",
                   "make the section a multiple of " + std::to_string(lenBars.num) + " bars or use a theme that fits it", t.name, sec.name, *theme,
-                  sec.name + "|" + *theme);
+                  sec.name + "|" + *theme, sec.startTick);
         // strong beats: tile the theme from the section start as the compiler does; a FOLLOW HARMONY theme track is
         // checked on its realized pitches (MG-620, the compiler's realization).
-        struct Tiled { Tick pos; std::size_t k; };
-        std::vector<Tiled> tiled;
         std::vector<Note> realized;
         std::size_t repeatsFrom = 0;  // MG-2796: the first note of the second statement
-        bool firstStatement = true;
-        {
-            Tick pos = sec.startTick;
-            const Tick wholeTicks = static_cast<Tick>(tl.ppq()) * 4;
-            std::vector<ThemeItem> items;
-            for (const auto& n : *notes) {
-                const Rational ticks = n.length * Rational(wholeTicks, 1);
-                if (ticks.den != 1 || ticks.num <= 0) return;  // inexact rhythm: the compiler reports it
-                items.emplace_back(n.pitch, ticks.num);
-            }
-            const auto meterBars = themeBars(doc, *theme, tl, sec.startBar, sec.bars);  // MG-1400
-            // MG-1478: an upbeat sounds before bar 1 or is left out the first time, as in the compiler.
-            std::size_t from = 0;
-            if (const auto r = m.motifs.find(*theme); r != m.motifs.end() && r->second.upbeatItems > 0) {
-                Tick upbeat = 0;
-                for (std::size_t k = 0; k < r->second.upbeatItems; ++k) upbeat += items[k].second;
-                if (sec.startBar == 1 && tl.pickupTicks() >= upbeat) pos -= upbeat;
-                else from = r->second.upbeatItems;
-            }
-            while (pos < sec.endTick) {
-                const std::vector<ThemeItem> placed = meterBars ? regroupBars(items, *meterBars, pos) : items;
-                for (std::size_t k = std::exchange(from, std::size_t{0}); k < placed.size() && pos < sec.endTick; ++k) {
-                    const auto& [pitch, length] = placed[k];
-                    if (pitch) {
-                        tiled.push_back({pos, k});
-                        Note rn;
-                        rn.start = pos;
-                        rn.duration = length;
-                        rn.pitch = *pitch;
-                        realized.push_back(rn);
-                    }
-                    pos += length;
-                }
-                if (std::exchange(firstStatement, false)) repeatsFrom = realized.size();
-            }
+        const auto tiled = tileTheme(doc, m, *theme, *notes, sec, tl);
+        if (!tiled) return;  // inexact rhythm: the compiler reports it
+        for (const ThemeTile& tile : *tiled) {
+            Note rn;
+            rn.start = tile.start;
+            rn.duration = tile.length;
+            rn.pitch = tile.pitch;
+            realized.push_back(rn);
+            if (tile.statement == 0) repeatsFrom = realized.size();
         }
         // MG-3760: the compiler's KEY_CHANGE FOLLOW move (default) before FOLLOW HARMONY
         if (doc.key && t.keyChange.value_or("follow") != "keep") followKeyChanges(realized, harm.spans, key.tonic);
@@ -558,9 +562,9 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
             if (!chords) chords = toChordEvents(harm);
             repeatsFollowHarmony(realized, repeatsFrom, *chords, tl, key);
         }
-        for (std::size_t i = 0; i < tiled.size(); ++i) {
-            const Tick pos = tiled[i].pos;
-            const std::size_t k = tiled[i].k;
+        for (std::size_t i = 0; i < tiled->size(); ++i) {
+            const Tick pos = (*tiled)[i].start;
+            const std::size_t k = (*tiled)[i].item;
             const int pitch = realized[i].pitch;
             {
                 {
@@ -581,7 +585,7 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
                                           span->symbol + " in section " + sec.name + " (bar " + std::to_string(b.bar) + ", beat " + beatToString(b.beat) +
                                           ") and is not a chord tone",
                                       "use a chord tone (" + join(tones) + ") there, move the note off the strong beat, or change the chord", t.name,
-                                      sec.name, *theme, *theme + "|" + std::to_string(k));  // once per theme note (first chord it clashes with)
+                                      sec.name, *theme, *theme + "|" + std::to_string(k), pos);  // once per theme note (first chord it clashes with)
                             }
                         }
                     }
@@ -633,7 +637,7 @@ void checkKeyMismatch(Collector& c, const Document& doc, const MotifResolution& 
               "THEME " + cell.theme + " in section " + sec.name + " (track '" + t.name + "') plays " + names + ", which " + (outside.size() == 1 ? "is" : "are") +
                   " not in " + foreign->key.tonic + " " + foreign->key.mode + " (KEY_CHANGE KEEP)",
               "remove KEY_CHANGE KEEP so the theme follows the modulation, or write the theme in the new key", t.name, sec.name, cell.theme,
-              t.name + "|" + sec.name + "|" + cell.theme);
+              t.name + "|" + sec.name + "|" + cell.theme, std::max(foreign->start, sec.startTick));
     }
 }
 
@@ -852,7 +856,11 @@ LintReport lintPlan(const Document& doc, const LintOptions& options) {
                     hint = "change the section's harmony or choose an engine that follows any chords";
                 }
                 c.add(kEnginePrecondition, Severity::Error, d.location, d.path, message, hint, cell.track, cell.section);
-                if (!c.out.empty() && c.out.back().rule == kEnginePrecondition) c.out.back().cause = cause;
+                if (!c.out.empty() && c.out.back().rule == kEnginePrecondition) {
+                    c.out.back().cause = cause;
+                    c.out.back().place = WarningPlace{};  // MG-4024: this section only
+                    c.out.back().place->section = cell.section;
+                }
                 ++reported;
             }
             if (reported) report.rulesRun.emplace_back(kEnginePrecondition);
@@ -906,6 +914,7 @@ Json lintReportJson(const LintReport& r) {
         e["section"] = Json(f.section);
         e["theme"] = Json(f.theme);
         if (!f.cause.empty()) e["cause"] = Json(f.cause);  // MG-1976: only lint.engine.precondition carries one
+        if (f.place && f.place->complete()) e["place"] = placeJson(*f.place);  // MG-4024
         fs.push_back(std::move(e));
     }
     j["findings"] = Json(std::move(fs));
