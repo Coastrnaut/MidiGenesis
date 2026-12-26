@@ -40,7 +40,8 @@ A person has two studio windows open and confirms an imported song in each at th
 **Acceptance Scenarios**:
 
 1. **Given** an empty log, **When** 8 programs add 200 lines each at the same time without a lock of their own, **Then** the log holds 1600 whole lines, each exactly once.
-2. **Given** two programs that confirm an imported song at the same time, **When** both report success, **Then** both confirmations can be read from the log.
+2. **Given** two programs that send requests for one song through the Claude API at the same time, **When** all have ended, **Then** every open and closing line of that song's record of paid requests (`calls.jsonl`) is there and whole.
+3. **Given** two programs that confirm an imported song at the same time, **When** both report success, **Then** both confirmations can be read from the log.
 
 ---
 
@@ -88,7 +89,7 @@ A line that is only allowed when the log doesn't hold something yet (one correct
 
 ### Functional Requirements
 
-- **FR-001**: Every durable append MUST place its bytes at the end that the file has at the moment of writing, so that two programs on one computer that append without a lock never write over each other.
+- **FR-001**: Every durable append MUST place its bytes at the end that the file has at the moment of writing, so that two programs on one computer that append without a lock never write over each other. This covers the record of paid Claude API requests (`calls.jsonl` of each song), which adds its lines this way.
 - **FR-002**: The durability of an append, its error codes (`io.open`, `io.write`, `io.flush`, `io.disk_full`) and the test faults MUST stay as they are.
 - **FR-003**: There MUST be one shared step that takes the log's lock, starts on a fresh line when the last line has no line end, runs the caller's check, and appends the line, all before the lock is given back.
   When the last line has no line end but reads as a whole line, a check MUST count it like any other line. A line that was cut off MUST never count as if it weren't there in a log about money: MG-4775 and MG-4776 say how they count it.
@@ -124,7 +125,7 @@ A line that is only allowed when the log doesn't hold something yet (one correct
 
 - All programs run on one computer in one user session, as for the other locks of the studio.
 - Whether a damaged line is shown to the person belongs to the reader of each log (MG-4775 and MG-4776 for the two money-related logs). No part of the product reads the confirmation log back today.
-- The Claude API call log is moved to the shared step by MG-4776 and the proof budget by MG-4775, because their checks change too.
+- The record of paid Claude API requests (`calls.jsonl`) loses no line to another program from this feature on (FR-001). It is moved to the shared step, with its fresh line, by MG-4776 and the proof budget by MG-4775, because their checks change too.
 - A chained log, where each line holds the hash of the line before, doesn't use the shared step unless its check refuses a cut-off end.
 - The song record and the run decision log have their own rule (MG-4757): they refuse a broken log instead of starting a fresh line.
 - Out of scope and only listed: a rollback of an old-style result folder without a lock (rest of H6), and ignored lock waits and the key file (H7).

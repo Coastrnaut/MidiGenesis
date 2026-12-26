@@ -19,6 +19,7 @@
 - [ ] T003 [US1] Test in `tests/core_standalone/shared_log_check.cpp`: `race_plain`, 8 programs with `appendDurable`, 1600 whole lines, each once (SC-001)
 - [ ] T004 [US1] Test in `tests/core_standalone/shared_log_check.cpp`: `race_step`, 8 programs with the shared step; `faults`, every injected fault gives its code (FR-002)
 - [ ] T005 [US1] Test in `tests/core_standalone/shared_log_check.cpp`: `consent`, two programs confirm imported songs, all confirmations readable
+- [ ] T022 [US1] Test in `tests/core_standalone/shared_log_check.cpp`: `api_calls`, two programs send 25 requests each through the real Claude API route with a mock; 50 open and 50 closing lines in `calls.jsonl`, all whole (FR-001)
 - [ ] T006 [US1] Append access only in `src/platform/platform_windows.cpp`; comment in `include/midigenesis/core/platform.h` (FR-001)
 - [ ] T007 [US1] Move the writers to the shared step: `src/ai/consent/send_rights.cpp`, `src/gui/api_verb_transport.cpp`, `src/gui/cli_verb_transport.cpp`, `src/qt/cli_studio_route.cpp` (FR-007, FR-012)
 
