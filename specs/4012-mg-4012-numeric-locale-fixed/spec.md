@@ -42,6 +42,9 @@ Locale-dependent reads of money, tokens and limits (search of strtod, stod, stof
 | tools/evidence/lane_switch.cpp:264 | weekly usage percent | mg_evidence (no Qt) | not affected; read to the end is checked |
 | tools/evidence/poll/poll_main.cpp:440, :482 | wait limits in seconds | mg_evidence (no Qt) | not affected; trailing text kept quietly |
 
+Token counts: no token count or token limit is read with these readers (they use whole-number readers or the JSON reader,
+which is locale-free already).
+
 ## Clarifications
 
 ### Session 2026-12-26
@@ -109,6 +112,9 @@ pinned numbers in run.json.
 - If every system skips, the result is reported as not run.
 - On Windows the test sets a comma locale inside its own process for the shared readers (the C library there follows it);
   the Qt programs are not affected on Windows and their output stays byte for byte the same.
+- `--tempo` at src/cli_ws/ws_cli.cpp:2394 (a brief's override) keeps ignoring a value it cannot read, as today; :2424
+  refuses with its existing message.
+- On Windows the in-process test returns the skip code when it cannot set a comma locale; it never passes without one.
 - Whole-number options read with a check to the last character (src/cli/param_parse.cpp:20) are unchanged.
 - The other test programs that make an application object (about 70) are outside.
 
