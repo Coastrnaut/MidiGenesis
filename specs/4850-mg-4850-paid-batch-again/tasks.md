@@ -42,8 +42,8 @@
 - [ ] T014 [US4] Test slots closeAsksAndStops, escAndEnterChangeNothing, keepGoingStaysInSight and studioCloseAsks in `tests/gui/test_mg4850_close_batch.cpp`, through the real windows
 - [ ] T020 [US4] The numbers and the question in `src/gui/factory_batch_close.h` and `src/gui/factory_batch_close.cpp`, with the unknown number (FR-008, FR-013)
 - [ ] T021 [US4] The Run page's question, numbers and status bar buttons in `src/gui/factory_run_page.h`, `src/gui/factory_run_page.cpp`, `src/gui/studio_shell.cpp` and `src/gui/mainwindow.cpp` (FR-014); its old question out of `tests/cli/studio/audit/coverage-map.json` and `tests/cli/studio/parity/parity-map.json`
-- [ ] T022 [US4] The session end in `src/gui/mainwindow.cpp` (FR-015) and the way back on a new request in `src/gui/studio_shell.cpp` (FR-008)
-- [ ] T023 [US4] Test slots stopThatCannotBeWritten, endOfTheProgramStops, unreadableRecordsAreSaid, sessionEndStopsWithoutAsking, newRequestShowsTheHiddenBatch, runPageStaysInSight and runPageWindowAsks in `tests/gui/test_mg4850_close_batch.cpp`
+- [ ] T022 [US4] The session end as a Pause (FR-015), the question about a waiting batch and the order of the questions (FR-016) in `src/gui/mainwindow.cpp`, and the way back on a new request in `src/gui/studio_shell.cpp` (FR-008)
+- [ ] T023 [US4] Test slots stopThatCannotBeWritten, endOfTheProgramStops, unreadableRecordsAreSaid, sessionEndPausesWithoutAsking, pausedBatchIsNotSaidToGoOn, waitingBatchIsNotLost, batchQuestionComesLast, killedWhileHidden, newRequestShowsTheHiddenBatch, runPageStaysInSight and runPageWindowAsks in `tests/gui/test_mg4850_close_batch.cpp`
 
 ## Phase 6: User Story 3 - Make one song again (P2)
 
@@ -60,7 +60,7 @@
 
 ## Dependencies
 
-T001-T003 first. US1 before US2 and US3 (they need an opened batch); US4 needs none of them, needs MG-4852, and joins together with it from one branch. T011 last of the code.
+T001-T003 first. MG-4833 must have joined before US1 (FR-017). US1 before US2 and US3 (they need an opened batch); US4 needs none of them, needs MG-4852, and joins together with it from one branch. T011 last of the code.
 
 ## Parallel example
 

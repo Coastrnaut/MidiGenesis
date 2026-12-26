@@ -445,7 +445,7 @@ void TestMg4852StopIsCertain::unexaminableMarkHolds() {
     QVERIFY2(!ec, ec.message().c_str());
 #endif
     (void)fs::exists(mark, ec);
-    QVERIFY2(ec, "this system answers for a link to itself");
+    QVERIFY2(static_cast<bool>(ec), "this system answers for a link to itself");
     QVERIFY(v.approve());
     const bool idle = v.waitIdle(60000);
     std::error_code gone;

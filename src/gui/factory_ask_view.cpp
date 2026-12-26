@@ -105,7 +105,7 @@ FactoryAskView::FactoryAskView(Env env, QWidget* parent) : QDialog(parent), env_
 FactoryAskView::~FactoryAskView() {
     if (worker_.isRunning()) {  // the window goes away mid-run: the runner stops between sends (never mid-send)
         // MG-4852: the request in memory holds whatever the folder does; the wait is for the songs already started only.
-        (void)hold_.askStop();
+        if (!hold_.pauseAsked()) (void)hold_.askStop();  // MG-4850 (ruling 325): a Pause stays a Pause
         worker_.waitForFinished();
     }
 }
@@ -278,7 +278,19 @@ void FactoryAskView::updateButtons() {
     stop_->setEnabled(going || paused || waiting);
 }
 
-BatchLeft FactoryAskView::left() const { return batchLeft(run_, hold_.control()->going); }
+BatchLeft FactoryAskView::left() const {
+    BatchLeft l = batchLeft(run_, hold_.control()->going);
+    l.held = hold_.pauseAsked() || (!running() && state_ == QLatin1String("paused"));
+    return l;
+}
+
+QString FactoryAskView::stateWords() const {
+    if (running()) return QString();
+    if (state_ == QLatin1String("waiting_for_release")) return tr("waits for Release");
+    if (state_ == QLatin1String("paused")) return tr("paused");
+    if (state_ == QLatin1String("stopped")) return tr("stopped");
+    return state_ == QLatin1String("done") ? tr("done") : tr("not finished");
+}
 
 void FactoryAskView::reject() {
     if (running() && !stopAsked()) {

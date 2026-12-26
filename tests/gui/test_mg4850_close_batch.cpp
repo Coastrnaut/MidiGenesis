@@ -6,7 +6,10 @@
 #include <QAbstractButton>
 #include <QApplication>
 #include <QDockWidget>
+#include <QDir>
 #include <QFile>
+#include <QProcess>
+#include <QProcessEnvironment>
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPlainTextEdit>
@@ -121,8 +124,9 @@ struct Stage {
     QPointer<FactoryAskView> v;
     QToolButton *show = nullptr, *stop = nullptr;
 
-    explicit Stage(FactoryRunHold::FlagFile flagFile = {}) {
-        const fs::path root = pathFromUtf8(d.path().toStdString());
+    explicit Stage(FactoryRunHold::FlagFile flagFile = {}, const QString& folder = {}) {
+        const QDir at(folder.isEmpty() ? d.path() : folder);
+        const fs::path root = pathFromUtf8(at.path().toStdString());
         put(root / "mock.json", R"({"schema":"mg.factory.mock/1","default":{"text":"SONG \"x\"\nEND OF SONG\n"}})");
         put(root / "arm.json", R"({"schema":"mg.factory.arm/1","route":"mock","model":"mock","mock":"mock.json"})");
         FactoryAskView::setEnvSource([root, flagFile, valve = valve](QWidget*) -> std::optional<FactoryAskView::Env> {
@@ -143,10 +147,10 @@ struct Stage {
         route.transport = [] { return std::static_pointer_cast<VerbTransport>(std::make_shared<NoSend>()); };
         setVerbRoute("api", route);
         MainWindow::Options o;
-        o.settingsFile = d.filePath("settings.ini");
-        o.journalPath = d.filePath("recovery.mgj");
-        o.libraryPath = d.filePath("library.sqlite");
-        o.extensionDir = d.filePath("extensions");
+        o.settingsFile = at.filePath("settings.ini");
+        o.journalPath = at.filePath("recovery.mgj");
+        o.libraryPath = at.filePath("library.sqlite");
+        o.extensionDir = at.filePath("extensions");
         o.autosaveMs = 0;
         o.audioDevice = false;
         o.shell = QStringLiteral("studio2");
@@ -160,6 +164,15 @@ struct Stage {
         FactoryAskView::setEnvSource({});
     }
     void begin() {
+        beginPilot();
+        if (QTest::currentTestFailed()) return;
+        valve->set(false);
+        QVERIFY(v->release());
+        QTRY_COMPARE_WITH_TIMEOUT(valve->started.load(), 12, 15000);
+        QVERIFY(!show->isVisible() && !stop->isVisible());  // the window itself is there
+    }
+    // Four songs are made and paid; the other eleven wait for Release.
+    void beginPilot() {
         SimpleComposePage* page = w->studioShell()->composePage();
         page->promptEdit()->setPlainText(QStringLiteral("make 15 funk songs"));
         QVERIFY(page->create());
@@ -168,9 +181,6 @@ struct Stage {
         QVERIFY(v->approve());
         QVERIFY(v->waitIdle(60000));
         QVERIFY2(v->runState() == "waiting_for_release", qPrintable(v->statusText()));
-        valve->set(false);
-        QVERIFY(v->release());
-        QTRY_COMPARE_WITH_TIMEOUT(valve->started.load(), 12, 15000);
         show = w->statusBar()->findChild<QToolButton*>(QStringLiteral("showBatchButton"));
         stop = w->statusBar()->findChild<QToolButton*>(QStringLiteral("stopBatchButton"));
         QVERIFY(show && stop && !show->isVisible() && !stop->isVisible());  // the window itself is there
@@ -192,7 +202,7 @@ struct Answer {
         timer.setInterval(20);
         QObject::connect(&timer, &QTimer::timeout, &timer, [this, button, key] {
             auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
-            if (!box || box->objectName() != QLatin1String("factoryBatchCloseBox") || !box->isVisible()) return;
+            if (!box || !box->objectName().startsWith(QLatin1String("factoryBatch")) || !box->isVisible()) return;
             timer.stop();
             ++asked;
             text = box->text();
@@ -228,7 +238,12 @@ private slots:
     void stopThatCannotBeWritten();
     void endOfTheProgramStops();
     void unreadableRecordsAreSaid();
-    void sessionEndStopsWithoutAsking();
+    void sessionEndPausesWithoutAsking();
+    void pausedBatchIsNotSaidToGoOn();
+    void waitingBatchIsNotLost();
+    void batchQuestionComesLast();
+    void killedWhileHidden();
+    void childHidesThenWaits();  // only as the process that killedWhileHidden starts
     void newRequestShowsTheHiddenBatch();
     void runPageStaysInSight();
     void runPageWindowAsks();
@@ -398,19 +413,143 @@ void TestMg4850CloseBatch::unreadableRecordsAreSaid() {
     QCOMPARE(s.valve->started.load(), 15);
 }
 
-// Windows ends the session: the batch stops, and closing the studio asks nothing.
-void TestMg4850CloseBatch::sessionEndStopsWithoutAsking() {
+// Ruling 325: Windows ends the session. The batch is paused, never stopped, and closing the studio asks nothing.
+void TestMg4850CloseBatch::sessionEndPausesWithoutAsking() {
     Stage s;
     s.begin();
     if (QTest::currentTestFailed()) return;
     int notUsed = 0;
     emit qApp->commitDataRequest(reinterpret_cast<QSessionManager&>(notUsed));
-    QVERIFY(s.v->stopAsked());
+    QVERIFY(s.v->pauseAsked() && !s.v->stopAsked());
+    const fs::path run = pathFromUtf8(s.v->runDir().toStdString());
     Answer a(QString(), Qt::Key_Escape);
     QVERIFY(s.w->close());
     QCOMPARE(a.asked, 0);
+    s.valve->set(true);
+    s.w.reset();  // the program ends
+    QCOMPARE(s.valve->started.load(), 12);
+    QVERIFY(fs::exists(run / "PAUSE") && !fs::exists(run / "STOP"));
+}
+
+// After Pause the question doesn't say that songs will go on being sent.
+void TestMg4850CloseBatch::pausedBatchIsNotSaidToGoOn() {
+    Stage s;
+    s.begin();
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(s.v->pause());
+    Answer a(kKeep);
+    s.v->close();
+    QCOMPARE(a.asked, 1);
+    QCOMPARE(a.text, QStringLiteral("3 songs of this batch are not made yet. Pause was asked, so they aren't sent until you press Resume."));
+    QVERIFY2(!s.w->statusBar()->currentMessage().contains(QStringLiteral("goes on")), qPrintable(s.w->statusBar()->currentMessage()));
     s.finish();
     QCOMPARE(s.valve->started.load(), 12);
+    QVERIFY2(s.show->toolTip().contains(QStringLiteral("paused")) || s.show->text().contains(QStringLiteral("paused")), qPrintable(s.show->text()));
+}
+
+// Ruling 326: a paid pilot that waits for Release. Its window can be hidden, the button says what it waits for, and closing the studio says
+// what is left; Enter and Esc keep the studio open.
+void TestMg4850CloseBatch::waitingBatchIsNotLost() {
+    Stage s;
+    s.beginPilot();
+    if (QTest::currentTestFailed()) return;
+    s.v->close();
+    QVERIFY(s.v && !s.v->isVisible() && s.show->isVisible() && !s.stop->isVisible());
+    QVERIFY2(s.show->toolTip().contains(QStringLiteral("waits for Release")) || s.show->text().contains(QStringLiteral("waits for Release")), qPrintable(s.show->text()));
+    for (int key : {int(Qt::Key_Return), int(Qt::Key_Escape)}) {
+        Answer a(QString(), key);
+        QVERIFY(!s.w->close());
+        QCOMPARE(a.asked, 1);
+        QCOMPARE(a.text, QStringLiteral("11 more songs wait for your Release."));
+        QVERIFY2(a.info.contains(QStringLiteral("can't go on with this batch")), qPrintable(a.info));
+        QVERIFY(s.w->isVisible() && s.v && s.v->runState() == "waiting_for_release");
+    }
+    Answer a(QStringLiteral("Close the studio"));
+    QVERIFY(s.w->close());
+    QCOMPARE(a.asked, 1);
+    QCOMPARE(s.valve->started.load(), 4);
+}
+
+// The question about unsaved changes comes first; a person who stays there has not been asked about the batch, and it goes on.
+void TestMg4850CloseBatch::batchQuestionComesLast() {
+    Stage s;
+    s.begin();
+    if (QTest::currentTestFailed()) return;
+    int unsaved = 0;
+    s.w->setCloseDecider([&unsaved] {
+        ++unsaved;
+        return 2;  // stay
+    });
+    QVERIFY(s.w->document()->apply("title", [](Composition& c) {
+        c.title += " changed";
+        return okStatus();
+    }));
+    QVERIFY(s.w->document()->dirty());
+    Answer a(kStop);
+    QVERIFY(!s.w->close());
+    QCOMPARE(unsaved, 1);
+    QCOMPARE(a.asked, 0);
+    QVERIFY(s.v->running() && !s.v->stopAsked());
+    s.finish();
+    QCOMPARE(s.valve->started.load(), 15);
+}
+
+namespace {
+constexpr const char* kChildDir = "MG4850_CHILD_DIR";
+}
+
+void TestMg4850CloseBatch::childHidesThenWaits() {
+    const QString root = qEnvironmentVariable(kChildDir);
+    if (root.isEmpty()) QSKIP("only as the child of killedWhileHidden");
+    Stage s({}, root);
+    s.begin();
+    if (QTest::currentTestFailed()) return;
+    Answer a(kKeep);
+    s.v->close();
+    QVERIFY(s.show->isVisible());
+    const fs::path at = pathFromUtf8(root.toStdString());
+    put(at / "ready.tmp", s.v->runDir().toStdString());
+    fs::rename(at / "ready.tmp", at / "ready.txt");
+    QTest::qWait(15000);  // killed here
+}
+
+// The studio is killed while a batch goes on without its window. The next start sends nothing by itself; the songs under way are
+// uncertain, and the others were never tried.
+void TestMg4850CloseBatch::killedWhileHidden() {
+    QTemporaryDir d;
+    const fs::path root = pathFromUtf8(d.path().toStdString());
+    QProcess child;
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert(QString::fromLatin1(kChildDir), d.path());
+    for (const char* name : {"TEMP", "TMP", "TMPDIR"}) env.insert(QString::fromLatin1(name), QDir::toNativeSeparators(d.path()));
+    child.setProcessEnvironment(env);
+    child.setProcessChannelMode(QProcess::ForwardedChannels);
+    child.start(QCoreApplication::applicationFilePath(), {QStringLiteral("test_mg4850_close_batch"), QStringLiteral("childHidesThenWaits")});
+    QVERIFY2(child.waitForStarted(30000), qPrintable(child.errorString()));
+    QTRY_VERIFY_WITH_TIMEOUT(fs::exists(root / "ready.txt") || child.state() == QProcess::NotRunning, 120000);
+    child.kill();  // only the process this test started
+    QVERIFY(child.waitForFinished(30000));
+    QVERIFY2(fs::exists(root / "ready.txt"), "the child studio ended before its window was hidden");
+    QFile ready(d.filePath(QStringLiteral("ready.txt")));
+    QVERIFY(ready.open(QIODevice::ReadOnly));
+    const fs::path run = pathFromUtf8(ready.readAll().toStdString());
+    QCOMPARE(attempts(run), 12);
+    {
+        Stage next({}, d.path());
+        QTest::qWait(2000);
+        QVERIFY(!next.w->studioShell()->factoryAskView());
+        QCOMPARE(next.valve->started.load(), 0);
+    }
+    QCOMPARE(attempts(run), 12);
+    const auto cells = fac::cellStates(run);
+    QVERIFY(cells.ok());
+    int uncertain = 0, pending = 0;
+    for (const auto& c : cells.value()) {
+        uncertain += c.state == "uncertain";
+        pending += c.state == "pending";
+    }
+    QCOMPARE(uncertain, 8);
+    QCOMPARE(pending, 3);
 }
 
 // A new request while a batch is out of sight brings its window back, also when a paid pilot waits for Release. Stop lets it go.

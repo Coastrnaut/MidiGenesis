@@ -857,8 +857,7 @@ void MainWindow::build() {
     // MG-345: Windows session end (logoff, restart): the same close sequence without any prompt. MG-4370: edits that the song
     // still refuses are kept in a file and offered when the song is opened again.
     connect(qApp, &QGuiApplication::commitDataRequest, this, [this](QSessionManager&) {
-        for (const auto& b : batchesGoing()) b.stop();  // MG-4850: no further song is sent, and nobody is asked
-        batchesStoppedAtSessionEnd_ = true;
+        holdBatchesAtSessionEnd();
         (void)doc_->shutdown([this] {
             if (session_ && session_->service()->isRunning()) session_->service()->cancel();
         });
@@ -3581,8 +3580,8 @@ bool MainWindow::mayStopSessionRequest() {
 struct MainWindow::StudioBatch {
     QPointer<QObject> owner;
     BatchLeft left;
-    bool stopAsked = false;
-    std::function<void()> stop;
+    bool stopAsked = false, held = false;  // held: Stop or Pause was asked
+    std::function<void()> stop, pause;
     std::function<void(std::function<void()>)> whenEnded;  // once, after the songs under way have ended
 };
 
@@ -3590,13 +3589,22 @@ std::vector<MainWindow::StudioBatch> MainWindow::batchesGoing() {
     const auto once = static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection);
     std::vector<StudioBatch> out;
     if (FactoryAskView* v = shell_ ? shell_->factoryAskView() : nullptr; v && v->running())
-        out.push_back({v, v->left(), v->stopAsked(), [v] { (void)v->stop(); },
+        out.push_back({v, v->left(), v->stopAsked(), v->stopAsked() || v->pauseAsked(), [v] { (void)v->stop(); }, [v] { (void)v->pause(); },
                        [this, v, once](std::function<void()> f) { connect(v, &FactoryAskView::runFinished, this, [f = std::move(f)] { f(); }, once); }});
     for (FactoryRunPage* p : findChildren<FactoryRunPage*>())  // also when its panel floats or was never shown in this window
         if (p->running())
-            out.push_back({p, p->left(), p->stopAsked(), [p] { (void)p->stop(); },
+            out.push_back({p, p->left(), p->stopAsked(), p->stopAsked() || p->pauseAsked(), [p] { (void)p->stop(); }, [p] { (void)p->pause(); },
                            [this, p, once](std::function<void()> f) { connect(p, &FactoryRunPage::finished, this, [f = std::move(f)] { f(); }, once); }});
     return out;
+}
+
+// MG-4850 (ruling 325): Windows ends the session. No further song is sent, nobody is asked, and it is a Pause, so that the batch can go
+// on another day. When the person calls the end of the session off, closing asks again a minute later.
+void MainWindow::holdBatchesAtSessionEnd() {
+    for (const auto& b : batchesGoing())
+        if (!b.held) b.pause();
+    sessionEnds_ = true;
+    QTimer::singleShot(60000, this, [this] { sessionEnds_ = false; });
 }
 
 // MG-4850 (rulings 315 and 319): the studio never closes on a batch of songs without asking, and it closes when the songs that have
@@ -3606,7 +3614,13 @@ bool MainWindow::mayStopBatch() {
     std::vector<BatchLeft> unasked;
     for (const auto& b : going)
         if (!b.stopAsked) unasked.push_back(b.left);
-    if (going.empty() || (unasked.empty() && batchesStoppedAtSessionEnd_)) return true;  // Windows ends the session: never held up
+    if (sessionEnds_ && std::all_of(going.begin(), going.end(), [](const StudioBatch& b) { return b.held; })) return true;  // never held up
+    FactoryAskView* view = shell_ ? shell_->factoryAskView() : nullptr;
+    if (view && view->waitsForPerson() && !askWaitingBatchClose(this, view->left(), QDir::toNativeSeparators(view->runDir()))) {
+        statusBar()->showMessage(tr("Not closed: a batch of songs waits for you."));
+        return false;
+    }
+    if (going.empty()) return true;
     if (!unasked.empty()) {
         if (askBatchClose(this, unasked, true) != BatchCloseAnswer::StopAfterCurrent) {
             statusBar()->showMessage(tr("Not closed: a batch of songs is being made."));
@@ -3676,10 +3690,6 @@ void MainWindow::closeEvent(QCloseEvent* e) {
             e->ignore();
             return;
         }
-    if (!mayStopBatch()) {  // MG-4850
-        e->ignore();
-        return;
-    }
     if (!mayStopSessionRequest()) {  // MG-4399
         e->ignore();
         return;
@@ -3700,7 +3710,14 @@ void MainWindow::closeEvent(QCloseEvent* e) {
         e->accept();
         return;
     }
+    // MG-4850: the last question before the song is closed, so that a person who stays for another reason has not stopped the batch.
+    const auto batchStays = [this, e] {
+        if (mayStopBatch()) return false;
+        e->ignore();
+        return true;
+    };
     if (doc_->attached()) {  // MG-345: stop dispatch, store edits, interrupt running tasks, record the close
+        if (batchStays()) return;
         const auto stopDispatch = [this] {
             if (session_ && session_->service()->isRunning()) session_->service()->cancel();
         };
@@ -3761,6 +3778,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
             return;
         }
     }
+    if (batchStays()) return;
     doc_->clearJournal();  // clean shutdown; MG-345: only the journal this window wrote
     endOpenTour();
     closed_ = true;

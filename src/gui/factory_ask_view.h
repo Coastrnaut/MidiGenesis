@@ -82,9 +82,11 @@ public:
     bool stopAsked() const { return hold_.stopAsked(); }
     QString askedNote() const { return hold_.note(); }  // why the file of a Stop or Pause could not be written; "" when it was
     // MG-4850: songs or a decision are still to come, so a hidden window is kept and the main window shows the batch.
-    bool unfinished() const {
-        return running() || state_ == QLatin1String("waiting_for_release") || state_ == QLatin1String("paused") || state_ == QLatin1String("stopped");
-    }
+    bool unfinished() const { return !state_.isEmpty() && state_ != QLatin1String("planned") && state_ != QLatin1String("done"); }
+    // MG-4850 (ruling 326): nothing runs, and the batch waits for Release or Resume. It is never given up without the person.
+    bool waitsForPerson() const { return !running() && (state_ == QLatin1String("waiting_for_release") || state_ == QLatin1String("paused")); }
+    bool pauseAsked() const { return hold_.pauseAsked(); }
+    QString stateWords() const;  // "waits for Release", "paused", ...; "" while it runs
     bool waitIdle(int ms);  // test seam: waits for the worker, processing events
     QString runDir() const;
     QString planText() const;

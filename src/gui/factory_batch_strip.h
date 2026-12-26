@@ -28,6 +28,7 @@ public:
         std::function<void()> stop;
         std::function<QString()> note;    // why the file of a Stop could not be written, or ""
         std::function<QString()> status;  // the text of its window
+        std::function<QString()> state;   // "waits for Release", "paused", ...; "" while it runs
     };
     // name: of the two buttons ("show" + name, "stop" + name).
     FactoryBatchStrip(QStatusBar* bar, const QString& name);

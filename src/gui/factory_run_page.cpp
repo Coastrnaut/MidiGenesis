@@ -247,7 +247,7 @@ FactoryRunPage::FactoryRunPage(fac::RouteResolver routes, FactoryPanel* panel, Q
 FactoryRunPage::~FactoryRunPage() {
     if (worker_.joinable()) {
         // MG-4852: the request in memory holds whatever the folder does; the wait is for the songs already started only.
-        if (running_) (void)hold_.askStop();
+        if (running_ && !hold_.pauseAsked()) (void)hold_.askStop();  // MG-4850 (ruling 325): a Pause stays a Pause
         worker_.join();
     }
     if (watchedWindow_) watchedWindow_->removeEventFilter(this);
@@ -511,6 +511,8 @@ QString FactoryRunPage::runStateText() const { return state_->text(); }
 
 BatchLeft FactoryRunPage::left() const {
     BatchLeft l = batchLeft(runningDir_, hold_.control()->going);
+    l.held = hold_.pauseAsked();
+    l.startsLater = true;
     if (!l.known) return l;
     if (rerunCell_) {  // one new attempt of one song, and nothing else
         l.waiting = l.later = 0;

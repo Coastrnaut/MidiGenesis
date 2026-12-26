@@ -33,10 +33,13 @@ shows it again. MG-4852 made Stop and Pause certain; this feature is about going
   songs may go on being sent; it never says that none is left (FR-013).
 - Q: Does a batch of the Run page fall under the same rules? → A: Yes (ruling 319, reversible): the same question with Back preset, the same two
   status bar buttons while its page isn't in sight, and closing the studio asks about it too, wherever its panel is (FR-014).
-- Q: What happens when Windows ends the session? → A: Every batch is stopped, and nobody is asked; songs under way may end without a certain
-  outcome and are not sent again (FR-015).
-- Q: Does Approve start the pilot when the approval file is there but can't be read? → A: No. Only a batch without an approval file and without
-  a tried song is a first start; otherwise Approve records only (FR-006).
+- Q: What happens when Windows ends the session? → A: Every running batch is paused, not stopped, at once and without a question (ruling 325,
+  reversible); songs under way may end without a certain outcome and are not sent again (FR-015).
+- Q: Does Approve start the pilot of an opened batch? → A: No. In a batch opened again Approve only records, also when no song was tried; only
+  the window that planned the batch starts the pilot with its approval (FR-006).
+- Q: What happens to a batch that is paused or waits for Release? → A: It is never given up without the person (ruling 326, reversible): a new
+  request shows it and is refused, the status bar names its state, and closing the studio says what is left and asks (FR-008, FR-016).
+- Q: Is a song with a start in the event log, but without a folder, "not tried"? → A: No, it is uncertain; otherwise it would be paid twice (FR-017).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -112,7 +115,16 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
    with Back preset; Enter and Esc change nothing.
 10. **Given** a hidden batch that is being made or waits for Release, **When** the person asks for another batch, **Then** the hidden window comes
     back and nothing is planned.
-11. **Given** a running batch, **When** Windows ends the session, **Then** no further song is started and no question is shown.
+11. **Given** a running batch, **When** Windows ends the session, **Then** no further song is started, no question is shown, and the batch is
+    paused, not stopped.
+12. **Given** a batch whose Pause was asked while songs are under way, **When** the question comes, **Then** it says that the others wait for
+    Resume, not that they go on being sent.
+13. **Given** a batch that is paused or waits for Release, **When** the person closes the studio, **Then** a question says what is left and that
+    this version can't go on with the batch afterwards; Enter and Esc keep the studio open. A hidden one says "waits for Release" or "paused".
+14. **Given** a running batch and a song with unsaved changes, **When** the person closes the studio and stays because of the song, **Then** the
+    batch was not asked about and goes on.
+15. **Given** a hidden running batch, **When** the studio is killed and started again, **Then** nothing is sent; the songs under way are
+    uncertain and the others not tried.
 
 ### Edge Cases
 
@@ -138,8 +150,8 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
 - **FR-005**: Resume MUST be offered after Pause, Stop and every early end while songs were never tried, and MUST send only those. It
   replaces the rule of MG-4852 that Resume doesn't end a Stop.
 - **FR-006**: Approve MUST be offered again when the approval is missing, unreadable, older than 24 hours, or given for another program,
-  login or model; until then no start may happen from the window. Approving again MUST only record; the first approval, which starts the
-  pilot, exists only while there is no approval file and no tried song.
+  login or model; until then no start may happen from the window. In a batch that was opened again Approve MUST only record; only the
+  window that planned the batch starts the pilot with its approval.
 - **FR-007**: Rerun song MUST be offered for a chosen held, failed, refused or uncertain song, and for one whose stored
   answer is missing or changed, and MUST make exactly one new attempt; for
   an uncertain song only after Yes to the existing question about a second charge.
@@ -153,7 +165,13 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
 - **FR-012**: A changed song or plan MUST be refused as today.
 - **FR-013**: When the number of songs left can't be read, the question MUST say so with the reason, and the status bar MUST NOT show a number.
 - **FR-014**: FR-008 and FR-009 MUST hold for a run of the Run page as well, whether its page is behind another, closed, floating or never shown.
-- **FR-015**: The end of a Windows session MUST ask every running batch to stop, without a question and without holding the session up.
+- **FR-015**: The end of a Windows session MUST pause every running batch, in memory first and then with its file, without a question and
+  without holding the session up. A window that ends while Pause was asked MUST NOT turn it into a Stop.
+- **FR-016**: Closing the studio MUST say what is left of a batch that is paused or waits for Release, and ask. The batch question MUST come after
+  the questions about AI answers and unsaved changes. Until an earlier batch can be opened (User Story 1), the questions MUST say that this
+  version can't go on with the batch after the studio has closed.
+- **FR-017**: A song that the event log names as started MUST count as uncertain when its folder is missing, and MUST NOT be sent by Resume,
+  Release or a new start.
 
 ### Key Entities
 
@@ -172,6 +190,8 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
 
 ## Assumptions
 
+- FR-017 is built by MG-4833 in the shared runner; the reopening of a batch (User Story 1) must not join before it.
+- A song in a song folder that can't be saved is asked about only when the save was tried, which is after the batch question.
 - The list is in the Tools menu; it reads only the studio's own batch folder.
 - Approving again and going on are two presses, so an approval never sends by itself.
 - New words about approval are a commit of their own and wait for the owner's yes; until then the window keeps today's words there.
