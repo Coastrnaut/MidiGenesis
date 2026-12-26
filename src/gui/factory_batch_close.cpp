@@ -23,6 +23,8 @@ QString leftText(const BatchLeft& l) {
     const QString button = l.startsLater ? words("Continue") : words("Resume");  // the Run page and the batch window name it differently
     if (!l.known && l.held)
         return words("How many songs of this batch are not made yet can't be read (%1). Pause was asked, so none is sent until you press %2.").arg(l.code, button);
+    if (!l.known && l.idle)
+        return words("How many songs of this batch are not made yet can't be read (%1). None is sent until you press %2.").arg(l.code, button);
     if (!l.known)
         return words("How many songs of this batch are not made yet can't be read (%1). They may go on being sent to Claude Code.").arg(l.code);
     const QString later = l.later == 0   ? QString()
@@ -33,6 +35,9 @@ QString leftText(const BatchLeft& l) {
                                              : words("%1 songs of this batch are not made yet. Pause was asked, so they aren't sent until you press %2.").arg(l.waiting).arg(button);
         return later.isEmpty() ? waits : waits + QLatin1Char(' ') + later;
     }
+    if (l.idle && l.waiting > 0)
+        return l.waiting == 1 ? words("1 song of this batch is not made yet. It isn't sent until you press %1.").arg(button)
+                              : words("%1 songs of this batch are not made yet. They aren't sent until you press %2.").arg(l.waiting).arg(button);
     const QString now = l.waiting == 0   ? words("No other song of this batch waits to be sent.")
                         : l.waiting == 1 ? words("1 song of this batch is not made yet. It will go on being sent to Claude Code.")
                                          : words("%1 songs of this batch are not made yet. They will go on being sent to Claude Code.").arg(l.waiting);

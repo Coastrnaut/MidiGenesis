@@ -2062,7 +2062,7 @@ QString StudioShell::openFactoryAsk(const mg::ai::BatchRequest& request) {
         return tr("A batch is already being made; its window is open. Wait for it, or press Pause or Stop there, before asking for another.");
     }
     if (askView_ && askView_->waitsForPerson()) {
-        showBatch();  // MG-4850 (ruling 326): a paid pilot is not lost to a new request; Stop is the person's word that it may go
+        showBatch();  // MG-4850 (rulings 326, 347): a paid pilot is not lost to a new request; Stop is the person's word that it may go
         return tr("An earlier batch still waits for you; its window is open. Go on there, or press Stop there to ask for another.");
     }
     auto env = FactoryAskView::envFor(w_);
@@ -2100,7 +2100,7 @@ QString StudioShell::openFactoryAsk(const mg::ai::BatchRequest& request) {
                                    made->activateWindow();
                                },
                                [made] { (void)made->stop(); }, [made] { return made->askedNote(); }, [made] { return made->statusText(); },
-                               [made] { return made->stateWords(); }});
+                               [made] { return made->stateWords(); }, [made] { return made->unfinished(); }});
     connect(made, &FactoryAskView::batchChanged, batchStrip_, &FactoryBatchStrip::refresh);
     connect(made, &FactoryAskView::runFinished, batchStrip_, &FactoryBatchStrip::runEnded);
     (void)made->plan(request);  // a refusal is shown in the view, with its code

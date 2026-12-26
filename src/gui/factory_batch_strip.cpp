@@ -57,7 +57,7 @@ void FactoryBatchStrip::refresh() {
             bar_->showMessage(batch_.stopAsked() ? tr("The batch stops. %1").arg(batchStartedText(l.going))
                               : l.held           ? tr("The batch is paused. %1 Show the batch brings it back.").arg(batchStartedText(l.going))
                                                  : tr("The batch goes on without its window. Show the batch brings it back."));
-        else if (shownBefore_ && !state.isEmpty()) bar_->showMessage(tr("The batch is kept (%1). Show the batch brings it back.").arg(state));
+        else if (shownBefore_ && !state.isEmpty() && (!batch_.kept || batch_.kept())) bar_->showMessage(tr("The batch is kept (%1). Show the batch brings it back.").arg(state));
     }
     shownBefore_ = visible;
     show_->setVisible(hidden);

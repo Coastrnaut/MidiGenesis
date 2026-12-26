@@ -90,7 +90,7 @@ FactoryAskView::FactoryAskView(Env env, QWidget* parent) : QDialog(parent), env_
     for (QPushButton* b : {approve_, release_, pause_, stop_, open_}) b->setEnabled(false);
     connect(approve_, &QPushButton::clicked, this, [this] { (void)approve(); });
     connect(release_, &QPushButton::clicked, this, [this] { (void)release(); });
-    connect(pause_, &QPushButton::clicked, this, [this] { (void)(state_ == QLatin1String("paused") || state_ == QLatin1String("stopped") ? resume() : pause()); });
+    connect(pause_, &QPushButton::clicked, this, [this] { (void)(state_ == QLatin1String("running") || state_ == QLatin1String("waiting_for_release") ? pause() : resume()); });
     connect(stop_, &QPushButton::clicked, this, [this] { (void)stop(); });
     connect(open_, &QPushButton::clicked, this, [this] {
         if (auto* item = songs_->currentItem()) (void)openDelivered(item->data(Qt::UserRole).toInt());
@@ -271,16 +271,25 @@ void FactoryAskView::showAsked(const QString& text) {
 void FactoryAskView::updateButtons() {
     const bool going = state_ == QLatin1String("running"), paused = state_ == QLatin1String("paused"),
                stopped = state_ == QLatin1String("stopped"), waiting = state_ == QLatin1String("waiting_for_release");
+    const bool waits = !going && waitsForPerson();  // MG-4850 (ruling 347): also after a refused start or a login that ended
+    const bool resumes = paused || stopped || (waits && !waiting);
     release_->setEnabled(waiting);
-    pause_->setText(paused || stopped ? tr("&Resume") : tr("&Pause"));
-    pause_->setAccessibleName(paused || stopped ? tr("Resume the batch") : tr("Pause the batch"));
-    pause_->setEnabled(going || paused || stopped);
-    stop_->setEnabled(going || paused || waiting);
+    pause_->setText(resumes ? tr("&Resume") : tr("&Pause"));
+    pause_->setAccessibleName(resumes ? tr("Resume the batch") : tr("Pause the batch"));
+    pause_->setEnabled(going || resumes);
+    stop_->setEnabled(going || paused || waiting || waits);
+}
+
+bool FactoryAskView::waitsForPerson() const {
+    if (running() || !unfinished() || stopAsked()) return false;
+    const BatchLeft l = left();
+    return !l.known || l.waiting + l.later > 0;
 }
 
 BatchLeft FactoryAskView::left() const {
     BatchLeft l = batchLeft(run_, hold_.control()->going);
-    l.held = hold_.pauseAsked() || (!running() && state_ == QLatin1String("paused"));
+    l.held = hold_.pauseAsked();
+    l.idle = !running();
     return l;
 }
 

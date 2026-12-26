@@ -83,15 +83,17 @@ public:
     QString askedNote() const { return hold_.note(); }  // why the file of a Stop or Pause could not be written; "" when it was
     // MG-4850: songs or a decision are still to come, so a hidden window is kept and the main window shows the batch.
     bool unfinished() const { return !state_.isEmpty() && state_ != QLatin1String("planned") && state_ != QLatin1String("done"); }
-    // MG-4850 (ruling 326): nothing runs, and the batch waits for Release or Resume. It is never given up without the person.
-    bool waitsForPerson() const { return !running() && (state_ == QLatin1String("waiting_for_release") || state_ == QLatin1String("paused")); }
+    // MG-4850 (rulings 326 and 347): nothing runs, songs are left that were never tried (or their number can't be read), and the person
+    // didn't press Stop, whatever ended the last step. Such a batch is never given up without the person.
+    bool waitsForPerson() const;
     bool pauseAsked() const { return hold_.pauseAsked(); }
+    void holdPause() { hold_.holdPause(); }  // in memory, before the files of any batch are written
     QString stateWords() const;  // "waits for Release", "paused", ...; "" while it runs
     bool waitIdle(int ms);  // test seam: waits for the worker, processing events
     QString runDir() const;
     QString planText() const;
     QString statusText() const;
-    QString runState() const { return state_; }  // planned | running | waiting_for_release | done | paused | stopped | incomplete
+    QString runState() const { return state_; }  // planned | running | waiting_for_release | done | paused | stopped | incomplete | refused
     QString runCode() const { return code_; }
     int sendsTotal() const { return sendsTotal_; }
     const std::optional<mg::factory::AskPlan>& askPlan() const { return plan_; }

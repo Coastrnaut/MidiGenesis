@@ -20,6 +20,7 @@ struct BatchLeft {
     int ended = 0;
     int total = 0;
     bool held = false;       // Pause was asked: what waits is not sent until Resume
+    bool idle = false;       // nothing runs, whatever ended the step: what waits is not sent until Resume
     bool startsLater = false;  // it can be started again after the studio has closed (the Run page)
 };
 // `going` comes from the runner itself (ai::factory::RunControl), the rest from the run folder.

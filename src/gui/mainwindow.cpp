@@ -3583,7 +3583,7 @@ struct MainWindow::StudioBatch {
     QString folder;
     BatchLeft left;
     bool stopAsked = false, held = false;  // held: Stop or Pause was asked
-    std::function<void()> stop, pause;
+    std::function<void()> stop, pause, holdPause;  // holdPause: in memory alone
     std::function<void(std::function<void()>)> whenEnded;  // once, after the songs under way have ended
 };
 
@@ -3591,11 +3591,11 @@ std::vector<MainWindow::StudioBatch> MainWindow::batchesGoing() {
     const auto once = static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection);
     std::vector<StudioBatch> out;
     if (FactoryAskView* v = shell_ ? shell_->factoryAskView() : nullptr; v && v->running())
-        out.push_back({v, v->runDir(), v->left(), v->stopAsked(), v->stopAsked() || v->pauseAsked(), [v] { (void)v->stop(); }, [v] { (void)v->pause(); },
+        out.push_back({v, v->runDir(), v->left(), v->stopAsked(), v->stopAsked() || v->pauseAsked(), [v] { (void)v->stop(); }, [v] { (void)v->pause(); }, [v] { v->holdPause(); },
                        [this, v, once](std::function<void()> f) { connect(v, &FactoryAskView::runFinished, this, [f = std::move(f)] { f(); }, once); }});
     for (FactoryRunPage* p : findChildren<FactoryRunPage*>())  // also when its panel floats or was never shown in this window
         if (p->running())
-            out.push_back({p, p->runFolder(), p->left(), p->stopAsked(), p->stopAsked() || p->pauseAsked(), [p] { (void)p->stop(); }, [p] { (void)p->pause(); },
+            out.push_back({p, p->runFolder(), p->left(), p->stopAsked(), p->stopAsked() || p->pauseAsked(), [p] { (void)p->stop(); }, [p] { (void)p->pause(); }, [p] { p->holdPause(); },
                            [this, p, once](std::function<void()> f) { connect(p, &FactoryRunPage::finished, this, [f = std::move(f)] { f(); }, once); }});
     return out;
 }
@@ -3604,6 +3604,8 @@ std::vector<MainWindow::StudioBatch> MainWindow::batchesGoing() {
 // on another day. When the person calls the end of the session off, closing asks again a minute later.
 void MainWindow::holdBatchesAtSessionEnd() {
     const auto going = batchesGoing();
+    for (const auto& b : going)
+        if (!b.held) b.holdPause();  // all of them first: a slow folder of one batch lets no song of another go out
     for (const auto& b : going)
         if (!b.held) b.pause();
     if (auto settings = shell_ ? shell_->userSettings() : nullptr) {  // nobody is asked, so the next start of the studio names them
@@ -3627,6 +3629,7 @@ bool MainWindow::mayStopBatch() {
         statusBar()->showMessage(tr("Not closed: a batch of songs waits for you."));
         return false;
     }
+    going = batchesGoing();  // one may have ended while that question was open
     if (going.empty()) return true;
     if (!unasked.empty()) {
         if (askBatchClose(this, unasked, true) != BatchCloseAnswer::StopAfterCurrent) {

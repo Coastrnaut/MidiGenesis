@@ -26,6 +26,8 @@ public:
     // says whether it could be.
     Status askStop(const std::function<void()>& held = {});
     Status askPause(const std::function<void()>& held = {});
+    // Pause in memory alone: several batches are held first, and then their files are written with askPause().
+    void holdPause() { asked_->control.pause = true; }
     // Resume: the PAUSE file goes, with `stopToo` the STOP file as well. The requests end only when every file is gone.
     Status clear(bool stopToo);
 

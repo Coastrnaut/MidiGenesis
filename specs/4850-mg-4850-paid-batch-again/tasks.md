@@ -20,7 +20,7 @@
 **Goal**: the unsent songs of an earlier batch can be sent. **Independent test**: a finished pilot, a new window on its folder, Release.
 
 - [ ] T004 [US1] `open`, the plan text of an opened batch and the state from the folder in `src/gui/factory_ask_view.h` and `src/gui/factory_ask_view.cpp` (FR-003, FR-004, FR-011)
-- [ ] T005 [US1] Resume after Pause, Stop and every early end, both marks cleared, in `src/gui/factory_ask_view.cpp` (FR-005); change slot stopWhileNothingRuns in `tests/gui/test_mg4852_stop_is_certain.cpp`
+- [ ] T005 [US1] Resume after Pause, Stop and every early end, both marks cleared, in `src/gui/factory_ask_view.cpp` (FR-005), as MG-4852 already does
 - [ ] T006 [US1] The list dialog in `src/gui/factory_batch_list.h` and `src/gui/factory_batch_list.cpp`, and opening from it in `src/gui/studio_shell.h` and `src/gui/studio_shell.cpp` (FR-002)
 - [ ] T007 [US1] Tools > Song batches in `src/gui/mainwindow.cpp`, with its rows in `resources/ux/ia-catalogue.json`, `resources/MANIFEST.json`, `src/shell/levels.cpp`, `tests/cli/studio/audit/coverage-map.json`, `tests/cli/studio/parity/parity-map.json` and `tests/governance/r8/resources_digests.cmake`
 - [ ] T008 [US1] Test slots releaseAfterReopen, resumeAfterStop, changedFilesAreNamed, armFileFitsThePlan, olderFolderWithoutArmFile, runnerElsewhere, listOpensABatch in `tests/gui/test_mg4850_batch_again.cpp`
@@ -45,6 +45,7 @@
 - [ ] T022 [US4] The session end as a Pause (FR-015), the question about a waiting batch and the order of the questions (FR-016) in `src/gui/mainwindow.cpp`, and the way back on a new request in `src/gui/studio_shell.cpp` (FR-008)
 - [ ] T023 [US4] Test slots stopThatCannotBeWritten, endOfTheProgramStops, unreadableRecordsAreSaid, sessionEndPausesWithoutAsking, pausedBatchIsNotSaidToGoOn, waitingBatchIsNotLost, batchQuestionComesLast, killedWhileHidden, newRequestShowsTheHiddenBatch, runPageStaysInSight and runPageWindowAsks in `tests/gui/test_mg4850_close_batch.cpp`
 - [ ] T024 [US4] The next start of the studio names a batch that the end of the session paused or that waited then: `src/gui/factory_batch_notice.h`, `src/gui/factory_batch_notice.cpp`, `src/gui/mainwindow.cpp`, `src/gui/studio_shell.cpp`; slots nextStartNamesThePausedBatch and nextStartNamesTheRunPageBatch (FR-018)
+- [ ] T025 [US4] A batch waits for the person by its songs never tried and by Stop, with Resume and Stop after a refused start or an early end, all batches held in memory first at the session end, and no word about a done batch: `src/gui/factory_ask_view.h`, `src/gui/factory_ask_view.cpp`, `src/gui/factory_batch_close.h`, `src/gui/factory_batch_close.cpp`, `src/gui/factory_batch_strip.h`, `src/gui/factory_batch_strip.cpp`, `src/gui/factory_run_hold.h`, `src/gui/mainwindow.cpp`; slots loginEndIsNotLost, refusedReleaseIsNotLost and sessionEndHoldsAllFirst (FR-005, FR-008, FR-015, FR-016)
 
 ## Phase 6: User Story 3 - Make one song again (P2)
 

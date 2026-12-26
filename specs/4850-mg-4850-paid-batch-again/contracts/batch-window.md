@@ -41,13 +41,15 @@ Rerun song needs a chosen song that is held, failed, refused or uncertain. No bu
   the status bar "The studio closes when the batch has stopped. [N] songs have already started; ..." or "Not closed: a batch of songs is being
   made."
 - After Pause was asked: "[N] songs of this batch are not made yet. Pause was asked, so they aren't sent until you press Resume."
+- After a step that ended by itself: "[N] songs of this batch are not made yet. They aren't sent until you press Resume."; not readable: "How
+  many songs of this batch are not made yet can't be read ([code]). None is sent until you press Resume."
 - With Stop as a choice: in the batch window "A stopped batch can go on with Resume, but only until the studio closes."; on closing the studio "After
   that, the studio can't go on with a stopped batch."
-- Closing the studio on a batch that is paused or waits for Release, title "A batch of songs isn't finished": "11 more songs wait for your
+- Closing the studio on a batch that waits for the person, title "A batch of songs isn't finished": "11 more songs wait for your
   Release." "If you close the studio now, the studio can't go on with this batch later. The songs made so far stay in [folder]." Answers "Close
   the studio", "Back" (preset, also Esc); then "Not closed: a batch of songs waits for you."
 - Status bar of a hidden batch that isn't running: "Show the batch (waits for Release)", "(paused)", "(stopped)", "(done)", "(not finished)";
-  once "The batch is kept (waits for Release). Show the batch brings it back."
+  once "The batch is kept (waits for Release). Show the batch brings it back."; nothing for a done batch, which isn't kept
 
 - When the end of a Windows session paused a batch, or came while one waited: at every next start, until it is finished or put away, the
   status bar button "A batch of songs isn't finished". Its box "A batch of songs was paused": "Windows ended the session before a batch of

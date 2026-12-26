@@ -83,6 +83,7 @@ public:
     BatchLeft left() const;
     bool stopAsked() const { return hold_.stopAsked(); }
     bool pauseAsked() const { return hold_.pauseAsked(); }
+    void holdPause() { hold_.holdPause(); }  // in memory, before the files of any batch are written
     QString askedNote() const { return hold_.note(); }
     bool inSight() const { return isVisible() && !visibleRegion().isEmpty(); }  // a tab behind another one is not
     void bringForward();  // every tab that holds this page comes to the front
