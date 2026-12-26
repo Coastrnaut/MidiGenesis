@@ -16,7 +16,7 @@ src/qt/netpolicy.cpp:185-187; resolved-address check isNonPublicLiteral :51-81.
 
 | Item | (a) Product caller | (b) Gate test, labels, result | (c) Promise text checked |
 |---|---|---|---|
-| FR-001 LAN server direct, all methods | llm.cpp:399 (net.ok_local_profile), :247/:390 | test_local_compatible (tier_gate) Passed (lanServerNeverUsesAProxy: stand-in proxy 0 connections) | - |
+| FR-001 LAN server direct, all methods | llm.cpp:399 (net.ok_local_profile), :247/:390 | test_local_compatible (tier_gate) Passed (lanServerNeverUsesAProxy). Corrected 2026-12-25: at this commit the case asked only requestGoesDirect for the LAN server, no transport call; the transport check and its log are task T012 | - |
 | FR-002 loopback direct, remote keeps proxy settings | netpolicy.cpp:185-187 (net.ok_allowlisted not direct) | same, Passed (remote control case) | - |
 | FR-003 new non-public ranges | netpolicy.cpp:70 (fec0::/10), :80 (198.18/15), :81 (240/4, 255.255.255.255), 0/8 and 192.0.0/24 beside them | test_endpoint_policy (tier_gate) Passed (reservedRangesAreRefused) | codes net.resolved_private / net.private_address checked |
 | FR-004 NAT64/6to4 judged by carried IPv4 | netpolicy.cpp:51-60 | same, Passed (public embedded rows pass) | - |

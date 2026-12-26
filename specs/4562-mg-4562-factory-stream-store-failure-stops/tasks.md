@@ -47,4 +47,4 @@ in C:/GIT/MidiGenesis-tmp/closeout-usage/plants/.
 - [ ] T013 Show that 4562-no-last-look, 4562-no-pause-before-start and 4562-route-no-look turn the cases of the check of the program red (core.factory_run, core.factory_model_alias, cli.factory_hold_before_start), one saved log per plant per FR-008, FR-009 (partial)
 - [ ] T014 Show that 4562-weekly-waits turns the unsaved-and-weekly case of core.factory_run red, with a saved log per FR-005 (partial)
 - [ ] T015 Check in cli.factory_unsaved_two_jobs that cell 1 is shown as uncertain (exit 3) after the kill and the second start, with a saved log per US1 KILL (partial)
-- [ ] T016 Name the second look and its places (gate, last look of the runner and of the route) in plan.md, "Design", and correct converge.md's note that the test removes the folder per plan: Design (partial)
+- [X] T016 Name the second look and its places (gate, last look of the runner and of the route) in plan.md, "Design", and correct converge.md's note that the test removes the folder per plan: Design (partial)
