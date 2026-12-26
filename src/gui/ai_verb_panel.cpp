@@ -508,8 +508,25 @@ bool AiVerbPanel::prepare() {
         if (fields_->text().trimmed().isEmpty()) fields_->setText(fieldsText(v::fieldsNamedIn(input_.sentence)));
         input_.scope.permittedFields = parseFields(fields_->text());
     }
+    // MG-4740: the person's newest edits, a new lock among them, are in the song before it is read. Ask changes nothing.
+    if (const QString why = beforeWrite_ && input_.verb != v::Verb::Ask ? beforeWrite_() : QString(); !why.isEmpty()) {
+        setStatus(tr("%1 Nothing was sent.").arg(why));
+        updateHeader();
+        return false;
+    }
     input_.song = nullptr;
-    if (input_.verb != v::Verb::Create) {
+    input_.replaces = nullptr;
+    std::optional<Composition> open;  // Create: the song that the new one would take the place of
+    if (input_.verb == v::Verb::Create && song_) {
+        auto head = song_->snapshot(branch_);
+        if (!head.ok()) {
+            setStatus(tr("The song could not be read: %1").arg(q(head.error().message)));
+            updateHeader();
+            return false;
+        }
+        open = head.value().envelope.score;
+        input_.replaces = &*open;
+    } else if (input_.verb != v::Verb::Create) {
         auto head = song_->snapshot(branch_);
         if (!head.ok()) {
             setStatus(tr("The song could not be read: %1").arg(q(head.error().message)));
@@ -522,6 +539,7 @@ bool AiVerbPanel::prepare() {
         input_.song = &*base_;
     }
     auto prepared = v::buildVerbRequest(input_);
+    input_.replaces = nullptr;  // it ends with this function
     if (!prepared.ok()) {
         // MG-4338: a refusal because of private marks is a whole sentence for the person already.
         setStatus(ai::isPrivateRefusal(prepared.error().code) ? q(prepared.error().message)
@@ -564,6 +582,24 @@ bool AiVerbPanel::answerQuestion(int choice) {
     return prepare();
 }
 
+bool AiVerbPanel::stopBeforeSend() {
+    if (!song_) return false;
+    const bool changes = request_->verb != v::Verb::Ask;
+    if (const QString why = beforeWrite_ && changes ? beforeWrite_() : QString(); !why.isEmpty()) {
+        setStatus(tr("%1 Nothing was sent.").arg(why));
+        return true;
+    }
+    std::string lock;
+    if (auto head = song_->snapshot(branch_); head.ok() && changes) lock = v::lockInTheWay(request_->verb, request_->scope, head.value().envelope.score);
+    if (lock.empty() && headToken() == preparedToken_) return false;
+    request_.reset();
+    if (outbound_) outbound_->clear();
+    setStatus(lock.empty() ? tr("Nothing was sent: the song changed after this preview, so its answer could not be applied. Press Prepare for a new preview.")
+                           : tr("Nothing was sent (%1): %2").arg(QStringLiteral("ai.verb.locked"), q(lock)));
+    updateHeader();
+    return true;
+}
+
 bool AiVerbPanel::confirmSend() {
     if (!request_ || !transport_ || busy() || check_) return false;
     if (!copyNotice_->stillTrue(transport_.get())) {  // MG-4260: nobody sends without knowing where a copy goes
@@ -571,14 +607,9 @@ bool AiVerbPanel::confirmSend() {
         return false;
     }
     // MG-4260 (reader AA fault 3): the request was made from the song as the preview showed it. When the song changed
-    // since, its answer could not be applied, so nothing is sent or booked; the person prepares a new preview.
-    if (song_ && headToken() != preparedToken_) {
-        request_.reset();
-        if (outbound_) outbound_->clear();
-        setStatus(tr("Nothing was sent: the song changed after this preview, so its answer could not be applied. Press Prepare for a new preview."));
-        updateHeader();
-        return false;
-    }
+    // since, its answer could not be applied, so nothing is sent or booked; the person prepares a new preview. MG-4740: a lock
+    // that refuses every answer is named.
+    if (stopBeforeSend()) return false;
     if (!answerBox_->mayDrop(AiAnswerBox::Leave::Send)) {  // the new answer takes its place
         setStatus(tr("Nothing was sent. The earlier reply is kept above."));
         return false;
@@ -623,6 +654,7 @@ bool AiVerbPanel::confirmSend() {
         c.at = QDateTime::currentSecsSinceEpoch();
         req.rights = c;
     }
+    if (stopBeforeSend()) return false;  // MG-4740: the song can change while a question is open
     awaitingReply_ = true;
     copyNotice_->sending();
     if (song_) t->setProject(song_->info().id.str(), QString());  // MG-3588: consent and records are per project

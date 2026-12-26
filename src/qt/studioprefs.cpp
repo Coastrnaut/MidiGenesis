@@ -292,6 +292,11 @@ QString lostLimitsText(const StudioProviderPrefs& p) {
 mg::ai::BudgetLimits studioChainLimits(const StudioProviderPrefs& p, const std::optional<mg::ai::BudgetLimits>& derived) {
     mg::ai::BudgetLimits l = budgetLimitsFor(p);
     if (derived) l = mg::ai::stricterLimits(l, *derived);
+    // MG-4735: which of the two pages set the limit that holds.
+    const std::string studio = "the Provider studio (Cost and budget)", page = "AI settings (Provider parameters)";
+    l.requestsPlace = l.maxRequests == p.budgetMaxRequests ? studio : page;
+    l.totalTokensPlace = l.maxTotalTokens == p.budgetMaxTotalTokens ? studio : page;
+    l.costPlace = studio;
     l.maxRateLimitRetries = 0;  // a request that left the computer is never sent again by itself (MG-585)
     return l;
 }

@@ -197,6 +197,7 @@ private:
     std::function<ai::personal::Choice(const QString&)> personalChoice_;  // MG-3450
     std::function<bool()> padBassGuard_;  // MG-1544
     std::function<QString()> beforeWrite_;
+    bool storedForSend();  // MG-4740: false: the edits could not be stored, and the status says so
     std::shared_ptr<orch::sentence::Run> run_;  // M2: a running send holds its own reference
     std::shared_ptr<VerbTransport> runTransport_;
     std::optional<orch::sentence::PreparedSend> pending_;

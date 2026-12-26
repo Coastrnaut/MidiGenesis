@@ -92,6 +92,9 @@ struct ToolLoopOptions {
     // MG-1953: when set, called after each executed call of a turn; true ends the loop after that turn's results,
     // ok and stoppedByTool, without another provider request (text stays empty; the caller owns the answer).
     std::function<bool(const ToolCall& call, const ToolOutcome& outcome)> stopAfterTool;
+    // MG-4749: asked before each provider call that is not replayed, before the journal records it as sent; it may wait
+    // while the run is paused. False ends the loop (budget.cancelled); nothing is sent or recorded for that turn.
+    std::function<bool()> mayTakeTurn;
 };
 // MG-1101: what happened at the provider-call limit.
 enum class FinalTurn { None, Answered, Invalid, Refused, NotSent };

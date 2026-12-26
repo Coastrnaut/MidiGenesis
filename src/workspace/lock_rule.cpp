@@ -74,12 +74,14 @@ Composition withListeningAidsOf(Composition after, const Composition& before) {
     return after;
 }
 
+bool isIdentityKey(const std::string& k) { return k.rfind("trackid:", 0) == 0 || k.rfind("trackname:", 0) == 0 || k.rfind("sectionat:", 0) == 0; }
+
 // "clears track:Lead" and "sets section:Chorus": what a step does to the locks, without the identity keys.
 std::string lockChangeText(const Composition& before, const Composition& after, const LockDelta& delta) {
     const auto only = [](const std::set<std::string>& in, const std::set<std::string>& notIn) {
         std::vector<std::string> out;
         for (const auto& k : in)
-            if (!notIn.count(k) && k.rfind("trackid:", 0) != 0 && k.rfind("trackname:", 0) != 0 && k.rfind("sectionat:", 0) != 0) out.push_back(k);
+            if (!notIn.count(k) && !isIdentityKey(k)) out.push_back(k);
         return out;
     };
     const auto cleared = only(delta.before, delta.after), set = only(delta.after, delta.before);
@@ -111,6 +113,31 @@ LockDelta lockDelta(const Composition& before, const Composition& after) {
     d.before.insert(sections.cleared.begin(), sections.cleared.end());
     d.after.insert(sections.set.begin(), sections.set.end());
     return d;
+}
+
+std::set<std::string> lockNames(const Composition& song) {
+    std::set<std::string> out;
+    for (const auto& k : lockKeys(orch::lockSummaryOf(song)))
+        if (!isIdentityKey(k)) out.insert(k);
+    return out;
+}
+
+std::string lockNamesText(const std::set<std::string>& locks) {
+    std::string out;
+    int notes = 0, regions = 0;
+    const auto add = [&](const std::string& name) { out += (out.empty() ? "" : ", ") + name; };
+    const auto count = [&](int n, const char* what) {
+        if (n > 0) add(std::to_string(n) + " " + what + (n > 1 ? "s" : ""));
+    };
+    for (const auto& k : locks) {
+        if (k.rfind("track:", 0) == 0) add(k.substr(6));
+        else if (k.rfind("section:", 0) == 0) add("section " + k.substr(8));
+        else if (k.rfind("chord:", 0) == 0) add("chord " + std::to_string(std::stoi(k.substr(6)) + 1));
+        else (k.rfind("note:", 0) == 0 ? notes : regions) += 1;
+    }
+    count(notes, "note");
+    count(regions, "region");
+    return out;
 }
 
 Status checkLockRule(const Composition& before, const Composition& changed, const LockDelta& delta, LockStep step, ListeningAids aids) {

@@ -38,6 +38,13 @@ using LoopTaskResolver = std::function<std::optional<ws::TaskId>(ws::WorkspaceSt
 // The task of `role` in durable session `session` (current assignment role or record role).
 LoopTaskResolver sessionRoleTask(ws::SessionId session);
 
+// MG-4749: no paid request leaves without a stored place for its answer.
+inline constexpr const char* kNoPlaceCode = "orch.run.no_place";
+// Gives each role of `roles` that has no task in `session` one. Fails when the session takes no new task.
+Status ensureRoleTasks(ws::WorkspaceStore& store, const ws::SessionId& session, const std::vector<std::string>& roles);
+// The session that keeps the answers of runs started without one: the newest active one of its kind on `branch`, else a new one.
+Result<ws::SessionId> answerSession(ws::WorkspaceStore& store, std::string_view branch, const std::vector<std::string>& roles);
+
 // A run id is 1..16 of [a-z0-9].
 bool validRoleLoopRunId(std::string_view runId);
 // "<run>-<role>-<attempt>" (+ "-g<generation>" from generation 2); the role is lower-cased, other characters than
@@ -58,6 +65,11 @@ struct DurableRoleLoopConfig {
 
 // The ToolLoopRunner for RoleToolPolicy::runner. Durable failures (ws.toolloop.*) become loop failures with that code.
 ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg);
+
+// MG-4749: one request without tools through `runner`, so that its answer is recorded like a tool turn. A request that was
+// answered before in this run is not sent: its recorded answer is returned. `mayGoOn` as SessionConfig::mayGoOn.
+ai::StructuredResponse sendRecorded(const ToolLoopRunner& runner, std::string_view role, ai::ModelProvider& provider,
+                                    const ai::StructuredRequest& req, std::function<bool()> mayGoOn);
 
 // The unfinished loops of a run (in progress or waiting for a decision), from ws::openLoops. Read-only.
 Result<std::vector<ws::LoopInfo>> openRunLoops(ws::WorkspaceStore& store, std::string_view runId);

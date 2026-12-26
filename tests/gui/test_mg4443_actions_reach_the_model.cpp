@@ -8,6 +8,7 @@
 //   - composeReachesTheModel (control): the thread is named, and Generate > Compose, which asks from a job, reaches the same model.
 //   - oneRequestPerPress: three alternatives are three requests, each answer is stored before the next one, the window says which is
 //     being made, its own controls are off, and the song can be edited meanwhile.
+//   - lockedBarsAreNotPaidFor (MG-4740): no request when the locks refuse every answer; the window names the lock.
 //   - cancelStopsTheRest: a real click on Cancel ends the request under way; what was stored stays, nothing more is sent.
 //   - oneActionAsks: a second action window can't ask meanwhile; the offline engine works there.
 //   - composeWithAiKeepsItsRequest: "Compose with AI" uses the same connection. One waits for the other, and Cancel in one leaves the
@@ -362,6 +363,7 @@ private slots:
     void trackNamesAreWithheld();
     void composeReachesTheModel();
     void oneRequestPerPress();
+    void lockedBarsAreNotPaidFor();
     void cancelStopsTheRest();
     void oneActionAsks();
     void composeWithAiKeepsItsRequest();
@@ -483,6 +485,69 @@ void TestMg4443ActionsReachTheModel::oneRequestPerPress() {
     QCOMPARE(s.asked(), 3);
     QVERIFY2(s.waiting() == 3, qPrintable(dlg->statusText()));
     QVERIFY(!row->isVisible() && dlg->countBox()->isEnabled() && !dlg->requestRuns());
+}
+
+// MG-4740: bars 5 and 6 lie in the verse. A locked verse refuses every answer, so nothing is sent, whenever the person locks it; a locked
+// chorus is not in the way.
+void TestMg4443ActionsReachTheModel::lockedBarsAreNotPaidFor() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    s.model.body = answer(41);
+    const auto lock = [&](std::size_t section, bool on) {
+        return s.w->document()->apply(QStringLiteral("lock"), [&](Composition& c) {
+            c.sections[section].locked = on;
+            return okStatus();
+        });
+    };
+    const auto named = [](const ContextActionDialog* dlg) {
+        qInfo("%s", qPrintable(dlg->statusText()));
+        return dlg->statusText().contains("section 'verse' (bars 5-12)") && dlg->statusText().contains("Unlock it and ask again");
+    };
+    for (const ContextActionKind kind : {ContextActionKind::Regenerate, ContextActionKind::Vary, ContextActionKind::Revise}) {
+        QVERIFY(lock(1, true));  // before the preview
+        ContextActionDialog* dlg = s.action(kind, 1);
+        QVERIFY(dlg);
+        QVERIFY(!dlg->createButton()->isEnabled());
+        QVERIFY2(named(dlg), qPrintable(dlg->statusText()));
+        dlg->close();
+        QVERIFY(lock(1, false));
+        dlg = s.action(kind, 1);  // after the preview
+        QVERIFY2(dlg && dlg->createButton()->isEnabled(), qPrintable(dlg ? dlg->statusText() : QString()));
+        QVERIFY(lock(1, true));
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+        QVERIFY2(named(dlg), qPrintable(dlg->statusText()));
+        dlg->close();
+        QVERIFY(lock(1, false));
+    }
+    QCOMPARE(s.asked(), 0);
+    QCOMPARE(s.stored(), 0);
+
+    QVERIFY(lock(2, true));
+    ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 1);
+    QVERIFY(dlg && dlg->createButton()->isEnabled());
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    QTRY_COMPARE_WITH_TIMEOUT(s.waiting(), 1, 20000);
+    QCOMPARE(s.asked(), 1);
+    dlg->close();
+
+    // While the second of three alternatives is under way: its answer is judged as before, and the third is not asked for.
+    s.model.bodies = {answer(42)};
+    s.holdFrom = 3;
+    dlg = s.action(ContextActionKind::Vary, 3);
+    QVERIFY(dlg && dlg->createButton()->isEnabled());
+    Meanwhile person(s, {{[&] { return s.asked() == 3; }, [&] {
+        QVERIFY(lock(1, true));
+        s.holdFrom = 1000;
+        s.answerHeld(answer(43));
+    }}});
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    QVERIFY2(person.done(), qPrintable(person.text()));
+    QTest::qWait(300);
+    QCOMPARE(s.asked(), 3);
+    QVERIFY(s.stored() >= 2);  // the first alternative of this action is kept
+    qInfo("%s", qPrintable(dlg->statusText()));
 }
 
 void TestMg4443ActionsReachTheModel::cancelStopsTheRest() {

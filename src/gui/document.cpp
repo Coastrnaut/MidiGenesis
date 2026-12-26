@@ -659,9 +659,11 @@ void StudioDocument::startSong() {
     if (!ws_) rememberMarks();
 }
 
-bool StudioDocument::otherSongComing() const {
+bool StudioDocument::otherSongComing() const { return loadingSong_ || shownSong() != song_; }
+
+int StudioDocument::shownSong() const {
     const auto it = songOf_.find(versionKey(comp()));
-    return loadingSong_ || (it != songOf_.end() && it->second != song_);
+    return it == songOf_.end() ? song_ : it->second;
 }
 
 // For the answers of the store: a loaded song that it refuses later gives the last song back.
@@ -1101,6 +1103,15 @@ Status StudioDocument::saveDraft(const QString& key, const QString& text, bool s
     emit saveStateChanged();
     if (!r.ok()) return r.error();
     return okStatus();
+}
+
+Status StudioDocument::saveDraftOn(const QString& branchId, const QString& key, const QString& text) {
+    if (!ws_ || branchId == activeBranchId()) return saveDraft(key, text, true);
+    auto other = ws::CheckpointScheduler::create(*ws_->service, branchId.toStdString(), nullptr, {}, clock_.elapsed());
+    if (!other.ok()) return other.error();
+    if (auto st = other->setDraft(key.toStdString(), text.toStdString()); !st) return st;
+    auto r = other->stage(clock_.elapsed());
+    return r.ok() ? okStatus() : Status(r.error());
 }
 
 std::optional<QString> StudioDocument::draft(const QString& key) const {

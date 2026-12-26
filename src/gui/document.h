@@ -245,6 +245,7 @@ public:
     QString activeBranch() const;    // name ("" in legacy mode)
     // MG-4044: true while changed() tells of another song and songLoaded() or projectOpened() has not said so yet.
     bool otherSongComing() const;
+    int shownSong() const;  // MG-4749: which of this session's songs is shown, by its content; an edit keeps the number
     QString activeBranchId() const;  // "brn_..." ("" in legacy mode)
     QStringList branchNames() const; // non-archived branches in creation order ("" list in legacy mode)
     const mg::tl::CarriedSelection* lastCarry() const { return lastCarry_.get(); }
@@ -311,6 +312,7 @@ public:
     // MG-343: written at once through the periodic checkpoint scheduler, reason manual, or stage when `stage` is true
     // (composer session stage transitions). Reserved AI-outcome keys are refused (ws.checkpoint.kind).
     Status saveDraft(const QString& key, const QString& text, bool stage = false);
+    Status saveDraftOn(const QString& branchId, const QString& key, const QString& text);  // MG-4749: as a stage; also on a branch not shown
     std::optional<QString> draft(const QString& key) const;  // the current (possibly not yet checkpointed) draft
     // MG-343: marks a draft changed; the periodic checkpoint (default every 10 s) keeps it. Nothing is written now.
     Status setDraftDirty(const QString& key, const QString& text);

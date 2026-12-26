@@ -129,8 +129,14 @@ private:
     std::string lastStopRaw_;
 };
 
-// MG-4379: a lost limit is named in the run log with the way to confirm it, not only by its code.
-std::string lostLimitReason(const ai::ProviderFailure& f) { return f.code == ai::kLimitsUnconfirmedCode ? ": " + f.message : std::string(); }
+// MG-4379, MG-4735: a limit that stopped the request is named in the run log with its value and place, not only by its code.
+std::string limitText(const ai::ProviderFailure& f) {
+    return f.kind == ai::FailureKind::LimitExceeded && (f.code.rfind("budget.", 0) == 0 || f.code == "consent.max_requests") && ai::failedBeforeSending(f) ? f.message : std::string();
+}
+std::string limitReason(const ai::ProviderFailure& f) {
+    const std::string text = limitText(f);
+    return text.empty() ? text : ": " + text;
+}
 
 // MG-832: a request stopped after it was sent has an unknown outcome; it may be charged and is never resent.
 std::string providerFailureReason(const ai::ProviderFailure& f) {
@@ -138,7 +144,7 @@ std::string providerFailureReason(const ai::ProviderFailure& f) {
         return "cancelled in flight: outcome unknown (may be charged); not resent";
     return "provider failed: " + ai::failureKindName(f.kind) + (f.code.empty() ? "" : " (" + f.code + ")") +
            (f.code == "net.uncertain_delivery" ? "; outcome unknown (may be charged); not resent" : "") +  // MG-4227
-           lostLimitReason(f);
+           limitReason(f);
 }
 
 }  // namespace
@@ -514,8 +520,9 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
                 // MG-1141: a tool.truncated loop failure is classified by the last turn's stop reason.
                 const std::string code = failureCode(r.failure, guard.sent() > 0 ? guard.lastStop() : ai::StopReason::None);
                 const std::string reason = "tool loop failed: " + (r.failure.code.empty() ? ai::failureKindName(r.failure.kind) : r.failure.code) + " after " +
-                                std::to_string(guard.sent()) + " call(s)" + lostLimitReason(r.failure);
+                                std::to_string(guard.sent()) + " call(s)" + limitReason(r.failure);
                 failWith(reason);
+                prov.limitText = limitText(r.failure);
                 prov.fallbackCode = code;
                 return out;
             }
@@ -536,7 +543,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
     prov.provider = provider.name();
     prov.model = req.model;
     const std::int64_t t0 = clockMs(budget);
-    const ai::StructuredResponse resp = provider.send(req);
+    const ai::StructuredResponse resp = budget.sendSingle ? budget.sendSingle(provider, req) : provider.send(req);
     const std::int64_t elapsed = clockMs(budget) - t0;
     if (resp.ok || resp.failure.code != ai::kPrivacyTextTooLong) ++prov.calls;  // MG-4314: a refused text is no call
     prov.exchange = resp.recordedExchange;  // MG-4207
@@ -556,6 +563,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
         const std::string code = resp.failure.kind == ai::FailureKind::Cancelled ? std::string(kFallbackCancelled)
                                                                                 : failureCode(resp.failure, resp.stopReason);
         failWith(providerFailureReason(resp.failure));
+        prov.limitText = limitText(resp.failure);
         prov.fallbackCode = code;
         return out;
     }

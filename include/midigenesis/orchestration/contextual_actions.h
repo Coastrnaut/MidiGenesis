@@ -168,6 +168,9 @@ struct ContextProviderCall {
     // MG-4443: set by the action's window. A seam calls it right before each request: which one (from 1), of how many, and how
     // to end that request while it runs. False: the person has cancelled; nothing more is sent (kContextCancelled).
     std::function<bool(int number, int of, std::function<void()> stop)> onRequest;
+    // MG-4740: set by the service. A seam asks it right before each request: a refusal (ctx.locked) names the lock that is now in
+    // the way of every answer; nothing more is sent.
+    std::function<Status()> stillAllowed;
     // MG-4036: set by the service from the base version: the song's origin and identity. The seam puts it on every
     // request it sends, so the provider chain refuses an imported song the person has not confirmed. Never sent.
     ai::sendrights::Material material;

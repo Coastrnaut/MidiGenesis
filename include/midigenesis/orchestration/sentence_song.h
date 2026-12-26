@@ -52,6 +52,7 @@ struct Run {
     std::string outcome = "open";  // open | kept | refused | declined | failed | uncertain | cancelled | cut_off (MG-4619)
     std::string code;              // the refusal or failure code
     std::string mainToken;         // MG-3603: main's head when the result was kept (Apply is stale after it moves)
+    std::string lockInTheWay;      // MG-4740: why the last repair request was not sent (code proof_e.locked), else empty
     bool songOnDraft = false;      // MG-4260: the draft branch holds the writer's song, whatever the check found
     bool briefStored = false;      // MG-4260: the draft branch holds the brief's text, not only its hash
     // MG-3450: the sentence sha256 values the person kept after seeing their personal details (this run only).
@@ -77,7 +78,10 @@ struct PreparedSend {
     std::optional<LocalShare> localShare;
 };
 
-// Creates the draft branch from main. Errors: the workspace's (ws.service.*).
+// Creates the draft branch from main. Errors: the workspace's (ws.service.*), proof_e.locked.
+// MG-4740: proof_e.locked, here and in every function below that prepares or sends: the open song or the draft holds a lock, so it
+// could not take a new song. Nothing is sent and no sent event is recorded. A repair request is held back in the same way; the run then
+// ends "declined" with this code and Run::lockInTheWay, and the song already written stays on the draft.
 Result<Run> startRun(ws::WorkspaceService& service, std::string backend, bool mock, const ws::Actor& person);
 
 // The interpreter send for `sentence`. Errors: brief.sentence, proof_e.open_send, proof_e.step_done, proof_e.send_limit.

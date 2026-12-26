@@ -29,6 +29,7 @@
 #include <atomic>
 #include <chrono>
 #include <fstream>
+#include <functional>
 #include <iterator>
 #include <set>
 #include <sstream>
@@ -257,6 +258,84 @@ std::string sectionReply(Song& s, const std::string& name, const std::optional<v
 class TestAiVerbsGui : public QObject {
     Q_OBJECT
 private slots:
+    // MG-4740: a paid request whose every answer the locks refuse is not sent; the status names the lock.
+    void lockedMusicIsNotPaidFor() {
+        const auto lock = [](Song& s, const std::function<void(Composition&)>& change) {
+            auto b = ws::DocumentBridge::attach(*s.svc);
+            Composition c = b.value().score();
+            change(c);
+            return b.value().edit(c, "lock").ok();
+        };
+        const auto lockSection = [](Composition& c) { c.sections[1].locked = true; };
+        const auto lockBass = [](Composition& c) {
+            for (Track& t : c.tracks) t.locked = t.locked || t.name == "09 Picked bass";
+        };
+        const auto ready = [](AiVerbPanel& panel, Song& s, std::shared_ptr<PaidStandIn> t, v::Verb verb) {
+            panel.setTransport(t);
+            panel.setVerb(verb);
+            if (verb == v::Verb::SectionEdit) panel.setSelection(drums(s));
+            panel.setSentence(verb == v::Verb::Create ? "an industrial metal song at 140 BPM with a half-time bridge" : "make the drums half-time here");
+            return panel.prepare();
+        };
+        const auto named = [](const AiVerbPanel& panel, const char* what) {
+            const QString text = panel.statusText();
+            qInfo("%s", qPrintable(text));
+            return text.startsWith("Nothing was sent (ai.verb.locked): ") && text.contains(QLatin1String(what)) && text.contains("Unlock it and ask again");
+        };
+        for (const v::Verb verb : {v::Verb::SectionEdit, v::Verb::Create}) {
+            const char* what = "section '";
+            {  // before the preview
+                Song s;
+                QVERIFY(lock(s, lockSection));
+                AiVerbPanel panel(*s.svc, "main");
+                auto t = std::make_shared<PaidStandIn>("");
+                QVERIFY(!ready(panel, s, t, verb));
+                QVERIFY2(named(panel, what), qPrintable(panel.statusText()));
+                QVERIFY(!panel.confirmSend());
+                QCOMPARE(t->sends.load(), 0);
+            }
+            {  // after the preview
+                Song s;
+                AiVerbPanel panel(*s.svc, "main");
+                auto t = std::make_shared<PaidStandIn>("");
+                QVERIFY2(ready(panel, s, t, verb), qPrintable(panel.statusText()));
+                QVERIFY(lock(s, lockSection));
+                const std::string before = s.svc->snapshot("main").value().token.str();
+                QVERIFY(!panel.confirmSend());
+                QVERIFY2(named(panel, what), qPrintable(panel.statusText()));
+                QCOMPARE(t->sends.load(), 0);
+                QVERIFY(panel.outcomes().empty() && !panel.busy());
+                QCOMPARE(s.svc->snapshot("main").value().token.str(), before);
+            }
+        }
+        {  // while the question about an imported song is open
+            Song s;
+            QVERIFY(lock(s, [](Composition& c) { c.metadata["source"] = "smf-import"; }));
+            AiVerbPanel panel(*s.svc, "main");
+            auto t = std::make_shared<PaidStandIn>("");
+            int asked = 0;
+            panel.setRightsRunner([&](const QString&) {
+                ++asked;
+                return lock(s, lockSection);
+            });
+            QVERIFY2(ready(panel, s, t, v::Verb::SectionEdit), qPrintable(panel.statusText()));
+            QVERIFY(!panel.confirmSend());
+            QCOMPARE(asked, 1);
+            QVERIFY2(named(panel, "section '"), qPrintable(panel.statusText()));
+            QCOMPARE(t->sends.load(), 0);
+        }
+        // A lock on the bass does not matter to the drums: one request, and its answer is kept.
+        Song s;
+        QVERIFY(lock(s, lockBass));
+        AiVerbPanel panel(*s.svc, "main");
+        auto t = std::make_shared<PaidStandIn>(sectionReply(s, "section_valid.txt"));
+        QVERIFY2(ready(panel, s, t, v::Verb::SectionEdit), qPrintable(panel.statusText()));
+        QVERIFY(panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+        QCOMPARE(t->sends.load(), 1);
+        QVERIFY2(panel.keptCandidate().has_value(), qPrintable(panel.statusText()));
+    }
+
     void sectionEditInThreeActions() {
         Song s;
         const std::string before = s.hash();
