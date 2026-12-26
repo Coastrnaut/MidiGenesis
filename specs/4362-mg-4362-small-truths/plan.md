@@ -19,7 +19,9 @@ Eight small, independent changes: two ledger notes with a header comment (US1, U
 - Spending (US5): stricter only (no send without a durable line); no cap, key or resend change: pass.
 - Fixture hashes: audit fields are optional and added only to new records; factory event bytes unchanged: pass.
 
-Checked again after the design: no change.
+Checked again after the design: no change. Checked again on 2026-12-25 for the Models panel: local message only, no key in it, no real key store in a test: pass.
+
+**Built on 2026-12-25 (branch `feat/mg-4965-4362-ask-and-say`)**: only the Models panel of US3. US2, US6, US7 and US8 are open; US5 waits for the lead; US1 and US4 are closed.
 
 ## Design
 
@@ -27,7 +29,8 @@ Checked again after the design: no change.
 |----|-------|--------|
 | 1 | `include/midigenesis/orchestration/role_output_budget.h`; ledger MG-2980 | header line "no caller in this version"; lead's note |
 | 2 | `src/cli/studio/studio_critique.cpp:272` | `out["spoke"] = report.provenance.calls >= 1`; text line when false |
-| 3 | `src/qt/ai_account.cpp:54-61, 68`; `src/gui/ai_settings_page.cpp:307-318` | read error kept; delete result returned; message names it |
+| 3 | `src/gui/panels.cpp` `ModelManager::removeApiKey` | the delete's own result; the status line names the reason and whether the key is still stored |
+| 3, elsewhere | `src/qt/ai_account.cpp`, `src/gui/ai_settings_page.cpp` | MG-4823 (AI settings page) and MG-4824 (local connection), branch `feat/mg-4823-key-removal-says-true`; not touched here |
 | 4 | `include/midigenesis/qt/library.h:60`; ledger MG-105 | header line; lead's note |
 | 5 | `src/orchestration/factory_record.cpp:515-519` (+ platform flush seam) | OS flush after the append; `factory.record_not_durable` |
 | 6 | `src/ai/consent/audit.cpp:125-129, 152, 511-526` | store the four settings; compare and name them |
@@ -45,6 +48,7 @@ MG-1330, MG-4043, MG-4045, MG-4077, MG-3931, MG-2213. Shared files: `audit.cpp`,
 ```text
 src/cli/studio/studio_critique.cpp   src/qt/ai_account.cpp   src/gui/ai_settings_page.cpp   src/gui/ai_song_flow.cpp
 src/orchestration/factory_record.cpp   src/ai/consent/audit.cpp   include/.../role_output_budget.h   include/.../qt/library.h
+src/gui/panels.cpp   tests/gui/test_mg4362_panel_key_removal.cpp
 tests/cli, tests/qt, tests/orchestration, tests/ai, tests/gui (one test each, names in spec)
 ```
 
