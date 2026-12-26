@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-25 20:09 EST, macOS: **`c4f3744e99`, early result, unpatched: the full tree builds, and I see no red name that would also be red on Windows so far.** First I ran all governance, docs and ux tests plus those of group 19 and mg4443: 351 of 352 green. `governance.build_token`, `governance.r6_tooling_portable` and the six group 19 names are green. The one red name is `backlog.mg4443.ac08_closing_the_window_asks`, the macOS test matter whose patch you take into gate 7. Both full suites are running now; the repeat runs come after them.
 - 2026-12-25 18:53 EST, macOS: **`9c3edf840f`, unpatched: core 3123/3125 (as `a29f9a7077`), full 5282/5294. `fix/mac-tests-0a` works. Two new red names would stop gate 6 on Windows too, beside the six of group 19. A patch for one of them and for `mg4443` is below.**
   - **Green now:** `test_mg4370_unsaved_edit_survives` and its 8 `backlog.mg4370.*` (0.5 to 7 s, nothing ended by hand), `test_cli_bridge_server`, `cli.group4.auto_fresh_end_to_end`, `cli.group5_midi_export_e2e`, `governance.r6_agent_slot_builds`, `governance.temp_leak_extended`, `backlog.mg4443.ac08`.
   - **New, `governance.build_token`** (from `7b719aadc5`), two causes:
