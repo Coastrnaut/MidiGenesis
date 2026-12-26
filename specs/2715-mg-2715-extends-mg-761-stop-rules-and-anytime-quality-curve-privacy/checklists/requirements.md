@@ -14,11 +14,11 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous (reader ae11, 2026-12-23: wrong, FR-003 ignored the seconds budget and cancel; FR-003 carries the reader's sentence; open for a second look)
+- [x] Requirements are testable and unambiguous (reader ae11, 2026-12-23: wrong, FR-003 ignored the seconds budget and cancel; FR-003 carries the reader's sentence; second look 2026-12-26: FR-003 names the seconds budget, cancel and the new seed rule, FR-004 names the songs that compete, SC-002 no longer conflicts with the seconds and cancel ends)
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined (reader ae11, 2026-12-23: wrong, US3 had no scenario; added; open for a second look)
-- [ ] Edge cases are identified (reader ae11, 2026-12-23: wrong, cancel, time budget and a sample that cannot be made were missing; added; open for a second look)
+- [x] All acceptance scenarios are defined (reader ae11, 2026-12-23: wrong, US3 had no scenario; added; second look 2026-12-26: US3 scenario 1 present, US2 scenario 3 names all four fresh ends, scenario 4 the seeds; US3 now has its Why this priority)
+- [x] Edge cases are identified (reader ae11, 2026-12-23: wrong, cancel, time budget and a sample that cannot be made were missing; added; second look 2026-12-26: all three are in Edge Cases)
 - [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
 

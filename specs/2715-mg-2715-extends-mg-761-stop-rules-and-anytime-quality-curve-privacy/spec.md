@@ -28,8 +28,8 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 - Q: Is the fixed-point rule on by default? → A: No. It is enabled by the run's stop rules (`fixed_point: true`); the
   MG-761 default policy and the existing mock scripts are unchanged (FR-007, SC-004). The recommended experiment setting
   is fixed point on, revision cap 3, fresh samples on.
-- Q: How are fresh-sample seeds chosen? → A: Deterministically: sample k (1-based) uses the run seed plus k, so a rerun
-  with the same options gives the same samples.
+- Q: How are fresh-sample seeds chosen? → A: Deterministically, so a rerun with the same options gives the same samples
+  (the seed rule itself was replaced in Session 2026-12-26).
 - Q: When the best song is not the last one evaluated, what is staged on the draft? → A: Repair iterations stage as
   before; at the end, if the best song is not the draft head, it is staged once more as the final revision with a
   `select` step naming why (best objective); main is never touched.
@@ -48,6 +48,24 @@ Answers are the independent reader's repair sentences (reader ae11, 2026-12-23),
   evaluation; the phase goes on with the next seed (Edge Cases).
 - Q: What scenario proves User Story 3? → A: Given a run that ends with `fixed_point+budget_evaluations`, when its
   outcome, last anytime record and summary are read, then all three name the same rules and iteration.
+
+### Session 2026-12-26
+
+Outside converge of 2026-12-25 found two gaps; answers are the recommended options, taken autonomously under the
+owner's standing rule (decision 449) as reversible lead decisions, not owner approvals.
+
+- Q: Which evaluated songs compete to be the song the run keeps? → A: Every song the run evaluated that it may keep:
+  iteration 0, every repair candidate that passes the recheck (breaks no met check) and the recurrence guard, including
+  one the selection refused only because it improved by less than the margin, and every fresh sample. The kept song is
+  the best of these by the MG-761 objective (ties: earliest), and the fresh phase starts from it. A repair candidate the
+  recheck or the recurrence guard refuses is never kept (MG-758's rule). This holds when any new option is on; with every
+  new option off, MG-761's behaviour is unchanged (FR-007) (FR-004, SC-003).
+- Q: Which seed does fresh sample k use? → A: The run seed plus the sample's iteration number (the last repair iteration
+  plus k), so every evaluated song of the run has its own seed: iteration 0 uses the run seed, repair round i the run
+  seed plus i, and no fresh seed equals a repair seed (FR-003).
+- Q: What must hold when the fresh phase ends by the seconds budget or the person's cancel? → A: The phase ends before
+  the next sample and names that end; the rule that the whole remaining evaluation budget is used applies only to the
+  ends `budget_evaluations` and `satisfied` (SC-002, US2 scenario 3).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -82,16 +100,20 @@ the MG-761 objective across all repair iterations and fresh samples; ties keep t
 
 **Independent Test**: A mock script whose round-2 song is better than round 3 keeps round 2; with fresh samples on and an
 evaluation budget of 7, iteration 0 and three repair rounds use 4 evaluations, three fresh samples use the other 3, and a
-fresh sample that is better is kept.
+fresh sample that is better is kept. A repair candidate that improves by less than the margin is kept at the end when it is
+the best song of the run.
 
 **Acceptance Scenarios**:
 
 1. **Given** `revision_cap` 3, **When** three repair rounds have run, **Then** the repair phase stops with rule
    `revision_cap`.
-2. **Given** a later round worse than an earlier one, **When** the run ends, **Then** the kept song is the best one.
+2. **Given** a later round worse than an earlier one, or a repair candidate refused only by the selection margin that is
+   better than every other song the run may keep, **When** the run ends, **Then** the kept song is the best one.
 3. **Given** fresh samples on and budget left, **When** the repair phase stops, **Then** fresh samples run until the
    budget is spent; each has an anytime record marked `phase: fresh`; the outcome names the repair stop rule and the
-   fresh phase's end (`budget_evaluations` or `satisfied`).
+   fresh phase's end (`budget_evaluations`, `satisfied`, `budget_seconds` or `cancelled`).
+4. **Given** fresh samples on after a repair phase of i rounds at run seed s, **When** the samples run, **Then** sample k
+   uses seed s + i + k, and no fresh seed equals a repair seed (s + 1 .. s + i) or the run seed.
 
 ---
 
@@ -99,6 +121,9 @@ fresh sample that is better is kept.
 
 The named outcome, the per-run iteration count and the summary agree, and anytime curves of other runs never prove a
 run's label (AC-3, already covered; kept aligned for the new rules).
+
+**Why this priority**: P2, because AC-3's alignment is already covered for the MG-761 rules; this story only keeps the
+new rules in line, and a run with misaligned records can still be read from its steps.
 
 **Independent Test**: For runs ending in `fixed_point`, `revision_cap` and a fresh-phase end, the outcome, the last
 anytime record and the run summary name the same rule and iteration; a planted mismatch fails.
@@ -129,12 +154,16 @@ anytime record and the run summary name the same rule and iteration; a planted m
 - **FR-002**: An optional `revision_cap` (1..64 and not above `max_iterations`, else refused as invalid options; recommended 3) MUST stop the repair phase with rule `revision_cap`; when
   unset the existing `max_iterations` default (8) holds unchanged.
 - **FR-003**: An optional fresh-samples phase (off by default; requires an evaluation budget) MUST, after the repair
-  phase stops with `fixed_point`, `revision_cap` or `patience`, realise offline songs from deterministic new seeds (run seed + k for sample k) until
+  phase stops with `fixed_point`, `revision_cap` or `patience`, realise offline songs from deterministic new seeds (sample k
+  uses the run seed plus its iteration number, the last repair iteration plus k, so no fresh seed equals a repair seed) until
   the budget is spent or a song satisfies every hard constraint. The seconds budget and cancel are checked before each
   fresh sample and end the phase; the best song so far is kept.
-- **FR-004**: (Within the repair phase the MG-758 greedy selection already keeps the best; the new part is the comparison
-  across the fresh phase.) The kept song MUST be the best by the MG-761 lexicographic objective over every evaluated song of the run
-  (ties: earliest); when it is not the draft head at the end, it is staged once more as the final revision with a `select` step; main is never touched.
+- **FR-004**: When any new option is on, the kept song MUST be the best by the MG-761 lexicographic objective (ties:
+  earliest) over every evaluated song the run may keep: iteration 0, each repair candidate that passes the recheck and
+  the recurrence guard (including one the MG-758 selection refused only for the margin) and each fresh sample. The
+  fresh phase starts from that song. A candidate the recheck or the recurrence guard refuses is never kept. When the
+  kept song is not the draft head at the end, it is staged once more as the final revision with a `select` step; main
+  is never touched.
 - **FR-011**: Every evaluated song counts one evaluation against the budget: iteration 0, each repair round and each fresh
   sample, including a fresh sample whose revision was already evaluated.
 - **FR-005**: When a new option is on, every fresh sample MUST have an anytime record (`phase: fresh`, seed, objective)
@@ -161,8 +190,13 @@ anytime record and the run summary name the same rule and iteration; a planted m
 ### Measurable Outcomes
 
 - **SC-001**: A scripted fixed point stops at its iteration in 100% of runs, with 0 further evaluations in the repair phase.
-- **SC-002**: With fresh samples on, 100% of the remaining evaluation budget is used or the run is satisfied.
-- **SC-003**: The kept song's objective is never worse than any evaluated song of the run (checked over all scripted runs).
+- **SC-002**: With fresh samples on and a fresh end of `budget_evaluations` or `satisfied`, 100% of the remaining
+  evaluation budget is used or the run is satisfied; an end of `budget_seconds` or `cancelled` stops before the next
+  sample and is named in the outcome.
+- **SC-003**: With any new option on, the kept song's objective is never worse than any evaluated song the run may keep
+  (FR-004), checked over all scripted runs, including one whose best song is a repair candidate refused for the margin.
+- **SC-005**: In 100% of runs with fresh samples, no two evaluated songs share a seed (iteration 0, repair rounds and
+  fresh samples).
 - **SC-004**: 0 changes in outcome or steps for the existing MG-761 mock scripts at defaults.
 
 ## Assumptions
