@@ -46,6 +46,7 @@
 #include "midigenesis/workspace/durable_tool_loop.h"
 #include "midigenesis/workspace/request_journal.h"
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "session_controls_bar.h"
 #include "studio_shell.h"
@@ -348,9 +349,11 @@ private slots:
     void lastCheckAfterTheTurn();
     void planWaitsOnAnotherBranch();
     void rejectThePlanAfterALock();
+    void answerNotRecorded_data();
     void answerNotRecorded();
     void versionFromBeforeTheRestart_data();
     void versionFromBeforeTheRestart();
+    void songOpenedOverAnOlderVersion();
 };
 
 void TestRunControlsStopSends::cancelInTheFirstRequest_data() {
@@ -1403,49 +1406,75 @@ void TestRunControlsStopSends::rejectThePlanAfterALock() {
     QVERIFY(s.mock->requests.load() > before + 1);
 }
 
-// The song takes no record of the first answer: it stays in the window, and nothing more is sent.
+// The song takes no record of an answer, or of a request before it leaves: nothing more is sent, and the text says which it was.
+void TestRunControlsStopSends::answerNotRecorded_data() {
+    QTest::addColumn<QString>("kind");
+    QTest::addColumn<bool>("last");
+    QTest::newRow("the first answer") << "toolloop.turn_answered" << false;
+    QTest::newRow("the last answer") << "toolloop.turn_answered" << true;  // no role comes after it
+    QTest::newRow("the second request") << "toolloop.turn_dispatched" << false;
+}
 void TestRunControlsStopSends::answerNotRecorded() {
+    QFETCH(QString, kind);
+    QFETCH(bool, last);
     QTemporaryDir d;
     Studio s(d);
     const auto sid = s.newSession();
-    QVERIFY(sid && s.start(std::make_shared<CountingMock>(1), sid, true) && s.holding());
+    QVERIFY(sid);
+    int holdAt = 1;
+    if (last) {
+        QVERIFY(s.start(std::make_shared<CountingMock>(), sid, true));
+        ENDS(s);
+        holdAt = s.mock->requests.load();
+        QVERIFY(holdAt > 1);
+    }
+    QVERIFY(s.start(std::make_shared<CountingMock>(holdAt), sid, true) && s.holding());
     {
         OtherProgram other(s.song);
-        QVERIFY(other.run(QStringLiteral("CREATE TRIGGER mg4749 BEFORE INSERT ON events WHEN NEW.kind = 'toolloop.turn_answered' "
-                                         "BEGIN SELECT RAISE(ABORT, 'full'); END")));
+        QVERIFY(other.run(QStringLiteral("CREATE TRIGGER mg4749 BEFORE INSERT ON events WHEN NEW.kind = '%1' "
+                                         "BEGIN SELECT RAISE(ABORT, 'full'); END").arg(kind)));
     }
     s.mock->released = true;
     ENDS(s);
-    QCOMPARE(s.mock->requests.load(), 1);
-    QVERIFY2(s.run()->statusText().contains(QStringLiteral("An answer could not be stored in the song, so nothing more was sent.")),
-             qPrintable(s.run()->statusText()));
+    QCOMPARE(s.mock->requests.load(), holdAt);
+    const bool answer = kind == "toolloop.turn_answered";
+    QCOMPARE(s.run()->statusText().count(QStringLiteral("An answer could not be stored in the song, so nothing more was sent.")), answer ? 1 : 0);
+    QCOMPARE(s.run()->statusText().count(QStringLiteral("The song could not record a step of the run, so nothing more was sent.")), answer ? 0 : 1);
 }
 
 void TestRunControlsStopSends::versionFromBeforeTheRestart_data() {
-    QTest::addColumn<bool>("restore");
-    QTest::newRow("Undo") << false;
-    QTest::newRow("Restore version") << true;
+    QTest::addColumn<QString>("way");
+    for (const char* way : {"Undo", "Restore version", "another branch looked at first", "an older version of the same song"}) QTest::newRow(way) << QString(way);
 }
-
-// Two songs in one folder. After a restart the studio can't tell whether the older version is another song, so the run waits.
 void TestRunControlsStopSends::versionFromBeforeTheRestart() {
-    QFETCH(bool, restore);
+    QFETCH(QString, way);
+    const bool restore = way == "Restore version", branch = way.startsWith("another branch");
     QTemporaryDir d;
     Studio s(d);
     QVERIFY(s.newSession());
+    if (branch) QVERIFY(s.store().createBranch("other", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
     const Composition first = s.w->document()->comp();
     Composition second = first;
-    second.title = "Another song";
     second.tracks[0].notes[0].pitch += 2;
-    QVERIFY(s.w->document()->loadSong(second, "Open project").ok());
+    if (way.startsWith("an older")) {
+        QVERIFY(s.w->document()->setComposition(second, "an edit") && s.w->document()->flushAutosave());
+    } else {
+        second.title = "Another song";
+        QVERIFY(s.w->document()->loadSong(second, "Open project").ok());
+    }
     s.close();
     s.open();
     auto* doc = s.w->document();
+    if (branch) {  // its head is the song of before
+        QVERIFY(doc->switchBranch("other"));
+        QCOMPARE(doc->comp().title, first.title);
+        QVERIFY(doc->switchBranch("main"));
+    }
     const auto sid = s.newSession();
     QVERIFY(sid && s.start(std::make_shared<CountingMock>(1), sid) && s.holding());
     if (restore) QVERIFY(doc->restoreVersion(doc->historyEntries(0).at(1).revision));
     else doc->undo();
-    QCOMPARE(QString::fromStdString(doc->comp().title), QString::fromStdString(first.title));
+    QCOMPARE(doc->comp().tracks[0].notes[0].pitch, first.tracks[0].notes[0].pitch);
     s.mock->released = true;
     QTRY_VERIFY_WITH_TIMEOUT(!s.run()->requestInFlight(), 30000);
     QTest::qWait(1500);
@@ -1453,11 +1482,40 @@ void TestRunControlsStopSends::versionFromBeforeTheRestart() {
     QVERIFY(s.run()->isPaused());
     QVERIFY2(s.run()->statusText().contains(QStringLiteral("The version shown now may be of another song.")), qPrintable(s.run()->statusText()));
     QVERIFY(!s.run()->resumePaused());
+    QVERIFY2(s.run()->statusText().contains(QStringLiteral("Go back to that version with Undo, Redo or the history to go on")), qPrintable(s.run()->statusText()));
     if (restore) doc->undo();
     else doc->redo();
+    QVERIFY2(s.run()->statusText().startsWith(QStringLiteral("Paused:")) && !s.run()->statusText().contains(QStringLiteral("may be of another song")),
+             qPrintable(s.run()->statusText()));
     QVERIFY2(s.run()->resumePaused(), qPrintable(s.run()->statusText()));
     ENDS(s);
     QVERIFY(s.mock->requests.load() > 1);
+}
+
+// The run began on a version that may be of another song. A song that is opened after that is another one for sure.
+void TestRunControlsStopSends::songOpenedOverAnOlderVersion() {
+    QTemporaryDir d;
+    Studio s(d);
+    QVERIFY(s.newSession());
+    Composition other = s.w->document()->comp();
+    other.title = "Another song";
+    other.tracks[0].notes[0].pitch += 2;
+    QVERIFY(s.w->document()->loadSong(other, "Open project").ok());
+    s.close();
+    s.open();
+    auto* doc = s.w->document();
+    doc->undo();
+    QVERIFY(!doc->sureOfSong(doc->shownSong()));
+    const auto sid = s.newSession();
+    QVERIFY(sid && s.start(std::make_shared<CountingMock>(1), sid) && s.holding());
+    other.title = "A third song";
+    other.tracks[0].notes[0].pitch += 2;
+    QVERIFY(doc->loadSong(other, "Open project").ok());
+    QVERIFY2(s.run()->statusText().contains(QStringLiteral("Another song or branch is open now, so the run was stopped.")), qPrintable(s.run()->statusText()));
+    s.mock->released = true;
+    ENDS(s);
+    QCOMPARE(s.mock->requests.load(), 1);
+    QCOMPARE(s.mock->cancels.load(), 1);
 }
 
 // The Resume button names the lock and the way out. The answers stay, and with the locks as before the run goes on.

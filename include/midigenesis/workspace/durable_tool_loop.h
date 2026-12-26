@@ -83,6 +83,7 @@ struct DurableLoopRun {
     bool resentAfterUnknown = false;  // this run re-sent a turn whose earlier answer was lost (may differ)
     int recomputedToolResults = 0;    // MG-611 follow-up: replayed results whose handler ran again (`recompute`)
     int recomputeMismatches = 0;      // ... and whose recomputed result differed from the saved one (saved one kept)
+    bool replyNotRecorded = false;    // MG-4749: toolloop.record came after a send, so its reply is not in the workspace
     int priorSends = 0;               // sends recorded by earlier runs of this loop before this run started
 };
 
