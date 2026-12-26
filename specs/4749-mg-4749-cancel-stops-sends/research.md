@@ -84,7 +84,7 @@ All from the code at integ/rolling 9c3edf840f. No outside source was needed.
 ## R8 Same fault elsewhere
 
 - `AiSongFlow::cancel` during the plan request: an invalid answer that arrives all the same starts the paid repair. Fixed here (small).
-- Other senders: see the table in the report; each has its own stop flag that is read before the next send.
+- Other senders: see R14; each has its own stop flag that is read before the next send.
 
 ## Facts at the copy's commit (integ/rolling 9c3edf840f, read 2026-12-25)
 
@@ -98,3 +98,20 @@ All from the code at integ/rolling 9c3edf840f. No outside source was needed.
 - `ComposerSessionService::resumeInfo` reads the run's own record and its tool loops, not the session status.
 - A run started in the Session tab after an AI song run keeps writing to the AI song run's session (`durableSession_` is never cleared).
 - MG-4486 has a ledger row (state pending) and no spec folder on any branch.
+
+## R14 Every place that starts paid requests, and what stops it (T022)
+
+Read in the code on 26 Dec 2026; the first two rows are also run by the tests of this feature. "Close" is closing the window.
+
+| Place | Its stop button | Close | Another song or branch | Another account |
+|---|---|---|---|---|
+| Composer run: Session tab, new, after Approve or Reject, and Resume | Cancel in the Session tab; Cancel run, Pause and Save & close in Run controls | the run stops, the window waits for its end and stores its answers | the run stops; a paused run waits when only the branch changes | the next request uses the chosen account |
+| Composer run started by the AI song flow | the same, and Cancel step on the flow's page | the same | the same | the same |
+| Plan request of the AI song flow | Cancel step; no repair follows | the request is cancelled and waited for | goes on; it plans a new song | a request under way keeps its account |
+| Actions on a selection, variants | Cancel request in the action's window; no further alternative is asked for | asks first, in the action's window | not possible: the action's window is modal | the same |
+| AI verb panel | Cancel the send | asks first; then the request is cancelled and waited for | a request under way goes on and is kept with its own song; a preview is retired | the same |
+| Brief editor's own send (Proof E) | Stop the send | asks first, as the verb panel | as the verb panel | the same |
+| Generate > Compose | Cancel in the Jobs panel | running jobs are cancelled and waited for | goes on; it makes a new song | the same |
+| Test connection, status check | none: one short request, the window waits for its answer | not possible while it waits | not possible while it waits | the same |
+| Provider batch | Stop at the batch | the batch goes on at the provider; its record is in the song | the same | the same |
+| Factory Run page | Stop; the sends already started end first | asks: stop the run and close? | its songs are its own | not used: Claude Code |
