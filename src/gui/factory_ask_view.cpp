@@ -10,6 +10,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QListWidget>
+#include <QMessageBox>
 #include <QPointer>
 #include <QPushButton>
 #include <QThread>
@@ -97,7 +98,7 @@ FactoryAskView::FactoryAskView(Env env, QWidget* parent) : QDialog(parent), env_
     connect(songs_, &QListWidget::currentItemChanged, this, [this](QListWidgetItem* item) {
         open_->setEnabled(item && item->data(Qt::UserRole + 1).toBool());
     });
-    connect(close_, &QPushButton::clicked, this, &QDialog::reject);
+    connect(close_, &QPushButton::clicked, this, &FactoryAskView::reject);
     connect(&worker_, &QFutureWatcher<Result<fac::RunResult>>::finished, this, &FactoryAskView::finishStep);
 }
 
@@ -219,7 +220,77 @@ bool FactoryAskView::resume() {
 
 bool FactoryAskView::stop() {
     if (!approved_) return false;
-    return fac::setFlag(run_, "STOP", true).ok();
+    if (auto st = fac::setFlag(run_, "STOP", true); !st.ok()) {
+        showError(QString::fromStdString(st.error().code), tr("The batch was not stopped: %1").arg(QString::fromStdString(st.error().message)));
+        return false;
+    }
+    stopAsked_ = true;
+    emit batchChanged();
+    return true;
+}
+
+FactoryAskView::Left FactoryAskView::left() const {
+    Left l;
+    if (!plan_) return l;
+    l.total = static_cast<int>(plan_->cells.size());
+    auto states = fac::cellStates(run_, true);  // while a step runs, a song without an outcome is under way
+    if (!states.ok()) return l;
+    std::error_code ec;
+    const bool pilotOnly = plan_->releaseStep && !fs::exists(run_ / "release.json", ec);
+    int place = 0;
+    for (const auto& s : states.value()) {
+        const bool inStep = !pilotOnly || place++ < plan_->pilot;
+        if (s.state == "sending") ++l.going;
+        else if (s.state != "pending") ++l.ended;
+        else if (inStep) ++l.waiting;
+    }
+    return l;
+}
+
+QString FactoryAskView::startedText(int going) {
+    if (going <= 0) return tr("No song is under way.");
+    if (going == 1) return tr("1 song has already started; it finishes first and can still cost.");
+    return tr("%1 songs have already started; they finish first and can still cost.").arg(going);
+}
+
+FactoryAskView::CloseAnswer FactoryAskView::askToClose(bool wholeProgram) {
+    const Left l = left();
+    const QString text = l.waiting == 0   ? tr("No other song of this batch waits to be sent.")
+                         : l.waiting == 1 ? tr("1 song of this batch is not made yet. It will go on being sent to Claude Code.")
+                                          : tr("%1 songs of this batch are not made yet. They will go on being sent to Claude Code.").arg(l.waiting);
+    QMessageBox box(QMessageBox::Question, tr("A batch of songs is being made"), text, QMessageBox::NoButton,
+                    wholeProgram && parentWidget() ? parentWidget() : this);
+    box.setObjectName(QStringLiteral("factoryBatchCloseBox"));
+    box.setInformativeText(wholeProgram ? startedText(l.going) + QLatin1Char(' ') + tr("If you stop the batch, the studio closes when they have ended.")
+                                        : startedText(l.going));
+    auto* stopIt = box.addButton(tr("&Stop after the current song"), QMessageBox::DestructiveRole);
+    auto* keep = wholeProgram ? nullptr : box.addButton(tr("&Keep going"), QMessageBox::AcceptRole);
+    auto* back = box.addButton(tr("&Back"), QMessageBox::RejectRole);
+    box.setDefaultButton(back);  // ruling 299: Enter and Esc neither stop nor go on with paid work
+    box.setEscapeButton(back);
+    box.exec();
+    if (box.clickedButton() == stopIt) return CloseAnswer::StopAfterCurrent;
+    return keep && box.clickedButton() == keep ? CloseAnswer::KeepGoing : CloseAnswer::Back;
+}
+
+void FactoryAskView::reject() {
+    if (running() && !stopAsked()) {
+        const CloseAnswer answer = askToClose(false);
+        if (answer == CloseAnswer::Back) return;
+        // The run may have ended while the question was open; then nothing is left to stop.
+        if (answer == CloseAnswer::StopAfterCurrent && running() && !stop()) return;
+    }
+    QDialog::reject();
+}
+
+void FactoryAskView::showEvent(QShowEvent* e) {
+    QDialog::showEvent(e);
+    emit batchChanged();
+}
+
+void FactoryAskView::hideEvent(QHideEvent* e) {
+    QDialog::hideEvent(e);
+    emit batchChanged();
 }
 
 void FactoryAskView::runStep() {
@@ -242,15 +313,19 @@ void FactoryAskView::runStep() {
     QPointer<FactoryAskView> self(this);
     ro.print = [self](const std::string&) {
         QMetaObject::invokeMethod(QCoreApplication::instance(), [self] {
-            if (self) self->refreshSongs();
+            if (!self) return;
+            self->refreshSongs();
+            emit self->batchChanged();
         }, Qt::QueuedConnection);
     };
     setStatus(tr("Making songs..."));
+    stopAsked_ = false;
     pause_->setEnabled(true);
     stop_->setEnabled(true);
     worker_.setFuture(QtConcurrent::run([arm = *arm_, cells = plan_->cells, sha = plan_->poolSha256, resolve = env_.resolve, ro] {
         return fac::runFactory(arm, cells, sha, resolve, ro);
     }));
+    emit batchChanged();
 }
 
 void FactoryAskView::finishStep() {
@@ -282,6 +357,7 @@ void FactoryAskView::finishStep() {
     stop_->setEnabled(state_ == QLatin1String("paused") || state_ == QLatin1String("waiting_for_release"));
     refreshSongs();
     emit runFinished(state_, code_);
+    emit batchChanged();
 }
 
 namespace {
