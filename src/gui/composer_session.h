@@ -412,6 +412,7 @@ private:
     ModelChangePrompter modelPrompter_;
     static QString modelText(const ResumeRecord::Model& model);
     static QString noAiText(const ResumeRecord::Model& model, const QString& notice);
+    ResumeRecord::Model resumeModel_;  // MG-4765: the model that the last Resume compared, and the person agreed to
     QString modelRefusal();  // MG-4765: why the run is not resumed with the model of now; empty: the same one, or the person said yes
     std::shared_ptr<mg::ai::ModelProvider> modelForRun();  // builds the connection, sends nothing
     QStringList rolesPaidAgain();

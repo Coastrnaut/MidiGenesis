@@ -819,6 +819,15 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         emit updated();
         return false;
     }
+    // MG-4765: the connection was built again since the comparison; its model is the one the person agreed to, or nothing starts.
+    if (const ResumeRecord::Model built{providerModel_.toStdString(), providerProfile_.toStdString()};
+        resuming_ && params_.useProvider && built != resumeModel_) {
+        setStatus(tr("Not resumed: the chosen model changed from %1 to %2 while Resume was starting. Resuming sent nothing; resume again to "
+                     "go on with %2.").arg(modelText(resumeModel_), modelText(built)));
+        releaseRunProvider();
+        emit updated();
+        return false;
+    }
     toolPolicy_.reset();
     if (!resuming_) runId_ = newRunId(runId_);  // MG-611 follow-up: a resumed run keeps its id (and so its loop records)
     if (cfg.provider && params_.useTools) cfg.tools = toolPolicy_ = buildToolPolicy();  // MG-611
@@ -2137,13 +2146,15 @@ QString ComposerSessionService::modelRefusal() {
     QString name = overrideProvider_ ? overrideModel_ : access->model.isEmpty() ? access->request.model : access->model;
     name = name.trimmed();
     const ResumeRecord::Model now{name.isEmpty() ? std::string("unreported") : name.toStdString(), ai::providerKindName(provider->capabilities().kind)};
-    if (now == resume_->model) return {};
+    resumeModel_ = now;
+    // Two models without a name may be two different ones. A handed-in provider has no settings to name it from.
+    if (now == resume_->model && (!name.isEmpty() || overrideProvider_)) return {};
     const bool named = !resume_->model.name.empty();
     const QString before = named ? modelText(resume_->model) : QString();
     if (modelPrompter_ && modelPrompter_(before, modelText(now))) return {};
     return named ? tr("Not resumed: this run started with %1, and %2 is chosen now. To go on with %1, choose it in the Models panel and "
-                      "resume again. Nothing was sent.").arg(before, modelText(now))
-                 : tr("Not resumed: the record of this run doesn't say which model it started with, and %1 is chosen now. Nothing was sent.")
+                      "resume again. Resuming sent nothing.").arg(before, modelText(now))
+                 : tr("Not resumed: the record of this run doesn't say which model it started with, and %1 is chosen now. Resuming sent nothing.")
                        .arg(modelText(now));
 }
 
@@ -2378,11 +2389,11 @@ void ComposerSessionPanel::build() {
                             (startedWith.isEmpty()
                                  ? tr("The record of this run doesn't say which model it started with. Now %1 is chosen.\n\n"
                                       "If you go on, the rest of the run is asked of %1. Answers that the song already holds are kept and not "
-                                      "asked for again. Nothing has been sent.").arg(now)
+                                      "asked for again. Pressing Resume has sent nothing yet.").arg(now)
                                  : tr("This run started with %1. Now %2 is chosen.\n\n"
                                       "If you go on, the rest of the run is asked of %2. Answers that the song already holds are kept and not "
                                       "asked for again. The run's record names both models. To go on with %1, choose it in the Models panel and "
-                                      "resume again. Nothing has been sent.").arg(startedWith, now)),
+                                      "resume again. Pressing Resume has sent nothing yet.").arg(startedWith, now)),
                             QMessageBox::NoButton, QApplication::activeWindow());
             box.setTextFormat(Qt::PlainText);
             auto* go = box.addButton(tr("Go on with the chosen model"), QMessageBox::AcceptRole);

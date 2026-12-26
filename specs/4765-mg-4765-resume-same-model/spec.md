@@ -101,6 +101,8 @@ No AI is available when the person presses Resume, or the run was recorded by a 
 - **Consent**: a Yes here is no consent to contact a service. The known consent question still comes when the model needs it; when
   the person refuses it, the run is not resumed, nothing is sent, and the record is unchanged.
 - **A window that can't ask** (no question can be shown): the run is not resumed; the text names both models.
+- **A model without a name**, then or now: it can't be known to be the same one, so it is asked.
+- **The settings change while the question is open**: nothing is sent; the text names the model that was agreed to and the one chosen now.
 - **The model name changes only in spaces around it**: the same model.
 
 ## Requirements
@@ -110,18 +112,18 @@ No AI is available when the person presses Resume, or the run was recorded by a 
 - **FR-001**: The record of a run that uses AI MUST name the model and the kind of provider it started with, before the first
   request is sent. This holds for runs of the Session tab and of the AI song flow.
 - **FR-002**: Resume MUST compare the model that would be used now with the run's model. When both the name and the kind are equal,
-  nothing about the model is asked.
-- **FR-003**: When they differ, Resume MUST name both and ask, before a request is sent, before the person decides about a lost
+  nothing about the model is asked. Two models without a name do not count as equal.
+- **FR-003**: When they differ or can't be compared, Resume MUST name both and ask, before a request is sent, before the person decides about a lost
   answer or an answer that may be paid again, and before anything in the song changes.
 - **FR-004**: No MUST be the default answer and the answer of Enter, Escape and closing. After No nothing is sent, the record and the
   song are unchanged, the run stays resumable, and the text says to choose the run's model and to resume again.
-- **FR-005**: After Yes the run MUST go on with the model that was named. Requests that were answered before MUST NOT be sent again.
+- **FR-005**: After Yes the run MUST go on with the model that was named. When the choice changed since the question, nothing is sent and the text names both. Requests that were answered before MUST NOT be sent again.
 - **FR-006**: After Yes the record MUST name the new model as the run's model and keep every earlier one, in the order they worked (A, then B, then A again gives A and B as earlier ones).
 - **FR-007**: When no AI can be used at Resume (none is set up, none can be reached by its settings, or consent was refused), a run that uses AI MUST NOT be resumed and MUST NOT go on offline; the text names the
   run's model and the reason. The run stays resumable.
 - **FR-008**: A record that names no model MUST lead to the question of FR-003, which says in the place of the first name that the record names none.
 - **FR-009**: A local AI (on this computer or on the network) MUST be known to the session by the name in the Models panel, not as "unreported".
-- **FR-010**: The question and the comparison MUST send nothing, contact nothing and grant no consent.
+- **FR-010**: The question and its answers MUST speak only of this Resume ("Pressing Resume has sent nothing yet"), since the run itself may have sent paid requests before. The question and the comparison MUST send nothing, contact nothing and grant no consent.
 - **FR-011**: The record MUST hold only the model's name and the kind of provider: no address, key or account.
 
 ### Key Entities

@@ -206,6 +206,8 @@ private slots:
     void noAiIsNotResumed();
     void consentRefused();
     void olderRecordIsAsked();
+    void modelWithoutANameIsAsked();
+    void modelChangedWhileAsked();
 };
 
 void TestMg4765ResumeModel::anotherModelIsAsked() {
@@ -226,14 +228,14 @@ void TestMg4765ResumeModel::anotherModelIsAsked() {
         QCOMPARE(answer.asked.size(), 1);
         const QString asked = answer.asked.front();
         QVERIFY2(asked.startsWith("This run started with claude-test-model (Claude API). Now claude-other-model (Claude API) is chosen."), qPrintable(asked));
-        QVERIFY2(asked.contains("the rest of the run is asked of claude-other-model (Claude API)") && asked.endsWith("Nothing has been sent."), qPrintable(asked));
+        QVERIFY2(asked.contains("the rest of the run is asked of claude-other-model (Claude API)") && asked.endsWith("Pressing Resume has sent nothing yet."), qPrintable(asked));
         QCOMPARE(answer.defaults.front(), QStringLiteral("Cancel"));
         notResumed(s, before, 2);
         if (QTest::currentTestFailed()) return;
         QCOMPARE(toJson(s.w->document()->comp()).dump(), notes);
         QVERIFY2(service(s)->statusText().contains("Not resumed: this run started with claude-test-model (Claude API), and claude-other-model "
                                                    "(Claude API) is chosen now. To go on with claude-test-model (Claude API), choose it in the "
-                                                   "Models panel and resume again. Nothing was sent."),
+                                                   "Models panel and resume again. Resuming sent nothing."),
                  qPrintable(service(s)->statusText()));
     }
     {  // Yes: it goes on with the other model, and is interrupted again
@@ -394,6 +396,56 @@ void TestMg4765ResumeModel::noAiIsNotResumed() {
     const QString said = service(s)->statusText();
     QVERIFY2(said.contains("Not resumed: this run uses AI, claude-test-model (Claude API), and no AI can be used now.") &&
                  said.contains("The run can still be resumed."), qPrintable(said));
+}
+
+// Two models without a name may be two different ones: the person is asked.
+void TestMg4765ResumeModel::modelWithoutANameIsAsked() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Local);
+    if (QTest::currentTestFailed()) return;
+    s.w->composerSession()->setProviderSupplier([&s] {
+        qt::AdapterSpec spec;
+        spec.kind = ai::ProviderKind::LocalCompatible;
+        ComposerSessionPanel::ProviderAccess a;
+        a.provider = std::make_shared<MockRequests::Adapter>(s.requests, spec);
+        return a;
+    });
+    song.run();
+    if (QTest::currentTestFailed()) return;
+    const QString before = record(s);
+    Presser answer(QStringLiteral("Cancel"));
+    pressResume(s);
+    QCOMPARE(answer.asked.size(), 1);
+    QVERIFY2(answer.asked.front().startsWith("This run started with a model without a name (local AI). Now a model without a name (local AI) is chosen."),
+             qPrintable(answer.asked.front()));
+    notResumed(s, before, 2);
+}
+
+// The settings change after the question named a model: a third model gets nothing.
+void TestMg4765ResumeModel::modelChangedWhileAsked() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude);
+    if (QTest::currentTestFailed()) return;
+    song.run();
+    if (QTest::currentTestFailed()) return;
+    const QString before = record(s);
+    choose(s, qt::ProviderChoice::Claude, kOther);
+    int asked = 0;
+    service(s)->setModelChangePrompter([&](const QString&, const QString& now) {
+        ++asked;
+        if (now != QStringLiteral("claude-other-model (Claude API)")) return false;
+        choose(s, qt::ProviderChoice::Claude, QStringLiteral("claude-third-model"));
+        return true;
+    });
+    pressResume(s);
+    QCOMPARE(asked, 1);
+    notResumed(s, before, 2);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(service(s)->statusText().contains("Not resumed: the chosen model changed from claude-other-model (Claude API) to claude-third-model "
+                                               "(Claude API) while Resume was starting. Resuming sent nothing;"),
+             qPrintable(service(s)->statusText()));
 }
 
 // Yes to the other model is no consent: the person refuses that, and the run is not finished offline.
