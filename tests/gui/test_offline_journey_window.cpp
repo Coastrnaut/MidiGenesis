@@ -1,0 +1,244 @@
+// MG-2422 T013: the offline journey table (mg::shell::offlineJourney) walked in the real studio window, offscreen.
+// walk: every step's keys come from the table and the catalogue and are pressed one by one; the control the step names
+// is there with its spoken name, and the studio's own words begin with the announcement in the table. No pointer event, no
+// transport attempt, host lookup or network object, and no dialog besides the start screen and the command palette.
+// The two file dialogs belong to the system: a stand-in answers them, which counts as the typed name and Enter.
+// menuLettersMatch: the menu letters that the catalogue (and so the palette and the help) states are the ones the menus have.
+// Automated evidence; no screen reader was used.
+#include "mg_test_main.h"
+#include <QAction>
+#include <QApplication>
+#include <QDialog>
+#include <QDir>
+#include <QDirIterator>
+#include <QFile>
+#include <QLabel>
+#include <QMap>
+#include <QNetworkAccessManager>
+#include <QPlainTextEdit>
+#include <QRegularExpression>
+#include <QStatusBar>
+#include <QTemporaryDir>
+#include <QtTest>
+#include <functional>
+
+#include "accessible_naming.h"
+#include "ai_verb_transport.h"
+#include "mainwindow.h"
+#include "midigenesis/ai/online_offer.h"
+#include "midigenesis/qt/transport_counters.h"
+#include "midigenesis/shell/offline_journey.h"
+#include "midigenesis/shell/simple.h"
+#include "provider_studio.h"
+#include "simple_compose_page.h"
+#include "start_screen.h"
+#include "studio_shell.h"
+#include "transport_status.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+MainWindow::Options opts(QTemporaryDir& d) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.shell = QStringLiteral("studio2");
+    return o;
+}
+
+// Counts pointer events and names every dialog that is shown.
+class Watcher : public QObject {
+public:
+    int pointer = 0;
+    QStringList dialogs;
+    bool eventFilter(QObject* o, QEvent* e) override {
+        switch (e->type()) {
+            case QEvent::MouseButtonPress:
+            case QEvent::MouseButtonDblClick:
+            case QEvent::Wheel:
+            case QEvent::TouchBegin: ++pointer; break;
+            case QEvent::Show:
+                if (qobject_cast<QDialog*>(o)) dialogs << o->objectName() + QLatin1Char('/') + QString::fromLatin1(o->metaObject()->className());
+                break;
+            default: break;
+        }
+        return QObject::eventFilter(o, e);
+    }
+};
+
+QWidget* focus() { return QApplication::focusWidget(); }
+QString q(const std::string& s) { return QString::fromStdString(s); }
+QString where() { return focus() ? focus()->objectName() + QLatin1Char('/') + QString::fromLatin1(focus()->metaObject()->className()) : QStringLiteral("none"); }
+
+// One key or one typed text of the table, sent to the open menu or to the focused control.
+void press(const QString& part) {
+    QWidget* menu = QApplication::activePopupWidget();
+    QWidget* to = menu ? menu : focus();
+    QVERIFY2(to, qPrintable(part + ": nothing has the focus"));
+    if (part.size() == 1) {
+        QTest::keyClick(to, part.at(0).toLatin1());
+    } else if (part == QLatin1String("Enter")) {
+        QTest::keyClick(to, Qt::Key_Return);
+    } else if (part == QLatin1String("Tab")) {
+        QTest::keyClick(to, Qt::Key_Tab);
+    } else if (part.startsWith(QLatin1String("Ctrl+")) || part.startsWith(QLatin1String("Alt+"))) {
+        const QString key = part.section(QLatin1Char('+'), 1);
+        const auto mod = part.startsWith(QLatin1Char('C')) ? Qt::ControlModifier : Qt::AltModifier;
+        if (key == QLatin1String("Enter")) QTest::keyClick(to, Qt::Key_Return, mod);
+        else QTest::keyClick(to, Qt::Key(key.at(0).toUpper().unicode()), mod);
+    } else {
+        QTest::keyClicks(to, part == QLatin1String("description") ? QStringLiteral("calm piano in c, about one minute") : part);
+    }
+    QTest::qWait(30);
+}
+
+// A label speaks its text and has its caption as the description (the MG-529 label policy); an action speaks its text.
+QStringList names(QObject* o) {
+    if (auto* a = qobject_cast<QAction*>(o)) return {a->text().remove(QLatin1Char('&'))};
+    auto* w = qobject_cast<QWidget*>(o);
+    return w ? QStringList{spokenName(w), w->accessibleDescription()} : QStringList();
+}
+
+int notes(const Composition& c) {
+    int n = 0;
+    for (const auto& t : c.tracks) n += static_cast<int>(t.notes.size());
+    return n;
+}
+}  // namespace
+
+class TestOfflineJourneyWindow : public QObject {
+    Q_OBJECT
+private slots:
+    void walk();
+    void menuLettersMatch();
+};
+
+void TestOfflineJourneyWindow::walk() {
+#ifdef Q_OS_MACOS
+    QSKIP("macOS has no Alt access keys (Qt turns them off), so Alt+O, Alt+N and Alt+X do not exist there.");
+#endif
+    QTemporaryDir d, out;
+    const QString file = out.filePath(QStringLiteral("journey.mgproj"));
+    Watcher watch;
+    qApp->installEventFilter(&watch);
+    const auto before = qt::transportCounters();
+    MainWindow w(opts(d));
+    StudioShell* shellWindow = w.studioShell();
+    SimpleComposePage* page = shellWindow->composePage();
+    QVERIFY(!verbBackendChosen());  // Create makes the song on this computer and looks for no program
+    int saveAsked = 0, folderAsked = 0;
+    w.setSavePathProvider([&] { ++saveAsked; return file; });
+    w.setExportFolderProvider([&] { ++folderAsked; return out.path(); });
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    StartScreenDialog* start = shellWindow->showStartScreenOnLaunch(false);
+    QVERIFY(start && QTest::qWaitForWindowExposed(start));
+    start->activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(start));
+    QTRY_VERIFY(focus() != nullptr);
+
+    // What the studio says at the end of each step.
+    const QMap<QString, std::function<QString()>> says{
+        {"start_compose_offline", [&] { return w.statusBar()->currentMessage(); }},
+        {"open_provider_studio", [&] {
+             for (QWidget* f = focus(); f; f = f->parentWidget())
+                 if (f == w.providerStudio()) return spokenName(f);
+             return QStringLiteral("the focus is on ") + where();
+         }},
+        {"provider_offline_status", [&] { return spokenName(w.providerStudio()->findChild<QLabel*>(QStringLiteral("studioStatus"))); }},
+        {"new_song", [&] { return focus() == page->promptEdit() ? spokenName(page->stateLabel()) : QStringLiteral("the focus is on ") + where(); }},
+        {"generate_offline", [&] { return spokenName(page->stateLabel()); }},
+        {"play", [&] { return spokenName(w.transportStatus()); }},
+        {"save", [&] { return w.statusBar()->currentMessage(); }},
+        {"export_midi", [&] { return page->exportStateLabel()->text(); }},
+    };
+    const auto& catalogue = shell::embeddedIaCatalogue();
+    QVERIFY(catalogue.ok());
+    int actions = 0;
+    for (const auto& step : shell::offlineJourney()) {
+        const QString id = q(step.id);
+        QStringList keys;
+        if (step.path.rfind("start:", 0) == 0) {
+            keys << QStringLiteral("Alt+") + QLatin1Char(step.accessKey);
+        } else if (!step.path.empty()) {
+            const auto* item = catalogue.value().find(step.path);
+            QVERIFY2(item, step.path.c_str());
+            keys = q(item->keys).split(QStringLiteral(", "));
+        }
+        for (const auto& e : step.extra) keys << q(e);
+        QObject* control = w.findChild<QObject*>(q(step.control));
+        QVERIFY2(control, qPrintable(id + ": no control named " + q(step.control)));
+        QVERIFY2(names(control).contains(q(step.spokenName)), qPrintable(id + ": spoken as " + names(control).join(QStringLiteral(" / "))));
+        if (!step.focusOnly) {
+            actions += static_cast<int>(keys.size());
+            const bool dialog = step.id == "save" || step.id == "export_midi";
+            if (dialog) keys.resize(keys.size() - 2);  // the system's dialog: its name field and Enter
+            for (const QString& k : keys) {
+                press(k);
+                if (QTest::currentTestFailed()) return;
+            }
+        }
+        const QString expected = q(step.announcement);
+        const bool said = QTest::qWaitFor([&] { return says[id]().startsWith(expected); }, step.id == "generate_offline" ? 120000 : 5000);
+        QVERIFY2(said, qPrintable(id + ": expected '" + expected + "', the studio says '" + says[id]() + "'; focus " + where()));
+        if (step.id == "generate_offline") QVERIFY(notes(w.document()->comp()) > 0);
+        if (step.id == "play") QVERIFY(w.transport()->isPlaying());
+    }
+    if (auto* stop = w.findChild<QAction*>(QStringLiteral("actionStop"))) stop->trigger();
+    qApp->removeEventFilter(&watch);
+
+    QCOMPARE(actions, shell::checkJourney(shell::offlineJourney(), catalogue.value(), shell::startItems()).actions);
+    QVERIFY(actions <= 16);
+    QCOMPARE(shellWindow->onlineOffer().mode(), ai::OfferMode::Offline);
+    QCOMPARE(saveAsked, 1);
+    QCOMPARE(folderAsked, 1);
+    QVERIFY(QFile::exists(file));
+    QDirIterator midi(out.path(), {QStringLiteral("*.mid")}, QDir::Files, QDirIterator::Subdirectories);
+    QVERIFY(midi.hasNext());
+    QCOMPARE(watch.pointer, 0);
+    watch.dialogs.removeDuplicates();
+    for (const QString& shown : watch.dialogs)
+        QVERIFY2(shown.startsWith(QLatin1String("startScreen/")) || shown.startsWith(QLatin1String("commandPalette/")), qPrintable("a dialog was shown: " + shown));
+    const auto after = qt::transportCounters();
+    QCOMPARE(after.attempts, before.attempts);
+    QCOMPARE(after.hostLookups, before.hostLookups);
+    QCOMPARE(after.networkObjects, before.networkObjects);
+    QVERIFY(w.findChildren<QNetworkAccessManager*>().isEmpty());
+}
+
+void TestOfflineJourneyWindow::menuLettersMatch() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    const auto& catalogue = shell::embeddedIaCatalogue();
+    QVERIFY(catalogue.ok());
+    // The letter after a single '&' (QKeySequence::mnemonic is empty on macOS).
+    auto letter = [](const QString& text) {
+        for (qsizetype i = 0; i + 1 < text.size(); ++i)
+            if (text[i] == QLatin1Char('&')) {
+                if (text[i + 1] != QLatin1Char('&')) return QString(text[i + 1].toUpper());
+                ++i;
+            }
+        return QString();
+    };
+    static const QRegularExpression menuPath(QStringLiteral("^Alt\\+[A-Z](, [A-Z])+$"));
+    int compared = 0;
+    QStringList wrong;
+    for (const auto& item : catalogue.value().items) {
+        const QString id = q(item.id), keys = q(item.keys);
+        if (!id.startsWith(QLatin1String("action:")) || !menuPath.match(keys).hasMatch()) continue;
+        const auto* a = w.findChild<QAction*>(id.section(QLatin1Char(':'), 1));
+        if (!a) continue;
+        ++compared;
+        if (letter(a->text()) != keys.right(1)) wrong << id + QStringLiteral(" states ") + keys + QStringLiteral(", the menu has ") + a->text();
+    }
+    QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join(QLatin1Char('\n'))));
+    QVERIFY2(compared >= 40, qPrintable(QString::number(compared)));
+}
+
+MG_QTEST_MAIN(test_offline_journey_window, TestOfflineJourneyWindow)
+#include "test_offline_journey_window.moc"

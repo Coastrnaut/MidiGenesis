@@ -110,8 +110,10 @@ void KeysPanel::refresh() {
     auto l = mg::ai::loadKeyRingLedger(ledgerPath_.toStdString());
     table_->setRowCount(0);
     log_->clear();
+    const QString studio = QLatin1Char(' ') +
+                           tr("The studio's own sends use the Claude account key and the budget in %1.").arg(tr("Provider studio > Cost and budget"));
     if (!l.ok()) {
-        combined_->setText(tr("The key-ring ledger cannot be read (%1); nothing was changed.").arg(QString::fromStdString(l.error().code)));
+        combined_->setText(tr("The key-ring ledger cannot be read (%1); nothing was changed.").arg(QString::fromStdString(l.error().code)) + studio);
         return;
     }
     const auto& led = l.value();
@@ -141,8 +143,7 @@ void KeysPanel::refresh() {
                                             led.active.empty() ? tr("none") : QString::fromStdString(led.active),
                                             g.stopped ? tr("Paid dispatch through the ring stopped since %1.").arg(stop)
                                                       : tr("Paid dispatch through the ring stops at %1.").arg(stop));
-    combined_->setText(ring + QLatin1Char(' ') +
-                       tr("The studio's own sends use the Claude account key and the budget in %1.").arg(tr("Provider studio > Cost and budget")));
+    combined_->setText(ring + studio);
     for (const auto& r : led.rollovers) log_->addItem(QString::fromStdString(r.at + "  " + mg::ai::rolloverNoticeText(r)));
 }
 

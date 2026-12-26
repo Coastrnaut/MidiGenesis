@@ -14,6 +14,7 @@
 #include <QVBoxLayout>
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <thread>
 
 #include "midigenesis/ai/cli_usage_reader.h"
@@ -161,7 +162,19 @@ CliSendPreviewDialog::CliSendPreviewDialog(qt::CliStudioRoute& route, qt::CliSen
 
 CliSendPreviewDialog::~CliSendPreviewDialog() {
     endReading();
-    if (job_ && !job_->done) route_.cancel();
+    if (!job_ || !job_->worker.joinable()) return;
+    // The send uses this window's preview, so it must end first. A stop that comes before Claude Code has started is lost:
+    // it is repeated until the send has ended.
+    while (!job_->done) {
+        route_.cancel();
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    }
+    job_->worker.join();
+}
+
+void CliSendPreviewDialog::reject() {
+    if (job_ && job_->worker.joinable()) return;
+    QDialog::reject();
 }
 
 void CliSendPreviewDialog::enterReading(double fiveHourPercent, double weeklyPercent) {
