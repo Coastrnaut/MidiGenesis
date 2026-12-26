@@ -16,6 +16,16 @@
   reading of the other windows found one real case, Generate > Compose with a plan from an AI, and windows where nothing guarded the rule.
 - These parts stood in MG-4864's specification until 2026-12-26 and moved here, so that each id has its own.
 
+## Clarifications
+
+### Session 2026-12-26
+
+Autonomous run: each question is answered with the recommended option (reversible, for the lead to see).
+
+- Q: May Enter still compose when the plan comes from this computer? → A: Yes, as before; nothing is sent and nothing is paid for.
+- Q: Must Enter press nothing at all in the storage window and in the keys window? → A: No. It may apply the storage budget or read the list again; it may not remove or add anything.
+- Q: Is a reason in the list enough for a window that no test opens? → A: Yes, when the reason says what its preset button does. "No button is preset" is compared with the source.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Enter sends nothing (Priority: P1)
