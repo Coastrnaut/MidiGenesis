@@ -81,9 +81,10 @@ function(worktrees out)
 endfunction()
 # Takes kept worktrees away again; they're this test's own.
 function(take_away)
-    file(GLOB_RECURSE found LIST_DIRECTORIES false "${WORK}/*/out/hand/new.mid")
+    file(GLOB_RECURSE found LIST_DIRECTORIES false "${WORK}/new.mid")  # in any folder below; a pattern with */ finds none
+    list(FILTER found INCLUDE REGEX "/out/hand/new\\.mid$")
     foreach(f IN LISTS found)
-        cmake_path(SET top NORMALIZE "${f}/../../..")
+        string(REGEX REPLACE "/out/hand/new\\.mid$" "" top "${f}")
         file(REMOVE_RECURSE "${top}")
     endforeach()
     execute_process(COMMAND ${G} -C "${R}" worktree prune)

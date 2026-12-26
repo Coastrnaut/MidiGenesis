@@ -60,8 +60,9 @@ def run_arm(ctx, k, name, work, bin_root, commit):
                 step("worktree_remove", ["git", "-C", str(ctx.root), "worktree", "remove", "--force", str(src)], t=600)
             evidence.git(ctx.root, "worktree", "prune")
             after = evidence.checkout_state(ctx.root)
-            if kept:   # the kept worktree itself is no change of the main checkout
-                after["worktrees"] = [w for w in after["worktrees"] if w != evidence.rel_to(ctx.root, str(src))]
+            own = evidence.rel_to(ctx.root, str(src))
+            if kept and own in after["worktrees"]:   # the kept worktree itself is no change of the main checkout; one entry
+                after["worktrees"].remove(own)       # only: worktrees outside the root can share the name <external>/src
             arm["main_checkout_unchanged"] = after == before
     if ok and not (run / "bundle.zip").is_file():
         steps.append({"name": "bundle", "exit_code": evidence.EXIT_IO})

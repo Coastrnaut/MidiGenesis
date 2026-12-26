@@ -9,6 +9,7 @@
 #    --json` stdout and the text stdout/stderr are byte-identical to the goldens captured before MG-750 (T001); the
 #    text output of the fixable plan is unchanged too (fixes appear in JSON only). Since MG-1982 the goldens of
 #    warning-only, a plan without notes, also have its flag song.no_notes.
+#    Since MG-4024 the goldens of unknown-chord and warning-only also name the place of each warning; nothing else changed.
 # Inputs: -DMG=<midigenesis> -DMCP=<midigenesis_mcp> [-DWS=<midigenesis_ws>] -DGOLDEN=<tests/r6/mgl/fixits/golden>
 #         -DWORK=<scratch dir>
 cmake_minimum_required(VERSION 3.25)

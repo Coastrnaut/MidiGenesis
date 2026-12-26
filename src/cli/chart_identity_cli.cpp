@@ -79,7 +79,8 @@ int chartLint(const std::vector<std::string>& positional, const std::map<std::st
                                  {"source_sha256", sha256Hex(text.value())},
                                  {"unplayed_controls", static_cast<std::int64_t>(found.size())},
                                  {"findings", std::move(list)}};
-        for (const auto& [key, value] : analysis::ranges::rangeJson(ranges).asObject()) report[key] = value;
+        const Json rangeReport = analysis::ranges::rangeJson(ranges);  // named: the loop reads it to its end
+        for (const auto& [key, value] : rangeReport.asObject()) report[key] = value;
         for (const auto& w : more) report["warnings"].push(chart::warningJson(w));
         std::cout << report.dump() << "\n";
     } else {
