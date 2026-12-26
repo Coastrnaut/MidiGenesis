@@ -2320,7 +2320,8 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     target_compile_definitions(mg4050_history_damage PRIVATE MG_FIXTURES_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures")
     foreach(_hd "ac01_validate_and_health_name_history;validateAndHealthNameHistory" "ac02_guard_refuses_history_damage;guardRefusesHistoryDamage"
                 "fr003_studio_command;studioWriteRefused" "fr002_health_history_unreadable;healthHistoryUnreadable"
-                "fr001_validate_history_unreadable;validateHistoryUnreadable" "fr005_fixtures_stay_healthy;fixturesStayHealthy")
+                "fr001_validate_history_unreadable;validateHistoryUnreadable" "fr005_fixtures_stay_healthy;fixturesStayHealthy"
+                "t016_event_id_damage_named;eventIdDamageNamed")
         list(GET _hd 0 _hd_name)
         list(GET _hd 1 _hd_slot)
         add_test(NAME backlog.mg_4050.${_hd_name} COMMAND mg_qt_tests mg4050_history_damage ${_hd_slot})

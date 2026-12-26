@@ -1157,8 +1157,13 @@ Result<GraphReport> WorkspaceService::verifyGraph(bool content) {
         if (!rep.ok() || !content) return rep;
         if (auto g = RevisionGraph::load(reader); g.ok())
             for (const auto& r : g->records()) ids.push_back(r.id);
+        else  // MG-4050 T016 (research R305): a graph that can't be loaded is never passed as sound
+            rep.value().findings.push_back(GraphFinding{"ws.graph.commit_record", info_.id.str(), ""});
         // F6-9: the workspace.created record (no hash covers it either) names an initial version and a branch that exist.
-        if (auto events = reader.eventsFor(info_.id.str()); events.ok()) {
+        auto events = reader.eventsFor(info_.id.str());
+        if (!events.ok())  // MG-4050 T016: an unreadable creation record is reported, not dropped
+            rep.value().findings.push_back(GraphFinding{"ws.graph.commit_record", info_.id.str(), ""});
+        if (events.ok()) {
             int created = 0;
             bool intact = true;
             for (const auto& e : events.value()) {
@@ -1189,10 +1194,12 @@ Result<GraphReport> WorkspaceService::verifyGraph(bool content) {
     // Chore F6-9 (MG-564 gap): with `content`, every version's commit record (the revision.committed event, which no
     // hash covers) is cross-checked against the version record, as revisionMetadata does for display; a changed byte in
     // a field name, in a field it checks (actor, branch, kind, revision, sequence, base revision and hashes, merge
-    // parents, target, provider) or in the undo record is reported instead of passing silently.
+    // parents, target, provider) or in the undo record is reported instead of passing silently. MG-4050 T016 (research
+    // R305): every error is reported, not only ws.service.metadata, so a version whose records can't be read or don't
+    // agree (a changed character of an event id) never passes as sound.
     for (const auto& id : ids) {
         auto meta = revisionMetadata(id.str());
-        if (!meta.ok() && meta.error().code == "ws.service.metadata")
+        if (!meta.ok())
             report.value().findings.push_back(GraphFinding{"ws.graph.commit_record", id.str(), ""});
     }
     return report;

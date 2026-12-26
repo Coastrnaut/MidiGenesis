@@ -121,6 +121,36 @@ bool damageWorkspaceRecord(const std::string& dir) {
     return ok;
 }
 
+// MG-4050 T016 (research R305): one character further on in the event id of the revision.committed record of an older
+// version (not the newest), so the table's own checks still take it; with `alsoBase` one letter of base_revision as well
+// (the second damage hid the first).
+bool damageEventId(const std::string& dir, bool alsoBase) {
+    static std::atomic<int> n{0};
+    const QString name = QStringLiteral("mg4050_id_%1").arg(n++);
+    bool ok = false;
+    {
+        QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), name);
+        db.setDatabaseName(dbPath(dir));
+        if (db.open()) {
+            QSqlQuery q(db);
+            const QString older = QStringLiteral(
+                "(SELECT max(seq) FROM events WHERE kind = 'revision.committed' AND payload LIKE '%\"base_revision\"%' AND seq < "
+                "(SELECT max(seq) FROM events WHERE kind = 'revision.committed'))");
+            ok = q.exec(QStringLiteral("UPDATE events SET id = substr(id, 1, 9) || (CASE substr(id, 10, 1) WHEN '0' THEN '1' ELSE '0' END) || "
+                                       "substr(id, 11) WHERE seq = ") + older) &&
+                 q.numRowsAffected() == 1;
+            if (ok && alsoBase)
+                ok = q.exec(QStringLiteral("UPDATE events SET payload = replace(payload, '\"base_revision\"', '\"base_revisiom\"') WHERE seq = ") +
+                            older) &&
+                     q.numRowsAffected() == 1;
+            if (!ok) qWarning() << q.lastError().text();
+            db.close();
+        }
+    }
+    QSqlDatabase::removeDatabase(name);
+    return ok;
+}
+
 const char* kWrite = R"({"schema":"mg.workspace.command/1","command":"branch.create","params":{"name":"idea","kind":"draft","from":"main"}})";
 
 bool mentionsHistory(const std::string& text) { return text.find("history: ws.graph.commit_record rev_") != std::string::npos; }
@@ -148,6 +178,21 @@ private slots:
         const Out h = runWs({"health", dir});
         QVERIFY2(h.code == 5 && mentionsHistory(h.out), (h.out + h.err).c_str());
         QVERIFY(h.out.find("integrity  problems") != std::string::npos && h.out.find("can save   no") != std::string::npos);
+    }
+
+    // MG-4050 T016 (research R305): a changed character of an older version's event id, alone or with a changed
+    // base_revision, is named by validate and health (it passed as "no problems found" and "integrity ok").
+    void eventIdDamageNamed() {
+        for (const bool alsoBase : {false, true}) {
+            QTemporaryDir d;
+            const std::string dir = d.filePath("song").toStdString();
+            QVERIFY(makeSong(dir));
+            QVERIFY(damageEventId(dir, alsoBase));
+            const Out v = runWs({"validate", dir});
+            QVERIFY2(v.code == 5 && mentionsHistory(v.out), (v.out + v.err).c_str());
+            const Out h = runWs({"health", dir});
+            QVERIFY2(h.code == 5 && h.out.find("can save   no") != std::string::npos, (h.out + h.err).c_str());
+        }
     }
 
     // Reader W: `health` never says ok when the history cannot be opened; it names the problem and saving stops.
