@@ -31,5 +31,4 @@
 
 ## Notes
 
-- The background names Qt once, because the sweep's finding rests on Qt's rule for a box without a preset. The test's name is given
-  because the project counts test names as product-facing.
+- Each item was judged against this spec on 2026-12-25 by its author.

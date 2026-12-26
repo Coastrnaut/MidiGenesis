@@ -16,6 +16,16 @@
   person gets no word about why, and has to find the Stop button.
 - The AI panel, the AI actions and the main window already ask before they stop a paid request, with "Keep the window open" preset.
 
+## Clarifications
+
+### Session 2026-12-25
+
+Autonomous run: each question is answered with the recommended option (reversible, for the lead to see).
+
+- Q: Does the window close at once after "Stop the request and close", or when the send has ended? → A: When it has ended, so that the outcome and the call number are known.
+- Q: Does the Stop button ask, too? → A: No. Pressing it is a deliberate choice, and the window stays open and shows the outcome.
+- Q: Which file is named when a stopped call left both a reply and a raw stream? → A: The reply; the raw stream only when there is no reply.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The person decides about a running send (Priority: P1)
@@ -58,6 +68,8 @@ A person who closes the window during a send is asked whether to stop the reques
 - Stop comes before Claude Code has started: the stop is repeated until the send has ended.
 - The person answers Stop just as the send ends: the window closes; the outcome that arrived is handed on.
 - Closing again while the request is being stopped: no second question.
+- The Stop button stops without a question; the window stays and names the call.
+- A stopped call with a saved reply names that file; the raw stream is named only when there is no reply.
 - The guard refuses the start: nothing was started, and the refusal is shown as today.
 
 ## Requirements *(mandatory)*
