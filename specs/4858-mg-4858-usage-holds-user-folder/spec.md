@@ -106,6 +106,7 @@ TEST      gui.cli_send_preview (extended)
 ### Edge Cases
 
 - An earlier version of the program still runs and writes a new hold in its place: a changed old record is taken over again; the stricter counts.
+- A person stops a send after its start was recorded, in the moment before Claude Code runs: nothing is sent, but the login counts as used. At most one more usage reading is needed later; this is the strict side and stays.
 - Claude resets a limit earlier than announced: the next reading by the program ends it.
 - A reset time further away than the window itself (7 days, 5 hours) counts only for that long from the refusal; looking again does not move the end.
 - A refusal dated ahead of this computer's clock counts from now, and that is stored once.
