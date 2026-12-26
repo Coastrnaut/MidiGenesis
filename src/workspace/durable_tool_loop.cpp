@@ -647,6 +647,37 @@ Result<std::vector<LoopInfo>> openLoops(WorkspaceStore& store) {
     return R(std::move(out));
 }
 
+Result<std::vector<LoopInfo>> recordedLoops(WorkspaceStore& store, std::string_view prefix) {
+    using R = Result<std::vector<LoopInfo>>;
+    auto rd = store.read();
+    if (!rd.ok()) return rd.error();
+    auto sessions = rd.value()->sessions();
+    if (!sessions.ok()) return sessions.error();
+    std::vector<LoopInfo> out;
+    for (const auto& s : sessions.value()) {
+        auto tasks = rd.value()->tasks(s.id);
+        if (!tasks.ok()) return tasks.error();
+        for (const auto& t : tasks.value()) {
+            auto evs = rd.value()->eventsFor(t.id.str());
+            if (!evs.ok()) return evs.error();
+            std::set<std::string> loops;
+            for (const auto& e : evs.value()) {
+                if (e.kind.rfind("toolloop.", 0) != 0) continue;
+                auto p = Json::parse(e.payload);
+                if (!p.ok() || !p.value().isObject()) return R::fail("ws.toolloop.integrity", "tool-loop record: unreadable payload");
+                const std::string loop = p.value()["loop"].asString();
+                if (loop.rfind(prefix, 0) == 0) loops.insert(loop);
+            }
+            for (const auto& l : loops) {
+                auto log = readLog(*rd.value(), t.id, l);
+                if (!log.ok()) return log.error();
+                out.push_back(infoOf(t.id, l, log.value()));
+            }
+        }
+    }
+    return R(std::move(out));
+}
+
 Status resolveUnknownTurn(WorkspaceStore& store, const TaskId& task, std::string_view loopId, Resolution choice, const Actor& actor,
                           bool acknowledgePossibleDuplicateCharge, bool billable, IdGenerator& ids) {
     if (!validLoopId(loopId)) return Status::fail("ws.toolloop.id", "a loop id is 1..48 of [a-z0-9_-]");

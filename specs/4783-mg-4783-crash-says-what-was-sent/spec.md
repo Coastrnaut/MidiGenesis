@@ -1,0 +1,144 @@
+# Feature Specification: After a crash the studio says what an AI run sent (MG-4783)
+
+**Feature Branch**: `feat/mg-4783-crash-says-true`
+
+**Created**: 2026-12-25
+
+**Status**: Draft
+
+**Input**: MG-4783 "After a crash the studio says 'nothing was sent' only when the run's own send records hold no send; otherwise it names the answered turns
+and those that may have been charged. Test: kill before the first send, after a send, after an answer."
+
+## Background
+
+An AI run with tools saves no session while it runs. When the studio ends during such a run and the song is opened again, the Session tab says "An AI run was
+interrupted before its first save; nothing was sent." This is printed without looking at anything. The run may have sent several paid requests by then. Every
+request of a run that can cost money is recorded in the song before it leaves (MG-4749), so the true answer is stored; it is only not read. The line shown when a
+saved session is restored has the same fault: it ends with "nothing was sent" whatever the run did.
+
+## Clarifications
+
+### Session 2026-12-25
+
+These are documented, reversible defaults of the builder, not answers of the owner.
+
+- Q: What is shown when a run of an earlier version has recorded some requests, but its records may not cover all of them? → A: The counts, with the addition
+  that further requests may not be recorded.
+- Q: Does a finished run that is restored get counts too? → A: No. Its text says that opening the song sent nothing, which is true, and claims nothing about the
+  run.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - The person learns that requests went out before the crash (Priority: P1)
+
+The studio ended during an AI run. The person opens the song again and reads in the Session tab how many requests were answered and how many have no saved
+answer and may have been charged, so that they can check the bill and decide whether to resume.
+
+**Why this priority**: a false "nothing was sent" hides money that was spent.
+
+**Independent Test**: end the studio with one request on its way, and again after an answer; open the song; read the Session tab's status.
+
+**Acceptance Scenarios**:
+
+1. **Given** a run that ended after its first request left and before the answer was stored, **When** the song is opened, **Then** the status names 0 answered
+   requests and 1 without a saved answer that may have been sent and charged, and does not say "nothing was sent".
+2. **Given** a run that ended after an answer was stored, **When** the song is opened, **Then** the status names the answered requests and those without a saved
+   answer, each with its count.
+3. **Given** either case and a run that can be resumed, **When** the status is read, **Then** it also says how to continue and that answered requests are not
+   sent again.
+4. **Given** either case and a run that can't be resumed (the song was changed since), **When** the song is opened, **Then** the counts are still named,
+   with the reason why the run can't be resumed.
+
+---
+
+### User Story 2 - "Nothing was sent" stays, where it is true (Priority: P1)
+
+**Why this priority**: a warning about charges that never happened makes the next one worthless.
+
+**Independent Test**: end the studio before the first request of a run; open the song.
+
+**Acceptance Scenarios**:
+
+1. **Given** a run that ended before its first request left, **When** the song is opened, **Then** the status says that nothing was sent.
+2. **Given** a request that was refused on this computer before it left, and no other, **When** the song is opened, **Then** the status says that nothing was
+   sent.
+3. **Given** a restored session of an offline run, **When** the song is opened, **Then** the text is the one of today.
+
+---
+
+### User Story 3 - What can't be known is said to be unknown (Priority: P2)
+
+**Why this priority**: guessing "nothing was sent" from missing or damaged records is the same fault again.
+
+**Independent Test**: damage a run's records, or remove the mark of a version that records every request; open the song.
+
+**Acceptance Scenarios**:
+
+1. **Given** records of the run that can't be read, **When** the song is opened, **Then** the status says that they can't be read, with the reason code, and that
+   requests may have been sent and charged.
+2. **Given** an online run stored by an earlier version, whose requests without tools were not all recorded, and no recorded send, **When** the song is opened,
+   **Then** the status says that the records don't show whether a request was sent.
+3. **Given** the same run with one recorded request, **When** the song is opened, **Then** the counts are named and that further requests may not be recorded.
+
+### User path
+
+```
+PATH      studio (offscreen) > Session tab, AI run with a stand-in provider
+INPUT     the studio ends (a) before the first request, (b) with the first request on its way, (c) with the third on its way, after two answers; the song is opened again
+SEES      (a) "...nothing was sent. Choose Resume interrupted run to continue it." (b) "Requests answered: 0. Without a saved answer: 1; these may have been sent and charged." (c) the same with 2 and 1
+STORED    nothing new: opening the song writes nothing
+KILL      the case itself; opening twice shows the same text, and no request leaves
+NOT       an offline run: today's text
+TEST      backlog.mg_4783.ac01 to ac10, gate tier, offscreen
+```
+
+### Edge Cases
+
+- A request that was repeated by the person after a lost answer counts twice: one answered, one without a saved answer.
+- A request that the provider refused after it arrived counts as one without a saved answer: "may" stays true, and the person can check.
+- A run whose request changed on the way (a later generation of the same role's records): all its records count.
+- A finished run: its session is restored and the text claims nothing about sends except that opening the song sent nothing.
+- A run with a model that does not charge: only its requests with tools are recorded. The text names those, or says that requests may have been sent, and
+  that the model does not charge.
+- A run started from the brief keeps no plan and can't be resumed: what it sent is named with that reason.
+- Another run's requests in the same song are not counted.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: On opening a song with an interrupted AI run, the Session tab MUST take what it says about sent requests from the run's own stored send records.
+- **FR-002**: It MUST say "nothing was sent" about a run only when the run was offline, or when the records are complete, readable and hold no request that left.
+- **FR-003**: When at least one request left, it MUST name the number of answered requests and the number without a saved answer, and say that the latter may have
+  been sent and charged.
+- **FR-004**: When the records can't be read or don't cover every request of the run, it MUST say so and that requests may have been sent and charged.
+  When such a run has recorded requests all the same, their counts MUST be named together with the remark that more may not be recorded.
+- **FR-005**: An interrupted run that sent something MUST be named also when it can't be resumed, with the reason.
+- **FR-006**: The line of a restored saved session MUST follow FR-002 to FR-004 for its run.
+- **FR-007**: Reading and showing this MUST send nothing, ask for no provider and change nothing in the song.
+- **FR-008**: For a run with a model that does not charge, the text MUST say so instead of speaking of a charge.
+- **FR-009**: The text MUST name the run (as MG-4749 FR-020 asks), and MUST say what it sent also when the saved session can't be read.
+- **FR-010**: An older program MUST still be able to read the run record: its format name and the fields known before stay as they were, and a field
+  that a program does not know is passed over.
+
+### Key Entities
+
+- **Send record** (existing): one entry per request before it leaves, and one for its answer or failure.
+- **Run send count**: answered requests, and requests that left (or may have left) without a saved answer, of one run.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: In 3 of 3 end points (before the first request, after a request, after an answer) the shown counts equal the number of requests the stand-in
+  received and answered.
+- **SC-002**: "Nothing was sent" is shown in 0 cases in which the stand-in received a request, or in which the records are damaged or incomplete.
+- **SC-003**: Opening the song sends 0 requests and leaves the stored records unchanged.
+
+## Assumptions
+
+- The records of MG-4749 are complete for runs it started; this feature is built on it and joins after it.
+- A run whose record doesn't say that every request is recorded counts as one of an earlier version. The record gets one optional field for this; older
+  records stay readable.
+- "Request" is the word shown to the person; the records call it a turn.
+- Resuming, its conditions and the question about a lost answer are unchanged (MG-4749, MG-611). The wording is a default until the owner has read it.

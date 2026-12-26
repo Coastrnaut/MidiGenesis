@@ -2274,6 +2274,24 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg4749.${_sc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4783: after a crash the Session tab says what the interrupted AI run sent, from the run's own send records
+    # (tests/gui/test_mg4783_crash_says_sent.cpp, offscreen; a second studio process with a mock is killed, no network).
+    target_link_libraries(test_mg4783_crash_says_sent PRIVATE mg_workspace_qt Qt6::Sql)
+    foreach(_said "ac01_before_the_first_request;beforeTheFirstRequest" "ac02_request_on_its_way;requestOnItsWay"
+                  "ac03_after_an_answer;afterAnAnswer" "ac04_restored_session;restoredSession"
+                  "ac05_song_changed_since;songChangedSince" "ac06_started_from_a_brief;startedFromABrief"
+                  "ac07_records_unreadable;recordsUnreadable" "ac08_earlier_version;earlierVersion"
+                  "ac09_saved_session_unreadable;savedSessionUnreadable"
+                  "ac10_older_program_reads_the_record;olderProgramReadsTheRecord")
+        list(GET _said 0 _said_name)
+        list(GET _said 1 _said_slot)
+        add_test(NAME backlog.mg_4783.${_said_name} COMMAND mg_studio_tests test_mg4783_crash_says_sent ${_said_slot})
+        set_tests_properties(backlog.mg_4783.${_said_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg4783_crash_says_sent)
+        set_tests_properties(test_mg4783_crash_says_sent PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    endif()
     if(TEST test_finding_audition)  # the glob's whole-program test drives the same transport
         set_tests_properties(test_finding_audition PROPERTIES RESOURCE_LOCK qt-offscreen)
     endif()

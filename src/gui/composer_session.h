@@ -373,11 +373,15 @@ private:
     QString placeForAnswers(const std::vector<std::string>& runRoles);
     std::optional<ProviderAccess> nextAccess_;
     QString lockChangeText() const;
+    QString interruptedRunSent() const;  // MG-4783: what the interrupted run sent, from its send records; empty: nothing
     // MG-611 follow-up: resumable runs.
     struct ResumeRecord {
         std::string run, session, plan, origin, state, baseToken, baseSong, baseMusic;  // MG-4749: hashes of the song, and without its locks
         std::set<std::string> baseLocks;
         StartParams params;
+        // MG-4783: "recorded": every request of the run is in its send records (a model that costs money, MG-4749); "free": the
+        // model does not charge and only requests with tools are recorded; empty: not known (older records, or both kinds).
+        std::string requests;
         std::optional<bool> padBassGuard;  // MG-1544: the setting the run started with (unset: a record from before it)
     };
     bool planGuard_ = false;

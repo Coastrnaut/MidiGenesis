@@ -1,0 +1,62 @@
+# Tasks: After a crash the studio says what an AI run sent (MG-4783)
+
+**Input**: Design documents from `/specs/4783-mg-4783-crash-says-what-was-sent/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/session-tab-text.md
+
+**Tests**: requested. A plant is a patch outside the repository that puts a fault back; the named test must turn red. A task that names a log stays open
+until that log exists.
+
+## Phase 1: Setup
+
+- [ ] T001 Confirm the base holds MG-4749's record of every paid request (`cfg.recorder` in src/gui/composer_session.cpp)
+
+## Phase 2: Foundational
+
+- [ ] T002 Add the list of every recorded loop with a prefix, an unreadable tool-loop record being an error, in src/workspace/durable_tool_loop.cpp and include/midigenesis/workspace/durable_tool_loop.h (FR-001, FR-004)
+- [ ] T003 Add the send count of one run in src/orchestration/durable_role_loops.cpp and include/midigenesis/orchestration/durable_role_loops.h (FR-001, FR-003)
+- [ ] T004 Store the optional field `requests` (`recorded`, `free`, otherwise absent) in the resume record, and keep the record for a paid run from the brief, in src/gui/composer_session.cpp and src/gui/composer_session.h (FR-002, FR-004, FR-005)
+
+## Phase 3: User Story 1 - The person learns that requests went out before the crash (Priority: P1) 🎯 MVP
+
+**Goal**: the counts are named. **Independent Test**: end the studio during a request and after an answer; open the song; read the Session tab.
+
+- [ ] T005 [P] [US1] Extend tests/core_standalone/role_loop_resume_check.cpp: one answered and one lost, replaced generations, another run (FR-001, FR-003)
+- [ ] T006 [US1] Add the killed-studio test with requestOnItsWay, afterAnAnswer, restoredSession, songChangedSince and startedFromABrief in tests/gui/test_mg4783_crash_says_sent.cpp and register it in tests/qt/CMakeLists.txt (FR-003, FR-005, FR-006, FR-007)
+- [ ] T007 [US1] Build the sentence and use it in both status lines of restoreFromWorkspace in src/gui/composer_session.cpp (FR-003, FR-005, FR-006)
+
+## Phase 4: User Story 2 - "Nothing was sent" stays, where it is true (Priority: P1)
+
+**Goal**: no false warning. **Independent Test**: end the studio before the first request; open the song.
+
+- [ ] T008 [US2] Add beforeTheFirstRequest in tests/gui/test_mg4783_crash_says_sent.cpp and a refusal before the request in tests/core_standalone/role_loop_resume_check.cpp (FR-002)
+- [ ] T009 [US2] Keep today's text for an offline session and a run without a send in src/gui/composer_session.cpp (FR-002, FR-006)
+
+## Phase 5: User Story 3 - What can't be known is said to be unknown (Priority: P2)
+
+**Goal**: no guess. **Independent Test**: damage a record, or take the field away; open the song.
+
+- [ ] T010 [US3] Add recordsUnreadable and earlierVersion in tests/gui/test_mg4783_crash_says_sent.cpp and the unreadable record in tests/core_standalone/role_loop_resume_check.cpp (FR-004)
+- [ ] T011 [P] [US3] Check the text of a run with a model that does not charge in tests/gui/test_composer_resume_run.cpp (FR-008)
+- [ ] T012 [US3] Add the sentences for unreadable, incomplete and free-model records in src/gui/composer_session.cpp (FR-004, FR-008)
+
+- [ ] T016 [US3] Name the run in both status lines and say what it sent when the saved session can't be read, in src/gui/composer_session.cpp, with savedSessionUnreadable in tests/gui/test_mg4783_crash_says_sent.cpp (FR-009)
+- [ ] T017 [US3] Add olderProgramReadsTheRecord in tests/gui/test_mg4783_crash_says_sent.cpp (FR-010)
+
+## Phase 6: Polish & Cross-Cutting Concerns
+
+- [ ] T013 [P] Add one sentence to "Interrupted work" in docs/guides/ai-composer.md
+- [ ] T014 Build mg_core_tests and mg_studio_tests from tests/qt/CMakeLists.txt and tests/CMakeLists.txt; run the tests of quickstart.md green (log)
+- [ ] T015 Apply each plant of C:/GIT/MidiGenesis-tmp/w-4783/plants/ (4783-*.patch) to src/gui/composer_session.cpp, src/orchestration/durable_role_loops.cpp or src/workspace/durable_tool_loop.cpp; the named test turns red, and green without it (log per plant)
+
+## Dependencies & Execution Order
+
+T001, then T002 → T003 → T004. The stories follow in order, because T007, T009 and T012 edit the same function. T014 needs all code; T015 needs T014.
+
+### Parallel Opportunities
+
+T005, T011 and T013 touch files of their own.
+
+## Implementation Strategy
+
+US1 alone removes the false statement. US2 keeps the true one, US3 covers damaged and older records. They join together.
