@@ -444,17 +444,13 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         b->setUnpricedAdmission({paidDestination && !mockAdapter, o.unpricedApproved});
         if (o.accountLabel) b->setAccountLabel(std::move(o.accountLabel));
         if (o.spendRecorder) b->setSpendRecorder(std::move(o.spendRecorder));  // MG-1337
-        if (o.retryOwner == RetryOwner::DurablePolicy) {
-            RetryPolicy none;  // MG-177 loop disabled: one call per send
-            none.retryOn.clear();
-            none.maxRetries = 0;
-            b->setRetryPolicy(none);
+        RetryPolicy retry = rateLimitOnlyPolicy(limits.maxRateLimitRetries, limits.maxRetryWaitMs);
+        if (o.retryOwner == RetryOwner::DurablePolicy) {  // MG-177 loop disabled: one call per send
+            retry.retryOn.clear();
+            retry.maxRetries = 0;
         }
-        if (o.holdNextAfterRateLimit) {  // MG-4822: the policy this chain has anyway, with MG-1363's hold
-            RetryPolicy hold = rateLimitOnlyPolicy(limits.maxRateLimitRetries, limits.maxRetryWaitMs);
-            hold.holdNextAfterRateLimit = true;
-            b->setRetryPolicy(hold);
-        }
+        retry.holdNextAfterRateLimit = o.holdNextAfterRateLimit;  // MG-4822: repeats nothing, whoever owns the retries
+        b->setRetryPolicy(retry);
         chain->retryOwner_ = o.retryOwner;
         chain->budget_ = b.get();
         push(std::move(b), "budget");
