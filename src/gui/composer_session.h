@@ -300,10 +300,11 @@ private:
     std::optional<ws::SessionId> runSession_;
     bool leftSong_ = false;  // another song was shown during the run and the run's own song is not open again
     bool awayFromItsSong() const;
-    Status lockBeforeSend();  // MG-4740
+    Status lockBeforeSend(const StudioDocument::ShownMark& mark);  // MG-4740
     // MG-4749: what the run's thread reads before each request: whether the run's song is shown, with the document's count of
     // changes it was noted for. When the document has moved on since, the run asks the window's thread.
     enum class Where : std::uint64_t { ItsSong = 0, MayBeAnother = 1, Left = 2 };
+    static constexpr std::uint64_t kLocked = 4;  // MG-4740: region locks that cannot be read; noted beside Where
     Where noteWhere();
     std::atomic<std::uint64_t> noted_{0};
     void followShownSong();

@@ -302,7 +302,7 @@ bool ComposerSessionService::mayBeItsSong() const {
 ComposerSessionService::Where ComposerSessionService::noteWhere() {
     const std::uint64_t change = doc_->shownMark()->change;
     const Where w = !awayFromItsSong() ? Where::ItsSong : mayBeItsSong() ? Where::MayBeAnother : Where::Left;
-    noted_ = change << 2 | static_cast<std::uint64_t>(w);
+    noted_ = change << 3 | (lockInTheWayOf(QString()).isEmpty() ? 0u : kLocked) | static_cast<std::uint64_t>(w);
     return w;
 }
 
@@ -459,7 +459,10 @@ QString ComposerSessionService::lockInTheWayOf(const QString& planText) const {
 
 // MG-4740: a role may add tracks and bars, so a lock that can be read never refuses every answer (each role's own part: MG-4357).
 // Region locks that cannot be read refuse every change.
-Status ComposerSessionService::lockBeforeSend() {
+// The run reads what the window's thread noted, as it does for the song shown; only a lock or a change is asked for there.
+Status ComposerSessionService::lockBeforeSend(const StudioDocument::ShownMark& mark) {
+    const std::uint64_t noted = noted_;
+    if (mark.underWay == 0 && mark.change == noted >> 3 && !(noted & kLocked)) return okStatus();
     return inWindowThread<Status>(closing_, [this]() -> Status {
         const QString lock = lockInTheWayOf(QString());
         return lock.isEmpty() ? okStatus() : Status::fail("session.locked", (tr("nothing was sent: %1").arg(lock)).toStdString());
@@ -634,7 +637,7 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
         return;
     }
     if (material.imported()) innerProvider_ = std::make_shared<ai::sendrights::MaterialTaggingProvider>(innerProvider_, material);
-    runGate_ = std::make_shared<RunProviderGate>(innerProvider_, sendGate_, [this] { return lockBeforeSend(); });  // MG-832
+    runGate_ = std::make_shared<RunProviderGate>(innerProvider_, sendGate_, [this, mark = doc_->shownMark()] { return lockBeforeSend(*mark); });  // MG-832
     runSignal_ = std::make_unique<orch::CancellationSignal>();
     runBinding_ = runSignal_->bindProvider(*runGate_);
     provider_ = runGate_;
@@ -1016,7 +1019,7 @@ void ComposerSessionService::openSendGate() {
                                               : Status::fail(kLeftSongCode, "another song or branch is open");
         };
         const std::uint64_t noted = noted_;  // read first: a change after it makes the counts differ
-        if (mark->underWay == 0 && mark->change == noted >> 2) return answer(static_cast<Where>(noted & 3));
+        if (mark->underWay == 0 && mark->change == noted >> 3) return answer(static_cast<Where>(noted & 3));
         return inWindowThread<Status>(closing_, [this, answer] { return answer(noteWhere()); }, Status::fail(orch::kRunStoppedCode, "the session closed"));
     };
     sendGate_ = std::make_shared<orch::RunSendGate>(
