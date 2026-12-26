@@ -84,6 +84,7 @@ A line of the record holds something that isn't a booking, for example after a d
 - A whole booking glued to a half line, as older versions could write: not a booking and not the start of one, so it refuses with the line number.
 - The record is missing: proof sends are refused, as today. It's never created anew while sending.
 - Another program holds the record for longer than 10 seconds: the send is refused and nothing is booked.
+- An older version of the studio books at the same time: it doesn't know the lock, so the two can pass the limit together, as today. This ends when the older version is closed.
 - The booking can't be written in full: the send is refused. What reached the record counts as used.
 
 ## Requirements *(mandatory)*
