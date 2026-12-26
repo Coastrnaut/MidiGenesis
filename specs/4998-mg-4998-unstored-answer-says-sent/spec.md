@@ -7,6 +7,21 @@
 window says only "Not created: <reason>". The person does not learn that a request went out, that its answer arrived and
 is lost, or that it may be charged.
 
+## Clarifications
+
+### Session 2026-12-26
+
+Autonomous run: each answer is the recommended option, a reversible default.
+
+- Q: What are the exact sentences for one and for several requests? → A: One: "1 request was sent to the AI and may be
+  charged. Its answer arrived but could not be stored: <reason>. Nothing is sent again by itself." Several: "N requests
+  were sent to the AI and may be charged. Their answers arrived but could not be stored: <reason>. Nothing is sent again
+  by itself." With no arrived answer the middle sentence is "No answer could be stored: <reason>."
+- Q: Does the Create button stay available afterwards? → A: Yes, as today; the sentence already says nothing is sent
+  again by itself, and pressing Create is the person's own new request.
+- Q: Which answers count as "arrived"? → A: Answers the model gave back to this window during the action, counted by the
+  window; a request with no answer before the failure counts as sent only.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - I learn that a request was sent and may be charged (Priority: P1)
@@ -52,10 +67,12 @@ person may press Create again and pay twice.
 
 ### Functional Requirements
 
-- **FR-001**: When an AI context action ends with nothing stored after at least one request was sent, the window MUST say
-  "%n request(s) was/were sent to the AI and may be charged. Its/Their answer arrived but could not be stored: <reason>.
-  Nothing is sent again by itself." in the singular for one request and the plural for more.
-- **FR-002**: When no answer arrived, the second sentence MUST read "No answer could be stored: <reason>." instead.
+- **FR-001**: When an AI context action ends with nothing stored after at least one request was sent, the window MUST say,
+  for one request, "1 request was sent to the AI and may be charged. Its answer arrived but could not be stored:
+  <reason>. Nothing is sent again by itself." and for N > 1 "N requests were sent to the AI and may be charged. Their
+  answers arrived but could not be stored: <reason>. Nothing is sent again by itself." The Create button stays as today.
+- **FR-002**: When no answer arrived (none came back to the window during the action), the middle sentence MUST read
+  "No answer could be stored: <reason>." instead.
 - **FR-003**: When no request was sent, the window MUST keep "Not created: <reason>" (and the existing "Nothing was sent."
   refusals) unchanged.
 - **FR-004**: No route may send a request again by itself because of this change; the core action, its error code and its
