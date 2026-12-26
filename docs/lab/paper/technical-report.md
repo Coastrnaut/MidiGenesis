@@ -25,8 +25,7 @@ manuscript's list of limitations. Literature is cited author-year
 against the list in Section 13, which is a copy of the reference list of `manuscript.md`. "Rulings §N" is section N of the research rulings file named in
 Section 7.11 (old manuscript Section 6.1), at the commit given there.
 
-**Reading guide.** This report holds two bodies of evidence. (1) The first-revision offline audit, X1-X8, run on the
-pinned build `f30c9b8d` on 2026-12-03 and 2026-12-04 (UTC): Sections 2-6 and 8-10, except Section 9.2a. No language model was called;
+**Reading guide.** This report holds two bodies of evidence. (1) The first-revision offline audit, X1-X8, run on the pinned build `f30c9b8d` on 2026-12-03 (UTC): Sections 2-6 and 8-10, except Section 9.2a. No language model was called;
 X8 replays recorded plans. (2) The RC1 exploratory runs on the frozen build `3190b5597`: Section 7, Section 9.2a
 and Section 11. Section 1 (related work) and Section 12 (verification notes) serve both. Read the manuscript
 first; this report holds the detail.
@@ -141,7 +140,7 @@ operations apply them. Its code also has a small composition path: an LLM fills 
 seeded local realizer writes pitches for existing notes of a selection. The R1 manuscript only mentions an LLM-refined
 high-level plan (its §2.2). MusiChat (Liao, Liao and Zhang 2026, preprint; related work, not counted among the
 sixteen) routes conversational edit requests to a deterministic symbolic engine. Requested feature edits were applied
-in 61 of 64 single-turn and 36 of 36 multi-turn cases. Three realisers did not differ in a 35-listener rating.
+in 61 of 64 single-turn and 36 of 36 multi-turn cases. A rating by 35 listeners showed no significant difference between three realisers.
 
 In MidiGenesis the LLM writes a plan in a schema- and range-validated language. The plan has sections, arrangement,
 engine choices and optional explicit theme notes. Seeded engines compile that plan. Relative to M6(GPT)3, the
@@ -217,9 +216,7 @@ case. StruSpec's repair loop has a related guard: a repair is accepted only if e
 stays satisfied.
 
 Outside music, RevGuard (Chen et al. 2026, preprint) binds LLM edits of LaTeX repositories to versions and scopes. Its
-version-bound scoped contracts committed none of the injected out-of-scope and preservation faults. Unguarded patching
-committed 132 and 120 of them. Whole-file replacement, the closest analogue of our whole-score commit, completed 8 of
-179 tasks. The mechanisms are standard. RevGuard measures them for LLM edits with injected faults. X4 measures neither
+version-bound scoped contracts committed none of the injected out-of-scope and preservation faults. The two patching baselines committed 132 (unguarded exact patch) and 120 (content-bound patch) of them, in 180 runs each. Whole-file replacement, the closest analogue of our whole-score commit, completed 8 of 179 runs (30 tasks, three editor models, two repeats, one run without an outcome). The mechanisms are standard. RevGuard measures them for LLM edits with injected faults. X4 measures neither
 completion nor model-made faults.
 
 **Human-AI co-creation.** People steer generation in parts and stages. In Cococo, novices built pieces voice by voice.
@@ -266,8 +263,7 @@ music-language search also found works we could read only as abstract or title, 
 companion in which an agent writes Strudel layers (abstract only), a closed-access evolutionary live-coding system,
 a chat model that replies in ABC or chord symbols for clips (abstract only; notation-level), reinforcement-learning
 agents that write TidalCycles mini-notation (no LLM), and a Max/MSP programming demo (title only). They are listed in
-our novelty matrix and are not counted among the sixteen. We found no work in which an LLM writes music21, LilyPond,
-Csound, ChucK, Faust or SuperCollider code as its composition output. Absence from two indexes is not proof of absence.
+our novelty matrix and are not counted among the sixteen. In the search of 2026-12-03 we found no work in which an LLM writes music21, LilyPond, Csound, ChucK, Faust or SuperCollider code as its composition output. One was found later: LilyBench has four open-weight LLMs write LilyPond scores from 200 prompts (Spanio et al. 2026); it is not counted among the sixteen. Absence from two indexes is not proof of absence.
 
 Rule-based and procedural algorithmic composition is decades old. Composition knowledge has long been formalised as
 rules and constraints over musical symbols, increasingly in constraint-satisfaction formalisms. Systems have imposed
@@ -679,7 +675,7 @@ plan but change no notes (explicit theme transforms do, on engine-less theme tra
 The written grammar contract of the pinned build named 32 of the 53 lexer keywords. A validator checks syntax, name resolution and parameter ranges, not musical meaning, but parameters are reals with ranges rather than types (an integer such as PARAM density is truncated), and an
 engine precondition can still fail at compile after validation (one X8 cell, prompt P019; since 2026-12-03 later builds by default let a simple engine of the same role write such a part and give a warning, which several tools do not pass on); "validated" means this and no more. The
 compiler takes a seed; each track-section cell has its own random substream keyed by the two names, so edits to other
-cells should not change its stream (not tested on this build; on a later build, a9fe87a1e0, not gated, an exploratory check changed the TENSION of one section in 23 songs, and the notes of all 189 seed-dependent cells in the other sections stayed the same; `research-review-audit/named-follow-ups.md`), while renaming a track or section changes its notes. A decompiler turns
+cells should not change its stream (not tested on this build; on a later build, a9fe87a1e0, not gated, an exploratory check changed the TENSION of one section in 28 songs, and the notes of all 394 cells in the other sections stayed the same, among them the 189 seed-dependent cells (in 23 songs); `research-review-audit/named-follow-ups.md`), while renaming a track or section changes its notes. A decompiler turns
 a project back into MGL, dropping same-pitch overlapping notes with a
 counted warning (2,521 events in X5, Section 5.5). The repository registers 78 MGL-named tests (not re-run here).
 A diagnostic census in the RC1 source (3190b5597) seeded 3,575 hand-written faults, 25 for each of 143 diagnostic codes, and 30
@@ -688,7 +684,7 @@ invalid cases from the grammar-based generator (MG-726). It saw no code outside 
 product test and says nothing about how often model-written plans fail.
 Section 5.8 divides the 46 failed X8 cells by cause (Table 7). The layer exists to give the generator checkable targets and
 to expose malformed model output to a validator (Lu et al. 2023; Yuan et al. 2024); but see Tam et al. (2024), where
-strict output formats lowered LLM accuracy on reasoning tasks, most of all in smaller and older models. In later work, the effect was small for GPT-4o in most settings (Yuan et al. 2025), or turned into a gain when the reasoning field came before the answer (Kanishka and Mandora 2026). Whether LLM-written MGL is better than LLM-written
+strict output formats lowered LLM accuracy on reasoning tasks, most of all in smaller and older models. In later work, the effect was small for GPT-4o in most settings (Yuan et al. 2025), or disappeared, with accuracy equal to or above free-form answers, when the reasoning field came before the answer (Kanishka and Mandora 2026). Whether LLM-written MGL is better than LLM-written
 notes is not tested (technical report Section 3.1).
 
 #### Main paper 3.3: Procedural engines (implemented, tested-X1, tested-X3)
@@ -762,7 +758,7 @@ In an exploratory check on a later build (a9fe87a1e0, not gated), 36 pairs of of
 wrong order or a tie in 17 of 149 cases in which the order over 20 other seeds was clear, and in 43 of 214 cases when the
 unclear ones are counted (`research-review-audit/rp601-rp606-rp214-seed-spread.md`; cases of one song are related). An order
 between engines that rests on one seed is therefore weak evidence.
-In another exploratory check, the parts of our own songs were paired again with parts of other songs. Of 28 comparisons of a
+In another exploratory check on the same later build (a9fe87a1e0, not gated), the parts of our own songs were paired again with parts of other songs. Of 28 comparisons of a
 metric with a pair of parts, only seven told the real pairs from the re-paired ones, six of them because one part is measured
 against the chord map; no rhythm or register measure did (14 to 26 songs each, so small effects would be missed;
 `research-review-audit/rp604-rp505-parts-against-repaired.md`). Those measures therefore do not show that parts answer each other. Register limits in the plan do keep parts apart: with the limits taken out of 28 plans, register collisions rose in 24 songs and fell in none (median 0.095 with limits, 0.348 without; same page). This shows distance between parts, not that they fit each other. No comparison with human music was made.
@@ -842,7 +838,7 @@ the brief is lossy and unmeasured. The compiler's advantage over direct writing 
 correctness beyond repository tests. Direct LLM symbolic output contains malformed content that a grammar or parse
 check detects: unparseable, unresolved or out-of-range content, though not semantic errors. Output in a validated plan language exposes
 such errors to a validator (Yuan et al. 2024; Poesia et al. 2022; Scholak et al. 2021). But see Tam et al. (2024), where
-strict output formats lowered LLM accuracy on reasoning tasks, most of all in smaller and older models. In later work, the effect was small for GPT-4o in most settings (Yuan et al. 2025), or turned into a gain when the reasoning field came before the answer (Kanishka and Mandora 2026).
+strict output formats lowered LLM accuracy on reasoning tasks, most of all in smaller and older models. In later work, the effect was small for GPT-4o in most settings (Yuan et al. 2025), or disappeared, with accuracy equal to or above free-form answers, when the reasoning field came before the answer (Kanishka and Mandora 2026).
 
 Hierarchy (sections, named motifs, timelines) is meant to expose form and recurrence. Some trained symbolic generators
 condition hierarchical or cascaded generation on a whole-song structure layer (a form or a bar-relation graph). This is
@@ -939,9 +935,8 @@ behaviour and documentation that changed on the main branch afterwards. Of the f
 (Section 6.12 (old manuscript Section 5.12)). Item numbers refer to the audit's item list, which Section 6.10 describes. None of the rows
 changes an X1-X8 number. The first 22 rows cover 23 audit item numbers (items 1-25 except 16 and 17, which need no code change) and five changes
 listed without one; four of those five rows are later items of the same list (26: resend by the HTTP library; 27: fixture
-line endings and the X1 census; 28: library transcendental functions). Of these 22 rows, 21
-are fixes. The RC1 build `3190b5597` already contained the 16 fix commits checked by ancestry.
-After the later rows, only items 8 and 13 remain partly open. Item 1 is listed for completeness, because the album
+line endings and the X1 census; 28: library transcendental functions). Of these 22 rows, 21 are fixes, two of them in documentation only (items 6 and 12). The RC1 build `3190b5597` already contained the 16 fix commits checked by ancestry.
+After the later rows, items 8 and 13 remain partly open. So do items 9 and 21 (several AI requests about a song still send real track names, and the loopback-bind check is absent) and item 10 (on build c1605ffea8, church-mode key signatures and notes after the last section were still lost from MusicXML without a notice). Item 1 is listed for completeness, because the album
 layer was merged after the pin rather than fixed.
 
 **Table T2.** Changes after the pinned build.
@@ -963,7 +958,7 @@ layer was merged after the pin rather than fixed.
 | 14: TENSION and CADENCE | Section TENSION was stored and measured but realised by no engine; CADENCE produced only a no-effect warning (Section 6.10) | 5189a7a7: the MGL engines realise section TENSION (melody notes move toward tension or stable chord tones) and harmony CADENCE (the goal chord is voiced with the target on top and the root at the bottom; in an exploratory check on a later build (a9fe87a1e0, not gated), CADENCE AUTHENTIC changed no engine-part note in 11 of 28 songs, and in 8 of them the compiler gave no warning, `research-review-audit/rp601-rp606-rp214-seed-spread.md`); goldens re-pinned; c9b11ec8: the song-engine path (plan JSON `tension` field, full-song composition) realises section TENSION through the same shared step | None for X1-X8. RC1 entry E03 later varied TENSION on the RC1 build (median rank correlation 0.993); no result uses CADENCE as a realised control |
 | 11 (rest), 12 (route): adherence reach, plan tempo, revision loop | Adherence scorers ran only from test tools; an accepted plan's TEMPO and METER replaced the brief's without comparison; the critique/revision loop ran only through `real_validation` (Sections 6.9, 6.10) | c6c4fc05: `midigenesis adherence` and MCP `evaluate.adherence`; a differing plan tempo or metre is announced and the brief's value kept unless the person chooses the plan's; `midigenesis_ws compose` runs the offline full song with critique/revision rounds on draft branches; the reviser is still seeded regeneration | None for the pinned results; X8 scored the tempo each plan declared, which this build would replace with the brief's |
 | 10 (rest): MODULATE and MIDI overlaps | MGL MODULATE changed no song key; MIDI export version 2 rewrote same-pitch overlaps without a report (Sections 2.9 and 6.12 (old manuscript Sections 3.8, 5.5)) | 2894e557: MODULATE writes song key changes; MIDI export reports every same-pitch overlap it rewrites | None for the counts: X5 and X8 counted the overlaps through the decompiler's warnings, which this report would duplicate, not change |
-| 24 (X8): rule-parser key and tempo reading | The rule parser read the stated key in 18 of 30 prompts and fell back to the genre default without notice; tempo reading covered few written phrasings (Section 6.12 (old manuscript Section 5.8), Section 6.8) | 1fe09d72: the parser reads the stated key in all 30 tuning prompts, reads written tempi (units, tempo words, ranges as the midpoint) and announces a default key or tempo; the MG-286 benchmark keeps the earlier grammar so its committed report stays reproducible. On a later build (a9fe87a1e0), 150 new phrasings gave 356 of 465 stated values right, 35 wrong and 74 missed; "one forty BPM" was read as 40 (RP-409, exploratory, phrasings chosen by someone who knew the parser) | The P-text and P-hint key rows and the 18-of-30 count describe the pinned parser; the LLM rows are unaffected |
+| 24 (X8): rule-parser key and tempo reading | The rule parser read the stated key in 18 of 30 prompts and fell back to the genre default without notice; tempo reading covered few written phrasings (Section 6.12 (old manuscript Section 5.8), Section 6.8) | 1fe09d72: the parser reads the stated key in all 30 tuning prompts, reads written tempi (units, tempo words, ranges as the midpoint) and announces a default key or tempo; the MG-286 benchmark keeps the earlier grammar so its committed report stays reproducible. On a later build (a9fe87a1e0, not gated), 150 new phrasings gave 356 of 465 stated values right, 35 wrong and 74 missed; "one forty BPM" was read as 40 (RP-409, exploratory, phrasings chosen by someone who knew the parser) | The P-text and P-hint key rows and the 18-of-30 count describe the pinned parser; the LLM rows are unaffected |
 | 13, 15, 23 (rest): metric reach, density, model reference | `analyze` reported 39 of 110 metrics; fractional `density` was truncated without warning; drum `energy` had an undocumented no-effect zone from 0 to 0.5; the model reference omitted BPM, TENSION, LOCK and CLEAR (Sections 2.9 and 6.12 (old manuscript Sections 3.2, 3.7, 5.3, 5.6)) | c68c9b4d: `analyze --all` reports all 118 catalogue metrics (118 at that commit; 110 in the unpinned inventory, 124 in the RC1 build); fractional `density` still truncates but warns (`mgl.sem.param_truncated`); the drum energy mapping is documented as it behaves; the model reference covers TEMPO BPM, TENSION, LOCK BARS and CLEAR | None for the pinned results: X3 still samples three integer levels and X6 gap fill stays not measured on the pinned build; a rerun could measure gap fill |
 | 25 (X5, X8): decompile of same-pitch overlaps | The decompiler dropped same-pitch overlapping notes with a warning (`mgl.decompile.overlap`); the X5 roundtrip lost 2,521 events and the X8 roundtrip 8, all such overlaps (Section 6.12 (old manuscript Sections 5.5, 5.8)) | f75e3cb3 (MG-665): overlapping notes move to overflow lanes (`<track>_overlap`) and `mgl.decompile.overlap` becomes a note naming the lanes; engineering's rerun of the X8 plans lost 0 and added 0 notes | The X5 and X8 loss counts describe the pinned decompiler; X5 was not rerun on this build. `exp/x8_analyze.py` now counts the code as moved, not dropped, when the lane wording is present |
 | (C12-R3) resend by the HTTP library | The application does not resend an uncertain request, except in Generate > Compose with a local model; whether the HTTP library below it resends on HTTP/1.1 was untested (Section 2.9 (old manuscript Section 3.4)) | 185e8261 (merged 72c88a48): provider POSTs use a one-shot upload body the library cannot rewind, so a transport loss after the body was sent is reported as `net.uncertain_delivery`, with no resend and no provider switch; a 401-challenge control shows the library does resend without it. On Qt 6.11.1 over Windows loopback, the drop-after-body case delivered one POST even before the fix | None: no experiment called a provider |
@@ -1392,7 +1387,7 @@ path. Distinct hashes across seeds show only that outputs differ, not by how muc
 machines or compilers. There, missing dependencies and environment drift are measured leading causes of failed
 re-execution (Trisovic et al. 2022; Pimentel et al. 2021). X1 also says nothing about the model step. In contrast to
 the engine, hosted LLMs varied across runs even at temperature 0. Atıl et al. (2025) found accuracy varying by up to
-15% over 10 runs. Ouyang et al. (2025) found no equal test outputs for 48% to 76% of code tasks over five requests. So
+15% over 10 runs. Ouyang et al. (2025) found no equal test outputs for 48% to 76% of code tasks over five requests at default settings; temperature 0 reduced this but did not remove it. So
 LLM results are recorded but not shown to be reproducible. In the AI song flow the song keeps the brief, hashes, usage, the plan and, in full, role answers from tool use
 (the full request is not kept, and transcripts hold only the connection check; Section 2.9 (old manuscript Section 3.4)). In one preprint,
 four API-served models repeated their own temperature-0 outputs in 1% to 80% of the compared pairs, depending on model and task, and three locally deployed models in
@@ -1473,14 +1468,13 @@ does not establish whether `density` gives finer control than its four integer s
 **`energy`** (6 drum strategies, range 0-1; exploratory, deviation 2):
 - Notes per bar: ρ ≥ 0.8 in only 1 of 6 (ρ 0.26-0.89; two of the five that failed were close, at 0.79 and 0.76). The ρ endpoint ignores magnitude. The one "passing" strategy,
   `drums_ambient_pulse`, changed by 0.125 notes per bar (2%). `drums_four_on_floor` changed by 2.2 notes per bar
-  (19%) and "failed". Across the six strategies, the change from the lowest to the highest level was 1-19% of the
-  starting density. That is 0.5 to 9 times the pooled between-seed SD (`drums_ambient_pulse` has no seed variation).
+  (19%) and "failed". Across the six strategies, the change from the lowest to the highest sampled level (0.2 to 0.8) was 1-19% of the starting density. That is 0.5 to 9 times the pooled between-seed SD (`drums_ambient_pulse` has no seed variation).
   `drums_rock`, for example, went from 13.6 to 14.6 notes per bar.
 - Mean velocity: ρ ≥ 0.8 in 0 of 6.
 - Post hoc, every value from 0 to 0.5 gave byte-identical output in all six strategies. The 11 values 0-1.0 gave only
-  2 to 4 distinct outputs per strategy. `energy` acts as a few thresholds, mostly above 0.5.
+  2 to 4 distinct outputs per strategy. `energy` acts as a few thresholds, all above 0.5.
 
-Measured in isolated 8-bar previews, `energy` is a weak, thresholded control of density. It showed no steady control of velocity (ρ of at least 0.8 in 0 of 6 strategies).
+Between the sampled levels 0.2 and 0.8, measured in isolated 8-bar previews, `energy` is a weak, thresholded control of density. Post hoc, at 0.9 and 1.0, `drums_four_on_floor` rose to 21.25 notes per bar, 82% above its lowest level; the other five strategies stayed at their value at 0.8. It showed no steady control of velocity (ρ of at least 0.8 in 0 of 6 strategies).
 Velocity and timing, with articulation, carry performance variation (Gillick et al. 2019; Cancino-Chacón et al. 2018;
 Oore et al. 2020). X3 did not measure articulation, so its link with `energy` is not known. A
 monotone response, where it exists, is not evidence that the change is musically useful. In a deterministic engine,
@@ -4318,8 +4312,8 @@ At the pin, continuous-integration builds (windows-2022, Visual Studio 2022, Qt 
 `contour_wave`) and 26 song hashes through default humanisation. This is agreement across two toolchains on one
 operating system family, not a cross-machine study (deviation 18). We did not check whether any CI run failed on a hash
 alone. Since then the CI test job runs on windows-2025, because four statistics tests differ by one ulp under the
-windows-2022 runtime library (`.github/workflows/windows-ci.yml:153-156`); output identity therefore depends on the
-runtime library, as limitation 10 of Section 9.8 states. The X1 census now runs in CI for the current main build, not the
+windows-2022 runtime library (`.github/workflows/windows-ci.yml:153-156` at 3190b5597). No MIDI output was seen to differ there;
+that output can depend on the runtime library follows from the code (limitation 10 of Section 9.8). The X1 census now runs in CI for the current main build, not the
 pinned one (`regression.x1_census`, Table T2). The planned RC1 reproduction at the end of this section adds the first
 independent host only with its macOS step, which has not run; the Linux step, on the same PC, was reviewed on 2026-12-15.
 
@@ -4340,12 +4334,11 @@ release.
 
 RC1 evidence build. The RC1 build was frozen on `3190b5597` (freeze record `3b30d4a9b`, bin-root manifest
 `cddd8b152`). The post-freeze gate 20261209T213937Z on `06b90be17` reported no failed test of 2007 Release and 921 core
-tests (tests skipped by design are in these totals; counts from the ledger entry; the gate logs are not committed, so they are not verifiable from commits;
-`v2/reproduction-C.md`). On 2026-12-09 the MG-769 pass record was corrected, because it had ticked tasks after the gated revision. MG-769
+tests after one Release test (`usability.task_success_smoke`) had failed and passed on its single rerun (tests skipped by design are in these totals; counts from the ledger entry; the gate logs are not committed, so they are not verifiable from commits;
+`experiments.md`, section merged from `v2/reproduction-C.md`). On 2026-12-09 the MG-769 pass record was corrected, because it had ticked tasks after the gated revision. MG-769
 was reopened in main's local ledger (`3f9a0d94f`, 18:31 EST) and re-recorded pass at 20:25 EST (`6834610c2`) from
 correction gate 20261210T001944Z on `539659b55`, which passed every step. Two earlier correction gates failed on
-governance checks (20261209T225056Z, fixed by the reopen; 20261209T233207Z, fixed by `539659b55`). The reopen never
-reached origin's tip. It changed no frozen input, binary or registration. The full sequence is in the RC1 disclosure
+governance checks (20261209T225056Z, fixed by the reopen; 20261209T233207Z, fixed by `539659b55`). The reopen commit was, by the lead's account, never the tip of the public branch; Git does not record this. It changed no frozen input, binary or registration. The full sequence is in the RC1 disclosure
 register's addendum and in MG-769 amendment 002.
 
 Every offline RC1 entry that completed was traced to its source commit, program, command and settings, and RP-031 was traced
@@ -4372,7 +4365,7 @@ dropped. The Linux step was reviewed on 2026-12-15 (rulings §257); its outcome 
 run (rulings §98; Section 9.10 (old manuscript Section 10.2), item 6). A call that hits an analysis timeout the record did not hit counts
 as a mismatch and is not rerun. The frozen build stores no field for the 600 s request timeout. Plan:
 `docs/lab/research-review-audit/rev13-reproduction-plan.md` (REV-13). Commands:
-`docs/lab/research-review-audit/trackA-commands.md` (revision 4, frozen on 2026-12-12 at commit 4f56a80b1; rulings §194).
+`docs/lab/research-review-audit/trackA-commands.md` (the Linux step ran under revision 4, frozen on 2026-12-12 at commit 4f56a80b1, rulings §194; revision 5, frozen on 2026-12-15 at e59c5c76d1, is for the Windows and macOS steps and changes no tolerance).
 
 **Hash scope (10A.4-6).** The record names four kinds of hash. Each covers a different object, so a match on one says
 nothing about another. Table T12 gives the scope of each. Paths are relative to `docs/lab/` unless they start with
@@ -4383,9 +4376,9 @@ nothing about another. Table T12 gives the scope of each. Paths are relative to 
 | Hash | Form | What it covers | What it does not cover | Where recorded |
 |---|---|---|---|---|
 | Git blob id | SHA-1 of a `blob <size>` header plus the committed bytes | One file's content as committed, after Git's line-ending normalisation. It is the same for an LF or a CRLF checkout. | The sha256 of the file. The bytes of a working copy (a CRLF checkout has other bytes; see the fixture note above). Example: the bin-root manifest has blob `874881e3`, but its committed bytes have sha256 `f3557d99...` | `git ls-tree cddd8b152` on the manifest path. One note still puts the word "blob" next to `f3557d99...` (`paper/v2/reproduction-rules.md:75`): that value is the sha256 of the committed bytes, not the Git blob id. The same label in `research-review-audit/rev13-reproduction-plan.md:90` was corrected at `e1a3f60dc` (it now reads "file sha256 f3557d99... of the LF bytes, Git blob 874881e3"). |
-| Source-register PDF sha256 (`cache_sha256`) | sha256 of the bytes of one cached file | One cached copy of a source, one edition, in `docs/lab/pdf` (or a working folder). `cache_status` "hash-verified" means that file was hashed and matched the recorded value. | The work as such, other editions, and other names: byte-identical copies under different names share one hash (`research-review-audit/rev01-archive-reconciliation.md:23`). | `paper/sources.json:88-94` (first work; same fields per work); `paper/sources.csv:1` (column `cache_sha256`); per link in `paper/evidence/literature/C01.json:31`, recomputed at `:37`. |
+| Source-register PDF sha256 (`cache_sha256`) | sha256 of the bytes of one cached file | One cached copy of a source, one edition, in `docs/lab/pdf` (or a working folder). `cache_status` "hash-verified" means that file was hashed and matched the recorded value. | The work as such, other editions, and other names: byte-identical copies under different names share one hash (`research-review-audit/rev01-archive-reconciliation.md:23`). | `paper/sources.json:106-108` (first work; same fields per work); `paper/sources.csv:1` (column `cache_sha256`); per link in `paper/evidence/literature/C01.json:31`, recomputed at `:37`. |
 | Archive index sha256 | sha256 recorded per row of `index.csv` in the private MG-doc archive | The bytes of one archived PDF as recorded when indexed. REV-01 hashed the actual bytes: all 868 files match their rows, with 807 distinct contents (`research-review-audit/rev01-archive-reconciliation.md:22-23`, MG-doc pin `:16`). | The sha256 of `index.csv` itself. A join of the register to the index compares two recorded hashes, not bytes (`:18`). | `research-review-audit/rev01-archive-reconciliation.md:16-24`; per link in `research-review-audit/rev01-link-ledger.csv:1` (column `recorded_sha256`, with `match`). |
-| Bin-root manifest `cddd8b152` | A Git commit id (SHA-1), not a sha256 | The commit that added `docs/lab/engineering/rounds/round6/bin-root-release-manifest.txt`. Line 1 names the bin-root release folder; lines 2-47 give sha256, size and name for all 46 files in it (executables and DLLs). The build is not byte-reproducible, so these bytes are the only exact identity of what ran (`paper/v2/reproduction-rules.md:74-77`). | Source code, the run outputs, and the environment (`freeze-env.json` and `qt-listing.txt` have their own sha256, `paper/v2/reproduction-rules.md:78-79`). The file's own sha256 is of the committed LF bytes; a CRLF working copy hashes differently. | `docs/lab/engineering/rounds/round6/bin-root-release-manifest.txt:1-47`; `paper/experiments.md:453`; this section, "RC1 evidence build". |
+| Bin-root manifest `cddd8b152` | A Git commit id (SHA-1), not a sha256 | The commit that added `docs/lab/engineering/rounds/round6/bin-root-release-manifest.txt`. Line 1 names the bin-root release folder; lines 2-47 give sha256, size and name for all 46 files in it (executables and DLLs). The build is not byte-reproducible, so these bytes are the only exact identity of what ran (`paper/v2/reproduction-rules.md:74-77`). | Source code, the run outputs, and the environment (`freeze-env.json` and `qt-listing.txt` have their own sha256, `paper/v2/reproduction-rules.md:78-79`). The file's own sha256 is of the committed LF bytes; a CRLF working copy hashes differently. | `docs/lab/engineering/rounds/round6/bin-root-release-manifest.txt:1-47`; `paper/experiments.md:455`; this section, "RC1 evidence build". |
 
 Before two of these are joined, the bytes behind them are hashed again (as REV-01 did for the archive). A match
 between two recorded values is not a payload check.
@@ -4406,7 +4399,7 @@ independent reproduction. The programs were built for Linux from the frozen comm
   E01's main comparison is **not reproduced**: it compares two Windows builds, and Linux has only one of them. Its release,
   repeat and perturbation arms are equal. E08's main result is equal, but ten values that depend on timing differ.
   Eight of the 30 have no estimate in the record and have none on Linux.
-- *Offline entries, run again, timing group (5):* all five ended with the recorded outcome. E06, E29 and E41 are equal in every value (E29's 3,864 songs too), and E46 in every compared value (its timing values are not compared). E49's outcome and main result are equal, but three counts of one secondary arm differ (1,067, 2,489 and 1,422 against 1,069, 2,507 and 1,438); the differences lie in 4 of the 336 calls, exactly those that start from four files whose line ends differ between a Windows and a Linux checkout. No run tested whether this is the cause, so these three values stay **not reproduced**.
+- *Offline entries, run again, timing group (5):* all five ended with the recorded outcome. E06, E29 and E41 are equal in every value (E29's 3,864 songs too), and E46 in every compared value (its timing values are not compared). E49's outcome and main result are equal, but three counts of one secondary arm differ (1,067, 2,489 and 1,422 against 1,069, 2,507 and 1,438); the differences lie in 4 of the 336 calls, exactly those that start from four files whose line ends differ between a Windows and a Linux checkout (found on 2026-12-23, research ledger RP-782; the review of 2026-12-15, rulings §257 item 5, had wrongly excluded line ends). No run tested whether this is the cause, so these three values stay **not reproduced**.
 - *Not run on Linux:* E15, E26, E32, E44 and E52, which have no RC1 result, and the two entries on the sealed set.
 
 ---
@@ -4453,8 +4446,8 @@ status note (old Appendix J.1) was cut in the split. Its text stays in git.
 
 ### 12.2 Verification and citation notes
 
-- References (moved from the reference-list preamble in pass 3): literature entries come from `bibliography.bib`
-  (generated from the verified evidence register). A literature citation in the text is used for a reason only where
+- References (moved from the reference-list preamble in pass 3): most literature entries come from `bibliography.bib`
+  (generated from the verified evidence register); 23 of the 140 earlier entries in Section 13 are not in it (contrary evidence, compared systems and works on method). A literature citation in the text is used for a reason only where
   that work is a counted link, except where marked "but see" (contrary evidence) and except the sixteen compared
   systems of Section 1.8 (old manuscript Section 2) and Table 1 of the old manuscript (Section 1.8), which are cited as objects of comparison. Further exceptions: Allmendinger et
   al. (2022) is listed in `counterarguments.md` as contrary evidence to C14-R2, not a counted link, and is cited in
@@ -4467,10 +4460,10 @@ status note (old Appendix J.1) was cut in the split. Its text stays in git.
   Section 1.2 as the reported gain that Huang et al. (2024) qualifies; Ibrahim et al. (2026), a C10-R4
   contrary entry in `evidence/literature/C10.json` (`evidence/literature/review-round12-C10.json`), cited in Sections 3.3 and 2.4; Smyth et al. (2026)
   and Yang et al. (2026b), C12-R4 contrary entries in `evidence/literature/C12.json` (`evidence/literature/review-round12-C12.json`), cited in Section
-  3.3. Anders (2007), Keller and
-  Morrison (2007) and Pachet and Roy (2001) are counted C03-R1 links (supports, indirect; `evidence/literature/C03.json`,
-  `evidence/literature/review-round11-C03.json`); Herremans and Sörensen (2013) is the one direct C03-R1 link (supports the narrowed reason; accepted
-  manuscript read). The compared systems' identifiers come from `novelty-matrix.md` and Allmendinger's
+  3.3. Anders (2007), Pachet and Roy (2001) and Herremans and Sörensen
+  (2013; accepted manuscript read) are direct counted C03-R1 links, and Keller and Morrison (2007) is an indirect one (all
+  support the narrowed reason; `evidence/literature/C03.json`). Since the REV-02 rating, four of the seven counted C03-R1
+  links are direct; the fourth is the MorpheuS paper. The compared systems' identifiers come from `novelty-matrix.md` and Allmendinger's
   from `counterarguments.md`; these are not in `bibliography.bib`. Provenance notes (which version was read, where venue
   details came from) are kept in `evidence/literature/*.json`, not in the reference entries. The 2021 ISMIR paper by S. Dai, Jin, Gomes and Dannenberg was removed from the list in
   pass 3 because no passage cites it.
@@ -4795,6 +4788,7 @@ identified and read are in technical report Section 12.2. The list also serves t
 - Torsten Scholak, Nathan Schucher and Dzmitry Bahdanau (2021). PICARD: Parsing Incrementally for Constrained Auto-Regressive Decoding from Language Models. Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing (EMNLP), pp. 9895-9901. doi:10.18653/v1/2021.emnlp-main.779; arXiv:2109.05093.
 - Yi-Jen Shih, Shih-Lun Wu, Frank Zalkow, Meinard Müller and Yi-Hsuan Yang (2023). Theme Transformer: Symbolic Music Generation With Theme-Conditioned Transformer. IEEE Transactions on Multimedia 25:3495-3508. doi:10.1109/tmm.2022.3161851; arXiv:2111.04093.
 - Nolan Smyth, Yorguin-José Mantilla-Ramos, Pascal Jr Tikeng Notsawo, Saskia Helbling, Alberto Tosato, Mohamed Amine Merzouk, et al. (2026). Quantifying Overclaiming Propensity in Frontier LLM Agents. arXiv preprint. doi:10.48550/arxiv.2609.20812; arXiv:2609.20812. **Preprint.**
+- Matteo Spanio, Mohammad Torabi, Andrea Poltronieri and Antonio Rodà (2026). Can LLMs understand LilyPond? A benchmark for symbolic music generation and understanding (LilyBench). Ital-IA 2026: 6th National Conference on Artificial Intelligence (CINI), Rome. doi:10.48550/arxiv.2606.08722; arXiv:2606.08722.
 - Robin Staab, Mark Vero, Mislav Balunovic and Martin Vechev (2024). Beyond Memorization: Violating Privacy via Inference with Large Language Models. ICLR 2024. arXiv:2310.07298.
 - Kaya Stechly, Karthik Valmeekam and Subbarao Kambhampati (2025). On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks. In Proceedings of the International Conference on Learning Representations (ICLR 2025). arXiv:2402.08115.
 - Sarah Sterman, Molly Jane Nicholas and Eric Paulos (2022). Towards Creative Version Control. Proceedings of the ACM on Human-Computer Interaction 6(CSCW2):1-25. doi:10.1145/3555756.
@@ -4824,7 +4818,7 @@ identified and read are in technical report Section 12.2. The list also serves t
 
 ## Merged from docs/lab/mg621-sentence/README.md (RP-223 wave 2, 2026-12-10)
 
-This section holds the full text of `docs/lab/mg621-sentence/README.md` as it stood before RP-223 wave 2; that file now only points here. Headings are moved two levels down and relative links are rewritten for this folder; nothing else changed.
+This section holds the full text of `docs/lab/mg621-sentence/README.md` as it stood before RP-223 wave 2; that file now only points here. Headings are moved two levels down and relative links are rewritten for this folder; one later note, on a missing evidence file, was added.
 
 ### MG-621 follow-up: phrase_sentence under chord_snap (research proposal)
 
@@ -4940,9 +4934,9 @@ of: folk 1.000 / 0.886, lofi 0.992 / 0.839, pop 0.895 / 0.838 and synthwave 0.86
 
 ##### Findings
 
-1. **The gap is across sentences, not inside one.** Better fragmentation alone (B, Bplus) lifts recurrence only to
-   0.57-0.63. Reusing the presentation alone (A, A-sec) gives 0.57-0.66. Only the combination clears 0.7: C-sec gives
-   0.869 and C gives 0.970. In C, the continuation fragments come from the reused basic idea, so they recur too.
+1. **The gap is across sentences, not inside one.** At the default unit_bars 2, better fragmentation alone (B, Bplus) lifts recurrence only to
+   0.57-0.63. Reusing the presentation alone (A, A-sec) gives 0.57-0.66. There only the combination clears 0.7: C-sec gives
+   0.869 and C gives 0.970 (at unit_bars 4, B and Bplus reach 0.78 and 0.77). In C, the continuation fragments come from the reused basic idea, so they recur too.
 2. **Exact and diatonic shifts (question E).** Exact transposition that stays in the scale has few legal values (0 and
    ±12, sometimes ±5 or ±7), so chord tones drop: C-sec exact gives 0.858 with a min song of 0.743, below the 0.85 the
    per-song guard needs. Diatonic shifts reach 0.938 / 0.865 and cost almost no recurrence (0.869 vs 0.874). The
@@ -4959,7 +4953,7 @@ of: folk 1.000 / 0.886, lofi 0.992 / 0.839, pop 0.895 / 0.838 and synthwave 0.86
    guard section), whose repeats run 16-36 bars with bar copies of 0.75-0.875.
 5. **Melodic side effects.** Stepwise motion falls from 0.649 (snap off) to 0.575 and interval entropy rises from 0.644
    to 0.722, because strong-beat chord tones turn some steps into thirds and fourths. D8 already shows this (0.588 /
-   0.742). C-sec does not make it worse.
+   0.742). C-sec lowers stepwise motion slightly further (0.575) and has a smaller rise in entropy (0.722).
 
 #### Recommendation: "sentence theme reuse" under chord_snap = 1 (variant C-sec, hybrid shifts)
 
@@ -5027,7 +5021,7 @@ as a follow-up that needs a song-level theme stream.
 | relative: snap-on mean recurrence >= snap-off mean - 0.02 | >= 0.682 | 0.869 vs 0.702 | +0.187 |
 | design: in every sentence, REP and F1..F3 restate the BI cell (prefix for fragments) with identical scale-step pattern; exact semitone pattern whenever the chosen shift is exact | unit test | by construction | - |
 | anti-loop: no bar copied by its next two bars (max consecutive copies <= 1) | <= 1 | 1 | 0 (tight; see note) |
-| unit_bars 4 still meets 0.85 / 0.7 | yes | 0.976 / 0.770 | +0.126 / +0.070 |
+| unit_bars 4 still meets 0.85 / 0.7 | yes, on the mean (lowest run 0.677 for recurrence) | 0.976 / 0.770 | +0.126 / +0.070 |
 | snap off byte-identical (catalogue fixtures, `measure_snap` snap-0 rows 0.499 / 0.702) | identical | - | - |
 
 Notes:
@@ -5116,7 +5110,7 @@ Guard recommendation:
 
 ## Merged from docs/lab/paper/baseline.md (RP-223 wave 2, 2026-12-10)
 
-This section holds the full text of `docs/lab/paper/baseline.md` as it stood before RP-223 wave 2; that file now only points here. Headings are moved two levels down and relative links are rewritten for this folder; nothing else changed.
+This section holds the text of `docs/lab/paper/baseline.md` as it stood before RP-223 wave 2; that file now only points here. Headings are moved two levels down and relative links are rewritten for this folder. Since then 19 passages have been corrected or extended with later findings, so it is no longer the text of 2026-12-02; the original is in git (0e72a728d9^).
 
 ### RP-001 Baseline inventory (computational-systems paper)
 
@@ -5234,7 +5228,7 @@ was produced under a paper preregistration.
 |---|---|---|
 | P0 EP pilot (`docs/lab/ep-pilot/REPORT.md`) | 4 hand-written MGL plans (the session itself as planner), 3 seeds, guards + album checks | All 4 tracks pass all guards after <=3 revision rounds (11 plan edits); half the failures were deterministic (role gate ranges, engine register minimums); guard values identical across seeds 1-3 in these 4 plans (no selection signal from these guards; on a later build, a9fe87a1e0 (not gated), 12 metrics were the same at four seeds in 7 of 28 plans with a written theme, and the theme notes in all 28, RP-729). Plans written by Claude Code, not an in-app provider: not a matched LLM arm |
 | P1a (`docs/lab/p1/RESULTS.md`) | Product `real_validation aisong` with local Qwen on the 4 P0 briefs, 0 USD | 2 of 4 plans refused after one repair (`mgl.sem.duplicate_name` x7; `mgl.arr.too_many_tracks`); both accepted songs at 120 BPM instead of 92/84 (brief tempo overridden); no bass; 94% of output tokens were reasoning; 0 role tool calls. Claude arm (C1, C2) ran 2026-12-03 after the EP-25 fix (08892d1e): 1.211896 USD of the approved 1.50 (main commits b5474266 and 4fd52255) |
-| Parameter sweep (`docs/lab/params/REPORT.md`) | 2,592 + 96 offline runs in 4 songs: 7 lead engines (2,268 + 96 runs) and one reference engine (324 runs) | Only `search_cadence_target` (phrase_bars 4, density 0.55-0.6) meets the target; 5 engines are chord-blind (strong-beat chord tones 0.50-0.60); fractional integer params silently truncated; `phrase_bars=3` in 3/4 fails deterministically |
+| Parameter sweep (`docs/lab/params/REPORT.md`) | 2,592 + 96 offline runs in 4 songs: 7 lead engines (2,268 + 96 runs) and one reference engine (324 runs) | Only `search_cadence_target` (phrase_bars 4, density 0.55-0.6; with phrase_bars 2 and density 0.65-0.7 only on the mean) meets the target; 5 engines are chord-blind (strong-beat chord tones 0.50-0.58 at defaults, no setting above 0.60 on the mean); fractional integer params silently truncated; `phrase_bars=3` in 3/4 fails deterministically |
 | Song trial 1 (`docs/lab/songs/TRIAL.md`) | 4 songs x (AI-written THEME vs engine lead), seeds 1-3 | AI-written themes: strong-beat chord tones 0.99-1.00 vs engine 0.44-0.77; melody metrics read only the first lead track (the highest pitched track if there is no lead); `theme_recurrence` is unknown for MGL songs (its value field shows 0). **Contains a mention of owner ratings: excluded (4.4)** |
 | MCP trial (`docs/lab/mcp-trial.md`) | One agent session improving 4 corpus songs via MCP only | 7-9 calls suffice when primed (16-30 cold); a gamed candidate scored "in band" on every objective (A4/G4 oscillation); `evolve_refine` results cannot be kept; 11 tool defects listed |
 | Pipeline map (`docs/lab/pipeline-map.md`) | Source reading at a52136ad | 9 of 20 roles run in the AI song flow; no album layer; unrealized constructs |
@@ -5370,7 +5364,7 @@ no album layer in the product).
 
 ## Merged from docs/lab/paper/v2/regrade-worksheet.md (RP-223 wave 2, 2026-12-10)
 
-This section holds the full text of `docs/lab/paper/v2/regrade-worksheet.md` as it stood before RP-223 wave 2; that file now only points here. Headings are moved two levels down and relative links are rewritten for this folder; nothing else changed.
+This section holds the full text of `docs/lab/paper/v2/regrade-worksheet.md` as it stood before RP-223 wave 2; that file now only points here. Headings are moved two levels down and relative links are rewritten for this folder; one pointer was added. The worksheet is of 2026-12-05: its direct counts sum to 213 of 392, before REV-02 changed them to 196 (30 of 80 rows differ now), and its result columns were never filled here (the RC1 grades are in Section 7.2).
 
 ### Paper v2 regrade worksheet (RP-184, 2026-12-05)
 
