@@ -124,8 +124,6 @@ no input.
 
 - Depends on the shared set writer of MG-4754.
 - Not covered: `preview` (manifest, then MIDI, then fit report), `recipes compose` (MIDI, then manifest), `chart-import` (chart, then
-  report) and `midi-export` for a chart (MIDI, then occurrence file). When a later file cannot be written there, the command exits with
-  an error that names only that file, and an older file under an earlier output name has already been replaced, without a backup and
-  without a word. So an older file that the person named as output can be lost in a run that failed. An input cannot (MG-4755).
+  report) and `midi-export` for a chart (MIDI, then occurrence file). MG-4846 writes their files together.
 - `render --ab` needs no change: it already prepares both files first and puts the first back when the second fails.
 - No network, provider or privacy behaviour is touched.

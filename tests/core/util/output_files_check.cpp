@@ -120,6 +120,10 @@ void setCase(const fs::path& work) {
     {
         const fs::path dir = fresh(work, "whole");
         const Set s = makeSet(dir);
+        // MG-4846: the names go to the message only when that message does not name the state of each file itself.
+        const std::string mixed = "cannot write 'b': x; new: a; as before: b";
+        expect(mg::withFileNames("cannot write 'b': x; no file was changed", {{"a", ""}, {"b", ""}}) == "cannot write 'b': x; no file was changed (a, b)" &&
+                   mg::withFileNames(mixed, {{"a", ""}, {"b", ""}}) == mixed, "the names of all files in the message");
         const auto st = mg::writeFilesTogether(s.files);
         expect(st.ok() && get(s.a) == "new a" && get(s.b) == "new b" && get(s.c) == "new c" && get(dir / "c.mgproj.bak") == "old c", "a whole set");
         expect(names(dir) == std::set<std::string>{"a.mid", "b.mid", "c.mgproj", "c.mgproj.bak"}, "a whole set leaves no working file");
