@@ -100,7 +100,8 @@ TEST      backlog.mg_4783.ac01 to ac10, gate tier, offscreen
 - A finished run: its session is restored and the text claims nothing about sends except that opening the song sent nothing.
 - A run with a model that does not charge: only its requests with tools are recorded. The text names those, or says that requests may have been sent, and
   that the model does not charge.
-- A run started from the brief keeps no plan and can't be resumed: what it sent is named with that reason.
+- A run started from the brief keeps no plan and can't be resumed: what it sent is named with that reason, and for a paid run also that its
+  answers stay in the song and that a new start asks for them again and pays again.
 - Another run's requests in the same song are not counted.
 
 ## Requirements *(mandatory)*

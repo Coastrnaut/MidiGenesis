@@ -1977,7 +1977,10 @@ ComposerSessionService::ResumeInfo ComposerSessionService::resumeInfo() const {
         }
     }
     if (resume_->plan.empty() || resume_->origin != "plan") {
-        i.reason = tr("the run's plan was not kept");
+        i.reason = resume_->plan.empty() && resume_->origin != "plan" && resume_->requests == "recorded"  // MG-4783: a paid run from a brief
+                       ? tr("a run that was started from a brief has no Resume; its answers stay in the song, but a new start asks for "
+                            "them again, and they are paid for again")
+                       : tr("the run's plan was not kept");
         return i;
     }
     auto* svc = doc_->workspaceService();
