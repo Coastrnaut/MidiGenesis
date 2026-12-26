@@ -151,9 +151,9 @@ void TestGroup19StudioJourney::journeyAfterKill() {
     shell::ViewSession wide = shell->captureViewSession();
     wide.hiddenTracks.clear();
     for (int i = 0; i < 257; ++i) wide.hiddenTracks.push_back(w.document()->comp().tracks[std::size_t(i)].id);
+    w.statusBar()->clearMessage();  // before the change: the message comes once, from the shell's own timer or from the save below
     shell->applyViewSession(wide);
     settle();
-    w.statusBar()->clearMessage();
     QVERIFY(!shell->saveViewSession());
     QCOMPARE(w.statusBar()->currentMessage(),
              QStringLiteral("The view of this song was not saved (shell.view.too_large); the song itself is not affected."));

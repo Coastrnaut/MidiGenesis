@@ -611,12 +611,13 @@ void TestMg4443ActionsReachTheModel::closingTheWindowAsks() {
     s.holdFrom = 1;
     QPointer<ContextActionDialog> dlg = s.action(ContextActionKind::Vary, 2);
     QVERIFY(dlg);
-    Meanwhile person(s, {{[&] { return s.asked() == 1; }, [&] { dlg->close(); }},
+    bool closeReturned = false;  // a second close() inside the first one does nothing
+    Meanwhile person(s, {{[&] { return s.asked() == 1; }, [&] { dlg->close(); closeReturned = true; }},
                          {[] { return question() != nullptr; }, [] {
                              isTheQuestion(question());
                              QTest::keyClick(question(), Qt::Key_Escape);
                          }},
-                         {[] { return question() == nullptr; }, [&] {
+                         {[&] { return closeReturned && question() == nullptr; }, [&] {
                              QVERIFY(dlg->isVisible() && dlg->requestRuns());
                              dlg->close();
                          }},
@@ -640,12 +641,13 @@ void TestMg4443ActionsReachTheModel::closingTheStudioAsks() {
     s.holdFrom = 2;
     ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 3);
     QVERIFY(dlg);
-    Meanwhile person(s, {{[&] { return s.asked() == 2; }, [&] { s.w->close(); }},
+    bool closeReturned = false;  // a second close() inside the first one does nothing
+    Meanwhile person(s, {{[&] { return s.asked() == 2; }, [&] { s.w->close(); closeReturned = true; }},
                          {[] { return question() != nullptr; }, [] {
                              isTheQuestion(question());
                              QTest::keyClick(question(), Qt::Key_Escape);
                          }},
-                         {[] { return question() == nullptr; }, [&] {
+                         {[&] { return closeReturned && question() == nullptr; }, [&] {
                              QVERIFY(s.w->isVisible() && dlg->requestRuns());
                              s.w->close();
                          }},
