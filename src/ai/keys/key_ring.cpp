@@ -693,6 +693,13 @@ std::vector<std::string> leftoverKeyNotices(const KeyRingLedger& l, const KeyVau
     return notices;
 }
 
+std::string removalQuestion(const KeyRingLedger& l, const std::string& label) {
+    const RingKey* k = l.find(label);
+    if (!k || k->removed || !k->mark.empty() || liveWithSameName(l, label)) return {};
+    return "the entry \"" + label + "\" is from an older version and cannot tell whose key is stored under its label. Removing it deletes that key for every "
+           "ring on this computer";
+}
+
 Result<AddedKey> addKeyToRing(const std::string& pathUtf8, KeyVault& vault, const std::string& label, const std::string& secret,
                               std::int64_t capMicros, bool ownerOverride, const KeyRingUpdateOptions& options) {
     using R = Result<AddedKey>;

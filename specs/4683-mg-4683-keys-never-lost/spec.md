@@ -46,8 +46,9 @@ Autonomous run (owner's standing rule: documented defaults for reversible choice
 - Q: How does a removal know that the stored key is the one of its own entry? → A: Adding or importing a key puts a check value into
   the entry: a random salt and a shortened hash of salt and key. It holds no part of the key. Before deleting, the stored key is
   compared with it. A key that differs or can't be read is kept, and the answer says so.
-- Q: And entries made before this feature? → A: They have nothing to compare with. The key is deleted, as the person asked, and the
-  answer says that it is deleted for every ring on the computer. Keeping it would mean that no older key could be removed any more.
+- Q: And entries made before this feature? → A: They have nothing to compare with. The key under the label is deleted, but only after the
+  person agreed: the panel asks first, and the command does nothing without `--confirm-delete`; both say that the key is deleted for every
+  ring on this computer. Keeping it would mean that no older key could be removed any more (lead's ruling, 2026-12-25).
 - Q: What if two labels differ only in upper and lower case? → A: On Windows they are one stored key. A new label must differ from every
   label the ring has or had in more than that, on every system. In a ring that already has both, the stored key goes with the last live
   entry of the two.
@@ -124,7 +125,9 @@ A person removes a key and one of the two steps fails.
 6. **Given** record 1 lists `k1` for key A, and record 2 has stored B under `k1`, **When** `k1` is removed in record 1, **Then** the
    entry is removed, B is still stored, and the person is told that it was kept.
 7. **Given** a record that has both `k1` and `K1`, **When** one is removed, **Then** the stored key stays and the person is told why.
-8. **Given** a store that cannot say, **When** the keys are listed by command or panel, **Then** the list names the labels it could not
+8. **Given** an entry from before the check value, **When** it is removed by command without `--confirm-delete`, or the panel's question is
+   answered with No, **Then** nothing is changed and the person has read that the key would be deleted for every ring on this computer.
+9. **Given** a store that cannot say, **When** the keys are listed by command or panel, **Then** the list names the labels it could not
    ask about, and does not call their keys missing.
 
 ### Edge Cases
@@ -162,7 +165,9 @@ A person removes a key and one of the two steps fails.
   step. When it cannot be put back, the message MUST say that the entry is removed and the key is still stored
   (MG-4756 FR-006). A deletion that reported a fault counts as done when the store then says that nothing is stored; a store that only says "nothing deleted" is asked too.
   Before the key is deleted it MUST be compared with the entry's check value. A key that differs or can't be read MUST be kept, and the
-  message says so. The key is also kept while another live entry has the same label in other upper and lower case. Every answer of a
+  message says so. The key is also kept while another live entry has the same label in other upper and lower case. An entry without
+  a check value MUST be removed only after the person agreed to a text that says the key is deleted for every ring on this computer; the
+  command refuses with `keyring.confirm_delete` until `--confirm-delete` is given. Every answer of a
   removal says whether the key was deleted, and that this holds for every ring on the computer.
 - **FR-010**: `keys list` and the Keys panel MUST show when anything is still stored under the label of a removed entry, a damaged
   value included. When the store can't say, they MUST say that, with the labels. `keys list` MUST also name a live entry under which
@@ -206,6 +211,7 @@ New wording a person can see:
 11. In the panel's State column: `another key is stored`, `the key store could not say whether its key is stored`
 12. When the disk did not confirm the record: `...; the key you gave is stored`, import `...; the imported keys are stored`
 13. `"k1" is removed from the ring, but its key is still stored on this computer; if no other ring uses it, delete it in the system's key store` (MG-4756's text 7 with the condition added; `may be` when the store cannot say)
+14. Before an entry from an older version is removed: `the entry "k1" is from an older version and cannot tell whose key is stored under its label. Removing it deletes that key for every ring on this computer`; command: `; nothing was changed. To do it, add --confirm-delete`; panel: window title `Remove a Claude key`, `Remove k1?`, and after No `Nothing was removed.`
 
 The other wording of a failed removal and of leftovers is MG-4756's.
 
@@ -254,7 +260,7 @@ per store:
 - **Keys without an entry are not listed.** The keys of a lost record, or of another `--ledger`, stay in the store, and no list shows
   them. A key that an undo could not delete is named once, in that message. Listing the store's own entries would be a new feature.
 - **A send does not compare the key.** When another ring's key lies under an entry's label, the list says so, but a run still uses that key.
-- **Entries from before the check value**: a removal deletes whatever key lies under the label, and says so.
+- **Entries from before the check value**: a removal deletes whatever key lies under the label, after the person agreed to that.
 - **One sign-in session**: the locks work between programs of one sign-in session of the person (MG-4756 states the same); Windows shows
   the keys in all of them.
 - **Two parts of the ledger's scope are left out and need ids of their own** (the lead allocates them):

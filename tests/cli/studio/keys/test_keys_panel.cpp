@@ -256,6 +256,24 @@ void TestKeysPanel::anotherProgramChangesTheRing() {
     panel.removeSelected();
     QVERIFY2(panel.statusText().contains("was kept"), qPrintable(panel.statusText()));
     QVERIFY(vault->text("k7") == "sk-ant-api03-pretend-key-k7-000000" && now().find("k7")->removed);
+    // An entry from an older version: the panel asks before it deletes the key for every ring, and No changes nothing.
+    {
+        auto l = now();
+        l.find("k3")->mark.clear();
+        QVERIFY(ai::saveKeyRingLedger(record, l).ok());
+    }
+    QString question;
+    bool yes = false;
+    panel.setConfirm([&](const QString& q) { question = q; return yes; });
+    panel.refresh();
+    t->selectRow(rowOf(t, "k3"));
+    panel.removeSelected();
+    QVERIFY2(question.contains("for every ring on this computer") && question.contains("k3"), qPrintable(question));
+    QVERIFY(vault->has("k3") && !now().find("k3")->removed && panel.statusText() == "Nothing was removed.");
+    yes = true;
+    t->selectRow(rowOf(t, "k3"));
+    panel.removeSelected();
+    QVERIFY(!vault->has("k3") && now().find("k3")->removed);
     // The store cannot say: the table does not pretend that the key is missing.
     vault->silent = true;
     panel.refresh();

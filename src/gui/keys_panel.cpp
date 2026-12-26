@@ -9,6 +9,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QTableWidget>
 #include <QVBoxLayout>
@@ -42,6 +43,9 @@ KeysPanel::KeysPanel(std::shared_ptr<mg::ai::KeyVault> vault, QString ledgerPath
                      std::function<QDateTime()> now)
     : QWidget(parent), vault_(std::move(vault)), ledgerPath_(std::move(ledgerPath)), clipboard_(std::move(clipboard)),
       now_(now ? std::move(now) : std::function<QDateTime()>([] { return QDateTime::currentDateTimeUtc(); })) {
+    confirm_ = [this](const QString& question) {
+        return QMessageBox::question(this, tr("Remove a Claude key"), question, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;
+    };
     setObjectName("keysPanel");
     setAccessibleName(tr("Claude keys"));
     auto* root = new QVBoxLayout(this);
@@ -190,6 +194,11 @@ void KeysPanel::removeSelected() {
     if (!vault_) return setStatus(tr("No secure key store is available."));
     auto l = mg::ai::loadKeyRingLedger(ledgerPath_.toStdString());
     if (!l.ok()) return setStatus(tr("The key-ring ledger cannot be read (%1).").arg(QString::fromStdString(l.error().code)));
+    if (const std::string question = mg::ai::removalQuestion(l.value(), label.toStdString()); !question.empty()) {
+        QString text = QString::fromStdString(question);
+        text[0] = text[0].toUpper();
+        if (!confirm_(text + tr(".\n\nRemove %1?").arg(label))) return setStatus(tr("Nothing was removed."));
+    }
     mg::ai::KeyRingSession session(l.value(), mg::ai::keyRingStore(ledgerPath_.toStdString()));
     auto vault = vault_;
     session.setCredentialCheck([vault](const std::string& s) { return vault->has(s); });
