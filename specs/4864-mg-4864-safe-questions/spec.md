@@ -57,6 +57,12 @@ A person who presses Enter or Escape at a question about a paid request, a conse
 6. **Given** a song with chart errors after a paid Write, **When** the person presses Enter, Escape or No at the repair question,
    **Then** the count of requests does not rise; **When** Yes, **Then** it rises by exactly 1.
 7. **Given** an uncertain factory cell, **When** the person presses Enter, Escape or No, **Then** no new attempt exists.
+8. **Given** the factory's Ask window with a plan of five songs, **When** the person presses Enter, Escape or Close, **Then** 0 songs are
+   sent and no approval is stored; **When** Approve, **Then** the 4 pilot songs are sent, and the fifth only after Release.
+9. **Given** a saved run with open tasks, **When** the person presses Enter, Escape or "Not now" at the resume choice, **Then** no task
+   may start; **When** Resume, **Then** the run goes on.
+10. **Given** a model found on this computer, **When** the person presses Enter, Escape or Cancel at the offer, **Then** neither the model
+    nor a network mode is stored; **When** they choose the model, **Then** both are.
 
 ---
 
@@ -87,8 +93,8 @@ A person who presses Enter or Escape at a question about a paid request, a conse
 
 **Acceptance Scenarios**:
 
-1. **Given** a question box in the program that the list does not name, **When** the test runs, **Then** it fails and names the
-   file and the title.
+1. **Given** a question box in the program that the list does not name, **When** the test runs, **Then** it fails and prints the
+   row to add.
 2. **Given** a listed question whose preset answer in the source is not the harmless one named in the list, **When** the test runs,
    **Then** it fails.
 3. **Given** a listed question that no longer exists, **When** the test runs, **Then** it fails.
@@ -126,6 +132,8 @@ A person who presses Enter or Escape at a question about a paid request, a conse
   dialog in each place.
 - **FR-009**: The private-song test MUST count the kind of record that a plan request writes and the budget attempts, and MUST show
   that the count rises for the same song without the mark.
+- **FR-012**: The test MUST open the resume choice, the factory's Ask window and the offer of a model on this computer directly. The
+  offer MUST preset Cancel.
 - **FR-010**: The wording of every consent question MUST stay as it is.
 - **FR-011**: No test of this feature may reach a real provider, the real key store or the person's own folders.
 
@@ -150,9 +158,9 @@ A person who presses Enter or Escape at a question about a paid request, a conse
 
 - "Opens every real question box" is met by opening those that can send, spend, allow, delete or stop paid work. The remaining boxes
   are on the list, with the preset read from the source, and are not opened here. The rows say which is which.
-- The list holds the program's message boxes. Question windows of another kind (the consent dialog, the last look before a Claude Code
-  send, the choice at resuming, the factory's Ask window, the offer of a model on this computer) are not found by the comparison; the
-  first two are opened by the test.
+- The list holds the program's message boxes. The comparison doesn't find question windows of another kind. Five of those can lead to
+  a send, and the test opens each one directly: the consent dialog, the preview before a Claude Code send, the resume choice, the
+  factory's Ask window and the offer of a model on this computer. A new window of that kind needs its own test; nothing reports it.
 - The Remove button of the keys window asks too, since it does the same as the key.
 - "Remove key" in the AI settings has no key of its own and needs its own button press; it stays as it is.
 - In Regenerate, Vary and Revise, Enter in a number field starts the request. The code says this is meant; it is a choice for the

@@ -35,6 +35,7 @@
 #include "../core_standalone/session_mode_fixture.h"
 #include "../support/mock_http_server.h"
 #include "ai_connection.h"
+#include "ai_connection_wiring.h"
 #include "ai_verb_panel.h"
 #include "api_verb_transport.h"
 #include "approval_inbox_panel.h"
@@ -46,12 +47,14 @@
 #include "consentdialog.h"
 #include "context_action_dialog.h"
 #include "document.h"
+#include "factory_ask_view.h"
 #include "factory_panel.h"
 #include "factory_run_page.h"
 #include "keys_panel.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/ai/factory.h"
+#include "midigenesis/ai/factory_ask.h"
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/send_rights.h"
@@ -61,20 +64,26 @@
 #include "midigenesis/orchestration/contextual_actions.h"
 #include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/orchestration/guided_mode.h"
+#include "midigenesis/orchestration/session_controls.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/consent.h"
+#include "midigenesis/qt/local_detect.h"
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
+#include "midigenesis/workspace/request_journal.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 #include "prompt_history_panel.h"
 #include "provider_studio.h"
+#include "resume_choice.h"
+#include "session_controls_bar.h"
 #include "storage_dialog.h"
+#include "studio_shell.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -114,7 +123,12 @@ private:
         if (!w || !w->isVisible()) return;
         auto* box = qobject_cast<QMessageBox*>(w);
         auto* consent = qobject_cast<ConsentDialog*>(w);
-        const QString text = box ? box->text() : consent ? QStringLiteral("consent dialog") : QString::fromLatin1(w->metaObject()->className());
+        auto* resume = qobject_cast<ResumeChoiceDialog*>(w);
+        auto* offer = qobject_cast<LocalModelOfferDialog*>(w);
+        const QString text = box ? box->text() : consent  ? QStringLiteral("consent dialog")
+                             : resume ? QStringLiteral("resume choice")
+                             : offer  ? QStringLiteral("local model offer")
+                                      : QString::fromLatin1(w->metaObject()->className());
         if (!text.contains(words_)) {
             others << text;
             w->close();
@@ -129,6 +143,10 @@ private:
         QPushButton* press = nullptr;
         if (consent) {
             press = w->findChild<QPushButton*>(answer_ == Answer::Yes ? QStringLiteral("consentAllow") : QStringLiteral("consentDeny"));
+        } else if (resume) {
+            press = answer_ == Answer::Yes ? resume->resumeButton() : resume->notNowButton();
+        } else if (offer) {
+            press = answer_ == Answer::Yes ? offer->useButton() : offer->cancelButton();
         } else if (box) {
             const std::initializer_list<QMessageBox::ButtonRole> yes{QMessageBox::YesRole, QMessageBox::AcceptRole, QMessageBox::DestructiveRole};
             const std::initializer_list<QMessageBox::ButtonRole> no{QMessageBox::NoRole, QMessageBox::RejectRole};
@@ -519,6 +537,17 @@ QStringList boxesIn(const QString& file, QString text) {
     return out;
 }
 
+// "file | title | preset" as the line of kQuestions that a builder copies.
+QString rowsOf(const QStringList& boxes) {
+    QStringList out;
+    for (const QString& box : boxes) {
+        const QStringList part = box.split(QStringLiteral(" | "));
+        out << QStringLiteral("    {\"%1\", \"%2\", \"%3\", Kind::%4, \"\"},")
+                   .arg(part.value(0), part.value(1), part.value(2), part.value(2) == QLatin1String("message") ? QStringLiteral("Message") : QStringLiteral("Risky"));
+    }
+    return out.isEmpty() ? QStringLiteral("    (nothing)") : out.join(QLatin1Char('\n'));
+}
+
 }  // namespace
 
 class TestSafeQuestions : public QObject {
@@ -539,6 +568,9 @@ private slots:
     void answerLost();
     void repairRequest();
     void rerunCell();
+    void factoryAskWindow();
+    void resumeChoice();
+    void localModelOffer();
     void removeCandidates();
     void eraseRequest();
     void removeKey();
@@ -900,6 +932,131 @@ void TestSafeQuestions::rerunCell() {
     }
 }
 
+// The factory's Ask window: nothing goes out before Approve, and after the pilot nothing more before Release.
+void TestSafeQuestions::factoryAskWindow() {
+    for (const Answer a : kAnswers) {
+        QTemporaryDir d;
+        const fs::path root(d.path().toStdWString());
+        std::ofstream(root / "mock.json") << "{\"schema\":\"mg.factory.mock/1\",\"default\":{\"text\":\"SONG \\\"x\\\"\\nEND OF SONG\\n\"},\"briefs\":{}}";
+        FactoryAskView::Env env;
+        env.runsFolder = d.filePath(QStringLiteral("runs"));
+        env.arm = [root] {
+            return fac::parseArm(Json::parse(R"({"schema":"mg.factory.arm/1","route":"mock","model":"mock-model","mock":"mock.json"})").take(), root);
+        };
+        env.resolve = &heldMock;
+        env.author = QStringLiteral("tester");
+        gGate.release = true;
+        gGate.sends = 0;
+        FactoryAskView view(env);
+        const auto request = ai::parseBatchRequest("make 5 funk songs");
+        QVERIFY(request.ok() && request.value());
+        QVERIFY2(view.plan(*request.value()), qPrintable(view.statusText()));
+        const auto press = [&view](Answer answer, QPushButton* yes) {
+            view.show();
+            if (answer == Answer::Yes) yes->click();
+            else if (answer == Answer::No) view.findChild<QPushButton*>(QStringLiteral("factoryAskClose"))->click();
+            else QTest::keyClick(view.focusWidget() ? view.focusWidget() : &view, answer == Answer::Enter ? Qt::Key_Return : Qt::Key_Escape);
+            if (view.running()) (void)view.waitIdle(60000);
+        };
+        press(a, view.approveButton());
+        QVERIFY2(gGate.sends == (a == Answer::Yes ? 4 : 0), qPrintable(QStringLiteral("%1: %2 sends; %3").arg(nameOf(a)).arg(gGate.sends).arg(view.statusText())));
+        QCOMPARE(QFile::exists(view.runDir() + QStringLiteral("/consent.json")), a == Answer::Yes);
+        if (a != Answer::Yes) continue;
+        QCOMPARE(view.runState(), QStringLiteral("waiting_for_release"));
+        for (const Answer next : kAnswers) {
+            press(next, view.releaseButton());
+            QVERIFY2(gGate.sends == (next == Answer::Yes ? 5 : 4), nameOf(next));
+        }
+    }
+}
+
+// The choice before a saved run goes on: no task may start (and so ask a model) before Resume.
+void TestSafeQuestions::resumeChoice() {
+    ws::MemoryWorkspaceStore store;
+    ws::IdGenerator ids;
+    auto song = ws::WorkspaceService::create(store, "resume", ids).take();
+    auto bridge = ws::DocumentBridge::attach(song).take();
+    QVERIFY(bridge.edit(mgtest::modeSong(), "seed").ok());
+    orch::SessionService sessions(store);
+    ws::RequestJournal journal(store);
+    orch::SessionControls controls(song, sessions, journal);
+    const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+    orch::GuidedMode guided(song, sessions);
+    QVERIFY(guided.decidePlan(sid, orch::DecisionChoice::Approve, orch::TaskActor::user(), "ok").ok());
+    SessionControlsBar bar(controls);
+    bar.setSession(sid);
+    QVERIFY(bar.start());
+    for (const auto to : {orch::TaskState::Ready, orch::TaskState::Running})
+        QVERIFY(mgtest::moveTask(sessions, sid, "form@song", to, orch::TaskActor::systemActor()).ok());
+    bar.refresh();
+    QVERIFY(bar.saveAndClose() && bar.reopen());
+    bar.setResumeItemsSource([&](const ws::SessionId& s) { return resumableItems(sessions.load(s).value()); });
+    const auto harmony = mgtest::taskId(sessions, sid, "harmony@song");
+    for (const Answer a : kAnswers) {
+        Person person(a, QStringLiteral("resume choice"));
+        const bool resumed = bar.resume();
+        ONE_QUESTION(person, a);
+        QCOMPARE(resumed, a == Answer::Yes);
+        QVERIFY2(controls.admitTask(harmony).ok() == (a == Answer::Yes), nameOf(a));
+    }
+}
+
+// The offer of a model on this computer: Yes stores the model and, when none was chosen, the network mode "Local only".
+void TestSafeQuestions::localModelOffer() {
+    for (const bool claudeCode : {false, true}) {  // a person who uses Claude Code is asked with two answers
+        for (const Answer a : kAnswers) {
+            QTemporaryDir d;
+            const QString ini = d.filePath("settings.ini");
+            MainWindow::Options o;
+            o.settingsFile = ini;
+            o.journalPath = d.filePath("recovery.mgj");
+            o.libraryPath = d.filePath("library.sqlite");
+            o.extensionDir = d.filePath("extensions");
+            o.autosaveMs = 0;
+            o.audioDevice = false;
+            o.shell = QStringLiteral("studio2");
+            o.credentialStore = std::make_shared<MemoryStore>();
+            MainWindow w(o);
+            auto* conn = findStudioAiConnection(&w);
+            QVERIFY(conn);
+            if (claudeCode) {
+                auto* wiring = w.findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly);
+                QVERIFY(wiring && wiring->cliRoute() && wiring->cliRoute()->choose(true).ok());
+            }
+            conn->setDetectRunner([](const qt::LocalDetectOptions& opt, const std::atomic<bool>&) {  // scripted: no socket
+                qt::LocalModelOffer offer;
+                offer.model.id = offer.model.displayName = QStringLiteral("test/mock-local-27b");
+                offer.model.type = QStringLiteral("llm");
+                offer.model.loaded = offer.model.loadedKnown = true;
+                offer.model.loadedContextTokens = 32768;
+                offer.model.baseUrl = QStringLiteral("http://127.0.0.1:1234/v1");
+                offer.model.source = qt::ListSource::NativeV1;
+                offer.params = qt::deriveLocalParameters(offer.model);
+                offer.label = QStringLiteral("Use local model");
+                qt::LocalDetectResult r;
+                r.trigger = opt.trigger;
+                r.state = qt::DetectState::Found;
+                r.offer = offer;
+                return r;
+            });
+            w.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&w));
+            const auto stored = [&ini] {
+                QSettings s(ini, QSettings::IniFormat);
+                return std::pair(qt::loadProviderSettings(s).localModel, qt::networkModeStored(s));
+            };
+            const auto before = stored();
+            Person person(a, QStringLiteral("local model offer"));
+            QVERIFY(w.studioShell()->connectAi());
+            QTRY_COMPARE_WITH_TIMEOUT(person.asked, 1, 10000);
+            QTest::qWait(100);
+            ONE_QUESTION(person, a);
+            if (a == Answer::Yes) QCOMPARE(stored(), std::pair(QStringLiteral("test/mock-local-27b"), true));
+            else QVERIFY2(stored() == before, nameOf(a));
+        }
+    }
+}
+
 // ---- deletes and stops ----
 
 void TestSafeQuestions::removeCandidates() {
@@ -1059,8 +1216,9 @@ void TestSafeQuestions::listMatchesSource() {
     for (const QString& row : listed) unknown.removeOne(row);
     for (const QString& row : inSource) gone.removeOne(row);
     QVERIFY2(unknown.isEmpty() && gone.isEmpty(),
-             qPrintable(QStringLiteral("not on the list (or with another preset): %1; on the list but not in the source: %2")
-                            .arg(unknown.join(QStringLiteral("; ")), gone.join(QStringLiteral("; ")))));
+             qPrintable(QStringLiteral("Question boxes of the program and the rows of kQuestions differ.\nAdd to kQuestions (the preset must be the "
+                                       "answer that sends, allows, deletes and stops nothing):\n%1\nRemove from kQuestions:\n%2")
+                            .arg(rowsOf(unknown), rowsOf(gone))));
 }
 
 MG_QTEST_MAIN(test_safe_questions, TestSafeQuestions)

@@ -21,6 +21,8 @@
 - [ ] T005 [US1] Test both paid consent boxes (US1.3) in tests/gui/test_safe_questions.cpp
 - [ ] T006 [US1] Test the consent dialog in its three places (FR-008, US1.4) in tests/gui/test_safe_questions.cpp
 - [ ] T007 [US1] Test "Answer lost", the repair question and the rerun of an uncertain cell (US1.5 to US1.7) in tests/gui/test_safe_questions.cpp
+- [ ] T023 [US1] Test the factory's Ask window, the resume choice and the offer of a model on this computer (FR-012, US1.8 to US1.10) in tests/gui/test_safe_questions.cpp
+- [ ] T024 [P] [US1] Preset Cancel in the offer of a model on this computer (FR-012) in src/gui/ai_connection.cpp
 - [ ] T008 [P] [US1] Preset Cancel in "Answer lost" and No in "Start a new composer session" (FR-002, FR-005) in src/gui/composer_session.cpp
 - [ ] T009 [P] [US1] Preset No in "Send a repair request?" (FR-002) in src/gui/brief_editor.cpp
 

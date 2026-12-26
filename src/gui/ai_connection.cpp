@@ -906,21 +906,15 @@ LocalModelOfferDialog::LocalModelOfferDialog(const qt::LocalModelOffer& offer, S
     row->addStretch();
     row->addWidget(cancel_);
     row->addWidget(claude_);
-    if (ask) {  // the two answers, one below the other, above Cancel; Enter gives neither
+    use_->setAutoDefault(false);
+    cancel_->setDefault(true);  // MG-4864 (ruling 299): Enter never agrees to a model or to a change of the network mode
+    if (ask) {  // the two answers, one below the other, above Cancel
         lay->addWidget(use_);
         lay->addWidget(both_);
-        use_->setAutoDefault(false);
-        cancel_->setDefault(true);
         setTabOrder(use_, both_);
         setTabOrder(both_, claude_);
     } else {
         row->addWidget(use_);
-        if (mode == Mode::EndsClaudeCode) {  // the answer ends a song: never by Enter without reading
-            use_->setAutoDefault(false);
-            cancel_->setDefault(true);
-        } else {
-            use_->setDefault(true);  // contact with a loopback model was already accepted; using it sends nothing yet
-        }
         setTabOrder(use_, claude_);
     }
     lay->addLayout(row);
@@ -935,7 +929,7 @@ LocalModelOfferDialog::LocalModelOfferDialog(const qt::LocalModelOffer& offer, S
     });
     connect(cancel_, &QPushButton::clicked, this, &QDialog::reject);
     exposeLabelTextTree(this);
-    (ask || mode == Mode::EndsClaudeCode ? cancel_ : use_)->setFocus(Qt::OtherFocusReason);
+    cancel_->setFocus(Qt::OtherFocusReason);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

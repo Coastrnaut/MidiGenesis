@@ -17,6 +17,9 @@ Expected: all pass, 0 requests at a real provider.
 | US1.5 | "Answer lost" presets the resend | `answerLost` |
 | US1.6 | the repair question presets Yes | `repairRequest` |
 | US1.7 | the rerun question presets Yes | `rerunCell` |
+| US1.8 | Approve becomes the default button | `factoryAskWindow` |
+| US1.9 | the resume choice counts any answer as Resume | `resumeChoice` |
+| US1.10 | the offer presets the model | `localModelOffer` |
 | US2.1 to US2.4 | each preset removed | `removeCandidates`, `eraseRequest`, `removeKey`, `closeDuringRun` |
 | US2.5 | key repeat on | `heldRejectKey` |
 | US3.1 to US3.3 | a box without a row; a changed preset; a row without a box | `listMatchesSource` |
