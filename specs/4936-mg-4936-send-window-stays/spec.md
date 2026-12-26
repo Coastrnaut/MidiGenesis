@@ -58,6 +58,8 @@ A person who presses Escape or the close button during a send learns how to stop
    read as they did before this feature (FR-009).
 7. **Given** a counted call and a Claude Code that is still starting, **When** the person presses Stop, **Then** it is ended without the
    text, and the call is named with its number.
+8. **Given** a send whose call isn't counted yet and that Claude Code's own checks are about to refuse, **When** the person presses Stop,
+   **Then** the send is told as stopped and not as refused, nothing is started and no call is counted.
 
 ---
 
@@ -97,6 +99,8 @@ A person who presses Escape or the close button during a send learns how to stop
 - Escape after Stop: the window keeps saying that the request is being stopped.
 - Closing the window during the usage reading before a send: the reading ends, as in MG-4439; no call is involved.
 - Offline or "Local only" ends the send: as before this feature.
+- The window is destroyed while Claude Code is asked about itself: the program waits for the end of these questions, about 2 minutes at the
+  longest, and shows nothing meanwhile.
 
 ## Requirements *(mandatory)*
 
@@ -105,7 +109,8 @@ A person who presses Escape or the close button during a send learns how to stop
 - **FR-001**: While a send runs, Escape and the close button MUST leave the window and the send as they are, and MUST show the sentence of US1.1.
 - **FR-002**: Only Stop, the studio's closing question, the network mode and the end of the window from outside may end a running send.
 - **FR-003**: A Stop pressed at any time after Send MUST hold: before the call is counted, nothing is started and no call is counted; after
-  that the call counts and is stopped, and when Claude Code has not been given the text yet, it MUST NOT be given it.
+  that the call counts and is stopped, and when Claude Code has not been given the text yet, it MUST NOT be given it. A send that was stopped MUST be told as stopped, also
+  when it would have been refused.
 - **FR-004**: A Stop MUST NOT affect a later send.
 - **FR-005**: The send MUST NOT depend on the window: the end of the window during a send MUST NOT end the program.
 - **FR-006**: The outcome of a send that had begun MUST reach the caller however the window ended, and MUST NOT be reported as unsent.
