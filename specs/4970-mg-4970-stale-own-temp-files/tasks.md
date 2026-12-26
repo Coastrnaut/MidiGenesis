@@ -1,20 +1,30 @@
 # Tasks: a stopped save's own temporary file is cleared at the next save (MG-4970)
 
-**Tests**: required (spec FR-005).
+**Input**: spec.md (clarifications 2026-12-25 and 2026-12-26), plan.md, research.md R1-R5, quickstart.md.
+**Tests**: required (spec FR-005); each plant goes red with its own case, then green. Tick a task only from the log or
+diff it names.
 
-## Phase 1: User Story 1 - no hidden leftovers after a stopped save (P1)
+## Phase 1: Foundational (blocks the story)
 
-- [ ] T001 [US1] Tests in tests/core/util/file_io_check.cpp under the test's own temporary root: (a) a leftover named with the id of a child process that has ended is removed by the next save; (b) one named with the test's own id is kept; (c) look-alikes (`clip.mid.1-1.tmp`, `.clip.mid.abc-1.tmp`, `.other.mid.<id>-1.tmp`, a folder of the pattern's name) are kept; (d) a read-only leftover stays and the save succeeds
-- [ ] T002 [US1] Declare `bool processKnownGone(long long pid)` in include/midigenesis/core/platform.h; implement it in src/platform/platform_windows.cpp (OpenProcess fails with ERROR_INVALID_PARAMETER, or exit code not STILL_ACTIVE) and src/platform/platform_posix.cpp (kill(pid, 0) fails with ESRCH); pid <= 0 or out of range is not gone
-- [ ] T003 [US1] In src/platform/platform.cpp `saveAtomic`, before the temporary file is written: list the target's folder once, remove plain files of the exact pattern whose id is not `currentProcessId()` and `processKnownGone`; ignore every error
-- [ ] T004 [US1] Update the saver's comment in include/midigenesis/core/platform.h (what is cleared and when)
+- [ ] T001 Declare `std::string computerMark()` in include/midigenesis/core/platform.h ("16 lowercase hex characters derived from the computer's name, the same on every run of this computer"; "" when the name cannot be read); implement it in src/platform/platform.cpp (FNV-1a 64 of the lowercased UTF-8 name, computed once) over a per-platform `detail::computerName()` in src/platform/platform_windows.cpp (GetComputerNameExW ComputerNamePhysicalDnsFullyQualified) and src/platform/platform_posix.cpp (gethostname)
+- [ ] T002 Declare and implement `bool processKnownGone(long long pid)` in include/midigenesis/core/platform.h, src/platform/platform_windows.cpp, src/platform/platform_posix.cpp (code in 1c5a7ea73a; open until a build log proves it)
 
-## Phase 2: Checks (after gate 6)
+## Phase 2: User Story 1 - no hidden leftovers after a stopped save (P1)
 
-- [ ] T005 Build mg_core_tests and run `core.util_file_io*` green; plants (no clearing; liveness not checked; looser name match) each red with its own case, then green; measure one save beside 10,000 entries; logs in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4970/
-- [ ] T006 `cli.group5_midi_export_e2e` 20 times at -j 8 (FR-005 d)
-- [ ] T007 Converge through the Skill tool
+**Independent test**: plant `.<name>.<this mark>.<id of an ended process>-1.tmp` beside a target, save it: the planted file is gone and the target holds the new bytes; another computer's or an unmarked leftover stays.
+
+- [ ] T003 [US1] Tests in tests/core/util/file_io_check.cpp (under the test's own temporary root): the kill case expects the killed child's leftover gone after the next save (FR-005 a); `core.util_save_clears_stopped_saves` (tests/core/CMakeLists.txt) keeps this process's own id (b), the look-alikes and a folder of the pattern's name (c), a leftover with another computer's mark and an ended id, and an unmarked leftover with an ended id (c2), and a held leftover with the save succeeding (d) (first part in 1c5a7ea73a and be75ad5370; the c2 cases and the marked names are open)
+- [ ] T004 [US1] In src/platform/platform.cpp `saveAtomic`: name the temporary file `.<target name>.<mark>.<pid>-<n>.tmp` (old form when the mark is ""); before writing, list the folder once and remove plain files named exactly `.<target name>.<this mark>.<digits>-<digits>.tmp` whose id is not `currentProcessId()` and is `processKnownGone`; nothing when the mark is ""; ignore every error (the unmarked form is in 1c5a7ea73a; the mark is open)
+- [ ] T005 [US1] Update the saver's comment in include/midigenesis/core/platform.h (the marked name, what is cleared, what is kept)
+- [ ] T006 [P] [US1] Check every reader of the temporary name for the new form: tests/core/util/file_io_check.cpp `leftovers`, tests/cli/group5_midi_export_e2e.cmake (glob `.<clip>.*.<pid>-*.tmp`), and any other match of `-1.tmp` or `.tmp"` under src/ and tests/ named in the commit
+
+## Phase 3: Checks (after gate 7's quiet test step, about 01:40 EST 12-26)
+
+- [ ] T007 Plants in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4970/: no clearing (red: FR-005 a), liveness not checked (red: b), looser name match (red: c), mark not compared (red: c2); `git apply --check` log
+- [ ] T008 Build mg_core_tests through the build token (one token per plant build); run `^core\.util_(save_.*|replace_file|place_new_file|read_limited|paths|midi_export_digest)$` green; each plant red with its own case, then green; one save beside 10,000 entries timed; logs in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4970/
+- [ ] T009 `cli.group5_midi_export_e2e` 20 times at -j 8 through the test token (FR-005 d); log in the same folder
+- [ ] T010 Converge through the Skill tool
 
 ## Dependencies
 
-T001 → T002 → T003 → T004 → T005 → T006 → T007.
+T001, T002 → T003 → T004 → T005; T006 after T004; T007 after T005; T008 after T007 and the quiet step; T009 after T008; T010 last.
