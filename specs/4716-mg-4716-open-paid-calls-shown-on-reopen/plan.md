@@ -161,11 +161,16 @@ folder and project id, calls them and shows the text; the CLI only calls the exi
    therefore (a) marks `resentAt` from a later `resend` line whose `resend_of` names the call (`:344-357`), and (b) for each
    open line finds its journal with `journalPathFor`, reads its bytes once (no lock, no write) and takes the state of the
    line's `reservation` from `journalRequestDetails` (`budget_journal.h:155-191`; `readTotalsNoWrite` has no per-reservation
-   state, J4716b N1). Groups: Held (reserved, dispatched, not found, unreadable), NoKnownOutcome (uncertain: a cancel, an answer
+   state, J4716b N1). Groups (third revision, ruling 329): Held (reserved, dispatched), NoKnownOutcome (uncertain: a cancel, an answer
    with no known cost, HTTP 500; the money stays held, `budget_journal.h:124`), Booked (charged), NoCharge (rate limited, spend
-   refused, not sent). A journal that cannot be read leaves its calls Held and adds the "can't be read" sentence. Held and
-   NoKnownOutcome show the amount and "still counts"; "They may have been charged" only when a call of the group is not a mock;
-   a resent call keeps its group and adds "sent again by you <time>" (H5). Nothing writes a close line
+   refused, not sent), NotInRecord (reservation in no journal, or the journal file known not to exist: possibly charged, not
+   counted), RecordUnreadable (the journal can't be read, its existence check failing included: "No paid request is sent until it
+   can"). Held and NoKnownOutcome show the amount and "still counts"; "They may have been charged" only when a call of the group
+   is not a mock; a resent call keeps its group and adds "sent again by you <time>" only when the new call's open line exists
+   (H5, G-code 2). One title, "Claude API requests whose record wasn't closed". `reopenNoticeText` takes `songOpenElsewhere`
+   (the window opened the song read-only because another holds it for writing): then the held group says "These requests may
+   still be running in another window." (G-code 1). `BudgetJournal::readTotalsNoWrite` and the limit sum use the error-code
+   form of `exists`: an error is `journal.unreadable`, never zero (G-code 3, FR-008, `budget_journal.cpp:793`). Nothing writes a close line
    here and nothing records a late answer (FR-004, FR-009).
 8. **Existing tests** (J4716 H9): the cases of `tests/ai/budget/api_verb_route_check.cpp` that open the shared
    `d / "budget-journal.jsonl"` (`:138`, `:165`, `:273` at b2732d09d5) move to the project journal; none keeps writing to the

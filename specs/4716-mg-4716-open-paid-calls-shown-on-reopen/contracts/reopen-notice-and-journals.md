@@ -11,15 +11,20 @@ exists but cannot be read; sets each call's `group` from the state of its `reser
 `resend` line names the call). A journal that cannot be read leaves its calls held and sets `folderUnreadable`. Never writes or
 creates. A missing folder or file gives an empty result.
 
-### `reopenNoticeText(const OpenCallsRead&) -> std::string`
+### `reopenNoticeText(const OpenCallsRead&, bool songOpenElsewhere = false) -> std::string`
 
+`songOpenElsewhere` is true when this window opened the song read-only because another window holds it for writing.
 Empty when nothing is to be shown (data-model.md). Otherwise exactly this text:
 
-> Claude API requests with no known outcome
+> Claude API requests whose record wasn't closed
 >
-> [held group, when it has calls:]
+> [held group, when it has calls; songOpenElsewhere false:]
 > The studio closed while these requests for this song were being sent. [They may have been charged.] Their reserved amount
 > still counts against your cost limit. The studio did not send them again and will not send them again by itself.
+>
+> [held group, when it has calls; songOpenElsewhere true:]
+> These requests may still be running in another window. [They may have been charged.] Their reserved amount still counts
+> against your cost limit. This window did not send them again and will not send them again by itself.
 >
 > `<yyyy-MM-dd HH:mm UTC>` - `<model>` (key `<key label>`), reserved `<amount> USD`[, sent again by you `<time>`][, mock, never charged]
 >
@@ -28,6 +33,18 @@ Empty when nothing is to be shown (data-model.md). Otherwise exactly this text:
 > amount still counts against your cost limit. The studio did not send them again and will not send them again by itself.
 >
 > `<time>` - `<model>` (key `<key label>`), reserved `<amount> USD`[, sent again by you `<time>`][, mock, never charged]
+>
+> [not-in-record group, when it has calls:]
+> These requests are not in the spending record.[ They may have been charged.] Their cost isn't in the spending record, so it
+> isn't counted against your cost limit. The studio did not send them again and will not send them again by itself.
+>
+> `<time>` - `<model>` (key `<key label>`)[, sent again by you `<time>`][, mock, never charged]
+>
+> [record-unreadable group, when it has calls:]
+> The spending record can't be read. No paid request is sent until it can.[ They may have been charged.] The studio did not
+> send them again and will not send them again by itself.
+>
+> `<time>` - `<model>` (key `<key label>`)[, sent again by you `<time>`][, mock, never charged]
 >
 > [answered group, when it has calls:]
 > These requests were answered and booked, but their record was not closed. No amount is held for them.
@@ -43,10 +60,12 @@ Empty when nothing is to be shown (data-model.md). Otherwise exactly this text:
 > [Some lines could not be read.]
 > [The record of earlier Claude API requests can't be read.]
 
-"They may have been charged." appears in a group only when one of its calls is not a mock. Groups appear in the order shown,
+"They may have been charged." appears in a group only when one of its calls is not a mock. "sent again by you `<time>`" appears
+only when the open line of the new call named by the `resend` line exists. Groups appear in the order shown (held, no known
+outcome, not in the spending record, spending record can't be read, answered, no charge),
 oldest first within each; at most 20 call lines in all, taken in that order, then "and N more". The held-group sentences are
 owner wording (OD-2); the other group sentences, "sent again by you" and "mock, never charged" are lead wording for the owner
-to confirm.
+to confirm; ruling 329 (lead, reversible) gave the title, the other-window, not-in-record and record-unreadable sentences.
 
 The first line is the box title; the rest is the body. Amounts use the route's `usd()` format (4 decimals, then " USD",
 `src/ai/api_verb_route.cpp:58-63`); the time is the open line's `at` in UTC. When the open line has no readable
@@ -60,7 +79,9 @@ none. For MG-4666's settling door; this feature calls no settle.
 ### `readTotalsNoWrite(path) -> Result<JournalReadOut>` (`BudgetJournal`)
 
 The same replay as `BudgetJournal::open` without taking the journal lock, writing a quarantine copy or creating the file.
-`journal.not_found` when missing (the limit sum treats a missing journal as zero).
+`journal.not_found` only when the file is known not to exist (the limit sum treats that as zero); when the existence check
+itself reports an error (for example a folder without access rights) it returns `journal.unreadable`, and the limit sum refuses
+with `route.api.limit_unreadable`.
 
 ## Studio (Qt)
 
@@ -69,8 +90,8 @@ The same replay as `BudgetJournal::open` without taking the journal lock, writin
   writable or read-only. The key is the AI panel's: the workspace service id, "studio-song" only when that id is empty.
 - It shows one modal `QMessageBox` with one button, OK, when `reopenNoticeText` is not empty. In a window that asks no
   questions (no recovery prompt; a normal `--workspace` start asks) it adds to the status line, after the message already
-  there, "%n Claude API request(s) with no known outcome for this song; see the record before sending again." (n = held plus
-  no-known-outcome calls); with n = 0 it adds the unreadable sentence that applies, else nothing; it opens no box. Tests
+  there, "%n Claude API request(s) with no known outcome for this song; see the record before sending again." (n = held,
+  no-known-outcome, not-in-record and record-unreadable calls); with n = 0 it adds the unreadable sentence that applies, else nothing; it opens no box. Tests
   replace the box with a sink that records title and body.
 - `openApiCallCount()` (for MG-4666's indicator) is the same n.
 - Effects: none. No route built, no settings or key read, no provider called, no file written.
