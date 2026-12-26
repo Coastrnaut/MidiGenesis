@@ -20,11 +20,14 @@
 | an earlier request had none | your cost limit of 5 USD cannot be checked: an earlier request has no known price; nothing was sent. Remove the limit in the Provider studio (Cost and budget), or open the studio again to start a new count |
 | an open batch has none | your cost limit of 5 USD cannot be checked: an open batch has no known price; nothing was sent. Get its results in the Provider studio, or remove the limit in the Provider studio (Cost and budget) |
 | a billable model has no price and none was allowed | no price is configured for the billable model '<name>', so its cost is unknown; nothing was sent. Enter its prices in the Provider studio (Cost and budget), or allow sending without a price there |
+| a batch passes the cost limit only when counted as if nothing were cached | counted as if nothing were cached, it could go past your cost limit of 5 USD (used 4.9 since this window opened, this request up to 0.2); nothing was sent. The limit is set in the Provider studio (Cost and budget) |
 | the parameters page cannot be read | the limits in AI settings (Provider parameters) cannot be read; connect the model again there; nothing was sent |
 | the Models panel's request limit | it could go past your request limit of 5 (used 5 on this connection, this request up to 1); nothing was sent. The limit is set in AI settings (Models panel) |
 
 Kinds: "request", "token", "cost". The composer session adds: "2 role(s) were done offline (composer, drummer), because a request was not sent: <sentence>. It is not asked again." With different reasons
 it adds "The log has the reason of each role." Each change they made has " | made offline: a limit stopped the request" at the end of its row's summary.
+
+Approving such a change, also after a restart, announces "offline engines" as its maker.
 
 Beside the limits, on both pages: "The limits count what all pages of this window used since this window opened. A composer run that is going keeps the limits it started with. Claude Code is not
 counted here; it has its own usage limits."

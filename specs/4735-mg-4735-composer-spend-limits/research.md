@@ -61,6 +61,9 @@ six places would drift apart.
 
 The offline roles are kept in the composer session's record, and the changes they made carry a mark (outside judgement J4735b). A sentence in the status line alone is lost with the next
 status. The Models panel's limit is checked by the consent gate (`consent.max_requests`), so the role runner takes that code too.
+The limit's sentence travels with each change from the coordinator (`SessionProposal::limitText`), because a run with a provider stores every role's changes before the next request (MG-4103). A
+record written during the run then has the reason and the mark, and a program that is killed loses neither. Asking the coordinator for its outcomes at that moment was rejected: the run's own
+thread is still writing them.
 The text for a billable model without a price is shortened, because the session's log keeps 300 bytes of a line and cut off "nothing was sent".
 
 ## R7. Overlap

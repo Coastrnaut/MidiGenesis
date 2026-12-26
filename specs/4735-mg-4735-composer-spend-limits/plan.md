@@ -67,7 +67,7 @@ include/midigenesis/ai/budget.h, src/ai/keys/budget.cpp          SpendCount, lim
 include/midigenesis/qt/provider_factory.h, src/qt/provider_factory.cpp   the option spendCount (the option budgetSession goes)
 include/midigenesis/qt/provider_parameters.h, src/qt/provider_parameters.cpp   parameterLimits
 src/qt/studioprefs.cpp           studioChainLimits also says which page set the limit that holds
-src/orchestration/roles/role.cpp, src/orchestration/coordinator.cpp   the limit's text in the role's reason and outcome
+src/orchestration/roles/role.cpp, src/orchestration/coordinator.cpp   the limit's text in the role's reason and outcome, and with each change that its offline engine made
 src/gui/mainwindow.h, .cpp       spendCount(kind), enterInSongRecord, applySpendSafety, Generate > Compose
 src/gui/ai_connection.cpp, src/gui/ai_song_flow.cpp   the flow, the AI actions and the AI verbs
 src/gui/composer_session.h, .cpp   the sentence about roles that went on offline, also after a restart and Cancel; the mark in a change's row
@@ -76,7 +76,7 @@ src/qt/consent.cpp               the same sentence for the Models panel's reques
 src/gui/provider_parameters_panel.cpp   what the limits count, beside them
 src/gui/panels.h, .cpp           Test connection
 src/gui/provider_studio.h, .cpp  status check and batches; what all pages used; what the limits count
-src/ai/provider/batch_route.cpp    the refusal of a batch offer
+include/midigenesis/ai/batch_route.h, src/ai/provider/batch_route.cpp, batch_send.cpp   the refusal of a batch offer, with an open batch named
 tests/core_standalone/shared_spend_count_check.cpp, tests/privacy_provider.cmake
 tests/gui/test_mg4735_one_count.cpp, tests/qt/CMakeLists.txt
 docs/guides/ai-composer.md
