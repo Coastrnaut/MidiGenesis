@@ -812,6 +812,14 @@ decisions 301-302 in §20; remedy rerun s9-remedy-caa5967027.md 74e25ba8… rule
   upper part, fifths are missed and fourths count as fifths (MG-4178). Version 1, which CHART, the composite, the locks
   and the style bands read, is not affected. Two exploratory numbers that use version 2 should be rerun after the fix:
   row MB of the RP-604 parts test and the version-2 row of the RP-785 set D per-metric median; neither backs a claim.
+- *Direction check of every metric.* On 2026-12-25 we gave each of the 153 catalogue metrics one pair of made-up songs
+  that differ in what its description names, and wrote down the expected direction before the run (build c3c9a59fe9).
+  On the planned pairs 149 moved the expected way and none moved the wrong way. Two more (`seam.closing_tonic`,
+  `expressive.dynamic_range`) did so only on a second pair, chosen after the first proved unsuitable. Two don't do what
+  they say: `voice.parallel_perfect_rate_v2` (above) and `audio.clipping_ratio`, which stays 0 because the preview's
+  limiter stops below full scale. Of 14 further pairs that test a second reading of a description, nine did not move as
+  described; for example, neither register-shift metric sees a shift of seven semitones. One pair shows that a metric
+  responds in a clear, simple case. It doesn't show that the metric is valid, or that it tracks musical quality.
 - *Explanation text.* Three metric explanations omit facts they should state (score and coverage, the shared beat count
   and the right overlap metric, and the number of contributing tracks; MG-1250, MG-1251, MG-1252); they change no value.
 - *Diversity search descriptors.* Under the default descriptor rule (v1) of the diversity search (MG-279), an
