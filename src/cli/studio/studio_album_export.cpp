@@ -35,6 +35,7 @@
 #include "midigenesis/composer/album_metrics.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/written_folder.h"
 #include "midigenesis/export/audio.h"
 #include "midigenesis/export/export_take.h"
 #include "midigenesis/export/lane_export.h"
@@ -206,6 +207,58 @@ Result<Json> writeManifest(Invocation& inv, const ManifestPlace& place, const st
     if (inv.dryRun) return w;
     const std::string reason = save.cause ? saveReason(*save.cause, place.name) : w.error().message;
     return manifestNotSaved(place, what, w.error().code, reason);
+}
+
+// MG-4478: with --overwrite, an album file a person changed since the last export (its SHA-256 is not the one the old
+// export manifest lists, it is not listed, there is no readable manifest, or it is not a plain file) is never replaced
+// unless they name it in --replace-changed. The rule is MG-4915's, limited to the names this export writes, so the
+// folder's other files (a DAW's own) are neither read nor named. A dry run refuses the same way.
+Status keepChangedAlbumFiles(const Invocation& inv, const fs::path& dir, const std::string& manifestName,
+                             const std::vector<std::string>& names) {
+    if (!inv.params["overwrite"].asBool()) return okStatus();
+    std::map<std::string, std::string> listed;
+    if (auto text = readText(pathToUtf8(dir / pathFromUtf8(manifestName)), kMaxReadBackBytes); text.ok()) {
+        if (auto m = Json::parse(text.value()); m.ok() && m.value()["files"].isArray())
+            for (const auto& e : m.value()["files"].asArray())
+                if (e["name"].isString() && e["sha256"].isString()) listed[e["name"].asString()] = e["sha256"].asString();
+    }
+    std::set<std::string> named;
+    const std::string given = str(inv.params, "replace_changed");
+    for (std::size_t start = 0; start <= given.size();) {
+        const std::size_t comma = std::min(given.find(',', start), given.size());
+        std::string n = given.substr(start, comma - start);
+        while (!n.empty() && n.front() == ' ') n.erase(n.begin());
+        while (!n.empty() && n.back() == ' ') n.pop_back();
+        if (!n.empty()) named.insert(n);
+        start = comma + 1;
+    }
+    const std::set<std::string> planned(names.begin(), names.end());
+    bool unreadable = false;
+    std::set<std::string> differs;
+    for (const auto& r : mg::notAsWritten(dir, listed, {manifestName}, false)) {
+        if (r.name == ".") unreadable = true;
+        else if (planned.count(r.name) && r.name != manifestName) differs.insert(r.name);
+    }
+    std::vector<std::string> changed;
+    std::error_code ec;
+    for (const auto& n : names) {
+        if (n == manifestName || named.count(n)) continue;
+        const fs::path p = dir / pathFromUtf8(n);
+        const bool present = fs::exists(fs::symlink_status(p, ec));
+        if (!present) continue;
+        if (differs.count(n) || unreadable || !listed.count(n)) changed.push_back(n);
+    }
+    if (changed.empty()) return okStatus();
+    std::sort(changed.begin(), changed.end());
+    std::string list;
+    for (std::size_t i = 0; i < changed.size() && i < 3; ++i) list += (i ? ", '" : "'") + changed[i] + "'";
+    if (changed.size() > 3) list += " and " + std::to_string(changed.size() - 3) + " more";
+    // Owner wording (MG-4478).
+    if (changed.size() == 1)
+        return Status::fail("studio.output.exists", list + " changed since the last export and was kept; nothing was written. "
+                                                    "Name it with --replace-changed to replace it");
+    return Status::fail("studio.output.exists", list + " changed since the last export and were kept; nothing was written. "
+                                                "Name them with --replace-changed to replace them");
 }
 
 // ---------------- studio export ----------------
@@ -1187,6 +1240,7 @@ Result<Json> cmdAlbumExport(Invocation& inv) {
     std::vector<std::string> names{manifestName};
     for (const auto& f : bundle.value()) names.push_back(f.name);
     if (auto s = checkTargets(inv, dir.value(), names); !s.ok()) return Result<Json>(s.error());
+    if (auto s = keepChangedAlbumFiles(inv, dir.value(), manifestName, names); !s.ok()) return Result<Json>(s.error());
     const ManifestPlace place = manifestPlace(inv, dir.value(), manifestName);
     std::vector<Json> files;
     for (const auto& f : bundle.value()) {
@@ -1710,7 +1764,8 @@ void addAlbumExportCommands(Registry& r) {
               albumCatalog(R"js({"type": "object", "additionalProperties": false, "required": ["out"], "properties": {
                   "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "existing output folder outside the project"},
                   "album_revision": {"type": "string", "minLength": 1, "maxLength": 128},
-                  "overwrite": {"type": "boolean"}}})js",
+                  "overwrite": {"type": "boolean"},
+                  "replace_changed": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "comma-separated album file names changed since the last export that --overwrite may replace"}}})js",
                            R"js({"type": "object", "required": ["outcome", "format", "album", "files", "manifest", "engine_version", "written"], "properties": {
                   "outcome": {"type": "string", "enum": ["exported"]}, "format": {"type": "string"}, "album": @ALBUM@,
                   "files": @FILES@, "manifest": {"type": "object"}, "engine_version": {"type": "string"}, "written": {"type": "boolean"}}})js",
