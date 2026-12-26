@@ -16,6 +16,7 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSessionManager>
+#include <QSettings>
 #include <QSpinBox>
 #include <QStatusBar>
 #include <QTableWidget>
@@ -58,6 +59,8 @@ struct Valve {
     std::atomic<int> started{0};
     std::atomic<bool> loginEnds{false};  // every song that ends now is refused by the login
     std::atomic<bool> lastLook{false};   // the route looks at Stop once more, as Claude Code's does right before its program starts
+    std::atomic<bool> slowProgram{false};  // looking for Claude Code waits for the valve
+    std::atomic<bool> cutOff{false};     // the reply ends at the output limit: the song is held
     std::atomic<bool> noProgram{false};  // Claude Code is not connected: a step is refused before its first song
     void set(bool on) {
         { std::lock_guard<std::mutex> lock(m); open = on; }
@@ -89,7 +92,9 @@ public:
             o.reachedModel = false;
             return o;
         }
-        return inner_->send(req, dir);
+        auto o = inner_->send(req, dir);
+        if (valve_->cutOff) o.response.stopReason = ai::StopReason::MaxTokens;
+        return o;
     }
 
 private:
@@ -154,6 +159,7 @@ struct Stage {
             env.flagFile = flagFile;
             env.arm = [root] { return fac::readArm(root / "arm.json"); };
             env.resolve = [valve](const fac::Arm& arm, const fs::path&) -> Result<std::unique_ptr<fac::Route>> {
+                if (valve->slowProgram) valve->pass();
                 if (valve->noProgram) return Result<std::unique_ptr<fac::Route>>::fail("factory.route_unavailable", "Claude Code is not connected");
                 auto inner = fac::makeMockRoute(arm);
                 if (!inner.ok()) return inner;
@@ -270,6 +276,8 @@ private slots:
     void loginEndIsNotLost();
     void refusedReleaseIsNotLost();
     void startBoxCountsSongsWithoutResult();
+    void heldSongsAreNamed();
+    void stopDuringARefusedStart();
     void pilotThatEndedNamesResumeFirst();
     void stoppedBatchGivesWayQuietly();
     void batchMadeElsewhereIsSaid();
@@ -293,7 +301,8 @@ void TestMg4850CloseBatch::closeAsksAndStops() {
     QCOMPARE(a.asked, 1);
     QCOMPARE(a.text, QStringLiteral("3 songs of this batch are not made yet. They will go on being sent to Claude Code."));
     QCOMPARE(a.info, QStringLiteral("8 songs have already started; they finish first and can still cost. A stopped batch can go on with Resume, but only until "
-                                   "the studio closes. Songs that Claude Code hasn't begun may be held; Resume doesn't send those again."));
+                                   "the studio closes. Songs that Claude Code hasn't begun may be held; Resume doesn't send those again. The songs made so far "
+                                   "stay in ") + QDir::toNativeSeparators(s.v->runDir()) + QLatin1Char('.'));
     QVERIFY2(a.buttons.contains(kStop) && a.buttons.contains(kKeep) && a.buttons.contains(QStringLiteral("Back")), qPrintable(a.buttons.join('|')));
     QVERIFY(s.v && !s.v->isVisible());
     QVERIFY(s.show->isVisible());
@@ -795,6 +804,55 @@ void TestMg4850CloseBatch::startBoxCountsSongsWithoutResult() {
     QCOMPARE(next.valve->started.load(), 0);
 }
 
+// Eight replies are cut off at the output limit: paid, held, and sent by no Resume. The question and the next start name them.
+void TestMg4850CloseBatch::heldSongsAreNamed() {
+    QTemporaryDir d;
+    {
+        Stage s({}, d.path());
+        s.begin();
+        if (QTest::currentTestFailed()) return;
+        s.valve->cutOff = true;
+        QVERIFY(s.v->pause());
+        s.finish();
+        QCOMPARE(s.v->runState(), QStringLiteral("paused"));
+        Answer a(QString(), Qt::Key_Escape);
+        QVERIFY(!s.w->close());
+        QCOMPARE(a.asked, 1);
+        QVERIFY2(a.text.contains(QStringLiteral("8 other songs are held: Claude refused them or their reply isn't complete. Resume doesn't send them again.")),
+                 qPrintable(a.text));
+        int notUsed = 0;
+        emit qApp->commitDataRequest(reinterpret_cast<QSessionManager&>(notUsed));
+        s.w.reset();
+    }
+    Stage next({}, d.path());
+    QToolButton* notice = noticeButton(next);
+    QVERIFY(notice && notice->isVisible());
+    Answer a(QStringLiteral("Back"));
+    notice->click();
+    QCOMPARE(a.asked, 1);
+    QVERIFY2(a.info.contains(QStringLiteral("Songs that are held (refused by Claude, or the reply isn't complete): 8.")), qPrintable(a.info));
+    QCOMPARE(next.valve->started.load(), 0);
+}
+
+// Stop is pressed while Claude Code is being looked for, and then the start is refused: Resume is there, as the words say.
+void TestMg4850CloseBatch::stopDuringARefusedStart() {
+    Stage s;
+    s.beginPilot();
+    if (QTest::currentTestFailed()) return;
+    s.valve->noProgram = true;
+    s.valve->slowProgram = true;
+    s.valve->set(false);
+    QVERIFY(s.v->release());
+    QVERIFY(s.v->running());
+    QVERIFY(s.v->stop());
+    s.finish();
+    QCOMPARE(s.v->runState(), QStringLiteral("stopped"));
+    QCOMPARE(s.v->runCode(), QStringLiteral("factory.route_unavailable"));
+    QVERIFY2(s.v->statusText().contains(QStringLiteral("until you press Resume")), qPrintable(s.v->statusText()));
+    QVERIFY(s.v->pauseButton()->isEnabled() && s.v->pauseButton()->text().contains(QStringLiteral("Resume")));
+    QCOMPARE(s.valve->started.load(), 4);
+}
+
 // The login ended during the pilot: Release is off, so the question names Resume first, and that way works without a send.
 void TestMg4850CloseBatch::pilotThatEndedNamesResumeFirst() {
     Stage s;
@@ -833,7 +891,9 @@ void TestMg4850CloseBatch::stoppedBatchGivesWayQuietly() {
             QVERIFY2(s.w->statusBar()->currentMessage().contains(kept), qPrintable(s.w->statusBar()->currentMessage()));
         }
         const QPointer<FactoryAskView> old = s.v;
+        const QString folder = QDir::toNativeSeparators(s.v->runDir());
         QVERIFY(s.w->studioShell()->composePage()->create());
+        QCOMPARE(s.w->statusBar()->currentMessage(), QStringLiteral("The songs of the earlier batch stay in %1.").arg(folder));
         QVERIFY(s.w->studioShell()->factoryAskView() != old.data());
         QVERIFY2(!s.w->statusBar()->currentMessage().contains(kept), qPrintable(s.w->statusBar()->currentMessage()));
         QVERIFY(!s.show->isVisible() && !s.stop->isVisible());
@@ -867,7 +927,10 @@ void TestMg4850CloseBatch::calledOffSessionEndAsksAgain() {
     emit qApp->commitDataRequest(reinterpret_cast<QSessionManager&>(notUsed));
     const QString why = QStringLiteral("Windows was closing, so the batch was paused. Press Resume to go on.");
     QVERIFY2(s.v->statusText().startsWith(why), qPrintable(s.v->statusText()));
+    const auto named = [&s] { return QSettings(s.d.filePath("settings.ini"), QSettings::IniFormat).value(QStringLiteral("factory/heldBatches")).toStringList(); };
+    QCOMPARE(named(), QStringList{s.v->runDir()});
     QTest::keyClick(s.w.get(), Qt::Key_Shift);
+    QVERIFY(named().isEmpty());  // Windows didn't end the session, so no later start says that it did
     {
         Answer a(QString(), Qt::Key_Escape);
         QVERIFY(!s.w->close());
@@ -967,6 +1030,18 @@ void TestMg4850CloseBatch::lastMomentStopNamesTheRunPage() {
     QTRY_VERIFY_WITH_TIMEOUT(!page->running(), 60000);
     QCOMPARE(attempts(run), before + 1);
     QVERIFY2(page->cells()->item(row, 3)->text() == "replied", qPrintable(page->runStateText()));
+
+    // Continue ended the Stop of this window too: the batch can be given up here without sending its last three songs.
+    const int started = s.valve->started;
+    const QPointer<FactoryAskView> old = s.v;
+    QVERIFY(!s.w->studioShell()->composePage()->create());
+    QVERIFY2(old && old->statusText().startsWith(QStringLiteral("Continue was pressed on the Run page")), qPrintable(old ? old->statusText() : QString()));
+    QVERIFY(old->stopButton()->isEnabled() && old->pauseButton()->isEnabled());
+    old->stopButton()->click();
+    QVERIFY(old->stopAsked());
+    QVERIFY(s.w->studioShell()->composePage()->create());
+    QVERIFY(s.w->studioShell()->factoryAskView() != old.data());
+    QCOMPARE(s.valve->started.load(), started);
 }
 
 // A batch folder from before this feature has no arm.json: the Run page opens it and leaves the person's own files in its fields, and the
