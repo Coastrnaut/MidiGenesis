@@ -44,6 +44,7 @@ The same script without a failing line puts the accepted proposal and its other 
 
 - The main line was changed by someone else while the script ran: the script refuses to commit as today, and the proposal still waits.
 - The script commits, but the record of the decision can't be written: the script succeeds with a warning that names the proposal, as for a single accept today.
+- The program is ended between the commit and the record of the decision: the music is in the song and the proposal still waits, as after a single accept today. Accepting it again finds nothing to change.
 - A trial run (`--dry-run`) of the script decides nothing and records nothing.
 - The script's target isn't the main line: an accept is refused before anything is changed, because proposals are made for the main line.
 - An accept that is refused inside the script is recorded as a refusal, as today: it says what was tried and changes no music.
