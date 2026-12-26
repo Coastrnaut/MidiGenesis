@@ -27,7 +27,7 @@ A box is ticked from a build or test log only.
 **Goal**: no guess. **Independent test**: a code that no rule names: one send.
 
 - [ ] T008 [US2] A code that no rule names, a server error of another route and a program that can't be started stop the batch, in tests/core_standalone/factory_run_check.cpp [unknown-goes-on]
-- [ ] T009 [US2] The failures of one song go on as before, in tests/core_standalone/factory_run_check.cpp [every-failure-stops]
+- [ ] T009 [US2] Each failure of one song (refusal, malformed, timeout and the rest of FR-004, one case per code): the next song is sent, in tests/core_standalone/factory_run_check.cpp [every-failure-stops]
 
 ## Phase 5: Polish
 

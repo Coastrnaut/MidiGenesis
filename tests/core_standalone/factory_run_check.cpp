@@ -775,13 +775,21 @@ MG_TEST_MAIN(factory_run_check) {
             check(res.ok() && res.value().code == "factory.isolation_void" && readJson(r.run / "cells" / "002" / "attempt-1" / "record.json")["state"].asString() == "replied",
                   "MG-5006: a song that already ran is recorded, and the batch is stopped");
         }
-        {  // failures of one song: the batch goes on
+        // a failure of one song only: the next song is sent, for every such code
+        const std::vector<std::pair<FailureKind, const char*>> alone = {
+            {FailureKind::Refusal, "cli.safety_stop"},          {FailureKind::MalformedResponse, "cli.malformed"},   {FailureKind::MalformedResponse, "cli.uncertain"},
+            {FailureKind::MalformedResponse, "cli.empty_reply"}, {FailureKind::Timeout, "cli.timeout"},               {FailureKind::Timeout, "cli.idle_timeout"},
+            {FailureKind::ServerError, "cli.error_result"},     {FailureKind::ServerError, "cli.execution_error"},   {FailureKind::LimitExceeded, "cli.max_turns"},
+            {FailureKind::LimitExceeded, "cli.continued"},      {FailureKind::LimitExceeded, "cli.output_too_large"}, {FailureKind::InvalidRequest, "cli.prompt_too_long"}};
+        for (const auto& [kind, code] : alone) {
             Runner r;
-            r.run = root / "goes-on";
-            const std::vector<const char*> codes = {"cli.max_turns", "cli.execution_error", "cli.output_too_large", "cli.prompt_too_long", "cli.continued"};
-            r.planted.answer = [&](int n) { return n <= 5 ? failed(FailureKind::LimitExceeded, codes[static_cast<std::size_t>(n - 1)], "planted") : ok("x"); };
-            const auto res = r.go(arm, pool(6), o);
-            check(res.ok() && r.planted.sends == 6 && res.value().state == "incomplete", "MG-5006: failures of one song stop nothing");
+            r.run = root / ("goes-on-" + std::string(code).substr(4));
+            const SendOutcome first = failed(kind, code, "planted");
+            r.planted.answer = [&first](int n) { return n == 1 ? first : ok("x"); };
+            const auto res = r.go(arm, pool(2), o);
+            check(res.ok() && r.planted.sends == 2 && res.value().state != "stopped" && res.value().state != "paused" &&
+                      readJson(r.run / "cells" / "002" / "attempt-1" / "record.json")["state"].asString() == "replied",
+                  std::string("MG-5006: after ") + code + " the batch goes on with song 2: " + (res.ok() ? res.value().code : res.error().code));
         }
     }
 
