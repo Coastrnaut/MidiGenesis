@@ -14771,3 +14771,203 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-4832 — The person is told before the run when a brief's key is not guarded
 
 **Dependency:** none. **Spec slug:** mg-4832-unguarded-key-told. **Scope:** When a brief names a key that the starting song is not read in, the person is not told that the key is not guarded (R269: 6 of 24 songs start without a key limit). They are told before the run; for the relative major or minor the shared scale is guarded instead. The score and today's key reading stay as they are. **Acceptance:** AC-1: such a brief gives the notice before the run | AC-2: for the relative key the shared scale is guarded | AC-3: score and key reading are unchanged.
+
+#### MG-4833 — One shared reader for files that guard money, consent or approval
+
+**Dependency:** none. **Spec slug:** mg-4833-guard-file-shared-reader. **Scope:** One shared reader for files that guard money, consent or approval (ruling 294): a file that can't be read, or is missing while other records show it existed, stops paid sends, is named, is never written over, and the program goes on only after the person's recorded decision; a file never there on a first start means nothing spent. Users: the API route's budget-journal.jsonl (S-1, MG-4304), the person's model limits (S-2, MG-4379), cli-route.json (S-3, MG-4793), model-resolved.json and its ignored failed saves (S-4, MG-3909), the record factory rerun reads (S-5, MG-4409); also damaged cost lines are named (S-6) and "can't tell" is never "no" (S-7). Research R287 rows 1 to 8 and its five additions are the test table. **Acceptance:** AC-1: for each user, an unreadable or vanished file stops paid sends, is named and is not overwritten [planted per user] | AC-2: sends resume only after the person's recorded decision | AC-3: a first start without the file spends nothing and is not refused | AC-4: the R287 rows pass.
+
+#### MG-4834 — song create --out and chart calibrate --overwrite name what they stored or replaced
+
+**Dependency:** none. **Spec slug:** mg-4834-create-and-calibrate-name-files. **Scope:** song create --out says the song wasn't changed instead of naming the draft it stored; chart calibrate --overwrite doesn't name the files already replaced (R283 R3, R4). **Acceptance:** AC-1: song create --out names the stored draft and never says the song wasn't changed | AC-2: a failed chart calibrate --overwrite names the files already replaced.
+
+#### MG-4835 — Generate > Compose checks locks before the paid send
+
+**Dependency:** MG-4740, MG-4802. **Spec slug:** mg-4835-compose-checks-locks-first. **Scope:** Generate > Compose with Claude or a local model checks the locks before the paid send, with MG-4740's lockInTheWayOfSend; the classic window doesn't lose a paid result that a lock refuses. **Acceptance:** AC-1: a compose that would change locked material is refused before the send, naming the lock [planted] | AC-2: a paid result refused by a lock afterwards is kept.
+
+#### MG-4836 — An octave bass plays real octaves
+
+**Dependency:** MG-4694. **Spec slug:** mg-4836-octave-bass-real-octaves. **Scope:** An octave bass plays the lower octave when the upper doesn't fit, else the root repeated and named (rhythm_arrangement.cpp ~366, ~426; R282 item 2). **Acceptance:** AC-1: with no room for the upper octave the lower one plays, else the repeated root is named [planted] | AC-2: songs already made keep their bytes on replay.
+
+#### MG-4837 — Shipped examples and guides are true about chords and cadences
+
+**Dependency:** none. **Spec slug:** mg-4837-examples-true-chords-cadences. **Scope:** Shipped examples and guides: last chords that never sound (ruling 286), cadences not realised (roman_harmony, grammar.md:214-215), the VOICING sentence (grammar.md:601); lint names a cadence that isn't realised (R282 items 4, 5). **Acceptance:** AC-1: each example's last chord sounds and each named cadence is realised, or the text is corrected | AC-2: lint names an unrealised cadence [planted].
+
+#### MG-4838 — export never writes an empty MIDI file with exit 0
+
+**Dependency:** none. **Spec slug:** mg-4838-export-no-empty-midi. **Scope:** export writes an empty MIDI file with exit 0, and export --routing with one role on two channels fails without saying why (R282 item 7). **Acceptance:** AC-1: an export that would be empty is refused with a reason [planted] | AC-2: one role on two channels works or says why.
+
+#### MG-4839 — STACCATO, ACCENT and MARCATO are heard or named as without effect
+
+**Dependency:** none. **Spec slug:** mg-4839-articulations-heard-or-named. **Scope:** STACCATO, ACCENT and MARCATO may not be heard in the MIDI, and the 108 templates all use I IV V I (R282 item 6; code not read yet). **Acceptance:** AC-1: each articulation changes the MIDI or is named as without effect | AC-2: the templates don't all use I IV V I.
+
+#### MG-4840 — The factory cell record says whether our own system text was passed
+
+**Dependency:** none. **Spec slug:** mg-4840-cell-record-system-text. **Scope:** The factory cell record says whether our own system text was passed: system_text own or none, with its fingerprint. **Acceptance:** AC-1: each new cell record has system_text and, when own, its fingerprint | AC-2: older records stay readable.
+
+#### MG-4841 — studio plan apply works on a song with a region lock
+
+**Dependency:** none. **Spec slug:** mg-4841-plan-apply-region-lock. **Scope:** studio plan apply on a song with a region lock fails with an unchanged plan; it works, or names the lock that refuses it (R284, cause unknown). **Acceptance:** AC-1: an unchanged plan applies on a song with a region lock, or the refusal names the lock.
+
+#### MG-4842 — What is shown and booked before a paid send is never too low
+
+**Dependency:** none. **Spec slug:** mg-4842-pre-send-cost-never-low. **Scope:** Sweep V: "Cost of one request at most" includes the input or says it doesn't (V-3, ai_connection.cpp ~574); a second price step for long prompts of Claude Haiku 5.5, or such prompts are refused until there is one (V-5); an answer that breaks off with an error after it began is booked at the worst case (V-1, settleFor, api_verb_route.cpp ~69; ruling 294); one cost per request when the served model has no price (V-6); USD wording (V-7). **Acceptance:** AC-1: the shown cost includes the input or says it doesn't | AC-2: a long Haiku 5.5 prompt is priced at its step or refused | AC-3: a broken-off answer is booked at the worst case [planted] | AC-4: a model without a price gives one cost per request.
+
+#### MG-4843 — A composed song never lands in another song
+
+**Dependency:** none. **Spec slug:** mg-4843-composed-song-right-target. **Scope:** Generate > Compose remembers song, folder, branch and version at the start (startComposeJob, mainwindow.cpp ~1704; placeComposedSong ~1748); if one differs at the end the result is kept with "Use the composed song" and names the song it was made for (sweep U-1). With MG-4802. **Acceptance:** AC-1: switching song during a compose keeps the result and names the song it was made for, the open song unchanged [planted].
+
+#### MG-4844 — An open AI action window never sends to another model than the one it names
+
+**Dependency:** none. **Spec slug:** mg-4844-action-window-model-fixed. **Scope:** An open AI action window can send to another model than the one it names (sweep U-4; contextReply, ai_connection.cpp ~616): if the model changed, nothing is sent, the new one is shown, and the person presses Create again. **Acceptance:** AC-1: after a planted model change nothing is sent and the new model is shown.
+
+#### MG-4845 — Small running-work faults
+
+**Dependency:** none. **Spec slug:** mg-4845-running-work-small-faults. **Scope:** Sweep U-6, U-7, U-9: the album loop has a Cancel, the external MIDI device stops with the song it plays, a late key test never shows for another key. **Acceptance:** AC-1: each of the three behaves as stated, with a test each.
+
+#### MG-4846 — The remaining two-file writers never lose an older file
+
+**Dependency:** none. **Spec slug:** mg-4846-two-file-writers-restore. **Scope:** The four remaining two-file writers (preview, recipes compose, chart-import, midi-export CHART): if the second file can't be written, the first is put back, and the message names both. chart-import first. **Acceptance:** AC-1: for each writer a planted second-file failure leaves the older first file and names both.
+
+#### MG-4847 — sound check and factory post --keymap find lanes by code, name or number
+
+**Dependency:** none. **Spec slug:** mg-4847-lanes-found-by-code. **Scope:** studio sound check and factory post --keymap find lanes by words, so GTR is missed (found with MG-4576); they find lanes by code, exact name or number. **Acceptance:** AC-1: a lane named GTR is found by code, exact name and number [planted].
+
+#### MG-4848 — Paid command-line loops stop cleanly
+
+**Dependency:** none. **Spec slug:** mg-4848-cli-loops-stop-cleanly. **Scope:** The autonomy loop, batch campaign and pairwise judge have no Ctrl+C handler or stop file (found with MG-4749). After a stop nothing more is sent, the answer in flight is stored or named as uncertain, its booking stays, and a new start sends nothing twice. **Acceptance:** AC-1: after a planted stop nothing more is sent | AC-2: the answer in flight is stored or named uncertain, its booking kept | AC-3: a restart sends nothing twice.
+
+#### MG-4849 — kill_at_write.cmake runs on Windows without PowerShell
+
+**Dependency:** none. **Spec slug:** mg-4849-kill-at-write-no-powershell. **Scope:** tests/cli/kill_at_write.cmake starts and stops its program on Windows with PowerShell; then its temporary entry in tooling_portable.cpp goes. **Acceptance:** AC-1: the test starts and stops its program without PowerShell | AC-2: the temporary entry in tooling_portable.cpp is removed.
+
+#### MG-4850 — A paid batch started in the studio can be taken up again
+
+**Dependency:** none. **Spec slug:** mg-4850-studio-batch-resumable. **Scope:** A paid batch started in the studio window can't be taken up again after Close, Stop, an uncertain song or an old approval (sweep T1; factory_ask_plan.cpp ~50 writes no arm file). A finished pilot is never lost; Close asks. Also sweep AA-4: a hidden batch has "Show the batch", and the studio asks when it closes. **Acceptance:** AC-1: after each of Close, Stop, an uncertain song and an old approval the batch can be resumed [planted] | AC-2: a finished pilot is kept | AC-3: Close asks while a batch runs or is hidden.
+
+#### MG-4851 — Resume interrupted run is in the flow panel at the Simple level
+
+**Dependency:** none. **Spec slug:** mg-4851-resume-run-simple-level. **Scope:** "Resume interrupted run" is missing from the flow panel at the Simple level (T3; near MG-2585). **Acceptance:** AC-1: the entry is in the flow panel at the Simple level.
+
+#### MG-4852 — Stop, Pause and Resume in the factory's Ask window are certain
+
+**Dependency:** none. **Spec slug:** mg-4852-ask-window-stop-certain. **Scope:** Stop, Pause and Resume in the factory's Ask window (sweep X-2; factory_ask_view.cpp ~92, 106, 222) get a stop flag in memory as well, checked before each send, and a failure is shown. **Acceptance:** AC-1: after Stop or Pause no send starts, also when the flag file can't be written [planted] | AC-2: a failure is shown | AC-3: Resume behaves the same way.
+
+#### MG-4853 — Network and spending settings say when they weren't saved
+
+**Dependency:** none. **Spec slug:** mg-4853-settings-save-failure-named. **Scope:** Network mode, cost and token limits, payload preview, allowed hosts and name sharing don't say when they weren't saved (X-1, providersettings.cpp); a stricter value stays in force. **Acceptance:** AC-1: a planted failed save is named for each setting | AC-2: a stricter value stays in force after the failure.
+
+#### MG-4854 — Provider handoff and run policy apply in one transaction
+
+**Dependency:** none. **Spec slug:** mg-4854-handoff-policy-one-transaction. **Scope:** Provider handoff and run policy don't apply in one transaction (X-3, X-4; near MG-2518). **Acceptance:** AC-1: a planted failure between the steps leaves neither applied.
+
+#### MG-4855 — Key actions report truthfully after double failures
+
+**Dependency:** MG-4683. **Spec slug:** mg-4855-key-actions-report-truthfully. **Scope:** Key actions don't report truthfully after double failures and a refusing store (X-6, X-7, Z-10). **Acceptance:** AC-1: each planted double failure and a refusing store give a truthful report.
+
+#### MG-4856 — Opening never creates a song
+
+**Dependency:** none. **Spec slug:** mg-4856-opening-never-creates. **Scope:** Opening can create a song (Z-1, ruling 298; start_screen.cpp:192, document.cpp ~1580). Also for MG-4827 and "Open it now". **Acceptance:** AC-1: opening a folder that holds no song creates nothing and says so, on each opening path [planted].
+
+#### MG-4857 — Songs in synchronised folders are protected
+
+**Dependency:** none. **Spec slug:** mg-4857-sync-folder-songs. **Scope:** Songs in synchronised folders (Z-2; near MG-1309, MG-1315): a local folder is proposed, the lock names the computer, and the person is asked before writing if another computer didn't close the song. **Acceptance:** AC-1: a song in a synchronised folder gets the local-folder offer | AC-2: the lock names the computer | AC-3: a song not closed on another computer asks before writing.
+
+#### MG-4858 — Claude Code usage holds live in the user's data folder
+
+**Dependency:** none. **Spec slug:** mg-4858-cli-holds-in-user-data. **Scope:** Holds for Claude Code usage live in the temp folder (Z-4, cli_studio_route.cpp ~1101; ruling 294; with MG-4693); they live in the user's data folder. **Acceptance:** AC-1: holds are written to and read from the user's data folder | AC-2: holds already in the temp folder are not lost.
+
+#### MG-4859 — A song file held by another program is not called damaged
+
+**Dependency:** none. **Spec slug:** mg-4859-held-file-not-damaged. **Scope:** A song file held by another program is called damaged, and saves and renames don't wait (Z-3, Z-5); they wait up to about 5 s through one helper. **Acceptance:** AC-1: a file held by another program is named as held, not damaged | AC-2: saves and renames wait up to about 5 s through one helper [planted hold].
+
+#### MG-4860 — Backups, read-only folders and sleep during paid calls behave
+
+**Dependency:** none. **Spec slug:** mg-4860-backup-readonly-awake. **Scope:** A backup dated in the future stops the daily ones (Z-8, backup_schedule.cpp:243); a song in a read-only folder doesn't open for reading (Z-7); the computer can sleep during a paid call (Z-9). **Acceptance:** AC-1: a future-dated backup doesn't stop the daily ones | AC-2: a song in a read-only folder opens for reading | AC-3: the computer stays awake during a paid call.
+
+#### MG-4861 — Retry save really saves a decision whose save failed
+
+**Dependency:** none. **Spec slug:** mg-4861-retry-save-saves-decision. **Scope:** "Retry save" doesn't save a decision whose save failed (T6, document.cpp:426). **Acceptance:** AC-1: after a planted failed save, Retry save stores the decision.
+
+#### MG-4862 — Every named menu entry and button in messages and guides exists
+
+**Dependency:** none. **Spec slug:** mg-4862-named-menu-entries-exist. **Scope:** Messages and guides name "Menu > Entry" items and buttons that don't exist, also at the Simple level (T7, T8, T9 and the guide gaps). **Acceptance:** AC-1: one test checks that every named entry and button exists, at each level, and a missing one turns it red.
+
+#### MG-4863 — The library and the player report only what is true
+
+**Dependency:** none. **Spec slug:** mg-4863-library-player-truthful. **Scope:** The library reports more than was stored (X-8); the player keeps showing Playing when the audio device is gone (Z-6). **Acceptance:** AC-1: the library reports only what was stored | AC-2: the player stops showing Playing when the device is gone.
+
+#### MG-4864 — Enter and Esc never spend, delete, stop paid work or give consent
+
+**Dependency:** none. **Spec slug:** mg-4864-enter-esc-harmless. **Scope:** Ruling 299: Enter and Esc never spend, delete, stop paid work or give consent; the preset answer is the harmless one (sweep AA: AA-2, AA-3, AA-5, AA-6, AA-7, AA-11; sweep W: W-1 to W-6). **Acceptance:** AC-1: one test opens every real question box offscreen, presses Enter, Esc, No and Yes, and counts a paid stand-in's requests | AC-2: a box missing from its list turns the test red.
+
+#### MG-4865 — Esc or X during a paid Claude Code send asks first
+
+**Dependency:** none. **Spec slug:** mg-4865-esc-during-cli-send-asks. **Scope:** Esc or X during a paid Claude Code send doesn't ask first (AA-1, cli_send_preview.cpp ~327); the outcome, call number and saved reply file are kept. **Acceptance:** AC-1: Esc and X ask first | AC-2: the outcome, call number and reply file are kept.
+
+#### MG-4866 — AI results and limits are announced to a screen reader
+
+**Dependency:** none. **Spec slug:** mg-4866-ai-results-announced. **Scope:** Results and limits in the AI windows and the status bar are not announced to a screen reader; "spending limit reached" is not really set; Alt+R means more than one thing (AA-8 to AA-10, AA-12). **Acceptance:** AC-1: results and limits are announced | AC-2: "spending limit reached" is set when reached | AC-3: Alt+R means one thing.
+
+#### MG-4867 — What refuses a paid reply is told to the model first
+
+**Dependency:** none. **Spec slug:** mg-4867-refusal-rules-told-to-model. **Scope:** Rules that refuse a paid reply are not told to the model first (sweep Y points 1 to 6: Create from a sentence, factory chart guide, changing a marked part, Global change, JSON plan, repair requests); a rest is r or a dot (chart_reader.cpp:275). New text versions with the owner's yes; no pooling of old and new results. With MG-4837 and MG-4839's model text, so that the owner is asked once. **Acceptance:** AC-1: each of the six requests tells the model the rules that would refuse its reply | AC-2: new text versions carry their own label and are never pooled with old results.
+
+#### MG-4868 — MIDI import and export keep instruments and channels
+
+**Dependency:** none. **Spec slug:** mg-4868-midi-keeps-instruments-channels. **Scope:** MIDI import and export lose instruments and channels: setup-track programs, bank before program (sortEvents, score.cpp ~31), an invented piano, ports in midigenesis_ws export (R290). Existing song bytes unchanged on replay. **Acceptance:** AC-1: each listed case keeps instrument and channel [planted per case] | AC-2: existing songs keep their bytes on replay.
+
+#### MG-4869 — Smaller MIDI import losses are named or kept
+
+**Dependency:** none. **Spec slug:** mg-4869-midi-import-small-losses. **Scope:** R290: pedal at a note's end, silence at the end, UTF-16 and Japanese names, copyright, 7 flats or sharps, very large gaps; with R286 points 3 to 5 (Latin-1 in chart-import, control characters in MusicXML, silent name changes, wrap-around, a blocked restore folder). **Acceptance:** AC-1: each listed case is kept or named [planted per case].
+
+#### MG-4870 — A command never replaces its own input and reads numbers whole
+
+**Dependency:** none. **Spec slug:** mg-4870-input-spelling-and-numbers. **Scope:** A command can replace its own input through another spelling of the path (mgl registers; if the system can't tell, refuse), and numbers are read in part (--tempo 120,5, --seed 1,500, --seed -1; ws_cli.cpp ~2422, listen, lifecycle, judge) (R286 points 1 and 2). **Acceptance:** AC-1: another spelling of the input path is refused as the output [planted] | AC-2: each listed number is read whole or refused.
+
+#### MG-4871 — Approving a paid AI plan is one transaction
+
+**Dependency:** none. **Spec slug:** mg-4871-plan-approval-one-transaction. **Scope:** Approving a paid AI plan is not one transaction, and an approved plan without a run has no way to start it (sweep AC-3, llm_song_plan.cpp ~1510). **Acceptance:** AC-1: a planted failure during approval leaves the plan unapproved and kept | AC-2: an approved plan without a run offers Start generation.
+
+#### MG-4872 — A plan's music and its locks are stored in one transaction
+
+**Dependency:** none. **Spec slug:** mg-4872-plan-music-locks-together. **Scope:** A plan's music and its locks are not stored in one transaction (AC-4, plan_bridge.cpp ~186); missing locks are added on the next compile. **Acceptance:** AC-1: a planted failure between the two leaves neither stored | AC-2: missing locks are added on the next compile.
+
+#### MG-4873 — Small half-done steps are finished or undone
+
+**Dependency:** none. **Spec slug:** mg-4873-half-done-small-steps. **Scope:** Small half-done steps: staging on a draft, song create run again, the local model offer after a failure (AC-5, AC-6, AC-8). **Acceptance:** AC-1: each of the three ends complete or undone, with a test each.
+
+#### MG-4874 — Guard files, second part
+
+**Dependency:** MG-4833. **Spec slug:** mg-4874-guard-files-part-two. **Scope:** Split from MG-4833: the person's own model limits (S-2), the key ring without its ledger (R287 row 6), the proof budget with an empty file (row 7), the song budget with a wrong value (row 8), QUIET of the experiment runner (S-7). Uses MG-4833's reader; ruling 294. **Acceptance:** AC-1: each listed case stops paid sends and is named [planted per case].
+
+#### MG-4875 — cli.group4.auto_fresh_end_to_end is steady under load
+
+**Dependency:** none. **Spec slug:** mg-4875-auto-fresh-steady-under-load. **Scope:** cli.group4.auto_fresh_end_to_end is red after 132 s at -j 8 and green after 85 s alone, cause unknown; its output is kept when it fails. **Acceptance:** AC-1: the test passes under -j 8 load | AC-2: its output is kept when it fails.
+
+#### MG-4876 — export --dir --replace never loses the person's other files
+
+**Dependency:** none. **Spec slug:** mg-4876-export-replace-keeps-files. **Scope:** export --dir --replace can lose the person's other files in that folder (judge of MG-4755; package.cpp:1853). **Acceptance:** AC-1: a person's other file in the folder is kept [planted].
+
+#### MG-4877 — Two studio windows never share a recovery journal
+
+**Dependency:** none. **Spec slug:** mg-4877-windows-own-recovery-journal. **Scope:** Two studio windows can share a recovery journal, recovery.mgj (judge of MG-4774). **Acceptance:** AC-1: two windows keep separate journals and neither loses the other's records [planted].
+
+#### MG-4878 — Requests from a song without a folder leave a record
+
+**Dependency:** none. **Spec slug:** mg-4878-folderless-requests-recorded. **Scope:** Assistant, role and "change a marked part" requests from a song without a folder are recorded nowhere (found with MG-4727); they leave a record, so that MG-4727's list can find them. **Acceptance:** AC-1: each of the three requests from a folderless song leaves a record that MG-4727's list shows.
+
+#### MG-4879 — Every test program is guarded when started by hand
+
+**Dependency:** none. **Spec slug:** mg-4879-test-programs-guarded. **Scope:** Test programs started by hand outside the three runners are not guarded (MG-4742 research R5). **Acceptance:** AC-1: every test program started by hand has the live-call guard on, checked by a test.
+
+#### MG-4880 — The ledger tool never loses a write made by a writer that skips the lock
+
+**Dependency:** none. **Spec slug:** mg-4880-ledger-write-race-safe. **Scope:** The ledger tool can lose a write made between its last hash check and the replacement by a writer that doesn't take the lock (tools/ledger/ledger.cpp; found with MG-4683). **Acceptance:** AC-1: a planted write in that window is kept or the replacement is refused and named.
+
+#### MG-4881 — A paid validation run never works with an empty journal sink
+
+**Dependency:** none. **Spec slug:** mg-4881-validation-journal-sink-required. **Scope:** A paid validation run can work with an empty journal sink (real_validation.cpp; MG-871 FR-013, MG-872 FR-005). **Acceptance:** AC-1: a paid run without a journal sink is refused before any send [planted].
+
+#### MG-4882 — A paid run never uses another ring's key under this ring's label
+
+**Dependency:** none. **Spec slug:** mg-4882-ring-key-mark-checked. **Scope:** A paid run can use another ring's key that lies under this ring's label; a differing key_mark is refused before sending, naming both (found with MG-4683). **Acceptance:** AC-1: a planted key with a differing key_mark is refused before any send, naming both marks.
