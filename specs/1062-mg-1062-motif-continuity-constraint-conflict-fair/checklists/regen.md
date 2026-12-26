@@ -12,8 +12,8 @@
 - [x] CHK002 - Are placed onset, length and pitch each defined by a formula? [Completeness, Spec §FR-003]
 - [x] CHK003 - Is the octave-shift search order (smallest shift, ties upward) defined? [Completeness, Spec §FR-004, plan §Design 3]
 - [x] CHK004 - Are all three error codes defined with their trigger and message content? [Completeness, Spec §FR-001, §FR-004, §FR-005, data-model.md]
-- [ ] CHK005 - (reader acac, 2026-12-23: wrong, FR-007 gave the report fields but not their value sets; FR-007 repaired, awaits a new reading) Are the report fields listed with types and value sets? [Completeness, Spec §FR-007, data-model.md]
-- [ ] CHK006 - (reader acac, 2026-12-23: wrong, the four hook shapes and the choice rule were not listed; FR-009 repaired, awaits a new reading) Is the kit fixture song fully specified from the brief seed? [Completeness, Spec §Clarifications, plan §Design 6]
+- [x] CHK005 - (reader acac, 2026-12-23: wrong, FR-007 gave the report fields but not their value sets; FR-007 repaired, awaits a new reading) Are the report fields listed with types and value sets? [Completeness, Spec §FR-007, data-model.md] (gate 4c review 2026-12-25: second look: met, FR-007 now names the reason values no_hook, no_fresh_notes, song_start, empty_window, empty and the octave shift as a multiple of 12; the rest are counts)
+- [x] CHK006 - (reader acac, 2026-12-23: wrong, the four hook shapes and the choice rule were not listed; FR-009 repaired, awaits a new reading) Is the kit fixture song fully specified from the brief seed? [Completeness, Spec §Clarifications, plan §Design 6] (gate 4c review 2026-12-25: second look: met, FR-009 lists the four hook shapes with onset, length and pitch and the rule shape = brief seed mod 4)
 
 ## Requirement Clarity
 

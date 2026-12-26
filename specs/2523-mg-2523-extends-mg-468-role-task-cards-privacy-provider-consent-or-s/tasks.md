@@ -41,3 +41,7 @@ T001 -> T002 -> T003 -> T004 -> T007 -> T005 -> T006. No split.
 ## Implementation Strategy
 
 One small increment (about 1 hour): US1 and US2 together.
+
+## Gate 4c review (2026-12-25)
+
+- T003 stays open, and the test disagrees with the spec: task_card_profile_name_check.cpp:57 expects 59 characters plus ' ...' where FR-006 and T003 say the first 60 characters followed by '...', and the file has no case for a recorded model that differs from the configured one. backlog.r8_250.ac01 passed in gate 4c.

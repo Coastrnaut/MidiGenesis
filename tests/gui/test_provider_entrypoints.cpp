@@ -137,7 +137,7 @@ void readyForLocal(ModelManager* m) {
 bool hasLayers(const qt::ChainRecord& r, std::initializer_list<const char*> want) {
     for (const char* w : want)
         if (std::find(r.layers.begin(), r.layers.end(), std::string(w)) == r.layers.end()) return false;
-    return r.layers.front() == "validation" && r.layers.back() == "adapter";
+    return r.layers.front() == "audit" && r.layers.back() == "adapter";  // MG-4612: the records outermost, validation just inside
 }
 // MG-1228: the call identity log beside the library holds one record per request that reached the (mock) adapter.
 int identityRecords(QTemporaryDir& d) {

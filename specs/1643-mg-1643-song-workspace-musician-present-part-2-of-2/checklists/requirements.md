@@ -19,7 +19,7 @@
 - [x] Success criteria are technology-agnostic (no implementation details) — SC-001..SC-004 name entries, heads, moves and notes only (Measurable Outcomes).
 - [x] All acceptance scenarios are defined — Stories 1-2 have four and Stories 3-4 three Given/When/Then (Acceptance Scenarios).
 - [x] Edge cases are identified — Edge Cases: unopenable copy, other song id, two moves, locked section, song kinds, no sending.
-- [ ] Scope is clearly bounded — Input gives the smallest readings; Assumptions name the GUI split, dependency and split (Input, Assumptions).
+- [X] Scope is clearly bounded — Input gives the smallest readings; Assumptions name the GUI split, dependency and split (Input, Assumptions). (gate 4c review 2026-12-25: met on second look after reader aa4d's repair: Assumptions bound the scope to AC-1..AC-4 with the window work in MG-1643-gui and name the MG-1642 dependency; the item's words 'the proposed split' are stale, the size split was withdrawn)
 - [x] Dependencies and assumptions identified — Assumptions name the MG-1642b dependency (Assumptions).
 
 ## Feature Readiness

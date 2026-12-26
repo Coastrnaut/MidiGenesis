@@ -131,6 +131,13 @@ target_link_libraries(shell_view_session_check PRIVATE mg_core)
 mg_apply_flags(shell_view_session_check)
 add_test(NAME core.shell_view_session COMMAND mg_core_tests shell_view_session_check)
 set_tests_properties(core.shell_view_session PROPERTIES PASS_REGULAR_EXPRESSION "shell_view_session_check: OK" TIMEOUT 300)
+# MG-1620 (CAP-0225 AC-2): an oversized view is refused with the view message and the song is still saved.
+mg_test_program(mg_core_tests view_oversize_check core_standalone/view_oversize_check.cpp)
+target_link_libraries(view_oversize_check PRIVATE mg_core)
+mg_apply_flags(view_oversize_check)
+add_test(NAME backlog.cap_0225.ac02_oversized_preference_refused_song_saved COMMAND mg_core_tests view_oversize_check)
+set_tests_properties(backlog.cap_0225.ac02_oversized_preference_refused_song_saved PROPERTIES
+    PASS_REGULAR_EXPRESSION "view_oversize_check: OK" TIMEOUT 300)
 
 # MG-405: auxiliary windows (registry slots and limits, placement on the current monitors).
 mg_test_program(mg_core_tests shell_aux_windows_check core_standalone/shell_aux_windows_check.cpp)
@@ -158,6 +165,12 @@ if(MIDIGENESIS_BUILD_QT)
             set_tests_properties(${_mg_shell_test} PROPERTIES TIMEOUT 300)
         endif()
     endforeach()
+    # MG-1620 (CAP-0225 AC-2, studio window split): the oversized view message in the studio, once per view, song saved.
+    if(TEST test_mg1620_view_refusal)
+        add_test(NAME backlog.cap_0225.ac02_studio_view_refusal_shown_once COMMAND mg_studio_tests test_mg1620_view_refusal)
+        set_tests_properties(backlog.cap_0225.ac02_studio_view_refusal_shown_once PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
     # test_professional_mode failed under parallel load and passed on the rerun (chore 2026-12-05), so
     # a wider bound for its several window starts under machine-wide load (other slots and gates).
     if(TEST test_professional_mode)

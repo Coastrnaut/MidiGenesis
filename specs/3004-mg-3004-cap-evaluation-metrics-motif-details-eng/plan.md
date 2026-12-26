@@ -14,7 +14,7 @@ Extend the motif report of `studio melody motifs` (MG-1648) with occurrence deta
 **Testing**: core standalone program cases in `tests/analysis/` plus the existing `backlog.cap_0234.ac01_untagged_motif_found_ostinato_not` and `cli.studio_melody_motifs_shared`, which must keep passing unchanged
 **Target Platform**: Windows x64 of record; Linux and macOS development
 **Project Type**: Qt-free core library plus CLI/studio command
-**Performance Goals**: relatives search O(n x places) per motif on one part's melody line; capped at 32 listed
+**Performance Goals**: relatives search O(n x places) per motif on one part's melody line; capped at 64 listed
 **Constraints**: offline; every existing JSON key keeps its value (new keys are only added); no metric/registry change
 **Scale/Scope**: edits in 3 source files, 1 new test file, CMake registration, interface index regeneration
 

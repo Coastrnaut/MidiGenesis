@@ -147,7 +147,9 @@ computer only".
 ### Functional Requirements
 
 - **FR-001** (AC-1): When the network mode changes, the studio MUST post one provider alert (accessible alert center) naming the mode before and after
-  (Offline, This computer only, Approved remote hosts) and, for approved remote hosts, the allowed hosts.
+  (the product's names: "Offline (no network)", "Local only (this machine)", which also reaches an
+  approved local-network server (src/gui/panels.cpp:571-575, src/qt/netpolicy.cpp:185), and "Approved remote providers (HTTPS
+  allowlist)") and, for approved remote hosts, the allowed hosts.
 - **FR-002** (AC-1): No alert when the mode is unchanged.
 - **FR-003** (AC-2): When the stored provider profile list exists but cannot be read, the studio MUST use the offline
   profile only (as today) and post one alert per session naming the reset of provider settings and the way to connect

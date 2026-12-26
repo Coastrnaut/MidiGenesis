@@ -52,3 +52,7 @@ T001 -> T002; T003 -> T004; T005 -> T006; all before T009. MVP: all three storie
 ## Phase 7: Convergence
 
 - [x] T018 Turn test_mutation_meter_key red with the code plants planted-1507-compound-beat.patch and planted-1507-first-key.patch (outside the repository), per SC-001, SC-002 and group brief rule 4 (missing)
+
+## Gate 4c review (2026-12-25)
+
+- T015 open: tests/unit/test_mutation_recorded_songs.cpp still says the hashes are TO BE RECORDED at c1d3f0447.

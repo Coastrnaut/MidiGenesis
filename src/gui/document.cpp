@@ -555,6 +555,8 @@ bool StudioDocument::changePrivateMarks(ws::PrivateMarksChange change, QString* 
 void StudioDocument::takeClassic(Composition c, const QString& label) {
     comp_ = std::move(c);
     if (!loadingSong_) rememberMarks();  // another song gets its own in startSong
+    // MG-4465: a new step before the boundary replaces the session's steps after it: the boundary is gone with them
+    if (fileBoundary_ && history_.position() < *fileBoundary_) fileBoundary_.reset();
     history_.push(comp_, label.toStdString());
     dirty_ = true;
     ++legacySeq_;
@@ -810,14 +812,38 @@ void StudioDocument::stepClassic(const Composition& stored) {
     emit songLoaded();
 }
 
+void StudioDocument::detachPath() {
+    if (!ws_) fileBoundary_ = history_.position();  // MG-4465: the song from this step on is the session's song
+    path_.clear();
+}
+
+// MG-4465: an undo or redo step across the file boundary shows the other song: the file of the song shown is forgotten.
+void StudioDocument::dropFileAtBoundary(std::uint64_t before) {
+    if (!fileBoundary_) return;
+    if (history_.dropped() > *fileBoundary_) {  // the boundary step was dropped: nothing before it can be reached any more
+        fileBoundary_.reset();
+        return;
+    }
+    const std::uint64_t after = history_.position(), b = *fileBoundary_;
+    if ((before >= b) != (after >= b)) path_.clear();
+}
+
 void StudioDocument::undo() {
     if (ws_) return stepHistory(false);
-    if (auto* c = history_.undo()) stepClassic(*c);
+    const std::uint64_t before = history_.position();
+    if (auto* c = history_.undo()) {
+        dropFileAtBoundary(before);
+        stepClassic(*c);
+    }
 }
 
 void StudioDocument::redo() {
     if (ws_) return stepHistory(true);
-    if (auto* c = history_.redo()) stepClassic(*c);
+    const std::uint64_t before = history_.position();
+    if (auto* c = history_.redo()) {
+        dropFileAtBoundary(before);
+        stepClassic(*c);
+    }
 }
 
 Status StudioDocument::save(const QString& path) {
@@ -856,6 +882,7 @@ Status StudioDocument::load(const QString& path) {
     markImport(c.value());  // MG-4036 send-rights: a project opened is a new import; marked only after the question (MG-4349)
     comp_ = c.value();
     history_ = UndoHistory(200);
+    fileBoundary_.reset();  // MG-4465: a new history
     history_.setByteCap(budget_.undoHistoryBytes);  // MG-548
     history_.push(comp_, "open");
     path_ = path;

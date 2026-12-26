@@ -1,113 +1,62 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Studio sends journal their intent
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `spec/t1-privacy-b` | **Date**: 2026-12-24 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+When a studio send names a session task, the persistent budget layer records a linked request intent (journal entry plus provider-ledger
+reservation, one save), marks it dispatched in the journal, then forwards. The answer path records a receipt or a failure. Verb sends
+stay as today and the guide says so.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: `PersistentBudgetProvider::send/forward` (src/workspace/provider_budget.cpp:847-920); `recordLinkedIntent`
+(:922-935); `RequestJournal::recordIntent/beginDispatch/recordReceipt/recordFailure/recover`
+(include/midigenesis/workspace/request_journal.h:182-215); the studio chain options (src/gui/mainwindow.cpp:258-263,
+`ProviderChainOptions::PersistentBudget`); studio reopen recovery (src/gui/document.cpp:1617-1634)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: existing journal and provider-ledger tables; no migration
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: QtTest with the scripted stand-in provider; a kill-after-send case run as a child process (as the MG-833 recovery tests do)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: all three
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Constraints**: core stays Qt-free (src/workspace); no resend after recovery (MG-341); no answer text in failures (MG-340)
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Scale/Scope**: 3-5 hours; FR-004 may split to a second id (cycle-time rule 7)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+## Design (read at the copy's commit)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+- **Binding**: `PersistentBudget` options gain an optional journal binding: the store opener, the task id and the request digest
+  function. A studio path that sends for a task sets it; verb sends leave it empty.
+- **Send**: with a binding, the layer calls `recordLinkedIntent` (reserve + intent, one save) instead of `port_.reserve`, then
+  `journal.beginDispatch` and `port_.markDispatched`; on any failure before sending it releases and returns a "nothing was sent" failure
+  with `ws.journal.persistence` when the save failed.
+- **Answer**: the task path that saves a candidate records `recordReceipt`; failures record `recordFailure(code, usage)`.
+- **Recovery**: unchanged code: `recoverSession` and the MG-833 ledger recovery already mark leftovers uncertain; the test proves the
+  intent is listed with its task.
+- **Guide**: docs/guides/ai-composer.md "What is saved and when": add the verb-send sentence (FR-006).
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Durable before send, no automatic resend (Round 3 rules): strengthened. Pass.
+- Mocks never count as real models: scripted stand-in only. Pass.
+- Qt-free core: the layer change is in src/workspace. Pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/workspace/provider_budget.h, src/workspace/provider_budget.cpp   # journal binding
+include/midigenesis/qt/provider_factory.h, src/qt/provider_factory.cpp             # pass the binding
+src/gui/<task send paths found in T001>                                             # set the binding; record receipt/failure
+tests/workspace_qt/<journal intent test>.cpp                                         # FR-007
+docs/guides/ai-composer.md                                                           # verb-send sentence
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Risk | Why | Mitigation |
+|---|---|---|
+| Size over 3 h | three layers | split FR-004 into its own id if T001 finds more than two task send paths |

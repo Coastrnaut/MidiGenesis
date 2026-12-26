@@ -188,7 +188,13 @@ BridgeHostServer::~BridgeHostServer() {
 }
 
 bool BridgeHostServer::listen() {
+#ifdef Q_OS_WIN
     impl_->name = std::string(kBridgeServerName) + "-" + QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();
+#else
+    // A local socket path may hold at most 103 characters on macOS (104 with the end byte): below the test program's own
+    // temporary folder (MG-4426) the full 36-character id made it about 117, so 16 hex characters of the id are used there.
+    impl_->name = std::string(kBridgeServerName) + "-" + QUuid::createUuid().toString(QUuid::Id128).left(16).toStdString();
+#endif
     impl_->server.setSocketOptions(QLocalServer::UserAccessOption);
     return impl_->server.listen(QString::fromStdString(impl_->name));
 }

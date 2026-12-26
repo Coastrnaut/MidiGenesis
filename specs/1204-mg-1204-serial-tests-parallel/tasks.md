@@ -58,3 +58,9 @@ drafted in commit "MG-1204 WIP"; those tasks are ticked only after the build and
 - [ ] T017 Give test_review_hub RESOURCE_LOCK qt-offscreen (tests/studio_pages.cmake:68) as FR-004 requires, or record why it runs without a lock, per FR-004 (partial)
 - [ ] T018 Decide whether the 8 sharded parity/replay tests (now labelled `full`) belong in the gate, and record the decision, per FR-001..FR-003 and SC-003 (partial)
 - [ ] T019 Close or retire the SC-004 timing measurement (T013) now that the sharded checks are outside the gate per SC-004 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T013, T019 open: no timing.md from two gates' manifests exists and SC-004 is neither measured nor retired.
+- T017 open: test_review_hub still has no RESOURCE_LOCK qt-offscreen (tests/studio_pages.cmake:68 sets only TIMEOUT) and no reason is recorded.
+- T018 open: no recorded decision on the 8 sharded parity/replay tests labelled full.

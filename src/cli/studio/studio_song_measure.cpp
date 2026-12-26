@@ -18,6 +18,7 @@
 #include "midigenesis/analysis/dead_sections.h"
 #include "midigenesis/analysis/expectancy_explain.h"
 #include "midigenesis/analysis/hook_recurrence.h"
+#include "midigenesis/analysis/motif_details.h"
 #include "midigenesis/analysis/motif_discovery.h"
 #include "midigenesis/analysis/shared_motifs.h"
 
@@ -83,9 +84,30 @@ Result<Json> cmdMelodyMotifs(Invocation& inv) {
     if (!track.ok()) return Result<Json>(track.error());
     auto song = songOf(inv);
     if (!song.ok()) return Result<Json>(song.error());
+    // MG-3004: a chosen start (`start` "BAR:BEAT", needs `track`; `start_notes` 4..8, default 4).
+    const bool hasStart = inv.params["start"].isString(), hasNotes = inv.params["start_notes"].isString();
+    if ((hasStart || hasNotes) && !track.value())
+        return Result<Json>::fail("studio.usage.params", "start and start_notes need track (the part the motif is read from)");
+    if (hasNotes && !hasStart) return Result<Json>::fail("studio.usage.params", "start_notes needs start");
+    int startNotes = analysis::kMotifMinNotes;
+    if (hasNotes) {
+        const std::string s = inv.params["start_notes"].asString();
+        if (s.size() != 1 || s[0] < '0' + analysis::kMotifMinNotes || s[0] > '0' + analysis::kMotifMaxNotes)
+            return Result<Json>::fail("studio.usage.params", "start_notes must be a whole number from 4 to 8 (got '" + s + "')");
+        startNotes = s[0] - '0';
+    }
     auto d = analysis::discoverMotifs(song.value(), track.value());
     if (!d.ok()) return Result<Json>::fail("studio.usage.track", d.error().message);
+    std::optional<analysis::ChosenStart> chosen;
+    if (hasStart) {
+        auto at = analysis::parseMotifStart(song.value(), inv.params["start"].asString());
+        if (!at.ok()) return Result<Json>(at.error());
+        chosen = analysis::ChosenStart{*track.value(), at.value(), startNotes};
+    }
+    auto details = analysis::motifDetails(song.value(), d.value(), chosen);
+    if (!details.ok()) return Result<Json>(details.error());
     Json out = analysis::motifDiscoveryJson(song.value(), d.value());
+    analysis::addMotifDetailsJson(song.value(), details.value(), out);
     // MG-2045: the figures two or more parts share (same rhythm, same intervals), from the builder MCP score.motifs uses;
     // empty when one part is searched (--track).
     const auto shared = track.value() ? analysis::SharedMotifs{} : analysis::findSharedMotifs(song.value());
@@ -98,13 +120,16 @@ CatalogInfo motifsCatalog() {
     CatalogInfo c;
     c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
         "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head is read (--project)"},
-        "track": {"type": "string", "minLength": 1, "maxLength": 4, "description": "index of the one part to search (default: every pitched part that is not drums)"}}})json");
+        "track": {"type": "string", "minLength": 1, "maxLength": 4, "description": "index of the one part to search (default: every pitched part that is not drums)"},
+        "start": {"type": "string", "minLength": 3, "maxLength": 16, "description": "MG-3004: BAR:BEAT (from 1, the beat in halves, e.g. 1:4.5) where the person says the motif starts; needs track"},
+        "start_notes": {"type": "string", "minLength": 1, "maxLength": 1, "description": "MG-3004: notes of the chosen motif, 4 to 8 (default 4); needs start"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "figure_notes", "ostinato_min_run", "tracks", "motifs", "ostinatos", "outcome", "note", "shared", "shared_truncated"], "properties": {
         "schema": {"type": "string", "enum": ["mg.studio.melody_motifs/1"]},
         "figure_notes": {"type": "object"}, "ostinato_min_run": {"type": "integer"},
         "tracks": {"type": "array", "items": {"type": "integer"}},
-        "motifs": {"type": "array", "items": {"type": "object", "description": "track, notes, pitches, tagged, places [{start, position, end, note_ids, tagged}] (two or more)"}},
-        "ostinatos": {"type": "array", "items": {"type": "object", "description": "track, notes, pitches, run (3 or more back to back), start, position, end, tagged"}},
+        "motifs": {"type": "array", "items": {"type": "object", "description": "track, notes, pitches, tagged, static, places [{start, position, end, note_ids, tagged, first_bar, last_bar, loop_bars, section, pickup, downbeat_bar}] (two or more), relatives [{kind transposed (semitones) or rhythm_changed (changed_onsets, changed_lengths), start, position, end, note_ids, first_bar, last_bar, loop_bars, section, pickup, downbeat_bar}] (at most 64, never counted as places), relatives_truncated"}},
+        "ostinatos": {"type": "array", "items": {"type": "object", "description": "track, notes, pitches, run (3 or more back to back), start, position, end, tagged, static, first_bar, last_bar, loop_bars"}},
+        "chosen": {"type": "object", "description": "MG-3004, only with start: track, start, position, notes, pitches, static, places, relatives, relatives_truncated"},
         "shared": {"type": "array", "items": {"type": "object", "description": "MG-2045: offsets, durations, intervals, parts [{track, start, first_pitch, transposition}] (two or more parts, same rhythm and same intervals; empty with --track)"}},
         "shared_truncated": {"type": "boolean"},
         "outcome": {"type": "string", "enum": ["found", "none"]},
@@ -115,7 +140,9 @@ CatalogInfo motifsCatalog() {
     c.examples = {{{"studio", "melody", "motifs", "--input", "{song}", "--json"}, 0,
                    "the literal repeats of every pitched part, ostinatos listed apart"},
                   {{"studio", "melody", "motifs", "--input", "{song}", "--params", "{\"min_notes\":2}", "--json"}, 2,
-                   "an unknown parameter is refused (studio.usage.params)"}};
+                   "an unknown parameter is refused (studio.usage.params)"},
+                  {{"studio", "melody", "motifs", "--input", "{song}", "--params", "{\"start\":\"1:1\"}", "--json"}, 2,
+                   "a chosen start without track is refused (studio.usage.params)"}};
     return c;
 }
 

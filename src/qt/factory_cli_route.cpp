@@ -3,6 +3,7 @@
 
 #include <algorithm>
 
+#include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/qt/claude_cli.h"
@@ -49,10 +50,22 @@ public:
         cfg.run.noOutputMs = f_.noOutputMs;       // MG-4200
         cfg.run.onNoOutput = onNoOutput;
         cfg.run.checkTransmitted = makeFactoryTransmitCheck(req);  // MG-3719: system text, blank line, request
-        cfg.run.beforeStart = [offline = f_.offline](const std::vector<std::string>&, const std::string&) {
+        if (f_.program.fake) cfg.run.testExtraArgs = f_.testExtraArgs;  // MG-4574 test seam: the fake program only
+        cfg.run.beforeStart = [offline = f_.offline, hold = f_.usageHold, planned = plannedArgvSha256](const std::vector<std::string>& args, const std::string&) {
             // MG-4227: Offline chosen after the check above; the last look before the program starts
-            auto off = offlineRefusal(offline);
-            return off ? makeFailure(FailureKind::PolicyRefused, off->code, off->message) : ProviderFailure{};
+            if (auto off = offlineRefusal(offline)) return makeFailure(FailureKind::PolicyRefused, off->code, off->message);
+            // MG-4462: the login's stored usage hold, asked again after the program check, so a hold set meanwhile is seen
+            if (hold) {
+                std::optional<Error> h;
+                try { h = hold(); } catch (...) { h = Error{kUsageStateUnreadableCode, "the usage hold could not be checked; nothing was started"}; }
+                if (h) return makeFailure(FailureKind::PolicyRefused, h->code, h->message);
+            }
+            // MG-4574: the command line must be the one the person approved in the plan
+            if (const std::string now = cliArgvSha256(args); !planned.empty() && now != planned)
+                return makeFailure(FailureKind::PolicyRefused, "factory.argv_mismatch",
+                                   "the command line differs from the approved plan (planned " + planned + ", now " + now +
+                                       "); read the plan and approve it again with `factory consent --run DIR --plan-sha256 SHA`; nothing was sent");
+            return ProviderFailure{};
         };
         cfg.model = QString::fromStdString(f_.model);
         cfg.allowModelAlias = true;  // MG-3909: a factory arm may name opus, sonnet or haiku (checked by the arm parser)
@@ -126,6 +139,7 @@ public:
                                {"program_sha256", Json(cliBinarySha256(f_.program.program))}, {"model", Json(f_.model)}});
     }
     std::optional<Error> sendHold() const override { return offlineRefusal(f_.offline); }  // MG-4227
+    std::optional<Error> usageHold() const override { return f_.usageHold ? f_.usageHold() : std::nullopt; }  // MG-4462
     std::unique_ptr<fac::RouteSender> makeSender() override { return std::make_unique<CliSender>(f_); }
 
 private:

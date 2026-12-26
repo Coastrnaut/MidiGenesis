@@ -55,3 +55,7 @@ T001 -> T002, T003 -> US1 -> US2, US3, US4 -> Phase 7. In each story the test co
 ## Parallel work
 
 T009, T010 and T011 can be written beside each other after T007. T012 is independent.
+
+## Gate 4c review (2026-12-25)
+
+- Checklists judged by an outside reader in this review: all met except provenance.md CHK016 (what an earlier build shows for a kept child with the new edit note is not stated); fix through an amendment or a spec edit by the feature's owner.

@@ -5,8 +5,8 @@
 #include <random>
 #include <system_error>
 
-#include "midigenesis/core/platform.h"
 #include "midigenesis/core/provenance_rights.h"
+#include "midigenesis/core/record_append.h"
 
 namespace mg::ai::sendrights {
 
@@ -86,7 +86,7 @@ Status appendRecord(const std::filesystem::path& dir, const Material& material, 
                     const std::string& routeLabel) {
     std::error_code ec;
     std::filesystem::create_directories(dir, ec);
-    auto s = platform::appendDurable(dir / kFileName, recordLine(material, confirmation, routeLabel).dump() + "\n");
+    auto s = appendRecordLine(dir / kFileName, recordLine(material, confirmation, routeLabel).dump());
     if (!s.ok()) return Status::fail(kRecordFailedCode, "the send confirmation could not be saved (" + s.error().message + "); nothing was sent");
     return okStatus();
 }
@@ -148,7 +148,7 @@ Json songRecordLine(const Material& material, const std::string& routeLabel, std
 Status appendSongRecord(const std::filesystem::path& dir, const Material& material, const std::string& routeLabel, std::int64_t at) {
     std::error_code ec;
     std::filesystem::create_directories(dir, ec);
-    auto s = platform::appendDurable(dir / kFileName, songRecordLine(material, routeLabel, at).dump() + "\n");
+    auto s = appendRecordLine(dir / kFileName, songRecordLine(material, routeLabel, at).dump());
     if (!s.ok()) return Status::fail(kRecordFailedCode, "the send confirmation could not be saved (" + s.error().message + "); nothing was sent");
     return okStatus();
 }

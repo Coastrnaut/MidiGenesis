@@ -25,7 +25,7 @@
 
 ## Phase 4: Polish
 
-- [ ] T009 Regenerate `tests/resources/generated/reference/cli/command-catalog.md`, `cli-reference.md`, `parity-report.md`, `tests/cli/studio/parity/parity-map.json` and the interface index; run the feature and regression regexes
+- [X] T009 Regenerate `tests/resources/generated/reference/cli/command-catalog.md`, `cli-reference.md`, `parity-report.md`, `tests/cli/studio/parity/parity-map.json` and the interface index; run the feature and regression regexes (gate 4c review 2026-12-25: the generated command-catalog.md, cli-reference.md, parity-report.md and parity-map.json carry --coverage (MG-2998); governance.r6_cli_reference_deterministic, governance.r6_cli_reference_complete, governance.r6_cli_parity, governance.interface_index, backlog.mg_2998.ac01_eligible_missing_condition, backlog.mg_2998.ac01_planted and cli.metrics_batch passed in gate 4c test-product.log)
 
 ## Dependencies
 

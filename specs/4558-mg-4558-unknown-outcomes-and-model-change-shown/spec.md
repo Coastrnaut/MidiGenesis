@@ -20,7 +20,7 @@
 - The words for the count exist ("N requests with no known outcome, not resent"), but the status bar never shows them. The count itself is known; only the cost
   view prints it.
 - The program can already write one line per role whose model changed, but nothing calls it. Only the revision panel compares one proposal's model. A
-  composer session or workbench run that sends a role to another model than its last proposal says nothing before the send.
+  composer session that sends a role to another model than its last proposal says nothing before the send.
 
 ## Clarifications
 
@@ -32,7 +32,7 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
   usage record counts them; the person settles them per folder.
 - Q: What exact words does the model change line use? → A: The line the program already writes for a role's model change, as built; this feature adds no new
   wording, and the test compares with that output, not a copied string.
-- Q: Where is the start preview for a composer session? → A: The status text the composer panel shows when Start is pressed, before the coordinator sends; the lines are added there and to the session's record. A workbench run uses its run summary line the same way.
+- Q: Where is the start preview for a composer session? → A: The status text the composer panel shows when Start is pressed, before the coordinator sends; the lines are added there and to the session's record. The workbench never sends to a provider, so it has no model change line to show (lead ruling, 2026-12-24); it is out of scope.
 - Q: Does a shown model change block the start until confirmed? → A: No; it is shown, recorded and the start goes on as today (FR-005: no new question). The revision panel's own gate stays as it is.
 - Q: When is the uncertain count read? → A: When a song folder is opened, after each settle action, and on each connection status change; no timer.
 
@@ -59,7 +59,7 @@ holds the line, then the scripted provider receives request 1).
 
 **Acceptance Scenarios**:
 
-1. **Given** one or more roles whose model changed, **When** the person starts a session or a workbench run that sends them, **Then** one line per role is shown
+1. **Given** one or more roles whose model changed, **When** the person starts a composer session that sends them, **Then** one line per role is shown
    in the start preview and recorded with the session before the coordinator's first request of that Start, and the start goes on (no new question).
 2. **Given** no change, **Then** nothing is shown and the start is as today.
 3. **Given** a role without a proposal, **Then** no line for it.
@@ -103,9 +103,9 @@ TEST      backlog.mg_4558.ac02 (test_composer_session modelChangeShownBeforeSend
 - **FR-001**: The connection status bar MUST show the number of uncertain requests of the open song folder with the existing words, in its full text, tooltip and
   accessible description.
 - **FR-002**: The count MUST update when an uncertain request is settled and when another song folder is opened.
-- **FR-003**: Before a composer session or workbench run sends a role whose model changed since that role's latest proposal, the start preview MUST show one line
+- **FR-003**: Before a composer session sends a role whose model changed since that role's latest proposal, the start preview MUST show one line
   per such role.
-- **FR-004**: In the same Start, the line MUST be shown and recorded with the session (or the workbench run) before the first request is sent.
+- **FR-004**: In the same Start, the line MUST be shown and recorded with the session before the first request is sent.
 - **FR-007**: The count MUST cover the whole open song folder and be read at open, after each settle and at each connection change; the change lines MUST be the
   program's existing model change lines and not block the start.
 - **FR-008**: The AI guide's opening paragraph (docs/guides/ai-composer.md:10-14, "a request whose outcome is uncertain is never resent by itself") MUST gain: the
@@ -119,7 +119,6 @@ TEST      backlog.mg_4558.ac02 (test_composer_session modelChangeShownBeforeSend
 |-----|------|------|
 | FR-001, FR-002 | `backlog.mg_4558.ac01` (new, offscreen), journal fixture | the one-argument text (today) |
 | FR-003, FR-004 | `backlog.mg_4558.ac02` (new, offscreen, MockRemote): order line recorded, then request 1 | no line (today); the line recorded after request 1 |
-| FR-003 | `backlog.mg_4558.ac03` (new, offscreen): a workbench run with a changed role shows and records the line in its run summary before request 1 | the workbench run without the line |
 | FR-005 | both tests: provider and attempt counts | an automatic resend on reopen |
 | FR-006 | the existing indicator and composer tests unchanged | a changed text with no uncertain request and no change |
 | FR-007 | `backlog.mg_4558.ac01`: two sessions' attempts counted, the count read again after a settle; `backlog.mg_4558.ac02`: the line equals the program's existing model change line; Start not blocked | the session's count only; a copied string |

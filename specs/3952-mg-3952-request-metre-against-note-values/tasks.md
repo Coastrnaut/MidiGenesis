@@ -41,8 +41,8 @@
 
 ## Phase 7: Polish
 
-- [ ] T010 Describe note values, the mark value 3 and the "0/4" line in docs/cli/README.md
-- [ ] T011 Run the new checks and the tests of quickstart.md; 0 recorded hashes change
+- [x] T010 Describe note values, the mark value 3 and the "0/4" line in docs/cli/README.md (gate 4c review 2026-12-25: docs/cli/README.md:5048-5069 describes note values, the 0/4 line and reading 3)
+- [x] T011 Run the new checks and the tests of quickstart.md; 0 recorded hashes change (gate 4c review 2026-12-25: ai.prompt_meter_note_words, ai.prompt_meter_readers_agree and ai.prompt_meter_replay and every product-scope test of the quickstart regex passed in gate 4c; ai.prompt_meter_replay checks the stored hashes)
 
 ## Dependencies
 
@@ -55,10 +55,15 @@ First delivery: T001 to T005 (the command line). Then the studio's reader, then 
 
 ## Phase 8: Convergence
 
-- [ ] T012 Add the rows of the new tests (ai.prompt_metre, ai.prompt_metre_agree, ai.prompt_metre_replay) to tests/test-audit.tsv (test_audit.cmake -DBLESS=ON after the build) per plan: Testing (partial)
+- [x] T012 Add the rows of the new tests (ai.prompt_metre, ai.prompt_metre_agree, ai.prompt_metre_replay) to tests/test-audit.tsv (test_audit.cmake -DBLESS=ON after the build) per plan: Testing (partial) (gate 4c review 2026-12-25: tests/test-audit.tsv has the three rows under the registered names ai.prompt_meter_* (converge.md))
 - [ ] T013 Run the new checks, their planted runs and the existing prompt, brief, read-back and composer tests from the batch Q try build, and record the summary lines per SC-001..SC-004 (partial)
 
 ## Phase 9: Convergence
 
 - [ ] T014 Make the planted "only one reader corrected" build (it failed with C2220 at src/composer/brief.cpp:941) and record a run where ai.prompt_meter_readers_agree fails with it, per SC-003 (partial)
 - [ ] T015 Check the whole conflict sentence "metre 0/4 in the text is not used: a metre has 1 to 32 beats" and the studio's note line for "0/4", per FR-004 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T013 and T014 stay open: the SC-003 plant (only one reader corrected) never built (C2220 at brief.cpp:941), so no red run is recorded.
+- T015 stays open: the whole conflict sentence and the studio note line are not checked by any test (converge FR-004).

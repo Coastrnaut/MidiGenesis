@@ -17,6 +17,7 @@
 #include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/record_append.h"
 
 namespace mg::ai::apiroute {
 namespace fs = std::filesystem;
@@ -34,17 +35,51 @@ std::int64_t ceilMicros(double usd) {
     return static_cast<std::int64_t>(std::ceil(usd * 1e6 - 1e-6));
 }
 
-std::vector<Json> readLines(const fs::path& file) {
-    std::vector<Json> out;
-    std::ifstream in(file, std::ios::binary);
-    std::string line;
-    while (std::getline(in, line)) {
-        if (!line.empty() && line.back() == '\r') line.pop_back();
-        if (line.empty()) continue;
-        auto j = Json::parse(line);
-        if (j.ok() && j.value().isObject()) out.push_back(j.value());  // a torn last line is skipped, never repaired
+// MG-4776: a song's calls.jsonl as every reader here takes it: the records in order, and the lines that are none (cut off or
+// damaged). Such a line may have been any record, so it is counted, never skipped silently and never repaired. A line that a
+// newer version wrote (a later schema number or an event word unknown here) is no damage: it is counted on its own.
+struct CallsLog {
+    struct Record {
+        std::size_t line = 0;
+        Json json;
+    };
+    std::vector<Record> records;
+    std::vector<RecordLine> damaged, newer;
+};
+// The number N of the schema `mg.studio_api_call/N`; 0 for any other schema.
+int callSchemaVersion(const std::string& schema) {
+    const std::string known = kCallSchema, stem = known.substr(0, known.rfind('/') + 1);
+    const std::string number = schema.rfind(stem, 0) == 0 ? schema.substr(stem.size()) : std::string();
+    if (number.empty() || number.size() > 6 || number.find_first_not_of("0123456789") != std::string::npos) return 0;
+    return std::stoi(number);
+}
+Result<CallsLog> readCalls(const fs::path& file) {
+    auto lines = readRecordLines(file);
+    if (!lines.ok()) return lines.error();
+    CallsLog log;
+    for (auto& line : lines.value()) {
+        auto j = Json::parse(line.text);
+        const bool object = j.ok() && j.value().isObject();
+        const std::string event = object ? j.value()["event"].asString() : std::string();
+        const int version = object ? callSchemaVersion(j.value()["schema"].asString()) : 0, own = callSchemaVersion(kCallSchema);
+        const bool known = event == "open" || event == "close" || event == "resend" || event == "answer";  // "answer": MG-4803
+        if (version == own && known && j.value()["call"].isInt()) log.records.push_back({line.number, j.value()});
+        else if (version > own || (version == own && !known && !event.empty())) log.newer.push_back(std::move(line));
+        else log.damaged.push_back(std::move(line));
     }
-    return out;
+    return log;
+}
+
+// The highest call number a damaged line still shows, so that no later call gets the same one; 0 when it shows none.
+std::int64_t callNumberIn(const std::string& text) {
+    std::int64_t n = 0;
+    for (const std::string& mark : {std::string("\"call\":"), std::string("api-call-")})
+        for (std::size_t at = text.find(mark); at != std::string::npos; at = text.find(mark, at + 1)) {
+            std::int64_t v = 0;
+            for (std::size_t i = at + mark.size(), k = 0; i < text.size() && k < 15 && text[i] >= '0' && text[i] <= '9'; ++i, ++k) v = v * 10 + (text[i] - '0');
+            n = std::max(n, v);
+        }
+    return n;
 }
 
 StructuredRequest requestFor(const Options& o, const std::string& text, const SongContent& content) {
@@ -135,8 +170,9 @@ std::vector<OpenCall> openCalls(const fs::path& folder) {
     std::sort(dirs.begin(), dirs.end());
     for (const auto& d : dirs) {
         std::map<std::int64_t, Json> open;
-        for (const auto& j : readLines(d / "calls.jsonl")) {
-            if (j["schema"].asString() != kCallSchema) continue;
+        const auto log = readCalls(d / "calls.jsonl");
+        if (!log.ok()) continue;
+        for (const auto& [line, j] : log.value().records) {
             const std::int64_t n = j["call"].asInt();
             if (j["event"].asString() == "open") open[n] = j;
             else if (j["event"].asString() == "close") open.erase(n);
@@ -217,22 +253,14 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
     const bool there = fs::exists(file, ec);
     if (ec || (there && !fs::is_regular_file(file, ec))) return out.folderUnreadable = true, out;
     if (!there) return out;
-    std::ifstream in(file, std::ios::binary);
-    if (!in) return out.folderUnreadable = true, out;
+    const auto log = readCalls(file);
+    if (!log.ok()) return out.folderUnreadable = true, out;
+    for (const RecordLine& line : log.value().damaged) out.damagedLines.push_back(line.number);
+    for (const RecordLine& line : log.value().newer) out.newerLines.push_back(line.number);
     std::map<std::int64_t, Json> open;
     AnswerLines answers;  // MG-4803
     std::map<std::string, std::int64_t> resentAt;  // original call id -> the first resend line's time
-    std::string line;
-    while (std::getline(in, line)) {
-        if (!line.empty() && line.back() == '\r') line.pop_back();
-        if (line.empty()) continue;
-        auto j = Json::parse(line);
-        if (!j.ok() || !j.value().isObject()) {
-            ++out.unreadableLines;  // a torn or corrupt line: skipped, never repaired
-            continue;
-        }
-        const Json& r = j.value();
-        if (r["schema"].asString() != kCallSchema) continue;
+    for (const auto& [line, r] : log.value().records) {
         answers.take(r);
         if (r["event"].asString() == "open") open[r["call"].asInt()] = r;
         else if (r["event"].asString() == "close") open.erase(r["call"].asInt());
@@ -290,8 +318,8 @@ OpenCallsRead newSongAnswersNotKept(const fs::path& folder) {
     std::error_code ec;
     for (fs::directory_iterator it(folder / "projects", ec), end; !ec && it != end; it.increment(ec)) {
         AnswerLines answers;
-        for (const Json& r : readLines(it->path() / "calls.jsonl"))
-            if (r["schema"].asString() == kCallSchema) answers.take(r);
+        if (const auto log = readCalls(it->path() / "calls.jsonl"); log.ok())
+            for (const auto& [line, r] : log.value().records) answers.take(r);
         answers.addTo(out.answersNotKept, it->path().filename().string(), true);
     }
     return out;
@@ -311,7 +339,11 @@ Status recordAnswer(const fs::path& folder, const std::string& project, const st
     j["id"] = callId;
     j["way"] = way;
     j["at"] = Json(nowMs());
-    return platform::appendDurable(folder / "projects" / project / "calls.jsonl", j.dump() + "\n");
+    RecordAppendOptions ao;
+    ao.lockWait = std::chrono::milliseconds(2000);  // on the window's thread; without the line the call is named, the safe side
+    const auto added = appendRecordLine(folder / "projects" / project / "calls.jsonl", j.dump(), ao);
+    if (!added.ok()) return added.error();
+    return okStatus();
 }
 
 namespace {
@@ -333,8 +365,32 @@ std::string answersNotKeptText(const OpenCallsRead& read) {
 }
 }  // namespace
 
+namespace {
+// "Line 4 of this song's record of Claude API requests " or "Lines 1, 2 and 3 of ...": the first five by number.
+std::string whichLines(const std::vector<std::size_t>& lines) {
+    constexpr std::size_t kNamed = 5;
+    const std::size_t named = std::min(lines.size(), kNamed);
+    std::string which = std::to_string(lines[0]);
+    for (std::size_t i = 1; i < named; ++i) which += (i + 1 == lines.size() ? " and " : ", ") + std::to_string(lines[i]);
+    if (lines.size() > kNamed) which += " and " + std::to_string(lines.size() - kNamed) + " more";
+    return (lines.size() == 1 ? "Line " : "Lines ") + which + " of this song's record of Claude API requests ";
+}
+}  // namespace
+
+std::string damagedLinesText(const std::vector<std::size_t>& lines) {
+    if (lines.empty()) return {};
+    return whichLines(lines) + (lines.size() == 1 ? "is damaged." : "are damaged.") +
+           " Requests may be missing here. Check your Claude account before you send anything again.";
+}
+
+std::string newerLinesText(const std::vector<std::size_t>& lines) {
+    if (lines.empty()) return {};
+    return whichLines(lines) + (lines.size() == 1 ? "was" : "were") + " written by a newer version of the studio. This version can't show " +
+           (lines.size() == 1 ? "it" : "them") + "; open the song in the newer version to see the whole record.";
+}
+
 std::string reopenNoticeText(const OpenCallsRead& read) {
-    const bool open = !read.calls.empty() || read.unreadableLines > 0 || read.folderUnreadable;
+    const bool open = !read.calls.empty() || !read.damagedLines.empty() || !read.newerLines.empty() || read.folderUnreadable;
     if (!open) return read.answersNotKept.empty() ? std::string() : "Claude API answers that were not kept\n\n" + answersNotKeptText(read);
     // Wording: specs/4716-mg-4716-open-paid-calls-shown-on-reopen/contracts/reopen-notice-and-journals.md (the held group is
     // owner wording, OD-2; the other groups, "sent again by you" and "mock, never charged" are lead wording for the owner).
@@ -374,7 +430,8 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
     std::string tail;
     const auto add = [&tail](const std::string& t) { tail += (tail.empty() ? "" : "\n") + t; };
     if (read.calls.size() > listed) add("and " + std::to_string(read.calls.size() - listed) + " more");
-    if (read.unreadableLines > 0) add("Some lines could not be read.");
+    if (!read.damagedLines.empty()) add(damagedLinesText(read.damagedLines));  // MG-4776
+    if (!read.newerLines.empty()) add(newerLinesText(read.newerLines));
     if (read.folderUnreadable) add("The record of earlier Claude API requests can't be read.");
     if (!tail.empty()) text += "\n\n" + tail;
     return text;
@@ -458,7 +515,11 @@ std::int64_t ApiVerbRoute::nextCallNumber() const {
     const fs::path projects = o_.folder / "projects";
     if (fs::is_directory(projects, ec))
         for (const auto& e : fs::directory_iterator(projects, ec))
-            for (const auto& j : readLines(e.path() / "calls.jsonl")) n = std::max(n, j["call"].asInt());
+            if (const auto log = readCalls(e.path() / "calls.jsonl"); log.ok()) {
+                for (const auto& rec : log.value().records) n = std::max(n, rec.json["call"].asInt());
+                for (const auto* lines : {&log.value().damaged, &log.value().newer})  // MG-4776
+                    for (const auto& line : *lines) n = std::max(n, callNumberIn(line.text));
+            }
     return n + 1;
 }
 
@@ -518,13 +579,31 @@ std::string newResendKey() {
 std::optional<std::pair<std::string, std::string>> resendRefusal(const fs::path& calls, const std::string& callId, const std::string& key) {
     std::optional<Json> open;
     bool closed = false, used = false;
-    for (const auto& j : readLines(calls)) {
-        if (j["schema"].asString() != kCallSchema) continue;
+    std::size_t openAt = 0;
+    const auto log = readCalls(calls);
+    if (!log.ok())
+        return std::make_pair(std::string("route.api.resend_record_damaged"),
+                              "this song's record of Claude API requests can't be read, so call " + callId + " can't be checked; nothing was sent");
+    for (const auto& [line, j] : log.value().records) {
         const std::string ev = j["event"].asString();
-        if (ev == "open" && j["id"].asString() == callId) open = j;
-        else if (ev == "close" && j["id"].asString() == callId) closed = true;
+        if (ev == "open" && j["id"].asString() == callId) open = j, openAt = line;
+        else if ((ev == "close" || ev == "answer") && j["id"].asString() == callId) closed = true;  // an answer line: it arrived
         else if (ev == "resend" && j["resend_of"].asString() == callId) used = true;
     }
+    // MG-4776: a damaged line after the call's open line may be its answer or an earlier resend; when no open line is found, it
+    // may be that one. A damaged line before the open line can't be about this call. A newer version's line counts the same way.
+    const auto after = [&](const std::vector<RecordLine>& lines) {
+        const auto l = std::find_if(lines.begin(), lines.end(), [&](const RecordLine& d) { return d.number > openAt; });
+        return l == lines.end() ? std::size_t{0} : l->number;
+    };
+    const std::size_t damaged = after(log.value().damaged), newer = after(log.value().newer);
+    const auto unknownRefusal = [&] {
+        return std::make_pair(std::string(damaged ? "route.api.resend_record_damaged" : "route.api.resend_record_newer"),
+                              "line " + std::to_string(damaged ? damaged : newer) + " of this song's record of Claude API requests " +
+                                  (damaged ? "is damaged" : "was written by a newer version of the studio") + ", so call " + callId +
+                                  " may have been answered or sent again already; check your Claude account; nothing was sent");
+    };
+    if (!open && !closed && (damaged || newer)) return unknownRefusal();
     if (!open || closed)
         return std::make_pair(std::string("route.api.resend_not_uncertain"),
                               "call " + callId + " is not an uncertain call of this song (no open record, or it was answered); nothing was sent");
@@ -534,6 +613,7 @@ std::optional<std::pair<std::string, std::string>> resendRefusal(const fs::path&
                               "a resend of " + callId + " needs the resend key saved with its record; nothing was sent");
     if (used)
         return std::make_pair(std::string("route.api.resend_used"), "call " + callId + " was already resent once with its key; nothing was sent");
+    if (damaged || newer) return unknownRefusal();
     return std::nullopt;
 }
 }  // namespace
@@ -652,8 +732,6 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     auto reservation = j.reserveAndDispatch(kPot, pv.value().worstMicros, stamp, room, id);
     if (!reservation.ok()) return refuse(reservation.error().code, reservation.error().message);
     if (o_.afterReservationForTest) o_.afterReservationForTest();  // test seam: stored, the lock still held
-    limitLock.reset();  // J4716b N2: the reservation is written; another window may count it now, and the send never holds the lock
-
     // MG-1364: the resend line is durable before the new call's open line; a second resend of the key is refused from it.
     if (resend) {
         Json rl = Json::object();
@@ -663,8 +741,14 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         rl["call"] = Json(call);
         rl["id"] = id;
         rl["at"] = Json(nowMs());
-        if (auto s = platform::appendDurable(calls, rl.dump() + "\n"); !s.ok()) {
+        // MG-4776: checked again under the record's lock; another window may have used the key since the check above.
+        auto s = appendRecordLine(calls, [&]() -> Result<std::string> {
+            if (const auto no = resendRefusal(calls, resend->callId, resend->key)) return bad(no->first, no->second);
+            return rl.dump();
+        });
+        if (!s.ok()) {
             (void)j.settle(reservation.value(), SettleOutcome::NotSent);
+            if (s.error().code.rfind("route.api.", 0) == 0) return refuse(s.error().code, s.error().message);
             return refuse("route.api.record_unwritable", "the resend record could not be written (" + s.error().code + "); nothing was sent");
         }
     }
@@ -689,10 +773,14 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     open["worst_micros"] = Json(pv.value().worstMicros);
     open["journal"] = "project";  // MG-4716: the reservation is in this project's journal (no field: the shared journal)
     open["at"] = Json(nowMs());
-    if (auto s = platform::appendDurable(calls, open.dump() + "\n"); !s.ok()) {
+    if (auto s = appendRecordLine(calls, open.dump()); !s.ok()) {  // MG-4776: on a fresh line after a cut-off one
         (void)j.settle(reservation.value(), SettleOutcome::NotSent);
         return refuse("route.api.record_unwritable", "the call record could not be written (" + s.error().code + "); nothing was sent");
     }
+
+    // J4716b N2: the send never holds the limit lock. MG-4776: it is held until the open line is written, so that another window
+    // counts the reservation and never takes the same call number.
+    limitLock.reset();
 
     out.callRecordId = id;
     out.providerCalled = true;
@@ -797,12 +885,12 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     close["cost_micros"] = out.costMicros ? Json(*out.costMicros) : Json();
     close["request_id"] = r.requestId;
     close["at"] = Json(nowMs());
-    platform::AppendOptions ao;
+    RecordAppendOptions ao;
     if (failNextClose_) {
-        ao.failAt = platform::AppendFault::Open;
+        ao.append.failAt = platform::AppendFault::Open;
         failNextClose_ = false;
     }
-    (void)platform::appendDurable(calls, close.dump() + "\n", ao);  // a failed close stays open: reported as uncertain
+    (void)appendRecordLine(calls, close.dump(), ao);  // a failed close stays open: reported as uncertain
     return out;
 }
 

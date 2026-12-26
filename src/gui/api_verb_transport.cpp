@@ -10,7 +10,7 @@
 #include <filesystem>
 
 #include "midigenesis/core/json.h"
-#include "midigenesis/core/platform.h"
+#include "midigenesis/core/record_append.h"
 
 namespace mg::gui {
 
@@ -194,7 +194,9 @@ void ApiRouteVerbTransport::recordOutcome(const ai::verbs::VerbOutcome& o) {
     const std::filesystem::path dir = route_->options().folder / "projects" / ai::apiroute::projectKey(projectId());
     std::error_code ec;
     std::filesystem::create_directories(dir, ec);
-    (void)platform::appendDurable(dir / "outcomes.jsonl", j.dump() + "\n");
+    RecordAppendOptions wait;
+    wait.lockWait = std::chrono::seconds(2);  // this runs in the window's own thread
+    (void)appendRecordLine(dir / "outcomes.jsonl", j.dump(), wait);  // MG-4774
 }
 
 void installApiVerbTransport(std::function<bool()> chosen, std::function<std::shared_ptr<ai::apiroute::ApiVerbRoute>()> route,

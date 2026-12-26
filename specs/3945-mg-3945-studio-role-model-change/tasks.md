@@ -49,3 +49,7 @@ MVP is US1 (T001-T004). Build and test are left for T009, the combined build (le
 ## Phase 6: Convergence
 
 - [ ] T010 Reach the send refusal from the studio window: the studio's Revision tab (src/gui/compare_dock.cpp) creates the panel without a sender, so a provider request is refused "no provider is set up" before the model-change check; FR-001/FR-002 (the line) are reached when the person picks the provider route and types a profile and model, FR-003/FR-004 and SC-002/SC-003 only in tests. Giving the panel the studio's provider sender is MG-505's route, now MG-4568 (the lead, 2026-12-23); not built here, per FR-003, SC-002 (missing)
+
+## Gate 4c review (2026-12-25)
+
+- T010 stays open: the studio Revision tab creates the panel without a sender, so FR-003/FR-004 and SC-002/SC-003 are shown only in test, not from the window.

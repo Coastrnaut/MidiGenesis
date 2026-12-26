@@ -1979,8 +1979,9 @@ std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
             add = tr("%1 Claude API request(s) with no known outcome for this song; see the record before sending again.").arg(openApiCalls_);
         else if (read.folderUnreadable)
             add = tr("The record of earlier Claude API requests can't be read.");
-        else if (read.unreadableLines > 0)
-            add = tr("Some lines could not be read.");
+        for (const std::string& lines : {ai::apiroute::damagedLinesText(read.damagedLines), ai::apiroute::newerLinesText(read.newerLines)})
+            if (!lines.empty())  // MG-4776: also beside a count
+                add += (add.isEmpty() ? QString() : QStringLiteral("  ")) + QString::fromStdString(lines);
         if (!read.answersNotKept.empty())
             add = (add + QLatin1Char(' ') + tr("%1 answer(s) of the Claude API for this song were not kept.").arg(read.answersNotKept.size())).trimmed();
         addToStatus(add);

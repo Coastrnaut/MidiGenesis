@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous (reader acac, 2026-12-23: wrong, FR-003 against Clarifications Q3; repaired 2026-12-23, open for the next reader)
+- [x] Requirements are testable and unambiguous (reader acac, 2026-12-23: wrong, FR-003 against Clarifications Q3; repaired 2026-12-23, open for the next reader) (gate 4c review 2026-12-25: second look: met, FR-003 and Clarifications now give the same bars for swing to leave alone)
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria (reader acac, 2026-12-23: wrong, US3 promised all operators, SC-003 measures ten; US3 AS1 narrowed 2026-12-23, open for the next reader)
+- [ ] Feature meets measurable outcomes defined in Success Criteria (reader acac, 2026-12-23: wrong, US3 promised all operators, SC-003 measures ten; US3 AS1 narrowed 2026-12-23, open for the next reader) (gate 4c review 2026-12-25: open, second look: the text now agrees (ten operators), but SC-003 is not yet measured: the ten hashes are still TO BE RECORDED in tests/unit/test_mutation_recorded_songs.cpp (T015), so its pass in gate 4c proves nothing about SC-003)
 - [x] No implementation details leak into specification
 
 ## Notes

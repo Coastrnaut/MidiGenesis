@@ -19,7 +19,7 @@
 ## Phase 2: Foundational
 
 - [ ] T002 [P] Create `include/midigenesis/ai/egress_events.h` and `src/ai/consent/egress_events.cpp` (mg_core, no Qt): `EgressEvent{seq, utc, kind, destination, purpose, code, durationMs}` and thread-safe `EgressEventLog` (capacity 1000, "when full, the oldest is dropped and `dropped` counts it"; seq ">= 1, gap-free per process"; destination "host:port", "no user info, path or query"; purpose "1..32 printable chars, default \"unspecified\"").
-- [ ] T003 [P] Create `include/midigenesis/ai/timing_terms.h` and `src/ai/consent/timing_terms.cpp` (mg_core): `findTimingTerms(const StructuredRequest&)` → `TimingMatch{word, place, offset}`, whole words elapsed|remaining|allowance, case-insensitive, over system, each turn's text and each tool result.
+- [x] T003 [P] Create `include/midigenesis/ai/timing_terms.h` and `src/ai/consent/timing_terms.cpp` (mg_core): `findTimingTerms(const StructuredRequest&)` → `TimingMatch{word, place, offset}`, whole words elapsed|remaining|allowance, case-insensitive, over system, each turn's text and each tool result.
 
 ## Phase 3: User Story 1 - offline silence in every state (P1, split 1367a)
 
@@ -29,7 +29,7 @@
 ## Phase 4: User Story 2 - no timing text (P1, split 1367b)
 
 - [ ] T006 [US2] Write `tests/ai/privacy/mg1367_timing_terms_check.cpp` (Qt-free): record the requests of `llmPlanRequest` (`src/orchestration/llm_song_plan.cpp`), the long plan outline (`src/orchestration/long_plan.cpp:100`) and `prepareBrief`/`sendBrief` (`src/orchestration/sentence_song.cpp:155-185`) through an `ai::ScriptedModelProvider`; 0 matches; PF-2 reported at `system`; whole-word rule (an identifier-like "remainingMicros" in a tool name is not matched).
-- [ ] T007 [US2] Register `backlog.cap_0081.ac02_keep_timing_allowance_out_request` in `tests/privacy_provider_r7.cmake` (mg_core_tests, PASS "mg1367_timing_terms_check: OK", TIMEOUT 300).
+- [x] T007 [US2] Register `backlog.cap_0081.ac02_keep_timing_allowance_out_request` in `tests/privacy_provider_r7.cmake` (mg_core_tests, PASS "mg1367_timing_terms_check: OK", TIMEOUT 300).
 
 ## Phase 5: User Story 3 - key-check audit (P2, split 1367c)
 
@@ -49,7 +49,7 @@
 
 ## Phase 7: User Story 5 - call record (P3, existing)
 
-- [ ] T018 [P] [US5] Register `backlog.cap_0081.ac05_record_sampling_parameter_local_runt` as a second name for `mg_core_tests call_identity_check` (PASS "call_identity_check: OK", work dir `${CMAKE_CURRENT_BINARY_DIR}/ai_call_identity_cap0081`) in `tests/ai/identity/identity.cmake`. No code change.
+- [x] T018 [P] [US5] Register `backlog.cap_0081.ac05_record_sampling_parameter_local_runt` as a second name for `mg_core_tests call_identity_check` (PASS "call_identity_check: OK", work dir `${CMAKE_CURRENT_BINARY_DIR}/ai_call_identity_cap0081`) in `tests/ai/identity/identity.cmake`. No code change.
 
 ## Phase 8: Polish
 

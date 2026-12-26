@@ -42,3 +42,7 @@ T006 touches a document only.
 ## Implementation strategy
 
 User Story 1 is the visible text; User Story 2 guards it and ships in the same change.
+
+## Gate 4c review (2026-12-25)
+
+- T009 stays open: governance.daw_checklist_record passed in gate 4c, but no test named governance.r8_dispositions is registered, so the second half cannot be shown.

@@ -352,3 +352,23 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.lab_propose_fuzz PROPERTIES PASS_REGULAR_EXPRESSION "\"outcome\": *\"safe\"" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-1315 (CAP-0029 AC-1): a song opened from a synchronised folder or a network share is warned about once per song per
+# studio session, naming File > Export Portable Archive...; the place is judged by the new-song location check's rules.
+mg_test_program(mg_core_tests synced_open_notice_check core_standalone/synced_open_notice_check.cpp)
+target_link_libraries(synced_open_notice_check PRIVATE mg_core)
+mg_apply_flags(synced_open_notice_check)
+add_test(NAME backlog.cap_0029.ac01_warn_project_synced_cloud_folder COMMAND mg_core_tests synced_open_notice_check)
+set_tests_properties(backlog.cap_0029.ac01_warn_project_synced_cloud_folder PROPERTIES
+    PASS_REGULAR_EXPRESSION "synced_open_notice_check: OK" TIMEOUT 300)
+
+# MG-1320 (CAP-0034): the register of every consent entry point (tests/resources/privacy/consent-entry-points.json). ac01
+# scans src/ and validates it, ac02 runs planted register defects, ac03 the review rules. Reads only the repository.
+mg_test_program(mg_core_tests consent_entry_points_check core_standalone/consent_entry_points_check.cpp)
+target_link_libraries(consent_entry_points_check PRIVATE mg_core)
+mg_apply_flags(consent_entry_points_check)
+foreach(_mg1320 ac01_enumerate_consent_flows ac02_plant_preselected_consent ac03_independent_review_recorded)
+    string(SUBSTRING "${_mg1320}" 0 4 _mg1320_mode)
+    add_test(NAME backlog.cap_0034.${_mg1320} COMMAND mg_core_tests consent_entry_points_check ${_mg1320_mode} "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(backlog.cap_0034.${_mg1320} PROPERTIES PASS_REGULAR_EXPRESSION "consent_entry_points_check: OK" TIMEOUT 300)
+endforeach()

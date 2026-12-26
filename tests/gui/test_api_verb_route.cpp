@@ -578,6 +578,29 @@ private slots:
             w.statusBar()->showMessage(QStringLiteral("An earlier message."));
             QCOMPARE(w.showOpenApiCalls("unreadable-song"), std::size_t(0));
             QCOMPARE(w.statusBar()->currentMessage(), QStringLiteral("An earlier message.  The record of earlier Claude API requests can't be read."));
+            // MG-4776: a cut-off line is named: alone, and beside the count of another song.
+            const std::filesystem::path projects = std::filesystem::path(apiFolder.toStdWString()) / "projects";
+            const QString damaged = QStringLiteral(" of this song's record of Claude API requests is damaged. Requests may be missing here. "
+                                                   "Check your Claude account before you send anything again.");
+            std::filesystem::create_directories(projects / ar::projectKey("damaged-song"));
+            appendLine(projects / ar::projectKey("damaged-song") / "calls.jsonl", R"({"at":1798180800000,"call":80,"event":"op)");
+            w.statusBar()->showMessage(QStringLiteral("An earlier message."));
+            QCOMPARE(w.showOpenApiCalls("damaged-song"), std::size_t(0));
+            QCOMPARE(w.statusBar()->currentMessage(), QStringLiteral("An earlier message.  Line 1") + damaged);
+            appendLine(projects / ar::projectKey("damaged-song") / "calls.jsonl",
+                       R"({"schema":"mg.studio_api_call/1","event":"open","call":81,"id":"api-call-81","model":"m","key_label":"studio","project":"y","worst_micros":1,"mock":true,"at":1798180800000})");
+            w.statusBar()->showMessage(QStringLiteral("An earlier message."));
+            QCOMPARE(w.showOpenApiCalls("damaged-song"), std::size_t(1));
+            QCOMPARE(w.statusBar()->currentMessage(),
+                     QStringLiteral("An earlier message.  1 Claude API request(s) with no known outcome for this song; see the record before sending again.  Line 1") + damaged);
+            // A line of a newer version is named too, and not as damage.
+            std::filesystem::create_directories(projects / ar::projectKey("newer-song"));
+            appendLine(projects / ar::projectKey("newer-song") / "calls.jsonl", R"({"schema":"mg.studio_api_call/1","event":"later","call":82})");
+            w.statusBar()->showMessage(QStringLiteral("An earlier message."));
+            QCOMPARE(w.showOpenApiCalls("newer-song"), std::size_t(0));
+            QCOMPARE(w.statusBar()->currentMessage(),
+                     QStringLiteral("An earlier message.  Line 1 of this song's record of Claude API requests was written by a newer version of the studio. "
+                                    "This version can't show it; open the song in the newer version to see the whole record."));
             QCOMPARE(int(shown.size()), 4);
             w.close();
         }

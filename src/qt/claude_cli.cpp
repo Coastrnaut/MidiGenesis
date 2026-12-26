@@ -150,6 +150,7 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         return r;
     }
     r.args = built.args->args;
+    r.args.insert(r.args.end(), cfg.testExtraArgs.begin(), cfg.testExtraArgs.end());  // MG-4574 test seam (fake only)
     r.maxTurnsControl = built.args->maxTurnsControl;
     r.effortControl = built.args->effortControl;
     // MG-3588 FR-008: a built command line never carries --bare (it forces API-key authentication).

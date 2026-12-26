@@ -28,8 +28,8 @@ description: "Task list for MG-2994 theory check report"
 
 ## Phase 4: Polish
 
-- [ ] T008 Regenerate `tests/resources/generated/reference/cli/command-catalog.md` (`cmake -DCLASS=catalogs "-DREASON=MG-2994 --report" -P cmake/goldens_update.cmake`) and `tests/resources/generated/reference/interfaces/interface-index.json` (interface index `MODE=write`)
-- [ ] T009 Run the feature and regression regexes plus `ctest --preset agent-ninja-product`; record results in `specs/2994-mg-2994-cap-evaluation-metrics-theory-check-report-eng/evidence/results.md`
+- [x] T008 Regenerate `tests/resources/generated/reference/cli/command-catalog.md` (`cmake -DCLASS=catalogs "-DREASON=MG-2994 --report" -P cmake/goldens_update.cmake`) and `tests/resources/generated/reference/interfaces/interface-index.json` (interface index `MODE=write`) (gate 4c review 2026-12-25: command-catalog.md:17184 and interface-index.json:7671 carry --report and mg.theory.check_report/1; governance.interface_index passed in gate 4c)
+- [x] T009 Run the feature and regression regexes plus `ctest --preset agent-ninja-product`; record results in `specs/2994-mg-2994-cap-evaluation-metrics-theory-check-report-eng/evidence/results.md` (gate 4c review 2026-12-25: every feature and regression test passed in gate 4c's product run (the agent-ninja-product scope); written to evidence/results.md)
 
 ## Dependencies
 

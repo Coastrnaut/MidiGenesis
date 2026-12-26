@@ -304,9 +304,6 @@ std::vector<ImportLine> parseImportFile(std::string& text) {
     return out;
 }
 
-// Masked display: the last 4 characters at most.
-std::string maskedLast4(const std::string& key) { return key.size() >= 4 ? "..." + key.substr(key.size() - 4) : "..."; }
-
 R cmdKeysImport(Invocation& inv) {
     const std::string file = inv.params["file"].asString();
     if (file.empty()) return R::fail("studio.usage.file", "give --file PATH: the key file to import (it is only read, never changed)");
@@ -387,7 +384,6 @@ R cmdKeysImport(Invocation& inv) {
         r["line"] = l.line;
         r["label"] = label;
         r["cap_usd"] = usdJson(cap);
-        r["masked"] = maskedLast4(l.key);
         imported.push(r);
         seen.push_back(l.key);
         toStore.emplace_back(label, std::move(l.key));
@@ -526,12 +522,12 @@ void addKeysCommands(Registry& r) {
                      7, "a per-key cap above 200 US dollars without --owner-override is refused with keyring.cap_above_default"}})));
     r.add(row("keys import",
               "import every key of a key file (--file PATH) as its own ring entry with the per-key cap; duplicates are skipped, a malformed "
-              "line is refused by its line number; the file is only read and no key text is ever shown (masked last 4 at most)",
+              "line is refused by its line number; the file is only read and no key text is ever shown, not even a part of it (MG-4535: lines by number, label and cap)",
               writeCodes, cmdKeysImport,
               info(importParams.c_str(),
                    R"J({"type": "object", "required": ["imported", "skipped_duplicate", "refused", "counts", "active", "stored"], "properties": {
-                       "imported": {"type": "array", "items": {"type": "object", "required": ["line", "label", "cap_usd", "masked"], "properties": {
-                           "line": {"type": "integer"}, "label": {"type": "string"}, "cap_usd": {"type": "number"}, "masked": {"type": "string"}}}},
+                       "imported": {"type": "array", "items": {"type": "object", "required": ["line", "label", "cap_usd"], "additionalProperties": false, "properties": {
+                           "line": {"type": "integer"}, "label": {"type": "string"}, "cap_usd": {"type": "number"}}}},
                        "skipped_duplicate": {"type": "array", "items": {"type": "object", "required": ["line", "duplicate_of"], "properties": {
                            "line": {"type": "integer"}, "duplicate_of": {"type": "string"}}}},
                        "refused": {"type": "array", "items": {"type": "object", "required": ["line", "code"], "properties": {

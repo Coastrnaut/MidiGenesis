@@ -222,6 +222,9 @@ R cmdCritiqueRun(Invocation& inv) {
                                "model; nothing was sent or recorded");
             if (!inv.dryRun) {
                 const std::int64_t at = static_cast<std::int64_t>(std::time(nullptr));
+                // MG-4616: the send-rights record is kept durably before the grant and the send; a failed write refuses (nothing is sent)
+                if (auto kept = ai::sendrights::appendSongRecord(ws::resolveConsentStorePath().parent_path(), material, kLocalProvider, at); !kept.ok())
+                    return kept.error();
                 sendRights = ai::sendrights::songRecordLine(material, kLocalProvider, at);
                 std::fprintf(stderr, "send-rights: %s\n", sendRights.dump().c_str());
                 ai::sendrights::rightsBook().grant(material, kLocalProvider, at);

@@ -288,6 +288,7 @@ std::optional<FactoryRunPage::Inputs> FactoryRunPage::readInputs() {
         refuse(cells.error().code, cells.error().message);
         return std::nullopt;
     }
+    in.planVersion = mg::factory::poolPlanVersion(pathFromUtf8(pool_->text().trimmed().toStdString()));  // MG-4574
     in.cells = cells.value();
     armFacts_->setText(tr("label %1; route %2; model %3; effort %4; maximum tokens %5%6")
                            .arg(qs(in.arm.label), qs(in.arm.route), qs(in.arm.model), qs(in.arm.effort.empty() ? "default" : in.arm.effort))
@@ -317,6 +318,7 @@ bool FactoryRunPage::plan() {
     auto ro = options();
     ro.dryRun = true;  // as `factory plan`: plan (or check the pin) and send nothing
     ro.poolSchema = in->poolSchema;
+    ro.planVersion = in->planVersion;  // MG-4574
     ro.dialect = in->dialect;
     auto r = fac::runFactory(in->arm, in->cells, in->poolSha, routes_, ro);
     if (!r.ok()) return refuse(r.error().code, r.error().message);
@@ -435,6 +437,7 @@ bool FactoryRunPage::launch(std::optional<int> rerunCell) {
     if (!in) return false;
     auto ro = options();
     ro.poolSchema = in->poolSchema;
+    ro.planVersion = in->planVersion;  // MG-4574
     ro.dialect = in->dialect;
     ro.rerunCell = rerunCell;
     ro.attended = true;  // a person is at the studio (owner decision 207)

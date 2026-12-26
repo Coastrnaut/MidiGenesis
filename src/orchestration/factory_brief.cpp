@@ -960,6 +960,7 @@ Json poolToJson(const Pool& p) {
     j["profile"] = p.profile;
     j["seed"] = std::to_string(p.seed);
     j["count"] = static_cast<int>(p.briefs.size());
+    j["plan_version"] = 2;  // MG-4574 (ai::factory::kPlanVersionArgv): a plan over a new pool hashes its command lines too
     Json arr = Json::array();
     for (const auto& b : p.briefs) arr.push(briefToJson(b));
     j["briefs"] = arr;

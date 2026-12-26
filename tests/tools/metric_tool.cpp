@@ -13,6 +13,7 @@
 //   metric_tool adherence <fixture>      MG-271: structure adherence report of a fixed request, as JSON
 //   metric_tool localize <fixture> <id>  MG-272: bar / track / phrase localization of one metric, as JSON
 //   metric_tool song-time <project>      MG-623: time the song family on a .mgproj (best of 5 runs, milliseconds)
+//   metric_tool localize-change <before> <after> <id>  MG-2416: where a change between two projects lands, as JSON
 #include "mg_test_main.h"
 #include <algorithm>
 #include <chrono>
@@ -28,6 +29,7 @@
 #include "../support/metric_reference_fixtures.h"
 #include "../support/runtime_pins.h"
 #include "midigenesis/analysis/calibration.h"
+#include "midigenesis/analysis/change_localization.h"
 #include "midigenesis/analysis/diversity.h"
 #include "midigenesis/analysis/localization.h"
 #include "midigenesis/analysis/metric_catalog.h"
@@ -446,6 +448,16 @@ MG_TEST_MAIN_ARGS(metric_tool, int argc, char** argv) {
             return 3;
         }
         return writeFile(p, baselineSnapshot(mg::testfx::metricReferenceFixtures())) ? 0 : 2;
+    }
+    if (cmd == "localize-change" && argc == 5) {  // MG-2416: changed bars and notes, one metric per bar, regions, findings
+        auto before = mg::loadProject(argv[2]);
+        if (!before) { std::fprintf(stderr, "cannot load %s: %s\n", argv[2], before.error().message.c_str()); return 2; }
+        auto after = mg::loadProject(argv[3]);
+        if (!after) { std::fprintf(stderr, "cannot load %s: %s\n", argv[3], after.error().message.c_str()); return 2; }
+        auto r = mg::analysis::localizeChange(before.value(), after.value(), argv[4]);
+        if (!r) { std::fprintf(stderr, "%s: %s\n", r.error().code.c_str(), r.error().message.c_str()); return 2; }
+        std::printf("%s\n", mg::analysis::changeLocalizationJson(r.value()).dump().c_str());
+        return 0;
     }
     if (cmd == "song-time" && argc == 3) {  // MG-623 NFR-002
         auto c = mg::loadProject(argv[2]);

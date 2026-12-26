@@ -120,7 +120,7 @@ TEST      backlog.mg_4554.ac01 (test_composer_session roleWithLittleBudgetAnswer
 | FR-007 | `core.role_tool_use` new rows: minimum equals the turn allowance; `budget.tokens` shown; the request without tools keeps the answer schema | the loop's `tool.budget_exhausted` shown; the schema dropped |
 | FR-008 | `docs.mg_4554_budget_text` (new, CI docs): the sentence in docs/guides/ai-composer.md | page unchanged |
 | SC-001 | `core.role_tool_use` (40 left, 1024 allowance) | as FR-002 |
-| SC-002 | `core.role_tool_use` existing rows | as FR-005 |
+| SC-002 | `core.role_tool_use` existing rows; the budget-exhausted row's fixture budget 5 -> 400 tokens (lead ruling), its assertions unchanged | as FR-005 |
 
 ### Key Entities
 
@@ -129,7 +129,9 @@ TEST      backlog.mg_4554.ac01 (test_composer_session roleWithLittleBudgetAnswer
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: With 40 tokens left and a 1024 turn allowance, 0 requests offer tools and 0 replies are cut off (test `core.role_tool_use`).
-- **SC-002**: All existing `core.role_tool_use` rows pass unchanged (test `core.role_tool_use`).
+- **SC-002**: Every existing `core.role_tool_use` row passes unchanged, except one fixture: the row where the loop refuses a turn once its output tokens are
+  spent (`budget.tokens`, 1 call) gets a loop budget of 400 tokens (one turn allowance) instead of 5, because a 5-token budget is exactly the case this
+  feature changes (its first request would now go without tools). That row's assertions are unchanged (lead ruling, 2026-12-24). Test `core.role_tool_use`.
 
 ## Assumptions
 

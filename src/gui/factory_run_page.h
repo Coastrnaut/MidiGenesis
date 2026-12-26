@@ -96,6 +96,7 @@ private:
         ai::factory::Arm arm;
         std::vector<ai::factory::Cell> cells;
         std::string poolSha, poolSchema, dialect = "unknown";  // dialect: MG-3679 envelope label, as the CLI reads it
+        int planVersion = 1;  // MG-4574: the pool's plan_version (a pool from before: 1)
     };
     std::optional<Inputs> readInputs();
     ai::factory::RunOptions options();

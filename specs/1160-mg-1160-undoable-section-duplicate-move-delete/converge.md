@@ -1,31 +1,36 @@
 # Outside converge: MG-1160
+Date: 2026-12-24. Commit: 8d6b3e0d23 (gate 3's commit). Batch: conv-r batch-00 (outside reader, owner decision 450; decision 446, dialogue A, A1-A3).
+Readers: outside reader of conv-r batch-00 (verdicts-00.tsv, outcome-00.tsv); box judge D (judge-D-verdicts.tsv).
+Outcome: converged
+Skill result: converged
+This replaces the outside converge.md of commit e11b63f439, which read its results from join-r1-product.log; that version stays in Git history.
 
-- Date: 2026-12-24
-- Commit: 8d6b3e0d23
-- Batch: groups-1378-g3 (decision 446, dialogue A, A3; group-brief 5b)
-- Reader: outside converge sub-reader (built none of this group)
-- Outcome: **converged**
+Gate: gate 3, run 20261224T145510Z (.autonomy/evidence/MG-1807/20261224T145510Z/test-product.log). Test lines confirmed Passed there:
+core.section_edit #4600, workspace.section_ops_undo #4601, test_section_edit_panel #1804, test_group3_studio_journey #1630.
 
-Tests: names and labels from ctest-8d6b-names.tsv; results from join-r1-product.log (product guards, slot-5 at 8d6b3e0d23).
+| Req | Entry point and caller chain (file:line) | Gate test (labels) | Verdict | Evidence | Gap |
+|-----|-----|-----|-----|-----|-----|
+| FR-001 | Section editing panel: src/gui/section_edit_panel.cpp:41 (Delete with its bars) -> commit :300 -> arrange section edit src/arrange/section_edit.cpp | core.section_edit; workspace.section_ops_undo [tier_gate] Passed | met | Delete with onset-bar ownership, locks and stale-preview refusal (section_ops_undo_check.cpp:143-193). | — |
+| FR-002 | Section editing panel: src/gui/section_edit_panel.cpp:41 (Delete with its bars) -> commit :300 -> arrange section edit src/arrange/section_edit.cpp | core.section_edit [tier_gate] Passed | met | Material removed and later bars shifted; summary counts checked (section_edit_check.cpp:324-350, :489). | — |
+| FR-003 | panel commit -> workspace (document_bridge) | workspace.section_ops_undo; test_section_edit_panel [tier_gate] Passed | met | versions +1 and undoDepth +1 per op (section_ops_undo_check.cpp:102; test_section_edit_panel.cpp:91). | — |
+| FR-004 | as FR-003 | workspace.section_ops_undo [tier_gate] Passed | met | Undo/redo restore exact content, singly and as a chain of three, and after reopen (:87-132). | — |
+| FR-005 | section_edit.cpp lock checks | core.section_edit; workspace.section_ops_undo [tier_gate] Passed | met | Locked track, locked section and locked note refused unchanged (section_edit_check.cpp:199,519; undo check :143-144). | — |
+| FR-006 | section_edit.cpp | core.section_edit [tier_gate] Passed | met | section.last_section refused unchanged (section_edit_check.cpp:510; undo check :145). | — |
+| FR-007 | section_edit_panel.cpp:41,224,235 | test_section_edit_panel; test_group3_studio_journey [tier_gate] Passed | met | Delete offered in the panel with preview/commit; journey test selects it (test_group3_studio_journey.cpp:146). | — |
+| FR-008 | n/a (test) | workspace.section_ops_undo [tier_gate] Passed | met | Registered tests/arrangement.cmake:17; covers the eight listed cases. | — |
+| FR-009 | workspace snapshot content | workspace.section_ops_undo [tier_gate] Passed | met | Head compares score/envelope content, not revision id (:21-34). | — |
+| FR-010 | section_edit_panel.cpp:224 | core.section_edit [tier_gate] Passed | met | Delete with a keep-in-place policy refused section.bad_policy (section_edit_check.cpp:511-512). | — |
+| FR-011 | section_edit.cpp carry-over | core.section_edit [tier_gate] Passed | met | checkDeleteOrder covers bank-before-program, parameter sequences, shared channel, song key (section_edit_check.cpp:321-394). | — |
+| FR-012 | section_edit.cpp:651 | core.section_edit [tier_gate] Passed | met | Move refused section.meter_varies (:627); bar named in the shared message (:651), text asserted for delete (:517). | — |
+| FR-013 | section_edit.cpp | core.section_edit [tier_gate] Passed | met | Controller-only change on locked track refused (section_edit_check.cpp:521-528). | — |
+| FR-014 | section_edit.cpp:343-497 pickupsInto | core.section_edit [tier_gate] Passed | met | All three pickup notices asserted (section_edit_check.cpp:420-423). | — |
+| SC-001 | as FR-004 | workspace.section_ops_undo Passed | met | — | — |
+| SC-002 | as FR-005/006 | workspace.section_ops_undo; core.section_edit Passed | met | — | — |
+| SC-003 | as FR-011 | core.section_edit Passed | met | On the planted test songs only. | — |
+| SC-004 | as FR-003 | workspace.section_ops_undo Passed | met | — | — |
 
-Entry point: studio window Section editing panel (src/gui/studio_shell.cpp:984 creates SectionEditPanel), operation box
-entry "Delete with its bars" (src/gui/section_edit_panel.cpp:41), Preview, then Commit (:74, :163) -> SectionEditPanel::commit
-:300-313 -> StudioDocument::apply (one undo step) -> arrange::commitSectionEdit (src/arrange/section_edit.cpp).
+## Open boxes
+tasks.md: 10 ticked, 0 open. checklists/requirements.md:27 was open; judge D: right (US1 scenario 4, spec.md:80-81, now checks FR-014), ticked with this record.
 
-| Item | (a) Product caller | (b) Gate test, labels, result | (c) Promise text checked |
-|---|---|---|---|
-| FR-001 delete op, ownership by onset, locks | panel chain above -> section_edit.cpp plan/commit | core.section_edit (tier_gate) Passed | - |
-| FR-002 bars + owned material removed | same | core.section_edit Passed | - |
-| FR-003 one revision, one undo step | section_edit_panel.cpp:309 doc_->apply | workspace.section_ops_undo (tier_gate) Passed | "<label> (one undo step)." (:313) checked by test_section_edit_panel |
-| FR-004 / FR-009 undo restores the hash at branch head | workspace service undo | workspace.section_ops_undo Passed (snapshot("main") compared, tests/core_standalone/section_ops_undo_check.cpp:29, :105) | - |
-| FR-005 / FR-013 lock refusals | section_edit.cpp refusals | workspace.section_ops_undo Passed (:143-144 section.locked) ; core.section_edit Passed | "Not committed: <reason>" (:313) |
-| FR-006 last section refused | section_edit.cpp | workspace.section_ops_undo Passed (:145) | - |
-| FR-007 Delete offered in the panel | section_edit_panel.cpp:41, :224, :235 | test_section_edit_panel (tier_gate) Passed (selects "Delete with its bars", summary "Delete section 'verse'"); test_group3_studio_journey (tier_gate) Passed | checked |
-| FR-008 test coverage list | test-only by design; stale revision ws.service.stale :188-193, chain undo/redo :112-125 | workspace.section_ops_undo Passed | - |
-| FR-010 no keep-in-place policy | section_edit_panel.cpp:224 (Delete returns before the content policy), :235 | test_section_edit_panel Passed | - |
-| FR-011 settings carried over the cut, notice | section_edit.cpp (T002/T009) | core.section_edit Passed (checkDeleteOrder) | notice checked in core.section_edit |
-| FR-012 metre change refused naming the bar | section_edit.cpp section.meter_varies | core.section_edit Passed | - |
-| FR-014 pickup sentence in delete preview | section_edit.cpp:343-345, :495 | core.section_edit Passed | sentence checked in core.section_edit |
-| SC-001..SC-004 | as FR-003/004/005/006/011 | workspace.section_ops_undo, core.section_edit Passed | - |
-
-No money, consent or egress path. Lost work: delete is undoable (one step, hash restored). No gap.
+## Gaps
+None. (Note, SC-003: shown on the planted test songs only.)

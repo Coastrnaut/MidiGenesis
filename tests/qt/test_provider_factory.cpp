@@ -100,7 +100,7 @@ private slots:
         o.local = loopbackConfig();
         auto chain = f.build(std::move(o));
         QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
-        const std::vector<std::string> want{"validation", "audit", "private_gate", "privacy", "budget", "private_check", "adapter"};
+        const std::vector<std::string> want{"audit", "validation", "private_gate", "privacy", "budget", "private_check", "adapter"};
         QCOMPARE(chain.value()->layers(), want);
         auto r = chain.value()->send(simpleRequest());
         QVERIFY(r.ok);
@@ -172,7 +172,7 @@ private slots:
         };
         auto chain = f.build(std::move(o));
         QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
-        const std::vector<std::string> want{"validation", "audit", "private_gate", "privacy", "budget", "consent_gate", "account_failover", "inner_guard", "private_check", "adapter"};
+        const std::vector<std::string> want{"audit", "validation", "private_gate", "privacy", "budget", "consent_gate", "account_failover", "inner_guard", "private_check", "adapter"};
         QCOMPARE(chain.value()->layers(), want);
         QCOMPARE(*guardCalls, 1);
         QVERIFY(chain.value()->send(simpleRequest()).ok);
@@ -402,7 +402,10 @@ private slots:
         QCOMPARE(r.failure.kind, FailureKind::InvalidRequest);
         QCOMPARE(seam.last->calls(), 0);
         QCOMPARE(chain.value()->budgetLedger().totals().attempts, 0);
-        QVERIFY(chain.value()->audit().records.empty());
+        // MG-4612: validation sits inside the record layers, so the refusal is one failed record with no answer
+        QCOMPARE(chain.value()->audit().records.size(), std::size_t{1});
+        QCOMPARE(QString::fromStdString(chain.value()->audit().records.front().failureCode), QString::fromStdString(r.failure.code));
+        QVERIFY(chain.value()->audit().records.front().responseHash.empty());
     }
 
     void malformedToolCallsAreRejected() {
@@ -482,7 +485,7 @@ private slots:
                                                                     "melody", "prof_local"};
         auto chain = f.build(std::move(o));
         QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
-        const std::vector<std::string> want{"validation", "audit", "private_gate", "privacy", "budget", "persistent_budget", "private_check", "adapter"};
+        const std::vector<std::string> want{"audit", "validation", "private_gate", "privacy", "budget", "persistent_budget", "private_check", "adapter"};
         QCOMPARE(chain.value()->layers(), want);
         QVERIFY(chain.value()->send(simpleRequest()).ok);
         QVERIFY(chain.value()->send(simpleRequest()).ok);
@@ -521,7 +524,7 @@ private slots:
         o.budget = lim;
         auto chain = f.build(std::move(o));
         QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
-        const std::vector<std::string> want{"validation", "audit", "private_gate", "privacy", "budget", "private_check", "call_identity", "adapter"};
+        const std::vector<std::string> want{"audit", "validation", "private_gate", "privacy", "budget", "private_check", "call_identity", "adapter"};
         QCOMPARE(chain.value()->layers(), want);
         QVERIFY(chain.value()->send(simpleRequest()).ok);
         QVERIFY(chain.value()->send(simpleRequest()).ok);
@@ -598,7 +601,7 @@ private slots:
                                                                   "melody", "prof_local"};
         auto chain = f.build(std::move(o));
         QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
-        const std::vector<std::string> want{"validation", "audit", "persistent_audit", "private_gate", "privacy", "budget", "persistent_budget", "private_check", "adapter"};
+        const std::vector<std::string> want{"audit", "persistent_audit", "validation", "private_gate", "privacy", "budget", "persistent_budget", "private_check", "adapter"};
         QCOMPARE(chain.value()->layers(), want);
         QVERIFY(chain.value()->send(simpleRequest()).ok);
         QVERIFY(!chain.value()->send(simpleRequest()).ok);  // budget refusal is audited too

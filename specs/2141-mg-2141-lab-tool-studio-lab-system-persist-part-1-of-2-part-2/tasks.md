@@ -45,3 +45,7 @@ One small change; both stories ship together.
   Open (2026-12-24, group 2): agents build no Debug; the lead counts the Debug side as covered by CI's Debug compile, which
   compiles but does not run these four tests, so the AC-2 Debug run stays open. The four ran on Release and passed
   (cap_0514b, r6_schema_fuzz, r6_fuzz_oracle, r6_toolsafety_fuzz: C:/GIT/MidiGenesis-tmp/group-logs/g2/test-1.log).
+
+## Gate 4c review (2026-12-25)
+
+- T006 open: no Debug run of the four tests is recorded (gate 4c builds Release only); SC-001's Debug half is unshown, so the requirements checklist item stays open too.

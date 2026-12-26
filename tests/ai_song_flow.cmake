@@ -99,3 +99,12 @@ target_link_libraries(specialist_role_label_check PRIVATE mg_core)
 mg_apply_flags(specialist_role_label_check)
 add_test(NAME core.mg3843_specialist_role_label COMMAND mg_core_tests specialist_role_label_check)
 set_tests_properties(core.mg3843_specialist_role_label PROPERTIES PASS_REGULAR_EXPRESSION "mg3843_specialist_role_label_check: OK" TIMEOUT 300)
+
+# MG-1316 (CAP-0030): the person's retry of a rate-limited plan request sends the same request once, under a new attempt
+# that names the failed one; nothing else is written; refusals record nothing.
+mg_test_program(mg_core_tests plan_retry_check core_standalone/plan_retry_check.cpp)
+target_link_libraries(plan_retry_check PRIVATE mg_core)
+mg_apply_flags(plan_retry_check)
+add_test(NAME backlog.cap_0030.ac01_retry_rate_limited_stage_only_reques COMMAND mg_core_tests plan_retry_check)
+set_tests_properties(backlog.cap_0030.ac01_retry_rate_limited_stage_only_reques PROPERTIES PASS_REGULAR_EXPRESSION "plan_retry_check: OK"
+    TIMEOUT 300)

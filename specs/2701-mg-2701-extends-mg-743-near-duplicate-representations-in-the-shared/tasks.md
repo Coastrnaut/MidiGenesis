@@ -14,18 +14,18 @@ description: "Task list for MG-2701 near-duplicate grouping, suppression, flag r
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `include/midigenesis/analysis/near_duplicates.h` (types per data-model.md: FingerprintGroup "members (ids in rank order, >= 1)", SuppressionEntry "decision (kept | dropped)", FlagRateRow, SectionPair; version "mg-2701/1") and an empty `src/analysis/near_duplicates.cpp` in the mg_core source list
+- [x] T001 (build-c.log rc 0) Add `include/midigenesis/analysis/near_duplicates.h` (types per data-model.md: FingerprintGroup "members (ids in rank order, >= 1)", SuppressionEntry "decision (kept | dropped)", FlagRateRow, SectionPair; version "mg-2701/1") and an empty `src/analysis/near_duplicates.cpp` in the mg_core source list
 - [ ] T002 Create `tests/r6/autonomy/similarity_repr/mg2701_near_dup_check.cpp` (dispatch ac01..ac07, plant switch) and register it after the `core.r6_simrepr_*` block in `tests/core/CMakeLists.txt` (line ~894) with tests `backlog.r8_428.ac01..ac07`, PASS_REGULAR_EXPRESSION "mg2701 acNN: OK", TIMEOUT 300; ac04 and ac07 get `${MG_FIXTURE_DIR}` and `${_simrepr_dir}` arguments
 
 ## Phase 2: User Story 1 - identical candidates shown once (P1)
 
-- [ ] T003 [US1] Implement `groupIdenticalCandidates` in `src/analysis/near_duplicates.cpp`: note-identity key per track in order, notes sorted by (start, pitch, duration, velocity), hashed with the SHA-256 helper; groups in rank order named by the best-ranked member; missing music -> single, fingerprint_known false
-- [ ] T004 [US1] Cases ac01 and ac02: nine-candidate pool (039-044 identical, 045-047 metric ties with different notes) -> 4 outputs, one group of six named 039; ties stay separate; a missing id stays single
+- [x] T003 (test-final3.log: backlog.r8_428.ac01 passed) [US1] Implement `groupIdenticalCandidates` in `src/analysis/near_duplicates.cpp`: note-identity key per track in order, notes sorted by (start, pitch, duration, velocity), hashed with the SHA-256 helper; groups in rank order named by the best-ranked member; missing music -> single, fingerprint_known false
+- [x] T004 (test-final3.log: ac01 and ac02 passed; red under planted-mg2701-grouping-disabled) [US1] Cases ac01 and ac02: nine-candidate pool (039-044 identical, 045-047 metric ties with different notes) -> 4 outputs, one group of six named 039; ties stay separate; a missing id stays single
 
 ## Phase 3: User Story 2 - top-kept suppression (P1)
 
-- [ ] T005 [US2] Implement `suppressNearDuplicates` (defaults interval, all voices, n = 0, threshold 0.8; `originality.bad_options` outside (0, 1]; walk `RankingResult::ranked`; name the first kept near duplicate by rank; unknown resemblance -> kept, marked unknown) in `src/analysis/near_duplicates.cpp`
-- [ ] T006 [US2] Case ac03: ranked {1, 2 = 1 transposed, 3 different} -> shortlist {1, 3}, entry 2 names 1 with resemblance 1.0; 20 seeded random pools keep rank 1; threshold 0 and 1.5 refused; 240 candidates under 1 s (SC-007)
+- [x] T005 (test-final3.log: ac03 passed) [US2] Implement `suppressNearDuplicates` (defaults interval, all voices, n = 0, threshold 0.8; `originality.bad_options` outside (0, 1]; walk `RankingResult::ranked`; name the first kept near duplicate by rank; unknown resemblance -> kept, marked unknown) in `src/analysis/near_duplicates.cpp`
+- [x] T006 (test-final3.log: ac03 passed; red under planted-mg2701-suppression-never-drops) [US2] Case ac03: ranked {1, 2 = 1 transposed, 3 different} -> shortlist {1, 3}, entry 2 names 1 with resemblance 1.0; 20 seeded random pools keep rank 1; threshold 0 and 1.5 refused; 240 candidates under 1 s (SC-007)
 
 ## Phase 4: User Story 3 - flag rates (P2)
 
@@ -35,8 +35,8 @@ description: "Task list for MG-2701 near-duplicate grouping, suppression, flag r
 
 ## Phase 5: User Story 4 - similar sections and verse repeats (P2)
 
-- [ ] T010 [US4] Implement `similarSections` (pairs i < j in start order; `ReprSelection{track=-1, spanStart, spanEnd}` per section; unknown for an empty side; verse pairs flagged by interval resemblance >= threshold, default 0.8; "no declared sections" when none; text per contracts/near-duplicates.md, never "copy") in `src/analysis/near_duplicates.cpp`
-- [ ] T011 [US4] Cases ac05 and ac06: verse 1 / chorus / verse 2 (= verse 1 transposed) -> verse pair interval 1.000 and flagged "verse repeat (threshold 0.8)"; drum-only section pairs unknown and unflagged; text has no "copy" substring (case-insensitive); song without sections -> no pairs
+- [x] T010 (test-final3.log: ac05 passed) [US4] Implement `similarSections` (pairs i < j in start order; `ReprSelection{track=-1, spanStart, spanEnd}` per section; unknown for an empty side; verse pairs flagged by interval resemblance >= threshold, default 0.8; "no declared sections" when none; text per contracts/near-duplicates.md, never "copy") in `src/analysis/near_duplicates.cpp`
+- [x] T011 (test-final3.log: ac05 and ac06 passed; red under planted-mg2701-empty-section-reads-zero and -verse-repeat-never-flagged) [US4] Cases ac05 and ac06: verse 1 / chorus / verse 2 (= verse 1 transposed) -> verse pair interval 1.000 and flagged "verse repeat (threshold 0.8)"; drum-only section pairs unknown and unflagged; text has no "copy" substring (case-insensitive); song without sections -> no pairs
 
 ## Phase 6: User Story 5 - per-representation goldens (P3)
 

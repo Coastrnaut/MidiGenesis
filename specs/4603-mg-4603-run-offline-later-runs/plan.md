@@ -1,113 +1,66 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: "Run offline" really runs
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `spec/t1-privacy-b` | **Date**: 2026-12-24 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Connect the offline fallback panel's `offlineChosen` signal in the studio shell to a runner that calls `launchAssignedTask` for the
+offer's session and task key with the offline profile and native offline work, off the window thread, then refreshes the panel and
+the candidate list.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20, Qt 6 Widgets (studio only)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: `OfflineFallbackPanel` (src/gui/offline_fallback_panel.cpp:150-190, signal :189, header :49);
+`OfflineFallback::chooseOffline` and `OfflineFallbackOffer` (src/orchestration/offline_fallback.cpp:156-186; offer carries `task` and
+`session`); `launchAssignedTask`, `LaunchRequest`, `LaunchWork` (include/midigenesis/orchestration/task_launch.h:35-57; the offline
+profile passes a null provider, task_launch.cpp:79-80); the studio shell's panel setup (src/gui/studio_shell.cpp:1500-1522)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: unchanged; the launch step already stores the candidate and moves the task state
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: offscreen QtTest of the studio shell (QT_QPA_PLATFORM=offscreen), with a child process for the kill-and-restart case
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Constraints**: offline sends nothing; a task never runs by itself on reopen; mg_core unchanged (no Qt in core)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Scale/Scope**: about 3 hours
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+## Design (read at the copy's commit)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+- `offlineChosen(key)` today carries the offer key. The runner needs the task and session: either the panel emits the chosen offer's
+  task and session with it, or the runner reads them from `offlineFallbackOffers` before the choice resolves. Plan: the panel keeps
+  the chosen offer and emits a second signal `offlineTaskChosen(session, taskKey)` only when the offer had a task; `offlineChosen`
+  keeps its meaning.
+- The studio shell connects it to a runner (one function in src/gui, beside `openOfflineHandoff`) that builds `LaunchRequest`
+  {session, key, approval = none, consentConfirmed = false (not used for offline)}, a resolver that returns null, and `LaunchWork` that
+  runs the role's native engine on the base snapshot; it runs on the studio's worker pattern and posts the result through
+  `statusPosted`.
+- Restart safety comes from the launch step's own refusals (done, in progress) and from not running anything on open.
+- The interrupted case: a task left Running by a kill (the launch step sets Running before the work, task_launch.cpp:104-106). Read
+  at the copy's commit (reader T1R): the studio's reopen runs `ws::recoverSession` (document.cpp:1619), which moves Running to
+  Interrupted only in Active or Paused sessions (startup_recovery.cpp:181-184); the launch step refuses Interrupted (:69-70) and only
+  the MG-370 resume moves it back to Queued (pause_resume.cpp:300-301). So the fix (tasks T014) is not optional: the runner accepts the
+  person's offline choice on an Interrupted offline task by first making the resume move, and a task left Running in any other session
+  state is moved on reopen too (no provider was involved, so nothing is uncertain). Nothing runs by itself.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Offline default, no silent fallback: the person chose offline; nothing is sent. Pass.
+- User approval and draft rules: the result is a candidate for review, not applied. Pass.
+- UI text: no new text without the owner (spec FR-006). Pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+src/gui/offline_fallback_panel.h/.cpp        # signal with session and task
+src/gui/studio_shell.cpp                     # connect to the runner
+src/gui/offline_task_runner.h/.cpp (new)     # builds the launch request and work
+src/orchestration/<session recovery>         # T014: the reopen step for a task left Running (FR-004)
+tests/gui/test_offline_choice_runs.cpp    # FR-007
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Risk | Why | Mitigation |
+|---|---|---|
+| Recovery change | interrupted tasks may stay in progress | T001 checks first; if a recovery change is needed and passes 3 h, it splits to its own id |

@@ -91,3 +91,7 @@ MVP is MG-1643 proper (US3 and US4, pure core); MG-1643b (US1, US2) after MG-164
 ## Phase 7: Convergence
 
 - [ ] T009 Reach recoveryListing (src/workspace/recovery_listing.cpp:48), recordLastBranch and reopenBranch (src/workspace/last_branch.cpp:11, :20) from a product entry point (studio startup recovery and reopen of MG-1643-gui, or a studio CLI command) with a registered tier_gate test through that entry point, per FR-001..FR-004, SC-001, SC-002 (missing)
+
+## Gate 4c review (2026-12-25)
+
+- T009 open: recoveryListing, recordLastBranch and reopenBranch have no product entry point with a tier_gate test yet (unbuilt work).

@@ -45,3 +45,7 @@ T002 → T003 → T001 (survey uses validate) → T004, T005 → T006 → T008; 
 
 - [ ] T014 Register a gate test that runs validate and a writing command over the committed song fixtures and expects no history problem and no refusal, per FR-005 and SC-002 (partial)
 - [ ] T015 Make validate name an unreadable history as `history: CODE: the history cannot be read (...)` and test it, per the edge case "the history cannot be read at all" (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T014 and T015 open: no gate test over the committed song fixtures and no validate wording for an unreadable history are built (converge gaps); the four backlog.mg_4050.* tests passed in gate 4c. MG-4114 waits on this id.
