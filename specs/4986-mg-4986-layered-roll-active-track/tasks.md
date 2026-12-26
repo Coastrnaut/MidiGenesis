@@ -11,13 +11,13 @@ under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4986/`. Starts after MG-4519's T0
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write tests/gui/test_mg4986_front_roll_track.cpp: an offscreen studio2 `MainWindow` with tracks Lead and Bass (notes in bars 1-2), bars 1-2 selected in the timeline, one enabled extension fixture; helpers to show a tab of `shell->editViews()`, make Bass active through the layered roll only (Alt+Down in the layered view), start each command by its action object name, and close a modal dialog with a zero-time timer after reading its preset track
+- [ ] T002 Write tests/gui/test_mg4986_front_roll_track.cpp: an offscreen studio2 `MainWindow` with tracks Lead and Bass (the spec's track 1 and track 2; notes in bars 1-2), bars 1-2 selected in the timeline, one enabled extension fixture; helpers to show a tab of `shell->editViews()`, make Bass active through the layered roll only (Alt+Down in the layered view), start each command by its action object name, and close a modal dialog with a zero-time timer after reading its preset track
 
 ## Phase 3: User Story 1 - layered roll tab (P1) 🎯 MVP
 
 - [ ] T003 [US1] Case `layeredTabUsesLayeredTrack`: single-track roll on Lead, layered tab in front with Bass active; Record arm → armed track Bass, status names Bass; Regenerate selection → proposal for Bass; Mark hook → hook on Bass; extension → works on Bass; Private parts → dialog preset Bass; Merge → dialog track Bass (US1 AS1-AS6); run red on the base build, log `mg-4986/red-today.log`
 - [ ] T004 [US1] In src/gui/studio_shell.h/.cpp: `StableId frontRollTrack() const` per data-model.md ("the shown edit tab's roll; for another tab, the roll tab shown last (layered roll at start)"; 0 when that roll has none) and the last-roll-tab member updated on `editViews_`'s `currentChanged`
-- [ ] T005 [US1] In src/gui/mainwindow.h/.cpp: `StableId activeTrackInFront() const` (`shell_ ? shell_->frontRollTrack() : (roll_ ? roll_->track() : 0)`); use it at Merge (:1107), Private parts (:1164), Record arm (:1259), `markSelectionAsHook` (:2758), `generateFromExtension` (:3007) and Regenerate selection (:3031, :3034); leave :708, :754, :800, :802
+- [ ] T005 [US1] In src/gui/mainwindow.h/.cpp: `StableId activeTrackInFront() const` (`shell_ ? shell_->frontRollTrack() : (roll_ ? roll_->track() : 0)`); use it at (line numbers at 4fd72c77b9; MG-4489 and MG-4519 may move them) Merge (:1107), Private parts (:1164), Record arm (:1259), `markSelectionAsHook` (:2758), `generateFromExtension` (:3007) and Regenerate selection (:3031, :3034); leave :708, :754, :800, :802
 - [ ] T006 [US1] Plants 01 Record arm, 02 Regenerate selection, 03 Mark hook, 04 extension, 05 Private parts, 06 Merge (`C:/GIT/MidiGenesis-tmp/spec-handover/mg-4986-plant-0N-*.patch`, each restoring `roll_->track()` at its one site): each red on T003 naming its command; green after revert; logs `mg-4986/plant-0N-red.log`, `plant-0N-green.log`
 
 ## Phase 4: User Story 2 - single-track roll tab (P1)
