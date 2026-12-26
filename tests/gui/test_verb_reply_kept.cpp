@@ -574,6 +574,7 @@ private slots:
     void briefPartStoresTheNewSong();
     void storedSongKeepsTheWindowForOtherAnswers();
     void stoppedWholeAnswerThatWasNotSaved();
+    void stoppedAnswerFileIsNamed();  // MG-4865
     void cliCutOffReplyNotUsed();     // MG-4619
     void cliEmptyReplyNotDeclined();  // MG-4619
     void askNoStopReasonMarked();     // MG-4619
@@ -1985,6 +1986,33 @@ void TestVerbReplyKept::storedSongKeepsTheWindowForOtherAnswers() {
     person.yes = true;
     QVERIFY(win.close());
     QCOMPARE(person.asked.size(), 2);
+}
+
+// MG-4865 US2.2: a stopped call names the file with what had arrived: the reply, or the raw stream when there is no reply.
+void TestVerbReplyKept::stoppedAnswerFileIsNamed() {
+    QTemporaryDir tmp;
+    Song s;
+    Cli code(tmp, *s.svc, "unused");
+    QVERIFY(code.ok);
+    for (const bool whole : {false, true}) {
+        const QString reply = tmp.filePath("replies/call-7.txt"), stream = tmp.filePath("replies/call-7.stream.jsonl");
+        auto stopped = std::make_shared<CliRouteVerbTransport>(code.route, tmp.filePath("data"), [&](CliSendPreviewDialog&) -> std::optional<qt::CliSendOutcome> {
+            qt::CliSendOutcome o;
+            o.started = true;
+            o.callNumber = 7;
+            o.response.failure.kind = ai::FailureKind::Cancelled;
+            o.streamPath = stream;
+            if (whole) o.replyPath = reply;
+            return o;
+        });
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(stopped);
+        QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
+        const QString said = panel.statusText();
+        QVERIFY2(said.startsWith("Cancelled. Call 7 had been sent to Claude Code and counts as a call."), qPrintable(said));
+        QCOMPARE(said.contains(shown(stream)), !whole);
+        QCOMPARE(said.contains(shown(reply)), whole);
+    }
 }
 
 // Claude Code: the answer was whole when the person stopped the request, and its file could not be written.

@@ -319,6 +319,7 @@ private slots:
     void changedSettingsLeaveTheRunningRequest_data();  // MG-4260 FR-032
     void changedSettingsLeaveTheRunningRequest();
     void briefPartNamesTheSettingThatStopped();  // MG-4260 FR-032, reader HH 1
+    void cancelledApiRequestSaysItWent();      // MG-4865
     void windowNetworkChangeRetiresPreview();  // MG-4105 FR-001: another network mode (not Offline) in the Models panel
 };
 
@@ -882,6 +883,23 @@ void TestVerbApiRouteFollowsLimits::briefPartNamesTheSettingThatStopped() {
     QVERIFY2(brief->statusText().contains(QStringLiteral("proof_e.send_stopped_by_settings")), qPrintable(brief->statusText()));
     QVERIFY2(!brief->statusText().contains(QStringLiteral("cancelled after it started")), qPrintable(brief->statusText()));
     QVERIFY(st.adapter->cancels > 0);
+    QCOMPARE(st.adapter->calls(), 1);
+}
+
+// MG-4865 US2.4: the person cancels a request that has gone out. The panel says that it was sent, before "nothing will be resent".
+void TestVerbApiRouteFollowsLimits::cancelledApiRequestSaysItWent() {
+    Studio st;
+    QVERIFY(st.open());
+    QVERIFY(st.prepare());
+    st.panel->answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
+    st.adapter->hold = true;
+    QVERIFY2(st.panel->confirmSend(), qPrintable(st.panel->statusText()));
+    QTRY_COMPARE_WITH_TIMEOUT(st.adapter->calls(), 1, 10000);
+    st.panel->cancel();
+    QTRY_VERIFY_WITH_TIMEOUT(!st.panel->busy(), 10000);
+    QVERIFY2(st.panel->statusText().startsWith(QStringLiteral("Cancelled. The request had been sent to the Claude API (api-call-1) and may be charged. "
+                                                              "Nothing was written and nothing will be resent.")),
+             qPrintable(st.panel->statusText()));
     QCOMPARE(st.adapter->calls(), 1);
 }
 
