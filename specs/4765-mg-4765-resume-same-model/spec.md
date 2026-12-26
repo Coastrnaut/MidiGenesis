@@ -56,6 +56,14 @@ After research's third reading (rulings 377 and 392):
   left, Resume says so and sends nothing.
 - Q: What do Enter and Escape choose in "Answer lost"? → A: Cancel. Nothing is decided and nothing is sent.
 
+After research's fourth reading (ruling 412):
+
+- Q: What holds when the settings go from A to B and back to A? → A: Everything that the role sent in this run counts, whichever settings it was sent with. Before a
+  new request the person is asked; "Abandon" holds for all settings; the stored answers of A and of B are both used again.
+- Q: May a stored answer be used when the run has no calls left? → A: Always. The limit stops new requests only.
+- Q: What does a resumed run do with a role that can't go on because of the run's limit, no answer in time, a server fault or a stopped request? → A: It stops at
+  that role and names it. This also holds for a request that was sent before the interruption, with unchanged settings: the person chooses Retry or Abandon first.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - Another model is chosen now (Priority: P1)
@@ -140,6 +148,10 @@ the model that is chosen now can't do what the first one could.
    one without a stored answer whose earlier request may have been charged, and nothing has been sent.
 6. **Given** a role that has used all its calls of this run, and changed settings, **When** the person presses Resume, **Then** there is no question, nothing
    is sent, the text names the role and says that its calls are used up, and the run is kept.
+7. **Given** a role that was asked with settings A, then with settings B, and settings A again now, **When** the person presses Resume, **Then** stored answers are used,
+   and before any new request of the role a question names it; after No nothing has been sent, and after Yes it gets only the calls that are left after A and B.
+8. **Given** a role whose request with settings B lost its answer, and settings A again, **When** the person presses Resume, **Then** the question about the lost
+   answer comes first; after "Abandon" the role is not asked again with either settings.
 
 ---
 
@@ -164,6 +176,12 @@ The run goes on, and the model turns out not to be usable.
 
 5. **Given** a request whose answer was lost, **When** the question about it opens and the person presses Enter or Escape or closes it, **Then** nothing is sent,
    nothing is decided, and the next Resume asks again.
+6. **Given** a run whose first part got no answer to a request (no answer in time, a server fault, or stopped by the person) and was then interrupted, and unchanged
+   settings, **When** the person presses Resume, **Then** the person is asked about that request before anything is sent. Retry sends it once more; after "Abandon"
+   the role is made offline; without a decision nothing is sent.
+7. **Given** a resumed run with no calls left and a role whose answers are all stored, **When** the run goes on, **Then** the stored answers are used and nothing is sent.
+8. **Given** a resumed run with no calls left and a role that needs another request, **When** the run reaches it, **Then** nothing is sent or made offline, the
+   run stops, the text names the role and says that this run has no calls left, and the run is kept.
 
 ### Edge Cases
 
@@ -199,7 +217,8 @@ The run goes on, and the model turns out not to be usable.
   don't allow it, consent was refused, or it has no price and sending without a price isn't allowed), the run is not resumed and its
   record is unchanged. When the model gives no answer to a request of the resumed run (it isn't offered, a usage limit is reached,
   there is no connection), the run stops at that request. No role is made offline in its place, open roles stay open and the run
-  stays resumable. The text names the model and the reason; at a usage limit it says so and names Resume interrupted run.
+  stays resumable. The text names the role, the model and the reason; at a usage limit it says so and names Resume interrupted run.
+  A stored failure without an answer counts as no answer: the person is asked, or the run stops at that role and names it.
 - **FR-008**: A record that names no model MUST lead to the question of FR-003, which says in the place of the first name that the record names none.
 - **FR-009**: A local AI (on this computer or on the network) MUST be known to the session by the name in the Models panel, not as "unreported".
 - **FR-010**: The question and its answers MUST speak only of this Resume ("This Resume has sent nothing yet"), since the run itself may have sent paid requests before. The question and the comparison MUST send nothing, contact nothing and grant no consent.
@@ -218,7 +237,12 @@ The run goes on, and the model turns out not to be usable.
 - **FR-016**: The requests that a run made for a role (without those that the provider refused) MUST count towards the role's call limit and the run's call
   limit, also when the role's request has changed since. The role's limit is the one that its first request was started with. When none is left for a
   changed request, nothing is sent, the text says so without asking first, and the run is kept.
+  This holds for every earlier request of the role, whichever settings it was sent with, also when the settings are again as they were. One Retry allows one request
+  in the whole run, and Abandon holds for all settings.
 - **FR-017**: The question about a lost answer MUST have Cancel as default, and Enter, Escape and closing MUST choose it.
+- **FR-018**: In a resumed run a stored answer MUST be used even when the run's limit of calls or output tokens is reached. A role that would need another request
+  MUST then stop the run, which is kept, and be named. When the run has no calls left for roles that would be asked again, Resume says so without a
+  question; when fewer calls are left than there are such roles, the question says how many.
 
 ### Key Entities
 
@@ -236,7 +260,8 @@ The run goes on, and the model turns out not to be usable.
 - **SC-003**: After Yes, 0 requests that had an answer are sent again, except for roles that the person agreed to ask again.
 - **SC-004**: After any resumed run, the record names every model that worked on it.
 - **SC-005**: In every case in which a role that was answered, or may have been charged for, would be asked again, 0 requests are sent before the person has answered.
-- **SC-006**: In a resumed run, 0 roles are made offline because the model gave no answer.
+- **SC-006**: In a resumed run, 0 roles are made offline because the model gave no answer or the run has no calls or output tokens left, unless the person chose Abandon.
+- **SC-007**: When the settings go from A to B and back to A, 0 requests are sent before the person has answered, and the role's requests over both never exceed its limit.
 
 ## Assumptions
 
@@ -245,9 +270,12 @@ The run goes on, and the model turns out not to be usable.
 - Two models with the same name and kind at two addresses on this network count as the same; the Models panel already asks when the
   address changes.
 - "Go on" after the person's decision on a change is the same run in the same window with the same connection, and asks nothing.
-- A role is still done offline when the person's own limits for one run (steps, requests, output) leave it no request, as in a first run. That a resumed run
-  should stop there too is MG-5145's question. MG-4765 joins first. MG-5145 joins after it and replaces this rule and the last sentence of FR-016: it asks the person
-  about the part instead of making it offline or refusing the Resume.
+- In a resumed run a stored answer is used even when the run's call limit is reached. A role that would need another request then stops the run, which is kept:
+  "Stopped at %1: this run has no calls left. Nothing more was sent and the run is kept."
+- A model that answered each time, but didn't finish within the role's own number of turns, gave answers: the role's part is made offline as in a first run, and the
+  text names that limit. Only when the run's calls are used up too does the run stop there.
+- What a resumed run does at the limit of steps, and the choice to have the remaining parts made offline, are MG-5145's. MG-4765 joins first. MG-5145 joins after it and
+  replaces the stop of FR-018 and the last-but-one sentence of FR-016 by a question to the person.
   A first run that reaches a usage limit still finishes offline, as before.
 - What the question about a lost answer ("Answer lost") says belongs to MG-4864; its default button is set here (FR-017).
 - It stands on MG-4749 (what is sent and kept) and MG-4783 (the record's kind of requests), which change the same record.

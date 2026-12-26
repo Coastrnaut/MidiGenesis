@@ -36,6 +36,10 @@ Title: **Resume interrupted run**
 > set these as they were and resume again.
 
 - Only the sentences for roles that there are.
+- When the run's limit leaves fewer requests than there are such roles, before the sentence about money: "This run may send only \<n\> more request(s), so it stops
+  before all of them are asked."
+- "Answer lost", for a request that ended without an answer: "Turn \<n\> of \<role\> was sent, but no answer came. It may already have been charged." The rest is
+  as before.
 
 - For a model that doesn't charge, the sentence about money is "The model that is chosen now does not charge."
 - Buttons: **Ask again (may charge again)**, or **Ask again** for such a model, and **Cancel**. Cancel is the default, and Enter, Escape
@@ -53,9 +57,14 @@ Title: **Resume interrupted run**
 | Cancel at the question about asking again | Not resumed: with the settings of now these roles would be asked again: \<roles\>. The run is kept. Nothing was sent by this Resume. |
 | A role would be asked again and has no call left | Not resumed: with the settings of now these roles would be asked again, but their calls for this run are used up: \<roles\>. Set the tools, the output limit and the model as they were and resume again, or start a new run. The run is kept. Nothing was sent by this Resume. |
 | The records can't be read | Not resumed: the run's records can't be read (\<code\>). Nothing was sent by this Resume. |
-| The model gave no answer while the run went on | Stopped: \<B\> (\<way\>) can't be used now. The run is kept. \<reason\>; when it isn't known whether it was charged, also: The last request may have been charged; Resume asks you about it first. |
-| A usage limit was reached while the run went on | Stopped: a usage limit was reached. The run is kept; its remaining roles were not made offline. Choose Resume interrupted run when the limit allows requests again. \<the known line about the limit\> |
+| The model gave no answer while the run went on | Stopped at \<role\>: \<B\> (\<way\>) can't be used now. The run is kept. \<reason\>; when it isn't known whether it was charged, also: The last request may have been charged; Resume asks you about it first. |
+| A usage limit was reached while the run went on | Stopped at \<role\>: a usage limit was reached. The run is kept; its remaining roles were not made offline. Choose Resume interrupted run when the limit allows requests again. \<the known line about the limit\> |
 | No call left at a role while the run went on | Stopped at \<role\>: with the settings of now it would be asked again, but its calls for this run are used up. Nothing more was sent and the run is kept. |
+| The run has no calls left at a role that needs one | Stopped at \<role\>: this run has no calls left. Nothing more was sent and the run is kept. |
+| The run's output tokens are used up at such a role | Stopped at \<role\>: this run's limit of output tokens is used up. Nothing more was sent and the run is kept. |
+| The role's own calls are used up while the run went on | Stopped at \<role\>: its calls for this run are used up. Nothing more was sent and the run is kept. |
+| The person stopped the request of a role | Stopped at \<role\>: its request was stopped before an answer came. The run is kept. \<reason\>, and the sentence about the charge |
+| Roles would be asked again and the run has no calls left | Not resumed: with the settings of now these roles would be asked again, but this run has no calls left: \<roles\>. Set the tools, the output limit and the model as they were and resume again, or start a new run. The run is kept. Nothing was sent by this Resume. |
 | No at a role while the run went on | Stopped before \<role\> was asked again. Nothing more was sent and the run is kept. |
 | The same, no model in the record | Not resumed: the AI model of this run can't be used now. The run is kept. \<the same line\> |
 
