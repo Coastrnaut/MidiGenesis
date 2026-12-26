@@ -296,7 +296,8 @@ MG_TEST_MAIN(cli_send_guard_check) {
         auto bad = readProofBudget(file, false);
         check(!bad && bad.error().code == "proof.budget_unreadable", "a damaged line makes the record unreadable");
         check(!bad && bad.error().message.find("line 3 of proof-budget.jsonl is damaged") == 0 &&
-                  bad.error().message.find("set the proof run to none") != std::string::npos, "the message names the line and the way out");
+                  bad.error().message.find("Put back the whole file") != std::string::npos && bad.error().message.find("none") == std::string::npos,
+              "the message names the line and what to do, and no way around the limit");
         check(!appendProofBudgetRow(file, ProofBudgetRow{ProofRun::B, "p", 2, kNow}).ok(), "damage refuses the booking");
 
         // MG-4775: a row cut off at every byte is one used send everywhere, never free, and the next row can be read.
@@ -346,6 +347,41 @@ MG_TEST_MAIN(cli_send_guard_check) {
         check(appendProofBudgetRow(file, ProofBudgetRow{ProofRun::C, "p", 24, kNow}).ok(), "the 24th send");
         fs::remove(file);
         check(!appendProofBudgetRow(file, next).ok() && !fs::exists(file), "a missing record is not made anew");
+        // The count: a record that was made is never made anew, and an older copy gives no send back.
+        {
+            const fs::path rec = dir / "counted" / "proof-budget.jsonl", count = dir / "settings" / "proof-budget-count.jsonl";
+            fs::create_directories(rec.parent_path());
+            const auto read = [&] { return readProofBudget(rec, false, count); };
+            const auto bytes = [](const fs::path& p) {
+                std::ifstream in(p, std::ios::binary);
+                return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+            };
+            check(initProofBudget(rec, count).ok() && read().ok() && fs::exists(count), "count: made with the record");
+            check(appendProofBudgetRow(rec, next, count).ok(), "count: first booking");
+            const std::string older = bytes(rec);
+            check(appendProofBudgetRow(rec, next, count).ok() && read().ok() && read().value().size() == 2, "count: second booking");
+            const std::string whole = bytes(rec);
+            const auto isOlder = [&](const mg::Status& s) { return !s.ok() && s.error().code == "proof.budget_unreadable" && s.error().message.find("shows fewer proof sends (1) than were counted (2)") != std::string::npos; };
+            std::ofstream(rec, std::ios::binary | std::ios::trunc) << older;
+            check(!read().ok() && isOlder(appendProofBudgetRow(rec, next, count)) && bytes(rec) == older, "count: an older copy refuses");
+            check(initProofBudget(rec, count).ok() && !read().ok(), "count: choosing the proof run again doesn't accept the older copy");
+            fs::remove(rec);
+            for (int i = 0; i < 2; ++i) {
+                const auto again = initProofBudget(rec, count);
+                check(!again.ok() && again.error().message.find("proof-budget.jsonl is missing") == 0 && !fs::exists(rec), "count: a deleted record is not made anew");
+                std::ofstream(count, std::ios::binary | std::ios::trunc) << "{\"rows\":2,\"sch";  // a cut-off count still says that the record was made
+            }
+            std::ofstream(rec, std::ios::binary | std::ios::trunc) << whole;
+            check(appendProofBudgetRow(rec, next, count).ok() && read().ok() && read().value().size() == 3, "count: the whole record put back goes on");
+            check(bytes(count).find("\n{\"rows\":3,\"schema\":\"mg.proof_budget_count/1\"}\n") != std::string::npos, "count: goes on after a cut-off line");
+            // A record from before the count: counted when a proof run is chosen; without either file the settings' word decides.
+            fs::remove(count);
+            check(initProofBudget(rec, count).ok() && bytes(count) == "{\"rows\":3,\"schema\":\"mg.proof_budget_count/1\"}\n", "count: made for an older record");
+            fs::remove(count);
+            fs::remove(rec);
+            check(!initProofBudget(rec, count, true).ok() && !fs::exists(rec) && !fs::exists(count), "count: the settings say the record was made");
+            check(initProofBudget(rec, count, false).ok() && fs::exists(rec), "count: the first time");
+        }
         SendFacts broken = allowed();
         broken.settings.proofRun = ProofRun::D;
         broken.proofRows.reset();

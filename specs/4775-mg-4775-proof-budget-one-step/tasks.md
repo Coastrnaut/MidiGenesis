@@ -43,16 +43,25 @@
 - [ ] T015 [US3] The message in `src/ai/proof_budget.cpp`; `SendFacts::proofRecordProblem` in `src/ai/cli_send_guard.cpp` and `src/qt/cli_studio_route.cpp` (FR-006)
 - [ ] T016 [US3] The preview shows "not known" and why, in `include/midigenesis/qt/cli_studio_route.h` and `src/gui/cli_send_preview.cpp` (FR-007)
 
-## Phase 6: Polish and proof
+## Phase 6: User Story 4 - Deleting the record gives no sends back (P1)
+
+**Goal**: a record that was made is never made anew. **Independent test**: delete the record, none, choose again: refused.
+
+- [ ] T021 [P] [US4] Test: deleted record, older copy, whole record put back, damaged count, record of an older version, first time, in `tests/core_standalone/cli_send_guard_check.cpp` (SC-005, FR-008)
+- [ ] T022 [P] [US4] Test: older copy and deleted record through the settings, with a restart and without the count file, in `tests/qt/test_claude_cli_studio_route.cpp` (SC-005)
+- [ ] T023 [US4] `countedRows`, `noteRows` and their use in `readProofBudget`, `initProofBudget` and `appendProofBudgetRow`, in `src/ai/proof_budget.cpp`: "The highest N counts" (FR-008)
+- [ ] T024 [US4] `proofCountFile` and the refusal in `setSettings`, in `src/qt/cli_studio_route.cpp` (FR-008)
+
+## Phase 7: Polish and proof
 
 - [ ] T017 Build and run the tests of quickstart.md; name the logs in the report
-- [ ] T018 Run the plants P1 to P3 of plan.md; each named test must turn red
+- [ ] T018 Run the plants P1 to P5 of plan.md; each named test must turn red
 - [ ] T019 Look through the change for any way to raise, reset or give back a send in `src/ai/proof_budget.cpp` and `src/qt/cli_studio_route.cpp` (FR-008)
 - [ ] T020 List the new wording of research.md R5 for the owner in the report
 
 ## Dependencies
 
-T001, then T002 and T003, then the stories. US1 and US2 change the same source file and run one after the other; US3 needs T011. Phase 6 comes last.
+T001, then T002 and T003, then the stories. US1 and US2 change the same source file and run one after the other; US3 needs T011; US4 needs T006. Phase 7 comes last.
 
 ## Parallel example
 
@@ -60,4 +69,4 @@ T004, T009, T010 and the preview test of T014 touch different files.
 
 ## Implementation strategy
 
-US1 alone already keeps the limit. US2 ends the endless block. US3 explains the rest.
+US1 alone already keeps the limit. US2 ends the endless block. US3 explains the rest. US4 closes the reset.
