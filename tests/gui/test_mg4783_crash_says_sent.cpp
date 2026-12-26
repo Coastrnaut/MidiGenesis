@@ -43,10 +43,12 @@ const QString kResumeKey = QStringLiteral("composer.resume");
 const QString kKept = QStringLiteral(" Choose Resume interrupted run to continue it; answered requests are not sent again.");
 const QString kMayPayAgain = QStringLiteral(" Choose Resume interrupted run to continue it. Answers that the song does not hold may be asked and paid for again.");
 const QString kNothing = QStringLiteral("nothing was sent");
+const QString kRecordDamaged =
+    QStringLiteral("The record of an AI run in this song can't be read: requests may have been sent and charged. It can't be resumed.");
 
 QString counts(int answered, int open) {
-    return QStringLiteral("Requests answered: %1%2.").arg(answered).arg(answered > 0 ? QStringLiteral(" (charged)") : QString()) +
-           (open > 0 ? QStringLiteral(" Sent without a saved answer: %1 (may have been charged).").arg(open) : QString());
+    return QStringLiteral("Requests answered: %1%2.").arg(answered).arg(answered > 0 ? QStringLiteral(" (may have been charged)") : QString()) +
+           (open > 0 ? QStringLiteral(" Without a saved answer: %1 (may have been sent and charged).").arg(open) : QString());
 }
 
 // MOCK: answers every request except number `holdAt`, which it holds until the process is ended. Not `paid`: a model that is free.
@@ -90,6 +92,7 @@ struct Kill {
     bool betweenRequests = false;    // after the answer of request `inRequest`, before the next one leaves
     bool afterThePlan = false;       // in the first request after the person rejected the lead's plan
     bool tools = false;
+    bool free = false;  // a model that does not charge
 };
 
 // The song folder's database as another program sees it.
@@ -149,6 +152,11 @@ private slots:
     void anotherKindOfModel();
     void startNotStored();
     void goingOnNotStored();
+    void claudeAnswersAreCharged();
+    void runRecordUnreadable();
+    void resumeWithoutConnection();
+    void freeRunOfTheSessionTab();
+    void briefBeforeTheFirstRequest();
     void earlierVersion_data();
     void earlierVersion();
     void childRunsThenWaits();
@@ -171,6 +179,7 @@ void TestMg4783CrashSaysSent::runAndKill(const QString& song, const Kill& at) {
     if (at.betweenRequests) env.insert(QStringLiteral("MG_4783_BETWEEN"), QStringLiteral("1"));
     if (at.afterThePlan) env.insert(QStringLiteral("MG_4783_PLAN"), QStringLiteral("1"));
     if (at.tools) env.insert(QStringLiteral("MG_4783_TOOLS"), QStringLiteral("1"));
+    if (at.free) env.insert(QStringLiteral("MG_4783_FREE"), QStringLiteral("1"));
     child.setProcessEnvironment(env);
     child.setProcessChannelMode(QProcess::ForwardedChannels);
     child.start(QCoreApplication::applicationFilePath(), {QStringLiteral("test_mg4783_crash_says_sent"), QStringLiteral("childRunsThenWaits")});
@@ -199,7 +208,7 @@ void TestMg4783CrashSaysSent::childRunsThenWaits() {
         QVERIFY(doc.draft(QString::fromUtf8(ws::kSessionDraftKey)).has_value());
     }
     const bool between = qEnvironmentVariableIsSet("MG_4783_BETWEEN"), afterPlan = qEnvironmentVariableIsSet("MG_4783_PLAN");
-    auto model = std::make_shared<PaidMock>(between || afterPlan ? -1 : hold);
+    auto model = std::make_shared<PaidMock>(between || afterPlan ? -1 : hold, !qEnvironmentVariableIsSet("MG_4783_FREE"));
     std::atomic<bool> before{false};
     std::promise<ws::SessionId> session;
     if (between)  // each role looks for its place before its request: the one after request `hold` never finds it
@@ -280,7 +289,12 @@ void TestMg4783CrashSaysSent::reopen(const QString& song, QString* said) {
     auto* status = w.composerSession()->findChild<QLabel*>(QStringLiteral("sessionStatus"));
     QVERIFY(status);
     QTRY_COMPARE_WITH_TIMEOUT(status->text(), alone, 20000);  // the second opening says the same
-    const QString run = QString::fromStdString(Json::parse(record.toStdString()).value()["run"].asString());
+    const auto parsed = Json::parse(record.toStdString());
+    if (!parsed.ok()) {  // a damaged record names no run
+        *said = status->text();
+        return;
+    }
+    const QString run = QString::fromStdString(parsed.value()["run"].asString());
     QVERIFY2(!run.isEmpty() && status->text().contains(QStringLiteral("AI run %1 was interrupted").arg(run)), qPrintable(status->text()));
     *said = status->text().replace(run, QStringLiteral("RUN"));
 }
@@ -312,7 +326,7 @@ void TestMg4783CrashSaysSent::afterAnAnswer() {
     }
     {
         KILL_AND_REOPEN((Kill{2, false, false, true}), said);  // every request was answered: nothing else may have been charged
-        QCOMPARE(said, start + QStringLiteral("Requests answered: 2 (charged).") + kKept);
+        QCOMPARE(said, start + counts(2, 0) + kKept);
     }
 }
 
@@ -358,7 +372,7 @@ void TestMg4783CrashSaysSent::recordsUnreadable() {
     runAndKill(song, Kill{1});
     if (QTest::currentTestFailed()) return;
     int changed = 0;
-    QVERIFY(sql(song, QStringLiteral("UPDATE events SET payload = 'x' WHERE kind = 'toolloop.dispatched'"), &changed));
+    QVERIFY(sql(song, QStringLiteral("UPDATE events SET payload = 'x' WHERE kind = 'toolloop.turn_dispatched'"), &changed));
     QCOMPARE(changed, 1);
     QString said;
     reopen(song, &said);
@@ -384,8 +398,8 @@ void TestMg4783CrashSaysSent::savedSessionUnreadable() {
     QVERIFY2(said.startsWith(QStringLiteral("The saved composer session could not be read")) && said.contains(counts(0, 1)), qPrintable(said));
 }
 
-// An older program reads the run record: the format's name and every field it knows are as before, and "requests" is the only
-// other one. A reader passes over a field that it does not know: shown with one that this version does not know either.
+// An older program reads the run record: the format's name and every field it knows are as before, and the others are
+// "requests" and the model's name and kind. A reader passes over a field that it does not know: shown with one that this version does not know either.
 void TestMg4783CrashSaysSent::olderProgramReadsTheRecord() {
     QTemporaryDir d;
     const QString song = d.filePath("song.mgworkspace");
@@ -405,7 +419,7 @@ void TestMg4783CrashSaysSent::olderProgramReadsTheRecord() {
     for (const char* known : {"schema", "run", "session", "plan", "origin", "state", "base_token", "base_song", "base_music", "base_locks",
                               "pad_bass_guard", "params"})
         others.erase(known);
-    QVERIFY(others == std::set<std::string>{"requests"});
+    QVERIFY(others == (std::set<std::string>{"requests", "model", "provider"}));  // the last two: MG-4765
 
     record["a_newer_field"] = Json("unknown");
     QVERIFY(doc.saveDraftOn(doc.activeBranchId(), kResumeKey, QString::fromStdString(record.dump())).ok());
@@ -527,6 +541,98 @@ void TestMg4783CrashSaysSent::goingOnNotStored() {
     QVERIFY2(svc.statusText().contains(QStringLiteral("The song could not store that the run goes on")) &&
                  svc.statusText().contains(QStringLiteral("so nothing more was sent.")), qPrintable(svc.statusText()));
     QVERIFY(sql(song, QStringLiteral("DROP TRIGGER mg4783")));
+}
+
+// Of the Claude API it is known that an answer is charged; of another server (the other tests) it is not.
+void TestMg4783CrashSaysSent::claudeAnswersAreCharged() {
+    QTemporaryDir d;
+    const QString song = d.filePath("song.mgworkspace");
+    runAndKill(song, Kill{2, false, false, true});
+    if (QTest::currentTestFailed()) return;
+    {
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(song).ok());
+        Json record = Json::parse(doc.draft(kResumeKey).value_or(QString()).toStdString()).value();
+        QCOMPARE(record["provider"].asString(), std::string("local-compatible"));
+        record["provider"] = Json("claude");
+        QVERIFY(doc.saveDraftOn(doc.activeBranchId(), kResumeKey, QString::fromStdString(record.dump())).ok());
+    }
+    QString said;
+    reopen(song, &said);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(said, QStringLiteral("AI run RUN was interrupted before its first save. Requests answered: 2 (charged).") + kKept);
+}
+
+// The run's own record is damaged: that is said, never "nothing was sent", with and without a saved session of an offline run.
+void TestMg4783CrashSaysSent::runRecordUnreadable() {
+    for (const bool saved : {false, true}) {
+        QTemporaryDir d;
+        const QString song = d.filePath("song.mgworkspace");
+        runAndKill(song, Kill{1, false, saved});
+        if (QTest::currentTestFailed()) return;
+        {
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(song).ok());
+            QVERIFY(doc.saveDraftOn(doc.activeBranchId(), kResumeKey, QStringLiteral("not a record")).ok());
+        }
+        QString said;
+        reopen(song, &said);
+        if (QTest::currentTestFailed()) return;
+        if (saved)
+            QVERIFY2(said.contains(QStringLiteral("opening it sent nothing.")) && said.endsWith(QLatin1Char(' ') + kRecordDamaged) && !said.contains(kNothing), qPrintable(said));
+        else
+            QCOMPARE(said, kRecordDamaged);
+    }
+}
+
+// Resume while no model can be used (ruling 344): the run does not go on offline, and stays the interrupted run that it is.
+void TestMg4783CrashSaysSent::resumeWithoutConnection() {
+    QTemporaryDir d;
+    const QString song = d.filePath("song.mgworkspace");
+    runAndKill(song, Kill{2, false, false, true});
+    if (QTest::currentTestFailed()) return;
+    {
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(song).ok());
+        ComposerSessionService svc(&doc);
+        svc.setReplacePrompter([](int) { return true; });
+        svc.setProviderSupplier([] { return ComposerSessionService::ProviderAccess{nullptr, {}, QStringLiteral("no connection")}; });
+        svc.restoreFromWorkspace();
+        const auto record = doc.draft(kResumeKey);
+        const bool resumed = svc.resumeRun();
+        QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+        QVERIFY(!resumed);
+        QVERIFY2(svc.statusText().startsWith(QStringLiteral("Not resumed: ")) && svc.statusText().contains(QStringLiteral(" can't be used now. The run is kept.")),
+                 qPrintable(svc.statusText()));
+        QVERIFY(doc.draft(kResumeKey) == record);
+        QVERIFY(svc.resumeInfo().available);
+    }
+    QString said;
+    reopen(song, &said);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(said, QStringLiteral("AI run RUN was interrupted before its first save. ") + counts(2, 0) + kKept);
+}
+
+// A model that does not charge, started in the Session tab: the run has no saved session, but it is named after a crash.
+void TestMg4783CrashSaysSent::freeRunOfTheSessionTab() {
+    const QString sentence = QStringLiteral("Requests may have been sent; its model does not charge. It can't be resumed: a run of a model that does not "
+                                            "charge, started in the Session tab, has no Resume.");
+    for (const bool saved : {false, true}) {
+        Kill at{1, false, saved};
+        at.free = true;
+        KILL_AND_REOPEN(at, said);
+        if (saved)
+            QVERIFY2(said.endsWith(QStringLiteral(" AI run RUN was interrupted. ") + sentence) && !said.contains(kNothing), qPrintable(said));
+        else
+            QCOMPARE(said, QStringLiteral("AI run RUN was interrupted before its first save. ") + sentence);
+    }
+}
+
+// Nothing was sent and there is no Resume: both are said.
+void TestMg4783CrashSaysSent::briefBeforeTheFirstRequest() {
+    KILL_AND_REOPEN((Kill{0, true}), said);
+    QCOMPARE(said, QStringLiteral("AI run RUN was interrupted before its first save; nothing was sent. It can't be resumed: a run that was started from a "
+                                  "brief has no Resume."));
 }
 
 MG_QTEST_MAIN(test_mg4783_crash_says_sent, TestMg4783CrashSaysSent)

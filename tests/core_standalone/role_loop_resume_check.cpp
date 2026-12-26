@@ -327,7 +327,7 @@ MG_TEST_MAIN(role_loop_resume_check) {
         auto tx = std::move(f.store.write()).take();
         ws::EventRecord e;
         e.id = ws::processIdGenerator().next<ws::IdKind::Event>().value();
-        e.kind = "toolloop.dispatched";
+        e.kind = "toolloop.turn_dispatched";
         e.subject = f.task.str();
         e.payload = "not readable";
         e.createdAt = ws::utcNow();

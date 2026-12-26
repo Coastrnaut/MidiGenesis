@@ -392,8 +392,7 @@ void TestMg4765ResumeModel::noAiIsNotResumed() {
     if (QTest::currentTestFailed()) return;
     QVERIFY2(answer.asked.isEmpty(), qPrintable(answer.asked.join('\n')));
     const QString said = service(s)->statusText();
-    QVERIFY2(said.contains("Not resumed: this run uses AI, claude-test-model (Claude API), and no AI can be used now.") &&
-                 said.contains("The run can still be resumed."), qPrintable(said));
+    QVERIFY2(said.contains("Not resumed: claude-test-model (Claude API) can't be used now. The run is kept. Offline: "), qPrintable(said));
 }
 
 // Yes to the other model is no consent: the person refuses that, and the run is not finished offline.
@@ -418,7 +417,7 @@ void TestMg4765ResumeModel::consentRefused() {
     QCOMPARE(consentAsked, 1);
     notResumed(s, before, 2);
     if (QTest::currentTestFailed()) return;
-    QVERIFY2(service(s)->statusText().contains("no AI can be used now. Offline: network use was not allowed; nothing is sent."),
+    QVERIFY2(service(s)->statusText().contains("can't be used now. The run is kept. Offline: network use was not allowed; nothing is sent."),
              qPrintable(service(s)->statusText()));
 }
 

@@ -384,6 +384,8 @@ private:
     QString placeForAnswers(const std::vector<std::string>& runRoles);
     std::optional<ProviderAccess> nextAccess_;
     QString lockChangeText() const;
+    bool recordUnreadable_ = false;  // MG-4783: the song holds a run record that this program can't read
+    bool runSentNothing() const;
     QString interruptedRunSent() const;  // MG-4783: what the interrupted run sent, from its send records; empty: nothing
     // MG-611 follow-up: resumable runs.
     struct ResumeRecord {
