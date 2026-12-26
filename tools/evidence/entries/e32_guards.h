@@ -9,6 +9,8 @@
 
 #include "midigenesis/core/json.h"
 
+#include <array>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <utility>
@@ -32,14 +34,14 @@ mg::Json rtAuc(const std::vector<double>& positive, const std::vector<double>& r
 // a null interval (the SD is then NaN when n < 2).
 std::pair<mg::Json, double> tInterval(const std::vector<double>& vals, double level = 0.95);
 
-// MG-5009: the screen's verdict on a pair from its two results (a against b, b against a). True when one is "hit" (the planted
-// records of an old simulator say "flagged"; no product build writes that word here); false when
-// none is and at least one compared the songs ("clear", "not_all_compared"); none when nothing was compared, or for a word this
-// program does not know. Such a pair is neither found nor missed.
-std::optional<bool> screenVerdict(const mg::Json& aVsB, const mg::Json& bVsA);
+// MG-5009: what one result of the screen says about a pair. Found: "hit" (the planted records of an old simulator say "flagged"; no
+// product build writes that word here). NotFound: "clear". NotCompared: "not_all_compared", "not_compared" or "not_screened"; the pair
+// counts as not found and is counted apart. Unknown: any other word, which stops the analysis.
+enum class ScreenWord { Found, NotFound, NotCompared, Unknown };
+ScreenWord screenWord(const mg::Json& outcome);
 
-// MG-5009: a pair's score, the largest of its ratios value / threshold. None when no value was measured: 0 would say that
-// the songs were compared and share nothing.
-std::optional<double> pairScore(const std::vector<double>& ratios);
+// MG-5009: `pairs_not_compared` {guard {planted, negative}, screen {planted, negative}} from the four counts in that order: pairs
+// without a measured value, and pairs with a result NotCompared. Absent when all four are 0, so such a result keeps its bytes.
+void countNotCompared(mg::Json& secondary, const std::array<std::int64_t, 4>& counts);
 
 }  // namespace mgevidence::entries::e32guards

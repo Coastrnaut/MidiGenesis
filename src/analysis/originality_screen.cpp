@@ -149,20 +149,28 @@ TopReach topReach(const std::vector<ScreenLine>& lines, int ppq) {
         if (l.melody.empty()) continue;
         r.pitched = true;
         if (ngramCount(l.melody) > 0) r.ngrams = true;
-        const Tick span = toGrid(l.melody.back().start, ppq) + toGrid(l.melody.back().duration, ppq) - toGrid(l.melody.front().start, ppq);
+        Tick end = 0;  // the latest end: a run can end on an earlier note that sounds longer than the last one
+        for (const Note& n : l.melody) end = std::max(end, toGrid(n.start, ppq) + toGrid(n.duration, ppq));
+        const Tick span = end - toGrid(l.melody.front().start, ppq);
         if (l.melody.size() >= static_cast<std::size_t>(kScreenRunMinNotes) && span >= static_cast<Tick>(kScreenRunMinBeats) * kGridPpq) r.run = true;
     }
     return r;
 }
 
-// The reason why a pair was not compared, with its sentence; `minimum` says what the mode needs.
-Json leftOutJson(const std::string& source, const std::string& reason, const std::string& minimum) {
+// The reason why a pair was not compared, with its sentence. `song` is "the song", or "the chosen part of the song" when only some bars
+// or tracks were screened. The minimum says what the mode needs; the combined mode asks no length of the song.
+Json leftOutJson(const std::string& source, const std::string& reason, const std::string& song, bool combined) {
+    const auto n = [](int x) { return std::to_string(x); };
+    const std::string pitches = " with " + n(kSpanMinPitches) + " different pitches";
+    const std::string top = n(kScreenNgram + 1) + " notes, or " + n(kScreenRunMinNotes) + " notes over " + n(kScreenRunMinBeats) + " beats";
+    const std::string forSong = combined ? n(kSpanMinNotes) + " notes" + pitches : top;
+    const std::string forReference = combined ? n(kSpanMinNotes) + " notes over " + n(kSpanMinBeats) + " beats" + pitches : top;
     std::string text;
-    if (reason == "song_no_pitched_notes") text = "the song has no pitched notes to compare";
+    if (reason == "song_no_pitched_notes") text = song + " has no pitched notes to compare";
     else if (reason == "reference_no_pitched_notes") text = "the reference has no pitched notes to compare";
-    else if (reason == "song_too_short") text = "every line of the song is too short for this mode (" + minimum + ")";
-    else if (reason == "reference_too_short") text = "every line of the reference is too short for this mode (" + minimum + ")";
-    else text = "no rule of this mode fits both the song and the reference (" + minimum + ")";
+    else if (reason == "song_too_short") text = "no line of " + song + " reaches the minimum of this mode (" + forSong + ")";
+    else if (reason == "reference_too_short") text = "no line of the reference reaches the minimum of this mode (" + forReference + ")";
+    else text = "no rule of this mode fits both " + song + " and the reference (" + top + ")";
     return JsonObject{{"source", source}, {"reason", reason}, {"text", text}};
 }
 
@@ -383,7 +391,7 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
 
 // The report of candidate (already restricted to the named tracks, MG-2304) against the sources.
 static Result<Json> screenReport(const Composition& candidate, const std::vector<ScreenSource>& sources, double threshold,
-                                 bool callerThreshold, const ScreenOptions& options) {
+                                 bool callerThreshold, const ScreenOptions& options, bool part) {
     if (!(threshold > 0.0 && threshold <= 1.0)) return Result<Json>::fail("screen.threshold", "the threshold must be greater than 0 and at most 1");
     if (sources.size() > kMaxScreenSources)
         return Result<Json>::fail("screen.sources", "at most " + std::to_string(kMaxScreenSources) + " reference sources");
@@ -811,13 +819,10 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
         set["threshold_status"] = callerThreshold ? "caller_set" : "uncalibrated";
         r["reference_set"] = std::move(set);
     }
-    const std::string minimum = combined ? std::to_string(kSpanMinNotes) + " notes over " + std::to_string(kSpanMinBeats) + " beats with " +
-                                               std::to_string(kSpanMinPitches) + " different pitches"
-                                         : std::to_string(kScreenNgram + 1) + " notes, or " + std::to_string(kScreenRunMinNotes) + " notes over " +
-                                               std::to_string(kScreenRunMinBeats) + " beats";
+    const std::string songText = (part || !options.tracks.empty()) ? "the chosen part of the song" : "the song";
     Json leftOut = Json::array();
     for (std::size_t i = 0; i < sources.size(); ++i)
-        if (!notCompared[i].empty()) leftOut.push(leftOutJson(sources[i].label, notCompared[i], minimum));
+        if (!notCompared[i].empty()) leftOut.push(leftOutJson(sources[i].label, notCompared[i], songText, combined));
     const std::size_t left = leftOut.size();
     if (sources.empty()) r["outcome"] = "not_screened";
     else if (hit) r["outcome"] = "hit";
@@ -830,6 +835,10 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
     }
     return r;
 }
+
+// The report of the chosen tracks and representations; `part`: the song was cut to some of its bars before.
+static Result<Json> screenChosen(const Composition& candidate, const std::vector<ScreenSource>& sources, double threshold,
+                                 bool callerThreshold, const ScreenOptions& options, bool part);
 
 Result<Json> originalityScreenJson(const Composition& candidate, const std::vector<ScreenSource>& sources, double threshold,
                                    bool callerThreshold, const ScreenOptions& options) {
@@ -851,7 +860,7 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
         }
         ScreenOptions whole = options;
         whole.firstBar = whole.lastBar = 0;
-        auto r = originalityScreenJson(part, sources, threshold, callerThreshold, whole);
+        auto r = screenChosen(part, sources, threshold, callerThreshold, whole, true);
         if (!r.ok()) return r;
         Json out = std::move(r).take();
         Json scope = Json::object();
@@ -866,7 +875,12 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
         out["scope"] = std::move(scope);
         return out;
     }
-    if (options.tracks.empty() && options.features.empty()) return screenReport(candidate, sources, threshold, callerThreshold, options);
+    return screenChosen(candidate, sources, threshold, callerThreshold, options, false);
+}
+
+static Result<Json> screenChosen(const Composition& candidate, const std::vector<ScreenSource>& sources, double threshold,
+                                 bool callerThreshold, const ScreenOptions& options, bool part) {
+    if (options.tracks.empty() && options.features.empty()) return screenReport(candidate, sources, threshold, callerThreshold, options, part);
     // MG-2304: a restriction screens only the named candidate tracks (the references stay whole) and, in all_voice,
     // only the named representations.
     if (options.tracks.size() > kMaxScreenTracks)
@@ -891,7 +905,7 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
         if (std::none_of(restricted.tracks.begin(), restricted.tracks.end(), pitchedTrack))
             return Result<Json>::fail("screen.no_pitched_track", "the named tracks are all drum or percussion tracks; nothing to screen");
     }
-    auto r = screenReport(restricted, sources, threshold, callerThreshold, options);
+    auto r = screenReport(restricted, sources, threshold, callerThreshold, options, part);
     if (!r.ok()) return r;
     Json out = std::move(r).take();
     Json to = Json::object();

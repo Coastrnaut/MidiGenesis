@@ -1,8 +1,7 @@
-// evidence.mg5009.e32_only_hit: planted, synthetic checks of how E32 reads a pair in which nothing was compared
-// (tools/evidence/entries/e32_guards.h). No recorded run, no studio process.
-//   1. only the result "hit" counts as found by the screen; "clear" on one side counts as not found.
-//   2. when neither side compared anything, and for an unknown word, the pair has no verdict at all.
-//   3. a pair without any measured value has no score; 0 stays the score of a pair that was compared and shares nothing.
+// evidence.mg5009.e32_only_hit: planted, synthetic checks of the words and the count that E32 uses for a pair that could not be
+// compared (tools/evidence/entries/e32_guards.h). The whole command is checked in research.r7_equiv_e32 (not_compared_cases).
+//   1. only "hit" (and the old word "flagged") is found; "clear" is not found; the words of MG-5009 are not compared; others are unknown.
+//   2. the count is written only when a pair could not be compared, split into guard and screen, planted and negative.
 #include "entries/e32_guards.h"
 
 #include <iostream>
@@ -21,26 +20,24 @@ void expect(bool ok, const std::string& what) {
     std::cout << "FAIL: " << what << "\n";
 }
 
-std::string verdict(const char* ab, const char* ba) {
-    const auto v = g::screenVerdict(Json(ab), Json(ba));
-    return !v ? "none" : *v ? "found" : "not found";
-}
-
 }  // namespace
 
 int main() {
-    // What old records hold: the same answers as before.
-    expect(verdict("hit", "clear") == "found" && verdict("clear", "hit") == "found" && verdict("hit", "hit") == "found", "1: a hit on either side is found");
-    expect(verdict("flagged", "clear") == "found", "1: the word of the old planted records still counts");
-    expect(verdict("clear", "clear") == "not found", "1: clear on both sides is not found");
-    expect(verdict("not_compared", "clear") == "not found" && verdict("not_all_compared", "not_compared") == "not found", "1: one side compared, no hit");
-    expect(verdict("not_compared", "hit") == "found", "1: a hit stays a hit");
-    for (const char* word : {"not_compared", "not_screened", "some_later_word"})
-        expect(verdict(word, word) == "none", std::string("2: ") + word + " is neither found nor missed, got " + verdict(word, word));
-    expect(!g::screenVerdict(Json(), Json()), "2: null has no verdict");
+    using W = g::ScreenWord;
+    expect(g::screenWord(Json("hit")) == W::Found && g::screenWord(Json("flagged")) == W::Found, "1: hit and flagged are found");
+    expect(g::screenWord(Json("clear")) == W::NotFound, "1: clear is not found");
+    for (const char* word : {"not_all_compared", "not_compared", "not_screened"})
+        expect(g::screenWord(Json(word)) == W::NotCompared, std::string("1: ") + word + " is not compared");
+    expect(g::screenWord(Json("some_later_word")) == W::Unknown && g::screenWord(Json()) == W::Unknown, "1: other words and null are unknown");
 
-    expect(!g::pairScore({}), "3: without a measured value there is no score");
-    expect(g::pairScore({0.0}) == 0.0 && g::pairScore({0.25, 1.5, 0.5}) == 1.5, "3: the largest ratio, 0 included");
+    Json none = Json::object(), some = Json::object();
+    g::countNotCompared(none, {0, 0, 0, 0});
+    expect(!none.contains("pairs_not_compared"), "2: without such a pair the result has no new field");
+    g::countNotCompared(some, {1, 2, 3, 4});
+    const Json& n = some["pairs_not_compared"];
+    expect(n["guard"]["planted"].asInt() == 1 && n["guard"]["negative"].asInt() == 2 && n["screen"]["planted"].asInt() == 3 &&
+               n["screen"]["negative"].asInt() == 4,
+           "2: guard and screen, planted and negative: " + n.dump());
     if (failures) return 1;
     std::cout << "e32_not_compared: OK\n";
     return 0;

@@ -328,6 +328,58 @@ def condition_cases(c, old, dev_bin, pos):
         cleanup_temp(tmp)
 
 
+def not_compared_cases(c, old, dev_bin, pos):
+    """MG-5009, through the real `entry analyze`: a planted copy that the screen or the guard could not compare stays in.
+    The first guard report has ten planted copies of one song: copy 1 gets "not_compared" on both sides, copy 2 loses every
+    measured value. In one intended-reuse report the only pair loses its values and gets "not_compared" too."""
+    def without_values(pair):
+        for w in pair["whole"]:
+            w["resemblance"] = None
+        pair["span_max"] = {k: None for k in pair["span_max"]}
+
+    def screen_says(pair, word):
+        pair["reference"] = {"a_vs_b": {"outcome": word}, "b_vs_a": {"outcome": word}}
+
+    def planted(word):
+        seen = {"copies": 0, "reuse": 0}
+
+        def mutate(n, args, data):
+            if args[:2] != ["album", "duplicates"] or not data:
+                return data
+            env = json.loads(data)
+            pairs = env["result"]["report"]["pairs"]
+            if len(pairs) == 10 and not seen["copies"]:
+                seen["copies"] = 1
+                screen_says(pairs[0], word)
+                without_values(pairs[1])
+            elif len(pairs) == 1 and pairs[0].get("whole") and not seen["reuse"]:
+                seen["reuse"] = 1
+                screen_says(pairs[0], word)
+                without_values(pairs[0])
+            else:
+                return data
+            return json.dumps(env).encode("utf-8")
+        return mutate
+
+    (ro, so), (rn, sn, rec) = pair_run(old, NEW, dev_bin, pos, mutate=planted("not_compared"))
+    was, now = ro["secondary"], rn.get("secondary", {})
+    c.expect(now.get("pairs_not_compared") == {"guard": {"planted": 1, "negative": 1}, "screen": {"planted": 1, "negative": 1}},
+             f"MG-5009: the pairs that could not be compared are counted: {now.get('pairs_not_compared')} {str(rn)[:200]}")
+    c.expect("pairs_not_compared" not in was, "MG-5009: the old result has no such field")
+    c.expect(now.get("excluded") == was["excluded"] and so.excluded == sn.excluded, f"MG-5009: no pair is left out: {now.get('excluded')}")
+    count = {t: (r["k"], r["n"]) for t, r in now.get("recall_by_type", {}).items()}
+    before = {t: (r["k"], r["n"]) for t, r in was["recall_by_type"].items()}
+    c.expect({t: n for t, (_, n) in count.items()} == {t: n for t, (_, n) in before.items()}, f"MG-5009: n per type stays: {count} {before}")
+    c.expect(sum(k for k, _ in before.values()) - sum(k for k, _ in count.values()) == 1,
+             f"MG-5009: the copy without a value is a miss of the guard: {count} {before}")
+    a, b = now.get("reference_detector", {}).get("recall", {}), was["reference_detector"]["recall"]
+    c.expect(a.get("n") == b["n"] and a.get("k") == b["k"] - 1, f"MG-5009: the copy that the screen could not compare is a miss of the screen: {a} {b}")
+    _, (_, _, rec) = pair_run(old, NEW, dev_bin, pos, mutate=planted("some_later_word"))
+    code, env = rec.envelopes[-1]
+    c.expect(code == 5 and env["error"]["code"] == "entry.validation.unknown_outcome" and "some_later_word" in env["error"]["message"],
+             f"MG-5009: an unknown word stops the analysis and is named: {code} {env and env.get('error')}")
+
+
 def describe_cases(c, old, dev_bin):
     code, e = tool(dev_bin, "entry", "describe", "--entry", "E32")
     k = {n: v["value"] for n, v in e["result"]["constants"].items()}
@@ -553,6 +605,7 @@ def main(argv=None) -> int:
     d_route(c, Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e32" / "analysis.py", a.dev_bin)
     pos = p_cases(c, old, a.dev_bin)
     condition_cases(c, old, a.dev_bin, pos)
+    not_compared_cases(c, old, a.dev_bin, lambda song, cid: 2.0)
     raising_cases(c, old, a.dev_bin)
     return c.done()
 

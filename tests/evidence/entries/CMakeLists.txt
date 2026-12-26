@@ -236,7 +236,7 @@ if(TARGET mg_evidence_lib)
     mg_apply_flags(mg_evidence_e32_nonfinite_tests)
     add_test(NAME evidence.r8_e32_nonfinite COMMAND mg_evidence_e32_nonfinite_tests)
     set_tests_properties(evidence.r8_e32_nonfinite PROPERTIES LABELS evidence TIMEOUT 120 FAIL_REGULAR_EXPRESSION "FAIL:")
-    # MG-5009: E32 counts a pair as found by the screen only on "hit", and a pair in which nothing was compared has no score.
+    # MG-5009: E32 counts a pair as found by the screen only on "hit" and counts apart the pairs that could not be compared.
     add_executable(mg_evidence_e32_not_compared_tests "${CMAKE_CURRENT_LIST_DIR}/test_e32_not_compared.cpp")
     target_link_libraries(mg_evidence_e32_not_compared_tests PRIVATE mg_evidence_lib)
     mg_apply_flags(mg_evidence_e32_not_compared_tests)
