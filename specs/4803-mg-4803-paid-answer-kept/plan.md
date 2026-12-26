@@ -20,7 +20,7 @@ MG-4716 gets one more group from the same read of the record.
 **Storage**: `claude-api/projects/<key>/calls.jsonl`, appended durably as today; no new file
 
 **Testing**: CTest: `ai.api_verb_route.*` style core cases in `tests/ai/budget/api_verb_route_check.cpp`, window cases in
-`tests/gui/test_api_verb_route.cpp`; scripted stand-in only, Qt offscreen
+`tests/gui/test_mg4803_paid_answer_kept.cpp`; scripted stand-in only, Qt offscreen
 
 **Target Platform**: Windows x64 of record; Linux and macOS build the same code
 
@@ -71,7 +71,7 @@ src/gui/ai_verb_panel.h/.cpp              # passes the box's signal to the sendi
 src/gui/brief_editor.h/.cpp               # the same for the boxes of the brief part
 src/gui/mainwindow.h/.cpp                 # the notice, its status line, the `told` lines; the New song variant
 src/gui/studio_shell.cpp                  # calls the New song variant when it makes that window
-tests/ai/budget/api_verb_route_check.cpp, tests/gui/test_api_verb_route.cpp
+tests/ai/budget/api_verb_route_check.cpp, tests/gui/test_mg4803_paid_answer_kept.cpp
 ```
 
 **Structure Decision**: the record code stays in mg_core beside MG-4716's reader; the panels only report.

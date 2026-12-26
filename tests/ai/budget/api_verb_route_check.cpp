@@ -1034,6 +1034,77 @@ void mg4716Cases() {
 
 }  // namespace
 
+// MG-4803: the closing line says whether an answer arrived; an answer line says that it was kept; the reader names the rest.
+void answersCase() {
+    std::printf("case answers\n");
+    const fs::path d = freshDir("answers");
+    const std::string key = projectKey(kProject);
+    const fs::path file = d / "projects" / key / "calls.jsonl";
+    auto p = std::make_shared<ScriptProvider>();
+    StructuredResponse cut = okReply("half a chart");
+    cut.stopReason = StopReason::MaxTokens;
+    p->script = {okReply("CHART v1 text"), failReply(FailureKind::ServerError, "http.500", 500), cut, okReply("CHART v2 text")};
+    auto r = make(p, options(d));
+    EXPECT(r->grantConsent(kProject).ok());
+    const SendOutcome whole = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    const SendOutcome none = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    const SendOutcome half = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    EXPECT(whole.ok && !none.ok && none.reply.empty() && half.failureCode == "route.api.reply_cut_off");
+    OpenCallsRead read = openCallsOf(d, kProject);
+    EXPECT(read.calls.empty() && unknownOutcomeCount(read) == 0 && read.answersNotKept.size() == 2);
+    if (read.answersNotKept.size() == 2) {
+        const AnswerNotKept& a = read.answersNotKept[0];
+        EXPECT(a.id == whole.callRecordId && a.project == key && a.model == "claude-test-model" && a.keyLabel == "studio" && a.at > 0 && a.mock);
+        EXPECT(a.costMicros && *a.costMicros == 11000 && read.answersNotKept[1].id == half.callRecordId);
+    }
+    EXPECT(openCallsOf(d, "another-song").answersNotKept.empty());
+    EXPECT(newSongAnswersNotKept(d).answersNotKept.empty());  // this song has a folder
+    // Answered and lost is not uncertain: the resend stays refused, nothing is sent (FR-007).
+    std::string resendKey;
+    for (const Json& l : lines(file))
+        if (l["event"].asString() == "open" && l["id"].asString() == whole.callRecordId) resendKey = l["resend_key"].asString();
+    EXPECT(r->resend(kProject, whole.callRecordId, resendKey, kText, mg::ai::SongContent::noSong()).failureCode == "route.api.resend_not_uncertain");
+    EXPECT(p->seen.size() == 3);
+    // Kept: the line, and no longer read as lost. The next call's number goes on after it.
+    EXPECT(recordAnswer(d, key, whole.callRecordId, kInFile).ok());
+    EXPECT(openCallsOf(d, kProject).answersNotKept.size() == 1);
+    EXPECT(!recordAnswer(d, key, half.callRecordId, "somewhere").ok() && !recordAnswer(d, key, "call-1", kInSong).ok() && !recordAnswer(d, key, "api-call-", kInSong).ok());
+    EXPECT(openCallsOf(d, kProject).answersNotKept.size() == 1);
+    const SendOutcome memory = r->send(kProject, kText, mg::ai::SongContent::noSong(), true);
+    EXPECT(memory.callRecordId == "api-call-4");
+    const OpenCallsRead fresh = newSongAnswersNotKept(d);
+    EXPECT(fresh.newSongs && fresh.answersNotKept.size() == 1 && fresh.answersNotKept.front().id == memory.callRecordId && fresh.answersNotKept.front().project == key);
+    EXPECT(!onDisk(d, "CHART v") && !onDisk(d, "half a chart") && !onDisk(d, "funk song"));  // no text in the record
+    // The line can't be written: an error, and the call is still named (FR-010).
+    EXPECT(!recordAnswer(d, "no-such-project/deeper", half.callRecordId, kInSong).ok());
+    EXPECT(openCallsOf(d, kProject).answersNotKept.size() == 2);
+    // A closing line of an earlier version says nothing about an answer (FR-009).
+    const fs::path old = freshDir("answers_old");
+    writeLines(old / "projects" / key / "calls.jsonl", {openLine(1, 5), closeLine(1)});
+    EXPECT(openCallsOf(old, kProject).answersNotKept.empty() && reopenNoticeText(openCallsOf(old, kProject)).empty());
+}
+
+void answersNoticeCase() {
+    std::printf("case answers_notice\n");
+    OpenCallsRead read;
+    for (int i = 0; i < 23; ++i) read.answersNotKept.push_back({"api-call-" + std::to_string(i), "k", "claude-test-model", "studio", INT64_C(1798180800000), {}, i == 0});
+    read.answersNotKept[1].costMicros = 11000;
+    const std::string alone = reopenNoticeText(read);
+    EXPECT(alone.rfind("Claude API answers that were not kept\n\nThese requests for this song were answered, but there is no record that the answer was kept", 0) == 0);
+    EXPECT(alone.find("2026-12-25 06:40 UTC - claude-test-model (key studio), cost unknown, mock, never charged\n") != std::string::npos);
+    EXPECT(alone.find("2026-12-25 06:40 UTC - claude-test-model (key studio), cost 0.0110 USD\n") != std::string::npos);
+    EXPECT(alone.size() > 18 && alone.substr(alone.size() - 18) == "and 3 more answers");
+    EXPECT(alone.find("no known outcome") == std::string::npos);
+    OpenCall c;
+    c.model = "claude-open-model";
+    read.calls.push_back(c);
+    const std::string both = reopenNoticeText(read);
+    EXPECT(both.rfind("Claude API requests with no known outcome\n", 0) == 0 && both.find("claude-open-model") < both.find("These requests for this song were answered, but there is"));
+    read.calls.clear();
+    read.newSongs = true;
+    EXPECT(reopenNoticeText(read).find("These requests were made in the New song with AI window for a song that was not saved.") != std::string::npos);
+}
+
 MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "all";
     if (which == "all") {
@@ -1048,6 +1119,11 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         retireCase();
         poolCase();
         mg4716Cases();
+        answersCase();
+        answersNoticeCase();
+    } else if (which == "answers") {
+        answersCase();
+        answersNoticeCase();
     } else if (which == "keyed_resend") {
         keyedResendCase();
     } else if (which == "hold_open" && argc > 3) {
@@ -1073,7 +1149,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
     } else if (which == "limit_lock_scope") {
         limitLockScopeCase();
     } else {
-        std::printf("usage: api_verb_route_check all|keyed_resend|mg4716|open_calls_of|reopen_notice_text|project_journal|limit_over_all_journals|limit_folder_unlistable|limit_lock_timeout|open_call_states|limit_other_project_parts|limit_lock_scope|hold_open <folder> <project>\n");
+        std::printf("usage: api_verb_route_check all|answers|keyed_resend|mg4716|open_calls_of|reopen_notice_text|project_journal|limit_over_all_journals|limit_folder_unlistable|limit_lock_timeout|open_call_states|limit_other_project_parts|limit_lock_scope|hold_open <folder> <project>\n");
         return 2;
     }
     if (g_fail) return 1;

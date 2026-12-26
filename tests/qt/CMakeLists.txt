@@ -994,6 +994,12 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_4146.${_mg4146_ac} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4803: a paid answer counts as kept only once it was kept (offscreen, scripted stand-in).
+    foreach(_mg4803 IN ITEMS lostAnswerNamedOnce lostNewSongNamedInItsWindow keptAnswersNotNamed failedKeepIsNoLine briefAnswersCountToo)
+        add_test(NAME backlog.mg_4803.${_mg4803} COMMAND mg_studio_tests test_mg4803_paid_answer_kept ${_mg4803})
+        set_tests_properties(backlog.mg_4803.${_mg4803} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4147: approvals name the draft they came from, and the version shows it (offscreen, offline).
     foreach(_mg4147 IN ITEMS "ac01:approveNamesDraft partialNamesDraftEdited composerApproveNamesDraft resumedOtherNotesStoredAgain resumedClosedReopenedCommitsShown reopenAfterApprovalNotStale lockAfterDraftTakesOtherPath lockThenUnlockNamesDraft" "ac02:commandsShowDraft" "ac03:reopenShowsSame")
         string(FIND "${_mg4147}" ":" _mg4147_at)

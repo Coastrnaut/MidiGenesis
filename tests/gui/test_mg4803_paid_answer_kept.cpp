@@ -1,0 +1,359 @@
+// MG-4803: a paid answer of an AI verb on the Claude API counts as kept only once it was kept; what was not kept is named once
+// when the song (or the New song with AI window) opens. Offscreen, a scripted stand-in only: no network, no real model.
+// A stop of the program is played by deleting the panel or the window without its closing question: the record on disk is then
+// as after a kill, because every line is written before the call that writes it returns.
+#include "mg_test_main.h"
+#include <QStatusBar>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include <fstream>
+#include <functional>
+#include <memory>
+#include <sstream>
+
+#include "ai_answer_box.h"
+#include "ai_new_song_window.h"
+#include "ai_verb_panel.h"
+#include "ai_verb_preview.h"
+#include "api_verb_transport.h"
+#include "brief_editor.h"
+#include "document.h"
+#include "mainwindow.h"
+#include "midigenesis/ai/api_verb_route.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/workspace/chart_project.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
+#include "simple_compose_page.h"
+#include "studio_shell.h"
+
+using namespace mg;
+using namespace mg::gui;
+namespace v = mg::ai::verbs;
+namespace ar = mg::ai::apiroute;
+
+namespace {
+std::string fixture(const std::string& rel) {
+    std::ifstream f(std::string(MG_FIXTURE_DIR) + "/ai_verbs/" + rel, std::ios::binary);
+    std::ostringstream s;
+    s << f.rdbuf();
+    return s.str();
+}
+
+// The scripted provider reported as a real one, so that its answers count as paid. Nothing real is called.
+class Paid : public ai::ScriptedModelProvider {
+public:
+    using ai::ScriptedModelProvider::ScriptedModelProvider;
+    bool isMock() const override { return false; }
+};
+
+std::shared_ptr<Paid> paid(const std::string& text, int answers = 1) {
+    ai::StructuredResponse r;
+    r.ok = true;
+    r.text = text;
+    r.stopReason = ai::StopReason::EndTurn;
+    r.requestId = "req-stand-in";
+    r.usage.reported = true;
+    r.usage.inputTokens = 1000;
+    r.usage.outputTokens = 2000;
+    return std::make_shared<Paid>("api-stand-in", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>(static_cast<std::size_t>(answers), r));
+}
+
+std::filesystem::path pathOf(const QString& p) { return std::filesystem::path(p.toStdWString()); }
+
+std::shared_ptr<ar::ApiVerbRoute> route(std::shared_ptr<ai::ModelProvider> p, const QString& folder) {
+    ar::Options o;
+    o.model = "claude-test-model";
+    o.keyLabel = "studio";
+    o.capMicros = 5'000'000;
+    o.maxOutputTokens = 2000;
+    o.folder = pathOf(folder);
+    ai::ModelPrice price;
+    price.model = o.model;
+    price.inputPerMTok = 1.0;
+    price.outputPerMTok = 5.0;
+    (void)o.prices.set(price);
+    return ar::ApiVerbRoute::create(std::move(p), std::move(o)).value();
+}
+
+std::shared_ptr<ApiRouteVerbTransport> transport(std::shared_ptr<ai::ModelProvider> p, const QString& folder) {
+    return std::make_shared<ApiRouteVerbTransport>(route(std::move(p), folder), [](const ar::Preview&, const QString&) { return true; });
+}
+
+bool sendWith(AiVerbPanel& panel, std::shared_ptr<VerbTransport> t, v::Verb verb, const QString& sentence) {
+    panel.setTransport(std::move(t));
+    panel.setVerb(verb);
+    panel.setSentence(sentence);
+    return panel.prepare() && panel.confirmSend() && QTest::qWaitFor([&] { return !panel.busy(); }, 20000);
+}
+const QString kSong = QStringLiteral("an industrial metal song at 140 BPM with a half-time bridge");
+
+// The `way` of every answer line of a song's record, in order, and the whole record.
+QByteArray recordOf(const QString& folder, const std::string& project) {
+    QFile f(QDir(folder).filePath(QStringLiteral("projects/%1/calls.jsonl").arg(QString::fromStdString(ar::projectKey(project)))));
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+}
+QStringList waysOf(const QString& folder, const std::string& project) {
+    QStringList out;
+    for (const QByteArray& line : recordOf(folder, project).split('\n')) {
+        if (line.trimmed().isEmpty()) continue;
+        const auto j = Json::parse(line.toStdString());
+        if (j.ok() && j.value()["event"].asString() == "answer") out << QString::fromStdString(j.value()["way"].asString());
+    }
+    return out;
+}
+std::size_t notKept(const QString& folder, const std::string& project) { return ar::openCallsOf(pathOf(folder), project).answersNotKept.size(); }
+
+struct Song {
+    ws::MemoryWorkspaceStore store;
+    std::optional<ws::WorkspaceService> svc;
+    explicit Song(const std::string& title = "paid-answers", bool chart = false) {
+        svc.emplace(ws::WorkspaceService::create(store, title).take());
+        if (!chart) return;
+        ws::Actor person = ws::Actor::user();
+        person.fileImport = true;
+        (void)ws::chartproj::importChart(*svc, "main", fixture("industrial-small.mgchart"), chart::Dialect::Industrial, "claude-test", person);
+    }
+    std::string id() const { return svc->info().id.str(); }
+};
+
+MainWindow::Options options(QTemporaryDir& d, bool asks, const QString& shell = {}) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.workspaceRecoveryPrompt = asks;
+    if (!shell.isEmpty()) o.shell = shell;
+    return o;
+}
+void recoverWithoutAsking(MainWindow& w) {
+    w.document()->setRecoveryDecider([](const ws::RecoveryScan&) { return StudioDocument::RecoveryChoice{ws::RecoveryAction::Recover, {}}; });
+}
+
+struct Notices {
+    std::vector<std::pair<QString, QString>> shown;
+    Notices() {
+        setOpenCallsNoticeSink([this](const QString& t, const QString& b) { shown.emplace_back(t, b); });
+    }
+    ~Notices() { setOpenCallsNoticeSink({}); }
+};
+}  // namespace
+
+class TestMg4803PaidAnswerKept : public QObject {
+    Q_OBJECT
+private slots:
+    // US1 through the real window: the song of the window, its own record folder, the notice, OK, and never again.
+    void lostAnswerNamedOnce() {
+        QTemporaryDir d;
+        Notices box;
+        const QString song = d.filePath("song.mgworkspace"), api = d.filePath("claude-api");
+        auto p = paid(fixture("replies/create_valid.txt"));
+        std::string id;
+        {
+            MainWindow w(options(d, false));
+            QVERIFY(w.openSongWorkspace(song, QStringLiteral("Lost")).ok());
+            ws::WorkspaceService* svc = w.document()->workspaceService();
+            id = svc->info().id.str();
+            auto panel = std::make_unique<AiVerbPanel>(*svc, "main");
+            QVERIFY(sendWith(*panel, transport(p, api), v::Verb::Create, kSong));
+            QVERIFY(panel->preview()->applyEnabled());  // the paid song waits for Apply
+            panel.reset();                              // the program stops here
+            w.close();
+        }
+        const QByteArray record = recordOf(api, id);
+        QVERIFY2(record.contains("\"answer\":\"arrived\""), record.constData());
+        QVERIFY(!record.contains("SECTION") && !record.contains("industrial metal"));  // FR-008
+        QCOMPARE(waysOf(api, id), QStringList());
+        {  // another song says nothing about it
+            MainWindow w(options(d, true));
+            recoverWithoutAsking(w);
+            QVERIFY(w.openSongWorkspace(d.filePath("other.mgworkspace"), QStringLiteral("Other")).ok());
+            QCOMPARE(int(box.shown.size()), 0);
+            w.close();
+        }
+        for (int i = 0; i < 2; ++i) {  // a window that asks no questions: a status line each time, nothing marked
+            MainWindow w(options(d, false));
+            QVERIFY(w.openSongWorkspace(song, QStringLiteral("Lost")).ok());
+            QVERIFY2(w.statusBar()->currentMessage().endsWith(QStringLiteral("1 answer(s) of the Claude API for this song were not kept.")),
+                     qPrintable(w.statusBar()->currentMessage()));
+            QCOMPARE(w.openApiCallCount(), std::size_t(0));  // it has a known outcome
+            QCOMPARE(recordOf(api, id), record);
+            w.close();
+        }
+        for (int i = 0; i < 2; ++i) {  // named once; the sink stands for OK
+            MainWindow w(options(d, true));
+            recoverWithoutAsking(w);
+            QVERIFY(w.openSongWorkspace(song, QStringLiteral("Lost")).ok());
+            QCOMPARE(int(box.shown.size()), 1);
+            w.close();
+        }
+        QCOMPARE(box.shown[0].first, QStringLiteral("Claude API answers that were not kept"));
+        const QString body = box.shown[0].second;
+        QVERIFY2(body.contains(QStringLiteral("These requests for this song were answered, but there is no record that the answer was kept")), qPrintable(body));
+        QVERIFY2(body.contains(QStringLiteral(" UTC - claude-test-model (key studio), cost 0.0110 USD")), qPrintable(body));
+        QVERIFY(!body.contains(QStringLiteral("no known outcome")));
+        QCOMPARE(waysOf(api, id), QStringList{QStringLiteral("told")});
+        QCOMPARE(p->calls(), 1);
+    }
+
+    // US1-5: the song of the New song with AI window never had a folder; the next such window names it, a song does not.
+    void lostNewSongNamedInItsWindow() {
+        QTemporaryDir d, songs;
+        Notices box;
+        const QString api = d.filePath("claude-api");
+        auto p = paid(fixture("replies/create_valid.txt"));
+        const auto start = [&](MainWindow& w) {
+            w.studioShell()->setNewSongFolder(songs.path());
+            installApiVerbTransport([] { return true; }, [r = route(p, api)] { return r; }, [] {}, [](const ar::Preview&, const QString&) { return true; });
+            w.studioShell()->composePage()->promptEdit()->setPlainText(kSong);
+            return w.studioShell()->composePage()->create() && w.studioShell()->newSongWindow();
+        };
+        {
+            auto w = std::make_unique<MainWindow>(options(d, false, QStringLiteral("studio2")));
+            QVERIFY(start(*w));
+            AiVerbPanel* panel = w->studioShell()->newSongWindow()->panel();
+            QVERIFY(panel->confirmSend());
+            QVERIFY(QTest::qWaitFor([&] { return !panel->busy() && panel->preview()->applyEnabled(); }, 20000));
+        }  // the program stops at the preview
+        QCOMPARE(p->calls(), 1);
+        {
+            MainWindow w(options(d, true, QStringLiteral("studio2")));
+            recoverWithoutAsking(w);
+            QVERIFY(start(w));
+            QCOMPARE(int(box.shown.size()), 1);
+            QCOMPARE(box.shown[0].first, QStringLiteral("Claude API answers that were not kept"));
+            QVERIFY2(box.shown[0].second.startsWith(QStringLiteral("These requests were made in the New song with AI window for a song that was not saved.")),
+                     qPrintable(box.shown[0].second));
+            QVERIFY(box.shown[0].second.contains(QStringLiteral("cost 0.0110 USD")));
+        }
+        {
+            MainWindow w(options(d, true, QStringLiteral("studio2")));
+            recoverWithoutAsking(w);
+            QVERIFY(start(w));
+            QCOMPARE(int(box.shown.size()), 1);
+        }
+        clearVerbRoute("api");
+        QCOMPARE(p->calls(), 1);
+    }
+
+    // US2: every way to keep an answer, or to let it go, gives its line, and nothing is named.
+    void keptAnswersNotNamed() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        {  // an edit is a candidate of the song before it is shown
+            Song s("candidate", true);
+            AiVerbPanel panel(*s.svc, "main");
+            v::VerbScope pitches;
+            pitches.permittedFields = {v::Field::Pitch};
+            panel.setVerb(v::Verb::GlobalChange);
+            panel.setSelection(pitches);
+            QVERIFY(sendWith(panel, transport(paid(fixture("replies/global_pitch.txt")), api), v::Verb::GlobalChange, QStringLiteral("raise the chorus bass by a whole step")));
+            QVERIFY2(panel.keptCandidate().has_value(), qPrintable(panel.statusText()));
+            QCOMPARE(waysOf(api, s.id()), QStringList{QStringLiteral("in_song")});
+            QCOMPARE(notKept(api, s.id()), std::size_t(0));
+        }
+        {  // a new song: only Apply keeps it
+            Song s("applied");
+            AiVerbPanel panel(*s.svc, "main");
+            QVERIFY(sendWith(panel, transport(paid(fixture("replies/create_valid.txt")), api), v::Verb::Create, kSong));
+            QCOMPARE(notKept(api, s.id()), std::size_t(1));
+            QVERIFY2(panel.applyResult(), qPrintable(panel.statusText()));
+            QCOMPARE(waysOf(api, s.id()), QStringList{QStringLiteral("in_song")});
+            QCOMPARE(notKept(api, s.id()), std::size_t(0));
+        }
+        {  // an answer that can't be used: saved as a file, then closed
+            Song s("saved");
+            AiVerbPanel panel(*s.svc, "main");
+            QVERIFY(sendWith(panel, transport(paid(fixture("replies/create_unreadable.txt")), api), v::Verb::Create, kSong));
+            QCOMPARE(notKept(api, s.id()), std::size_t(1));
+            panel.answerBox()->setSavePathRunner([&](const QString&) { return d.filePath("answer.txt"); });
+            QVERIFY(panel.answerBox()->save());
+            QVERIFY(panel.mayLoseReply());
+            QCOMPARE(waysOf(api, s.id()), QStringList{QStringLiteral("file")});
+        }
+        {  // "Go back" keeps it open; "Discard the answer" lets it go
+            Song s("dropped");
+            AiVerbPanel panel(*s.svc, "main");
+            QVERIFY(sendWith(panel, transport(paid(fixture("replies/create_unreadable.txt")), api), v::Verb::Create, kSong));
+            auto choice = AiAnswerBox::Choice::GoBack;
+            panel.answerBox()->setDropRunner([&] { return choice; });
+            QVERIFY(!panel.mayLoseReply());
+            QCOMPARE(notKept(api, s.id()), std::size_t(1));
+            choice = AiAnswerBox::Choice::Discard;
+            QVERIFY(panel.mayLoseReply());
+            QCOMPARE(waysOf(api, s.id()), QStringList{QStringLiteral("dropped")});
+        }
+    }
+
+    // US3: a step that failed, or a song that is only in memory, writes no line; the line goes to the call's own song and route.
+    void failedKeepIsNoLine() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api"), later = d.filePath("later-api");
+        {  // the file can't be written
+            Song s("no-file");
+            AiVerbPanel panel(*s.svc, "main");
+            QVERIFY(sendWith(panel, transport(paid(fixture("replies/create_unreadable.txt")), api), v::Verb::Create, kSong));
+            panel.answerBox()->setSavePathRunner([&](const QString&) { return d.filePath("no-such-folder/answer.txt"); });
+            QVERIFY(!panel.answerBox()->save());
+            QCOMPARE(waysOf(api, s.id()), QStringList());
+            QCOMPARE(notKept(api, s.id()), std::size_t(1));
+        }
+        {  // a song in memory: applied is not kept; its folder makes it so
+            Song s("in-memory");
+            AiVerbPanel panel(*s.svc, "main");
+            panel.setSongInMemory(true);
+            QString why = QStringLiteral("the disk is full");
+            connect(&panel, &AiVerbPanel::resultApplied, &panel, [&] {
+                if (why.isEmpty()) panel.answerStored(false);
+                else (void)panel.answerNotStored(why);
+            });
+            QVERIFY(sendWith(panel, transport(paid(fixture("replies/create_valid.txt")), api), v::Verb::Create, kSong));
+            QVERIFY(panel.applyResult());
+            QCOMPARE(waysOf(api, s.id()), QStringList());
+            QCOMPARE(ar::newSongAnswersNotKept(pathOf(api)).answersNotKept.size(), std::size_t(1));
+            panel.answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
+            why.clear();
+            QVERIFY(sendWith(panel, transport(paid(fixture("replies/create_valid.txt")), api), v::Verb::Create, kSong));
+            QCOMPARE(waysOf(api, s.id()), QStringList{QStringLiteral("dropped")});  // the first answer, by the person's choice
+            QVERIFY(panel.applyResult());
+            QCOMPARE(waysOf(api, s.id()), (QStringList{QStringLiteral("dropped"), QStringLiteral("in_song")}));
+            QVERIFY(ar::newSongAnswersNotKept(pathOf(api)).answersNotKept.empty());
+        }
+        {  // other AI settings while the answer waits: the line still goes to the record of its own call
+            Song s("other-route");
+            AiVerbPanel panel(*s.svc, "main");
+            QVERIFY(sendWith(panel, transport(paid(fixture("replies/create_unreadable.txt")), api), v::Verb::Create, kSong));
+            panel.setTransport(transport(paid("x"), later));
+            panel.answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
+            QVERIFY(panel.mayLoseReply());
+            QCOMPARE(waysOf(api, s.id()), QStringList{QStringLiteral("dropped")});
+            QVERIFY(recordOf(later, s.id()).isEmpty());
+        }
+    }
+
+    // The brief part has its own boxes: an AI brief that nobody could use waits in one.
+    void briefAnswersCountToo() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s("brief");
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(transport(paid("this is no brief"), api));
+        panel.proofE()->setSentence(QStringLiteral("a funk song at 104 BPM with a slap bass"));
+        QVERIFY2(panel.proofE()->prepareAiBrief(), qPrintable(panel.proofE()->statusText()));
+        QVERIFY(!panel.proofE()->confirmSend());
+        QCOMPARE(notKept(api, s.id()), std::size_t(1));
+        auto* box = panel.proofE()->findChild<AiAnswerBox*>(QStringLiteral("proofEAnswerBox1"));
+        QVERIFY(box);
+        box->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
+        QVERIFY(panel.mayLoseReply());
+        QCOMPARE(waysOf(api, s.id()), QStringList{QStringLiteral("dropped")});
+        QCOMPARE(notKept(api, s.id()), std::size_t(0));
+    }
+};
+
+MG_QTEST_MAIN(test_mg4803_paid_answer_kept, TestMg4803PaidAnswerKept)
+#include "test_mg4803_paid_answer_kept.moc"
