@@ -6,6 +6,7 @@
 // that link no mg_core (mg_ledger, mg_job_run) may link mg_platform alone. Per-platform answers:
 // specs/986-mg-986-platform-seam-process-env/contracts/platform-seam.md. Windows behaviour is byte-identical to the
 // inline code it replaced; nothing here logs or prints environment values or command lines.
+#include <atomic>
 #include <chrono>
 #include <cstdint>
 #include <ctime>
@@ -371,6 +372,31 @@ private:
     bool createFailed_ = false;
     std::string name_;
     std::unique_ptr<Impl> impl_;
+};
+
+// MG-4848: Ctrl+C for a command whose work costs money, while this object lives (one at a time; a second one does nothing).
+// The first press sets `stop` and writes `first` to the error channel: the caller starts nothing new and finishes what is under
+// way. A second press, Ctrl+Break or the closing of the console also sets endNow() and writes `second`: the caller ends what is
+// under way and records it. If it is not done after 8 seconds, or at a third press, the program ends at once with exit code 5.
+// Windows gives a closed console about 5 seconds. POSIX: SIGINT and SIGHUP; a signal that was set to be ignored stays ignored.
+class StopKey {
+public:
+    StopKey(std::atomic<bool>& stop, std::string first, std::string second);  // `stop` outlives this object
+    ~StopKey();
+    StopKey(const StopKey&) = delete;
+    StopKey& operator=(const StopKey&) = delete;
+    static bool asked();   // a press came; false when no key is held
+    static bool endNow();  // what is under way has to end now; false when no key is held
+
+    static void pressed(bool end);  // for the platform's handler only (it may run inside a signal handler)
+
+private:
+    static void listen(bool on);
+    static void say(const char* text, std::size_t size);
+    static void quitLater();  // after 8 seconds, if the key is still held then
+    [[noreturn]] static void quit();
+    bool mine_ = false;
+    std::string first_, second_;
 };
 
 }  // namespace mg::platform

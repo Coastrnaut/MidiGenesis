@@ -310,6 +310,13 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
                     " while the call ran, so it was stopped and may be charged; check the account, " + (local ? online : std::string()) + again +
                     " (a rerun may be charged again)"};
     }
+    // MG-4848: a second Ctrl+C, or the closing of the console, ended the run. The run's own halt is the Stop that came with it.
+    if (f.code == "cli.ended_now") {
+        if (!reachedModel) return {"ended_now", "refused", "", "nothing was sent; " + again};
+        return {"ended_now", "uncertain", "",
+                "you ended the run while this song was being written, so it may have been charged; check the account, " + again +
+                    " (a rerun may be charged again)"};
+    }
     if (f.code == "cli.session_limit") return {"rate_limit", "refused", "pause", "wait until the session limit resets, " + again};
     if (f.code == "cli.model_limit")
         return {"spend", "refused", "stop", "wait until the limit of this model resets, " + again + "; runs of other models can go on"};
@@ -1255,6 +1262,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 reading = typedInReading(run);
             }
             if (!reading && routeHolds()) return kStop;  // MG-4227: Offline came while the usage was read
+            if (opt.control && opt.control->stop && personHolds()) return kStop;  // MG-4848: it may have cut the reading short
             auto u = checkUsage(reading, arm, now(), lastSend, seq);
             // MG-3929 amendment 001, MG-4462 FR-003, FR-007: typed figures and the usage report alike never get past the stored
             // hold. A hold refuses this song before the program check: it gets an attempt with state refused and the hold's code,
@@ -1366,7 +1374,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 }
             }
             if (waitQuiet) {  // FR-007: outside the start lock; STOP and PAUSE still end the wait at the next look
-                std::this_thread::sleep_for(std::chrono::milliseconds(std::max(1, opt.quietPollMs)));
+                // MG-4848: in short steps, so a Stop or a Pause is seen at once
+                for (int left = std::max(1, opt.quietPollMs); left > 0; left -= 200) {
+                    if (opt.control && (opt.control->stop || opt.control->pause)) break;
+                    std::this_thread::sleep_for(std::chrono::milliseconds(std::min(left, 200)));
+                }
                 continue;
             }
             if (!sender) sender = rt.makeSender();
@@ -1859,7 +1871,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             res.errorKey = errorKey;
             if (!settled) {
                 appendEvent(run, now(), "unsettled", cell->number, attempt, "paused", "factory.usage_unsettled");
-                if (halt.empty() && next < work.size() && routeHolds()) {  // MG-4227: Offline, so no reading could be taken
+                if (halt.empty() && next < work.size() && opt.control && opt.control->stop) {
+                    (void)personHolds();  // MG-4848: Stop ends the run; the next start reads the usage anew
+                } else if (halt.empty() && next < work.size() && routeHolds()) {  // MG-4227: Offline, so no reading could be taken
                 } else if (canWait && next < work.size() && !(after && after->neverAskAgain)) {  // MG-3910: the run waits until the figures are back
                     if (halt.empty()) figuresMissing(after);
                 } else if (halt.empty() || shouldWait()) {

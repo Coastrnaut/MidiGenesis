@@ -824,4 +824,43 @@ StopOutcome stopRecordedProcess(long long pid, const std::string& startTime) {
     return StopOutcome::stopped;
 }
 
+// MG-4848: the stop key. The handler does only what a signal handler may do.
+static struct sigaction oldKey[3];
+static const int kKeySignals[3] = {SIGINT, SIGHUP, SIGALRM};
+
+static void onKeySignal(int signal) {
+    const int kept = errno;
+    if (signal == SIGALRM) {
+        if (StopKey::endNow()) ::_exit(5);
+    } else {
+        StopKey::pressed(signal == SIGHUP);
+    }
+    errno = kept;
+}
+
+void StopKey::listen(bool on) {
+    if (!on) ::alarm(0);
+    for (int i = 0; i < 3; ++i) {
+        if (!on) {
+            ::sigaction(kKeySignals[i], &oldKey[i], nullptr);
+            continue;
+        }
+        struct sigaction act;
+        std::memset(&act, 0, sizeof act);
+        act.sa_handler = onKeySignal;
+        act.sa_flags = SA_RESTART;
+        ::sigemptyset(&act.sa_mask);
+        ::sigaction(kKeySignals[i], nullptr, &oldKey[i]);
+        // nohup: a hang-up that is ignored stays ignored
+        if (kKeySignals[i] == SIGALRM || oldKey[i].sa_handler != SIG_IGN) ::sigaction(kKeySignals[i], &act, nullptr);
+    }
+}
+
+void StopKey::say(const char* text, std::size_t size) {
+    if (::write(STDERR_FILENO, text, size) < 0) return;  // nobody is left to read it
+}
+
+void StopKey::quitLater() { ::alarm(8); }
+void StopKey::quit() { ::_exit(5); }
+
 }  // namespace mg::platform

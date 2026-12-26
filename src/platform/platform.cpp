@@ -10,6 +10,7 @@
 #include <random>
 #include <system_error>
 #include <thread>
+#include <utility>
 
 namespace mg::platform {
 
@@ -392,6 +393,49 @@ std::string compilerDescription() {
 #else
     return "unknown";
 #endif
+}
+
+// MG-4848: the part of the stop key that is the same everywhere. Only lock-free atomics are touched in pressed().
+namespace {
+std::atomic<std::atomic<bool>*> keyStop{nullptr};  // null: no key is held
+std::atomic<const std::string*> keyFirst{nullptr}, keySecond{nullptr};
+std::atomic<bool> keyAsked{false}, keyEnd{false};
+static_assert(std::atomic<bool>::is_always_lock_free && std::atomic<const std::string*>::is_always_lock_free);
+}  // namespace
+
+StopKey::StopKey(std::atomic<bool>& stop, std::string first, std::string second)
+    : first_(std::move(first) + "\n"), second_(std::move(second) + "\n") {
+    std::atomic<bool>* none = nullptr;
+    if (!keyStop.compare_exchange_strong(none, &stop)) return;
+    mine_ = true;
+    keyAsked = false;
+    keyEnd = false;
+    keyFirst = &first_;
+    keySecond = &second_;
+    listen(true);
+}
+
+StopKey::~StopKey() {
+    if (!mine_) return;
+    keyStop = nullptr;  // first: a handler that waits for the end of the work goes on
+    listen(false);
+}
+
+bool StopKey::asked() { return keyStop.load() && keyAsked; }
+bool StopKey::endNow() { return keyStop.load() && keyEnd; }
+
+void StopKey::pressed(bool end) {
+    std::atomic<bool>* stop = keyStop.load();
+    if (!stop) return;
+    if (keyEnd) quit();
+    end = keyAsked.exchange(true) || end;
+    stop->store(true);
+    if (end) {
+        keyEnd = true;
+        quitLater();
+    }
+    const std::string* text = end ? keySecond.load() : keyFirst.load();
+    say(text->data(), text->size());
 }
 
 }  // namespace mg::platform

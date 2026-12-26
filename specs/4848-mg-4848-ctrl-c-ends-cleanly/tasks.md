@@ -54,7 +54,7 @@
 ## Phase 6: Polish
 
 - [ ] T019 [P] Describe the key in docs/cli/README.md
-- [ ] T020 Register both tests in tests/cli/CMakeLists.txt and tests/core_standalone/CMakeLists.txt
+- [ ] T020 Register both tests in tests/cli/CMakeLists.txt and tests/core/CMakeLists.txt
 - [ ] T021 Make the plants of SC-005 and run them: each red alone, green without
 - [ ] T022 State for the three named loops what each can send, in the spec.md of this feature (FR-011)
 - [ ] T023 Check the closing of a real console window by hand on Windows, with the fake program only, as in quickstart.md

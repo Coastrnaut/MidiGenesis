@@ -7,6 +7,9 @@
 #include <QCryptographicHash>
 #include <atomic>
 #include <QCoreApplication>
+#include "midigenesis/core/platform.h"
+#include "stop_key_child.h"
+
 #include <algorithm>
 #include <QDateTime>
 #include <QDir>
@@ -255,10 +258,18 @@ std::string askProgram(const CliProgram& prog, const char* question, int limitMs
     for (const auto& [k, v] : buildCliEnvironment(parent, prog.extraEnv, 0))
         env.insert(QString::fromStdString(k), QString::fromStdString(v));
     p.setProcessEnvironment(env);
+    keepStopKeyAway(p);  // MG-4848: the first Ctrl+C lets the answer come, the second one ends the wait
     p.start();
+    const auto ended = [&p, limitMs] {
+        QElapsedTimer asked;
+        asked.start();
+        while (!p.waitForFinished(100) && p.state() != QProcess::NotRunning)
+            if (asked.elapsed() >= limitMs || platform::StopKey::endNow()) return false;
+        return true;
+    };
     if (!p.waitForStarted(10000)) {
         problem = "did not start";
-    } else if (!p.waitForFinished(limitMs)) {
+    } else if (!ended()) {
         problem = "did not end within " + std::to_string(limitMs / 1000) + " s";
     } else if (p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
         problem = "ended with code " + std::to_string(p.exitCode());
@@ -1347,13 +1358,15 @@ std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string&
 }
 
 Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> delivered, const std::atomic<bool>* stop) {
-    const auto stopped = [stop] { return stop && stop->load(); };  // MG-4439: a person ended this reading
+    // MG-4439: a person ended this reading. MG-4848: the first Ctrl+C ends a wait, the second one also a question under way.
+    const auto stopped = [stop] { return (stop && stop->load()) || platform::StopKey::endNow(); };
+    const auto stoppedWait = [&stopped] { return stopped() || platform::StopKey::asked(); };
     const Error stoppedWaiting{"cli.usage.read_stopped", "you stopped the usage reading before Claude Code was started for it"};
     // MG-4439: the send window and a song batch can ask the same route; what a reading keeps in it is not shared between threads.
     std::unique_lock oneRead(usageReads_, std::defer_lock);
     while (!oneRead.try_lock_for(std::chrono::milliseconds(kOfflineWatchMs))) {
         std::optional<Error> end = offlineRefusal(offline_);
-        if (!end && stopped()) end = stoppedWaiting;
+        if (!end && stoppedWait()) end = stoppedWaiting;
         if (!end) continue;
         (void)appendLine(usageLogFile(), usageLogEntry(Result<UsageReading>(*end), now(), delivered, {}, std::string(), std::nullopt).dump());
         return *end;
@@ -1525,7 +1538,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                     next = Next::Pause;
                     break;
                 }
-                if (stopped()) {
+                if (stopped() || (waited.elapsed() >= 250 && stoppedWait())) {  // MG-4848: a reading that needn't wait is taken
                     stopNow = stoppedWaiting;
                     next = Next::Pause;
                     break;
@@ -1644,6 +1657,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 for (const auto& a : argv) args << QString::fromStdString(a);
                 p.setProgram(program_->program);
                 p.setArguments(args);
+                keepStopKeyAway(p);  // MG-4848
                 p.start();
                 started = p.waitForStarted(10000);
                 if (started) p.closeWriteChannel();

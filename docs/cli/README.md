@@ -778,6 +778,12 @@ minutes and only until the next send starts, so each CLI send needs a new readin
 `factory.usage_stale`, `cli.usage.five_hour_pause`, `cli.usage.weekly_stop` at 100%, MG-3907). A spend, usage-limit or login
 refusal stops the run; a rate limit and the session limit (below) pause it; nothing is retried, resent or switched.
 
+**Stop with Ctrl+C** (MG-4848): one press works like `factory stop`, but leaves no `STOP` file. No further song starts, the songs under
+way are finished and stored, and the command ends with exit code 5 (`factory.stop_asked`). A second press, Ctrl+Break or closing
+the console ends Claude Code and the command at once; a song under way is then recorded as uncertain (`cli.ended_now`), because it
+may have been charged. The same command goes on with the songs that were not sent. It never sends an uncertain song again; only
+`factory rerun` does. A run started with `--detach` has no console: use `factory stop`.
+
 **Offline** and **Local only** in the studio do not stop a song batch that was started from the command line; it goes on
 sending to Anthropic. To stop it, run `factory stop` with its run folder.
 

@@ -3,6 +3,8 @@
 // reads no credential file; never passes --bare.
 #include "midigenesis/qt/claude_cli.h"
 #include "midigenesis/ai/live_call_guard.h"
+#include "midigenesis/core/platform.h"
+#include "stop_key_child.h"
 
 #include <QCryptographicHash>
 #include <QDir>
@@ -33,6 +35,9 @@
 namespace mg::qt {
 
 using namespace mg::ai;
+
+// MG-4848: a second Ctrl+C or the closing of the console
+static const char* const kEndedNow = "the run was ended while Claude Code was working; the request may have been charged";
 
 std::string cliRunEndName(CliRunEnd e) {
     switch (e) {
@@ -233,9 +238,9 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
     p.setWorkingDirectory(cell.path());
     p.setProcessEnvironment(env);
     p.setProcessChannelMode(QProcess::SeparateChannels);
-#ifndef _WIN32
-    if (cfg.endProcessTree) p.setChildProcessModifier([] { ::setpgid(0, 0); });  // MG-3668: own process group
-#endif
+    if (cfg.endProcessTree) keepStopKeyAway(p);  // MG-4848; on Linux and macOS also the group that endTree ends (MG-3668)
+    if (platform::StopKey::endNow())
+        return refused(std::move(r), FailureKind::Cancelled, "cli.ended_now", "the run was ended before Claude Code was started; nothing was sent");
     QElapsedTimer total;
     total.start();
     p.start();
@@ -363,6 +368,11 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
             stopped = true;
             break;
         }
+        if (platform::StopKey::endNow()) {
+            stop(CliRunEnd::Cancelled, FailureKind::Cancelled, "cli.ended_now", kEndedNow);
+            stopped = true;
+            break;
+        }
         if (cfg.timeoutMs > 0 && total.elapsed() > cfg.timeoutMs) {
             stop(CliRunEnd::Timeout, FailureKind::Timeout, "cli.timeout", "the CLI run passed its wall-clock limit and was stopped");
             stopped = true;
@@ -379,6 +389,12 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         out += p.readAllStandardOutput();
         r.end = CliRunEnd::Exited;
         r.exitCode = p.exitStatus() == QProcess::NormalExit ? p.exitCode() : -1;
+        // MG-4848: Ctrl+Break and the closing of the console reach Claude Code too, so it may be gone before the look above.
+        if (r.exitCode != 0 && platform::StopKey::endNow()) {
+            r.end = CliRunEnd::Cancelled;
+            r.failure = makeFailure(FailureKind::Cancelled, "cli.ended_now", kEndedNow);
+            endTree();
+        }
     }
     tellSilence(false);  // MG-4200: output in the last piece
     r.elapsedMs = total.elapsed();

@@ -61,7 +61,7 @@ mg::cli::HostRoutes factoryHostRoutes() {
             f.program = fakeProgram(fake->second, arm.cliVersion,
                                     {"FAKE_CLAUDE_FIXTURE", "FAKE_CLAUDE_MODE", "FAKE_CLAUDE_RECORD", "FAKE_CLAUDE_CHILD_PID",
                                      "FAKE_CLAUDE_HELP", "FAKE_CLAUDE_SECOND_REPLY", "FAKE_CLAUDE_FIXTURE_SEQ",
-                                     "FAKE_CLAUDE_SEQ_COUNTER", "FAKE_CLAUDE_VERSION_MARK"});  // MG-3909: per-call fixtures; MG-4462
+                                     "FAKE_CLAUDE_SEQ_COUNTER", "FAKE_CLAUDE_VERSION_MARK", "FAKE_CLAUDE_WAIT_FOR"});  // MG-3909: per-call fixtures; MG-4462
             // Test seam (the fake only): a wall limit in milliseconds, so a test can see a hung call ended in seconds.
             if (const auto t = opt.find("--fake-wall-limit-ms"); t != opt.end()) {
                 try {
@@ -163,7 +163,9 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
             // kept (usage-raw-<at>.txt) and named in the pause.
             std::string kept = r->route->lastUsageRawFile();
             for (std::size_t i = 0; i < ai::kUsageRetryWaitsMs.size() && !reading.ok() && reading.error().code == "cli.usage.reader_failed"; ++i) {
-                std::this_thread::sleep_for(std::chrono::milliseconds(usageRetryWaitMs(i)));
+                for (int left = usageRetryWaitMs(i); left > 0 && !platform::StopKey::asked(); left -= 100)
+                    std::this_thread::sleep_for(std::chrono::milliseconds(std::min(left, 100)));
+                if (platform::StopKey::asked()) break;  // MG-4848: Ctrl+C ends the wait; no further reading
                 reading = r->route->readUsage();
                 if (!r->route->lastUsageRawFile().empty()) kept = r->route->lastUsageRawFile();
             }

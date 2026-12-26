@@ -110,7 +110,8 @@ and the command says so.
 - **FR-004**: A second Ctrl+C, Ctrl+Break or closing the console MUST end the run and every program it started.
 - **FR-005**: A song that is ended so MUST be recorded as uncertain with the note that it may have been charged. If its request never left, the
   record MUST say that nothing was sent. A whole answer that had arrived MUST be kept as the result.
-- **FR-006**: Every wait of the run MUST end within 5 seconds after the first Ctrl+C.
+- **FR-006**: Every wait of the run MUST end within 5 seconds after the first Ctrl+C. A question to Claude Code that is under way (its
+  version, its usage) isn't a wait: it is finished, and no song starts after it.
 - **FR-007**: Starting the same command again MUST send only songs that were never sent. Ctrl+C MUST leave no mark that has to be removed.
 - **FR-008**: A run that can cost MUST say at its start how to stop it, on the error channel, so that the output for programs is unchanged.
 - **FR-009**: The booking of a song that was ended MUST stay: an uncertain song counts against the caps as one that was sent.
