@@ -195,13 +195,6 @@ void TestKeysPanel::deleteAsksAndEnterKeepsTheKey() {
         else QTest::keyClick(box, way == Esc ? Qt::Key_Escape : Qt::Key_Enter);
     });
     answer.start(20);
-<<<<<<< HEAD
-    panel.table()->selectRow(rowOf(panel.table(), "k1"));
-    QTest::keyClick(&panel, Qt::Key_Delete);
-    QTRY_COMPARE(panel.statusText(), QString("Nothing was removed."));
-    QVERIFY2(asked == 1 && cancelIsDefault && question.contains("k1") && question.contains("can't be brought back"), qPrintable(question));
-    QVERIFY(vault->has("k1") && !ai::loadKeyRingLedger(record).value().find("k1")->removed);
-=======
     const auto pressDelete = [&] {
         panel.activateWindow();  // the question took the focus
         QVERIFY(QTest::qWaitForWindowActive(&panel));
@@ -215,10 +208,9 @@ void TestKeysPanel::deleteAsksAndEnterKeepsTheKey() {
         QVERIFY(panel.statusText() != "Nothing was removed.");
         pressDelete();
         QTRY_COMPARE(panel.statusText(), QString("Nothing was removed."));
-        QVERIFY2(asked == ++before && cancelIsDefault && question.contains("k1"), qPrintable(question));
+        QVERIFY2(asked == ++before && cancelIsDefault && question.contains("k1") && question.contains("can't be brought back"), qPrintable(question));
         QVERIFY(vault->has("k1") && !ai::loadKeyRingLedger(record).value().find("k1")->removed);
     }
->>>>>>> feat/mg-4683-keys-never-lost
     // Yes removes this key and no other.
     way = Yes;
     pressDelete();
