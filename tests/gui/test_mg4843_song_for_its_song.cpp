@@ -115,50 +115,45 @@ const QString kOtherSong = QStringLiteral("the song was not put in place: it was
 class TestMg4843SongForItsSong : public QObject {
     Q_OBJECT
 private slots:
+    // A window that has a song folder keeps it (doc.ws.attached), so the Compose starts in a window without one.
     void anotherFolder() {
-        Studio s(true);
+        Studio s(false);
+        const QString folder = s.d.filePath("other.mgworkspace");
+        {
+            MainWindow::Options o;
+            o.settingsFile = s.d.filePath("other.ini");
+            o.journalPath = s.d.filePath("other.mgj");
+            o.libraryPath = s.d.filePath("other.sqlite");
+            o.autosaveMs = 0;
+            o.audioDevice = false;
+            o.workspaceDir = folder;
+            MainWindow other(o);
+            QVERIFY(other.document()->setComposition(song("Other", 48), "seed") && other.document()->flushAutosave());
+        }
+        QVERIFY(s.w->saveProjectAs(s.d.filePath("mine.mgproj")).ok());  // else the window asks about the unsaved project
         s.compose();
-        QVERIFY(s.w->openSongWorkspace(s.d.filePath("other.mgworkspace"), "Other").ok());
-        s.doc()->setComposition(song("Other", 48), "seed");
+        QVERIFY(s.w->openSongWorkspace(folder, "Other").ok());
+        QCOMPARE(s.title(), std::string("Other"));
         const std::string before = s.shown();
         const auto versions = s.versions();
         QVERIFY(s.ends());
         QCOMPARE(s.shown(), before);
         QCOMPARE(s.versions(), versions);
-        QString why = s.kept(kOtherSong);
+        const QString why = s.kept(kOtherSong);
         QVERIFY2(why.isEmpty(), qPrintable(why));
-
-        QVERIFY(s.w->openSongWorkspace(s.d.filePath("mine.mgworkspace"), "Mine").ok());
-        QCOMPARE(s.title(), std::string("Mine"));  // the song it was made for got nothing either
-        why = s.used();
-        QVERIFY2(why.isEmpty(), qPrintable(why));
-        QVERIFY(s.w->openSongWorkspace(s.d.filePath("other.mgworkspace"), "Other").ok());
+        QVERIFY(!s.w->openSongWorkspace(s.d.filePath("mine.mgworkspace"), "Mine").ok());
         QCOMPARE(s.shown(), before);
-        QCOMPARE(s.versions(), versions);
     }
 
     // Away and back again before the job ends: the text doesn't say that another song is open.
-    void sameSongOpenedAgain_data() {
-        QTest::addColumn<bool>("inFolder");
-        QTest::newRow("song folder") << true;
-        QTest::newRow("project") << false;
-    }
     void sameSongOpenedAgain() {
-        QFETCH(bool, inFolder);
-        Studio s(inFolder);
+        Studio s(false);
         const QString mine = s.d.filePath("mine.mgproj"), other = s.d.filePath("other.mgproj");
-        if (!inFolder) {
-            QVERIFY(s.w->saveProjectAs(mine).ok());
-            QVERIFY(saveProject(other.toStdString(), song("Other", 48)).ok());
-        }
+        QVERIFY(s.w->saveProjectAs(mine).ok());
+        QVERIFY(saveProject(other.toStdString(), song("Other", 48)).ok());
         s.compose();
-        if (inFolder) {
-            QVERIFY(s.w->openSongWorkspace(s.d.filePath("other.mgworkspace"), "Other").ok());
-            QVERIFY(s.w->openSongWorkspace(s.d.filePath("mine.mgworkspace"), "Mine").ok());
-        } else {
-            QVERIFY(s.w->openProject(other).ok());
-            QVERIFY(s.w->openProject(mine).ok());
-        }
+        QVERIFY(s.w->openProject(other).ok());
+        QVERIFY(s.w->openProject(mine).ok());
         const std::string before = s.shown();
         QVERIFY(s.ends());
         QCOMPARE(s.shown(), before);
@@ -221,6 +216,7 @@ private slots:
     // The new branch starts with the same version, so only the branch differs.
     void anotherBranch() {
         Studio s(true);
+        QVERIFY(s.doc()->flushAutosave());  // the branch starts with this song
         QVERIFY(s.doc()->workspaceService()->createBranch("Draft", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
         s.compose();
         QString why;
