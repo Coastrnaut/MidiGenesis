@@ -794,8 +794,9 @@ a rejected rate-limit event, else `text`, the words of the error:
 | a limit with an unknown name | `cli.usage_limit` | stops, exit 5 | `factory.spend_refusal` |
 
 Two other endings also end the run: a login that has ended or is refused stops it (`cli.login`, `factory.login`, exit 5), and
-servers without room pause it (`cli.overload`, `factory.overload`, exit 4). An error that no rule knows fails its cell and
-the run goes on; when the next cell ends with the same unknown error, the run stops (`factory.repeated_error`, exit 5).
+servers without room pause it (`cli.overload`, `factory.overload`, exit 4). An error result of Claude
+Code whose words no rule knows fails its cell and the run goes on; when the next cell ends with the same words, the run stops
+(`factory.repeated_error`, exit 5). The same holds for an error during the run, for an output without a result and for no output at all.
 
 A failure that the next song would meet too stops the run (exit 5, MG-5006). No further song is sent; the text that came is
 kept in the attempt's folder as `reply-1.txt` and so on, is named in the record (`stopped_text`) and is never used as a song:
@@ -805,7 +806,12 @@ kept in the attempt's folder as `reply-1.txt` and so on, is named in the record 
 | a plugin, hook, MCP server or tool that the plan does not allow | `cli.isolation_void` | `factory.isolation_void` |
 | an API key instead of the subscription; the answer may have been charged to that key | `cli.api_key_source` | `factory.api_key_source` |
 | another model than the plan names | `cli.model_swap` | `factory.model_swap` |
-| a failure that no rule names | its own code | `factory.unknown_failure` |
+| a dollar budget of Claude Code was reached | `cli.max_budget` | `factory.max_budget` |
+| an error of a kind that Claude Code names and this program does not know | `cli.unknown_error` | `factory.unknown_failure` |
+| any other failure that no rule names | its own code | `factory.unknown_failure` |
+
+This also counts when a line of the output cannot be read, or when the call ended early. When the line that names the login cannot
+be read, the login is unknown and the run stops (`cli.isolation_void`).
 
 Starting the run again goes on with the songs that were not sent; `factory rerun --cell N` sends the stopped one again and is
 paid again.
