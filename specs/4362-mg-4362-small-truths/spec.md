@@ -64,7 +64,7 @@ Taken in from research's reading (JPEND TT); nobody was asked, each answer is th
   each reasoning setting, no grammar, the cache mark on or off) and computes the fingerprint again. Equal: only those settings differ, and each is named with its
   recorded and its present value. Never equal: the message names prompt, text, model, offered tools and the settings as possible causes, and the output limit with
   both values when the run holds it and it differs. This holds for old records too and replaces the answer of 2026-12-23.
-- Q: Which places answer locks that can't be read (US7)? → A: Three: the plan approval, the question before the send, and the start from a brief. They use one
+- Q: Which places answer locks that can't be read (US7)? → A: Five since 2026-12-26 (see below); first named were three: the plan approval, the question before the send, and the start from a brief. They use one
   cause value that comes with the refusal: a lock that can be released, or locks that can't be read. "Unlock" appears only for the first. Built on top of MG-4740.
 
 ### Session 2026-12-26
