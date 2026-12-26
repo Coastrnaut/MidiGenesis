@@ -8,6 +8,16 @@
 
 **Input**: MG-5004, research's sentence AC-2 of 2026-12-25.
 
+## Clarifications
+
+### Session 2026-12-26
+
+Answered with documented defaults under the owner's standing rule for reversible choices.
+
+- Q: What is the entry name of a file other than result.json? → A: `r6:result/<path>`. `<folder>/result.json` keeps `r6:result/<folder>`, so that existing records stay as they are.
+- Q: Is a run recorded again for each of its named files? → A: No, once.
+- Q: What happens to records with a wrong hash that exist already? → A: They are not changed. The check calls them broken, and the engineering lead is told if one is found.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The record is true for every file (Priority: P1)

@@ -8,6 +8,16 @@
 
 **Input**: MG-5003, research's sentence of 2026-12-25: "Every folder walk of mg_evidence whose result is hashed or recorded ends with evidence.io.list when the walk ends with an error."
 
+## Clarifications
+
+### Session 2026-12-26
+
+Answered with documented defaults under the owner's standing rule for reversible choices.
+
+- Q: Which walks are covered? → A: Those whose result is hashed or recorded, and the checks whose clean result is recorded. Walks that only find a program, clean a temporary folder or show a list on the screen are left.
+- Q: What if a file is listed but can't be read? → A: The command refuses with `evidence.io.read` where the file's hash would be recorded.
+- Q: Which code does a command with its own family use? → A: Its own: the operator session `op.io.list` (exit 3), the operator scan `evidence.input.unreadable` (exit 7).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A folder hash stands for the whole folder (Priority: P1)
@@ -39,7 +49,7 @@ they must not report that nothing was found.
 
 **Acceptance Scenarios**:
 
-1. **Given** a folder that can't be listed to its end, **When** the check for stray files of a kit run, the leak scan of a listening packet, the leak scan of an operator session or the count of a marker in outputs runs, **Then** it ends with exit 3 or its own refusal, names the folder, and gives no clean result.
+1. **Given** a folder that can't be listed to its end, **When** the check for stray files of a kit run, the leak scan of a listening packet, the leak scan of an operator session or the count of a marker in outputs runs, or the files of an operator session are recorded, **Then** it ends with exit 3 or its own refusal, names the folder, and gives no clean result.
 
 ### Edge Cases
 
@@ -70,7 +80,7 @@ they must not report that nothing was found.
 ### Measurable Outcomes
 
 - **SC-001**: 0 hashes or lists are recorded from a folder that could not be listed to its end.
-- **SC-002**: All six places of FR-001 and the four checks of FR-002 are shown by a test that fails without this change.
+- **SC-002**: All six places of FR-001, the check for stray files and the operator scan are shown by a test that fails without this change. The leak scan of a packet, the count of a marker and the files of an operator session use the same listing and are checked by reading.
 - **SC-003**: For the made-up folders without a fault, 100% of the hashes are the same as before.
 
 ## Assumptions

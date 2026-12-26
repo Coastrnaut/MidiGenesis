@@ -8,6 +8,17 @@
 
 **Input**: MG-4089, research's sentences AC-1, AC-1b, AC-3 and AC-4 of 2026-12-25, and the lead: "a bundle that is incomplete never replaces an earlier one."
 
+## Clarifications
+
+### Session 2026-12-26
+
+Answered with documented defaults under the owner's standing rule for reversible choices.
+
+- Q: What happens to an earlier bundle in the same place? → A: It stays byte for byte, and the message says that it is from an earlier run. It is never deleted or replaced by an incomplete one.
+- Q: May the bundle be written with a mark "incomplete" instead? → A: No. The command refuses. A marked bundle could still be taken for the proof of the run.
+- Q: Is a link to a missing file an entry whose kind can't be read? → A: Yes. A name that is gone altogether by the time it is looked at is not.
+- Q: Does the lineage check read subfolders of its folder? → A: No, as today.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An incomplete run is not bundled (Priority: P1)
@@ -75,7 +86,7 @@ A researcher checks the lineage records of a bundle. If the folder of the record
 
 - **SC-001**: For every folder that can't be listed, 0 bundles are written and 0 earlier bundles are changed.
 - **SC-002**: The person can name the folder at fault from the message alone.
-- **SC-003**: 100% of the readable test runs give the same bundle as before.
+- **SC-003**: 100% of the readable made-up test runs give the same bundle as before.
 - **SC-004**: A partial lineage check never gives `lineage_ok` or `lineage_broken`.
 
 ## Assumptions
