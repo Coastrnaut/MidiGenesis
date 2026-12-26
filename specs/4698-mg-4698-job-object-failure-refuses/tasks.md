@@ -65,7 +65,14 @@ factory pauses with the other songs untouched.
   - `planted-MG-4698-ended-refused.patch`: no look for the ended program → `cli.factory_job_object_ended_itself` red
   - `planted-MG-4698-no-pause.patch`: the factory mapping line removed → `cli.factory_job_object_refused` red (not paused, cells 4-10 tried)
 - [ ] T015 **(slot)** Run each plant with one union ctest of the three tests per plant (applied, built, run, reverted; after each revert `git hash-object` of each touched file equals `git rev-parse HEAD:<file>`, else `git checkout -- <file>`); record each plant's red tests and the log here
-- [ ] T016 Recheck the agreement: `git merge-tree --write-tree --name-only HEAD <branch>` against `feat/mg-4848-cli-loops-stop`, `feat/mg-4562-early-unsaved-stop` and `feat/mg-4749-cancel-stops-sends` at their tips; record each result here, and for any conflict in src/qt/claude_cli.cpp or src/ai/factory/factory_run.cpp write the resolution that keeps both sides (plan.md "Agreement with related branches")
+- [X] T016 Recheck the agreement: `git merge-tree --write-tree --name-only HEAD <branch>` against `feat/mg-4848-cli-loops-stop`, `feat/mg-4562-early-unsaved-stop` and `feat/mg-4749-cancel-stops-sends` at their tips; record each result here, and for any conflict in src/qt/claude_cli.cpp or src/ai/factory/factory_run.cpp write the resolution that keeps both sides (plan.md "Agreement with related branches")
+  - Result (log C:/GIT/MidiGenesis-tmp/mg4698/merge-tree-2352.log, at 2de514bd22): MG-4749 (feat/mg-4749-cancel-stops-sends 8193beb3fe) merges clean. MG-4848 (68027c392b) and
+    MG-4562 (ebfd82400e) conflict only in src/cli_ws/factory_host.cpp, in the list of fake variables passed to sends (MG-4848 adds
+    FAKE_CLAUDE_WAIT_FOR, MG-4562 FAKE_CLAUDE_SEND_COUNT, FAKE_CLAUDE_SEND_HOLD and FAKE_CLAUDE_SEND_PAUSE, this branch
+    FAKE_CLAUDE_REQUESTS): the resolution keeps every name of both sides. MG-4562 also conflicts in the generated
+    tests/test-audit.tsv (renewed with the lists). src/qt/claude_cli.cpp and src/ai/factory/factory_run.cpp merge by
+    themselves with both, and agree: MG-4848's cli.ended_now refusal comes before the start, this refusal after the start
+    and before the request, MG-4562's transcript seam after the request.
 - [ ] T017 Converge: a table of FR-001..FR-007 and SC-001..SC-005 to the code line and the test assertion, by hand, in converge.md; name the existing MG-4047 tests that cover Enter and Esc on a paused run, and state that the two-program and kill-point edge cases rest on design (an unnamed job object per call; the record written before the send) with no test of their own (analysis G1, G2)
 
 ## Dependencies
