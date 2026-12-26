@@ -4,3 +4,4 @@
   independent critic. In list and show: `role_answer`: `used` | `not used: <why>` | `did not speak: <why>` | `not known`.
 - Audit record: unchanged.
 - Factory event line: unchanged.
+- `LockInTheWay` (in memory only): `why` (text, empty: nothing in the way), `readable` (false: the stored region locks can't be read).

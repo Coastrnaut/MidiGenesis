@@ -74,8 +74,8 @@ Nobody was asked; each answer is the writer's default from a reading of the code
 - Q: What can the person do when the region locks can't be read (US7)? → A: Two things work: the Region locks panel shows one entry for them, and removing it lifts the
   block (`src/gui/region_lock_panel.cpp`, `rebuild`; `arrange::removeRegionLock`), and going back to a version whose locks can be read is allowed
   (`core.lock_rule`, "going back is"). The messages name both. This corrects gap 7, which says that they can't be released from the window.
-- Q: Which messages say "unlock" today when the locks can't be read? → A: Six: the question that isn't asked, the approval, the start of a session (from a brief, from a
-  plan, resumed), the repair that isn't asked for, and the rest of a plan that isn't asked for. All six get the cause. The contract holds each text.
+- Q: Which messages say "unlock" today when the locks can't be read? → A: Five: the question that isn't asked, the approval, the start of a session (from a brief, from a
+  plan, resumed), the repair that isn't asked for, and the rest of a plan that isn't asked for. All five get the cause. The contract holds each text.
 - Q: What if the locks become unreadable while a request waits? → A: The cause is kept with the refusal itself, not read again when the message is shown.
 - Q: Does US6 name every setting that differs? → A: Every one that the stored fingerprint proves. A setting that can't be proven (a recorded grammar, another output limit
   than the run's first) is given as a possible cause, never as a fact.
@@ -139,7 +139,7 @@ Nobody was asked; each answer is the writer's default from a reading of the code
 - **FR-006** (US6): the replay message MUST name each of output limit, reasoning setting, grammar and cache mark that the stored fingerprint proves to differ, MUST give the
   others only as possible causes,
   and MUST NOT hide a difference in prompt, text, model or tools behind them.
-- **FR-007** (US7): unreadable locks MUST NOT be answered with "unlock it" in any of the six messages; each MUST name a way out that works.
+- **FR-007** (US7): unreadable locks MUST NOT be answered with "unlock it" in any of the five messages; each MUST name a way out that works.
 - **FR-008** (US8): a window test MUST show the MG-4077 refusal without a second question.
 - **FR-009**: texts sent to an AI MUST NOT change; no new dependency; offline tests only.
 

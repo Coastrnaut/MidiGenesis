@@ -12,3 +12,7 @@
   now: at c4f3744e99 it still reports a failed delete of an unreadable key as "nothing stored"; MG-4823 repairs that on its own branch).
 - R6 US3 and MG-4855/MG-4741: that branch adds "Key not removed: ..." to the same function for one error code (a test run's refused store name). Where both meet,
   this feature's sentence covers that error too; the extra line goes, and `test_mg4741_window_default_store` looks for the common sentence.
+- R6 US7: decision: `LockInTheWay {why, readable}` made where the song is read. The check before a repair runs while the request waits; its cause is kept in a member of the
+  song flow, because the failure that travels back holds only a code and a text. Alternatives: a second failure code (it would be stored in the song's plan records, so
+  rejected); reading the locks again when the message is shown (the song may have changed, rejected). Checked again against the constitution: no send is added, a refusal
+  stays a refusal, no text to an AI changes.

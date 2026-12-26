@@ -10,7 +10,7 @@ Joining the branch `feat/mg-4965-4362-ask-and-say` does **not** finish MG-4362. 
 struck (T016).
 
 - Written on `feat/mg-4362-rest`, a later join: US2 (T002, T003), US6 (T008, T009), US8 (T012).
-- Not written: US7 (T010, T011). It goes on top of MG-4740, which changes the same messages.
+- US7 (T010, T011): on `feat/mg-4362-us7-locks`, on top of MG-4740, which changes the same messages; it joins after MG-4740.
 - US3's other two places: MG-4823 and MG-4824.
 - US1, US4: closed by the lead's ledger note of 2026-12-24; T013 and T014 only add the two header lines.
 - US5: struck on 2026-12-25 (spec, Clarifications).
@@ -45,8 +45,8 @@ T006 and T007 are struck with US5.
 
 ## Phase 6: US7 - unreadable locks (P2)
 
-- [ ] T010 [US7] Red test `gui.unreadable_locks_no_unlock` in tests/gui: a song with malformed region locks; approval, question and start from a brief each say that the locks can't be read, and none says "unlock"; planted: each of the three places
-- [ ] T011 [US7] On top of MG-4740: src/gui/composer_session.cpp gives one cause value with the refusal; src/gui/ai_song_flow.cpp and `startFromBrief` choose their text by it
+- [ ] T010 [US7] Red test `backlog.mg_4362.unreadable_locks_no_unlock` in tests/gui/test_mg4362_unreadable_locks.cpp: each of the five messages of contracts/messages.md word for word and without "unlock"; nothing sent and nothing stored; removing the entry in the Region locks panel lets the request out; a readable lock keeps MG-4740's texts; planted: the old text in each of the five, the cause lost before the repair message
+- [ ] T011 [US7] src/gui/composer_session.h and .cpp: `LockInTheWay {why, readable}` from `lockObstacleOf`, used by `StartingScore::refusal`; src/gui/ai_song_flow.h and .cpp: the other four messages choose by it, the check before a send keeps the cause
 
 ## Phase 7: US8 - MG-4077 window test (P3)
 
@@ -61,6 +61,8 @@ T006 and T007 are struck with US5.
 
 - [ ] T015 Run the new tests, the tests of each touched folder, the CLI and studio suites, and `ctest --preset agent-ninja-product`; check that no text sent to an AI changed (request hash fixtures green)
 - [ ] T017 Outside reader: checklists/requirements.md and checklists/messages.md
+
+- [ ] T018 Hand over: `ws::lockInTheWayOfSend` (src/workspace/lock_send_check.cpp) gives the same "Unlock it" advice, also through MG-4883 in src/gui/mainwindow.cpp; the lead names an id
 
 ## Dependencies
 

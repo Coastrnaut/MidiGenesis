@@ -12,4 +12,11 @@
   set now)".
 - US6, not proven: "the request differs from record N in its prompt, text, model or offered tools, or in a setting (output limit, reasoning setting, grammar or cache mark)
   (request hash mismatch, fingerprint version V)", and for the first record, when the run holds another output limit: "; it differs in its output limit (4096 recorded, 2048 now)".
-- US7: "Not approved: the region locks stored in this song cannot be read, so no plan can keep them. Nothing was started or sent, and the plan is kept: open the song's lock list or go back to a version whose locks can be read."
+- US7, only when the region locks can't be read; WHY = "the region locks of this song cannot be read, so nobody can tell what is protected", OUT = "Remove them in the Region
+  locks panel, or go back to a version whose locks can be read":
+  1. Question not asked: "Not asked: WHY. Nothing was sent. OUT, then ask again."
+  2. Approval: "Not approved: WHY. Nothing was started or sent, and the plan is kept. OUT, then approve again."
+  3. Start from a brief or a plan: "Not started: WHY. Nothing was sent. OUT, then start again."; resuming: "Not resumed: WHY. Nothing was sent. OUT, then start again."
+  4. Repair not asked for: "The model's plan was not valid, and it was not asked again: WHY. OUT, then ask again." and what was kept, as before.
+  5. Rest of a plan not asked for: "The model's plan was not complete, and the rest was not asked for: WHY. OUT, then ask again."
+  With a lock that can be read, all five stay as MG-4740 has them.

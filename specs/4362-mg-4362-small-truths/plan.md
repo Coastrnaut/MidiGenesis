@@ -34,7 +34,7 @@ Checked again after the design: no change. Checked again on 2026-12-25 for the M
 | 4 | `include/midigenesis/qt/library.h:60`; ledger MG-105 | header line; lead's note |
 | 5 | struck | one added check in `tests/core_standalone/factory_drills_check.cpp`: the attempt record is on the disk when the send starts |
 | 6 | `src/ai/consent/audit.cpp` `ReplayProvider::send` | on a mismatch: try the possible recorded settings against the stored fingerprint; name what is proven |
-| 7 | `src/gui/composer_session.cpp` (`compilePlan`, `lockInTheWayOf`, `startFromBrief`), `src/gui/ai_song_flow.cpp` (`clearedToSend`, approval) | one cause value beside the text; three places use it; on top of MG-4740 |
+| 7 | `src/gui/composer_session.{h,cpp}` (`LockInTheWay`, `lockObstacleOf`, `StartingScore::refusal`), `src/gui/ai_song_flow.{h,cpp}` | the refusal carries `readable` beside its text; five messages choose by it; `lockInTheWayOf` keeps returning text; on top of MG-4740 |
 | 8 | `tests/gui/` | window test of `doc.lock_warning.song_changed`; no code change |
 
 ## Same place, other ids
@@ -46,10 +46,10 @@ MG-1330, MG-4043, MG-4045, MG-4077, MG-3931, MG-2213. Shared files: `audit.cpp`,
 ## Project Structure
 
 ```text
-src/cli/studio/studio_critique.cpp   src/qt/ai_account.cpp   src/gui/ai_settings_page.cpp   src/gui/ai_song_flow.cpp
-src/orchestration/factory_record.cpp   src/ai/consent/audit.cpp   include/.../role_output_budget.h   include/.../qt/library.h
-src/gui/panels.cpp   tests/gui/test_mg4362_panel_key_removal.cpp
-tests/cli, tests/qt, tests/orchestration, tests/ai, tests/gui (one test each, names in spec)
+src/cli/studio/studio_critique.cpp   src/ai/consent/audit.cpp   src/gui/panels.cpp   src/gui/composer_session.{h,cpp}   src/gui/ai_song_flow.{h,cpp}
+include/midigenesis/orchestration/role_output_budget.h   include/midigenesis/qt/library.h   (header lines only)
+tests/cli/studio/critique/critique_check.cpp   tests/core_standalone/{provider_ops_check,factory_drills_check}.cpp
+tests/gui/{test_mg4362_panel_key_removal,test_mg4362_song_changed_refusal,test_mg4362_unreadable_locks}.cpp
 ```
 
 ## Complexity Tracking
