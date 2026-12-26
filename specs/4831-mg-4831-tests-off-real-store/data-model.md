@@ -12,9 +12,12 @@
 |---|---|---|---|---|
 | no | any | any | any | the person's, behind MG-4741's guard (unchanged) |
 | yes | no | any | any | refused, `studio.host.no_key_store` |
-| yes | yes | no | not `1`, or not Windows | refused, `studio.host.no_key_store` |
-| yes | yes | no | `1`, Windows | the real Windows store below the test prefix; the record must be named with `--ledger` |
+| yes | yes | no | not given, or not Windows | refused, `studio.host.no_key_store` |
+| yes | yes | no | a folder, Windows | the real Windows store below the test prefix; the record must be named with `--ledger` and lie in that folder |
 | yes | yes | yes | any | the test key store |
+
+With a test store the record must lie inside the test's folder and must not be the person's (`keyring.test_record_only`). Both paths are resolved
+first: `..`, links and spelling don't matter, and a second name of the same file counts as that file.
 
 ## States of an entry of the real-store test
 

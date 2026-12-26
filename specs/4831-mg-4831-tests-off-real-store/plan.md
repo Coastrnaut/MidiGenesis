@@ -68,7 +68,7 @@ tests/qt/CMakeLists.txt, tests/ai/multikey/multikey.cmake, tests/windows_only.cm
 **Which store the program opens** (`openKeyRing`): a valid test name prefix always leads to `openTestKeyRing`, which never opens the
 person's store or record. It wants `MG_NO_LIVE_CALLS=1`, then a test record. The person's branch is unchanged.
 
-**The one way to the real Windows store below a test name**: `MIDIGENESIS_KEYRING_TEST_REAL_STORE=1`, read only inside
+**The one way to the real Windows store below a test name**: `MIDIGENESIS_KEYRING_TEST_REAL_STORE=<the test's folder>`, read only inside
 `openTestKeyRing`, thus only after the prefix was accepted. The real-store test sets it for the programs it starts.
 
 **Gate and CI only**: the registered command is `cmake -P run_in_gate_only.cmake`. Without `MG_GATE_RUN=1` or `GITHUB_ACTIONS=true` it

@@ -9,10 +9,12 @@
 // the ledger as it is on disk then, so nothing another program saved meanwhile is undone.
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <fstream>
 #include <istream>
 #include <iterator>
 #include <string>
+#include <system_error>
 
 #include "studio_core.h"
 
@@ -57,6 +59,28 @@ struct Ring {
     ai::KeyRingLedger ledger;
 };
 
+// MG-4831: with a test's store only a record inside the test's own folder is opened, never the person's, also not by
+// `..`, a link or another spelling. Nothing is read from the refused file.
+Status testRecordOnly(const KeyRingAccess& a, const std::string& ledger) {
+    namespace fs = std::filesystem;
+    if (a.testNotice.empty()) return okStatus();
+    std::error_code ec;
+    const auto real = [&ec](const std::string& path) {
+        const fs::path absolute = ec ? fs::path() : fs::absolute(pathFromUtf8(path), ec);
+        return ec ? fs::path() : fs::weakly_canonical(absolute, ec);
+    };
+    fs::path folder = real(a.testFolder);
+    const fs::path file = real(ledger), person = a.personRecord.empty() ? fs::path() : real(a.personRecord);
+    if (!folder.empty() && !folder.has_filename()) folder = folder.parent_path();  // "folder/" is "folder"
+    const bool inside = !ec && !a.testFolder.empty() && file != folder &&
+                        std::mismatch(folder.begin(), folder.end(), file.begin(), file.end()).first == folder.end();
+    std::error_code gone;  // a file that isn't there is no second name of the person's record
+    if (inside && file != person && (person.empty() || !fs::equivalent(file, person, gone))) return okStatus();
+    return Status::fail("keyring.test_record_only",
+                        "this is a test key store: it works only with a key-ring record inside the test's own folder, so the record was not opened. "
+                        "To use your own keys, remove MIDIGENESIS_KEYRING_TEST_PREFIX from the environment");
+}
+
 // `readOnly`: keys list on a host without a key store reads an explicit --ledger file (every credential_present false).
 Result<Ring> openRing(Invocation& inv, bool readOnly = false) {
     Ring r;
@@ -75,6 +99,7 @@ Result<Ring> openRing(Invocation& inv, bool readOnly = false) {
     }
     r.ledgerPath = inv.params["ledger"].isString() ? inv.params["ledger"].asString() : r.access.defaultLedger;
     if (r.ledgerPath.empty()) return Result<Ring>::fail("studio.host.no_key_store", "no key-ring ledger location is known; give --ledger FILE");
+    if (auto s = testRecordOnly(r.access, r.ledgerPath); !s.ok()) return s.error();
     auto l = ai::loadKeyRingLedger(r.ledgerPath);
     if (!l.ok()) return l.error();
     r.ledger = std::move(l).take();

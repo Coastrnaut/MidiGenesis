@@ -141,7 +141,7 @@ void programStore(const std::string& prefix, const std::string& program, const f
     platform::BoundedOptions o;
     o.timeoutSeconds = 30;
     o.cwd = work;
-    o.env = {{"MIDIGENESIS_KEYRING_TEST_PREFIX", prefix}, {"MIDIGENESIS_KEYRING_TEST_LEDGER", ""}, {"MIDIGENESIS_KEYRING_TEST_REAL_STORE", "1"}};
+    o.env = {{"MIDIGENESIS_KEYRING_TEST_PREFIX", prefix}, {"MIDIGENESIS_KEYRING_TEST_LEDGER", ""}, {"MIDIGENESIS_KEYRING_TEST_REAL_STORE", pathToUtf8(work)}};
     const auto keys = [&](std::vector<std::string> args, const std::string& key = {}) {
         args.insert(args.begin(), {"studio", "keys"});
         args.insert(args.end(), {"--ledger", pathToUtf8(record), "--json"});

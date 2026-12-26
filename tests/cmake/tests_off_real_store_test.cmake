@@ -18,14 +18,16 @@ function(find_uses folder out)
     list(REMOVE_ITEM sources "${own}" "cmake/tests_off_real_store_test.cmake")
     foreach(source IN LISTS sources)
         # A Windows call or its header, the system calls behind the store, the setting of the real-store test.
-        file(STRINGS "${folder}/${source}" lines REGEX "Cred(Read|Write|Delete|Enumerate)[A-Z]?[ ]*\\(|wincred\\.h|makeWindowsCredentialApi|KEYRING_TEST_REAL_STORE")
+        file(STRINGS "${folder}/${source}" lines REGEX "Cred(Read|Write|Delete|Enumerate)[A-Z]?[ ]*\\(|wincred\\.h|makeWindowsCredentialApi|makePlatformCredentialStore|KEYRING_TEST_REAL_STORE")
         # The Windows store with no stand-in: WindowsCredentialStore(), {}, or a variable without arguments.
         file(STRINGS "${folder}/${source}" stores REGEX "WindowsCredentialStore(>?[ ]*\\([ ]*\\)|>?[ ]*{[ ]*}|[ ]+[A-Za-z_]+[ ]*;)")
         foreach(line IN LISTS lines)
             string(REPLACE ";" "" line "${line}")
             string(STRIP "${line}" line)
-            # keys_cli_check.cpp shows that the setting beside a test record changes nothing.
-            if(NOT (source STREQUAL "cli/studio/keys/keys_cli_check.cpp" AND line MATCHES "^setEnv\\(\"MIDIGENESIS_KEYRING_TEST_REAL_STORE\""))
+            # keys_cli_check.cpp shows that the setting beside a test record changes nothing; test_r7_credential_store.cpp
+            # looks only at the type of the default store and asks it nothing.
+            if(NOT (source STREQUAL "cli/studio/keys/keys_cli_check.cpp" AND line MATCHES "^setEnv\\(\"MIDIGENESIS_KEYRING_TEST_REAL_STORE\"") AND
+               NOT (source STREQUAL "r7/linux_qt/test_r7_credential_store.cpp" AND line STREQUAL "auto store = makePlatformCredentialStore()"))
                 list(APPEND uses "${source}: ${line}")
             endif()
         endforeach()
@@ -65,7 +67,8 @@ set(plant_4 "WindowsCredentialStore store;")
 set(plant_5 "auto a = makeWindowsCredentialApi()")
 set(plant_6 "setEnv(\"MIDIGENESIS_KEYRING_TEST_REAL_STORE\", \"1\")")
 set(plant_7 "PCREDENTIALW c; CredReadW (t, 1, 0, &c)")
-foreach(n RANGE 1 7)
+set(plant_8 "AiAccountService account(mg::qt::makePlatformCredentialStore(), target);")
+foreach(n RANGE 1 8)
     file(REMOVE_RECURSE "${WORK}/planted")
     file(WRITE "${WORK}/planted/gui/test_planted.cpp" "// planted\n${plant_${n}}\n")
     find_uses("${WORK}/planted" found)

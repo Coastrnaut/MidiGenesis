@@ -37,6 +37,11 @@
 - [ ] CHK015 Are practice runs and paid runs of the paid-run tool told apart, with the store of each? [Coverage, Spec §FR-005]
 - [ ] CHK016 Are macOS and Linux covered, including what stays untested there? [Coverage, Spec §Edge Cases, §What this feature does not show]
 
+## If the Test Settings Are Switched On
+
+- [ ] CHK020 Is it specified which key-ring records a key command may open while a test store is on, for every way to name one? [Completeness, Spec §FR-014, §US2]
+- [ ] CHK021 Does the promise "none of your own keys are shown or changed" hold in every row of the table, or is each exception named? [Consistency, Spec §If the test settings are switched on, §What this feature does not show]
+
 ## Dependencies and Limits
 
 - [ ] CHK017 Is it said plainly which risk remains when the whole suite is killed? [Assumption, Spec §What this feature does not show]

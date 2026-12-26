@@ -42,4 +42,4 @@
 ## R6 Is the Windows code of both stores still covered?
 
 - The studio's store and the command line's store call Windows in separate code. The one test checks both: the first in its own process,
-  the second through the real program with `MIDIGENESIS_KEYRING_TEST_REAL_STORE=1`.
+  the second through the real program with `MIDIGENESIS_KEYRING_TEST_REAL_STORE=<its work folder>`.

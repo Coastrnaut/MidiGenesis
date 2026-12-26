@@ -574,6 +574,25 @@ Result<std::string> readClipboardText() {
 std::shared_ptr<ai::KeyVault> windowsKeyVault(const std::string& prefix) { return ai::guardedKeyVault(std::make_shared<Win32KeyVault>(prefix), prefix); }
 #endif
 
+// The studio's record (QStandardPaths::AppLocalDataLocation of organisation MidiGenesis, application MidiGenesis Studio).
+std::string personRecordPath() {
+#ifdef _WIN32
+    const std::string base = envText("LOCALAPPDATA");
+    if (base.empty()) return {};
+    const fs::path data = pathFromUtf8(base);
+#else
+    const std::string home = envText("HOME");
+    if (home.empty()) return {};
+#ifdef __APPLE__
+    const fs::path data = pathFromUtf8(home) / "Library" / "Application Support";
+#else
+    const std::string xdg = envText("XDG_DATA_HOME");
+    const fs::path data = xdg.empty() ? pathFromUtf8(home) / ".local" / "share" : pathFromUtf8(xdg);
+#endif
+#endif
+    return pathToUtf8(data / "MidiGenesis" / "MidiGenesis Studio" / "keyring-ledger.json");
+}
+
 // MG-4831: a valid test prefix never opens the person's keys or record. No clipboard: a test must not read the person's.
 Result<studio::KeyRingAccess> openTestKeyRing(const std::string& prefix) {
     using R = Result<studio::KeyRingAccess>;
@@ -581,14 +600,18 @@ Result<studio::KeyRingAccess> openTestKeyRing(const std::string& prefix) {
     studio::KeyRingAccess a;
     a.testNotice = "this is a test key store: its keys are made up and none of your own keys are shown or changed. If you did not start a test, "
                    "remove MIDIGENESIS_KEYRING_TEST_PREFIX from the environment";
+    a.personRecord = personRecordPath();
     a.defaultLedger = envText("MIDIGENESIS_KEYRING_TEST_LEDGER");
     if (!a.defaultLedger.empty()) {
+        std::error_code ec;
+        a.testFolder = pathToUtf8(fs::absolute(pathFromUtf8(a.defaultLedger), ec).parent_path());
         a.vault = std::make_shared<TestFileKeyVault>(prefix, pathFromUtf8(a.defaultLedger + ".test-vault"));
         return a;
     }
 #ifdef _WIN32
     // Only the test real.windows_credential_store asks for this: the real store, below the test prefix, no default record.
-    if (envText("MIDIGENESIS_KEYRING_TEST_REAL_STORE") == "1") {
+    // The setting names the test's own folder; the record is named with --ledger and must lie in it.
+    if (a.testFolder = envText("MIDIGENESIS_KEYRING_TEST_REAL_STORE"); !a.testFolder.empty()) {
         a.vault = windowsKeyVault(prefix);
         return a;
     }
@@ -603,9 +626,7 @@ Result<studio::KeyRingAccess> openKeyRing() {
     // MG-4741: with MG_NO_LIVE_CALLS=1 the person's store and record stay closed: the command asks for --ledger.
     const std::string prefix(kRingPrefix);
     a.vault = windowsKeyVault(prefix);
-    // The studio's ledger (QStandardPaths::AppLocalDataLocation of organisation MidiGenesis, application MidiGenesis Studio).
-    const std::string base = envText("LOCALAPPDATA");
-    if (!base.empty() && ai::defaultKeyRingRecordAllowed(prefix)) a.defaultLedger = pathToUtf8(pathFromUtf8(base) / "MidiGenesis" / "MidiGenesis Studio" / "keyring-ledger.json");
+    if (ai::defaultKeyRingRecordAllowed(prefix)) a.defaultLedger = personRecordPath();
     a.readClipboard = readClipboardText;
     return a;
 #elif defined(__APPLE__)
@@ -614,12 +635,7 @@ Result<studio::KeyRingAccess> openKeyRing() {
     // MidiGenesis, application MidiGenesis Studio). No clipboard reader: `--key-from clipboard` is refused on macOS.
     studio::KeyRingAccess a;
     a.vault = ai::guardedKeyVault(std::make_shared<MacKeyVault>(std::string(kRingPrefix)), std::string(kRingPrefix));  // MG-4741
-    {
-        const std::string home = envText("HOME");
-        if (!home.empty() && ai::defaultKeyRingRecordAllowed(kRingPrefix))
-            a.defaultLedger = pathToUtf8(pathFromUtf8(home) / "Library" / "Application Support" / "MidiGenesis" / "MidiGenesis Studio" /
-                                         "keyring-ledger.json");
-    }
+    if (ai::defaultKeyRingRecordAllowed(kRingPrefix)) a.defaultLedger = personRecordPath();
     return a;
 #else
     return Result<studio::KeyRingAccess>::fail("studio.host.no_key_store", "no secure key store on this platform");
