@@ -1444,7 +1444,7 @@ void TestRunControlsStopSends::answerNotRecorded() {
     const bool answer = kind == "toolloop.turn_answered";
     QCOMPARE(s.run()->statusText().count(QStringLiteral("An answer could not be stored in the song, so nothing more was sent.")), answer ? 1 : 0);
     // the person learns what became of the paid answer, and nothing says that it is kept
-    QCOMPARE(s.run()->statusText().contains(QStringLiteral(" is lost; it may have been charged. The offline engine did that part.")), answer);
+    QCOMPARE(s.run()->statusText().contains(QStringLiteral("That answer is lost. It may already have been charged. ")), answer);
     if (answer) QVERIFY2(!s.run()->statusText().contains(QStringLiteral("answered turns are not sent again")), qPrintable(s.run()->statusText()));
     QCOMPARE(s.run()->statusText().count(QStringLiteral("The song could not record a step of the run, so nothing more was sent.")), answer ? 0 : 1);
 }

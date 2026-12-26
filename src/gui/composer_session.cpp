@@ -1391,8 +1391,8 @@ void ComposerSessionService::finishRefresh() {
     if (c.status() != orch::SessionStatus::Idle && !notRecorded_->lostAnswers.empty()) {
         QStringList roles;
         for (const auto& r : notRecorded_->lostAnswers) roles << q(r);
-        setStatus(tr("An answer could not be stored in the song, so nothing more was sent. The answer for %1 is lost; it may have been charged. "
-                     "The offline engine did that part. ").arg(roles.join(QStringLiteral(", "))) + status_);
+        setStatus(tr("An answer could not be stored in the song, so nothing more was sent. That answer is lost. It may already have been "
+                     "charged. %1 was done offline. ").arg(roles.join(QStringLiteral(", "))) + status_);
     } else if (c.status() != orch::SessionStatus::Idle && notRecorded_->request) {
         setStatus(tr("The song could not record a step of the run, so nothing more was sent. ") + status_);
     }
