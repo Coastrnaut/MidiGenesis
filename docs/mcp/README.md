@@ -155,7 +155,7 @@ lists their arguments.
 | `mgl.grammar` | Gives the MGL grammar, or explains one error code | `mgl.read` |
 | `plan.replay` | Compiles a recorded plan again and compares the MIDI fingerprint | `mgl.read` |
 | `recipe.list`, `recipe.describe`, `recipe.validate` | List, show and check the built-in recipes for a first sketch | `catalog.read` |
-| `score.screen` | Looks for passages that are nearly the same as melodies you give it. A melody can state its ticks per quarter note (`ppq`, 1 to 32767); 480 is assumed when it is left out, and the report says so | `score.read`, `workspace.session` |
+| `score.screen` | Looks for passages that are nearly the same as melodies you give it. A melody can state its ticks per quarter note (`ppq`, 1 to 32767); 480 is assumed when it is left out, and the report says so. `mode` chooses the notes: `top` (the highest line of each track, the default), `all_voice` (also every voice) or `combined` (all tracks together, also inner voices) | `score.read`, `workspace.session` |
 | `evaluate.critique_support` | Marks which statements of a critique the measured values support | `score.read` |
 
 Every chart tool takes its chart text, notes and reference MIDI inline and

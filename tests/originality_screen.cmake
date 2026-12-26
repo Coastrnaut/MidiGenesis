@@ -27,6 +27,16 @@ foreach(_mg2634 "ac01_conflict_observable;conflict" "ac02_selected_scope;scope" 
              "${PROJECT_SOURCE_DIR}")
     set_tests_properties(backlog.r8_361.${_mg2634_name} PROPERTIES PASS_REGULAR_EXPRESSION "screen_part2_check ${_mg2634_mode}: OK" TIMEOUT 300)
 endforeach()
+# MG-4007: the mode of the check through score.screen and in the exported folder.
+mg_test_program(mg_core_tests mg4007_screen_mode_check core_standalone/mg4007_screen_mode_check.cpp)
+target_link_libraries(mg4007_screen_mode_check PRIVATE mg_mcp)
+mg_apply_flags(mg4007_screen_mode_check)
+foreach(_mg4007 "mcp.screen_mode;tool" "export.bundle_screen_mode;bundle")
+    list(GET _mg4007 0 _mg4007_name)
+    list(GET _mg4007 1 _mg4007_case)
+    add_test(NAME ${_mg4007_name} COMMAND mg_core_tests mg4007_screen_mode_check ${_mg4007_case} "${CMAKE_CURRENT_BINARY_DIR}/mg4007_${_mg4007_case}_work")
+    set_tests_properties(${_mg4007_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg4007_screen_mode_check ${_mg4007_case}: OK" TIMEOUT 300)
+endforeach()
 # MG-4009: the time grid of a reference that is given as notes, through score.screen, the core and the album report.
 mg_test_program(mg_core_tests mg4009_screen_ppq_check core_standalone/mg4009_screen_ppq_check.cpp)
 target_link_libraries(mg4009_screen_ppq_check PRIVATE mg_mcp)

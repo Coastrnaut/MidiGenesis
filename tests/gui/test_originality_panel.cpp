@@ -239,6 +239,46 @@ private slots:
         QVERIFY(page.panel->runScreen());
         QCOMPARE(QByteArray::fromStdString(page.panel->report()->dump(1) + "\n"), file);
     }
+
+    // backlog.mg4007.window_export_mode: the reference lies under a higher voice of the same track. The page and the file say the
+    // same in every mode, and a choice made after the run counts for the file.
+    void exportMode() {
+        QTemporaryDir dir;
+        const std::vector<int> tune = {72, 74, 76, 77, 79, 81, 79, 76};
+        const QString file = dir.filePath("tune.mgproj");
+        QVERIFY(saveProject(file.toStdString(), songOf("Tune", tune)).ok());
+        Composition song = songOf("Song", tune);
+        for (std::size_t i = 0; i < tune.size(); ++i) song.tracks[0].notes.push_back({song.allocateId(), static_cast<Tick>(i) * 480, 480, 84, 90});
+        MainWindow window(windowOptions(dir));
+        window.document()->setComposition(song, "test");
+        Page page{window.evaluation()->originality()};
+        page.approval->setCurrentIndex(1);
+        page.approver->setText("Test Approver");
+        QVERIFY2(page.panel->addReferenceFile(file), qPrintable(page.status->text()));
+        exporter::BundleOptions options;
+        options.renderAudio = false;
+        const auto exported = [&](const QString& name) {
+            return window.exportBundleTo(dir.path(), name, options).ok() ? bytesOf(dir.filePath(name + "/originality_screen.json")) : QByteArray();
+        };
+        const std::pair<const char*, const char*> expected[] = {{"top", "clear"}, {"all_voice", "hit"}, {"combined", "hit"}};
+        for (const auto& [mode, outcome] : expected) {
+            page.mode->setCurrentIndex(page.mode->findData(QString(mode)));
+            QVERIFY(page.panel->runScreen());
+            const Json& shown = *page.panel->report();
+            QCOMPARE(QString::fromStdString(shown["mode"].asString()), QString(mode));
+            QCOMPARE(QString::fromStdString(shown["outcome"].asString()), QString(outcome));
+            QCOMPARE(exported(QString("song_") + mode), QByteArray::fromStdString(shown.dump(1) + "\n"));
+        }
+        // The last run was All tracks together; now Top line is chosen and nothing is run.
+        page.mode->setCurrentIndex(page.mode->findData(QString("top")));
+        QCOMPARE(exported("after_the_change"), bytesOf(dir.filePath("song_top/originality_screen.json")));
+        bool told = false;
+        for (const QLabel* label : page.panel->findChildren<QLabel*>()) {
+            QVERIFY2(!label->text().contains("always in the mode"), qPrintable(label->text()));
+            told = told || label->text().contains("in the mode chosen here");
+        }
+        QVERIFY(told);
+    }
 };
 
 MG_QTEST_MAIN(test_originality_panel, TestOriginalityPanel)

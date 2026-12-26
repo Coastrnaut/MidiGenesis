@@ -1777,7 +1777,7 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-3808: the page Originality in the studio window, and the screen file of the window's bundle export.
     foreach(_op "backlog.r8_360.ac10_studio_reference_picker;referencePicker" "backlog.r8_360.ac11_studio_export_screen_file;exportScreenFile"
-            "backlog.mg5009.window_not_compared;notCompared")  # MG-5009
+            "backlog.mg5009.window_not_compared;notCompared" "backlog.mg4007.window_export_mode;exportMode")  # MG-5009, MG-4007
         list(GET _op 0 _op_name)
         list(GET _op 1 _op_slot)
         add_test(NAME ${_op_name} COMMAND mg_studio_tests test_originality_panel ${_op_slot})

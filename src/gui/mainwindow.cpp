@@ -2554,7 +2554,10 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
         }
     }
     opt.originalityScreen = true;  // MG-669: originality_screen.json
-    if (opt.screenSources.empty()) opt.screenSources = evaluation_->originality()->references();  // MG-3808: as chosen on the page
+    if (opt.screenSources.empty()) {  // MG-3808, MG-4007: references and mode as chosen on the page
+        opt.screenSources = evaluation_->originality()->references();
+        opt.screenMode = evaluation_->originality()->mode();
+    }
     auto backend = instrumentPreview_->backend();  // MG-294: keeps the loaded library alive during the export
     if (!opt.audioBackend && instrumentPreview_->resolution().usingFluidSynth) opt.audioBackend = backend.get();
     if (ws::WorkspaceService* svc = doc_->workspaceService()) {  // MG-3832: the plan and the request that wrote it, while the window still shows that plan

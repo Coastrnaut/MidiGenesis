@@ -208,6 +208,7 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
                        // bundle callers are unchanged.
                        bool originalityScreen = false;
                        std::vector<analysis::ScreenSource> screenSources;
+                       analysis::ScreenMode screenMode = analysis::ScreenMode::Top;  // MG-4007: the report names it
                        // MG-2304: the screen's track and feature restriction (default none: the report is unchanged);
                        // set, originality_screen.json carries the same restricted_to block as studio screen.
                        std::vector<std::string> screenTracks;

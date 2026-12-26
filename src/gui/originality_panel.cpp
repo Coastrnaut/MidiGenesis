@@ -115,7 +115,7 @@ OriginalityPanel::OriginalityPanel(StudioDocument* doc, QWidget* parent) : QWidg
 
     auto* about = new QLabel(tr("Compares the song with reference songs that you choose. It finds near-literal copies only and is no "
                                 "judgement of rights or merit. References are kept until the program closes. The bundle export writes "
-                                "originality_screen.json with the same references, always in the mode Top line."),
+                                "originality_screen.json with the same references, in the mode chosen here."),
                              this);
     about->setWordWrap(true);
 
@@ -252,11 +252,15 @@ void OriginalityPanel::removeReference(int row) {
     referencesChanged();
 }
 
+analysis::ScreenMode OriginalityPanel::mode() const {
+    return *analysis::screenModeFromName(mode_->currentData().toString().toStdString());
+}
+
 bool OriginalityPanel::runScreen() {
     if (running_ || references_.empty() || doc_->comp().tracks.empty()) return false;
     const Composition song = doc_->comp();
     analysis::ScreenOptions options;
-    options.mode = *analysis::screenModeFromName(mode_->currentData().toString().toStdString());
+    options.mode = mode();
     options.baseline = true;  // as in the exported file
     running_ = true;
     say(tr("The screen is running..."));
