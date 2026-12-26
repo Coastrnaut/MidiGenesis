@@ -54,7 +54,7 @@ A person writes "a bass riff on the degrees 1 5 6 4 1 5 6 4" and sends it. Nobod
 
 - A full stop after the last number ends the sentence; it is no dot inside the run.
 - One group of three or more digits is enough for the earlier rule ("212 5 5 5 0 1").
-- Seven MIDI notes with one above 99 ("96 98 100 101") hold such a group and are flagged as before.
+- MIDI notes above 99 ("96 98 100 101") form such a group and are flagged as before.
 
 ## Requirements *(mandatory)*
 
