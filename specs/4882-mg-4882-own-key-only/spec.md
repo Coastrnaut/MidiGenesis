@@ -90,7 +90,7 @@ The person runs the free check before a paid run (`--preflight yes`), or lists t
 
 ### Measurable Outcomes
 
-- **SC-001**: 0 requests go out with a key that differs from the check value of the entry that pays.
+- **SC-001**: 0 requests go out with a key that differs from the check value of the entry that pays (entries that have one, FR-006).
 - **SC-002**: After a refusal, the ring's list is unchanged: 0 reserved, 0 records, the same key in use.
 - **SC-003**: The refusal and the free check show 0 characters of a key.
 - **SC-004**: Each of the three checks (before the reservation, at the send, in the free check) has a planted fault that turns a test red.
@@ -100,6 +100,7 @@ The person runs the free check before a paid run (`--preflight yes`), or lists t
 - It can't tell for entries made before MG-4683. They get no check value later, because the key under the name could already be another's.
 - It names the other key only by its name. Whose it is can't be known: rings don't know each other.
 - When the key is replaced between check and send, the reason shown is that no key is available, not that it is another's.
+- The refusal in the model list has no test: that path reads the real key store, and a practice run has nothing to compare.
 - The studio's window does not send over a ring; it uses one key of its own. The connection by ring name (MG-1329) has no caller in the program and
   no ring's list to compare with.
 
