@@ -44,7 +44,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T010 Plants, one at a time, each red and then restored: the start of today's code (first three rows), a replaced change added as a second row, and the seven of T013 to T019, in src/gui/composer_session.cpp (SC-004)
+- [ ] T010 Plants, one at a time, each red and then restored: the start of today's code (first three rows), a replaced change added as a second row, and the nine of T013 to T021, in src/gui/composer_session.cpp (SC-004)
 - [ ] T011 Read the diff for new visible wording in src/gui/composer_session.cpp: the two texts of FR-009, listed for the owner
 - [ ] T012 The tests of MG-4749 and MG-4147 stay green (tests/gui/test_run_controls_stop_sends.cpp, tests/gui/test_mg4147_approval_draft.cpp)
 
@@ -58,6 +58,9 @@
 - [ ] T017 [US1] `resumeRun` saves changes that are only in memory before it asks anything, in src/gui/composer_session.cpp; test changesOnlyInMemoryAreSavedFirst (FR-012)
 - [ ] T018 [US3] Offline work never replaces an earlier change with other music, in src/gui/composer_session.cpp; test offlineWorkDoesNotReplaceAnEarlierChange (FR-005)
 - [ ] T019 [US1] Ids are set apart before anything can fail, in src/gui/composer_session.cpp; test earlierChangesStayWhenStoringFails (FR-004)
+
+- [ ] T020 [US3] A role without calls or tokens left keeps its earlier change, in src/gui/composer_session.cpp; test offlineWorkDoesNotReplaceAnEarlierChange, row "no calls left" (FR-005)
+- [ ] T021 [US1] An earlier change with the same role and summary stays until the new one is stored, in src/gui/composer_session.cpp; test earlierChangesStayWhenStoringFails, row "the same role and words, other music" (FR-004)
 
 ## Dependencies
 

@@ -1920,7 +1920,8 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-4843: a composed song takes only the place of the song it was made for (tests/gui/test_mg4843_song_for_its_song.cpp, offscreen).
     foreach(_cs "another_folder;anotherFolder" "another_project;anotherProject" "new_song;newSong" "another_branch;anotherBranch"
-                "an_edit;anEdit" "unchanged_song;unchangedSong" "classic_layout;classicLayout" "same_song_opened_again;sameSongOpenedAgain")
+                "an_edit;anEdit" "unchanged_song;unchangedSong" "classic_layout;classicLayout" "same_song_opened_again;sameSongOpenedAgain"
+                "undo_to_before_the_restart;undoToAVersionFromBeforeTheRestart")
         list(GET _cs 0 _cs_name)
         list(GET _cs 1 _cs_slot)
         add_test(NAME backlog.mg_4843.${_cs_name} COMMAND mg_studio_tests test_mg4843_song_for_its_song ${_cs_slot})

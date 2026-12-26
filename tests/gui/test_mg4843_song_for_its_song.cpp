@@ -42,6 +42,11 @@ struct Studio {
     int job = 0;
 
     explicit Studio(bool inFolder, const char* layout = "studio2") {
+        open(inFolder, layout);
+        doc()->setComposition(song("Mine", 60), "seed");
+    }
+    void open(bool inFolder, const char* layout = "studio2") {
+        w.reset();
         MainWindow::Options o;
         o.settingsFile = d.filePath("settings.ini");
         o.journalPath = d.filePath("recovery.mgj");
@@ -53,7 +58,6 @@ struct Studio {
         if (inFolder) o.workspaceDir = d.filePath("mine.mgworkspace");
         w = std::make_unique<MainWindow>(o);
         w->show();
-        doc()->setComposition(song("Mine", 60), "seed");
     }
     ~Studio() { mayEnd->store(true); }
     StudioDocument* doc() const { return w->document(); }
@@ -251,6 +255,25 @@ private slots:
         QVERIFY2(why.isEmpty(), qPrintable(why));
         s.doc()->undo();
         QCOMPARE(s.shown(), before);
+    }
+
+    // Undo brings a version from before the studio was started again. That is a change of the same song, not another song.
+    void undoToAVersionFromBeforeTheRestart() {
+        Studio s(true);
+        const std::string first = s.shown();
+        QVERIFY(s.edit());
+        QVERIFY(s.doc()->flushAutosave());
+        s.open(true);
+        QVERIFY(s.shown() != first);
+        s.compose();
+        s.doc()->undo();
+        QCOMPARE(s.shown(), first);
+        QVERIFY(s.ends());
+        QCOMPARE(s.shown(), first);
+        QString why = s.kept("the song was not put in place: \"Mine\" was changed while it was made.");
+        QVERIFY2(why.isEmpty(), qPrintable(why));
+        why = s.used();
+        QVERIFY2(why.isEmpty(), qPrintable(why));
     }
 
     // As before: one step, no notice. A project that is only saved under a name is the same song.

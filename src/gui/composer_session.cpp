@@ -1400,10 +1400,12 @@ void ComposerSessionService::finishRefresh() {
     switch (c.status()) {
         case orch::SessionStatus::AwaitingApproval: setStatus(tr("The lead composer's plan is staged: approve or reject it to continue.")); break;
         case orch::SessionStatus::Completed:  // MG-5022: every role was reached, so this run's changes replace the earlier ones
-            if (provider_) {  // never by a run that asked no model, nor by a role that worked offline because its AI answer was missing
+            if (provider_) {  // never by a run that asked no model, nor by a role that can use the model but worked offline
                 std::set<std::string> offline;
-                for (const auto& o : c.roleOutcomes())
-                    if (o.fallback) offline.insert(o.role);
+                for (const auto& o : c.roleOutcomes()) {
+                    const auto* profile = orch::findRoleProfile(o.role);  // without calls or tokens left a role works offline and gives no reason
+                    if (o.fallback || (o.source == "offline" && profile && profile->mayUseProvider)) offline.insert(o.role);
+                }
                 std::erase_if(runKept_, [&](const auto& k) {
                     const bool stays = k.role.empty() ? !offline.empty() : offline.count(k.role) > 0;
                     return !stays && carried_.erase(k.id) > 0;
@@ -1744,6 +1746,10 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
         pr.offlineByLimit = !p.limitText.empty();  // MG-4735: known also when the program ends during the run
         addOfflineRole(runOffline_, p.role, p.limitText);
         saved_[p.id] = pr;
+        if (const auto e = aside.find(p.id); e != aside.end() && p.author.kind != orch::ProposalAuthorKind::OfflineEngine) {
+            const auto old = std::find_if(runKept_.begin(), runKept_.end(), [&](const auto& k) { return k.id == e->second; });
+            if (old != runKept_.end() && sameChange(*old, p)) renameKept(e->second, p.id);  // stored now, so it takes the earlier one's place
+        }
         keepInRun(pr);
         ++storedNow;
     }
@@ -1763,12 +1769,11 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
 }
 
 // The ids count the changes in the order they come. After a request that differs from the recorded one, the same id can be another
-// role's change: then both stay. Offline work never takes the place of an earlier change by its words alone; keepAnswerNow() puts the two
-// together again when the music is the same. Gives the earlier change's new id, or nothing.
+// role's change: then both stay. keepAnswerNow() puts the two together again when the music is the same, and when an AI change with the same
+// words is stored; offline work never takes the place of an earlier change by its words alone. Gives the earlier change's new id, or nothing.
 std::string ComposerSessionService::setAsideAnother(const orch::SessionProposal& p) {
     const auto earlier = std::find_if(runKept_.begin(), runKept_.end(), [&](const auto& k) { return k.id == p.id; });
     if (earlier == runKept_.end() || !carried_.count(p.id)) return {};
-    if (sameChange(*earlier, p) && p.author.kind != orch::ProposalAuthorKind::OfflineEngine) return {};
     std::string id = p.id + "-earlier";
     for (int n = 2; std::any_of(runKept_.begin(), runKept_.end(), [&](const auto& k) { return k.id == id; }); ++n)
         id = p.id + "-earlier" + std::to_string(n);

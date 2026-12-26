@@ -1770,7 +1770,7 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
 
 MainWindow::ComposePlace MainWindow::composePlace() const {
     const QString version = doc_->revisionToken();  // first: it stores the edits that wait
-    return {doc_->shownSong(), doc_->workspaceFolder(), doc_->activeBranchId(), version, QString::fromStdString(doc_->comp().title), doc_->activeBranch(), doc_->path()};
+    return {doc_->openedSong(), doc_->workspaceFolder(), doc_->activeBranchId(), version, QString::fromStdString(doc_->comp().title), doc_->activeBranch(), doc_->path()};
 }
 
 QString MainWindow::otherPlaceText(const ComposePlace& was) const {
@@ -1930,7 +1930,7 @@ int MainWindow::composeFromKeptPlan(const KeptPlan& kept, const ai::SongPlan& pl
 Status MainWindow::useComposedSong() {
     if (!keptSong_) return Status::fail("compose.none_kept", "no composed song is kept");
     // MG-4843: the person decides, so the place is not compared again; but no other unsaved project goes without a question.
-    if (keptSong_->madeFor.song != doc_->shownSong()) {
+    if (keptSong_->madeFor.song != doc_->openedSong()) {
         const int job = keptSong_->job;
         if (const Status st = askBeforeOtherSong(tr("Use the composed song"), true); !st.ok()) return st;
         if (!keptSong_ || keptSong_->job != job) return Status::fail("compose.none_kept", "another composed song is kept now");  // it came while the question was open

@@ -11,4 +11,4 @@ as a second row, the test is red too. See [tasks.md](tasks.md).
 
 `ctest --preset agent-ninja-release -R "^backlog\.(mg4749|mg_4147)\."` shows that pause, resume and approvals work as before.
 
-The planted faults are patch files, kept outside the repository: `C:/GIT/MidiGenesis-tmp/w-4319/plant5022-01` to `-09`.
+The planted faults are patch files, kept outside the repository: `C:/GIT/MidiGenesis-tmp/w-4319/plant5022-01` to `-11`.

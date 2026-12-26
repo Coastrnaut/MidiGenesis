@@ -246,7 +246,7 @@ public:
     QString activeBranch() const;    // name ("" in legacy mode)
     // MG-4044: true while changed() tells of another song and songLoaded() or projectOpened() has not said so yet.
     bool otherSongComing() const;
-    // MG-4749, MG-4843: which of this session's songs is shown, by its content; an edit keeps the number. A version that Undo, Redo, Restore or
+    // MG-4749: which of this session's songs is shown, by its content; an edit keeps the number. A version that Undo, Redo, Restore or
     // another program brings, and that this session has not shown before, may be of another song: it gets a number of its own.
     int shownSong() const;
     bool sureOfSong(int number) const;  // false: a number of that kind
@@ -447,6 +447,8 @@ public:
     // MG-3813: re-reads the backup folder (number, size, unreadable copies) into backupStatus(); writes nothing.
     Status refreshBackups();
     QString workspaceFolder() const;   // attached only
+    int openedSong() const { return song_; }  // MG-4843: counts the songs opened, made or imported in this session; unlike shownSong(),
+                                              // the same song opened again gets a new number
     // MG-353: stores pending edits, then writes one verified portable archive of the song to the new file `target`
     // (never over an existing file; transcripts excluded). Errors: doc.ws.no_workspace, ws.archive.*, ws.backup.*.
     Result<ws::ArchiveReport> exportArchive(const QString& target);

@@ -53,7 +53,7 @@ All of it in `ComposerSessionService` (src/gui/composer_session.cpp).
 - **Resume** (`resumeRun`): saves changes that are only in memory, then gets the model and asks about an imported song, and only then changes
   anything. `resumeInfo` leaves out runs with the lead composer and runs that wait for a decision.
 - **Same id, another change** (`setAsideAnother`): before an answer is stored, each earlier change that only shares its id gets an id of its own.
-  Offline work is set apart too and takes the earlier change's place only with the same music.
+  All earlier changes are set apart; a new one takes its earlier one's place once it is stored. Offline work does so only with the same music.
 - **An earlier change is approved** (`decideKept`): `Coordinator::withdrawWaiting` withdraws what the resumed run still offers.
 
 ## Project Structure

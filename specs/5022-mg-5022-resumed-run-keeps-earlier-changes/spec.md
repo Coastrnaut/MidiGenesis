@@ -119,10 +119,10 @@ The person lets the resumed run go on to the end.
 - **FR-003**: The same MUST hold after closing and opening the studio, and after the program ended during the run.
 - **FR-004**: A change that the resumed run gives again MUST take the place of the earlier one: one row for each change. A change with
   the same short id but another role or summary is not the same change: both stay listed, each with its own id.
-  This also holds when the new change can't be stored.
+  This also holds when the new change can't be stored, and then also for a change with the same role and summary: the earlier one stays.
 - **FR-005**: When a resumed run that uses its AI model has reached every role, the list MUST hold only this run's changes, and
-  the earlier changes of each role that worked offline because its AI answer was missing. Such offline work MUST NOT replace an earlier change
-  with other music.
+  the earlier changes of each role that can use the AI model but worked offline in this run, for whatever reason (no answer, no usable answer,
+  no calls or tokens left). Such offline work MUST NOT replace an earlier change with other music.
 - **FR-006**: Approving an earlier change MUST withdraw every other undecided change of the list, also those the resumed run gave again. Approving a
   change of the resumed run MUST withdraw the undecided earlier ones; its own others are handled as in a run without an interruption.
 - **FR-007**: The number of changes in the end text MUST include the earlier ones. While the run goes on, "stored so far" MUST count only what
@@ -155,8 +155,8 @@ The person lets the resumed run go on to the end.
 - **SC-003**: A resumed run that finishes gives as many rows as a run without an interruption.
 - **SC-004**: The test fails when the earlier changes are left out of the record, when a replaced change is added as a second row, when
   Resume goes on without its model, when only the earlier changes are withdrawn, when the id alone decides, when a run with the lead
-  composer is offered, when changes only in memory are left behind, when offline work replaces an earlier change, and when ids are set apart only
-  after storing.
+  composer is offered, when changes only in memory are left behind, when offline work replaces an earlier change, when a role without calls left loses
+  its earlier change, when only the words decide, and when ids are set apart only after storing.
 
 ## Assumptions
 
