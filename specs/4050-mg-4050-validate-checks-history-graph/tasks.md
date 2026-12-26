@@ -50,3 +50,4 @@ T002 → T003 → T001 (survey uses validate) → T004, T005 → T006 → T008; 
 ## Gate 4c review (2026-12-25)
 
 - T014 and T015 open: no gate test over the committed song fixtures and no validate wording for an unreadable history are built (converge gaps); the four backlog.mg_4050.* tests passed in gate 4c. MG-4114 waits on this id.
+- [ ] T017 Judge 2026-12-26: a store that is busy, locked, unreadable right now or without permission (ws.store.busy, ws.store.locked, ws.store.io, ws.store.permission) is passed on as "can't be checked now", also when the history itself can't be loaded (src/workspace/service.cpp checkNotNow); case at the end of revision_graph_residuals_check ac02 (failing subject reads give ws.store.io, no finding); a store busy only once is still to test

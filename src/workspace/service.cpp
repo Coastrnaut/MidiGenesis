@@ -1147,6 +1147,14 @@ Result<RevisionGraph> WorkspaceService::graph() {
     return RevisionGraph::load(*rd.value());
 }
 
+namespace {
+// MG-4050 T016 (judge): errors that say the store can't be read right now (busy, locked, a read that failed, no
+// permission), not that a record is damaged; the check passes them on as "can't be checked now".
+bool checkNotNow(const std::string& c) {
+    return c == "ws.store.busy" || c == "ws.store.io" || c == "ws.store.locked" || c == "ws.store.permission";
+}
+}  // namespace
+
 Result<GraphReport> WorkspaceService::verifyGraph(bool content) {
     std::vector<RevisionId> ids;
     Result<GraphReport> report = [&]() -> Result<GraphReport> {
@@ -1157,13 +1165,15 @@ Result<GraphReport> WorkspaceService::verifyGraph(bool content) {
         if (!rep.ok() || !content) return rep;
         if (auto g = RevisionGraph::load(reader); g.ok())
             for (const auto& r : g->records()) ids.push_back(r.id);
+        else if (checkNotNow(g.error().code))  // judge: a busy store is not damage; can't be checked now
+            return g.error();
         else  // MG-4050 T016 (research R305): a graph that can't be loaded is never passed as sound
             rep.value().findings.push_back(GraphFinding{"ws.graph.commit_record", info_.id.str(), ""});
         // F6-9: the workspace.created record (no hash covers it either) names an initial version and a branch that exist.
         auto events = reader.eventsFor(info_.id.str());
         if (!events.ok()) {  // MG-4050 T016: an unreadable creation record is reported, not dropped
             const std::string& c = events.error().code;
-            if (c == "ws.store.busy" || c == "ws.store.io" || c == "ws.store.locked") return events.error();  // not now
+            if (checkNotNow(c)) return events.error();  // not now
             rep.value().findings.push_back(GraphFinding{"ws.graph.commit_record", info_.id.str(), ""});
         }
         if (events.ok()) {
@@ -1202,11 +1212,10 @@ Result<GraphReport> WorkspaceService::verifyGraph(bool content) {
     // agree (a changed character of an event id) never passes as sound.
     // Judge 2026-12-26: a store that is busy or can't be read right now is not damage; that error is passed on, so the
     // check says it can't be done now instead of naming a version.
-    const auto notNow = [](const std::string& c) { return c == "ws.store.busy" || c == "ws.store.io" || c == "ws.store.locked"; };
     for (const auto& id : ids) {
         auto meta = revisionMetadata(id.str());
         if (meta.ok()) continue;
-        if (notNow(meta.error().code)) return meta.error();
+        if (checkNotNow(meta.error().code)) return meta.error();
         report.value().findings.push_back(GraphFinding{"ws.graph.commit_record", id.str(), ""});
     }
     return report;
