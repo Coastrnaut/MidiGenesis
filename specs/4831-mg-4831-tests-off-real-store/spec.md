@@ -128,7 +128,8 @@ Someone writes a new test that asks Windows directly or opens the real store. Th
 - **FR-004**: The test key store MUST accept only keys that start with `sk-ant-test-`. Any other key is refused with
   `cred.test_keys_only`, before anything is written. The message MUST NOT contain any part of the key.
 - **FR-005**: Practice runs (`--mock yes`) of the paid-run tool MUST use a store in memory; paid runs keep the real store as before.
-- **FR-006**: Exactly one test, `real.windows_credential_store`, may use the real Windows store. It MUST carry the label
+- **FR-006**: Exactly one test, `real.windows_credential_store`, may use the real Windows store; its clean-up step
+  (`real.windows_credential_store_clean`) belongs to it and follows the same rules. It MUST carry the label
   `real_credential_store`, use only names below `MidiGenesis/test/real-store/<random>/`, and run only in the gate and in CI. Selecting it
   anywhere else MUST report it as skipped without starting its program; this MUST be enforced by the build files, whatever preset or
   filter is used.
@@ -139,7 +140,8 @@ Someone writes a new test that asks Windows directly or opens the real store. Th
   name is refused (T019 of MG-4683).
 - **FR-009**: Entries of a killed run MUST be removed by a clean-up step that runs even when the test was killed or timed out, and
   otherwise by the next run before it starts. Only entries of runs that have ended are removed.
-- **FR-010**: A check MUST fail when any other test source names a Windows credential call or opens the real Windows store.
+- **FR-010**: A check MUST fail when any other test source names a Windows credential call, creates the Windows store without a stand-in, or
+  names the setting of FR-007. The paid-run tool may create the real store in one place, for paid runs only.
 - **FR-011**: MG-4741's rule, its codes and its refusals MUST stay unchanged.
 - **FR-012**: For a person who uses none of the test settings, every answer, code and message MUST be the same as before.
 
