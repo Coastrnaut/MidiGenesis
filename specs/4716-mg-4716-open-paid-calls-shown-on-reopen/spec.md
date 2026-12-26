@@ -118,8 +118,8 @@ lead decisions; they replace the third and fourth answers of the session above w
   is the same number (J4716b N3).
 - Q: How long is the studio-wide cost limit lock held, and in which order are the notice's lines listed? → A: The lock is held
   from the sum until the reservation line is written and released before the provider send. The notice lists the groups in the
-  order held, no known outcome, answered and booked, ended without a charge, oldest first within each; at most 20 lines in all,
-  taken in that order, then "and N more" (J4716b N2, N5).
+  order held, no known outcome, answered and booked, ended without a charge, newest first within each. Every group that has calls MUST be named with its sentence; at most 20 calls are listed in all,
+  the newest first, and a group with more says "and N older ones" (J4716b N2, N5; RECHECK c 4).
 
 ### Session 2026-12-25 (third revision, after research's JPEND G-code and the lead's ruling 329)
 
@@ -165,6 +165,15 @@ the owner's list). These answers replace the earlier ones where they differ.
   limit." (its entry may be the damaged line). The can't-be-read group names the file and stops only the AI verbs' Claude API
   sends: "The spending record (`<file relative to claude-api>`) can't be read. No request is sent through the Claude API from
   the AI verbs until it can." (RECHECK small 1 and 2, lead's order.)
+- Q: Which journal entry belongs to an open call, what does the not-in-record group say, what if calls.jsonl is gone and the
+  cost record can't be read, and which calls are listed past 20? → A: (RECHECK c, lead's order) A reservation belongs to a
+  call only when it also names that call's request (a block's entry, not named "api-call-N", by its id alone). Not in the
+  record: "The spending record has no entry of their own for them, so their cost may not count against your cost limit."
+  (lead wording for the owner's list; true with and without MG-4833). calls.jsonl gone and the cost record damaged or
+  unreadable: "This song's record of Claude API requests is missing, and the record of its costs is damaged or can't be
+  read, so earlier requests can't be checked." and the send is refused with route.api.record_missing. Past 20: the newest 20
+  are listed, every group keeps its sentence and says "and N older ones". Until MG-4833 is in, a song whose spending record
+  has vanished starts a new one at 0, and paid sends go on (Assumption).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -244,7 +253,7 @@ check counted the held amount.
   counts only readable open lines and, when any line could not be read, adds the one sentence "Some lines could not be read."
   with no time (an unreadable line has no readable time or model). The notice is shown for that sentence alone too.
 - More than 20 open calls: the notice lists 20 lines in group order (held, no known outcome, not in the spending record,
-  spending record can't be read, answered and booked, ended without a charge; oldest first within each) and says how many more.
+  spending record can't be read, answered and booked, ended without a charge; newest first within each) and says how many older ones each group has.
 - A held call (reserved or dispatched) may have stopped with the studio, or may still be running in another window, whatever
   this window's read-only state; the held sentence says both (ruling 377) and calls none lost.
 - A missing calls.jsonl beside the song's spending record is named and refused by MG-4776 (ruling 367).
@@ -290,7 +299,7 @@ check counted the held amount.
   no known outcome and their record was not closed, may have been charged (as in a), the amount stays counted, not sent again
   by the studio; (c) answered and booked (charged): record not closed, no amount held; (d) ended without a charge (rate
   limited, spend refused, not sent): record not closed, no amount held; (e) not in the spending record (the reservation is in
-  no journal): possibly charged, "Their cost isn't in the spending record under their own entry. If a new cost record was started, it counts them at their highest possible cost; otherwise they aren't counted against your cost limit.";
+  no journal, or its entry names another request): possibly charged, "The spending record has no entry of their own for them, so their cost may not count against your cost limit." (RECHECK c 2);
   (e2) entry can't be read (not found in a journal with a damaged line): possibly charged, "An amount may still count against
   your cost limit."; (f) spending record can't be read: possibly charged, "The spending record (`<file>`) can't be read. No
   request is sent through the Claude API from the AI verbs until it can." The order is a, b, e, e2, f, c, d. Groups (a) and (b) show the reserved amount. A call the person sent again stays in its

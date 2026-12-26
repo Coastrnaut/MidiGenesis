@@ -689,6 +689,30 @@ void damagedRecordCase() {
             EXPECT(openCallsOf(d, kProject).missingRecord.empty());
             EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok && p->seen.size() == 2);
         }
+        // RECHECK c 3: the record is gone and the budget journal is unreadable ("{}") or its reserve line is cut in half:
+        // the notice says so and nothing is sent.
+        for (const bool cut : {false, true}) {
+            const fs::path d = start(cut ? "record_missing_cut_line" : "record_missing_bad_costs");
+            p->script = {okReply("a"), okReply("b")};
+            auto r = make(p, options(d));
+            EXPECT(r->grantConsent(kProject).ok() && r->send(kProject, kText, mg::ai::SongContent::noSong()).ok);
+            const std::size_t sent = p->seen.size();
+            const fs::path journal = d / "projects" / projectKey(kProject) / "budget-journal.jsonl";
+            std::error_code ec;
+            fs::remove(file(d), ec);
+            if (cut) {
+                const std::string all = readAll(journal);
+                const std::size_t at = all.find("\n");
+                std::ofstream(journal, std::ios::binary | std::ios::trunc) << all.substr(0, at == std::string::npos ? all.size() / 2 : at + 1 + (all.size() - at - 1) / 2);
+            } else {
+                std::ofstream(journal, std::ios::binary | std::ios::trunc) << "{}";
+            }
+            const std::string notice = reopenNoticeText(openCallsOf(d, kProject));
+            std::printf("missing record, %s: %s\n", cut ? "cut line" : "bad costs", notice.c_str());
+            EXPECT(notice.find("the record of its costs is damaged or can't be read, so earlier requests can't be checked.") != std::string::npos);
+            const SendOutcome no = r->send(kProject, kText, mg::ai::SongContent::noSong());
+            EXPECT(!no.ok && !no.providerCalled && no.failureCode == "route.api.record_missing" && p->seen.size() == sent);
+        }
         // A first send: the record is there before the reservation is made.
         const fs::path d = start("record_before_reservation");
         auto o = options(d);
@@ -848,9 +872,8 @@ const std::string kNoChargeHead = "These requests ended without a charge, but th
 const std::string kNoticeHead = kTitle + "\n\n" + kHeldHead;
 // MG-4716 ruling 329 (third revision): another window holds the song; a reservation in no journal; a journal that can't be read.
 const std::string kNotInRecordHead =
-    "These requests are not in the spending record. They may have been charged. Their cost isn't in the spending record under "
-    "their own entry. If a new cost record was started, it counts them at their highest possible cost; otherwise they aren't "
-    "counted against your cost limit. The studio did not send them again and will not send them again by itself.";
+    "These requests are not in the spending record. They may have been charged. The spending record has no entry of their own for "
+    "them, so their cost may not count against your cost limit. The studio did not send them again and will not send them again by itself.";
 const std::string kRecordUnreadableHead =
     "The spending record can't be read. No request is sent through the Claude API from the AI verbs until it can. They may have "
     "been charged. The studio did not send them again and will not send them again by itself.";
@@ -877,9 +900,10 @@ void reopenNoticeTextCase() {
     std::size_t listed = 0;
     for (std::size_t at = t.find(" UTC - "); at != std::string::npos; at = t.find(" UTC - ", at + 1)) ++listed;
     EXPECT(listed == 20);
-    EXPECT(t.find("2026-12-25 06:40 UTC - m (key studio), reserved 1.0000 USD\n") != std::string::npos);
-    EXPECT(t.find("2026-12-25 06:59 UTC") != std::string::npos && t.find("2026-12-25 07:00 UTC") == std::string::npos);
-    EXPECT(t.size() >= 12 && t.substr(t.size() - 12) == "\n\nand 5 more");
+    // RECHECK c 4: the newest 20, newest first, then the group's older count.
+    EXPECT(t.find("2026-12-25 07:04 UTC - m (key studio), reserved 1.0000 USD\n2026-12-25 07:03 UTC") != std::string::npos);
+    EXPECT(t.find("2026-12-25 06:45 UTC") != std::string::npos && t.find("2026-12-25 06:44 UTC") == std::string::npos);
+    EXPECT(t.size() >= 18 && t.substr(t.size() - 18) == "\nand 5 older ones");
     OpenCallsRead torn = one;
     torn.damagedLines = {4};
     const std::string rest = " Requests may be missing here. Check your Claude account before you send anything again.";
@@ -915,20 +939,27 @@ void reopenNoticeTextCase() {
     const std::string g = reopenNoticeText(groups);
     std::printf("four-group notice:\n%s\n", g.c_str());  // shown in the log for the reviewer
     EXPECT(g == kTitle + "\n\n" + kHeldHead +
-                    "\n\n2026-12-25 06:40 UTC - m (key studio), reserved 0.0110 USD, mock, never charged"
-                    "\n2026-12-25 06:42 UTC - m (key studio), reserved 0.0110 USD, sent again by you 2026-12-25 06:43 UTC"
+                    "\n\n2026-12-25 06:42 UTC - m (key studio), reserved 0.0110 USD, sent again by you 2026-12-25 06:43 UTC"
+                    "\n2026-12-25 06:40 UTC - m (key studio), reserved 0.0110 USD, mock, never charged"
                     "\n\n" + kUnknownHead + "\n\n2026-12-25 06:40 UTC - m (key studio), reserved 0.0110 USD"
                     "\n\n" + kBookedHead + "\n\n2026-12-25 06:40 UTC - m (key studio), mock, never charged"
                     "\n\n" + kNoChargeHead + "\n\n2026-12-25 06:41 UTC - m (key studio)");
     EXPECT(unknownOutcomeCount(groups) == 3);
-    // 25 calls over two groups: 20 lines in group order (all 15 held, then the 5 oldest of no known outcome), then "and 5 more".
+    // RECHECK c 4: 25 calls over two groups: the 20 newest (all 15 held, the 5 newest of no known outcome); that group says
+    // "and 5 older ones". A group none of whose calls are among the 20 newest is still named with its count.
     OpenCallsRead order;
     for (int i = 0; i < 10; ++i) order.calls.push_back(call(100 + i, t0 + i * 60000, OpenCallGroup::NoKnownOutcome));
     for (int i = 0; i < 15; ++i) order.calls.push_back(call(200 + i, t0 + (30 + i) * 60000, OpenCallGroup::Held));
     const std::string o = reopenNoticeText(order);
-    EXPECT(o.find("2026-12-25 07:24 UTC") != std::string::npos && o.find("2026-12-25 06:44 UTC") != std::string::npos &&
-           o.find("2026-12-25 06:45 UTC") == std::string::npos);
-    EXPECT(o.size() >= 12 && o.substr(o.size() - 12) == "\n\nand 5 more");
+    EXPECT(o.find("2026-12-25 07:24 UTC") != std::string::npos && o.find("2026-12-25 06:45 UTC") != std::string::npos &&
+           o.find("2026-12-25 06:44 UTC") == std::string::npos);
+    EXPECT(o.size() >= 18 && o.substr(o.size() - 18) == "\nand 5 older ones");
+    OpenCallsRead hidden;
+    for (int i = 0; i < 20; ++i) hidden.calls.push_back(call(300 + i, t0 + (60 + i) * 60000, OpenCallGroup::Held));
+    for (int i = 0; i < 5; ++i) hidden.calls.push_back(call(400 + i, t0 + i * 60000, OpenCallGroup::NotInRecord));
+    const std::string h = reopenNoticeText(hidden);
+    EXPECT(h.find(kNotInRecordHead) != std::string::npos && h.find("\nand 5 older ones") != std::string::npos);
+    EXPECT(h.find("2026-12-25 06:40 UTC") == std::string::npos);
     // Ruling 329 (T046, T048): another window holds the song; only a booked call; not in the record; record unreadable.
     OpenCallsRead held;
     held.calls = {call(1, t0, OpenCallGroup::Held)};
@@ -1131,7 +1162,7 @@ void openCallStatesCase() {
                 projectKey(kProject) + "\"}"});
     const OpenCallsRead nj = openCallsOf(d4, kProject);
     EXPECT(nj.calls.size() == 1 && nj.calls[0].group == OpenCallGroup::NotInRecord && !nj.folderUnreadable && nj.damagedLines.empty());
-    EXPECT(reopenNoticeText(nj).find("Their cost isn't in the spending record under their own entry. If a new cost record was started, it counts them at their highest possible cost; otherwise they aren't counted against your cost limit.") != std::string::npos);
+    EXPECT(reopenNoticeText(nj).find("The spending record has no entry of their own for them, so their cost may not count against your cost limit.") != std::string::npos);
     EXPECT(reopenNoticeText(nj).find("still counts") == std::string::npos);
     EXPECT(!fs::exists(d4 / "projects" / projectKey(kProject) / "budget-journal.jsonl"));
     // J4716c: a reservation in the released state (a block's; the route never makes one) has no group of its own: held.
@@ -1169,6 +1200,27 @@ void openCallStatesCase() {
                {R"({"schema":"mg.studio_api_call/1","event":"open","call":1,"id":"api-call-1","model":"m","key_label":"studio","at":1000,"worst_micros":11000,"journal":"project","reservation":"r-missing","project":")" +
                 projectKey(kProject) + "\"}"});
     const OpenCallsRead ne = openCallsOf(d6, kProject);
+    // RECHECK c 1: the journal's entry has the open line's reservation id but names another request (a new cost record
+    // gives the ids again): it isn't this call's; the call is not in the spending record and still counts as unknown.
+    {
+        const fs::path d8 = freshDir("open_call_other_request");
+        plantJournal(d8 / "projects" / projectKey(kProject) / "budget-journal.jsonl", 5000, true);  // request "api-call-1", charged
+        const auto t8 = BudgetJournal::readTotalsNoWrite(d8 / "projects" / projectKey(kProject) / "budget-journal.jsonl");
+        std::string rid;
+        {
+            std::ifstream jin(d8 / "projects" / projectKey(kProject) / "budget-journal.jsonl", std::ios::binary);
+            std::stringstream b;
+            b << jin.rdbuf();
+            auto det = journalRequestDetails(b.str());
+            if (det.ok() && !det.value().requests.empty()) rid = det.value().requests[0].id;
+        }
+        EXPECT(t8.ok() && !rid.empty());
+        writeLines(d8 / "projects" / projectKey(kProject) / "calls.jsonl",
+                   {R"({"schema":"mg.studio_api_call/1","event":"open","call":7,"id":"api-call-7","model":"m","key_label":"studio","at":1000,"worst_micros":11000,"journal":"project","reservation":")" +
+                    rid + R"(","project":")" + projectKey(kProject) + "\"}"});
+        const OpenCallsRead other = openCallsOf(d8, kProject);
+        EXPECT(other.calls.size() == 1 && other.calls[0].group == OpenCallGroup::NotInRecord && unknownOutcomeCount(other) == 1);
+    }
     // RECHECK small 1: the same, beside a damaged line of that journal: its entry may be the damaged one.
     {
         const fs::path d7 = freshDir("open_call_damaged_entry");
