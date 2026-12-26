@@ -171,6 +171,7 @@ Result<studio::ProjectAccess> openStudioProject(const std::string& dir, bool wri
     if (!opened.ok()) return opened.error();
     if (opened->readOnly)
         return R::fail("ws.cli.in_use", "the workspace is open in another session; nothing was written. Close it there and run the command again");
+    if (const auto& copy = opened->store->migrationBackup()) access.note = upgradeDoneText(copy->manifest, copy->directory);  // MG-4911
     auto hold = std::make_shared<WriteHold>();
     hold->opened = std::move(opened).take();
     hold->guard = std::make_unique<HealthGuardedStore>(*hold->opened.store, [dir] { return freeBytesAt(dir); }, kDefaultMinFreeBytes);

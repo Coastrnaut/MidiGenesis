@@ -73,5 +73,8 @@ std::string describeMigrationCopies(const std::vector<MigrationCopyListing>& cop
 std::string olderFormatText(int schema);
 std::string olderFormatChecked();
 Json olderFormatJson(int schema);
+// MG-4911: what a command line program says (on the error stream, so that --json stays one document) after its open
+// upgraded the song: from which format, and where the safety copy is. One sentence, no line end.
+std::string upgradeDoneText(const MigrationBackupManifest& copy, const std::string& directory);
 
 }  // namespace mg::ws

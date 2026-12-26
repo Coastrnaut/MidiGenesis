@@ -82,6 +82,7 @@ const std::vector<ErrorCodeRow>& studioErrorCodes();
 struct ProjectAccess {
     std::shared_ptr<void> hold;  // lock, guard, scratch folder: declared first, so it is released after the store
     std::shared_ptr<ws::WorkspaceStore> store;
+    std::string note;  // MG-4911: what the open did (an upgrade and its safety copy); printed on the error stream
 };
 
 // MG-872: the Claude key ring of a host (`studio keys ...`). The vault stores keys by label in secure storage; the

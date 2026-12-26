@@ -186,6 +186,8 @@ int main(int argc, char** cargv) {
             std::fprintf(stderr, "midigenesis_ws_mcp: ws.cli.in_use: %s Close it there before granting proposals or merges.\n", o->diagnosis.message.c_str());
             return 7;
         }
+        if (const auto& copy = o->store->migrationBackup())  // MG-4911
+            std::fprintf(stderr, "midigenesis_ws_mcp: %s\n", ws::upgradeDoneText(copy->manifest, copy->directory).c_str());
         opened = std::move(o).take();
         store = opened->store;
         sqlite = opened->store.get();

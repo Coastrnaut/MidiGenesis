@@ -233,6 +233,34 @@ private slots:
         }
     }
 
+    // MG-4911: the upgrade and its safety copy are named once, on the error stream, and a command that only reads says
+    // what upgrades the song.
+    void upgradeIsNamed() {
+        const QString dir = tmp_.filePath(QStringLiteral("named"));
+        QVERIFY(makeOlder(dir, source_, 3));
+        const Out reading = runWs({"info", u8(dir)});
+        QCOMPARE(reading.code, wscli::kExitRefused);
+        QVERIFY2(has(reading.err, "older format (3") && has(reading.err, "Open it once in the studio"), reading.err.c_str());
+        const Out first = runWs({"backup", u8(dir), "--json"});
+        QCOMPARE(first.code, wscli::kExitOk);
+        QVERIFY(first.json()["ok"].asBool());  // standard output is still one JSON document
+        const QStringList copies = QDir(dir + QStringLiteral("/migration-backups")).entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+        QCOMPARE(copies.size(), 1);
+        QVERIFY2(has(first.err, "upgraded from format 3 to ") && first.err.find(u8(copies.front())) != std::string::npos, first.err.c_str());
+        const Out second = runWs({"backup", u8(dir)});
+        QCOMPARE(second.code, wscli::kExitOk);
+        QVERIFY(!has(second.err, "upgraded"));
+        // The command that the note names works.
+        const QString back = tmp_.filePath(QStringLiteral("named-back"));
+        const Out restored = runWs({"restore", u8(dir + QStringLiteral("/migration-backups/") + copies.front()), "--into", u8(back)});
+        QVERIFY2(restored.code == wscli::kExitOk, restored.err.c_str());
+        // A studio command names it too.
+        const QString studio = tmp_.filePath(QStringLiteral("named-studio"));
+        QVERIFY(makeOlder(studio, source_, 3));
+        const Out s = runWs({"studio", "lock", "add", "--project", u8(studio), "--track", "1"});
+        QVERIFY2(has(s.err, "upgraded from format 3 to "), (s.out + s.err).c_str());
+    }
+
     void damagedStillExitsFive() {
         const QString wrongBytes = QStringLiteral("UPDATE blobs SET data = zeroblob(length(data)) WHERE hash = (SELECT min(hash) FROM blobs)");
         // This format.

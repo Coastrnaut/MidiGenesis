@@ -2137,7 +2137,11 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
             im.schemaPending = true;  // MG-4049: checked as it is; the real open upgrades it after its safety copy
         } else if (state.value() == SchemaState::Upgrade) {
             if (options.readOnly)
-                return R::fail("ws.store.read_only", "the workspace needs a schema upgrade, which a read-only open cannot apply");
+                return R::fail("ws.store.read_only", "the song has an older format (" + std::to_string(userVersion.value()) + "; this program uses " +
+                                                         std::to_string(kSchemaVersion) +
+                                                         ") and needs a schema upgrade, which reading cannot make. Open it once in the studio, or "
+                                                         "run a command that writes to it, for example midigenesis_ws backup DIR; a safety copy "
+                                                         "is made first");
             if (auto plan = planMigrations(userVersion.value()); !plan.ok()) return plan.error();
             auto copy = writeMigrationBackup(*store, im, options, userVersion.value());
             if (!copy.ok()) return copy.error();

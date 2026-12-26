@@ -2318,7 +2318,8 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     set_target_properties(mg4909_older_format PROPERTIES AUTOMOC ON)
     mg_apply_flags(mg4909_older_format)
     foreach(_of "ac01_older_format_not_damaged;olderFormatIsNotDamaged" "ac02_upgraded_when_opened;upgradedWhenOpened"
-                "ac03_damaged_still_exits_five;damagedStillExitsFive" "ac04_newer_format_refused;newerFormatIsRefused")
+                "ac03_damaged_still_exits_five;damagedStillExitsFive" "ac04_newer_format_refused;newerFormatIsRefused"
+                "mg4911_upgrade_is_named;upgradeIsNamed")
         list(GET _of 0 _of_name)
         list(GET _of 1 _of_slot)
         add_test(NAME backlog.mg_4909.${_of_name} COMMAND mg_qt_tests mg4909_older_format ${_of_slot})

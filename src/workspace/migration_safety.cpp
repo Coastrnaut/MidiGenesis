@@ -61,6 +61,12 @@ Json olderFormatJson(int schema) {
     return j;
 }
 
+std::string upgradeDoneText(const MigrationBackupManifest& copy, const std::string& directory) {
+    return "note: the song was upgraded from format " + std::to_string(copy.fromVersion) + " to " + std::to_string(copy.toVersion) +
+           " when it was opened; a safety copy from before is in " + directory +
+           " (midigenesis_ws restore COPY --into NEWDIR makes a song of it)";
+}
+
 std::string migrationManifestToJson(const MigrationBackupManifest& m) {
     Json j = Json::object();
     j["schema"] = Json(kMigrationBackupSchema);

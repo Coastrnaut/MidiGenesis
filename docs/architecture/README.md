@@ -883,8 +883,9 @@ statement the program writes a safety copy to `migration-backups/pre-v<from>-to-
 statement leaves the workspace at its old version with every row (`core.workspace_migration_safety_standalone`,
 `test_workspace_migration`). Safety copies are never removed by the program. An older workspace is never upgraded
 through a read-only opening: that opening is refused until the song is opened once for writing. A workspace from a newer MidiGenesis is refused
-and left unchanged; this version cannot know what a newer layout means. Restoring a safety copy is not offered in the
-studio (it is a plain database at the old version) and is not covered by an automated test.
+and left unchanged; this version cannot know what a newer layout means. The command line programs say on the error stream that they upgraded a song and where its
+safety copy is (MG-4911). **File > Restore Backup as New Workspace...** and `midigenesis_ws restore` make a new song from a
+safety copy; the copy itself stays as it is (MG-1394).
 
 ### Restore procedure
 
