@@ -29,7 +29,7 @@ On one pinned build we replayed the 183 plans that an earlier build had accepted
 cells). Every realisation was byte-identical on rerun and matched the earlier build's output, which was expected,
 because the plan language and the engines had not changed. **Main negative result.** Validated is not realised: 79 of
 the 183 plans held constructs that the compiler accepts but does not generate, and the examples we sent to the models
-showed both kinds. On the later RC1 build the composite score ranked trivial chord and arpeggio patterns above all 24 test songs, and 39
+showed both kinds. On the later RC1 build the composite score ranked trivial chord and arpeggio patterns above all 24 test songs after MIDI re-import (on the 7 metrics that every item has, they won more often than they lost, but not always), and 39
 metrics changed under a control that should leave them unchanged; a later check traced those changes to what the first
 MIDI file loses, mostly the track roles.
 
@@ -37,8 +37,8 @@ The RC1 runs (42 registered entries, the paid supplement and the registered paid
 plan later research. Of the 42 entries, 7 were not run and 10 were not estimable; 25 gave a result, most of them narrow.
 Of 1,064 counted paid cells, 736 gave no accepted plan or song. Of these, 119 stopped at our own limit of two tool
 turns, and most of the others broke rules that our language reference leaves out or shows in no example. So this is no
-failure rate of the product, the models or the language. One registered contrast compared plans of the product's role
-route (arm C) with the best ranked of ten single plans (arm D). It did not show higher adherence for arm C (shift 0.000,
+failure rate of the product, the models or the language. Of three registered comparisons, two favoured the
+product's role route (arm C), mainly because more cells of the other arm failed. The third compared its plans with the best ranked of ten single plans (arm D). It did not show higher adherence for arm C (shift 0.000,
 95% interval 0.000 to 0.500, Holm-adjusted p = 0.117, 30 briefs, of which 10 differed), which does not show that the
 arms are equal. Arm C always ran after the other arms, had other instructions and one repair call, and failed cells
 count 0. None of these results confirms a claim.
@@ -75,22 +75,24 @@ mostly the track roles (Section 5.4).
 song. Of these, 119 stopped at our own limit of two tool turns, and most of the others broke rules that our language
 reference leaves out or shows in no example (Sections 4.5 and 5.6).
 
-*One registered comparison did not show a difference.* Plans from the product's role route did not score higher than
-the best ranked of ten single plans (Section 5.7). This does not show that the two are equal.
+*Of three registered comparisons, the one designed for a matched budget did not show a
+difference.* Plans from the product's role route did not score higher than the best ranked of ten single plans (Section
+5.7). This does not show that the two are equal. The other two favoured the role route, mainly because more cells of
+the other arm failed.
 
 **What this report does not answer.** The registered primary question (`candidate-studies.md`, merged research
 questions) is comparative: "Under matched tasks and resource constraints, what measurable controllability, structural
 adherence, validity and reproducibility advantages or disadvantages arise from combining general-purpose LLM agents,
 MGL and deterministic symbolic engines?" This report does not answer it. No arm compares plans with direct note writing,
 or models with each other, at a matched budget. The question stays open, with its wording unchanged. The later 400 USD
-study, which comes next, does not test it either; it is a draft and has not started.
+study, which is planned but was put on hold by the owner on 2026-12-11, does not test it either; it is a draft and has not started.
 
-**Words and labels.** *RC1* is release candidate 1, the frozen build on which the 42 registered entries ran; *X1-X8* are
+**Words and labels.** *RC1* is release candidate 1, the frozen build for which the 42 entries were registered (35 ran to a valid outcome); *X1-X8* are
 the offline experiments on an earlier pinned build. *C01 to C20* are the project's twenty claims, and C13-R1 is reason 1
 of claim C13. An *item* is an entry of `deviations.md`. A *slot* is a place in the report that was fixed before the
 results were known. *Rulings §N* is a section of the research rulings file. Each finding carries one of seven evidence
 labels (observed, product test, exploratory association, literature, post-hoc explanation, untested hypothesis, not run
-or not estimable), which fix the verbs the text may use. Paths are relative to docs/lab unless they start with docs/,
+or not estimable), which fix the verbs the text may use. A file name without a folder is in docs/lab/paper. Other paths are relative to docs/lab unless they start with docs/,
 src/, scripts/ or tools/. The front matter of the technical report has the full list of terms.
 
 **Contributions.** (1) A system description with status labels, checked against the code (Section 3). (2) A replay of
@@ -119,7 +121,7 @@ same architecture class as MGL compiled by engines. In SeraEdit, an LLM writes J
 operations apply to a MusicXML score, and a patch is refused when its source has changed. In StruSpec, an LLM writes
 programs in a bounded, deterministic subset of the Strudel live-coding language, checked against verifier contracts.
 Of 4,000 generations, 81.03% compiled and 15.98% met every hard constraint, so admission is not correctness (Ding 2026).
-Section 5.1 measures the same gap for MGL.
+Section 5.1 measures a different gap for MGL: accepted constructs that make no notes.
 
 Against these works the remaining difference is narrow. A general-purpose LLM writes a plan in a schema- and
 range-validated language, seeded engines write the notes, and the realisation is replayed. We did not find that
@@ -146,7 +148,7 @@ technical report Table T1).
 
 This section describes the code at the pinned commit (`f30c9b8d`), on which X1-X8 ran, with five status words:
 **implemented** (code exists and was read), **tested-repo** (a named repository test exists; the suite was not re-run
-for this paper), **tested-X*n*** (measured in experiment X*n*), **observed** (seen in exploratory provider logs) and
+for this paper), **tested-X*n*** (measured in experiment X*n*), **observed** (here: seen in exploratory provider logs; not the evidence label of the same name in Section 1) and
 **planned** (not in the product). The RC1 runs used a later build, `3190b5597`, in which several behaviours named here
 had already changed (technical report Table T2). The counts of X1-X8 hold for the pinned build only. Technical report
 Section 2 gives code locations and the provenance of the counts. Its Section 2.9 keeps this section's longer earlier
@@ -286,8 +288,8 @@ are labelled post hoc. Entries 1-22 belong to the pinned-build work (X1-X8); non
 Items 23-75 concern the regenerated recorded corpus, the RC1 runs, the later studies and the reproduction route.
 Technical report Sections 5.2 and 5.2a list them all; the results below name an item where it touches a result.
 
-**Summary of items 26-75.** Item 26: the move of the analyses from Python to C++ was compared old against new on
-development, synthetic, planted and intermediate inputs only; its open comparisons are deviations for 13 entries. A later reading (`research-review-audit/equivalence-empty-check.md`, 2026-12-23) found that the comparison tool also answers "identical" when both sides lack the files it reads, so for E06, E09, E10, E11, E26, E31 and E32 the old and new code may have agreed only because both failed alike, and for E56 and E58 it cannot be told. E31 stays a possible shared failure that is not checked again; the other eight are to be rerun after the tool is fixed. No result here changes.
+**Two of items 26-75.** Item 26: the move of the analyses from Python to C++ was compared old against new on
+development, synthetic, planted and intermediate inputs only; its open comparisons are deviations for 13 entries. A later reading (`research-review-audit/equivalence-empty-check.md`, 2026-12-23) found that the comparison tool also answers "identical" when both sides lack the files it reads, so for E06, E09, E10, E11, E26, E31 and E32 the old and new code may have agreed only because both failed alike, and for E56 and E58 it cannot be told. E31 stays a possible shared failure that is not checked again; the other eight are to be rerun after the tool is fixed. No recorded number changes, but for E06, E09, E10 and E11, which have results in Table 5, the equality of old and new code is not shown until that rerun.
 Item 66: the owner ended the experiments early, on 2026-12-12 at about 13:20 EST; no run was in flight, and no
 registered entry or analysis changed.
 
@@ -323,7 +325,7 @@ with tools (QT).
 | Failed, no plan | 46 | 2 | 0 | 13 | 31 |
 | Accepted after two repair turns (beyond the product's limit) | 58 | 42 | 0 | 16 | 0 |
 | Accepted, still valid and compiled on the pinned build | 183 | 54 | 55 | 46 | 28 |
-| Byte-identical on a second run, and identical to the recorded hash | 183 | 54 | 55 | 46 | 28 |
+| Byte-identical on a second run, and identical to the recorded hash (2 of them only after re-encoding to export version 1) | 183 | 54 | 55 | 46 | 28 |
 | Identical note events after decompile and recompile | 181 | 54 | 55 | 46 | 26 |
 | Held constructs that the compiler validates but does not generate | 79 | 38 | 23 | 5 | 13 |
 
@@ -340,7 +342,7 @@ but does not generate, namely energy-ramp ends and cadence goals. This is the ma
 instructions may have suggested these constructs (Section 4.5), so the count of 79 describes these instructions and
 models, not only the language.
 
-*Stated attributes.* Every realised LLM plan at either seed (176) declared the stated key and the hinted tempo, and the
+*Stated attributes.* Every realised LLM plan at the two scored seeds, 2026 and 7 (176 of the 183; the 7 plans at seed 99 were not scored) declared the stated key and the hinted tempo, and the
 10 plans whose prompt stated a metre declared it. This is copying an instruction into plan metadata, and the pinned
 compiler does not check a plan's tempo or metre against the brief. Every loss when all cells are counted comes from
 cells that failed acceptance: counting them, Qwen with tools met the stated key in 13 of 30 prompts. The rule parser,
@@ -411,14 +413,14 @@ synthetic pieces, among them an energy-arc objective unknown on every piece and 
 mutation. Under strong optimisation a proxy can rise while the target falls (Gao, Schulman and Hilton 2023a), and the
 product's evolutionary search iterates selection on such metrics.
 
-*RC1: declared relations, the parser and a control that should change nothing (E41, E49, E64).* These three product
-tests went against their registered criterion, and each narrows the wording of a reason.
+*RC1: declared relations, the parser and a control that should change nothing (E41, E49, E64).* These three registered
+checks went against their criterion, and each narrows the wording of a reason.
 
 | Entry | Label | Result with its denominator | Criterion | What limits it | sha256 |
 |---|---|---|---|---|---|
 | E41 | Observed | Of 898 declared metric relations, 817 held, **8 were violated and 73 were not checked** (817 of the 825 checked, 0.990; 0.910 of all declared). 7 engine components also fail the transposition relation; this was read from the stored tables of the program's own tests (a test keeps them equal to computed ones), not measured in the run | **not met** | 113 of the 817 compared a song with itself, because respelling does not change a score; without them 704 of 712 held (0.989). The planned part on 24 songs x 3 seeds was not run, because the command takes no song. Velocity scaling is not in the registered list of relations; 114 of the 898 relations and 6 of the 8 violations come from it. Without it 713 of 715 checked relations held and 2 were violated, so the criterion is still not met. The 73 are all 44 relations on section order (no generated case could be reordered) and 29 relations of four metrics that never had a value. 1,000 generated cases per relation for the metrics, in 3/4 and 4/4 only, fewer where a relation did not apply (detectable rate up to 0.27); the seven engine failures rest on 2 cases each; the accent-alignment cell was known to be wrong before the run | bc006166 |
 | E49 | Observed | 0 crashes and 0 timeouts (only cases over 10 s count; the registered limit was 2 s) in 40,010 cases (rule-of-three upper bound 0.000075), but **4 sentences the grammar allows were rejected by the parser** | **not met** | Of 80,000 cases registered over four arms, 40,010 are counted. Wrong texts were tested much less than planned: 2,110 of 20,000, because the tool fixes its own mix. The four rejected sentences come from the third arm (20,010 texts), which ran but is not in the 40,010. The tool does not shrink failing inputs and did not save the four texts. Written again on 2026-12-23, all four set one parameter twice, which the language description forbids: the parser is right, and our machine-readable grammar lacks the rule. The narrowing of C01-R2 stays as registered; some seeds were used in development (item 26) | 2c84a74a |
-| E64 | Observed | **39 registry metrics moved under a control that should not move them**, on at least one of 24 songs (240 cells: each song under the control and nine other conditions; these are not the 39 metrics that `analyze` reported on the pinned build, Section 3.5); 29 metrics, 3 of them among the 39, also changed through format loss | **not met** | All 206 moves came from the first export of a plan to MIDI, in 10 of the 24 songs; saving a MIDI file again gave the same bytes in 24 of 24 songs, so nothing could move there; saving a project again moved nothing. In 9 of the 10 the imported file was scored on a different set of melody tracks, because the file did not keep track roles. A later check (`e64-cause-check.md`, 2026-12-22, newer build) kept the roles in the file: none of the 39 moved in the 22 songs without overlapping notes of one pitch, although its own pass rule failed on two other metrics. On four of the songs, a later build gave the file's values exactly once roles, theme tags and overlapping notes were changed in the plan as the export changes them (`lifting-the-e64-marks.md`) | 3d1f30a5 |
+| E64 | Observed | **39 registry metrics moved under a control that should not move them**, on at least one of 24 songs (240 cells: each song under the control and nine other conditions; these are not the 39 metrics that `analyze` reported on the pinned build, Section 3.5); 29 metrics, 3 of them among the 39, also changed through format loss | **not met** | All 206 moves came from the first export of a plan to MIDI, in 10 of the 24 songs; saving a MIDI file again gave the same bytes in 24 of 24 songs, so nothing could move there; saving a project again moved nothing. In 9 of the 10 the imported file was scored on a different set of melody tracks, because the file did not keep track roles. A later check (`research-review-audit/e64-cause-check.md`, 2026-12-22, newer build) kept the roles in the file: none of the 39 moved in the 22 songs without overlapping notes of one pitch, although its own pass rule failed on two other metrics. On four of the songs, a later build gave the file's values exactly once roles, theme tags and overlapping notes were changed in the plan as the export changes them (`research-review-audit/lifting-the-e64-marks.md`) | 3d1f30a5 |
 
 *Consequences fixed before the runs.* E41: the eight violating pairs are six metrics under velocity scaling
 (`rhythm.accent_alignment`, `rhythm.metric_accent_alignment`, `expression.dynamic_arc_fit`,
@@ -426,8 +428,8 @@ tests went against their registered criterion, and each narrows the wording of a
 a whole-bar shift (`melody.phrase_development`, `seam.density_step`). The seven components are
 `bi_contrary_to_lead`, `ii_guitar_voicing`, `ii_string_divisi`, `riser_build`, `sa_beat_accents`,
 `vl_register_aware` and `xenakis_sieve`. Reasons C13-R1 (what each metric measures) and C20-R2
-(swapping one component at a time) are narrowed to the metrics and engines whose relations hold. E49: reason C01-R2 is narrowed until the parser is fixed and measured
-again under a new entry. E64: the 39 metrics are marked invalid until fixed; technical report Section
+(swapping one component at a time) are narrowed to the metrics and engines whose relations hold. E49: by the rule fixed before the run, reason C01-R2 stays narrowed until the entry is measured
+again under a new entry; the fault found later is in our machine-readable grammar, not in the parser. E64: the 39 metrics are marked invalid until fixed; technical report Section
 7.1 names them.
 
 The cause found for E64 matters for every metric that reads the melody: the first export of a plan to MIDI loses the
@@ -443,10 +445,10 @@ wrongly.
 
 *Narrowing after E59 (reason C13-R1), as fixed before the runs.* C13-R1 says that each metric measures a selected
 construct and none stands for overall quality. In E59 the weight-profile composite placed two trivial generators
-above real songs, so, as the registration requires, the composite is removed from quality wording in this paper: no
+above the 24 test songs, which the system itself generated, so, as the registration requires, the composite is removed from quality wording in this paper: no
 sentence uses it as evidence that a piece is good, better or musical, and the paper does not say that it separates
 songs from trivial patterns. This narrowing applies the registered rule. It is not a direction reading, because the
-guard's check (the same scores on one common set of weights) was not computed. Together with E41, C13-R1 is also
+guard's check (the same scores on one common set of weights) was not computed in the run; the later exploratory count on the 7 metrics that every item has (table above) does not replace it. Together with E41, C13-R1 is also
 limited to the metrics whose declared relations hold. E43, the other member of the family, was not run.
 
 *Two further audits.* Exploratory provider runs outside our analysis plans, mostly one run per cell and on other
@@ -460,7 +462,7 @@ was read (technical report Section 6.10); none changed an X1-X7 number.
 
 RC1 is registered exploratory: its entries were fixed before the runs, and by the owner's decision of 2026-12-09 the
 whole of RC1 was a dry run of the machinery and the MIDI production system. A registered primary therefore yields an
-exploratory estimate, never a confirmation. All entries ran on the frozen release-candidate build. Result files are in
+exploratory estimate, never a confirmation. All entries that ran used the frozen release-candidate build. Result files are in
 the private results repository, at commit 2dcf0545b; technical report Sections 7.1 and 7.7-7.10 give every row with its
 denominator, its caveats and the first digits of its file's sha256, and Section 7.11 keeps this section's longer
 earlier version.
@@ -475,7 +477,7 @@ show a difference in its main comparison.
 
 | Outcome | Entries |
 |---|---|
-| Met a registered criterion (15) | E01, E07, E09, E34, E36, E42, E48, E65 (product tests); E02, E04, E05, E06, E08, E47, E50 (registered contrasts) |
+| Met a registered criterion (15; what each checked: technical report Sections 7.1, 7.7 and 7.8) | E01, E07, E09, E34, E36, E42, E48, E65 (product tests); E02, E04, E05, E06, E08, E47, E50 (registered contrasts) |
 | Completed, no pass rule (3) | E11, E39, E60 |
 | Did not meet the criterion, outcome `null` (3) | E03, E10, E17 |
 | Went against the criterion (4) | E41, E49, E59, E64 (Section 5.4) |
@@ -507,9 +509,9 @@ depends on the test; the registered value is the one that counts. The two interv
 mean over codes, and the recorded ones were for the mean over items (rulings §190). E50 is not one of the reasons
 counted below.
 
-*Count of newly backed reasons.* The preregistration sets a threshold of six reasons newly backed, counted with Holm
-across all 17 primaries (`paper/v2/decision-rules.md` rule RL-1). The registered count is six: C02-R1, C04-R3,
-C05-R2, C07-R3, C09-R1 and C15-R2. That meets the threshold exactly, by its main tests alone: E02 (C02-R1) and E47 (C04-R3) also gave results that their registrations list as contrary (technical report Section 9.8, item 20). The results are exploratory, the count has no
+*Count of newly backed reasons.* The RC1 decision rules, a file separate from the X1-X7 plan, set a threshold of six reasons newly backed. Reaching it confirms no claim and changes no reason's grade. The count uses Holm
+across all 17 primaries (`paper/v2/decision-rules.md` rule RL-1). The registered count is six: C02-R1 (E02, full plans score above flat ones on form), C04-R3 (E47, a critic names a planted fault's place more often than a random locator),
+C05-R2 (E05, the checker refused 600 of 600 invalid plans), C07-R3 (E06, no allowed edit beside a lock was refused), C09-R1 (E08, no accepted revision was lost after a killed process) and C15-R2 (E04, the motif finder finds planted copies). That meets the threshold exactly, by its main tests alone: E02 (C02-R1) and E47 (C04-R3) also gave results that their registrations list as contrary (technical report Section 9.8, item 20). The results are exploratory, the count has no
 margin, and most of the six are narrow (rulings §184). The frozen claim table gives the same count. Seven reasons
 hold in their own family. Six of them also hold across all 17 tests, which is the preregistered count. The seventh,
 C05-R3 (E50), does not (0.0416 against 0.416), and its registered falsifier was met as well; it is not counted. For
@@ -519,7 +521,7 @@ backed (rulings §178). The count is used here only, never in a single entry's r
 ### 5.6 Paid cells and refusals
 
 *Paid evidence lines.* All used model id `claude-opus-5-5` at effort medium, except R-2 and R-4, which ran the same arms at effort low and
-high, on the 30 tuning briefs (R-6 on the first 15). A cell is one answer for one
+high, on the 30 development prompts of Section 4.3, called briefs from here on (R-6 on the first 15). A cell is one answer for one
 brief, arm and sample. The two RP-031 stages are counted together, because the stage-2 tables carry the six stage-1
 briefs forward without resending them.
 
@@ -553,7 +555,7 @@ The cost per accepted plan, the use of tools and the spend over all lanes are in
 unexplained part of the ledger gap is stated there beside every cost total, never as zero.
 
 *Early end.* The owner ended the experiments on 2026-12-12 at about 13:20 EST. No RC1 cell was cut off by it. Only
-units that had never started are not run for that reason: T2 blocks 7-24 (72 songs; a second reason is on record, technical report Section 9.9, item 26) and the 400 USD study (called H1 in the records; not the hypothesis H1 of `candidate-studies.md`). Neither
+units that had never started are not run for that reason: T2 blocks 7-24 (72 songs; a second reason is on record, technical report Section 9.9, item 26) and the 400 USD study, which the owner had already put on hold on 2026-12-11 (called H1 in the records; not the hypothesis H1 of `candidate-studies.md`). Neither
 is RC1 (item 66; rulings §174-§175).
 
 ### 5.7 Arms C, A, D and B of the paid runs
@@ -606,18 +608,17 @@ plan its route kept, so the comparison measures arm C's planning step, not the r
 scored attributes: one in 7 briefs, two in 21 and three in 2. In every scored song, tonic and mode got the same verdict, because both come from one key estimate. On other songs this estimate often named another key than the asked one; whether the estimate or the song was at fault was not decided (technical report Section 9.6).
 So in 28 of the 30 briefs the score is in effect one check, whether the song is in the named key. The estimate is only ever major or minor.
 For the one mixolydian brief (P021, D mixolydian) the rule counts G major as right, because it has the same notes, and D major as wrong; every scored RP-031 song of that brief was read as D major and got 1/3. A failed cell counts 0, so a difference can come from how many
-plans were accepted as well as from how well the songs follow the brief. Adherence checks the key, mode and metre that the brief names against the song.
-It does not measure musical quality, and nobody listened to the songs for it.
+plans were accepted as well as from how well the songs follow the brief. Adherence (defined at the start of this section) does not measure musical quality, and nobody listened to the songs for it.
 
 ### 5.8 Later tool studies
 
 Studies started after the freeze are not RC1. Each was fixed in its own protocol, deviation entry or research
 ruling before its first send and is never pooled with RC1. T1, RR-1 and P3 ran on the same 30 development prompts and
-one model, `claude-opus-5-5` at effort medium (T1b also at high); T2, protocol O, P1 and P2 used other briefs and effort high. Technical report Sections 7.3 and 7.4 give their
+one model, `claude-opus-5-5` at effort medium (T1b also at high); T2, protocol O, P1 and P2 used other briefs and effort high; their results are not given here, only in technical report Section 7.3. Technical report Sections 7.3 and 7.4 give their
 plans, rules and every estimate (Slot K).
 
 With the plan checker and the engine list as tools and at most 6 model calls, more plans were accepted than by direct
-writing with one repair call: +0.317 over 60 pairs in T1 (90% interval 0.207 to 0.420 by method 8), +0.300 over 60
+writing with one repair call: +0.317 over 60 pairs in T1 (90% interval 0.207 to 0.420 by Newcombe's method 8; method 10, used below, is explained at the end of this section), +0.300 over 60
 pairs in RR-1 (0.158 to 0.426) and +0.333 over 120 pairs in P3 (0.239 to 0.419 by method 10). RR-1 is "T1
 replicated" by its protocol's criterion: the same team, model and 30 prompts, not an independent replication. The
 pairs of one prompt are not independent, so the intervals may be too narrow. Part of the gain is built into the
@@ -637,7 +638,7 @@ held (Slot L), so there are no listening counts.
 ## 6. What the evidence does and does not reach
 
 MidiGenesis puts a schema- and range-validated plan language, seeded engines and one revisioned workspace between a
-language model and the notes. We audited that part offline, on one pinned build, and ran the registered RC1 entries
+language model and the notes. We audited that part offline, on one pinned build, and ran 35 of the 42 registered RC1 entries to a valid outcome
 on a later build. Technical report Sections 9.6, 9.7 and 9.10 give the reading per pipeline step, the other
 explanations with the result that would falsify each claim, and this section's longer earlier version.
 
@@ -649,14 +650,15 @@ explanations with the result that would falsify each claim, and this section's l
    sent showed both kinds (Section 5.1). One plan gave a song with no notes, and 58 of the 183 had needed one repair
    more than the product allows.
 2. *Several of the system's own metrics fail basic checks.* The composite ranked trivial chord and arpeggio patterns
-   above all 24 test songs (E59), 39 metrics moved under a control that should move none (E64), declared metric
-   relations failed (E41), and two metrics were given to the wrong test by our own plan (X6). The cause found for E64 is
+   above all 24 test songs after MIDI re-import (E59; on the 7 metrics that every item has, more often than not, but not always), 39 metrics moved under a control that should move none (E64), 8 of the 825 checked declared
+   metric relations did not hold (E41), and two metrics were given to the wrong test by our own plan (X6). The cause found for E64 is
    what the first MIDI file loses, mostly the track roles, not that 39 metrics compute wrongly (Section 5.4).
 3. *Many refusals may measure our instructions.* Of 1,064 counted paid cells, 736 gave no accepted plan or song. 119 of
    them stopped at our own limit of two tool turns, and most refused single plans broke rules that our language
    reference leaves out or shows in no example (Sections 4.5 and 5.6). This is no failure rate of a model, the product
    or the language.
-4. *The one registered contrast designed for a matched budget did not show a difference.* The measured budgets matched only
+4. *The one registered contrast designed for a matched budget did not show a difference.* The other two favoured arm C,
+   mainly because more cells of the other arm failed (Table 6). The measured budgets matched only
    roughly (median 0.579 USD per brief for arm C, 0.682 for arm D). Plans of arm C did not score higher than the
    best ranked of ten single plans of arm D (Section 5.7). This does not show that the two are equal: arm C ran after the
    other arms, had other instructions and one repair call, and only 10 of 30 briefs differed.
@@ -667,7 +669,7 @@ explanations with the result that would falsify each claim, and this section's l
 **Other explanations.** The repeats follow from an unchanged code path on one machine. The unrealised constructs and
 many refusals can come from our instructions rather than from the models or the language. The metric failures may lie
 in the narrow material, which comes from the system itself. The arm comparisons cannot separate the route from the
-order of the runs, the wording of the instructions and the repair call. The gain from a repair loop may come from
+order of the runs, the wording of the instructions and the repair call. The gain in Section 5.8 from a checker used while writing may come from
 verification plus resampling rather than from located feedback (Stechly et al. 2025), although for two small models
 with six text constraints at once, repair with located tool feedback and past examples did better than resampling
 (Zhang et al. 2025b). Such a loop also keeps only the latest version that passes. Practitioners interviewed by
@@ -707,7 +709,7 @@ limitations (Sections 9.8 and 9.9) and the earlier version of this section (Sect
    them lose or change their input after export and re-import.
 8. **X4** has one principal, sequential command-line edits and no AI actor; **X5 and X8 roundtrips** use compile,
    decompile and compile only, and MIDI export and re-import was not run.
-9. **The X8 inputs are lost.** The raw MG-286 record was found missing on 2026-12-07. X8's committed counts stand as
+9. **The X8 inputs are lost in part.** The raw MG-286 record was found missing on 2026-12-07; of it, a committed copy of the Claude cell file remains. X8's committed counts stand as
    recorded but cannot be recomputed; the Qwen repair-turn counts cannot be re-verified.
 10. **Who wrote the notes.** In the songs of arm C and its repeats, the model wrote the plan and, at most, short
     comments; all note edits after the plan came from offline rules. So arm C is "a model-written plan with model
@@ -796,7 +798,7 @@ check out the frozen commit `3190b5597`, put the records of 6486ee3b9 in that fo
 Include the folder's `.gitattributes`, and work in a clone with `core.autocrlf=false`, so that the files keep their
 recorded bytes.
 
-**Linux step.** Its outcome, reviewed on 2026-12-15, is in technical report Section 11.1. It used the same computer and the same project team, so it is not an independent reproduction. The main comparison of E01 and three secondary counts of E49 were not reproduced, and ten timing-dependent values of E08 differed (its main result is equal).
+**Linux step.** Its outcome, reviewed on 2026-12-15, is in technical report Section 11.1. It used the same computer and the same project team, so it is not an independent reproduction. The main comparison of E01 (two Windows builds, of which Linux has only one) and three secondary counts of E49 were not reproduced, and ten timing-dependent values of E08 differed (its main result is equal).
 
 **Planned reproduction order.** The RC1 build is not byte-reproducible: one rebuild of the same commit, on the same PC in another folder, gave different bytes for 7 of 8 tool binaries; whether the folder is the cause was not tested (the T017 rebuild,
 `paper/v2/reproduction-rules.md:76`).
@@ -822,7 +824,7 @@ sent again. Wall times are reported, never compared. The disclosed pre-run looks
 (deviation items 27, 28, 30 and 31) and the seed overlap of item 26 stay. E26, the registered reproduction check,
 was not run: the frozen runner needs live sub-runs over a set that includes sealed entries (rulings §97, §98). This
 report makes no reproducibility claim from E26, and no reproduction leg recomputes or re-executes it. E26 is in the
-backlog as a post-release reproduction run (Section 9). On the planned Windows and macOS legs and on the finished Linux step, a call that
+backlog as a post-release reproduction run (technical report Section 9.10, older Section 10.2, item 6). On the planned Windows and macOS legs and on the finished Linux step, a call that
 hits an analysis timeout the record did not hit counts as a mismatch and is not rerun. The frozen build stores no
 field for the 600 s request timeout, so that part of the paid provenance check rests on the run notes.
 
@@ -855,7 +857,7 @@ called Claude through the product's provider path (Sections 5.6-5.8).
 ## References
 
 **Preprint** marks works read only as a preprint (a preprint server or a non-archival workshop version). Provenance notes on how each entry was
-identified and read are in technical report Section 12.2. This list holds only the works cited in this paper; the full list, which the technical report uses, is in its Section 13. Two works in the evidence record are recorded as contrary entries for claim C04-R1 but are not cited in the text, so they have no entry below: Tran and Kiela (2026, arXiv:2604.02460) and Xu et al. (2026, arXiv:2601.12307), both preprints.
+identified and read are in technical report Section 12.2. This list holds only the works cited in this paper, except Text2Score, Decomposer and Okuda and Jo in Table 1, whose entries are in the technical report; the full list, which the technical report uses, is in its Section 13. Two works in the evidence record are recorded as contrary entries for claim C04-R1 but are not cited in the text, so they have no entry below: Tran and Kiela (2026, arXiv:2604.02460) and Xu et al. (2026, arXiv:2601.12307), both preprints.
 
 - Berk Atıl, Sarp Aykent, Alexa Chittams, Lisheng Fu, Rebecca J. Passonneau, Evan Radcliffe, et al. (2025). Non-Determinism of "Deterministic" LLM System Settings in Hosted Environments. In Proceedings of the 5th Workshop on Evaluation and Comparison of NLP Systems (Eval4NLP 2025), pp. 135-148. doi:10.18653/v1/2025.eval4nlp-1.12; arXiv:2408.04667.
 - Qixin Deng, Qikai Yang, Ruibin Yuan, Yipeng Huang, Yi Wang, Xubo Liu, et al. (2024). ComposerX: Multi-Agent Symbolic Music Composition with LLMs. Proceedings of the 25th International Society for Music Information Retrieval Conference (ISMIR 2024), San Francisco, pp. 669-679. doi:10.5281/zenodo.14877425; arXiv:2404.18081v2.
