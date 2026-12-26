@@ -139,9 +139,9 @@ Status StudioConnectCommitPort::storeKey(const std::string& key) {
             if (isConnectSettingsKey(k)) previousSettings_[k] = s->value(k);
         previousRecord_ = storedRecord(*s);
     }
+    keyWritten_ = true;  // MG-4855: before the write, because a store can take the key and still report a failure
     auto w = writeClaudeKey(*store_, target_, QString::fromStdString(key));
     if (!w.ok()) return Status::fail(w.error().code, w.error().message);
-    keyWritten_ = true;
     return okStatus();
 }
 
@@ -232,12 +232,22 @@ Status StudioConnectCommitPort::rollback() {
     }
     settingsWritten_ = false;
     if (keyWritten_ && store_) {
+        // What the store holds afterwards counts, not what it answered to the write or the delete.
         if (previousKey_) {  // MG-4060: puts the previous value back, no new key
-            if (!store_->write(target_, *previousKey_).ok() && store_->read(target_) != previousKey_)
-                say("your earlier Claude key could not be put back, and the key you just entered may be stored instead; enter the key you want to use again");
-        } else if (!store_->remove(target_).ok()) {
+            (void)store_->write(target_, *previousKey_);
+            if (const auto now = store_->read(target_); now != previousKey_) {
+                const auto there = store_->holds(target_);
+                if (now) say("your earlier Claude key could not be put back, and another key is stored instead; enter the key you want to use again");
+                else if (there.ok() && !there.value())
+                    say("your earlier Claude key could not be put back, and no Claude key is stored now; enter the key you want to use again");
+                else
+                    say("it is not known which Claude key is stored now, because the key store can't be read; enter the key you want to use again");
+            }
+        } else {
+            (void)store_->remove(target_);
             const auto there = store_->holds(target_);
-            if (!there.ok() || there.value()) say("the key you just entered could not be deleted and may still be stored; remove the stored key in the AI settings");
+            if (there.ok() ? there.value() : there.error().code != "cred.unsupported")
+                say("the key you just entered could not be deleted and may still be stored; remove the stored key in the AI settings");
         }
     }
     keyWritten_ = false;

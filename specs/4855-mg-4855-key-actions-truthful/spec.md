@@ -51,6 +51,10 @@ A person who already has a working key connects again with a new one, and someth
 3. **Given** a stored key, **When** a later step fails and everything is put back, **Then** the message says "Nothing was changed", and the earlier key is stored.
 4. **Given** the permission can't be saved, **When** the person connects, **Then** the connection fails, the new key is taken back, and the message names the permission.
 5. **Given** the permission was saved, **When** a later step fails and the permission can't be withdrawn, **Then** the message names it.
+6. **Given** a store that takes the new key and still reports a failure, **When** the person connects, **Then** the earlier key is stored again
+   (or nothing, if there was none) and the message says "Nothing was changed"; if that can't be done, the message says so as in 1 and 2.
+7. **Given** scenario 6 with an earlier key, **When** the store can't be read afterwards, **Then** the message says that it is not known which
+   key is stored now.
 
 ### User Story 2 - A key store that can't be read loses no key (Priority: P1)
 
@@ -84,7 +88,9 @@ The person opens the AI settings or starts a request while the key store can't b
 
 ### Edge Cases
 
+- Storing the new key reports a failure, although the store has taken it: it is undone like a key that was stored.
 - The write back reports a failure, but the earlier key is there: nothing is reported as lost.
+- Saving the permission reports a failure, although it was saved: it is not withdrawn, and the message says that it could not be saved.
 - The settings can't be written back: the message names the settings to check.
 - Several things can't be put back: the message names each of them.
 - A computer without a supported key store: the texts are as before.
@@ -96,7 +102,8 @@ The person opens the AI settings or starts a request while the key store can't b
 
 - **FR-001**: Connecting MUST NOT store, replace or delete a key when the store can't say whether a key is stored, or can't hand out the stored value.
 - **FR-002**: A permission that could not be saved MUST make the connection fail.
-- **FR-003**: After a failed connection the program MUST put back the earlier key, permission and settings, MUST check each of them, and MUST name each one that could
+- **FR-003**: After a failed connection, also when it was the storing of the new key that was reported as failed, the program MUST put back the earlier key, permission and settings, MUST check each of them (for the key: what the store holds afterwards, not what it
+  answered), and MUST name each one that could
   not be put back and what the person can do. In that case it MUST NOT say that nothing was changed.
 - **FR-004**: "No Claude key is stored" and a request to enter one MUST appear only when the store says that nothing is stored.
 - **FR-005**: When the store can't be read, the AI settings, the model panel, the reason why a request can't start and the key test MUST say so, and MUST NOT send anything.
@@ -115,7 +122,12 @@ The person opens the AI settings or starts a request while the key store can't b
 ## What this feature does not do
 
 - It doesn't repair a key store that refuses; it says so.
-- It doesn't change what the "Save key" button does: the person replaces the key there on purpose, and a failed save leaves the old one.
+- It doesn't change what the "Save key" button does: the person replaces the key there on purpose, and a failed save is reported as failed.
+- It doesn't protect against a program that ends while it connects (crash, power): the earlier key is only in memory until then, so it can be
+  lost without a message. By that time Claude has accepted the new key. At the next start the person sees "A Claude key is stored"; it is the
+  new one, with the earlier model and settings or the new ones, depending on the moment. To use the earlier key they enter it again.
+- It doesn't change how an old settings file is taken over: that can write its key over a stored one when the store can't be read. This needs
+  an id of its own.
 - The key ring's commands are covered by MG-4683, and removing the single key by MG-4823.
 
 ## Assumptions

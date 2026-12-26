@@ -27,6 +27,7 @@ A box is ticked only when the thing is built and its test has passed.
 
 **Goal**: 0 writes and 0 deletes. **Independent test**: `test_claude_connect`.
 
+- [ ] T016 [US1] Undo a key also when storing it was reported as failed, and judge by what the store holds afterwards, in `src/qt/claude_connect_service.cpp`; test it in `tests/qt/test_claude_connect.cpp` (FR-003, story 1 scenarios 6 and 7)
 - [ ] T007 [US2] Ask the store before anything is stored in `src/qt/claude_connect_service.cpp` (FR-001)
 - [ ] T008 [US2] Test both refusals in `tests/qt/test_claude_connect.cpp`, and that a locked keyring sees no write in `tests/qt/key_custody_recovery_check.cpp`
 

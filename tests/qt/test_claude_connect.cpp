@@ -31,8 +31,12 @@ public:
     int goodWrites = -1;       // MG-4855: after this many the store refuses; -1: no limit
     bool unreadable = false;   // the store is there but answers no question
     bool noValue = false;      // something is stored, and its value can't be read
+    bool lateAnswer = false;   // the next write is done, and reported as failed
+    bool unsupported = false;  // this computer has no key store
+    bool lostAfter = false;    // after the late answer the store can't be read any more
     int writes = 0, removes = 0;
     Result<bool> holds(const QString& t) const override {
+        if (unsupported) return Result<bool>::fail("cred.unsupported", "no key store (simulated)");
         if (unreadable) return Result<bool>::fail("cred.read_failed", "simulated Credential Manager failure (read)");
         return items.count(t) > 0;
     }
@@ -42,13 +46,20 @@ public:
         return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
     }
     Result<bool> write(const QString& t, const QString& s) override {
+        if (unsupported) return Result<bool>::fail("cred.unsupported", "no key store (simulated)");
         if (failWrites || goodWrites == 0) return Result<bool>::fail("cred.write_failed", "simulated Credential Manager failure");
         if (goodWrites > 0) --goodWrites;
         ++writes;
         items[t] = s;
+        if (lateAnswer) {
+            lateAnswer = false;
+            if (lostAfter) unreadable = true, goodWrites = 0;
+            return Result<bool>::fail("cred.write_failed", "the store's answer came too late (simulated)");
+        }
         return true;
     }
     Result<bool> remove(const QString& t) override {
+        if (unsupported) return Result<bool>::fail("cred.unsupported", "no key store (simulated)");
         if (failRemove) return Result<bool>::fail("cred.delete_failed", "simulated Credential Manager failure (delete)");
         ++removes;
         return items.erase(t) > 0;
@@ -183,6 +194,7 @@ private slots:
     void aRollbackThatFailsIsNamed();
     void aPermissionThatCannotBeSavedOrWithdrawnIsNamed();
     void anUnreadableStoreLosesNoKey();
+    void aStoreThatTakesTheKeyAndReportsAFailureLosesNoKey();
     void noOpusOffersBestAvailable();
     void realGuardedTransportOnLoopback();
     void keyNeverLeaksAnywhere();
@@ -457,6 +469,52 @@ void TestClaudeConnect::anUnreadableStoreLosesNoKey() {
         QCOMPARE(fx.store->items[kClaudeCredentialTarget], earlier);
         QCOMPARE(fx.store->writes + fx.store->removes, 0);
         QVERIFY(QSettings(fx.settingsFile, QSettings::IniFormat).allKeys().isEmpty());
+    }
+}
+
+// MG-4855: the store did take the new key, although it said that it failed. The earlier state is put back all the same, or named.
+void TestClaudeConnect::aStoreThatTakesTheKeyAndReportsAFailureLosesNoKey() {
+    const QString earlier = "sk-ant-api03-fake-earlier-key-3333333333";
+    const auto attempt = [](Fixture& fx) {
+        fx.transport.script = {{200, kPage1}, {200, kPage2}};
+        const auto r = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
+        return r.connected || r.error.kind != ConnectErrorKind::StoreFailed ? QStringLiteral("unexpected") : QString::fromStdString(r.error.message);
+    };
+    {   // with an earlier key
+        Fixture fx;
+        fx.store->items[kClaudeCredentialTarget] = earlier;
+        fx.store->lateAnswer = true;
+        const QString text = attempt(fx);
+        QCOMPARE(fx.store->items[kClaudeCredentialTarget], earlier);
+        QVERIFY2(text.contains("Nothing was changed"), qPrintable(text));
+    }
+    {   // without one
+        Fixture fx;
+        fx.store->lateAnswer = true;
+        const QString text = attempt(fx);
+        QVERIFY(fx.store->items.empty());
+        QVERIFY2(text.contains("Nothing was changed"), qPrintable(text));
+    }
+    {   // the earlier key can't be written back either
+        Fixture fx;
+        fx.store->items[kClaudeCredentialTarget] = earlier;
+        fx.store->lateAnswer = true;
+        fx.store->goodWrites = 1;
+        const QString text = attempt(fx);
+        QVERIFY2(text.contains("could not be put back, and another key is stored instead") && !text.contains("Nothing was changed"), qPrintable(text));
+    }
+    for (const bool had : {true, false}) {   // after that the store can't be read: it is not known what is stored
+        Fixture fx;
+        if (had) fx.store->items[kClaudeCredentialTarget] = earlier;
+        fx.store->lateAnswer = fx.store->lostAfter = fx.store->failRemove = true;
+        const QString text = attempt(fx);
+        QVERIFY2(text.contains(had ? "it is not known which Claude key is stored now" : "may still be stored") && !text.contains("Nothing was changed"), qPrintable(text));
+    }
+    {   // a computer without a key store: nothing can have been stored
+        Fixture fx;
+        fx.store->unsupported = true;
+        const QString text = attempt(fx);
+        QVERIFY2(text.contains("Nothing was changed"), qPrintable(text));
     }
 }
 
