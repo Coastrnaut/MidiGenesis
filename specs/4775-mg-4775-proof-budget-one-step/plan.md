@@ -68,7 +68,7 @@ tests/qt/test_claude_cli_studio_route.cpp       tests/gui/test_cli_send_preview.
 
 | Plant | Change back to today's code | Must turn red |
 |---|---|---|
-| P1 | the booking appends without reading and checking again | `core.shared_log` (`proof_race`) and `core.cli_send_guard` |
+| P1 | the booking appends without reading and checking again | `core.shared_log` (`proof_race`), `core.cli_send_guard` and `test_claude_cli_studio_route` (`lastProofSendTakenDuringThisSend`) |
 | P2 | a cut-off line refuses like other damage | `core.cli_send_guard` |
 | P3 | a cut-off line is skipped (free) | `core.cli_send_guard` |
 | P4 | a missing record is made anew (today's code) | `core.cli_send_guard` and the route test |
