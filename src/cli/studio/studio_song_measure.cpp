@@ -102,7 +102,7 @@ Result<Json> cmdMelodyMotifs(Invocation& inv) {
     if (hasStart) {
         auto at = analysis::parseMotifStart(song.value(), inv.params["start"].asString());
         if (!at.ok()) return Result<Json>(at.error());
-        chosen = analysis::ChosenStart{*track.value(), at.value(), startNotes};
+        chosen = analysis::ChosenStart{*track.value(), at.value(), startNotes, inv.params["start"].asString()};
     }
     auto details = analysis::motifDetails(song.value(), d.value(), chosen);
     if (!details.ok()) return Result<Json>(details.error());
