@@ -48,12 +48,19 @@ MVP is US1 (AC-1); US2 adds the flow decision. The window wiring is the slot 8 s
 
 ## Phase 7: Convergence
 
-- [ ] T014 Show the consent statement in the window before the local offer dialog (today the local offer opens first and the consent text sits in the Connect Claude dialog), so the walked order matches connectFlowSteps; the statement is new person-visible text and needs owner wording, per FR-004/US2-AC1/SC-003 (partial)
+- [ ] T014 Ask before the look for a local model server: StudioAiConnection::askLocalLook in src/gui/ai_connection.cpp, "Do not allow" preselected, 0 connections before "Allow"; test asksBeforeTheLook in tests/gui/test_mg2576_retired_model_studio.cpp, per FR-004/FR-007/SC-003/SC-005 (written 2026-12-26, not built; the wording is on the owner's list)
 - [ ] T015 Give the settings AI section its "Connect AI..." button back (second entry of T012), per FR-004/SC-003, together with T014. It was built and then taken out on 2026-12-25 (lead decision, reversible): its text says "nothing is sent until you agree", but the connect flow looks for a model server on this computer (127.0.0.1) as soon as the button is pressed, before any statement is shown. The core decision for both entries (connectFlowSteps) stays and stays tested by backlog.r8_303.ac02.
 
-T014 waits for the owner: may Connect AI look for a local model server before the person agrees, or must it ask first?
+T014 was decided on 2026-12-26 by the lead: ask first.
 
 ## Gate 4c review (2026-12-25)
 
 - T010-T013 open: checkSavedModelOnReopen, nextStepModel, connectFlowSteps and applyReopenAnswer have no product caller and no gate test through a product entry point.
 - Closed on feat/mg-2576-retired-model after this review: T010-T013 are built and tested through the studio (see their notes above); T014 stays open.
+
+## Phase 8: Retired-model repair (2026-12-26, covers MG-4587)
+
+- [ ] T016 [US1] A model whose retirement date has passed counts as retired: src/ai/provider/connect_reopen.cpp; tests datedModel and tests/core_standalone/mg2576_connect_reopen_check.cpp, per FR-001
+- [ ] T017 [US1] Say when the answer could not be saved: src/gui/ai_connection.cpp; test answerNotSaved, per FR-008
+- [ ] T018 [US1] A key check renews the kept list: src/qt/providersettings.cpp, src/gui/ai_connection.cpp; test retryRefreshes, per FR-009
+- [ ] T019 Build, run backlog.r8_303.*, test_mg2576_retired_model_studio and the product tests without the credential-store tests; show a planted fault red for T014 and T016 to T018 (after the owner's yes to planted faults)
