@@ -76,7 +76,7 @@ A person who closes the window during a send is asked whether to stop the reques
 
 ### Functional Requirements
 
-- **FR-001**: While a send runs, Escape, the close button and Cancel MUST ask before anything is stopped; "Keep the window open" MUST be
+- **FR-001**: While a send runs, the Cancel button is off, and Escape and the close button MUST ask before anything is stopped; "Keep the window open" MUST be
   the preset answer and the answer for Escape.
 - **FR-002**: "Stop the request and close" MUST stop the send, wait for its end and then close. It MUST NOT send again.
 - **FR-003**: The question MUST go away when the send ends by itself.

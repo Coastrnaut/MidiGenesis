@@ -510,6 +510,12 @@ private slots:
         QCOMPARE(stop.asked, 1);
         QVERIFY(r.cancelled && !r.ok);
         QCOMPARE(r.callRecordId, std::string("call-1"));
+        transport.recordOutcome({"cancelled", {}, {}, r.callRecordId});  // as the AI panel does; the record keeps the number
+        QFile outcomes(QDir(CliStudioRoute::providerFolder(tmp.filePath("project"))).filePath("outcomes.jsonl"));
+        QVERIFY(outcomes.open(QIODevice::ReadOnly));
+        const auto line = mg::Json::parse(outcomes.readAll().trimmed().toStdString());
+        QVERIFY(line.ok());
+        QCOMPARE(line.value()["call_number"].asInt(), std::int64_t{1});
         QVERIFY2(r.callNote.find("Call 1 had been sent to Claude Code and counts as a call.") == 0, r.callNote.c_str());
         QCOMPARE(route->programStarts(), 1);
         QCOMPARE(startsIn(tmp).size(), before + 1);  // nothing was sent again

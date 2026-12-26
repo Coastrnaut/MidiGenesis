@@ -8,7 +8,7 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all ways of closing the window during a send named (Escape, close button, Cancel)? [Completeness, Spec §FR-001]
+- [ ] CHK001 Are all ways of closing the window during a send named (Escape, close button, and the Cancel button that is off)? [Completeness, Spec §FR-001]
 - [ ] CHK002 Is the preset answer defined for Enter and for Escape? [Completeness, Spec §FR-001]
 - [ ] CHK003 Is it specified what is kept of a stopped send (outcome, call number, saved file)? [Completeness, Spec §FR-004, §FR-006]
 - [ ] CHK004 Are new visible words listed for the owner? [Completeness, Spec §Assumptions]
