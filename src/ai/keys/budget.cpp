@@ -579,6 +579,8 @@ std::int64_t BudgetedProvider::waitBeforeSendMs() const {
 }
 
 std::int64_t BudgetedProvider::pauseBeforeNextMs() const {  // the limits, the policy and the start time are set before the first send
+    // With no request left send() refuses at once, so nothing is waited for. Whoever waits asks here again until the pause is over.
+    if (count_ && !approver_ && limits_.maxRequests > 0 && count_->totals().requestsSent >= limits_.maxRequests) return 0;
     const std::int64_t until = holdUntilMs_, now = clock_.nowMs();
     const std::int64_t hold = until - now;
     if (until < 0 || hold <= 0) return 0;

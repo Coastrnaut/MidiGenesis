@@ -415,7 +415,58 @@ ArmRun runArm(bool hold, int retryAfterMs, bool cancelDuringHold = false, ArmPla
     return out;
 }
 
+// The pause is looked at with the request limit: with no request left nobody waits for a refusal, also when the last one is used up
+// by another connection during the wait. A person who may allow one more request (the approver) still waits.
+void pauseAsksTheRequestLimit() {
+    struct Arm {
+        Loopback wire{1500};
+        FakeClock clock;
+        ai::BudgetedProvider budget;
+        Arm(int maxRequests, std::shared_ptr<ai::SpendCount> count, ai::OverCapApprover approver = {})
+            : budget(wire, limitsOf(maxRequests), {}, std::move(approver), &clock) {
+            ai::RetryPolicy policy;
+            policy.maxRetries = 0;
+            policy.holdNextAfterRateLimit = true;
+            budget.setRetryPolicy(policy);
+            budget.shareCount(std::move(count));
+        }
+        static ai::BudgetLimits limitsOf(int maxRequests) {
+            ai::BudgetLimits l;
+            l.maxRequests = maxRequests;
+            return l;
+        }
+    };
+    {
+        auto count = std::make_shared<ai::SpendCount>();
+        Arm used(1, count);
+        (void)used.budget.send(armRequest());
+        expect(used.budget.pauseBeforeNextMs() == 0, "no request left: no pause is named before the refusal");
+        const auto r = used.budget.send(armRequest());
+        expect(!r.ok && r.failure.code == "budget.requests" && used.wire.requests == 1 && used.clock.now == 1'000'000,
+               "no request left: refused at once, nothing sent (" + r.failure.code + ")");
+        expect(count->totals().requestsSent == 1, "no request left: one request is booked, not two");
+    }
+    {
+        auto count = std::make_shared<ai::SpendCount>();
+        Arm waits(2, count), other(2, count);
+        (void)waits.budget.send(armRequest());
+        expect(waits.budget.pauseBeforeNextMs() == 1500, "one request left: the pause is named");
+        waits.clock.now += 500;
+        (void)other.budget.send(armRequest());
+        expect(waits.budget.pauseBeforeNextMs() == 0, "the last request is used up during the wait: the wait ends");
+        const auto r = waits.budget.send(armRequest());
+        expect(!r.ok && r.failure.code == "budget.requests" && waits.wire.requests == 1 && count->totals().requestsSent == 2,
+               "the last request is used up during the wait: nothing sent, nothing booked (" + r.failure.code + ")");
+    }
+    {
+        Arm asks(1, std::make_shared<ai::SpendCount>(), [](const ai::OverCapRequest&) { return true; });
+        (void)asks.budget.send(armRequest());
+        expect(asks.budget.pauseBeforeNextMs() == 1500, "no request left, but a person can allow one more: the pause is named");
+    }
+}
+
 void rateLimitArmWaitCase() {
+    pauseAsksTheRequestLimit();
     // Hold on: 1 request for the 429 (kept as sent, arm_wait 1500), the next send after 1500 ms, no key rollover.
     {
         const auto r = runArm(true, 1500);
