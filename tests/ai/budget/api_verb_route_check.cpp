@@ -2144,6 +2144,55 @@ void costRecordLostAmountsCase() {
 
 }  // namespace
 
+namespace {
+// MG-5240 US4, SC-012: the clock is set back by an hour between a call and the decision to start a new cost record. The decision
+// holds that call, and every later call is dated after the decision, so none is taken for lost and none is left out.
+void costRecordClockCase() {
+    const fs::path d = freshDir("cost_record_clock"), song = d / "projects" / projectKey(kProject), journal = song / "budget-journal.jsonl";
+    std::int64_t clock = 1'800'000'000'000;
+    Options o = options(d);
+    o.nowForTest = [&clock] { return clock; };
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("one"), okReply("two"), okReply("three")};
+    auto r = make(p, o);
+    EXPECT(r->grantConsent(kProject).ok());
+    const auto send = [&] { return r->send(kProject, kText, mg::ai::SongContent::noSong()).ok; };
+    const auto booked = [&] {
+        const auto t = BudgetJournal::readTotalsNoWrite(journal);
+        return t.ok() ? t.value().pots.at(kPot).settled + t.value().pots.at(kPot).held : -1;
+    };
+    const auto lastOpened = [&] {
+        std::int64_t at = 0;
+        for (const Json& l : lines(song / "calls.jsonl"))
+            if (l["event"].asString() == "open") at = l["at"].asInt();
+        return at;
+    };
+    EXPECT(send() && booked() == 11000 && lastOpened() == clock);
+
+    clock -= 3'600'000;
+    fs::remove(journal);
+    EXPECT(r->costRecordProblem(kProject).has_value());
+    EXPECT(r->startNewCostRecord(journal).ok());
+    EXPECT(!r->costRecordProblem(kProject));  // the call before the decision is in what the record was started with
+    EXPECT(booked() == 11000);
+    const std::string started = readAll(journal);
+    EXPECT(send() && p->seen.size() == 2 && booked() == 22000);
+    EXPECT(lastOpened() > 1'800'000'000'000);
+
+    // The record loses the call that was made after the decision: a copy from right after it is put back.
+    writeTextAtomic(journal.string(), started, false);
+    const auto lost = r->costRecordProblem(kProject);
+    EXPECT(lost && lost->error.message.find("1 recorded call is missing") != std::string::npos);
+    EXPECT(!send() && p->seen.size() == 2);
+    EXPECT(r->startNewCostRecord(journal).ok() && !r->costRecordProblem(kProject) && booked() == 22000);
+
+    // A decision right after that one, the clock still an hour back.
+    fs::remove(journal);
+    EXPECT(r->startNewCostRecord(journal).ok() && !r->costRecordProblem(kProject) && booked() == 22000);
+    EXPECT(send() && p->seen.size() == 3 && booked() == 33000 && !r->costRecordProblem(kProject));
+}
+}  // namespace
+
 MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "all";
     if (which == "all") {
@@ -2165,6 +2214,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         mg4716Cases();
         costRecordCase();
         costRecordLostAmountsCase();
+        costRecordClockCase();
         damagedRecordCase();
     } else if (which == "keyed_resend") {
         keyedResendCase();
@@ -2179,6 +2229,10 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
     } else if (which == "cost_record") {
         costRecordCase();
         costRecordLostAmountsCase();
+    } else if (which == "cost_record_clock") {
+        costRecordClockCase();
+    } else if (which == "cost_without_usage") {
+        costWithoutUsageCase();
     } else if (which == "open_calls_of") {
         openCallsOfCase();
     } else if (which == "reopen_notice_text") {
@@ -2200,7 +2254,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
     } else if (which == "limit_exists_error") {
         limitExistsErrorCase();
     } else {
-        std::printf("usage: api_verb_route_check all|keyed_resend|damaged_record|mg4716|open_calls_of|reopen_notice_text|project_journal|limit_over_all_journals|limit_folder_unlistable|limit_lock_timeout|open_call_states|limit_other_project_parts|limit_lock_scope|hold_open <folder> <project>\n");
+        std::printf("usage: api_verb_route_check all|keyed_resend|damaged_record|mg4716|open_calls_of|reopen_notice_text|project_journal|limit_over_all_journals|limit_folder_unlistable|limit_lock_timeout|open_call_states|limit_other_project_parts|limit_lock_scope|cost_record_clock|cost_without_usage|hold_open <folder> <project>\n");
         return 2;
     }
     if (g_fail) return 1;
