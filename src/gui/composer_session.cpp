@@ -2687,7 +2687,9 @@ void ComposerSessionPanel::build() {
                             QMessageBox::NoButton, QApplication::activeWindow());
             box.setTextFormat(Qt::PlainText);
             auto* go = box.addButton(tr("Go on with the chosen model"), QMessageBox::AcceptRole);
-            box.setDefaultButton(box.addButton(QMessageBox::Cancel));
+            auto* cancel = box.addButton(QMessageBox::Cancel);
+            box.setDefaultButton(cancel);
+            box.setEscapeButton(cancel);
             box.exec();
             return box.clickedButton() == go;
         });
@@ -2723,7 +2725,9 @@ void ComposerSessionPanel::build() {
                                 .arg(roles.join(QStringLiteral(", "))),
                             QMessageBox::NoButton, QApplication::activeWindow());
             auto* go = box.addButton(tr("Resume (may charge again)"), QMessageBox::AcceptRole);
-            box.setDefaultButton(box.addButton(QMessageBox::Cancel));
+            auto* cancel = box.addButton(QMessageBox::Cancel);
+            box.setDefaultButton(cancel);
+            box.setEscapeButton(cancel);
             box.exec();
             return box.clickedButton() == go;
         });
