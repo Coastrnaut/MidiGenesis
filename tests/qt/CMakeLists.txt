@@ -669,6 +669,9 @@ if(MIDIGENESIS_BUILD_QT)
             endif()
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
+        if(n STREQUAL "test_mg4850_close_batch")  # MG-4850: one slot starts and ends a second studio
+            set_tests_properties(${n} PROPERTIES TIMEOUT 300)
+        endif()
         if(n STREQUAL "test_candidate_flow_gui")  # MG-3590 T001
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()

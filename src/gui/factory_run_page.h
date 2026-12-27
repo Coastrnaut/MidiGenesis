@@ -16,6 +16,7 @@
 #include <optional>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #include "factory_batch_close.h"
@@ -67,6 +68,10 @@ public:
         usageHold_ = std::move(hold);
     }
 
+    // MG-4850: the usage is read before every send of a batch that the batch window planned, as that window does. Other run folders
+    // keep the figures that the person types in.
+    void setBatchUsage(std::function<std::optional<ai::UsageReading>()> read) { batchUsage_ = std::move(read); }
+
     // Actions (the same as the buttons). Each returns false and shows the code on a refusal.
     bool plan();
     bool approve();
@@ -83,9 +88,11 @@ public:
     BatchLeft left() const;
     bool stopAsked() const { return hold_.stopAsked(); }
     bool pauseAsked() const { return hold_.pauseAsked(); }
+    void holdPause() { hold_.holdPause(); }  // in memory, before the files of any batch are written
     QString askedNote() const { return hold_.note(); }
     bool inSight() const { return isVisible() && !visibleRegion().isEmpty(); }  // a tab behind another one is not
     void bringForward();  // every tab that holds this page comes to the front
+    QString runFolder() const;  // of the run that goes, else the chosen one
     QString planSha() const { return planSha_; }
     QString runStateText() const;
     QString cellRequestText() const;  // the selected plan row's exact outbound request
@@ -110,6 +117,7 @@ private:
         int planVersion = 1;  // MG-4574: the pool's plan_version (a pool from before: 1)
     };
     std::optional<Inputs> readInputs();
+    void useBatchFiles();
     ai::factory::RunOptions options();
     bool launch(std::optional<int> rerunCell);
     void done(const Result<ai::factory::RunResult>& r);
@@ -131,6 +139,8 @@ private:
     std::function<std::int64_t()> clock_;
     std::function<std::optional<ai::UsageReading>(const std::string& rawStream)> usageFromReply_;
     std::function<std::optional<Error>()> usageHold_;
+    std::function<std::optional<ai::UsageReading>()> batchUsage_;
+    std::optional<std::pair<QString, QString>> ownFiles_;  // MG-4850: the person's two file names, while a batch's files are there
     QString lastCode_;
     QString planSha_;
     QString result_;

@@ -297,6 +297,9 @@ public:
     // MG-4574: the planned argv_sha256 of the cell being sent (set by the runner before each send; "" = none planned). A route
     // that builds a command line refuses with factory.argv_mismatch, before the program starts, when its line hashes otherwise.
     std::string plannedArgvSha256;
+    // MG-4852: the runner's look at Stop (the STOP file or the request of the window), set before each send. A route that checks its
+    // program first asks it again right before the program starts, and refuses with this error; nothing was sent then.
+    std::function<std::optional<Error>()> stopNow;
 };
 class Route {
 public:

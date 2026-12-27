@@ -90,7 +90,7 @@ FactoryAskView::FactoryAskView(Env env, QWidget* parent) : QDialog(parent), env_
     for (QPushButton* b : {approve_, release_, pause_, stop_, open_}) b->setEnabled(false);
     connect(approve_, &QPushButton::clicked, this, [this] { (void)approve(); });
     connect(release_, &QPushButton::clicked, this, [this] { (void)release(); });
-    connect(pause_, &QPushButton::clicked, this, [this] { (void)(state_ == QLatin1String("paused") || state_ == QLatin1String("stopped") ? resume() : pause()); });
+    connect(pause_, &QPushButton::clicked, this, [this] { (void)(state_ == QLatin1String("running") || state_ == QLatin1String("waiting_for_release") ? pause() : resume()); });
     connect(stop_, &QPushButton::clicked, this, [this] { (void)stop(); });
     connect(open_, &QPushButton::clicked, this, [this] {
         if (auto* item = songs_->currentItem()) (void)openDelivered(item->data(Qt::UserRole).toInt());
@@ -250,16 +250,34 @@ bool FactoryAskView::stop() {
 
 QString FactoryAskView::heldText() const {
     return hold_.stopAsked() ? tr("The batch is stopped. No further song is sent until you press Resume.")
-                             : tr("The batch is paused. No further song is sent until you press Resume.");
+         : hold_.pausedBySessionEnd() ? FactoryRunHold::sessionEndText(tr("Resume"))
+                                      : tr("The batch is paused. No further song is sent until you press Resume.");
+}
+
+QString FactoryAskView::lastMomentText() const {
+    int n = 0;
+    if (const auto cells = fac::cellStates(run_, true); cells.ok())
+        for (const auto& c : cells.value())
+            if (c.state == "refused" && (c.code == "factory.stop_file" || c.code == "factory.stop_asked")) ++n;
+    if (n == 0) return QString();
+    const QString what = n == 1 ? tr("Stop held 1 song right before Claude Code started. Nothing was sent for it, and Resume doesn't make it.")
+                                : tr("Stop held %1 songs right before Claude Code started. Nothing was sent for them, and Resume doesn't make them.").arg(n);
+    std::error_code ec;
+    const QString how = fs::exists(run_ / "arm.json", ec)
+                            ? tr("To make such a song, choose the folder of this batch in the Song factory, press Continue on the Run page, choose the song and press Rerun this cell.")
+                            : tr("To make such a song, use the command factory rerun.");
+    return QLatin1Char('\n') + what + QLatin1Char(' ') + how;
 }
 
 void FactoryAskView::showHeld() {
     updateButtons();
-    showAsked(heldText());
+    showAsked(heldText() + lastMomentText());
 }
 
 void FactoryAskView::showWaiting() {
-    showAsked((hold_.stopAsked() ? tr("Stop asked. No further song is sent until you press Resume.") : tr("Pause asked. No further song is sent until you press Resume.")) +
+    showAsked((hold_.stopAsked()              ? tr("Stop asked. No further song is sent until you press Resume.")
+               : hold_.pausedBySessionEnd() ? FactoryRunHold::sessionEndText(tr("Resume"))
+                                            : tr("Pause asked. No further song is sent until you press Resume.")) +
               QLatin1Char(' ') + hold_.waitsFor());
 }
 
@@ -271,16 +289,28 @@ void FactoryAskView::showAsked(const QString& text) {
 void FactoryAskView::updateButtons() {
     const bool going = state_ == QLatin1String("running"), paused = state_ == QLatin1String("paused"),
                stopped = state_ == QLatin1String("stopped"), waiting = state_ == QLatin1String("waiting_for_release");
+    if (going) stopShown_ = false;
+    else if (stopped && hold_.stopAsked()) stopShown_ = true;
+    const bool waits = !going && waitsForPerson();  // MG-4850 (ruling 347): also after a refused start or a login that ended
+    const bool resumes = paused || stopped || (waits && !waiting);
     release_->setEnabled(waiting);
-    pause_->setText(paused || stopped ? tr("&Resume") : tr("&Pause"));
-    pause_->setAccessibleName(paused || stopped ? tr("Resume the batch") : tr("Pause the batch"));
-    pause_->setEnabled(going || paused || stopped);
-    stop_->setEnabled(going || paused || waiting);
+    pause_->setText(resumes ? tr("&Resume") : tr("&Pause"));
+    pause_->setAccessibleName(resumes ? tr("Resume the batch") : tr("Pause the batch"));
+    pause_->setEnabled(going || resumes);
+    stop_->setEnabled(going || paused || waiting || waits || (stopped && !askedNote().isEmpty()));  // "Try Stop again" can be done
+}
+
+bool FactoryAskView::waitsForPerson() const {
+    if (running() || !unfinished() || stopAsked()) return false;
+    const BatchLeft l = left();
+    return !l.known || l.waiting + l.later > 0;
 }
 
 BatchLeft FactoryAskView::left() const {
     BatchLeft l = batchLeft(run_, hold_.control()->going);
-    l.held = hold_.pauseAsked() || (!running() && state_ == QLatin1String("paused"));
+    l.held = hold_.pauseAsked();
+    l.idle = !running();
+    l.resumeFirst = l.held || (l.idle && state_ != QLatin1String("waiting_for_release"));
     return l;
 }
 
@@ -305,8 +335,21 @@ void FactoryAskView::reject() {
     QDialog::reject();
 }
 
+void FactoryAskView::renew() {
+    if (!approved_ || running()) return;
+    if (state_ == QLatin1String("stopped") && stopShown_ && !stopAsked()) {
+        state_ = QStringLiteral("paused");  // nothing goes on by itself; Resume and Stop are both there
+        stopShown_ = false;
+        setStatus(tr("Continue was pressed on the Run page, so the batch is no longer stopped. No song is sent from this window until you press Resume.") +
+                  lastMomentText());
+    }
+    updateButtons();
+    refreshSongs();
+}
+
 void FactoryAskView::showEvent(QShowEvent* e) {
     QDialog::showEvent(e);
+    renew();
     emit batchChanged();
 }
 
@@ -358,6 +401,10 @@ void FactoryAskView::finishStep() {
         // MG-4227, MG-4279: Offline and "Local only" only pause the batch; Resume goes on with it once the mode allows it.
         state_ = fac::networkHolds(res.error().code) ? QStringLiteral("paused") : QStringLiteral("refused");
         showError(code_, QString::fromStdString(res.error().message));
+        if (hold_.stopAsked()) {  // MG-4850: Stop came while this start was still being checked; Resume must be there, as the words say
+            state_ = QStringLiteral("stopped");
+            showAsked(status_->text() + QLatin1Char('\n') + heldText());
+        }
     } else {
         const auto& r = res.value();
         state_ = QString::fromStdString(r.state);
@@ -375,10 +422,14 @@ void FactoryAskView::finishStep() {
             text = tr("The pilot is done: listen to it, then Release the rest (nothing more is sent until then).");
         else if (r.state == "done")
             text = tr("All songs are done.");
+        else if ((r.state == "stopped" && hold_.stopAsked() && !lastMomentText().isEmpty()) ||
+                 (r.state == "paused" && hold_.pausedBySessionEnd() && code_.startsWith(QLatin1String("factory.pause_"))))
+            text = heldText();  // what follows, or who paused it, says more than the runner's words for the command line
         else
             text = tr("The batch is %1%2%3").arg(state_, code_.isEmpty() ? QString() : QStringLiteral(" [%1]").arg(code_),
                                                  r.message.empty() ? QString() : QStringLiteral(": ") + QString::fromStdString(r.message));
         if (auto c = fac::completion(run_); c.ok()) text += QLatin1Char('\n') + QString::fromStdString(fac::completionLine(c.value()));
+        text += lastMomentText();
         if (state_ == QLatin1String("stopped") || state_ == QLatin1String("paused")) showAsked(text);  // MG-4852: the reason stays readable
         else setStatus(text);
     }
@@ -387,18 +438,6 @@ void FactoryAskView::finishStep() {
     emit runFinished(state_, code_);
     emit batchChanged();
 }
-
-namespace {
-fs::path attemptFolder(const fs::path& run, int cell, int attempt) {
-    const std::string number = std::to_string(cell);
-    return run / "cells" / (std::string(number.size() < 3 ? 3 - number.size() : 0, '0') + number) / ("attempt-" + std::to_string(attempt));
-}
-// Replied, or held with a join that a person accepted (MG-3912).
-bool canOpen(const fs::path& run, const fac::CellState& s) {
-    std::error_code ec;
-    return s.state == "replied" || (s.state == "held" && fs::exists(attemptFolder(run, s.number, s.attempt) / "acceptance.json", ec));
-}
-}  // namespace
 
 void FactoryAskView::refreshSongs() {
     const int current = songs_->currentItem() ? songs_->currentItem()->data(Qt::UserRole).toInt() : 0;
@@ -413,7 +452,7 @@ void FactoryAskView::refreshSongs() {
                 if (s.number == c.number) {
                     st = s.state;
                     code = s.code;
-                    open = canOpen(run_, s);
+                    open = songCanBeOpened(run_, s);
                     repeats = s.repeatsNote;  // MG-4369: said in plain words when Claude Code repeated the request
                 }
         auto* item = new QListWidgetItem(QStringLiteral("%1  %2  %3%4").arg(c.number, 3, 10, QLatin1Char('0'))
@@ -434,7 +473,7 @@ bool FactoryAskView::openDelivered(int cell) {
     int attempt = 0;
     std::string title;
     for (const auto& s : states.value())
-        if (s.number == cell && canOpen(run_, s)) {
+        if (s.number == cell && songCanBeOpened(run_, s)) {
             attempt = s.attempt;
             title = s.title;
         }
@@ -442,7 +481,7 @@ bool FactoryAskView::openDelivered(int cell) {
         showError(QStringLiteral("factory.ask.not_delivered"), tr("song %1 has no delivered reply").arg(cell));
         return false;
     }
-    const fs::path dir = attemptFolder(run_, cell, attempt);
+    const fs::path dir = songAttemptFolder(run_, cell, attempt);
     auto recordText = platform::readLimited(dir / "record.json", std::size_t{16} << 20);
     const auto record = Json::parse(recordText.ok() ? recordText.value() : std::string());
     auto text = fac::songText(dir, record.ok() ? record.value() : Json::object());  // MG-3912

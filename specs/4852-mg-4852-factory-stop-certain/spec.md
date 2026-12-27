@@ -24,6 +24,10 @@ Answered by the builder with documented defaults (reversible; no question to the
   tried; a pilot that waits for Release waits again (FR-005, FR-011).
 - Q: What does Close, X or Esc do during a run? → A: It asks; that is MG-4850, User Story 4, which joins together with this feature. This feature
   covers the end of the window itself (FR-006).
+- Q: Is a Stop seen while the studio still checks Claude Code for a song that is already on record? → A: Yes. It is looked at once more
+  right before Claude Code starts; nothing is sent for this song. It is recorded as refused, and only a rerun makes it (FR-002, FR-013).
+- Q: Where does the person make such a song? → A: On the Run page of the Song factory, with Rerun this cell. The batch window says how many
+  songs it held this way (up to 8), that Resume doesn't make them, and this way (FR-013).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -49,6 +53,11 @@ song finish, count the songs sent.
    "Pause asked" at once, before the songs in flight end.
 4. **Given** the person presses Stop while the usage figures for the next song are being read, **When** the reading ends, **Then**
    that next song is not sent.
+5. **Given** a song on record whose Claude Code has not started yet, **When** the person presses Stop, or the stop mark is written,
+   **Then** Claude Code doesn't start for it, the song says that nothing was sent, and no other song is tried.
+6. **Given** 8 songs that a Stop held at that moment, **When** the batch has stopped, **Then** the window says that nothing was sent for these
+   8, that Resume doesn't make them, and that one is made with Continue and Rerun this cell on the Run page; done there, that song alone is
+   sent once.
 
 ---
 
@@ -113,7 +122,7 @@ When a factory window goes away while its batch runs, the run ends after the son
 - **FR-001**: Stop and Pause in both factory windows MUST hold the running batch from the moment they are pressed, whether or not the
   mark in the run folder could be written.
 - **FR-002**: The batch MUST look at Stop and Pause directly before it starts each song, after every other check of that song,
-  the usage reading included.
+  the usage reading included. Stop MUST be looked at once more after the check of Claude Code, right before Claude Code starts.
 - **FR-003**: Each window MUST say at once that Stop or Pause was asked, how many songs already started it waits for, and that these can still cost; the number follows the songs as they end. When the mark could not
   be written it MUST also name the mark's full path and the reason, and say that another program would not see the request.
 - **FR-004**: The final message of the batch MUST keep the reason of FR-003.
@@ -128,6 +137,10 @@ When a factory window goes away while its batch runs, the run ends after the son
   and Rerun included, as long as the studio runs, until the person presses Resume or Continue, which end both.
 - **FR-012**: A batch held only by the request in the window MUST end with `factory.stop_asked` or `factory.pause_asked`; a batch held by
   a mark keeps `factory.stop_file` and `factory.pause_file`.
+- **FR-013**: A song held at the last look of FR-002 MUST be recorded as refused with the code of FR-012 and the words that nothing was
+  sent, MUST NOT cause a usage reading, and MUST be made only by a rerun that the person asks for. The
+  batch window MUST say how many songs were held this way and where the rerun is, and that way MUST work for its batch: the
+  Run page reads the usage before every send of a batch that the batch window planned, as that window does.
 
 ### Key Entities
 
@@ -147,9 +160,11 @@ When a factory window goes away while its batch runs, the run ends after the son
 ## Assumptions
 
 - "At most the one song in flight" in the assignment means the songs already started; the batch makes up to 8 at once.
-- A song counts as started when its attempt is recorded. Stop never ends a song in flight, because that song is already paid for.
-  Between the record and the start of Claude Code the studio may check an updated Claude Code; a Stop in that moment lets this song go.
+- A song counts as started when its attempt is recorded, so the number in the window can include a song that the last look still
+  holds. Stop never ends a song whose Claude Code has started, because that song may already be paid for.
+- A Pause between the record and the start of Claude Code lets this song go, so that a Pause leaves no song that needs a rerun.
 - The questions of the Run page and the batch window on closing, and a hidden, still running batch, belong to MG-4850, User Story 4, which
   joins together with this feature.
+- The other question boxes of the studio belong to MG-4864.
 - The command line's own batch, in another program, sees only the marks, as today.
 - Wording is a default for the owner to change.

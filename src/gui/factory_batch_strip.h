@@ -29,6 +29,7 @@ public:
         std::function<QString()> note;    // why the file of a Stop could not be written, or ""
         std::function<QString()> status;  // the text of its window
         std::function<QString()> state;   // "waits for Release", "paused", ...; "" while it runs
+        std::function<bool()> kept = {};  // its window stays when it is closed now; none: it does
     };
     // name: of the two buttons ("show" + name, "stop" + name).
     FactoryBatchStrip(QStatusBar* bar, const QString& name);
@@ -44,6 +45,8 @@ private:
     Batch batch_;
     QToolButton* show_ = nullptr;
     QToolButton* stop_ = nullptr;
+    void say(const QString& text);
+    QString said_;  // the last words about "Show the batch"; they go with the batch
     bool shownBefore_ = true;  // the window was visible at the last look
 };
 

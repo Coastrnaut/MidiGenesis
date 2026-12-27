@@ -28,3 +28,8 @@
 - [x] User scenarios cover primary flows
 - [x] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification
+
+## Notes
+
+- 2026-12-25: the 12 ticks were set by the builder. The outside judge has confirmed them at 70dfe22935 (told to the builder by the lead). "All
+  functional requirements have clear acceptance criteria" stays open: FR-018 had no scenario then. Scenario 20 is new and not judged yet.

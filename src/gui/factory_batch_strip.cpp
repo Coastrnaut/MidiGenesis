@@ -29,11 +29,18 @@ FactoryBatchStrip::FactoryBatchStrip(QStatusBar* bar, const QString& name) : QOb
         if (!owner_ || !bar_) return;
         batch_.stop();
         const QString note = batch_.note();  // MG-4852: the file of the Stop could not be written; it holds all the same
-        bar_->showMessage(tr("The batch stops. %1").arg(batchStartedText(batch_.left().going)) + (note.isEmpty() ? note : QLatin1Char(' ') + note));
+        say(tr("The batch stops. %1").arg(batchStartedText(batch_.left().going)) + (note.isEmpty() ? note : QLatin1Char(' ') + note));
     });
 }
 
+void FactoryBatchStrip::say(const QString& text) {
+    said_ = text;
+    bar_->showMessage(text);
+}
+
 void FactoryBatchStrip::follow(QObject* owner, Batch batch) {
+    if (bar_ && !said_.isEmpty() && bar_->currentMessage() == said_) bar_->clearMessage();  // that batch is given up
+    said_.clear();
     owner_ = owner;
     batch_ = std::move(batch);
     shownBefore_ = true;
@@ -54,20 +61,20 @@ void FactoryBatchStrip::refresh() {
         else if (l.known) setStatusBarTexts(show_, tr("Show the batch (%1 songs)").arg(count), tr("Batch %1").arg(count));
         else setStatusBarTexts(show_, tr("Show the batch"), tr("Batch"));
         if (shownBefore_ && making)  // said once, when the window goes
-            bar_->showMessage(batch_.stopAsked() ? tr("The batch stops. %1").arg(batchStartedText(l.going))
-                              : l.held           ? tr("The batch is paused. %1 Show the batch brings it back.").arg(batchStartedText(l.going))
-                                                 : tr("The batch goes on without its window. Show the batch brings it back."));
-        else if (shownBefore_ && !state.isEmpty()) bar_->showMessage(tr("The batch is kept (%1). Show the batch brings it back.").arg(state));
+            say(batch_.stopAsked() ? tr("The batch stops. %1").arg(batchStartedText(l.going))
+                : l.held           ? tr("The batch is paused. %1 Show the batch brings it back.").arg(batchStartedText(l.going))
+                                   : tr("The batch goes on without its window. Show the batch brings it back."));
+        else if (shownBefore_ && !state.isEmpty() && (!batch_.kept || batch_.kept())) say(tr("The batch is kept (%1). Show the batch brings it back.").arg(state));
     }
     shownBefore_ = visible;
     show_->setVisible(hidden);
     stop_->setVisible(hidden && making);
-    stop_->setEnabled(making && !batch_.stopAsked());
+    stop_->setEnabled(making && (!batch_.stopAsked() || !batch_.note().isEmpty()));  // "Try Stop again" can be done here
 }
 
 void FactoryBatchStrip::runEnded() {
     if (owner_ && bar_ && !batch_.visible())
-        bar_->showMessage(tr("Batch of songs: %1").arg(batch_.status().section(QLatin1Char('\n'), 0, 0)));
+        say(tr("Batch of songs: %1").arg(batch_.status().section(QLatin1Char('\n'), 0, 0)));
     refresh();
 }
 

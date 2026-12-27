@@ -60,6 +60,8 @@ Post-design re-check: unchanged, pass.
 - **FR-009, FR-014**: `MainWindow::mayStopBatch` asks once for the batch window and every running Run page, stops them all and closes when they
   have ended; a second strip follows the Run page, which asks itself only when it is in another window.
 - **FR-015**: the existing session-end handler of `MainWindow` pauses the batches first; both windows' ends keep a Pause a Pause.
+- **FR-018**: the same handler stores the batch folders in the person's settings; `src/gui/factory_batch_notice.cpp` reads them at the start
+  and looks into each folder. It writes no file into a batch folder.
 - **FR-016**: `askWaitingBatchClose`; `mayStopBatch` is called last in `closeEvent`, before the song is closed.
 - **FR-017**: MG-4833 (`lastStartedAttempt` in the runner); nothing is built here.
 - **FR-010**: the window replaces the runner's text for the codes that name a command.

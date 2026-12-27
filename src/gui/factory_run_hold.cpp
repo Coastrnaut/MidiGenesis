@@ -12,11 +12,14 @@ namespace mg::gui {
 namespace fac = mg::ai::factory;
 
 namespace {
-QString noteOf(const Status& s, const QString& button) {
+// Stop can be pressed again at any time; the Pause button reads Resume once the round has ended, so its words don't ask for that.
+QString noteOf(const Status& s, bool stop) {
     if (s.ok()) return QString();
-    return QCoreApplication::translate("mg::gui::FactoryRunHold",
-                                       "It holds in this studio only: %1. Another program doesn't see it. Try %2 again, or keep the studio open.")
-        .arg(QString::fromStdString(s.error().message), button);
+    return (stop ? QCoreApplication::translate("mg::gui::FactoryRunHold",
+                                               "It holds in this studio only: %1. Another program doesn't see it. Try Stop again, or keep the studio open.")
+                 : QCoreApplication::translate("mg::gui::FactoryRunHold",
+                                               "It holds in this studio only: %1. Another program doesn't see it. Keep the studio open until you want to go on."))
+        .arg(QString::fromStdString(s.error().message));
 }
 
 // One name per folder, from the words of the path alone: a folder that is gone for a moment keeps its request.
@@ -52,7 +55,7 @@ Status FactoryRunHold::askStop(const std::function<void()>& held) {
     asked_->stopNote.clear();
     if (held) held();
     const Status s = write("STOP", true);
-    asked_->stopNote = noteOf(s, QCoreApplication::translate("mg::gui::FactoryRunHold", "Stop"));
+    asked_->stopNote = noteOf(s, true);
     return s;
 }
 
@@ -61,7 +64,7 @@ Status FactoryRunHold::askPause(const std::function<void()>& held) {
     asked_->pauseNote.clear();
     if (held) held();
     const Status s = write("PAUSE", true);
-    asked_->pauseNote = noteOf(s, QCoreApplication::translate("mg::gui::FactoryRunHold", "Pause"));
+    asked_->pauseNote = noteOf(s, false);
     return s;
 }
 
@@ -71,6 +74,7 @@ Status FactoryRunHold::clear(bool stopToo) {
         if (auto s = write("STOP", false); !s.ok()) return s;
     asked_->control.pause = false;
     asked_->pauseNote.clear();
+    asked_->sessionEnd = false;
     if (stopToo) {
         asked_->control.stop = false;
         asked_->stopNote.clear();
@@ -86,6 +90,10 @@ QString FactoryRunHold::waitsFor() const {
 }
 
 QString FactoryRunHold::note() const { return stopAsked() ? asked_->stopNote : pauseAsked() ? asked_->pauseNote : QString(); }
+
+QString FactoryRunHold::sessionEndText(const QString& button) {
+    return QCoreApplication::translate("mg::gui::FactoryRunHold", "Windows was closing, so the batch was paused. Press %1 to go on.").arg(button);
+}
 
 const char* FactoryRunHold::heldCode() const {
     if (stopAsked()) return asked_->stopNote.isEmpty() ? "factory.stop_file" : "factory.stop_asked";

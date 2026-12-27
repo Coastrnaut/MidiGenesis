@@ -238,6 +238,7 @@ FactoryRunPage::FactoryRunPage(fac::RouteResolver routes, FactoryPanel* panel, Q
             planSha_.clear();
             planTable_->setRowCount(0);
             request_->clear();
+            useBatchFiles();
             refresh();
         });
     setRunning(false);
@@ -251,6 +252,29 @@ FactoryRunPage::~FactoryRunPage() {
         worker_.join();
     }
     if (watchedWindow_) watchedWindow_->removeEventFilter(this);
+}
+
+namespace {
+bool batchWindowFolder(const fs::path& run) {
+    std::error_code ec;
+    return !run.empty() && fs::exists(run / "ask.json", ec) && fs::exists(run / "arm.json", ec) && fs::exists(run / "cells.json", ec);
+}
+}  // namespace
+
+// MG-4850: a folder of the batch window describes its own AI and songs; nothing else fits its plan. The person's own two files are back
+// with the next other folder.
+void FactoryRunPage::useBatchFiles() {
+    const fs::path run = pathFromUtf8(panel_->runDir().toStdString());
+    if (!batchWindowFolder(run)) {
+        if (const auto own = std::exchange(ownFiles_, std::nullopt)) {
+            arm_->setText(own->first);
+            pool_->setText(own->second);
+        }
+        return;
+    }
+    if (!ownFiles_) ownFiles_.emplace(arm_->text(), pool_->text());
+    arm_->setText(qs(pathToUtf8(run / "arm.json")));
+    pool_->setText(qs(pathToUtf8(run / "cells.json")));
 }
 
 std::int64_t FactoryRunPage::now() const { return clock_ ? clock_() : static_cast<std::int64_t>(std::time(nullptr)); }
@@ -312,6 +336,12 @@ fac::RunOptions FactoryRunPage::options() {
     if (clock_) ro.clock = clock_;
     ro.usageFromReply = usageFromReply_;  // MG-3929 amendment 001
     ro.usageHold = usageHold_;
+    if (batchUsage_ && batchWindowFolder(ro.runDir))
+        ro.usage = [read = batchUsage_, run = ro.runDir]() -> std::optional<ai::UsageReading> {
+            auto r = read();
+            if (r) (void)fac::writeUsage(run, r->fiveHourPercent, r->weeklyPercent, r->readAt, r->fiveHourReported, r->weeklyReported);
+            return r;
+        };
     // MG-3679: the run envelope names the program that ran the batch, as the CLI names its own executable.
     ro.programSha256 = mg::envelope::programSha256(pathFromUtf8(QCoreApplication::applicationFilePath().toStdString()));
     return ro;
@@ -499,6 +529,7 @@ void FactoryRunPage::done(const Result<fac::RunResult>& r) {
                                                     v.message.empty() ? QString() : QStringLiteral(": ") + qs(v.message))
                       .arg(v.sends);
         if (auto c = fac::completion(runningDir_); c.ok()) result_ += QStringLiteral("; ") + qs(fac::completionLine(c.value()));
+        if (v.state == "paused" && hold_.pausedBySessionEnd()) result_ = FactoryRunHold::sessionEndText(tr("Continue")) + QLatin1Char('\n') + result_;
         if ((v.state == "stopped" || v.state == "paused") && !hold_.note().isEmpty()) result_ += QLatin1Char('\n') + hold_.note();  // MG-4852
         setState(result_);
         post(result_, !v.code.empty());
@@ -531,6 +562,8 @@ void FactoryRunPage::bringForward() {
             if (auto* tabs = qobject_cast<QTabWidget*>(stack->parentWidget())) tabs->setCurrentWidget(child);
 }
 
+QString FactoryRunPage::runFolder() const { return QString::fromStdString(pathToUtf8(controlledFolder())); }
+
 fs::path FactoryRunPage::controlledFolder() const {
     if (running_) return runningDir_;  // another folder may be chosen meanwhile; the buttons belong to the run that goes
     return panel_ ? pathFromUtf8(panel_->runDir().toStdString()) : fs::path();
@@ -539,7 +572,9 @@ fs::path FactoryRunPage::controlledFolder() const {
 // MG-4852: on the page at once, with the reason when the file could not be written. The run's own end replaces it.
 void FactoryRunPage::sayAsked(bool assertive) {
     const QString why = hold_.note();
-    QString text = hold_.stopAsked() ? tr("Stop asked: no further song is sent.") : tr("Pause asked: no further song is sent until you continue.");
+    QString text = hold_.stopAsked()              ? tr("Stop asked: no further song is sent.")
+                   : hold_.pausedBySessionEnd() ? FactoryRunHold::sessionEndText(tr("Continue"))
+                                                : tr("Pause asked: no further song is sent until you continue.");
     if (running_) text += QLatin1Char(' ') + hold_.waitsFor();
     if (running_ || !why.isEmpty()) setState(why.isEmpty() ? text : text + QLatin1Char('\n') + why);
     post(why.isEmpty() ? text : text + QLatin1Char(' ') + why, assertive);
@@ -573,6 +608,7 @@ bool FactoryRunPage::resume() {
                                   : tr("Pause and stop cleared; press Start to go on with the cells that have no outcome.");
     if (running_) setState(said);
     post(said);
+    emit batchChanged();  // a studio that waits to close stays open: the batch goes on
     return true;
 }
 

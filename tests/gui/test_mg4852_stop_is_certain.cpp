@@ -114,7 +114,7 @@ QByteArray bytes(const fs::path& p) {
 }
 
 void mockFiles(const fs::path& dir) {
-    put(dir / "mock.json", R"({"schema":"mg.factory.mock/1","default":{"text":"SONG \"x\"\nEND OF SONG\n"}})");
+    put(dir / "mock.json", "{\"schema\":\"mg.factory.mock/1\",\"default\":{\"text\":\"SONG \\\"x\\\"\\nEND OF SONG\\n\"}}");
     put(dir / "arm.json", R"({"schema":"mg.factory.arm/1","route":"mock","model":"mock","mock":"mock.json"})");
 }
 
@@ -170,6 +170,16 @@ void eightGoing(FactoryAskView& v, Valve& valve) {
     QTRY_COMPARE_WITH_TIMEOUT(valve.started.load(), 12, 15000);
 }
 
+std::optional<ai::UsageReading> freshReading() {
+    ai::UsageReading r;
+    r.fiveHourPercent = 5;
+    r.fiveHourReported = true;
+    r.weeklyPercent = 10;
+    r.readAt = static_cast<std::int64_t>(std::time(nullptr));
+    r.source = "planted";
+    return r;
+}
+
 struct Page {
     fs::path root, run;
     std::unique_ptr<FactoryPanel> panel;
@@ -220,6 +230,7 @@ private slots:
     void runPageStopsItsOwnRun();
     void stopSurvivesAnotherFolder();
     void rerunAfterStopIsHeld();
+    void rerunReadsTheUsage();
     void continueDuringARunIsTrue();
     void killedAfterStop();
     void childStopsThenWaits();  // only as the process that killedAfterStop starts
@@ -266,6 +277,9 @@ void TestMg4852StopIsCertain::pauseHoldsWithoutTheMark() {
     QCOMPARE(valve->started.load(), 12);
     QCOMPARE(v.runState(), QStringLiteral("paused"));
     QVERIFY(v.pauseButton()->text().contains(QStringLiteral("Resume")));
+    QVERIFY2(v.statusText().contains(QStringLiteral("Keep the studio open until you want to go on.")) &&  // nothing here reads Pause now
+                 !v.statusText().contains(QStringLiteral("Pause again")),
+             qPrintable(v.statusText()));
 
     valve->set(false);
     v.pauseButton()->click();  // Resume
@@ -315,13 +329,7 @@ void TestMg4852StopIsCertain::stopDuringTheUsageReading() {
     env.usage = [reading]() -> std::optional<ai::UsageReading> {
         ++reading->started;
         reading->pass();
-        ai::UsageReading r;
-        r.fiveHourPercent = 5;
-        r.fiveHourReported = true;
-        r.weeklyPercent = 10;
-        r.readAt = static_cast<std::int64_t>(std::time(nullptr));
-        r.source = "planted";
-        return r;
+        return freshReading();
     };
     FactoryAskView v(std::move(env));
     QVERIFY(v.plan(ask("make 3 funk songs")));
@@ -645,6 +653,61 @@ void TestMg4852StopIsCertain::rerunAfterStopIsHeld() {
     QTRY_VERIFY_WITH_TIMEOUT(!p.page->running(), 60000);
     QCOMPARE(p.page->lastCode(), QStringLiteral("factory.stop_asked"));
     QCOMPARE(valve->started.load(), 0);
+}
+
+// FR-013: a song that Stop held is made on the Run page, on a route that asks for a usage reading before every send, as Claude Code's
+// does. The person's own two files are back with the next other folder.
+void TestMg4852StopIsCertain::rerunReadsTheUsage() {
+    QTemporaryDir d;
+    const fs::path root = pathFromUtf8(d.path().toStdString());
+    auto valve = std::make_shared<Valve>();
+    auto env = askEnv(root, valve, {}, true);
+    env.usage = freshReading;
+    FactoryAskView v(std::move(env));
+    eightGoing(v, *valve);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(v.stop());
+    valve->set(true);
+    QVERIFY(v.waitIdle(60000));
+    QCOMPARE(v.runState(), QStringLiteral("stopped"));
+    // As a song that Stop held at the last look: an attempt that sent nothing.
+    put(folder(v) / "cells" / "013" / "attempt-1" / "record.json",
+        R"({"schema":"mg.factory.attempt/1","cell":13,"attempt":1,"state":"refused","failure":{"code":"factory.stop_asked"}})");
+
+    FactoryPanel panel(nullptr, d.filePath("settings.ini"));
+    auto* page = new FactoryRunPage(resolver(valve, true), &panel);
+    panel.setRunPage(page);
+    auto readings = std::make_shared<std::atomic<int>>(0);
+    auto readable = std::make_shared<std::atomic<bool>>(false);
+    page->setBatchUsage([readings, readable]() -> std::optional<ai::UsageReading> {
+        ++*readings;
+        return *readable ? freshReading() : std::nullopt;
+    });
+    auto* arm = page->findChild<QLineEdit*>(QStringLiteral("factoryArmFile"));
+    arm->setText(QStringLiteral("my-own-arm.json"));
+    panel.setRunDir(v.runDir());
+    QVERIFY(arm->text() != QStringLiteral("my-own-arm.json"));
+    QVERIFY(page->resume());
+    int row = -1;
+    for (int i = 0; i < page->cells()->rowCount() && row < 0; ++i)
+        if (page->cells()->item(i, 0)->text().toInt() == 13) row = i;
+    QVERIFY(row >= 0);
+    QCOMPARE(page->cells()->item(row, 3)->text(), QStringLiteral("refused"));
+    page->cells()->selectRow(row);
+    (void)page->rerunSelected();  // the usage can't be read: nothing starts
+    QTRY_VERIFY_WITH_TIMEOUT(!page->running(), 60000);
+    QCOMPARE(page->lastCode(), QStringLiteral("factory.usage_unknown"));
+    QCOMPARE(readings->load(), 1);
+    QCOMPARE(valve->started.load(), 12);
+    *readable = true;
+    page->cells()->selectRow(row);
+    QVERIFY(page->rerunSelected());
+    QTRY_VERIFY_WITH_TIMEOUT(!page->running(), 60000);
+    QVERIFY2(page->cells()->item(row, 3)->text() == "replied", qPrintable(page->runStateText()));
+    QCOMPARE(readings->load(), 2);
+    QCOMPARE(valve->started.load(), 13);
+    panel.setRunDir(d.filePath("another-folder"));
+    QCOMPARE(arm->text(), QStringLiteral("my-own-arm.json"));
 }
 
 // Continue while songs are under way: the runner has not looked yet and goes on, so the page doesn't say that Start is needed.
