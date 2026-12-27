@@ -5871,7 +5871,7 @@
       "owner": "MG-4833",
       "owner_source": "source-header",
       "registry": "source",
-      "spec_path": "specs/4833-mg-4833-guard-file-shared-reader",
+      "spec_path": "specs/4833-mg-4833-guard-files",
       "support": "supported"
     },
     {
