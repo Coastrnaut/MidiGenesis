@@ -930,6 +930,12 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     cfg.budget.maxSteps = params_.maxSteps;
     cfg.budget.providerCallsPerSession = params_.providerCalls;
     cfg.roles = params_.roles;  // MG-614: empty = the default session
+    // MG-4765: before the connection changes. A session whose plan waits stays when this start is refused, and uses the old one.
+    if (auto bad = orch::validateSessionConfig(cfg)) {
+        setStatus(tr("Cannot start: %1").arg(q(*bad)));
+        emit updated();
+        return false;
+    }
     if (params_.useProvider)
         if (const QString no = placeForAnswers(orch::sessionRoleOrder(cfg)); !no.isEmpty()) {  // MG-4749: before the consent question
             nextAccess_.reset();
@@ -987,12 +993,6 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     recordSaved_ = true;
     cfg.armNote = params_.useTools ? "arm: tool use, up to " + std::to_string(params_.toolTurns) + " turns per role"
                                    : std::string("arm: tools off (no tool definitions, one turn per role)");  // MG-1593
-    if (auto bad = orch::validateSessionConfig(cfg)) {
-        releaseRunProvider();
-        setStatus(tr("Cannot start: %1").arg(q(*bad)));
-        emit updated();
-        return false;
-    }
     coordinator_.reset();
     state_ = std::move(created.state);
     engineNotice_ = q(gen::engineSwapNotice(swaps));  // MG-4278: from here the panel shows this session's song
@@ -2407,13 +2407,18 @@ QString ComposerSessionService::modelRefusal() {
 }
 
 bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provider, const QString& model) {
-    const ResumeInfo info = resumeInfo();
-    offer_.reset();
     auto refuse = [this](const QString& why) {
         setStatus(why);
         emit updated();
         return false;
     };
+    // MG-4765: a run whose plan waits, perhaps on another branch, goes on with its own connection and record. A Resume that is refused
+    // later would already have replaced them.
+    if (!isRunning() && runGoing())
+        return refuse(tr("Not resumed: the plan of run %1 waits for your decision. Approve or reject it, or cancel that run, and resume again. "
+                         "Nothing was sent by this Resume.").arg(q(runId_)));
+    const ResumeInfo info = resumeInfo();
+    offer_.reset();
     if (!info.lockChange.isEmpty()) return refuse(info.lockChange + QLatin1Char(' ') + tr("Nothing was sent."));
     if (!info.available) return refuse(tr("Nothing to resume: %1.").arg(info.reason));
     if (!info.decisions.empty() && !loopPrompter_)

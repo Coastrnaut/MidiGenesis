@@ -2322,7 +2322,8 @@ if(MIDIGENESIS_BUILD_QT)
                 "run_limit_stops_by_name;runLimitStopsByName" "no_run_calls_left_is_not_resumed;noRunCallsLeftIsNotResumed"
                 "fewer_calls_than_roles_is_said;fewerCallsThanRolesIsSaid"
                 "lost_answer_without_calls_has_no_retry;lostAnswerWithoutCallsHasNoRetry" "plan_not_asked_over_a_damaged_record;planNotAskedOverADamagedRecord"
-                "waiting_plan_keeps_its_connection;waitingPlanKeepsItsConnection")
+                "waiting_plan_keeps_its_connection;waitingPlanKeepsItsConnection"
+                "cancelled_plan_allows_resume;cancelledPlanAllowsResume")
         list(GET _rm 0 _rm_name)
         list(GET _rm 1 _rm_slot)
         add_test(NAME backlog.mg_4765.${_rm_name} COMMAND mg_studio_tests test_mg4765_resume_model ${_rm_slot})
