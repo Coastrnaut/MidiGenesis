@@ -49,19 +49,19 @@
 - [x] T029 (judge-4538-join.md; p14-test.log) [US3] Test aSecondSongNeverDeletesTheFirst in tests/qt/test_real_validation_authz.cpp and the run's mark in tests/tools/real_validation.cpp (FR-021)
 - [x] T030 (judge-4538-join.md; p14-test.log) [US1] The record's id in the results: aSecondSongNeverDeletesTheFirst and test_provider_smoke, tests/tools/real_validation.cpp, tests/tools/provider_smoke_lib.cpp (FR-022)
 - [x] T031 (judge-4538-join.md; p14-test.log) [US3] Test theBarrierStopsARunWithoutStandIns in tests/qt/test_real_validation_authz.cpp and the barrier for test programs in tests/tools/real_validation.cpp: no planted fault rests on the approval check alone (FR-009)
-- [ ] T024 The rule of FR-018 stands in contracts/approval-question.md; MG-4538 is not recorded while T023 to T030 and T031 are open, T020 with the gate log (FR-018)
+- [x] T024 (judge-4538-join.md: the rule stands in the contract, tick it with T020; T020 ticked from gate 10, MG-1807 run 20261227T200616Z at 69ac74aed6) The rule of FR-018 stands in contracts/approval-question.md; MG-4538 is not recorded while T023 to T030 and T031 are open, T020 with the gate log (FR-018)
 
 ## Phase 7: Proof
 
 Only test_real_validation_connect covers the parts below, and it runs only in the gate, because it writes invented keys to the Windows
 credential store. T020 is ticked with the gate log, not before.
 
-- [ ] T020 Gate log of test_real_validation_connect is green on this change: `connect` past the approval check with stand-ins (T004), the
+- [x] T020 (gate 10, MG-1807 run 20261227T200616Z at 69ac74aed6: test_real_validation_connect passed) Gate log of test_real_validation_connect is green on this change: `connect` past the approval check with stand-ins (T004), the
   key ring options of `connect`, `bench` and `aisong` in the new option lists (T014), and `--preflight yes` stopping before any request (T019's
   table)
 
 - [x] T011 (judge-4538-join.md; pl4538-run.log, 32 of 32) Thirty-two planted faults, each red in the one test function named for it and then green again: pl4538-provider (T002), pl4538-model (T002), pl4538-cap (T002), pl4538-consent (T004), pl4538-connect (T004), pl4538-options (T006), pl4538-giveup (T008), pl4538-resolve (T015), pl4538-mockonly (T013), pl4538-standin (T016), pl4538-smoke (T017), pl4538-smokeused (T018), pl4538-smokevalue (T021), pl4538-dryrun (T019), pl4538-askfullsong (T019), pl4538-word (T021), pl4538-newcommand (T022), pl4538-nobody (T022), pl4538-variant (T023), pl4538-keyread (T025), pl4538-finishempty (T026), pl4538-billable (T026), pl4538-consentword (T026), pl4538-album (T026), pl4538-number (T027), pl4538-swallow (T027), pl4538-anyoption (T027), pl4538-mixedpractice (T028), pl4538-mixedreal (T028), pl4538-songdelete (T029), pl4538-songsettings (T029), pl4538-approvaltext (T030); patches and logs in C:/GIT/MidiGenesis-tmp/slot4-next/
-- [ ] T012 The suites of quickstart.md and the product guards
+- [x] T012 (gate 10, MG-1807 run 20261227T200616Z at 69ac74aed6: the seven suites of quickstart.md step 2 and the product guards passed, 5175 of 5175) The suites of quickstart.md and the product guards
 
 ## Dependencies
 
