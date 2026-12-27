@@ -1,0 +1,47 @@
+# Money Checklist: The paid test client books what the answering model costs
+
+**Purpose**: Are the requirements about money, the key ring file and the refusals complete, clear and free of contradictions?
+**Created**: 2026-12-27
+**Feature**: [spec.md](../spec.md)
+
+**Ownership**: the outside reader ticks. `[x]` means that the requirement is written well enough, not that the code is done. The author leaves every box open.
+
+## Booking
+
+- [ ] CHK001 Does the table say for every kind of answer (full usage, one count, no count, error, no name, unknown price) what is booked? [Completeness, Spec §FR-001]
+- [ ] CHK002 Is it clear for each of the four books which worst case it uses, and why they can differ? [Clarity, Spec §FR-002]
+- [ ] CHK003 Can no reading of the table lead to an amount below the real cost, apart from the closed list? [Consistency, Spec §FR-001, §FR-003]
+- [ ] CHK004 Is it said where the closed list stands, instead of a second list here? [Consistency, Spec §Assumptions]
+- [ ] CHK005 Is the case "a cheaper model answers" decided on purpose, with its reason? [Coverage, Spec §US1.5]
+- [ ] CHK006 Is a price that holds only for short prompts covered? [Edge Case, Spec §Edge Cases]
+- [ ] CHK007 Is it said that old files stay as they are and are still accepted? [Coverage, Spec §FR-003, §Assumptions]
+
+## Key ring file
+
+- [ ] CHK008 Are all programs that change the file named, and is each covered? [Completeness, Spec §FR-006]
+- [ ] CHK009 Is the longest wait given as a number, with what happens after it for a person and for a paid run? [Clarity, Spec §FR-008]
+- [ ] CHK010 Is it defined which differences show an older copy, and which are a person's normal change? [Clarity, Spec §FR-009, §Clarifications]
+- [ ] CHK011 Are the requirements clear for a key that is removed while its request is under way? [Coverage, Spec §Clarifications]
+- [ ] CHK012 Is it said what holds when an older program writes without the lock, and what can't be prevented? [Assumption, Spec §Assumptions]
+- [ ] CHK013 Is the order of secret and file given for a failure in between? [Exception Flow, Spec §FR-010]
+- [ ] CHK014 Can "nothing is lost" be measured? [Measurability, Spec §SC-002]
+
+## Refusals before a key is read
+
+- [ ] CHK015 Is "safe-looking option" defined well enough that two people make the same list? [Clarity, Spec §Background]
+- [ ] CHK016 Are pairs of options covered, not only single ones? [Coverage, Spec §FR-015]
+- [ ] CHK017 Is it clear which command lines end by a refusal and which may run without a record, and that none of them reads a key? [Consistency, Spec §US3.1, Contract §Which command lines]
+- [ ] CHK018 Is the change for `--preflight yes` against ruling 372 named with its reason? [Conflict, Spec §Clarifications]
+- [ ] CHK019 Is it required that the tests' own safety stop can't make the test green? [Measurability, Spec §FR-015]
+- [ ] CHK020 Is a control required that shows that the counters count? [Completeness, Spec §FR-017]
+
+## Pause
+
+- [ ] CHK021 Is the reserved amount given for a higher, a lower and an unknown price? [Completeness, Spec §FR-012, §FR-013]
+- [ ] CHK022 Is it said that the pause stays open after a refusal? [Clarity, Spec §FR-013]
+
+## Limits of this work
+
+- [ ] CHK023 Is it unmistakable that passing the tests doesn't lift the ban, and who lifts it? [Clarity, Spec §FR-019]
+- [ ] CHK024 Are the planted faults tied to requirements, and is it said that they wait for the owner's yes? [Traceability, Spec §FR-020]
+- [ ] CHK025 Are all new words for the person listed for the owner? [Completeness, Contract §New and changed words]
