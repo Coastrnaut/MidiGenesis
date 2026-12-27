@@ -23,7 +23,7 @@
 
 **Goal**: old and new keep each other out. **Independent test**: the part "older program".
 
-- [ ] T005 [US2] Write the parts "older program" (it holds; it lets go while the new one waits; the new one holds), "nothing stays held" and "old place not usable" in tests/core_standalone/posix_lock_folder_check.cpp
+- [ ] T005 [US2] Write the parts "older program" (it holds; it lets go while the new one waits; the new one holds), "nothing stays held", "no file is left" (SC-004) and "old place not usable" in tests/core_standalone/posix_lock_folder_check.cpp
 - [ ] T006 [US2] The second file in the old place in src/platform/named_lock_posix.cpp (research R3, R4), and the case that both places are the same folder
 
 ## Phase 5: User Story 3 - A folder that can't be trusted is not used (P2)
