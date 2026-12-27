@@ -245,7 +245,10 @@ StructuredResponse MessageStreamAccumulator::result() const {
     if (cutInput_) {  // MG-1954: the shared rule; an incomplete stream keeps the old code
         const StopReason stop = state_ == State::Complete ? parseStopReason(stopRaw_) : StopReason::None;
         r.failure = toolArgumentsFailure(stop, stopRaw_, "stream.malformed", "tool input is not a JSON object", cutTool_);
-        if (r.failure.code == "tool.arguments_truncated") r.usage = usage_;  // spent tokens stay visible to the budget
+        if (r.failure.code == "tool.arguments_truncated") {
+            r.usage = usage_;  // spent tokens stay visible to the budget
+            r.failure.httpStatus = 200;  // MG-5240: an answer that arrived; without a status it counts as stopped before the send
+        }
         return r;
     }
     if (state_ == State::Failed) {

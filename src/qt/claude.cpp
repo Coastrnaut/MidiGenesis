@@ -420,6 +420,7 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
     if (res.status >= 400) {
         std::string bodyRequestId;
         auto r = failedResponse(*this, parseMessagesError(res.status, res.body, header("retry-after"), header("x-should-retry"), &bodyRequestId));
+        markKnownFree(r.failure, url);
         r.requestId = headerRequestId.empty() ? bodyRequestId : headerRequestId;
         return scrub(std::move(r));
     }

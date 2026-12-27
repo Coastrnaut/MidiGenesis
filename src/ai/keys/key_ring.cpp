@@ -584,16 +584,31 @@ FailureClass classOf(FailureKind k) {
 #if defined(_MSC_VER)
 #pragma warning(pop)
 #endif
+// MG-5240, ruling 457: the closed list of statuses that a service sends without having run the model. A 400 says too little by
+// itself: it counts when the service is known not to bill it (knownFree) or when it names a spend limit. Any other status, a new
+// one included, keeps the worst case.
+bool refusedFree(const ProviderFailure& f) {
+    switch (f.httpStatus) {
+        case 401:
+        case 402:
+        case 403:
+        case 404:
+        case 413:
+        case 429: return true;
+        case 400: return f.knownFree || f.kind == FailureKind::SpendLimit;
+        default: return false;
+    }
+}
 }  // namespace
 
 KeyRingCost keyRingCostWithoutUsage(const ProviderFailure& f) {
     const FailureClass c = classOf(f.kind);
     if (c == FailureClass::Answered) return KeyRingCost::ChargeWorst;
-    if (c == FailureClass::CreditRefusal) return f.httpStatus >= 400 ? KeyRingCost::Release : KeyRingCost::KeepReserved;
     if (c == FailureClass::Uncertain || f.code.starts_with("response.")) return KeyRingCost::KeepReserved;
+    if (c == FailureClass::CreditRefusal) return refusedFree(f) ? KeyRingCost::Release : KeyRingCost::KeepReserved;
     // The provider's own error type without an HTTP error status is an error inside an answer that had started.
     const bool insideAnswer = f.httpStatus < 400 && f.code == "claude.invalid_request_error";
-    const bool refused = c == FailureClass::RefusedByProvider && f.httpStatus >= 400;
+    const bool refused = c == FailureClass::RefusedByProvider && refusedFree(f);
     return refused || (failedBeforeSending(f) && !insideAnswer) ? KeyRingCost::Release : KeyRingCost::KeepReserved;
 }
 bool keyRingFailureUncertain(FailureKind k) { return classOf(k) == FailureClass::Uncertain; }

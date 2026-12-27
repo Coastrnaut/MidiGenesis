@@ -10,6 +10,7 @@
 #include <optional>
 #include <utility>
 
+#include "midigenesis/ai/key_ring.h"
 #include "midigenesis/ai/resilience.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/llm.h"
@@ -58,18 +59,20 @@ mg::ai::StructuredResponse failed(mg::ai::ProviderFailure f) {
 }  // namespace
 
 bool batchNotTaken(bool left, const std::optional<mg::ai::ProviderFailure>& failure) {
-    const int status = failure ? failure->httpStatus : 0;
-    return !left || (status >= 400 && status < 500 && status != 408);
+    return !left || (failure && failure->httpStatus >= 400 && mg::ai::keyRingCostWithoutUsage(*failure) == mg::ai::KeyRingCost::Release);
 }
 
-mg::ai::StructuredResponse batchItemResponse(const QJsonObject& result, const QString&) {
+mg::ai::StructuredResponse batchItemResponse(const QJsonObject& result, const QString& url) {
     const QString type = result["type"].toString();
     if (type == "succeeded")
         return mg::ai::normalizeResponse(parseMessagesResponse(QJsonDocument(result["message"].toObject()).toJson(QJsonDocument::Compact)));
     if (type == "errored") {
         QJsonObject error = result["error"].toObject();
         if (!error["error"].isObject()) error = QJsonObject{{"type", "error"}, {"error", error}};
-        return failed(parseMessagesError(statusOfErrorType(error["error"].toObject()["type"].toString()), QJsonDocument(error).toJson(QJsonDocument::Compact), {}, {}));
+        auto f = parseMessagesError(statusOfErrorType(error["error"].toObject()["type"].toString()), QJsonDocument(error).toJson(QJsonDocument::Compact), {}, {});
+        markKnownFree(f, url);
+        if (isClaudeAddress(url)) f.knownFree = true;  // Claude doesn't bill the failed requests of a batch, whatever the error
+        return failed(std::move(f));
     }
     if (type == "canceled") return failed(makeFailure(FailureKind::Cancelled, "batch.canceled", "the batch was stopped before this request was processed"));
     if (type == "expired") return failed(makeFailure(FailureKind::Timeout, "batch.expired", "the batch expired before this request was processed"));
@@ -129,11 +132,15 @@ ClaudeBatchRoute::Answer ClaudeBatchRoute::call(const QByteArray& method, const 
         if (const auto f = cfg_.payloadGate(hr.body, hr.url)) return stop(f->code, f->message);
     const GuardedHttpResult res = guardedPostJson(hr, cancelled_);
     hr.headers.clear();
-    a.status = res.status;
     a.left = requestLeft(res);
     std::optional<mg::ai::ProviderFailure> f = transportFailure(res);
     if (!f && res.status >= 400) f = parseMessagesError(res.status, res.body, {}, {});
     if (!f && (res.status < 200 || res.status >= 300)) f = makeFailure(FailureKind::MalformedResponse, "batch.status", "unexpected HTTP status", res.status);
+    if (f) {
+        markKnownFree(*f, url);
+        a.failure = *f;
+        a.failure->message.clear();  // may hold what the server echoed
+    }
     if (f) return stop(redactSecrets(QString::fromStdString(f->code), {secret}).toStdString(), scrubFailureMessage(f->message, {secret}));
     a.body = res.body;
     a.body.replace(secret.toUtf8(), "[REDACTED]");  // whatever the server echoes, the key is not kept
@@ -149,9 +156,8 @@ BatchSubmitReply ClaudeBatchRoute::submit(const std::vector<mg::ai::BatchItem>& 
         if (const auto e = validateEffort(cfg_.effort); !e) return {Outcome::Refused, "", "claude.effort_invalid: " + e.error().message};
     const Answer a = call("POST", batchSubmitUrl(cfg_.baseUrl), buildBatchBody(items, cfg_), kMaxBatchStatusBytes, true);
     if (!a.problem.empty()) {
-        // Only a request error is a definite no. After any other end the provider may have taken the batch.
-        const bool refused = !a.left || (a.status >= 400 && a.status < 500 && a.status != 408);
-        return {refused ? Outcome::Refused : Outcome::Unknown, "", a.problem};
+        // Only a refusal that costs nothing is a definite no. After any other end the provider may have taken the batch.
+        return {batchNotTaken(a.left, a.failure) ? Outcome::Refused : Outcome::Unknown, "", a.problem};
     }
     const QJsonObject batch = batchObject(a.body);
     if (batch.isEmpty()) return {Outcome::Unknown, "", "batch.answer: the provider's answer names no batch"};

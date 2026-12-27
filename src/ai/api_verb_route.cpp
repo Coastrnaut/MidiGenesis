@@ -18,6 +18,7 @@
 
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget_journal.h"
+#include "midigenesis/ai/key_ring.h"  // MG-5240: keyRingCostWithoutUsage
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/secret_scan.h"
 #include "midigenesis/core/fs.h"
@@ -370,23 +371,11 @@ std::string usd(std::int64_t micros) {
 std::string wordingOf(const Options& o) { return sha256Hex(consentText(Preview{o.model, o.keyLabel, {}, 0, o.capMicros}, {})); }
 
 // What the journal books for a failed answer (MG-1079 settle outcomes).
+// MG-5240: nothing exactly when the shared rule says so or when the request never left; otherwise the worst case stays held.
 SettleOutcome settleFor(const ProviderFailure& f) {
-    switch (f.kind) {
-        case FailureKind::SpendLimit: return SettleOutcome::SpendRefused;
-        case FailureKind::RateLimited: return SettleOutcome::RateLimited;
-        case FailureKind::Offline:
-        case FailureKind::PolicyRefused:
-        case FailureKind::ConsentRequired:
-        case FailureKind::CredentialMissing:
-        case FailureKind::RemoteFallbackRefused:
-        case FailureKind::LimitExceeded:
-        case FailureKind::Unsupported: return f.httpStatus == 0 ? SettleOutcome::NotSent : SettleOutcome::Uncertain;
-        case FailureKind::InvalidRequest:
-        case FailureKind::Authentication:
-        case FailureKind::Permission:
-        case FailureKind::NotFound: return f.httpStatus >= 400 || f.httpStatus == 0 ? SettleOutcome::NotSent : SettleOutcome::Uncertain;
-        default: return SettleOutcome::Uncertain;
-    }
+    if (keyRingCostWithoutUsage(f) != KeyRingCost::Release && !failedBeforeSending(f)) return SettleOutcome::Uncertain;
+    if (f.kind == FailureKind::SpendLimit) return SettleOutcome::SpendRefused;
+    return f.kind == FailureKind::RateLimited ? SettleOutcome::RateLimited : SettleOutcome::NotSent;
 }
 
 }  // namespace
@@ -1368,7 +1357,8 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     } else {
         out.failureCode = r.failure.code.empty() ? std::string("ai.provider.failed") : r.failure.code;
         out.failureText = r.failure.message;
-        settle = nothingLeft && r.failure.kind == FailureKind::Cancelled ? SettleOutcome::NotSent : settleFor(r.failure);
+        settle = settleFor(r.failure);
+        const bool spendRefused = r.failure.kind == FailureKind::SpendLimit;  // MG-5240: stops the verbs, also when its cost stays held
         // MG-4131: a reply the chain refused after it arrived (response.*, provider.malformed) was paid for: booked as
         // charged when its cost is known, not as uncertain.
         // MG-4969: and so was the answer of another model.
@@ -1380,7 +1370,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         // the list), and the call then ended as a failure of its own, for example MG-4227's watch aborting it
         // (net.uncertain_delivery): the window names the setting, with the transport's words after it. Booked as before.
         std::string why;
-        if (stoppedBySettings && settle != SettleOutcome::SpendRefused) {
+        if (stoppedBySettings && !spendRefused) {
             std::lock_guard<std::mutex> l(m_);
             why = retiredWhy_;
         }
@@ -1389,7 +1379,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
             out.outcome = "cancelled";
             out.failureText = r.failure.message.empty() ? why : why + " (" + out.failureCode + ": " + r.failure.message + ")";
             out.failureCode = "route.api.stopped_by_settings";
-        } else if (settle == SettleOutcome::SpendRefused) {
+        } else if (spendRefused) {
             out.outcome = "spend_refused";
             std::lock_guard<std::mutex> l(m_);
             stopped_ = true;
@@ -1401,7 +1391,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     // MG-4969: once for every way above. Usage means that an answer came and was paid for, so it counts, whatever became of it:
     // what it cost when that is more than the reservation, else the reservation.
     if (r.usage.reported && r.usage.inputTokens + r.usage.outputTokens > 0) {
-        if (settle == SettleOutcome::NotSent || settle == SettleOutcome::RateLimited) settle = SettleOutcome::Uncertain;
+        if (settle == SettleOutcome::NotSent || settle == SettleOutcome::RateLimited || settle == SettleOutcome::SpendRefused) settle = SettleOutcome::Uncertain;
         if (settle == SettleOutcome::Uncertain && booked && *booked > pv.value().worstMicros) {
             settle = SettleOutcome::Charged;
             charge = *booked;

@@ -47,8 +47,8 @@ public:
 private:
     struct Answer {
         std::string problem;  // empty: `body` is a 2xx answer with the key wiped
-        int status = 0;
         bool left = false;    // at least a part of the request left the program
+        std::optional<mg::ai::ProviderFailure> failure;  // without its words; `problem` has them
         QByteArray body;
     };
     Answer call(const QByteArray& method, const QString& url, const QByteArray& body, qint64 maxBytes, bool useGate);

@@ -227,6 +227,7 @@ ProviderFailure classifyHttpError(int status, std::string_view type, std::string
     if (!message.empty()) text += ": " + clip(message);
     auto f = makeFailure(kind, fcode, text, status, kind == FailureKind::SpendLimit ? -1 : retryAfterMs);
     if (shouldRetry && kind != FailureKind::SpendLimit && isRetryable(kind)) f.retryable = *shouldRetry;
+    f.knownFree = status == 400 && (code == "context_length_exceeded" || namesContextLimit(message));  // MG-5240
     return f;
 }
 

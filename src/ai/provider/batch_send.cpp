@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "midigenesis/ai/audit.h"
+#include "midigenesis/ai/key_ring.h"  // MG-5240: keyRingCostWithoutUsage
 #include "midigenesis/ai/model_names.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
@@ -433,7 +434,10 @@ void BatchSender::book(const std::string& model, const BatchRequestRecord& worst
             if (!a.cost.known || served.amount > a.cost.amount) a.cost = served;
             a.cost.reason += "; another model answered, the higher price is booked";
         }
-    } else if (response != nullptr && !response->ok && response->failure.httpStatus >= 400) {
+    } else if (response != nullptr && !response->ok && response->failure.httpStatus >= 400 &&
+               (response->failure.knownFree || keyRingCostWithoutUsage(response->failure) == KeyRingCost::Release)) {
+        // MG-5240: Claude's documentation (Message Batches) says that a failed request of a batch isn't billed; the route marks it
+        // at Claude's own address, whatever its error. Elsewhere the status decides, as for a single request.
         a.cost = {true, 0, {}, "error result without usage; assumed not billed"};
     } else {
         a.chargedInput = worst.inputTokens;
