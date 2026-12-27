@@ -172,8 +172,22 @@ Result<Json> blockEndCheck(const fs::path& runDir, std::int64_t now, const Liven
         const auto row = rows.find(s.number);
         const Json pinRow = row != rows.end() ? row->second : Json::object();
         bool lastReplyChanged = false;  // this pass found the last reply changed or missing
+        // The event log can name an attempt whose folder is gone (MG-4833): that one is missing, not unreadable. A cell without any
+        // folder is judged by the tally below.
+        const auto folderGone = [&](int k) {
+            std::error_code e;
+            return !fs::exists(attemptFolder(runDir, s.number, k), e) && !e;
+        };
+        int last = s.attempt;
+        bool anyFolder = false;
+        for (int k = 1; k <= s.attempt; ++k) anyFolder = anyFolder || !folderGone(k);
+        if (!anyFolder) last = 0;
         // Every attempt folder of the cell: options, model pin and artifacts are read from each record.
-        for (int k = 1; k <= s.attempt; ++k) {
+        for (int k = 1; k <= last; ++k) {
+            if (folderGone(k)) {
+                attempts.fail(s.number, k, "attempts.missing", "attempt");
+                continue;
+            }
             const fs::path dir = attemptFolder(runDir, s.number, k);
             const auto rec = loadJson(dir / "record.json");
             if (!rec || !rec->isObject()) {
@@ -251,27 +265,27 @@ Result<Json> blockEndCheck(const fs::path& runDir, std::int64_t now, const Liven
         }
         // attempts and the tally (R3): the last attempt of each planned cell, as the status reader gives it
         std::string tallied;
-        if (s.attempt == 0) {
+        if (last == 0) {
             const bool pilotHeld = pilot > 0 && idx >= pilot && !released;
             tallied = pilotHeld ? "not_run_pilot" : "not_run";
             if (!pilotHeld) attempts.fail(s.number, 0, "attempts.missing", "attempt");
         } else {
             tallied = s.state;
             if (!tally.count(tallied) || tallied == "not_run" || tallied == "not_run_pilot") tallied = "uncertain";
-            if (tallied == "uncertain") attempts.fail(s.number, s.attempt, "attempts.open", "state");
+            if (tallied == "uncertain" && !folderGone(last)) attempts.fail(s.number, last, "attempts.open", "state");
         }
         ++tally[tallied];
         // the runner's status table must agree with the folders (state and attempts columns)
         const auto t = tsv.find(s.number);
         if (t == tsv.end()) {
-            if (tsvText.ok() || s.attempt > 0) attempts.fail(s.number, s.attempt, "attempts.summary_differs", "status.tsv");
+            if (tsvText.ok() || last > 0) attempts.fail(s.number, last, "attempts.summary_differs", "status.tsv");
         } else {
-            const std::string expected = s.attempt == 0 ? std::string("waiting") : tallied;
+            const std::string expected = last == 0 ? std::string("waiting") : tallied;
             // MG-3386 writes a changed reply as incomplete; the artifacts check owns that finding when it saw the change
-            const bool sameState = t->second.first == expected || (s.attempt > 0 && t->second.first == s.state) ||
+            const bool sameState = t->second.first == expected || (last > 0 && t->second.first == s.state) ||
                                    (t->second.first == "incomplete" && lastReplyChanged);
-            if (!sameState) attempts.fail(s.number, s.attempt, "attempts.summary_differs", "state");
-            if (t->second.second != std::to_string(s.attempt)) attempts.fail(s.number, s.attempt, "attempts.summary_differs", "attempts");
+            if (!sameState) attempts.fail(s.number, last, "attempts.summary_differs", "state");
+            if (t->second.second != std::to_string(last)) attempts.fail(s.number, last, "attempts.summary_differs", "attempts");
         }
     }
     if (!log.ok() && std::any_of(states.value().begin(), states.value().end(), [](const CellState& c) { return c.attempt > 0; }))
