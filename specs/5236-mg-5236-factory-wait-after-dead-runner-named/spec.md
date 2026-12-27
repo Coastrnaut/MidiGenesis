@@ -102,6 +102,7 @@ A person looks at the window of a run that does not move. One line says what it 
 - A runner that died during a running usage reading leaves an open start in the shared record; the next run waits up to 330 seconds until that start counts as failed. Comparing the process id and the start time there is a change of the shared record's rules, and belongs to MG-5242. The line of FR-009 also appears in that wait.
 - Writing the waiting line into events.log: MG-5242, too.
 - Linux and macOS: taking the empty file away there (see FR-008).
+- A full disk: a program that can make the lock file, but not write its name into it, keeps the empty file open until it ends, and no other program reads in that time. This is as before.
 
 ### Key Entities
 

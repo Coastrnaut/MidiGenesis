@@ -49,7 +49,7 @@ After the design: unchanged, no violation to justify.
   - C: a second program made the file, holds it open, has written nothing, and the file's time is 60 seconds back. No reading starts while it lives (14 seconds). Then it is ended, its empty file stays, and the run goes on.
   - D: empty file with a time one hour ahead. The first reading starts after 5 seconds or more, and the run ends by itself.
   - E: a second program holds Qt's lock as today's program does, with its name in it and the file's time 60 seconds back. No reading starts while it lives.
-  - F: two runs find the same leftover file. One of them reads; the other one starts no reading beside it. Both end by themselves.
+  - F: two runs wait at the same young file. One of them takes it and its reading is held; the other one says that it waits and starts no reading beside it. Both end by themselves.
   - The waiting line: once in C and E, naming the file; never in A.
   - Linux and macOS: A and B are replaced by one check: no reading starts within 12 seconds, the file is still there and the line names it. The test then ends the run that it started.
 - `qt` usage reader tests: the write lock, through `clearSuspectedStop`: an old empty file is taken and gone afterwards; an empty file held open is still there afterwards.

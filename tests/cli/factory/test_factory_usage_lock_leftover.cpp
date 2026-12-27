@@ -227,18 +227,29 @@ MG_TEST_MAIN_ARGS(factory_usage_lock_leftover, int argc, char** argv) {
         d.endsWell(30000, -1);
     }
     {
-        // F: two runs find the same leftover file. The stand-in's first reading waits for a file, so a second one beside it would be seen.
+        // F: two runs wait at the same young file and try for it at about the same time. The stand-in's first reading is held until
+        // the other run, known by the lock's owner, says that it waits, so a second reading beside the first would be seen.
         Part f(tmp.path(), "F-first"), g(tmp.path(), "F-second");
         g.home = f.home;
         g.lock = f.lock;
         g.count = f.count;
         const QString go = f.dir + "/go";
         f.more = g.more = QStringList{"FAKE_CLAUDE_USAGE_WAIT_FILE=" + go + "@1"};
-        f.leaveEmptyFile(60);
+        f.leaveEmptyFile(0);
         f.start();
         g.start();
-        f.ok(f.firstReading(30000) >= 0, "one of the two runs takes the leftover file and reads");
-        std::this_thread::sleep_for(std::chrono::seconds(4));
+        f.ok(f.firstReading(60000) >= 0, "one of the two runs takes the leftover file and reads");
+        const qint64 owner = read(f.lock).split('\n').value(0).trimmed().toLongLong();
+        f.ok(owner == f.run.processId() || owner == g.run.processId(), "the lock file names the run that reads");
+        Part& waiting = owner == f.run.processId() ? g : f;
+        QByteArray said;
+        QElapsedTimer held;
+        held.start();
+        while (!said.contains("note: Waiting for another") && held.elapsed() < 30000) {
+            waiting.run.waitForReadyRead(50);
+            said += waiting.run.readAllStandardError();
+        }
+        waiting.ok(said.contains("note: Waiting for another"), "the other run waits at the same lock");
         f.ok(read(f.count).count("/usage") == 1, "the other run doesn't read beside it");
         write(go, "go\n");
         for (Part* p : {&f, &g}) {

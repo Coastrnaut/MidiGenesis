@@ -14,9 +14,9 @@
 
 ## Phase 3: User Story 1 - The next run goes on after a runner died (P1)
 
-**Goal**: an empty lock file that nobody holds stops no reading. **Independent test**: parts A, B and D of the new test, and the write lock test.
+**Goal**: an empty lock file that nobody holds stops no reading. **Independent test**: parts A, B, D and F of the new test, and the write lock test.
 
-- [ ] T002 [US1] Write parts A (old), B (just made) and D (time ahead) in tests/cli/factory/test_factory_usage_lock_leftover.cpp
+- [ ] T002 [US1] Write parts A (old), B (just made), D (time ahead) and F (two runs at one file) in tests/cli/factory/test_factory_usage_lock_leftover.cpp
 - [ ] T003 [P] [US1] Write the write lock test (an old empty file is taken, one that is held open stays) in tests/qt/test_claude_cli_usage_reader.cpp
 - [ ] T004 [US1] Show T002 and T003 red on the code before the repair (log named here)
 - [ ] T005 [US1] Write the class in src/qt/usage_lock.h

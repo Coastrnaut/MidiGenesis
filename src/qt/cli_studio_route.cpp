@@ -1845,7 +1845,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 }
                 // MG-5236: Read, the turn is taken; or a reading that another run started and has not ended. Not the hold after a failed one.
                 if (!waitSaid && usageWaitNote_ && waited.elapsed() >= 5000) {
-                    const bool taken = QFileInfo::exists(turnPath);  // no file: a folder that can't be written, or a reader that died
+                    const bool taken = QFileInfo::exists(turnPath);  // no file: a folder that can't be written, or a reading whose end isn't in the record
                     if ((next == Next::Read && taken) || (shared && shared->openStart)) {
                         waitSaid = true;
                         usageWaitNote_("Waiting for another Claude Code usage reading on this computer to end. No further song is sent meanwhile." +
