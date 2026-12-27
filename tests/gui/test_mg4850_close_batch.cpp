@@ -31,6 +31,7 @@
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <map>
 #include <memory>
 #include <mutex>
 
@@ -40,7 +41,11 @@
 #include "factory_run_page.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/factory.h"
+#include "midigenesis/ai/provider.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/provider_factory.h"
+#include "midigenesis/qt/providersettings.h"
 #include "simple_compose_page.h"
 #include "studio_shell.h"
 
@@ -116,6 +121,37 @@ private:
     ValvePtr valve_;
 };
 
+class MemoryStore : public qt::CredentialStore {  // no test key reaches the key store of this computer
+public:
+    std::map<QString, QString> items;
+    std::optional<QString> read(const QString& t) const override {
+        auto it = items.find(t);
+        return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
+    }
+    Result<bool> write(const QString& t, const QString& v) override {
+        items[t] = v;
+        return true;
+    }
+    Result<bool> remove(const QString& t) override { return items.erase(t) > 0; }
+    QString backendName() const override { return QStringLiteral("memory (test)"); }
+};
+
+// Answers a paid Compose with words that are no plan, so that the answer stays only in the window (MG-4802).
+struct ProseMock : ai::ModelProvider {
+    std::string name() const override { return "mock-prose"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return ai::claudeCapabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        ai::StructuredResponse r;
+        r.ok = r.isMock = true;
+        r.model = req.model;
+        r.providerKind = ai::claudeCapabilities().kind;
+        r.stopReason = ai::StopReason::EndTurn;
+        r.text = "Sure! Mock prose, not a plan.";
+        return r;
+    }
+};
+
 class NoSend : public VerbTransport {
 public:
     QString label() const override { return QStringLiteral("stub"); }
@@ -176,6 +212,8 @@ struct Stage {
         o.autosaveMs = 0;
         o.audioDevice = false;
         o.shell = QStringLiteral("studio2");
+        o.credentialStore = std::make_shared<MemoryStore>();
+        o.credentialTarget = QStringLiteral("MidiGenesis/test-mg4850-memory");
         w = std::make_unique<MainWindow>(o);
         VerbRoute route;  // after the window, which registers its own
         route.chosen = [] { return true; };
@@ -273,6 +311,7 @@ private slots:
     void pausedBatchIsNotSaidToGoOn();
     void waitingBatchIsNotLost();
     void batchQuestionComesLast();
+    void planIsAskedAboutOnce();
     void killedWhileHidden();
     void childHidesThenWaits();  // only as the process that killedWhileHidden starts
     void newRequestShowsTheHiddenBatch();
@@ -690,6 +729,46 @@ void TestMg4850CloseBatch::batchQuestionComesLast() {
     QVERIFY(s.v->running() && !s.v->stopAsked());
     s.finish();
     QCOMPARE(s.valve->started.load(), 15);
+}
+
+// MG-4802: an answer of a paid Compose is only in the window. The person gives it up and stops the batch; when the batch has ended,
+// the studio closes by itself and asks nothing a second time.
+void TestMg4850CloseBatch::planIsAskedAboutOnce() {
+    Stage s;
+    s.begin();
+    if (QTest::currentTestFailed()) return;
+    s.w->providerFactory().setAdapterBuilder([](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<ProseMock>(); });
+    auto* m = s.w->models();
+    m->setProvider(qt::ProviderChoice::Claude);
+    (void)m->setProviderModel("test-model");
+    m->setProviderEndpoint("http://127.0.0.1:9");  // never contacted: the adapter is a mock
+    m->setNetworkMode(qt::NetworkMode::LocalOnly);
+    (void)m->saveApiKey("sk-ant-api03-FAKEFAKEFAKE-mg4850-once-00000000000000-QE01");
+    s.w->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    const int job = s.w->composeWithProvider("synthwave at 100 bpm in E minor", 3, "Night Drive");
+    QVERIFY(job > 0 && s.w->jobs()->waitFor(job, 60000));
+    for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
+    s.w->setCloseDecider([] { return 1; });  // the song isn't the matter here
+
+    int plans = 0;
+    QTimer person;
+    connect(&person, &QTimer::timeout, &person, [&plans] {
+        auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        if (!box || box->objectName() != QLatin1String("aiAnswerDropBox") || !box->isVisible()) return;
+        ++plans;
+        for (auto* b : box->buttons())
+            if (box->buttonRole(b) == QMessageBox::DestructiveRole) return b->click();
+        box->reject();
+    });
+    person.start(5);
+    Answer a(kStop);
+    QVERIFY(!s.w->close());
+    QCOMPARE(a.asked, 1);
+    QVERIFY(plans > 0);
+    const int before = plans;
+    s.valve->set(true);
+    QTRY_VERIFY_WITH_TIMEOUT(!s.w->isVisible(), 30000);
+    QCOMPARE(plans, before);
 }
 
 namespace {
