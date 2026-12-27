@@ -138,6 +138,7 @@ private slots:
         Bench b;
         QVERIFY(b.open("a-01"));
         QVERIFY(b.plant(stream(kAsked, kAsked, "The tempo is steady.")));
+        b.transport->setProject(b.svc->info().id.str());  // as the panel does at each send; before it the folder is another one
         const QString folder = CliStudioRoute::providerFolder(b.transport->projectDir());
         QVERIFY(QDir().mkpath(folder));
         const QByteArray half = "{\"schema\":\"mg.st";
@@ -157,6 +158,7 @@ private slots:
         Bench b;
         QVERIFY(b.open("a-01"));
         QVERIFY(b.plant(stream(kAsked, kAsked, "The tempo is steady.")));
+        b.transport->setProject(b.svc->info().id.str());
         QVERIFY(QDir().mkpath(CliStudioRoute::providerFolder(b.transport->projectDir()) + "/calls.jsonl/in-the-way"));
         QVERIFY2(b.ask(), qPrintable(b.panel->statusText()));
         QVERIFY2(b.panel->answerText().contains("The tempo is steady."), qPrintable(b.panel->answerText()));
