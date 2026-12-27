@@ -808,8 +808,13 @@ std::optional<ProviderFailure> BudgetedProvider::pace(std::int64_t* waited) {
     return std::nullopt;
 }
 
-void BudgetedProvider::recordResult(const StructuredRequest& req, const std::string& model, int retryIndex, bool approved, std::int64_t waited,
+void BudgetedProvider::recordResult(const StructuredRequest& req, const std::string& priced, int retryIndex, bool approved, std::int64_t waited,
                                     const StructuredResponse& r, bool approvedUnpriced) {
+    // MG-4969: another model answered, and it has no price here or its name is missing: its cost can't be known.
+    const std::string planned = pricingModel(req, nullptr);
+    const bool priceUnknown = r.usage.reported && !planned.empty() &&
+                              (r.model.empty() ? expectName_ || !learnedModel_.empty() : r.model != planned && !estimateCost(r.usage, prices_, r.model).known);
+    const std::string& model = priceUnknown ? planned : priced;
     AttemptRecord a;
     a.retryIndex = retryIndex;
     a.model = model;
@@ -830,6 +835,14 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
         a.chargedInput = r.usage.inputTokens + r.usage.cacheCreationInputTokens + r.usage.cacheReadInputTokens;
         a.chargedOutput = r.usage.outputTokens;
         a.cost = estimateCost(r.usage, prices_, model);
+        if (priceUnknown) {  // what was held for the request stays booked
+            const CostEstimate worst = preflightEstimate(req, prices_, model).cost;
+            if (worst.known) a.cost.amount = std::max(worst.amount, a.cost.known ? a.cost.amount : 0.0);
+            a.cost.known = worst.known;
+            a.cost.currency = worst.currency;
+            a.cost.reason = "cost unknown: " + (r.model.empty() ? std::string("the answer named no model") : "no price for " + r.model.substr(0, 60) + ", which answered") +
+                            "; worst case charged; " + worst.reason;
+        }
     } else if (!r.ok && r.failure.httpStatus >= 400) {
         a.cost = {true, 0, {}, "error response (HTTP " + std::to_string(r.failure.httpStatus) + "), no usage reported; assumed not billed"};
     } else {
@@ -858,6 +871,7 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
         o.retryIndex = retryIndex;
         o.sent = sent;
         o.mock = inner_.isMock() || r.isMock;
+        o.priceUnknown = priceUnknown;
         if (auto t = spendTariffFromPrices(prices_, model); t.ok()) {
             o.worstMicros = spendWorstCaseMicros(req, t.value());
             o.tariff = std::move(t).take();

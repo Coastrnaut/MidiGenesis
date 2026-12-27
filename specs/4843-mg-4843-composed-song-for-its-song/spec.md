@@ -91,7 +91,7 @@ The musician learns that the song is ready, which song it was made for and why i
 - **FR-001**: Compose MUST remember, at its start, which song is open, its folder, its branch and its version, for offline Compose, Compose with Claude, with a local model and from a kept plan.
 - **FR-002**: At its end the composed song MUST be put in place only if all four are the same.
 - **FR-003**: Otherwise the studio MUST leave every open and stored song unchanged and keep the composed song.
-- **FR-004**: The notice and the status line MUST name the song it was made for and say which of these happened: another song is open, another branch is open, the same song was closed and opened again, or the song was changed.
+- **FR-004**: The notice and the status line MUST name the song it was made for and say which of these happened: another song is open, another branch is open, the same song was closed and opened again, the song was changed, or an AI session works on it (FR-009).
 - **FR-005**: "Use the composed song" MUST put the kept song in place without composing or sending again. It is the person's decision, so the four are not compared again.
 - **FR-006**: When it would take the place of another project with unsaved changes, the question of the other ways (Save, Discard, Cancel) MUST come first.
 - **FR-007**: In the classic layout a composed song that is not put in place, also because of a lock, MUST be kept, and Generate > "Use the composed song" MUST offer it in both layouts.

@@ -599,9 +599,10 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     rec.mock = inner_.isMock() || r.isMock;
     rec.providerClass = providerClassFor(rec.providerKind, innerCaps.remote, rec.mock, rec.provider);
     stampTelemetry(rec, audit_.localModel);
-    rec.model = r.model.empty() ? req.model : r.model;
+    const std::string asked = pinned && req.model.empty() ? sel.pinnedModel : req.model;  // MG-4969: no name asks for the connection's own
+    rec.model = r.model.empty() ? asked : r.model;
     rec.modelReported = served;  // MG-3798: false when the requested id above is not a served one
-    if (!r.model.empty() && !req.model.empty() && r.model != req.model) rec.requestedModel = req.model;  // served != requested
+    if (!r.model.empty() && !asked.empty() && r.model != asked) rec.requestedModel = asked;  // served != requested
     rec.effortSent = boundedEffort(r.sentEffort);  // MG-2620: the effort this call carried, beside the served model
     if (rec.providerKind == providerKindName(ProviderKind::LocalCompatible) && !rec.mock)
         rec.effortAccepted = reasoningVerdict(rec.effortSent, r.usage);  // MG-2596
@@ -612,7 +613,7 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     rec.previousCapabilityFingerprint = previousFingerprint;
     if (pinned) {
         // MG-1331: an answer that named no model proves nothing about the pin (`model` then holds the requested id).
-        rec.pinHeld = rec.modelReported && req.model == sel.pinnedModel && rec.model == sel.pinnedModel;
+        rec.pinHeld = rec.modelReported && asked == sel.pinnedModel && rec.model == sel.pinnedModel;
         if (!rec.pinHeld && rec.requestedModel.empty()) rec.requestedModel = sel.pinnedModel;
     }
     rec.schemaHash = requestSchemaHash(req);
