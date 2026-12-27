@@ -1527,9 +1527,9 @@ void TestComposerSession::otherModelAnswerOnlyInItsSong() {
     const auto list = orch::refusedAnswers(doc.workspaceService()->store());
     QVERIFY(list.ok());
     QCOMPARE(list.value().answers.size(), std::size_t(0));
-    bool said = false;
-    for (const auto& o : p.coordinator()->roleOutcomes()) said = said || orch::roleOutcomeToJson(o).dump().find("could not be kept in the song") != std::string::npos;
-    QVERIFY(said);
+    std::string said = p.statusText().toStdString();
+    for (const auto& o : p.coordinator()->roleOutcomes()) said += "\n" + orch::roleOutcomeToJson(o).dump();
+    QVERIFY2(said.find("could not be kept in the song") != std::string::npos, said.c_str());
 }
 
 // MG-4558 (backlog.mg_4558.ac02): the song folder holds a stored session draft per provider role: the first made by the mock

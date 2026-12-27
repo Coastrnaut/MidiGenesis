@@ -268,6 +268,15 @@ MG_TEST_MAIN_ARGS(r6_pin_model_check, int argc, char** argv) {
             check(a.failureCode == "connect.pinned_unavailable" && a.selection == "pinned", "US1.3 record failure code and selection");
         }
     }
+    // MG-4969: Compose names no model: the connection's own is the pin, so the request is sent as it is.
+    {
+        CountingProvider inner;
+        inner.served = kOld;
+        SessionAudit audit;
+        audit.modelSelection = pinned.selection;
+        RecordingProvider rec(inner, audit, false, PrivacyPolicy{});
+        check(rec.send(request("")).ok && inner.models == std::vector<std::string>{""}, "MG-4969 a request without a model name is sent by the pinned connection");
+    }
 
     // ---- US1.4 negative: the provider serves another model id ----
     {
