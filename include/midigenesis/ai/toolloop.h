@@ -65,6 +65,15 @@ public:
     virtual std::optional<ProviderFailure> afterTool(int iteration, const ToolCall& call, const ToolOutcome& outcome) = 0;
 };
 
+// MG-1371: the counts a budget notice states on a follow-up request of a tool conversation. callsLeft counts the
+// request that carries it, within maxIterations (the MG-1101 final turn is not counted); tokensLeft is unset without an
+// output budget and -1 when an earlier reply did not report usage.
+struct BudgetNoticeCounts {
+    int callsLeft = 0;
+    int callLimit = 0;
+    std::optional<long long> tokensLeft;
+};
+
 struct ToolLoopOptions {
     int maxIterations = 8;           // provider calls per loop (1..32)
     // MG-4765: how many requests the whole run may send (0: none any more). A recording runner counts in the records what was sent. Empty: no limit.
@@ -98,6 +107,15 @@ struct ToolLoopOptions {
     // MG-1953: when set, called after each executed call of a turn; true ends the loop after that turn's results,
     // ok and stoppedByTool, without another provider request (text stays empty; the caller owns the answer).
     std::function<bool(const ToolCall& call, const ToolOutcome& outcome)> stopAfterTool;
+    // MG-1371: when set, each follow-up request's newest user turn (after its tool results) gets the text this returns
+    // for the counts of that request; never the first request, the final turn without tools or the system prompt.
+    // Unset (the default, and every product caller today): requests are byte-identical. The wording sent to the model is
+    // the caller's; the product has none yet (it waits for the owner).
+    std::function<std::string(const BudgetNoticeCounts&)> budgetNotice;
+    // MG-1368: with prompt caching on, also mark the song context (the last turn the loop was given), so the provider
+    // keeps it for a few minutes. Off by default, and no product caller sets it: the Models panel and the privacy guide
+    // say that only the instructions and the tools are kept. Turn it on only together with wording the owner approved.
+    bool cacheSongContext = false;
     // MG-4749: asked before each provider call that is not replayed, before the journal records it as sent; it may wait
     // while the run is paused. False ends the loop (budget.cancelled); nothing is sent or recorded for that turn.
     std::function<bool()> mayTakeTurn;

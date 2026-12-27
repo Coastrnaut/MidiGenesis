@@ -32,7 +32,7 @@ SessionControlsBar::SessionControlsBar(mg::orch::SessionControls& controls, QWid
     pause_ = new QPushButton(tr("&Pause"), this);
     pause_->setObjectName(QStringLiteral("sessionPause"));
     name(pause_, tr("Pause run"), tr("No new task starts; running tasks finish their current step"));
-    resume_ = new QPushButton(tr("&Resume"), this);
+    resume_ = new QPushButton(tr("Res&ume"), this);
     resume_->setObjectName(QStringLiteral("sessionResume"));
     name(resume_, tr("Resume run"), tr("Continue from the saved records; finished work is never run again"));
     cancel_ = new QPushButton(tr("&Cancel run"), this);

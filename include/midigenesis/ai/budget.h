@@ -19,6 +19,7 @@
 
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/resilience.h"
+#include "midigenesis/ai/spend_record.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 
@@ -142,6 +143,10 @@ struct OverCapRequest {
 // Returns true to allow this one attempt. An empty approver means "never" (fail closed).
 using OverCapApprover = std::function<bool(const OverCapRequest&)>;
 
+// MG-4822: the wait a provider asked for with a rate limit is longer than the connection's longest retry wait: refused before sending
+// (kind LimitExceeded; retryAfterMs = what is left of the wait).
+inline constexpr const char* kRateLimitWaitCode = "budget.rate_limit_wait";
+
 // ---------------- clock ----------------
 class BudgetClock {
 public:
@@ -171,6 +176,10 @@ struct AttemptRecord {
     // MG-2648: cancelled after it was handed to the provider (sent, failed with FailureKind::Cancelled). Charged as
     // any sent attempt; a cancel before sending is not a late cancel.
     bool lateCancel = false;
+    // MG-1363: the wait the arm takes after a 429 that was not retried (the retry-after value; 0 with no header), set only
+    // under RetryPolicy::holdNextAfterRateLimit. -1 = not set. Separate from waitBeforeMs (pace or retry wait).
+    std::int64_t armWaitMs = -1;
+    bool armWaitGiven = false;  // true: the provider named the wait (a named 0 too); false with armWaitMs 0: no header
     std::string limitText;  // MG-4735: the refusal's message when a limit stopped this attempt; not stored
 };
 
@@ -227,6 +236,7 @@ public:
     const std::vector<AttemptRecord>& attempts() const { return attempts_; }
     std::string summary() const;  // counts and codes only; never prompt text or secrets
     void record(AttemptRecord a);
+    void markArmWait(std::int64_t ms, bool given);  // MG-1363: sets armWaitMs and armWaitGiven of the last attempt (none: nothing)
     std::map<std::string, AccountUsage> perAccount() const;
     // MG-678: cap-hit counters, call class -> dimension name -> counts.
     void recordCapHit(const std::string& callClass, BudgetDimension d, bool approved);
@@ -345,6 +355,8 @@ public:
     // consumed here and in the inner provider (resetCancel), so later requests are sent normally. Nothing is resent.
     void cancel() override;
     void resetCancel() override;
+    std::int64_t waitBeforeSendMs() const override;  // MG-4822
+    std::int64_t pauseBeforeNextMs() const override;
     const BudgetLedger& ledger() const { return ledger_; }
     // MG-4354: the limits are checked against this count, and every attempt is booked there too. Call before the first send.
     void shareCount(std::shared_ptr<SpendCount> count) { count_ = std::move(count); }
@@ -354,10 +366,17 @@ public:
     // from their configuration). Fallback order: request model, this default, the last model the provider
     // reported in this session.
     void setDefaultModel(std::string model) { defaultModel_ = std::move(model); }
+    // MG-4969: true when each answer of this connection names its model (the Claude API; a pinned model). An answer without a name then
+    // keeps its worst case booked. Without this call the connection is expected to name its model once it has done so.
+    void expectNamedModel(bool named) { expectName_ = named; }
     // MG-177: the retry policy of the single retry loop (default: rateLimitOnlyPolicy(limits) = MG-176 behaviour).
     void setRetryPolicy(RetryPolicy p) { policy_ = std::move(p); }
     // Key-file amendment: called for every attempt to attribute it to the active account (e.g. AccountPool::activeEmail).
     void setAccountLabel(std::function<std::string()> label) { accountLabel_ = std::move(label); }
+    // MG-1337: called once per attempt at the end of recordResult with what it decided (request, model, retry index, answer,
+    // sent, the worst case under the fixed-point tariff of the prices). It only observes: no cost, total or send changes.
+    // When it returns an error, every later send of this provider is refused with spend_records.write_failed, nothing sent.
+    void setSpendRecorder(SpendRecorder r) { spendRecorder_ = std::move(r); }
     // RP-179 C12-R1: see UnpricedAdmission (refusal code kPriceMissingCode).
     void setUnpricedAdmission(UnpricedAdmission a) { unpriced_ = a; }
     // MG-4765: the refusal that every request for `model` (empty: the default one) gets because it has no price. Sends nothing.
@@ -371,9 +390,12 @@ public:
 private:
     UnpricedAdmission unpriced_;
     std::function<std::string()> accountLabel_;
+    SpendRecorder spendRecorder_;     // MG-1337
+    std::string spendRecordFailure_;  // MG-1337: the code of a failed record write; not empty: nothing more is sent
     std::optional<RetryPolicy> policy_;
     std::string defaultModel_;
     std::string learnedModel_;
+    bool expectName_ = false;  // MG-4969
     std::string pricingModel(const StructuredRequest& req, const StructuredResponse* r) const;
     ModelProvider& inner_;
     BudgetLimits limits_;
@@ -384,6 +406,8 @@ private:
     std::atomic<bool> cancelled_{false};
     std::deque<std::int64_t> sendTimes_;
     BudgetLedger ledger_;
+    std::atomic<std::int64_t> holdUntilMs_{-1};  // MG-1363: the next send waits until this clock time (-1 = no hold)
+    std::atomic<std::int64_t> waitingUntilMs_{-1};  // MG-4822: set only while a send waits out that hold
     std::shared_ptr<SpendCount> count_;        // MG-4354
     std::optional<BudgetTotals> reservation_;  // of the attempt that is running, in count_
 

@@ -2,6 +2,7 @@
 // semantic validation and bounded repair. No Qt, no network.
 #include "midigenesis/ai/structured.h"
 
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"  // MG-4051: failedBeforeSending
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/generators/math.h"  // MG-4802: every engine of the registry
@@ -537,9 +538,10 @@ Result<SongPlan> planWithStructuredFallback(ModelProvider* provider, const std::
         }
         // MG-4051: the note names the failure, how many requests were sent and that none was sent again.
         // MG-4314: a text that is too long: the note says what to do.
-        const bool tooLong = sr.failure.code == kPrivacyTextTooLong;
+        // MG-4969: another model answered: the note names both.
+        const bool said = sr.failure.code == kPrivacyTextTooLong || sr.failure.code == kPinMismatchCode || sr.failure.code == kPinNotReportedCode;
         rep.note = "provider plan rejected (" + p.error().code + ", " + failureKindName(sr.failure.kind) +
-                   (tooLong ? ": " + sr.failure.message : std::string()) + ") after " + std::to_string(rep.retries.sent) +
+                   (said ? ": " + sr.failure.message : std::string()) + ") after " + std::to_string(rep.retries.sent) +
                    " request(s); algorithmic fallback; nothing was sent again";
     } else {
         rep.note = "no provider configured; algorithmic planner";

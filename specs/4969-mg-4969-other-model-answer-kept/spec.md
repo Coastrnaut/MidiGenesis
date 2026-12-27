@@ -84,6 +84,8 @@ The AI verb panel and the brief editor show the answer text that arrived, marked
 - The refused answer can't be stored: the message says so, as for any other answer that can't be stored.
 - The refusal of a later request because of an earlier answer has the same code but no answer: it is never listed.
 - The song is open read-only, or no song folder exists: nothing can be stored with the song, as today.
+- The request names no model, as Compose's: it asks for the connection's own model, which is the pinned one. It is sent, and the record says "held" only when the answer names the pinned model.
+- The answer names no model on a connection that never names one and pins none (a model on this computer, a mock): its cost is booked at the price of the model asked for, as before.
 
 ## Requirements *(mandatory)*
 
@@ -96,7 +98,7 @@ The AI verb panel and the brief editor show the answer text that arrived, marked
 - **FR-005**: The AI verb panel and the brief editor MUST show such an answer as not used. An AI session MUST list it under "Refused AI answers".
 - **FR-006**: No candidate, approval, change of the song or plan proposal may come from such an answer unless the person uses it.
 - **FR-007**: After such an answer, later requests of the pinned connection MUST be refused before they are sent, as today, and such a refusal MUST NOT be listed as an answer.
-- **FR-008**: Such an answer MUST count as a request that was sent: in the number of requests, in the journal of a session (it must not be sent again as if it had never left), and as charged at the price of the model that answered. When that model has no price in the person's price table, or gave no name, the reserved amount MUST stay reserved; the price of the pinned model MUST NOT be used.
+- **FR-008**: Such an answer MUST count as a request that was sent: in the number of requests, in the journal of a session (it must not be sent again as if it had never left), and as charged at the price of the model that answered. When that model has no price in the person's price table, or gave no name, the reserved amount MUST stay counted against every cost limit and the record MUST say that the cost is unknown; the price of the pinned model MUST NOT be used.
 - **FR-009**: The entries in the song MUST hold notes, codes and the program's own sentences only, never the words of the answer. A refused plan is kept by the rules for refused plans.
 - **FR-010**: What is sent to a provider MUST stay byte-identical.
 
@@ -112,7 +114,7 @@ The AI verb panel and the brief editor show the answer text that arrived, marked
 - **SC-001**: In all five ways (contextual action, plan request, Compose, verb panel or brief editor, session), 100% of the answers of another model can be found afterwards; today it is 0%.
 - **SC-002**: 0 candidates and 0 changes of the song come from such an answer without the person's action.
 - **SC-003**: After such an answer 0 further requests leave the computer until the person connects again. Not covered: an answer that the safety check refused (see the edge cases).
-- **SC-004**: Each entry names both models, or says that no model was named.
+- **SC-004**: Each entry and each message names both models, or says that no model was named. Not covered: the list "Kept AI plans", which shows the date and time of a plan; the message at the end of Compose names the models.
 
 ## Assumptions
 

@@ -5,7 +5,7 @@
 | field (JSON) | type | rule |
 |---|---|---|
 | `id` | string | `co-` + 1-based sequence number in the ledger (`co-1`, `co-2`, ...); unique, never reused |
-| `request_sha256` | string | 64 lowercase hex: `requestHash` of the refused request (FR-003) |
+| `request_sha256` | string | 64 lowercase hex: `requestHash(request, 2)` of the refused request (FR-003, ruling R168) |
 | `from` | string | label of the key that refused for credit (attempt 1) |
 | `to` | string | label the announced `credit_exhausted` rollover made active (attempt 2's key) |
 | `refused_at` | string | UTC `YYYY-MM-DDTHH:MM:SS.mmmZ`, session clock |
@@ -22,7 +22,7 @@ Closed object: exactly these fields. At most `kMaxCarryoverRecords` = 10 000 rec
 
 ```text
 (credit refusal, confirmed unprocessed, rollover to a live key)  ->  open
-open  --sendCarryover: identity ok, target active & covers worst, persisted-->  used (outcome "")
+open  --send through the whole chain with this id: consent and budget passed, identity ok, target active & covers worst, persisted-->  used (outcome "")
 used (outcome "") --settle attempt 2-->  used (outcome charged | released | uncertain | spend_refused)
 ```
 

@@ -169,7 +169,7 @@ per new behaviour go to `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4716-P*.patch`;
 
 ### Polish
 
-- [ ] T038 Targeted tests through the tokens (cycle-time rule 2): `core.api_verb_route`, `backlog.cap_0078.ac01_allow_keyed_resend_only_idempotency`, `core.budget_journal_faults`, `test_api_verb_route`, `cli.proof_d_record`, the studio (`test_*`) and ai area tests and `ctest --preset agent-ninja-product`; the reopen user-path test with a kill and restart: zero sends, the notice shown once per opening Open: no `agent-ninja-product` log; the build token refuses the full build an agent would need, so the integration builder's pre-gate check covers it.
+- [x] T038 (Log: gate 9, MG-1807 run 20261227T051050Z at 609765cd20, the product guards and every test named here passed; the note at the end is from before.) Targeted tests through the tokens (cycle-time rule 2): `core.api_verb_route`, `backlog.cap_0078.ac01_allow_keyed_resend_only_idempotency`, `core.budget_journal_faults`, `test_api_verb_route`, `cli.proof_d_record`, the studio (`test_*`) and ai area tests and `ctest --preset agent-ninja-product`; the reopen user-path test with a kill and restart: zero sends, the notice shown once per opening Open: no `agent-ninja-product` log; the build token refuses the full build an agent would need, so the integration builder's pre-gate check covers it.
 - [x] T039 Run /speckit-converge through the Skill tool and implement anything it appends
 - [x] T040 Renew the generated lists (tests/test-audit.tsv via `mg_repo_check test-census` and `test-audit --write`) in a separate last commit
 

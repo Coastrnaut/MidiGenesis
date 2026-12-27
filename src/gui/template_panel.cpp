@@ -143,7 +143,8 @@ TemplatePanel::TemplatePanel(BriefPanel* target, QWidget* parent) : QWidget(pare
     connect(apply_, &QPushButton::clicked, this, [this] { applyTemplate(); });
     confirm_ = [this] {
         return QMessageBox::question(this, tr("Replace the brief?"),
-                                     tr("Using the template replaces the current description and musical fields. Continue?")) == QMessageBox::Yes;
+                                     tr("Using the template replaces the current description and musical fields. Continue?"),
+                                     QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;  // MG-4864
     };
     refill();
 }

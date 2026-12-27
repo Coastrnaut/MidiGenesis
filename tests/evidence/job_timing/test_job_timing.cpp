@@ -106,6 +106,39 @@ void ac01() {
         check(a[f] == b[f], L + ": changing the provider delay changed " + f);
     check(checkTiming(b).empty(), L + ": provider 700 passes");
 
+    // Only the queue wait changes, then only the write (SC-002): each moves its own field and job_ms, and no other duration.
+    struct Vary {
+        const char* what;
+        Plan plan;
+        const char* field;
+        std::int64_t value, job;
+    };
+    Plan qv = p, wv = p;
+    qv.queue = 900;
+    wv.write = 400;
+    for (const auto& c : {Vary{"queue 900", qv, "queue_ms", 900, 2150}, Vary{"write 400", wv, "write_ms", 400, 1900}}) {
+        const std::string l = L + " " + c.what;
+        const mg::Json r = runJob(c.plan);
+        checkInt(r, c.field, c.value, l);
+        checkInt(r, "job_ms", c.job, l);
+        for (const char* f : {"queue_ms", "write_ms", "provider_span_ms", "provider_busy_ms", "other_ms", "provider_calls", "provider_source"})
+            if (std::string(f) != c.field) check(a[f] == r[f], l + ": it changed " + f);
+        check(checkTiming(r).empty(), l + ": passes, got " + checkTiming(r));
+    }
+
+    // The provider time and the job total (FR-005): 1 ms apart is still the copied total while the job waited or wrote; a job
+    // that did neither has a provider time equal to its total, and that is honest.
+    Plan tight;
+    tight.queue = 1;
+    tight.calls = {1000};
+    check(checkTiming(runJob(tight)) == "provider_copied", L + ": provider time 1 ms under the total with a queue wait, got " + checkTiming(runJob(tight)));
+    tight.queue = 2;
+    check(checkTiming(runJob(tight)).empty(), L + ": 2 ms under the total passes, got " + checkTiming(runJob(tight)));
+    tight.queue = 0;
+    const mg::Json whole = runJob(tight);
+    check(whole["provider_span_ms"] == whole["job_ms"] && checkTiming(whole).empty(),
+          L + ": a job that only called the provider passes, got " + checkTiming(whole));
+
     // Several calls: span from the first send to the last answer, busy the sum of the calls.
     Plan m;
     m.queue = 300;
@@ -206,6 +239,37 @@ void ac02() {
     checkNull(ca, "write_started_ms", L + " cancelled");
     checkInt(ca, "job_ms", 400, L + " cancelled");
     check(checkTiming(ca).empty(), L + ": the cancelled record passes, got " + checkTiming(ca));
+
+    // Cancelled while a call was open: the record is made, the provider time is unknown and the open call is counted.
+    std::int64_t now = 1000;
+    JobTimer cut([&now] { return now; });
+    const auto after = [&now](std::int64_t ms) { now += ms; };
+    cut.queued();
+    after(100);
+    cut.started();
+    after(10);
+    cut.providerSend();
+    after(300);
+    cut.providerAnswer();
+    after(20);
+    cut.providerSend();
+    after(70);
+    cut.cancelled();
+    const mg::Json oc = cut.record("song-03", 1, false, true);
+    check(oc["provider_source"].asString() == "open_call", L + ": a send without an answer at the cancel gives open_call");
+    checkInt(oc, "provider_calls", 2, L + " open call");
+    checkInt(oc, "provider_first_send_ms", 1110, L + " open call");
+    for (const char* f : {"provider_last_answer_ms", "provider_span_ms", "provider_busy_ms", "write_ms"}) checkNull(oc, f, L + " open call");
+    checkInt(oc, "job_ms", 500, L + " open call");
+    checkInt(oc, "other_ms", 400, L + " open call");
+    check(oc.size() == 19, L + ": the open-call record has the 19 fields");
+    check(checkTiming(oc).empty(), L + ": the open-call record passes, got " + checkTiming(oc));
+    mg::Json guessed = oc;
+    guessed["provider_busy_ms"] = std::int64_t{300};
+    check(checkTiming(guessed) == "source_mismatch", L + ": open_call with a provider time, got " + checkTiming(guessed));
+    mg::Json late = oc;
+    late["provider_first_send_ms"] = std::int64_t{1600};
+    check(checkTiming(late) == "provider_outside_job", L + ": open_call sent after the cancel, got " + checkTiming(late));
 
     // Provider fields that contradict the source are refused as source_mismatch.
     mg::Json x = u;

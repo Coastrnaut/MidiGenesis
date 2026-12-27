@@ -1,5 +1,6 @@
 // MG-594 contextual AI action dialog. See context_action_dialog.h.
 #include "context_action_dialog.h"
+#include "accessible_alerts.h"
 #include "private_line.h"
 
 #include <algorithm>
@@ -163,7 +164,10 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
         return b;
     };
     storeAnswer_ = answerButton(tr("&Store the answer"), "contextActionStoreAnswer");
-    connect(storeAnswer_, &QPushButton::clicked, this, [this] { (void)storeAnswer(); });
+    connect(storeAnswer_, &QPushButton::clicked, this, [this] {
+        const bool stored = storeAnswer();
+        announce(this, stored ? AlertLevel::Polite : AlertLevel::Assertive, status_->text());  // MG-4866
+    });
     copyAnswer_ = answerButton(tr("Cop&y the answer"), "contextActionCopyAnswer");
     connect(copyAnswer_, &QPushButton::clicked, this,
             [this] { QGuiApplication::clipboard()->setText(answerBox_->toPlainText()); });
@@ -198,22 +202,33 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     tick_ = new QTimer(this);
     tick_->setInterval(1000);
     connect(tick_, &QTimer::timeout, this, &ContextActionDialog::showElapsed);
+    waitNotice_ = std::make_unique<WaitNotice>([this] { return status_->text(); }, [this](const QString& s) { status_->setText(s); }, [this](int seconds) {
+        return tr("Waiting %1 s before asking the model: its provider asked for this pause after too many requests. This request has not "
+                  "been sent yet; Cancel now adds no cost.")
+            .arg(seconds);
+    });
     connect(cancel_, &QPushButton::clicked, this, &ContextActionDialog::cancelRequest);
 
     auto* buttons = new QDialogButtonBox(this);
     refresh_ = buttons->addButton(tr("&Preview again"), QDialogButtonBox::ActionRole);
     refresh_->setObjectName(QStringLiteral("contextActionRefresh"));
-    create_ = buttons->addButton(tr("&Create candidate"), QDialogButtonBox::AcceptRole);
+    create_ = buttons->addButton(tr("&Create candidate"), QDialogButtonBox::ActionRole);  // MG-4864: a button box presets its accept button
     create_->setObjectName(QStringLiteral("contextActionCreate"));
-    create_->setAccessibleDescription(tr("Stores the request and candidates that wait for your approval; the song does not change"));
+#ifdef Q_OS_MACOS  // no underlined letters there
+    const QString createKeys = tr("Press Space to start it. Enter doesn't start it.");
+#else
+    const QString createKeys = tr("Press Space or Alt+C to start it. Enter doesn't start it.");  // ruling 345
+#endif
+    create_->setToolTip(createKeys);
+    create_->setAccessibleDescription(tr("Stores the request and candidates that wait for your approval; the song does not change") + QStringLiteral(". ") + createKeys);
     approvals_ = buttons->addButton(tr("Open a&pprovals"), QDialogButtonBox::ActionRole);
     approvals_->setObjectName(QStringLiteral("contextActionOpenApprovals"));
     approvals_->setEnabled(false);
     auto* close = buttons->addButton(QDialogButtonBox::Close);
     close->setObjectName(QStringLiteral("contextActionClose"));
     lay->addWidget(buttons);
-    // The button box must not accept the dialog on Create: creation is explicit and keeps the dialog open.
-    disconnect(buttons, &QDialogButtonBox::accepted, this, nullptr);
+    // MG-4864, ruling 345: no button is preset, so Enter in a field starts no request. Creation keeps the dialog open.
+    for (QPushButton* b : {refresh_, create_, approvals_, close}) b->setAutoDefault(false);
     connect(refresh_, &QPushButton::clicked, this, [this] { (void)refreshPreview(); });
     connect(create_, &QPushButton::clicked, this, [this] { (void)createCandidates(); });
     connect(approvals_, &QPushButton::clicked, this, &ContextActionDialog::openApprovals);
@@ -353,6 +368,8 @@ void ContextActionDialog::startAsking() {
 void ContextActionDialog::stopAsking() {
     asking_ = false;
     stopRequest_ = {};
+    waitNotice_->stop();
+    waitMs_ = {};
     askingWindow = nullptr;
     tick_->stop();
     progressRow_->hide();
@@ -371,6 +388,7 @@ void ContextActionDialog::cancelRequest() {
     if (!asking_ || stopped_) return;
     stopped_ = true;
     cancel_->setEnabled(false);
+    waitNotice_->stop();
     status_->setText(tr("Cancelling. An answer that still arrives is stored; nothing more is sent."));
     if (stopRequest_) stopRequest_();
 }
@@ -402,6 +420,7 @@ void ContextActionDialog::reject() {
 
 // MG-4400: the answers are in the song, but the song could not be written any more to list them, or to record the action's end.
 void ContextActionDialog::showUnfinished() {
+    candidatesStored_ = false;
     if (unfinished_->candidates.empty()) {  // MG-4448: only refused answers
         status_->setText(tr("The answer is stored under Refused AI answers in AI activity, but the end of the action isn't recorded yet: %1. "
                             "Open approvals records it when the song can be written. The song has not changed.")
@@ -489,6 +508,7 @@ bool ContextActionDialog::storeAnswer() {
         status_->setText(before == 1 ? tr("The answer is stored; it waits in Approvals. The song has not changed.")
                                      : tr("%1 answers are stored; they wait in Approvals or under Refused AI answers. The song has not changed.").arg(before));
     if (toApprove) approvals_->setEnabled(true);
+    candidatesStored_ = toApprove;
     emit created(id);
     return true;
 }
@@ -541,15 +561,19 @@ bool ContextActionDialog::listUnfinished() {
     const std::string id = unfinished_->id;
     const QString waits = answerWaits() ? waitingText(static_cast<int>(unfinished_->unstored.size())) : QString();
     if (waits.isEmpty()) unfinished_.reset();  // MG-4448: otherwise it still holds the answer that waits
-    if (const auto v = svc.load(id); v.ok())
+    if (const auto v = svc.load(id); v.ok()) {
+        candidatesStored_ = v.value().state == ContextActionState::Stored;
         status_->setText((v.value().state == ContextActionState::Stored ? storedStatusText(v.value()) : QString::fromStdString(v.value().stateText())) + waits);
+    }
     emit created(QString::fromStdString(id));
     return true;
 }
 
 void ContextActionDialog::openApprovals() {
     const bool nothingToList = answerWaits() && (unfinished_->recorded || unfinished_->candidates.empty());
-    if (nothingToList || listUnfinished() || unfinished_->listed) emit approvalsRequested();
+    const bool all = nothingToList || listUnfinished();
+    if (!all) announce(this, AlertLevel::Assertive, status_->text());  // MG-4866: answers that still can't be listed or recorded
+    if (all || unfinished_->listed) emit approvalsRequested();
 }
 
 // MG-4036: before the first send of an imported song in this run, the person confirms they may send it (No by default).
@@ -592,23 +616,28 @@ bool ContextActionDialog::confirmRights(QString* why) {
 }
 
 bool ContextActionDialog::createCandidates() {
-    if (beforeRead_ && !asking_) beforeRead_();
-    if (asking_ || answerWaits() || !preview_ || !listUnfinished()) return false;  // MG-4448, and MG-4400: nothing new is asked for before the paid answers are listed
+    if (asking_) return false;
+    if (beforeRead_) beforeRead_();
+    if (answerWaits()) return sayResult(false);  // MG-4448: the status says what waits; nothing new is asked for
+    if (!preview_) return false;
+    if (!listUnfinished()) return sayResult(false);  // MG-4400: nothing new is asked for before the paid answers are listed
     stopped_ = false;
+    candidatesStored_ = false;
     asked_ = 0;
-    if (preview_->request.route != ContextRoute::Provider) return storeCandidates(provider_.seam);
+    if (preview_->request.route != ContextRoute::Provider) return sayResult(storeCandidates(provider_.seam));
     if (askingWindow) {
         status_->setText(tr("Not created: another AI action is asking the model. Wait until it has ended, or cancel it there. Nothing was sent."));
-        return false;
+        return sayResult(false);
     }
     if (QString why; !confirmRights(&why)) {
         status_->setText(tr("Not created: %1. Nothing was sent.").arg(why));
-        return false;
+        return sayResult(false);
     }
     // MG-4443: the model is asked. Before each request the window shows which one it is, unless the person has cancelled.
     startAsking();
     const bool stored = storeCandidates([this](const ContextProviderCall& call) {
         ContextProviderCall shown = call;
+        shown.waitSource = [this](std::function<std::int64_t()> ms) { waitMs_ = std::move(ms); };
         shown.onRequest = [this](int number, int of, std::function<void()> stop) {
             if (stopped_) return false;
             ++asked_;
@@ -617,6 +646,7 @@ bool ContextActionDialog::createCandidates() {
             progress_->setValue(number - 1);
             status_->setText(of == 1 ? tr("Asking the model. The answer is stored as soon as it arrives.")
                                      : tr("Asking the model for alternative %1 of %2. Each answer is stored as soon as it arrives.").arg(number).arg(of));
+            if (waitMs_) waitNotice_->follow(waitMs_);
             return true;
         };
         shown.stillAllowed = [this, asked = call.stillAllowed] {  // MG-4740: with the edits made while this window is open
@@ -625,9 +655,16 @@ bool ContextActionDialog::createCandidates() {
         };
         return provider_.seam(shown);
     });
+    (void)sayResult(stored);
     emit requestEnded(answersKept_);
     if (closesWhenEnded_ && answersKept_) QDialog::reject();
     closesWhenEnded_ = false;
+    return stored;
+}
+
+// MG-4866: said once, when the action has ended. That all candidates wait is said by the studio (`created`); everything else here.
+bool ContextActionDialog::sayResult(bool stored) {
+    if (!candidatesStored_) announce(this, stopped_ && answersKept_ && !unfinished_ ? AlertLevel::Polite : AlertLevel::Assertive, status_->text());
     return stored;
 }
 
@@ -671,6 +708,7 @@ bool ContextActionDialog::storeCandidates(const ContextProviderSeam& seam) {
     } else {
         status_->setText(stopped_ ? cancelledText(view) : QString::fromStdString(view.stateText()));
     }
+    candidatesStored_ = view.state == ContextActionState::Stored && view.failure.empty() && view.refused == 0 && answersKept_;
     emit created(QString::fromStdString(view.id));
     return view.state == ContextActionState::Stored;
 }

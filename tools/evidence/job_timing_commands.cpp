@@ -109,6 +109,9 @@ Command recordCommand() {
         mg::Json rec;
         try {
             rec = buildRecord(*text);
+        } catch (const JobTimingRefused& e) {
+            throw EvidenceError(kExitValidation, "evidence.job_timing." + e.reason,
+                                std::string("the timing record is refused: ") + e.what() + "; nothing was written");
         } catch (const JobTimingMalformed& e) {
             throw EvidenceError(kExitValidation, "evidence.job_timing.malformed",
                                 std::string("the marks file is malformed: ") + e.what() + "; nothing was written");

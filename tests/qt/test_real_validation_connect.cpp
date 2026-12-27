@@ -15,6 +15,16 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <cstdio>
+#ifdef _WIN32
+#include <io.h>
+#else
+#include <unistd.h>  // POSIX dup, dup2, fileno and close behind the Windows names used below
+#define _dup dup
+#define _dup2 dup2
+#define _fileno fileno
+#define _close close
+#endif
 #include <iterator>
 #include <map>
 #include <set>
@@ -68,6 +78,34 @@ QMap<QString, QByteArray> filesBelow(const QString& dir) {
     }
     return out;
 }
+// MG-3452: what the command prints (stdout and stderr) while this lives, in `file`.
+class ConsoleCapture {
+public:
+    explicit ConsoleCapture(const QString& file) {
+        std::fflush(stdout);
+        std::fflush(stderr);
+        out_ = _dup(1);
+        err_ = _dup(2);
+        f_ = std::fopen(file.toLocal8Bit().constData(), "wb");
+        if (f_) {
+            _dup2(_fileno(f_), 1);
+            _dup2(_fileno(f_), 2);
+        }
+    }
+    ~ConsoleCapture() {
+        std::fflush(stdout);
+        std::fflush(stderr);
+        _dup2(out_, 1);
+        _dup2(err_, 2);
+        _close(out_);
+        _close(err_);
+        if (f_) std::fclose(f_);
+    }
+
+private:
+    int out_ = -1, err_ = -1;
+    std::FILE* f_ = nullptr;
+};
 }  // namespace
 
 class TestRealValidationConnect : public QObject {
@@ -246,10 +284,36 @@ void TestRealValidationConnect::connectUsesKeyRing() {
     const QString ledger = ringLedger("ring-connect", 200'000'000, 0);
     QVERIFY(!ledger.isEmpty());
     const QByteArray ledgerBefore = [&] { QFile f(ledger); return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray(); }();
+    // The share has spent something before; connect adds, changes and removes nothing there.
+    const QString spendFolder = QFileInfo(ledger).absolutePath(), spendName = "r6-share-research.jsonl";
+    const QByteArray spent = R"({"event":"dispatch","id":"earlier#1","worst_usd":1.5})" "\n" R"({"event":"result","id":"earlier#1","charged_usd":1.25})" "\n";
+    {
+        QFile f(QDir(spendFolder).filePath(spendName));
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write(spent) == spent.size());
+    }
+    const auto spendFiles = [&] {  // the share's spend file and whatever stands beside it under its name (a journal)
+        QMap<QString, QByteArray> found;
+        const auto all = filesBelow(spendFolder);
+        for (auto it = all.begin(); it != all.end(); ++it)
+            if (it.key().startsWith("r6-share-")) found[it.key()] = it.value();
+        return found;
+    };
+    const auto spendBefore = spendFiles();
     const QString out = path("connect-ring");
-    const int code = run({"connect", "--out", out, "--share", "research", "--key-ring-ledger", ledger, "--local", "no", "--mock", "yes",
-                          "--now-utc", kMockNowUtc});
+    const QString printedFile = path("connect-ring-printed.txt");
+    int code = -1;
+    {
+        const ConsoleCapture capture(printedFile);
+        code = run({"connect", "--out", out, "--share", "research", "--key-ring-ledger", ledger, "--local", "no", "--mock", "yes",
+                    "--now-utc", kMockNowUtc});
+    }
     QCOMPARE(code, 0);
+    QCOMPARE(spendFiles(), spendBefore);  // FR-006
+    QCOMPARE(spendBefore.value(spendName), spent);
+    QByteArray printed;
+    if (QFile f(printedFile); f.open(QIODevice::ReadOnly)) printed = f.readAll();
+    QVERIFY2(printed.contains("\"key ring\"") && printed.contains("\"connected\""), printed.constData());  // the capture holds the command's output
+    QVERIFY(!printed.contains("sk-ant-mock-c15-k1"));  // SC-002: not the key, nor its start without the mask
     const Json r = readJson(QDir(out).filePath("result.json"));
     QCOMPARE(r["claude"]["connected"].asBool(), true);
     QCOMPARE(r["claude"]["mock_transport"].asBool(), true);
@@ -390,6 +454,7 @@ void TestRealValidationConnect::aisongLocalMockEndToEnd() {
     mid.close();
     const auto firstRun = filesBelow(songs1);
     QCOMPARE(firstRun.size(), qsizetype(4));  // .mid, .mgproj, .mgl, index.csv
+    rest[rest.indexOf("--work") + 1] = path("work-local-songs-2");  // MG-4538: a used work folder is refused
     QCOMPARE(run(QStringList{"aisong", "--out", path("aisong-songs-2")} + rest), 0);
     const Json r2 = readJson(QDir(path("aisong-songs-2")).filePath("result.json"));
     QVERIFY(r2["final"]["songs_folder"].asString() != r1["final"]["songs_folder"].asString());
@@ -437,6 +502,7 @@ void TestRealValidationConnect::aisongUnknownOutcomeNotResent() {
     const QString cp = path("checkpoint-uncertain.jsonl");
     QFile f(cp);
     QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(R"({"event":"practice_run","utc":"2026-12-02T00:00:00Z"})" "\n");  // MG-4538: begun by a practice run
     f.write(R"({"event":"dispatch","key":"single#1","utc":"2026-12-02T00:00:00Z"})" "\n");
     f.close();
     const QString out = path("aisong-uncertain");

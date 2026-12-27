@@ -7,9 +7,13 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <functional>
+#include <future>
 #include <iterator>
 #include <map>
 #include <mutex>
@@ -19,6 +23,7 @@
 
 #include "midigenesis/ai/arm_envelope.h"
 #include "midigenesis/ai/claude_cli.h"
+#include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
@@ -68,11 +73,24 @@ struct Planted {
     std::function<void(const fs::path& attemptDir)> onFolder;  // called before the answer
     std::function<std::optional<Error>()> hold;                // MG-4227: why the route can send nothing now
     std::function<void(RouteSender&)> during;                  // MG-4200: called while the send runs
+    // MG-4562: called before the start, as the check of the program; then the route asks the runner's last look, as the Claude Code route
+    std::function<void(int cell)> beforeStart;
+    std::atomic<int> refusedLate{0};
 };
 class PlantedSender : public RouteSender {
 public:
     explicit PlantedSender(Planted& p) : p_(p) {}
     SendOutcome send(const StructuredRequest& req, const fs::path& dir) override {
+        if (p_.beforeStart) {
+            p_.beforeStart(p_.numberByText.at(req.turns.front().text));
+            if (const auto told = lastLook ? lastLook() : std::nullopt) {
+                ++p_.refusedLate;
+                SendOutcome no;
+                no.response.failure = makeFailure(FailureKind::PolicyRefused, told->code, told->message);
+                no.reachedModel = false;
+                return no;
+            }
+        }
         ++p_.sends;
         if (p_.onFolder) p_.onFolder(dir);
         if (p_.during) p_.during(*this);
@@ -127,20 +145,42 @@ Arm mockArm(const fs::path& dir, const std::string& model = "mock-model") {
     return parseArm(j, dir).value();
 }
 
+// MG-4562: something that happened once; the other side waits for it (bounded, so a fault ends as a red test and never hangs).
+class Signal {
+public:
+    void set() {
+        { std::lock_guard<std::mutex> g(m_); on_ = true; }
+        cv_.notify_all();
+    }
+    bool wait() {
+        std::unique_lock<std::mutex> lk(m_);
+        return cv_.wait_for(lk, std::chrono::seconds(60), [&] { return on_; });
+    }
+
+private:
+    std::mutex m_;
+    std::condition_variable cv_;
+    bool on_ = false;
+};
+
 struct Runner {
     fs::path run;
     Planted planted;
     std::int64_t clock = 1800000000;
     std::vector<std::string> lines;
     std::mutex m;
+    std::function<void(const std::string&)> onLine;  // MG-5223: sees each printed line
     Result<RunResult> go(const Arm& arm, const std::vector<Cell>& cells, RunOptions o = {}) {
         for (const auto& c : cells) planted.numberByText[cellRequestText(c).value()] = c.number;
         o.runDir = run;
         if (o.programSha256.empty() || o.programSha256 == "unknown") o.programSha256 = kTestProgramSha256;  // MG-4369 (the default is "unknown")
         if (!o.clock) o.clock = [this] { return clock; };
         o.print = [this](const std::string& l) {
-            std::lock_guard<std::mutex> lock(m);
-            lines.push_back(l);
+            {
+                std::lock_guard<std::mutex> lock(m);
+                lines.push_back(l);
+            }
+            if (onLine) onLine(l);
         };
         RouteResolver r = [this](const Arm&, const fs::path&) -> Result<std::unique_ptr<Route>> {
             return std::unique_ptr<Route>(new PlantedRoute(planted));
@@ -148,6 +188,466 @@ struct Runner {
         return runFactory(arm, cells, "pool-sha", r, o);
     }
 };
+
+// --- MG-5223: a stop is seen again after the usage reading, right before a paid song is booked, and no song starts while another
+// one's reply has come but its song is not closed. Every case waits for a signal of the other side; a limit of 30 s for one signal
+// and of 120 s for one run only ends a broken program, and then the case is red.
+int countOf(const std::string& text, const std::string& part) {
+    int n = 0;
+    for (std::size_t at = text.find(part); at != std::string::npos; at = text.find(part, at + 1)) ++n;
+    return n;
+}
+struct StopRig {
+    std::string name;
+    Runner r;
+    Arm arm;
+    RunOptions plan, o;
+    int songs = 4;
+    std::atomic<int> reads{0}, waits{0};
+    std::atomic<bool> replyCame{false}, late{false};
+    std::atomic<std::int64_t> t{1800000000};
+    bool holdSecondReading = true;                             // reading 2 (before song 2) returns only after song 1's reply has come
+    std::function<SendOutcome()> firstReply;                   // song 1's reply; unset: a good one
+    std::function<std::optional<UsageReading>(int k)> figures;  // reading k; unset: 10% and 20%
+
+    StopRig(const fs::path& root, const std::string& caseName, const Arm& a) : name(caseName), arm(a) {
+        r.run = root / ("stop-" + caseName);
+        r.planted.subscription = true;
+        r.planted.delayMs = 0;
+        o.jobs = 2;
+        o.closingLineMs = 600000;  // above the 120 s of a run: a job that is not told that a song was closed is seen, not helped on
+        o.clock = [this] { return ++t; };
+        o.usage = [this]() -> std::optional<UsageReading> {
+            const int k = ++reads;
+            if (k == 2 && holdSecondReading) signal([this] { return replyCame.load(); });
+            return figures ? figures(k) : low();
+        };
+        o.onStep = [this](const char* step, int cell) {
+            if (std::string(step) == "waits") ++waits;
+            else if (cell == 1) replyCame = true;
+        };
+        r.planted.answer = [this](int n) {
+            if (n != 1) return good();
+            if (holdSecondReading) signal([this] { return reads >= 2; });
+            return firstReply ? firstReply() : good();
+        };
+    }
+    static SendOutcome good() { return ok("SONG \"x\"\nEND OF SONG\n"); }
+    UsageReading low() { return UsageReading{10.0, 20.0, ++t, "planted"}; }
+    // Waits for the other side's signal. Its limit is no way to pass: the case is red then (late).
+    void signal(const std::function<bool()>& came) {
+        const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+        while (!came()) {
+            if (std::chrono::steady_clock::now() >= until) {
+                late = true;
+                return;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+    }
+    // The other job either waits (as it must) or has started one more song (the gap); both end the waiting of a case.
+    void waitsOrSends(int sends) {
+        signal([this, sends] { return waits > 0 || r.planted.sends >= sends; });
+    }
+    fs::path attempt(int cell, int n = 1) const { return r.run / "cells" / ("00" + std::to_string(cell)) / ("attempt-" + std::to_string(n)); }
+    std::string events() const { return readFile(r.run / "events.log"); }
+    void approve() {
+        plan.dryRun = true;
+        const auto planned = r.go(arm, pool(songs), plan);
+        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok(), "MG-5223 " + name + ": plan and consent");
+    }
+    Result<RunResult> run() {
+        auto going = std::async(std::launch::async, [this] { return r.go(arm, pool(songs), o); });
+        if (going.wait_for(std::chrono::seconds(120)) != std::future_status::ready) {  // its threads cannot be ended singly
+            std::printf("FAIL MG-5223 %s: the run did not end within 120 s\n", name.c_str());
+            std::fflush(stdout);
+            std::_Exit(1);
+        }
+        return going.get();
+    }
+    // The run ended with this code and exit code after `sends` songs; the next song has no attempt and no start line.
+    void ends(const Result<RunResult>& res, const std::string& code, int exitCode, int sends) {
+        const std::string got = " (code " + (res.ok() ? res.value().code + ", exit " + std::to_string(res.value().exitCode) : res.error().code) + ", sends " +
+                                std::to_string(r.planted.sends.load()) + (late ? ", a signal did not come within 30 s" : "") + ")";
+        check(res.ok() && res.value().code == code && res.value().exitCode == exitCode, "MG-5223 " + name + ": the run ends with " + code + got);
+        check(!late && r.planted.sends == sends && !fs::exists(attempt(sends + 1)) && countOf(events(), "\tstart\t") == sends,
+              "MG-5223 " + name + ": no paid song after the stop, " + std::to_string(sends) + " in all" + got);
+    }
+    // No stop: every song is sent once.
+    void allOnce(const Result<RunResult>& res, const std::string& state = "done") {
+        bool once = r.planted.sends == songs;
+        for (int n = 1; n <= songs; ++n) once = once && fs::exists(attempt(n)) && !fs::exists(attempt(n, 2)) && countOf(events(), "\tstart\t" + std::to_string(n) + "\t") == 1;
+        check(!late && once && res.ok() && res.value().state == state,
+              "MG-5223 " + name + ": every song is sent once (state " + (res.ok() ? res.value().state + " " + res.value().code : res.error().code) + ", sends " +
+                  std::to_string(r.planted.sends.load()) + (late ? ", a signal did not come within 30 s" : "") + ")");
+    }
+};
+// A folder with a file in it where song 1's record.json is: the record cannot be written again.
+void blockRecord(const fs::path& attempt) {
+    std::error_code ec;
+    fs::remove(attempt / "record.json", ec);
+    writeFile(attempt / "record.json" / "in-the-way", "x");
+}
+Arm aliasArm(const fs::path& root) {
+    return parseArm(Json(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("cli")}, {"model", Json("opus")}, {"cli_version", Json("2.1.355")}}), root).value();
+}
+
+// US1: song 1's reply comes while the job of song 2 reads the usage; song 2 never starts.
+void stopFromAnotherReply(const fs::path& root, const Arm& arm) {
+    struct Kind {
+        const char* name;
+        FailureKind kind;
+        const char* reply;
+        const char* code;
+        int exitCode;
+    };
+    for (const Kind& k : {Kind{"weekly", FailureKind::SpendLimit, "cli.weekly_limit", "factory.weekly_limit", 5},
+                          Kind{"credit", FailureKind::SpendLimit, "cli.credit_limit", "factory.credit_limit", 5},
+                          Kind{"login", FailureKind::Authentication, "cli.login", "factory.login", 5},
+                          Kind{"claude-check", FailureKind::PolicyRefused, "factory.cli_version", "factory.claude_check", 5},
+                          Kind{"model-limit", FailureKind::SpendLimit, "cli.model_limit", "factory.model_limit", 5},
+                          Kind{"unknown-limit", FailureKind::SpendLimit, "cli.usage_limit", "factory.spend_refusal", 5},
+                          Kind{"session", FailureKind::RateLimited, "cli.session_limit", "factory.session_limit", 4},
+                          Kind{"network", FailureKind::ServerError, "cli.network", "factory.network", 4},
+                          Kind{"overload", FailureKind::Overloaded, "cli.overload", "factory.overload", 4},
+                          Kind{"rate-limit", FailureKind::RateLimited, "cli.rate_limited", "factory.rate_limited", 4},
+                          Kind{"command-line", FailureKind::PolicyRefused, "factory.argv_mismatch", "factory.argv_mismatch", 4},
+                          Kind{"extra-usage", FailureKind::PolicyRefused, "cli.usage.extra_usage", "cli.usage.extra_usage", 5},
+                          Kind{"usage-state", FailureKind::PolicyRefused, kUsageStateUnreadableCode, kUsageStateUnreadableCode, 4},
+                          Kind{"offline-reply", FailureKind::PolicyRefused, "net.offline", "net.offline", 4},
+                          Kind{"local-only-reply", FailureKind::PolicyRefused, "net.local_only", "net.local_only", 4}}) {
+        StopRig c(root, k.name, arm);
+        c.approve();
+        c.firstReply = [&k] { return failed(k.kind, k.reply, std::string("planted ") + k.reply); };
+        c.ends(c.run(), k.code, k.exitCode, 1);
+    }
+    for (const std::string blocked : {"stream.jsonl", "reply.txt"}) {
+        StopRig c(root, "unsaved-" + blocked, arm);
+        c.approve();
+        if (blocked == "stream.jsonl")
+            c.firstReply = [] {
+                SendOutcome s = StopRig::good();
+                StreamFacts facts;
+                facts.replies = {StreamReply{"a", "SONG \"x\"\nEND OF SONG\n", "end_turn", 5, false}};
+                s.facts = facts;
+                s.streamUnsaved = true;
+                return s;
+            };
+        else
+            c.r.planted.onFolder = [](const fs::path& dir) {
+                if (dir.parent_path().filename() == "001") writeFile(dir / "reply.txt" / "in-the-way", "x");
+            };
+        c.ends(c.run(), "factory.reply_unsaved", 5, 1);
+    }
+    // With --wait-for-reset the run waits instead of ending; the case then ends the waiting run with a STOP file.
+    struct Wait {
+        const char* name;
+        const char* reply;
+        std::optional<UsageReading> after;
+        const char* code;
+    };
+    for (const Wait& w : {Wait{"wait-weekly", "cli.weekly_limit", UsageReading{10.0, 100.0, 0, "planted"}, "cli.usage.weekly_full"},
+                          Wait{"wait-five-hour", "cli.session_limit", UsageReading{96.0, 20.0, 0, "planted"}, "cli.usage.five_hour_pause"},
+                          Wait{"wait-no-figures", "cli.weekly_limit", std::nullopt, "factory.usage_unknown"}}) {
+        StopRig c(root, w.name, arm);
+        c.approve();
+        c.o.waitForReset = true;
+        c.o.resetTickMs = 1;
+        c.firstReply = [&w] { return failed(FailureKind::SpendLimit, w.reply, "planted limit"); };
+        c.figures = [&c, &w](int k) -> std::optional<UsageReading> {
+            if (k != 3) return c.low();
+            auto after = w.after;
+            if (after) after->readAt = ++c.t;
+            return after;
+        };
+        c.r.onLine = [&c](const std::string& line) {
+            if (line.find("\"waiting\"") != std::string::npos) writeFile(c.r.run / "STOP", "");
+        };
+        c.ends(c.run(), "factory.stop_file", 5, 1);
+        check(c.events().find("\treset_wait\t0\t0\tpaused\t" + std::string(w.code)) != std::string::npos,
+              "MG-5223 " + c.name + ": the run waits for " + w.code + " after song 1\n" + c.events());
+    }
+    // What is found while song 1 is closed, after a good reply or after an error that alone ends nothing.
+    {
+        StopRig c(root, "record", arm);
+        c.approve();
+        c.o.onStep = [&c](const char* step, int cell) {
+            if (std::string(step) == "waits") ++c.waits;
+            else if (cell == 1) {
+                blockRecord(c.attempt(1));
+                c.replyCame = true;
+            }
+        };
+        c.ends(c.run(), "io.rename", 5, 1);  // the code of the write that failed (factory.io only for failWriteAt)
+    }
+    {
+        StopRig c(root, "unsettled", arm);
+        c.approve();
+        c.figures = [&c](int k) { return k == 3 ? std::nullopt : std::optional<UsageReading>(c.low()); };
+        c.ends(c.run(), "factory.usage_unsettled", 4, 1);
+    }
+    {
+        StopRig c(root, "repeated-error", arm);
+        c.approve();
+        c.o.lastErrorKey = "k";
+        c.firstReply = [] {
+            SendOutcome s = failed(FailureKind::ServerError, "cli.error_result", "the CLI reported an error result");
+            s.errorKey = "k";
+            return s;
+        };
+        c.ends(c.run(), "factory.repeated_error", 5, 1);
+    }
+    {
+        StopRig c(root, "model-changed", aliasArm(root));
+        c.approve();
+        writeFile(c.r.run / kModelResolvedFile, Json(JsonObject{{"schema", Json(kModelResolvedSchema)}, {"alias", Json("opus")}, {"model", Json("claude-opus-5-5")},
+                                                                {"since", Json()}, {"boundaries", Json(JsonArray{})}}).dump());
+        c.firstReply = [] {
+            SendOutcome s = StopRig::good();
+            s.response.model = "claude-opus-5-6";
+            return s;
+        };
+        c.ends(c.run(), kModelChangedCode, 4, 1);
+    }
+    {  // two songs at the worst case fit under the cap; song 1's real cost leaves no room for song 2
+        StopRig c(root, "money-cap", arm);
+        c.plan.caps = usdCaps("2.5", "1").value();
+        c.approve();
+        c.firstReply = [] {
+            SendOutcome s = StopRig::good();
+            s.costUsdEq = 2.0;
+            return s;
+        };
+        c.ends(c.run(), "factory.cap_usd", 4, 1);
+    }
+    {  // songs 1 and 2 are under way; song 2 ends while the usage after song 1's refusal is still being read
+        StopRig c(root, "ends-during-reading", arm);
+        c.approve();
+        c.holdSecondReading = false;
+        c.r.planted.gather = 2;
+        c.r.planted.answer = [&c](int n) {
+            if (n == 1) return failed(FailureKind::SpendLimit, "cli.weekly_limit", "planted weekly");
+            if (n == 2) c.signal([&c] { return c.reads >= 3; });
+            return StopRig::good();
+        };
+        c.figures = [&c](int k) {
+            if (k == 3) c.waitsOrSends(3);
+            return std::optional<UsageReading>(c.low());
+        };
+        c.ends(c.run(), "factory.weekly_limit", 5, 2);
+        check(readJson(c.attempt(2) / "record.json")["state"].asString() == "replied", "MG-5223 " + c.name + ": song 2 was booked before and is stored");
+    }
+    // The same on a route that reads no usage: song 1 is held right after its reply until the other job waits or sends.
+    for (const bool refusedReply : {false, true}) {
+        StopRig c(root, refusedReply ? "no-reading-weekly" : "no-reading-record", arm);
+        c.approve();
+        c.r.planted.subscription = false;
+        c.r.planted.gather = 2;
+        c.r.planted.answer = [&c, refusedReply](int n) {
+            if (n == 1) return refusedReply ? failed(FailureKind::SpendLimit, "cli.weekly_limit", "planted weekly") : StopRig::good();
+            if (n == 2) c.signal([&c] { return c.replyCame.load(); });
+            return StopRig::good();
+        };
+        c.o.onStep = [&c, refusedReply](const char* step, int cell) {
+            if (std::string(step) == "waits") ++c.waits;
+            else if (cell == 1) {
+                if (!refusedReply) blockRecord(c.attempt(1));
+                c.replyCame = true;
+                c.waitsOrSends(3);
+            }
+        };
+        c.ends(c.run(), refusedReply ? "factory.weekly_limit" : "io.rename", 5, 2);
+        check(readJson(c.attempt(2) / "record.json")["state"].asString() == "replied", "MG-5223 " + c.name + ": song 2 was booked before and is stored");
+    }
+}
+
+// US2: what comes during the first usage reading counts until the song is booked.
+void stopDuringReading(const fs::path& root, const Arm& arm) {
+    const auto changeConsent = [](StopRig& c, const char* key, const char* value) {
+        Json consent = readJson(c.r.run / "consent.json");
+        consent[key] = Json(value);
+        writeFile(c.r.run / "consent.json", consent.dump());
+    };
+    struct Kind {
+        const char* name;
+        std::function<void(StopRig&)> comes;
+        const char* code;
+        int exitCode;
+        bool cli = false;
+    };
+    for (const Kind& k : {Kind{"stop-file", [](StopRig& c) { writeFile(c.r.run / "STOP", ""); }, "factory.stop_file", 5},
+                          Kind{"pause-file", [](StopRig& c) { writeFile(c.r.run / "PAUSE", ""); }, "factory.pause_file", 4},
+                          Kind{"offline", [](StopRig&) {}, "net.offline", 4}, Kind{"local-only", [](StopRig&) {}, "net.local_only", 4},
+                          Kind{"consent-removed", [](StopRig& c) { fs::remove(c.r.run / "consent.json"); }, "consent.stale", 4},
+                          Kind{"consent-other-plan", [&](StopRig& c) { changeConsent(c, "plan_sha256", "0000"); }, "consent.stale", 4},
+                          Kind{"consent-other-login", [&](StopRig& c) { changeConsent(c, "claude_config_dir", "C:/another/login"); }, "factory.config_dir_changed", 4, true},
+                          Kind{"taken-over",
+                               [](StopRig& c) {
+                                   Json lock = readJson(c.r.run / "runner.lock");
+                                   lock["owner"] = Json("another runner");
+                                   writeFile(c.r.run / "runner.lock", lock.dump());
+                               },
+                               "factory.runner_superseded", 5}}) {
+        StopRig c(root, k.name, k.cli ? aliasArm(root) : arm);
+        std::atomic<bool> came{false};
+        const std::string hold = std::string(k.code).rfind("net.", 0) == 0 ? k.code : "";
+        c.r.planted.hold = [&came, hold]() -> std::optional<Error> {
+            if (hold.empty() || !came) return std::nullopt;
+            return Error{hold, "chosen while the usage was read"};
+        };
+        c.approve();
+        c.holdSecondReading = false;  // one job
+        c.o.jobs = 1;
+        c.figures = [&](int n) {
+            if (n == 1) {
+                k.comes(c);
+                came = true;
+            }
+            return std::optional<UsageReading>(c.low());
+        };
+        c.ends(c.run(), k.code, k.exitCode, 0);
+    }
+    {  // the quiet machine: no stop; the start waits until QUIET is gone
+        StopRig c(root, "quiet", arm);
+        c.songs = 2;
+        c.approve();
+        c.holdSecondReading = false;
+        c.o.jobs = 1;
+        c.o.quietDir = root / "quiet-5223";
+        c.o.quietPollMs = 2;
+        fs::create_directories(c.o.quietDir);
+        c.figures = [&c](int n) {
+            if (n == 1) writeFile(c.o.quietDir / "QUIET", "");
+            return std::optional<UsageReading>(c.low());
+        };
+        std::thread remover([&c] {
+            c.signal([&c] {
+                const std::string log = c.events();
+                return log.find("\tquiet_wait\t") != std::string::npos || log.find("\tstart\t") != std::string::npos;
+            });
+            std::error_code ec;
+            fs::remove(c.o.quietDir / "QUIET", ec);
+        });
+        const auto res = c.run();
+        remover.join();
+        const std::string log = c.events();
+        c.allOnce(res);
+        check(log.find("\tquiet_wait\t") < log.find("\tstart\t1\t"), "MG-5223 quiet: song 1 starts only after the wait\n" + log);
+    }
+    {  // STOP comes while a start waits for song 1 to be closed
+        StopRig c(root, "stop-while-waiting", arm);
+        c.approve();
+        c.o.onStep = [&c](const char* step, int cell) {
+            if (std::string(step) == "waits") {
+                writeFile(c.r.run / "STOP", "");
+                ++c.waits;
+            } else if (cell == 1) c.replyCame = true;
+        };
+        c.figures = [&c](int k) {
+            if (k == 3) c.waitsOrSends(2);
+            return std::optional<UsageReading>(c.low());
+        };
+        c.ends(c.run(), "factory.stop_file", 5, 1);
+        check(readJson(c.attempt(1) / "record.json")["state"].asString() == "replied", "MG-5223 " + c.name + ": song 1 is stored");
+    }
+}
+
+// US3: without a stop every song is sent once.
+void noStop(const fs::path& root, const Arm& arm) {
+    check(RunOptions{}.closingLineMs == 60000 && !RunOptions{}.onStep, "MG-5223: the line about a long wait comes after 60 s; the product hands in no onStep");
+    for (const int jobs : {2, 3}) {
+        StopRig c(root, "good-" + std::to_string(jobs) + "-jobs", arm);
+        c.approve();
+        c.o.jobs = jobs;
+        c.figures = [&c](int k) {
+            if (k == 3) c.waitsOrSends(2);
+            return std::optional<UsageReading>(UsageReading{10.0 + k * 0.01, 20.0, ++c.t, "planted"});
+        };
+        c.allOnce(c.run());
+        check(c.waits > 0 && readJson(c.attempt(2) / "record.json")["budget"]["usage_before"]["five_hour_percent"].asDouble() > 10.025,
+              "MG-5223 " + c.name + ": song 2 waited for song 1 to be closed, and its usage was read again after that");
+        std::lock_guard<std::mutex> lock(c.r.m);
+        for (const auto& l : c.r.lines) check(l.find("the reply has come") == std::string::npos, "MG-5223 " + c.name + ": no line for a short wait");
+    }
+    {
+        StopRig c(root, "good-1-job", arm);
+        c.approve();
+        c.holdSecondReading = false;
+        c.o.jobs = 1;
+        c.o.closingLineMs = 1;
+        c.allOnce(c.run());
+        std::lock_guard<std::mutex> lock(c.r.m);
+        check(c.waits == 0 && c.r.lines.size() == 4, "MG-5223 " + c.name + ": one job never waits for itself and prints no line about it");
+    }
+    {  // song 1 is refused at the limit, the run waits for the reset, songs 2 to 4 are sent afterwards
+        StopRig c(root, "reset", arm);
+        c.approve();
+        c.o.waitForReset = true;
+        c.o.resetTickMs = 1;
+        c.o.resetPollSeconds = 5;
+        c.firstReply = [] { return failed(FailureKind::SpendLimit, "cli.weekly_limit", "planted weekly"); };
+        c.figures = [&c](int k) { return std::optional<UsageReading>(UsageReading{10.0, k == 3 ? 100.0 : 20.0, ++c.t, "planted"}); };
+        c.allOnce(c.run(), "incomplete");
+        const std::string log = c.events();
+        check(log.find("\treset_resume\t") < log.find("\tstart\t2\t"), "MG-5223 reset: song 2 starts only after the reset\n" + log);
+    }
+    {  // a usage hold found before the wait is gone at the reading after it: song 2 is sent, not refused
+        StopRig c(root, "hold-gone", arm);
+        c.approve();
+        std::atomic<int> asked{0};
+        c.o.usageHold = [&asked]() -> std::optional<Error> {
+            if (++asked != 2) return std::nullopt;
+            return Error{"cli.usage.extra_usage", "planted hold"};
+        };
+        c.allOnce(c.run());
+        check(readJson(c.attempt(2) / "record.json")["state"].asString() == "replied", "MG-5223 hold-gone: song 2 is sent, not refused");
+    }
+    {  // the line after a long wait: the usage reading after song 1 returns when the line was printed
+        StopRig c(root, "line", arm);
+        c.songs = 2;
+        c.approve();
+        c.o.closingLineMs = 1;
+        const std::string line = "cell 1: the reply has come; the next song waits until the usage after it has been read.";
+        const auto printed = [&c, &line] {
+            std::lock_guard<std::mutex> lock(c.r.m);
+            return static_cast<int>(std::count(c.r.lines.begin(), c.r.lines.end(), line));
+        };
+        c.figures = [&](int k) {
+            if (k == 3) {
+                c.signal([&] { return printed() > 0; });
+                std::this_thread::sleep_for(std::chrono::milliseconds(50));  // room for a second, wrong line; the case passes by the signal
+            }
+            return std::optional<UsageReading>(c.low());
+        };
+        c.allOnce(c.run());
+        check(printed() == 1, "MG-5223 line: printed once for one wait (" + std::to_string(printed()) + ")");
+    }
+    {  // on a route that reads no usage the line speaks of the record: song 1 is held after its reply until the line was printed
+        StopRig c(root, "line-no-reading", arm);
+        c.approve();
+        c.r.planted.subscription = false;
+        c.r.planted.gather = 2;
+        c.o.closingLineMs = 1;
+        const std::string line = "cell 1: the reply has come; the next song waits until its record is finished.";
+        const auto printed = [&c](const std::string& text) {
+            std::lock_guard<std::mutex> lock(c.r.m);
+            return static_cast<int>(std::count_if(c.r.lines.begin(), c.r.lines.end(), [&text](const std::string& l) { return l.find(text) != std::string::npos; }));
+        };
+        c.r.planted.answer = [&c](int n) {
+            if (n == 2) c.signal([&c] { return c.replyCame.load(); });
+            return StopRig::good();
+        };
+        c.o.onStep = [&](const char* step, int cell) {
+            if (std::string(step) == "waits") ++c.waits;
+            else if (cell == 1) {
+                c.replyCame = true;
+                c.signal([&] { return printed(line) > 0; });
+            }
+        };
+        c.allOnce(c.run());
+        check(printed(line) == 1 && printed("until the usage after it") == 0, "MG-5223 " + c.name + ": the line says record, not usage");
+    }
+}
 
 }  // namespace
 
@@ -1220,6 +1720,218 @@ MG_TEST_MAIN(factory_run_check) {
         const auto stopAt = events.find("\treply_unsaved\t1\t1\t"), endAt = events.find("\tend\t1\t1\t");
         check(stopAt != std::string::npos && endAt != std::string::npos && stopAt < endAt && events.find("\tstart\t3\t") == std::string::npos,
               "MG-4562 (" + blocked + "): the event comes before cell 1's end line; no start of cell 3 after it");
+    }
+    // --- MG-4562 (outside read of 2026-12-25): the reason to stop comes while another job is inside its usage reading BEFORE a send.
+    // That job holds the start lock, so the stop itself has to wait; the song after the reading must not be sent all the same.
+    // Usage reads: #1 and #2 before songs 1 and 2, #3 after song 2, #4 before song 3. Song 1 answers once #4 has begun; #4 ends once
+    // song 1's reason to stop is known. No sleeps: each side waits for the other's signal.
+    for (const std::string why : {"stream.jsonl", "reply.txt", "cli.weekly_limit", "usage_after"}) {
+        Runner r;
+        r.run = root / ("stop-during-gate-read-" + why);
+        r.planted.subscription = true;
+        r.planted.gather = 2;
+        std::atomic<int> reads{0};
+        std::atomic<std::int64_t> t{1800000000};
+        std::atomic<bool> sawRead{false}, sawStop{false};
+        Signal gateReads, stopKnown;
+        r.planted.answer = [&](int n) {
+            if (n == 1) sawRead = gateReads.wait();
+            if (n == 1 && why == "cli.weekly_limit") return failed(FailureKind::SpendLimit, why, "planted weekly");
+            SendOutcome o = ok("SONG \"x\"\nEND OF SONG\n");
+            o.streamUnsaved = n == 1 && why == "stream.jsonl";
+            return o;
+        };
+        r.planted.onFolder = [&](const fs::path& dir) {
+            if (why == "reply.txt" && dir.parent_path().filename() == "001") fs::create_directories(dir / "reply.txt" / "in-the-way");
+        };
+        RunOptions plan;
+        plan.dryRun = true;
+        auto planned = r.go(arm, pool(4), plan);
+        (void)writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256);
+        RunOptions o;
+        o.jobs = 2;
+        o.clock = [&t] { return ++t; };
+        o.onStopComing = [&](const std::string& what) {
+            if (what == why) stopKnown.set();
+        };
+        o.usage = [&]() -> std::optional<UsageReading> {
+            const int k = ++reads;
+            if (k == 4) {
+                gateReads.set();
+                sawStop = stopKnown.wait();
+            }
+            if (k == 5 && why == "usage_after") return std::nullopt;
+            return UsageReading{10.0, 20.0, ++t, "planted"};
+        };
+        // song 1's own reading after the send comes while #4 is held: for "usage_after" it is the one that gives no figures
+        const auto res = r.go(arm, pool(4), o);
+        const std::string code = why == "cli.weekly_limit" ? "factory.weekly_limit" : why == "usage_after" ? "factory.usage_unsettled" : "factory.reply_unsaved";
+        check(sawRead && sawStop, "MG-4562 (" + why + "): the rig held the reading before song 3 until song 1's reason to stop was known");
+        check(r.planted.sends == 2 && !fs::exists(r.run / "cells" / "003" / "attempt-1"),
+              "MG-4562 (" + why + "): 2 sends, song 3 never started (sends " + std::to_string(r.planted.sends.load()) + ")");
+        check(res.ok() && res.value().code == code && res.value().exitCode == (why == "usage_after" ? 4 : 5),
+              "MG-4562 (" + why + "): the run ends with " + code + " (" + (res.ok() ? res.value().code : std::string("error")) + ")");
+        check(readJson(r.run / "cells" / "002" / "attempt-1" / "record.json")["state"].asString() == "replied", "MG-4562 (" + why + "): song 2 is stored");
+        check(readFile(r.run / "events.log").find("\tstart\t3\t") == std::string::npos, "MG-4562 (" + why + "): no start of song 3 in events.log");
+    }
+    // The same reading, one job: STOP, PAUSE or Offline set, or the consent withdrawn, while it runs. Nothing is booked, nothing is sent.
+    for (const std::string why : {"STOP", "PAUSE", "offline", "consent"}) {
+        Runner r;
+        r.run = root / ("set-during-gate-read-" + why);
+        r.planted.subscription = true;
+        r.planted.answer = [](int) { return ok("SONG \"x\"\nEND OF SONG\n"); };
+        std::atomic<bool> off{false};
+        r.planted.hold = [&]() -> std::optional<Error> {
+            if (!off) return std::nullopt;
+            return Error{"net.offline", "networking is off"};
+        };
+        RunOptions plan;
+        plan.dryRun = true;
+        auto planned = r.go(arm, pool(2), plan);
+        (void)writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256);
+        RunOptions o;
+        o.jobs = 1;
+        o.usage = [&]() -> std::optional<UsageReading> {
+            if (why == "offline") off = true;
+            else if (why == "consent") fs::remove(r.run / "consent.json");
+            else writeFile(r.run / why, "");
+            return UsageReading{10.0, 20.0, r.clock, "planted"};
+        };
+        const auto res = r.go(arm, pool(2), o);
+        const std::string code = why == "STOP" ? "factory.stop_file" : why == "PAUSE" ? "factory.pause_file" : why == "consent" ? "consent.stale" : "net.offline";
+        check(res.ok() && res.value().code == code && r.planted.sends == 0 && !fs::exists(r.run / "cells" / "001" / "attempt-1"),
+              "MG-4562: " + why + " set while the usage is read: nothing booked or sent (" + (res.ok() ? res.value().code : std::string("error")) + ", sends " +
+                  std::to_string(r.planted.sends.load()) + ")");
+    }
+    // The way from the booking to the start: song 3 is booked and its program is being checked when song 1 cannot be stored.
+    {
+        Runner r;
+        r.run = root / "stop-before-start";
+        r.planted.gather = 2;
+        Signal checking, stopKnown;
+        r.planted.beforeStart = [&](int n) {
+            if (n != 3) return;
+            checking.set();
+            (void)stopKnown.wait();
+        };
+        r.planted.answer = [&](int n) {
+            if (n == 1) (void)checking.wait();
+            SendOutcome o = ok("SONG \"x\"\nEND OF SONG\n");
+            o.streamUnsaved = n == 1;
+            return o;
+        };
+        RunOptions o;
+        o.jobs = 2;
+        o.onStopComing = [&](const std::string&) { stopKnown.set(); };
+        const auto res = r.go(mockArm(root), pool(4), o);
+        const Json rec = readJson(r.run / "cells" / "003" / "attempt-1" / "record.json");
+        check(r.planted.sends == 2 && r.planted.refusedLate == 1 && res.ok() && res.value().code == "factory.reply_unsaved" && res.value().exitCode == 5,
+              "MG-4562: the stop comes between the booking and the start: song 3's program never starts (sends " + std::to_string(r.planted.sends.load()) + ")");
+        check(rec["state"].asString() == "refused" && rec["code"].asString() == kRunStoppingCode && rec["class"].asString() == "run_stopping" &&
+                  rec["next_action"].asString().find("nothing was sent; read why the run stopped, then factory rerun --cell 3") == 0,
+              "MG-4562: song 3 is refused by name, not failed or uncertain: " + rec["next_action"].asString());
+        check(!fs::exists(r.run / "cells" / "004" / "attempt-1"), "MG-4562: song 4 is untouched");
+    }
+    for (const std::string why : {"STOP", "PAUSE"}) {  // set while song 1's program is being checked: it never starts
+        Runner r;
+        r.run = root / ("flag-before-start-" + why);
+        r.planted.subscription = true;
+        r.planted.beforeStart = [&](int) { writeFile(r.run / why, ""); };
+        r.planted.answer = [](int) { return ok("SONG \"x\"\nEND OF SONG\n"); };
+        RunOptions plan;
+        plan.dryRun = true;
+        auto planned = r.go(arm, pool(2), plan);
+        (void)writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256);
+        RunOptions o;
+        o.jobs = 1;
+        o.usage = [&]() -> std::optional<UsageReading> { return UsageReading{10.0, 20.0, r.clock, "planted"}; };
+        const auto res = r.go(arm, pool(2), o);
+        check(res.ok() && res.value().code == (why == "STOP" ? "factory.stop_file" : "factory.pause_file") && r.planted.sends == 0 && r.planted.refusedLate == 1 &&
+                  !fs::exists(r.run / "cells" / "002" / "attempt-1"),
+              "MG-4562: " + why + " during the check of the program: 0 sends (" + (res.ok() ? res.value().code : std::string("error")) + ")");
+    }
+    // MG-4562 FR-009: the same while the program of the LAST song is being checked. No later song asks for the reason, so the run itself must
+    // keep it. NOT: a last song that is refused for a reason of its own leaves the run at factory.uncertain, exit 3.
+    for (const std::string why : {"STOP", "PAUSE", "own-reason"}) {
+        Runner r;
+        r.run = root / ("last-song-before-start-" + why);
+        r.planted.subscription = true;
+        r.planted.beforeStart = [&](int n) {
+            if (n == 2 && why != "own-reason") writeFile(r.run / why, "");
+        };
+        r.planted.answer = [&](int n) {
+            return n == 2 ? failed(FailureKind::PolicyRefused, "cli.planted_refusal", "planted refusal") : ok("SONG \"x\"\nEND OF SONG\n");
+        };
+        RunOptions plan;
+        plan.dryRun = true;
+        auto planned = r.go(arm, pool(2), plan);
+        (void)writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256);
+        RunOptions o;
+        o.jobs = 1;
+        o.usage = [&]() -> std::optional<UsageReading> { return UsageReading{10.0, 20.0, r.clock, "planted"}; };
+        const auto res = r.go(arm, pool(2), o);
+        const bool own = why == "own-reason";
+        const std::string code = own ? "factory.uncertain" : why == "STOP" ? "factory.stop_file" : "factory.pause_file";
+        const int exitCode = own ? 3 : why == "STOP" ? 5 : 4;
+        const std::string got = " (" + (res.ok() ? res.value().code + ", exit " + std::to_string(res.value().exitCode) : res.error().code) + ", sends " +
+                                std::to_string(r.planted.sends.load()) + ")";
+        check(res.ok() && res.value().code == code && res.value().exitCode == exitCode,
+              "MG-4562 last song, " + why + ": the run ends with " + code + ", exit " + std::to_string(exitCode) + got);
+        check(r.planted.sends == (own ? 2 : 1) && r.planted.refusedLate == (own ? 0 : 1), "MG-4562 last song, " + why + ": only what may go out goes out" + got);
+        if (!own)
+            check(readJson(r.run / "cells" / "002" / "attempt-1" / "record.json")["code"].asString() == kRunStoppingCode,
+                  "MG-4562 last song, " + why + ": song 2 is refused by name");
+    }
+    {  // the consent withdrawn while song 1's program is being checked: it never starts, and the run pauses for a new approval
+        Runner r;
+        r.run = root / "consent-before-start";
+        r.planted.subscription = true;
+        r.planted.beforeStart = [&](int) { fs::remove(r.run / "consent.json"); };
+        r.planted.answer = [](int) { return ok("SONG \"x\"\nEND OF SONG\n"); };
+        RunOptions plan;
+        plan.dryRun = true;
+        auto planned = r.go(arm, pool(2), plan);
+        (void)writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256);
+        RunOptions o;
+        o.jobs = 1;
+        int reads = 0;
+        o.usage = [&]() -> std::optional<UsageReading> {
+            ++reads;
+            return UsageReading{10.0, 20.0, r.clock, "planted"};
+        };
+        const auto res = r.go(arm, pool(2), o);
+        check(res.ok() && res.value().code == "consent.stale" && res.value().exitCode == 4 && r.planted.sends == 0 && r.planted.refusedLate == 1 && reads == 1,
+              "MG-4562: consent withdrawn right before the start: 0 sends, no reading after it (" + (res.ok() ? res.value().code : std::string("error")) +
+                  ", sends " + std::to_string(r.planted.sends.load()) + ", readings " + std::to_string(reads) + ")");
+        check(readJson(r.run / "cells" / "001" / "attempt-1" / "record.json")["code"].asString() == kRunStoppingCode, "MG-4562: song 1 is refused by name");
+    }
+    {  // FR-005 with --wait-for-reset: the unsaved song's own weekly limit keeps its code; the run stops and never waits
+        Runner r;
+        r.run = root / "unsaved-weekly-wait";
+        r.planted.subscription = true;
+        std::atomic<std::int64_t> t{1800000000};
+        std::atomic<bool> sent{false};
+        r.planted.answer = [&](int) {
+            sent = true;
+            SendOutcome o = failed(FailureKind::SpendLimit, "cli.weekly_limit", "planted weekly");
+            o.streamUnsaved = true;
+            return o;
+        };
+        RunOptions plan;
+        plan.dryRun = true;
+        auto planned = r.go(arm, pool(3), plan);
+        (void)writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256);
+        RunOptions o;
+        o.jobs = 1;
+        o.waitForReset = true;
+        o.resetTickMs = 1;
+        o.clock = [&t] { return ++t; };
+        o.usage = [&]() -> std::optional<UsageReading> { return UsageReading{10.0, sent ? 100.0 : 20.0, ++t, "planted"}; };
+        const auto res = r.go(arm, pool(3), o);
+        check(res.ok() && res.value().code == "factory.weekly_limit" && res.value().exitCode == 5 && r.planted.sends == 1 &&
+                  readFile(r.run / "events.log").find("\treset_wait\t") == std::string::npos,
+              "MG-4562 FR-005: unsaved and at the weekly limit with --wait-for-reset: factory.weekly_limit, no wait (" +
+                  (res.ok() ? res.value().code : std::string("error")) + ")");
     }
     {  // MG-4574 FR-004: a route that finds the command line changed since the plan refuses before the start; the run pauses
         Runner a;
@@ -2861,6 +3573,11 @@ END OF SONG
                   after[3].nextAction.find("factory rerun --cell 4") != std::string::npos,
               "MG-3386: each open cell names factory rerun --cell N");
     }
+
+    // --- MG-5223: the second look right before a paid song starts
+    stopFromAnotherReply(root, arm);
+    stopDuringReading(root, arm);
+    noStop(root, arm);
 
     std::error_code ec;
     fs::remove_all(root, ec);

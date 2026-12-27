@@ -10,9 +10,11 @@ key_ring.cpp:502) and, for a `spend_limit` failure, calls `KeyRingSession::credi
 the key, decides the rollover and writes one rollover record. This feature passes the request identity (the existing
 `requestHash`, include/midigenesis/ai/audit.h:79) and the "confirmed unprocessed" flag (cost decision `Release`) into
 `creditExhausted`, which then stores one open carry-over in the same ledger write as the `credit_exhausted` rollover. A
-new `KeyRolloverProvider::sendCarryover(req, carryoverId)` checks identity, state and target key, reserves on the target
-key and marks the carry-over used in one durable write, then makes exactly one inner call and records attempt 2's
-outcome. The ledger format `mg.keyring_ledger/1` gains an optional top-level `carryovers` array, written only when not
+second attempt (not built; it waits for the owner) is an ordinary send of the same request through the outermost provider
+of the chain, with the carry-over id set on the request. The consent gate and the persistent budget run first, because
+they stand outside the key ring; only then the ring checks identity, state and target key, reserves on the target key and
+marks the carry-over used in one durable write, makes exactly one inner call and records attempt 2's outcome. The key-ring
+layer offers no send call of its own for a carry-over. The ledger format `mg.keyring_ledger/1` gains an optional top-level `carryovers` array, written only when not
 empty, so older ledgers keep their bytes (the old route). No timeout, uncertain outcome or unconfirmed credit refusal
 stores a carry-over.
 
@@ -41,7 +43,8 @@ key switch; reservation before send
 - I/II Qt-free, offline core: all changes are in mg_core (src/ai/keys); no Qt, no network. PASS
 - III Safe optional integrations: no automatic resend (the second attempt is an explicit caller call, at most once),
   no silent key switch (the rollover is announced as today; the carry-over is announced too), reservation before send,
-  consent unchanged (the ring only runs behind the existing consent of its callers). PASS
+  the second attempt passes the consent gate and a booked budget like every send, because it enters the chain at its
+  outermost provider (correction of 2026-12-25: a method on the ring itself would have skipped both). PASS
 - V Proportionate verification: one focused Qt-free test program; MG-871 tests as regression. PASS
 - VII Privacy: carry-overs hold labels, a SHA-256 identity, codes, integer amounts and times only. PASS
 - Studio 2.0: durable before send (the used mark and the reservation are on disk before the call). PASS
@@ -65,9 +68,12 @@ specs/1377-mg-1377-privacy-provider-spend-ledger-system-persist/
 ```text
 include/midigenesis/ai/key_ring.h        # Carryover struct, KeyRingLedger::carryovers, kMaxCarryoverRecords,
                                          # creditExhausted(label, identity, worst, confirmedUnprocessed) overload,
-                                         # openCarryover(identity), KeyRolloverProvider::sendCarryover
+                                         # openCarryover(identity); the carryover_full notice
+include/midigenesis/ai/provider.h        # (second attempt, not built) StructuredRequest::carryoverId, in no request hash
+                                         # and in no request body
 src/ai/keys/key_ring.cpp                 # ledgerToJson/ledgerFromJson optional "carryovers", keyRingView rows,
-                                         # carry-over store in creditExhausted, use in a new beginCarryover/endCarryover
+                                         # carry-over store in creditExhausted; (second attempt, not built)
+                                         # begin and end of a carry-over inside KeyRolloverProvider::send
 tests/ai/multikey/keyring_carryover_check.cpp   # backlog.cap_0091.ac01..ac03 (mock provider, fake labels)
 tests/privacy_provider.cmake             # three rows
 tests/governance/gate_core_step/core-step-dropped-tests.tsv   # only if the core filter drops the rows (check at implement)
@@ -84,7 +90,8 @@ every privacy/provider id (append-only rows).
 ## Splits (proposed, new ids needed)
 
 - Lane wiring: the paid-lane drivers (`mg_real_run` ring path in tests/tools/real_validation.cpp and the factory runner
-  src/ai/factory/factory_run.cpp) call `sendCarryover` for a credit-refused cell's attempt 2; operator-run lanes only.
+  src/ai/factory/factory_run.cpp) send a credit-refused cell's attempt 2 through their whole provider chain with the carry-over id; operator-run lanes
+  only.
 - GUI: show carry-overs in the studio keys panel (src/gui, studio window slot).
 
 ## Complexity Tracking

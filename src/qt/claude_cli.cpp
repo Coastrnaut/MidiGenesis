@@ -278,6 +278,16 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         if (p.processId() > 0) ::kill(-static_cast<pid_t>(p.processId()), SIGKILL);
 #endif
     };
+    if (cancel && cancel->load()) {  // MG-4936: stopped while the program was starting; it isn't given the text
+        endTree();
+        p.kill();  // own child only
+        p.waitForFinished(5000);
+        r.end = CliRunEnd::Cancelled;
+        r.failure = makeFailure(FailureKind::Cancelled, "cli.cancelled", "the CLI run was cancelled before the text was handed over");
+        r.elapsedMs = total.elapsed();
+        r.stdoutSha256 = sha256Hex(QByteArray());
+        return r;
+    }
     p.write(stdinText.data(), static_cast<qint64>(stdinText.size()));
     p.closeWriteChannel();
 

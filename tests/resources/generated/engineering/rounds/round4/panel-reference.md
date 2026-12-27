@@ -1401,7 +1401,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: song; for composer
 - **On the Studio tab:** The Review page (Ctrl+4); region: history
 - **In the Panels tab:** Not anchored in the Panels tab
-- **Keys:** Alt+F, M
+- **Keys:** Alt+F, K
 - **Help line:** Give the backup a name you will recognise.
 - **Today:** File > Create Named Backup
 - **Moved by:** MG-600
@@ -1453,7 +1453,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: song; for composer
 - **On the Studio tab:** The Review page (Ctrl+4); region: history
 - **In the Panels tab:** Not anchored in the Panels tab
-- **Keys:** Alt+F, S
+- **Keys:** Alt+F, T
 - **Help line:** When and where the song was last backed up.
 - **Today:** File > Backup Status
 - **Moved by:** MG-600
@@ -1733,6 +1733,19 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** File > Export MIDI file... > Save as
 - **Moved by:** MG-598
 
+<a id="ref-dialog-keptplanswindow"></a>
+### Kept AI plans
+
+- **Id:** `dialog:KeptPlansWindow` (window or dialog)
+- **What it does:** Read, copy, save or delete a kept plan, or make its song.
+- **When you need it:** Rarely; task: song; for composer, producer
+- **On the Studio tab:** The studio header, on every page; region: song menu
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Alt+G, K
+- **Help line:** Choose a plan to read it. Make the song from this plan sends nothing. Undo brings the earlier song back.
+- **Today:** Generate > Kept AI plans
+- **Moved by:** MG-596
+
 <a id="ref-dialog-privatemarksdialog"></a>
 ### Private parts
 
@@ -1793,7 +1806,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: song; for new user, composer
 - **On the Studio tab:** The studio header, on every page; region: save state
 - **In the Panels tab:** Not anchored in the Panels tab
-- **Keys:** Alt+E, C
+- **Keys:** Alt+E, Y
 - **Help line:** Choose a folder for the recovery copy.
 - **Today:** Edit > Save Recovery Copy
 - **Moved by:** MG-596
@@ -2254,7 +2267,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: song; for producer
 - **On the Studio tab:** Not on a Studio page: find it with the command palette or its menu
 - **In the Panels tab:** Not anchored in the Panels tab
-- **Keys:** Alt+F, P
+- **Keys:** Alt+F, M
 - **Help line:** Choose the folder for the production MIDI files.
 - **Today:** File > Export production MIDI
 - **Moved by:** MG-598

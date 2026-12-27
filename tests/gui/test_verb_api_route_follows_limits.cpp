@@ -25,12 +25,14 @@
 #include <mutex>
 #include <vector>
 
+#include "accessible_alerts.h"
 #include "ai_answer_box.h"
 #include "ai_connection.h"
 #include "ai_new_song_window.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_transport.h"
 #include "brief_editor.h"
+#include "connection_status_indicator.h"
 #include "document.h"
 #include "mainwindow.h"
 #include "panels.h"
@@ -308,6 +310,7 @@ private slots:
     void networkStillCounts();
     void priceShowsInNextPreview();
     void windowPriceAndCapFollow();
+    void limitIsNotedAndGoes();
     void windowOfflineRetiresSession();  // MG-4071 FR-005
     void closingTheWindowAfterAPreview();
     void windowStudioCapOrPriceRetiresPreview();
@@ -319,6 +322,7 @@ private slots:
     void changedSettingsLeaveTheRunningRequest_data();  // MG-4260 FR-032
     void changedSettingsLeaveTheRunningRequest();
     void briefPartNamesTheSettingThatStopped();  // MG-4260 FR-032, reader HH 1
+    void cancelledApiRequestSaysItWent();      // MG-4865
     void windowNetworkChangeRetiresPreview();  // MG-4105 FR-001: another network mode (not Offline) in the Models panel
 };
 
@@ -454,6 +458,106 @@ void TestVerbApiRouteFollowsLimits::windowPriceAndCapFollow() {
     QVERIFY2(!refused.ok && refused.failureCode.rfind("journal.over", 0) == 0, refused.failureCode.c_str());
     QVERIFY(!refused.providerCalled);
     QCOMPARE(adapter->calls(), 0);
+}
+
+// MG-4866: a send of the AI panel that the cost limit stops. The panel says it; the status bar notes it beside the state of the
+// connected AI, which here is another one, announces nothing, and drops the note when it no longer holds.
+void TestVerbApiRouteFollowsLimits::limitIsNotedAndGoes() {
+    QTemporaryDir d;
+    const QString ini = d.filePath("settings.ini");
+    {
+        QSettings s(ini, QSettings::IniFormat);
+        qt::saveProviderSettings(s, settings());
+        qt::NetworkSettings n;
+        n.mode = qt::NetworkMode::ApprovedRemote;
+        n.allowlist.push_back({QStringLiteral("api.anthropic.com"), 443, QStringLiteral("Anthropic API"), true});
+        qt::saveNetworkSettings(s, n);
+        s.sync();
+    }
+    auto small = prefs();
+    small.budgetMaxCost = 0.01;
+    storePrefs(ini, small);
+    auto store = std::make_shared<MemoryStore>();
+    store->items[QString::fromLatin1(qt::kClaudeCredentialTarget)] =
+        QStringLiteral("sk-ant-api03-") + QStringLiteral("invented").repeated(5);  // built at run time, never real
+    MainWindow::Options o;
+    o.settingsFile = ini;
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.credentialStore = store;
+    o.shell = QStringLiteral("studio2");
+    o.workspaceDir = d.filePath("noted.mgworkspace");
+    MainWindow w(o);
+    StudioAiConnection* conn = findStudioAiConnection(&w);
+    QVERIFY(conn);
+    auto adapter = std::make_shared<CountingClaude>();
+    w.providerFactory().setAdapterBuilder(
+        [adapter](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<Forwarder>(adapter); });
+    w.consentStore().grant(qt::consentRequestFor(conn->providerSettings()), qt::ConsentScope::Session);
+    QVERIFY2(conn->buildVerbApiRoute().isEmpty(), qPrintable(conn->verbApiUnavailable()));
+    ws::WorkspaceService* song = w.document()->workspaceService();
+    QVERIFY(song);
+    QVERIFY(conn->verbApiRoute()->grantConsent(song->info().id.str()).ok());
+
+    auto* status = w.findChild<ConnectionStatusIndicator*>();
+    QVERIFY(status);
+    status->onConnectRequested(int(ai::ProviderKind::LocalCompatible), QStringLiteral("LM Studio"), QStringLiteral("local-model"));
+    status->onConnected(QStringLiteral("local-model"));
+    const QString local = status->text(), note = QStringLiteral("; AI panel: cost limit reached");
+    QVERIFY2(local.startsWith(QStringLiteral("AI: connected, LM Studio")) && !local.contains(note), qPrintable(local));
+    const auto alertsBefore = w.alertCenter()->history().size();
+
+    AiVerbPanel panel(*song, "main");
+    panel.setTransport(currentVerbTransport());
+    panel.setVerb(ai::verbs::Verb::Create);
+    panel.setSentence(QStringLiteral("an industrial metal song at 140 BPM with a half-time bridge"));
+    QVERIFY2(panel.prepare(), qPrintable(panel.statusText()));
+    QVERIFY(panel.confirmSend());
+    QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+    QVERIFY2(panel.statusText().startsWith(QStringLiteral("Nothing was sent (journal.over_pot): your cost limit has no room")), qPrintable(panel.statusText()));
+    QCOMPARE(adapter->calls(), 0);
+    QTRY_COMPARE(status->text(), local + note);
+    QCOMPARE(status->toolTip(), local + note);
+    QCOMPARE(status->accessibleDescription(), local + note);
+    QCOMPARE(int(status->status().provider), int(ai::ProviderKind::LocalCompatible));
+    QCOMPARE(w.alertCenter()->history().size(), alertsBefore);
+
+    // A refusal of the session that is dropped before its message arrives says nothing about the new session.
+    ai::verbs::VerbRequest late;
+    late.text = kText;
+    late.content = mg::ai::SongContent::noSong();
+    auto before = currentVerbTransport();
+    QVERIFY(before);
+    before->setProject(song->info().id.str(), {});
+    const auto lateResult = before->send(late);
+    QVERIFY2(lateResult.failureCode == "journal.over_pot", lateResult.failureCode.c_str());
+    auto other = small;
+    other.budgetMaxCost = 0.011;
+    storePrefs(ini, other);
+    QVERIFY(!conn->verbApiRoute());
+    QVERIFY2(conn->buildVerbApiRoute().isEmpty(), qPrintable(conn->verbApiUnavailable()));
+    QCoreApplication::processEvents();
+    QCOMPARE(status->text(), local);
+
+    status->setPanelLimitReached(true);
+    auto more = small;  // a higher limit: the note says nothing about the next request
+    more.budgetMaxCost = 5.0;
+    storePrefs(ini, more);
+    QVERIFY(!conn->verbApiRoute());
+    QCOMPARE(status->text(), local);
+
+    status->setPanelLimitReached(true);  // and a request that has room takes it away as well
+    QVERIFY2(conn->buildVerbApiRoute().isEmpty(), qPrintable(conn->verbApiUnavailable()));
+    QVERIFY(conn->verbApiRoute()->grantConsent(song->info().id.str()).ok());
+    panel.setTransport(currentVerbTransport());
+    QVERIFY2(panel.prepare(), qPrintable(panel.statusText()));
+    QVERIFY(panel.confirmSend());
+    QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+    QCOMPARE(adapter->calls(), 1);
+    QTRY_VERIFY2(!status->text().contains(note), qPrintable(status->text()));
 }
 
 // MG-4071 FR-005: the Claude API verb route session built online is not handed out once Offline is chosen in the Models
@@ -882,6 +986,23 @@ void TestVerbApiRouteFollowsLimits::briefPartNamesTheSettingThatStopped() {
     QVERIFY2(brief->statusText().contains(QStringLiteral("proof_e.send_stopped_by_settings")), qPrintable(brief->statusText()));
     QVERIFY2(!brief->statusText().contains(QStringLiteral("cancelled after it started")), qPrintable(brief->statusText()));
     QVERIFY(st.adapter->cancels > 0);
+    QCOMPARE(st.adapter->calls(), 1);
+}
+
+// MG-4865 US2.4: the person cancels a request that has gone out. The panel says that it was sent, before "nothing will be resent".
+void TestVerbApiRouteFollowsLimits::cancelledApiRequestSaysItWent() {
+    Studio st;
+    QVERIFY(st.open());
+    QVERIFY(st.prepare());
+    st.panel->answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
+    st.adapter->hold = true;
+    QVERIFY2(st.panel->confirmSend(), qPrintable(st.panel->statusText()));
+    QTRY_COMPARE_WITH_TIMEOUT(st.adapter->calls(), 1, 10000);
+    st.panel->cancel();
+    QTRY_VERIFY_WITH_TIMEOUT(!st.panel->busy(), 10000);
+    QVERIFY2(st.panel->statusText().startsWith(QStringLiteral("Cancelled. The request had been sent to the Claude API (api-call-1) and may be charged. "
+                                                              "Nothing was written and nothing will be resent.")),
+             qPrintable(st.panel->statusText()));
     QCOMPARE(st.adapter->calls(), 1);
 }
 

@@ -140,6 +140,8 @@ void ProviderChain::cancel() {
     top_->cancel();
 }
 void ProviderChain::resetCancel() { top_->resetCancel(); }
+std::int64_t ProviderChain::waitBeforeSendMs() const { return budget_ ? budget_->waitBeforeSendMs() : 0; }
+std::int64_t ProviderChain::pauseBeforeNextMs() const { return budget_ ? budget_->pauseBeforeNextMs() : 0; }
 std::optional<mg::ai::ProviderFailure> ProviderChain::refusalBeforeSend(const mg::ai::StructuredRequest& req) const {
     return privacy_->refusalBeforeSend(withCaching(req));
 }
@@ -405,12 +407,16 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     if (o.accounts) push(std::make_unique<AccountFailoverProvider>(*cur, *o.accounts, o.accountNotices), "account_failover");
     if (o.keyRing) push(std::make_unique<mg::ai::KeyRolloverProvider>(*cur, *o.keyRing, o.prices), "key_ring");  // MG-871
     if (o.consentStore) push(std::make_unique<ConsentGatedProvider>(*cur, *o.consentStore, *o.consentRequest, consentRequired), "consent_gate");
+    // MG-4969: the Claude API names the model of each answer. Without the name, the budget layers keep the worst case booked.
+    const bool pinnedRun = o.claude && !o.claude->pinnedModel.isEmpty() && o.claude->pinnedModel == o.claude->model;
+    const bool namesModel = pinnedRun || (o.claude && !mockAdapter);
     mg::ws::PersistentBudgetProvider* persistentBudgetLayer = nullptr;
     if (o.persistentBudget) {
         mg::ws::BudgetBinding binding{o.persistentBudget->sessionLabel, o.persistentBudget->role, o.persistentBudget->providerProfile,
                                       chain->planModel_};
         chain->persistentPort_ = o.persistentBudget->port;
         auto layer = std::make_unique<mg::ws::PersistentBudgetProvider>(*cur, *chain->persistentPort_, std::move(binding), o.prices);
+        layer->expectNamedModel(namesModel);
         persistentBudgetLayer = layer.get();
         chain->persistentBudget_ = layer.get();
         push(std::move(layer), "persistent_budget");
@@ -437,18 +443,21 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         if (!paidDestination) limits.unconfirmed.clear();
         auto b = std::make_unique<BudgetedProvider>(*cur, limits, std::move(o.prices), std::move(o.approver));
         b->setDefaultModel(chain->planModel_);
+        b->expectNamedModel(namesModel);
         if (o.spendCount) b->shareCount(std::move(o.spendCount));  // MG-4354
         // RP-179 C12-R1: a real adapter at a non-loopback destination is billable; without a price it needs the
         // person's recorded approval (budget.price_missing otherwise, nothing sent).
         // MG-1208 (owner Q3): the CLI backend runs on the person's Claude Code subscription; not billable per token.
         b->setUnpricedAdmission({paidDestination && !mockAdapter, o.unpricedApproved});
         if (o.accountLabel) b->setAccountLabel(std::move(o.accountLabel));
-        if (o.retryOwner == RetryOwner::DurablePolicy) {
-            RetryPolicy none;  // MG-177 loop disabled: one call per send
-            none.retryOn.clear();
-            none.maxRetries = 0;
-            b->setRetryPolicy(none);
+        if (o.spendRecorder) b->setSpendRecorder(std::move(o.spendRecorder));  // MG-1337
+        RetryPolicy retry = rateLimitOnlyPolicy(limits.maxRateLimitRetries, limits.maxRetryWaitMs);
+        if (o.retryOwner == RetryOwner::DurablePolicy) {  // MG-177 loop disabled: one call per send
+            retry.retryOn.clear();
+            retry.maxRetries = 0;
         }
+        retry.holdNextAfterRateLimit = o.holdNextAfterRateLimit;  // MG-4822: repeats nothing, whoever owns the retries
+        b->setRetryPolicy(retry);
         chain->retryOwner_ = o.retryOwner;
         chain->budget_ = b.get();
         push(std::move(b), "budget");
@@ -491,7 +500,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     // MG-2357: the run setup records what this chain enforces and sends, not what a caller says about it.
     chain->audit_->declaredBudget = limits;
     // MG-1329: a chain for the pinned model is a pinned run: the audit layer keeps only answers that name that model.
-    if (o.claude && !o.claude->pinnedModel.isEmpty() && o.claude->pinnedModel == o.claude->model) {
+    if (pinnedRun) {
         auto& sel = chain->audit_->modelSelection;
         sel.selection = mg::ai::SelectionReason::Pinned;
         sel.model = sel.pinnedModel = o.claude->pinnedModel.toStdString();

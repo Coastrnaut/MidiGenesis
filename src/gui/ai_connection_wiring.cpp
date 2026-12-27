@@ -121,6 +121,10 @@ void AiConnectionWiring::apply(const qt::ChainOutcome& o) {
                                               .arg(QString::fromStdString(o.unsettled->id.str()), QString::fromStdString(o.unsettled->code)));
 }
 
+void AiConnectionWiring::panelLimitReached(bool reached) {
+    if (indicator_) indicator_->setPanelLimitReached(reached);
+}
+
 AiConnectionWiring::CheckResult AiConnectionWiring::localCheck() const {
     CheckResult r;
     std::unique_ptr<QSettings> settings = qt::openUserSettings(settingsFile_);
@@ -132,7 +136,8 @@ AiConnectionWiring::CheckResult AiConnectionWiring::localCheck() const {
     }
     qt::NetworkSettings net;
     net.mode = qt::NetworkMode::LocalOnly;
-    auto store = qt::makePlatformCredentialStore();
+    // The window's key store, and only the key stored for the saved address (MG-4734).
+    std::shared_ptr<qt::CredentialStore> store = store_ ? store_ : std::shared_ptr<qt::CredentialStore>(qt::makePlatformCredentialStore());
     const auto cfg = qt::localConfigFrom(p, net, {}, qt::makeCompatibleTokenSource(store, qt::compatibleTokenTarget(p.localEndpoint)));
     std::atomic<bool> cancel{false};
     const auto list = qt::listCompatibleModels(cfg, cancel);

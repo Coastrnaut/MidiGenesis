@@ -101,7 +101,7 @@ Someone passes `--overwrite` for a transcript that is a folder, is read-only or 
 - **FR-006**: Before the first line the transcript's place MUST be tried: a file can be made in its folder, and an existing file of that name can be replaced. Trying MUST leave an existing file unchanged and leave no file behind.
 - **FR-007**: The general message of a failed output file MUST name the file and MUST NOT speak about the song.
 - **FR-008**: Error codes, exit codes and the transcript's format stay as they are.
-- **FR-009**: On a copy every answer after a refusal MUST say that nothing was kept, and MUST NOT name a draft as kept.
+- **FR-009**: On a copy, with `--atomic` or after a line that changed the copy, every answer after a refusal MUST say that nothing was kept. No answer on a copy may name a draft as kept.
 - **FR-010**: A version that another program saves between two lines MUST NOT be counted as a line of the script.
 
 ### Key Entities

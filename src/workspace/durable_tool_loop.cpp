@@ -380,7 +380,7 @@ public:
         return std::nullopt;
     }
 
-    std::optional<ai::ProviderFailure> beforeSend(int iteration, const ai::StructuredRequest&) override {
+    std::optional<ai::ProviderFailure> beforeSend(int iteration, const ai::StructuredRequest& req) override {
         TurnLog& t = log_.turns[iteration];
         if (t.abandoned) return ai::makeFailure(ai::FailureKind::Cancelled, "toolloop.abandoned", "the person abandoned this loop; nothing was sent");
         if (t.unknownPending())
@@ -404,6 +404,7 @@ public:
         p["turn"] = iteration;
         p["send"] = static_cast<std::int64_t>(t.sends.size() + 1);
         if (resend) p["resent_after_unknown"] = true;
+        if (req.tools.empty() && !handlers_.empty()) p["without_tools"] = true;  // MG-4554 (absent when the tools were offered)
         if (auto s = record(kDispatched, p); !s.ok()) return recordFailure(s);
         t.sends.push_back(SendRecord{});
         sent = true;

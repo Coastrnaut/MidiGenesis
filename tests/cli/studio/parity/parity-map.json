@@ -3147,6 +3147,14 @@
       "kind": "seam",
       "command": "private add"
     },
+    "action:actionKeptPlans": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "action:actionUseComposedSong": {
+      "kind": "exempt",
+      "class": "storage"
+    },
     "action:actionPadBassGuard": {
       "kind": "exempt",
       "class": "settings"
@@ -3311,6 +3319,10 @@
       ],
       "reason": "the CLI sends one request through the workspace budget ledger (reserve, send, settle); the GUI sends through the planner and role dispatch paths; the only shared point is the provider interface",
       "audit_reason": "MG-1860: the audit counts `studio provider send`, which shows and sends the same outbound request headless; the studio's inspector window reaches its own send code, so the parity map keeps it divergent"
+    },
+    "dialog:KeptPlansWindow": {
+      "kind": "exempt",
+      "class": "storage"
     },
     "dialog:PrivateMarksDialog": {
       "kind": "seam",

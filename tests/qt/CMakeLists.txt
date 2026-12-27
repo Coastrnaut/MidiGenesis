@@ -420,6 +420,7 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(provider_smoke PRIVATE mg_provider_smoke)
     mg_apply_flags(provider_smoke)
     target_link_libraries(test_provider_smoke PRIVATE mg_provider_smoke)
+    target_compile_definitions(test_provider_smoke PRIVATE MG_QT_TESTS_EXE="$<TARGET_FILE:mg_qt_tests>")
 
     # Owner-approved real-provider validation runs (2026-12-01: MG-494 crash-resume, MG-375 full song). Contacts LM Studio
     # on loopback and, when asked, the Claude API under a hard spend cap, so it is never run by CTest.
@@ -474,9 +475,19 @@ if(MIDIGENESIS_BUILD_QT)
     # Serial because it times the reservation check (under 5 ms each) and races two of its own processes over the spend lock.
     target_link_libraries(test_real_validation_budget PRIVATE mg_real_validation)
     set_tests_properties(test_real_validation_budget PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    # MG-1337 part 1 (T030): --spend-records FILE, mock adapter only, temporary folders; nothing is sent.
+    target_link_libraries(test_real_validation_spend_records PRIVATE mg_real_validation)
+    set_tests_properties(test_real_validation_spend_records PROPERTIES TIMEOUT 600)
     # MG-1128: the aisong plan limit, continuation and stop codes (mock adapter only).
     target_link_libraries(test_real_validation_plan_limit PRIVATE mg_real_validation)
     set_tests_properties(test_real_validation_plan_limit PROPERTIES TIMEOUT 600)
+    # MG-1378 (CAP-0092 AC-2): the aisong dry run's whole-number bounds and `dry-compare` against a mock run (mock adapter
+    # only, temporary folders; nothing is sent).
+    target_link_libraries(test_real_validation_dry_compare PRIVATE mg_real_validation)
+    set_tests_properties(test_real_validation_dry_compare PROPERTIES TIMEOUT 600)
+    add_test(NAME backlog.cap_0092.ac02_dry_bounds_vs_mock_usage COMMAND mg_qt_tests test_real_validation_dry_compare)
+    set_tests_properties(backlog.cap_0092.ac02_dry_bounds_vs_mock_usage PROPERTIES TIMEOUT 600 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1141: truncated role answers counted, coded and announced in the aisong record (mock adapter only).
     target_link_libraries(test_real_validation_role_outcomes PRIVATE mg_real_validation)
     set_tests_properties(test_real_validation_role_outcomes PROPERTIES TIMEOUT 600)
@@ -654,6 +665,12 @@ if(MIDIGENESIS_BUILD_QT)
             add_dependencies(${n} midigenesis_ws)
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
+        if(n STREQUAL "test_mg5235_ask_before_upgrade")  # MG-5235: the window, the real command line and the real tool server
+            target_link_libraries(${n} PRIVATE mg_workspace_qt Qt6::Sql)
+            target_compile_definitions(${n} PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>" MG_WS_MCP_EXE="$<TARGET_FILE:midigenesis_ws_mcp>")
+            add_dependencies(${n} midigenesis_ws midigenesis_ws_mcp)
+            set_tests_properties(${n} PROPERTIES TIMEOUT 300)
+        endif()
         if(n STREQUAL "test_region_lock_cli_golden")  # MG-2107: the panel against the studio CLI in process
             target_link_libraries(${n} PRIVATE mg_studio_cli)
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
@@ -677,8 +694,11 @@ if(MIDIGENESIS_BUILD_QT)
             target_link_libraries(${n} PRIVATE mg_ws_cli mg_studio_cli mg_workspace_qt)
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
+        if(n MATCHES "^test_(safe_questions|ai_results_announced)$")  # MG-4864, MG-4866: read the source of the studio
+            target_compile_definitions(${n} PRIVATE MG_SRC_DIR="${PROJECT_SOURCE_DIR}/src")
+        endif()
         # MG-3588/MG-3592 (MG-4104, MG-4110): the Claude Code route's GUI tests start the fake claude only (never the real program).
-        if(n MATCHES "^test_(cli_send_preview|proof_d_cases|factory_ask|offline_stops_claude_code|unchosen_network_mode|verb_reply_kept|factory_claude_check|local_only_stops_claude_code|claude_cli_other_model|mg4805_last_look|mg4379_lost_settings_window|private_routes)$")
+        if(n MATCHES "^test_(cli_send_preview|proof_d_cases|factory_ask|offline_stops_claude_code|unchosen_network_mode|verb_reply_kept|factory_claude_check|local_only_stops_claude_code|claude_cli_other_model|mg4805_last_look|mg4379_lost_settings_window|private_routes|safe_questions|ai_results_announced)$")
             target_compile_definitions(${n} PRIVATE MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli"
                 MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli" MG_PROOF_D_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/proof_d")
             target_include_directories(${n} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/qt")
@@ -707,6 +727,29 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME test_ai_song_flow_retry_rate_limited COMMAND mg_studio_tests test_ai_song_flow retryRateLimitedPlanStep)
     set_tests_properties(test_ai_song_flow_retry_rate_limited PROPERTIES TIMEOUT 300 RESOURCE_LOCK qt-offscreen ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4822: after a rate limit the studio's next request waits as long as the provider asked (offscreen window, its own AI
+    # connection, a stand-in server on this computer, no real model).
+    foreach(_wait "ac03_retry_waits;retryWaits" "ac04_cancel_ends_the_wait;cancelEndsTheWait" "ac05_long_wait_keeps_the_retry;longWaitKeepsTheRetry"
+                  "ac06_no_named_wait;noNamedWait" "ac09_program_ends_in_the_wait;programEndsInTheWait"
+                  "ac10_pause_after_the_record;pauseAfterTheRecord" "ac11_other_song_ends_the_wait;otherSongEndsTheWait"
+                  "ac13_lock_ends_the_wait;lockEndsTheWait")
+        list(GET _wait 0 _wait_name)
+        list(GET _wait 1 _wait_slot)
+        add_test(NAME backlog.mg_4822.${_wait_name} COMMAND mg_studio_tests test_mg4822_rate_limit_wait ${_wait_slot})
+        set_tests_properties(backlog.mg_4822.${_wait_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    foreach(_shown "ac07_wait_shown_in_session;test_composer_session;pauseAfterRateLimitShown"
+                   "ac08_wait_shown_in_action;test_mg4443_actions_reach_the_model;pauseIsShown"
+                   "ac12_wait_shown_in_ai_verbs;test_api_verb_route;pauseShownInAiVerbs")
+        list(GET _shown 0 _shown_name)
+        list(GET _shown 1 _shown_program)
+        list(GET _shown 2 _shown_slot)
+        add_test(NAME backlog.mg_4822.${_shown_name} COMMAND mg_studio_tests ${_shown_program} ${_shown_slot})
+        set_tests_properties(backlog.mg_4822.${_shown_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    set_tests_properties(test_mg4822_rate_limit_wait PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600)
     # MG-3852: the variant window's Read context and Context section controls (offscreen, offline engine, no provider).
     add_test(NAME gui.variant_context_section COMMAND mg_studio_tests test_variant_generation_panel contextSectionControls)
     set_tests_properties(gui.variant_context_section PROPERTIES TIMEOUT 300 ENVIRONMENT
@@ -838,6 +881,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0070.ac01_start_latency_timer_after_credential COMMAND mg_qt_tests test_provider_latency)
     set_tests_properties(backlog.cap_0070.ac01_start_latency_timer_after_credential PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1357: the audit record keeps connection set-up and first-byte times beside the latency (fake servers on 127.0.0.1).
+    add_test(NAME backlog.cap_0071.ac01_record_time_first_byte_separately COMMAND mg_qt_tests test_provider_transport_timing)
+    set_tests_properties(backlog.cap_0071.ac01_record_time_first_byte_separately PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_NO_LIVE_CALLS=1")
     # MG-2543: the pipeline apply report names every dropped addition outside the applied region (planted sequence).
     add_test(NAME backlog.r8_270.ac01 COMMAND mg_qt_tests test_pipeline_dropped_additions sequenceAdditionsNamed)
     set_tests_properties(backlog.r8_270.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
@@ -1376,6 +1423,7 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(test_layered_roll_accessibility PRIVATE Qt6::GuiPrivate)
     target_link_libraries(test_composer_accessibility_ext PRIVATE Qt6::GuiPrivate)  # MG-2522
     target_link_libraries(test_mg4443_actions_reach_the_model PRIVATE Qt6::GuiPrivate)  # MG-4443: a click as the desktop sends it
+    target_link_libraries(test_ai_results_announced PRIVATE Qt6::GuiPrivate)  # MG-4866
     # Studio-window tests run side by side (gate speed-up, 2026-12-20). MG-1197 had put them under one RESOURCE_LOCK,
     # qt-offscreen, so they ran one at a time: the offscreen platform is per process, but the programs shared one
     # settings store (QSettings() without a settings file: the registry under HKCU on Windows) and one set of
@@ -1919,7 +1967,8 @@ if(MIDIGENESIS_BUILD_QT)
                 "failed_compose_keeps_the_plan;failedComposeKeepsThePlan" "lock_in_the_classic_window;lockInTheClassicWindow"
                 "unwritable_folder_sends_nothing;unwritableFolderSendsNothing" "denied_answer_not_on_disk;deniedAnswerNotOnDisk" "success_is_quiet;successIsQuiet"
                 "write_fails_later;writeFailsLater" "closing_asks_about_the_answer;closingAsksAboutTheAnswer" "earlier_answer_stays_named;earlierAnswerStaysNamed"
-                "compatible_elsewhere_sends_nothing;compatibleElsewhereSendsNothing" "unreadable_file_is_listed;unreadableFileIsListed")
+                "compatible_elsewhere_sends_nothing;compatibleElsewhereSendsNothing" "unreadable_file_is_listed;unreadableFileIsListed"
+                "deleted_plan_is_gone;deletedPlanIsGone")
         list(GET _kp 0 _kp_name)
         list(GET _kp 1 _kp_slot)
         add_test(NAME backlog.mg_4802.${_kp_name} COMMAND mg_studio_tests test_mg4802_paid_plan_kept ${_kp_slot})

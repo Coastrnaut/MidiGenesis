@@ -465,27 +465,25 @@ std::vector<ConnectionWarning> localBindWarnings(const BindObservation& obs) {
     if (resolved.empty() && isIpLiteral(host)) resolved.push_back(host);
     if (resolved.empty()) {
         add(warn("ai.local.bind_unknown", host.empty() ? std::string("(no host)") : host,
-                 "The local model server address \"" + host + "\" was not resolved, so it is not known to be on this computer only; "
-                 "the studio asks for your consent before contacting it."));
+                 "The local model server address \"" + host + "\" was not resolved, so it is not known to be on this computer only."));
     }
     for (const auto& r : resolved)
         if (classifyAddress(r) != AddressClass::Loopback)
             add(warn("ai.local.resolves_non_loopback", r,
                      "The local model server address resolves to " + r + ", which is not a loopback address of this computer; "
-                     "requests could leave this computer, so the studio asks for your consent first."));
+                     "requests could leave this computer."));
     for (const auto& l : obs.listenAddresses) {
         switch (classifyAddress(l)) {
             case AddressClass::Loopback: break;
             case AddressClass::Wildcard:
                 add(warn("ai.local.bind_all_interfaces", l,
                          "The local model server listens on " + l + " (every network interface), so other computers on the network "
-                         "can reach it; the studio asks for your consent before contacting it."));
+                         "can reach it."));
                 break;
             case AddressClass::NonLoopback:
             case AddressClass::Invalid:
                 add(warn("ai.local.bind_non_loopback", l,
-                         "The local model server listens on " + l + ", which is not a loopback address, so other computers may reach "
-                         "it; the studio asks for your consent before contacting it."));
+                         "The local model server listens on " + l + ", which is not a loopback address, so other computers may reach it."));
                 break;
         }
     }

@@ -1,7 +1,7 @@
 // MG-1507 FR-006 and FR-013: ten variation operators still give a 4/4 song with one key the same notes as the code before
 // they learned to follow metre and key. The hashes below come from that code, never from the code they check.
 //
-// TO BE RECORDED at commit c1d3f0447, the last one with the first operator set. From the root of the repository:
+// Recorded at commit c1d3f0447, the last one with the first operator set (the table was filled in 0e40aca48d), like this from the root:
 //
 //   git worktree add ../MidiGenesis-first-operators c1d3f0447
 //   cp tests/unit/test_mutation_recorded_songs.cpp ../MidiGenesis-first-operators/tests/unit/
@@ -28,7 +28,7 @@ namespace {
 
 struct Recorded {
     const char* op;
-    const char* sha256;  // empty: to be recorded at c1d3f0447
+    const char* sha256;  // recorded at c1d3f0447; an empty one fails
 };
 
 const Recorded kRecorded[] = {

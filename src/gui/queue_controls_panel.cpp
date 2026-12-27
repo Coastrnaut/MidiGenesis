@@ -58,7 +58,7 @@ QueueControlsPanel::QueueControlsPanel(ws::WorkspaceStore& store, orch::SessionS
     later_ = new QPushButton(tr("Move later (Ctrl+Down)"), this);
     later_->setObjectName("queueControlsLater");
     later_->setAccessibleName(tr("Move the selected task later"));
-    retry_ = new QPushButton(tr("Retry (Alt+R)"), this);
+    retry_ = new QPushButton(tr("Retry (Alt+Y)"), this);
     retry_->setObjectName("queueControlsRetry");
     retry_->setAccessibleName(tr("Retry the selected task"));
     skip_ = new QPushButton(tr("Skip (Alt+K)"), this);
@@ -84,7 +84,7 @@ QueueControlsPanel::QueueControlsPanel(ws::WorkspaceStore& store, orch::SessionS
 
     const std::pair<QPushButton*, QKeySequence> keys[] = {{earlier_, QKeySequence(Qt::CTRL | Qt::Key_Up)},
                                                           {later_, QKeySequence(Qt::CTRL | Qt::Key_Down)},
-                                                          {retry_, QKeySequence(Qt::ALT | Qt::Key_R)},
+                                                          {retry_, QKeySequence(Qt::ALT | Qt::Key_Y)},
                                                           {skip_, QKeySequence(Qt::ALT | Qt::Key_K)},
                                                           {refresh_, QKeySequence(Qt::ALT | Qt::Key_U)}};
     for (const auto& [b, k] : keys) {

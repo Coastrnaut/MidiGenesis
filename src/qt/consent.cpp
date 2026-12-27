@@ -158,6 +158,8 @@ void ConsentStore::revokeAll() {
     for (const auto& k : keys) notify(k);
 }
 
+// MG-4218 FR-008: no window asks this today. The studio window checks provider consents, which belong to the person and not to a
+// song; a later caller in the window that checks a song consent must use this function with the song's folder.
 bool ConsentStore::songGrant(mg::ws::WorkspaceService& song, const QString& scope, const QString& songFolder) {
     if (songFolder.isEmpty()) {  // MG-4218: the folder is required (an empty place would match a copy)
         lastError_ = QStringLiteral("ws.consent.place_required");

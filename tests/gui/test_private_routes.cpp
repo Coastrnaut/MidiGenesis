@@ -45,6 +45,7 @@
 #include "midigenesis/ai/private_gate.h"
 #include "midigenesis/ai/verbs.h"
 #include "midigenesis/composer/brief.h"
+#include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/netpolicy.h"
@@ -257,13 +258,17 @@ struct Studio {
         if (!off.remove.empty() && !doc->changePrivateMarks(off, &why)) qWarning("%s", qPrintable(why));
         return !doc->presentPrivateMarks().any() && set(c) && !doc->presentPrivateMarks().any();
     }
-    // Everything in the song that a booked or recorded request would leave behind.
+    // Everything in the song that a booked or recorded request leaves behind: the plan requests and the attempts of every budget.
+    // MG-4864: this looked for kinds of records that the program doesn't write, so it was 0 whatever was booked.
     std::size_t booked() {
-        auto rd = song().store().read();
-        auto events = rd.ok() ? rd.value()->events(100000) : Result<std::vector<ws::EventRecord>>(rd.error());
         std::size_t n = 0;
-        if (events.ok())
-            for (const auto& e : events.value()) n += e.kind.find("provider") != std::string::npos || e.kind.find("plan_request") != std::string::npos;
+        auto rd = song().store().read();
+        if (!rd.ok()) return n;
+        if (auto events = rd.value()->events(100000); events.ok())
+            for (const auto& e : events.value()) n += e.kind == orch::kLlmPlanRequestEvent;
+        if (auto budgets = rd.value()->sessionBudgets(); budgets.ok())
+            for (const auto& b : budgets.value())
+                if (auto attempts = rd.value()->providerAttempts(b.id); attempts.ok()) n += attempts.value().size();
         return n;
     }
 };
@@ -274,9 +279,11 @@ struct Studio {
 #define ROUTE_HOLDS_WITH(studio, attempt, unmarked, marked)                                                                            \
     do {                                                                                                                               \
         QVERIFY((studio).unmark(unmarked));                                                                                            \
+        const std::size_t before_ = (studio).booked();                                                                                 \
         const QString open_ = (attempt)();                                                                                             \
         QVERIFY2((studio).receiver->calls() > 0, qPrintable("the unmarked song doesn't reach the stand-in: " + open_));                \
         QVERIFY2(!open_.contains("private"), qPrintable(open_));                                                                       \
+        QVERIFY2((studio).booked() > before_, "the unmarked song's request leaves no record, so the count below proves nothing");      \
         for (const auto& state_ : (marked)) {                                                                                          \
             QVERIFY((studio).set(state_.song));                                                                                        \
             const int calls_ = (studio).receiver->calls(), questions_ = (studio).questions;                                            \

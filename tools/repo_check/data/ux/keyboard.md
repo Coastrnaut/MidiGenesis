@@ -59,6 +59,8 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionRegenerate` | Generate > Regenerate selection | window | Ctrl+R | Ctrl+R or Alt+G, R |
 | `actionPadBassGuard` | Generate > Pad and bass guard (MG-1544) | window | none | Alt+G, P |
 | `actionMakeVariations` | Generate > Make variations | window | none | Alt+G, V |
+| `actionKeptPlans` | Generate > Kept AI plans... (MG-4802) | window | none | Alt+G, K |
+| `actionUseComposedSong` | Generate > Use the composed song (MG-4843) | window | none | Alt+G, U |
 | `actionExtensions` | Tools > Extensions... | window | none | Alt+T, E |
 | `actionGenerateExtension` | Tools > Generate into selected track (extension) | window | none | Alt+T, G |
 | `actionTranscriptControls` | Tools > Transcripts... | window | none | Alt+T, T |

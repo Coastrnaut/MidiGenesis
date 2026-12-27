@@ -5,6 +5,8 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QTcpServer>
+#include <QTcpSocket>
 #include <QTemporaryDir>
 #include <cmath>
 #include <QtTest>
@@ -12,7 +14,10 @@
 #include <QRegularExpression>
 
 #include "../tools/real_validation.h"
+#include "midigenesis/ai/key_ring.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/json.h"
+#include "../support/counting_key_store.h"
 
 using namespace mg;
 
@@ -49,12 +54,46 @@ bool spyZero() {
     return s.chainBuilds == 0 && s.adapterSends == 0 && s.wireSends == 0 && s.transportAttempts == 0 && s.hostLookups == 0 &&
            s.networkObjects == 0;
 }
+// A server on this computer that counts who connects and closes at once. It is a registered stand-in: with
+// MG_NO_LIVE_CALLS=1 (every CTest run) the program could reach it, so a count of 0 means that nobody tried.
+class CountingServer {
+public:
+    CountingServer() {
+        QObject::connect(&server_, &QTcpServer::newConnection, &server_, [this] {
+            while (auto* s = server_.nextPendingConnection()) {
+                ++count_;
+                s->abort();
+            }
+        });
+    }
+    bool start() { return server_.listen(QHostAddress::LocalHost) && ai::registerPlantedStandInPort(server_.serverPort()); }
+    QString url() const { return QStringLiteral("http://127.0.0.1:%1").arg(server_.serverPort()); }
+    int connections() {
+        QCoreApplication::processEvents();
+        return count_;
+    }
+
+private:
+    QTcpServer server_;
+    int count_ = 0;
+};
 }  // namespace
 
 class TestRealValidationAuthz : public QObject {
     Q_OBJECT
 private slots:
-    void initTestCase() { QVERIFY(dir_.isValid()); }
+    void initTestCase() {
+        QVERIFY2(mg::ai::noLiveCalls(), "run this test through CTest: MG_NO_LIVE_CALLS=1 is not set");
+        QVERIFY(dir_.isValid());
+        mgrv::testing::setCredentialStore(keys_);
+        mgrv::testing::setRealRunBarrier(true);  // no run of this program without stand-ins gets past the checks
+    }
+    void cleanupTestCase() {
+        QCOMPARE(mgrv::testing::realRunsStopped(), barrierRuns_);  // only those of theBarrierStopsARunWithoutStandIns
+        mgrv::testing::setRealRunBarrier(false);
+        mgrv::testing::setCredentialStore(nullptr);
+    }
+    void theBarrierStopsARunWithoutStandIns();
     void dryrunFullsongSendsNothing();
     void dryrunFullsongOffline();
     void plantedSendIsCaught();
@@ -68,8 +107,62 @@ private slots:
     void dryrunBenchAndAisongSendNothing();
     void overShareRecordThroughTool();
     void failingLocalNeverFallsBackToClaude();
+    // MG-4538
+    void productionNeedsAPaidRecordForItsModel();
+    void productionCapIsNeverAboveTheRecord();
+    void deniedStopsProductionAndConnect();
+    void connectCountsAsClaude();
+    void unreadOptionsCannotSwitchTheCheckOff();
+    void sharedOptionsPerCommand();
+    void mockOnlyOptionsNeedMock();
+    void resolveAsksByItsChoice();
+    void everyCommandAsksAndNoDryRunSends();
+    void theCountingKeyStoreIsTheOneThatIsRead();
+    void switchesTakeYesOrNoOnly_data();
+    void switchesTakeYesOrNoOnly();
+    void aNumberThatCannotBeReadIsRefused();
+    void aMissingValueNeverHidesTheNextOption();
+    void aSecondSongNeverDeletesTheFirst();
+    void practiceAndRealRunsNeverShareAFolder();
+    void everyCommandOfTheProgramIsKnownHere();
 
 private:
+    std::shared_ptr<mgtest::CountingStore> keys_ = std::make_shared<mgtest::CountingStore>();
+    int barrierRuns_ = 0;
+    // A fake paid record for `command`; fields overridden by `edit`.
+    QString paidRecord(const QString& name, const std::string& command, const std::function<void(Json&)>& edit = {}) const {
+        QFile f(path(name));
+        if (!f.open(QIODevice::WriteOnly)) return {};
+        f.write(record([&](Json& j) {
+            j["authorization_id"] = "auth-fake-paid";
+            j["mode"] = "paid";
+            j["provider"] = "claude";
+            j["model"] = "claude-opus-5-5";
+            j["share"] = "engineering";
+            j["cap_usd"] = "2.00";
+            Json c = Json::array();
+            c.mutArray().push_back(Json(command));
+            j["commands"] = c;
+            if (edit) edit(j);
+        }));
+        return path(name);
+    }
+    // A repository folder with two fake test prompts, for the dry runs of bench and aisong.
+    QString mockRepo() const {
+        const QString repo = path("mock-repo");
+        (void)QDir().mkpath(repo + "/docs/lab/engineering/protocol/prompts");
+        {
+            QFile f(repo + "/docs/lab/engineering/protocol/prompts/tuning.json");
+            if (!f.open(QIODevice::WriteOnly)) return {};
+            f.write(R"({"schema":"midigenesis.prompts","set":"tuning","note":"FAKE prompts for a test","prompts":[)"
+                    R"({"id":"P001","text":"A fake test brief in C major","hints":{"genre":"pop","tempo":100}},)"
+                    R"({"id":"P002","text":"Another fake test brief in A minor","hints":{"genre":"ambient","tempo":70}}]})");
+        }
+        return repo;
+    }
+    QString refusal(const QString& out, const char* key) const {
+        return QString::fromStdString(readJson(QDir(out).filePath("authorization-refused.json"))[key].asString());
+    }
     QTemporaryDir dir_;
     QString path(const QString& n) const { return dir_.filePath(n); }
     int run(const QString& cmd, const QStringList& args) { return mgrv::run(QStringList{"real_validation", cmd} + args); }
@@ -280,15 +373,8 @@ void TestRealValidationAuthz::optionRowsPerCommand() {
 
 void TestRealValidationAuthz::dryrunBenchAndAisongSendNothing() {
     // T027 (SC-001): the bench and aisong dry runs price their cells from a mock prompt file and send nothing.
-    const QString repo = path("mock-repo");
-    QVERIFY(QDir().mkpath(repo + "/docs/lab/engineering/protocol/prompts"));
-    {
-        QFile f(repo + "/docs/lab/engineering/protocol/prompts/tuning.json");
-        QVERIFY(f.open(QIODevice::WriteOnly));
-        f.write(R"({"schema":"midigenesis.prompts","set":"tuning","note":"FAKE prompts for a test","prompts":[)"
-                R"({"id":"P001","text":"A fake test brief in C major","hints":{"genre":"pop","tempo":100}},)"
-                R"({"id":"P002","text":"Another fake test brief in A minor","hints":{"genre":"ambient","tempo":70}}]})");
-    }
+    const QString repo = mockRepo();
+    QVERIFY(!repo.isEmpty());
     for (const char* provider : {"claude", "local"}) {
         const QString out = path(QString("bench-dry-%1").arg(provider));
         const QString arms = QString(provider) == "claude" ? "claude-direct-mgl,claude-tools" : "local-llm,local-llm-tools";
@@ -364,6 +450,569 @@ void TestRealValidationAuthz::failingLocalNeverFallsBackToClaude() {
     const QByteArray bytes = rf.readAll();
     QVERIFY(!bytes.contains("scripted-claude-mock"));
     QCOMPARE(QString::fromStdString(readJson(QDir(out).filePath("result.json"))["provider"].asString()), QString("local"));
+}
+
+void TestRealValidationAuthz::productionNeedsAPaidRecordForItsModel() {
+    mgrv::testing::setAuthorizationClock(std::optional<std::int64_t>(1796428800000LL));
+    // A record for the free local model: its default model, no share, cap 0, command production.
+    const QString local = path("prod-local.json");
+    {
+        QFile f(local);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(record([](Json& j) {
+            j["model"] = "qwen/qwen3.8-27b";
+            Json c = Json::array();
+            c.mutArray().push_back(Json("production"));
+            j["commands"] = c;
+        }));
+    }
+    const QString paid = paidRecord("prod-paid.json", "production");
+    struct Case { const char* name; QString file; QStringList more; const char* code; const char* field; };
+    const std::vector<Case> cases = {
+        {"local", local, {}, "auth.mismatch", "mode"},
+        {"local-share", local, {"--share", "engineering"}, "auth.mismatch", "mode"},
+        {"other-model", paid, {"--share", "engineering", "--claude-model", "claude-sonnet-5"}, "auth.mismatch", "model"},
+        {"other-share", paid, {"--share", "research"}, "auth.mismatch", "share"},
+        {"no-share", paid, {}, "auth.mismatch", "share"},
+        {"other-command", paidRecord("prod-other-cmd.json", "aisong"), {"--share", "engineering"}, "auth.mismatch", "command"},
+        {"none", QString(), {}, "auth.missing", ""},
+        {"none-retry", QString(), {"--resolve", "held-1", "--choice", "retry"}, "auth.missing", ""},
+        {"none-finish-offline", QString(), {"--finish-offline", "yes"}, "auth.missing", ""},
+    };
+    for (const auto& c : cases) {
+        const QString out = path(QString("prod-out-%1").arg(c.name)), work = path(QString("prod-work-%1").arg(c.name));
+        QStringList args{"--mock", "yes", "--require-authorization", "yes", "--out", out, "--work", work, "--key-ring-ledger",
+                         path(QString("prod-ring-%1/keyring-ledger.json").arg(c.name))};
+        if (!c.file.isEmpty()) args << "--authorization" << c.file;
+        QVERIFY2(run("production", args + c.more) == 3, c.name);
+        QVERIFY2(spyZero(), c.name);
+        QVERIFY2(refusal(out, "code") == c.code, qPrintable(QString(c.name) + ": " + refusal(out, "code")));
+        QVERIFY2(refusal(out, "field") == c.field, qPrintable(QString(c.name) + ": " + refusal(out, "field")));
+        // Before the share, the key ring and every file of the campaign.
+        QVERIFY2(!QFileInfo::exists(work) && !QFileInfo::exists(QDir(out).filePath("preflight.json")), c.name);
+        QVERIFY2(!QFileInfo::exists(path(QString("prod-ring-%1").arg(c.name))), c.name);
+    }
+    mgrv::testing::setAuthorizationClock(std::nullopt);
+}
+
+void TestRealValidationAuthz::productionCapIsNeverAboveTheRecord() {
+    mgrv::testing::setAuthorizationClock(std::optional<std::int64_t>(1796428800000LL));
+    const QString file = paidRecord("cap-paid.json", "production");  // 2.00 USD
+    QVERIFY(QDir().mkpath(path("cap-ring")));
+    struct Case { const char* name; QStringList more; double cap; };
+    for (const Case& c : {Case{"none", {}, 2.0}, Case{"higher", {"--cap", "400"}, 2.0}, Case{"lower", {"--cap", "1.5"}, 1.5}}) {
+        // A budget too small for the song stops the run at its preflight: the accepted record is reported, no lane is built.
+        const QString out = path(QString("cap-out-%1").arg(c.name));
+        QVERIFY2(run("production", QStringList{"--mock", "yes", "--require-authorization", "yes", "--authorization", file, "--share", "engineering",
+                                               "--key-ring-ledger", path("cap-ring/keyring-ledger.json"), "--budget", "0.01", "--out", out, "--work",
+                                               path("cap-work"), "--qwen-model", "fake-local-model"} + c.more) == 3,
+                 c.name);
+        QVERIFY2(spyZero(), c.name);
+        const Json s = readJson(QDir(out).filePath("summary.json"));
+        QVERIFY2(s["authorization"]["verdict"].asString() == "accepted", c.name);
+        QVERIFY2(s["authorization"]["local_model"].asString() == "fake-local-model", c.name);
+        QVERIFY2(std::abs(s["cap_usd"].asDouble() - c.cap) < 1e-9, qPrintable(QString("%1: %2").arg(c.name).arg(s["cap_usd"].asDouble())));
+    }
+    // The case that would really send: a fitting record, and a safe option misspelled. It is refused all the same.
+    for (const QStringList& wrong : {QStringList{"--preflight", "Yes"}, QStringList{"--dry-run", "YES"}, QStringList{"--finish-offline", ""}}) {
+        const QString out = path("cap-out-misspelled");
+        QCOMPARE(run("production", QStringList{"--mock", "yes", "--require-authorization", "yes", "--authorization", file, "--share", "engineering",
+                                               "--key-ring-ledger", path("cap-ring/keyring-ledger.json"), "--budget", "0.01", "--out", out, "--work",
+                                               path("cap-work")} + wrong), 2);
+        QVERIFY(spyZero() && !QFileInfo::exists(out));
+    }
+    mgrv::testing::setAuthorizationClock(std::nullopt);
+}
+
+void TestRealValidationAuthz::deniedStopsProductionAndConnect() {
+    const QString out = path("denied-prod"), work = path("denied-prod-work");
+    for (const QStringList& more : {QStringList{}, QStringList{"--finish-offline", "yes"}}) {
+        QCOMPARE(run("production", QStringList{"--mock", "yes", "--consent", "denied", "--out", out, "--work", work, "--spend-file", path("d-spend.jsonl")} + more), 3);
+        QVERIFY(spyZero());  // neither lane, no request to either model
+        QCOMPARE(refusal(out, "code"), QString("consent.denied"));
+        QVERIFY(!QFileInfo::exists(work) && !QFileInfo::exists(QDir(out).filePath("summary.json")));  // no song, not even offline
+    }
+    // connect: --local no and a missing key file, so that a passed check could not reach anything either.
+    const QStringList c{"--mock", "yes", "--local", "no", "--key-file", path("no-such-key-file.txt"), "--consent", "denied"};
+    QCOMPARE(run("connect", c + QStringList{"--out", path("denied-conn")}), 3);
+    QCOMPARE(refusal(path("denied-conn"), "code"), QString("consent.denied"));
+    QVERIFY(!QFileInfo::exists(QDir(path("denied-conn")).filePath("result.json")));
+    // Without Claude the answer does not concern it: the command goes on (and here has nothing to do).
+    QCOMPARE(run("connect", c + QStringList{"--claude", "no", "--out", path("denied-conn-local")}), 0);
+    QVERIFY(QFileInfo::exists(QDir(path("denied-conn-local")).filePath("result.json")));
+    QVERIFY(spyZero());
+}
+
+void TestRealValidationAuthz::connectCountsAsClaude() {
+    mgrv::testing::setAuthorizationClock(std::optional<std::int64_t>(1796428800000LL));
+    const QString local = path("conn-local.json");
+    {
+        QFile f(local);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(record([](Json& j) {
+            j["model"] = "qwen/qwen3.8-27b";
+            Json c = Json::array();
+            c.mutArray().push_back(Json("connect"));
+            j["commands"] = c;
+        }));
+    }
+    const QString newest = paidRecord("conn-newest.json", "connect", [](Json& j) { j["model"] = "newest-opus"; });
+    const QStringList base{"--mock", "yes", "--local", "no", "--require-authorization", "yes", "--share", "engineering", "--key-ring-ledger",
+                           path("conn-ring/keyring-ledger.json"), "--key-file", path("no-such-key-file.txt")};
+    QCOMPARE(run("connect", base + QStringList{"--authorization", local, "--out", path("conn-a")}), 3);
+    QCOMPARE(refusal(path("conn-a"), "field"), QString("mode"));
+    QCOMPARE(run("connect", base + QStringList{"--authorization", newest, "--pin-model", "claude-opus-5-5", "--out", path("conn-b")}), 3);
+    QCOMPARE(refusal(path("conn-b"), "field"), QString("model"));
+    // The fitting records pass the check; the command then refuses a key file beside a share (exit 2) before any contact.
+    QCOMPARE(run("connect", base + QStringList{"--authorization", newest, "--out", path("conn-c")}), 2);
+    QVERIFY(!QFileInfo::exists(QDir(path("conn-c")).filePath("authorization-refused.json")));
+    QCOMPARE(run("connect", base + QStringList{"--authorization", paidRecord("conn-pin.json", "connect"), "--pin-model", "claude-opus-5-5", "--out", path("conn-d")}), 2);
+    QVERIFY(!QFileInfo::exists(QDir(path("conn-d")).filePath("authorization-refused.json")));
+    QVERIFY(spyZero());
+    mgrv::testing::setAuthorizationClock(std::nullopt);
+}
+
+void TestRealValidationAuthz::unreadOptionsCannotSwitchTheCheckOff() {
+    // Were an option accepted, no provider could be asked either: resume and resolve stop without --db, the others run with
+    // stand-ins. The local address leads to a server of this test that counts who connects.
+    CountingServer server;
+    QVERIFY(server.start());
+    const QString url = server.url();
+    const std::vector<std::pair<const char*, QStringList>> rows = {
+        {"production", {"--provider", "claude"}}, {"production", {"--provider", "local"}},      {"production", {"--model", "claude-opus-5-5"}},
+        {"production", {"--variant", "offline"}}, {"resume", {"--dry-run", "yes"}},             {"resume", {"--variant", "offline"}},
+        {"resume", {"--mock", "yes"}},            {"resume", {"--experiment", "x"}},            {"resolve", {"--dry-run", "yes"}},
+        {"resolve", {"--variant", "offline"}},    {"resolve", {"--mock", "yes"}},               {"resolve", {"--retry", "yes"}},
+        {"connect", {"--dry-run", "yes"}},        {"connect", {"--variant", "offline"}},        {"connect", {"--provider", "local"}},
+        {"connect", {"--model", "claude-opus-5-5"}}, {"bench", {"--variant", "offline"}},       {"aisong", {"--variant", "offline"}},
+        {"fullsong", {"--retry", "yes"}},         {"spend-total", {"--dry-run", "yes"}},        {"spend-total", {"--share", "research"}}};
+    int i = 0;
+    for (const auto& [cmd, option] : rows) {
+        const QString out = path(QString("unread-%1").arg(++i)), name = QString(cmd) + " " + option.join(' ');
+        QVERIFY2(!mgrv::optionNamesFor(cmd).count(option[0].mid(2).toStdString()), qPrintable(name));
+        QStringList args{"--out", out};
+        if (mgrv::optionNamesFor(cmd).count("mock")) args << "--mock" << "yes";
+        if (mgrv::optionNamesFor(cmd).count("local-url")) args << "--local-url" << url;
+        if (QString(cmd) == "connect") args << "--claude" << "no";
+        if (QString(cmd) == "spend-total") args << "--key-ring-ledger" << path("unread-ledger.json");
+        const int code = run(cmd, args + option);
+        QVERIFY2(code == 2, qPrintable(name));
+        QVERIFY2(spyZero() && server.connections() == 0 && !QFileInfo::exists(out), qPrintable(name));
+    }
+    // The commands that read them keep them.
+    for (const char* cmd : {"fullsong", "bench", "aisong", "production"}) QVERIFY2(mgrv::optionNamesFor(cmd).count("dry-run"), cmd);
+    QVERIFY(mgrv::optionNamesFor("fullsong").count("variant"));
+    // A misspelled provider is not a local one.
+    for (const char* cmd : {"fullsong", "bench", "aisong", "resume"}) {
+        const QString out = path(QString("typo-%1").arg(cmd));
+        QVERIFY2(run(cmd, QStringList{"--provider", "Claude", "--out", out} + (QString(cmd) == "resume" ? QStringList{} : QStringList{"--mock", "yes"})) == 2, cmd);
+        QVERIFY2(spyZero(), cmd);
+    }
+}
+
+void TestRealValidationAuthz::sharedOptionsPerCommand() {
+    // The whole table of the names that more than one command takes. A name joins a command here only with the code that reads it.
+    const std::set<std::string> approval = {"allowance-usd", "authorization", "backend", "budget-profile", "cap", "consent", "out", "preflight",
+                                            "require-authorization", "share", "spend-file", "spend-records"};
+    const std::set<std::string> mock = {"key-ring-ledger", "mock", "now-utc", "vault-prefix"}, model = {"model", "provider"},
+                                song = {"dry-run", "experiment", "songs-root"}, variant = {"variant"};
+    auto join = [](const std::vector<std::set<std::string>>& groups) {
+        std::set<std::string> all;
+        for (const auto& g : groups) all.insert(g.begin(), g.end());
+        return all;
+    };
+    const std::set<std::string> shared = join({approval, mock, model, song, variant});
+    const std::vector<std::pair<const char*, std::set<std::string>>> expected = {
+        {"resume", join({approval, model})},
+        {"resolve", join({approval, model})},
+        {"connect", join({approval, mock})},
+        {"bench", join({approval, mock, model, song})},
+        {"aisong", join({approval, mock, model, song})},
+        {"fullsong", join({approval, mock, model, song, variant})},
+        {"production", join({approval, mock, song})},
+        {"spend-total", {"key-ring-ledger", "mock", "out", "spend-file"}},
+        {"gen-census", {"model", "out"}},
+        {"gen-replay", {"out"}},
+        {"fullsong-summary", {"out", "songs-root"}},
+        {"dry-compare", {"out"}}};
+    for (const auto& [cmd, want] : expected) {
+        std::set<std::string> have;
+        for (const auto& n : mgrv::optionNamesFor(cmd))
+            if (shared.count(n)) have.insert(n);
+        std::string text(cmd);
+        for (const auto& n : have) text += " " + n;
+        QVERIFY2(have == want, text.c_str());
+    }
+    QVERIFY(!mgrv::optionNames().count("retry"));  // no command acts on it
+}
+
+void TestRealValidationAuthz::theBarrierStopsARunWithoutStandIns() {
+    // A fitting invented record for the local model, no stand-ins, and the counting server as the model server: every check lets
+    // it pass, and it still ends before anything is opened. Without the barrier it would reach the counting server.
+    CountingServer server;
+    QVERIFY(server.start());
+    const QString file = path("barrier-local.json"), out = path("barrier"), work = path("barrier-work");
+    {
+        QFile f(file);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(record([](Json& j) {
+            j["model"] = "qwen/qwen3.8-27b";
+            Json c = Json::array();
+            c.mutArray().push_back(Json("aisong"));
+            j["commands"] = c;
+        }));
+    }
+    mgrv::testing::setAuthorizationClock(std::optional<std::int64_t>(1796428800000LL));
+    const int before = mgrv::testing::realRunsStopped(), reads = keys_->reads;
+    const int code = run("aisong", {"--provider", "local", "--local-url", server.url(), "--authorization", file, "--out", out, "--work", work});
+    mgrv::testing::setAuthorizationClock(std::nullopt);
+    QCOMPARE(code, mgrv::testing::kStoppedAtBarrier);
+    QCOMPARE(mgrv::testing::realRunsStopped(), before + 1);
+    ++barrierRuns_;
+    QVERIFY(spyZero() && keys_->reads == reads && server.connections() == 0);
+    QVERIFY(!QFileInfo::exists(out) && !QFileInfo::exists(work));
+}
+
+void TestRealValidationAuthz::mockOnlyOptionsNeedMock() {
+    // Passed over by a real run, they would mislead: a clock, a test vault, a ledger that is not the one charged.
+    const std::vector<QStringList> options = {{"--now-utc", "2026-12-12T12:00:00.000Z"}, {"--vault-prefix", "MidiGenesis/test/x/"}, {"--key-ring-ledger", path("m-ledger.json")}};
+    int i = 0;
+    for (const char* cmd : {"fullsong", "bench", "aisong", "production", "connect"})
+        for (const auto& o : options) {
+            const QString out = path(QString("mock-only-%1").arg(++i));
+            QVERIFY2(run(cmd, QStringList{"--out", out} + o) == 2, qPrintable(QString(cmd) + " " + o[0]));
+            QVERIFY2(spyZero() && !QFileInfo::exists(out), qPrintable(QString(cmd) + " " + o[0]));
+        }
+}
+
+void TestRealValidationAuthz::resolveAsksByItsChoice() {
+    // resolve sends nothing itself: "retry", its default, lets the request be sent again and needs the record; "abandon" does not.
+    mgrv::testing::setAuthorizationClock(std::optional<std::int64_t>(1796428800000LL));
+    int i = 0;
+    for (const QStringList& more : {QStringList{}, QStringList{"--choice", "retry"}}) {
+        const QString out = path(QString("resolve-ask-%1").arg(++i));
+        QCOMPARE(run("resolve", QStringList{"--provider", "claude", "--out", out} + more), 3);
+        QCOMPARE(refusal(out, "code"), QString("auth.missing"));
+    }
+    // A paid record for another command does not fit.
+    const QString other = path("resolve-ask-other");
+    QCOMPARE(run("resolve", {"--provider", "claude", "--share", "engineering", "--authorization", paidRecord("resolve-other.json", "aisong"), "--out", other}), 3);
+    QCOMPARE(refusal(other, "field"), QString("command"));
+    // Giving up passes without a record, also after a "no" for the cloud; here it stops at the missing --db (exit 2).
+    for (const QStringList& more : {QStringList{}, QStringList{"--consent", "denied"}}) {
+        const QString out = path(QString("resolve-ask-%1").arg(++i));
+        QCOMPARE(run("resolve", QStringList{"--provider", "claude", "--choice", "abandon", "--out", out} + more), 2);
+        QVERIFY(!QFileInfo::exists(out));
+    }
+    // An expired record left on the command line does not block giving up either.
+    const QString old = paidRecord("resolve-old.json", "resolve", [](Json& j) { j["not_after_utc"] = "2026-12-02T00:00:00Z"; });
+    QCOMPARE(run("resolve", {"--provider", "claude", "--choice", "abandon", "--authorization", old, "--out", path("resolve-ask-old")}), 2);
+    QVERIFY(!QFileInfo::exists(path("resolve-ask-old")));
+    // production takes both options or neither, and only the two words, before any lane.
+    for (const QStringList& bad : {QStringList{"--resolve", "held-1", "--choice", "giveup"}, QStringList{"--resolve", "held-1"}, QStringList{"--choice", "abandon"}}) {
+        const QString out = path(QString("resolve-ask-%1").arg(++i));
+        QCOMPARE(run("production", QStringList{"--mock", "yes", "--out", out, "--work", out + "-work"} + bad), 2);
+        QVERIFY(!QFileInfo::exists(out) && !QFileInfo::exists(out + "-work"));
+    }
+    // Another word is not taken for "retry".
+    QCOMPARE(run("resolve", {"--provider", "claude", "--choice", "giveup", "--out", path("resolve-ask-word")}), 2);
+    QVERIFY(!QFileInfo::exists(path("resolve-ask-word")));
+    QVERIFY(spyZero());
+    mgrv::testing::setAuthorizationClock(std::nullopt);
+}
+
+void TestRealValidationAuthz::everyCommandAsksAndNoDryRunSends() {
+    // Every command that can send, once per provider: without an approval it stops, and its dry run sends nothing. Stand-ins
+    // everywhere; where a command takes a local address, it leads to a server of this test, on this computer only, that
+    // counts who connects.
+    CountingServer server;
+    QVERIFY(server.start());
+    const QString url = server.url(), repo = mockRepo();
+    QVERIFY(!repo.isEmpty());
+    struct Row { const char* cmd; QStringList args; };
+    const std::vector<Row> rows = {
+        {"fullsong", {"--provider", "claude", "--variant", "plan_only"}},
+        {"fullsong", {"--provider", "claude", "--variant", "tool_use", "--repairs", "0", "--critique", "0"}},  // below the cap
+        {"fullsong", {"--provider", "claude", "--variant", "plan_feedback", "--repairs", "0", "--critique", "0"}},
+        {"fullsong", {"--provider", "local", "--variant", "plan_only"}},
+        {"fullsong", {"--provider", "local", "--variant", "tool_use"}},
+        {"fullsong", {"--provider", "local", "--variant", "plan_feedback"}},
+        {"bench", {"--provider", "claude", "--arms", "claude-direct-mgl", "--repo", repo}},
+        {"bench", {"--provider", "local", "--arms", "local-llm", "--repo", repo}},
+        {"aisong", {"--provider", "claude", "--brief-id", "P002", "--repo", repo}},
+        {"aisong", {"--provider", "local", "--brief-id", "P002", "--repo", repo}},
+        {"production", {}},
+        {"connect", {"--claude", "yes"}},
+        {"connect", {"--claude", "no"}},
+        {"resume", {"--provider", "claude"}},
+        {"resume", {"--provider", "local"}},
+        {"resolve", {"--provider", "claude"}},
+        {"resolve", {"--provider", "local"}}};
+    int i = 0, dryRuns = 0;
+    for (const auto& r : rows) {
+        const std::set<std::string> takes = mgrv::optionNamesFor(r.cmd);
+        const QString name = QString(r.cmd) + " " + r.args.join(' ');
+        QStringList base = r.args;
+        if (takes.count("mock")) base << "--mock" << "yes";  // resume and resolve have none; they get no --db
+        if (takes.count("local-url")) base << "--local-url" << url;
+        if (takes.count("windows")) base << "--windows" << "first-window-per-track";
+        auto nothingSent = [&](const QString& out) {
+            return spyZero() && server.connections() == 0 && !QFileInfo::exists(QDir(out).filePath("wire.jsonl"));
+        };
+        const QString out = path(QString("every-%1").arg(++i));
+        QStringList ask = base + QStringList{"--require-authorization", "yes", "--out", out};
+        if (takes.count("work")) ask << "--work" << out + "-work";
+        QVERIFY2(run(r.cmd, ask) == 3, qPrintable(name));
+        QVERIFY2(refusal(out, "code") == "auth.missing", qPrintable(name));
+        QVERIFY2(nothingSent(out), qPrintable(name));
+        if (!takes.count("dry-run")) continue;
+        const QString dry = out + "-dry";
+        QStringList plan = base + QStringList{"--dry-run", "yes", "--out", dry, "--spend-file", dry + "-spend.jsonl"};
+        if (takes.count("work")) plan << "--work" << dry + "-work";
+        QVERIFY2(run(r.cmd, plan) == 0, qPrintable(name + " (dry run)"));
+        QVERIFY2(nothingSent(dry) && !QFileInfo::exists(dry + "-spend.jsonl"), qPrintable(name + " (dry run)"));
+        ++dryRuns;
+    }
+    const int counted = server.connections();
+    // The counter works: a run that may ask the local address does reach it.
+    run("connect", {"--mock", "yes", "--claude", "no", "--local-url", url, "--out", path("every-control")});
+    const int reached = server.connections();
+    std::printf("control: %d connections when asking is allowed\n", reached);
+    QVERIFY(reached > 0);
+    std::printf("every command: %d of %d rows without an approval, %d dry runs, %d connections\n", i, int(rows.size()), dryRuns, counted);
+    QCOMPARE(i, int(rows.size()));
+    QCOMPARE(dryRuns, 11);
+}
+
+void TestRealValidationAuthz::theCountingKeyStoreIsTheOneThatIsRead() {
+    // The counter works: "--preflight yes" looks for the key of the invented key ring, in the store of this test. With
+    // "Yes" the same command line is refused and nothing is looked for.
+    ai::KeyRingLedger l;
+    QVERIFY(ai::addKey(l, "k1", 200'000'000).ok());
+    for (auto& k : l.keys) k.terms = ai::KeyTerms{"2026-11-01", "test fixture terms", "2026-12-01T00:00:00.000Z"};
+    const QString ledger = path("count-ring/keyring-ledger.json");
+    QVERIFY(QDir().mkpath(path("count-ring")) && ai::saveKeyRingLedger(ledger.toStdString(), l).ok());
+    for (const char* cmd : {"fullsong", "bench", "aisong", "production", "connect"}) {
+        auto probe = [&](const char* word) {
+            QStringList args{"--preflight", word, "--mock", "yes", "--share", "research", "--key-ring-ledger", ledger, "--vault-prefix",
+                             "MidiGenesis/test/mg-4538/", "--now-utc", "2026-12-08T00:00:00.000Z", "--out", path(QString("count-") + cmd)};
+            if (QString(cmd) == "connect") args << "--local" << "no";  // else it asks 127.0.0.1:1234 for its model list
+            return run(cmd, args);
+        };
+        int before = keys_->reads;
+        QVERIFY2(probe("Yes") == 2 && keys_->reads == before, cmd);
+        QVERIFY2(probe("yes") == 3, cmd);  // no key is there
+        QVERIFY2(keys_->reads > before && spyZero(), cmd);
+    }
+}
+
+void TestRealValidationAuthz::switchesTakeYesOrNoOnly_data() {
+    QTest::addColumn<QString>("cmd");
+    QTest::addColumn<QString>("option");
+    for (const char* cmd : {"resume", "production", "bench", "aisong", "connect", "fullsong", "resolve"})
+        for (const char* option : {"dry-run", "mock", "preflight", "variant", "require-authorization", "claude", "local", "consent",
+                                   "finish-offline", "album", "ack", "billable", "a4", "acknowledge-duplicate-charge"})
+            QTest::newRow(qPrintable(QString("%1 --%2").arg(cmd, option))) << QString(cmd) << QString(option);
+}
+
+void TestRealValidationAuthz::switchesTakeYesOrNoOnly() {
+    // "--preflight Yes" was read as "no". Only the exact word counts; every other spelling, and an option the command does not
+    // have, is refused. Stand-ins where the command has them; no row has an approval, so none could send.
+    QFETCH(QString, cmd);
+    QFETCH(QString, option);
+    CountingServer server;
+    QVERIFY(server.start());
+    const std::set<std::string> takes = mgrv::optionNamesFor(cmd.toStdString());
+    const bool has = takes.count(option.toStdString()) != 0;
+    static const std::map<QString, QStringList> kGood = {{"variant", {"offline"}}, {"consent", {"granted", "denied"}}, {"album", {"auto", "no"}},
+                                                         {"ack", {"yes", "no"}},   {"billable", {"yes", "no"}},       {"a4", {"yes", "no"}},
+                                                         {"acknowledge-duplicate-charge", {"yes", "no"}}};
+    const auto own = kGood.find(option);
+    const QStringList good = own == kGood.end() ? QStringList{"yes"} : own->second;
+    QStringList words{"yes", "Yes", "YES", "true", "1", "", "maybe"};
+    if (own != kGood.end())
+        for (const QString& g : good) words << g << g.toUpper() << g.left(1).toUpper() + g.mid(1);
+    if (option == "finish-offline") words << "no";
+    words.removeDuplicates();
+    int n = 0;
+    for (const QString& word : words) {
+        const QString out = path(QString("switch-%1-%2-%3").arg(cmd, option).arg(++n)), name = QString("%1 --%2 '%3'").arg(cmd, option, word);
+        QStringList args{"--out", out, "--" + option, word};
+        if (takes.count("mock") && option != "mock") args << "--mock" << "yes";
+        if (option != "require-authorization") args << "--require-authorization" << "yes";
+        if (takes.count("local-url")) args << "--local-url" << server.url();
+        if (option == "consent" && takes.count("provider")) args << "--provider" << "claude";  // a local run ignores the answer
+        // The exact word: the run goes on to the approval, which is missing (3). resume and resolve have no stand-ins; there
+        // "--preflight yes" asks for no approval and stops because no share is named (2).
+        const bool stopsAtProbe = option == "preflight" && !takes.count("mock");
+        const int want = has && good.contains(word) && !stopsAtProbe ? 3 : 2;
+        if (takes.count("key-file")) args << "--key-file" << path("no-such-key-file.txt");
+        const int reads = keys_->reads, files = mgrv::testing::keyFilesOpened();
+        QVERIFY2(run(cmd, args) == want, qPrintable(name));
+        QVERIFY2(keys_->reads == reads && mgrv::testing::keyFilesOpened() == files, qPrintable(name + ": a key was read"));
+        QVERIFY2(spyZero() && server.connections() == 0, qPrintable(name));
+        if (want == 2) QVERIFY2(!QFileInfo::exists(out), qPrintable(name));
+        if (option == "consent" && want == 3) QCOMPARE(refusal(out, "code"), QString(word == "denied" ? "consent.denied" : "auth.missing"));
+    }
+}
+
+void TestRealValidationAuthz::aNumberThatCannotBeReadIsRefused() {
+    // "--prompts 1O" (a letter) meant all prompts, "--max-calls x" 32 calls, "--budget x" 3 USD.
+    const std::vector<std::pair<const char*, QStringList>> options = {
+        {"resume", {"max-tokens", "timeout", "max-iterations", "kill-send", "kill-ms", "kill-tool"}},
+        {"bench", {"prompts", "repairs", "max-tokens", "tool-iterations", "critique-budget", "timeout", "seeds"}},
+        {"aisong", {"max-calls", "max-tokens", "plan-max-tokens", "timeout", "duration"}},
+        {"production", {"budget", "duration", "seeds", "timeout", "local-timeout", "mock-claude-limit-usd"}}};
+    int n = 0;
+    for (const auto& [cmd, names] : options)
+        for (const QString& option : names) {
+            QVERIFY2(mgrv::optionNamesFor(cmd).count(option.toStdString()), qPrintable(option));
+            for (const char* word : {"1O", "x", "", "-1", "nan", "1,x"}) {
+                const QString out = path(QString("number-%1").arg(++n)), name = QString("%1 --%2 '%3'").arg(cmd, option, word);
+                QStringList args{"--out", out, "--require-authorization", "yes", "--" + option, word};
+                if (mgrv::optionNamesFor(cmd).count("mock")) args << "--mock" << "yes";
+                const int reads = keys_->reads;
+                QVERIFY2(run(cmd, args) == 2, qPrintable(name));
+                QVERIFY2(spyZero() && keys_->reads == reads && !QFileInfo::exists(out), qPrintable(name));
+            }
+        }
+    // Good values still reach the approval, which is missing here.
+    QCOMPARE(run("bench", {"--mock", "yes", "--require-authorization", "yes", "--prompts", "1", "--seeds", "7,8", "--out", path("number-ok-b")}), 3);
+    QCOMPARE(run("production", {"--mock", "yes", "--require-authorization", "yes", "--budget", "0.5", "--seeds", "2", "--out", path("number-ok-p")}), 3);
+}
+
+void TestRealValidationAuthz::aMissingValueNeverHidesTheNextOption() {
+    // An even count of words: "--preflight" would be the value of --target, and the safe option would be gone.
+    // Stand-ins, so that this test does not rest on the approval check alone.
+    for (const char* safe : {"--preflight", "--dry-run", "--consent", "--cap", "--variant"}) {  // --variant: an option of fullsong
+        const QString out = path("swallow");
+        QVERIFY2(run("bench", {"--out", out, "--mock", "yes", "--require-authorization", "yes", "--target", safe}) == 2, safe);
+        QVERIFY2(spyZero() && !QFileInfo::exists(out), safe);
+    }
+    // resume has no practice run at all: "--target --dry-run" is refused as a missing value, not as a missing approval (3).
+    for (const char* safe : {"--dry-run", "--mock"}) QVERIFY2(run("resume", {"--target", safe}) == 2 && spyZero(), safe);
+    // A value that starts with dashes and is no option of any command is still a value.
+    QCOMPARE(run("bench", {"--out", path("dashes"), "--require-authorization", "yes", "--mock", "yes", "--target", "--my-label"}), 3);
+}
+
+namespace {
+QByteArray bytesOf(const QString& file) {
+    QFile f(file);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray("(no file)");
+}
+bool putBytes(const QString& file, const QByteArray& bytes) {
+    (void)QDir().mkpath(QFileInfo(file).absolutePath());
+    QFile f(file);
+    return f.open(QIODevice::WriteOnly) && f.write(bytes) == bytes.size();
+}
+}  // namespace
+
+void TestRealValidationAuthz::aSecondSongNeverDeletesTheFirst() {
+    // aisong removed the aisong.sqlite in --work at every start, whoever had made it. Stand-ins only.
+    const QString work = path("song-work"), project = work + "/aisong.sqlite", cp = path("song-cp.jsonl");
+    int n = 0;
+    auto song = [&](const QStringList& more) {
+        return run("aisong", QStringList{"--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes", "--work", work, "--out",
+                                         path(QString("song-out-%1").arg(++n))} + more);
+    };
+    QCOMPARE(song({"--checkpoint", cp}), 0);
+    const QByteArray first = bytesOf(project);
+    QVERIFY(first.size() > 100);
+    const QString other = path("song-other-cp.jsonl"), gone = path("song-gone-cp.jsonl");
+    QVERIFY(putBytes(other, bytesOf(cp)));
+    for (const QStringList& more : {QStringList{}, QStringList{"--checkpoint", other}, QStringList{"--checkpoint", gone},
+                                    QStringList{"--checkpoint", cp, "--seed", "9"}, QStringList{"--checkpoint", cp, "--brief", "Another song"}}) {
+        QVERIFY2(song(more) == 2, qPrintable(more.isEmpty() ? QString("no checkpoint") : more.join(' ')));
+        QVERIFY(spyZero());
+        QVERIFY(bytesOf(project) == first);
+        QVERIFY(!QFileInfo::exists(path(QString("song-out-%1").arg(n))));
+    }
+    // A folder of an older program has no mark: nobody knows whose project it is.
+    const QByteArray mark = bytesOf(work + "/aisong.run-mark.json");
+    QVERIFY(QFile::remove(work + "/aisong.run-mark.json"));
+    QCOMPARE(song({"--checkpoint", cp}), 2);
+    QVERIFY(bytesOf(project) == first);
+    // The run's own checkpoint continues it: every answer is replayed, none is asked again.
+    QVERIFY(putBytes(work + "/aisong.run-mark.json", mark));
+    QCOMPARE(song({"--checkpoint", cp}), 0);
+    const Json again = readJson(path(QString("song-out-%1/result.json").arg(n)));
+    QCOMPARE(again["mock_adapter_calls"].asInt(), std::int64_t(0));
+    // The result names the record of this run (none here), never an approval of an earlier day.
+    QCOMPARE(QString::fromStdString(again["approval"].asString()), QString("none: this run was started without an approval record"));
+}
+
+void TestRealValidationAuthz::practiceAndRealRunsNeverShareAFolder() {
+    // Invented answers must never get into a paid song, nor be served as real ones. A folder without a practice mark is a real one.
+    struct Case {
+        const char* cmd;
+        QString file;          // what the earlier run left
+        QByteArray real, practice;
+        QStringList args;
+        QByteArray mark = {};  // study.run-mark.json beside it, when the earlier run left one
+    };
+    const QByteArray sent = R"({"event":"dispatch","key":"single#1","utc":"2026-12-02T00:00:00Z"})";
+    const QByteArray practiceLine = R"({"event":"practice_run","utc":"2026-12-02T00:00:00Z"})";
+    const std::vector<Case> cases = {
+        {"aisong", "cp.jsonl", sent, practiceLine + "\n" + sent, {"--checkpoint", "@/cp.jsonl", "--work", "@/new-work"}},
+        {"bench", "cp.jsonl", sent, practiceLine + "\n" + sent, {"--checkpoint", "@/cp.jsonl"}},
+        {"bench", "run/cells.jsonl", R"({"arm":"x"})", R"({"arm":"x","mock":true})", {}},
+        {"production", "work/production.json", R"({"campaign":"c"})", R"({"campaign":"c","mock":true})", {"--work", "@/work"}},
+        {"production", "work/production.json", R"({"campaign":"c"})", R"({"campaign":"c","mock":true})",
+         {"--work", "@/work", "--resolve", "req-1", "--choice", "retry"}},
+        {"production", "work/production.json", R"({"campaign":"c"})", R"({"campaign":"c","mock":true})",
+         {"--work", "@/work", "--resolve", "req-1", "--choice", "abandon"}},
+        {"production", "work/song.sqlite", "a real campaign", {}, {"--work", "@/work"}},
+        {"fullsong", "work/study.sqlite", "a real study", {}, {"--work", "@/work"}},
+        {"fullsong", "work/study.sqlite", "a real study", {}, {"--work", "@/work"}, R"({"schema":"mg.real.run_mark/1","mock":false})"},
+    };
+    int n = 0;
+    for (const Case& c : cases)
+        for (const bool mock : {true, false}) {
+            const QByteArray left = mock ? c.real : c.practice;
+            if (left.isEmpty()) continue;
+            const QString root = path(QString("mix-%1").arg(++n)), out = root + "/run", file = root + "/" + c.file;
+            QVERIFY(putBytes(file, left));
+            if (!c.mark.isEmpty()) QVERIFY(putBytes(root + "/work/study.run-mark.json", c.mark));
+            const bool outThere = QFileInfo::exists(out);
+            QStringList args{"--out", out};
+            for (QString arg : c.args) args << arg.replace("@", root);
+            if (mock) args << "--mock" << "yes";
+            const QString name = QString("%1 %2 %3").arg(c.cmd, c.file, mock ? "practice on real" : "real on practice");
+            const int reads = keys_->reads;
+            QVERIFY2(run(c.cmd, args) == 2, qPrintable(name));  // without the check: 3 (no approval) or a run
+            QVERIFY2(spyZero() && keys_->reads == reads, qPrintable(name));
+            QVERIFY2(bytesOf(file) == left && QFileInfo::exists(out) == outThere, qPrintable(name));
+        }
+}
+
+void TestRealValidationAuthz::everyCommandOfTheProgramIsKnownHere() {
+    // A command that is added to the program must be added here too: to those that ask (and to the rows of
+    // everyCommandAsksAndNoDryRunSends) or to those that contact nobody.
+    const std::set<QString> asks = {"resume", "resolve", "fullsong", "bench", "connect", "aisong", "production"},
+                            nobody = {"spend-total", "gen-census", "gen-replay", "fullsong-summary", "dry-compare"}, special = {"--help", "tool-bridge"};
+    QFile f(QStringLiteral(MG_RV_SOURCE));
+    QVERIFY(f.open(QIODevice::ReadOnly));
+    const QString src = QString::fromUtf8(f.readAll()).remove(QLatin1Char('\r'));
+    const qsizetype at = src.indexOf(QStringLiteral("\nint run(const QStringList& args) {")), end = src.indexOf(QStringLiteral("\n}\n"), at);
+    QVERIFY(at >= 0 && end > at);
+    const QString body = src.mid(at, end - at);
+    QVERIFY(body.indexOf(QStringLiteral("a.v.count(name) && !words.contains")) > 0);
+    // The switches are checked before anything of the command runs: no key, file or provider is touched for a wrong word.
+    const qsizetype check = body.indexOf(QStringLiteral("strictYesNo(a, k, false)")), variant = body.indexOf(QStringLiteral("a.v.count(\"variant\")"));
+    QVERIFY(check >= 0 && variant > check);
+    for (const char* first : {"cmdSpendTotal(", "parseBackend(", "paidCheckpointGate(", "authorizationGate(", "resolveShare("})
+        QVERIFY2(body.indexOf(QLatin1String(first)) > variant, first);
+    std::set<QString> found;
+    const QRegularExpression re("\\b(?:cmd|command) == \"([^\"]+)\"");
+    for (auto it = re.globalMatch(body); it.hasNext();) found.insert(it.next().captured(1));
+    std::set<QString> known = asks;
+    known.insert(nobody.begin(), nobody.end());
+    known.insert(special.begin(), special.end());
+    for (const auto& c : found) QVERIFY2(known.count(c), qPrintable("a command this test does not know: " + c));
+    for (const auto& c : known) QVERIFY2(found.count(c), qPrintable("not in the program any more: " + c));
+    for (const auto& c : asks) QVERIFY2(!mgrv::contactsNobody(c.toStdString()), qPrintable(c));
+    for (const auto& c : nobody) QVERIFY2(mgrv::contactsNobody(c.toStdString()), qPrintable(c));
+    QVERIFY(!mgrv::contactsNobody("a-new-command"));  // unknown means: ask
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_authz, TestRealValidationAuthz)

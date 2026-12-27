@@ -108,6 +108,8 @@ signals:
 private:
     void runStep();
     void finishStep();
+    int pilotMissing() const;                 // MG-4866
+    bool flag(const char* name, bool on);     // MG-4866: PAUSE or STOP; a fault is shown and said
     void refreshSongs();
     void showError(const QString& code, const QString& message);
     void setStatus(const QString& text);

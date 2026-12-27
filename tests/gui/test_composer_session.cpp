@@ -17,6 +17,7 @@
 #include <QPointer>
 #include <QPushButton>
 #include <QRegularExpression>
+#include <QThread>
 #include <QSpinBox>
 #include <QTableWidget>
 #include <QTemporaryDir>
@@ -25,6 +26,7 @@
 #include <algorithm>
 #include <atomic>
 #include <functional>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -100,6 +102,23 @@ public:
         return r;
     }
 };
+// MG-4822: a mock remote that holds each request back, as the studio's chain does after a rate limit, until `heldMs` is 0 or cancel().
+class PausedRemote : public MockRemote {
+public:
+    std::atomic<std::int64_t> heldMs{0};
+    std::int64_t waitBeforeSendMs() const override { return heldMs; }
+    void cancel() override { cancelled_ = true; }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        for (int i = 0; i < 6000 && heldMs > 0 && !cancelled_; ++i) QThread::msleep(10);
+        if (cancelled_) return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, "budget.cancelled", "cancelled; nothing was sent"));
+        for (int i = 0; i < 6000 && holdAnswer && !cancelled_; ++i) QThread::msleep(10);
+        return MockRemote::send(req);
+    }
+    std::atomic<bool> holdAnswer{false};
+
+private:
+    std::atomic<bool> cancelled_{false};
+};
 // MG-4554: a mock remote whose first request with tools is answered by one tool round that reports most of the session's
 // output tokens; every later request gets the plain answer. Keeps every request (read them when the run has ended).
 class ToolRoundRemote : public MockRemote {
@@ -165,6 +184,45 @@ std::vector<std::size_t> stagedRows(const ComposerSessionPanel& p) {
     for (std::size_t i = 0; i < ps.size(); ++i)
         if (ps[i].status == orch::ProposalStatus::Staged) rows.push_back(i);
     return rows;
+}
+// MG-4554: a stored session with one task, on which the tool loops of every role are recorded (as the AI song flow does).
+struct StoredTask {
+    ws::SessionId session;
+    ws::TaskId task;
+};
+std::optional<StoredTask> storedTask(ws::WorkspaceService& svc) {
+    auto head = svc.snapshot("main");
+    if (!head.ok()) return std::nullopt;
+    ws::IdGenerator& g = ws::processIdGenerator();
+    auto tx = svc.store().write();
+    if (!tx.ok()) return std::nullopt;
+    const ws::UtcTime t = ws::utcNow();
+    ws::WorkspaceSessionRecord s{g.next<ws::IdKind::Session>().value(), head->branch.id, ws::SessionMode::Guided, std::nullopt, "{}",
+                                 ws::SessionStatus::Active, t, t};
+    ws::TaskRecord tr;
+    tr.id = g.next<ws::IdKind::Task>().value();
+    tr.session = s.id;
+    tr.role = "composer";
+    tr.baseRevision = head->revision.id;
+    tr.providerProfile = "pp_00112233aabbccdd";
+    tr.createdAt = tr.updatedAt = t;
+    if (!tx.value()->insertSession(s).ok() || !tx.value()->insertTask(tr).ok() || !tx.value()->commit().ok()) return std::nullopt;
+    return StoredTask{s.id, tr.id};
+}
+// The stored sends of the task's tool loops: all of them, and those whose request went without tools after a tool round.
+std::pair<int, int> storedSends(ws::WorkspaceService& svc, const ws::TaskId& task) {
+    std::pair<int, int> n{0, 0};
+    auto rd = svc.store().read();
+    if (!rd.ok()) return n;
+    auto events = rd.value()->eventsFor(task.str());
+    if (!events.ok()) return n;
+    for (const auto& e : events.value()) {
+        if (e.kind != "toolloop.turn_dispatched") continue;
+        ++n.first;
+        const auto p = Json::parse(e.payload);
+        if (p.ok() && p.value()["turn"].asInt() == 2 && p.value()["without_tools"].asBool(false)) ++n.second;
+    }
+    return n;
 }
 // The song of kPlan, changed by hand in bar 1 of LEAD, so that the plan alone does not make it again.
 Composition planSong() {
@@ -243,7 +301,53 @@ private slots:
     void modelChangeShownBeforeSend();               // MG-4558
     void otherModelAnswerListed();                   // MG-4969
     void otherModelAnswerOnlyInItsSong();            // MG-4969
+    void pauseAfterRateLimitShown();                 // MG-4822
 };
+
+// MG-4822: while a request of the session is held back, the status says for how long and that it has not been sent; when it leaves, the
+// session runs as before; Cancel during the wait sends nothing.
+void TestComposerSession::pauseAfterRateLimitShown() {
+    StudioDocument doc;
+    QTemporaryDir consent;
+    qt::ConsentStore store(consent.filePath("consent.ini"));
+    ComposerSessionPanel p(&doc);
+    auto mock = std::make_shared<PausedRemote>();
+    mock->heldMs = 12000;
+    mock->holdAnswer = true;
+    p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+    p.setProviderSupplier([mock] { return ComposerSessionPanel::ProviderAccess{mock, consentRequest(), {}}; });
+    p.setConsent(&store, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    p.providerCheck()->setChecked(true);
+    QVERIFY2(p.startFromPlan(), qPrintable(p.statusText()));
+    const auto waits = [&](int seconds) {
+        return p.statusText().startsWith(QStringLiteral("Waiting %1 s before the next request (").arg(seconds)) &&
+               p.statusText().endsWith("That request has not been sent yet; Cancel now adds no cost.");
+    };
+    QTRY_VERIFY2_WITH_TIMEOUT(waits(12), qPrintable(p.statusText()), 20000);
+    mock->heldMs = 10500;
+    QTRY_VERIFY2_WITH_TIMEOUT(waits(11), qPrintable(p.statusText()), 20000);
+    QCOMPARE(mock->requests->load(), 0);
+    mock->heldMs = 0;  // it leaves
+    QTRY_VERIFY2_WITH_TIMEOUT(p.statusText().startsWith("Running ("), qPrintable(p.statusText()), 20000);
+    QVERIFY(p.isRunning());
+    mock->heldMs = 5000;  // the next request is held back
+    mock->holdAnswer = false;
+    QTRY_VERIFY2_WITH_TIMEOUT(waits(5), qPrintable(p.statusText()), 20000);
+    QTRY_COMPARE_WITH_TIMEOUT(mock->requests->load(), 1, 20000);
+    // MG-4749: Pause while the request is held back. Nothing has left, so no request is said to finish, and the wait doesn't hide the pause.
+    QVERIFY(!p.service()->requestInFlight());
+    QVERIFY(p.service()->pause());
+    QVERIFY2(p.statusText().startsWith("Paused: nothing more is sent"), qPrintable(p.statusText()));
+    QTest::qWait(400);
+    QVERIFY2(p.statusText().startsWith("Paused: nothing more is sent"), qPrintable(p.statusText()));
+    QVERIFY2(p.service()->resumePaused(), qPrintable(p.statusText()));
+    QTRY_VERIFY2_WITH_TIMEOUT(waits(5), qPrintable(p.statusText()), 20000);
+    p.cancel();
+    QCOMPARE(p.statusText(), QStringLiteral("Cancelling the wait; the request that was held back had not been sent when you cancelled."));
+    WAIT_IDLE(p);
+    QVERIFY2(p.statusText().startsWith("Cancelled: no further role runs.") && !p.statusText().contains("may be"), qPrintable(p.statusText()));
+    QCOMPARE(mock->requests->load(), 1);
+}
 
 // MG-4132 FR-007: the person's edit waits, another writer stores a version, and the edit's save is refused. Approve writes
 // nothing, the edit stays in the window and the words name it, whether an action was stopped before ("kept", then only
@@ -1473,6 +1577,48 @@ void TestComposerSession::roleWithLittleBudgetAnswersWithoutTools() {
     QVERIFY(inRecord);
     QVERIFY(p.logView()->toPlainText().contains("tools withheld"));
     QCOMPARE(p.coordinator()->usage().providerCalls, mock->requests->load());
+
+    // KILL: the same in a song folder; the studio closes after the answer and the song is opened again. The stored sends still say
+    // that the request went without tools, and nothing is sent, prepared or offered again.
+    QTemporaryDir folder;
+    auto kept = std::make_shared<ToolRoundRemote>();
+    std::optional<StoredTask> task;
+    std::pair<int, int> stored;
+    {
+        StudioDocument song;
+        QVERIFY(song.attachWorkspace(folder.path(), "Little budget").ok());
+        task = storedTask(*song.workspaceService());
+        QVERIFY(task.has_value());
+        ComposerSessionPanel q(&song);
+        q.service()->setDurableLoopTaskResolver([id = task->task](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return id; });
+        q.setProviderSupplier([kept] { return ComposerSessionPanel::ProviderAccess{kept, consentRequest(), {}}; });
+        q.setConsent(&store, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+        // As the AI song flow starts its approved plan; a start from the Session tab lets go of the AI song's session (MG-4749).
+        ComposerSessionService::StartParams params;
+        params.useProvider = true;
+        params.useTools = true;
+        params.providerCalls = 8;
+        q.service()->setDurableLoopSession(task->session);
+        QVERIFY(q.service()->startFromPlanText(QString::fromUtf8(kPlan), params));
+        WAIT_IDLE(q);
+        stored = storedSends(*song.workspaceService(), task->task);
+        QVERIFY2(stored.first >= 2 && stored.second == 1, qPrintable(QString("%1 stored sends, %2 without tools").arg(stored.first).arg(stored.second)));
+    }
+    const int sentBefore = kept->requests->load();
+    StudioDocument again;
+    QVERIFY(again.attachWorkspace(folder.path()).ok());
+    ComposerSessionPanel r(&again);
+    int prepared = 0;
+    r.setProviderSupplier([&] {
+        ++prepared;
+        return ComposerSessionPanel::ProviderAccess{kept, consentRequest(), {}};
+    });
+    QVERIFY(r.service()->restoreFromWorkspace());
+    WAIT_IDLE(r);
+    QCOMPARE(kept->requests->load(), sentBefore);
+    QCOMPARE(prepared, 0);
+    QVERIFY(!r.service()->resumeInfo().available);  // the run has ended: there is nothing to send again
+    QCOMPARE(storedSends(*again.workspaceService(), task->task), stored);
 }
 
 // MG-4969: the one answer that was paid for is listed in the song as refused.

@@ -252,6 +252,26 @@ private slots:
         const auto afterCancelMs = std::chrono::duration_cast<std::chrono::milliseconds>(returnedAt - cancelledAt).count();
         QVERIFY2(afterCancelMs < 1000, QByteArray::number(qint64(afterCancelMs)).constData());
     }
+    // MG-4936: a Stop after the call was counted, while the program starts: it is ended without the text. Planted fault: the look
+    // before the text is written is gone.
+    void cancelDuringTheStartWritesNothing() {
+        QTemporaryDir tmp;
+        const QString rec = tmp.filePath("r.json");
+        ClaudeCliConfig c = fakeConfig(rec, "two_lines.jsonl", "silent_hang");
+        std::atomic<bool> cancel{false};
+        int counted = 0;
+        c.beforeStart = [&](const std::vector<std::string>&, const std::string&) {
+            ++counted;
+            cancel = true;
+            return ProviderFailure{};
+        };
+        const CliRunResult r = runClaudeCli(c, basicInvocation(), "the paid prompt", &cancel);
+        QCOMPARE(counted, 1);
+        QVERIFY(r.started && r.end == CliRunEnd::Cancelled && r.out.empty());
+        QCOMPARE(QString::fromStdString(r.failure.code), QString("cli.cancelled"));
+        QCOMPARE(QString::fromStdString(r.failure.message), QString("the CLI run was cancelled before the text was handed over"));
+        QVERIFY(!QFile::exists(rec) || readJson(rec)["stdin_bytes"].asInt() == 0);  // the stand-in may be ended before it writes its record
+    }
     void slowWithinLimitsCompletes() {
         QTemporaryDir tmp;
         ClaudeCliConfig c = fakeConfig(tmp.filePath("r.json"), "two_lines.jsonl", "slow:300");

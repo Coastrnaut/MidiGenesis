@@ -781,6 +781,8 @@ and for the CLI route consent and a fresh usage reading: a reading is typed in w
 minutes and only until the next send starts, so each CLI send needs a new reading (`factory.usage_unknown`,
 `factory.usage_stale`, `cli.usage.five_hour_pause`, `cli.usage.weekly_stop` at 100%, MG-3907). A spend, usage-limit or login
 refusal stops the run; a rate limit and the session limit (below) pause it; nothing is retried, resent or switched.
+For the CLI route these checks are made again after the usage reading. On every route no song starts while another one's reply
+has come but its record isn't finished.
 
 **Offline** and **Local only** in the studio do not stop a song batch that was started from the command line; it goes on
 sending to Anthropic. To stop it, run `factory stop` with its run folder.
@@ -995,6 +997,43 @@ before. `mg_evidence backend-check` reads the same mark as `safety_stop_group` o
 such cells with others (`backend_check.safety_pooled`) unless the unit says `"safety_stop_group": "included"`. Research's
 own scripts read these counts; they are not part of the product.
 
+#### Song factory: reported tokens per song (MG-1378)
+
+```text
+midigenesis factory song-usage --run DIR [--json]   (one line per planned cell, in cell order)
+```
+
+Each line reads `cell N attempts A reported R missing M input S|- output S|- reasoning S|- (K of A) complete|incomplete`.
+The figures are the sums of the attempts whose usage was reported; an attempt that reported no usage, has no usage block or
+whose record cannot be read is missing for every figure (`-` when no attempt reported it), never 0. Reasoning tokens come
+only from the provider's own breakdown, which the runner records as `usage.reasoning_tokens` (records written before this
+field have none, so their reasoning is missing). `--json` gives `mg.factory.song_usage/1`: per song `input_tokens`,
+`output_tokens` and `reasoning_tokens` as `{sum, attempts, origin: "reported"}` or null, `reasoning_missing`,
+`mean_per_reported_attempt` (`{input_tokens, output_tokens, denominator}`, rounded down, over the reported attempts),
+`complete` and the attempt numbers in `unreadable`. It reads the run folder only. Exit 0; 2 for a usage error; 3 for
+`factory.run` (not a factory run folder).
+
+#### Song factory: the end check of a finished block (MG-1333)
+
+```text
+midigenesis factory endcheck --run DIR [--out FILE]
+```
+
+Prints one `mg.factory.endcheck/1` line: `checker`, `label`, `plan_sha256`, `route` (a mock block says `mock`), four checks
+(`options`, `attempts`, `model_pin`, `artifacts`, each `{pass, failures [{cell, attempt, code, field}]}`), the `tally` of
+every planned cell by its last attempt (`replied`, `held`, `refused`, `failed`, `uncertain`, `not_run`, `not_run_pilot` and
+`cells`) and `pass`. `options` compares each attempt record's label, assigned route, seed and request hash with the plan
+and its route identity with the other attempts and with `envelope.json`; `attempts` names a last attempt still open
+(`attempts.open`), a cell with no attempt outside an unreleased pilot (`attempts.missing`), an unreadable record, a
+`status.tsv` row that differs from the folders (`attempts.summary_differs`) and a `start` line of `events.log` with no end
+(`attempts.event_unmatched`); `model_pin` compares the served model with the pinned one (`model.mismatch`) and refuses a
+mock record in an arm that is not mock (`model.mock_in_real_arm`); `artifacts` hashes `reply.txt` and `joined.txt` and
+compares with the recorded sha256 (`artifacts.hash_mismatch`, `artifacts.missing_file`, `artifacts.no_recorded_hash`; a
+path outside the block or naming a holdout is never hashed, `artifacts.path_refused`). Files are only hashed: the report
+holds no brief, prompt or reply text. It writes nothing in the block and takes no lock; `--out` saves the same line to a
+file outside the block. Exit 0 when every check passes, 5 when one fails (the report is printed first), 2 for
+`cli.usage`, `factory.run`, `factory.runner_busy` (a live runner holds the folder) or `factory.endcheck_out` (FILE inside DIR).
+
 #### Song factory: detach, watch and the needs-a-person list (MG-3669)
 
 ```text
@@ -1193,7 +1232,8 @@ reply (`reply-1.txt` and so on) cannot be written, for example on a full disk, t
 code. The run stops before the next send with `factory.reply_unsaved` and exit code 5, also when the cell met the session limit or a
 model limit; a weekly, credit or login stop keeps its own code. Make room on the disk, take the text from
 `record.json`, and start `factory run` again: it sends only songs that were never sent. When `record.json` cannot be written
-either, the cell is uncertain and the run stops with `factory.io`.
+either, the cell is uncertain and the run stops with `factory.io`. A song that was next in line but had not started when the run was
+told to stop is `refused` with `factory.run_stopping`: nothing was sent for it, and `factory rerun --cell N` sends it.
 
 `stream.jsonl` grows while Claude Code answers, so a long song can be followed. Each time Claude Code goes on after the output limit,
 `events.log` gets a line `continuation` with its number and time.
@@ -1249,7 +1289,7 @@ or checks the folder first, so a wrong folder is refused at once.
 The studio's **Song factory** tab (Composer) drives the same commands with the same runner and records; it is not a
 second path. **Briefs** makes, imports, checks and saves a brief pool (`factory pool`, never overwriting a file);
 **Sheets** shows each brief's exact outbound text; **Run** chooses the arm and pool files, makes the plan (Alt+M, as
-`factory plan`), approves that plan once (Alt+R, as `factory consent`), takes the usage reading (Alt+U), starts
+`factory plan`), approves that plan once (Alt+W, as `factory consent`), takes the usage reading (Alt+U), starts
 (Alt+B), pauses (Alt+S), continues (Alt+C), stops (Alt+O) and reruns one held, failed, refused or uncertain cell on
 request (Alt+I, as `factory rerun`), with per-cell state, code, next action and tokens; **Songs** lists the song folders,
 records listening notes and decisions and rebuilds the MIDI. Nothing is sent before the approval on a guarded route, and
@@ -3919,6 +3959,10 @@ line names the version its result came from (`read_from`). An unknown branch is 
 before anything is sent. Proposals are made against main, so a role that proposes changes says first, in `draft_note` and as a
 warning (also in a dry run), that it can stage nothing on a draft.
 
+The result of a run names its `call_limit`: the requests counted at the provider, the run's own count, the reserved requests and
+the limit (`--max-turns` plus one final request without tools). When they do not fit, or the final request brought no usable answer in words, `ok` is false, `reasons` names why, and a
+warning says it; the run's outcome and exit code stay the same.
+
 ### Command index
 
 One row per studio command. The catalog entry has its parameters, output, exit codes and examples.
@@ -4913,6 +4957,9 @@ machine-readable document.
   file are not changed.
 - Writing needs the project lock. When the studio or another session holds it, write commands stop with exit code 7,
   name the holder (application, version, start time) and write nothing. Close the song there and run again.
+- A write command upgrades a song file of an older version, after a copy, and says so in one line on stderr that starts with
+  `note: this song's file was upgraded` and ends with the folder of the copy. Older versions can't open the song afterwards; see
+  [the way back](../guides/troubleshooting.md#an-older-version-of-midigenesis-doesnt-open-my-song-any-more).
 - Requests act as the person whatever fields they contain (an `actor` field is ignored). A request prepared against an
   older version is refused as stale; locked notes and tracks stay protected.
 - A command line never clears a lock by itself: a `command` request whose change (or restore) removes a track, chord,

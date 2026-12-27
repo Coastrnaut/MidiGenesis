@@ -315,6 +315,8 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
     // refusal, so the run stops with the songs that are left untouched.
     // MG-4574: the command line differs from the approved plan; nothing started, the person approves the plan again.
     if (f.code == "factory.argv_mismatch") return {"argv_mismatch", "refused", "pause", "read the plan and approve it again, " + again};
+    // MG-4562: the run was told to stop between the booking of this song and its start; the reason to stop is the run's, not this song's.
+    if (f.code == kRunStoppingCode) return {"run_stopping", "refused", "", "nothing was sent; read why the run stopped, " + again};
     // MG-4462: the stored usage hold, at the runner's look before the song or the route's last look before the start: one mapping.
     if (usageHoldCode(f.code))
         return {"usage_hold", "refused", f.code == "cli.usage.extra_usage" ? "stop" : "pause", "wait until the usage hold ends, " + again};
@@ -834,7 +836,7 @@ static std::string lostRecordAction(const fs::path& attemptFolder) {
            ". If not, check the account for this song, then make a new plan for it if you still need it";
 }
 
-Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLive) {
+Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLive, bool checkReplies) {
     auto pin = loadJson(runDir / "run.json");
     if (!pin) return Result<std::vector<CellState>>::fail("factory.run", "not a factory run folder");
     std::vector<CellState> out;
@@ -890,7 +892,7 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
                 s.nextAction = (*v)["next_action"].asString();
             }
             // MG-3386: a reply on record whose file is gone or changed is incomplete (after the rules above; reads only).
-            if (r && (s.state == "replied" || s.state == "held") && (*r)["reply_sha256"].isString() && !replyFileUnsaved(*r)) {
+            if (checkReplies && r && (s.state == "replied" || s.state == "held") && (*r)["reply_sha256"].isString() && !replyFileUnsaved(*r)) {
                 const fs::path reply = attemptDir(runDir, s.number, s.attempt) / "reply.txt";
                 std::error_code none;
                 const bool present = fs::exists(reply, none);
@@ -1185,7 +1187,25 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::size_t next = 0;
     std::string halt, haltCode, haltMessage;
     std::string gateMessage;  // MG-4810: the reason why no next song starts; the songs sent before are put in when the last one has ended
+    // MG-4562: an ended song has found a reason to stop the run. Set before that song waits for m, which another job may hold through a slow
+    // usage reading; the song then sets halt under m. Only lastLook() asks it, for a song that is booked and not yet started: a song
+    // that is not booked waits until no song is being closed (MG-5223, below) and then sees the halt.
+    std::atomic<bool> stopComing{false};
+    const auto tellStop = [&](const std::string& why) {
+        stopComing = true;
+        if (opt.onStopComing) opt.onStopComing(why);
+    };
     int going = 0;  // MG-4573: sends started by this runner and not yet ended (under m)
+    // MG-5223: the songs whose reply has come and whose record and stops are not all there yet. While there is one, no song starts:
+    // only then is it known whether the run goes on. closingMutex is taken last and for one step only (m may be held, never the other
+    // way round); a number is taken out only under m, so a job that waits on `closed` misses no signal.
+    std::set<int> closing;
+    std::mutex closingMutex;
+    std::condition_variable closed;
+    auto firstClosing = [&] {  // the lowest number, 0: none
+        std::lock_guard<std::mutex> lock(closingMutex);
+        return closing.empty() ? 0 : *closing.begin();
+    };
     res.errorKey = opt.lastErrorKey;  // MG-4047
     // MG-3910 (with waitForReset only): what the run waits for (a limit's code, or factory.usage_unknown while the figures are
     // missing; "" no wait) and the last figures, when there are any.
@@ -1254,23 +1274,59 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     if (aliasArm && !modelState.isObject())
         modelState = Json(JsonObject{{"schema", Json(kModelResolvedSchema)}, {"alias", Json(arm.modelAlias)}, {"model", Json("")},
                                      {"since", Json()}, {"boundaries", Json(JsonArray{})}});
+    std::mutex seenMutex;  // MG-4562: guards modelSeen only and is never held for long, so a changed model is known before m is free
+    std::string modelSeen = aliasArm ? modelState["model"].asString() : std::string();
 
-    enum Gate { kStop = 0, kGo = 1, kWait = 2 };
-    auto gate = [&]() -> int {  // under m: may the next send start?
-        if (!halt.empty() || next >= work.size()) return kStop;
-        if (superseded || !ownsRunnerLock(run, owner)) {  // MG-3675 FR-002
+    auto fileSet = [](const fs::path& p) {  // a file being created or deleted cannot be read: treated as present (hold)
+        std::error_code ec;
+        return fs::exists(p, ec) || static_cast<bool>(ec);
+    };
+    // The stops that come from outside the run. They need no lock, so look() and lastLook() ask the same two functions.
+    struct Stop { std::string state, code, message, event, detail; };  // event "": none is written
+    auto toldToStop = [&]() -> std::optional<Stop> {  // another runner, STOP or PAUSE
+        // One look at the lock file can fail while another program reads it: two looks in a row (as in waitForReset).
+        if (superseded || (!ownsRunnerLock(run, owner) && !ownsRunnerLock(run, owner))) {  // MG-3675 FR-002
             superseded = true;
-            halt = "stopped"; haltCode = "factory.runner_superseded";
-            haltMessage = "another runner took this run folder over; this runner sends nothing more";
-            appendEvent(run, now(), "superseded", 0, 0, "stopped", "factory.runner_superseded");
-            return kStop;
+            return Stop{"stopped", "factory.runner_superseded", "another runner took this run folder over; this runner sends nothing more",
+                        "superseded", "factory.runner_superseded"};
         }
-        auto held = [](const fs::path& p) {  // a file being created or deleted cannot be read: treated as present (hold)
-            std::error_code ec;
-            return fs::exists(p, ec) || static_cast<bool>(ec);
-        };
-        if (held(run / "STOP")) { halt = "stopped"; haltCode = "factory.stop_file"; haltMessage = "the STOP file is set"; return kStop; }
-        if (held(run / "PAUSE")) { halt = "paused"; haltCode = "factory.pause_file"; haltMessage = "the PAUSE file is set"; return kStop; }
+        if (fileSet(run / "STOP")) return Stop{"stopped", "factory.stop_file", "the STOP file is set", "", ""};
+        if (fileSet(run / "PAUSE")) return Stop{"paused", "factory.pause_file", "the PAUSE file is set", "", ""};
+        return std::nullopt;
+    };
+    auto consentGone = [&]() -> std::optional<Stop> {  // MG-3675 FR-003: on a subscription route the consent must still cover a send now
+        if (!rt.usesSubscriptionGuard()) return std::nullopt;
+        auto c = loadJson(run / "consent.json");
+        const std::string why = c ? consentStale(*c, res.planSha256, routeIdentity["cli_version"].asString(), opt.programSha256, now(),
+                                                 opt.consentMaxAgeSeconds)
+                                  : std::string("plan");
+        if (!why.empty())
+            return Stop{"paused", "consent.stale",
+                        "the consent no longer covers this send (" + why + "); read the plan and approve it again with "
+                        "`factory consent --run DIR --plan-sha256 SHA`; nothing was sent",
+                        "consent_stale", why};
+        if (const std::string other = arm.route == "cli" ? configDirDiffers(*c, configDir) : std::string(); !other.empty())
+            return Stop{"paused", "factory.config_dir_changed", other, "config_dir_changed", ""};  // MG-3911: approved anew for another login
+        return std::nullopt;
+    };
+    // MG-4562: a song is booked, but the way to the program's start (a new sender, the check of the program) can take seconds: the last
+    // look. Without m, which another job may hold through a usage reading; stopComing says what an ended song has found meanwhile, and
+    // the route looks at Offline itself. A song that is only being closed is no reason here: a good reply must not refuse a booked song.
+    auto lastLook = [&]() -> std::optional<Error> {
+        if (!stopComing && !toldToStop() && !consentGone()) return std::nullopt;
+        return Error{kRunStoppingCode, "the run was told to stop before this song started; nothing was sent"};
+    };
+
+    enum Gate { kStop = 0, kGo = 1, kWait = 2, kClosing = 3 };
+    const auto stops = [&](const std::optional<Stop>& found) {  // under m: the run ends for this reason
+        if (!found) return false;
+        halt = found->state; haltCode = found->code; haltMessage = found->message;
+        if (!found->event.empty()) appendEvent(run, now(), found->event, 0, 0, found->state, found->detail);
+        return true;
+    };
+    auto look = [&]() -> int {  // under m: every stop that needs no usage reading; kClosing: another job's song is being closed
+        if (!halt.empty() || next >= work.size()) return kStop;
+        if (stops(toldToStop())) return kStop;
         if (aliasArm && pendingOf(modelState).size() > 0) {  // MG-3909 FR-007: never mix models silently
             const Json last = pendingOf(modelState).asArray().back();
             halt = "paused"; haltCode = kModelChangedCode;
@@ -1299,7 +1355,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 return kStop;
             }
         }
-        if (!opt.quietDir.empty() && (held(opt.quietDir / "QUIET") || held(opt.quietDir / "gate.lock"))) {  // FR-007
+        if (!opt.quietDir.empty() && (fileSet(opt.quietDir / "QUIET") || fileSet(opt.quietDir / "gate.lock"))) {  // FR-007
             if (!quietWaiting) appendEvent(run, now(), "quiet_wait", 0, 0, "waiting", estTime(now()));
             quietWaiting = true;
             return kWait;
@@ -1308,83 +1364,78 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             quietWaiting = false;
             appendEvent(run, now(), "quiet_end", 0, 0, "running", estTime(now()));
         }
-        if (rt.usesSubscriptionGuard()) {  // FR-009: re-read before every send
-            auto c = loadJson(run / "consent.json");  // MG-3675 FR-003: the consent must still cover this send
-            const std::string why = c ? consentStale(*c, res.planSha256, routeIdentity["cli_version"].asString(), opt.programSha256,
-                                                     now(), opt.consentMaxAgeSeconds)
-                                      : std::string("plan");
-            if (!why.empty()) {
-                halt = "paused"; haltCode = "consent.stale";
-                haltMessage = "the consent no longer covers this send (" + why + "); read the plan and approve it again with "
-                              "`factory consent --run DIR --plan-sha256 SHA`; nothing was sent";
-                appendEvent(run, now(), "consent_stale", 0, 0, "paused", why);
-                return kStop;
-            }
-            if (const std::string other = arm.route == "cli" ? configDirDiffers(*c, configDir) : std::string(); !other.empty()) {
-                halt = "paused"; haltCode = "factory.config_dir_changed"; haltMessage = other;  // MG-3911: approved anew for another login
-                appendEvent(run, now(), "config_dir_changed", 0, 0, "paused", "");
-                return kStop;
-            }
-            const std::int64_t seq = sendsBefore + res.sends;
-            std::optional<UsageReading> reading;
-            if (opt.usage) {
-                try { reading = opt.usage(); } catch (...) { reading.reset(); }
-                if (reading) reading->sendsSeen = seq;  // taken now, under the start lock: after every started send
-            } else {
-                reading = typedInReading(run);
-            }
-            if (!reading && routeHolds()) return kStop;  // MG-4227: Offline came while the usage was read
-            auto u = checkUsage(reading, arm, now(), lastSend, seq);
-            // MG-3929 amendment 001, MG-4462 FR-003, FR-007: typed figures and the usage report alike never get past the stored
-            // hold. A hold refuses this song before the program check: it gets an attempt with state refused and the hold's code,
-            // and the run stops (extra usage) or pauses (every other hold code) as at the route's last look.
-            {
-                std::optional<Error> hold;
-                try { hold = opt.usageHold ? opt.usageHold() : rt.usageHold(); } catch (...) {
-                    halt = "paused"; haltCode = "factory.usage_unknown"; haltMessage = "the usage hold could not be checked; nothing was sent";
-                    return kStop;
-                }
-                if (hold) {
-                    gateHold = std::move(hold);
-                    budget = Json(JsonObject{{"receipt_id", Json("none")}, {"usage_source", Json("none")}});
-                    return kGo;
-                }
-            }
-            // MG-4573 (spec US2 scenario 2): a figure at the limit before any estimate exists says so.
-            const bool figureLimit = u.code == "cli.usage.weekly_stop" || u.code == "cli.usage.five_hour_pause";
-            const std::string noEstimate = figureLimit && usageEstimate(run, arm).from == "none" ? "; no estimate yet" : "";
-            if (canWait && figureLimit) {
-                reachLimit(*reading);  // MG-3910: waited for once every going send has ended
-                haltMessage += noEstimate;
-                return kStop;
-            }
-            if (canWait && u.code == "factory.usage_unknown" && !(reading && reading->neverAskAgain)) {
-                figuresMissing(reading);
-                return kStop;
-            }
-            if (!u.halt.empty()) { halt = u.halt; haltCode = u.code; haltMessage = u.message + noEstimate; return kStop; }
-            // MG-4573: start no song that the usage left cannot finish (this song and every song still going at one estimate each)
-            const UsageEstimate est = usageEstimate(run, arm);
-            if (const HeadroomRefusal h = usageHeadroom(u.reading, est, arm, going, work[next]->number); !h.code.empty()) {
-                appendEvent(run, now(), "usage_headroom", work[next]->number, 0, canWait ? "paused" : h.state,
-                            figures(u.reading) + " estimate_five_hour=" + (est.fiveHour ? Json(*est.fiveHour).dump() : std::string("none")) +
-                                " estimate_weekly=" + (est.weekly ? Json(*est.weekly).dump() : std::string("none")) + " from=" + est.from +
-                                " going=" + std::to_string(going));
-                if (canWait) reachHeadroom(u.reading, h);  // MG-3910: waited for once every going send has ended
-                else { halt = h.state; haltCode = h.code; haltMessage = h.message; }
-                return kStop;
-            }
-            Json before = readingJson(u.reading);
-            budget = Json(JsonObject{{"receipt_id", Json("usage:" + sha256Hex(before.dump()))}, {"usage_before", before},
-                                     {"usage_source", Json(opt.usage ? (u.reading.source.empty() ? std::string("reader") : u.reading.source)
-                                                                     : std::string("entered"))}});
-            // owner decision 218: the /usage text is the audit source, undocumented (MG-3769: the CLI runner's reader too)
-            if (u.reading.source == "cli-usage-text" || u.reading.source == "reader" || u.reading.source.rfind("shared-", 0) == 0 ||
-                u.reading.source == kUsageStreamSource)
-                budget["source_documented"] = Json(false);
-            if (u.reading.shared) budget["usage_shared"] = Json(true);  // MG-3929
+        if (stops(consentGone())) return kStop;
+        return firstClosing() ? kClosing : kGo;  // MG-5223, last: the cost cap above reads every record
+    };
+    auto readUsage = [&]() -> int {  // under m, on a subscription route: FR-009: re-read before every send
+        const std::int64_t seq = sendsBefore + res.sends;
+        std::optional<UsageReading> reading;
+        if (opt.usage) {
+            try { reading = opt.usage(); } catch (...) { reading.reset(); }
+            if (reading) reading->sendsSeen = seq;  // taken now, under the start lock: after every started send
+        } else {
+            reading = typedInReading(run);
         }
+        if (!reading && routeHolds()) return kStop;  // MG-4227: Offline came while the usage was read
+        auto u = checkUsage(reading, arm, now(), lastSend, seq);
+        // MG-3929 amendment 001, MG-4462 FR-003, FR-007: typed figures and the usage report alike never get past the stored
+        // hold. A hold refuses this song before the program check: it gets an attempt with state refused and the hold's code,
+        // and the run stops (extra usage) or pauses (every other hold code) as at the route's last look.
+        {
+            std::optional<Error> hold;
+            try { hold = opt.usageHold ? opt.usageHold() : rt.usageHold(); } catch (...) {
+                halt = "paused"; haltCode = "factory.usage_unknown"; haltMessage = "the usage hold could not be checked; nothing was sent";
+                return kStop;
+            }
+            if (hold) {
+                gateHold = std::move(hold);
+                budget = Json(JsonObject{{"receipt_id", Json("none")}, {"usage_source", Json("none")}});
+                return kGo;
+            }
+        }
+        // MG-4573 (spec US2 scenario 2): a figure at the limit before any estimate exists says so.
+        const bool figureLimit = u.code == "cli.usage.weekly_stop" || u.code == "cli.usage.five_hour_pause";
+        const std::string noEstimate = figureLimit && usageEstimate(run, arm).from == "none" ? "; no estimate yet" : "";
+        if (canWait && figureLimit) {
+            reachLimit(*reading);  // MG-3910: waited for once every going send has ended
+            haltMessage += noEstimate;
+            return kStop;
+        }
+        if (canWait && u.code == "factory.usage_unknown" && !(reading && reading->neverAskAgain)) {
+            figuresMissing(reading);
+            return kStop;
+        }
+        if (!u.halt.empty()) { halt = u.halt; haltCode = u.code; haltMessage = u.message + noEstimate; return kStop; }
+        // MG-4573: start no song that the usage left cannot finish (this song and every song still going at one estimate each)
+        const UsageEstimate est = usageEstimate(run, arm);
+        if (const HeadroomRefusal h = usageHeadroom(u.reading, est, arm, going, work[next]->number); !h.code.empty()) {
+            appendEvent(run, now(), "usage_headroom", work[next]->number, 0, canWait ? "paused" : h.state,
+                        figures(u.reading) + " estimate_five_hour=" + (est.fiveHour ? Json(*est.fiveHour).dump() : std::string("none")) +
+                            " estimate_weekly=" + (est.weekly ? Json(*est.weekly).dump() : std::string("none")) + " from=" + est.from +
+                            " going=" + std::to_string(going));
+            if (canWait) reachHeadroom(u.reading, h);  // MG-3910: waited for once every going send has ended
+            else { halt = h.state; haltCode = h.code; haltMessage = h.message; }
+            return kStop;
+        }
+        Json before = readingJson(u.reading);
+        budget = Json(JsonObject{{"receipt_id", Json("usage:" + sha256Hex(before.dump()))}, {"usage_before", before},
+                                 {"usage_source", Json(opt.usage ? (u.reading.source.empty() ? std::string("reader") : u.reading.source)
+                                                                 : std::string("entered"))}});
+        // owner decision 218: the /usage text is the audit source, undocumented (MG-3769: the CLI runner's reader too)
+        if (u.reading.source == "cli-usage-text" || u.reading.source == "reader" || u.reading.source.rfind("shared-", 0) == 0 ||
+            u.reading.source == kUsageStreamSource)
+            budget["source_documented"] = Json(false);
+        if (u.reading.shared) budget["usage_shared"] = Json(true);  // MG-3929
         return kGo;
+    };
+    // MG-5223: under m: may the next send start? The usage reading can take minutes, and a stop can come meanwhile (another job's
+    // reply, a STOP file, Offline, ...), so every stop is looked at again after it, right before the song is booked.
+    auto gate = [&]() -> int {
+        int g = look();
+        if (g != kGo || !rt.usesSubscriptionGuard()) return g;
+        if (g = readUsage(); g == kGo) g = look();
+        if (g != kGo) gateHold.reset();  // a hold found by this reading counts for this look only
+        return g;
     };
 
     auto worker = [&]() {
@@ -1398,11 +1449,24 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             fs::path dir;
             bool waitQuiet = false;
             {
-                std::lock_guard<std::mutex> lock(m);
-                const bool halted = !halt.empty();
+                std::unique_lock<std::mutex> lock(m);
+                // MG-5223: this job's own song is closed here, so it waits only for other jobs; the wait lets go of m.
+                const auto noneClosing = [&] { return !firstClosing() || !halt.empty() || next >= work.size(); };
+                if (!noneClosing()) {
+                    if (opt.onStep) opt.onStep("waits", 0);
+                    if (!closed.wait_for(lock, std::chrono::milliseconds(opt.closingLineMs), noneClosing)) {
+                        if (opt.print)
+                            opt.print("cell " + std::to_string(firstClosing()) +
+                                      (rt.usesSubscriptionGuard() ? ": the reply has come; the next song waits until the usage after it has been read."
+                                                                  : ": the reply has come; the next song waits until its record is finished."));
+                        closed.wait(lock, noneClosing);
+                    }
+                }
+                const bool halted = !halt.empty();  // after the wait: another song may have set it meanwhile
                 const int g = gate();
                 if (!halted) gateMessage = haltMessage;  // MG-4810
                 if (g == kStop) return;
+                if (g == kClosing) continue;  // a reply came during the reading: wait above, then look and read again
                 waitQuiet = g == kWait;
                 if (!waitQuiet) {
                 cell = work[next++];
@@ -1468,22 +1532,35 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             sender->plannedArgvSha256.clear();  // MG-4574: the route compares it with the command line before the start
             for (const auto& row : pin.value()["cells"].asArray())
                 if (row["number"].asInt() == cell->number && arm.route == "cli") sender->plannedArgvSha256 = row["argv_sha256"].asString();
+            sender->lastLook = lastLook;  // MG-4562
             SendOutcome out;
-            if (heldBefore) {  // MG-4462: as the route's refusal before the start, with the same code and text
+            if (const auto told = heldBefore ? std::nullopt : lastLook()) {
+                out.response.failure = makeFailure(FailureKind::PolicyRefused, told->code, told->message);
+                out.reachedModel = false;
+            } else if (heldBefore) {  // MG-4462: as the route's refusal before the start, with the same code and text
                 out.response.failure = makeFailure(FailureKind::PolicyRefused, heldBefore->code, heldBefore->message);
                 out.reachedModel = false;
             } else {
                 out = sender->send(requestFor(arm, texts[cell->number], systems.count(cell->number) ? systems.at(cell->number) : std::string()), dir);
             }
+            {   // MG-5223: from here to the end of the loop body the song is being closed. No return, continue or break may come between:
+                // the number is taken out as the last step, and other jobs wait for that.
+                std::lock_guard<std::mutex> lock(closingMutex);
+                closing.insert(cell->number);
+            }
+            if (opt.onStep) opt.onStep("reply", cell->number);
             const StreamFacts facts = out.facts ? *out.facts : streamFacts(out.rawStream);  // MG-3912
             JsonArray unsaved;  // MG-3930: the files that could not be stored, with their text
             const auto store = [&](const std::string& file, const std::string& bytes) {
-                if (!saveText(dir / file, bytes).ok()) unsaved.push_back(Json(JsonObject{{"file", Json(file)}, {"text", Json(bytes)}}));
+                if (saveText(dir / file, bytes).ok()) return;
+                unsaved.push_back(Json(JsonObject{{"file", Json(file)}, {"text", Json(bytes)}}));
+                tellStop(file);  // MG-4562
             };
             if (out.streamUnsaved || (!out.rawStream.empty() && !saveText(dir / "stream.jsonl", out.rawStream).ok())) {
                 JsonArray lost;
                 for (const auto& r : facts.replies) lost.push_back(Json(r.text));
                 unsaved.push_back(Json(JsonObject{{"file", Json("stream.jsonl")}, {"replies", Json(std::move(lost))}}));
+                tellStop("stream.jsonl");  // MG-4562
             }
             // MG-4562: the stop of MG-3930 is set the moment a file is known to be unsaved, under the start lock, so no other
             // job starts a send meanwhile (the record and the after-send usage reading come later). Its own event goes first.
@@ -1555,6 +1632,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                  "; the same settings may well end the same way, so choose a lower effort" +
                                                  (arm.effort.empty() ? std::string() : " than " + arm.effort) + " in a new arm"}
                                    : classify(resp, cell->number, !signs.empty() && !arm.allowContinuation, reachedModel, facts.stopReasonInferred);
+            if (!oc.runEffect.empty()) tellStop(resp.failure.code);  // MG-4562: the halt follows below, under the lock
             std::string state = oc.state, code;
             std::string text = resp.text;
             if (text.empty() && oc.cls == "continued")  // MG-3912: the process was ended before a result line
@@ -1760,6 +1838,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 rec["model_alias"] = Json(arm.modelAlias);
                 rec["model_resolved"] = Json(resp.model);
                 if (resp.ok && !resp.model.empty()) {
+                    {
+                        std::lock_guard<std::mutex> seen(seenMutex);
+                        if (modelSeen.empty()) modelSeen = resp.model;
+                        else if (modelSeen != resp.model) tellStop("model");  // MG-4562: the halt follows below
+                    }
                     std::lock_guard<std::mutex> lock(m);
                     const std::string current = modelState["model"].asString();
                     if (current.empty()) {
@@ -1791,8 +1874,13 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 }
             }
             rec["stop_reason"] = Json(stopReasonName(resp.stopReason));
-            rec["usage"] = Json(JsonObject{{"reported", Json(resp.usage.reported)}, {"input_tokens", Json(resp.usage.inputTokens)},
-                                           {"output_tokens", Json(resp.usage.outputTokens)}});
+            JsonObject usageBlock{{"reported", Json(resp.usage.reported)}, {"input_tokens", Json(resp.usage.inputTokens)},
+                                  {"output_tokens", Json(resp.usage.outputTokens)}};
+            // MG-1378 FR-001: the reasoning share only when the provider gave a breakdown of a reported usage (never 0 for "not
+            // given"); a negative number is no count, so it is left out and shows as missing.
+            if (resp.usage.reported && resp.usage.reasoningReported && resp.usage.reasoningTokens >= 0)
+                usageBlock["reasoning_tokens"] = Json(resp.usage.reasoningTokens);
+            rec["usage"] = Json(std::move(usageBlock));
             if (!out.identity.isNull()) rec["send_identity"] = out.identity;
             rec["cost_usd_eq"] = out.costUsdEq && std::isfinite(*out.costUsdEq) ? Json(*out.costUsdEq) : Json();  // amendment 002
             rec["ended_at"] = Json(ended);
@@ -1802,7 +1890,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             std::optional<UsageReading> after;
             // MG-3675 FR-004: settle the budget receipt with an after-send reading. MG-4462: a song held by the stored usage hold
             // started nothing, so no reading follows it.
-            if (rt.usesSubscriptionGuard() && !usageHoldCode(resp.failure.code)) {
+            if (rt.usesSubscriptionGuard() && !usageHoldCode(resp.failure.code) && resp.failure.code != kRunStoppingCode) {
                 // MG-3929: the reply's own rate-limit event first (no usage read), else a reading as before.
                 // The Claude Code route writes the stream itself (stream.jsonl in the attempt folder) and leaves rawStream empty.
                 if (opt.usageFromReply) {
@@ -1845,6 +1933,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     appendEvent(run, now(), "receipt_unsaved", cell->number, attempt, "sending", "factory.io");
             }
             const Status saved = writeRecord(dir / "record.json", rec);  // before display (FR-005)
+            if (!saved.ok() || !settled) tellStop(saved.ok() ? "usage_after" : "record.json");  // MG-4562: the halt follows below
             std::lock_guard<std::mutex> lock(m);
             --going;  // MG-4573: an ended song reserves nothing, settled or not
             if (!resp.ok && !out.reachedModel.value_or(!failedBeforeSending(resp.failure))) --res.songsSent;  // MG-4810
@@ -1864,9 +1953,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 const std::string stays = "; the cell stays open and is sent again only by factory rerun";
                 const bool loginLimit = code == "cli.usage_limit" || code == "cli.session_limit" || code == "cli.weekly_limit";
                 const bool more = next < work.size();  // MG-3910: with no song left to send there is nothing to wait for
-                if (canWait && more && loginLimit && settled && !reachedLimit(*after, arm).empty()) {
+                const bool mayWait = canWait && more && loginLimit && !unsavedOwn;  // MG-4562: an unsaved reply stops the run; no wait
+                if (mayWait && settled && !reachedLimit(*after, arm).empty()) {
                     if (halt.empty()) reachLimit(*after);  // MG-3910: this cell stays refused; the wait is for the others
-                } else if (canWait && more && loginLimit && !settled && !(after && after->neverAskAgain)) {
+                } else if (mayWait && !settled && !(after && after->neverAskAgain)) {
                     if (halt.empty()) figuresMissing(after);
                 } else if (usageHoldCode(code)) {  // MG-4462: the stored usage hold, at either look; nothing was started
                     halt = code == "cli.usage.extra_usage" ? "stopped" : "paused"; haltCode = code;
@@ -1942,9 +2032,18 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                   "reading with `factory usage`, then run again";
                 }
             }
+            // MG-4562 FR-009: the last song was booked and not started, so no look() follows that would name the reason: it is asked here.
+            if (code == kRunStoppingCode && halt.empty() && next >= work.size() && (stops(toldToStop()) || stops(consentGone())))
+                gateMessage = haltMessage;  // MG-4810: this reason too names the songs that were sent before
+            {   // MG-5223: every stop that follows from this song is set; still under m
+                std::lock_guard<std::mutex> last(closingMutex);
+                closing.erase(cell->number);
+            }
+            closed.notify_all();
         }
     };
     auto sendRound = [&] {
+        stopComing = false;  // MG-4562: no worker runs; the halt that followed it was a wait that has ended
         const int n = std::min<int>(opt.jobs, static_cast<int>(std::max<std::size_t>(work.size(), 1)));
         std::vector<std::thread> threads;
         for (int i = 0; i < n; ++i) threads.emplace_back(worker);

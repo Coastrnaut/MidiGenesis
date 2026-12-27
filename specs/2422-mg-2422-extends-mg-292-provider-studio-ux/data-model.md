@@ -8,9 +8,9 @@ Nothing is stored. All entities are compiled-in tables or computed.
 - `surface`: start_screen | provider_studio | main_window.
 - `control`: objectName of the control (for the GUI split), e.g. `studioMode`, `studioStatus`.
 - `path`: a catalogue id (`action:actionSave`, `tab:dockProviders/providerStudio`, ...) or `start:compose_offline`;
-  `extra` key parts after the catalogue path (for example the wizard's Enter, the export file name and Enter).
+  `extra` key parts after the catalogue path (for example the description and Ctrl+Enter, the file name and Enter).
 - `spokenName`: accessible name (non-empty).
-- `announcement`: words announced when the step finishes (non-empty; no song content, paths or provider text).
+- `announcement`: opening words of the studio's own text when the step finishes (non-empty; no song content, paths or provider text).
 
 ## JourneyVerdict
 - `ok`, or `code` in `journey.no_keyboard_path | journey.unnamed | journey.silent | journey.key_clash |

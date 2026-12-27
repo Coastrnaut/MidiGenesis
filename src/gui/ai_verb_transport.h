@@ -20,6 +20,8 @@
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/verbs.h"
 
+class QWidget;
+
 namespace mg::gui {
 
 struct VerbSendResult {
@@ -36,6 +38,7 @@ struct VerbSendResult {
     // MG-1329 FR-012: a kept answer of another model than `modelAsked`; "" = the answer named no model. Shown and recorded.
     std::optional<std::string> modelServed;
     std::string modelAsked;    // set with modelServed
+    std::string callNote;      // MG-4865: cancelled: whether a request had gone out, and what it counts as ("" = not known)
     std::string cliVersion;    // recorded in the candidate details when known
     std::string repeatsNote;   // MG-4369: plain words when Claude Code repeated the request in spite of the 0, else ""; MG-4774: also when the call's record could not be saved
     // MG-4260: `reply` may also hold what came with a failure or before a cancel (shown, never applied).
@@ -55,6 +58,8 @@ public:
     // MG-4260 FR-032: the AI settings or the open song changed after this transport was made; a running send
     // goes on (false when it is being stopped), the next is refused.
     virtual bool replaced() const { return false; }
+    // MG-4822: how long the running send is still held back here after a rate limit, in milliseconds; above 0 nothing of it has left.
+    virtual std::int64_t waitBeforeSendMs() const { return 0; }
     // Blocking; called off the GUI thread. One attempt.
     virtual VerbSendResult send(const ai::verbs::VerbRequest& request) = 0;
     virtual void cancel() = 0;  // from the GUI thread while send() runs
@@ -70,6 +75,9 @@ public:
     virtual void setSongTitle(const std::string& title) { (void)title; }
     // Ruling 450: false while the song has no stored folder (the new-song window); set with setProject before each send.
     virtual void setSongStored(bool stored) { (void)stored; }
+    // MG-4936: the window that asks for the next send (from the GUI thread). A route that opens a window of its own makes it
+    // the parent, so that closing the studio finds a running send whichever window is active.
+    virtual void setAskingWindow(QWidget* window) { (void)window; }
 };
 
 // Any ai::ModelProvider as a transport: the request text is the one user turn; the response's request id is the call
@@ -80,6 +88,7 @@ public:
         : provider_(std::move(provider)), label_(std::move(label)), maxTokens_(maxTokens) {}
     QString label() const override { return label_; }
     bool isMock() const override { return provider_->isMock(); }
+    std::int64_t waitBeforeSendMs() const override { return provider_->waitBeforeSendMs(); }
     VerbSendResult send(const ai::verbs::VerbRequest& request) override {
         if (const auto no = ai::privateRefusal(request.content)) {  // MG-4338
             VerbSendResult refused;

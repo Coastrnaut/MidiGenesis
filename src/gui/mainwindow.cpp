@@ -19,6 +19,7 @@
 #include "recovery_prompt.h"
 #include "level_presenter.h"
 #include "settings_window.h"
+#include "cli_send_preview.h"
 #include "command_palette.h"
 #include "register_planner_dialog.h"
 #include "roll_sound_cues.h"
@@ -170,7 +171,10 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     resize(1400, 900);
     connect(doc_, &StudioDocument::projectOpened, this, &MainWindow::announceSongProvider);  // MG-4128, before the first open
     // ---- MG-327 migration flag: attach the studio document to a song workspace (legacy .mgproj mode otherwise) ----
-    if (opt_.workspaceRecoveryPrompt) installRecoveryQuestion();  // MG-4350: every door asks, not only --workspace
+    if (opt_.workspaceRecoveryPrompt) {
+        installRecoveryQuestion();  // MG-4350: every door asks, not only --workspace
+        installUpgradeQuestion();   // MG-5235
+    }
     // MG-4350: an attach that did not come through openSongWorkspace (the New Song ways) gets the same after-open steps;
     // openSongWorkspace takes them itself, after its own messages.
     connect(doc_, &StudioDocument::workspaceAttached, this, [this] {
@@ -180,7 +184,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     QString openCallsLine;  // T075 (judge 6f): the open-calls count, shown again after the shell restores its page too
     if (!opt_.workspaceDir.isEmpty()) {
         const Status st = openSongWorkspace(opt_.workspaceDir, QStringLiteral("Untitled"));  // MG-4049: the shared way to open
-        if (!st.ok() && st.error().code != "doc.open.cancelled") openFailure = statusBar()->currentMessage();
+        if (!st.ok()) openFailure = statusBar()->currentMessage();  // MG-5235: also after Cancel and Don't open
         else if (st.ok() && !openCallsStatus_.isEmpty()) openCallsLine = statusBar()->currentMessage();
     }
     // ---- end MG-327 ----
@@ -257,6 +261,7 @@ void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string
     // MG-4735: read here for every caller, so that none can leave the limits of the parameters page (MG-588) out.
     o.budget = qt::studioChainLimits(prefs, qt::parameterLimits(settingsPath(), o.claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible));
     if (o.consentRequest && o.budget->maxRequests == o.consentRequest->maxRequestsPerSession) o.consentRequest->requestsPlace = o.budget->requestsPlace;
+    o.holdNextAfterRateLimit = true;  // MG-4822: the next request waits as long as the provider asked
     o.prices = qt::priceTableFor(prefs);
     o.unpricedApproved = prefs.allowUnpricedBillable;  // RP-179 C12-R1: the recorded approval (Provider studio), never automatic
     enterInSongRecord(o, role);
@@ -831,10 +836,10 @@ void MainWindow::build() {
         connect(svc, &ComposerSessionService::updated, alerts_, [this, svc] {
             int awaiting = 0;
             for (const auto& row : svc->proposalRows()) awaiting += row.approvable ? 1 : 0;
-            alerts_->onComposer(svc->statusText(), svc->providerNotice(), awaiting);
+            alerts_->onComposer(svc->statusText(), svc->providerNotice(), awaiting, svc->refusals(), svc->refusalText());
         });
-        connect(svc, &ComposerSessionService::aiChangeDecided, alerts_, [this](bool, const QString& text) {
-            if (aiChangeAnnouncements_) alerts_->post(AlertKind::AiChange, AlertLevel::Polite, text);  // MG-2430
+        connect(svc, &ComposerSessionService::aiChangeDecided, alerts_, [this](bool applied, const QString& text) {  // MG-2430; MG-4866: a refused one interrupts
+            if (aiChangeAnnouncements_) alerts_->post(AlertKind::AiChange, applied ? AlertLevel::Polite : AlertLevel::Assertive, text);
         });
         // MG-4207: the accepted score is stored with the exchange the approved change came from, and with no other.
         connect(svc, &ComposerSessionService::aiChangeDecided, this, [this](bool applied, const QString&) {
@@ -2029,6 +2034,24 @@ void MainWindow::installRecoveryQuestion() {
             return StudioDocument::RecoveryChoice{ws::RecoveryAction::OpenReadOnly, {}};
         }
         return StudioDocument::RecoveryChoice{ws::RecoveryAction::Recover, {}};
+    });
+}
+
+// MG-5235: an upgraded song can't be opened by older programs any more, so the person decides, whichever way the song is opened.
+void MainWindow::installUpgradeQuestion() {
+    doc_->setUpgradeDecider([this](const QString& copyFolder) {
+        QMessageBox box(QMessageBox::Question, tr("Upgrade this song?"), tr("This song was saved by an older version of MidiGenesis."),
+                        QMessageBox::NoButton, this);
+        box.setInformativeText(tr("To open it here, its song file has to be upgraded. After that, older versions of MidiGenesis can't open this "
+                                  "song any more.\n\nBefore the upgrade, a copy of the song file as it is now is kept in this folder:\n%1\n\nIf "
+                                  "you don't open it, the song file stays exactly as it is.")
+                                   .arg(QDir::toNativeSeparators(copyFolder)));
+        auto* upgrade = box.addButton(tr("&Upgrade and open"), QMessageBox::AcceptRole);
+        auto* dontOpen = box.addButton(tr("&Don't open"), QMessageBox::RejectRole);
+        box.setDefaultButton(dontOpen);
+        box.setEscapeButton(dontOpen);  // Escape and the close button
+        box.exec();
+        return box.clickedButton() == upgrade;
     });
 }
 
@@ -3480,7 +3503,7 @@ bool MainWindow::restoreVersionInteractive(const QString& chosen) {
             statusBar()->showMessage(tr("Cannot restore (%1): %2").arg(doc_->lastErrorCode(), why));
             return false;
         }
-        if (QMessageBox::question(this, tr("Restore version"), tr("%1\n\nRestore this version?").arg(summary)) != QMessageBox::Yes)
+        if (QMessageBox::question(this, tr("Restore version"), tr("%1\n\nRestore this version?").arg(summary), QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)  // MG-4864
             return false;
     }
     QString why;
@@ -3559,7 +3582,7 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
             text += "\n" + tr("The song's chords have changed since this draft was written; its notes may not fit in: %1.")
                                .arg(interferencePlacesText(staged->interference));
         text += "\n\n" + tr("Accept them into branch %1?").arg(doc_->activeBranch());
-        if (QMessageBox::question(this, tr("Promote candidate"), text) != QMessageBox::Yes) return false;
+        if (QMessageBox::question(this, tr("Promote candidate"), text, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) return false;  // MG-4864
     }
     if (!doc_->acceptPromotion(*staged, tr("promote candidate"), &why)) {
         statusBar()->showMessage(tr("Not accepted (%1): %2").arg(doc_->lastErrorCode(), why));
@@ -3725,6 +3748,26 @@ Status MainWindow::newSongCommand() {
 // window closes when the run has ended, so what arrived is stored or asked about first. True: nothing (more) to wait for.
 // MG-4443: the same for an AI action on a selection that asks a model, in one question. A stand-in is waited for without one.
 bool MainWindow::mayStopSessionRequest() {
+    // MG-4936: a Claude Code send that is still in its own window, for example for a song from the brief. An answer that came
+    // before the stop keeps the studio open.
+    for (auto* send : findChildren<CliSendPreviewDialog*>()) {
+        if (!send->sendRuns()) continue;
+        if (!closesWhenSendEnds_ && !askToStopRequests()) {
+            statusBar()->showMessage(tr("Not closed: an AI request is running."));
+            return false;
+        }
+        if (!closesWhenSendEnds_) {
+            closesWhenSendEnds_ = true;
+            connect(send, &QObject::destroyed, this, [this, outcome = send->sharedOutcome()] {
+                closesWhenSendEnds_ = false;
+                if (*outcome && (*outcome)->response.ok) statusBar()->showMessage(tr("Not closed: an AI answer isn't saved in the song."));
+                else close();
+            }, Qt::QueuedConnection);
+            if (send->sendRuns()) send->pressStop();
+        }
+        statusBar()->showMessage(tr("The studio closes when the AI request has stopped."));
+        return false;
+    }
     auto* session = session_ ? session_->service() : nullptr;
     if (session && !session->isRunning()) session = nullptr;
     QPointer<ContextActionDialog> action;

@@ -110,11 +110,33 @@ Json rolloverRecordJson(const RolloverRecord& r);
 // Person-facing text: labels, reason and amounts only.
 std::string rolloverNoticeText(const RolloverRecord& r);
 
+// MG-1377: one carried-over attempt after a confirmed unprocessed credit refusal. Contract:
+// specs/1377-mg-1377-privacy-provider-spend-ledger-system-persist/contracts/carryover.md and data-model.md. Stored in the
+// same ledger write as the announced credit_exhausted rollover, at most one per request identity ever (open or used).
+// Amounts are whole micro-USD >= 0. Optional in mg.keyring_ledger/1 ("carryovers", written only when not empty, so a
+// ledger without carry-overs keeps its bytes).
+inline constexpr std::size_t kMaxCarryoverRecords = 10'000;
+struct Carryover {
+    std::string id;                    // "co-<n>", 1-based sequence in the ledger, never reused
+    std::string requestSha256;         // 64 lowercase hex: requestHash(req, 2) of the refused request
+    std::string from;                  // the key that refused for credit (attempt 1)
+    std::string to;                    // the key the announced credit_exhausted rollover made active
+    std::string refusedAt;             // UTC "YYYY-MM-DDTHH:MM:SS.mmmZ", session clock
+    std::int64_t releasedMicros = 0;   // attempt 1's worst case, released on `from`
+    std::string state = "open";        // open | used
+    std::string usedAt;                // "" while open
+    std::int64_t reservedMicros = 0;   // attempt 2's worst case reserved on `to`; 0 while open
+    std::string outcome;               // "" | charged | released | uncertain | spend_refused
+    std::int64_t chargedMicros = 0;    // attempt 2's charged amount; 0 otherwise
+};
+Json carryoverJson(const Carryover& c);  // the closed ledger object (request_sha256 included)
+
 struct KeyRingLedger {
     std::vector<RingKey> keys;  // ring order (the order keys were added)
     std::string active;         // "" = none
     std::int64_t combinedCapMicros = kCombinedCapMicros;
     std::vector<RolloverRecord> rollovers;
+    std::vector<Carryover> carryovers;  // MG-1377: in the order stored
 
     const RingKey* find(std::string_view label) const;
     RingKey* find(std::string_view label);
@@ -146,6 +168,8 @@ Status saveKeyRingLedger(const std::string& pathUtf8, const KeyRingLedger& l);
 // spent_usd, reserved_usd, remaining_usd, exhausted, removed, credential_present}, active, combined_cap_usd,
 // combined_spent_usd, combined_reserved_usd, combined_remaining_usd, rollovers[] (rolloverRecordJson). Labels and
 // amounts only; MG-3528: terms {version, source, recorded_at} when recorded. `has` may be empty (every credential_present false).
+// MG-1377: carryovers[] = {id, from, to, state, refused_at, used_at, released_usd, reserved_usd, charged_usd, outcome}, only
+// when the ledger holds any (the request hash stays in the ledger file, not in the view).
 Json keyRingView(const KeyRingLedger& l, const std::function<bool(const std::string&)>& has);
 
 // ---------------- decision (pure) ----------------
@@ -181,7 +205,7 @@ public:
 
 // ---------------- session ----------------
 struct KeyRingNotice {
-    std::string kind;  // rollover | stop | skipped_missing_credential | key_removed | journal_write_failed | ledger_unsaved
+    std::string kind;  // rollover | stop | skipped_missing_credential | key_removed | journal_write_failed | ledger_unsaved | carryover_full
     std::string text;  // labels, reasons and amounts only
 };
 
@@ -227,6 +251,15 @@ public:
     // further preflight with keyring.ledger_unsaved; only a new session, which reads the ledger again, ends that.
     // Credit-exhausted refusal on `label`: marks it exhausted and rolls over (announced, recorded) or stops.
     Status creditExhausted(const std::string& label);
+    // MG-1377: the same, and in the same persisted write one `open` carry-over {requestSha256, from label, to the
+    // rollover's target, released worstMicros} when all hold: `confirmedUnprocessed` (a credit refusal with an HTTP error
+    // status and no reported usage), the decision is a rollover to a live key, and no carry-over (open or used) with the
+    // same requestSha256 exists (at most one per identity, ever). When the list holds kMaxCarryoverRecords, the rollover is
+    // still written and keyring.carryover_full is returned. A request that never stores a carry-over gets the two-argument
+    // behaviour exactly.
+    Status creditExhausted(const std::string& label, const std::string& requestSha256, std::int64_t worstMicros, bool confirmedUnprocessed);
+    // MG-1377: the open carry-over stored for this request identity, if any.
+    std::optional<Carryover> openCarryover(const std::string& requestSha256) const;
 
 private:
     mutable std::mutex m_;
@@ -280,5 +313,9 @@ bool keyRingFailureUncertain(FailureKind k);
 // Kinds that can be a refusal without billing: every other failure kind except refusal (a model refusal is a completed,
 // billed answer). Whether one failure was such a refusal is keyRingCostWithoutUsage().
 bool keyRingFailureUnbilled(FailureKind k);
+
+// MG-1337: the key label of this thread's last KeyRolloverProvider::send, set right after its preflight reserved on that
+// key; "" when this thread made none or its last one was refused before a key was chosen. Read by the cost record.
+std::string keyRingLastUsedLabel();
 
 }  // namespace mg::ai
