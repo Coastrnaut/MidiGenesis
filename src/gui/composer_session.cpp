@@ -2066,8 +2066,11 @@ bool ComposerSessionService::decideKept(int keptRow, bool approve) {
         p.status = "rejected";  // the candidate version stays stored (never deleted here)
         setStatus(QString());
         const Status st = persist();
-        if (st.ok()) setStatus(tr("Rejected %1. The decision is saved in the song.").arg(id));
-        else setRefusal(tr("Rejected %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
+        if (st.ok()) {
+            setStatus(tr("Rejected %1. The decision is saved in the song.").arg(id));
+        } else {
+            setRefusal(tr("Rejected %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
+        }
         emit updated();
         return true;
     }
@@ -2087,8 +2090,11 @@ bool ComposerSessionService::decideKept(int keptRow, bool approve) {
     // docBase_ stays: any change the coordinator still lists was prepared on the replaced version and is refused as stale.
     setStatus(QString());
     const Status st = persist();
-    if (st.ok()) setStatus(tr("Approved %1; the composition was updated (undo is available). The decision is saved in the song.").arg(id));
-    else setRefusal(tr("Approved %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
+    if (st.ok()) {
+        setStatus(tr("Approved %1; the composition was updated (undo is available). The decision is saved in the song.").arg(id));
+    } else {
+        setRefusal(tr("Approved %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
+    }
     emit updated();
     return true;
 }
