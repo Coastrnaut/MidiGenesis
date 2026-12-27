@@ -82,11 +82,11 @@ std::string draftRole(const std::string& role) {
     return ok ? role : std::string(kSessionAgentRole);
 }
 // MG-4147: the stored draft is the music shown only when the two scores are equal (notes, tracks, chords, sections and locks).
-bool sameDraft(const Composition& draft, const Composition& shown) {
-    if (!ws::sameMusic(draft, shown)) return false;
-    const auto a = orch::lockSummaryOf(draft), b = orch::lockSummaryOf(shown);
+bool sameLocks(const Composition& x, const Composition& y) {
+    const auto a = orch::lockSummaryOf(x), b = orch::lockSummaryOf(y);
     return a.tracks == b.tracks && a.notes == b.notes && a.chords == b.chords && a.sections == b.sections && a.regions == b.regions;
 }
+bool sameDraft(const Composition& draft, const Composition& shown) { return ws::sameMusic(draft, shown) && sameLocks(draft, shown); }
 
 constexpr const char* kLeftSongCode = "composer.other_song";
 constexpr const char* kNotRecordedCode = "composer.not_recorded";
@@ -1721,6 +1721,9 @@ Status ComposerSessionService::persist() {
     if (!coordinator_ || isRunning()) return okStatus();
     // Save the candidate of every staged proposal that has none yet: the whole session score after approving it,
     // on top of the document version the session was prepared against. MG-4399: also when the song has moved on since.
+    // MG-4749: a lock that waits for the next autosave is stored first (reading the token does it). The song is then a newer version, and
+    // the changes are saved on the one they were made from. While the lock can't be stored they are refused and tried again later.
+    if (!sameLocks(bridge->head().envelope.score, doc_->comp())) (void)doc_->revisionToken();
     const bool shown = bridge->token() == docBase_.toStdString();
     const ws::Snapshot* at = shown ? &bridge->head() : (runBase_ && runBase_->token.str() == docBase_.toStdString() ? &*runBase_ : nullptr);
     if (at) {
