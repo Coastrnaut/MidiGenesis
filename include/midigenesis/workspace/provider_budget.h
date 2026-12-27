@@ -283,6 +283,8 @@ public:
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
     const std::optional<ProviderAttemptId>& lastAttempt() const { return last_; }
+    // MG-4969: as BudgetedProvider::expectNamedModel; an answer without a name then keeps its reservation.
+    void expectNamedModel(bool named) { expectName_ = named; }
     // MG-1134: the attempt whose cost is not recorded yet; empty when every attempt of this layer is settled.
     const std::optional<UnsettledAttempt>& unsettledAttempt() const { return unsettled_; }
     // Tries the remembered settlement again (never the request). Ok when nothing is left to settle, else
@@ -308,6 +310,7 @@ private:
     std::optional<ProviderAttemptId> adopted_;
     std::optional<UnsettledAttempt> unsettled_;
     Settlement unsettledSettlement_;
+    bool expectName_ = false;  // MG-4969; also set by the first answer that names its model
 };
 
 // MG-494: a request journal intent whose money is held by a ledger attempt reserved just before (migration 0006 link):

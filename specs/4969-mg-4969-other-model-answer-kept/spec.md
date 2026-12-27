@@ -20,6 +20,8 @@ Autonomous run: these are the author's defaults, not answers of the owner; each 
 - Q: Are tool requests in such an answer kept? → A: No. They are not run either; the entry in AI activity is made all the same.
 - Q: Is the answer booked as paid? → A: As charged when its cost is known; otherwise its reserved amount stays reserved, because the request left the computer.
 - Q: At whose price is the answer booked? → A: At the price of the model that answered. When that model has no price here, or no name, the cost isn't known and the reserved amount stays reserved (judge, 2026-12-26).
+- Q: Does a batch follow the same rule? → A: Yes. An answer of a model without a price, or without a name, keeps its worst case booked; before, the price of the model asked for was booked (ruling 452, 2026-12-27).
+- Q: The answer's model name is the name asked for with a date behind it (claude-x and claude-x-20261201). Is that another model's price? → A: No. It is the model asked for and costs its price, unless the dated name has a price of its own (ruling 452, 2026-12-27). Whether a pinned run accepts such an answer isn't changed.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -69,6 +71,8 @@ The AI verb panel and the brief editor show the answer text that arrived, marked
 1. **Given** the AI verb panel, **When** the answer comes from another model, **Then** the panel shows its text, says that it wasn't used, names both models, and the song is unchanged.
 2. **Given** an AI session, **When** a role's answer comes from another model, **Then** AI activity lists one refused answer with both model names, and the session stages nothing from it.
 3. **Given** the cost of that answer is known, **Then** it is booked as charged.
+4. **Given** a sent batch, **When** an answer comes from a model without a price, or names no model, **Then** the answer is kept as before, its worst case stays counted against the cost limits, and its entry in the cost record says that the cost is unknown.
+5. **Given** a request or a batch, **When** the answer's model name is the name asked for with a date behind it, **Then** the price of the model asked for is booked.
 
 ### Edge Cases
 
@@ -84,6 +88,8 @@ The AI verb panel and the brief editor show the answer text that arrived, marked
 - The refused answer can't be stored: the message says so, as for any other answer that can't be stored.
 - The refusal of a later request because of an earlier answer has the same code but no answer: it is never listed.
 - The song is open read-only, or no song folder exists: nothing can be stored with the song, as today.
+- The request names no model, as Compose's: it asks for the connection's own model, which is the pinned one. It is sent, and the record says "held" only when the answer names the pinned model.
+- The answer names no model on a connection that never names one and pins none (a model on this computer, a mock): its cost is booked at the price of the model asked for, as before.
 
 ## Requirements *(mandatory)*
 
@@ -96,7 +102,7 @@ The AI verb panel and the brief editor show the answer text that arrived, marked
 - **FR-005**: The AI verb panel and the brief editor MUST show such an answer as not used. An AI session MUST list it under "Refused AI answers".
 - **FR-006**: No candidate, approval, change of the song or plan proposal may come from such an answer unless the person uses it.
 - **FR-007**: After such an answer, later requests of the pinned connection MUST be refused before they are sent, as today, and such a refusal MUST NOT be listed as an answer.
-- **FR-008**: Such an answer MUST count as a request that was sent: in the number of requests, in the journal of a session (it must not be sent again as if it had never left), and as charged at the price of the model that answered. When that model has no price in the person's price table, or gave no name, the reserved amount MUST stay reserved; the price of the pinned model MUST NOT be used.
+- **FR-008**: Such an answer MUST count as a request that was sent: in the number of requests, in the journal of a session (it must not be sent again as if it had never left), and as charged at the price of the model that answered. When that model has no price in the person's price table, or gave no name, the reserved amount MUST stay counted against every cost limit and the record MUST say that the cost is unknown; the price of the model asked for MUST NOT be used. The same MUST hold for each answer of a batch; a dearer model with a price is still booked at its own price and a cheaper one at the price of the model asked for (MG-1329). An answer whose model name is the name asked for followed by "-" and a date of eight digits MUST count as the model asked for, unless the dated name has a price of its own.
 - **FR-009**: The entries in the song MUST hold notes, codes and the program's own sentences only, never the words of the answer. A refused plan is kept by the rules for refused plans.
 - **FR-010**: What is sent to a provider MUST stay byte-identical.
 
@@ -112,12 +118,12 @@ The AI verb panel and the brief editor show the answer text that arrived, marked
 - **SC-001**: In all five ways (contextual action, plan request, Compose, verb panel or brief editor, session), 100% of the answers of another model can be found afterwards; today it is 0%.
 - **SC-002**: 0 candidates and 0 changes of the song come from such an answer without the person's action.
 - **SC-003**: After such an answer 0 further requests leave the computer until the person connects again. Not covered: an answer that the safety check refused (see the edge cases).
-- **SC-004**: Each entry names both models, or says that no model was named.
+- **SC-004**: Each entry and each message names both models, or says that no model was named. Not covered: the list "Kept AI plans", which shows the date and time of a plan; the message at the end of Compose names the models.
 
 ## Assumptions
 
 - The existing places are used: "Refused AI answers" (MG-4131), refused plans (MG-624), "Kept AI plans" (MG-4802) and the answer box (MG-4260). No new store and no new window.
 - MG-1329 decided that such an answer isn't used; its specification stays as it is, and only the loss of the answer changes here.
-- Batch and Claude Code already keep such answers and aren't changed. The command line doesn't pin a model.
+- Batch and Claude Code already keep such answers; only what a batch books for them changes here. The command line doesn't pin a model.
 - The window for revision requests has no connection to a provider in the product, so it isn't changed.
 - The wording is a default; the owner may change it.

@@ -270,6 +270,9 @@ private slots:
         QCOMPARE(b.provider->left, 0);
         QVERIFY(b.journal().isEmpty());
         QVERIFY(!window.editor()->hasBrief());
+        QVERIFY2(window.statusText().contains("(ai.verb.stopped): you stopped it before it left. Nothing was sent"), qPrintable(window.statusText()));
+        QCOMPARE(window.run()->sends, 0);
+        QVERIFY(!window.closeOpenSends());  // no send is left open
     }
 
     // Planted fault: the last look asks only for the Cancel. The answer is paid for and cannot be applied.

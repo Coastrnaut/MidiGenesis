@@ -763,6 +763,11 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
         // MG-4260 FR-032 (reader HH 1): a setting that stopped the send (Offline, Local only, a removed host) is named
         if (r.cancelled || cancelled || r.failureCode == ai::verbs::kStoppedBeforeSendCode) {
             const bool bySetting = r.failureCode == "route.api.stopped_by_settings" || r.failureCode == "route.cli.stopped_by_settings";
+            if (!bySetting && !r.requestLeft && !r.ok && !arrived) {  // MG-4805: nothing had left, so nothing is counted or left open
+                cp::Dispatch d{cp::DispatchStatus::NotSent, "you stopped it before it left"};
+                d.code = ai::verbs::kStoppedBeforeSendCode;
+                return d;
+            }
             cp::Dispatch d{cp::DispatchStatus::Cancelled, bySetting ? r.failureText : std::string()};
             d.requestLeft = !bySetting && (r.requestLeft || r.ok);  // MG-4784: a stop by a setting has its own words
             return d;

@@ -296,7 +296,7 @@ Result<SpendRecord> makeSpendRecord(const SpendObservation& obs, const SpendCont
     r.mock = obs.mock;
     r.truncated = resp.stopReason == StopReason::MaxTokens || (!resp.ok && resp.failure.code == "response.truncated");
     r.failure = resp.ok ? std::string() : cleanLabel(resp.failure.code, kMaxLabel);
-    const SpendTariff tariff = obs.tariff ? *obs.tariff : SpendTariff{};
+    const SpendTariff tariff = obs.tariff && !obs.priceUnknown ? *obs.tariff : SpendTariff{};
     r.tariffSha256 = obs.tariff ? spendTariffSha256(*obs.tariff) : std::string();
     for (const auto& c : spendTokenClasses()) r.tokens[c] = TokenCount{};
     if (!obs.sent) {  // refused before sending: every count absent, every amount 0
