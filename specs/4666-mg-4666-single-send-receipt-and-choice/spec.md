@@ -36,6 +36,11 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
 - Q: How is the list reached? → A: From the notice at opening ("Decide…"), from Tools > "Requests with no known outcome…", and from the panel's message after a request ended that way.
 - Q: Which button do Enter and Esc press? → A: Always "Leave as it is" (ruling with MG-1318).
 - Q: Can the request still be running in another window? → A: Yes, the studio can't tell. Both questions say so. An answer that comes later is stored by that window as today.
+- Q: When is a request decided that was asked for again? → A: When the record of the new request is opened, in the same step. No second line is needed, so a stop between the two can't leave it
+  half decided. Until now such a request stayed in the notice, marked "sent again by you" (MG-4716); from now on it is no longer named. The new one is named if it has no known outcome itself.
+- Q: Does the notice at opening also name requests that ended with no known outcome and whose record was closed? → A: No, as today: the person was told when they ended. The list has them.
+- Q: Can several be closed at once? → A: No. Each one is its own decision about money.
+- Q: Is the list also there for a song with nothing to decide? → A: Yes, the menu entry is always there; the list then says "No requests with no known outcome."
 - Q: What about requests of a new song that was never stored? → A: They can only be closed. No song is there to ask again for.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -64,7 +69,7 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
 
 1. **Given** an open request, **When** the person chooses "Ask again…" and confirms, **Then** nothing is sent yet; the AI panel is shown with a line that names the old request.
 2. **Given** that line, **When** the person prepares and sends a request, **Then** it passes the preview, the consent and the cost check of today, goes out once, and names the old one in its record.
-3. **Given** it was sent, **Then** the old request is decided: it is no longer listed, and its amount stays held.
+3. **Given** it was sent, **Then** the old request is decided from the moment the new one's record is opened: it is no longer listed or named, and its amount stays held.
 4. **Given** both amounts don't fit the cost limit, **When** the person sends, **Then** nothing is sent, the reason is named, and the old request is still listed.
 5. **Given** the line, **When** the person presses "Don't ask again", or opens another song, **Then** the next request is an ordinary one.
 6. **Given** the old request was answered, closed or asked again in another window since, **When** the person sends, **Then** it is refused with the reason and nothing is sent.
@@ -96,8 +101,8 @@ TEST      gui.uncertain_request_choice (new), gate tier
 PATH      the same list > "Ask again…" > confirm > AI panel: wish, Prepare, Send
 INPUT     the same song; scripted provider that answers once
 SEES      the panel's line about the earlier request; after the answer the normal preview
-STORED    link line, new open line that names the old request, its closing line, the decision of the old one; both amounts booked
-KILL      stopped after the send: the new request is listed as open, the old one as asked again; nothing goes out at the next start
+STORED    link line, new open line that names the old request, its closing line; both amounts booked
+KILL      stopped after the send: the new request is listed, the old one isn't; nothing goes out at the next start
 NOT       without "Ask again" the same request names no earlier one
 TEST      gui.uncertain_request_choice (new), gate tier
 ```
@@ -132,7 +137,7 @@ TEST      gui.uncertain_request_choice (new), gate tier
 - **FR-009**: Nothing may be sent, booked, settled or closed without the person's press on the named button. Enter and Esc MUST never choose "Ask again" or "Close this record".
 - **FR-010**: When a request ends with no known outcome, the panel MUST say that it may have been charged and offer the list.
 - **FR-011**: A decision that can't be written MUST be named, and the entry MUST stay. A decision about a request that was answered or decided meanwhile MUST be refused, and the list MUST be read again.
-- **FR-012**: The new line MUST hold no words of a request or answer and no path.
+- **FR-012**: The line of a closing MUST hold no words of a request or answer and no path.
 - **FR-013**: The guide MUST say what the two choices do, for which requests, and that the studio doesn't keep the words of a request.
 - **FR-014**: Tests MUST use the scripted provider only and make no outbound connection.
 
@@ -151,9 +156,11 @@ TEST      gui.uncertain_request_choice (new), gate tier
 ### Key Entities
 
 - **Request with no known outcome**: a Claude API request of an AI verb that was sent, or may have been, and of which no end is known.
-- **Decision**: the person's answer to it: closed, or asked again. One for each request, kept beside the request's record.
+- **Decision**: the person's answer to it: closed (its own line in the request's record), or asked again (the new request names the old one). One for each request.
 
 ## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
 
 - **SC-001**: In 100 % of the tested cases a decided request isn't named again after a restart.
 - **SC-002**: In 100 % of the tested cases the amount counted against the cost limit is the same before and after closing.
