@@ -29,10 +29,12 @@ A box is ticked only from a log or an outside reader's written report.
 **Goal**: a runner starts a song only when the folder is surely its own. **Independent test**: `core.factory_held`, T1 to T6.
 
 - [ ] T008 [US2] Write T1 to T6 in tests/core_standalone/factory_held_check.cpp; note which are red and which guard today's behaviour
-- [ ] T008a [US2] Write M0 to M4, M6, M7 and C1 in tests/core_standalone/factory_held_check.cpp and see M0, M1, M3, C1 red (FR-015 to FR-018, FR-020)
+- [ ] T008a [US2] Write M0 to M4, M6, M7 and C1 in tests/core_standalone/factory_held_check.cpp and see M0, M1, M3, C1 red; M2, M4 and M7 are guards (FR-015 to FR-018, FR-020)
+- [ ] T008c [US2] Write B1, G1, G2 and F1 there, and the end of a runner whose booked song waits in tests/cli/factory/test_factory_held_files.cpp (FR-010, FR-015, FR-017)
 - [ ] T008b [US2] The expected attempt and the attempt's folder made in one step that fails when it is there, in src/ai/factory/factory_run.cpp (FR-015); before every other step on the lock
+- [ ] T008d [US2] `attemptsSeen` with "can't tell" in src/ai/factory/factory_guards.cpp and its wait at the gate (FR-015)
 - [ ] T009 [US2] The claim as one struct for the takeover and for a renewal that is 90 s late or more in src/ai/factory/factory_watch.cpp; no wait between reading and replacing; the claim given back by its maker only (FR-009, FR-016)
-- [ ] T010 [US2] `lockLook()` at the gate, at the last look and in the wait for a reset in src/ai/factory/factory_run.cpp; the wait outside the start lock; Stop and Pause obeyed; a booked song goes back into the line; both clocks (FR-006, FR-007, FR-017, FR-018)
+- [ ] T010 [US2] `lockLook()` at the gate, at the last look and in the wait for a reset in src/ai/factory/factory_run.cpp; the wait outside the start lock; Stop and Pause obeyed; a booked song waits in its place and everything is asked again; both clocks (FR-006, FR-007, FR-017, FR-018)
 - [ ] T011 [US2] No status written over a new owner's at the end of a run in src/ai/factory/factory_run.cpp (FR-007)
 
 ## Phase 5: User Story 3 - A long hold is told truly (P2)

@@ -21,10 +21,13 @@ No file format changes. `runner.lock` keeps `pid`, `start_time`, `host`, `starte
 
 ## A song's attempt
 
-`expected`: the last attempt that this run knows of: 0 for a normal song, the number at the start for a rerun, the attempt put back when a booked song found the lock not ready.
+`expected`: the last attempt that this run knows of: 0 for a normal song, the number at the start for a rerun.
 
-- last attempt on disk = `expected` and the folder `attempt-(expected + 1)` could be made: the song is this run's
-- otherwise: event `song_taken`, nothing is sent, next song
+- none above `expected` seen, and the folder `attempt-(expected + 1)` could be made: the song is this run's
+- one above `expected` seen, or the folder is there: event `song_taken`, nothing is sent, next song
+- it can't be told: the song waits; after 120 s `factory.log_unreadable`
+
+A booked song that waits for the lock keeps its record "sending". It becomes "refused" (`factory.run_stopping`, cost 0) when the wait ends without a start.
 
 ## Limits
 
