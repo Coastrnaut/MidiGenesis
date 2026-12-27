@@ -313,14 +313,14 @@ const char* kLockPlan =
     "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
     "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\nTRACK PAD { ENGINE pad_voice_led; ROLE pad; REGISTER C3..G4 }\n";
 
-// The song of kLockPlan with a run on it that waits in its first request.
-bool startLockRun(Studio& s) {
+// The song of kLockPlan with a run on it that waits in request number `holdAt` (0: in none).
+bool startLockRun(Studio& s, int holdAt) {
     s.plan = kLockPlan;
     auto plan = mgl::parseText(kLockPlan);
     if (!plan.ok()) return false;
     auto song = mgl::compile(*plan.document);
     if (!song.ok() || !s.w->document()->setComposition(*song.composition, "seed")) return false;
-    return s.start(std::make_shared<CountingMock>(1), s.newSession()) && s.holding();
+    return s.start(std::make_shared<CountingMock>(holdAt), s.newSession()) && (holdAt == 0 || s.holding());
 }
 
 // The changes that the session's record in the song file holds, each with the tracks that its stored version changes.
@@ -1573,12 +1573,13 @@ void TestRunControlsStopSends::lockDuringARun() {
     QFETCH(bool, elsewhere);
     std::string change, track;
     std::size_t changes = 0;
+    int last = 0;  // the lock is set during the last request: the studio may store it by itself in a longer run
     {
         QTemporaryDir d;  // the same run without a lock tells what it changes
         Studio s(d);
-        QVERIFY(startLockRun(s));
-        s.mock->released = true;
+        QVERIFY(startLockRun(s, 0));
         ENDS(s);
+        last = s.mock->requests.load();
         const auto all = storedChanges(s);
         changes = all.size();
         for (const auto& [id, touched] : all)
@@ -1588,7 +1589,7 @@ void TestRunControlsStopSends::lockDuringARun() {
     QVERIFY(!change.empty());
     QTemporaryDir d;
     Studio s(d);
-    QVERIFY(startLockRun(s));
+    QVERIFY(startLockRun(s, last));
     auto* doc = s.w->document();
     const QString version = doc->committedRevisionToken();
     if (elsewhere) {
@@ -1655,7 +1656,7 @@ void TestRunControlsStopSends::lockDuringARun() {
 void TestRunControlsStopSends::lockThatCannotBeStored() {
     QTemporaryDir d;
     Studio s(d);
-    QVERIFY(startLockRun(s));
+    QVERIFY(startLockRun(s, 1));
     auto* doc = s.w->document();
     QVERIFY(doc->apply("lock", [](Composition& c) { return lockTrack(c, "BASS"); }));
     {
@@ -1711,8 +1712,16 @@ void TestRunControlsStopSends::endedByForceAfterALock() {
 void TestRunControlsStopSends::childLocksThenWaits() {
     const QString folder = qEnvironmentVariable("MG_4749_CHILD_DIR");
     if (folder.isEmpty()) QSKIP("started only by endedByForceAfterALock");
+    int last = 0;
+    {
+        QTemporaryDir d;
+        Studio s(d);
+        QVERIFY(startLockRun(s, 0));
+        ENDS(s);
+        last = s.mock->requests.load();
+    }
     Studio s(folder);
-    QVERIFY(startLockRun(s));
+    QVERIFY(startLockRun(s, last));
     QVERIFY(s.w->document()->apply("lock", [](Composition& c) { return lockTrack(c, "PAD"); }));
     s.mock->released = true;
     ENDS(s);
@@ -1721,7 +1730,7 @@ void TestRunControlsStopSends::childLocksThenWaits() {
     const auto rows = s.run()->proposalRows();
     f.write(QByteArray::number(static_cast<qlonglong>(std::count_if(rows.begin(), rows.end(), [](const auto& r) { return r.approvable; }))));
     QVERIFY(f.commit());
-    QTest::qWait(120000);
+    QThread::sleep(120);  // no timer or event of the studio may save anything now
     QFAIL("the child studio was not killed");
 }
 
