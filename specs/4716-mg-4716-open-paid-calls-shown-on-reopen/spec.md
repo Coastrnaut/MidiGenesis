@@ -10,36 +10,29 @@
 `C:/GIT/MidiGenesis-tmp/alloc-after-q.md:1031`). Show an uncertain paid call at reopen and never resend it; wire the arm
 pooling check into the record readers; give each project its own budget journal, keeping the old shared one.
 
-## Background (facts at main b75329331c)
+## Background (facts at main b75329331c; the code places are in plan.md, "Background facts with code places")
 
 - The Claude API verb route (MG-3655) writes an `open` line to `claude-api/projects/<project key>/calls.jsonl` before each
-  send and a `close` line after it (`src/ai/api_verb_route.cpp:359-377` open line, `:471` close line, schema `mg.studio_api_call/1`,
-  `include/midigenesis/ai/api_verb_route.h:28`). A crash between the two leaves an open line: a paid request whose outcome
-  is unknown and whose reservation stays held (MG-3655 FR-007).
-- `openCalls(folder)` (`src/ai/api_verb_route.cpp:117-138`, declared `include/midigenesis/ai/api_verb_route.h:80-90`) lists
-  those open lines, but only tests call it (`tests/ai/budget/api_verb_route_check.cpp:171, 297, 307, 367`;
-  `tests/gui/test_api_verb_route.cpp:204`). The studio builds the route only when a verb is used
-  (`src/gui/ai_connection.cpp:1225-1252`), and the song-open path recovers only the studio's own provider ledger
-  (`src/gui/document.cpp:1625-1634`, MG-833), not `claude-api/`. So the person is never told, which breaks MG-3655 FR-009
-  ("Opening a record folder MUST report every open record without a closing line as uncertain",
-  `specs/3655-mg-3655-factory-api-route/spec.md:180-181`).
-- `checkArmsNotPooled` (`src/ai/api_verb_route.cpp:94-108`) refuses records of different arms (`gen.arms_mixed`), but only
-  tests call it (`tests/ai/budget/api_verb_route_check.cpp:513-516`), against MG-3655 FR-010 (`spec.md:182-183`).
-- The budget journal is one file for every project, `claude-api/budget-journal.jsonl` (`src/ai/api_verb_route.cpp:333`),
-  against MG-3655 FR-012 ("per project", `spec.md:186-187`). The cost limit is applied against that shared journal
-  (`:340`, `reserveAndDispatch(kPot, worst, stamp, o_.capMicros, id)`), so today the limit is studio-wide.
-- The AI panel sends with the project id of its song's workspace service (`src/gui/ai_verb_panel.cpp:628`, `song_` always
-  set); only when that id is empty does the transport use the key "studio-song" (`src/gui/api_verb_transport.cpp:41-44`). That
-  song is the document's, except in the new-song window, whose song lives only in memory under its own new id
-  (`src/gui/ai_new_song_window.cpp:42`); once the studio stops, no opening reads that id again (sixth revision, ruling 450).
-- `send` settles the journal (`src/ai/api_verb_route.cpp:467` at b2732d09d5) before it appends the close line (`:489`), and a
-  failed close append is ignored, so an open line can stand behind a reservation that is already settled. A person's resend
-  through MG-1364 writes a `resend` line naming the original call but never closes the original open line. A cancel and
-  failures mapped to `Uncertain` (for example HTTP 500) are closed with the reservation still held.
-- Only the studio GUI builds the route (`src/gui/ai_connection.cpp`); no factory caller of the route exists in `src/`, `tools/`
-  or `include/` (J4716 re-check, 2026-12-25). `tools/` (mg_evidence) has no reader of `calls.jsonl`.
-- The earlier-sends list of MG-4303 (`src/workspace/private_present.cpp:155-180`) reads the studio audit and the Claude Code
-  calls but not the API route's calls (noted for the lead; see Assumptions).
+  send and a `close` line after it (schema `mg.studio_api_call/1`). A crash between the two leaves an open line: a paid
+  request whose outcome is unknown and whose reservation stays held (MG-3655 FR-007).
+- The route can list those open lines, but only tests ask it to. The studio builds the route only when a verb is used, and
+  the song-open path recovers only the studio's own provider ledger (MG-833), not `claude-api/`. So the person is never told,
+  which breaks MG-3655 FR-009 ("Opening a record folder MUST report every open record without a closing line as uncertain").
+- The route's check that refuses records of different arms (`gen.arms_mixed`) is likewise called only by tests, against
+  MG-3655 FR-010.
+- The budget journal is one file for every project, `claude-api/budget-journal.jsonl`, against MG-3655 FR-012 ("per
+  project"). The cost limit is applied against that shared journal, so today the limit is studio-wide.
+- The AI panel sends with the project id of its song's workspace service; only when that id is empty does it use the key
+  "studio-song". That song is the document's, except in the new-song window, whose song lives only in memory under its own
+  new id; once the studio stops, no opening reads that id again (sixth revision, ruling 450).
+- A send settles the journal before it appends the close line, and a failed close append is ignored, so an open line can
+  stand behind a reservation that is already settled. A person's resend through MG-1364 writes a `resend` line naming the
+  original call but never closes the original open line. A cancel and failures mapped to `Uncertain` (for example HTTP 500)
+  are closed with the reservation still held.
+- Only the studio window builds the route; no factory caller of the route exists, and the evidence tool (mg_evidence) has
+  no reader of `calls.jsonl` (J4716 re-check, 2026-12-25).
+- The earlier-sends list of MG-4303 reads the studio audit and the Claude Code calls but not the API route's calls (noted
+  for the lead; see Assumptions).
 
 ## Clarifications
 
@@ -61,7 +54,7 @@ the outside review, 2026-12-25, reversible; the owner may change either).
   not pooling. The plan names each reader and its decision.
 - Q: How are the entries of the shared journal split between projects? → A: They are not split or copied. The shared file is
   kept as it is and read only; its held reservations count against the limit until settled; new reservations go to the project
-  journal. Settling a held shared reservation is MG-4666's write (its settling door, through `journalPathFor`): it writes the
+  journal. Settling a held shared reservation is MG-4666's write (its settling door, which finds the journal the open line names): it writes the
   settlement to the shared journal, the one place that reservation lives, and that is the only write to it after migration.
   This feature writes nothing to the shared journal.
 - Q: Does the notice also appear for songs opened read-only, and for the "studio-song" key of a song without a project id?
@@ -73,8 +66,8 @@ Autonomous run, each answer the documented conservative default (lead decision, 
 `C:/GIT/MidiGenesis-tmp/research-r/J4716/report.md` (NOT READY at b2732d09d5; B1-B3, H4-H11).
 
 - Q: At which song-opening steps is the notice shown, and which project key does it read? → A: At the shared after-open step
-  that every workspace door takes (`afterSongAttached`, MG-4350, including the New Song ways through `workspaceAttached`) and at
-  the `.mgproj` open (`openProject`: File > Open and the library); never at MIDI import, which opens no song. The key is derived
+  that every workspace door takes (MG-4350, including the New Song ways) and at
+  the `.mgproj` open (File > Open and the library); never at MIDI import, which opens no song. The key is derived
   exactly as the AI panel derives it when it sends: the document's workspace service id, and "studio-song" only when that id is
   empty (J4716 B1).
 - Q: What does a window that asks no questions (no recovery prompt, for example the smoke test) show instead of the message
@@ -118,7 +111,7 @@ lead decisions; they replace the third and fourth answers of the session above w
   status message already shown (kept edits, MG-4667's messages), never in place of it. The count given to MG-4666's indicator
   is the same number (J4716b N3).
 - Q: How long is the studio-wide cost limit lock held, and in which order are the notice's lines listed? → A: The lock is held
-  from the sum until the reservation line is written and released before the provider send. The notice lists the groups in the
+  from the sum until the open line is written (after the reservation line) and released before the provider send. The notice lists the groups in the
   order held, no known outcome, answered and booked, ended without a charge, newest first within each. Every group that has calls MUST be named with its sentence; at most 20 calls are listed in all,
   the newest first, and a group with more says "and N older ones" (J4716b N2, N5; RECHECK c 4).
 
@@ -220,6 +213,20 @@ are lead wording for the owner's list). These answers replace the earlier ones w
   damaged or unreadable budget journal refuses the send with `route.api.record_missing` and its own sentence (owner's list):
   the cost record must be put back too (ruling 451, MG-4776 FR-016).
 
+### Session 2026-12-26 (seventh revision, after the second independent reading judge-4716-4776-second.md)
+
+Source: `C:/GIT/MidiGenesis-tmp/judge-4716-4776-second.md` (at 2c98f515d8; requirements items on implementation detail,
+stakeholder wording and FR-008). Autonomous defaults, reversible lead decisions; wording only, nothing the product does
+changes.
+
+- Q: How long is the studio-wide cost limit lock held? → A: From the sum until the open line is written (after the
+  reservation line), and it is released before the provider send. This corrects "until the reservation line is written" in
+  FR-008 and in the second revision; the Assumptions and the joined MG-4776 (which writes the open line under the lock)
+  already said so.
+- Q: Where do code places, code names and task or review tags belong? → A: In plan.md ("Background facts with code places")
+  and in the headers of these Clarifications sessions, which name their sources. The Background, the requirements, the edge
+  cases and the assumptions use product words only.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An unanswered paid request is shown when the song reopens (Priority: P1)
@@ -315,12 +322,12 @@ check counted the held amount.
   spending record, entry can't be read, spending record can't be read, answered and booked, ended without a charge); every
   group with calls keeps its sentence, and a group with calls not listed ends "and N older ones".
 - A held call (reserved or dispatched) may have stopped with the studio, may still be running in this or another window, or
-  its end may not have been saved (a full disk); the held sentence says all three (ruling 377, RECHECK c 5) and calls none lost.
+  its end may not have been saved (a full disk); the held sentence says all three (ruling 377) and calls none lost.
 - A missing calls.jsonl beside the song's spending record is named and refused by MG-4776 (ruling 367), also when that
   spending record is damaged or can't be read (its own sentence, fifth revision).
 - An older copy of calls.jsonl, or an open line lost after its reservation: the song's spending record still holds amounts for
-  requests it doesn't list; the notice names how many (T065).
-- An open line whose `journal` value is unknown: entry can't be read (RECHECK f 3).
+  requests it doesn't list; the notice names how many.
+- An open line whose `journal` value is unknown: entry can't be read.
 - An open line whose reservation is in no journal, or whose journal entry names another request (ids repeat after a new
   cost record): not in the spending record, possibly charged, its cost may not count. Beside a damaged journal line: entry
   can't be read, an amount may still count. Its journal can't be read (a folder without access rights included): "The
@@ -356,7 +363,7 @@ check counted the held amount.
   panel sends with: the document's workspace service id, or "studio-song" only when that id is empty. Every opening also lists
   the open calls marked `no_stored_song` of every other project folder (requests of the new-song window, whose song had no
   stored folder; ruling 450), each tagged ", for a new song that wasn't stored". The name of a journal in the notice is made
-  from the paths alone and never stops the opening (reader 4). The notice is a message
+  from the paths alone and never stops the opening. The notice is a message
   box with one OK button; in a window that asks no questions it is a status line with the count of calls with an unknown
   outcome instead, added after the message already shown, never a modal box.
 - **FR-002**: The notice MUST name, per open call, the open time (UTC, to the minute), the model, the key label and the
@@ -368,7 +375,7 @@ check counted the held amount.
   no known outcome and their record was not closed, may have been charged (as in a), the amount stays counted, not sent again
   by the studio; (c) answered and booked (charged): record not closed, no amount held; (d) ended without a charge (rate
   limited, spend refused, not sent): record not closed, no amount held; (e) not in the spending record (the reservation is in
-  no journal, or its entry names another request): possibly charged, "The spending record has no entry of their own for them, so their cost may not count against your cost limit." (RECHECK c 2);
+  no journal, or its entry names another request): possibly charged, "The spending record has no entry of their own for them, so their cost may not count against your cost limit.";
   (e2) entry can't be read (not found in a journal with a damaged line): possibly charged, "An amount may still count against
   your cost limit."; (f) spending record can't be read: possibly charged, "The spending record (`<file>`) can't be read. No
   request is sent through the Claude API from the AI verbs until it can. Close other programs that use it, or put it back
@@ -378,7 +385,7 @@ check counted the held amount.
   entry not named "api-call-N", a block's, by its id alone). An open line with an unknown `journal` value is in group (e2).
   Every group with calls MUST be named with its sentence; at most 20 calls are listed in all, the newest, newest first within
   each group, and a group with calls not listed ends "and N older ones". Requests the song's spending record holds as
-  reserved, dispatched or uncertain that no open line lists MUST be named with their number (T065). A call the person sent again stays in its
+  reserved, dispatched or uncertain that no open line lists MUST be named with their number. A call the person sent again stays in its
   group and is marked "sent again by you" with the resend's time, only when the new call's open line exists. The group (a) first
   sentence is the lead's ruling 377 for the owner's list (it replaces the OD-2 sentence, which was untrue for a running
   request); the rest of group (a) is owner wording (OD-2); the others are lead wording for the owner to confirm.
@@ -406,17 +413,17 @@ check counted the held amount.
   unreadable journal never counts as zero) or when the lock cannot be taken in time (`journal.lock_timeout`). A journal that
   is known not to exist yet counts as zero; one whose existence check itself fails (a folder without access rights) is
   unreadable. An amount held or spent in another project's journal counts exactly as one in the shared
-  journal. The lock is held from the sum until the reservation line is written and is released before the provider send, so a
+  journal. The lock is held from the sum until the open line is written (after the reservation line) and is released before the provider send, so a
   long send in one window never makes another window's send wait.
 - **FR-009**: No change may resend, settle or close an open call by itself (MG-3655 FR-007, constitution III).
 - **FR-011**: Requests the song's spending record holds as reserved, dispatched or uncertain under an "api-call-N" name that
   no open line of the song's calls.jsonl lists MUST be counted in the notice (the contract's unlisted sentence: the number of
   them, that they may have been sent, that their amounts still count and that the studio will not send them again), MUST count
-  as calls with an unknown outcome, and their numbers MUST never be given to a new request (T065, RECHECK c 6). "The song's
+  as calls with an unknown outcome, and their numbers MUST never be given to a new request. "The song's
   spending record" is the song's own project journal only: the shared journal (the one budget journal of every song before
   this feature) is not read for this count or for the numbers, because its entries name no song. Its held amounts still count
-  in the cost limit (FR-008), and an open line that names it is shown as before (judge 6b, T078). An amount seen as unlisted
-  is checked against the record read again, so that a request another window is sending at that moment isn't named (T076).
+  in the cost limit (FR-008), and an open line that names it is shown as before. An amount seen as unlisted
+  is checked against the record read again, so that a request another window is sending at that moment isn't named.
 - **FR-010**: Tests MUST use the scripted mock provider only and make no outbound connection; the studio runs offscreen.
 
 ### Key Entities
@@ -447,7 +454,7 @@ check counted the held amount.
 ## Assumptions
 
 - Until MG-4833 is in, a song whose spending record has vanished starts a new one at 0, and paid sends go on; the
-  not-in-record sentence ("may not count") is true with and without MG-4833 (RECHECK c 2).
+  not-in-record sentence ("may not count") is true with and without MG-4833.
 - MG-4716 joins main only together with MG-4776, which takes the call number and writes the open line under the limit lock and
   writes record lines that a cut-off line can't swallow (fourth revision).
 
@@ -458,5 +465,5 @@ check counted the held amount.
 - Lost work: the answer of an open call is not in the call records, so this feature cannot recover
   it; the notice says only that the outcome is unknown. Getting the work back means a new request through MG-4666's door,
   which the person starts.
-- The earlier-sends list of MG-4303 FR-030 does not list API route calls (`src/workspace/private_present.cpp:155-180`); this is
+- The earlier-sends list of MG-4303 FR-030 does not list API route calls; this is
   reported to the lead as a finding for the MG-4303 follow-up, not fixed here.
