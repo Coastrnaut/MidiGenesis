@@ -172,6 +172,7 @@ private slots:
         QTest::newRow("cost limit") << true;
     }
     void briefPart();
+    void briefPartSendDidNothing();
     void briefPartOffline();
     void batchWindow();
     void batchWindowThatCannotStart();
@@ -180,6 +181,7 @@ private slots:
     void batchWindowOutOfSight();
     void anotherProgramInFront();
     void sendWindowRefuses();
+    void sendWindowLastCheckRefuses();
     void sendWindowKeepsEscape();
     void failedAction_data() {
         QTest::addColumn<QString>("code");
@@ -305,6 +307,37 @@ void TestAiResultsAnnounced::briefPart() {
     (void)panel.confirmSend();
     QCOMPARE(t->calls.load(), 1);
     SAID_ONCE(heard, panel.statusText(), interrupts);
+}
+
+// FR-003: the newest edits can't be stored, then a track is locked after the preview. Each Send does nothing and says why.
+void TestAiResultsAnnounced::briefPartSendDidNothing() {
+    ws::MemoryWorkspaceStore store;
+    auto song = ws::WorkspaceService::create(store, "said").take();
+    QVERIFY(ws::chartproj::importChart(song, "main", fixture("ai_verbs/industrial-small.mgchart"), chart::Dialect::Industrial, "test", ws::Actor::user()).ok());
+    ProofEPanel panel(song);
+    auto t = std::make_shared<Prepared>(result(QStringLiteral("answer"), "proof_e/brief_industrial.json"));
+    panel.setTransport(t);
+    panel.setSentence(QStringLiteral("an industrial metal song at 140 BPM in drop D with a half-time bridge"));
+    panel.show();
+    QVERIFY2(panel.prepareAiBrief(), qPrintable(panel.statusText()));
+    {
+        panel.setBeforeWrite([] { return QStringLiteral("The song could not be saved."); });
+        Listener heard;
+        QVERIFY(!panel.confirmSend());
+        QCOMPARE(panel.statusText(), QStringLiteral("The song could not be saved. Nothing was sent."));
+        SAID_ONCE(heard, panel.statusText(), true);
+    }
+    panel.setBeforeWrite({});
+    auto head = song.snapshot("main").value();
+    Composition c = head.envelope.score;
+    QVERIFY(!c.tracks.empty());
+    c.tracks[0].locked = true;
+    QVERIFY(song.commit({"main", head.token.str(), ws::envelopeFromScore(c).value(), ws::ChangeKind::ManualEdit, "lock", "lock", {}}, ws::Actor::user()).ok());
+    Listener heard;
+    QVERIFY(!panel.confirmSend());
+    QVERIFY2(panel.statusText().startsWith(QStringLiteral("Nothing was sent (proof_e.locked)")), qPrintable(panel.statusText()));
+    SAID_ONCE(heard, panel.statusText(), true);
+    QCOMPARE(t->calls.load(), 0);
 }
 
 // No AI: Write uses the local engines, and says so. Its Apply is refused twice; each time the person hears why.
@@ -510,6 +543,21 @@ void TestAiResultsAnnounced::sendWindowRefuses() {
     QVERIFY2(code != QStringLiteral("allow"), qPrintable(code));
     QCOMPARE(f.route.programStarts(), 0);
     SAID_ONCE(heard, dlg.statusText(), true);
+}
+
+// FR-003: the last check before the send refuses (the song has changed, a lock is in the way): the reason is said.
+void TestAiResultsAnnounced::sendWindowLastCheckRefuses() {
+    FakeRoute f;
+    QVERIFY(f.open("slow:50"));
+    CliSendPreviewDialog dlg(f.route, f.prepared());
+    dlg.setAutoUsageRead(false);
+    dlg.enterReading(12, 34);
+    dlg.setLastCheck([] { return Status::fail("ai.verb.locked", "track 'Lead' is locked"); });
+    dlg.show();
+    Listener heard;
+    QCOMPARE(dlg.pressSend(), QStringLiteral("ai.verb.locked"));
+    QCOMPARE(f.route.programStarts(), 0);
+    SAID_ONCE(heard, QStringLiteral("ai.verb.locked: track 'Lead' is locked"), true);
 }
 
 void TestAiResultsAnnounced::sendWindowKeepsEscape() {

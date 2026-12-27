@@ -470,6 +470,8 @@ private slots:
         QElapsedTimer t;
         {
             CliSendPreviewDialog dlg(*route, p.value());
+            // Figures count only when they are newer than the last send, in whole seconds; a fast stop ends in the same one.
+            QTRY_VERIFY_WITH_TIMEOUT(route->clockNow() > *route->lastSendStartedAt(), 5000);
             dlg.enterReading(12, 34);
             dlg.sendButton()->click();
             QVERIFY2(dlg.sendRuns(), qPrintable(dlg.statusText()));
