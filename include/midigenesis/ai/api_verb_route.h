@@ -23,6 +23,7 @@
 #include "midigenesis/ai/private_gate.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/result.h"
 
 namespace mg::ai::apiroute {
@@ -51,6 +52,8 @@ struct Options {
     // MG-4716 ruling 329 (T050): when set and true for a journal path, the cost limit sum treats that journal's existence check as
     // failed (a folder without access rights), as Windows tests cannot make one.
     std::function<bool(const std::filesystem::path&)> journalExistsErrorForTest;
+    // MG-4833 test seam: how the next new cost record fails while it is written (a full disk). None in the product.
+    platform::AppendFault failNewCostRecordForTest = platform::AppendFault::None;
 };
 
 // MG-4716: the name of the studio-wide cost limit lock of a `claude-api` folder (a named process lock, no file in the folder).
@@ -159,6 +162,12 @@ std::size_t unknownOutcomeCount(const OpenCallsRead& read);
 // no field the shared journal of earlier versions, any other value none. For MG-4666's settling door; nothing here settles.
 std::optional<std::filesystem::path> journalPathFor(const std::filesystem::path& folder, const Json& openLine);
 
+// MG-4833 (ruling 294): a cost record that doesn't count. `file` is the one that a person may start anew; empty when that is no way out.
+struct CostRecordProblem {
+    Error error;
+    std::filesystem::path file;
+};
+
 class ApiVerbRoute {
 public:
     // route.api.key_ring (a multi-key ring can roll over), route.api.no_cap, route.api.no_model, route.api.no_provider.
@@ -178,6 +187,15 @@ public:
     // single request and the song's name differ from send to send and are not compared (MG-4437).
     bool consentCovers(const std::string& projectId) const;
     Status grantConsent(const std::string& projectId);
+
+    // MG-4833 (ruling 294): the first cost record that doesn't count, or nothing: this song's (route.api.cost_record), another song's or
+    // the shared one of earlier versions (route.api.limit_unreadable). It can't be read, an amount in it can't be read, or it is
+    // missing although calls are booked in it. A song that never sent anything has none. send() and resend() refuse with it.
+    std::optional<CostRecordProblem> costRecordProblem(const std::string& projectId) const;
+    // The person's decision to go on without that one record: recorded beside the file; an unreadable record is kept under another
+    // name; the new one starts with its calls that are still known, each at its cost or its worst case. The other records stay as
+    // they are. Does nothing when the record counts again.
+    Status startNewCostRecord(const std::filesystem::path& file);
 
     // One attempt; blocking; may run off the GUI thread. Every refusal sends nothing (providerCalled false).
     // MG-4338: `content` is what the text holds of a song; a private mark refuses it (private.*) before consent, cost and record.
@@ -214,6 +232,8 @@ public:
 private:
     ApiVerbRoute(std::shared_ptr<ModelProvider> p, Options o) : provider_(std::move(p)), o_(std::move(o)) {}
     std::filesystem::path projectDir(const std::string& projectId) const;
+    std::optional<CostRecordProblem> checkCostRecords(const std::string& projectId, std::int64_t* elsewhere) const;
+    bool takeLimitLock(std::optional<platform::NamedProcessLock>& lock) const;
     Result<std::int64_t> nextCallNumber(const std::string& projectId) const;  // refuses when a song's record can't be read
     struct Resend {
         std::string callId;

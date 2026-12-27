@@ -659,7 +659,7 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
     // MG-3914: an uncertain cell (a send with no outcome, planted as cell 3 attempt 2) is rerun only after a yes.
     auto plantSending = [&](int cell, int attempt) {
         fs::create_directories(fac::attemptFolder(run, cell, attempt));
-        std::ofstream(fac::attemptFolder(run, cell, attempt) / "record.json") << R"({"state":"sending"})";
+        std::ofstream(fac::attemptFolder(run, cell, attempt) / "record.json") << R"({"schema":"mg.factory.attempt/1","state":"sending"})";
     };
     plantSending(3, 2);
     page->refresh();

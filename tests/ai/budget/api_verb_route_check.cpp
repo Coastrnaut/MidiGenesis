@@ -541,6 +541,7 @@ void keyedResendCase() {
 }
 
 // Lines and files that several cases below plant or count.
+void plantJournal(const fs::path& file, std::int64_t micros, bool charged);
 void writeLines(const fs::path& file, const std::vector<std::string>& ls, bool tornLast = false) {
     fs::create_directories(file.parent_path());
     std::ofstream out(file, std::ios::binary);
@@ -630,6 +631,7 @@ void damagedRecordCase() {
         // Damage before the call's open line can't be about it: the resend goes. The damaged open line of a call: refused.
         const fs::path d = start("damaged_before");
         p->script.push_back(okReply("d"));  // four sends below
+        plantJournal(d / "budget-journal.jsonl", 1000, true);  // call 41 was booked by an earlier version; without its record MG-4833 asks
         auto r = make(p, options(d));
         EXPECT(r->grantConsent(kProject).ok());
         add(d, openLine(41, 1000).substr(0, 70) + "\n");
@@ -670,9 +672,11 @@ void damagedRecordCase() {
         for (const bool own : {true, false}) {
             const fs::path record = own ? file(d) : d / "projects" / projectKey("old-project") / "calls.jsonl", aside = d / "aside.jsonl";
             if (own) fs::rename(record, aside, ec);
+            else plantJournal(record.parent_path() / "budget-journal.jsonl", 1000, true);  // its costs are there: only the list can't be read
             fs::create_directories(record, ec);
             noteSongTitle(d, own ? std::string(kProject) : "old-project", own ? "Night Train" : "My old song");
             const std::size_t sent = p->seen.size();
+            EXPECT(!r->costRecordProblem(kProject));  // MG-4833: every cost record counts, so nobody is asked to start a new one
             const SendOutcome no = r->send(kProject, kText, mg::ai::SongContent::noSong());
             EXPECT(!no.ok && !no.providerCalled && no.failureCode == "route.api.record_unreadable" && p->seen.size() == sent);
             // The message names the song and the file, and says what the person can do.
@@ -806,6 +810,7 @@ void damagedRecordCase() {
         // Written before this feature: a second open line right behind a cut-off one. One damaged line, two requests hidden.
         const fs::path d = start("two_in_one_line");
         const std::string cut = openLine(41, 1000);
+        plantJournal(d / "budget-journal.jsonl", 1000, true);  // the record that these requests were booked in (MG-4833)
         writeLines(file(d), {cut.substr(0, cut.size() - 9) + openLine(42, 2000)});
         const OpenCallsRead read = openCallsOf(d, kProject);
         EXPECT(read.calls.empty() && read.damagedLines == std::vector<std::size_t>{1});
@@ -1154,8 +1159,6 @@ void limitOverAllJournalsCase() {
 
 // MG-4716 J4716b N1: each open line's group comes from its reservation's state in its journal (never from a settle line
 // alone): a close that failed to append after an answer, a cancel, an HTTP 500 and a 429.
-void plantJournal(const fs::path& file, std::int64_t micros, bool charged);  // below
-
 void openCallStatesCase() {
     std::printf("case open_call_states\n");
     const fs::path d = freshDir("open_call_states");
@@ -1578,6 +1581,7 @@ void limitFolderUnlistableCase() {
     const SendOutcome o = r->send(kProject, kText, mg::ai::SongContent::noSong());
     (void)denyListing(d / "projects", false);
     EXPECT(!o.ok && o.failureCode == "route.api.limit_unreadable" && !o.providerCalled && p->seen.empty());
+    EXPECT(o.failureText.find("projects") != std::string::npos && o.failureText.find("try again") != std::string::npos);
     EXPECT(!fs::exists(d / "projects" / projectKey(kProject) / "calls.jsonl"));
 }
 
@@ -1628,6 +1632,247 @@ void mg4716Cases() {
     limitExistsErrorCase();
 }
 
+// MG-4833 (S-1, S-6, ruling 294): this song's cost record, another song's, or the shared one of earlier versions is gone or can't be
+// read: nothing is sent until the person decides. The decision is about that one record: it is recorded, the old bytes are kept, and
+// the calls that are still known count. Planted faults: that record left out of the look; a new record at 0.
+void costRecordCase() {
+    std::printf("case cost_record\n");
+    for (const std::string which : {"own", "other", "shared"})
+        for (const std::string how : {"gone", "damaged", "amount", "no file"}) {
+            const fs::path d = freshDir("cost_record_" + which + "_" + how);
+            const std::string sender = which == "other" ? "project-B" : kProject;
+            const fs::path journal = (which == "shared" ? d : d / "projects" / projectKey(sender)) / "budget-journal.jsonl";
+            auto p = std::make_shared<ScriptProvider>();
+            auto r = make(p, options(d));
+            EXPECT(!r->costRecordProblem(kProject));  // a first start
+            EXPECT(r->grantConsent(kProject).ok() && r->grantConsent("project-B").ok());
+            const std::int64_t worst = r->preview(kText).value().worstMicros;
+            std::int64_t known = 300000;
+            std::size_t sent = 0;
+            if (which == "shared") {
+                plantSharedJournal(d, 100000, 200000);
+                writeLines(d / "projects" / projectKey("project-C") / "calls.jsonl",
+                           {openLine(1, 1, R"(,"worst_micros":100000)"), R"({"schema":"mg.studio_api_call/1","event":"close","call":1,"id":"api-call-1","cost_micros":100000})",
+                            openLine(2, 2, R"(,"worst_micros":200000)")});
+            } else {
+                p->script = {okReply("a"), failReply(FailureKind::ServerError, "http.500", 500)};
+                const SendOutcome a = r->send(sender, kText, mg::ai::SongContent::noSong());
+                EXPECT(a.ok && a.costMicros && !r->send(sender, kText, mg::ai::SongContent::noSong()).ok);
+                known = a.costMicros.value_or(0) + worst;  // the answered call at its cost, the failed one at its worst case
+                sent = 2;
+            }
+            EXPECT(p->seen.size() == sent && !r->costRecordProblem(kProject) && !r->costRecordProblem("never sent"));
+            std::string text = readAll(journal);
+            if (how == "damaged") text = "#" + text;
+            if (how == "amount") text += R"({"amount_micros":"4#0","event":"opening","pot":"create"})" "\n";
+            fs::remove(journal);
+            if (how == "no file") fs::create_directory(journal);
+            else if (how != "gone") std::ofstream(journal, std::ios::binary) << text;
+
+            auto next = make(p, options(d));  // the next start of the studio
+            const std::string code = which == "own" ? "route.api.cost_record" : "route.api.limit_unreadable";
+            const SendOutcome no = next->send(kProject, kText, mg::ai::SongContent::noSong());
+            EXPECT(no.failureCode == code && !no.providerCalled && p->seen.size() == sent);
+            EXPECT(no.failureText.find("budget-journal.jsonl") != std::string::npos && no.failureText.find("start a new cost record") != std::string::npos);
+            EXPECT((no.failureText.find("1 more call can't be read and no longer counts") != std::string::npos) == (how == "amount"));
+            EXPECT(how == "gone" ? !fs::exists(journal) : how == "no file" ? fs::is_directory(journal) : readAll(journal) == text);
+            const auto problem = next->costRecordProblem(kProject);
+            EXPECT(problem && problem->file == journal && next->costRecordProblem("never sent"));
+            if (!problem || how == "no file") continue;
+
+            EXPECT(next->startNewCostRecord(problem->file).ok() && !next->costRecordProblem(kProject));
+            EXPECT(readAll(fs::path(journal) += ".decisions.jsonl").find("start_new_cost_record") != std::string::npos);
+            EXPECT(how == "gone" || readAll(fs::path(journal) += ".unreadable-1") == text);
+            auto totals = BudgetJournal::readTotalsNoWrite(journal);
+            EXPECT(totals.ok() && totals.value().pots.at(kPot).settled == known);
+            // Against the cap: no room for one more worst case, then the send that fits.
+            auto tight = make(p, options(d, known + worst - 1));
+            EXPECT(tight->grantConsent(kProject).ok());
+            EXPECT(tight->send(kProject, kText, mg::ai::SongContent::noSong()).failureCode == "journal.over_pot" && p->seen.size() == sent);
+            p->script = {okReply("c")};
+            auto wide = make(p, options(d, known + worst));
+            EXPECT(wide->grantConsent(kProject).ok());
+            EXPECT(wide->send(kProject, kText, mg::ai::SongContent::noSong()).ok && p->seen.size() == sent + 1);
+            // The new record is lost too: the decision shows that it was there, and what it held still counts.
+            fs::remove(journal);
+            fs::remove(d / "projects" / projectKey(which == "shared" ? "project-C" : sender) / "calls.jsonl");
+            const auto again = next->costRecordProblem(kProject);
+            EXPECT(again && again->file == journal && next->startNewCostRecord(journal).ok());
+            EXPECT(again && again->error.message.find("no longer count") != std::string::npos);  // the call after the decision is gone
+            totals = BudgetJournal::readTotalsNoWrite(journal);
+            EXPECT(totals.ok() && totals.value().pots.at(kPot).settled >= known);
+        }
+}
+
+// MG-4833: a new cost record says what it can't count. Planted faults: 0 booked when only the first line is damaged; damaged lines of
+// the call list skipped without a word.
+void costRecordLostAmountsCase() {
+    std::printf("case cost_record_lost_amounts\n");
+    const auto textOf = [](const fs::path& d) {
+        const auto problem = make(std::make_shared<ScriptProvider>(), options(d))->costRecordProblem(kProject);
+        return problem ? problem->error.message : std::string();
+    };
+    const auto has = [](const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; };
+    // Only the first line is damaged, and no call list is left: the amounts after it count.
+    fs::path d = freshDir("lost_first_line");
+    const fs::path song = fs::path("projects") / projectKey(kProject);
+    plantJournal(d / song / "budget-journal.jsonl", 300000, true);
+    const std::string text = "#" + readAll(d / song / "budget-journal.jsonl");
+    { std::ofstream(d / song / "budget-journal.jsonl", std::ios::binary) << text; }
+    EXPECT(has(textOf(d), "0.3000 USD") && !has(textOf(d), "no longer count"));
+    // The record is gone; the call list names one call, holds one line with an amount and two without.
+    d = freshDir("lost_call_lines");
+    const std::string project = R"(,"worst_micros":11000,"journal":"project")";
+    writeLines(d / song / "calls.jsonl", {openLine(1, 1, project), R"(#"event":"open","id":"api-call-2","journal":"project","worst_micros":20000})", "####", "#####"});
+    EXPECT(has(textOf(d), "0.0310 USD") && has(textOf(d), "2 more calls can't be read and no longer count; check the Claude account"));
+    // An earlier decision booked more than the whole call list shows: the calls since then may be missing, and the question says so.
+    d = freshDir("lost_after_decision");
+    writeLines(d / song / "calls.jsonl", {openLine(1, 1, project)});
+    writeLines(d / song / "budget-journal.jsonl.decisions.jsonl", {R"({"at":5000,"decision":"start_new_cost_record","details":{"booked_micros":3000000}})"});
+    EXPECT(has(textOf(d), "3.0000 USD") && has(textOf(d), "what else was booked can't be read"));
+    // A call after that decision comes on top of it.
+    writeLines(d / song / "calls.jsonl", {openLine(1, 1, project), openLine(2, 6000, project + R"(,"reservation":"create-3")")});
+    EXPECT(has(textOf(d), "3.0110 USD"));
+    // The decisions can't be read: they are named, and a healthy record is not used without them.
+    d = freshDir("lost_decisions");
+    plantJournal(d / song / "budget-journal.jsonl", 300000, true);
+    EXPECT(textOf(d).empty());
+    fs::create_directories(d / song / "budget-journal.jsonl.decisions.jsonl");
+    {
+        // No amount is named, nothing is asked, and a decision that comes anyway changes nothing.
+        const fs::path journal = d / song / "budget-journal.jsonl";
+        const std::string before = readAll(journal);
+        auto r = make(std::make_shared<ScriptProvider>(), options(d));
+        const auto problem = r->costRecordProblem(kProject);
+        EXPECT(problem && problem->file.empty() && has(textOf(d), "budget-journal.jsonl.decisions.jsonl, can't be read ("));
+        EXPECT(!has(textOf(d), " USD") && !has(textOf(d), "start a new cost record"));
+        EXPECT(!r->startNewCostRecord(journal).ok() && readAll(journal) == before && !fs::exists(fs::path(journal) += ".unreadable-1"));
+        // Another song meets the same record: the same words, no question.
+        const auto other = r->costRecordProblem("project-Z");
+        EXPECT(other && other->file.empty() && !has(other->error.message, " USD"));
+    }
+    // Only a copy of damaged lines is left: a record was there.
+    d = freshDir("lost_all_but_quarantine");
+    writeLines(d / song / "budget-journal.jsonl.quarantine", {"#"});
+    EXPECT(has(textOf(d), "0.0000 USD") && has(textOf(d), "what else was booked can't be read"));
+    // A copy from before the decision, or only the first line of the new record, holds less than the person decided on.
+    for (const bool header : {false, true}) {
+        d = freshDir(header ? "lost_opening" : "lost_copy_from_before_decision");
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {okReply("a"), okReply("b")};
+        auto r = make(p, options(d));
+        EXPECT(r->grantConsent(kProject).ok());
+        const fs::path journal = d / song / "budget-journal.jsonl";
+        const auto put = [&](const std::string& bytes) { std::ofstream(journal, std::ios::binary) << bytes; };
+        const SendOutcome a = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        const std::string early = readAll(journal);
+        const SendOutcome b = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        const std::int64_t booked = a.costMicros.value_or(0) + b.costMicros.value_or(0);
+        put("#" + readAll(journal));
+        EXPECT(a.ok && b.ok && r->startNewCostRecord(journal).ok() && textOf(d).empty());
+        const std::string fresh = readAll(journal);
+        put(header ? fresh.substr(0, fresh.find('\n') + 1) : early);
+        const SendOutcome no = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(no.failureCode == "route.api.cost_record" && !no.providerCalled && p->seen.size() == 2);
+        EXPECT(has(no.failureText, "it holds less than the last decision about it booked"));
+        EXPECT(r->startNewCostRecord(journal).ok() && textOf(d).empty());
+        const auto totals = BudgetJournal::readTotalsNoWrite(journal);
+        EXPECT(totals.ok() && booked > 0 && totals.value().pots.at(kPot).settled == booked);
+    }
+    // The first cost record of a new song meets a full disk: no record is left, nothing was booked, and the next send asks nothing.
+    d = freshDir("lost_first_write");
+    {
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {okReply("a")};
+        Options o = options(d);
+        o.failNewCostRecordForTest = mg::platform::AppendFault::ShortWrite;
+        auto r = make(p, o);
+        EXPECT(r->grantConsent(kProject).ok());
+        const SendOutcome no = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(!no.ok && !no.providerCalled && no.failureCode.rfind("journal.", 0) == 0 && textOf(d).empty());
+        EXPECT(!fs::exists(d / song / "budget-journal.jsonl") && !fs::exists(d / song / "budget-journal.jsonl.new"));
+        EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok && p->seen.size() == 1);
+    }
+    // The record is damaged while a call runs, and a second window starts a new one and books its own call under the same reservation
+    // name: the end of the first call never settles the booking of the second.
+    d = freshDir("lost_while_sending");
+    {
+        const fs::path journal = d / song / "budget-journal.jsonl";
+        plantJournal(journal, 5000, true);
+        const std::string damaged = "#" + readAll(journal);  // read first: opening the file for writing empties it
+        { std::ofstream(journal, std::ios::binary) << damaged; }
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {okReply("a")};
+        auto r = make(p, options(d));
+        auto window2 = make(std::make_shared<ScriptProvider>(), options(d));
+        EXPECT(r->startNewCostRecord(journal).ok() && r->grantConsent(kProject).ok());
+        const std::int64_t worst = r->preview(kText).value().worstMicros;
+        std::string mineId, otherId;
+        p->during = [&] {
+            const auto now = journalRequestDetails(readAll(journal));
+            if (now.ok() && !now.value().requests.empty()) mineId = now.value().requests.back().id;
+            const std::string text = "#" + readAll(journal);
+            { std::ofstream(journal, std::ios::binary) << text; }
+            EXPECT(window2->startNewCostRecord(journal).ok());
+            auto j = BudgetJournal::open(journal);
+            PriceStamp st;
+            st.tableDate = "studio";
+            st.tableSha256 = std::string(64, 'a');
+            auto b = j.ok() ? j.value().reserveAndDispatch(kPot, 7000, st, std::nullopt, "api-call-99") : Result<std::string>::fail("x", "x");
+            if (b.ok()) otherId = b.value();
+        };
+        const SendOutcome a = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(a.ok && !mineId.empty() && mineId == otherId);  // the same name twice, or this case shows nothing
+        const auto totals = BudgetJournal::readTotalsNoWrite(journal);
+        EXPECT(totals.ok() && totals.value().pots.at(kPot).held == 7000);           // the second call stays held at its worst case
+        EXPECT(totals.ok() && totals.value().pots.at(kPot).settled >= worst);        // the first one stays counted at its own
+    }
+    // A new record gives the old reservation names again: an old open call never takes the state of the new one.
+    d = freshDir("lost_same_reservation");
+    plantJournal(d / song / "budget-journal.jsonl", 5000, true);  // its request is api-call-1
+    std::string reservation;
+    if (const auto b = journalRequestDetails(readAll(d / song / "budget-journal.jsonl")); b.ok() && !b.value().requests.empty()) reservation = b.value().requests[0].id;
+    const std::string mine = R"(,"worst_micros":11000,"journal":"project","reservation":")" + reservation + "\"";
+    const auto groupOf = [&](int call) {
+        std::string line = openLine(call, 1, mine);
+        line.replace(line.find(R"("project":"p")"), 13, "\"project\":\"" + projectKey(kProject) + "\"");
+        writeLines(d / song / "calls.jsonl", {line});
+        const OpenCallsRead read = openCallsOf(d, kProject);
+        return read.calls.size() == 1 ? read.calls[0].group : OpenCallGroup::Held;
+    };
+    EXPECT(!reservation.empty() && groupOf(1) == OpenCallGroup::Booked && groupOf(7) == OpenCallGroup::NotInRecord);
+    // The record lost its last lines: the list names a call that the record doesn't hold. A copy from before that call is the same.
+    for (const bool copy : {false, true}) {
+        d = freshDir(copy ? "lost_older_copy" : "lost_last_lines");
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {okReply("a"), okReply("b"), okReply("c")};
+        auto r = make(p, options(d));
+        EXPECT(r->grantConsent(kProject).ok());
+        const fs::path journal = d / song / "budget-journal.jsonl";
+        const SendOutcome a = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        std::string kept = readAll(journal);
+        const SendOutcome b = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(a.ok && b.ok && textOf(d).empty());
+        if (!copy) kept += readAll(journal).substr(kept.size(), 12);  // the next line was cut off
+        { std::ofstream(journal, std::ios::binary) << kept; }
+        const SendOutcome no = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(no.failureCode == "route.api.cost_record" && !no.providerCalled && p->seen.size() == 2 && readAll(journal) == kept);
+        EXPECT(has(textOf(d), "it is damaged: 1 recorded call is missing in it") && !has(textOf(d), "no longer count"));
+        EXPECT(r->startNewCostRecord(journal).ok() && textOf(d).empty());
+        const auto totals = BudgetJournal::readTotalsNoWrite(journal);
+        EXPECT(totals.ok() && totals.value().pots.at(kPot).settled == a.costMicros.value_or(0) + b.costMicros.value_or(0));
+        EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok && textOf(d).empty());  // the calls from before the decision ask nothing
+    }
+    // The call list can't be read at all.
+    d = freshDir("lost_call_list");
+    fs::create_directories(d / song / "calls.jsonl");
+    EXPECT(has(textOf(d), "what else was booked can't be read and no longer counts; check the Claude account"));
+    // A line that was cut off while it was written was never sent: no record, no question.
+    d = freshDir("lost_nothing");
+    writeLines(d / song / "calls.jsonl", {R"({"at":1,"call":1,"event":"op)"}, true);
+    EXPECT(textOf(d).empty());
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
@@ -1644,6 +1889,8 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         retireCase();
         poolCase();
         mg4716Cases();
+        costRecordCase();
+        costRecordLostAmountsCase();
         damagedRecordCase();
     } else if (which == "keyed_resend") {
         keyedResendCase();
@@ -1655,6 +1902,9 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         return holdOpenChild(fs::path(argv[2]), argv[3], false);
     } else if (which == "mg4716") {
         mg4716Cases();
+    } else if (which == "cost_record") {
+        costRecordCase();
+        costRecordLostAmountsCase();
     } else if (which == "open_calls_of") {
         openCallsOfCase();
     } else if (which == "reopen_notice_text") {

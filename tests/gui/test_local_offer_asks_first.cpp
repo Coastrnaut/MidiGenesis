@@ -11,6 +11,8 @@
 //   otherModesKept           "Local only" or Approved remote stored: no word about the mode, which stays
 //   turnedOnWhileOpen        Claude Code turned on (or Offline chosen) while the question is open: asked again, nothing stored
 #include "mg_test_main.h"
+#include <QDir>
+#include <QFile>
 #include <QLabel>
 #include <QPointer>
 #include <QPushButton>
@@ -175,6 +177,22 @@ private slots:
             QCOMPARE(s.stored(), mode);
             QVERIFY(s.storedModel().isEmpty());
         }
+    }
+    // MG-4793: with a settings file that cannot be read it is not known whether Claude Code is on: the person is asked too.
+    void unknownClaudeCodeAsked() {
+        Studio s;
+        QVERIFY(QDir(s.d.path()).mkpath("claude-cli"));
+        {
+            QFile f(s.d.filePath("claude-cli/cli-route.json"));
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write("{\"schema\": \"mg.studio_cli_route/2\", \"chosen\": false}") > 0);
+        }
+        QVERIFY(s.open(std::nullopt, false));
+        QPointer<LocalModelOfferDialog> dlg = s.ask();
+        QVERIFY(dlg);
+        QVERIFY(both(dlg) && both(dlg)->isVisible());
+        QVERIFY2(textOf(dlg).contains("You may have turned on Claude Code"), qPrintable(textOf(dlg)));
+        QCOMPARE(s.stored(), std::optional<NetworkMode>());
+        dlg->cancelButton()->click();
     }
     void eachAnswerStored() {
         for (const bool keepClaudeCode : {false, true}) {

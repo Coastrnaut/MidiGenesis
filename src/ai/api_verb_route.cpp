@@ -7,17 +7,20 @@
 #include <cstdio>
 #include <fstream>
 #include <iomanip>
+#include <limits>
 #include <locale>
 #include <map>
 #include <random>
 #include <set>
 #include <sstream>
 #include <thread>
+#include <utility>
 
 #include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/secret_scan.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/guard_file.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/record_append.h"
@@ -83,6 +86,266 @@ std::int64_t callNumberIn(const std::string& text) {
             n = std::max(n, v);
         }
     return n;
+}
+
+// MG-4833: a cost record is one budget journal: this song's, another song's, or the one that all songs shared before MG-4716.
+struct CostRecord {
+    fs::path file;
+    std::string song;  // the project key; empty for the shared one
+};
+constexpr std::size_t kMaxRecordBytes = std::size_t{256} << 20;
+
+// The records of every song and the shared one, `firstSong` first. `listed` is false when the songs' folder can't be listed.
+std::vector<CostRecord> costRecords(const Options& o, const std::string& firstSong, bool& listed) {
+    const fs::path projects = o.folder / "projects";
+    std::vector<std::string> songs;
+    std::error_code ec;
+    fs::directory_iterator it(projects, ec), end;
+    listed = !ec || ec == std::errc::no_such_file_or_directory;
+    for (; !ec && it != end; it.increment(ec)) songs.push_back(pathToUtf8(it->path().filename()));
+    if (ec && ec != std::errc::no_such_file_or_directory) listed = false;
+    std::sort(songs.begin(), songs.end());
+    std::vector<CostRecord> out;
+    if (!firstSong.empty()) out.push_back({projects / firstSong / "budget-journal.jsonl", firstSong});
+    for (const auto& s : songs)
+        if (s != firstSong) out.push_back({projects / pathFromUtf8(s) / "budget-journal.jsonl", s});
+    out.push_back({o.folder / "budget-journal.jsonl", {}});
+    return out;
+}
+
+// What the call lists still say about the calls that a record booked.
+struct KnownCalls {
+    std::int64_t micros = 0;  // each call at its cost when that is known, else at its worst case
+    int calls = 0;            // calls with a readable amount
+    int unreadable = 0;       // calls without one
+    bool listUnreadable = false;  // a list is there and can't be read at all
+    struct Booked {
+        std::string reservation, call;
+        std::int64_t at = 0, micros = 0;
+    };
+    std::vector<Booked> booked;  // the calls that name their reservation: it was on the disk before the call's line was
+    std::vector<std::pair<std::int64_t, std::int64_t>> dated;  // time and amount of each call with a readable amount
+    bool any() const { return calls > 0 || unreadable > 0 || listUnreadable; }
+};
+
+// The number after "key": in a line that may be damaged; it counts only when it ends there.
+std::optional<std::int64_t> numberIn(const std::string& line, const std::string& key) {
+    const std::string k = "\"" + key + "\":";
+    const auto at = line.find(k);
+    if (at == std::string::npos) return std::nullopt;
+    const std::size_t from = at + k.size();
+    std::size_t to = from;
+    while (to < line.size() && line[to] >= '0' && line[to] <= '9') ++to;
+    if (to == from || to - from > 15 || to >= line.size() || (line[to] != ',' && line[to] != '}')) return std::nullopt;
+    return std::stoll(line.substr(from, to - from));
+}
+std::string callIdIn(const std::string& line) {
+    static const std::string kId = "\"id\":\"api-call-";
+    const auto at = line.find(kId);
+    if (at == std::string::npos) return {};
+    const auto from = at + 6, to = line.find('"', from);
+    return to == std::string::npos ? std::string() : line.substr(from, to - from);
+}
+
+// Adds the calls of one song that are booked in its own journal (`own`) or in the shared one.
+void addCalls(const fs::path& songDir, bool own, KnownCalls& sum) {
+    const guard::Look list = guard::look(songDir / "calls.jsonl", kMaxRecordBytes);
+    if (!list.usable()) {
+        sum.listUnreadable = true;
+        return;
+    }
+    // A line that doesn't say where its call is booked belongs to the song's own journal as soon as the song has one.
+    std::error_code ec;
+    const bool unsureIsOwn = list.text.find("\"journal\":\"project\"") != std::string::npos || fs::exists(songDir / "budget-journal.jsonl", ec);
+    struct Call {
+        std::optional<std::int64_t> worst, cost;
+        bool own = false;
+        std::string reservation;
+        std::int64_t at = 0;
+    };
+    std::map<std::string, Call> calls;
+    std::size_t number = 0;
+    for (std::size_t pos = 0; pos < list.text.size();) {
+        const auto nl = list.text.find('\n', pos);
+        if (nl == std::string::npos) break;  // cut off while it was written: an open line like that was never sent
+        std::string line = list.text.substr(pos, nl - pos);
+        pos = nl + 1;
+        ++number;
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty()) continue;
+        const auto j = Json::parse(line);
+        const bool whole = j.ok() && j.value().isObject() && j.value()["schema"].asString() == kCallSchema && !j.value()["event"].asString().empty();
+        const std::string event = whole ? j.value()["event"].asString() : std::string();
+        std::string id = whole ? j.value()["id"].asString() : callIdIn(line);
+        const auto worst = numberIn(line, "worst_micros"), cost = numberIn(line, "cost_micros");
+        if (whole && event != "open") {  // a close line gives the cost; the others name no amount
+            if (auto c = calls.find(id); c != calls.end() && cost) c->second.cost = cost;
+            else if (cost) calls[id] = Call{std::nullopt, cost, unsureIsOwn, {}, 0};
+            continue;
+        }
+        if (id.empty()) id = "line " + std::to_string(number);
+        const auto [c, added] = calls.try_emplace(id);
+        if (added) c->second.own = unsureIsOwn;
+        if (whole) {
+            c->second.own = !j.value()["journal"].isNull();
+            c->second.reservation = j.value()["reservation"].asString();
+            c->second.at = j.value()["at"].asInt();
+        }
+        else c->second.at = numberIn(line, "at").value_or(0);
+        if (worst) c->second.worst = worst;
+        if (cost) c->second.cost = cost;
+    }
+    for (const auto& [id, c] : calls) {
+        if (c.own != own) continue;
+        const auto amount = c.cost ? c.cost : c.worst;
+        if (!amount) ++sum.unreadable;
+        else ++sum.calls, sum.micros += std::min(*amount, INT64_C(1000000000000)), sum.dated.emplace_back(c.at, std::min(*amount, INT64_C(1000000000000)));
+        if (!c.reservation.empty()) sum.booked.push_back({c.reservation, id, c.at, std::min(amount.value_or(0), INT64_C(1000000000000))});
+    }
+}
+
+KnownCalls callsOf(const Options& o, const CostRecord& record) {
+    KnownCalls sum;
+    if (!record.song.empty()) {
+        addCalls(record.file.parent_path(), true, sum);
+        return sum;
+    }
+    bool listed = true;
+    for (const auto& r : costRecords(o, {}, listed))
+        if (!r.song.empty()) {
+            const bool before = sum.listUnreadable;
+            addCalls(r.file.parent_path(), false, sum);
+            // A song that has its own record books there. That its list can't be read says nothing about the shared record of earlier
+            // versions, which may never have been there; the send is refused all the same, with the list named (MG-4776).
+            std::error_code ec;
+            if (!before && fs::exists(r.file, ec)) sum.listUnreadable = false;
+        }
+    sum.listUnreadable = sum.listUnreadable || !listed;
+    return sum;
+}
+
+// The last decision about a record, and the largest amount that a decision booked.
+struct Decided {
+    std::int64_t at = 0, micros = 0;
+    bool readable = true;
+    std::string reason;  // why they can't be read
+};
+Decided decidedAbout(const CostRecord& record) {
+    Decided out;
+    const guard::Look file = guard::look(guard::decisionsFile(record.file), kMaxRecordBytes);
+    out.readable = file.usable();
+    out.reason = file.reason;
+    std::istringstream decisions(file.text);
+    for (std::string line; std::getline(decisions, line);) {
+        out.at = std::max(out.at, numberIn(line, "at").value_or(0));
+        out.micros = std::max(out.micros, numberIn(line, "booked_micros").value_or(0));
+    }
+    return out;
+}
+
+// Calls that the list names and the record doesn't hold: the record lost lines, or an older copy was put back.
+struct MissingCalls {
+    int calls = 0;
+    std::int64_t micros = 0;
+};
+MissingCalls missingCalls(const KnownCalls& calls, const JournalLook& journal, std::int64_t decidedAt) {
+    MissingCalls out;
+    for (const auto& c : calls.booked) {
+        if (c.at < decidedAt) continue;  // counted in what the record was started with
+        const auto held = journal.booked.find(c.reservation);
+        if (held != journal.booked.end() && (held->second.empty() || held->second == c.call)) continue;
+        ++out.calls;
+        out.micros += c.micros;
+    }
+    // A damaged line that names no reservation may be the one of such a call; its amount counts already.
+    if (out.calls <= journal.unnamedLines) return {};
+    return out;
+}
+
+std::string decisionsUnreadable(const CostRecord& record, const std::string& what, const std::string& reason) {
+    return "The Claude API is not used: the decisions about " + what + ", " + pathToUtf8(guard::decisionsFile(record.file).make_preferred()) +
+           ", can't be read (" + reason +
+           "), so it is not known how much of the cost limit is left. Nothing was sent. Close other programs that may be using this file and try "
+           "again, put back a copy of it, or move it to another folder (earlier costs may then count twice).";
+}
+
+// A missing record was there when a call is booked in it, or when a person already decided about it. A song that never sent
+// anything has none, and neither has a folder that no earlier version used.
+guard::Look lookAtCostRecord(const Options& o, const CostRecord& record, JournalLook* read = nullptr) {
+    // Read before the record: a call that another window books in between is then in the record, not only in the list.
+    const KnownCalls calls = callsOf(o, record);
+    const Decided decided = decidedAbout(record);
+    const auto usedBefore = [&] {
+        std::error_code ec;
+        // Copies of a damaged record lie beside it: its damaged lines, and the ones that a decision kept.
+        for (const char* kept : {".quarantine", ".unreadable-1"})
+            if (fs::exists(fs::path(record.file) += kept, ec) || ec) return true;
+        return fs::exists(guard::decisionsFile(record.file), ec) || ec || calls.any();
+    };
+    // MG-4716 ruling 329: a failed existence check is unreadable, never zero (the seam stands in for one on Windows).
+    if (o.journalExistsErrorForTest && o.journalExistsErrorForTest(record.file)) {
+        guard::Look l;
+        l.state = guard::State::Unreadable;
+        l.reason = "it can't be opened";
+        return l;
+    }
+    if (!decided.readable) {  // without them nobody knows what the record was started with
+        guard::Look l;
+        l.state = guard::State::Unreadable;
+        l.reason = "the decisions about it, " + pathToUtf8(guard::decisionsFile(record.file).filename()) + ", can't be read";
+        return l;
+    }
+    return guard::look(record.file, kMaxRecordBytes, usedBefore, [&](const std::string& text) -> std::string {
+        const JournalLook l = lookAtJournal(text);
+        if (read) *read = l;
+        if (!l.problem.empty()) return l.problem;
+        // MG-4716 FR-008: spent + held + reserved is what a journal counts only when its factor is 1.
+        if (!l.kappaIsOne) return "it counts in a way that this version doesn't know";
+        // What a record was started with never leaves it: with less than that, it is a copy from before the decision, or cut off.
+        if (l.bookedMicros < decided.micros) return "it is damaged: it holds less than the last decision about it booked";
+        const int missing = missingCalls(calls, l, decided.at).calls;
+        return missing == 0 ? "" : missing == 1 ? "it is damaged: 1 recorded call is missing in it"
+                                                : "it is damaged: " + std::to_string(missing) + " recorded calls are missing in it";
+    });
+}
+
+// What a new record starts with: the calls that can still be read. The rest is named, never guessed.
+struct StillKnown {
+    std::int64_t micros = 0;
+    std::string lost;  // "" when nothing is missing
+};
+StillKnown stillKnown(const Options& o, const CostRecord& record) {
+    JournalLook journal;
+    journal.counted = false;
+    const guard::Look l = lookAtCostRecord(o, record, &journal);
+    const KnownCalls calls = callsOf(o, record);
+    StillKnown out;
+    const Decided earlier = decidedAbout(record);
+    const std::int64_t missing = journal.counted ? missingCalls(calls, journal, earlier.at).micros : 0;
+    out.micros = std::max(journal.bookedMicros + std::min(missing, std::numeric_limits<std::int64_t>::max() - journal.bookedMicros), calls.micros);
+    // An earlier decision says what was known then; it counts also when the program ended before the new record was there. The calls
+    // after it come on top.
+    std::int64_t decided = earlier.micros;
+    if (decided > 0)
+        for (const auto& [at, micros] : calls.dated)
+            if (at >= earlier.at) decided += std::min(micros, std::numeric_limits<std::int64_t>::max() - decided);
+    out.micros = std::max(out.micros, decided);
+    // The call list alone is enough when it is whole, names as many calls as the record did and holds what an earlier decision booked.
+    if (decided <= calls.micros && !calls.listUnreadable && calls.unreadable == 0 && calls.calls > 0 && calls.calls >= journal.requests + journal.unknownAmounts) return out;
+    const int unreadable = std::max(calls.unreadable, journal.unknownAmounts);
+    if (unreadable > 0)
+        out.lost = unreadable == 1 ? "1 more call can't be read and no longer counts" : std::to_string(unreadable) + " more calls can't be read and no longer count";
+    else if (calls.listUnreadable || (!journal.counted && l.state != guard::State::Never))
+        out.lost = "what else was booked can't be read and no longer counts";
+    if (!out.lost.empty()) out.lost += "; check the Claude account for it";
+    return out;
+}
+
+JournalHeader journalHeader() {
+    JournalHeader h;
+    h.globalCapMicros = INT64_C(1000000000000000);
+    h.pots[kPot] = INT64_C(1000000000000000);
+    return h;
 }
 
 StructuredRequest requestFor(const Options& o, const std::string& text, const SongContent& content) {
@@ -695,6 +958,82 @@ Result<std::int64_t> ApiVerbRoute::nextCallNumber(const std::string& projectId) 
     return n + 1;
 }
 
+std::optional<CostRecordProblem> ApiVerbRoute::costRecordProblem(const std::string& projectId) const { return checkCostRecords(projectId, nullptr); }
+
+std::optional<CostRecordProblem> ApiVerbRoute::checkCostRecords(const std::string& projectId, std::int64_t* elsewhere) const {
+    const std::string song = projectKey(projectId);
+    bool listed = true;
+    const auto records = costRecords(o_, song, listed);
+    if (!listed)  // never counts the other journals as zero (MG-4716 FR-008)
+        return CostRecordProblem{bad("route.api.limit_unreadable", "The Claude API is not used: the folder " + pathToUtf8(fs::path(o_.folder / "projects").make_preferred()) +
+                                                                            " with the cost records of the songs can't be read, so it is not known how much of the cost limit is "
+                                                                            "left. Close other programs that may be using it and try again. Nothing was sent."),
+                                 {}};
+    std::int64_t sum = 0;
+    for (const auto& record : records) {
+        JournalLook read;
+        const guard::Look l = lookAtCostRecord(o_, record, &read);
+        if (l.usable()) {
+            if (record.song == song) continue;  // its own amounts are counted when it books
+            if (read.bookedMicros > INT64_C(4000000000000000000) - sum)
+                return CostRecordProblem{bad("route.api.limit_unreadable", "the budget journals hold more than can be counted; nothing was sent"), {}};
+            sum += read.bookedMicros;
+            continue;
+        }
+        const std::string what = record.song.empty() ? "the shared cost record of earlier versions"
+                                 : record.song == song ? "the cost record of this song" : "the cost record of another song";
+        // Without the decisions nobody knows what the record was started with: no amount is named and no new record is offered.
+        if (const Decided decided = decidedAbout(record); !decided.readable)
+            return CostRecordProblem{bad(record.song == song ? "route.api.cost_record" : "route.api.limit_unreadable", decisionsUnreadable(record, what, decided.reason)), {}};
+        const StillKnown known = stillKnown(o_, record);
+        return CostRecordProblem{
+            bad(record.song == song ? "route.api.cost_record" : "route.api.limit_unreadable",
+                "The Claude API is not used: " + guard::sentence(l, record.file, what) +
+                    ", so it is not known how much of the cost limit is left. Nothing was sent. Put the file back if you have a copy, or start a new "
+                    "cost record in its place: its earlier calls that are still known, " + usd(known.micros) + ", then count against the limit" +
+                    (known.lost.empty() ? std::string() : "; " + known.lost) + ". The records of the other songs stay as they are."),
+            record.file};
+    }
+    if (elsewhere) *elsewhere = sum;
+    return std::nullopt;
+}
+
+bool ApiVerbRoute::takeLimitLock(std::optional<platform::NamedProcessLock>& lock) const {
+    lock.emplace(limitLockName(o_.folder));
+    for (const auto end = std::chrono::steady_clock::now() + o_.limitLockWait; !lock->acquire(false);) {
+        if (lock->createFailed() || std::chrono::steady_clock::now() >= end) return false;
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    return true;
+}
+
+Status ApiVerbRoute::startNewCostRecord(const fs::path& file) {
+    // Under the limit lock: no send counts meanwhile, and a second program looks again and finds the new record.
+    std::optional<platform::NamedProcessLock> lock;
+    if (!takeLimitLock(lock)) return bad("route.api.cost_record", "another program is sending or is starting a new cost record; try again");
+    bool listed = true;
+    const auto records = costRecords(o_, {}, listed);
+    const auto record = std::find_if(records.begin(), records.end(), [&](const CostRecord& r) { return r.file == file; });
+    if (record == records.end()) return bad("route.api.cost_record", "this cost record is not one of the Claude API's; nothing was changed");
+    const guard::Look l = lookAtCostRecord(o_, *record);
+    if (l.usable()) return okStatus();  // it was put back meanwhile: it counts
+    if (const Decided decided = decidedAbout(*record); !decided.readable)
+        return bad("route.api.cost_record", decisionsUnreadable(*record, "the cost record", decided.reason));
+    const StillKnown known = stillKnown(o_, *record);
+    const bool there = l.state != guard::State::Gone;
+    if (auto s = guard::recordDecision(file, "start_new_cost_record",
+                                       Json(JsonObject{{"file_was", there ? "unreadable" : "missing"}, {"reason", l.reason}, {"booked_micros", known.micros},
+                                                       {"no_longer_counted", known.lost}}),
+                                       nowMs());
+        !s.ok())
+        return s;
+    if (there)
+        if (auto kept = guard::keepAside(file); !kept.ok()) return kept.error();
+    auto made = BudgetJournal::create(file, journalHeader(), {{kPot, known.micros}});
+    if (!made.ok() && made.error().code != "journal.exists") return made.error();  // exists: a second program was faster
+    return okStatus();
+}
+
 bool ApiVerbRoute::stopped() const {
     std::lock_guard<std::mutex> l(m_);
     return stopped_;
@@ -865,64 +1204,22 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     // The budget reservation (MG-1079): header caps are wide; the current cap applies through potCapMicros.
     // MG-4716: each project books in its own journal; the shared journal of earlier versions is only read. The cost limit stays
     // studio-wide (OD-1): under one named lock, what every other journal holds and spent is taken off the cap first.
-    JournalHeader h;
-    h.globalCapMicros = INT64_C(1000000000000000);
-    h.pots[kPot] = INT64_C(1000000000000000);
     std::optional<platform::NamedProcessLock> limitLock;
-    limitLock.emplace(limitLockName(o_.folder));
-    for (const auto end = std::chrono::steady_clock::now() + o_.limitLockWait; !limitLock->acquire(false);) {
-        if (limitLock->createFailed() || std::chrono::steady_clock::now() >= end)
-            return refuse("journal.lock_timeout", "the studio's cost limit lock was not free in time (another studio window may be sending); nothing was sent");
-        std::this_thread::sleep_for(std::chrono::milliseconds(10));
-    }
-    std::vector<fs::path> others{o_.folder / "budget-journal.jsonl"};
-    {
-        // A projects folder that cannot be listed never counts the other journals as zero (FR-008, converge T025).
-        const auto unlisted = [&] {
-            return refuse("route.api.limit_unreadable", "the folder of the other songs' budget journals cannot be read, so the cost limit cannot be checked; nothing was sent");
-        };
-        std::error_code le;
-        fs::directory_iterator it(o_.folder / "projects", le);
-        if (le) return unlisted();
-        for (; it != fs::directory_iterator(); it.increment(le)) {
-            if (it->path().filename() != projectKey(projectId)) others.push_back(it->path() / "budget-journal.jsonl");
-        }
-        if (le) return unlisted();
-    }
+    if (!takeLimitLock(limitLock))
+        return refuse("journal.lock_timeout", "the studio's cost limit lock was not free in time (another studio window may be sending); nothing was sent");
+    // MG-4833: every record counts, or nothing is sent.
     std::int64_t spentElsewhere = 0;
-    for (const auto& path : others) {
-        // Ruling 329 (G-code 3): a failed existence check is unreadable, never zero (the seam stands in for one on Windows).
-        auto t = o_.journalExistsErrorForTest && o_.journalExistsErrorForTest(path)
-                     ? Result<JournalReadOut>::fail("journal.unreadable", "the existence of '" + path.generic_string() + "' could not be checked")
-                     : BudgetJournal::readTotalsNoWrite(path);
-        if (!t.ok() && t.error().code == "journal.not_found") continue;  // a journal not made yet counts as zero
-        if (!t.ok())
-            return refuse("route.api.limit_unreadable", "the budget journal of " + path.parent_path().filename().generic_string() + " cannot be read (" +
-                                                            t.error().code + "), so the cost limit cannot be checked; nothing was sent");
-        // FR-008: settled + held + reserved is the journal's own kappa(S + H) + R only because the route's header has kappa 1
-        // (h above, JournalHeader's default). A journal with another kappa is not summed as if it had 1: refused.
-        {
-            std::ifstream in(path, std::ios::binary);
-            std::stringstream bytes;
-            if (in) bytes << in.rdbuf();
-            auto details = journalRequestDetails(bytes.str());
-            if (!in || !details.ok() || details.value().header.kappa.num != details.value().header.kappa.den)
-                return refuse("route.api.limit_unreadable", "the budget journal of " + path.parent_path().filename().generic_string() +
-                                                                " is not one the studio's cost limit can count; nothing was sent");
-        }
-        const JournalTotals& g = t.value().global;
-        for (const std::int64_t part : {g.settled, g.held, g.reserved}) {
-            if (part < 0 || part > INT64_C(4000000000000000000) - spentElsewhere)
-                return refuse("route.api.limit_unreadable", "the budget journals hold more than can be counted; nothing was sent");
-            spentElsewhere += part;
-        }
-    }
+    if (const auto no = checkCostRecords(projectId, &spentElsewhere)) return refuse(no->error.code, no->error.message);
     // A request that cannot fit the room left by the other journals is refused before this project's journal is made.
     if (pv.value().worstMicros > std::max<std::int64_t>(0, o_.capMicros - spentElsewhere))
         return refuse("journal.over_pot", "this request does not fit the cost limit left by the other songs' budget journals; nothing was sent");
     std::error_code ec;
     fs::create_directories(projectDir(projectId), ec);
-    auto journal = BudgetJournal::openOrCreate(projectDir(projectId) / "budget-journal.jsonl", h);
+    // MG-4833: made only while nothing shows an earlier one; when another program takes it away after the look, this is refused.
+    JournalOptions newJournal;
+    newJournal.failNextAppend = std::exchange(o_.failNewCostRecordForTest, platform::AppendFault::None);
+    const CostRecord own{projectDir(projectId) / "budget-journal.jsonl", projectKey(projectId)};
+    auto journal = lookAtCostRecord(o_, own).state == guard::State::Never ? BudgetJournal::openOrCreate(own.file, journalHeader(), {}, newJournal) : BudgetJournal::open(own.file);
     if (!journal.ok()) return refuse(journal.error().code, journal.error().message);
     BudgetJournal j = std::move(journal).take();
     PriceStamp stamp;
@@ -956,7 +1253,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
             return rl.dump();
         });
         if (!s.ok()) {
-            (void)j.settle(reservation.value(), SettleOutcome::NotSent);
+            (void)j.settle(reservation.value(), SettleOutcome::NotSent, 0, id);
             if (s.error().code.rfind("route.api.", 0) == 0) return refuse(s.error().code, s.error().message);
             return refuse("route.api.record_unwritable", "the resend record could not be written (" + s.error().code + "); nothing was sent");
         }
@@ -983,7 +1280,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     if (!songStored) open["no_stored_song"] = true;  // ruling 450: listed at every opening of any song until settled
     open["at"] = Json(nowMs());
     if (auto s = appendRecordLine(calls, open.dump()); !s.ok()) {  // MG-4776: on a fresh line after a cut-off one
-        (void)j.settle(reservation.value(), SettleOutcome::NotSent);
+        (void)j.settle(reservation.value(), SettleOutcome::NotSent, 0, id);
         return refuse("route.api.record_unwritable", "the call record could not be written (" + s.error().code + "); nothing was sent");
     }
 
@@ -1076,7 +1373,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
             out.outcome = "failed";
         }
     }
-    (void)j.settle(reservation.value(), settle, charge);
+    (void)j.settle(reservation.value(), settle, charge, id);  // MG-4833: never the booking of another call with the same reservation name
 
     Json close = Json::object();
     close["schema"] = kCallSchema;

@@ -202,6 +202,7 @@ MG_TEST_MAIN(factory_watch_check) {
         writeJson(d / "cells" / "001" / "attempt-1" / "record.json",
                   Json(JsonObject{{"schema", Json(kAttemptSchema)}, {"state", Json("held")}, {"code", Json("factory.seam_unresolved")},
                                   {"started_at", Json(t0)}, {"ended_at", Json(t0 + 5)}}));
+        writeFile(d / "events.log", "2027-01-15T08:00:00Z\tstart\t1\t1\tsending\t\n");  // the runner writes it before each send (MG-4833)
         writeJson(d / "status.json", Json(JsonObject{{"state", Json("running")}, {"started_at", Json(t0)}}));
         writeJson(d / "runner.lock", Json(JsonObject{{"pid", Json(999999)}, {"start_time", Json("x")}, {"host", Json("test-host")},
                                                      {"started_at", Json(t0)}, {"heartbeat_at", Json(t0)}}));

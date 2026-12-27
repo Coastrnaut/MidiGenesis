@@ -201,6 +201,7 @@ void part2(const fs::path& root, const Arm& arm) {
                             {"request_sha256", pin["cells"].asArray()[0]["request_sha256"]}});
         if (!old) rec["run_id"] = Json("run-planted");
         writeFile(f.attempt(1) / "record.json", rec.dump());
+        writeFile(f.run / "events.log", "2027-01-15T08:00:00Z\tstart\t1\t1\tsending\t\n");  // the runner writes it before each send (MG-4833)
         auto r = f.go(arm, 2);
         const Json note = readJson(f.attempt(1) / "recovery.json");
         check(r.ok() && f.planted.sendsByCell[1] == 0 && note["state"].asString() == "uncertain" && note["code"].asString() == "factory.runner_gone" &&

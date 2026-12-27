@@ -466,6 +466,12 @@ private slots:
         // Another song's open call (a planted line of a crash there).
         appendLine(std::filesystem::path(apiFolder.toStdWString()) / "projects" / ar::projectKey("another-song") / "calls.jsonl",
                    R"({"schema":"mg.studio_api_call/1","event":"open","call":50,"id":"api-call-50","model":"claude-other-model","key_label":"studio","project":"x","worst_micros":7,"at":1})");
+        {   // written before each song had its own journal: the shared one is there (MG-4833 stops a send when it is gone)
+            ai::JournalHeader h;
+            h.globalCapMicros = INT64_C(1000000000000000);
+            h.pots[ar::kPot] = INT64_C(1000000000000000);
+            QVERIFY(ai::BudgetJournal::create(std::filesystem::path(apiFolder.toStdWString()) / "budget-journal.jsonl", h).ok());
+        }
         installApiVerbTransport([] { return true; }, [p, apiFolder] { return route(p, apiFolder); }, [] {});
         const auto before = filesUnder(apiFolder);
         // A window that asks questions (as a normal --workspace start); a window built with the default false asks none.
@@ -548,6 +554,7 @@ private slots:
             QVERIFY2(shown[3].second.contains(QStringLiteral("These requests were answered and booked, but their record was not closed. No amount is held for them.")),
                      qPrintable(shown[3].second));
             QVERIFY(shown[3].second.contains(QStringLiteral("These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, they may still be running in this or another window, or their end couldn't be saved.")));
+            QVERIFY(!shown[3].second.contains(QStringLiteral("ended without a charge")));  // it was charged
             QCOMPARE(w.openApiCallCount(), std::size_t(1));  // the booked call has a known outcome
             w.close();
         }

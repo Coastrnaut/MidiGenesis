@@ -95,6 +95,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
         return out;
     }
     const auto& r = *o;
+    if (r.decision.code == "cli.settings.unreadable") (void)route_->load();  // MG-4793: from now on the window shows it as off
     if (r.started) out.callRecordId = "call-" + std::to_string(r.callNumber);
     if (r.started) out.repeatsNote = ai::cliRepeatsSentence(ai::cliRepeatLinesFromJson(r.callRecord["repeats"]));  // MG-4369
     if (r.callRecordLost) {  // MG-4774: said beside the result; the answer stays
@@ -191,7 +192,7 @@ void installCliVerbTransport(std::shared_ptr<qt::CliStudioRoute> route, QString 
     VerbRoute r;
     r.chosen = [weak] {
         auto rt = weak.lock();
-        return rt && rt->state().chosen;
+        return rt && rt->chosenOrUnknown();  // MG-4793: with an unreadable settings file the API does not take its place
     };
     r.transport = [weak, dataDir, runner]() -> std::shared_ptr<VerbTransport> {
         auto rt = weak.lock();

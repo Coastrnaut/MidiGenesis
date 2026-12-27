@@ -323,6 +323,49 @@ private slots:
         QVERIFY(panel.statusText().contains("ws.consent.store_damaged"));
     }
 
+    // MG-4833: the cost record of the Claude API is gone although a call is recorded. The person is asked before the consent; No sends
+    // nothing and writes nothing, Yes starts a new record and goes on.
+    void costRecordGoneAsksThePerson() {
+        QTemporaryDir dir;
+        auto p = provider("unused");
+        auto rt = route(p, dir.path());
+        const std::filesystem::path root = rt->options().folder;
+        const std::filesystem::path other = root / "projects" / "0123456789abcdef";
+        std::filesystem::create_directories(other);
+        std::ofstream(other / "calls.jsonl", std::ios::binary)
+            << R"({"call":7,"event":"open","id":"api-call-7","schema":"mg.studio_api_call/1","worst_micros":1000})" << "\n";
+        // Another song's own record is gone too: one question for each record.
+        const std::filesystem::path third = root / "projects" / "fedcba9876543210";
+        std::filesystem::create_directories(third);
+        std::ofstream(third / "calls.jsonl", std::ios::binary)
+            << R"({"call":8,"event":"open","id":"api-call-8","journal":"project","schema":"mg.studio_api_call/1","worst_micros":1000})" << "\n";
+        int consents = 0, asked = 0;
+        bool yes = false;
+        ApiRouteVerbTransport api(rt, [&](const ar::Preview&, const QString&) {
+            ++consents;
+            return false;
+        });
+        api.setCostRecordRunner([&](const QString& problem) {
+            ++asked;
+            return yes && problem.contains("budget-journal.jsonl");
+        });
+        api.setProject("p1");
+        v::VerbRequest req;
+        req.text = "a text without a song";
+        req.textSha256 = sha256Hex(req.text);
+        req.content = mg::ai::SongContent::noSong();
+        QCOMPARE(api.send(req).failureCode, std::string("route.api.limit_unreadable"));
+        QCOMPARE(asked, 1);
+        QCOMPARE(consents, 0);
+        QVERIFY(!std::filesystem::exists(root / "budget-journal.jsonl") && !std::filesystem::exists(third / "budget-journal.jsonl"));
+        yes = true;
+        QCOMPARE(api.send(req).failureCode, std::string("route.api.consent_declined"));  // on to the next question
+        QCOMPARE(asked, 3);
+        QCOMPARE(consents, 1);
+        QVERIFY(std::filesystem::exists(root / "budget-journal.jsonl") && std::filesystem::exists(third / "budget-journal.jsonl"));
+        QCOMPARE(p->calls(), 0);
+    }
+
     void transportsRefuseUnconfirmed() {
         QTemporaryDir dir;
         Song s(true);
