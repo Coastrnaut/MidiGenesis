@@ -173,8 +173,15 @@ struct Part {
             if (sinceStart.elapsed() > limitMs || run.waitForFinished(10)) return readingStarted() ? 0.0 : -1.0;
         return static_cast<double>(sinceStart.elapsed()) / 1000.0;
     }
-    void endsWell(int limitMs) {
+    // The waiting line: once for each wait of 5 s or more, naming the file.
+    void saysTheWait(const QString& text, int times) const {
+        ok(text.count("note: Waiting for another Claude Code usage reading") == times &&
+               text.count("Lock file: " + QDir::toNativeSeparators(lock)) == times,
+           "the run says " + std::to_string(times) + " time(s) what it waits for\n" + text.toStdString());
+    }
+    void endsWell(int limitMs, int waits) {
         const Out o = finish(run, limitMs);
+        if (waits >= 0) saysTheWait(o.text, waits);  // -1: the wait is about as long as the 5 s, so either is right
         ok(o.code == 0 && QFileInfo::exists(runDir + "/cells/001/attempt-1"),
            "the run goes on and ends by itself: exit " + std::to_string(o.code) + "\n" + o.text.toStdString());
         ok(!QFileInfo::exists(lock), "no lock file is left behind");
@@ -195,7 +202,7 @@ MG_TEST_MAIN_ARGS(factory_usage_lock_leftover, int argc, char** argv) {
         a.start();
         const double s = a.firstReading(30000);
         a.ok(s >= 0, "an empty lock file that is a minute old and held by nobody stops no usage reading");
-        a.endsWell(30000);
+        a.endsWell(30000, 0);
     }
     {
         Part b(tmp.path(), "B-young");
@@ -203,7 +210,7 @@ MG_TEST_MAIN_ARGS(factory_usage_lock_leftover, int argc, char** argv) {
         b.start();
         const double s = b.firstReading(40000);
         b.ok(s >= 9.0, "an empty lock file just made is waited for until it is 10 s old: first reading after " + std::to_string(s) + " s");
-        b.endsWell(30000);
+        b.endsWell(30000, 1);
     }
     {
         Part d(tmp.path(), "D-ahead");
@@ -211,7 +218,7 @@ MG_TEST_MAIN_ARGS(factory_usage_lock_leftover, int argc, char** argv) {
         d.start();
         const double s = d.firstReading(40000);
         d.ok(s >= 4.0, "a lock file with a time ahead of the clock is watched for 5 s and then taken: first reading after " + std::to_string(s) + " s");
-        d.endsWell(30000);
+        d.endsWell(30000, -1);
     }
 #else
     {
@@ -220,7 +227,7 @@ MG_TEST_MAIN_ARGS(factory_usage_lock_leftover, int argc, char** argv) {
         p.start();
         p.ok(p.firstReading(12000) < 0 && p.run.state() == QProcess::Running, "the empty lock file is waited for");
         p.ok(QFileInfo::exists(p.lock), "the empty lock file is not taken away");
-        (void)finish(p.run, 0);
+        p.saysTheWait(finish(p.run, 0).text, 1);
     }
 #endif
     for (const char* role : {"slow", "named"}) {
@@ -232,12 +239,12 @@ MG_TEST_MAIN_ARGS(factory_usage_lock_leftover, int argc, char** argv) {
         c.letGo();
 #ifndef _WIN32
         if (role[0] == 's') {  // nobody takes the empty file away there
-            (void)finish(c.run, 0);
+            c.saysTheWait(finish(c.run, 0).text, 1);
             continue;
         }
 #endif
         c.ok(c.firstReading(40000) >= 0, "the reading starts after the second program has ended");
-        c.endsWell(30000);
+        c.endsWell(30000, 1);
     }
 
     if (failures == 0) std::printf("factory_usage_lock_leftover: OK\n");

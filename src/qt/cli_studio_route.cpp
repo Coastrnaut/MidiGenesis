@@ -1813,7 +1813,9 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                     }
                 }
             };
-            UsageLock turn(QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage.lock")));
+            const QString turnPath = QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage.lock"));
+            UsageLock turn(turnPath);
+            bool waitSaid = false;  // MG-5236
             const qint64 waitMs = static_cast<qint64>(usageTimeoutMs_) + (static_cast<qint64>(holdSeconds_) + 30) * 1000;
             QElapsedTimer waited;
             waited.start();
@@ -1840,6 +1842,12 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                     QThread::msleep(250);
                 } else {
                     break;
+                }
+                // MG-5236: Read, the turn is taken; or a reading that another run started and has not ended. Not the hold after a failed one.
+                if (!waitSaid && usageWaitNote_ && waited.elapsed() >= 5000 && (next == Next::Read || (shared && shared->openStart))) {
+                    waitSaid = true;
+                    usageWaitNote_("Waiting for another Claude Code usage reading on this computer to end. Nothing is sent meanwhile. Lock file: " +
+                                   QDir::toNativeSeparators(turnPath).toStdString());
                 }
                 if (waited.elapsed() >= waitMs) {
                     next = Next::Wait;

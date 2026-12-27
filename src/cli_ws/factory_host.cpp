@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <iostream>
 #include <thread>
 #include <memory>
 #include <mutex>
@@ -130,6 +131,7 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
         auto r = std::make_shared<Reader>();
         r->route = std::make_unique<CliStudioRoute>(QString(), QString::fromStdString(mg::pathToUtf8(logDir)));
         r->route->setKeepRawUsageReport(true);  // MG-3773
+        r->route->setUsageWaitNote([](const std::string& line) { std::cerr << "note: " + line + "\n" << std::flush; });  // MG-5236
         // MG-3929: a finished reply's rate-limit event is the after-send reading and goes to the shared file; the
         // route needs no program for it (nothing is started).
         if (fromReply)

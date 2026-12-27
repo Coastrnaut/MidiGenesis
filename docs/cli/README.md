@@ -967,7 +967,8 @@ strings as `[token]`), names it in that log line (`raw_file`), tries again after
 with `factory.usage_unknown`, the pause message naming the kept file. An API-key refusal is not retried. Reads of the
 report on one machine take turns (a lock file in the temporary folder), so two runs reading at once both get readings.
 A program that is ended while it takes the turn can leave an empty lock file; on Windows the next run takes it over when it
-is 10 seconds old and no program holds it, on Linux and macOS a person removes it (MG-5236).
+is 10 seconds old and no program holds it, on Linux and macOS a person removes it (MG-5236). A run that has waited 5 seconds
+for another reading says so in one line on the error output and names the lock file.
 The studio's own readings keep no text. The studio's factory view writes such a reading to the run's `usage.json` the
 same way (MG-3770), and the runner reads a typed `usage.json` with `five_hour_reported` false as weekly-only.
 
