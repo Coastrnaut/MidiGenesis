@@ -4,20 +4,27 @@ One rule for the window limit, the verb limit, the key limit and the cost record
 
 | Case | Booked |
 |---|---|
-| Status 400 to 499 except 408 and 499, kind "refused" (invalid, credential, permission, not found, rate, spend, too long) | 0 |
+| Status 401, 402, 403, 404, 413 or 429, any address | 0 |
+| Status 400 from Claude's own address | 0 |
+| Status 400 from another address, recognised as a spend limit or as "too long" | 0 |
+| Any other 400, and every other status from 400 to 499 (408, 409, 422, 424, 498, 499, unknown) | worst case |
 | Kind "timed out" or "overloaded", any status | worst case |
 | Status 500 or above, any kind | worst case |
-| No error status, and the request may have left | worst case |
+| No error status, and the request may have left; an error inside a started answer, whatever it calls itself | worst case |
 | Stopped by this program before sending | 0 |
-| `errored` item of a collected batch | 0 |
+| Exception 1: cancelled right before sending, at the key limit only | worst case |
+| Exception 2: the length check of a compatible address, in all four places | worst case |
+| `errored` item of a collected batch, Claude's own address | 0 |
+| `errored` item of a collected batch, another address | by its status, as above |
 
 Rules:
 
 0. When two rows fit, the worst case wins; only the batch row goes before the others.
 1. A failure kind the rule doesn't know is a compile error (existing guard), and at run time the worst case.
 2. Reported usage always wins over this table.
-3. The worst case is the estimated input plus the output limit, at the price asked for; tokens and cost are booked.
-4. The estimate of a turn that goes back with thinking is never below the output tokens of the answer it came from.
+3. The worst case is the estimated input plus the output limit, at the price asked for; tokens and cost are booked. When an answer arrived with one good count above its part, that count takes the part's place.
+4. Each place books 0 exactly when this table says 0. An origin that isn't known counts as "another address".
+5. The estimate of a turn that goes back with thinking is never below the output tokens of the answer it came from.
 
 ## Words (unchanged)
 

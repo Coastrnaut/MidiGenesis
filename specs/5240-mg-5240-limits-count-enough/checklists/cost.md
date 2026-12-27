@@ -22,14 +22,14 @@
 
 ## Requirement Consistency
 
-- [ ] CHK009 Do the table, the clarifications and the contract give the same decision for 408, 499 and a rate limit with a status of 500 or above? [Consistency, Spec §FR-002]
+- [ ] CHK009 Do the table, the clarifications and the contract give the same decision for 408, 409, 422, 499, an unknown 4xx, a 400 from each kind of address and a rate limit with a status of 500 or above? [Consistency, Spec §FR-002]
 - [ ] CHK010 Is the exception for a batch consistent with "whatever isn't known is the worst case"? [Consistency, Spec §FR-002, Assumptions]
 - [ ] CHK011 Does "a local server stays free" agree with counting its unclear answers in the token limits? [Consistency, Spec §FR-006, Clarifications]
 - [ ] CHK012 Do the requirements agree with rulings 452, 454 and 455? [Consistency, Spec §Edge Cases]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 Does each functional requirement have a scenario or a success criterion that can fail? [Measurability, Spec §SC-001 to SC-006]
+- [ ] CHK013 Does each functional requirement have a scenario or a success criterion that can fail? [Measurability, Spec §SC-001 to SC-010]
 - [ ] CHK014 Is the reference that SC-004 compares with defined independently of the program's own estimate? [Measurability, Spec §SC-004]
 
 ## Scenario and Edge Case Coverage
@@ -47,4 +47,4 @@
 
 ## Notes
 
-- Boxes are ticked only from an outside reader's written report (TICK-RULE.md). None has read this folder yet.
+- Boxes are ticked only from an outside reader's written report (TICK-RULE.md). The first report (`C:/GIT/MidiGenesis-tmp/closeout/judge-5240-spec.md`) read 2c36b6851b; the wording has changed since (ruling 457), so every box waits for the second reading.

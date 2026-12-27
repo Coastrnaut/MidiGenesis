@@ -6,8 +6,8 @@
 
 ## Summary
 
-Three small corrections, all in the direction "never lower". (1) The rule that the key limit and the cost record use for an ending without usage gets one more condition and is
-used by the window limit and the verb limit too. (2) The compatible client calls a usage "given" only with real counts. (3) The tool loop keeps the output tokens of each answer it sends back with thinking, and the one estimate function counts them.
+Three corrections; each limit then holds what was set. (1) The rule that the key limit and the cost record use for an ending without usage becomes a closed list that knows whether the request went to
+Claude's own address, and the window limit and the verb limit use it too. (2) The compatible client calls a usage "given" only with real counts; a single good count can only raise the booking. (3) The tool loop keeps the output tokens of each answer it sends back with thinking, and the one estimate function counts them.
 
 ## Technical Context
 
@@ -17,7 +17,7 @@ used by the window limit and the verb limit too. (2) The compatible client calls
 
 **Storage**: none changed
 
-**Testing**: a new Qt-free check `core.mg5240_*`; new cases in `core.r6_multikey_*`, `core.api_verb_route`, `test_local_compatible` and `test_api_thinking_roundtrip`; one offscreen studio test `test_mg5240_failed_request_counts`
+**Testing**: a new Qt-free check `core.mg5240_*`; new cases in `core.r6_multikey_*`, `core.api_verb_route`, `test_local_compatible`, `test_api_thinking_roundtrip` and `test_claude_batch_route`; one offscreen studio test `test_mg5240_failed_request_counts`
 
 **Target Platform**: Windows x64; Linux and macOS as development platforms (no platform code)
 
@@ -27,7 +27,7 @@ used by the window limit and the verb limit too. (2) The compatible client calls
 
 **Constraints**: offline; no new request, resend or switch; no new words; thinking stays private; estimates without thinking unchanged to the token
 
-**Scale/Scope**: 6 source files, 1 header field, 2 new test files
+**Scale/Scope**: 11 source files, 2 header fields, 1 new function for the higher amount and 1 for the origin, 2 new test files
 
 ## Constitution Check
 
@@ -37,7 +37,7 @@ used by the window limit and the verb limit too. (2) The compatible client calls
 |---|---|
 | I. Native toolchains | Pass: no platform code |
 | II. Local-first, deterministic core | Pass: the rule and the estimate stay in mg_core without Qt |
-| III. Modular engines, safe integrations | Pass: limits get stricter; nothing more is sent, repeated or switched |
+| III. Modular engines, safe integrations | Pass: limits hold what was set; nothing more is sent, repeated or switched |
 | IV. Verified MIDI correctness | Pass: no musical data changes |
 | V. Proportionate, honest verification | Pass: red tests first, one planted fault for each condition |
 | VI. No unsupported claims | Pass: research.md says that the pages don't state the billing of failed normal requests |
@@ -50,22 +50,29 @@ After design: unchanged, no violation.
 
 | Place | Change |
 |---|---|
-| `src/ai/keys/key_ring.cpp`, `keyRingCostWithoutUsage` | a refusal is `Release` only with 400 to 499, neither 408 nor 499; the same for the spend refusal |
-| `src/ai/keys/budget.cpp`, `BudgetedProvider::recordResult` | the 0 branch asks the shared rule instead of `httpStatus >= 400` |
+| `include/midigenesis/ai/provider.h`, `ProviderFailure` | `bool fromClaude = false`, last field: the request went to Claude's own address. In memory only |
+| `src/qt/claude.cpp` and `src/qt/claude_batch.cpp` | set `fromClaude` on an error status, and on a failed request of a batch, from the address the request went to (research.md R6) |
+| `src/ai/keys/key_ring.cpp`, `keyRingCostWithoutUsage` | a refusal and a spend refusal are `Release` only with a status of the closed list: 401, 402, 403, 404, 413, 429; 400 when `fromClaude`, or when the kind is spend limit or "too long" |
+| `src/ai/keys/budget.cpp`, `BudgetedProvider::recordResult` | the 0 branch asks the shared rule instead of `httpStatus >= 400`; an answer with one good count books the higher amount (research.md R3), and the request's cost record gets this amount as its worst case |
 | `src/ai/keys/budget.cpp`, `estimateInputTokensUpperBound` | adds the missing part of each returned answer (research.md R4) |
-| `src/ai/api_verb_route.cpp`, `settleFor` | `RateLimited`, `SpendRefused` and `NotSent` only when the shared rule or `failedBeforeSending` says 0; otherwise `Uncertain`. The words for a spend refusal are chosen by the failure's kind |
+| `src/ai/api_verb_route.cpp`, `settleFor` | books 0 exactly when the shared rule or `failedBeforeSending` says 0 ("too long" included), then `SpendRefused`, `RateLimited` or `NotSent` by kind; otherwise `Uncertain`. The words for a spend refusal are chosen by the failure's kind |
+| `src/ai/api_verb_route.cpp`, `src/ai/keys/key_ring.cpp`, `src/workspace/provider_budget.cpp`, where the answer is booked | an answer with one good count: the higher amount when it is above the worst case, in the same place and manner as ruling 455's |
 | `include/midigenesis/ai/provider.h`, `ChatTurn` | `std::int64_t answerTokens = 0`, last field |
 | `src/ai/provider/toolloop.cpp`, two places | sets it beside `contentBlocks` |
 | `src/qt/llm.cpp`, usage of the compatible answer | strict counts (research.md R3) |
-| `src/ai/provider/batch_send.cpp` | comment only: names the page |
+| `src/ai/provider/batch_send.cpp`, `BatchSender::book` | a failed request books 0 when `fromClaude`; from another address it asks the shared rule. The comment names the page |
+| `docs/guides/ai-composer.md`, "The ledger" | its sentence "Error responses with no usage are counted as requests and assumed not billed" no longer holds for every error |
 
-Unchanged on purpose: `provider_budget.cpp`, `spend_record.cpp`, `claude.cpp`, `stream.cpp`, `provider_factory.cpp`.
+Unchanged on purpose: `spend_record.cpp` (it uses the shared rule already), `stream.cpp`, `provider_factory.cpp`, `claude_connect_service.cpp` (books nothing). The two exceptions of FR-002 stay in
+`key_ring.cpp` (a cancel is always unclear there) and `llm.cpp` (`context.exceeds_configured`); no code for them here.
 
 ## Order and overlap
 
-1. The agent of feat/mg-4843-4802-gate10 changes `api_verb_route.cpp` (settling), `provider_budget.cpp` and `provider_factory.cpp` now. No code here before the lead says that branch is fixed; then it is merged first.
+1. The branch feat/mg-4843-4802-gate10 has changed `budget.cpp`, `key_ring.cpp`, `api_verb_route.cpp` (settling) and `provider_budget.cpp`, and isn't fixed yet. No code here before the lead says that it is; then it is merged first.
+   Its repairs (MG-4969) decide what is booked when usage was reported. This feature decides what is booked when it wasn't. In every place these are the two arms of one "if".
 2. After the merge the four places of FR-001 are read again, because the settling code may have moved.
-3. Tests first in a commit of their own (`ChatTurn::answerTokens` comes with them, unused, so that they build). Then the changes.
+3. The outside reader reads the folder again before any code (tasks.md T025).
+4. Tests first in a commit of their own (the two header fields and the two new functions come with them, and nothing calls them yet, so that they build). Then the changes.
 
 ## Project Structure
 
@@ -85,11 +92,13 @@ include/midigenesis/ai/provider.h
 src/ai/keys/key_ring.cpp, budget.cpp
 src/ai/api_verb_route.cpp
 src/ai/provider/toolloop.cpp, batch_send.cpp
-src/qt/llm.cpp
+src/workspace/provider_budget.cpp
+src/qt/llm.cpp, claude.cpp, claude_batch.cpp
 tests/core_standalone/cost_counts_enough_check.cpp        (new)
 tests/gui/test_mg5240_failed_request_counts.cpp           (new)
 tests/ai/multikey/multikey_check.cpp, tests/ai/budget/api_verb_route_check.cpp
-tests/qt/test_local_compatible.cpp, test_api_thinking_roundtrip.cpp
+tests/qt/test_local_compatible.cpp, test_api_thinking_roundtrip.cpp, test_claude_batch_route.cpp
+docs/guides/ai-composer.md, docs/architecture/README.md
 ```
 
 **Structure Decision**: existing single project; no new library or module.

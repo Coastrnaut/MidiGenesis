@@ -10,18 +10,36 @@ Nothing stored changes: no file format, no database version, no setting.
 | `KeepReserved` | it isn't known what was run | worst case |
 | `ChargeWorst` | answered, no usage given | worst case |
 
-Input: the failure's kind, code and HTTP status. New condition: a refusal is `Release` only with a status from 400 to 499 that is neither 408 nor 499.
+Input: the failure's kind, code, HTTP status and origin. A refusal is `Release` only with a status of this closed list:
+
+| Status | `fromClaude` | not `fromClaude`, or unknown |
+|---|---|---|
+| 401, 402, 403, 404, 413, 429 | `Release` | `Release` |
+| 400 | `Release` | `Release` only for the kinds spend limit and "too long"; otherwise `KeepReserved` |
+| every other status | `KeepReserved` | `KeepReserved` |
+
+The kinds "timed out" and "overloaded" are `KeepReserved` with every status.
+
+## Failure (existing: `ProviderFailure`)
+
+| Field | Rule |
+|---|---|
+| `fromClaude` (new, last, default false) | true only when the request went to `https://api.anthropic.com`; set by the Claude client on an error status and by the Claude batch route on a failed request. In memory only |
 
 ## Verb limit (existing: `SettleOutcome` of the journal)
 
 | Failure | Outcome today | Outcome now |
 |---|---|---|
 | rate limit, status 429 | `RateLimited` (0) | same |
-| spend limit, status 400, 402 or 429 | `SpendRefused` (0, key marked) | same |
-| rate or spend limit without a status, or with 500 or above | `RateLimited` or `SpendRefused` (0) | `Uncertain` (worst case) |
+| spend limit, status 400, 402, 403 or 429 | `SpendRefused` (0, key marked) | same |
+| rate or spend limit without a status, or with any status outside the closed list | `RateLimited` or `SpendRefused` (0) | `Uncertain` (worst case) |
 | spend limit of the key ring itself, before sending | `SpendRefused` (0) | same |
-| refused before sending | `NotSent` (0) | same |
-| other 4xx refusals | `NotSent` (0) | same; 499 becomes `Uncertain` |
+| refused before sending, or cancelled before sending | `NotSent` (0) | same |
+| "too long" with status 400 or 413 | `Uncertain` (worst case) | `NotSent` (0) |
+| "too long" from the length check of a compatible address, no status | `Uncertain` | same (exception 2 of FR-002) |
+| credential, permission or "not found" error without a status, inside a started answer | `NotSent` (0) | `Uncertain` (worst case) |
+| refusal with a status of the closed list | `NotSent` (0) | same |
+| refusal with 409, 422, 499 or another status, or a plain 400 from a compatible address | `NotSent` (0) | `Uncertain` (worst case) |
 | everything else | `Uncertain` | same |
 
 The words the person reads are chosen by the failure, not by the outcome, so they stay; the route also stops after a spend limit as today. One difference: after a spend limit
@@ -30,7 +48,15 @@ The call appears in the existing list of calls without a known outcome, with tha
 
 ## Usage (existing: `TokenUsage`)
 
-`reported` is true for a compatible answer only when the input count is a whole number of 1 or more and the output count one of 0 or more. With `reported` false no reader uses the counts.
+`reported` is true for a compatible answer only when the input count is a whole number of 1 or more and the output count one of 0 or more. With `reported` false the counts are no final numbers. A good one is kept (the other is 0) and is used for one thing only, when the answer arrived:
+
+- input tokens = the larger of the estimate and the good input counts (cache counts included, where a service has them);
+- output tokens = the larger of the output limit and the good output count;
+- amount = the larger of the worst case and these tokens at the price asked for. Without a price it is unknown.
+
+So the amount is the worst case, or more. The window, the song's record, the verb limit, the key limit and the request's cost record all take it from one function. The cost is shown as unknown, as in ruling 455.
+
+`reasoningReported` is true only for a whole number of 0 or more.
 
 ## Returned answer (existing: `ChatTurn`)
 

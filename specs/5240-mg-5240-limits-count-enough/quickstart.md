@@ -5,15 +5,18 @@ Only stand-ins answer. No key is read, no provider is contacted, and the paid te
 Build `mg_core_tests`, `mg_qt_tests` and `mg_studio_tests`, then run offscreen with a time limit:
 
 ```text
-ctest --preset agent-ninja-release --timeout 900 -R "^(core\.mg5240_.*|core\.r6_multikey_.*|core\.api_verb_route|test_local_compatible|test_api_thinking_roundtrip|test_budget|test_mg5240_failed_request_counts)$"
+ctest --preset agent-ninja-release --timeout 900 -R "^(core\.mg5240_.*|core\.r6_multikey_.*|core\.api_verb_route|test_local_compatible|test_api_thinking_roundtrip|test_claude_batch_route|test_budget|test_mg5240_failed_request_counts)$"
 ```
 
 Expected: all pass. Then the areas `tests/ai`, `tests/core_standalone`, `tests/qt` and the command-line suites.
 
 ## The code before the feature
 
-The commit with only the tests must build and fail in the cases named in [tasks.md](tasks.md): 5xx in the window limit, a broken-off answer in the verb limit, 5xx refusals in the key limit, each broken usage, and the length of returned thinking.
-It must pass in: 4xx in every limit, reported usage, a batch's failed item, and the estimate without thinking.
+The commit with only the tests must build and fail in the cases named in [tasks.md](tasks.md): 5xx in the window limit; a broken-off answer and "too long" in the verb limit; 409, 422, 499, an unknown 4xx and a plain 400 from a compatible address in the window, the verb and the key limit; 5xx refusals in the key limit; each broken usage; one good count above its part;
+a broken reasoning breakdown; and the length of returned thinking.
+
+It must pass in the counter-checks, before the change as after it: the statuses of the closed list in every limit ("too long" in the verb limit excepted), the two exceptions, reported usage, a failed request of a batch at Claude's own address, a local server without a price (all parts of FR-006), the estimate without
+thinking, and the privacy part of `test_api_thinking_roundtrip`. The last one is proven only by the planted faults (k) and (l).
 
 ## Faults to plant
 
@@ -21,4 +24,4 @@ Each of the faults in tasks.md must turn at least one test red.
 
 ## By hand (offline)
 
-`test_mg5240_failed_request_counts` does what a person would do: a cost limit with room for one request, a stand-in service that answers 529, and a second request. The window must say that the limit is reached, and the stand-in must have seen one request.
+`test_mg5240_failed_request_counts` does what a person would do in Compose: a cost limit with room for one request, a stand-in service that answers 529, and a second request. The window must show the sentence of the window's own limit, and the stand-in must have seen one request.
