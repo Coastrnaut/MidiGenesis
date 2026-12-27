@@ -101,9 +101,12 @@ int storeWithEmptyTrack(const fs::path& song) {
     mg::Track full, empty;
     full.name = "Flute";
     mg::Note note;
+    note.id = edited.score.allocateId();
     note.pitch = 74;
     note.start = 0;
     note.duration = 480;
+    full.id = edited.score.allocateId();
+    empty.id = edited.score.allocateId();
     full.notes = {note};
     empty.name = "No notes yet";
     edited.score.tracks = {full, empty};
