@@ -9,7 +9,7 @@ provider, no key store, no paid test client.
 
 **Boxes**: a box is ticked only when a build or test log, or an outside reader's report, proves the task (TICK-RULE.md); the source is named beside it.
 
-**Numbers**: T001 to T025 keep the numbers that the outside reader's first report uses. T026 to T031 came with ruling 457, T032 to T037 with ruling 458 and the clock. They stand where they are done, so the numbers don't run in order everywhere.
+**Numbers**: T001 to T025 keep the numbers that the outside reader's first report uses. T026 to T031 came with ruling 457, T032 to T037 with ruling 458 and the clock, T038 to T041 with the reader of the finished code (its points P1 to P3). They stand where they are done, so the numbers don't run in order everywhere.
 
 ## Phase 1: Setup
 
@@ -90,6 +90,13 @@ provider, no key store, no paid test client.
 - [ ] T034 [US4] In `include/midigenesis/ai/api_verb_route.h` declare the test clock `nowForTest` in `Options`, used by nothing yet, and add to `tests/ai/budget/api_verb_route_check.cpp` the case `cost_record_clock` (SC-012): a call, the clock an hour back, a new cost record: accepted, the next request goes out, the call counts once; a call after that decision that the record loses is named as missing and counts in the next decision; two decisions in a row with the clock still back
 - [ ] T035 [US4] In `src/ai/api_verb_route.cpp` date the decision at "the later of now and the latest call it counts + 1 ms" and the open line at "the later of now and the last decision about the song's record" (FR-014)
 - [ ] T036 [US4] Write the faults down as in T023: the decision at the plain clock; without the 1 ms; the open line at the plain clock
+
+## Phase 5c: What the reader of the code found (Priority: P2)
+
+- [ ] T038 [US2] Declare `ProviderFailure::usage` in `include/midigenesis/ai/provider.h` and write the tests first (FR-004, FR-015, FR-016, SC-013): `tests/unit/test_stream.cpp`, `tests/qt/test_claude_messages.cpp`, `tests/qt/test_local_compatible.cpp`, `tests/qt/test_claude_batch_route.cpp`, and `errorsThatNameTokens` with the batch in `tests/core_standalone/cost_counts_enough_check.cpp`
+- [ ] T039 [US2] Count an input of 0 as not given in both readers of Claude's format: `src/qt/claude.cpp` and `src/ai/provider/stream.cpp` (FR-004)
+- [ ] T040 [US2] Keep the counts of a whole answer that is refused, in `src/qt/llm.cpp`, `src/qt/claude.cpp` and `src/ai/provider/stream.cpp`, and read the usage in the body of an error in both clients and in `src/qt/claude_batch.cpp`; let `keyRingCostWithoutUsage` and `BatchSender::book` keep the worst case when an error names a token (FR-015, FR-016)
+- [ ] T041 Have an outside reader read FR-015, FR-016, the changed FR-004 and their code
 
 ## Phase 6: Polish
 

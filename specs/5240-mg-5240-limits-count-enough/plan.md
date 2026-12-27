@@ -63,6 +63,9 @@ After design: unchanged, no violation.
 | `src/qt/llm.cpp`, usage of the compatible answer | strict counts (research.md R3) |
 | `src/ai/provider/batch_send.cpp`, `BatchSender::book` | a failed request books 0 when `knownFree`; otherwise it asks the shared rule. The comment names the page |
 | `src/qt/claude_batch.cpp`, `submit` (ruling 458) | the outcome is `Refused` when nothing left, or when the shared rule says `Release` for the marked failure; otherwise `Unknown`, and `BatchSender` keeps the worst case as it does after a lost answer today. The internal answer keeps the whole failure for this |
+| `include/midigenesis/ai/provider.h`, `ProviderFailure::usage`, `namesTokens` (FR-015, FR-016) | what the service said about the cost, in an error or in a refused answer; `failedResponse` hands it on. In memory only |
+| `src/qt/claude.cpp`, `usageOf`; `src/qt/llm.cpp`, `readUsageAndModel`; `src/ai/provider/stream.cpp` (FR-004, FR-015, FR-016) | one reader of the usage for answers and errors in each client; input, cache written and cache read together at least 1; a refused whole answer keeps its counts with `reported` false |
+| `src/ai/keys/key_ring.cpp`, `keyRingCostWithoutUsage`, and `BatchSender::book` (FR-016) | never `Release` when the error names a token |
 | `src/ai/api_verb_route.cpp`, `startNewCostRecord` (FR-014) | the decision is dated at the later of now and the latest call it counts + 1 ms |
 | `src/ai/api_verb_route.cpp`, `sendImpl` (FR-014) | the open line is dated at the later of now and the last decision about the song's record |
 | `include/midigenesis/ai/api_verb_route.h`, `Options` | `nowForTest`, a clock for the tests; empty in the product |

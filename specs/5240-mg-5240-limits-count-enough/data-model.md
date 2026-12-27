@@ -18,13 +18,14 @@ Input: the failure's kind, code, HTTP status and the mark `knownFree`. A refusal
 | 400 | `Release` | `Release` only for the kind spend limit; otherwise `KeepReserved` |
 | every other status | `KeepReserved` | `KeepReserved` |
 
-The kinds "timed out" and "overloaded" are `KeepReserved` with every status.
+The kinds "timed out" and "overloaded" are `KeepReserved` with every status. So is every failure whose `usage` names at least one token.
 
 ## Failure (existing: `ProviderFailure`)
 
 | Field | Rule |
 |---|---|
 | `knownFree` (new, last, default false) | true only when the service is known not to bill the failure: a status 400 from `https://api.anthropic.com`; a status 400 from another address that says "too long" and whose code is `context_length_exceeded` or whose words name the context; an `errored` result of a batch sent to `https://api.anthropic.com`, never a cancelled or expired one. In memory only |
+| `usage` (new, last) | the counts in the body of an error, or those of a whole answer that the program refuses (then `reported` is false). In memory only: not sent, not logged, not stored by itself |
 
 ## Verb limit (existing: `SettleOutcome` of the journal)
 
@@ -62,7 +63,7 @@ The format stays. Only the rule for the value is new; it is in [contracts/cost-d
 
 ## Usage (existing: `TokenUsage`)
 
-`reported` is true for a compatible answer only when the input count is a whole number of 1 or more and the output count one of 0 or more. With `reported` false the counts are no final numbers. A good one is kept (the other is 0) and is used for one thing only:
+`reported` is true for a compatible answer only when the input count is a whole number of 1 or more and the output count one of 0 or more. In Claude's format the new input, the cache written and the cache read together must be 1 or more. With `reported` false the counts are no final numbers. A good one is kept (the other is 0) and is used for one thing only:
 
 - input tokens = the larger of the estimate and the good input counts (cache counts included, where a service has them);
 - output tokens = the larger of the output limit and the good output count;
