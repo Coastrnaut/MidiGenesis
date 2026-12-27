@@ -265775,7 +265775,7 @@
       "slug": "mg-5245-run-file-short-hold-kept",
       "spec_path": "specs/5245-mg-5245-run-file-short-hold-kept",
       "scope": "replaceDurably on Windows tries again for about 31 ms only; then the factory halts the batch with io.rename (the record could not be rewritten). Seen once in a stop test on 2026-12-27. Older than gate 10",
-      "acceptance": "AC-1: a rewrite tries again for about 2 s and names the file when it gives up; AC-2: with a second program holding the file for 500 ms the batch goes on; AC-3: the song whose record failed is neither lost nor sent twice; AC-4: the studio's own readers open the file with sharing; AC-5: a planted fault with the old retry time turns the test red",
+      "acceptance": "AC-1: a rewrite tries again for about 2 s and names the file when it gives up; AC-2: with a second program holding the file for 500 ms the batch goes on; AC-3: the song whose record failed is neither lost nor sent twice; AC-4: the studio's own readers open the file with sharing; AC-5: a planted fault with the old retry time turns the test red | AC-6 (scope widened): with a file held by another program for 0.5 s and for 2 s the batch goes on and nothing is sent twice; a rewrite tries about 2 to 3 s in batch work and shorter on the window's thread; one failed runner.lock heartbeat is not a takeover; a record that cannot be read gets a short new try; the folder renames of the upgrade copy and of backups wait the same way; the text names the file",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -265786,7 +265786,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "for gate 11; reserved 2026-12-27"
+        "for gate 11; reserved 2026-12-27",
+        "Lead 2026-12-27: scope widened from the reading of synced folders (held files, heartbeat, unreadable record, folder renames); gate 11, high priority, MG-5250 right after it."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -265844,9 +265845,139 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5248",
+      "name": "The studio names an unfinished batch at the next start after a crash",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5248-unfinished-batch-named-after-crash",
+      "spec_path": "specs/5248-mg-5248-unfinished-batch-named-after-crash",
+      "scope": "After a crash or a power cut the studio doesn't name an unfinished batch at the next start: 'batch isn't finished' is written only at a Windows log-off, so the person must open the Run page and choose the folder",
+      "acceptance": "AC-1: after a kill during a batch the next start names the unfinished batch and its folder; AC-2: nothing is sent by that notice; AC-3: a planted fault that writes the mark only at log-off turns the kill test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:19:49+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "fits beside MG-4850 stories 1 to 3; reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5249",
+      "name": "The token budgets keep counts above a reservation and after a refused first account",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5249-token-budget-small-gaps",
+      "spec_path": "specs/5249-mg-5249-token-budget-small-gaps",
+      "scope": "Two small gaps in the token budgets: parallel roles ignore a count above their reservation, and the tokens named in a first 401/403 are lost when a second account is used",
+      "acceptance": "AC-1: a count above the reservation is booked in full; AC-2: the tokens named in a first 401/403 are kept when a second account answers; AC-3: planted faults for both turn their tests red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:19:49+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from the third part of the outside reading of MG-5240 (S1, S2); reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5250",
+      "name": "A setting says where new songs go, for both ways of making a song",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5250-new-song-folder-setting",
+      "spec_path": "specs/5250-mg-5250-new-song-folder-setting",
+      "scope": "New song with AI always saves in Documents\\MidiGenesis, which can be a synced folder (OneDrive); there is no setting for where new songs go, shared by both ways of making a song",
+      "acceptance": "AC-1: one setting names the folder for new songs and both ways of making a song use it; AC-2: the default stays as today; AC-3: a planted fault where one way ignores the setting turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:19:49+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "first after MG-5245; reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5251",
+      "name": "The same song on two computers is never overwritten unasked",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5251-same-song-two-computers",
+      "spec_path": "specs/5251-mg-5251-same-song-two-computers",
+      "scope": "The same song opened on two computers through a synced folder: no number per computer, no question before writing, no second song file named; an empty song is made in a folder of the recent list whose song file is missing (MG-1309 is a spec only)",
+      "acceptance": "AC-1: each computer has its own random number in the song's writes; AC-2: before writing over a song another computer changed, the studio asks and names a second song file; AC-3: no empty song is made for a recent folder whose song file is missing; AC-4: planted faults turn their tests red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:19:49+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5252",
+      "name": "Choosing a key file in a synced folder is warned about",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5252-key-file-in-synced-folder-warned",
+      "spec_path": "specs/5252-mg-5252-key-file-in-synced-folder-warned",
+      "scope": "A key file chosen in a synced folder sends the plain-text key to the cloud, without a warning",
+      "acceptance": "AC-1: choosing a key file in a known synced folder shows a warning before it is used; AC-2: elsewhere no warning; AC-3: a planted fault without the warning turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:19:49+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "privacy; reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-27T21:15:53+00:00",
+  "updated_utc": "2026-12-27T21:20:18+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -266122,7 +266253,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 3961,
+    "count": 3966,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

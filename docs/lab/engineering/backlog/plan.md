@@ -16431,3 +16431,23 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5247 — A role's own output budget counts a failed request
 
 **Dependency:** none. **Spec slug:** mg-5247-role-budget-counts-failed-request. **Scope:** A role's own output budget adds 0 after a failed request (role.cpp). **Acceptance:** AC-1: after a failed request the role's output budget adds what was booked for it; AC-2: a planted fault that adds 0 turns the test red.
+
+#### MG-5248 — The studio names an unfinished batch at the next start after a crash
+
+**Dependency:** none. **Spec slug:** mg-5248-unfinished-batch-named-after-crash. **Scope:** After a crash or a power cut the studio doesn't name an unfinished batch at the next start: 'batch isn't finished' is written only at a Windows log-off, so the person must open the Run page and choose the folder. **Acceptance:** AC-1: after a kill during a batch the next start names the unfinished batch and its folder; AC-2: nothing is sent by that notice; AC-3: a planted fault that writes the mark only at log-off turns the kill test red.
+
+#### MG-5249 — The token budgets keep counts above a reservation and after a refused first account
+
+**Dependency:** none. **Spec slug:** mg-5249-token-budget-small-gaps. **Scope:** Two small gaps in the token budgets: parallel roles ignore a count above their reservation, and the tokens named in a first 401/403 are lost when a second account is used. **Acceptance:** AC-1: a count above the reservation is booked in full; AC-2: the tokens named in a first 401/403 are kept when a second account answers; AC-3: planted faults for both turn their tests red.
+
+#### MG-5250 — A setting says where new songs go, for both ways of making a song
+
+**Dependency:** none. **Spec slug:** mg-5250-new-song-folder-setting. **Scope:** New song with AI always saves in Documents\MidiGenesis, which can be a synced folder (OneDrive); there is no setting for where new songs go, shared by both ways of making a song. **Acceptance:** AC-1: one setting names the folder for new songs and both ways of making a song use it; AC-2: the default stays as today; AC-3: a planted fault where one way ignores the setting turns the test red.
+
+#### MG-5251 — The same song on two computers is never overwritten unasked
+
+**Dependency:** none. **Spec slug:** mg-5251-same-song-two-computers. **Scope:** The same song opened on two computers through a synced folder: no number per computer, no question before writing, no second song file named; an empty song is made in a folder of the recent list whose song file is missing (MG-1309 is a spec only). **Acceptance:** AC-1: each computer has its own random number in the song's writes; AC-2: before writing over a song another computer changed, the studio asks and names a second song file; AC-3: no empty song is made for a recent folder whose song file is missing; AC-4: planted faults turn their tests red.
+
+#### MG-5252 — Choosing a key file in a synced folder is warned about
+
+**Dependency:** none. **Spec slug:** mg-5252-key-file-in-synced-folder-warned. **Scope:** A key file chosen in a synced folder sends the plain-text key to the cloud, without a warning. **Acceptance:** AC-1: choosing a key file in a known synced folder shows a warning before it is used; AC-2: elsewhere no warning; AC-3: a planted fault without the warning turns the test red.
