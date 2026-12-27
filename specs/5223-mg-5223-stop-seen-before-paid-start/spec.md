@@ -197,7 +197,8 @@ Every new test waits for a signal of the other side, never for a time. A time li
 - **SC-002**: With a STOP file set during the first usage reading, 0 songs are sent by the real command.
 - **SC-003**: A batch of 4 songs without a stop sends 4 songs, each once, with 1, 2 and 3 jobs.
 - **SC-004**: Each planted fault A to G turns at least one named test red; the unchanged program is green before and after.
-- **SC-005**: 0 changed texts, codes and event kinds: the existing factory tests pass without an edit of their expected texts (the line of FR-010 is new).
+- **SC-005**: 0 changed texts, codes and event kinds: the existing factory tests pass without an edit of their expected texts (the line of FR-010 is new). Two of
+  their counts follow the new rule: with several jobs each reply can add one usage reading (FR-003), and a second song whose usage is still being read does not start.
 
 ## Assumptions
 
