@@ -4,12 +4,12 @@
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/cost-decision.md, quickstart.md
 
-**Tests**: asked for in the spec (SC-001 to SC-010). They come first in each of the three commits (O2, O3, O4) and run red on the code before the change. Only stand-ins answer: no
+**Tests**: asked for in the spec (SC-001 to SC-012). They come first in each of the four parts (O2, O3, O4, the clock), in a commit of their own, so that they can run red on the code before the change. Only stand-ins answer: no
 provider, no key store, no paid test client.
 
 **Boxes**: a box is ticked only when a build or test log, or an outside reader's report, proves the task (TICK-RULE.md); the source is named beside it.
 
-**Numbers**: T001 to T025 keep the numbers that the outside reader's first report uses. T026 to T031 came with ruling 457 and stand where they are done, so the numbers don't run in order everywhere.
+**Numbers**: T001 to T025 keep the numbers that the outside reader's first report uses. T026 to T031 came with ruling 457, T032 to T037 with ruling 458 and the clock. They stand where they are done, so the numbers don't run in order everywhere.
 
 ## Phase 1: Setup
 
@@ -43,6 +43,9 @@ provider, no key store, no paid test client.
 - [ ] T010 [US1] In `BudgetedProvider::recordResult` in `src/ai/keys/budget.cpp`, ask the shared rule in place of `httpStatus >= 400`; the two reasons in contracts/cost-decision.md stay word for word
 - [ ] T011 [US1] In `settleFor` in `src/ai/api_verb_route.cpp`, book 0 exactly when the shared rule or `failedBeforeSending` says 0, "too long" included, as `SpendRefused`, `RateLimited` or `NotSent` by kind; otherwise `Uncertain`. Choose the outcome text and the stop after a spend error by the failure's kind
 - [ ] T012 [P] [US1] In `BatchSender::book` in `src/ai/provider/batch_send.cpp`, book 0 for a failed request when `knownFree`, and ask the shared rule otherwise; name in the comment the page that says that errored requests aren't billed
+
+- [ ] T032 [P] [US1] Add to `tests/qt/test_claude_batch_route.cpp` (FR-013, SC-011): for each status of T004 and both kinds of address the outcome of a submission that isn't taken; from a stand-in on this computer 409, 422, 499, 520 and a plain 400 are "unknown", the closed list is "refused"; after "unknown" the ledger holds the worst case of the batch and a second submission isn't made by itself
+- [ ] T033 [US1] In `submit` in `src/qt/claude_batch.cpp`, decide through one function that gets the answer's failure and whether anything had left: refused only when nothing left or the shared rule says `Release` (FR-013). Keep the whole failure in the internal answer, marked by the address
 
 ## Phase 4: User Story 2 - A usage without counts is not a free answer (Priority: P2)
 
@@ -78,6 +81,16 @@ provider, no key store, no paid test client.
 - [ ] T019 [US3] Set `answerTokens` beside `contentBlocks` at both places in `src/ai/provider/toolloop.cpp` (FR-007): "the reported output tokens, or the request's output limit when none were reported"
 - [ ] T020 [US3] In `estimateInputTokensUpperBound` in `src/ai/keys/budget.cpp`, add for each turn with kept blocks the missing part up to "the larger of `answerTokens` and the byte estimate with the thinking blocks"; every kept block except `text` and `tool_use` counts (FR-007); a request without kept blocks keeps its number (FR-008)
 
+## Phase 5b: User Story 4 - A clock that was set back (Priority: P3)
+
+**Goal**: a decision and the calls around it keep their order.
+
+**Independent Test**: the case `cost_record_clock` of `core.api_verb_route`.
+
+- [ ] T034 [US4] In `include/midigenesis/ai/api_verb_route.h` declare the test clock `nowForTest` in `Options`, used by nothing yet, and add to `tests/ai/budget/api_verb_route_check.cpp` the case `cost_record_clock` (SC-012): a call, the clock an hour back, a new cost record: accepted, the next request goes out, the call counts once; a call after that decision that the record loses is named as missing and counts in the next decision; two decisions in a row with the clock still back
+- [ ] T035 [US4] In `src/ai/api_verb_route.cpp` date the decision at "the later of now and the latest call it counts + 1 ms" and the open line at "the later of now and the last decision about the song's record" (FR-014)
+- [ ] T036 [US4] Write the faults down as in T023: the decision at the plain clock; without the 1 ms; the open line at the plain clock
+
 ## Phase 6: Polish
 
 - [ ] T021 For each of the three parts, run its tests of quickstart.md on the code before its change, with at least 760 GB free; the named cases must fail and the others pass (SC-006); log in `C:/GIT/MidiGenesis-tmp/`
@@ -85,13 +98,14 @@ provider, no key store, no paid test client.
 - [ ] T023 Write each fault down as a patch outside the repository. They run only after the owner has been asked: each on its own, in a copy that isn't committed, with the red test noted: (a) window limit back to every status of 400 or more; (b) a status of 500 or above added to the closed list; (c) 408 and 499 added to it; (d) verb limit by kind alone; (e) usage given although a count is missing; (f) input 0 accepted; (g) estimate without `answerTokens`; (h) estimate without the bytes of the blocks; (i) 0 in place of the output limit when no usage came; (j) only the last returned answer counted; (k) `answerTokens` in the request fingerprint; (l) `answerTokens` in the sent body; (m) `answerTokens` in a stored file; (n) "too long" held again in the verb limit; (o) a plain 400 from a compatible address free; (p) every unknown 4xx free; (q) 409 and 422 free; (r) `knownFree` always true; (s) `knownFree` never true in a batch; (t) a failed request of a batch at another address free; (u) one good count ignored, once for each of the six places; (v) a place with an estimate of its own; (w) the bare words "too long" free at a compatible address; (x) a cancelled or expired request of a batch marked as free
 - [ ] T024 [P] Say in `docs/architecture/README.md`, where the cost limits are described, what is booked when no usage is given, and link contracts/cost-decision.md
 - [ ] T030 [P] Correct in `docs/guides/ai-composer.md`, "The ledger", the sentence that error responses with no usage are assumed not billed: only the refusals of the closed list are; every other error keeps the worst case
+- [ ] T037 Have an outside reader read FR-013, FR-014, User Story 4 and the correction in FR-003, which came after the second reading
 - [ ] T031 Have an outside reader compare the finished code with the folder, the line that sets `knownFree` for a normal request in `src/qt/claude.cpp` included (no test can reach it without the real address)
 
 ## Dependencies
 
 - T025, then T001, before everything else. T002 and T003 before all tests.
 - T004 to T008, T026, T013, T014, T028 and T016 to T018 come before the changes of their story, and T021 runs between them.
-- Commits: O2 = US1, O3 = US2, O4 = US3, each with its tests.
+- Commits: O2 = US1, O3 = US2, O4 = US3, the clock = US4; for each part first the tests, then the change.
 - US1: T009 before T010, T011, T012 and T027. US3 needs neither US1 nor US2. T029 changes the same files as T009 to T012, so it comes after them; T020 after T029.
 - T022 and T023 after all changes; T031 last.
 

@@ -204,7 +204,7 @@ accepted, and each earlier call counts once.
   1. **A cancel right before sending, at the key limit**: the worst case stays reserved on the key. The other three places book 0. Reason: the key limit treats every cancel as unclear, since a cancel usually comes after sending.
   2. **The length check of a compatible address** (the request doesn't fit the configured context length and isn't sent): all four places book the worst case. Reason: the refusal looks like the service's own "too long", but has no status that proves it.
 
-- **FR-003**: Where usage figures were reported, they MUST be booked as before this feature, whatever the ending.
+- **FR-003**: Where usage figures were reported, they MUST be booked as before this feature, whatever the ending. One correction: the verb limit booked 0 after a spend refusal that did report its usage; it MUST keep the worst case then, or more when the usage costs more, as after every other failure with usage.
 - **FR-004**: An answer of a compatible address MUST count as "usage given" only when the input count is a whole number of 1 or more and the
   output count is a whole number of 0 or more. Otherwise the usage MUST count as not given in every limit and record, and the answer itself MUST be kept.
   When only one of the counts is good, every limit and record that gets it MUST book the higher amount: input tokens are the larger of the estimate and the good input count, output tokens the larger of

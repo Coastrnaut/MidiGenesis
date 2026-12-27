@@ -98,6 +98,21 @@ The context check of a compatible server calls it too; its answers never have ke
 - **What a test can't reach**: the line that marks a normal request needs the real address. The function that decides it is tested with written addresses, and a stand-in on this computer proves that other addresses aren't marked. If the line were missing, a 400 would be booked too high, never too low. The outside reader checks the line.
 - **Alternatives considered**: a mark only for the origin (our earlier version: it can't say that a "too long" named the context); reading the host out of the provider's name (a text for people); a second parameter for the rule (every caller could forget it).
 
+## R7 - A batch that isn't taken (ruling 458)
+
+- **Decision**: `submit` asks the shared rule. `Release` means refused; every other answer that isn't an acceptance is "unknown", which `BatchSender` already books at the worst case and never sends again.
+- **Rationale**: a 409, a 422 or an unknown status doesn't say that no batch was made. Dropping the booking would then let the limit through, and the person could send the batch a second time.
+- **Price**: after a 422 of a compatible service the person can't simply send the same batch again; the existing words say that it isn't known whether the provider took it. Too much, never too little.
+- **Alternatives considered**: leaving 409 and 422 as refused, because the service checks a batch before it takes it (no page promises that nothing was made).
+
+## R8 - The clock that goes back (FR-014)
+
+- **Facts**: `missingCalls` skips a call whose time is before the last decision; `stillKnown` adds a call whose time is at or after it. Both times are the plain clock. Set back in between, the earlier call is counted in the opening amount and also asked for in the new record, so the record is called damaged and the next decision adds the call again.
+- **Decision**: the decision is dated after every call that it counts, and a call at or after the last decision. Both happen under the studio-wide limit lock, so no call falls in between.
+- **Why both halves**: with the first alone, the decision can lie ahead of the clock. A call made after it would get an earlier time and be left out when its line in the record is lost: too little.
+- **What it shows**: a call can carry a time up to the step of the clock later than the clock shows. It is the order that counts there.
+- **Alternatives considered**: the call's number in place of its time (the decisions file has no number, and old files would need a second rule); a monotonic clock (it doesn't survive a restart).
+
 ## Found, not part of this feature
 
 - The stream reader gives no counts for an answer that broke off (`stream.cpp`, `result`), although the input count of its first event is exact. If it is above the estimate, the booking is below a cost that is already known. Older than this feature; named in the spec's assumptions.

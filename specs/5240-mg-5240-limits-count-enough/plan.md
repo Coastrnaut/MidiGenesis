@@ -6,8 +6,8 @@
 
 ## Summary
 
-Three corrections; each limit then holds what was set. (1) The rule that the key limit and the cost record use for an ending without usage becomes a closed list that knows whether the request went to
-Claude's own address, and the window limit and the verb limit use it too. (2) The compatible client calls a usage "given" only with real counts; a single good count can only raise the booking. (3) The tool loop keeps the output tokens of each answer it sends back with thinking, and the one estimate function counts them.
+Three corrections and one order of times; each limit then counts enough. (1) The rule that the key limit and the cost record use for an ending without usage becomes a closed list that knows whether the request went to
+Claude's own address, and the window limit and the verb limit use it too. (2) The compatible client calls a usage "given" only with real counts; a single good count can only raise the booking. (3) The tool loop keeps the output tokens of each answer it sends back with thinking, and the one estimate function counts them. (4) A decision about a cost record and the calls after it keep their order when the computer's clock is set back (FR-014).
 
 ## Technical Context
 
@@ -27,7 +27,7 @@ Claude's own address, and the window limit and the verb limit use it too. (2) Th
 
 **Constraints**: offline; no new request, resend or switch; no new words; thinking stays private; estimates without thinking unchanged to the token
 
-**Scale/Scope**: 10 source files and 5 headers (`provider.h`, `key_ring.h`, `resilience.h`, `budget.h`, `claude.h`), 2 header fields, 3 small new functions (the higher amount, Claude's own address, words that name the context), 2 new test files
+**Scale/Scope**: 10 source files and 7 headers (`provider.h`, `key_ring.h`, `resilience.h`, `budget.h`, `api_verb_route.h`, `claude.h`, `claude_batch.h`), 2 header fields, 4 small new functions (the higher amount, Claude's own address, the mark for an address, words that name the context), 1 test clock, 2 new test files
 
 ## Constitution Check
 
@@ -37,7 +37,7 @@ Claude's own address, and the window limit and the verb limit use it too. (2) Th
 |---|---|
 | I. Native toolchains | Pass: no platform code |
 | II. Local-first, deterministic core | Pass: the rule and the estimate stay in mg_core without Qt |
-| III. Modular engines, safe integrations | Pass: limits hold what was set; nothing more is sent, repeated or switched |
+| III. Modular engines, safe integrations | Pass: limits count enough; nothing more is sent, repeated or switched |
 | IV. Verified MIDI correctness | Pass: no musical data changes |
 | V. Proportionate, honest verification | Pass: red tests first, one planted fault for each condition |
 | VI. No unsupported claims | Pass: research.md says that the pages don't state the billing of failed normal requests |
@@ -62,6 +62,10 @@ After design: unchanged, no violation.
 | `src/ai/provider/toolloop.cpp`, two places | sets it beside `contentBlocks` |
 | `src/qt/llm.cpp`, usage of the compatible answer | strict counts (research.md R3) |
 | `src/ai/provider/batch_send.cpp`, `BatchSender::book` | a failed request books 0 when `knownFree`; otherwise it asks the shared rule. The comment names the page |
+| `src/qt/claude_batch.cpp`, `submit` (ruling 458) | the outcome is `Refused` when nothing left, or when the shared rule says `Release` for the marked failure; otherwise `Unknown`, and `BatchSender` keeps the worst case as it does after a lost answer today. The internal answer keeps the whole failure for this |
+| `src/ai/api_verb_route.cpp`, `startNewCostRecord` (FR-014) | the decision is dated at the later of now and the latest call it counts + 1 ms |
+| `src/ai/api_verb_route.cpp`, `sendImpl` (FR-014) | the open line is dated at the later of now and the last decision about the song's record |
+| `include/midigenesis/ai/api_verb_route.h`, `Options` | `nowForTest`, a clock for the tests; empty in the product |
 | `docs/guides/ai-composer.md`, "The ledger" | its sentence "Error responses with no usage are counted as requests and assumed not billed" no longer holds for every error |
 
 Unchanged on purpose: `spend_record.cpp` (it uses the shared rule already), `stream.cpp`, `provider_factory.cpp`, `claude_connect_service.cpp` (books nothing). The two exceptions of FR-002 stay in
@@ -73,24 +77,24 @@ Unchanged on purpose: `spend_record.cpp` (it uses the shared rule already), `str
    Its repairs (MG-4969) decide what is booked when usage was reported. This feature decides what is booked when it wasn't. In every place these are the two arms of one "if".
 2. After the merge the four places of FR-001 are read again, because the settling code may have moved.
 3. The outside reader reads the folder again before any code (tasks.md T025).
-4. Three commits, one each for O2, O3 and O4, so that each can be read and taken back alone. In each: the tests first, built and run on the code before the change (red log), then the change (green log). A field or function that a test needs is declared before the red run, and nothing uses it yet.
+4. Four parts: O2 (with FR-013), O3, O4 and the clock (FR-014). Each has two commits: first its tests, with the fields and functions they need declared and used by nothing, then its change. So a red run is possible on the first commit and each part can be taken back alone. The order of the builds is the lead's; while the gate runs, only the syntax is checked.
 5. The planted faults of T023 are written and wait. They run only after the owner has been asked.
 
 ## Where the code starts
 
-State on 2026-12-27: the folder is corrected after the second reading, a604e00315 is merged (82e9b5b51e), and no code file is changed yet. If feat/mg-4843-4802-gate10 has moved, merge it again first.
+State on 2026-12-27: the candidate of gate 10 (69ac74aed6) is merged (98a94e2ce4). It holds feat/mg-4843-4802-gate10. FR-013 and FR-014 came after the second outside reading; no outside reader has read them yet.
 
 1. **Declare without using** (O2): `ProviderFailure::knownFree`; `namesContextLimit(message)` in `resilience.h`; in `claude.h` `isClaudeAddress(url)` (https, port 443, host by `classifyHttpRoute`) and a function that sets the mark on a failure for an address.
    Make `responseOf` in `claude_batch.cpp` callable from a test, with the address as its second argument, so that the marks of `errored`, `canceled` and `expired` can be tested without the network.
 2. **Tests of O2, run red.** The pattern is `tests/ai/budget/unknown_model_price_check.cpp` (window, song, key and batch) and `costByTheNameCase` in `tests/ai/budget/api_verb_route_check.cpp` (verb). The stand-in must say `isMock() == false`, since the cost record books 0 for a mock. Retries of a 429 must be off in the
    table, and each row needs a fresh journal, because a spend refusal stops the verb route.
-3. **Code of O2**: `key_ring.cpp:589`, `budget.cpp:854`, `api_verb_route.cpp:373` (the outcome text and the stop at 1383 and 1392 go by the failure's kind), `batch_send.cpp:436`, `claude.cpp:409`, `claude_batch.cpp:58`, `resilience.cpp:207`.
+3. **Code of O2**: `key_ring.cpp:589`, `budget.cpp:854`, `api_verb_route.cpp:373` (the outcome text and the stop go by the failure's kind), `batch_send.cpp:436`, `claude.cpp:409`, `claude_batch.cpp:58` and `:147`, `resilience.cpp:207`.
 4. **Older tests that expect 0 and will change**: `batch_other_model_check.cpp:101` and `batch_route_check.cpp:204` (an unmarked 500 in a batch), `test_claude_batch_route.cpp:273` (an errored result at an address on this computer), and the table in `multikey_check.cpp:579`.
-5. Then O3 (`llm.cpp:803`) and O4 (`toolloop.cpp`, `estimateInputTokensUpperBound` in `budget.cpp`), each with its tests red first and its own commit.
+5. Then O3 (`llm.cpp:803`), O4 (`toolloop.cpp`, `estimateInputTokensUpperBound` in `budget.cpp`) and the clock (`api_verb_route.cpp`), each with its tests first.
 
 The build tree in w-4783 holds almost no compiler files, so the first build makes nearly everything that its named targets need. Note the free space before and after it.
 
-Open question, not part of the tasks: `claude_batch.cpp:147` takes every status from 400 to 499 except 408 for a refused submission of a whole batch and books nothing, also for 409, 422, 499 and a plain 400 from another address. FR-001 names four places, and this isn't one of them. The lead decides whether it belongs here.
+`claude_batch.cpp:147` was an open question here. Ruling 458 answers it: the submission of a whole batch uses the same table (FR-013).
 
 ## Project Structure
 
@@ -106,7 +110,8 @@ specs/5240-mg-5240-limits-count-enough/
 ### Source Code (repository root)
 
 ```text
-include/midigenesis/ai/provider.h
+include/midigenesis/ai/provider.h, key_ring.h, resilience.h, budget.h, api_verb_route.h
+include/midigenesis/qt/claude.h, claude_batch.h
 src/ai/keys/key_ring.cpp, budget.cpp
 src/ai/api_verb_route.cpp
 src/ai/provider/toolloop.cpp, batch_send.cpp, resilience.cpp

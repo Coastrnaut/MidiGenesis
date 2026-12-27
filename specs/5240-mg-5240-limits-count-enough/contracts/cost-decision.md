@@ -16,6 +16,7 @@ One rule for the window limit, the verb limit, the key limit and the cost record
 | Exception 2: the length check of a compatible address, in all four places | worst case |
 | `errored` item of a collected batch, Claude's own address | 0 |
 | `errored` item of a collected batch, another address | by its status, as above |
+| A whole batch isn't taken (ruling 458) | 0 when nothing left, or when a row above says 0 for the status; otherwise the worst case of the batch, and the batch counts as one that may have been taken |
 
 Rules:
 
@@ -25,6 +26,16 @@ Rules:
 3. The worst case is the estimated input plus the output limit, at the price asked for; tokens and cost are booked. When only one count is good and it is above its part, it takes the part's place.
 4. Each place books 0 exactly when this table says 0; the two exceptions are rows of it. A failure that isn't marked as free counts as one from "another address".
 5. The estimate of a turn that goes back with thinking is never below the output tokens of the answer it came from.
+6. What is booked as the worst case is an estimate. No text calls a limit exact.
+
+## Times in a song's cost record (FR-014)
+
+| Line | `at` |
+|---|---|
+| decision to start a new cost record | the later of now and the latest call that it counts + 1 ms |
+| `open` line of a call | the later of now and the last decision about the song's cost record |
+
+A call with an earlier time than the last decision is in what the record was started with. Every other call must be in the record itself, or it is named as missing.
 
 ## Words (unchanged)
 

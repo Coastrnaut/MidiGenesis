@@ -41,10 +41,24 @@ The kinds "timed out" and "overloaded" are `KeepReserved` with every status.
 | refusal with a status of the closed list | `NotSent` (0) | same |
 | refusal with 409, 422, 499 or another status, or a plain 400 from a compatible address | `NotSent` (0) | `Uncertain` (worst case) |
 | everything else | `Uncertain` | same |
+| spend limit with reported usage | `SpendRefused` (0) | `Uncertain`, or `Charged` when the usage costs more than the worst case |
 
 The words the person reads are chosen by the failure, not by the outcome, so they stay; the route also stops after a spend limit as today. One difference: after a spend limit
 inside a started answer the journal doesn't mark the key as refused. After a restart the next request can go out, and the service then refuses it with a status.
 The call appears in the existing list of calls without a known outcome, with that list's words; the person can close it there as today.
+
+## Submission of a batch (existing: `BatchSubmitReply::Outcome`)
+
+| Answer to the submission | Outcome today | Outcome now |
+|---|---|---|
+| nothing left the computer | `Refused` (nothing booked) | same |
+| status for which the cost decision is `Release` | `Refused` | same |
+| any other status from 400 to 499 except 408, and a plain 400 from a compatible address | `Refused` | `Unknown` (worst case of the batch, not submitted again by itself) |
+| 408, 500 and above, lost answer, no batch id | `Unknown` | same |
+
+## Times of a cost record (existing: `at` in calls.jsonl and in the decisions file)
+
+The format stays. Only the rule for the value is new; it is in [contracts/cost-decision.md](contracts/cost-decision.md). Today both are the plain clock. Lines written earlier stay as they are. A time with more than 15 digits isn't a time of a computer clock and isn't used for the decision; its call then stays named as missing, as today.
 
 ## Usage (existing: `TokenUsage`)
 

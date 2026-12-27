@@ -12,8 +12,8 @@ Expected: all pass. Then the areas `tests/ai`, `tests/core_standalone`, `tests/q
 
 ## The code before the feature
 
-The tests of each of the three parts (O2, O3, O4), run on the code before its change, must build and fail in the cases named in [tasks.md](tasks.md): 5xx in the window limit; a broken-off answer and "too long" in the verb limit; 409, 422, 499, an unknown 4xx and a plain 400 from a compatible address in the window, the verb and the key limit; 5xx refusals in the key limit; each broken usage; one good count above its part;
-a broken reasoning breakdown; and the length of returned thinking.
+The tests of each of the four parts (O2, O3, O4, the clock), run on the code before its change, must build and fail in the cases named in [tasks.md](tasks.md): 5xx in the window limit; a broken-off answer and "too long" in the verb limit; 409, 422, 499, an unknown 4xx and a plain 400 from a compatible address in the window, the verb and the key limit; 5xx refusals in the key limit; each broken usage; one good count above its part;
+a batch that isn't taken with 409, 422, 499, an unknown status or a compatible 400; a new cost record after the clock was set back; a broken reasoning breakdown; and the length of returned thinking.
 
 It must pass in the counter-checks, before the change as after it: the statuses of the closed list in every limit ("too long" in the verb limit excepted; a cancelled or expired request of a batch), the two exceptions, reported usage, a failed request of a batch at Claude's own address, a local server without a price (all parts of FR-006), the estimate without
 thinking, and the privacy part of `test_api_thinking_roundtrip`. The last one is proven only by the planted faults (k), (l) and (m).
