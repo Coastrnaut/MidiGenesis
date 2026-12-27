@@ -47,8 +47,9 @@ None: every story stands alone.
 
 ## Phase 6: Polish
 
-- [ ] T010 Run the tests of quickstart.md on the commit with only the tests; the named cases must fail (SC-005)
+- [x] T010 Run the tests of quickstart.md on the commit with only the tests; the named cases must fail (SC-005) (log `C:/GIT/MidiGenesis-tmp/join-r2/g9/red5235-test.log`, run at 0d901dec82: the seven named cases fail, the other two pass)
 - [ ] T011 Run the tests of `specs/5235-mg-5235-ask-before-song-upgrade/quickstart.md` on the finished commit; all must pass
+- [ ] T012 Test a song left with its journal by a crash in `tests/gui/test_mg5235_ask_before_upgrade.cpp`: `leftoverJournal` (Don't open, nobody to ask: song file and journal unchanged) and `leftoverJournalUpgraded` (the journal's change is in the song and in the copy); before T011
 
 ## Dependencies
 
