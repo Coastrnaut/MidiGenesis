@@ -446,7 +446,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: create; for composer, reviewer
 - **On the Studio tab:** The Create page (Ctrl+1); region: ai verbs
 - **In the Panels tab:** Group Create and AI composer
-- **Keys:** Alt+M makes the plan, Alt+R approves it, Alt+B starts, Alt+S pauses, Alt+O stops
+- **Keys:** Alt+M makes the plan, Alt+W approves it, Alt+B starts, Alt+S pauses, Alt+O stops
 - **Help line:** Runs many songs from a pool of briefs with the same runner as the factory commands. Nothing is sent until you approve the plan you read.
 - **Today:** AI composer > Song factory
 - **Moved by:** MG-596
@@ -498,7 +498,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: create; for composer, producer
 - **On the Studio tab:** The Create page (Ctrl+1); region: ai verbs
 - **In the Panels tab:** Not anchored in the Panels tab
-- **Keys:** Alt+A approves, Alt+R releases, Alt+P pauses, Alt+T stops, Alt+O opens a song
+- **Keys:** Alt+A approves, Alt+E releases, Alt+P pauses, Alt+T stops, Alt+O opens a song
 - **Help line:** Nothing is sent until you approve the plan shown here; the pilot songs come first and the rest wait for Release.
 - **Today:** Compose page > Create sentence such as make 12 funk songs, with Claude Code chosen
 - **Moved by:** MG-596
@@ -526,19 +526,6 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Not anchored in the Panels tab
 - **Keys:** Alt+W in the Song factory tab
 - **Help line:** The folder that holds one batch run and its songs.
-- **Today:** AI composer > Song factory
-- **Moved by:** MG-596
-
-<a id="ref-dialog-qmessagebox-a-factory-run-is-going"></a>
-### A factory run is going
-
-- **Id:** `dialog:QMessageBox:A factory run is going` (window or dialog)
-- **What it does:** Asked when the studio closes during a factory run.
-- **When you need it:** Rarely; task: create; for composer, reviewer
-- **On the Studio tab:** The Create page (Ctrl+1); region: ai verbs
-- **In the Panels tab:** Not anchored in the Panels tab
-- **Keys:** Enter or Esc
-- **Help line:** Closing stops the run after the songs being sent; nothing is resent.
 - **Today:** AI composer > Song factory
 - **Moved by:** MG-596
 

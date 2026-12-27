@@ -1872,20 +1872,6 @@
   ],
   "dialogs": [
     {
-      "id": "dialog:CliSendPreviewDialog",
-      "kind": "source-scan",
-      "class": "CliSendPreviewDialog",
-      "title": "",
-      "modal": true,
-      "entries": [
-        "function:CliRouteVerbTransport::runPreview"
-      ],
-      "files": [
-        "src/gui/cli_verb_transport.cpp"
-      ],
-      "controls": []
-    },
-    {
       "id": "dialog:CompositionWizard",
       "kind": "live",
       "class": "mg::gui::CompositionWizard",
@@ -2642,6 +2628,8 @@
         "function:ContextActionDialog::confirmRights",
         "function:ContextActionDialog::mayStopRequest",
         "function:ExportAssistantDialog::askReplace",
+        "function:FactoryBatchNotice::open",
+        "function:KeysPanel::askRemove",
         "function:MainWindow::askAboutPrivateParts",
         "function:MainWindow::askBeforeOtherSong",
         "function:MainWindow::askCloseAfterFailedSave",
@@ -2650,6 +2638,7 @@
         "function:MainWindow::exportBundleTo",
         "function:MainWindow::importMidiFile",
         "function:MainWindow::installRecoveryQuestion",
+        "function:MainWindow::installUpgradeQuestion",
         "function:MainWindow::mayLoseSessionAnswer",
         "function:MainWindow::newSongCommand",
         "function:PrivateMarksDialog::removeChosen",
@@ -2657,7 +2646,9 @@
         "function:ProofEPanel::reviewPersonal",
         "function:StudioAiConnection::offeredCloudRoute",
         "function:TrackManagerPanel::confirmRemoval",
+        "function:askBatchClose",
         "function:askKeptEdit",
+        "function:askWaitingBatchClose",
         "function:confirmJournalDiscard",
         "function:confirmKeptEditDiscard",
         "function:showOpenCallsNotice"
@@ -2672,24 +2663,13 @@
         "src/gui/composer_session.cpp",
         "src/gui/context_action_dialog.cpp",
         "src/gui/export_assistant_dialog.cpp",
+        "src/gui/factory_batch_close.cpp",
+        "src/gui/factory_batch_notice.cpp",
+        "src/gui/keys_panel.cpp",
         "src/gui/mainwindow.cpp",
         "src/gui/private_marks_panel.cpp",
         "src/gui/recovery_prompt.cpp",
         "src/gui/track_manager_panel.cpp"
-      ],
-      "controls": []
-    },
-    {
-      "id": "dialog:QMessageBox:A factory run is going",
-      "kind": "source-scan",
-      "class": "QMessageBox",
-      "title": "A factory run is going",
-      "modal": true,
-      "entries": [
-        "function:FactoryRunPage::eventFilter"
-      ],
-      "files": [
-        "src/gui/factory_run_page.cpp"
       ],
       "controls": []
     },
@@ -4469,7 +4449,7 @@
       "owner": "dock:dockGenerators",
       "type": "QPushButton",
       "kind": "button",
-      "text": "Reset parameters (Alt+R)",
+      "text": "Reset parameters (Alt+Z)",
       "tool_tip": "",
       "accessible_name": "Reset parameters to defaults",
       "spoken_name": "Reset parameters to defaults",
@@ -7342,11 +7322,11 @@
       "context": "widget-with-children"
     },
     {
-      "id": "shortcut:dock:dockGenerators/Alt+R",
+      "id": "shortcut:dock:dockGenerators/Alt+Z",
       "owner": "dock:dockGenerators",
       "kind": "QShortcut",
-      "sequence": "Alt+R",
-      "sequence_native": "Alt+R",
+      "sequence": "Alt+Z",
+      "sequence_native": "Alt+Z",
       "context": "widget-with-children"
     },
     {
@@ -7430,12 +7410,6 @@
       ]
     },
     {
-      "sequence": "Alt+R",
-      "ids": [
-        "shortcut:dock:dockGenerators/Alt+R"
-      ]
-    },
-    {
       "sequence": "Alt+W",
       "ids": [
         "shortcut:dock:dockProviderStudio/Alt+W"
@@ -7445,6 +7419,12 @@
       "sequence": "Alt+X",
       "ids": [
         "shortcut:dock:dockGenerators/Alt+X"
+      ]
+    },
+    {
+      "sequence": "Alt+Z",
+      "ids": [
+        "shortcut:dock:dockGenerators/Alt+Z"
       ]
     },
     {
@@ -7727,7 +7707,6 @@
     "duplicate_mnemonics": [],
     "local_shortcuts_shadowing_menu_mnemonics": [],
     "modal_dialog_sites": [
-      "dialog:CliSendPreviewDialog",
       "dialog:ConsentDialog",
       "dialog:HistorySearchDialog",
       "dialog:ImportPreviewDialog",
@@ -7756,7 +7735,6 @@
       "dialog:QInputDialog:Set velocity",
       "dialog:QInputDialog:Switch branch",
       "dialog:QMessageBox",
-      "dialog:QMessageBox:A factory run is going",
       "dialog:QMessageBox:Cancel run",
       "dialog:QMessageBox:Consent needed",
       "dialog:QMessageBox:Delete composition",
@@ -7785,6 +7763,6 @@
     "actions": 94,
     "docks": 16,
     "controls": 283,
-    "dialogs": 75
+    "dialogs": 73
   }
 }
