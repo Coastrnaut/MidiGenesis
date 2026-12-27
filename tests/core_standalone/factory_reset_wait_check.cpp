@@ -132,9 +132,11 @@ public:
                 int number = 0;
                 for (const auto& c : r.cells)
                     if (cellRequestText(c).value() == req.turns.front().text) number = c.number;
-                std::lock_guard<std::mutex> lock(r.m);
-                r.sent.push_back(number);
-                return r.answer(number);
+                {
+                    std::lock_guard<std::mutex> lock(r.m);
+                    r.sent.push_back(number);
+                }
+                return r.answer(number);  // not under the lock: eight songs answer at once (MG-4810)
             }
         };
         return std::make_unique<Sender>(r_);
