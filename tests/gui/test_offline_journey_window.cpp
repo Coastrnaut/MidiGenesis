@@ -96,6 +96,8 @@ void press(const QString& part) {
         QTest::keyClicks(to, part == QLatin1String("description") ? QStringLiteral("calm piano in c, about one minute") : part);
     }
     QTest::qWait(30);
+    if (part == QLatin1String("Ctrl+K"))  // the next words go to the palette's field, as a person sees it
+        QVERIFY2(QTest::qWaitFor([] { return focus() && focus()->objectName() == QLatin1String("commandPaletteQuery"); }, 5000), qPrintable(where()));
 }
 
 // A label speaks its text and has its caption as the description (the MG-529 label policy); an action speaks its text.

@@ -319,6 +319,7 @@ struct Window {
             qt::saveProviderSettings(s, settings(first));
             qt::NetworkSettings net;
             net.mode = qt::NetworkMode::ApprovedRemote;
+            net.allowlist.push_back({QStringLiteral("api.anthropic.com"), 443, QStringLiteral("Anthropic API"), true});  // the stand-in is never contacted there
             qt::saveNetworkSettings(s, net);
         }
         store->items[QString::fromLatin1(qt::kClaudeCredentialTarget)] = QStringLiteral("sk-ant-api03-fake-safe-questions-key-0000000000");
@@ -1463,8 +1464,8 @@ void TestSafeQuestions::removeKey() {
         QVERIFY(QTest::qWaitForWindowActive(&panel));
         panel.table()->setFocus();
         Person person(a, QStringLiteral("stored secret"));
-        QTest::keyClick(panel.table(), Qt::Key_Delete);
-        QVERIFY2(person.asked == 1, qPrintable(panel.statusText()));
+        QTest::keyClick(panel.table(), Qt::Key_Delete);  // the button answers its shortcut a moment later
+        QTRY_VERIFY_WITH_TIMEOUT(person.asked == 1 && !QApplication::activeModalWidget(), 5000);
         ONE_QUESTION(person, a);
         QVERIFY2(vault->has(label) == (a != Answer::Yes), nameOf(a));
         QCOMPARE(vault->keys.size(), std::size_t(a == Answer::Yes ? 1 : 2));
@@ -1624,6 +1625,8 @@ void TestSafeQuestions::sendAgain() {
             ++sent;
             return Error{"test.sender", "a stand-in"};
         });
+        QVERIFY(!panel.resend(QString::fromStdString(saved.id)));  // the first press only names the other model (MG-3945)
+        QVERIFY2(panel.statusText().startsWith(QStringLiteral("Not sent yet: the model for role")), qPrintable(panel.statusText()));
         Person person(a, QStringLiteral("It may have been received and charged"));
         const bool again = panel.resend(QString::fromStdString(saved.id));
         QVERIFY2(person.asked == 1, qPrintable(panel.statusText()));
@@ -1705,7 +1708,7 @@ struct StudioSend {
         p.cliVersion = "0.0.0-fake (Claude Code fake)";
         p.fake = true;
         p.environmentSource = cleanEnvironment;
-        p.extraEnv = {{"FAKE_CLAUDE_MODE", mode}, {"FAKE_CLAUDE_COUNT", starts.toStdString()}};
+        p.extraEnv = {{"FAKE_CLAUDE_MODE", mode}, {"FAKE_CLAUDE_COUNT", starts.toStdString()}, {"FAKE_CLAUDE_FIXTURE", mg::test::cli::fixture("success.jsonl").toStdString()}};
         p.timeoutMs = 60000;
         p.idleTimeoutMs = 60000;
         route->setProgram(p);
