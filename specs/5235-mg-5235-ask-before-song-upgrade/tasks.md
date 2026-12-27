@@ -22,7 +22,7 @@ None: every story stands alone.
 
 **Independent Test**: `test_mg5235_ask_before_upgrade`, all cases but `commandLineSaysIt` and `toolServerSaysIt`.
 
-- [ ] T002 [US1] Write the studio cases in `tests/gui/test_mg5235_ask_before_upgrade.cpp`: `startWithSong`, `recentSong`, `otherSongStays`, `presentAndNewSongs`, `heldOrDamaged`, `copyFails`, `nobodyToAsk`; songs of version 10 and 11 made from the committed archive, in the test's own folder
+- [ ] T002 [US1] Write the studio cases in `tests/gui/test_mg5235_ask_before_upgrade.cpp`: `startWithSong`, `recentSong`, `otherSongStays`, `presentAndNewSongs`, `heldOrDamaged`, `copyFails`, `nobodyToAsk`; songs of version 10 and 11 made from the committed archive, in the test's own folder. `copyFails` is the check of FR-010. The edge cases cancel during the check and kill during the question have no case of their own: no writable opening exists before the answer (research.md R3)
 - [ ] T003 [US1] Read the version in the read-only check and ask the decider before the writable opening in `src/gui/document.h` and `src/gui/document.cpp`; no decider means no upgrade (FR-001, FR-004 to FR-007)
 - [ ] T004 [US1] Add the question with the texts W1 and keep the message W2 after a start in `src/gui/mainwindow.h` and `src/gui/mainwindow.cpp` (FR-002, FR-003, FR-005)
 - [ ] T005 [P] [US1] Let the older tests that upgrade a song on purpose say yes in `tests/gui/test_mg4049_damaged_song_guard.cpp` and `tests/gui/test_restore_upgrade_copy.cpp`

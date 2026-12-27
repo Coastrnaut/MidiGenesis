@@ -116,8 +116,8 @@ copy, and says what is not in it.
   backup of the studio MUST upgrade a song file.
 - **FR-005**: After Don't open, the studio MUST keep the song that was in the window, and MUST say that the older song wasn't opened and wasn't
   changed (W2, W3), also after a start with that song.
-- **FR-006**: The question MUST come after the question about unsaved changes and after the read-only check of the song file. It MUST NOT come for a song of the present version, a new or empty song, a damaged older song, or a song that another program
-  holds.
+- **FR-006**: The question MUST come after the question about unsaved changes and after the read-only check of the song file. It
+  MUST NOT come for a song of the present version, a new or empty song, a damaged older song, or a song that another program holds.
 - **FR-007**: When nobody can be asked, the studio MUST NOT upgrade the song, and MUST say why it wasn't opened (W4).
 - **FR-008**: A command of `midigenesis_ws` or the start of `midigenesis_ws_mcp` that upgraded a song MUST write one line to the error output with the old and the new
   version and the full path of the copy (W5). The output, the exit codes and the behaviour MUST stay as they are.
