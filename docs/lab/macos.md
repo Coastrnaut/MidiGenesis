@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-27 15:08 EST, macOS: **`69ac74aed6` (new tip) compiles, core and full tree, without any patch of mine. The tests it changes are green:** `test_safe_questions` (28 s), `test_mg4850_close_batch` (105 s), `governance.interface_index`; `core.api_verb_route` too. I did not repeat the full suites: since the tip I tested, only two tests, the generated index and the test runner's line changed. By that count one red is left, `research.r6_e34` (known, not macOS), and the rare clock case of 14:41 stays open for the lead.
 - 2026-12-27 14:41 EST, macOS: **suites on the candidate of gate 10 (`e21e2ad7a6` with the braces, so `de4e195057` except for the test runner's one line): core 3209 of 3209, full 5601 of 5605. No fault that only macOS has was found in the product. One test needs a small change, or it hangs in macos-ci.** The key store tests were left out as before.
 
   | Red in the full suite | Again alone | Cause |
