@@ -1398,6 +1398,15 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
             out.outcome = "failed";
         }
     }
+    // MG-4969: once for every way above. Usage means that an answer came and was paid for, so it counts, whatever became of it:
+    // what it cost when that is more than the reservation, else the reservation.
+    if (r.usage.reported && r.usage.inputTokens + r.usage.outputTokens > 0) {
+        if (settle == SettleOutcome::NotSent || settle == SettleOutcome::RateLimited) settle = SettleOutcome::Uncertain;
+        if (settle == SettleOutcome::Uncertain && booked && *booked > pv.value().worstMicros) {
+            settle = SettleOutcome::Charged;
+            charge = *booked;
+        }
+    }
     (void)j.settle(reservation.value(), settle, charge, id);  // MG-4833: never the booking of another call with the same reservation name
 
     Json close = Json::object();

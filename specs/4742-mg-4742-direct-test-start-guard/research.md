@@ -42,6 +42,8 @@ itself?
 | `mg_evidence_harmonise_test`, `_fidelity_test`, `_contract_options_test`, `_groove_reference_test`, `_lakh_test`, `_giga_test`, `_lakh_stats_test`, `_musician_test`, `_status_guard_test`, `_history_test`, `_job_timing_test`, `_spend_reconcile_test`, `_entries_tests`, `_e32_nonfinite_tests`, `_e31_empty_arm_tests`, `_r8_call_provenance_tests`, `mg_ne6_test` | tests of the evidence tools on planted folders | not by themselves; several start `mg_evidence` on planted folders |
 | `mg_evidence_standin_cli`, `mg_kit_fake_child`, `mg_kit_hex2bin`, `mg_kit_plant_bundle`, `mg_ne6_cell_stub`, `mg_studio_failure_standin`, `mg_start_failure_standin`, `mg_package_standin`, `mg_perf_standin`, `mg_owner_standin`, `mg_fake_reaper` | stand-ins and fixture writers | no |
 | `mg_mgid_test`, `mg_r8_read_trace_fixture`, `mg_error_mode_probe` | small helpers | no |
+| `mg_test_bounded_child` | the child that the tests of the bounded start run; standard library only | no |
+| `mg_budget_journal_check` | the check of the budget journal, which also starts itself again; `mg_core` only, so no network and no key store | no |
 | `net_probe_extension` | opens local sockets to prove that an extension has no network | no model, no key |
 | `mg_oracle_*`, the DAW checks `delta_check`, `pack_check`, `rp218_fixtures` | independent checkers without product code | no |
 
