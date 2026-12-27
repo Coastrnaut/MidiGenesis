@@ -33,7 +33,7 @@
 **Independent test**: `core.key_ring_file`
 
 - [ ] T011 [US2] Declare `HeldKeyRing`, `holdKeyRing`, `kKeyRingLockWait` (5 seconds) and `KeyRingSession::followFile` in include/midigenesis/ai/key_ring.h with bodies in src/ai/keys/key_ring.cpp that lock nothing yet
-- [ ] T012 [US2] Write tests/ai/multikey/key_ring_file_check.cpp and register `core.key_ring_file` in tests/ai/multikey/CMakeLists.txt: scenarios 1 to 6 of User Story 2; two threads and two programs with 200 changes each (SC-002); two spellings of one path; a file that doesn't exist yet; a program that ends while it holds the lock (FR-006 to FR-009, FR-011)
+- [ ] T012 [US2] Write tests/ai/multikey/key_ring_file_check.cpp and register `core.key_ring_file` in tests/ai/multikey/multikey.cmake: scenarios 1 to 6 of User Story 2; two threads and two programs with 200 changes each (SC-002); two spellings of one path; a file that doesn't exist yet; a program that ends while it holds the lock (FR-006 to FR-009, FR-011)
 - [ ] T013 [P] [US2] Add to tests/cli/studio/keys/keys_cli_check.cpp and tests/cli/studio/keys/test_keys_panel.cpp: a busy file changes nothing, leaves no new secret behind and shows the text of the contract; showing the ring doesn't wait (FR-008, FR-010, FR-011)
 - [ ] T014 [US2] Run T012 and T013 on the commit with only the tests; keep the red log
 - [ ] T015 [US2] Write the lock, the reading and the comparison in src/ai/keys/key_ring.cpp; each changing action of the session starts with them; a failed step in reserve, settle or credit used up stops the session (FR-006 to FR-009)
