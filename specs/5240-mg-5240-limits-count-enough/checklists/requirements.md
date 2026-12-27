@@ -31,4 +31,4 @@
 
 ## Notes
 
-- A box is ticked only from an outside reader's written report (TICK-RULE.md). None has read this spec yet, so every box is open.
+- A box is ticked only from an outside reader's written report (TICK-RULE.md). The first report (`C:/GIT/MidiGenesis-tmp/closeout/judge-5240-spec.md`) read 2c36b6851b; the wording has changed since (ruling 457), so every box waits for the second reading.

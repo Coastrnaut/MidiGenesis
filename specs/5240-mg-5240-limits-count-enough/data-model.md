@@ -54,7 +54,7 @@ The call appears in the existing list of calls without a known outcome, with tha
 - output tokens = the larger of the output limit and the good output count;
 - amount = the larger of the worst case and these tokens at the price asked for. Without a price it is unknown.
 
-So the amount is the worst case, or more. The window, the song's record, the verb limit, the key limit and the request's cost record all take it from one function. The cost is shown as unknown, as in ruling 455.
+So the amount is the worst case, or more. The window, the song's record, the verb limit, the key limit, the request's cost record and the booking of a batch all take it from one function, which gets the reserved tokens and the counts. The cost is shown as unknown, as in ruling 455.
 
 `reasoningReported` is true only for a whole number of 0 or more.
 

@@ -56,7 +56,7 @@ After design: unchanged, no violation.
 | `src/ai/keys/budget.cpp`, `BudgetedProvider::recordResult` | the 0 branch asks the shared rule instead of `httpStatus >= 400`; an answer with one good count books the higher amount (research.md R3), and the request's cost record gets this amount as its worst case |
 | `src/ai/keys/budget.cpp`, `estimateInputTokensUpperBound` | adds the missing part of each returned answer (research.md R4) |
 | `src/ai/api_verb_route.cpp`, `settleFor` | books 0 exactly when the shared rule or `failedBeforeSending` says 0 ("too long" included), then `SpendRefused`, `RateLimited` or `NotSent` by kind; otherwise `Uncertain`. The words for a spend refusal are chosen by the failure's kind |
-| `src/ai/api_verb_route.cpp`, `src/ai/keys/key_ring.cpp`, `src/workspace/provider_budget.cpp`, where the answer is booked | an answer with one good count: the higher amount when it is above the worst case, in the same place and manner as ruling 455's |
+| `src/ai/api_verb_route.cpp`, `src/ai/keys/key_ring.cpp`, `src/workspace/provider_budget.cpp`, `src/ai/provider/batch_send.cpp`, where the answer is booked | an answer with one good count: the higher amount when it is above the worst case, in the same place and manner as ruling 455's |
 | `include/midigenesis/ai/provider.h`, `ChatTurn` | `std::int64_t answerTokens = 0`, last field |
 | `src/ai/provider/toolloop.cpp`, two places | sets it beside `contentBlocks` |
 | `src/qt/llm.cpp`, usage of the compatible answer | strict counts (research.md R3) |
