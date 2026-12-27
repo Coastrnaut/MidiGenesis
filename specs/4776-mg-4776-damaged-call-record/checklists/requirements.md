@@ -24,7 +24,7 @@
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
+- [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
 - [x] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification
@@ -42,3 +42,4 @@
   text (Clarifications, US2 scenario 5, US4 scenario 6, two edge cases).
 - 2026-12-26 (second independent reading, C:/GIT/MidiGenesis-tmp/judge-4716-4776-second.md, read at 2c98f515d8): ticked by hand, one box at a time, only the items it calls MET: no implementation details, non-technical stakeholders, testable and unambiguous, acceptance scenarios, edge cases, primary flows, no detail leaks (7 boxes). Open for the next reader: FR acceptance criteria (FR-015), repaired in fe7f7b3517.
 - 2026-12-26: FR acceptance criteria stays open: the addendum of the second reading found AC8 false (E3); repaired in 7245701598 and 9be18062e3, for the next reader.
+- 2026-12-26 (last look of the second reading, reader a23c8, C:/GIT/MidiGenesis-tmp/judge-4716-4776-second.md "Last look", read at e6d111dc9c): ticked by hand: FR acceptance criteria (MET).
