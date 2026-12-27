@@ -1,0 +1,118 @@
+# Implementation Plan: The answer of a Claude API request of the AI verbs is stored before it is used
+
+**Branch**: `feat/mg-5231-api-verb-answer-stored-first` | **Date**: 2026-12-27 | **Spec**: [spec.md](spec.md)
+
+**Input**: Feature specification from `specs/5231-mg-5231-api-verb-answer-stored-first/spec.md`; starting point origin/main
+06b817af03 with MG-5240 ca42fe2193 merged (c1f967a2ef).
+
+## Summary
+
+The Qt-free route writes every text that came back from a request that left the computer to
+`claude-api/projects/<key>/replies/api-call-<n>.txt` right after the provider returns and before the budget settle, the closing
+line and the return to the panel; the closing line gets the text's SHA-256. The transport hands the file to the panel as its
+`replyFile`, so the existing answer area says "The full reply is saved in <file>." and doesn't ask about losing it. Applying or
+keeping the answer renames its file to `.used.txt`. The song-opening step that shows MG-4716's notice puts the newest unused
+answer back into the answer area. Deleting the song's AI exchanges deletes the answers.
+
+## Technical Context
+
+**Language/Version**: C++20 (MSVC, CMake presets); Qt 6 Widgets for the window part only.
+
+**Primary Dependencies**: `mg_core` route `mg::ai::apiroute` (src/ai/api_verb_route.cpp, include/midigenesis/ai/api_verb_route.h),
+`writeTextAtomic` and the record helpers already used there; GUI `ApiRouteVerbTransport` (src/gui/api_verb_transport.cpp),
+`AiVerbPanel` (src/gui/ai_verb_panel.cpp), `AiAnswerBox` (src/gui/ai_answer_box.*), `MainWindow::showOpenApiCalls` and the
+records dialog hook (src/gui/mainwindow.cpp).
+
+**Storage**: plain files in the application data folder: `claude-api/projects/<key>/replies/`.
+
+**Testing**: CTest `core.api_verb_route` (mg_core_tests, new case `answer_stored_first`), `test_api_verb_route` (offscreen
+window test with the existing child-process kill and restart), the keyed resend test and cli.proof_d_record unchanged.
+
+**Target Platform**: Windows x64 of record; Linux and macOS through the same Qt-free core.
+
+**Project Type**: desktop application with a Qt-free core.
+
+**Performance Goals**: one extra file write of at most the answer size (bounded by the output token limit) per request.
+
+**Constraints**: core stays Qt-free; no network in tests; no new record line kinds; no text or path in a record.
+
+**Scale/Scope**: about 9 files; core 60-90 lines, GUI 60-80 lines, tests 150-200 lines.
+
+## Constitution Check
+
+| Principle | Check |
+|---|---|
+| I. Native toolchains | C++/CMake only; no new tool. Pass. |
+| II. Local-first, Qt-free core | the file write and the readers live in mg_core with std::filesystem; no Qt, no network. Pass. |
+| III. Safe optional integrations | nothing sent, resent, booked or settled by this feature; opening only reads. Pass. |
+| IV. MIDI correctness | not touched. Pass. |
+| V. Proportionate verification | core case plus window kill test; plants written as patches (not run here, by the coordinator's order). Pass. |
+| VI. Honest claims | the guide sentence that becomes untrue is named; its replacement waits for the owner's yes. Pass with a named difference. |
+| VII. Privacy | answer text stored only in the application data folder, outside songs, archives and backups; deletable in the answer area and with the song's AI exchanges; no request text stored. Pass. |
+| Studio 2.0 durable rules | "persist every validated musical output ... before display": this closes that gap for the API verbs. Pass. |
+
+## Project Structure
+
+### Documentation (this feature)
+
+```text
+specs/5231-mg-5231-api-verb-answer-stored-first/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/answer-file.md
+├── checklists/requirements.md
+└── tasks.md            (speckit-tasks)
+```
+
+### Source Code (repository root)
+
+```text
+include/midigenesis/ai/api_verb_route.h   # SendOutcome::answerFile, answerStored; StoredAnswer; unusedAnswers, markAnswerUsed, forgetAnswers; test seam
+src/ai/api_verb_route.cpp                 # store after provider_->send, before settle and close; answer_sha256 in the close line; helpers
+src/gui/api_verb_transport.cpp            # replyFile, replyFileComplete from the outcome
+src/gui/ai_verb_panel.{h,cpp}             # mark used on apply and keep; showKeptAnswer for the opening step
+src/gui/mainwindow.cpp                    # after showOpenApiCalls: bring back the newest unused answer; records dialog deletes answers
+tests/ai/budget/api_verb_route_check.cpp  # case answer_stored_first
+tests/gui/test_api_verb_route.cpp         # kill after the answer, reopen; used; deleted; not writable
+```
+
+## Design
+
+1. **Store (core).** In `sendImpl`, right after `provider_->send(req)` returns and `out.reply` is set: when `out.reply` is not
+   empty, `storeAnswer(projectDir(projectId) / "replies", id, out.reply)` makes the folder, chooses `api-call-<n>.txt` or the
+   first free `api-call-<n>-<k>.txt` (k from 2), and writes it with `writeTextAtomic` to a new name only (a file that is there
+   is never opened for writing). Success sets `out.answerFile` (UTF-8 path) and `out.answerStored`; failure leaves both empty and
+   changes nothing else. Then settle and close as today; the close line gets `answer_sha256` only when stored.
+2. **Order seam.** `Options::afterAnswerStoredForTest` (empty by default) runs between the store and the settle, so a test can
+   read the folder and the record at that moment (the file is there, the close line is not).
+3. **Readers (core).** `unusedAnswers(folder, projectId)` lists `replies/api-call-*.txt` without `.used` in the name, newest
+   first (by call number, then k), with text, call id and a problem string for a file that can't be read; it writes nothing.
+   `markAnswerUsed(file)` renames `X.txt` to `X.used.txt` only when the name matches `api-call-<n>[-k].txt` inside a `replies`
+   folder (so a Claude Code reply file is never renamed); false on any failure. `forgetAnswers(folder, projectId)` removes the
+   song's `replies` folder.
+4. **Transport.** `out.replyFile = o.answerFile; out.replyFileComplete = o.answerStored;` The answer box already names the file
+   and treats an answer whose file holds all its bytes as safe (no question on close or send).
+5. **Panel.** At the existing moments `setApplied(true)` and `setKeptInSong(true)`, call `markAnswerUsed(answerBox_->routeFile())`
+   when the transport is the Claude API one. New `showKeptAnswer(text, file, callId)`: `setAnswer({text, callId, true, file})`,
+   `setUnused()`, status "An answer that wasn't used is back: ..." (contract wording).
+6. **Opening.** After `showOpenApiCalls(projectId)` in both opening places, `offerUnusedApiAnswers(projectId)`: reads
+   `unusedAnswers`; the newest readable one goes to the AI verbs panel; with more than one, or with unreadable ones, a status
+   sentence is added after the message that is there (never in its place). Read-only: same, no rename happens anyway.
+7. **Deleting.** The records dialog's `setRecordsDeleted` hook also calls `forgetAnswers`.
+8. **Guide.** Not changed in this feature until the owner says yes; contracts/answer-file.md holds the proposed sentence.
+
+## Plants (patches only, in C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/, not run by this agent)
+
+- R1: store after the close line (order) → the core order case and the kill test red.
+- R2: store skipped (out.answerFile empty) → core case and kill test red.
+- R3: existing file overwritten → the "never replaced" core case red.
+- R4: opening doesn't bring back → kill test red.
+- R5: markAnswerUsed not called on apply → the "used" window case red.
+- R6: forgetAnswers not called → the records-dialog case red.
+- R7: renames a Claude Code reply file (pattern check removed) → the core pattern case red.
+
+## Complexity Tracking
+
+None.
