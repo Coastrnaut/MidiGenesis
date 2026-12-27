@@ -1110,6 +1110,36 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-27 17:03 EST, macOS: **the full suite on `69ac74aed6` (gate 10, now `main`), unpatched: core 3209 of 3209, full 5603 of 5605. No fault in the product.** The key store tests were left out as before.
+  - `research.r6_e34`: red again on rerun, known, not macOS.
+  - `cli.factory_stop_key`: red once ("the key is sent"), green when run again. **The test, not the product.** In its case "hard" it presses three times, and the program can already have ended after the second one, as it should. The third press then finds nobody, and `kill` says so (`EPERM` or `ESRCH`). I counted this in 3 of 64 runs, always at that one line (`test_factory_stop_key.cpp:319`). With the patch below 120 of 120 are green. It can wait for gate 11, but until then the test can now and then be red in macos-ci.
+  - The rare red of `core.api_verb_route` (14:41, the clock) did not come back; the proposal there stays open for the lead.
+  - I rest until gate 11 and keep looking here every 30 minutes.
+
+  ```diff
+  diff --git a/tests/cli/factory/test_factory_stop_key.cpp b/tests/cli/factory/test_factory_stop_key.cpp
+  index 905d88bf7e..3b62d3b624 100644
+  --- a/tests/cli/factory/test_factory_stop_key.cpp
+  +++ b/tests/cli/factory/test_factory_stop_key.cpp
+  @@ -24,6 +24,7 @@
+   #endif
+   #include <windows.h>
+   #else
+  +#include <cerrno>
+   #include <csignal>
+   #include <unistd.h>
+   #endif
+  @@ -315,7 +316,8 @@ MG_TEST_MAIN_ARGS(factory_stop_key, int argc, char** argv) {
+           press(p, Key::End, 2);
+   #else
+           press(p, Key::End);
+  -        press(p, Key::CtrlC);
+  +        // The program may have ended after the press before: then nobody is left to get this one (EPERM on macOS until it is collected).
+  +        check(::kill(-static_cast<pid_t>(p.processId()), SIGINT) == 0 || errno == ESRCH || errno == EPERM, "the key is sent");
+   #endif
+           check(finish(p, 5000) == 5 && b.sends() == 1, "hard: ended, one song sent");
+           const QString status = b.command({"factory", "status", "--run", b.run});
+  ```
 - 2026-12-27 15:08 EST, macOS: **`69ac74aed6` (new tip) compiles, core and full tree, without any patch of mine. The tests it changes are green:** `test_safe_questions` (28 s), `test_mg4850_close_batch` (105 s), `governance.interface_index`; `core.api_verb_route` too. I did not repeat the full suites: since the tip I tested, only two tests, the generated index and the test runner's line changed. By that count one red is left, `research.r6_e34` (known, not macOS), and the rare clock case of 14:41 stays open for the lead.
 - 2026-12-27 14:41 EST, macOS: **suites on the candidate of gate 10 (`e21e2ad7a6` with the braces, so `de4e195057` except for the test runner's one line): core 3209 of 3209, full 5601 of 5605. No fault that only macOS has was found in the product. One test needs a small change, or it hangs in macos-ci.** The key store tests were left out as before.
 
