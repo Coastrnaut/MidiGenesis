@@ -23,6 +23,10 @@ of now goes on; the others count towards the limit, hold an Abandon and lead to 
 the run still allows" and checked only when a request would leave, so stored answers pass. A request of the first part that ended without an answer is
 listed for the person at Resume. A role left without an answer or a call stops the run, and the coordinator names it.
 
+Fourth part (FR-019): the session keeps one connection, that of its latest run, and a run whose plan waits holds only a plain pointer to it. Resume is refused first of all
+while a run waits, and a start checks everything about its settings before it chooses a connection. Who drops the connection, and why no run still points to it then, is
+in research R10.
+
 ## Technical Context
 
 **Language/Version**: C++20

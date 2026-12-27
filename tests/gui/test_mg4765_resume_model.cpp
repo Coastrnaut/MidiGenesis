@@ -21,6 +21,7 @@
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/session_record.h"
 #include "studio_shell.h"
 
 using namespace mg;
@@ -110,8 +111,9 @@ struct Song {
     bool paid = false;
     Start how;
     struct Model : MockRequests::Adapter {
-        Model(MockRequests& r, const qt::AdapterSpec& spec, bool charges, bool tools, std::shared_ptr<int> alive)
-            : Adapter(r, spec), charges(charges), tools(tools), alive(std::move(alive)) {}
+        Model(MockRequests& r, const qt::AdapterSpec& spec, bool charges, bool tools, std::shared_ptr<int> alive, std::vector<std::weak_ptr<int>>& built,
+              std::vector<int>& sentBy)
+            : Adapter(r, spec), charges(charges), tools(tools), alive(std::move(alive)), own(int(built.size())), sentBy(sentBy) { built.push_back(life); }
         bool isMock() const override { return !charges; }
         ai::ProviderCapabilities capabilities() const override {
             auto c = Adapter::capabilities();
@@ -119,13 +121,22 @@ struct Song {
             return c;
         }
         ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+            {
+                std::lock_guard<std::mutex> l(requests.m);
+                sentBy.push_back(own);
+            }
             auto r = Adapter::send(req);
             r.isMock = !charges;
             return r;
         }
         bool charges, tools;
         std::shared_ptr<int> alive;  // its count is the number of connection objects that still exist, and one
+        int own;                     // the number of this connection
+        std::shared_ptr<int> life = std::make_shared<int>(0);
+        std::vector<int>& sentBy;
     };
+    std::vector<std::weak_ptr<int>> built;  // every connection; expired when its object is gone
+    std::vector<int> sentBy;  // the connection of each request
     std::shared_ptr<int> connections = std::make_shared<int>(0);
 
     // `charges`: the MOCK counts as a real model at Claude's own address, so its requests cost money. No request can leave (NoWayOut).
@@ -149,7 +160,7 @@ struct Song {
         s.open(how);
         if (QTest::currentTestFailed()) return;
         s.w->providerFactory().setAdapterBuilder([this](const qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
-            return std::make_unique<Model>(s.requests, spec, paid, tools, connections);
+            return std::make_unique<Model>(s.requests, spec, paid, tools, connections, built, sentBy);
         });
         askForTools(s);
         s.requests.answer = R"({"commentary":"Checked the song."})";
@@ -209,7 +220,7 @@ struct Song {
 };
 
 // Another choice in the Models panel: stored, and allowed for this session.
-void choose(StudioWindow& s, qt::ProviderChoice provider, const QString& model) {
+void choose(StudioWindow& s, qt::ProviderChoice provider, const QString& model, bool allow = true) {
     auto p = s.stored();
     p.provider = provider;
     if (provider == qt::ProviderChoice::Claude) p.claudeModel = model;
@@ -224,7 +235,7 @@ void choose(StudioWindow& s, qt::ProviderChoice provider, const QString& model) 
         s.w->models()->setEndpoint(p.localEndpoint);
         s.w->models()->setModelName(model);
     }
-    if (provider != qt::ProviderChoice::Offline) s.w->consentStore().grant(qt::consentRequestFor(p), qt::ConsentScope::Session);
+    if (allow && provider != qt::ProviderChoice::Offline) s.w->consentStore().grant(qt::consentRequestFor(p), qt::ConsentScope::Session);
 }
 // "Resume interrupted run" in the Session tab.
 void pressResume(StudioWindow& s) {
@@ -272,6 +283,10 @@ private slots:
     void decisionsStoredTogether();
     void noPriceIsNotResumed();
     void limitKeepsTheRun();
+    void waitingPlanKeepsItsConnection_data();
+    void waitingPlanKeepsItsConnection();
+    void refusedResumeKeepsTheEndedRun();
+    void cancelledPlanAllowsResume();
 };
 
 void TestMg4765ResumeModel::anotherModelIsAsked() {
@@ -762,7 +777,10 @@ void TestMg4765ResumeModel::runLimitStopsByName() {
     interrupted(s, 2);
     if (QTest::currentTestFailed()) return;
     const QString said = service(s)->statusText();
-    QVERIFY2(said.startsWith("Stopped at ") && said.contains(": this run has no calls left. Nothing more was sent and the run is kept."), qPrintable(said));
+    const auto* role = orch::findRoleProfile(service(s)->coordinator()->stoppedAt());
+    QVERIFY(role);
+    QVERIFY2(said.startsWith(QStringLiteral("Stopped at %1: this run has no calls left. Nothing more was sent and the run is kept.").arg(QString::fromStdString(role->title))),
+             qPrintable(said));
     for (const auto& p : service(s)->coordinator()->proposals()) QVERIFY(p.author.kind != orch::ProposalAuthorKind::OfflineEngine);
 }
 
@@ -921,7 +939,7 @@ void TestMg4765ResumeModel::toolsOffKeepsAnswersAndPlan() {
     const std::string plan = fields(s)["plan"].asString();
     QVERIFY(!plan.empty());
     s.w->providerFactory().setAdapterBuilder([&s, &song](const qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
-        return std::make_unique<Song::Model>(s.requests, spec, false, false, song.connections);
+        return std::make_unique<Song::Model>(s.requests, spec, false, false, song.connections, song.built, song.sentBy);
     });
     choose(s, qt::ProviderChoice::LocalCompatible, QStringLiteral("a-local-model"));
     Presser answer(kGoOn);
@@ -1110,6 +1128,202 @@ void TestMg4765ResumeModel::limitKeepsTheRun() {
     interrupted(s, 4);
     if (QTest::currentTestFailed()) return;
     song.nothingAskedTwice();
+}
+
+namespace {
+void showBranch(StudioWindow& s, const char* branch) {
+    QString why;
+    QVERIFY2(s.w->document()->switchBranch(QString::fromLatin1(branch), nullptr, &why), qPrintable(why));
+    settle();
+}
+// Branch "Other" has an interrupted run of two requests. Another run is made on main, which is shown.
+void twoBranches(Song& song, const ComposerSessionService::StartParams& p) {
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(s.w->document()->workspaceService()->createBranch("Other", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+    showBranch(s, "Other");
+    song.run(2, 32, Song::twoRoles());
+    if (QTest::currentTestFailed()) return;
+    showBranch(s, "main");
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(service(s)->startFromPlanText(kPlan, p), qPrintable(service(s)->statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(!service(s)->isRunning(), 60000);
+    settle();
+}
+// The same, and the plan of the run on main waits for the person.
+void planWaits(Song& song, ComposerSessionService::StartParams& p) {
+    auto& s = song.s;
+    p.useProvider = true;
+    p.useTools = false;
+    p.providerCalls = 32;
+    p.roles = orch::defaultSessionRoles();
+    p.roles.insert(p.roles.begin(), orch::kLeadComposerRole);
+    p.leadBrief.emplace().durationSeconds = 30;
+    twoBranches(song, p);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(service(s)->coordinator() && service(s)->coordinator()->status() == orch::SessionStatus::AwaitingApproval);
+    QVERIFY(s.requests.count() > 2);
+}
+}  // namespace
+
+// A run waits for the decision about its plan while something else asks for a connection and is refused, or the settings change.
+// The run then goes on with its own connection only.
+void TestMg4765ResumeModel::waitingPlanKeepsItsConnection_data() {
+    QTest::addColumn<QString>("meanwhile");
+    QTest::addColumn<bool>("approve");
+    for (const char* meanwhile : {"consent refused", "ask again cancelled", "settings refused", "another model chosen"})
+        for (const bool approve : {true, false})
+            QTest::addRow("%s, %s", meanwhile, approve ? "approve" : "reject") << QString::fromLatin1(meanwhile) << approve;
+}
+
+void TestMg4765ResumeModel::waitingPlanKeepsItsConnection() {
+    QFETCH(QString, meanwhile);
+    QFETCH(bool, approve);
+    Song song;
+    auto& s = song.s;
+    ComposerSessionService::StartParams p;
+    planWaits(song, p);
+    if (QTest::currentTestFailed()) return;
+    const std::string run = fields(s)["run"].asString();
+    const int before = s.requests.count();
+    const int own = song.sentBy.back();
+    int consentAsked = 0;
+    Presser answer(QStringLiteral("Cancel"));
+    if (meanwhile == "settings refused") {
+        auto bad = p;
+        bad.maxSteps = 0;
+        bad.providerCalls = 1;
+        bad.genre = "polka";
+        QVERIFY(!service(s)->startFromPlanText(kPlan, bad));
+        QVERIFY2(service(s)->statusText().startsWith("Cannot start: maxSteps"), qPrintable(service(s)->statusText()));
+    } else if (meanwhile == "another model chosen") {
+        choose(s, qt::ProviderChoice::Claude, kOther);
+    } else {
+        if (meanwhile == "consent refused") {
+            choose(s, qt::ProviderChoice::Claude, kOther, false);
+            {
+                qt::StudioProviderPrefs prices;  // a model without a price is refused before the consent question
+                prices.priceModel = kOther;
+                prices.inputPerMTok = 3.0;
+                prices.outputPerMTok = 15.0;
+                QSettings ini(s.ini(), QSettings::IniFormat);
+                qt::saveStudioProviderPrefs(ini, prices);
+                ini.sync();
+            }
+            service(s)->setModelChangePrompter([](const QString&, const QString&) { return true; });
+            s.w->setConsentPrompter([&](const qt::ConsentRequest&) {
+                ++consentAsked;
+                return qt::ConsentScope::None;
+            });
+        } else {
+            service(s)->setRoleToolsDisabled([] {
+                const auto all = orch::aiSongSessionRoles();
+                return std::set<std::string>(all.begin(), all.end());
+            });
+        }
+        showBranch(s, "Other");
+        if (QTest::currentTestFailed()) return;
+        pressResume(s);
+        // Refused before any question, and so before anything of the waiting run changes.
+        QCOMPARE(service(s)->statusText(), QStringLiteral("Not resumed: the plan of run %1 waits for your decision. Approve or reject it, or cancel that run, "
+                                                          "and resume again. Nothing was sent by this Resume.").arg(QString::fromStdString(run)));
+        QVERIFY(!service(s)->isRunning());
+        QCOMPARE(consentAsked, 0);
+        QVERIFY2(answer.asked.isEmpty(), qPrintable(answer.asked.join('\n')));
+        showBranch(s, "main");
+        if (QTest::currentTestFailed()) return;
+    }
+    QCOMPARE(s.requests.count(), before);
+    QVERIFY2(!song.built[std::size_t(own)].expired(), "the connection of the run whose plan waits is gone");
+    // The run's own record says that it goes on before its next request leaves.
+    std::string goesOn;
+    s.requests.onSend = [&] {
+        if (s.requests.count() == before + 1)
+            QMetaObject::invokeMethod(service(s), [&] { goesOn = fields(s)["run"].asString() + " " + fields(s)["state"].asString(); }, Qt::BlockingQueuedConnection);
+    };
+    const auto rows = service(s)->proposalRows();
+    const auto row = std::find_if(rows.begin(), rows.end(), [](const auto& r) { return r.approvable; }) - rows.begin();
+    const bool decided = approve ? service(s)->approveRow(int(row)) : service(s)->rejectRow(int(row));
+    QVERIFY2(decided, qPrintable(service(s)->statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(!service(s)->isRunning(), 60000);
+    s.requests.onSend = nullptr;
+    QVERIFY2(s.requests.count() > before, qPrintable(service(s)->statusText()));
+    for (std::size_t i = std::size_t(before); i < song.sentBy.size(); ++i) QVERIFY2(song.sentBy[i] == own, "a request went out over another connection");
+    QCOMPARE(goesOn, run + " running");
+    // The session's record names the settings of this run, not those of the start that was refused.
+    const auto told = ws::parseSessionRecord(s.w->document()->draft(QString::fromUtf8(ws::kSessionDraftKey)).value_or(QString()).toStdString());
+    QVERIFY(told.ok());
+    QCOMPARE(told.value().maxSteps, p.maxSteps);
+    QCOMPARE(told.value().providerCalls, p.providerCalls);
+    QCOMPARE(told.value().genre, p.genre.toStdString());
+}
+
+// A run that has ended is still shown, with changes that wait. A Resume on another branch that is refused changes nothing that its record says.
+void TestMg4765ResumeModel::refusedResumeKeepsTheEndedRun() {
+    Song song;
+    auto& s = song.s;
+    ComposerSessionService::StartParams p;
+    p.useProvider = true;
+    p.useTools = false;
+    p.providerCalls = 31;
+    p.maxSteps = 15;
+    p.roles = orch::aiSongSessionRoles();
+    twoBranches(song, p);
+    if (QTest::currentTestFailed()) return;
+    const auto waits = [&] {
+        const auto rows = service(s)->proposalRows();
+        return int(std::find_if(rows.begin(), rows.end(), [](const auto& r) { return r.approvable; }) - rows.begin());
+    };
+    const auto told = [&] { return s.w->document()->draft(QString::fromUtf8(ws::kSessionDraftKey)).value_or(QString()).toStdString(); };
+    QVERIFY(service(s)->coordinator()->status() == orch::SessionStatus::Completed);
+    QVERIFY2(waits() < service(s)->proposalRows().size(), "no change waits");
+    const std::string first = told();
+    const auto before = ws::parseSessionRecord(first);
+    QVERIFY(before.ok());
+    const QString run = service(s)->runId();
+    s.w->consentStore().revokeAll();
+    int consentAsked = 0;
+    s.w->setConsentPrompter([&](const qt::ConsentRequest&) {
+        ++consentAsked;
+        return qt::ConsentScope::None;
+    });
+    showBranch(s, "Other");
+    if (QTest::currentTestFailed()) return;
+    pressResume(s);
+    QCOMPARE(consentAsked, 1);
+    QVERIFY2(service(s)->statusText().startsWith("Not resumed: "), qPrintable(service(s)->statusText()));
+    showBranch(s, "main");
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(service(s)->runId(), run);
+    QVERIFY2(service(s)->rejectRow(waits()), qPrintable(service(s)->statusText()));  // the record is written again
+    const auto after = ws::parseSessionRecord(told());
+    QVERIFY(after.ok());
+    QVERIFY(told() != first);
+    QCOMPARE(after.value().providerMode, before.value().providerMode);
+    QCOMPARE(after.value().maxSteps, before.value().maxSteps);
+    QCOMPARE(after.value().providerCalls, before.value().providerCalls);
+}
+
+// The way out that the refusal names: the run whose plan waits is cancelled, also from the other branch. It sends nothing more, and Resume goes on.
+void TestMg4765ResumeModel::cancelledPlanAllowsResume() {
+    Song song;
+    auto& s = song.s;
+    ComposerSessionService::StartParams p;
+    planWaits(song, p);
+    if (QTest::currentTestFailed()) return;
+    const int before = s.requests.count(), own = song.sentBy.back();
+    showBranch(s, "Other");
+    if (QTest::currentTestFailed()) return;
+    pressResume(s);
+    QVERIFY2(service(s)->statusText().startsWith("Not resumed: the plan of run "), qPrintable(service(s)->statusText()));
+    service(s)->cancel();
+    QCOMPARE(service(s)->coordinator()->status(), orch::SessionStatus::Cancelled);
+    interruptAt(s, 1);
+    pressResume(s);
+    interrupted(s, before + 1);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(song.sentBy.back() != own);
 }
 
 MG_QTEST_MAIN(test_mg4765_resume_model, TestMg4765ResumeModel)

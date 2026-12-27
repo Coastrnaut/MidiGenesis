@@ -128,7 +128,21 @@ every resume of a flow's run. US4 and US5 join with them: without US4 a Yes to a
 - [x] T048 Store several decisions about lost answers together or not at all, in src/workspace/durable_tool_loop.cpp and src/gui/composer_session.cpp, with run id di in tests/core_standalone/role_loop_resume_check.cpp, per FR-014 (partial)
 - [x] T049 Take out the wrapper around the model of a resumed run and the second number of turns of a stored loop, so that the plants goes-on-offline and 412-stored-turns-cut-by-the-limit turn a test red, in src/orchestration/coordinator.cpp and src/orchestration/durable_role_loops.cpp per plan: a resumed run stops without an answer (unrequested)
 
+## Phase 11: User Story 6 - The plan of another run waits
+
+**Goal**: a run whose plan waits keeps its own connection. **Independent test**: `backlog.mg_4765.waiting_plan_keeps_its_connection`.
+
+- [ ] T050 [US6] `waitingPlanKeepsItsConnection`, red on the code before: a plan waits on one branch, an interrupted run is on the other; Resume with the consent refused, Resume cancelled at the question about asking again, a start with refused settings, another model chosen; then Approve and Reject, in tests/gui/test_mg4765_resume_model.cpp and tests/qt/CMakeLists.txt (FR-019, SC-008)
+- [ ] T051 [US6] Refuse Resume before anything else while a run waits, with the line of contracts/resume-question.md, in src/gui/composer_session.cpp (FR-019)
+- [ ] T052 [US6] Check the settings of a start before its connection is chosen, in src/gui/composer_session.cpp (FR-019)
+- [ ] T053 [US6] `cancelledPlanAllowsResume`: the way out that the refusal names, in tests/gui/test_mg4765_resume_model.cpp and tests/qt/CMakeLists.txt (US6/AC4)
+- [ ] T054 [P] [US6] docs/guides/ai-composer.md: Resume interrupted run waits until the plan of the other run is decided or that run is cancelled
+- [ ] T055 [US5] `runLimitStopsByName` reads the role's name in "Stopped at ROLE", in tests/gui/test_mg4765_resume_model.cpp (FR-018)
+- [ ] T056 The plants 4765-resume-over-a-waiting-plan, 4765-settings-refused-too-late, 4765-resume-refused-after-cancel and 4765-stopped-role-unnamed: each turns its test in quickstart.md red (log); the tests of quickstart.md are green without them
+- [ ] T057 [US6] Put the settings, the number and the model's names of the run before back when a start or Resume is refused, in src/gui/composer_session.cpp and src/gui/composer_session.h, with the record's check in `waitingPlanKeepsItsConnection` and `refusedResumeKeepsTheEndedRun` in tests/gui/test_mg4765_resume_model.cpp, and the plant 4765-refused-start-renames-the-run (FR-019)
+
+T050 before T051 and T052; T053 and T057 after T051; T054 and T055 beside them; T056 last.
+
 ## Open points for a later id
 
-- F8 of the outside reader has no test: `start()` releases the run's connection objects when it refuses the settings ("Cannot start: ..."). No test can see it from outside, because the
-  session keeps the last connection object until the next start after every run. Nothing is sent or lost there. A later id can drop that object at the end of a run and test both.
+- F8 of the outside reader was a real fault: a refused start or Resume dropped the connection of a run whose plan waited. Phase 11 repairs it; research R10 lists every place that drops one.
