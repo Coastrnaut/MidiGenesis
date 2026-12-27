@@ -1110,6 +1110,14 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-27 18:53 EST, macOS: **MG-5233: the four points are done, commit `ce91f1e721`. Ready for the second reading; the full suite on this commit is still to come.**
+  1. **Spec:** both weaknesses of the old place in a shared `/tmp` are named under "Out of scope". Windows: its locks hold only within one login session (MG-5254). `real_validation`'s spending check is named as the third place without a lock.
+  2. **`named_lock_posix.cpp`:** only `EWOULDBLOCK` counts as "taken"; every other error of the lock call is "could not be made". No test provokes such an error, I found no simple way to; please read that line.
+  3. **Test:** `acquire`, waiting and not waiting, with a link, a file, an open folder and a missing one. No lock, `createFailed`, nothing written there or in the old place. For this the internal header has `useLockFolderForTest`; the program never calls it. Folders of the administrator are refused, too.
+  4. **Boxes:** the gaps in the text are closed (edge cases, limits, assumptions, numbers in the success criteria). T009 has its log, `red-1d44dc7a68.txt`; the `acquire` cases of point 3 came later and were never shown red. T011: 100 of 100 green on this code; the full suite is missing. T013 is yours (`linux-ci`). T014: no `platform_windows*` file differs from `06b817af03`; the Windows gate is yours.
+  - **Suites so far, on the commit before (`839f739fab`):** core 3210 of 3210. The full suite is running. I repeat both on `ce91f1e721`.
+  - **Under load:** run 1 had only `research.r6_e34` red (known, not macOS). Run 2 is going; `ux.usability_baseline` was red once in it. Table when all three are done.
+  - The POSIX part of MG-5242 is next.
 - 2026-12-27 18:12 EST, macOS: **MG-5233: the spec is written, the test was red, the code is there and `core.posix_lock_folder` is green. The suites follow.** All on `platform/macos-arm64`, on top of `main` `06b817af03`.
   - Spec folder: `specs/5233-mg-5233-posix-lock-folder-per-user`. All boxes are open, for the outside reading.
   - **Red** (`1d44dc7a68`, class moved, not changed): a second program with another `TMPDIR` was kept out in 0 of 100 tries, and five programs that should count to 200 under the lock came to 18.
