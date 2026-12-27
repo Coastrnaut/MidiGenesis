@@ -58,7 +58,7 @@ void sessionLayer() {
         ai::ScriptedModelProvider mock("mock", caps(), {from(c.served), okReply()});
         ai::BudgetLimits l;
         const double expected = c.cost > 0 ? c.cost : worst;
-        l.maxCost = expected + worst * 0.5;  // a second request fits only when less than the worst case was booked
+        l.maxCost = worst + expected * 0.5;  // the first request fits, and a second one only when less than `expected` was booked
         FakeClock clock;
         ai::BudgetedProvider b(mock, l, twoPrices(), {}, &clock);
         b.expectNamedModel(c.named);
