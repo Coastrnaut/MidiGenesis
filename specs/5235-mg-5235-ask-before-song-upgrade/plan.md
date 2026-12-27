@@ -68,7 +68,7 @@ src/gui/mainwindow.{h,cpp}                        the question (W1); the message
 include/midigenesis/workspace/migration_safety.h  songUpgradeLine (W5)
 src/workspace/migration_safety.cpp
 src/cli_ws/ws_cli.cpp, studio_host.cpp, mcp_main.cpp   print the line after an opening that upgraded
-docs/guides/troubleshooting.md, docs/architecture/README.md
+docs/guides/troubleshooting.md, docs/architecture/README.md, docs/cli/README.md
 tests/gui/test_mg5235_ask_before_upgrade.cpp      new
 tests/gui/test_mg4049_damaged_song_guard.cpp, test_restore_upgrade_copy.cpp   say yes to the upgrade they want
 tests/core_standalone/workspace_migration_safety_check.cpp   the line

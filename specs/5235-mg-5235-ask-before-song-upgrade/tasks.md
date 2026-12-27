@@ -43,7 +43,7 @@ None: every story stands alone.
 
 **Independent Test**: an outside reader follows the section; the docs checks of the build pass.
 
-- [ ] T009 [P] [US3] Write the section W6 in `docs/guides/troubleshooting.md` and correct "Schema upgrades" in `docs/architecture/README.md` (FR-009)
+- [ ] T009 [P] [US3] Write the section W6 in `docs/guides/troubleshooting.md` and correct "Schema upgrades" in `docs/architecture/README.md`; name the line in `docs/cli/README.md` (FR-009)
 
 ## Phase 6: Polish
 
