@@ -239,9 +239,11 @@ void offIsUnchanged() {
             if (r.turns[t].role == "user") expect(r.turns[t].text.empty(), "notice off: results turns carry no text, as before");
         expect(r.system.find("Budget:") == std::string::npos, "notice off: nothing in the system text");
     }
-    // SC-002: the four requests hash as those of the code before the feature (recorded by building that revision's tool
-    // loop, 1933b85f96^, with this script), and as the same requests written out by hand.
-    static const char* const kBefore[4] = {"PIN1", "PIN2", "PIN3", "PIN4"};
+    // SC-002: the four requests hash as those of the code before the feature (printed by a program that was built from
+    // the revision before it, 1933b85f96^ = efaa2689de, with this script; mg_core and that program only, 2026-12-27), and as the same requests written out by hand.
+    static const char* const kBefore[4] = {
+        "1b3321df43fc8991c3029db25a37427b8546305cae5c06275b221c1adf21553b", "38756359c036fca32c4c157f90d7a28eef9ceedb7ad4038123569202e93c723a",
+        "64f8d0262f97dbc7338f88c5be1e85d2779bc7af5f18ae1fc11a5204a777fcc4", "df60c592444a9c2d6807a3a13d8081f5825d6506851d9fcaaa5643452b370eba"};
     const auto unchanged = [](const std::vector<StructuredRequest>& sent, std::size_t from) {
         StructuredRequest e = toolLoopRequest(request(), tools());
         const int caps[4] = {3000, 2500, 1800, 1400};
