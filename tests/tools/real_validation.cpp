@@ -10549,9 +10549,12 @@ int run(const QStringList& args) {
     if (const int code = authorizationGate(a, cmd); code != 0) return code;
     // MG-4538: in a test program a run without stand-ins ends here, before the share, the key ring's ledger, a key, a program or a
     // request, whatever a check above let through. Free: what stops by itself (a dry run, fullsong offline, a preflight without a
-    // share) and resolve, which cannot send.
-    const bool stopsItself = a.get("dry-run") == "yes" || (cmd == "fullsong" && a.get("variant") == "offline") || cmd == "resolve" ||
-                             (a.get("preflight") == "yes" && a.get("share").isEmpty());
+    // share), giving up a held request, and resolve, which cannot send. MG-5239: a preflight with a share reads the key, whatever
+    // stands beside it, so it is never free.
+    const bool keyCheck = a.get("preflight") == "yes";
+    const bool stopsItself = keyCheck ? a.get("share").isEmpty()
+                                      : a.get("dry-run") == "yes" || (cmd == "fullsong" && a.get("variant") == "offline") || cmd == "resolve" ||
+                                            (cmd == "production" && givesUpHeldRequest(a));
     if (g_realRunBarrier && a.get("mock") != "yes" && !stopsItself) {
         ++g_realRunsStopped;
         return testing::kStoppedAtBarrier;

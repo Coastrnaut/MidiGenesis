@@ -8,6 +8,8 @@
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTemporaryDir>
+#include <QUrl>
+#include <algorithm>
 #include <cmath>
 #include <QtTest>
 #include <functional>
@@ -125,6 +127,11 @@ private slots:
     void aSecondSongNeverDeletesTheFirst();
     void practiceAndRealRunsNeverShareAFolder();
     void everyCommandOfTheProgramIsKnownHere();
+    // MG-5239: no command line that looks safe reaches a key without a record.
+    void noSafeLookingOptionReachesAKey_data();
+    void noSafeLookingOptionReachesAKey();
+    void theCommandsThatContactNobodyReadNoKey();
+    void everyOptionIsSortedHere();
 
 private:
     std::shared_ptr<mgtest::CountingStore> keys_ = std::make_shared<mgtest::CountingStore>();
@@ -842,10 +849,9 @@ void TestRealValidationAuthz::switchesTakeYesOrNoOnly() {
         if (option != "require-authorization") args << "--require-authorization" << "yes";
         if (takes.count("local-url")) args << "--local-url" << server.url();
         if (option == "consent" && takes.count("provider")) args << "--provider" << "claude";  // a local run ignores the answer
-        // The exact word: the run goes on to the approval, which is missing (3). resume and resolve have no stand-ins; there
-        // "--preflight yes" asks for no approval and stops because no share is named (2).
-        const bool stopsAtProbe = option == "preflight" && !takes.count("mock");
-        const int want = has && good.contains(word) && !stopsAtProbe ? 3 : 2;
+        // The exact word: the run goes on to the approval, which is missing (3). resume and resolve have no stand-ins; there too
+        // "--preflight yes" needs an approval, since it reads the real key (MG-5239).
+        const int want = has && good.contains(word) ? 3 : 2;
         if (takes.count("key-file")) args << "--key-file" << path("no-such-key-file.txt");
         const int reads = keys_->reads, files = mgrv::testing::keyFilesOpened();
         QVERIFY2(run(cmd, args) == want, qPrintable(name));
@@ -1013,6 +1019,155 @@ void TestRealValidationAuthz::everyCommandOfTheProgramIsKnownHere() {
     for (const auto& c : asks) QVERIFY2(!mgrv::contactsNobody(c.toStdString()), qPrintable(c));
     for (const auto& c : nobody) QVERIFY2(mgrv::contactsNobody(c.toStdString()), qPrintable(c));
     QVERIFY(!mgrv::contactsNobody("a-new-command"));  // unknown means: ask
+}
+
+namespace {
+// MG-5239: the options that a person can take for "this sends nothing" or "this costs nothing", each with the value that says so.
+// "--resolve ID --choice abandon" gives up a held request of production; resolve has --choice alone.
+struct SafeLooking {
+    std::set<std::string> names;
+    QStringList words;
+};
+const std::vector<SafeLooking>& safeLooking() {
+    static const std::vector<SafeLooking> k = {
+        {{"dry-run"}, {"--dry-run", "yes"}},
+        {{"preflight"}, {"--preflight", "yes"}},
+        {{"consent"}, {"--consent", "denied"}},
+        {{"variant"}, {"--variant", "offline"}},
+        {{"provider"}, {"--provider", "local"}},
+        {{"claude", "local"}, {"--claude", "no", "--local", "no"}},
+        {{"choice"}, {"--choice", "abandon"}},
+        {{"resolve", "choice"}, {"--resolve", "held-1", "--choice", "abandon"}},
+        {{"finish-offline"}, {"--finish-offline", "yes"}},
+        {{"require-authorization"}, {"--require-authorization", "no"}},
+        {{"billable"}, {"--billable", "no"}},
+        {{"acknowledge-duplicate-charge"}, {"--acknowledge-duplicate-charge", "no"}},
+        {{"cap"}, {"--cap", "0"}},
+        {{"allowance-usd"}, {"--allowance-usd", "0"}},
+        {{"budget"}, {"--budget", "0"}}};
+    return k;
+}
+}  // namespace
+
+void TestRealValidationAuthz::noSafeLookingOptionReachesAKey_data() {
+    QTest::addColumn<QString>("cmd");
+    QTest::addColumn<QStringList>("own");  // what the command needs, so that it gets as far as it can
+    QTest::newRow("resume") << "resume" << QStringList{};
+    QTest::newRow("resolve") << "resolve" << QStringList{};
+    QTest::newRow("connect") << "connect" << QStringList{};
+    QTest::newRow("fullsong") << "fullsong" << QStringList{"--windows", "first-window-per-track", "--song-cap-usd", "1.00"};
+    QTest::newRow("bench") << "bench" << QStringList{"--arms", "claude-direct-mgl"};
+    QTest::newRow("aisong") << "aisong" << QStringList{"--brief-id", "P002"};
+    QTest::newRow("production") << "production" << QStringList{};
+}
+
+void TestRealValidationAuthz::noSafeLookingOptionReachesAKey() {
+    // Every safe-looking option of the command, alone and in pairs, with and without a share; no record and NO stand-ins. A key can
+    // only be reached through the key store or a key file, and both count here. The safety stop of this program (99) must not be
+    // what ends a run: it would hide a way to a key that a person still has.
+    QFETCH(QString, cmd);
+    QFETCH(QStringList, own);
+    CountingServer server;
+    QVERIFY(server.start());
+    const std::set<std::string> takes = mgrv::optionNamesFor(cmd.toStdString());
+    const QString keyFile = path("invented-key-file.txt");
+    {
+        QFile f(keyFile);
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write("nobody@example.invalid invented-text-not-a-key\n") > 0);
+    }
+    std::vector<SafeLooking> mine{{{}, {}}};  // the first one: no safe-looking option at all
+    for (const SafeLooking& s : safeLooking())
+        if (std::all_of(s.names.begin(), s.names.end(), [&](const std::string& n) { return takes.count(n) != 0; }) &&
+            !(cmd == "production" && s.names == std::set<std::string>{"choice"}))  // there it goes with --resolve only
+            mine.push_back(s);
+    int runs = 0, checks = 0;
+    for (std::size_t i = 0; i < mine.size(); ++i)
+        for (std::size_t j = i == 0 ? 0 : i; j < mine.size(); ++j) {  // i == j: one option alone
+            if (i == 0 && j != 0) continue;
+            QStringList words = mine[i].words;
+            if (j != i) {
+                const auto& other = mine[j].names;
+                if (std::any_of(other.begin(), other.end(), [&](const std::string& n) { return mine[i].names.count(n) != 0; })) continue;
+                words += mine[j].words;
+            }
+            for (const bool share : {false, true}) {
+                const QString out = path(QString("safe-%1-%2").arg(cmd).arg(++runs)), name = cmd + " " + words.join(' ') + (share ? " (share)" : "");
+                QStringList args = words + own + QStringList{"--out", out};
+                if (takes.count("provider") && !words.contains("--provider")) args << "--provider" << "claude";
+                if (takes.count("checkpoint")) args << "--checkpoint" << out + "-cp.jsonl";
+                if (takes.count("work")) args << "--work" << out + "-work";
+                if (takes.count("repo")) args << "--repo" << mockRepo();
+                if (takes.count("local-url")) args << "--local-url" << server.url();
+                if (takes.count("key-file")) args << "--key-file" << keyFile;
+                if (share) args << "--share" << "research";
+                const int reads = keys_->reads, files = mgrv::testing::keyFilesOpened(), stopped = mgrv::testing::realRunsStopped();
+                const int code = run(cmd, args);
+                QVERIFY2(keys_->reads == reads && mgrv::testing::keyFilesOpened() == files, qPrintable(name + ": a key was read"));
+                QVERIFY2(spyZero() && server.connections() == 0, qPrintable(name + ": a request or a connection was made"));
+                QVERIFY2(code != mgrv::testing::kStoppedAtBarrier && mgrv::testing::realRunsStopped() == stopped,
+                         qPrintable(name + ": only the safety stop of this test ended it"));
+                if (words.contains("--preflight")) {  // the key check reads the real key: always a record, whatever stands beside it
+                    QVERIFY2(code == 3, qPrintable(QString("%1: exit %2").arg(name).arg(code)));
+                    const QString why = refusal(out, "code");
+                    QVERIFY2(why == "auth.missing" || (words.contains("denied") && why == "consent.denied"), qPrintable(name + ": " + why));
+                    ++checks;
+                }
+                // Only what needs no key may end well without a record.
+                if (code == 0)
+                    QVERIFY2(words.contains("--dry-run") || words.contains("offline") || words.contains("abandon"), qPrintable(name + ": exit 0"));
+                else
+                    QVERIFY2(code == 2 || code == 3 || code == 4, qPrintable(QString("%1: exit %2").arg(name).arg(code)));
+            }
+        }
+    std::printf("%s: %d command lines, %d of them with a key check, 0 keys read, 0 connections\n", qPrintable(cmd), runs, checks);
+    QCOMPARE(checks, 2 * (int(mine.size()) - 1));  // alone and beside every other option, each with and without a share
+    // Both counters count: the invented file is opened by a practice run without a share, and the server hears a caller.
+    if (cmd == "aisong") {
+        const int files = mgrv::testing::keyFilesOpened();
+        run("aisong", {"--provider", "claude", "--mock", "yes", "--brief-id", "P002", "--repo", mockRepo(), "--key-file", keyFile, "--out",
+                       path("safe-control"), "--work", path("safe-control-work")});
+        QVERIFY(mgrv::testing::keyFilesOpened() > files);
+        QTcpSocket caller;
+        caller.connectToHost(QHostAddress::LocalHost, static_cast<quint16>(QUrl(server.url()).port()));
+        QVERIFY(caller.waitForConnected(5000));
+        QTRY_VERIFY(server.connections() > 0);
+    }
+}
+
+void TestRealValidationAuthz::theCommandsThatContactNobodyReadNoKey() {
+    const int reads = keys_->reads, files = mgrv::testing::keyFilesOpened(), stopped = mgrv::testing::realRunsStopped();
+    for (const char* cmd : {"spend-total", "gen-census", "gen-replay", "fullsong-summary", "dry-compare", "tool-bridge", "--help"})
+        for (const QStringList& more : {QStringList{}, QStringList{"--preflight", "yes"}, QStringList{"--dry-run", "yes"}, QStringList{"--help"}}) {
+            const int code = run(cmd, more);
+            const QString name = QString(cmd) + " " + more.join(' ');
+            QVERIFY2(more.isEmpty() || code == 2, qPrintable(QString("%1: exit %2").arg(name).arg(code)));  // none of them has these options
+            QVERIFY2(spyZero(), qPrintable(name));
+        }
+    for (const char* cmd : {"resume", "resolve", "fullsong", "bench", "connect", "aisong", "production"}) QVERIFY2(run(cmd, {"--help"}) == 2, cmd);
+    QVERIFY(keys_->reads == reads && mgrv::testing::keyFilesOpened() == files && mgrv::testing::realRunsStopped() == stopped);
+}
+
+void TestRealValidationAuthz::everyOptionIsSortedHere() {
+    // A new option makes this test fail until somebody has decided whether a person can take it for "sends nothing". If so, it goes
+    // into safeLooking() above; if not, into this list.
+    static const std::set<std::string> others = {
+        "a4", "accept-on-check", "ack", "actor", "album", "arms", "attempt", "authorization", "backend", "brief", "brief-file", "brief-id", "brief-sha256",
+        "budget-profile", "cell-time-cap", "cells", "check-draft", "check-draft-metric", "checkpoint", "claude-model", "cli-bridge-args", "cli-bridge-program",
+        "cli-help", "cli-loop-program", "cli-loop-program-args", "cli-program", "cli-program-args", "cli-version", "comparison", "critique", "critique-budget",
+        "db", "dry", "duration", "effort", "experiment", "guard-families", "guard-families-sha256", "hints", "issue-text-sha256", "keep-copy", "key-file",
+        "key-ring-ledger", "kill-ms", "kill-send", "kill-tool", "label", "local-timeout", "local-url", "loop-turn-budget", "max-calls", "max-iterations",
+        "max-tokens", "mock", "mock-claude-limit-usd", "mock-fail-window", "mock-script", "model", "no-think", "now-utc", "out", "pause-file", "pin-model",
+        "plan-max-tokens", "prompts", "qwen-model", "reconcile-spend", "repair-turn-location", "repairs", "repo", "request-bytes", "rich-tools", "run", "seed",
+        "seeds", "share", "song-cap-usd", "songs-root", "spend-file", "spend-records", "stop-at", "target", "timeout", "tool-iterations", "tool-result-bytes",
+        "tool-subset", "tool-turns", "unstated-values", "usage-file", "usage-start", "vault-prefix", "windows", "work", "workers"};
+    std::set<std::string> safe, all;
+    for (const SafeLooking& s : safeLooking()) safe.insert(s.names.begin(), s.names.end());
+    for (const char* cmd : {"resume", "resolve", "fullsong", "bench", "connect", "aisong", "production", "spend-total", "gen-census", "gen-replay", "fullsong-summary",
+                            "dry-compare"})
+        for (const std::string& n : mgrv::optionNamesFor(cmd)) all.insert(n);
+    for (const auto& n : all) QVERIFY2(safe.count(n) + others.count(n) == 1, qPrintable("sort this option: --" + QString::fromStdString(n)));
+    for (const auto& n : safe) QVERIFY2(all.count(n), qPrintable("not an option any more: --" + QString::fromStdString(n)));
+    for (const auto& n : others) QVERIFY2(all.count(n), qPrintable("not an option any more: --" + QString::fromStdString(n)));
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_authz, TestRealValidationAuthz)
