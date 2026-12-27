@@ -132,17 +132,20 @@ every resume of a flow's run. US4 and US5 join with them: without US4 a Yes to a
 
 **Goal**: a run whose plan waits keeps its own connection. **Independent test**: `backlog.mg_4765.waiting_plan_keeps_its_connection`.
 
-- [ ] T050 [US6] `waitingPlanKeepsItsConnection`, red on the code before: a plan waits on one branch, an interrupted run is on the other; Resume with the consent refused, Resume cancelled at the question about asking again, a start with refused settings, another model chosen; then Approve and Reject, in tests/gui/test_mg4765_resume_model.cpp and tests/qt/CMakeLists.txt (FR-019, SC-008)
-- [ ] T051 [US6] Refuse Resume before anything else while a run waits, with the line of contracts/resume-question.md, in src/gui/composer_session.cpp (FR-019)
-- [ ] T052 [US6] Check the settings of a start before its connection is chosen, in src/gui/composer_session.cpp (FR-019)
-- [ ] T053 [US6] `cancelledPlanAllowsResume`: the way out that the refusal names, in tests/gui/test_mg4765_resume_model.cpp and tests/qt/CMakeLists.txt (US6/AC4)
-- [ ] T054 [P] [US6] docs/guides/ai-composer.md: Resume interrupted run waits until the plan of the other run is decided or that run is cancelled
-- [ ] T055 [US5] `runLimitStopsByName` reads the role's name in "Stopped at ROLE", in tests/gui/test_mg4765_resume_model.cpp (FR-018)
-- [ ] T056 The plants 4765-resume-over-a-waiting-plan, 4765-settings-refused-too-late, 4765-resume-refused-after-cancel and 4765-stopped-role-unnamed: each turns its test in quickstart.md red (log); the tests of quickstart.md are green without them
-- [ ] T057 [US6] Put the settings, the number and the model's names of the run before back when a start or Resume is refused, in src/gui/composer_session.cpp and src/gui/composer_session.h, with the record's check in `waitingPlanKeepsItsConnection` and `refusedResumeKeepsTheEndedRun` in tests/gui/test_mg4765_resume_model.cpp, and the plant 4765-refused-start-renames-the-run (FR-019)
+- [x] T050 [US6] `waitingPlanKeepsItsConnection`, red on the code before: a plan waits on one branch, an interrupted run is on the other; Resume with the consent refused, Resume cancelled at the question about asking again, a start with refused settings, another model chosen; then Approve and Reject, in tests/gui/test_mg4765_resume_model.cpp and tests/qt/CMakeLists.txt (FR-019, SC-008)
+- [x] T051 [US6] Refuse Resume before anything else while a run waits, with the line of contracts/resume-question.md, in src/gui/composer_session.cpp (FR-019)
+- [x] T052 [US6] Check the settings of a start before its connection is chosen, in src/gui/composer_session.cpp (FR-019)
+- [x] T053 [US6] `cancelledPlanAllowsResume`: the way out that the refusal names, in tests/gui/test_mg4765_resume_model.cpp and tests/qt/CMakeLists.txt (US6/AC4)
+- [x] T054 [P] [US6] docs/guides/ai-composer.md: Resume interrupted run waits until the plan of the other run is decided or that run is cancelled
+- [x] T055 [US5] `runLimitStopsByName` reads the role's name in "Stopped at ROLE", in tests/gui/test_mg4765_resume_model.cpp (FR-018)
+- [x] T056 The plants 4765-resume-over-a-waiting-plan, 4765-settings-refused-too-late, 4765-resume-refused-after-cancel and 4765-stopped-role-unnamed: each turns its test in quickstart.md red (log); the tests of quickstart.md are green without them
+- [x] T057 [US6] Put the settings, the number and the model's names of the run before back when a start or Resume is refused, in src/gui/composer_session.cpp and src/gui/composer_session.h, with the record's check in `waitingPlanKeepsItsConnection` and `refusedResumeKeepsTheEndedRun` in tests/gui/test_mg4765_resume_model.cpp, and the plant 4765-refused-start-renames-the-run (FR-019)
 
 T050 before T051 and T052; T053 and T057 after T051; T054 and T055 beside them; T056 last.
 
 ## Open points for a later id
 
 - F8 of the outside reader was a real fault: a refused start or Resume dropped the connection of a run whose plan waited. Phase 11 repairs it; research R10 lists every place that drops one.
+- A Resume that is refused late (consent, or Cancel at the question about asking again) while a run that has ended is still shown: (1) the line with the AI can name the wrong one until the next refresh;
+  (2) the reasons of the ended run ("that answer is lost and may have been charged") are not said again at the next decision. The song's records keep them. Not checked by a test: the
+  model that such a run's approved change names, and the origin in its record.
