@@ -4913,6 +4913,9 @@ machine-readable document.
   file are not changed.
 - Writing needs the project lock. When the studio or another session holds it, write commands stop with exit code 7,
   name the holder (application, version, start time) and write nothing. Close the song there and run again.
+- A write command upgrades a song file of an older version, after a copy, and says so in one line on stderr that starts with
+  `note: this song's file was upgraded` and ends with the folder of the copy. Older versions can't open the song afterwards; see
+  [the way back](../guides/troubleshooting.md#an-older-version-of-midigenesis-doesnt-open-my-song-any-more).
 - Requests act as the person whatever fields they contain (an `actor` field is ignored). A request prepared against an
   older version is refused as stale; locked notes and tracks stay protected.
 - A command line never clears a lock by itself: a `command` request whose change (or restore) removes a track, chord,

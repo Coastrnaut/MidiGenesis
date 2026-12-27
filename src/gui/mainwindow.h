@@ -91,7 +91,7 @@ public:
 
         int autosaveDebounceMs = 500;  // MG-342: completed edits in a workspace are stored after this pause (0..2000)
         int checkpointIntervalMs = 10000;
-        bool workspaceRecoveryPrompt = false;  // MG-346: ask Recover / Open read-only / Export (launch() sets it; tests: Recover)  // MG-343: dirty drafts and session data are checkpointed this often (2000..60000)
+        bool workspaceRecoveryPrompt = false;  // MG-346: ask Recover / Open read-only / Export (launch() sets it; tests: Recover); MG-5235: and before an older song is upgraded (else it isn't opened)  // MG-343: dirty drafts and session data are checkpointed this often (2000..60000)
         // MG-393 migration flag (autocreator.md section 7): "classic" (default, empty) keeps the classic studio;
         // "studio2" builds the Studio 2.0 shell (workspace tabs and pages) around the same document, docks and actions.
         // MG-406: the application picks the shell with shell::chooseShell (Studio 2.0 unless --shell=classic); a window
@@ -507,6 +507,7 @@ private:
     void startBackups();
     // MG-4350: the MG-346 recovery question, installed once so that every door asks it.
     void installRecoveryQuestion();
+    void installUpgradeQuestion();  // MG-5235: asked before a song file of an older version is upgraded
     // MG-4350: plan text, composer session, autosave, recovery summary, storage warning, save badge and backups after an attach.
     void afterSongAttached();
     void offerKeptEdits();  // MG-4370: the last of these steps: edits that an earlier session could not save
