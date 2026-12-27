@@ -645,6 +645,7 @@ void TestMg4852StopIsCertain::rerunAfterStopIsHeld() {
     p.page->setRerunAsk([](int) { return true; });
     QVERIFY(p.page->plan());
     put(p.run / "cells" / "001" / "attempt-1" / "record.json", R"({"schema":"mg.factory.attempt/1","cell":1,"attempt":1,"state":"sending"})");
+    put(p.run / "events.log", "2026-12-27T00:00:00Z\tstart\t1\t1\tsending\t\n");  // the runner names every start (MG-4833)
     p.page->refresh();
     QCOMPARE(p.page->cells()->item(0, 3)->text(), QStringLiteral("uncertain"));
     p.page->cells()->selectRow(0);
@@ -704,7 +705,7 @@ void TestMg4852StopIsCertain::rerunReadsTheUsage() {
     QVERIFY(page->rerunSelected());
     QTRY_VERIFY_WITH_TIMEOUT(!page->running(), 60000);
     QVERIFY2(page->cells()->item(row, 3)->text() == "replied", qPrintable(page->runStateText()));
-    QCOMPARE(readings->load(), 2);
+    QCOMPARE(readings->load(), 3);  // the refused try, then one before the song and one after it (MG-3675 FR-004)
     QCOMPARE(valve->started.load(), 13);
     panel.setRunDir(d.filePath("another-folder"));
     QCOMPARE(arm->text(), QStringLiteral("my-own-arm.json"));
@@ -743,10 +744,6 @@ public:
 std::unique_ptr<MainWindow> studio(const QString& root, ValvePtr valve) {
     const fs::path dir = pathFromUtf8(root.toStdString());
     FactoryAskView::setEnvSource([dir, valve](QWidget*) -> std::optional<FactoryAskView::Env> { return askEnv(dir, valve, refuses); });
-    VerbRoute route;
-    route.chosen = [] { return true; };
-    route.transport = [] { return std::static_pointer_cast<VerbTransport>(std::make_shared<NoSend>()); };
-    setVerbRoute("api", route);
     MainWindow::Options o;
     o.settingsFile = QDir(root).filePath("settings.ini");
     o.journalPath = QDir(root).filePath("recovery.mgj");
@@ -756,6 +753,10 @@ std::unique_ptr<MainWindow> studio(const QString& root, ValvePtr valve) {
     o.audioDevice = false;
     o.shell = QStringLiteral("studio2");
     auto w = std::make_unique<MainWindow>(o);
+    VerbRoute route;  // after the window, which registers its own
+    route.chosen = [] { return true; };
+    route.transport = [] { return std::static_pointer_cast<VerbTransport>(std::make_shared<NoSend>()); };
+    setVerbRoute("api", route);
     w->show();
     return w;
 }

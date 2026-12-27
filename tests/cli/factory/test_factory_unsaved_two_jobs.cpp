@@ -230,7 +230,7 @@ MG_TEST_MAIN_ARGS(factory_unsaved_two_jobs, int argc, char** argv) {
         const QByteArray log = read(r + "/events.log");
         bool once = true;
         for (int cell = 1; cell <= 4; ++cell) once = once && starts(log, cell) == 1 && sent(r, cell, 1) && !sent(r, cell, 2);
-        check(once, "KILL: every cell is sent exactly once in all, cell 1 is not sent again: exit " + std::to_string(again.code) + "\n" + log.toStdString());
+        check(once, "KILL: every cell is sent exactly once in all, cell 1 is not sent again: exit " + std::to_string(again.code) + "\n" + log.toStdString() + again.err.toStdString());
         const QString state = record(r, 1, 1).value("state").toString();
         check(again.code == 3 && log.contains("\tuncertain\t1\t1\t") && state != "replied" &&
                   QRegularExpression("(^|\\n)1\\t[^\\n]*uncertain").match(QString::fromUtf8(read(r + "/status.tsv"))).hasMatch(),

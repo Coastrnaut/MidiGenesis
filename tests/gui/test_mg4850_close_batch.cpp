@@ -168,10 +168,6 @@ struct Stage {
             };
             return env;
         });
-        VerbRoute route;
-        route.chosen = [] { return true; };
-        route.transport = [] { return std::static_pointer_cast<VerbTransport>(std::make_shared<NoSend>()); };
-        setVerbRoute("api", route);
         MainWindow::Options o;
         o.settingsFile = at.filePath("settings.ini");
         o.journalPath = at.filePath("recovery.mgj");
@@ -181,6 +177,10 @@ struct Stage {
         o.audioDevice = false;
         o.shell = QStringLiteral("studio2");
         w = std::make_unique<MainWindow>(o);
+        VerbRoute route;  // after the window, which registers its own
+        route.chosen = [] { return true; };
+        route.transport = [] { return std::static_pointer_cast<VerbTransport>(std::make_shared<NoSend>()); };
+        setVerbRoute("api", route);
         w->show();
     }
     ~Stage() {

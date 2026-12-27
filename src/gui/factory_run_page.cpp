@@ -531,10 +531,10 @@ void FactoryRunPage::done(const Result<fac::RunResult>& r) {
         if (auto c = fac::completion(runningDir_); c.ok()) result_ += QStringLiteral("; ") + qs(fac::completionLine(c.value()));
         if (v.state == "paused" && hold_.pausedBySessionEnd()) result_ = FactoryRunHold::sessionEndText(tr("Continue")) + QLatin1Char('\n') + result_;
         if ((v.state == "stopped" || v.state == "paused") && !hold_.note().isEmpty()) result_ += QLatin1Char('\n') + hold_.note();  // MG-4852
-        setState(result_);
         post(result_, !v.code.empty());
     }
     refresh();
+    if (r.ok()) setState(result_);  // MG-4852: last, so that a folder chosen meanwhile doesn't replace what became of this run
     emit finished();
 }
 

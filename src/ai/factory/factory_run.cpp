@@ -885,7 +885,7 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
             if (s.state == "sending") {
                 s.cls = "uncertain";
                 s.notSentAgain = !r;
-                s.nextAction = r ? "the send has no outcome (interrupted); check the account, then factory rerun --cell " + std::to_string(s.number)
+                s.nextAction = r ? "the send has no outcome (interrupted), so it may have been charged; check the account, then factory rerun --cell " + std::to_string(s.number)
                                  : lostRecordAction(attemptDir(runDir, s.number, s.attempt));  // MG-4833
             }
             if (s.state == "sending") s.state = "uncertain";
