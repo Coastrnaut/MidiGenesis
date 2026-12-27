@@ -156,6 +156,22 @@ ai::ProviderFailure insideAnswer(const std::string& type) {
     return a.failure();
 }
 
+// A tool call that the output limit cut off, in a complete answer whose usage lacks the output count.
+ai::ProviderFailure cutToolCall() {
+    ai::MessageStreamAccumulator a;
+    for (const auto& [event, data] : std::vector<std::pair<const char*, const char*>>{
+             {"message_start", R"({"type":"message_start","message":{"id":"m","type":"message","role":"assistant","model":"mock-model","content":[],"usage":{"input_tokens":9,"output_tokens":1}}})"},
+             {"content_block_start", R"({"type":"content_block_start","index":0,"content_block":{"type":"tool_use","id":"t","name":"notes","input":{}}})"},
+             {"content_block_delta", R"({"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{\"a\":"}})"},
+             {"content_block_stop", R"({"type":"content_block_stop","index":0})"},
+             {"message_delta", R"({"type":"message_delta","delta":{"stop_reason":"max_tokens","stop_sequence":null},"usage":{}})"},
+             {"message_stop", R"({"type":"message_stop"})"}})
+        (void)a.onEvent({event, data});
+    const auto r = a.result();
+    check(!r.ok && !r.usage.reported && r.failure.code == "tool.arguments_truncated", "the stand-in's tool call is cut off: " + r.failure.code);
+    return r.failure;
+}
+
 struct Row {
     std::string what;
     ai::ProviderFailure failure;
@@ -196,6 +212,7 @@ std::vector<Row> table() {
     rows.push_back({"cancelled after sending", ai::makeFailure(K::Cancelled, "net.cancelled", "cancelled while the answer was read"), true});
     rows.push_back({"unreadable", ai::makeFailure(K::MalformedResponse, "response.malformed", "invalid JSON", 200), true});
     rows.push_back({"cut off", ai::makeFailure(K::MalformedResponse, "stream.incomplete", "the stream ended early"), true});
+    rows.push_back({"a tool call cut off by the output limit", cutToolCall(), true});
     rows.push_back({"offline", ai::makeFailure(K::Offline, "net.offline", "network use is off"), false});
     rows.push_back({"exception 1: cancelled right before sending", ai::makeFailure(K::Cancelled, "budget.cancelled", "cancelled before request; nothing was sent"), false, true});
     rows.push_back({"exception 2: the length check of a compatible address", ai::makeFailure(K::ContextExhausted, "context.exceeds_configured", "the request does not fit"), true});
