@@ -1,6 +1,6 @@
 # Data model
 
-No file format changes. `runner.lock` keeps `pid`, `start_time`, `host`, `started_at`, `heartbeat_at`, `owner`, `epoch`; `runner.lock.claim` stays an empty folder.
+No file format changes. `runner.lock` keeps `pid`, `start_time`, `host`, `started_at`, `heartbeat_at`, `owner`, `epoch`. `runner.lock.claim` stays a folder; it now holds one empty file with its maker's owner token as the name, so that only the maker gives it back.
 
 ## The lock as a runner sees it
 
@@ -13,11 +13,18 @@ No file format changes. `runner.lock` keeps `pid`, `start_time`, `host`, `starte
 
 ## Renewal
 
-`renewedAt`: the time written with the last success (at first: the take). `failingSince`: the first failure after it, 0 when none.
+`renewed`: the moment of the last success (at first: the take), on both clocks. Its age is the longer of the two measures (FR-018).
 
-- success: `renewedAt` = now, `failingSince` = 0
-- failure: `failingSince` = now when it was 0; next try after 5 s at most
-- now - `failingSince` > 120 s: the run ends with `factory.lock_held`; songs under way end and are saved, and the renewals go on until then
+- success: `renewed` = now, `givenUp` = false
+- failure of a try that began at an age of more than 120 s: `givenUp` = true with the reason (held, damaged, reserved, system error); next try after 5 s at most
+- `givenUp` at a look, or a wait for the lock of more than 120 s: the run ends with `factory.lock_held`; songs under way end and are saved, and the renewals go on until then
+
+## A song's attempt
+
+`expected`: the last attempt that this run knows of: 0 for a normal song, the number at the start for a rerun, the attempt put back when a booked song found the lock not ready.
+
+- last attempt on disk = `expected` and the folder `attempt-(expected + 1)` could be made: the song is this run's
+- otherwise: event `song_taken`, nothing is sent, next song
 
 ## Limits
 
@@ -28,4 +35,4 @@ No file format changes. `runner.lock` keeps `pid`, `start_time`, `host`, `starte
 | the window's thread, final rename of a folder | 1 s |
 | under the start lock, for the lock file | 0.1 s |
 | no new song without a renewal | 90 s |
-| takeover allowed, and the runner gives up after failing for | 120 s |
+| takeover allowed, and the runner gives up after | 120 s |

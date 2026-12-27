@@ -39,13 +39,15 @@ After the design: unchanged, no violation to justify.
    - `replaceDurably` and `checkReplaceable` use it for the new and the old file (a scanner likes the new one). `readLimited` uses it for the opening. `removeHeld` and `renameFolder` are the two small steps that the lock and the folder renames need.
    - The text for a held file is "another program has it open" in the place of the system's text.
 2. **Window thread**: `jobs::registerUiThread()` sets 250 ms for the calling thread. The studio's main calls it already.
-3. **Lock** (`factory_watch.cpp`): `runnerLockOwner(run, owner)` answers Mine, Other, Gone or Unreadable, without the process-wide file lock, so that a renewal that waits holds up nobody. `heartbeatRunnerLock` keeps its signature: a renewal of a lock that is 90 seconds old or older first takes `runner.lock.claim`, the same step as a takeover, and looks again. The claim becomes one small struct for both. `ownsRunnerLock` goes; its callers use the new answer.
+3. **Lock** (`factory_watch.cpp`): `runnerLockOwner(run, owner)` answers Mine, Other, Gone or Unreadable, without the process-wide file lock, so that a renewal that waits holds up nobody. `heartbeatRunnerLock` gets the age that the runner knows: a renewal of a lock that is 90 seconds old or older first takes `runner.lock.claim`, the same step as a takeover, and looks again. Its replacing is one try; a hold starts the whole renewal again (FR-016). The claim becomes one small struct for both and holds its maker's token. The lock's files get a mutex of their own, so that a waiting renewal doesn't hold up the log. `releaseRunnerLock` reads the name before every try. `ownsRunnerLock` goes; its callers use the new answer.
 4. **Runner** (`factory_run.cpp`; MG-5240 doesn't touch this file):
-   - `renew()`: one renewal at a time; keeps the time of the last success and of the first failure since. The heartbeat thread calls it, every 30 seconds and after a failure every 5 seconds at most.
-   - `lockLook()`: Stop (another runner; the lock is gone; failing for more than 120 seconds), Wait or Ready. The gate (`look`), the last look and the wait for a usage reset use it. Under the start lock the reading's limit is 100 ms.
-   - At the gate Wait is the existing `kWait`: outside the start lock the job renews, waits a second and looks again. The line of FR-013 is printed there. The last look waits by itself, without the start lock.
+   - Booking (first of all, ruling 464): `expected` per song; `create_directory` for the attempt's folder, which fails when it is there on all three systems; else `song_taken` and the next song (FR-015).
+   - `renew()`: one renewal at a time; keeps the moment of the last success on both clocks. The heartbeat thread calls it, every 30 seconds and after a failure every 5 seconds at most.
+   - `lockLook()`: Stop (another runner; the lock is gone; given up), Wait or Ready. The gate (`look`), the last look and the wait for a usage reset use it. Under the start lock the reading's limit is 100 ms.
+   - At the gate Wait is the existing `kWait`: outside the start lock the job renews, waits a second and looks again. The line of FR-013 is given out there, to the command line and to the window. The last look never waits: when only the lock isn't ready, the attempt is closed as refused, not sent, and the song goes back to the front of the line, so that the whole gate, the usage reading included, is asked again (FR-017).
    - Before the final status the runner looks once more, so that it never writes over a new owner's status.
-   - The last record's failure keeps its text: "the record could not be rewritten: cannot replace '...': another program has it open".
+   - The last record's failure keeps its text and says that the answer is safe when its receipt was saved. An approval that is held pauses with its own text (FR-020).
+   - `factory_run_page.cpp` shows `onWaiting` in its state line and the usual text again when it is empty (FR-019).
 5. **Log line** (`appendEvent`): the opening is repeated while the log is held.
 6. **Folder renames**: `sqlite_store.cpp` (upgrade copy), `backup.cpp`, `restore.cpp` call `renameFolder`; its text gives the held file's name.
 
@@ -57,13 +59,15 @@ After the design: unchanged, no violation to justify.
   - L1 record held longer: text, reply kept, second Start without a new send; L2 lock held for more than 120 seconds of the planted clock: text, no song started after 90.
   - T1 takeover between two songs; T2 the same under a hold that hides it for a moment; both runners together send each song once. T3 a late renewal against a claim, and a fresh renewal that needs none. T4 the lock is gone. T5 a hold ends and both runners want the folder at once (four rounds; whoever wins, each song is sent once). T7 Stop while a song waits. T6 the clock jumped (standby): the runner renews and goes on.
   - E1 the lock is held when the run ends: removed afterwards.
+  - From the outside reading: M0 a second runner has made the attempt already; M1 the first runner's old lock comes back after the second one has booked the next song; M2 a takeover between the booking and the program's start; M3 Offline, Stop and another song's stop while a booked song finds the lock unreadable; M4 two runners alive and both sending; M6 the clock goes back, a claim left over; M7 the removal at the end leaves another runner's lock and status; C1 the approval is held.
 - `test_held_folder` (new, `tests/workspace_qt/test_held_folder.cpp`): backup, upgrade copy and restore with a file held in the unfinished folder.
-- `cli.factory_held_files` (new, gate tier): the part's user path, the real `midigenesis_ws factory run` with the stand-in while a second process holds the lock and the records in turn; then a hold beyond the limit, a restart, one send per song.
+- `cli.factory_held_files` (new, gate tier): the part's user path, the real `midigenesis_ws factory run` with the stand-in while a second process holds the lock and the records in turn; then a hold beyond the limit, a restart, one send per song. M5: two processes, one renewing late and one taking, 40 rounds: never both.
+- `test_factory_run_page` or its neighbour: the waiting line and the reason of the end stand in the window.
 - Existing tests that expect the old text or `ownsRunnerLock` are adapted: `core.factory_drills`, `core.factory_watch`, `core.factory_run`, `core.factory_reset_wait`.
 
 Holds need Windows; on Linux and macOS those cases check that the step is done once and passes.
 
-Planted faults worth running, only on the lead's order: the limit back to 31 ms (H1, H2, workspace red), one failed renewal as a takeover (H2 red), Unreadable as Mine at the gate (T2 red), no claim for a late renewal (T3 red), the 90 seconds dropped (L2 red).
+Planted faults worth running, only on the lead's order: the limit back to 31 ms (H1, H2, workspace red), one failed renewal as a takeover (H2 red), Unreadable as Mine at the gate (T2 red), no claim for a late renewal (T3 red), the 90 seconds dropped (L2 red), the expected attempt not compared (M0, M1 red), the system's text in the place of ours (SC-003: L1 red), the window's thread with 2.5 seconds (SC-004: `core.held_file` red), a wait of 100 ms before every save (SC-006: the comparison red).
 
 ## Project Structure
 
@@ -87,18 +91,24 @@ docs                                           the guide's lines about a stopped
 ## Wording for the owner (not approved yet)
 
 1. In every save that fails so: "another program has it open" (instead of Windows' "Access is denied").
-2. "another program holds <path>\runner.lock; no song starts until it is free." (once, after 5 seconds)
-3. "<path>\runner.lock could not be renewed for N seconds, because another program has it open; no further song was started. Start the run again when the file is free."
-   With a damaged lock file, in 2 and 3: "<path>\runner.lock can't be read" in the place of the other program.
+2. While a batch waits, once after 5 seconds, in the command line and in the window: "Another program has <path>\runner.lock open. No song starts until it is free." Damaged: "<path>\runner.lock can't be read. No song starts until it can." Reserved: "Another runner may be taking this folder. No song starts until that is clear."
+3. "The batch stopped: another program has had <path>\runner.lock open for N seconds. No further song was started; the songs so far are saved. Start the run again when the file is free."
+   - Damaged: "The batch stopped: <path>\runner.lock can't be read since N seconds. No further song was started; the songs so far are saved. Check that no other batch runs in this folder, delete the file, then start the run again."
+   - Reserved: "The batch stopped: for N seconds another runner seemed to be taking this folder (<path>\runner.lock.claim). No further song was started; the songs so far are saved. Start the run again in two minutes."
+   - Another reason: "The batch stopped: <path>\runner.lock could not be written for N seconds (<reason>). No further song was started; the songs so far are saved."
 4. "<path>\runner.lock is gone; no further song was started. Start the run again."
-5. "the record could not be rewritten: cannot replace '<path>\record.json': another program has it open"
-6. Backup, restore, upgrade copy: "... could not be published: another program has <file name> open"
+5. "the record could not be rewritten: cannot replace '<path>\record.json': another program has it open. Claude's answer is saved and won't be sent for again. Start the run again when the file is free." (the last two sentences only when that is so)
+6. Backup and restore: "... could not be finished: another program has <file name> open". Upgrade copy: the same, and "your song is unchanged" as today's sentence around it says.
+7. "cell N: another runner has already started this song in this folder; it isn't sent a second time."
+8. "<path>\consent.json can't be read, because another program has it open; nothing was sent. Start the run again when the file is free."
+9. In a song's own record: "the runner's lock could not be checked before this song started; nothing was sent".
 
 ## Risks
 
 - A song waits up to 120 seconds where it was sent at once before: only while the lock is held or couldn't be renewed for 90 seconds.
 - A backup made by the window itself waits up to 1 second for a held file (ruling 463). Longer would freeze the window; a worker thread for it is a feature of its own.
-- Two computers with clocks more than 30 seconds apart: a takeover can come before the 90 seconds are over. The runner still sees the other name before the next song, as today.
+- Two computers with clocks more than 30 seconds apart: a takeover can come before the 90 seconds are over, and the first runner can wipe out the other name once. FR-015 keeps the songs apart; at worst one of the two runs stops.
+- A booked song that finds the lock not ready leaves an attempt that says "refused, not sent"; its real attempt gets the next number.
 
 ## Complexity Tracking
 

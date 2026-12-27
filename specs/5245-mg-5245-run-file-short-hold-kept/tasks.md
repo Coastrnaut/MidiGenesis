@@ -29,8 +29,10 @@ A box is ticked only from a log or an outside reader's written report.
 **Goal**: a runner starts a song only when the folder is surely its own. **Independent test**: `core.factory_held`, T1 to T6.
 
 - [ ] T008 [US2] Write T1 to T6 in tests/core_standalone/factory_held_check.cpp; note which are red and which guard today's behaviour
-- [ ] T009 [US2] The claim as one struct for the takeover and for a renewal that is 90 s late or more in src/ai/factory/factory_watch.cpp (FR-009)
-- [ ] T010 [US2] `lockLook()` at the gate, at the last look and in the wait for a reset in src/ai/factory/factory_run.cpp; the wait outside the start lock; Stop and Pause obeyed (FR-006, FR-007)
+- [ ] T008a [US2] Write M0 to M4, M6, M7 and C1 in tests/core_standalone/factory_held_check.cpp and see M0, M1, M3, C1 red (FR-015 to FR-018, FR-020)
+- [ ] T008b [US2] The expected attempt and the attempt's folder made in one step that fails when it is there, in src/ai/factory/factory_run.cpp (FR-015); before every other step on the lock
+- [ ] T009 [US2] The claim as one struct for the takeover and for a renewal that is 90 s late or more in src/ai/factory/factory_watch.cpp; no wait between reading and replacing; the claim given back by its maker only (FR-009, FR-016)
+- [ ] T010 [US2] `lockLook()` at the gate, at the last look and in the wait for a reset in src/ai/factory/factory_run.cpp; the wait outside the start lock; Stop and Pause obeyed; a booked song goes back into the line; both clocks (FR-006, FR-007, FR-017, FR-018)
 - [ ] T011 [US2] No status written over a new owner's at the end of a run in src/ai/factory/factory_run.cpp (FR-007)
 
 ## Phase 5: User Story 3 - A long hold is told truly (P2)
@@ -38,7 +40,8 @@ A box is ticked only from a log or an outside reader's written report.
 **Goal**: the text names the file, nothing paid is lost. **Independent test**: `core.factory_held`, L1 and L2.
 
 - [ ] T012 [US3] Write L1 and L2 in tests/core_standalone/factory_held_check.cpp (L2 with two jobs: the song under way ends and is saved; once held, once damaged) and see them red
-- [ ] T013 [US3] `factory.lock_held` after 120 s of failing, `factory.runner_lost`, the line after 5 s, the record's text in src/ai/factory/factory_run.cpp (FR-008, FR-011, FR-013)
+- [ ] T013 [US3] `factory.lock_held` after 120 s of failing, `factory.runner_lost`, the line after 5 s, the record's text, the held approval in src/ai/factory/factory_run.cpp (FR-008, FR-011, FR-013, FR-020)
+- [ ] T013a [US3] The waiting line and the reason of the end in src/gui/factory_run_page.cpp with a test under tests/gui (FR-019)
 
 ## Phase 6: User Story 4 - Backups and upgrades (P2)
 
@@ -57,9 +60,9 @@ A box is ticked only from a log or an outside reader's written report.
 
 ## Phase 8: Polish
 
-- [ ] T019 The user path through the real `midigenesis_ws` with the stand-in in tests/cli/factory/test_factory_held_files.cpp (`cli.factory_held_files`, gate tier): holds, a hold beyond the limit, restart, one send per song (FR-014)
+- [ ] T019 The user path through the real `midigenesis_ws` with the stand-in in tests/cli/factory/test_factory_held_files.cpp (`cli.factory_held_files`, gate tier): holds, a hold beyond the limit, restart, one send per song (FR-014); two processes, a late renewal against a taking (M5, FR-009)
 - [ ] T020 Adapt core.factory_drills, core.factory_watch, core.factory_run, core.factory_reset_wait where they expect the old rule; name each change in the commit
-- [ ] T021 Measure SC-006: a mock batch of 50 songs before and after, without a hold; the program from before the change (commit 69ac74aed6, no product change up to this branch's start) is kept beside the worktree for it
+- [ ] T021 Measure SC-006: a mock batch of 50 songs before and after, without a hold, 5 runs each in turn, middle values, at most 5% or 1 s more; the program from before the change (commit 69ac74aed6, no product change up to this branch's start) is kept beside the worktree for it
 - [ ] T022 The guide's lines about a stopped batch in docs/cli/README.md and the user guide's page about song batches
 - [ ] T023 The plan's wording list equals the product's texts in specs/5245-mg-5245-run-file-short-hold-kept/plan.md
 - [ ] T024 Planted faults of plan.md, only on the lead's order: limit 31 ms, one failure as a takeover, Unreadable as Mine, no claim, no 90 s; each turns its named test red (AC-5, SC-005)
