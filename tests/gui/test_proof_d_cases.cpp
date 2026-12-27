@@ -107,11 +107,12 @@ private:
                 std::printf("%s preview: %s\n", c.id.c_str(), pd::firstDifference(c.expectedRequest, dlg.preview().transmittedText()).c_str());
             }
             if (steps["cancel_at"].asString() == "sending") return std::nullopt;  // the person closes the send window
-            if (steps["manual_edit"].asString() == "during_answer")  // the person edits the song while the AI answers
-                (void)pd::commitScore(svc, pd::manualEdit(svc.snapshot("main").value().envelope.score), "manual edit");
             dlg.setSynchronous(true);
             dlg.enterReading(10, 10);
             (void)dlg.pressSend();
+            // The person edited the song while the AI answered. An edit before the start stops the request (MG-4805).
+            if (steps["manual_edit"].asString() == "during_answer")
+                (void)pd::commitScore(svc, pd::manualEdit(svc.snapshot("main").value().envelope.score), "manual edit");
             return dlg.outcome();
         });
 
