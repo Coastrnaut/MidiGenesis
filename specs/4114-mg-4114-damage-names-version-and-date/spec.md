@@ -27,6 +27,12 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
   refusal carry the words? → A: Yes (lead, 2026-12-23): both refusals of the server, at its start (error stream, exit 2) and before a
   later request (error reply), end with "; CODE: message; words" when stored-object damage is the reason. Nothing is served in either.
 
+### Session 2026-12-27
+
+Repair of the outside reader's finding (gate 9, requirements-read.md), no question asked, no requirement changed.
+
+- Q: When does the message of User Story 2 scenario 2 appear? → A: When a report names the object, as FR-001 and FR-002 say.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The message says which version is hurt (Priority: P1)
@@ -52,7 +58,7 @@ named it, and what part is damaged (the music, the plan, the intent constraints,
 
 1. **Given** a damaged object used by 3 versions, **When** any of the three places of SC-001 reports it, **Then** it names the newest of them
    (number, id, date, name if any, part) and says "3 versions use it".
-2. **Given** a damaged object no version uses, **Then** the message says "no version uses it" beside the hash.
+2. **Given** a damaged object no version uses, **When** a report names that object, **Then** the message says "no version uses it" beside the hash.
 
 ### Edge Cases
 
