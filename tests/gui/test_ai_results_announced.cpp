@@ -222,8 +222,10 @@ void TestAiResultsAnnounced::aiPanel() {
     QVERIFY2(panel.prepare(), qPrintable(panel.statusText()));
     panel.activateWindow();
     QVERIFY(QTest::qWaitForWindowActive(&panel));
-    QWidget* focus = QApplication::focusWidget();
+    auto* focus = panel.findChild<QWidget*>(QStringLiteral("aiVerbOccurrence"));  // not the list of verbs, which is off during a send
     QVERIFY(focus);
+    focus->setFocus();
+    QCOMPARE(QApplication::focusWidget(), focus);
     Listener heard;
     QVERIFY(panel.confirmSend());
     QVERIFY(QTest::qWaitFor([&] { return !panel.busy(); }, 10000));

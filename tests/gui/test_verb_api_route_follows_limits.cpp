@@ -546,6 +546,7 @@ void TestVerbApiRouteFollowsLimits::limitIsNotedAndGoes() {
     auto more = small;  // a higher limit: the note says nothing about the next request
     more.budgetMaxCost = 5.0;
     storePrefs(ini, more);
+    conn->verbApiLimitsChanged();  // as the window that stores the limit does
     QVERIFY(!conn->verbApiRoute());
     QCOMPARE(status->text(), local);
 

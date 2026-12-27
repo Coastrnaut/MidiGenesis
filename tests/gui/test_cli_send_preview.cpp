@@ -472,6 +472,7 @@ private slots:
             CliSendPreviewDialog dlg(*route, p.value());
             dlg.enterReading(12, 34);
             dlg.sendButton()->click();
+            QVERIFY2(dlg.sendRuns(), qPrintable(dlg.statusText()));
             QTRY_COMPARE_WITH_TIMEOUT(startsIn(tmp).size(), 2, 20000);
             t.start();
         }

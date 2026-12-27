@@ -3579,7 +3579,7 @@
    "routes": [
     "File > Create Named Backup..."
    ],
-   "keys": "Alt+F, K",
+   "keys": "Alt+F, C",
    "help": "Keep a named backup that is never removed automatically.",
    "moved_by": "MG-600",
    "covers": [],

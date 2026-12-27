@@ -491,6 +491,7 @@ const Question kQuestions[] = {
     {"gui/mainwindow.cpp", "Promote candidate", "No", Kind::Risky, "source only: no send, consent or paid work"},
     {"gui/mainwindow.cpp", "Changes not saved", "qobject_cast<QPushButton*>(retry)", Kind::KeepsWork, "", "cancel"},  // tries the save again
     {"gui/mainwindow.cpp", "New song", "qobject_cast<QPushButton*>(newSong ? newSong : cancel)", Kind::KeepsWork, "", "cancel"},  // the open song stays
+    {"gui/mainwindow.cpp", "Upgrade this song?", "dontOpen", Kind::Risky, "test_mg5235_ask_before_upgrade::startWithSong", "dontOpen"},
     {"gui/mainwindow.cpp", "The AI is still working", "keep", Kind::Risky, "closeStudioDuringASend", "keep"},
     {"gui/mainwindow.cpp", "The AI's answer isn't saved", "back", Kind::Risky, "test_unsaved_answer_kept::closingAsks", "back"},
     {"gui/panels.cpp", "Delete composition", "No", Kind::Risky, "source only: no send, consent or paid work"},
@@ -512,7 +513,7 @@ const Question kQuestions[] = {
     {"gui/track_manager_panel.cpp", "Remove track", "no", Kind::Risky, "source only: no send, consent or paid work", "no"},
     {"gui/transcript_controls.cpp", "Delete transcripts", "No", Kind::Risky, "source only: no send, consent or paid work"},
 };
-const std::set<QString> kRefusing{"No", "Cancel", "cancel", "cancelButton", "keep", "deny", "back", "no"};
+const std::set<QString> kRefusing{"No", "Cancel", "cancel", "cancelButton", "keep", "deny", "back", "no", "dontOpen"};
 
 // The question boxes in one source file, as "file | title | preset | Escape answer".
 QStringList boxesIn(const QString& file, QString text) {
@@ -589,6 +590,7 @@ const Dialog kDialogs[] = {
     {"GuidedTourDialog", "source only: shows text"},
     {"HistorySearchDialog", "source only: searches the song's history"},
     {"ImportPreviewDialog", "source only: imports the chosen file"},
+    {"KeptPlansWindow", "source only: its one own button makes a song on this computer and is not preset; nothing is sent"},
     {"KeyboardReferenceDialog", "source only: shows text"},
     {"KeyboardShortcutsDialog", "source only: changes keys"},
     {"LocalModelOfferDialog", "localModelOffer"},
@@ -909,6 +911,7 @@ void TestSafeQuestions::enterInAFieldOfCompose() {
     t.w->show();
     bool seen = false, could = false, stayed = false;
     int fields = 0, sentByEnter = -1;
+    QString why;
     QTimer person;
     connect(&person, &QTimer::timeout, &person, [&] {
         QPointer<CompositionWizard> dlg = qobject_cast<CompositionWizard*>(QApplication::activeModalWidget());
@@ -916,6 +919,7 @@ void TestSafeQuestions::enterInAFieldOfCompose() {
         seen = true;
         dlg->promptEdit()->setPlainText(QStringLiteral("pop at 110 bpm in C major, 1 minute"));
         could = dlg->llmCheck()->isEnabled() && dlg->validate().isEmpty();
+        why = dlg->llmCheck()->toolTip() + QStringLiteral(" | ") + dlg->validate();
         dlg->llmCheck()->setChecked(true);
         auto* ok = dlg->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok);
         QList<QWidget*> all = fieldsOf(*dlg);
@@ -936,7 +940,7 @@ void TestSafeQuestions::enterInAFieldOfCompose() {
     QVERIFY(compose);
     compose->trigger();
     person.stop();
-    QVERIFY(seen && could && fields > 3);
+    QVERIFY2(seen && could && fields > 3, qPrintable(QStringLiteral("seen %1, could %2, fields %3; %4").arg(seen).arg(could).arg(fields).arg(why)));
     QVERIFY(stayed);
     QCOMPARE(sentByEnter, 0);
     QTRY_VERIFY_WITH_TIMEOUT(t.claude->calls > 0, 20000);
@@ -1082,7 +1086,7 @@ void TestSafeQuestions::consentDialogOfTheComposerSession() {
         Person person(a, QStringLiteral("consent dialog"));
         const bool started = panel->startFromBrief();
         QTRY_VERIFY_WITH_TIMEOUT(!panel->isRunning(), 120000);
-        QVERIFY2(started, qPrintable(panel->statusText()));
+        QVERIFY2(started && person.asked == 1, qPrintable(QLatin1String(nameOf(a)) + QStringLiteral(": ") + panel->statusText()));
         ONE_QUESTION(person, a);
         QVERIFY2((t.claude->calls > 0) == (a == Answer::Yes), nameOf(a));
         const auto kept = t.w->consentStore().grantFor(qt::consentRequestFor(Window::settings(qt::ProviderChoice::Claude)));
@@ -1245,7 +1249,7 @@ void TestSafeQuestions::rerunCell() {
     f.page->setSynchronous(true);
     QVERIFY2(f.page->plan() && f.page->approve() && f.page->start(), qPrintable(f.page->runStateText()));
     fs::create_directories(fac::attemptFolder(f.run, 3, 2));
-    std::ofstream(fac::attemptFolder(f.run, 3, 2) / "record.json") << R"({"state":"sending"})";  // sent, and no outcome came
+    std::ofstream(fac::attemptFolder(f.run, 3, 2) / "record.json") << R"({"schema":"mg.factory.attempt/1","state":"sending"})";  // sent, and no outcome came
     for (const Answer a : kAnswers) {
         f.page->refresh();
         f.page->cells()->selectRow(2);
@@ -1253,7 +1257,7 @@ void TestSafeQuestions::rerunCell() {
         Person person(a, QStringLiteral("Rerun cell 3 now?"));
         const bool rerun = f.page->rerunSelected();
         ONE_QUESTION(person, a);
-        QCOMPARE(rerun, a == Answer::Yes);
+        QVERIFY2(rerun == (a == Answer::Yes), qPrintable(f.page->runStateText()));
         QVERIFY2(gGate.sends - before == (a == Answer::Yes ? 1 : 0), nameOf(a));
         QCOMPARE(fs::exists(fac::attemptFolder(f.run, 3, 3)), a == Answer::Yes);
     }
@@ -1399,6 +1403,7 @@ void TestSafeQuestions::removeCandidates() {
     const auto saved = ws::saveCandidate(svc, head, "candidate/bass", ws::envelopeFromScore(c).value(), "bass", "idea", "", std::nullopt);
     QVERIFY(saved.ok());
     const std::string revision = saved.value().revision.str();
+    QVERIFY(doc.apply("later", [](Composition& x) { x.tracks[0].notes[2].pitch += 1; return okStatus(); }));  // the newest version is never offered
     for (const Answer a : kAnswers) {
         StorageDialog dlg(&doc);
         dlg.setChecked(QString::fromStdString(revision), true);
@@ -1459,6 +1464,7 @@ void TestSafeQuestions::removeKey() {
         panel.table()->setFocus();
         Person person(a, QStringLiteral("stored secret"));
         QTest::keyClick(panel.table(), Qt::Key_Delete);
+        QVERIFY2(person.asked == 1, qPrintable(panel.statusText()));
         ONE_QUESTION(person, a);
         QVERIFY2(vault->has(label) == (a != Answer::Yes), nameOf(a));
         QCOMPARE(vault->keys.size(), std::size_t(a == Answer::Yes ? 1 : 2));
@@ -1479,6 +1485,7 @@ void TestSafeQuestions::enterInTheStorageWindow() {
     const auto saved = ws::saveCandidate(svc, head, "candidate/bass", ws::envelopeFromScore(c).value(), "bass", "idea", "", std::nullopt);
     QVERIFY(saved.ok());
     const std::string revision = saved.value().revision.str();
+    QVERIFY(doc.apply("later", [](Composition& x) { x.tracks[0].notes[2].pitch += 1; return okStatus(); }));  // the newest version is never offered
     StorageDialog dlg(&doc);
     dlg.show();
     QVERIFY(QTest::qWaitForWindowExposed(&dlg));
@@ -1619,6 +1626,7 @@ void TestSafeQuestions::sendAgain() {
         });
         Person person(a, QStringLiteral("It may have been received and charged"));
         const bool again = panel.resend(QString::fromStdString(saved.id));
+        QVERIFY2(person.asked == 1, qPrintable(panel.statusText()));
         ONE_QUESTION(person, a);
         QCOMPARE(again, a == Answer::Yes);
         QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
@@ -1802,7 +1810,7 @@ void TestSafeQuestions::answerDuringTheClosingQuestion() {
     const VerbSendResult r = s.ask();
     person.stop();
     QVERIFY(acted && pressed && !closedAtOnce);
-    QVERIFY(!r.cancelled && !r.reply.empty());
+    QVERIFY2(!r.cancelled && !r.reply.empty(), qPrintable(QString::fromStdString(r.failureCode + "; " + r.callNote + "; " + r.reply)));
     QTRY_VERIFY_WITH_TIMEOUT(s.t.w->statusBar()->currentMessage().contains(QStringLiteral("an AI answer isn't saved")), 10000);
     QVERIFY(s.t.w->isVisible());
     QCOMPARE(s.started(), before + 1);

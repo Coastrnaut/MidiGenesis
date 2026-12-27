@@ -1347,8 +1347,8 @@ void StudioAiConnection::installVerbApiRoute() {
                                 return askApiConsentBox(p, song);
                             },
                             [self](const std::shared_ptr<mg::ai::apiroute::ApiVerbRoute>& session, bool reached) {  // MG-4866, on the sending thread
-                                QMetaObject::invokeMethod(qApp, [self, session, reached] {
-                                    if (self && self->verbApiRoute_ == session) self->showPanelLimit(reached);  // not of a dropped session
+                                QMetaObject::invokeMethod(qApp, [self, sent = std::weak_ptr(session), reached] {  // the message keeps no session alive
+                                    if (const auto s = sent.lock(); s && self && self->verbApiRoute_ == s) self->showPanelLimit(reached);  // not of a dropped session
                                 }, Qt::QueuedConnection);
                             });
 }

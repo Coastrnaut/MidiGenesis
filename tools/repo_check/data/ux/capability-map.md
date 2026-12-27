@@ -156,8 +156,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `candidateDecisionsPreview` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-508 preview the exact result and every safety problem (Alt+P); nothing saved |
 | `candidateDecisionsAccept` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-508 accept exactly the previewed part (Alt+A); disabled while unsafe |
 | `candidateDecisionsReason` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 2 | MG-509 reason for rejecting or restoring (optional) |
-| `candidateDecisionsReject` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-509 reject the selected candidate (Alt+J); music kept, options shown |
-| `candidateDecisionsRestore` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-509 withdraw the rejection (Alt+R); history keeps both decisions |
+| `candidateDecisionsReject` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-509 reject the selected candidate (Alt+R); music kept, options shown |
+| `candidateDecisionsRestore` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-509 withdraw the rejection (Alt+Z); history keeps both decisions |
 | `candidateDecisionsExportMidi` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-510 export a Standard MIDI File |
 | `candidateDecisionsExportWav` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-510 export a WAV preview (built-in synthesizer) |
 | `candidateDecisionsExportBundle` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-510 export one bundle (MIDI, WAV, manifest) |
@@ -991,7 +991,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `queueControlsAcknowledge` | control | Studio 2.0 shell, Roles dock (task queue controls panel, MG-478) | Compose | Both | View > Roles > Queue | 2 | MG-478 acknowledge a possible second charge before retrying an uncertain task |
 | `queueControlsEarlier` | control | Studio 2.0 shell, Roles dock (task queue controls panel, MG-478) | Compose | Both | View > Roles > Queue | 2 | MG-478 move the selected pending task earlier (Ctrl+Up; person only) |
 | `queueControlsLater` | control | Studio 2.0 shell, Roles dock (task queue controls panel, MG-478) | Compose | Both | View > Roles > Queue | 2 | MG-478 move the selected pending task later (Ctrl+Down) |
-| `queueControlsRetry` | control | Studio 2.0 shell, Roles dock (task queue controls panel, MG-478) | Compose | Both | View > Roles > Queue | 2 | MG-478 retry failed, interrupted or acknowledged uncertain task (Alt+R) |
+| `queueControlsRetry` | control | Studio 2.0 shell, Roles dock (task queue controls panel, MG-478) | Compose | Both | View > Roles > Queue | 2 | MG-478 retry failed, interrupted or acknowledged uncertain task (Alt+Y) |
 | `queueControlsSkip` | control | Studio 2.0 shell, Roles dock (task queue controls panel, MG-478) | Compose | Both | View > Roles > Queue | 2 | MG-478 skip a task nothing unfinished depends on (Alt+K) |
 | `queueControlsRefresh` | control | Studio 2.0 shell, Roles dock (task queue controls panel, MG-478) | Compose | Both | View > Roles > Queue | 2 | MG-478 read the queue again (Alt+U) |
 | `queueControlsPreview` | control | Studio 2.0 shell, Roles dock (task queue controls panel, MG-478) | Compose | Both | View > Roles > Queue | 2 | MG-478 what each control would do and why it is unavailable |

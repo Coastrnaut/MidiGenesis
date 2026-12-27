@@ -230,7 +230,7 @@ private slots:
         QVERIFY(!QFile::exists(b.record()));
         QVERIFY2(said.startsWith("cli.stopped: ") && said.contains("nothing was sent"), qPrintable(said));
         QCOMPARE(b.panel->outcomes().back().kind, std::string("cancelled"));
-        QVERIFY2(b.panel->statusText().startsWith(kCancelled), qPrintable(b.panel->statusText()));
+        QCOMPARE(b.panel->statusText(), cancelledCall("The send was stopped before Claude Code started, so this request was not sent."));
 
         stopNow = false;  // the Stop belonged to that send only
         QVERIFY2(b.send(), qPrintable(b.panel->statusText()));
