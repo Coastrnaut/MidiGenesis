@@ -1277,7 +1277,7 @@ void TestMg4765ResumeModel::refusedResumeKeepsTheEndedRun() {
     };
     const auto told = [&] { return s.w->document()->draft(QString::fromUtf8(ws::kSessionDraftKey)).value_or(QString()).toStdString(); };
     QVERIFY(service(s)->coordinator()->status() == orch::SessionStatus::Completed);
-    QVERIFY2(waits() < service(s)->proposalRows().size(), "no change waits");
+    QVERIFY2(waits() < int(service(s)->proposalRows().size()), "no change waits");
     const std::string first = told();
     const auto before = ws::parseSessionRecord(first);
     QVERIFY(before.ok());

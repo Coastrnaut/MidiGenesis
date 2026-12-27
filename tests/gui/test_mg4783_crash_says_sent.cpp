@@ -387,7 +387,7 @@ void TestMg4783CrashSaysSent::startedFromABrief() {
 
 void TestMg4783CrashSaysSent::recordsUnreadable() {
   // Resume reads the same records, so it is not offered, and nothing is promised about answers.
-  for (const QString kind : {QStringLiteral("toolloop.turn_dispatched"), QStringLiteral("toolloop.started")}) {
+  for (const QString& kind : {QStringLiteral("toolloop.turn_dispatched"), QStringLiteral("toolloop.started")}) {
     QTemporaryDir d;
     const QString song = d.filePath("song.mgworkspace");
     runAndKill(song, Kill{1});

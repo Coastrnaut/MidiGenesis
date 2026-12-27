@@ -710,7 +710,7 @@ void TestMg4735OneCount::otherPagesSameTime() {
         s.w->composerSession()->providerCheck()->setChecked(true);
         s.w->composerSession()->callsBox()->setValue(6);
     }
-    std::atomic<bool> first{true}, release{false};
+    std::atomic<bool> first{true};
     std::atomic<int> meanwhile{-1};
     QStringList said;
     s.requests.onSend = [&] {

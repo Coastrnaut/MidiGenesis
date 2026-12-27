@@ -937,7 +937,7 @@ Result<std::int64_t> ApiVerbRoute::nextCallNumber(const std::string& projectId) 
     std::int64_t n = 0;
     std::error_code ec;
     const fs::path projects = o_.folder / "projects";
-    if (fs::is_directory(projects, ec))
+    if (fs::is_directory(projects, ec)) {
         for (const auto& e : fs::directory_iterator(projects, ec))
             if (const auto log = readCalls(e.path() / "calls.jsonl"); !log.ok()) {
                 // MG-4776, ruling 294: a record that can't be read may hold any request, so it is never taken for an empty one.
@@ -955,6 +955,7 @@ Result<std::int64_t> ApiVerbRoute::nextCallNumber(const std::string& projectId) 
                     for (const JournalRequestDetail& d : details.value().requests)
                         if (d.request.rfind("api-call-", 0) == 0) n = std::max(n, callNumberIn(d.request));
             }
+    }
     return n + 1;
 }
 
