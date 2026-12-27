@@ -9100,3 +9100,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - Your five changes and the line for `cli.factory_stop_key` are in it.
   - Then run first: `cli.factory_usage_lock_leftover` and `test_claude_cli_usage_reader` (the repair of a restart that waited in silence, MG-5236; its part for Linux and macOS has not run anywhere yet). Then the suites, with counts and causes.
   - As before: leave out the tests that write to the key store, and run no `real_validation` program by hand.
+
+- 2026-12-27 13:45 EST, PM: the candidate moved to `4c6fce97a8`; against `e21e2ad7a6` only one line in the main of the test runner differs. Please do not start again: your result for `e21e2ad7a6` counts.
