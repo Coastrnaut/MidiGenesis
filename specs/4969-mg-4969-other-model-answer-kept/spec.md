@@ -22,6 +22,7 @@ Autonomous run: these are the author's defaults, not answers of the owner; each 
 - Q: At whose price is the answer booked? → A: At the price of the model that answered. When that model has no price here, or no name, the cost isn't known and the reserved amount stays reserved (judge, 2026-12-26).
 - Q: Does a batch follow the same rule? → A: Yes. An answer of a model without a price, or without a name, keeps its worst case booked; before, the price of the model asked for was booked (ruling 452, 2026-12-27).
 - Q: The answer's model name is the name asked for with a date behind it (claude-x and claude-x-20261201). Is that another model's price? → A: No. It is the model asked for and costs its price, unless the dated name has a price of its own (ruling 452, 2026-12-27). Whether a pinned run accepts such an answer isn't changed.
+- Q: Does the rule hold only for a pinned model? → A: No. It holds on every paid way and is decided by the name in the answer: the AI verbs, the limit of one Claude key, and a paid address of another provider follow it too, also when the answer failed for another reason after it arrived. Only a model on this computer and a mock need not name their model (ruling 454, 2026-12-27).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -73,6 +74,7 @@ The AI verb panel and the brief editor show the answer text that arrived, marked
 3. **Given** the cost of that answer is known, **Then** it is booked as charged.
 4. **Given** a sent batch, **When** an answer comes from a model without a price, or names no model, **Then** the answer is kept as before, its worst case stays counted against the cost limits, and its entry in the cost record says that the cost is unknown.
 5. **Given** a request or a batch, **When** the answer's model name is the name asked for with a date behind it, **Then** the price of the model asked for is booked.
+6. **Given** a paid connection without a pinned model, **When** an answer comes from a dearer model with a price, **Then** that model's price is booked; **When** the model has no price or the answer names none, **Then** the reserved amount stays counted and the cost isn't known. The same holds for an answer that is refused as unreadable, and for the limit of one Claude key.
 
 ### Edge Cases
 
@@ -89,7 +91,7 @@ The AI verb panel and the brief editor show the answer text that arrived, marked
 - The refusal of a later request because of an earlier answer has the same code but no answer: it is never listed.
 - The song is open read-only, or no song folder exists: nothing can be stored with the song, as today.
 - The request names no model, as Compose's: it asks for the connection's own model, which is the pinned one. It is sent, and the record says "held" only when the answer names the pinned model.
-- The answer names no model on a connection that never names one and pins none (a model on this computer, a mock): its cost is booked at the price of the model asked for, as before.
+- The answer names no model on a connection that never names one and pins none (a model on this computer, a mock; never a paid address): its cost is booked at the price of the model asked for, as before.
 
 ## Requirements *(mandatory)*
 
@@ -102,7 +104,7 @@ The AI verb panel and the brief editor show the answer text that arrived, marked
 - **FR-005**: The AI verb panel and the brief editor MUST show such an answer as not used. An AI session MUST list it under "Refused AI answers".
 - **FR-006**: No candidate, approval, change of the song or plan proposal may come from such an answer unless the person uses it.
 - **FR-007**: After such an answer, later requests of the pinned connection MUST be refused before they are sent, as today, and such a refusal MUST NOT be listed as an answer.
-- **FR-008**: Such an answer MUST count as a request that was sent: in the number of requests, in the journal of a session (it must not be sent again as if it had never left), and as charged at the price of the model that answered. When that model has no price in the person's price table, or gave no name, the reserved amount MUST stay counted against every cost limit and the record MUST say that the cost is unknown; the price of the model asked for MUST NOT be used. The same MUST hold for each answer of a batch; a dearer model with a price is still booked at its own price and a cheaper one at the price of the model asked for (MG-1329). An answer whose model name is the name asked for followed by "-" and a date of eight digits MUST count as the model asked for, unless the dated name has a price of its own.
+- **FR-008**: Such an answer MUST count as a request that was sent: in the number of requests, in the journal of a session (it must not be sent again as if it had never left), and as charged at the price of the model that answered. When that model has no price in the person's price table, or gave no name, the reserved amount MUST stay counted against every cost limit and the record MUST say that the cost is unknown; the price of the model asked for MUST NOT be used. This MUST hold on every paid way, with or without a pinned model, and also for an answer that was refused for another reason: the session, the song, the AI verbs, the limit of one Claude key, and a paid address of another provider. The same MUST hold for each answer of a batch; a dearer model with a price is still booked at its own price and a cheaper one at the price of the model asked for (MG-1329). An answer whose model name is the name asked for followed by "-" and a date of eight digits MUST count as the model asked for, unless the dated name has a price of its own.
 - **FR-009**: The entries in the song MUST hold notes, codes and the program's own sentences only, never the words of the answer. A refused plan is kept by the rules for refused plans.
 - **FR-010**: What is sent to a provider MUST stay byte-identical.
 
