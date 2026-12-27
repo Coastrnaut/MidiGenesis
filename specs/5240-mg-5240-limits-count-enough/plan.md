@@ -76,6 +76,22 @@ Unchanged on purpose: `spend_record.cpp` (it uses the shared rule already), `str
 4. Three commits, one each for O2, O3 and O4, so that each can be read and taken back alone. In each: the tests first, built and run on the code before the change (red log), then the change (green log). A field or function that a test needs is declared before the red run, and nothing uses it yet.
 5. The planted faults of T023 are written and wait. They run only after the owner has been asked.
 
+## Where the code starts
+
+State on 2026-12-27: the folder is corrected after the second reading, a604e00315 is merged (82e9b5b51e), and no code file is changed yet. If feat/mg-4843-4802-gate10 has moved, merge it again first.
+
+1. **Declare without using** (O2): `ProviderFailure::knownFree`; `namesContextLimit(message)` in `resilience.h`; in `claude.h` `isClaudeAddress(url)` (https, port 443, host by `classifyHttpRoute`) and a function that sets the mark on a failure for an address.
+   Make `responseOf` in `claude_batch.cpp` callable from a test, with the address as its second argument, so that the marks of `errored`, `canceled` and `expired` can be tested without the network.
+2. **Tests of O2, run red.** The pattern is `tests/ai/budget/unknown_model_price_check.cpp` (window, song, key and batch) and `costByTheNameCase` in `tests/ai/budget/api_verb_route_check.cpp` (verb). The stand-in must say `isMock() == false`, since the cost record books 0 for a mock. Retries of a 429 must be off in the
+   table, and each row needs a fresh journal, because a spend refusal stops the verb route.
+3. **Code of O2**: `key_ring.cpp:589`, `budget.cpp:854`, `api_verb_route.cpp:373` (the outcome text and the stop at 1383 and 1392 go by the failure's kind), `batch_send.cpp:436`, `claude.cpp:409`, `claude_batch.cpp:58`, `resilience.cpp:207`.
+4. **Older tests that expect 0 and will change**: `batch_other_model_check.cpp:101` and `batch_route_check.cpp:204` (an unmarked 500 in a batch), `test_claude_batch_route.cpp:273` (an errored result at an address on this computer), and the table in `multikey_check.cpp:570`.
+5. Then O3 (`llm.cpp:803`) and O4 (`toolloop.cpp`, `estimateInputTokensUpperBound` in `budget.cpp`), each with its tests red first and its own commit.
+
+The build tree in w-4783 holds almost no compiler files, so the first build makes nearly everything that its named targets need. Note the free space before and after it.
+
+Open question, not part of the tasks: `claude_batch.cpp:147` takes every status from 400 to 499 except 408 for a refused submission of a whole batch and books nothing, also for 409, 422, 499 and a plain 400 from another address. FR-001 names four places, and this isn't one of them. The lead decides whether it belongs here.
+
 ## Project Structure
 
 ### Documentation (this feature)
