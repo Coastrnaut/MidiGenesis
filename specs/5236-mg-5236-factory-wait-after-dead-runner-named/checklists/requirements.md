@@ -26,9 +26,10 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [x] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification
 
 ## Notes
 
 - The boxes are ticked from the outside reader's written report (agent a8ad4ef11ed37e859, first reading at 72a4ddf2a5, second at 863b348d83; `C:/GIT/MidiGenesis-tmp/slot4-next/reader-5236.txt`), not by the author. The items on ambiguity, edge cases and assumptions were met in the second reading.
+- "Feature meets measurable outcomes" is ticked from the logs the reader had asked for, not from the report: `C:/GIT/MidiGenesis-tmp/slot4-next/green5236-9127ac331d-ctest.log` (SC-001, SC-002, SC-004: 106 of 106 passed) and `C:/GIT/MidiGenesis-tmp/slot4-next/hang/repaired/summary.tsv` (SC-003: 150 of 150 green, the longest 52.1 seconds).
