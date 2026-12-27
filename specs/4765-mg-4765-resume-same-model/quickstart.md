@@ -18,13 +18,17 @@ ctest --preset agent-ninja-release -R "composer|resume|mg_4735|mg_4783|mg4749|ro
 | `no_ai_is_not_resumed` | US3: none chosen: not resumed, still resumable | 4 no refusal before the questions |
 | `consent_refused` | US3: Yes, then no consent: not finished offline | 7 no refusal at the start |
 | `older_record_is_asked` | US3: a record without the field | 5 an unnamed model counts as the same |
-| `tools_switched_off_asks` | US4: the real question; Cancel, Enter, Escape: 0 requests; Yes asks once | look-ignored, look-records, question-pays-by-default |
-| `lost_request_asks_too` | US4.5, US5.6: a request of the first part without an answer, with the same settings and with others | only-answered-counts, 412-no-answer-not-asked, 412-stop-without-the-role |
+| `tools_switched_off_asks` | US4: the real question; Cancel, Enter, Escape: 0 requests; Yes asks once | look-ignored, question-pays-by-default |
+| `lost_request_asks_too` | US4.5, US5.6: a request of the first part without an answer, with the same settings and with others | 412-no-answer-not-asked |
 | `going_back_to_the_settings_asks` | US4.7: settings A, B, A | 412-later-generations-unread |
-| `run_limit_stops_by_name` | US5.8: no calls left for the run | 412-limit-goes-offline |
+| `run_limit_stops_by_name` | US5.8: no calls left for the run; the line names the role | 412-limit-goes-offline, 4765-stopped-role-unnamed |
+| `waiting_plan_keeps_its_connection` | US6.1 to US6.3: a plan waits; Resume elsewhere (consent refused, or cancelled at "ask again"), a start with refused settings, another model chosen; then Approve and Reject | 4765-resume-over-a-waiting-plan, 4765-settings-refused-too-late, 4765-refused-start-renames-the-run |
+| `refused_resume_keeps_the_ended_run` | FR-019: a run that has ended, with changes that wait; Resume elsewhere is refused for the consent: the record keeps its number, settings and model | 4765-refused-start-renames-the-run |
+| `cancelled_plan_allows_resume` | US6.4: the waiting run is cancelled, then Resume goes on | 4765-resume-refused-after-cancel |
 | `no_run_calls_left_is_not_resumed` | FR-018: a changed role has a call left, the run has none: no question, nothing sent | 412-run-spent-not-said |
 | `core.role_tool_loop_resume` (run ids da, db) | FR-016: limit 4; three answered and changed: 1 more; one lost and three answered: 0 more | 412-later-roles-not-counted |
 | `core.role_tool_loop_resume` (run id dc) | a replaced request of `genre_specialist` isn't asked about again | 412-role-name-cut |
+| `core.role_tool_loop_resume` (run id cf) | US4.7, FR-014: settings A, B, A, and A's answer is lost: the person is asked about it, nothing is sent before | 412-lost-answer-of-other-settings-hidden |
 | `core.role_tool_loop_resume` (run id dd) | FR-016: requests with tools and without tools count as one role's | 4765-tools-off-counted-apart |
 | `core.role_tool_loop_resume` (run id de) | FR-007: the first review gets no answer: the second isn't sent or asked about | 4765-second-review-asked |
 | `backlog.mg_4735.resume_*` (five tests) | the log of a run that stopped at a limit names the limit, its value and its page | 4765-stop-without-its-reason |
@@ -37,11 +41,11 @@ ctest --preset agent-ninja-release -R "composer|resume|mg_4735|mg_4783|mg4749|ro
 | `no_calls_left_is_not_resumed` | US4.6: no question, nothing sent | no-call-left-asked, limit-starts-afresh |
 | `other_abilities_ask` | US4: another model that can use tools; a window that can't ask | look-ignored |
 | `tools_off_keeps_answers_and_plan` | US4: no tools, then a free model: every answer used, resumable again | free-model-forgets-answers |
-| `model_gone_keeps_the_run` | US5: refused by the provider: stops, not offline, asked again later | goes-on-offline, refusal-ends-the-loop |
+| `model_gone_keeps_the_run` | US5: refused by the provider: stops, not offline, asked again later | goes-on-offline |
 | `decision_stored_after_consent` | FR-014, FR-015, FR-017: a lost answer, consent refused, then given | decision-before-consent, uncertain-is-final, lost-answer-enter-pays |
 | `no_price_is_not_resumed` | US5: a paid model without a price | price-not-looked-at, price-asked-too-late |
 | `limit_keeps_the_run` | US5: a request limit: the text names it and Resume | limit-not-named |
-| `core.role_tool_loop_resume` | FR-012 (the author of a change), the look, "Abandon" under a changed request, cut-off answers | author-is-the-new-model, unnamed-author-lost, loop-asks-nobody, abandoned-begins-again, cut-off-answer-is-none, all `412-*` but plan-asked-first |
+| `core.role_tool_loop_resume` | FR-012 (the author of a change), the look, "Abandon" under a changed request, cut-off answers | author-is-the-new-model, unnamed-author-lost, loop-asks-nobody, abandoned-begins-again, cut-off-answer-is-none, look-records, look-skips-lost-requests, refusal-ends-the-loop, only-answered-counts, and the `412-*` that no window test above names |
 
-Plants: 1 to 7 in `C:/GIT/MidiGenesis-tmp/w-4803/4765-*.patch`, the named ones in `C:/GIT/MidiGenesis-tmp/w-4783/plants-4765/`, both
+Plants: 1 to 7 (renewed for the code of now) in `C:/GIT/MidiGenesis-tmp/w-4783/plants-g9/4765-*.patch`, the named ones in `C:/GIT/MidiGenesis-tmp/w-4783/plants-4765/`, both
 outside the repository.

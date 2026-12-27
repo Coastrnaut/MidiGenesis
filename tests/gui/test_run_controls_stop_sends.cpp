@@ -13,8 +13,10 @@
 #include <QScopeGuard>
 #include <QSqlDatabase>
 #include <QSqlQuery>
+#include <QSemaphore>
 #include <QTabWidget>
 #include <QTemporaryDir>
+#include <QThreadPool>
 #include <QTimer>
 #include <QtTest>
 
@@ -22,6 +24,7 @@
 #include <atomic>
 #include <chrono>
 #include <future>
+#include <map>
 #include <memory>
 #include <set>
 #include <thread>
@@ -35,6 +38,8 @@
 #include "mainwindow.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/parser.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/approval_inbox.h"
 #include "midigenesis/orchestration/durable_role_loops.h"
@@ -42,11 +47,13 @@
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/orchestration/plan_editing.h"
 #include "midigenesis/orchestration/session_controls.h"
+#include "midigenesis/orchestration/session_locks.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
 #include "midigenesis/workspace/request_journal.h"
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/session_record.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "session_controls_bar.h"
@@ -155,6 +162,7 @@ struct Studio {
     std::shared_ptr<CountingMock> mock;
     bool paid = false;      // the stand-in costs money, and each role uses its own task as in the studio
     bool allRoles = false;  // the default session, whose plan the person decides
+    const char* plan = kPlan;
     bool lessWork = false;  // the person switched harmony and bass off in the plan
 
     explicit Studio(const QTemporaryDir& dir) : Studio(dir.path()) {}
@@ -217,7 +225,7 @@ struct Studio {
         }
         if (sid && tools && !paid) useOneTask(*sid);
         run()->setDurableLoopSession(sid);
-        return run()->startFromPlanText(QString::fromUtf8(kPlan), p, through ? through : mock);
+        return run()->startFromPlanText(QString::fromUtf8(plan), p, through ? through : mock);
     }
     bool holding() const { return QTest::qWaitFor([&] { return mock->held.load(); }, 60000); }
     // Every role's tool loop is recorded on the same task of the session.
@@ -301,6 +309,55 @@ void pauseAfterTheFourthAnswer(Studio& s, const QString& ready) {
     QVERIFY(f.commit());
 }
 
+// The model's roles change something in this song.
+const char* kLockPlan =
+    "MGL 1\nCOMPOSITION \"Lock fixture\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\n"
+    "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
+    "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\nTRACK PAD { ENGINE pad_voice_led; ROLE pad; REGISTER C3..G4 }\n";
+
+// The song of kLockPlan with a run on it that waits in request number `holdAt` (0: in none).
+bool startLockRun(Studio& s, int holdAt) {
+    s.plan = kLockPlan;
+    auto plan = mgl::parseText(kLockPlan);
+    if (!plan.ok()) return false;
+    auto song = mgl::compile(*plan.document);
+    if (!song.ok() || !s.w->document()->setComposition(*song.composition, "seed")) return false;
+    return s.start(std::make_shared<CountingMock>(holdAt), s.newSession()) && (holdAt == 0 || s.holding());
+}
+
+// The changes that the session's record in the song file holds, each with the tracks that its stored version changes.
+std::vector<std::pair<std::string, std::set<std::string>>> storedChanges(Studio& s) {
+    std::vector<std::pair<std::string, std::set<std::string>>> out;
+    const auto text = s.w->document()->draft(QString::fromUtf8(ws::kSessionDraftKey));
+    const auto rec = ws::parseSessionRecord(text ? text->toStdString() : std::string());
+    if (!rec.ok()) return out;
+    for (const auto& p : rec.value().proposals) {
+        if (p.status != "staged" || !p.candidateRevision) continue;
+        const auto made = s.store().snapshotAt(p.candidateRevision->str());
+        if (!made.ok()) continue;
+        const auto notes = [](const Composition& c) {
+            std::map<std::string, std::string> all;
+            const Json song = toJson(orch::withLocksOf(Composition{}, c));
+            for (const auto& t : song["tracks"].asArray()) all[t["name"].asString()] = t.dump();
+            return all;
+        };
+        const auto before = notes(s.w->document()->comp()), after = notes(made.value().envelope.score);
+        out.emplace_back(p.id, std::set<std::string>{});
+        for (const auto& [name, music] : before)
+            if (const auto it = after.find(name); it == after.end() || it->second != music) out.back().second.insert(name);
+    }
+    return out;
+}
+
+Status lockTrack(Composition& c, const std::string& name) {
+    for (auto& t : c.tracks)
+        if (t.name == name) t.locked = true;
+    return okStatus();
+}
+bool isLocked(const Composition& c, const std::string& name) {
+    return std::any_of(c.tracks.begin(), c.tracks.end(), [&](const Track& t) { return t.name == name && t.locked; });
+}
+
 // Runs until the plan waits for the person; its row, or -1.
 int stagedPlan(Studio& s) {
     const auto sid = s.newSession();
@@ -364,7 +421,13 @@ private slots:
     void lockAfterTheRunStarted();
     void lastCheckAfterTheTurn();
     void planWaitsOnAnotherBranch();
+    void rejectThePlanAfterALock_data();
     void rejectThePlanAfterALock();
+    void lockDuringARun_data();
+    void lockDuringARun();
+    void lockThatCannotBeStored();
+    void endedByForceAfterALock();
+    void childLocksThenWaits();
     void answerNotRecorded_data();
     void answerNotRecorded();
     void versionFromBeforeTheRestart_data();
@@ -1045,8 +1108,19 @@ void TestRunControlsStopSends::windowBusy() {
     QTemporaryDir d;
     Studio s(d);
     const auto sid = s.newSession();
+    // The run's thread begins after the edit was told. In between the run asks the window, rightly, and nobody answers in this check.
+    auto* threads = QThreadPool::globalInstance();
+    const auto told = std::make_shared<QSemaphore>();
+    const auto go = qScopeGuard([told, threads, most = threads->maxThreadCount()] {
+        threads->setMaxThreadCount(most);
+        told->release();
+    });
+    threads->setMaxThreadCount(1);
+    threads->start([told] { told->acquire(); });
     QVERIFY(sid && s.start(std::make_shared<CountingMock>(1), sid));
     QVERIFY(s.w->document()->apply("an edit", [](Composition& c) { c.tracks[0].notes[0].velocity ^= 1; return okStatus(); }));
+    QVERIFY(!s.mock->held);
+    told->release();
     for (int i = 0; i < 400 && !s.mock->held; ++i) QThread::msleep(25);  // no event is processed here
     QVERIFY(s.mock->held);
     s.mock->released = true;
@@ -1472,18 +1546,206 @@ void TestRunControlsStopSends::planWaitsOnAnotherBranch() {
 }
 
 // A lock changes no music, so the run goes on, and its answers are stored with the version it was made from.
+void TestRunControlsStopSends::rejectThePlanAfterALock_data() {
+    QTest::addColumn<bool>("stored");
+    QTest::newRow("the lock is stored") << true;
+    QTest::newRow("the lock waits for the next autosave") << false;
+}
 void TestRunControlsStopSends::rejectThePlanAfterALock() {
+    QFETCH(bool, stored);
     QTemporaryDir d;
     Studio s(d);
+    s.plan = kLockPlan;
     const int row = stagedPlan(s);
     QVERIFY(row >= 0);
     const int before = s.mock->requests.load();
+    const QString version = s.w->document()->committedRevisionToken();
     QVERIFY(s.w->document()->apply("lock", [](Composition& c) { c.tracks[0].locked = true; return okStatus(); }));
+    if (stored) (void)s.w->document()->revisionToken();  // reading it stores the edit
+    QCOMPARE(s.w->document()->committedRevisionToken() != version, stored);
     QVERIFY2(s.run()->rejectRow(row), qPrintable(s.run()->statusText()));
     ENDS(s);
     QVERIFY2(s.run()->coordinator()->status() == orch::SessionStatus::Completed || s.run()->coordinator()->status() == orch::SessionStatus::BudgetExhausted,
              qPrintable(s.run()->statusText()));
     QVERIFY(s.mock->requests.load() > before + 1);
+    QVERIFY(s.run()->coordinator()->proposals().size() > 1);  // the plan, and what the roles changed after the lock
+    QVERIFY2(s.run()->unsavedAnswers() == 0, qPrintable(s.run()->statusText()));
+}
+
+// A track is locked while a request is under way, and the run ends before the next autosave. Its changes are saved. The lock still
+// protects its track, also one that another program stored.
+void TestRunControlsStopSends::lockDuringARun_data() {
+    QTest::addColumn<bool>("inside");
+    QTest::addColumn<bool>("elsewhere");
+    QTest::newRow("a change of other tracks") << false << false;
+    QTest::newRow("a change of the locked track") << true << false;
+    QTest::newRow("locked by another program") << false << true;
+}
+void TestRunControlsStopSends::lockDuringARun() {
+    QFETCH(bool, inside);
+    QFETCH(bool, elsewhere);
+    // With LEAD locked the last answer brings no change. An answer with changes would store the waiting lock along with them.
+    const std::string track = "LEAD";
+    std::string change;
+    std::size_t changes = 0;
+    int last = 0;
+    {
+        QTemporaryDir d;  // the same run without a lock tells what it changes
+        Studio s(d);
+        QVERIFY(startLockRun(s, 0));
+        ENDS(s);
+        last = s.mock->requests.load();
+        const auto all = storedChanges(s);
+        changes = all.size();
+        for (const auto& [id, touched] : all)
+            if (change.empty() && !touched.empty() && touched.count(track) == (inside ? 1u : 0u)) change = id;
+    }
+    QVERIFY(!change.empty());
+    QTemporaryDir d;
+    Studio s(d);
+    QVERIFY(startLockRun(s, last));
+    auto* doc = s.w->document();
+    const QString version = doc->committedRevisionToken();
+    if (elsewhere) {
+        auto store = ws::SqliteWorkspaceStore::open((s.song + "/" + ws::kDatabaseFileName).toStdString());
+        QVERIFY(store.ok());
+        auto other = ws::WorkspaceService::open(*store.value());
+        QVERIFY(other.ok());
+        auto head = other->snapshot("main").value();
+        Composition c = head.envelope.score;
+        QVERIFY(lockTrack(c, track).ok());
+        const ws::ChangeRequest r{"main", head.token.str(), ws::envelopeWithScore(head.envelope, c, "lock").value(), ws::ChangeKind::LockChange, "lock", "lock", {}};
+        QVERIFY(other->commit(r, ws::Actor::user()).ok());
+    } else {
+        QVERIFY(doc->apply("lock", [&](Composition& c) { return lockTrack(c, track); }));
+        QCOMPARE(doc->committedRevisionToken(), version);  // it waits for the next autosave
+    }
+    s.mock->released = true;
+    ENDS(s);
+    QVERIFY2(s.run()->unsavedAnswers() == 0, qPrintable(s.run()->statusText()));
+    // Each change is stored, or the review refused it for the lock or for another change. None that is stored touches the locked track.
+    const auto kept = storedChanges(s);
+    const auto rows = s.run()->proposalRows();
+    const auto rowOf = [&](const std::string& id) {
+        return static_cast<int>(std::find_if(rows.begin(), rows.end(), [&](const auto& r) { return r.id.toStdString() == id; }) - rows.begin());
+    };
+    std::size_t refused = 0;
+    for (const auto& r : rows) {
+        if (r.status == QStringLiteral("withdrawn")) continue;
+        const auto it = std::find_if(kept.begin(), kept.end(), [&](const auto& k) { return k.first == r.id.toStdString(); });
+        if (it != kept.end()) {
+            QVERIFY2(elsewhere || !it->second.count(track), qPrintable(r.id + QStringLiteral(": ") + r.summary));
+            continue;
+        }
+        QCOMPARE(r.status, QStringLiteral("not_staged"));
+        if (r.summary.contains(QStringLiteral("conflicts with"))) continue;  // two changes of the same bars: the first wins
+        QVERIFY2(r.summary.contains(QStringLiteral("lock")), qPrintable(r.id + QStringLiteral(": ") + r.summary));
+        ++refused;
+    }
+    QVERIFY(!kept.empty());
+    if (elsewhere) QCOMPARE(kept.size(), changes);
+    if (inside) {
+        QVERIFY(refused > 0);
+        // The same for a lock that is set after the run, on a track that a stored change touches.
+        const auto other = std::find_if(kept.begin(), kept.end(), [](const auto& k) { return !k.second.empty(); });
+        QVERIFY(other != kept.end());
+        change = other->first;
+        QVERIFY(doc->apply("lock", [&](Composition& c) { return lockTrack(c, *other->second.begin()); }));
+    }
+    const auto notes = [&] { return toJson(orch::withLocksOf(Composition{}, doc->comp())).dump(); };
+    const std::string music = notes();
+    QCOMPARE(s.run()->approveRow(rowOf(change)), !inside && !elsewhere);
+    if (inside || elsewhere) {
+        QVERIFY2(s.run()->statusText().contains(elsewhere ? QStringLiteral("ws.service.stale") : QStringLiteral("lock")), qPrintable(s.run()->statusText()));
+        QCOMPARE(notes(), music);
+    } else {
+        QVERIFY(notes() != music);
+    }
+    s.close();
+    s.open();
+    QVERIFY(isLocked(s.w->document()->comp(), track));
+}
+
+// While the song takes no lock, the changes of the run are not saved without it either, and the text says so. The next save stores both.
+void TestRunControlsStopSends::lockThatCannotBeStored() {
+    QTemporaryDir d;
+    Studio s(d);
+    QVERIFY(startLockRun(s, 1));
+    auto* doc = s.w->document();
+    QVERIFY(doc->apply("lock", [](Composition& c) { return lockTrack(c, "BASS"); }));
+    {
+        OtherProgram other(s.song);
+        QVERIFY(other.run(QStringLiteral("CREATE TRIGGER mg4749 BEFORE INSERT ON revisions WHEN NEW.reason NOT LIKE 'composer session%' "
+                                         "BEGIN SELECT RAISE(ABORT, 'full'); END")));
+    }
+    s.mock->released = true;
+    ENDS(s);
+    const int waiting = s.run()->unsavedAnswers();
+    QVERIFY(waiting > 0);
+    QVERIFY2(s.run()->statusText().contains(QStringLiteral("not saved")), qPrintable(s.run()->statusText()));
+    QVERIFY(storedChanges(s).empty());
+    {
+        OtherProgram other(s.song);
+        QVERIFY(other.run(QStringLiteral("DROP TRIGGER mg4749")));
+    }
+    QString why;
+    QVERIFY2(doc->flushAutosave(&why), qPrintable(why));
+    QTRY_COMPARE(s.run()->unsavedAnswers(), 0);
+    QCOMPARE(storedChanges(s).size(), static_cast<std::size_t>(waiting));
+    s.close();
+    s.open();
+    QVERIFY(isLocked(s.w->document()->comp(), "BASS"));
+}
+
+// The same, and the program ends by force right after the run: the lock and every change of the run are in the song.
+void TestRunControlsStopSends::endedByForceAfterALock() {
+    QTemporaryDir d;
+    const QString ready = d.filePath("ended.txt");
+    QProcess child;
+    auto env = QProcessEnvironment::systemEnvironment();
+    env.insert(QStringLiteral("MG_4749_CHILD_DIR"), d.path());
+    child.setProcessEnvironment(env);
+    child.setProcessChannelMode(QProcess::ForwardedChannels);
+    child.start(QCoreApplication::applicationFilePath(), {QStringLiteral("test_run_controls_stop_sends"), QStringLiteral("childLocksThenWaits")});
+    QVERIFY2(child.waitForStarted(30000), qPrintable(child.errorString()));
+    QTRY_VERIFY_WITH_TIMEOUT(QFile::exists(ready) || child.state() == QProcess::NotRunning, 120000);
+    QVERIFY(QFile::exists(ready));
+    child.kill();  // no save, no close, no destructor
+    QVERIFY(child.waitForFinished(30000));
+    QFile f(ready);
+    QVERIFY(f.open(QIODevice::ReadOnly));
+    const auto changes = f.readAll().toULongLong();
+    QVERIFY(changes > 0);
+    Studio s(d);
+    QVERIFY(isLocked(s.w->document()->comp(), "LEAD"));
+    QCOMPARE(storedChanges(s).size(), static_cast<std::size_t>(changes));
+    const auto rows = s.run()->proposalRows();
+    QCOMPARE(std::count_if(rows.begin(), rows.end(), [](const auto& r) { return r.approvable; }), static_cast<std::ptrdiff_t>(changes));
+}
+
+void TestRunControlsStopSends::childLocksThenWaits() {
+    const QString folder = qEnvironmentVariable("MG_4749_CHILD_DIR");
+    if (folder.isEmpty()) QSKIP("started only by endedByForceAfterALock");
+    int last = 0;
+    {
+        QTemporaryDir d;
+        Studio s(d);
+        QVERIFY(startLockRun(s, 0));
+        ENDS(s);
+        last = s.mock->requests.load();
+    }
+    Studio s(folder);
+    QVERIFY(startLockRun(s, last));
+    QVERIFY(s.w->document()->apply("lock", [](Composition& c) { return lockTrack(c, "LEAD"); }));  // as in lockDuringARun
+    s.mock->released = true;
+    ENDS(s);
+    QSaveFile f(QDir(folder).filePath("ended.txt"));
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    const auto rows = s.run()->proposalRows();
+    f.write(QByteArray::number(static_cast<qlonglong>(std::count_if(rows.begin(), rows.end(), [](const auto& r) { return r.approvable; }))));
+    QVERIFY(f.commit());
+    QThread::sleep(120);  // no timer or event of the studio may save anything now
+    QFAIL("the child studio was not killed");
 }
 
 // The song takes no record of an answer, or of a request before it leaves: nothing more is sent, and the text says which it was.

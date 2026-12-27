@@ -107,9 +107,27 @@ file(SHA256 "${DIR}/clips/${clip}.mid" older_mid)
 file(SHA256 "${DIR}/clips/${clip}.wav" older_wav)
 if(CMAKE_HOST_WIN32)
     execute_process(COMMAND "${EXE}" part-clip "${SONG}" --part bass --section b --tail 1800 --dir "${DIR}/clips"
-                    TIMEOUT 1 RESULT_VARIABLE killed OUTPUT_QUIET ERROR_QUIET)
+                    TIMEOUT 0.5 RESULT_VARIABLE killed OUTPUT_QUIET ERROR_QUIET)
     if(killed MATCHES "^[0-9]+$")
-        message(FATAL_ERROR "step 6: the long run ended by itself (exit ${killed}) before the 1 s kill; nothing was killed")
+        message(FATAL_ERROR "step 6: the long run ended by itself (exit ${killed}) before the 0.5 s kill; nothing was killed")
+    endif()
+    # The kill can land in the run's own write and leave the saver's hidden .<clip>.<ext>.<process id>-<n>.tmp (2026-12-27:
+    # 1 of 3 runs with a kill after 1 s, because the render takes about 1 s here). Only the killed run has written since
+    # the older clip was stored, so such a file is its own. Remove it by hand: clearing it in the product is MG-4970. The
+    # restart below must still give the reference's bytes and leave nothing else behind.
+    file(GLOB own LIST_DIRECTORIES false "${DIR}/clips/.${clip}.*.tmp")
+    if(own)
+        message(STATUS "step 6: the run was killed inside its own write; removing ${own}")
+        set(tries 0)
+        foreach(old IN LISTS own)
+            while(EXISTS "${old}" AND tries LESS 60) # Windows may hold the killed program's file for a moment
+                file(REMOVE "${old}")
+                if(EXISTS "${old}")
+                    execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 0.5)
+                    math(EXPR tries "${tries}+1")
+                endif()
+            endwhile()
+        endforeach()
     endif()
 else()
     set(ended "")

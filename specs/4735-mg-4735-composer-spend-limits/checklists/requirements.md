@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [x] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification
 
 ## Notes
@@ -37,3 +37,4 @@
   (taken out), and "Feature meets measurable outcomes", because a limit changed on the parameters page did not reach a connection made before (SC-001; repaired).
 - Second outside reading at 61f33a0e3c (judge-4783-4749-second.md, section 6): both items on implementation details are met. "Feature meets measurable outcomes" waits
   for a reader who has seen the plant logs (SC-004).
+- Third outside reading at 22d16d1dea (judge-4749-lock.md, 26 Dec 2026): "Feature meets measurable outcomes" is met; each group of SC-004 has a red plant.

@@ -257,6 +257,9 @@ When you reopen a project with unfinished provider work, nothing is sent. The Se
 had sent before: how many requests were answered (the Claude API charges them; another server may), and how many have no saved answer and may have been sent and charged. It says
 "nothing was sent" only when the song's own records show it. The resume overview lists:
 
+- **Requests of the tab AI verbs whose record wasn't closed** (Claude API): shown once each time the song opens, with
+  time, model, key label and amount, grouped by what the song's spending record knows about them. The studio does not send
+  them again; see [details](privacy-security.md#the-tab-ai-verbs-with-the-claude-api).
 - **Requests with an unknown outcome** (sent, but no answer saved). The provider may already have billed them. You can
   retry only after confirming the possible duplicate charge, or abandon them. Agents cannot decide this for you.
 - **Interrupted tool loops**, which resume from their last saved step; a propose tool is never run twice.
@@ -375,7 +378,7 @@ While the composer's run is going, Run controls name it, whichever session the t
 **Pause** lets the request already sent finish and keeps its answer; no new request starts until **Resume**. **Cancel run** stops the
 request under way once; it may still be charged. "Run cancelled." appears once nothing is under way. Before each request the run also
 reads its saved session: when the session is cancelled, closed or can't be read, nothing more is sent. A cancelled run isn't offered by
-**Resume interrupted run**. Showing another song or branch stops the run; a paused run waits while you look at another branch. Answers that arrive after that are stored with their own song and branch. Go back there to approve them or to choose **Resume interrupted run**.
+**Resume interrupted run**. Showing another song or branch stops the run; a paused run waits while you look at another branch. Answers that arrive after that are stored with their own song and branch. Go back there to approve them or to choose **Resume interrupted run**. While the plan of a run waits for your decision, also on another branch, **Resume interrupted run** isn't possible: approve or reject the plan first, or cancel that run.
 
 **Resume** goes on only while the song still holds the music that the run was made from; changed locks don't matter. Otherwise the run
 stays paused and Run controls say why. If you close the studio while a run is paused, the studio waits until the run has stopped and its

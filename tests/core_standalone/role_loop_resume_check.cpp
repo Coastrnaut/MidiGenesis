@@ -568,6 +568,37 @@ MG_TEST_MAIN(role_loop_resume_check) {
         }
     }
 
+    // ---- MG-4765 (ruling 412): A, B, A, and now A's answer is lost. B began later, but the person must still be asked about A ----
+    {
+        Fixture f;
+        check(f.setup(), "fixture (A, B, A lost)");
+        const std::string loopA = roleLoopId("cf", kRole, 1);
+        const auto part = [&](int answers, std::optional<int> recordLimit, const char* model) {
+            ai::ScriptedModelProvider p("qwen-mock", ai::localCompatibleCapabilities(false), turns(1, answers));
+            auto c = f.records("cf");
+            c.resumed = true;
+            c.recordLimit = recordLimit;
+            c.mayAskAgain = [](const RoleAskedAgain&) { return true; };  // the person agreed
+            auto cfg = resumed(p, f.policy(std::move(c), 8));
+            cfg.model = model;
+            auto st = CompositionState::create(project());
+            Coordinator(*st.state, cfg).run();
+            return p.calls();
+        };
+        const auto waiting = [&] {
+            const auto open = openRunLoops(f.store, "cf", true);
+            return open.ok() && open.value().size() == 1 && open.value().front().loop == loopA &&
+                   open.value().front().status == ws::LoopStatus::DecisionNeeded && open.value().front().unknownTurn == 1;
+        };
+        const auto retry = [&] { return ws::resolveUnknownTurn(f.store, f.task, loopA, ws::Resolution::Retry, ws::Actor::user(), true).ok(); };
+        check(part(4, 2, "") == 1 && waiting() && retry(), "A is lost, and the person wants it again");
+        check(part(4, std::nullopt, "another-model") == 4, "B is asked instead, and answers");
+        check(part(4, 1, "") == 1, "A is asked again, and the studio ends before the answer is stored");
+        check(waiting(), "the lost answer of A waits for the person, although B began later");
+        check(part(4, std::nullopt, "") == 0, "nothing is sent before the person decides");
+        check(retry() && part(4, std::nullopt, "") > 0, "and Retry sends A's turn again");
+    }
+
     // ---- MG-4765 (ruling 348): the model gives no answer; an offline role never takes its place ----
     for (const bool refusedByIt : {true, false}) {
         Fixture f;
@@ -815,7 +846,7 @@ MG_TEST_MAIN(role_loop_resume_check) {
     }
 
     // ---- MG-4765: a role whose own name holds "-g" (genre_specialist) is recognised in a later generation too ----
-    {
+    for (const bool withTool : {false, true}) {  // only the name of a record with tools holds "-g" in its first generation
         Fixture f;
         check(f.setup(), "fixture (role name)");
         const auto ask = [&](ai::StructuredResponse r, bool resume) {
@@ -829,12 +860,22 @@ MG_TEST_MAIN(role_loop_resume_check) {
             req.system = "s";
             req.turns = {ai::ChatTurn{"user", "u"}};
             req.model = resume ? "model-b" : "model-a";
-            sendRecorded(durableRoleLoopRunner(std::move(c)), "genre_specialist", p, req, {});
+            std::vector<ai::ClientTool> tools;
+            if (withTool) {
+                tools.emplace_back();
+                tools.back().definition.name = "song_summary";
+                tools.back().handler = [](const Json&) { return ai::ToolOutcome{}; };
+                tools.back().definition.inputSchema = Json::parse(R"({"type":"object","properties":{},"additionalProperties":false})").value();
+            }
+            ai::ToolLoopOptions opts;
+            opts.maxIterations = 4;
+            if (withTool) durableRoleLoopRunner(std::move(c))("genre_specialist", p, req, tools, opts);
+            else sendRecorded(durableRoleLoopRunner(std::move(c)), "genre_specialist", p, req, {});
             return p.calls();
         };
         auto lost = failed(ai::FailureKind::Timeout, "test.no_answer", 0);
         check(ask(lost, false) == 1 && openRunLoops(f.store, "dc", true).value().size() == 1, "the lost request waits for the person");
-        check(ask(endTurn("{}"), true) == 1 && ws::loopStatus(f.store, f.task, roleLoopId("dc", "genre_specialist", 1, 2, false)).value().turnsAnswered == 1,
+        check(ask(endTurn("{}"), true) == 1 && ws::loopStatus(f.store, f.task, roleLoopId("dc", "genre_specialist", 1, 2, withTool)).value().turnsAnswered == 1,
               "a changed request took its place");
         check(openRunLoops(f.store, "dc", true).value().empty(), "the replaced request is not asked about again");
     }

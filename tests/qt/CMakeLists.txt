@@ -636,6 +636,10 @@ if(MIDIGENESIS_BUILD_QT)
             add_dependencies(${n} midigenesis)
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
+        if(n STREQUAL "test_api_verb_route")  # MG-4716: a child (mg_core_tests api_verb_route_check hold_open) is killed mid-send
+            target_compile_definitions(${n} PRIVATE MG_CORE_TESTS_EXE="$<TARGET_FILE:mg_core_tests>")
+            add_dependencies(${n} mg_core_tests)
+        endif()
         if(n STREQUAL "test_failure_class_card")  # MG-3780: the adherence card against the real adherence CLI
             target_compile_definitions(${n} PRIVATE MG_CLI_EXE="$<TARGET_FILE:midigenesis>")
             add_dependencies(${n} midigenesis)
@@ -2272,6 +2276,7 @@ if(MIDIGENESIS_BUILD_QT)
                 "last_check_after_the_turn;lastCheckAfterTheTurn"
                 "version_from_before_the_restart;versionFromBeforeTheRestart"
                 "plan_waits_on_another_branch;planWaitsOnAnotherBranch" "reject_the_plan_after_a_lock;rejectThePlanAfterALock"
+                "lock_during_a_run;lockDuringARun" "lock_that_cannot_be_stored;lockThatCannotBeStored" "ended_by_force_after_a_lock;endedByForceAfterALock"
                 "song_opened_over_an_older_version;songOpenedOverAnOlderVersion" "answer_not_recorded;answerNotRecorded")
         list(GET _sc 0 _sc_name)
         list(GET _sc 1 _sc_slot)
@@ -2307,14 +2312,18 @@ if(MIDIGENESIS_BUILD_QT)
                 "same_model_is_not_asked;sameModelIsNotAsked" "flow_names_its_model;flowNamesItsModel" "local_model_has_its_name;localModelHasItsName"
                 "no_ai_is_not_resumed;noAiIsNotResumed" "consent_refused;consentRefused" "older_record_is_asked;olderRecordIsAsked"
                 "model_without_a_name_is_asked;modelWithoutANameIsAsked" "model_changed_while_asked;modelChangedWhileAsked"
-                "lost_request_asks_too;lostRequestAsksToo" "unusable_answer_asks;unusableAnswerAsks" "no_calls_left_is_not_resumed;noCallsLeftIsNotResumed"
+                "lost_request_asks_too;lostRequestAsksToo" "unusable_answer_asks;unusableAnswerAsks"
+                "decisions_stored_together;decisionsStoredTogether"
+                "no_calls_left_is_not_resumed;noCallsLeftIsNotResumed"
                 "tools_switched_off_asks;toolsSwitchedOffAsks" "other_abilities_ask;otherAbilitiesAsk"
                 "tools_off_keeps_answers_and_plan;toolsOffKeepsAnswersAndPlan" "model_gone_keeps_the_run;modelGoneKeepsTheRun"
                 "decision_stored_after_consent;decisionStoredAfterConsent" "no_price_is_not_resumed;noPriceIsNotResumed"
                 "limit_keeps_the_run;limitKeepsTheRun" "going_back_to_the_settings_asks;goingBackToTheSettingsAsks"
                 "run_limit_stops_by_name;runLimitStopsByName" "no_run_calls_left_is_not_resumed;noRunCallsLeftIsNotResumed"
                 "fewer_calls_than_roles_is_said;fewerCallsThanRolesIsSaid"
-                "lost_answer_without_calls_has_no_retry;lostAnswerWithoutCallsHasNoRetry" "plan_not_asked_over_a_damaged_record;planNotAskedOverADamagedRecord")
+                "lost_answer_without_calls_has_no_retry;lostAnswerWithoutCallsHasNoRetry" "plan_not_asked_over_a_damaged_record;planNotAskedOverADamagedRecord"
+                "waiting_plan_keeps_its_connection;waitingPlanKeepsItsConnection"
+                "cancelled_plan_allows_resume;cancelledPlanAllowsResume" "refused_resume_keeps_the_ended_run;refusedResumeKeepsTheEndedRun")
         list(GET _rm 0 _rm_name)
         list(GET _rm 1 _rm_slot)
         add_test(NAME backlog.mg_4765.${_rm_name} COMMAND mg_studio_tests test_mg4765_resume_model ${_rm_slot})

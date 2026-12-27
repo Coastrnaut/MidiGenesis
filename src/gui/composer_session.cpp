@@ -36,6 +36,7 @@
 #include <utility>
 
 #include "midigenesis/ai/send_rights.h"  // MG-4036
+#include "midigenesis/core/record_append.h"
 #include "midigenesis/generators/edit.h"
 
 #include "consentdialog.h"
@@ -81,11 +82,11 @@ std::string draftRole(const std::string& role) {
     return ok ? role : std::string(kSessionAgentRole);
 }
 // MG-4147: the stored draft is the music shown only when the two scores are equal (notes, tracks, chords, sections and locks).
-bool sameDraft(const Composition& draft, const Composition& shown) {
-    if (!ws::sameMusic(draft, shown)) return false;
-    const auto a = orch::lockSummaryOf(draft), b = orch::lockSummaryOf(shown);
+bool sameLocks(const Composition& x, const Composition& y) {
+    const auto a = orch::lockSummaryOf(x), b = orch::lockSummaryOf(y);
     return a.tracks == b.tracks && a.notes == b.notes && a.chords == b.chords && a.sections == b.sections && a.regions == b.regions;
 }
+bool sameDraft(const Composition& draft, const Composition& shown) { return ws::sameMusic(draft, shown) && sameLocks(draft, shown); }
 
 constexpr const char* kLeftSongCode = "composer.other_song";
 constexpr const char* kNotRecordedCode = "composer.not_recorded";
@@ -409,6 +410,29 @@ void ComposerSessionService::waitForRun() {
     watcher_->waitForFinished();
 }
 
+// MG-4765: what the session records and says about its run. When a start is refused and the run before is still here, that run gets it back.
+struct ComposerSessionService::KeepsRun {
+    explicit KeepsRun(ComposerSessionService& s)
+        : s(s), params(s.params_), origin(s.origin_), run(s.runId_), mode(s.providerMode_), profile(s.providerProfile_), model(s.providerModel_) {}
+    ~KeepsRun() {
+        if (started || !s.coordinator_) return;
+        s.params_ = params;
+        s.origin_ = origin;
+        s.runId_ = run;
+        s.providerMode_ = mode;
+        s.providerProfile_ = profile;
+        s.providerModel_ = model;
+    }
+    KeepsRun(const KeepsRun&) = delete;
+    KeepsRun& operator=(const KeepsRun&) = delete;
+    ComposerSessionService& s;
+    StartParams params;
+    QString origin;
+    std::string run;
+    QString mode, profile, model;
+    bool started = false;
+};
+
 bool ComposerSessionService::startFromBrief(const StartParams& p) {
     if (isRunning()) {
         setStatus(tr("A session is running; cancel it first."));
@@ -435,9 +459,10 @@ bool ComposerSessionService::startFromBrief(const StartParams& p) {
     if (!p.genre.isEmpty()) brief.genre = p.genre.toStdString();
     brief.durationSeconds = p.durationSeconds;
     brief.title = "Composer session";
+    KeepsRun before(*this);
     params_ = p;
     origin_ = QStringLiteral("brief");
-    return start(std::move(*seed.project), brief);
+    return before.started = start(std::move(*seed.project), brief);
 }
 
 QString ComposerSessionService::lockInTheWayOf(const QString& planText) const {
@@ -519,13 +544,14 @@ bool ComposerSessionService::startFromPlanText(const QString& text, const StartP
         return false;
     }
     if (!mayReplaceSession()) return false;
+    KeepsRun before(*this);
     params_ = p;
     origin_ = QStringLiteral("plan");
     planText_ = text;  // MG-611 follow-up: kept with a durable run so the person can resume it
     planGuard_ = gen::padBassGuardOf(project->score).on;
     overrideProvider_ = p.useProvider ? std::move(provider) : nullptr;
     overrideModel_ = model;
-    const bool started = start(std::move(*project), p.leadBrief, compiled.swaps);  // MG-1589: a brief only when lead_composer is listed
+    const bool started = before.started = start(std::move(*project), p.leadBrief, compiled.swaps);  // MG-1589: a brief only when lead_composer is listed
     overrideProvider_.reset();
     return started;
 }
@@ -651,7 +677,7 @@ bool ComposerSessionService::confirmSendRights(const ai::sendrights::Material& m
     }
     const QString dir = rightsDir_.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) : rightsDir_;
     const std::int64_t at = QDateTime::currentSecsSinceEpoch();
-    if (auto s = ai::sendrights::appendSongRecord(std::filesystem::path(dir.toStdWString()), material, route, at); !s.ok()) {
+    if (auto s = ai::sendrights::appendSongRecord(std::filesystem::path(dir.toStdWString()), material, route, at, kWindowRecordWait); !s.ok()) {
         *why = q(s.error().code + ": " + s.error().message);
         return false;
     }
@@ -929,6 +955,12 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     cfg.budget.maxSteps = params_.maxSteps;
     cfg.budget.providerCallsPerSession = params_.providerCalls;
     cfg.roles = params_.roles;  // MG-614: empty = the default session
+    // MG-4765: before the connection changes. A session whose plan waits stays when this start is refused, and uses the old one.
+    if (auto bad = orch::validateSessionConfig(cfg)) {
+        setStatus(tr("Cannot start: %1").arg(q(*bad)));
+        emit updated();
+        return false;
+    }
     if (params_.useProvider)
         if (const QString no = placeForAnswers(orch::sessionRoleOrder(cfg)); !no.isEmpty()) {  // MG-4749: before the consent question
             nextAccess_.reset();
@@ -986,12 +1018,6 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     recordSaved_ = true;
     cfg.armNote = params_.useTools ? "arm: tool use, up to " + std::to_string(params_.toolTurns) + " turns per role"
                                    : std::string("arm: tools off (no tool definitions, one turn per role)");  // MG-1593
-    if (auto bad = orch::validateSessionConfig(cfg)) {
-        releaseRunProvider();
-        setStatus(tr("Cannot start: %1").arg(q(*bad)));
-        emit updated();
-        return false;
-    }
     coordinator_.reset();
     state_ = std::move(created.state);
     engineNotice_ = q(gen::engineSwapNotice(swaps));  // MG-4278: from here the panel shows this session's song
@@ -1720,6 +1746,9 @@ Status ComposerSessionService::persist() {
     if (!coordinator_ || isRunning()) return okStatus();
     // Save the candidate of every staged proposal that has none yet: the whole session score after approving it,
     // on top of the document version the session was prepared against. MG-4399: also when the song has moved on since.
+    // MG-4749: a lock that waits for the next autosave is stored first (reading the token does it). The song is then a newer version, and
+    // the changes are saved on the one they were made from. While the lock can't be stored they are refused and tried again later.
+    if (!sameLocks(bridge->head().envelope.score, doc_->comp())) (void)doc_->revisionToken();
     const bool shown = bridge->token() == docBase_.toStdString();
     const ws::Snapshot* at = shown ? &bridge->head() : (runBase_ && runBase_->token.str() == docBase_.toStdString() ? &*runBase_ : nullptr);
     if (at) {
@@ -2403,13 +2432,18 @@ QString ComposerSessionService::modelRefusal() {
 }
 
 bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provider, const QString& model) {
-    const ResumeInfo info = resumeInfo();
-    offer_.reset();
     auto refuse = [this](const QString& why) {
         setStatus(why);
         emit updated();
         return false;
     };
+    // MG-4765: a run whose plan waits, perhaps on another branch, goes on with its own connection and record. A Resume that is refused
+    // later would already have replaced them.
+    if (!isRunning() && runGoing())
+        return refuse(tr("Not resumed: the plan of run %1 waits for your decision. Approve or reject it, or cancel that run, and resume again. "
+                         "Nothing was sent by this Resume.").arg(q(runId_)));
+    const ResumeInfo info = resumeInfo();
+    offer_.reset();
     if (!info.lockChange.isEmpty()) return refuse(info.lockChange + QLatin1Char(' ') + tr("Nothing was sent."));
     if (!info.available) return refuse(tr("Nothing to resume: %1.").arg(info.reason));
     if (!info.decisions.empty() && !loopPrompter_)
@@ -2448,6 +2482,7 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
     auto& project = compiled.project;
     if (!project) return refuse(compiled.refusal(tr("Not resumed: %1"), tr("Not resumed: %1.")));
     const ResumeRecord rec = *resume_;
+    KeepsRun before(*this);
     params_ = rec.params;
     origin_ = QStringLiteral("plan");
     planText_ = q(rec.plan);
@@ -2456,7 +2491,7 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
     runId_ = rec.run;
     overrideProvider_ = params_.useProvider ? std::move(provider) : nullptr;
     resuming_ = true;
-    const bool started = start(std::move(*project), std::nullopt, compiled.swaps);
+    const bool started = before.started = start(std::move(*project), std::nullopt, compiled.swaps);
     resuming_ = false;
     decided_.clear();
     overrideProvider_.reset();
