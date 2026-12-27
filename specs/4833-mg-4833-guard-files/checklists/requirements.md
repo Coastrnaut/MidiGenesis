@@ -38,4 +38,7 @@
 - 2026-12-26: the first two of these three are ticked from the second reading in the same report ("Second reading", section 4), of
   277d3cae60. "Feature meets measurable outcomes" stays open until the plants have run.
 - 2026-12-26: "Feature meets measurable outcomes" is ticked from the last look in the same report ("Last look for gate 9", section 2), of
-  38fd7a4184: met once SC-005 names the lines added to older tests, which it does now.
+  38fd7a4184: met once SC-005 names the lines added to older tests.
+- 2026-12-26: that tick came one step early. The same report, section "38fd7a4184..65e667fe76", found SC-005's last sentence untrue at
+  65e667fe76. SC-005 now names every older check that changed, from a comparison of the tests at the branch's base and at each merged
+  branch with its tip. The lead kept the tick on that condition; the reader hasn't read the new text yet.

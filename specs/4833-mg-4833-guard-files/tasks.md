@@ -11,7 +11,7 @@ the formats of existing files do not change.
 
 ## Phase 1: Setup
 
-- [ ] T001 List the guarded files, their earlier-use records and their decisions in specs/4833-mg-4833-guard-files/data-model.md
+- [x] T001 List the guarded files, their earlier-use records and their decisions in specs/4833-mg-4833-guard-files/data-model.md
 
 ## Phase 2: Foundational (blocks every story)
 
