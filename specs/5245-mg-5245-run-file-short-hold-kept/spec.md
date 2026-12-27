@@ -30,6 +30,7 @@ Unattended run. "Lead" marks the lead's order of this day; the others are the re
 - Q: What does the person see while a song waits for the lock? → A: After 5 seconds one line, once per wait: which file is held and that no song starts until it is free.
 - Q: A song passes the check, and then its program needs seconds to start. → A: The same rule is asked once more directly before the start. A song that is stopped there was not sent and is made at the next Start, as today.
 - Q: The first runner has a song under way when the second one takes the folder. → A: As today: the second runner marks it as uncertain and never sends it by itself.
+- Q: May a folder rename that the window itself does wait longer? → A: Yes, up to 1 second in all (lead, ruling 463): a person started it, and a failure costs more than a second. Everything else on the window's thread stays at 0.25 seconds.
 - Q: Linux and macOS? → A: There an open file doesn't stop a replacement or a rename. Nothing waits there; the rules of the lock (FR-005 to FR-009) hold on every system.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -131,7 +132,7 @@ A person works in the studio while OneDrive holds a file that the window itself 
 - **FR-009**: A renewal that comes 90 seconds or more after the last one MUST exclude a takeover at the same moment: of two programs exactly one has the lock afterwards.
 - **FR-010**: After a failed renewal the runner MUST try again after at most 5 seconds.
 - **FR-011**: When a song's last record can't be saved within the limit, the batch MUST stop, name the file, keep the reply, and take it from the disk at the next Start without a new send.
-- **FR-012**: The final rename of a backup, of the copy before an upgrade and of a restore MUST wait as in FR-001. When it fails, the text MUST give the name of the file that is held, if it can be found (the name alone, because these messages carry no folder).
+- **FR-012**: The final rename of a backup, of the copy before an upgrade and of a restore MUST wait as in FR-001, on the window's own thread up to 1 second. When it fails, the text MUST give the name of the file that is held, if it can be found (the name alone, because these messages carry no folder).
 - **FR-013**: When a song has waited for the lock for 5 seconds, one line MUST say so and name the lock file, once per wait.
 - **FR-014**: The command `factory` and the window MUST follow the same rules, because they use the same runner.
 
@@ -148,7 +149,7 @@ A person works in the studio while OneDrive holds a file that the window itself 
 - **SC-001**: With a hold of 0.5 seconds and of 2 seconds on a record, on the lock and on a file in an unfinished folder, 100% of the batches, backups, upgrade copies and restores finish, and every song is sent exactly once.
 - **SC-002**: With a runner that loses its folder, with and without a hold, the number of sends per song is never more than one.
 - **SC-003**: With a hold beyond the limit, every text names the held file, and after the next Start no paid reply is missing.
-- **SC-004**: The window's own thread never waits for longer than half a second for one held file.
+- **SC-004**: The window's own thread never waits for longer than half a second for one held file, and for the final rename of a backup, an upgrade copy or a restore never longer than 1.5 seconds.
 - **SC-005**: With the old wait of 31 ms put back, the tests of SC-001 fail.
 - **SC-006**: Without any hold, a batch takes no longer than before: nothing waits when the first try succeeds.
 

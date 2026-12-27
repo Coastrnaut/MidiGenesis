@@ -97,7 +97,7 @@ docs                                           the guide's lines about a stopped
 ## Risks
 
 - A song waits up to 120 seconds where it was sent at once before: only while the lock is held or couldn't be renewed for 90 seconds.
-- A backup made by the window itself waits only 0.25 seconds. Longer would freeze the window; a worker thread for it is a feature of its own.
+- A backup made by the window itself waits up to 1 second for a held file (ruling 463). Longer would freeze the window; a worker thread for it is a feature of its own.
 - Two computers with clocks more than 30 seconds apart: a takeover can come before the 90 seconds are over. The runner still sees the other name before the next song, as today.
 
 ## Complexity Tracking

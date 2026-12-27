@@ -25,6 +25,7 @@ No file format changes. `runner.lock` keeps `pid`, `start_time`, `host`, `starte
 |---|---|
 | wait for a held file, any thread | 2.5 s |
 | the window's thread | 0.25 s |
+| the window's thread, final rename of a folder | 1 s |
 | under the start lock, for the lock file | 0.1 s |
 | no new song without a renewal | 90 s |
 | takeover allowed, and the runner gives up after failing for | 120 s |

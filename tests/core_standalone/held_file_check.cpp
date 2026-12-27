@@ -106,6 +106,26 @@ MG_TEST_MAIN(held_file_check) {
         window.join();
         check(ms <= 500, "the window's thread waited " + std::to_string(ms) + " ms");
     }
+    for (const int hold : {700, 4000}) {  // ruling 463: a folder's final rename may take the window's thread a second
+        const fs::path made = root / (".made-" + std::to_string(hold)), named = root / ("named-" + std::to_string(hold));
+        fs::create_directories(made);
+        put(made / "copy.db", "copy");
+        HeldFile held(made / "copy.db", Shares::Everything, std::chrono::milliseconds(hold));
+        mg::Status s = mg::okStatus();
+        long long ms = 0;
+        std::thread window([&] {
+            mg::jobs::registerUiThread();
+            const auto t = Clock::now();
+            s = mg::platform::renameFolder(made, named);
+            ms = msSince(t);
+            mg::jobs::unregisterUiThread();
+        });
+        window.join();
+        const std::string name = "a folder with a file held for " + std::to_string(hold) + " ms, on the window's thread, after " + std::to_string(ms) + " ms";
+        check(ms <= 1500, name);
+        if (hold == 700 || !kHoldsBlock) check(s.ok() && get(named / "copy.db") == "copy", name + ": it has its name");
+        else check(!s.ok() && has(s.error().message, "another program has copy.db open") && fs::exists(made) && !fs::exists(named), name + ": refused by name");
+    }
     {   // not a hold: answered at once, and no other program is blamed
         const auto quick = [&](const mg::Status& s, Clock::time_point t, const std::string& name) {
             check(!s.ok() && msSince(t) <= 500 && !has(s.ok() ? "" : s.error().message, "another program"), name);

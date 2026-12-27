@@ -12,6 +12,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/migration_safety.h"
 #include "midigenesis/workspace/schema.h"
@@ -249,10 +250,9 @@ Result<RestoreReport> createRestoredWorkspace(const std::string& sourceDirectory
         removeQuietly(staging);
         return report.error();
     }
-    fs::rename(staging, target, ec);
-    if (ec) {
+    if (const auto s = platform::renameFolder(staging, target); !s.ok()) {  // MG-5245
         removeQuietly(staging);
-        return R::fail("ws.restore.io", "the restored workspace could not be published");
+        return R::fail("ws.restore.io", "the restored workspace could not be published: " + s.error().message);
     }
     made.keep = true;
     report->targetDirectory = pathToUtf8(target);
