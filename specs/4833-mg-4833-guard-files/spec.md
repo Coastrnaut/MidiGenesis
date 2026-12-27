@@ -65,6 +65,7 @@ Autonomous run: each question is answered with a documented default (reversible)
 - Q: Can a new cost record be started while the decisions about the old one can't be read? → A: No. Nobody knows what the record was started with, so no amount is named, no question comes, and nothing is changed (third read).
 - Q: Two calls hold the same reservation name, because a new record gives the names again. Whose booking does the end of a call settle? → A: Only one that names the same request. Otherwise nothing is settled, and the call stays counted at its worst case (third read).
 - Q: Where does the person look first when a song's record is lost? → A: In the folder of the attempt; a paid answer may lie there in reply.txt (third read).
+- Q: Does a list of calls that can't be read show that the shared cost record of earlier versions is lost? → A: Not when its song has its own cost record, because the song books there. MG-4776 refuses the send and names the list, and nobody is asked to start a new cost record. A song without its own cost record still counts as a sign (first test run).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -200,7 +201,9 @@ Sentences a person sees are marked in Owner texts and wait for the owner's yes.
   `newSettingsKeepTheProofLines` red).
 - **FR-007**: A send through the Claude API MUST look at every cost record: this song's (`route.api.cost_record`), each other song's and
   the shared one of earlier versions (`route.api.limit_unreadable`). A record counts as gone when a recorded call is booked in it or a
-  decision about it is recorded. Plant G3: a record that is gone is a first start; plants G6, G7, G8: leave out this song's, the other
+  decision about it is recorded. A list of calls that can't be read is such a sign for its song's own record. For the shared record it is one
+  only while the song has no record of its own (plant G32: always → `core.api_verb_route` red).
+  Plant G3: a record that is gone is a first start; plants G6, G7, G8: leave out this song's, the other
   songs', the shared record → `core.api_verb_route` red.
 - **FR-008**: While the decisions about a record can't be read, no new record is offered and no amount is named. Plant G29: ask and name an
   amount → `core.api_verb_route` red. A new cost record after a decision MUST replace only the record that the question names. It MUST start with the calls
@@ -322,7 +325,7 @@ Sentences a person sees are marked in Owner texts and wait for the owner's yes.
 
 - **SC-001**: In every case of the tests in which a guarded file is unreadable or gone, 0 calls are sent and 0 bytes of the file change.
 - **SC-002**: With 3.40 USD booked and one damaged line, the room under a 5.00 USD limit is 1.60 USD or less, also for a second program.
-- **SC-003**: Each of the 37 plants turns its named test red.
+- **SC-003**: Each of the 38 plants turns its named test red.
 - **SC-004**: In 100% of the refusals the person reads the file's path and at least one way out.
 - **SC-005**: The existing tests of the batch, the cost record and the Claude API route pass; only one planted call of an earlier version in
   the reopen test gets the shared record that such a version had. Of the Claude Code tests only the one about renaming the file changes.
@@ -339,6 +342,8 @@ Sentences a person sees are marked in Owner texts and wait for the owner's yes.
   new cost record holds no request yet: the money is right then, but older open requests are no longer shown. This feature
   is recorded only together with it.
 - The sentences about open requests in the reopen notice belong to MG-4716, also after a new cost record was started.
+- Named limit: when a list of calls can't be read and the person moves it away, as MG-4776's message says, its older calls no longer show that
+  the shared cost record of earlier versions existed.
 - Named limit: a damaged line with an amount and no reservation explains one missing call, whatever that call's amount is.
 - When a cost record, its list of calls, its decisions and its kept copies are gone together, this feature asks no other record (a song's `outcomes.jsonl`
   may still name a call), and it counts as a first start.

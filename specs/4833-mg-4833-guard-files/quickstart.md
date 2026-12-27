@@ -4,7 +4,7 @@ Configure once (new source and test files), then build `mg_core_tests`, `mg_budg
 Run offscreen with a time limit:
 
 ```text
-ctest --preset agent-ninja-release -j 8 --timeout 900 -R "^(core\.guard_file|core\.factory_.*|core\.budget_journal.*|core\.api_verb_route|backlog\.cap_0078\..*|cli\.factory.*|test_claude_cli_.*|test_mg4793_unreadable_cli_route|test_send_rights|test_verb_reply_kept|test_mg4048_verb_reply_refused|test_mg4314_never_cut_studio|test_factory_ask)$"
+ctest --preset agent-ninja-release -j 8 --timeout 900 -R "^(core\.guard_file|core\.factory_.*|core\.budget_journal.*|core\.api_verb_route|backlog\.cap_0078\..*|cli\.factory.*|test_claude_cli_.*|test_mg4793_unreadable_cli_route|test_send_rights|test_verb_reply_kept|test_mg4048_verb_reply_refused|test_mg4314_never_cut_studio|test_factory_ask|test_api_verb_route)$"
 ```
 
 Expected: all pass. No provider is contacted; every file lies in a temporary folder of the test.
@@ -47,6 +47,7 @@ Expected: all pass. No provider is contacted; every file lies in a temporary fol
 | G29 | without its decisions a cost record is asked about, with an amount | `core.api_verb_route`, `lost_decisions` |
 | G30 | a call settles another call's booking with the same reservation name (today) | `core.api_verb_route`, `lost_while_sending` |
 | G31 | the folder of an attempt is no sign of a lost plan | `core.factory_drills`, "by the folder of an attempt alone" |
+| G32 | an unreadable list of a song with its own cost record makes the shared record a lost one | `core.api_verb_route`, `damaged_record` |
 | G13 | new settings drop the lines about a proof run | `newSettingsKeepTheProofLines` |
 
 Messages and codes: [contracts/guard-file.md](contracts/guard-file.md). States and decisions: [data-model.md](data-model.md).
