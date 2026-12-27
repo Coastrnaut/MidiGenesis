@@ -130,6 +130,7 @@ struct DeliverResult {
     std::string state;   // delivered | unchanged
     std::string folder;  // the album folder
     Json record;         // mg.factory.delivery/1 (the existing one when unchanged)
+    std::vector<std::string> putBack;  // MG-4777, unchanged only: "print", "index row", "delivered event" that were missing
 };
 // Errors: factory.deliver.held, factory.record_mismatch, factory.event_chain_broken, factory.folder_foreign,
 // factory.prints.duplicate, factory.index.bad, factory.io, factory.holdout_path, factory.usage, factory.busy.

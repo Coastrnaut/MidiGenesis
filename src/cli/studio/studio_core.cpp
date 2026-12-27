@@ -193,6 +193,8 @@ int exitCodeFor(std::string_view codeView) {
         if (startsWith(code, "studio.provider.")) return kExitProvider;
         return kExitInternal;  // an undocumented studio code is a bug
     }
+    // MG-4716: records of different arms read as one set: refused as the reading command's parse refusals.
+    if (code == "gen.arms_mixed") return kExitParse;
     // MG-4338: a rule of the private marks refused (nothing sent, nothing changed).
     if (startsWith(code, "private.")) return kExitRefused;
     // MG-4172: analyze form-review of a song with no sections keeps the library code (the validation class).

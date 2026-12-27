@@ -1229,6 +1229,11 @@ QString StudioAiConnection::accountProblem() const {
     return w && w->models() ? w->models()->chosenAccountProblem() : QString();
 }
 
+std::filesystem::path verbApiFolder(const QString& settingsFile) {
+    const QString base = settingsFile.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) : QFileInfo(settingsFile).absolutePath();
+    return std::filesystem::path(QDir(base).filePath(QStringLiteral("claude-api")).toStdWString());
+}
+
 QString StudioAiConnection::buildVerbApiRoute() {
     if (const QString why = claudeApiChosen() ? accountProblem() : QString(); !why.isEmpty()) return verbApiProblem_ = why;  // MG-4281
     if (!claudeApiChosen()) return verbApiProblem_ = tr("the Claude API is not the chosen AI");
@@ -1251,8 +1256,7 @@ QString StudioAiConnection::buildVerbApiRoute() {
     o.capMicros = prefs.budgetMaxCost > 0 ? static_cast<std::int64_t>(prefs.budgetMaxCost * 1e6) : 0;
     o.maxOutputTokens = ps.limits.maxOutputTokens > 0 ? ps.limits.maxOutputTokens : 8192;
     o.prices = qt::priceTableFor(prefs);
-    const QString base = settingsFile_.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) : QFileInfo(settingsFile_).absolutePath();
-    o.folder = std::filesystem::path(QDir(base).filePath(QStringLiteral("claude-api")).toStdWString());
+    o.folder = verbApiFolder(settingsFile_);  // MG-4716: the same folder the reopen notice reads
     if (auto* chain = dynamic_cast<qt::ProviderChain*>(r.provider.get())) o.chainLayers = chain->layers();
     auto made = mg::ai::apiroute::ApiVerbRoute::create(r.provider, std::move(o));
     if (!made.ok()) return verbApiProblem_ = QString::fromStdString(made.error().message);

@@ -562,11 +562,19 @@ private slots:
         };
         r.route->setProgram(prog);
         const auto p = r.prepare();
+        // MG-4774: the refusal after a cut-off line stands on a line of its own.
+        const QString refusals = CliStudioRoute::providerFolder(r.project()) + "/refusals.jsonl";
+        QVERIFY(QDir().mkpath(CliStudioRoute::providerFolder(r.project())));
+        {
+            QFile f(refusals);
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write("{\"at\":\"20") == 9);
+        }
         const auto out = r.route->send(p, r.reading());
         QCOMPARE(QString::fromStdString(out.decision.code), QString("cli.api_key_source"));
         QVERIFY(!out.started);
         QVERIFY(!QFileInfo::exists(r.record()));
-        const QByteArray log = readAll(CliStudioRoute::providerFolder(r.project()) + "/refusals.jsonl");
+        const QByteArray log = readAll(refusals);
+        QVERIFY2(log.startsWith("{\"at\":\"20\n{") && Json::parse(log.split('\n')[1].toStdString()).ok(), log.constData());
         QVERIFY(log.contains("ANTHROPIC_API_KEY"));
         QVERIFY(log.contains("cli.api_key_source"));
         QVERIFY(log.contains("auth_mode"));
@@ -626,12 +634,101 @@ private slots:
         QVERIFY(r.route->setSettings(s).ok());
         r.t += 10;
         QVERIFY(r.route->send(r.route->prepare("proj-2", r.tmp.filePath("project-2"), "ask", "", "hello", mg::ai::SongContent::noSong()).value(), r.reading()).started);
-        // A missing record refuses budget_unknown.
+        // MG-4775: a cut-off line counts as one used send of B and stops nothing; the preview says so.
+        const auto prepared = [&] { return r.route->prepare("proj-2", r.tmp.filePath("project-2"), "ask", "", "hello", mg::ai::SongContent::noSong()).value(); };
+        const QByteArray good = readAll(r.route->proofBudgetFile());
+        const auto put = [&](const QByteArray& bytes) {
+            QFile f(r.route->proofBudgetFile());
+            return f.open(QIODevice::WriteOnly) && f.write(bytes) == bytes.size();
+        };
+        QVERIFY(put(good + "{\"call_number\":9,\"pro"));
+        QCOMPARE(prepared().callsLeft.proof.value_or(-1), 4);  // 6, less one send and the cut-off line
+        r.t += 10;
+        QVERIFY(r.route->send(prepared(), r.reading()).started);
+        QVERIFY(readAll(r.route->proofBudgetFile()).startsWith(good + "{\"call_number\":9,\"pro\n{"));
+        QCOMPARE(prepared().callsLeft.proof.value_or(-1), 3);
+        // Other damage: no number is promised, nothing starts, and the refusal names the line. Without a proof run sends go on.
+        QVERIFY(put("damaged\n" + good));
+        QVERIFY(!prepared().callsLeft.proof && QString::fromStdString(prepared().proofRecordProblem).startsWith("line 1 of proof-budget.jsonl is damaged"));
+        r.t += 10;
+        const int starts = r.route->programStarts();
+        const auto refused = r.route->send(prepared(), r.reading());
+        QCOMPARE(QString::fromStdString(refused.decision.code), QString("cli.proof.budget_unknown"));
+        QVERIFY2(QString::fromStdString(refused.decision.message).contains("line 1 of proof-budget.jsonl"), refused.decision.message.c_str());
+        QCOMPARE(r.route->programStarts(), starts);
+        auto none = r.route->state().settings;
+        none.proofRun = ProofRun::None;
+        QVERIFY(r.route->setSettings(none).ok());
+        r.t += 10;
+        QVERIFY(r.route->send(prepared(), r.reading()).started);
+        QVERIFY(r.route->setSettings(s).ok());
+        // An older copy put back gives no send back.
+        QVERIFY(put(good));
+        QVERIFY2(QString::fromStdString(prepared().proofRecordProblem).startsWith("proof-budget.jsonl shows fewer proof sends (5) than were counted (7)"), prepared().proofRecordProblem.c_str());
+        r.t += 10;
+        QCOMPARE(QString::fromStdString(r.route->send(prepared(), r.reading()).decision.code), QString("cli.proof.budget_unknown"));
+        // A missing record refuses budget_unknown, also when the proof run is set to none and chosen again, and after a restart.
+        QVERIFY(QFile::remove(r.route->proofBudgetFile()));
+        for (int i = 0; i < 2; ++i) {
+            QVERIFY(r.route->setSettings(none).ok());
+            const QStringList log = r.route->settingsLog();
+            auto withCap = s;
+            withCap.personalCallCap = 77;
+            const auto again = r.route->setSettings(withCap);
+            QCOMPARE(r.route->settingsLog(), log);  // a refused choice is no change of the cap, in the log either
+            QVERIFY(r.route->state().settings.personalCallCap != withCap.personalCallCap);
+            QCOMPARE(QString::fromStdString(again.ok() ? "" : again.error().code), QString("cli.proof.budget_unknown"));
+            QVERIFY(QString::fromStdString(again.error().message).startsWith("proof-budget.jsonl is missing"));
+            QVERIFY(r.route->state().settings.proofRun == ProofRun::None && !QFileInfo::exists(r.route->proofBudgetFile()));
+            // The second time without the count: the settings log alone says that the record was made.
+            if (i == 0) QVERIFY(QFile::remove(r.route->proofCountFile()));
+            r.open(true, "success.jsonl", "replay", false);
+        }
+        QVERIFY(put(good));
+        QVERIFY(r.route->setSettings(s).ok());
         QVERIFY(QFile::remove(r.route->proofBudgetFile()));
         r.t += 10;
         QCOMPARE(QString::fromStdString(r.route->send(r.route->prepare("proj-2", r.tmp.filePath("project-2"), "ask", "", "hello", mg::ai::SongContent::noSong()).value(),
                                                       r.reading()).decision.code),
                  QString("cli.proof.budget_unknown"));
+    }
+    // MG-4775: another window books the last send of the share at the n-th look at the clock during this window's send, for every n.
+    // So it also comes between this window's check and its booking (the route reads the time there). The share is never passed.
+    void lastProofSendTakenDuringThisSend() {
+        int afterCheck = 0, last = 0;
+        for (int n = 1; n <= 200 && last == 0; ++n) {
+            Rig r;
+            r.open(true, "success.jsonl", "replay", false);
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            auto s = r.route->state().settings;
+            s.proofRun = ProofRun::D;
+            QVERIFY(r.route->setSettings(s).ok());
+            const auto file = std::filesystem::path(r.route->proofBudgetFile().toStdWString());
+            const auto count = std::filesystem::path(r.route->proofCountFile().toStdWString());
+            const auto otherWindow = [&](int call) { return appendProofBudgetRow(file, ProofBudgetRow{ProofRun::D, "proj-other", call, r.t}, count); };
+            for (int i = 1; i <= 3; ++i) QVERIFY(otherWindow(i).ok());
+            const auto p = r.prepare();
+            QCOMPARE(p.callsLeft.proof.value_or(-1), 1);
+            int looks = 0;
+            bool taken = false;
+            r.route->setClock([&] {
+                if (++looks == n) taken = otherWindow(4).ok();
+                return r.t;
+            });
+            const auto out = r.route->send(p, r.reading());
+            r.route->setClock([&r] { return r.t; });
+            const auto rows = readProofBudget(file, false, count);
+            QVERIFY2(rows.ok() && rows.value().size() == 4, qPrintable(QStringLiteral("look %1").arg(n)));
+            QCOMPARE(out.started, !taken);  // the last send went to exactly one of the two windows
+            QCOMPARE(r.route->programStarts(), taken ? 0 : 1);
+            if (taken) {
+                QCOMPARE(QString::fromStdString(out.decision.code), QString("cli.proof.budget_spent"));
+                QCOMPARE(r.route->state().personalCallsStarted, std::int64_t(0));
+                ++afterCheck;
+            }
+            if (looks < n) last = n;
+        }
+        QVERIFY(afterCheck > 0 && last > 0);
     }
     void cancelAfterStartCountsAndFailureNotResent() {
         Rig r;

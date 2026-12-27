@@ -80,13 +80,20 @@ bool readingFreshBySequence(const UsageReading& r, std::int64_t now, std::int64_
     return r.sendsSeen >= 0 && r.sendsSeen == sendsStarted;
 }
 
+ProofUse proofUse(const std::vector<ProofBudgetRow>& rows, ProofRun run) {
+    ProofUse u;
+    u.total = static_cast<int>(rows.size());
+    for (const auto& r : rows)
+        if (r.cutOff || r.proof == run) ++u.share;
+    return u;
+}
+
 CallsLeft callsLeft(const CliRouteSettings& s, std::int64_t personalCallsStarted, const std::vector<ProofBudgetRow>& rows) {
     CallsLeft c;
     if (s.personalCallCap) c.personal = std::max<std::int64_t>(0, *s.personalCallCap - personalCallsStarted);
     if (s.proofRun != ProofRun::None) {
-        const auto used = std::count_if(rows.begin(), rows.end(), [&](const ProofBudgetRow& r) { return r.proof == s.proofRun; });
-        const int total = static_cast<int>(rows.size());
-        c.proof = std::max(0, std::min(proofShare(s.proofRun) - static_cast<int>(used), kProofBudgetTotal - total));
+        const ProofUse used = proofUse(rows, s.proofRun);
+        c.proof = std::max(0, std::min(proofShare(s.proofRun) - used.share, kProofBudgetTotal - used.total));
     }
     return c;
 }
@@ -109,6 +116,17 @@ std::string pct(double v) {
 }
 }  // namespace
 
+std::optional<GuardDecision> proofSpentRefusal(const std::vector<ProofBudgetRow>& rows, ProofRun run) {
+    const ProofUse used = proofUse(rows, run);
+    if (used.share < proofShare(run) && used.total < kProofBudgetTotal) return std::nullopt;
+    auto d = refuse("cli.proof.budget_spent", "proof " + proofRunName(run) + " has used " + std::to_string(used.share) + " of its " +
+                                                  std::to_string(proofShare(run)) + " sends (" + std::to_string(used.total) +
+                                                  " of 24 in all); nothing was started");
+    d.proofSendsUsed = used.share;
+    d.proofTotalUsed = used.total;
+    return d;
+}
+
 GuardDecision decideSend(const SendFacts& f) {
     if (!f.consent.present || f.consent.withdrawn)
         return refuse("consent.required", "allow Claude Code for this project first; nothing was started");
@@ -128,20 +146,13 @@ GuardDecision decideSend(const SendFacts& f) {
     GuardDecision used;
     if (f.settings.proofRun != ProofRun::None) {
         if (!f.proofRows)
-            return refuse("cli.proof.budget_unknown", "the proof budget record is missing or cannot be read; nothing was started");
-        for (const auto& r : *f.proofRows) {
-            ++used.proofTotalUsed;
-            if (r.proof == f.settings.proofRun) ++used.proofSendsUsed;
-        }
-        if (used.proofSendsUsed >= proofShare(f.settings.proofRun) || used.proofTotalUsed >= kProofBudgetTotal) {
-            auto d = refuse("cli.proof.budget_spent", "proof " + proofRunName(f.settings.proofRun) + " has used " +
-                                                          std::to_string(used.proofSendsUsed) + " of its " +
-                                                          std::to_string(proofShare(f.settings.proofRun)) + " sends (" +
-                                                          std::to_string(used.proofTotalUsed) + " of 24 in all); nothing was started");
-            d.proofSendsUsed = used.proofSendsUsed;
-            d.proofTotalUsed = used.proofTotalUsed;
-            return d;
-        }
+            return refuse("cli.proof.budget_unknown",
+                          (f.proofRecordProblem.empty() ? std::string("the proof budget record is missing or cannot be read") : f.proofRecordProblem) +
+                              "; nothing was started");
+        if (auto spent = proofSpentRefusal(*f.proofRows, f.settings.proofRun)) return *spent;
+        const ProofUse u = proofUse(*f.proofRows, f.settings.proofRun);
+        used.proofSendsUsed = u.share;
+        used.proofTotalUsed = u.total;
     }
     if (f.settings.personalCallCap && f.personalCallsStarted >= *f.settings.personalCallCap)
         return refuse("cli.calls.cap", "your call cap of " + std::to_string(*f.settings.personalCallCap) + " is reached; nothing was started");

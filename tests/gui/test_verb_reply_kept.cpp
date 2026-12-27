@@ -1194,7 +1194,16 @@ void TestVerbReplyKept::deleteTheReply() {
     apiPerson.answers(apiPanel);
     apiPanel.setTransport(api.transport);
     apiPanel.show();
+    // MG-4774: the outcome after a cut-off line stands on a line of its own.
+    const QString apiOutcomes = api.project(*s.svc) + "/outcomes.jsonl";
+    QVERIFY(QDir().mkpath(api.project(*s.svc)));
+    {
+        QFile f(apiOutcomes);
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write("{\"arm\":") == 7);
+    }
     QVERIFY(prepareSection(apiPanel, *s.svc) && sendAndWait(apiPanel));
+    const QByteArray apiOutcome = cli::readAll(apiOutcomes);
+    QVERIFY2(apiOutcome.startsWith("{\"arm\":\n{") && Json::parse(apiOutcome.split('\n')[1].toStdString()).ok(), apiOutcome.constData());
     const QString apiRecord = api.project(*s.svc) + "/calls.jsonl";
     const QByteArray apiCalls = cli::readAll(apiRecord);
     QCOMPARE(apiCalls.count('\n'), 2);

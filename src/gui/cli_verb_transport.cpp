@@ -3,7 +3,6 @@
 
 #include <QApplication>
 #include <QDir>
-#include <QFile>
 #include <QMetaObject>
 #include <QThread>
 
@@ -12,6 +11,7 @@
 #include "cli_send_preview.h"
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/record_append.h"
 
 namespace mg::gui {
 
@@ -55,7 +55,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     if (request.material.imported()) {
         // MG-3449: the person's Yes is recorded with this request in the project folder, before the preview opens.
         const std::filesystem::path dir(projectDir().toStdWString());
-        if (auto s = ai::sendrights::appendRecord(dir, request.material, *request.rights, label().toStdString()); !s.ok()) {
+        if (auto s = ai::sendrights::appendRecord(dir, request.material, *request.rights, label().toStdString(), kWindowRecordWait); !s.ok()) {
             out.failureCode = s.error().code;
             out.failureText = s.error().message;
             return out;
@@ -97,6 +97,11 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     const auto& r = *o;
     if (r.started) out.callRecordId = "call-" + std::to_string(r.callNumber);
     if (r.started) out.repeatsNote = ai::cliRepeatsSentence(ai::cliRepeatLinesFromJson(r.callRecord["repeats"]));  // MG-4369
+    if (r.callRecordLost) {  // MG-4774: said beside the result; the answer stays
+        const bool answer = !r.response.text.empty() || !r.keptReply.empty();
+        out.repeatsNote += std::string(out.repeatsNote.empty() ? "" : " ") +
+                           (answer ? "The answer is here, but the record of this call couldn't be saved." : "The record of this call couldn't be saved.");
+    }
     if (route_->program()) out.cliVersion = route_->program()->cliVersion;
     if (!r.started) {
         out.failureCode = r.decision.code.empty() ? std::string("cli.refused") : r.decision.code;
@@ -174,11 +179,9 @@ void CliRouteVerbTransport::recordOutcome(const ai::verbs::VerbOutcome& o) {
     j["scope_leak"] = o.code == "regen.outside_scope";
     const QString folder = qt::CliStudioRoute::providerFolder(projectDir());
     QDir().mkpath(folder);
-    QFile f(QDir(folder).filePath(QStringLiteral("outcomes.jsonl")));
-    if (f.open(QIODevice::Append)) {
-        const std::string line = j.dump() + "\n";
-        f.write(line.data(), static_cast<qint64>(line.size()));
-    }
+    RecordAppendOptions wait;
+    wait.lockWait = std::chrono::seconds(2);  // this runs in the window's own thread
+    (void)appendRecordLine(std::filesystem::path(QDir(folder).filePath(QStringLiteral("outcomes.jsonl")).toStdWString()), j.dump(), wait);  // MG-4774
 }
 
 void installCliVerbTransport(std::shared_ptr<qt::CliStudioRoute> route, QString dataDir, CliRouteVerbTransport::PreviewRunner runner) {
