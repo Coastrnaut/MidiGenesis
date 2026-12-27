@@ -202,7 +202,7 @@ MG_TEST_MAIN_ARGS(factory_usage_lock_leftover, int argc, char** argv) {
         b.leaveEmptyFile(0);
         b.start();
         const double s = b.firstReading(40000);
-        b.ok(s >= 8.0, "an empty lock file just made is waited for until it is 10 s old: first reading after " + std::to_string(s) + " s");
+        b.ok(s >= 9.0, "an empty lock file just made is waited for until it is 10 s old: first reading after " + std::to_string(s) + " s");
         b.endsWell(30000);
     }
     {

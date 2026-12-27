@@ -9,6 +9,7 @@
 #include <QCoreApplication>
 #include "midigenesis/core/platform.h"
 #include "stop_key_child.h"
+#include "usage_lock.h"
 
 #include <algorithm>
 #include <utility>
@@ -16,7 +17,6 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
-#include <QLockFile>
 #include <QThread>
 #include <QElapsedTimer>
 #include <QProcess>
@@ -1461,8 +1461,7 @@ std::optional<Error> CliStudioRoute::prepareUsageState() {
                          unreadableStateText(old, why + "; it is the previous program's usage state, and this login has no state file of its own yet")};
         case StateKind::Own: break;
     }
-    QLockFile write(QDir(folder).filePath(QStringLiteral("midigenesis-claude-usage-shared.lock")));
-    write.setStaleLockTime(0);
+    UsageLock write(QDir(folder).filePath(QStringLiteral("midigenesis-claude-usage-shared.lock")));
     (void)write.tryLock(10 * 1000);
     if (QFileInfo::exists(own)) {  // another lane took it over meanwhile
         if (classifyState(own, key, &why) == StateKind::Own) return std::nullopt;
@@ -1521,8 +1520,7 @@ Result<bool> CliStudioRoute::clearSuspectedStop() {
     if (auto refused = prepareUsageState()) return *refused;  // MG-4198 FR-007: nothing is cleared in an unreadable file
     const QString path = usageStatePath();
     const std::string key = usageLoginKeyNow();
-    QLockFile write(QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage-shared.lock")));
-    write.setStaleLockTime(0);
+    UsageLock write(QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage-shared.lock")));
     (void)write.tryLock(10 * 1000);
     // The file can have become unreadable since the first look, with a stop in it: then nothing is cleared, here or beside it.
     const SharedRead known = readSharedKnown(path, key, now(), holdSeconds_);
@@ -1582,8 +1580,7 @@ std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string&
     ai::SharedUsage merged;
     std::string writeError;
     {
-        QLockFile write(QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage-shared.lock")));
-        write.setStaleLockTime(0);
+        UsageLock write(QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage-shared.lock")));
         (void)write.tryLock(10 * 1000);
         const SharedRead known = readSharedKnown(path, key, at, holdSeconds_);
         if (known.unknown) {  // MG-4198: locked or damaged right now; the state is left as it is
@@ -1730,8 +1727,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             // MG-4108 FR-004: a start record with no end after the read limit + 30 s is one failure, counted once by the
             // lane that finds it, under the write lock (empty on success, else the write error).
             const auto countDead = [&]() -> std::string {
-                QLockFile write(writeLockPath);
-                write.setStaleLockTime(0);
+                UsageLock write(writeLockPath);
                 (void)write.tryLock(10 * 1000);
                 auto cur = readShared(sharePath, key, now(), holdSeconds_);
                 if (!cur || !cur->openStart ||
@@ -1751,8 +1747,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             // MG-4108 (research check of 9cf024f13f): times further ahead than this clock were set to it when read; write
             // the file back once under the write lock, so a shortened due time really runs out, and log it.
             const auto writeBackClamped = [&]() {
-                QLockFile write(writeLockPath);
-                write.setStaleLockTime(0);
+                UsageLock write(writeLockPath);
                 (void)write.tryLock(10 * 1000);
                 auto cur = readShared(sharePath, key, now(), holdSeconds_);
                 if (!cur || cur->clamped.empty()) return;
@@ -1818,8 +1813,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                     }
                 }
             };
-            QLockFile turn(QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage.lock")));
-            turn.setStaleLockTime(0);
+            UsageLock turn(QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage.lock")));
             const qint64 waitMs = static_cast<qint64>(usageTimeoutMs_) + (static_cast<qint64>(holdSeconds_) + 30) * 1000;
             QElapsedTimer waited;
             waited.start();
@@ -1855,8 +1849,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             // MG-4108 FR-003: before the read its start record is written into the shared file (under the write lock,
             // from the file as it is now); a lane that cannot write it starts nothing.
             if (next == Next::Read && sharing) {
-                QLockFile write(writeLockPath);
-                write.setStaleLockTime(0);
+                UsageLock write(writeLockPath);
                 (void)write.tryLock(10 * 1000);
                 SharedRead now_ = readSharedKnown(sharePath, key, now(), holdSeconds_);
                 ai::SharedUsage m = now_.state.value_or(ai::SharedUsage{});
@@ -1995,8 +1988,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             if (started && p.state() == QProcess::NotRunning && p.exitStatus() == QProcess::NormalExit) exitCode = p.exitCode();
             // MG-3929: only a real read writes the shared file: a reading (newest by source time wins), or a report
             // without figures (its time and reason, never a figure).
-            QLockFile write(writeLockPath);
-            write.setStaleLockTime(0);
+            UsageLock write(writeLockPath);
             if (sharing) (void)write.tryLock(10 * 1000);
             // MG-4108: the read's end closes its start record (if the write is lost, the open record later counts as a
             // failure, and no lane uses a reading older than it).
