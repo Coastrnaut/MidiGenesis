@@ -156,7 +156,7 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     tick_ = new QTimer(this);
     tick_->setInterval(1000);
     connect(tick_, &QTimer::timeout, this, &ContextActionDialog::showElapsed);
-    waitNotice_ = std::make_unique<WaitNotice>([this] { return status_->text(); }, [this](const QString& s) { status_->setText(s); }, [this](int seconds) {
+    waitNotice_ = std::make_unique<WaitNotice>([this] { return status_->text(); }, [this](const QString& s) { status_->setText(s); }, [](int seconds) {
         return tr("Waiting %1 s before asking the model: its provider asked for this pause after too many requests. This request has not "
                   "been sent yet; Cancel now adds no cost.")
             .arg(seconds);

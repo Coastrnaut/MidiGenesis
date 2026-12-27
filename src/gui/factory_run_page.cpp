@@ -533,8 +533,11 @@ void FactoryRunPage::done(const Result<fac::RunResult>& r) {
     }
     refresh();
     // MG-4852: last, so that a folder chosen meanwhile doesn't replace what became of this run
-    if (r.ok()) setState(result_);
-    else refuse(r.error().code, r.error().message);
+    if (r.ok()) {
+        setState(result_);
+    } else {
+        refuse(r.error().code, r.error().message);
+    }
     emit finished();
 }
 
