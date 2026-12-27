@@ -165,7 +165,7 @@ the person's is read or written.
   forgotten when the studio closes. The window title MUST stay as it is.
 - **FR-007**: Without the switch the studio MUST use the same places as before this feature.
 - **FR-008**: Every starter in the repository MUST start the studio with an own profile in a scratch folder of its own:
-  the four `studio.startup*` tests, `release.offline_smoke`, `release.offline_pre_acceptance`, the three starts of
+  the four `studio.startup*` tests and the new one of this feature, `release.offline_smoke`, `release.offline_pre_acceptance`, the three starts of
   `gui.studio_missing_runtime`, the package check's start, and the package starts of the Linux and macOS builds.
 - **FR-009**: A guard test MUST fail, naming file and line, when a starter starts the studio without the switch, and MUST
   fail for a file that names the studio program and that it does not know. Planted cases in the test itself MUST show both.
