@@ -1852,12 +1852,14 @@ MG_TEST_MAIN(factory_run_check) {
     }
     // MG-4562 FR-009: the same while the program of the LAST song is being checked. No later song asks for the reason, so the run itself must
     // keep it. NOT: a last song that is refused for a reason of its own leaves the run at factory.uncertain, exit 3.
-    for (const std::string why : {"STOP", "PAUSE", "own-reason"}) {
+    for (const std::string why : {"STOP", "PAUSE", "consent", "own-reason"}) {
         Runner r;
         r.run = root / ("last-song-before-start-" + why);
         r.planted.subscription = true;
         r.planted.beforeStart = [&](int n) {
-            if (n == 2 && why != "own-reason") writeFile(r.run / why, "");
+            if (n != 2 || why == "own-reason") return;
+            if (why == "consent") fs::remove(r.run / "consent.json");
+            else writeFile(r.run / why, "");
         };
         r.planted.answer = [&](int n) {
             return n == 2 ? failed(FailureKind::PolicyRefused, "cli.planted_refusal", "planted refusal") : ok("SONG \"x\"\nEND OF SONG\n");
@@ -1871,7 +1873,7 @@ MG_TEST_MAIN(factory_run_check) {
         o.usage = [&]() -> std::optional<UsageReading> { return UsageReading{10.0, 20.0, r.clock, "planted"}; };
         const auto res = r.go(arm, pool(2), o);
         const bool own = why == "own-reason";
-        const std::string code = own ? "factory.uncertain" : why == "STOP" ? "factory.stop_file" : "factory.pause_file";
+        const std::string code = own ? "factory.uncertain" : why == "STOP" ? "factory.stop_file" : why == "PAUSE" ? "factory.pause_file" : "consent.stale";
         const int exitCode = own ? 3 : why == "STOP" ? 5 : 4;
         const std::string got = " (" + (res.ok() ? res.value().code + ", exit " + std::to_string(res.value().exitCode) : res.error().code) + ", sends " +
                                 std::to_string(r.planted.sends.load()) + ")";

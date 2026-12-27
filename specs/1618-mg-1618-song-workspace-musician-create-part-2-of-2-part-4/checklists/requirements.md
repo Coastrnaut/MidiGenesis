@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [x] Requirements are testable and unambiguous
+- [x] Requirements are testable and unambiguous (outside reader, gate 9, 2026-12-27: FR-005 had no MUST and didn't say what checked means; repaired; read again by the outside reader at 0222b26188, judge-g10-closeouts.md no. 7: met; SC-004 worded as the report asks)
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
@@ -24,7 +24,7 @@
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria
+- [x] All functional requirements have clear acceptance criteria (outside reader, gate 9, 2026-12-27: FR-005 had no scenario and no SC; repaired; read again by the outside reader at 0222b26188, judge-g10-closeouts.md no. 8: met, scenario 4 and SC-004)
 - [x] User scenarios cover primary flows
 - [x] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification

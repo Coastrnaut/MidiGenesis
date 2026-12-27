@@ -3148,6 +3148,18 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     add_test(NAME cli.factory_reset_wait COMMAND mg_qt_tests factory_reset_wait)
     set_tests_properties(cli.factory_reset_wait PROPERTIES PASS_REGULAR_EXPRESSION "factory_reset_wait: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4848 cli.factory_stop_key: Ctrl+C and the end of the console, sent to the real factory commands over the fake Claude
+    # program. Each run has a hidden console of its own. Synthetic only; never the real claude or the network.
+    mg_test_program(mg_qt_tests factory_stop_key cli/factory/test_factory_stop_key.cpp)
+    target_link_libraries(factory_stop_key PRIVATE mg_core Qt6::Core)
+    target_include_directories(factory_stop_key PRIVATE ${PROJECT_SOURCE_DIR}/src)  # qt/stop_key_child.h
+    target_compile_definitions(factory_stop_key PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_stop_key)
+    add_dependencies(factory_stop_key midigenesis_ws)
+    add_test(NAME cli.factory_stop_key COMMAND mg_qt_tests factory_stop_key)
+    set_tests_properties(cli.factory_stop_key PROPERTIES PASS_REGULAR_EXPRESSION "factory_stop_key: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3911 cli.factory_config_dir: CLAUDE_CONFIG_DIR through the real factory commands over the fake Claude program, with
     # a planted credentials file that must stay unread. Synthetic only; never the real claude or the network.
     mg_test_program(mg_qt_tests factory_config_dir cli/factory/test_factory_config_dir.cpp)

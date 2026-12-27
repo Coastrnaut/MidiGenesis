@@ -2746,6 +2746,12 @@ target_link_libraries(factory_reset_wait_check PRIVATE mg_core)
 mg_apply_flags(factory_reset_wait_check)
 add_test(NAME core.factory_reset_wait COMMAND mg_core_tests factory_reset_wait_check)
 set_tests_properties(core.factory_reset_wait PROPERTIES PASS_REGULAR_EXPRESSION "factory_reset_wait_check: OK" TIMEOUT 300)
+# MG-4848: a song ended by a second Ctrl+C is uncertain, and every wait sees a Stop (planted route, no program).
+mg_test_program(mg_core_tests factory_ended_now_check core_standalone/factory_ended_now_check.cpp)
+target_link_libraries(factory_ended_now_check PRIVATE mg_core)
+mg_apply_flags(factory_ended_now_check)
+add_test(NAME core.factory_ended_now COMMAND mg_core_tests factory_ended_now_check)
+set_tests_properties(core.factory_ended_now PROPERTIES PASS_REGULAR_EXPRESSION "factory_ended_now_check: OK" TIMEOUT 120)
 # MG-3911: the Claude Code config folder recorded at consent and compared before every send (planted route, no program).
 mg_test_program(mg_core_tests factory_config_dir_check core_standalone/factory_config_dir_check.cpp)
 target_link_libraries(factory_config_dir_check PRIVATE mg_core)
