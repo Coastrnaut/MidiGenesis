@@ -344,6 +344,43 @@ private slots:
         }
     }
 
+    // MG-4969, ruling 454: every paid address must name the model of its answer, from the first answer on. Without the name the
+    // worst case is booked. A model on this computer and a mock need not name one.
+    void paidAddressMustNameItsModel() {
+        struct Unnamed : ModelProvider {
+            bool mock;
+            explicit Unnamed(bool m) : mock(m) {}
+            std::string name() const override { return "real-fake"; }
+            bool isMock() const override { return mock; }
+            ProviderCapabilities capabilities() const override { return localCompatibleCapabilities(false); }
+            StructuredResponse send(const StructuredRequest&) override {
+                auto r = okResponse();
+                r.model.clear();
+                return r;
+            }
+        };
+        const auto costOf = [](const QString& address, bool mock) {
+            ProviderFactory f;
+            f.setAdapterBuilder([mock](const AdapterSpec&) -> std::unique_ptr<ModelProvider> { return std::make_unique<Unnamed>(mock); });
+            ProviderChainOptions o;
+            LlmEndpointConfig c = loopbackConfig();
+            c.baseUrl = address;
+            c.consent = [] { return true; };
+            o.local = c;
+            ModelPrice p;
+            p.model = "mock-model";
+            p.inputPerMTok = 3.0;
+            p.outputPerMTok = 15.0;
+            (void)o.prices.set(p);
+            auto chain = f.build(std::move(o));
+            if (!chain.ok() || !chain.value()->send(simpleRequest()).ok) return std::string("not sent");
+            return chain.value()->budgetLedger().attempts().back().cost.reason;
+        };
+        QCOMPARE(QString::fromStdString(costOf("https://llm.example.org/v1", false)).left(47), QString("cost unknown: the answer named no model; worst "));
+        for (const auto& reason : {costOf("https://llm.example.org/v1", true), costOf("http://127.0.0.1:9/v1", false)})
+            QVERIFY2(QString::fromStdString(reason).startsWith("estimate"), reason.c_str());
+    }
+
     void loopbackLocalNeedsNoConsent() {
         ProviderFactory f;  // real OpenAI-compatible adapter, loopback, offline network mode
         ProviderChainOptions o;

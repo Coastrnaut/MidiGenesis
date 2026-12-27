@@ -1,8 +1,8 @@
-// MG-4969 FR-008: what a paid answer of another model costs in the two budget layers. A model that has a price here is booked at
+// MG-4969 FR-008: what a paid answer of another model costs in the two budget layers and under the limit of a key. A model that has a price here is booked at
 // its own price. For a model without a price, or an answer that names none, the price can't be known: the worst case that was held
 // for the request stays booked, and the record says so. A connection that never names its model (a local server, a mock) stays as it
 // is. The model's own name with a date behind it (claude-x-20261201) is the model asked for (ruling 452). A batch follows the same
-// rules. Red before the repair: the price of the model that was asked for was booked. Scripted provider and mock batches, no network.
+// rules (ruling 454: so does every other paid way). Red before the repair: the price of the model that was asked for was booked. Scripted provider and mock batches, no network.
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -12,6 +12,7 @@
 
 #include "../../core_standalone/batch_send_cases.h"
 #include "budget_mock.h"
+#include "midigenesis/ai/key_ring.h"
 #include "midigenesis/ai/spend_record.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/service.h"
@@ -81,6 +82,19 @@ void sessionLayer() {
         const auto second = b.send(request("critic", 1000));
         check(!second.ok && second.failure.code == "budget.cost" && mock.calls() == 1, std::string(c.what) + ": the limit counts it, nothing more is sent");
     }
+    // The dated name has a price of its own, but none for the cache that the answer used: its cost isn't known.
+    {
+        auto cached = from("mock-model-20260101");
+        cached.usage.cacheReadInputTokens = 10;
+        auto t = twoPrices();
+        (void)t.set(ai::ModelPrice{"mock-model", 3.0, 15.0, std::nullopt, 0.3, "USD"});
+        (void)t.set(ai::ModelPrice{"mock-model-20260101", 6.0, 30.0, std::nullopt, std::nullopt, "USD"});
+        ai::ScriptedModelProvider mock("mock", caps(), {cached});
+        FakeClock clock;
+        ai::BudgetedProvider b(mock, {}, t, {}, &clock);
+        check(b.send(request("critic", 1000)).ok && b.ledger().attempts().back().cost.reason.find("cost unknown") == 0 && b.ledger().totals().knownCost > 0.015,
+              "a dated name whose own price lacks the cache: the worst case");
+    }
     // A connection that has named its model once is expected to go on naming it.
     ai::ScriptedModelProvider mock("mock", caps(), {okReply(20, 50), from("")});
     FakeClock clock;
@@ -119,6 +133,53 @@ void songLayer() {
         check(ledger.usage("s")->knownCostMicros == counted, what + ": what the limit counts");
         check(p.send(request("critic", 1000)).ok && p.send(request("critic", 1000)).ok, what + ": two more answers");
         check(ledger.usage("s")->knownCostMicros == counted + 810 + *held, what + ": after a named answer, one without a name keeps its reservation");
+    }
+}
+
+// The limit of a Claude key (the key ring): a real connection must name the model of its answer, a mock need not.
+void keyLayer() {
+    class Answers : public ai::ModelProvider {
+    public:
+        Answers(ai::StructuredResponse r, bool mock) : r_(std::move(r)), mock_(mock) {}
+        std::string name() const override { return "claude"; }
+        bool isMock() const override { return mock_; }  // false: stands in for a real connection, still in process
+        ai::ProviderCapabilities capabilities() const override { return caps(); }
+        ai::StructuredResponse send(const ai::StructuredRequest&) override { return r_; }
+
+    private:
+        ai::StructuredResponse r_;
+        bool mock_;
+    };
+    struct Case {
+        const char* what;
+        std::string served;
+        bool mock;
+        std::int64_t micros;  // 0: the worst case
+    };
+    const auto worst = static_cast<std::int64_t>(ai::preflightEstimate(request("critic", 1000), twoPrices(), "mock-model").cost.amount * 1e6 + 0.999);
+    for (const Case& c : {Case{"the model asked for", "mock-model", false, 810}, Case{"a dearer model", "dear-model", false, 8100},
+                          Case{"the same model with its date", "mock-model-20261201", false, 810}, Case{"a model without a price", "strange-model", false, 0},
+                          Case{"no name", "", false, 0}, Case{"no name from a mock", "", true, 810}}) {
+        for (const bool ok : {true, false}) {  // an answer that failed after it arrived was paid for too
+            const std::string what = std::string("key: ") + c.what + (ok ? "" : ", malformed");
+            auto reply = from(c.served);
+            if (!ok) {
+                reply.ok = false;
+                reply.failure = ai::makeFailure(ai::FailureKind::MalformedResponse, "provider.malformed", "scripted", 200);
+            }
+            ai::KeyRingLedger l;
+            (void)ai::addKey(l, "k1");
+            l.find("k1")->terms = ai::KeyTerms{"2026-11-01", "test fixture terms", "2026-12-18T00:00:00.000Z"};
+            ai::KeyRingSession session(std::move(l), [](const ai::KeyRingLedger&) { return okStatus(); }, [](const ai::RolloverRecord&) { return okStatus(); },
+                                       [](const ai::KeyRingNotice&) {}, [] { return std::string("2026-12-06T00:00:00.000Z"); });
+            Answers inner(reply, c.mock);
+            ai::KeyRolloverProvider p(inner, session, twoPrices());
+            check(p.send(request("critic", 1000)).ok == ok, what + ": the answer arrives");
+            const auto after = session.snapshot();
+            const std::int64_t expected = c.micros > 0 ? c.micros : worst;
+            std::printf("%s: spent %lld, expected %lld\n", what.c_str(), static_cast<long long>(after.find("k1")->spentMicros), static_cast<long long>(expected));
+            check(after.find("k1")->spentMicros == expected && after.find("k1")->reservedMicros == 0, what + ": what the key's limit counts");
+        }
     }
 }
 
@@ -165,6 +226,7 @@ void batchRoute() {
 MG_TEST_MAIN(unknown_model_price_check) {
     sessionLayer();
     songLayer();
+    keyLayer();
     batchRoute();
     if (failures == 0) std::printf("unknown_model_price_check: OK\n");
     return failures == 0 ? 0 : 1;
