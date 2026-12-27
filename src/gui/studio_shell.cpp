@@ -2104,8 +2104,9 @@ QString StudioShell::openFactoryAsk(const mg::ai::BatchRequest& request) {
     QString earlier;  // MG-4850: the only window that names its folder goes
     if (askView_) {  // a new request plans again in a new view (the old plan is discarded; it sent nothing more)
         if (askView_->hasStarted()) earlier = askView_->runDir();
-        askView_->close();
-        askView_->deleteLater();
+        const QPointer<FactoryAskView> old = askView_;  // closing a finished batch clears askView_ (MG-4850)
+        old->close();
+        if (old) old->deleteLater();
     }
     askView_ = new FactoryAskView(std::move(*env), w_);
     FactoryAskView* made = askView_;
