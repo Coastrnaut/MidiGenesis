@@ -152,12 +152,13 @@ private slots:
         QCOMPARE(second.connections, 0);
     }
 
-    // US1 scenario 5: a request error is a definite no; the server's echo of the key is wiped.
+    // US1 scenario 5: a refused permission is a definite no; the server's echo of the key is wiped. (Before MG-5240 a 400 from this
+    // address was one too.)
     void requestErrorIsRefused() {
         MockHttpServer server;
-        server.status = 400;
-        server.reason = "Bad Request";
-        server.body = QByteArray(R"({"type":"error","error":{"type":"invalid_request_error","message":"bad )") + kKey + "\"}}";
+        server.status = 403;
+        server.reason = "Forbidden";
+        server.body = QByteArray(R"({"type":"error","error":{"type":"permission_error","message":"bad )") + kKey + "\"}}";
         Bench b(baseOf(server));
         const auto r = b.send();
         QCOMPARE(r.code, std::string(ai::kBatchRefusedCode));
@@ -244,6 +245,12 @@ private slots:
                                             {500, R"({"type":"error","error":{"type":"api_error","message":"x"}})", "server error"},
                                             {529, "", "overloaded"},
                                             {408, "", "time-out answer"},
+                                            // MG-5240, ruling 458: these don't say that no batch was made.
+                                            {400, R"({"type":"error","error":{"type":"invalid_request_error","message":"x"}})", "a plain 400 from this address"},
+                                            {409, "", "conflict"},
+                                            {422, "", "unprocessable"},
+                                            {499, "", "client closed"},
+                                            {520, "", "unknown status"},
                                             {302, "", "redirect"}};
         for (const auto& reply : replies) {
             MockHttpServer server;
@@ -287,7 +294,8 @@ private slots:
         const auto& booked = b.ledger.attempts();
         QCOMPARE(booked.size(), std::size_t(5));
         QCOMPARE(booked[0].chargedInput, std::int64_t(11));
-        QCOMPARE(booked[1].cost.amount, 0.0);
+        QCOMPARE(booked[1].chargedOutput, std::int64_t(100));  // MG-5240: only Claude's own address promises that it isn't billed
+        QVERIFY(booked[1].cost.amount > 0);
         QCOMPARE(booked[2].chargedOutput, std::int64_t(3));
         QCOMPARE(booked[3].chargedOutput, std::int64_t(100));  // worst case
         QCOMPARE(b.sender.openWorst().requestsSent, 0);
@@ -298,6 +306,56 @@ private slots:
         const auto before = server.requests.size();
         b.route.cancel("../../keys");
         QCOMPARE(server.requests.size(), before);
+    }
+
+    // MG-5240: Claude's own address is known by the address alone.
+    void claudeAddress() {
+        for (const char* url : {"https://api.anthropic.com", "https://api.anthropic.com/v1/messages", "https://api.anthropic.com:443", "https://API.Anthropic.COM", "https://api.anthropic.com./v1"})
+            QVERIFY2(qt::isClaudeAddress(url), url);
+        for (const char* url : {"http://api.anthropic.com", "https://api.anthropic.com:8443", "https://api.anthropic.com.example.invalid", "https://api.anthropic.com@example.invalid",
+                                "https://user@api.anthropic.com", "https://example.invalid/api.anthropic.com", "https://127.0.0.1", "api.anthropic.com", ""})
+            QVERIFY2(!qt::isClaudeAddress(url), url);
+    }
+
+    // MG-5240: which failures are marked as known to be free, for each address.
+    void knownFreeMark() {
+        const QString own = "https://api.anthropic.com/v1/messages", other = "https://example.invalid/v1/messages";
+        const auto marked = [](int status, const char* message, const QString& url) {
+            const QByteArray body = QByteArray(R"({"type":"error","error":{"type":"invalid_request_error","message":")") + message + "\"}}";
+            auto f = qt::parseMessagesError(status, body, {}, {});
+            qt::markKnownFree(f, url);
+            return f.knownFree;
+        };
+        QVERIFY(marked(400, "messages: field required", own) && !marked(400, "messages: field required", other));
+        QVERIFY(marked(400, "larger than the context window", other));
+        for (const char* words : {"prompt is too long", "the request took too long"}) QVERIFY2(!marked(400, words, other), words);
+        for (const int status : {409, 413, 422, 500, 529}) QVERIFY(!marked(status, "larger than the context window", own));
+        // The results of a batch: a failed one is free at Claude's own address, whatever its error; a cancelled or expired one never.
+        const auto item = [](const char* result, const QString& url) { return qt::batchItemResponse(QJsonDocument::fromJson(result).object(), url).failure; };
+        const char* failedItem = R"({"type":"errored","error":{"type":"error","error":{"type":"api_error","message":"x"}}})";
+        QVERIFY(item(failedItem, own).knownFree && !item(failedItem, other).knownFree);
+        QCOMPARE(item(failedItem, own).httpStatus, 500);
+        // FR-016: a failed request of a batch can name its usage too.
+        const auto counted = qt::batchItemResponse(
+            QJsonDocument::fromJson(R"({"type":"errored","error":{"type":"error","error":{"type":"api_error","message":"x"},"usage":{"input_tokens":5,"output_tokens":7}}})").object(), other);
+        QVERIFY(!counted.ok && !counted.usage.reported && counted.usage.inputTokens == 5 && counted.usage.outputTokens == 7);
+        for (const char* result : {R"({"type":"canceled"})", R"({"type":"expired"})", R"({"type":"new"})"}) QVERIFY2(!item(result, own).knownFree, result);
+    }
+
+    // MG-5240 SC-011, ruling 458: the table of MG-5240 for a submission that wasn't accepted, for both kinds of address.
+    void submissionNotTaken() {
+        for (const bool own : {true, false})
+            for (const int status : {400, 401, 402, 403, 404, 408, 409, 413, 422, 424, 429, 498, 499, 500, 502, 503, 504, 520, 529}) {
+                auto f = qt::parseMessagesError(status, {}, {}, {});
+                qt::markKnownFree(f, own ? "https://api.anthropic.com/v1/messages/batches" : "https://example.invalid/v1/messages/batches");
+                const bool free = status == 401 || status == 402 || status == 403 || status == 404 || status == 413 || status == 429 || (own && status == 400);
+                QVERIFY2(qt::batchNotTaken(true, f) == free, qPrintable(QString::number(status) + (own ? " from Claude's own address" : " from another address")));
+            }
+        QVERIFY(qt::batchNotTaken(false, std::nullopt));  // nothing had left
+        QVERIFY(!qt::batchNotTaken(true, std::nullopt));
+        // An answer that was too large to read had an HTTP status of its own; nothing says that no batch was made.
+        QVERIFY(!qt::batchNotTaken(true, ai::makeFailure(ai::FailureKind::LimitExceeded, "response.oversized", "too large")));
+        QVERIFY(!qt::batchNotTaken(true, ai::makeFailure(ai::FailureKind::LimitExceeded, "net.other", "no status")));
     }
 
     // US3 scenarios 4 and 5: unusable results are left alone, and asking again later works.

@@ -701,6 +701,25 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::Structur
     return r;
 }
 
+// The counts and the name of the model in an answer or in an error.
+void OpenAiCompatibleProvider::readUsageAndModel(const QJsonObject& root, mg::ai::StructuredResponse& out) {
+    if (root["usage"].isObject()) {
+        const auto u = root["usage"].toObject();
+        // MG-5240: -1 for a missing count, a negative one, a fraction, a text or null. A question has at least one input token, so
+        // an input count of 0 is none either. One count alone is kept (worstCaseWith), but then the usage isn't given.
+        const auto count = [](const QJsonValue& v) { return std::max<std::int64_t>(v.toInteger(-1), -1); };
+        const std::int64_t input = count(u["prompt_tokens"]), output = count(u["completion_tokens"]);
+        const std::int64_t reasoning = count(u["completion_tokens_details"].toObject()["reasoning_tokens"]);
+        out.usage.inputTokens = std::max<std::int64_t>(input, 0);
+        out.usage.outputTokens = std::max<std::int64_t>(output, 0);
+        out.usage.reasoningTokens = std::max<std::int64_t>(reasoning, 0);  // MG-178
+        out.usage.reasoningReported = reasoning >= 0;                      // MG-1293: a breakdown was reported
+        out.usage.reported = input >= 1 && output >= 0;
+    }
+    out.model = root["model"].toString().toStdString();  // MG-3798: empty when the server names none
+    if (!out.model.empty()) last_.model = QString::fromStdString(out.model);
+}
+
 mg::ai::StructuredResponse OpenAiCompatibleProvider::sendOnce(const mg::ai::StructuredRequest& req) {
     using namespace mg::ai;
     // MG-139: the networking policy is evaluated before any network object exists.
@@ -770,18 +789,33 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::sendOnce(const mg::ai::Stru
     firstByteMs_ = res.firstByteMs;
     last_.httpStatus = res.status;
     const int status = res.status;
-    if (auto f = compatibleFailure(res)) return scrub(failedResponse(*this, *f));
+    if (auto f = compatibleFailure(res)) {
+        if (res.status >= 400) {  // MG-5240: a usage in the body of an error never lowers what is booked, so it doesn't count as given
+            StructuredResponse said;
+            readUsageAndModel(QJsonDocument::fromJson(res.body).object(), said);
+            f->usage = said.usage;
+            f->usage.reported = false;
+        }
+        return scrub(failedResponse(*this, *f));
+    }
     const QByteArray& data = res.body;
-    auto malformed = [&](const std::string& m) { return failedResponse(*this, makeFailure(FailureKind::MalformedResponse, "response.malformed", m, status)); };
+    StructuredResponse out;
+    // MG-5240: a whole answer that is refused keeps its counts, but not as a given usage: the higher of them and the worst case is booked.
+    auto refused = [&](ProviderFailure f) {
+        f.usage = out.usage;
+        f.usage.reported = false;
+        return failedResponse(*this, std::move(f));
+    };
+    auto malformed = [&](const std::string& m) { return refused(makeFailure(FailureKind::MalformedResponse, "response.malformed", m, status)); };
     QJsonParseError pe;
     const auto doc = QJsonDocument::fromJson(data, &pe);
     if (pe.error != QJsonParseError::NoError || !doc.isObject()) return malformed("invalid JSON response");
     const auto root = doc.object();
+    readUsageAndModel(root, out);
     const auto choices = root["choices"].toArray();
     if (choices.isEmpty() || !choices[0].isObject()) return malformed("no choices in response");
     const auto choice = choices[0].toObject();
     const auto msg = choice["message"].toObject();
-    StructuredResponse out;
     // MG-178: only the answer content is read; a reasoning model's hidden "reasoning_content" is ignored on purpose
     // (privacy and size) and never returned, logged or stored.
     out.text = msg["content"].toString().toStdString();
@@ -791,25 +825,14 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::sendOnce(const mg::ai::Stru
         auto args = Json::parse(fn["arguments"].toString().toStdString());
         if (!args) {  // MG-1954: the shared rule tells an argument cut off by the output limit from a malformed one
             const std::string finish = choice["finish_reason"].toString().toStdString();
-            return failedResponse(*this, toolArgumentsFailure(stopReasonFromFinishReason(finish), finish, "response.malformed",
-                                                              "tool call arguments are not valid JSON", fn["name"].toString().toStdString(), status));
+            return refused(toolArgumentsFailure(stopReasonFromFinishReason(finish), finish, "response.malformed",
+                                                "tool call arguments are not valid JSON", fn["name"].toString().toStdString(), status));
         }
         out.toolCalls.push_back({tc["id"].toString().toStdString(), fn["name"].toString().toStdString(), args.value()});
     }
-    if (auto f = validateToolCalls(out.toolCalls)) return failedResponse(*this, *f);
+    if (auto f = validateToolCalls(out.toolCalls)) return refused(std::move(*f));
     out.stopReasonRaw = choice["finish_reason"].toString().toStdString();
     out.stopReason = stopReasonFromFinishReason(out.stopReasonRaw);
-    if (root["usage"].isObject()) {
-        const auto u = root["usage"].toObject();
-        out.usage.inputTokens = u["prompt_tokens"].toInteger();
-        out.usage.outputTokens = u["completion_tokens"].toInteger();
-        const auto details = u["completion_tokens_details"].toObject();
-        out.usage.reasoningTokens = details["reasoning_tokens"].toInteger();  // MG-178
-        out.usage.reasoningReported = details.contains("reasoning_tokens");   // MG-1293: a breakdown was reported
-        out.usage.reported = true;
-    }
-    out.model = root["model"].toString().toStdString();  // MG-3798: empty when the server names none
-    if (!out.model.empty()) last_.model = QString::fromStdString(out.model);
     out.requestId = root["id"].toString().toStdString();
     out.providerName = name();
     out.providerKind = ProviderKind::LocalCompatible;

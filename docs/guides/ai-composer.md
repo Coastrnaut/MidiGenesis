@@ -980,6 +980,11 @@ wrapped around any provider:
 - **Recorded spend comes from the provider.** After the exchange the ledger charges the tokens the
   provider reported (input, cache creation, cache read and output), priced with your prices. Only
   when the provider reports no usage is the preflight estimate charged, labeled "usage not reported".
+  A compatible server's usage counts only when it has both numbers, input and output; if one is missing,
+  the estimate is charged, or that number when it is higher.
+- **A limit isn't exact.** What is held for a request before it is sent, and what is charged when no
+  usage comes back, are estimates. A request can cost more than was held for it; the next one is then
+  measured against the higher amount.
 - **Prices are yours.** MidiGenesis ships no prices and no model ids. Enter the per-million-token
   prices from your provider's pricing page (for Claude: the official pricing page) for the exact
   model id you use. Without a price the cost reads `unknown (no price configured for model ...)`,
@@ -994,8 +999,16 @@ wrapped around any provider:
   count as this approval. Loopback servers (LM Studio) and scripted mocks are not billable.
 - **The ledger** lists every attempt: sent or not, retry index, reported tokens (or the preflight estimate,
   labeled "usage not reported", when the provider reports none), and the estimated or unknown cost.
-  Error responses with no usage are counted as requests and assumed not billed. The ledger holds
-  counts and codes only, never prompt text or keys. It is a local estimate: your provider's console
+  An error response with no usage is counted as a request. Some errors cost nothing, because the service
+  refused the request before it ran:
+  - HTTP 401, 402, 403, 404, 413 and 429;
+  - HTTP 400 from Claude's own address;
+  - HTTP 400 from another address, when it names a spend limit or the context length.
+
+  Claude also doesn't bill a failed request of a batch, so it costs nothing at Claude's own address. After every
+  other error (500, 529, a lost connection, an error inside a started answer) the estimate is charged, because
+  nobody knows the cost. When an error names tokens, the estimate is charged, or the tokens when they cost more.
+  The ledger holds counts and codes only, never prompt text or keys. It is a local estimate: your provider's console
   is the authoritative bill.
 - **Rate limits (HTTP 429).** A retryable rate limit is retried at most `maxRateLimitRetries` times
   (default 2, maximum 5), after the provider's `retry-after` (or 1 s when none is given), only while the

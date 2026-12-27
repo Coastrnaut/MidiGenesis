@@ -292,8 +292,10 @@ int stackStep() {
         CHECK(failover.notices().size() == 1);
         CHECK(failover.notices()[0].kind == (cs.expectSwitch ? AccountNoticeKind::Switched : AccountNoticeKind::LimitReached));
         CHECK(failover.notices()[0].text.find("FAKE") == std::string::npos);
-        // Budget: totals equal reported usage; price unknown is unknown, never zero.
-        CHECK(budget.ledger().totals().outputTokens == (cs.expectSwitch ? 4 : 0));
+        // Budget: totals equal reported usage; price unknown is unknown, never zero. MG-5240: an overloaded service gives no usage and
+        // may still bill, so that request counts with its whole output limit.
+        const std::int64_t counted = cs.expectSwitch ? 4 : cs.status == 529 ? req.maxTokens : 0;
+        CHECK(budget.ledger().totals().outputTokens == counted);
         CHECK(budget.ledger().summary().find("FAKE") == std::string::npos);
         // Audit: one record per exchange, flagged mock, key never recorded.
         CHECK(!audit.records.empty() && audit.records.back().mock);

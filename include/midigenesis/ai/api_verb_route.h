@@ -55,6 +55,8 @@ struct Options {
     std::function<bool(const std::filesystem::path&)> journalExistsErrorForTest;
     // MG-4833 test seam: how the next new cost record fails while it is written (a full disk). None in the product.
     platform::AppendFault failNewCostRecordForTest = platform::AppendFault::None;
+    // MG-5240 test seam: the clock of the call and cost records, in milliseconds since 1970. Empty in the product: the computer's.
+    std::function<std::int64_t()> nowForTest;
 };
 
 // MG-4716: the name of the studio-wide cost limit lock of a `claude-api` folder (a named process lock, no file in the folder).

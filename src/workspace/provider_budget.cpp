@@ -914,6 +914,16 @@ mg::ai::StructuredResponse PersistentBudgetProvider::forward(const mg::ai::Struc
             const auto asked = costToMicros(estimateCost(resp.usage, prices_, model), false), worst = costToMicros(preflightEstimate(req, prices_, model).cost, true);
             if (asked && worst && *asked > *worst) st.costMicros = asked;
         }
+    } else if (st.outcome != SettleOutcome::FailedUnsent) {
+        // MG-5240: a count that could be read is above what was reserved. The record can't raise a reservation, so the higher worst
+        // case is written as the attempt's use, which then shows as more than reserved. Otherwise the reservation stays.
+        const PreflightEstimate held = preflightEstimate(req, prices_, model), worst = worstCaseWith(held, resp.usage, prices_, model);
+        if (worst.inputTokens > held.inputTokens || worst.outputTokens > held.outputTokens) {
+            st.usageKnown = true;
+            st.inputTokens = worst.inputTokens;
+            st.outputTokens = worst.outputTokens;
+            st.costMicros = costToMicros(worst.cost, true);
+        }
     }
     if (resp.ok && !resp.model.empty()) expectName_ = true;
     st.failureCode = resp.ok ? std::string() : resp.failure.code.substr(0, 64);

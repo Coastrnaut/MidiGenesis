@@ -92,7 +92,7 @@ bool MessageStreamAccumulator::fail(FailureKind k, const std::string& code, cons
 }
 
 // The counts of one message; those of a later message replace the earlier ones. The usage is reported only when every
-// count is an integer of 0 or more (MG-1134 FR-027). A count left out or null changes nothing: a cache count then stays
+// count is an integer of 0 or more (MG-1134 FR-027) and the question has a token, new or from the cache (MG-5240). A count left out or null changes nothing: a cache count then stays
 // 0. The output count is final only in the closing message (message_delta), so the first value is not read.
 void MessageStreamAccumulator::readUsage(const Json& usage, bool closing) {
     const auto read = [](const Json& value, std::int64_t& count, bool& ok) {
@@ -108,7 +108,8 @@ void MessageStreamAccumulator::readUsage(const Json& usage, bool closing) {
         read(detail["ephemeral_1h_input_tokens"], usage_.cacheCreation1hInputTokens, cacheHourOk_);
     else if (!detail.isNull())
         cacheHourOk_ = false;
-    usage_.reported = inputKnown_ && outputKnown_ && cacheWriteOk_ && cacheReadOk_ && cacheHourOk_;
+    const bool asked = usage_.inputTokens > 0 || usage_.cacheCreationInputTokens > 0 || usage_.cacheReadInputTokens > 0;
+    usage_.reported = asked && inputKnown_ && outputKnown_ && cacheWriteOk_ && cacheReadOk_ && cacheHourOk_;
 }
 
 bool MessageStreamAccumulator::onEvent(const SseEvent& e) {
@@ -242,10 +243,20 @@ bool MessageStreamAccumulator::onEvent(const SseEvent& e) {
 
 StructuredResponse MessageStreamAccumulator::result() const {
     StructuredResponse r;
+    // MG-5240: a whole answer that is refused below keeps its counts, but not as a given usage: the higher of them and the worst case
+    // is booked. An answer that isn't whole names none.
+    const auto keepCounts = [&] {
+        r.usage = usage_;
+        r.usage.reported = false;
+    };
     if (cutInput_) {  // MG-1954: the shared rule; an incomplete stream keeps the old code
+        if (state_ == State::Complete) keepCounts();
         const StopReason stop = state_ == State::Complete ? parseStopReason(stopRaw_) : StopReason::None;
         r.failure = toolArgumentsFailure(stop, stopRaw_, "stream.malformed", "tool input is not a JSON object", cutTool_);
-        if (r.failure.code == "tool.arguments_truncated") r.usage = usage_;  // spent tokens stay visible to the budget
+        if (r.failure.code == "tool.arguments_truncated") {
+            r.usage = usage_;  // spent tokens stay visible to the budget
+            r.failure.httpStatus = 200;  // MG-5240: an answer that arrived; without a status it counts as stopped before the send
+        }
         return r;
     }
     if (state_ == State::Failed) {
@@ -287,6 +298,7 @@ StructuredResponse MessageStreamAccumulator::result() const {
         r.toolCalls.clear();
         r.contentBlocks.clear();
         r.failure = *f;
+        keepCounts();
         return r;
     }
     r.stopReasonRaw = stopRaw_;
