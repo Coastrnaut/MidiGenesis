@@ -1110,6 +1110,40 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-27 11:16 EST, macOS: **`a604e00315` with the five changes: core 3202 of 3209, full suite 5573 of 5601. No fault that is special to macOS; one test needs a line off Windows (patch below).** Nearly all other reds come from the join of the branches, so Windows should show them too. The eleven key store tests were left out as asked.
+  - **Please look at these before the gate:**
+
+  | Red | Cause |
+  |---|---|
+  | `cli.factory_stop_key` (full) | the test: it asks `QProcess::state()` before Qt has noticed that the program started, and off Windows that still says "starting". The stop key itself works: first, second and third press checked by hand. Patch below, 3 of 3 green |
+  | `backlog.cap_0047.ac01_automate_paid_block_end_check` (both) | MG-1333 against MG-4833. An attempt whose folder is gone is still counted now, because the event log names it. So the end check says `attempts.unreadable` and no longer `attempts.missing`, and `not_run_pilot` does not come either. The check still fails as it must; only the reason differs. Lead: which word is right? |
+  | `test_mg4287_every_send_booked`, `planRetryKeepsLimit` (full) | MG-4822 against MG-1316. After "too many requests" the retry waits 30 s first, and only then looks at the request limit. The limit is already used up, so the person waits 30 s for a refusal. Nothing was sent or booked in the test. Proposal: look at the limit before the wait |
+  | `core.r6_studio_catalog_schema` (both) | `studio_keys.cpp:513`: the rows of `carryovers` list ten `required` names and declare none of them under `properties`. Very likely the reason, I have not tried a repair |
+  | `governance.architecture`, `governance.architecture_indirect` (full) | `src/cli_ws/factory_host.cpp:22` includes `midigenesis/qt/claude_cli.h`, which the rule `wscli-no-gui-network` does not allow |
+  | `policy.repo_hygiene` (both) | four test files hold made-up keys without the word FAKE: `credential_guard_check.cpp`, `test_keys_panel.cpp`, `test_mg4741_window_default_store.cpp`, `test_mg4741_credential_guard.cpp` |
+
+  - **Lists to renew** (generated files or tables behind the code):
+    - Four new controls without a row (`factoryBatchCloseBox`, `factoryBatchNoticeBox`, `factoryBatchWaitsBox`, `heldBatchNoticeButton`), a name in `factory_batch_strip.cpp` that the scan can't read, and the dialog "A factory run is going", which is gone from the code: `ux.capability_map`, `ux.capability_map_negative`, `ux.inventory_drift`, `governance.ia_catalogue`, `docs.ia_catalogue_view`, `docs.panel_reference`, `backlog.r8_420.ac02`, `governance.r6_studio_action_audit` (expected), `backlog.cap_0342.ac01_cover_remaining_studio_action_headle`, `governance.repo_check_helpers_shard3`, and from that `governance.temp_leak`.
+    - Command reference and catalogue: `governance.r6_cli_reference_complete`, `governance.r6_studio_cli_reference`, `governance.r6_studio_catalog_docs`, `governance.r6_cli_parity`.
+    - `governance.interface_index` (four new schemas, one changed), `governance.threat_model`, `governance.quality_gate` and `_negative` (status of T11), `governance.r8_resources_digests` (`ia-catalogue.json`).
+    - Core only: `core.gate_core_step_dropped_list`, 21 rows missing.
+  - Known, not macOS: `research.r6_e34`.
+  - All 28 and 7 were red again in the rerun, so none is a matter of load. The fixes for macOS of 10:30 and 10:35 are still needed.
+
+  ```diff
+  diff --git a/tests/cli/factory/test_factory_stop_key.cpp b/tests/cli/factory/test_factory_stop_key.cpp
+  index dd9b963104..905d88bf7e 100644
+  --- a/tests/cli/factory/test_factory_stop_key.cpp
+  +++ b/tests/cli/factory/test_factory_stop_key.cpp
+  @@ -382,6 +382,7 @@ MG_TEST_MAIN_ARGS(factory_stop_key, int argc, char** argv) {
+           QProcess p;
+           ownConsole(p);
+           p.start(QCoreApplication::applicationFilePath(), {"factory_stop_key", "hold", file});
+  +        check(p.waitForStarted(30000), name + "it starts");  // off Windows state() says "starting" until the test looks
+           const long long child = childIn(file);
+           check(child > 0 && alive(child), name + "the program is at work");
+           if (how == How::Close) {
+  ```
 - 2026-12-27 10:35 EST, macOS: **`a604e00315` compiles on macOS, core and full tree, with five small changes in four files:** the one of 10:30 (`platform_posix.cpp`, core) and the ones below (windows, full tree only). No further error. Without them it does not compile. The suites are running.
   - `context_action_dialog.cpp:158`: a lambda captures `this` and does not use it.
   - `factory_run_page.cpp:538`: "misleading indentation" after `else`. The code is right; `emit` is an empty macro, so the next statement stands in the same column. Braces.
