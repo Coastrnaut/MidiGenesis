@@ -463,6 +463,7 @@ private:
     bool mayStopBatch();           // MG-4850: a batch of songs that is being made; false: not closed (yet)
     std::vector<StudioBatch> batchesGoing();
     bool closesWhenBatchEnds_ = false;
+    bool closesAfterBatch_ = false;  // this close is that one: no person pressed anything
     void holdBatchesAtSessionEnd();
     int sessionEndWaitMs_ = 60000;
     QPointer<QObject> sessionEndWatch_;
@@ -609,6 +610,7 @@ private:
     void tellKeptPlans(const std::vector<KeptPlan>& plans, bool atStart);
     bool mayLosePlans();                                          // closing: asks about each answer that has no file
     std::vector<KeptPlan> unsavedPlans_;                          // not on disk: denied, or the write failed
+    std::vector<KeptPlan> plansGivenUp_;                          // the ones that the last closing question let go
     QPointer<KeptPlansWindow> keptPlansWindow_;
     Status placeComposedSong(ComposedSong made);
     void keepComposedSong(ComposedSong made, const QString& why);

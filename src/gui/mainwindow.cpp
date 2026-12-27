@@ -3896,6 +3896,7 @@ bool MainWindow::mayStopBatch() {
         for (const auto& b : going)
             b.whenEnded([this] {
                 if (!std::exchange(closesWhenBatchEnds_, false)) return;
+                const QScopedValueRollback<bool> after(closesAfterBatch_, true);
                 close();  // with another batch still going it waits again
             });
         auto* waits = new QObject(this);  // Continue on the Run page ends the Stop: then the studio stays open
@@ -3952,7 +3953,18 @@ bool MainWindow::mayLoseSessionAnswer() {
 
 // MG-4802: an answer of a paid Compose that has no file: it was refused by a safety check, or the write failed. The question of the
 // other AI windows (MG-4260), with the answer in view.
-bool MainWindow::mayLosePlans() { return unsavedPlans_.empty() || showKeptPlans()->mayClose(); }
+// When the studio has only waited for a batch since the person gave these answers up (MG-4850), it asks about newer ones only.
+bool MainWindow::mayLosePlans() {
+    const auto same = [](const KeptPlan& a, const KeptPlan& b) { return a.when == b.when && a.text == b.text; };
+    if (closesAfterBatch_ && std::all_of(unsavedPlans_.begin(), unsavedPlans_.end(), [&](const KeptPlan& p) {
+            return std::any_of(plansGivenUp_.begin(), plansGivenUp_.end(), [&](const KeptPlan& g) { return same(p, g); });
+        }))
+        return true;
+    plansGivenUp_.clear();
+    if (!unsavedPlans_.empty() && !showKeptPlans()->mayClose()) return false;
+    plansGivenUp_ = unsavedPlans_;
+    return true;
+}
 
 void MainWindow::closeEvent(QCloseEvent* e) {
     // MG-3939, MG-4260: a paid AI reply that only this window holds. Asked before anything is closed, so that "Go back" leaves
