@@ -20,11 +20,12 @@ One rule for the window limit, the verb limit, the key limit and the cost record
 
 Rules:
 
-0. When two rows fit, the worst case wins; only the batch row goes before the others. An error whose body names at least one token, but not a whole usage, keeps the worst case, or more by rule 3, also when a row says 0.
+0. When two rows fit, the worst case wins; only the batch row goes before the others. An error whose body names at least one token, in a whole usage or not, keeps the worst case, or more by rule 3, also when a row says 0.
 1. A failure kind the rule doesn't know is a compile error (existing guard), and at run time the worst case.
-2. Reported usage always wins over this table, also when it stands in the body of an error. An input count of 0 isn't a reported usage: input, cache written and cache read together must be at least 1.
+2. The usage of an answer always wins over this table. The usage in an error never lowers what is booked (ruling 462). An input count of 0 isn't a reported usage: input, cache written and cache read together must be at least 1.
 2a. A whole answer that the program refuses (a broken tool call, for example) books the higher of the worst case and its counts, as in rule 3.
-3. The worst case is the estimated input plus the output limit, at the price asked for; tokens and cost are booked. When only one count is good and it is above its part, it takes the part's place.
+2b. An answer without its model's name, or of a model without a price, books the higher of the worst case and its usage at the price asked for; the window limit and the request's cost record book the same amount.
+3. The worst case is the estimated input plus the output limit, at the price asked for; tokens and cost are booked. Each count that can be read and is above its part takes the part's place.
 4. Each place books 0 exactly when this table says 0; the two exceptions are rows of it. A failure that isn't marked as free counts as one from "another address".
 5. The estimate of a turn that goes back with thinking is never below the output tokens of the answer it came from.
 6. What is booked as the worst case is an estimate. No text calls a limit exact.
@@ -33,7 +34,7 @@ Rules:
 
 | Line | `at` |
 |---|---|
-| decision to start a new cost record | the later of now and the latest call that it counts + 1 ms |
+| decision to start a new cost record | the latest of now, the decision before it, and the latest call that it counts + 1 ms |
 | `open` line of a call | the later of now and the last decision about the song's cost record |
 
 A decision counts every call since the last decision before it.

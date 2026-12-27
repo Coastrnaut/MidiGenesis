@@ -96,7 +96,9 @@ provider, no key store, no paid test client.
 - [ ] T038 [US2] Declare `ProviderFailure::usage` in `include/midigenesis/ai/provider.h` and write the tests first (FR-004, FR-015, FR-016, SC-013): `tests/unit/test_stream.cpp`, `tests/qt/test_claude_messages.cpp`, `tests/qt/test_local_compatible.cpp`, `tests/qt/test_claude_batch_route.cpp`, and `errorsThatNameTokens` with the batch in `tests/core_standalone/cost_counts_enough_check.cpp`
 - [ ] T039 [US2] Count an input of 0 as not given in both readers of Claude's format: `src/qt/claude.cpp` and `src/ai/provider/stream.cpp` (FR-004)
 - [ ] T040 [US2] Keep the counts of a whole answer that is refused, in `src/qt/llm.cpp`, `src/qt/claude.cpp` and `src/ai/provider/stream.cpp`, and read the usage in the body of an error in both clients and in `src/qt/claude_batch.cpp`; let `keyRingCostWithoutUsage` and `BatchSender::book` keep the worst case when an error names a token (FR-015, FR-016)
-- [ ] T041 Have an outside reader read FR-015, FR-016, the changed FR-004 and their code
+- [ ] T042 [US2] Write the tests first (FR-016, FR-017, SC-013, SC-014): `errorsThatNameTokens` with the tokens and a limit that expects the model's name, and `unknownPriceAboveTheWorstCase`, in `tests/core_standalone/cost_counts_enough_check.cpp`; the two `anErrorCanNameItsUsage` as the studio sets up a paid address, in `tests/qt/test_claude_messages.cpp` and `tests/qt/test_local_compatible.cpp`
+- [ ] T043 [US2] Let the usage in an error count as not given in `src/qt/claude.cpp` and `src/qt/llm.cpp` (FR-016); hand the higher amount to the request's cost record in `src/ai/keys/budget.cpp` (FR-017)
+- [ ] T041 Have an outside reader read FR-015, FR-016, FR-017, the changed FR-004 and their code (after T042 and T043)
 
 ## Phase 6: Polish
 

@@ -7,7 +7,7 @@
 **Status**: Draft
 
 **Input**: MG-5240: "The studio's cost limits count too little in three places." Source: `C:/GIT/MidiGenesis-tmp/closeout/cost-places.md`,
-O2, O3 and O4. Rulings 457 and 458 and the readers of the code added more places since; they are in FR-013 to FR-016. The rule of rulings 452, 454, 455 and 457 holds here too: what isn't known is booked at the highest it could have cost, never lower.
+O2, O3 and O4. Rulings 457 and 458 and the readers of the code added more places since; they are in FR-013 to FR-017. The rule of rulings 452, 454, 455, 457 and 462 holds here too: what isn't known is booked at the highest it could have cost, never lower.
 
 ## Background (facts at 5a4d2a6e62)
 
@@ -93,7 +93,7 @@ the verbs and the keys.
    request's cost record agree on "nothing" or "worst case", apart from the two exceptions of FR-002.
 4. **Given** an answer that has started, **When** it breaks off with an error that calls itself a rate, billing, credential, permission or "not found" error, **Then**
    all four places keep the worst case.
-5. **Given** an error of any status that does report its usage, **When** it arrives, **Then** the reported usage is booked, as today.
+5. **Given** an error of any status whose body names tokens, **When** it arrives, **Then** all four places and the song's cost record book the higher of the worst case and these counts, in what they count: tokens, money or both (FR-016).
 6. **Given** a failed request inside a batch at Claude's own address, **When** the batch is collected, **Then** it is booked as 0, as today.
 7. **Given** a status 400 that says neither "spend limit" nor "too long", **When** it comes from Claude's own address, **Then** all four places book 0; **When** it comes
    from a compatible address, **Then** all four keep the worst case.
@@ -124,7 +124,8 @@ given": the worst case stays booked and the cost is shown as unknown.
 5. **Given** both counts are good and the breakdown of hidden reasoning is broken, **When** the answer arrives, **Then** the cost is booked from the two counts and the breakdown counts as not given.
 6. **Given** another address that speaks Claude's format, **When** its answer says 0 input and 0 output tokens, whole or streamed, **Then** the usage counts as not given and the worst case stays; **When** it says 0 new input tokens and 900 read from the cache, **Then** the usage counts as given.
 7. **Given** a whole answer with a broken tool call and a usage, **When** the program refuses it, **Then** the higher of the worst case and its counts is booked.
-8. **Given** a refusal with status 429 whose body has a whole usage, **When** it arrives, **Then** that usage is booked; **When** the body names only 7 output tokens, **Then** the worst case stays; **When** it names no token, **Then** nothing is booked.
+8. **Given** a refusal with status 429 and a worst case of 5,000 input and 1,000 output tokens, **When** its body names 100 input and 7 output tokens, or only the 7 output tokens, **Then** the worst case stays, in tokens and in money; **When** it names 100 input and 3,000 output tokens, **Then** 5,000 and 3,000 are booked;
+   **When** it names no token, **Then** nothing is booked.
 
 ---
 
@@ -208,7 +209,7 @@ accepted, and each earlier call counts once.
   1. **A cancel right before sending, at the key limit**: the worst case stays reserved on the key. The other three places book 0. Reason: the key limit treats every cancel as unclear, since a cancel usually comes after sending.
   2. **The length check of a compatible address** (the request doesn't fit the configured context length and isn't sent): all four places book the worst case. Reason: the refusal looks like the service's own "too long", but has no status that proves it.
 
-- **FR-003**: Where usage figures were reported, they MUST be booked as before this feature, whatever the ending. One correction: the verb limit booked 0 after a spend refusal that did report its usage; it MUST keep the worst case then, or more when the usage costs more, as after every other failure with usage.
+- **FR-003**: Where an answer gave its usage, it MUST be booked as before this feature, also when the answer counts as a failure (the model declined, for example). The counts in an error follow FR-016. The verb limit, which booked 0 after a spend refusal that named its usage, follows it too.
 - **FR-004**: An answer of a compatible address, one that speaks Claude's format included, MUST count as "usage given" only when the input count is a whole number of 1 or more (in Claude's format: new input, cache written and cache read together) and the
   output count is a whole number of 0 or more. Otherwise the usage MUST count as not given in every limit and record, and the answer itself MUST be kept.
   When only one of the counts is good, every limit and record that gets it MUST book the higher amount: input tokens are the larger of the estimate and the good input count, output tokens the larger of
@@ -231,8 +232,9 @@ accepted, and each earlier call counts once.
   A decision MUST NOT leave out a call that was made after the decision before it.
 - **FR-015**: A whole answer that the program refuses (a tool call that is broken or has no name, or an answer without its content) MUST keep the token counts that came with it. Every limit and record MUST book the higher of the worst case and these counts at the price asked for, by the
   rule of FR-004. The cost counts as unknown.
-- **FR-016**: A usage in the body of an error (status 400 or above, and a failed request of a batch) MUST be read like one in an answer. A whole one MUST be booked, whatever the status says. One that names at least one token but isn't whole MUST keep the worst case, or the higher amount of
-  FR-004, also after an error that FR-002 calls "nothing". One that names no token leaves the decision to FR-002.
+- **FR-016** (ruling 462): A usage in the body of an error (status 400 or above, and a failed request of a batch) MUST never lower what is booked. When it names at least one token, whole or not, every limit and record MUST book the higher of the worst case and its counts, in what it counts (tokens, money or both),
+  also after an error that FR-002 calls "nothing". When it names no token, FR-002 decides.
+- **FR-017** (ruling 462): When the price of the model that answered isn't known, or the answer doesn't name its model, and its usage costs more at the price asked for than the worst case, the request's cost record MUST book the same higher amount as the window limit.
 
 ### Key Entities
 
@@ -253,7 +255,7 @@ accepted, and each earlier call counts once.
 - **SC-004**: For answers with hidden thinking that reported 100, 20,000 and 60,000 output tokens, the estimate of the next step is at least the sum of these output tokens and
   the tokens of the new text. This sum is the service's published rule for the input it bills; the check computes it itself.
 - **SC-005**: For requests without returned thinking the estimates before and after are equal: 0 differences.
-- **SC-006**: The tests of SC-001 to SC-004, SC-008, SC-011, SC-012 and SC-013 fail on the code before this feature.
+- **SC-006**: The tests of SC-001 to SC-004, SC-008, SC-011 to SC-014 fail on the code before this feature.
 - **SC-007**: In a role task with returned thinking, the new number appears in 0 requests, request fingerprints, logs and stored files, and the number of requests sent
   in the tests of retries, keys and accounts is the same as before.
 - **SC-008** (FR-005): For a breakdown of hidden reasoning that is negative, a fraction, a text or null, next to two good counts, 4 of 4 answers are booked from the two counts and 4 of 4 breakdowns count as not given.
@@ -262,7 +264,8 @@ accepted, and each earlier call counts once.
 
 - **SC-011** (FR-013): For each status of SC-001 and both kinds of address, a refused submission of a batch has the outcome of the table: 0 differences.
 - **SC-012** (FR-014): With the clock set back by an hour between a call and the decision, the new record is accepted in 1 of 1 cases and the call counts once; a call that is made after the decision and lost from the record is named in 1 of 1 cases.
-- **SC-013** (FR-004, FR-015, FR-016): For an input count of 0 in both of Claude's formats (whole and streamed), for 4 kinds of refused answer and for errors with a whole, a partial and an empty usage, the booked amount is the one worked out in the test: 0 differences.
+- **SC-013** (FR-004, FR-015, FR-016): For an input count of 0 in both of Claude's formats (whole and streamed), for 4 kinds of refused answer and for errors with a whole, a partial and an empty usage, the booked tokens and the booked amount are the ones worked out in the test: 0 differences.
+- **SC-014** (FR-017): For an answer without a name and one of a model without a price, each with a usage below and above the worst case, the window limit and the request's cost record book the same amount: 0 differences.
 
 ## Assumptions
 
@@ -272,7 +275,6 @@ accepted, and each earlier call counts once.
 - The conversion of 2 bytes to 1 token in the estimate stays. It is the program's existing upper bound for text.
 - **Known gap, not closed here**: when tools are offered, the service adds a system text of its own (285 to 804 tokens by its pricing page) and bills it as input. The estimate doesn't name it. Its spare room for ordinary text usually covers it, but for a very small
   request with tools, and for returned thinking counted by its exact tokens, it may not. It has an id of its own, MG-5241.
-- An error names no model. Where the program needs the name of the model that answered and it is missing, the higher of the worst case and the usage is booked, as after an answer without a name.
 - **Known gap, not closed here**: some ends of Claude Code after its start count as "never left" (MG-5246), and the output budget of a role adds nothing after a failed request (MG-5247). No money limit is wrong through them today.
 - **Known gap, not closed here**: a Claude answer that broke off has often already given its exact input count. The program throws the counts of an unfinished answer away and keeps the worst case. If that count was above the estimate, the booking stays below a cost that the service has already named.
   This is older than this feature.
