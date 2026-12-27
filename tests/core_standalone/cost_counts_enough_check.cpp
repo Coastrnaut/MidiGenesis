@@ -171,6 +171,7 @@ Verb verbBooks(const ai::StructuredResponse& answer) {
 
 ai::StructuredResponse failed(ai::ProviderFailure f) {
     ai::StructuredResponse r;
+    r.usage = f.usage;
     r.failure = std::move(f);
     return r;
 }
@@ -315,11 +316,39 @@ void batchEndings() {
         auto own = fromClaude(status, ai::failureKindForHttpStatus(status));
         own.knownFree = true;  // the service says in writing that it doesn't bill them
         check(books(own) == 0, "batch at Claude's own address, " + std::to_string(status) + ": nothing");
+        own.usage.outputTokens = 7;  // FR-016: but this one names a token
+        check(books(own) == 1, "batch at Claude's own address, " + std::to_string(status) + ", with a token: the worst case");
         const bool listed = status == 401 || status == 413 || status == 429;
         check(books(fromCompatible(status)) == (listed ? 0 : 1), "batch at another address, " + std::to_string(status));
     }
     check(books(ai::makeFailure(K::Cancelled, "batch.canceled", "stopped")) == 1, "a cancelled request of a batch keeps the worst case");
     check(books(ai::makeFailure(K::Timeout, "batch.expired", "expired")) == 1, "an expired request of a batch keeps the worst case");
+}
+
+// FR-016: an error whose body names tokens, but not a whole usage. The request ran, so the worst case stays or the higher amount,
+// whatever the status; a body that names no token leaves the decision to the status.
+void errorsThatNameTokens() {
+    const auto q = request("critic", 1000);
+    const std::int64_t estimate = ai::estimateInputTokensUpperBound(q);
+    for (const int status : {400, 401, 402, 413, 429, 529})
+        for (const auto& [in, out] : {std::pair<std::int64_t, std::int64_t>{0, 7}, {5, 0}, {0, 3'000}, {20'000, 0}}) {
+            const std::string what = "error " + std::to_string(status) + " with " + std::to_string(in) + "/" + std::to_string(out) + " tokens";
+            auto f = fromClaude(status, ai::failureKindForHttpStatus(status));
+            f.usage.inputTokens = in;
+            f.usage.outputTokens = out;
+            const auto answer = failed(f);
+            const std::int64_t expected = std::max(estimate, in) * 3 + std::max<std::int64_t>(1000, out) * 15;
+            const Window w = windowBooks(answer);
+            same(w.cost, expected, what + ", window");
+            check(w.record.has_value(), what + ": a cost record");
+            if (w.record) same(w.record->bookedMicros.value_or(-1), expected, what + ", the request's cost record");
+            same(keyBooks(answer), expected, what + ", key");
+            same(songBooks(answer).cost, expected, what + ", song");
+            const Verb v = verbBooks(answer);
+            const std::int64_t verbEstimate = (v.worst - 15'000) / 3;  // its question is a longer one
+            same(v.booked, std::max(verbEstimate, in) * 3 + std::max<std::int64_t>(1000, out) * 15, what + ", verb");
+        }
+    check(ai::keyRingCostWithoutUsage(fromClaude(401, K::Authentication)) == ai::KeyRingCost::Release, "an error that names no token: its status decides");
 }
 
 // ---------------- a usage with one good count (FR-004) ----------------
@@ -599,6 +628,7 @@ MG_TEST_MAIN_ARGS(cost_counts_enough_check, int argc, char** argv) {
         batchEndings();
     } else if (part == "limits") {
         limits();
+        errorsThatNameTokens();
         oneGoodCount();
     } else if (part == "estimate") {
         estimate();

@@ -120,6 +120,8 @@ private slots:
     void truncatedBeforeAnswerIsTyped();
     void cutToolArgumentsAreTruncated();  // MG-1954
     void brokenUsageIsNotGiven();         // MG-5240
+    void anErrorCanNameItsUsage();        // MG-5240
+    void aRefusedAnswerKeepsItsCounts();  // MG-5240
     void reasoningCountDecidesNothing();  // MG-5240
     void noPriceAddsNoCost();             // MG-5240
 };
@@ -263,6 +265,68 @@ void TestLocalCompatible::brokenUsageIsNotGiven() {
         QVERIFY2(t.inputTokens == in && t.outputTokens == out, c.usage);
         QVERIFY2(qAbs(t.knownCost - (static_cast<double>(in) * 3.0 + static_cast<double>(out) * 15.0) / 1e6) < 1e-9, c.usage);
     }
+}
+
+// MG-5240 FR-016: a usage in the body of an error counts like one in an answer (the same rule as for Claude's format).
+void TestLocalCompatible::anErrorCanNameItsUsage() {
+    PriceTable prices;
+    QVERIFY(prices.set(ModelPrice{"test-model-b", 3.0, 15.0, std::nullopt, std::nullopt, "USD"}).ok());
+    auto q = req("hello", 64);
+    q.model = "test-model-b";
+    const PreflightEstimate worst = preflightEstimate(q, prices, "test-model-b");
+    struct Case {
+        const char* usage;
+        std::int64_t in, out;  // what is booked after a free error; -1: the worst case
+        bool given;
+    };
+    for (const Case& c : {Case{R"({"prompt_tokens":5,"completion_tokens":7})", 5, 7, true}, Case{R"({"prompt_tokens":5,"completion_tokens":300})", 5, 300, true},
+                          Case{R"({"completion_tokens":7})", -1, -1, false}, Case{R"({"completion_tokens":300})", -1, 300, false}, Case{R"({"prompt_tokens":5})", -1, -1, false},
+                          Case{R"({"prompt_tokens":0,"completion_tokens":0})", 0, 0, false}, Case{"{}", 0, 0, false}, Case{"null", 0, 0, false}})
+        for (const int status : {401, 429, 503}) {
+            MockHttpServer server;
+            server.status = status;
+            server.extraHeaders = "x-should-retry: false\r\n";
+            server.body = QByteArray(R"({"error":{"message":"no"},"usage":)") + c.usage + "}";
+            OpenAiCompatibleProvider inner(localFor(server));
+            BudgetLimits once;
+            once.maxRateLimitRetries = 0;
+            BudgetedProvider p(inner, once, prices);
+            const auto r = p.send(q);
+            const QByteArray label = QByteArray::number(status) + " " + c.usage;
+            QVERIFY2(!r.ok && r.usage.reported == c.given, label.constData());
+            const bool saysNothing = c.in == 0 && c.out == 0;
+            const std::int64_t in = c.in < 0 || (saysNothing && status == 503) ? worst.inputTokens : c.in;
+            const std::int64_t out = c.out < 0 || (saysNothing && status == 503) ? worst.outputTokens : c.out;
+            const auto t = p.ledger().totals();
+            QVERIFY2(t.inputTokens == in && t.outputTokens == out, label.constData());
+            QVERIFY2(qAbs(t.knownCost - (static_cast<double>(in) * 3.0 + static_cast<double>(out) * 15.0) / 1e6) < 1e-9, label.constData());
+        }
+}
+
+// MG-5240 FR-015: a whole answer that this program refuses is booked at the higher of the worst case and its own counts.
+void TestLocalCompatible::aRefusedAnswerKeepsItsCounts() {
+    PriceTable prices;
+    QVERIFY(prices.set(ModelPrice{"test-model-b", 3.0, 15.0, std::nullopt, std::nullopt, "USD"}).ok());
+    auto q = req("hello", 64);
+    q.model = "test-model-b";
+    const PreflightEstimate worst = preflightEstimate(q, prices, "test-model-b");
+    const char* call = R"("choices":[{"index":0,"message":{"role":"assistant","content":"","tool_calls":[{"id":"c1","type":"function","function":{"name":"%1","arguments":"%2"}}]},"finish_reason":"%3"}])";
+    const QString brokenArguments = QString(call).arg("notes", "{", "tool_calls"), cutArguments = QString(call).arg("notes", "{", "length"),
+                  nameless = QString(call).arg("", "{}", "tool_calls"), noAnswer = "\"choices\":[]";
+    for (const QString& answer : {brokenArguments, cutArguments, nameless, noAnswer})
+        for (const auto& [in, out] : {std::pair<std::int64_t, std::int64_t>{5, 7}, {5, 300}, {9000, 7}}) {
+            MockHttpServer server;
+            server.body = QString(R"({"id":"c1","model":"test-model-b",%1,"usage":{"prompt_tokens":%2,"completion_tokens":%3}})").arg(answer).arg(in).arg(out).toUtf8();
+            OpenAiCompatibleProvider inner(localFor(server));
+            BudgetedProvider p(inner, {}, prices);
+            const auto r = p.send(q);
+            QVERIFY2(!r.ok && !r.usage.reported && r.usage.inputTokens == in && r.usage.outputTokens == out, server.body.constData());
+            QVERIFY(r.model.empty());
+            const auto t = p.ledger().totals();
+            const std::int64_t bookedIn = std::max(worst.inputTokens, in), bookedOut = std::max(worst.outputTokens, out);
+            QVERIFY2(t.inputTokens == bookedIn && t.outputTokens == bookedOut, server.body.constData());
+            QVERIFY2(qAbs(t.knownCost - (static_cast<double>(bookedIn) * 3.0 + static_cast<double>(bookedOut) * 15.0) / 1e6) < 1e-9, server.body.constData());
+        }
 }
 
 // MG-5240 FR-005: the optional breakdown of hidden reasoning never decides whether the usage is given.

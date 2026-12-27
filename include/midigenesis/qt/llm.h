@@ -2,6 +2,7 @@
 // Optional LLM connection (MG-062) and model profiles (MG-063). Every request is checked against the provider
 // networking policy (MG-139): offline by default, loopback in local-only mode, explicit HTTPS allowlist in
 // approved-remote mode. Nothing is contacted unless the user configures it. No model is bundled or downloaded.
+#include <QJsonObject>
 #include <QString>
 #include <QUrl>
 #include <QByteArray>
@@ -164,6 +165,7 @@ public:
 private:
     LlmEndpointConfig cfg_;
     mg::ai::StructuredResponse sendOnce(const mg::ai::StructuredRequest& req);
+    void readUsageAndModel(const QJsonObject& root, mg::ai::StructuredResponse& out);  // MG-5240
     std::atomic<bool> cancelled_{false};
     Telemetry last_;
     std::int64_t keyReadMs_ = 0;  // MG-1356: this request's token lookup time (0 when none was read)

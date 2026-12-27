@@ -150,6 +150,33 @@ QByteArray buildMessagesBody(const mg::ai::StructuredRequest& req, const QString
     return QJsonDocument(body).toJson(QJsonDocument::Compact);
 }
 
+namespace {
+// The counts of an answer or of an error (MG-5240). Reported only when every count is an integer of 0 or more and the question has
+// a token, new or from the cache; otherwise the cost is unknown (MG-1134 FR-027, as in the streamed answer). A cache count left out
+// or null is 0: nothing was cached.
+mg::ai::TokenUsage usageOf(const QJsonObject& root) {
+    mg::ai::TokenUsage usage;
+    if (!root["usage"].isObject()) return usage;
+    const auto u = root["usage"].toObject();
+    bool whole = true;
+    const auto count = [&whole](const QJsonValue& value, bool cache) -> std::int64_t {
+        if (cache && (value.isUndefined() || value.isNull())) return 0;
+        const std::int64_t n = value.toInteger(-1);
+        if (n < 0) whole = false;
+        return std::max<std::int64_t>(0, n);
+    };
+    usage.inputTokens = count(u["input_tokens"], false);
+    usage.outputTokens = count(u["output_tokens"], false);
+    usage.cacheCreationInputTokens = count(u["cache_creation_input_tokens"], true);
+    usage.cacheReadInputTokens = count(u["cache_read_input_tokens"], true);
+    const QJsonValue detail = u["cache_creation"];
+    usage.cacheCreation1hInputTokens = count(detail.isObject() ? detail.toObject()["ephemeral_1h_input_tokens"] : detail, true);
+    usage.serviceTier = mg::ai::knownServiceTier(u["service_tier"].toString().toStdString());
+    usage.reported = whole && (usage.inputTokens > 0 || usage.cacheCreationInputTokens > 0 || usage.cacheReadInputTokens > 0);
+    return usage;
+}
+}  // namespace
+
 mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& data) {
     mg::ai::StructuredResponse out;
     auto malformed = [&](const std::string& m) {
@@ -157,6 +184,7 @@ mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& data) {
         out.text.clear();
         out.toolCalls.clear();
         out.contentBlocks.clear();
+        out.usage.reported = false;  // MG-5240: its counts stay: the higher of them and the worst case is booked
         out.failure = makeFailure(FailureKind::MalformedResponse, "response.malformed", m, 200);
         return out;
     };
@@ -164,6 +192,7 @@ mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& data) {
     const auto doc = QJsonDocument::fromJson(data, &pe);
     if (pe.error != QJsonParseError::NoError || !doc.isObject()) return malformed("invalid JSON response");
     const auto root = doc.object();
+    out.usage = usageOf(root);
     if (root["type"].toString() != "message" || !root["content"].isArray()) return malformed("response is not a message with content");
     std::string text;
     std::vector<Json> blocks;  // MG-1214: thinking, redacted_thinking, text and tool_use blocks in order
@@ -192,25 +221,6 @@ mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& data) {
     out.text = text;
     out.stopReasonRaw = root["stop_reason"].toString().toStdString();
     out.stopReason = mg::ai::parseStopReason(out.stopReasonRaw);
-    if (root["usage"].isObject()) {
-        const auto u = root["usage"].toObject();
-        // Reported only when every count is an integer of 0 or more; otherwise the cost is unknown (MG-1134 FR-027, as in
-        // the streamed answer). A cache count left out or null is 0: nothing was cached.
-        out.usage.reported = true;
-        const auto count = [&out](const QJsonValue& value, bool cache) -> std::int64_t {
-            if (cache && (value.isUndefined() || value.isNull())) return 0;
-            const std::int64_t n = value.toInteger(-1);
-            if (n < 0) out.usage.reported = false;
-            return std::max<std::int64_t>(0, n);
-        };
-        out.usage.inputTokens = count(u["input_tokens"], false);
-        out.usage.outputTokens = count(u["output_tokens"], false);
-        out.usage.cacheCreationInputTokens = count(u["cache_creation_input_tokens"], true);
-        out.usage.cacheReadInputTokens = count(u["cache_read_input_tokens"], true);
-        const QJsonValue detail = u["cache_creation"];
-        out.usage.cacheCreation1hInputTokens = count(detail.isObject() ? detail.toObject()["ephemeral_1h_input_tokens"] : detail, true);
-        out.usage.serviceTier = mg::ai::knownServiceTier(u["service_tier"].toString().toStdString());
-    }
     out.model = root["model"].toString().toStdString();
     out.requestId = root["request_id"].toString().toStdString();
     if (out.stopReason == mg::ai::StopReason::Refusal) {
@@ -268,6 +278,7 @@ mg::ai::ProviderFailure parseMessagesError(int status, const QByteArray& body, c
         if (sr == "false") f.retryable = false;
         else if (sr == "true") f.retryable = true;
     }
+    f.usage = usageOf(doc.object());  // MG-5240: Claude's own errors name none; another address can
     return f;
 }
 

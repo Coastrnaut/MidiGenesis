@@ -335,6 +335,10 @@ private slots:
         const char* failedItem = R"({"type":"errored","error":{"type":"error","error":{"type":"api_error","message":"x"}}})";
         QVERIFY(item(failedItem, own).knownFree && !item(failedItem, other).knownFree);
         QCOMPARE(item(failedItem, own).httpStatus, 500);
+        // FR-016: a failed request of a batch can name its usage too.
+        const auto counted = qt::batchItemResponse(
+            QJsonDocument::fromJson(R"({"type":"errored","error":{"type":"error","error":{"type":"api_error","message":"x"},"usage":{"input_tokens":5,"output_tokens":7}}})").object(), other);
+        QVERIFY(!counted.ok && counted.usage.reported && counted.usage.inputTokens == 5 && counted.usage.outputTokens == 7);
         for (const char* result : {R"({"type":"canceled"})", R"({"type":"expired"})", R"({"type":"new"})"}) QVERIFY2(!item(result, own).knownFree, result);
     }
 
