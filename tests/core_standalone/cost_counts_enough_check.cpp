@@ -4,6 +4,7 @@
 //   cost_counts_enough_check endings   core.mg5240_endings   one decision for every ending (FR-001, FR-002, rulings 457 and 458)
 //   cost_counts_enough_check limits    core.mg5240_limits    what the next request may do after it (SC-002, FR-011), and what is booked
 //                                                            when only one count can be read (FR-004)
+//   cost_counts_enough_check estimate  core.mg5240_estimate  the estimate of a request that sends thinking back (FR-007 to FR-009)
 #include "mg_test_main.h"
 
 #include <cmath>
@@ -24,6 +25,7 @@
 #include "midigenesis/ai/resilience.h"
 #include "midigenesis/ai/spend_record.h"
 #include "midigenesis/ai/stream.h"
+#include "midigenesis/ai/toolloop.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/service.h"
 
@@ -72,7 +74,7 @@ struct Window {
     std::string reason;
     std::optional<ai::SpendRecord> record;  // the request's cost record
 };
-Window windowBooks(const ai::StructuredResponse& answer) {
+Window windowBooks(const ai::StructuredResponse& answer, const ai::StructuredRequest& q = request("critic", 1000)) {
     Answers inner({answer});
     ai::BudgetLimits l;
     l.maxRateLimitRetries = 0;
@@ -84,7 +86,7 @@ Window windowBooks(const ai::StructuredResponse& answer) {
         if (r.ok()) w.record = std::move(r).take();
         return okStatus();
     });
-    (void)b.send(request("critic", 1000));
+    (void)b.send(q);
     const auto t = b.ledger().totals();
     w.cost = micros(t.knownCost);
     w.input = t.inputTokens;
@@ -95,9 +97,9 @@ Window windowBooks(const ai::StructuredResponse& answer) {
 
 // The song's own cost record, in memory.
 struct Song {
-    std::int64_t cost = 0, held = 0, input = 0, output = 0;
+    std::int64_t cost = 0, held = 0, reservedInput = 0, input = 0, output = 0;
 };
-Song songBooks(const ai::StructuredResponse& answer) {
+Song songBooks(const ai::StructuredResponse& answer, const ai::StructuredRequest& q = request("critic", 1000)) {
     Song out;
     ws::MemoryWorkspaceStore store;
     if (!ws::WorkspaceService::create(store, "counts").ok()) {
@@ -109,8 +111,9 @@ Song songBooks(const ai::StructuredResponse& answer) {
     ws::DirectBudgetPort port(store);
     Answers inner({answer});
     ws::PersistentBudgetProvider p(inner, port, ws::BudgetBinding{"s", "critic", "prof_test", ""}, prices());
-    (void)p.send(request("critic", 1000));
-    out.held = p.reservationFor(request("critic", 1000)).costMicros.value_or(-1);
+    (void)p.send(q);
+    out.held = p.reservationFor(q).costMicros.value_or(-1);
+    out.reservedInput = p.reservationFor(q).inputTokens;
     const auto u = ledger.usage("s");
     check(u.ok(), "the song's cost record reads back");
     if (u.ok()) {
@@ -121,7 +124,7 @@ Song songBooks(const ai::StructuredResponse& answer) {
     return out;
 }
 
-std::int64_t keyBooks(const ai::StructuredResponse& answer) {
+std::int64_t keyBooks(const ai::StructuredResponse& answer, const ai::StructuredRequest& q = request("critic", 1000)) {
     ai::KeyRingLedger l;
     (void)ai::addKey(l, "k1");
     l.find("k1")->terms = ai::KeyTerms{"2026-11-01", "test fixture terms", "2026-12-18T00:00:00.000Z"};
@@ -129,7 +132,7 @@ std::int64_t keyBooks(const ai::StructuredResponse& answer) {
                                [](const ai::KeyRingNotice&) {}, [] { return std::string("2026-12-06T00:00:00.000Z"); });
     Answers inner({answer});
     ai::KeyRolloverProvider p(inner, session, prices());
-    (void)p.send(request("critic", 1000));
+    (void)p.send(q);
     const auto after = session.snapshot();
     return after.find("k1")->spentMicros + after.find("k1")->reservedMicros;
 }
@@ -451,6 +454,142 @@ void limits() {
         check(static_cast<int>(inner.seen.size()) == sent, "sends after " + std::to_string(status) + ": " + std::to_string(inner.seen.size()));
     }
 }
+
+// ---------------- the estimate holds the returned thinking (FR-007 to FR-009) ----------------
+class ToolAnswers : public Answers {
+public:
+    using Answers::Answers;
+    ai::ProviderCapabilities capabilities() const override { return ai::claudeCapabilities(); }
+};
+Json parsed(const std::string& text) { return Json::parse(text).value(); }
+Json thinkingBlock(const std::string& signature) { return parsed(R"({"type":"thinking","thinking":"","signature":")" + signature + "\"}"); }
+
+// An answer that calls the tool. Its thinking is hidden: only a short signature comes back, but the service counted all of it.
+ai::StructuredResponse thinkingCall(std::int64_t outputTokens, const std::string& signature = "c2ln") {
+    auto r = okReply(50, outputTokens);
+    r.text = "Next.";
+    r.stopReason = ai::StopReason::ToolUse;
+    r.toolCalls = {{"t1", "notes", parsed(R"({"bar":1})")}};
+    r.contentBlocks = {thinkingBlock(signature), parsed(R"({"type":"text","text":"Next."})"), parsed(R"({"type":"tool_use","id":"t1","name":"notes","input":{"bar":1}})")};
+    return r;
+}
+ai::StructuredResponse lastAnswer() {
+    auto r = okReply(50, 10);
+    r.text = "Done.";
+    r.stopReason = ai::StopReason::EndTurn;
+    return r;
+}
+ai::ClientTool notesTool(int& staged) {
+    ai::ClientTool t;
+    t.definition.name = "notes";
+    t.definition.description = "Stage notes.";
+    t.definition.inputSchema = parsed(R"({"type":"object","properties":{"bar":{"type":"integer"}},"required":["bar"],"additionalProperties":false})");
+    t.handler = [&staged](const Json&) {
+        ++staged;
+        return ai::ToolOutcome{true, "ok"};
+    };
+    return t;
+}
+ai::StructuredRequest withoutThinking(ai::StructuredRequest q) {
+    for (auto& t : q.turns) t.contentBlocks.clear();
+    return q;
+}
+
+void estimate() {
+    // FR-008: requests without returned thinking, with the numbers of the code before MG-5240: half of the characters, rounded up,
+    // and 16 for each turn and one more.
+    same(ai::estimateInputTokensUpperBound(request("critic", 1000)), 38, "one question");
+    ai::StructuredRequest full = request("critic", 1000);
+    full.system = "sys";
+    full.turns.push_back(ai::ChatTurn{"assistant", "Let me look.", {{"t1", "notes", parsed(R"({"bar":1})")}}, {}});
+    full.turns.push_back(ai::ChatTurn{"user", "", {}, {{"t1", "ok", false}}});
+    ai::ToolDefinition tool;
+    tool.name = "notes";
+    tool.description = "Notes.";
+    tool.inputSchema = parsed(R"({"type":"object"})");
+    full.tools = {tool};
+    full.outputSchema = parsed(R"({"type":"object"})");
+    same(ai::estimateInputTokensUpperBound(full), 116, "tool calls, a tool result, a tool and a schema");
+    auto withNumber = full;
+    withNumber.turns[1].answerTokens = 5000;
+    same(ai::estimateInputTokensUpperBound(withNumber), 116, "without kept thinking the number alone changes nothing");
+
+    // SC-004: one answer, then two, with the sum computed here.
+    int staged = 0;
+    const auto q = [] {
+        auto r = request("critic", 25'000);
+        r.model = "mock-model";
+        return r;
+    }();
+    const auto secondRequest = [&](const std::vector<ai::StructuredResponse>& script) {
+        ToolAnswers inner(script);
+        const auto out = ai::runToolLoop(inner, q, {notesTool(staged)});
+        check(out.ok, "the tool loop ends: " + out.failure.message);
+        return inner.seen.back();
+    };
+    for (const std::int64_t tokens : {100, 20'000, 60'000}) {
+        const auto next = secondRequest({thinkingCall(tokens), lastAnswer()});
+        const std::string what = "an answer of " + std::to_string(tokens) + " tokens goes back";
+        check(next.turns.size() == 3 && !next.turns[1].contentBlocks.empty(), what + ": its thinking is sent back");
+        // The new text: the first question and the tool's result.
+        const std::int64_t got = ai::estimateInputTokensUpperBound(next), newText = 38 + (4 + 2 + 2) / 2;
+        check(got >= tokens + newText, what + ": the estimate " + std::to_string(got) + " holds it and the new text");
+        check(got <= tokens + ai::estimateInputTokensUpperBound(withoutThinking(next)), what + ": and counts it once: " + std::to_string(got));
+    }
+    {
+        const auto third = secondRequest({thinkingCall(20'000), thinkingCall(9'000), lastAnswer()});
+        const std::int64_t got = ai::estimateInputTokensUpperBound(third);
+        check(third.turns.size() == 5 && got >= 29'000, "two earlier answers are both counted: " + std::to_string(got));
+    }
+    {  // The bytes count when they are more than the number that was given.
+        const auto next = secondRequest({thinkingCall(100, std::string(8'000, 's')), lastAnswer()});
+        const std::int64_t got = ai::estimateInputTokensUpperBound(next);
+        check(got >= 4'000 && got <= 4'000 + 400, "a long signature counts by its size: " + std::to_string(got));
+    }
+    {  // A block type that this program doesn't know, and the hidden kind.
+        for (const char* block : {R"({"type":"redacted_thinking","data":"")", R"({"type":"a_new_kind","data":"")"}) {
+            auto turn = request("critic", 1000);
+            turn.turns.push_back(ai::ChatTurn{"assistant", "", {}, {}});
+            const std::int64_t before = ai::estimateInputTokensUpperBound(turn);
+            std::string text = block;
+            text.insert(text.size() - 1, std::string(2'000, 'd'));
+            turn.turns.back().contentBlocks = {parsed(text + "}")};
+            check(ai::estimateInputTokensUpperBound(turn) >= before + 1'000, std::string("the bytes of a kept block count: ") + block);
+        }
+    }
+    {  // No usage: the answer may have used its whole output limit.
+        auto silent = thinkingCall(0);
+        silent.usage = {};
+        const auto next = secondRequest({silent, lastAnswer()});
+        check(ai::estimateInputTokensUpperBound(next) >= 25'000, "an answer without usage counts its output limit: " + std::to_string(ai::estimateInputTokensUpperBound(next)));
+    }
+
+    // FR-009, SC-009: the same input tokens in every place, for the request that sends the thinking back.
+    const auto next = secondRequest({thinkingCall(20'000), lastAnswer()});
+    const auto broken = failed(fromClaude(529, K::Overloaded, "overloaded_error"));
+    const std::int64_t in = ai::preflightEstimate(next, prices(), "mock-model").inputTokens;
+    check(in > 20'000, "the cost preview holds the thinking: " + std::to_string(in));
+    const Window w = windowBooks(broken, next);
+    same(w.input, in, "window's input tokens with returned thinking");
+    if (w.record) same(w.record->tokens.at("input").value.value_or(-1), in, "the request's cost record with returned thinking");
+    else check(false, "a cost record for the request with returned thinking");
+    const Song s = songBooks(broken, next);
+    same(s.reservedInput, in, "the song's reserve with returned thinking");
+    same(s.input, in, "the song's input tokens with returned thinking");
+    same((keyBooks(broken, next) - 25'000 * 15) / 3, in, "the key's reserve with returned thinking");
+
+    // Scenario 2: room for the next step only without the thinking. It is stopped before it is sent; the notes stay.
+    const double first = (50 * 3.0 + 20'000 * 15.0) / 1e6;
+    ai::BudgetLimits l;
+    l.maxCost = first + ai::preflightEstimate(withoutThinking(next), prices(), "mock-model").cost.amount + 0.03;  // 20,000 tokens cost 0.06
+    ToolAnswers inner({thinkingCall(20'000), lastAnswer()});
+    FakeClock clock;
+    ai::BudgetedProvider limited(inner, l, prices(), {}, &clock);
+    staged = 0;
+    const auto out = ai::runToolLoop(limited, q, {notesTool(staged)});
+    check(!out.ok && out.failure.code == "budget.cost", "the step over the limit is refused: " + out.failure.code);
+    check(inner.seen.size() == 1 && staged == 1, "it was not sent, and the notes of the first step stay: " + std::to_string(inner.seen.size()) + " requests");
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(cost_counts_enough_check, int argc, char** argv) {
@@ -461,8 +600,10 @@ MG_TEST_MAIN_ARGS(cost_counts_enough_check, int argc, char** argv) {
     } else if (part == "limits") {
         limits();
         oneGoodCount();
+    } else if (part == "estimate") {
+        estimate();
     } else {
-        std::printf("usage: cost_counts_enough_check endings|limits\n");
+        std::printf("usage: cost_counts_enough_check endings|limits|estimate\n");
         return 2;
     }
     if (failures == 0) std::printf("cost_counts_enough_check: OK %s\n", part.c_str());

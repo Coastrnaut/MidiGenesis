@@ -69,6 +69,9 @@ struct ChatTurn {
     // tool_use) in the order returned, kept so the next request sends the turn back unchanged. Empty unless the answer
     // had a thinking or redacted_thinking block. Opaque: never logged, hashed, shown or written to a file.
     std::vector<Json> contentBlocks;
+    // MG-5240: with contentBlocks, how many output tokens the service counted for that answer (its output limit when it gave no
+    // usage). Read by the input estimate alone. In memory only: not sent, not hashed, not logged, not stored.
+    std::int64_t answerTokens = 0;
 };
 // MG-611/MG-179 privacy fix: one track of the song a request is about, in track order. Read only by the privacy layer
 // (PrivacyFilteredProvider): with track names withheld it replaces `name` by `alias` ("<role> <n>", as in the score

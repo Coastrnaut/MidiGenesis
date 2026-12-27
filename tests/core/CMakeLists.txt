@@ -2576,7 +2576,7 @@ set_tests_properties(core.shared_log PROPERTIES PASS_REGULAR_EXPRESSION "shared_
 mg_test_program(mg_core_tests cost_counts_enough_check core_standalone/cost_counts_enough_check.cpp)
 target_link_libraries(cost_counts_enough_check PRIVATE mg_core)
 mg_apply_flags(cost_counts_enough_check)
-foreach(_part endings limits)
+foreach(_part endings limits estimate)
     add_test(NAME core.mg5240_${_part} COMMAND mg_core_tests cost_counts_enough_check ${_part})
     file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/mg5240_${_part}_temp")
     set_tests_properties(core.mg5240_${_part} PROPERTIES PASS_REGULAR_EXPRESSION "cost_counts_enough_check: OK ${_part}" TIMEOUT 300 ENVIRONMENT
