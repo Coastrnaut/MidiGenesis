@@ -133,7 +133,12 @@ void TestCredentialsMultikey::ringSourceFollowsTheActiveLabel() {
 void TestCredentialsMultikey::productionPrefixIsTheRingPrefix() {
     CredentialKeyVault vault(std::make_shared<WindowsCredentialStore>());
     QCOMPARE(vault.targetFor("k1"), QString("MidiGenesis/claude-api-key/ring/k1"));
-    QVERIFY(defaultKeyRingLedgerPath().endsWith("/keyring-ledger.json"));
+    // Only the path is asked for; nothing is read. MG-4741: a test run gets none.
+    QVERIFY(defaultKeyRingLedgerPath().isEmpty());
+    qunsetenv("MG_NO_LIVE_CALLS");
+    const QString path = defaultKeyRingLedgerPath();
+    qputenv("MG_NO_LIVE_CALLS", "1");
+    QVERIFY(path.endsWith("/keyring-ledger.json"));
 }
 
 MG_QTEST_GUILESS_MAIN(test_credentials_multikey, TestCredentialsMultikey)

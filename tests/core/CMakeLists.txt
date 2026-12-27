@@ -2596,6 +2596,12 @@ target_link_libraries(live_call_guard_check PRIVATE mg_core)
 mg_apply_flags(live_call_guard_check)
 add_test(NAME core.live_call_guard COMMAND mg_core_tests live_call_guard_check all)
 set_tests_properties(core.live_call_guard PROPERTIES PASS_REGULAR_EXPRESSION "live_call_guard_check: OK" TIMEOUT 120)
+# MG-4741: with MG_NO_LIVE_CALLS=1 only test targets reach a stored key (the rule, the key-ring guard, the command-line host).
+mg_test_program(mg_core_tests credential_guard_check ai/credential_guard_check.cpp)
+target_link_libraries(credential_guard_check PRIVATE mg_core)
+mg_apply_flags(credential_guard_check)
+add_test(NAME core.credential_guard COMMAND mg_core_tests credential_guard_check "${PROJECT_SOURCE_DIR}/src/cli_ws/studio_host.cpp")
+set_tests_properties(core.credential_guard PROPERTIES TIMEOUT 120)  # judged by its exit code
 # MG-3665: the "ask for N songs" batch request parser (Qt-free).
 mg_test_program(mg_core_tests factory_ask_check ai/factory_ask_check.cpp)
 target_link_libraries(factory_ask_check PRIVATE mg_core)

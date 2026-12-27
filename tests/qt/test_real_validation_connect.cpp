@@ -798,6 +798,7 @@ void TestRealValidationConnect::preflightProbeStopsBeforeDispatch() {
     const std::string mockKey = "sk-ant-mock-c27-" + std::string(28, '7') + "WXYZ";
     auto store = std::make_shared<qt::WindowsCredentialStore>();
     const QString target = prefix + QStringLiteral("k1");
+    const auto cleanUp = qScopeGuard([&] { (void)store->remove(target); });  // also after a failed check (MG-4741)
     QVERIFY(store->write(target, QString::fromStdString(mockKey)).ok());
     const QString out = path("preflight");
     const QStringList base{"aisong", "--preflight", "yes", "--provider", "claude", "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes",

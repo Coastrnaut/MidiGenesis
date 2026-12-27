@@ -203,6 +203,7 @@
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
+#include "midigenesis/ai/credential_guard.h"
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/qt/key_ring_vault.h"
 #include "midigenesis/qt/keyfile.h"
@@ -620,6 +621,7 @@ struct ShareConfig {
 ShareConfig g_share;
 // MG-1079b: the budget profile of this run (--budget-profile), its share files beside the key-ring ledger.
 std::optional<ai::BudgetProfile> g_profile;
+bool g_paidClient = false;  // MG-4742: true only in the program mg_real_run (runPaidClient)
 std::string g_shareRefusal;  // MG-1079b: the budget.* code of the last resolveShare refusal (the wire probe reports it)
 QString profileShareFileFor(const QString& ledger, const std::string& profileId, const std::string& share) {
     return QDir(QFileInfo(ledger).absolutePath()).filePath(QString::fromStdString("budget-" + profileId + "-share-" + share + ".jsonl"));
@@ -3217,7 +3219,8 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
             };
         }
     }
-    clibridge::ProcessCliInvoker invoker;
+    // MG-4742: the one place that lets the tool loop start the real program: mg_real_run, `--backend cli` without `--mock yes`.
+    clibridge::ProcessCliInvoker invoker(g_paidClient && !c.mock ? clibridge::CliPrograms::RealAllowed : clibridge::CliPrograms::StandInsOnly);
     const auto t0 = std::chrono::steady_clock::now();
     clibridge::CliLoopOutcome out = clibridge::runCliToolLoop(req, runTools, opts, ro, invoker);
     const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
@@ -9742,7 +9745,9 @@ int cmdProduction(const Args& a) {
 
 // ---------------- Round 6 shares: argument resolution, run lock, spend-total (chore C15) ----------------
 // The studio's key-ring ledger (organisation MidiGenesis, application MidiGenesis Studio; src/cli_ws/studio_host.cpp).
+// None with MG_NO_LIVE_CALLS=1 (MG-4741).
 QString studioLedgerPath() {
+    if (!ai::defaultKeyRingRecordAllowed(qt::kKeyRingCredentialPrefix)) return {};
     const QString base = qEnvironmentVariable("LOCALAPPDATA");
     return base.isEmpty() ? QString() : QDir(base).filePath("MidiGenesis/MidiGenesis Studio/keyring-ledger.json");
 }
@@ -10062,7 +10067,7 @@ int resolveShare(const Args& a) {
     }
     if (ledger.isEmpty()) ledger = studioLedgerPath();
     if (ledger.isEmpty()) {
-        std::fprintf(stderr, "usage: no key-ring ledger location is known (LOCALAPPDATA is not set)\n");
+        std::fprintf(stderr, "usage: no key-ring ledger location is known (LOCALAPPDATA is not set, or MG_NO_LIVE_CALLS=1 is); give --key-ring-ledger FILE\n");
         return 2;
     }
     g_share.ring = true;
@@ -10149,7 +10154,7 @@ int cmdSpendTotal(const Args& a) {
     QString ledger = a.get("key-ring-ledger");
     if (ledger.isEmpty()) ledger = studioLedgerPath();
     if (ledger.isEmpty()) {
-        std::fprintf(stderr, "spend-total: no key-ring ledger location is known (LOCALAPPDATA is not set)\n");
+        std::fprintf(stderr, "spend-total: no key-ring ledger location is known (LOCALAPPDATA is not set, or MG_NO_LIVE_CALLS=1 is); give --key-ring-ledger FILE\n");
         return 3;
     }
     const OpeningBalance b = readOpeningBalance(balanceFileFor(ledger));
@@ -10436,6 +10441,11 @@ std::set<std::string> optionNamesFor(const std::string& command) {
     std::set<std::string> k = sharedNamesOf(command);  // none for spend-total, gen-census, gen-replay, fullsong-summary and dry-compare
     k.insert(row->begin(), row->end());
     return k;
+}
+
+int runPaidClient(const QStringList& args) {
+    g_paidClient = true;
+    return run(args);
 }
 
 int run(const QStringList& args) {

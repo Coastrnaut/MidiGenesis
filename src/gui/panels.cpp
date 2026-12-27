@@ -42,6 +42,7 @@
 #include <QVBoxLayout>
 
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/ai/credential_guard.h"
 #include "midigenesis/qt/keyfile.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/provider_parameters.h"
@@ -1248,9 +1249,11 @@ bool ModelManager::saveApiKey(const QString& key) {
     return true;
 }
 void ModelManager::removeApiKey() {
-    (void)store_->remove(credentialTarget_);
+    const auto r = store_->remove(credentialTarget_);
     applyKeySelection();
     refreshProvider();
+    if (!r && r.error().code == ai::kCredentialRefusedCode)  // MG-4741: a test run may not touch the person's key
+        apiKeyStatus_->setText(tr("Key not removed: %1").arg(QString::fromStdString(r.error().message)));
 }
 bool ModelManager::addLocalProfile(const QString& host, int port, const QString& label) {
     const QString h = host.trimmed().toLower();
