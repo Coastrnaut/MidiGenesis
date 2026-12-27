@@ -101,7 +101,7 @@ docs/guides/ai-composer.md
 ## Order with other work
 
 - After MG-4803 (`feat/mg-4803-paid-answers-kept`, 2d6d019ddf): it changes the same functions and brings the `answer` field. It isn't in 609765cd20 and conflicts with it in seven files, so its join comes first.
-- MG-4538 and MG-5223 touch none of these files. MG-4647 touches `ai_verb_panel` only if its join says so; look again at the start.
+- MG-4538 and MG-5223 touch none of these files. MG-4647 (`feat/mg-4647-4692-4695-money`) shares only `src/gui/mainwindow.cpp`.
 
 ## Complexity Tracking
 

@@ -13,6 +13,7 @@ Its text stays. Buttons: "Decide…" and "OK". Enter and Esc: "OK". With no requ
 - Columns: Time, Model, Key, Amount held, State. A stand-in: "test request, never charged".
 - States: "no closing line", "ended without an answer", "booked", "no charge", "not in the spending record", "its entry can't be read", "the spending record can't be read".
 - Buttons: "Ask again…", "Close this record…", "Leave as it is" (Enter and Esc)
+- The newest entry is chosen when the list opens.
 - Empty: "No requests with no known outcome."
 
 ## Question before asking again

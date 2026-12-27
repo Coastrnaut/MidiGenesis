@@ -114,6 +114,7 @@ TEST      test_uncertain_request_choice (new), gate tier
 - An entry whose outcome is known but whose record wasn't closed (booked, or ended without a charge): only "Close this record…".
 - Amounts held for requests that the record doesn't list (the notice gives their number): they can't be decided here, because no entry names them. The list repeats the notice's sentence.
 - An old entry without a saved key: "Ask again…" isn't available, and the list says why: "This request is from an older version; write a new one instead."
+- The studio stopped, or the disk failed, after the link line and before the new request's record: nothing was sent, but the key is used. The entry stays, says so, and can only be closed.
 - Two windows show the same list: the second decision is refused, and the list is read again.
 - The song is open read-only: closing works, because the record isn't in the song. Asking again isn't available.
 - The AI panel uses another provider, or none: "Ask again…" says that the Claude API has to be chosen first. The studio changes no provider.
