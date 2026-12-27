@@ -36,6 +36,7 @@ int failures = 0;
 void check(bool ok, const std::string& what) {
     if (!ok) {
         std::printf("FAIL %s\n", what.c_str());
+        std::fflush(stdout);  // kept when the program is ended from outside
         ++failures;
     }
 }
@@ -655,6 +656,12 @@ MG_TEST_MAIN(factory_run_check) {
     const fs::path root = fs::temp_directory_path() / ("mg_factory_check_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
     fs::create_directories(root);
     const Arm arm = mockArm(root);
+
+    // --- MG-5223: the second look right before a paid song starts. First, because noStop ends the program after 120 s when a
+    // waiting song is never woken; the cases below would use up CTest's time limit before that.
+    noStop(root, arm);
+    stopFromAnotherReply(root, arm);
+    stopDuringReading(root, arm);
 
     // --- arm and pool readers
     {
@@ -3575,11 +3582,6 @@ END OF SONG
                   after[3].nextAction.find("factory rerun --cell 4") != std::string::npos,
               "MG-3386: each open cell names factory rerun --cell N");
     }
-
-    // --- MG-5223: the second look right before a paid song starts
-    stopFromAnotherReply(root, arm);
-    stopDuringReading(root, arm);
-    noStop(root, arm);
 
     std::error_code ec;
     fs::remove_all(root, ec);
