@@ -19,6 +19,7 @@
 #include "recovery_prompt.h"
 #include "level_presenter.h"
 #include "settings_window.h"
+#include "cli_send_preview.h"
 #include "command_palette.h"
 #include "register_planner_dialog.h"
 #include "roll_sound_cues.h"
@@ -838,10 +839,10 @@ void MainWindow::build() {
         connect(svc, &ComposerSessionService::updated, alerts_, [this, svc] {
             int awaiting = 0;
             for (const auto& row : svc->proposalRows()) awaiting += row.approvable ? 1 : 0;
-            alerts_->onComposer(svc->statusText(), svc->providerNotice(), awaiting);
+            alerts_->onComposer(svc->statusText(), svc->providerNotice(), awaiting, svc->refusals(), svc->refusalText());
         });
-        connect(svc, &ComposerSessionService::aiChangeDecided, alerts_, [this](bool, const QString& text) {
-            if (aiChangeAnnouncements_) alerts_->post(AlertKind::AiChange, AlertLevel::Polite, text);  // MG-2430
+        connect(svc, &ComposerSessionService::aiChangeDecided, alerts_, [this](bool applied, const QString& text) {  // MG-2430; MG-4866: a refused one interrupts
+            if (aiChangeAnnouncements_) alerts_->post(AlertKind::AiChange, applied ? AlertLevel::Polite : AlertLevel::Assertive, text);
         });
         // MG-4207: the accepted score is stored with the exchange the approved change came from, and with no other.
         connect(svc, &ComposerSessionService::aiChangeDecided, this, [this](bool applied, const QString&) {
@@ -3501,7 +3502,7 @@ bool MainWindow::restoreVersionInteractive(const QString& chosen) {
             statusBar()->showMessage(tr("Cannot restore (%1): %2").arg(doc_->lastErrorCode(), why));
             return false;
         }
-        if (QMessageBox::question(this, tr("Restore version"), tr("%1\n\nRestore this version?").arg(summary)) != QMessageBox::Yes)
+        if (QMessageBox::question(this, tr("Restore version"), tr("%1\n\nRestore this version?").arg(summary), QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)  // MG-4864
             return false;
     }
     QString why;
@@ -3580,7 +3581,7 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
             text += "\n" + tr("The song's chords have changed since this draft was written; its notes may not fit in: %1.")
                                .arg(interferencePlacesText(staged->interference));
         text += "\n\n" + tr("Accept them into branch %1?").arg(doc_->activeBranch());
-        if (QMessageBox::question(this, tr("Promote candidate"), text) != QMessageBox::Yes) return false;
+        if (QMessageBox::question(this, tr("Promote candidate"), text, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) return false;  // MG-4864
     }
     if (!doc_->acceptPromotion(*staged, tr("promote candidate"), &why)) {
         statusBar()->showMessage(tr("Not accepted (%1): %2").arg(doc_->lastErrorCode(), why));
@@ -3746,6 +3747,26 @@ Status MainWindow::newSongCommand() {
 // window closes when the run has ended, so what arrived is stored or asked about first. True: nothing (more) to wait for.
 // MG-4443: the same for an AI action on a selection that asks a model, in one question. A stand-in is waited for without one.
 bool MainWindow::mayStopSessionRequest() {
+    // MG-4936: a Claude Code send that is still in its own window, for example for a song from the brief. An answer that came
+    // before the stop keeps the studio open.
+    for (auto* send : findChildren<CliSendPreviewDialog*>()) {
+        if (!send->sendRuns()) continue;
+        if (!closesWhenSendEnds_ && !askToStopRequests()) {
+            statusBar()->showMessage(tr("Not closed: an AI request is running."));
+            return false;
+        }
+        if (!closesWhenSendEnds_) {
+            closesWhenSendEnds_ = true;
+            connect(send, &QObject::destroyed, this, [this, outcome = send->sharedOutcome()] {
+                closesWhenSendEnds_ = false;
+                if (*outcome && (*outcome)->response.ok) statusBar()->showMessage(tr("Not closed: an AI answer isn't saved in the song."));
+                else close();
+            }, Qt::QueuedConnection);
+            if (send->sendRuns()) send->pressStop();
+        }
+        statusBar()->showMessage(tr("The studio closes when the AI request has stopped."));
+        return false;
+    }
     auto* session = session_ ? session_->service() : nullptr;
     if (session && !session->isRunning()) session = nullptr;
     QPointer<ContextActionDialog> action;
@@ -3821,16 +3842,16 @@ struct MainWindow::StudioBatch {
 };
 
 std::vector<MainWindow::StudioBatch> MainWindow::batchesGoing() {
-    const auto once = static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection);
+    static constexpr auto once = static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection);
     std::vector<StudioBatch> out;
     if (FactoryAskView* v = shell_ ? shell_->factoryAskView() : nullptr; v && v->running())
         out.push_back({v, v->runDir(), v->left(), v->stopAsked(), v->stopAsked() || v->pauseAsked(), [v] { (void)v->stop(); }, [v] { (void)v->pause(); }, [v] { v->holdPause(); },
-                       [this, v, once](std::function<void()> f) { connect(v, &FactoryAskView::runFinished, this, [f = std::move(f)] { f(); }, once); },
+                       [this, v](std::function<void()> f) { connect(v, &FactoryAskView::runFinished, this, [f = std::move(f)] { f(); }, once); },
                        [v](QObject* by, std::function<void()> f) { connect(v, &FactoryAskView::batchChanged, by, std::move(f)); }, [v] { return v->askedNote(); }});
     for (FactoryRunPage* p : findChildren<FactoryRunPage*>())  // also when its panel floats or was never shown in this window
         if (p->running())
             out.push_back({p, p->runFolder(), p->left(), p->stopAsked(), p->stopAsked() || p->pauseAsked(), [p] { (void)p->stop(); }, [p] { (void)p->pause(); }, [p] { p->holdPause(); },
-                           [this, p, once](std::function<void()> f) { connect(p, &FactoryRunPage::finished, this, [f = std::move(f)] { f(); }, once); },
+                           [this, p](std::function<void()> f) { connect(p, &FactoryRunPage::finished, this, [f = std::move(f)] { f(); }, once); },
                            [p](QObject* by, std::function<void()> f) { connect(p, &FactoryRunPage::batchChanged, by, std::move(f)); }, [p] { return p->askedNote(); }});
     return out;
 }
@@ -3896,6 +3917,7 @@ bool MainWindow::mayStopBatch() {
         for (const auto& b : going)
             b.whenEnded([this] {
                 if (!std::exchange(closesWhenBatchEnds_, false)) return;
+                const QScopedValueRollback<bool> after(closesAfterBatch_, true);
                 close();  // with another batch still going it waits again
             });
         auto* waits = new QObject(this);  // Continue on the Run page ends the Stop: then the studio stays open
@@ -3952,7 +3974,18 @@ bool MainWindow::mayLoseSessionAnswer() {
 
 // MG-4802: an answer of a paid Compose that has no file: it was refused by a safety check, or the write failed. The question of the
 // other AI windows (MG-4260), with the answer in view.
-bool MainWindow::mayLosePlans() { return unsavedPlans_.empty() || showKeptPlans()->mayClose(); }
+// When the studio has only waited for a batch since the person gave these answers up (MG-4850), it asks about newer ones only.
+bool MainWindow::mayLosePlans() {
+    const auto same = [](const KeptPlan& a, const KeptPlan& b) { return a.when == b.when && a.text == b.text; };
+    if (closesAfterBatch_ && std::all_of(unsavedPlans_.begin(), unsavedPlans_.end(), [&](const KeptPlan& p) {
+            return std::any_of(plansGivenUp_.begin(), plansGivenUp_.end(), [&](const KeptPlan& g) { return same(p, g); });
+        }))
+        return true;
+    plansGivenUp_.clear();
+    if (!unsavedPlans_.empty() && !showKeptPlans()->mayClose()) return false;
+    plansGivenUp_ = unsavedPlans_;
+    return true;
+}
 
 void MainWindow::closeEvent(QCloseEvent* e) {
     // MG-3939, MG-4260: a paid AI reply that only this window holds. Asked before anything is closed, so that "Go back" leaves

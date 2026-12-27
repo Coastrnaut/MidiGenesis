@@ -14,8 +14,9 @@
 
 namespace mg::gui {
 
-ApiRouteVerbTransport::ApiRouteVerbTransport(std::shared_ptr<ai::apiroute::ApiVerbRoute> route, ConsentRunner runner, CurrentRoute current)
-    : route_(std::move(route)), runner_(std::move(runner)), current_(std::move(current)) {}
+ApiRouteVerbTransport::ApiRouteVerbTransport(std::shared_ptr<ai::apiroute::ApiVerbRoute> route, ConsentRunner runner, CurrentRoute current,
+                                             LimitReached limitReached)
+    : route_(std::move(route)), runner_(std::move(runner)), current_(std::move(current)), limitReached_(std::move(limitReached)) {}
 
 QString ApiRouteVerbTransport::label() const {
     const auto& o = route_->options();
@@ -200,6 +201,8 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
     out.callRecordId = o.callRecordId;
     out.cancelled = o.cancelled;
     out.requestLeft = o.requestLeft;
+    if (o.cancelled && o.providerCalled && o.requestLeft)  // MG-4865
+        out.callNote = QObject::tr("The request had been sent to the Claude API (%1) and may be charged.").arg(QString::fromStdString(o.callRecordId)).toStdString();
     out.ok = o.ok;
     out.reply = o.reply;
     out.recordedExchange = o.recordedExchange;
@@ -207,6 +210,8 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
         out.failureCode = o.failureCode;
         out.failureText = o.failureText;
     }
+    const bool noRoom = o.failureCode == "journal.over_pot" || o.failureCode == "journal.over_global";
+    if (limitReached_ && (noRoom || o.providerCalled)) limitReached_(route_, noRoom);  // MG-4866
     return out;
 }
 
@@ -230,13 +235,14 @@ void ApiRouteVerbTransport::recordOutcome(const ai::verbs::VerbOutcome& o) {
 }
 
 void installApiVerbTransport(std::function<bool()> chosen, std::function<std::shared_ptr<ai::apiroute::ApiVerbRoute>()> route,
-                             std::function<void()> probe, ApiRouteVerbTransport::ConsentRunner runner) {
+                             std::function<void()> probe, ApiRouteVerbTransport::ConsentRunner runner,
+                             ApiRouteVerbTransport::LimitReached limitReached) {
     VerbRoute r;
     r.chosen = std::move(chosen);
-    r.transport = [route, runner]() -> std::shared_ptr<VerbTransport> {
+    r.transport = [route, runner, limitReached]() -> std::shared_ptr<VerbTransport> {
         auto rt = route ? route() : nullptr;
         if (!rt) return nullptr;
-        return std::make_shared<ApiRouteVerbTransport>(rt, runner, route);
+        return std::make_shared<ApiRouteVerbTransport>(rt, runner, route, limitReached);
     };
     r.probe = std::move(probe);
     setVerbRoute("api", std::move(r));

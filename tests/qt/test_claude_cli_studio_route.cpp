@@ -581,6 +581,39 @@ private slots:
         QVERIFY(!log.contains("sk-planted"));
         QVERIFY(!QFileInfo::exists(CliStudioRoute::providerFolder(r.project()) + "/calls.jsonl"));
     }
+    // MG-4936 US1.8: a Stop while the provider prepares the start, and the provider refuses by itself: the send is told as stopped,
+    // not as refused. The second look at the environment is the provider's own; Stop is pressed there and a key is found there.
+    // Planted fault: the look at Stop after the provider's refusal is gone.
+    void stopDuringAProviderRefusalIsAStop() {
+        Rig r;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        int looks = 0;
+        bool sending = false, pressStop = true;
+        CliProgram prog = r.program();
+        prog.environmentSource = [&] {
+            auto m = cleanEnvironment();
+            if (!sending || ++looks < 2) return m;
+            if (pressStop) r.route->cancel();
+            m["ANTHROPIC_API_KEY"] = "sk-planted-value-never-logged";
+            return m;
+        };
+        r.route->setProgram(prog);
+        const auto p = r.prepare();  // asks the program about itself, so that the send doesn't
+        sending = true;
+        const auto out = r.route->send(p, r.reading());
+        QCOMPARE(looks, 2);
+        QCOMPARE(QString::fromStdString(out.decision.code), QString(kCliStoppedBeforeStart));
+        QVERIFY(!out.started && !out.decision.allow);
+        QCOMPARE(r.route->programStarts(), 0);
+        QVERIFY(!QFileInfo::exists(r.record()));
+        QVERIFY(!QFileInfo::exists(CliStudioRoute::providerFolder(r.project()) + "/refusals.jsonl"));
+        QVERIFY(!QFileInfo::exists(CliStudioRoute::providerFolder(r.project()) + "/calls.jsonl"));
+        // Without a Stop the same send is a refusal, and its code is the provider's own (the look before it says cli.api_key_source).
+        looks = 0;
+        pressStop = false;
+        QCOMPARE(QString::fromStdString(r.route->send(p, r.reading()).decision.code), QString("cli.api_key_env"));
+    }
     void personalCapCountsStartsOnly() {
         Rig r;
         r.open();

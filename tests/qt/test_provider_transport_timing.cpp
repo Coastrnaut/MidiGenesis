@@ -24,6 +24,7 @@ using mgtest::MockHttpServer;
 
 namespace {
 constexpr int kDelayMs = 400;
+constexpr int kAtLeastMs = kDelayMs - 20;  // the mock server's timer may wake a little early (397 ms seen)
 const char* kFakeKey = "sk-ant-FAKE-timing-fixture-key";
 
 QByteArray claudeOk() {
@@ -164,7 +165,7 @@ private slots:
         QVERIFY2(r.ok, r.failure.message.c_str());
         const Figures f = figures(*chain);
         QVERIFY2(orderProblem(f).isEmpty(), qPrintable(orderProblem(f)));
-        QVERIFY2(f.firstByte >= kDelayMs && f.connect < kDelayMs, qPrintable(figuresText(f)));
+        QVERIFY2(f.firstByte >= kAtLeastMs && f.connect < kDelayMs, qPrintable(figuresText(f)));
         QCOMPARE(srv.requests.size(), 1);
     }
     // SC-001 on the local compatible route.
@@ -178,7 +179,7 @@ private slots:
         QVERIFY2(r.ok, r.failure.message.c_str());
         const Figures f = figures(*chain);
         QVERIFY2(orderProblem(f).isEmpty(), qPrintable(orderProblem(f)));
-        QVERIFY2(f.firstByte >= kDelayMs && f.connect < kDelayMs, qPrintable(figuresText(f)));
+        QVERIFY2(f.firstByte >= kAtLeastMs && f.connect < kDelayMs, qPrintable(figuresText(f)));
         QCOMPARE(srv.requests.size(), 1);
     }
     // SC-002: the first byte comes at once and the stream lasts at least 400 ms.
@@ -198,7 +199,7 @@ private slots:
         QVERIFY2(r.ok, r.failure.message.c_str());
         const Figures f = figures(*chain);
         QVERIFY2(orderProblem(f).isEmpty(), qPrintable(orderProblem(f)));
-        QVERIFY2(f.firstByte < kDelayMs && f.latency >= kDelayMs, qPrintable(figuresText(f)));
+        QVERIFY2(f.firstByte < kDelayMs && f.latency >= kAtLeastMs, qPrintable(figuresText(f)));
     }
     // FR-004: refused before any connection (no consent): neither field; a mock call: neither field.
     void refusedAndMockHaveNone() {
@@ -242,7 +243,7 @@ private slots:
         QVERIFY(chain);
         QVERIFY(chain->send(request()).ok);
         const Figures f = figures(*chain);
-        QVERIFY2(f.latency >= kDelayMs, qPrintable(figuresText(f)));
+        QVERIFY2(f.latency >= kAtLeastMs, qPrintable(figuresText(f)));
         QCOMPARE(orderProblem(f), QString("connect_ms missing"));
     }
     // A server that takes the request and never answers: connect_ms only.

@@ -79,19 +79,23 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     std::string refused, refusedText;
     p.value().lastCheck = request.lastCheck;  // MG-4805
     {
-        CliSendPreviewDialog dialog(*route_, p.value(), QApplication::activeWindow());
-        dialog.setLastCheck(request.lastCheck);  // MG-4740
-        dialog_ = &dialog;
+        // MG-4936: the window has a parent, which may go first and take it along; so it isn't on the stack, and its outcome is
+        // read from what it shares.
+        dialog_ = new CliSendPreviewDialog(*route_, p.value(), asking_ ? asking_.data() : QApplication::activeWindow());
+        const auto shared = dialog_->sharedOutcome();
+        dialog_->setLastCheck(request.lastCheck);  // MG-4740
         if (runner_) {
-            o = runner_(dialog);
+            o = runner_(*dialog_);
         } else {
-            QObject::connect(&dialog, &CliSendPreviewDialog::sendFinished, &dialog, &QDialog::accept);
-            dialog.exec();
-            o = dialog.outcome();
+            QObject::connect(dialog_, &CliSendPreviewDialog::sendFinished, dialog_, &QDialog::accept);
+            dialog_->exec();
         }
-        refused = dialog.refusedCode().toStdString();
-        refusedText = dialog.statusText().toStdString();
-        dialog_ = nullptr;
+        if (dialog_) {
+            refused = dialog_->refusedCode().toStdString();
+            refusedText = dialog_->statusText().toStdString();
+            delete dialog_.data();
+        }
+        if (!runner_) o = *shared;  // a send that had begun is here, however the window went
     }
     if (!o && !refused.empty()) {  // closed after the guard refused Send: the refusal is the outcome; nothing started
         out.failureCode = refused;
@@ -100,6 +104,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     }
     if (!o) {  // closed without sending: nothing started
         out.cancelled = true;
+        out.callNote = QObject::tr("The window was closed before Send, so this request was not sent.").toStdString();  // MG-4865
         return out;
     }
     const auto& r = *o;
@@ -114,6 +119,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     if (route_->program()) out.cliVersion = route_->program()->cliVersion;
     if (!r.started && r.decision.code == qt::kCliStoppedBeforeStart) {  // MG-4805: the person's Stop
         out.cancelled = true;
+        out.callNote = QObject::tr("The send was stopped before Claude Code started, so this request was not sent.").toStdString();  // MG-4936
         return out;
     }
     if (!r.started) {
@@ -135,6 +141,10 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
         out.unusedReply = r.stoppedWithReply;
         out.replyFile = r.replyPath.toStdString();  // MG-4046: a reply that was complete before the stop (MG-4067)
         out.replyFileComplete = !r.replyPath.isEmpty();
+        QString note = QObject::tr("Call %1 was started with Claude Code and counts as a call.").arg(r.callNumber);  // MG-4865
+        if (r.replyPath.isEmpty() && !r.streamPath.isEmpty())
+            note += QLatin1Char(' ') + QObject::tr("What Claude Code had written so far is saved in %1.").arg(QDir::toNativeSeparators(r.streamPath));
+        out.callNote = note.toStdString();
         return out;
     }
     out.ok = r.response.ok;
@@ -171,8 +181,8 @@ VerbSendResult CliRouteVerbTransport::send(const ai::verbs::VerbRequest& request
 }
 
 void CliRouteVerbTransport::cancel() {
-    if (dialog_ && QThread::currentThread() == qApp->thread()) {
-        if (route_->sending()) dialog_->pressStop();
+    if (QThread::currentThread() == qApp->thread() && dialog_) {
+        if (dialog_->sendRuns()) dialog_->pressStop();  // MG-4936: also before Claude Code has started
         else dialog_->reject();
         return;
     }

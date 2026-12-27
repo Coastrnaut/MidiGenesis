@@ -1,6 +1,7 @@
 #include "accessible_alerts.h"
 
 #include <QAccessible>
+#include <QApplication>
 #include <QWidget>
 
 namespace mg::gui {
@@ -36,6 +37,27 @@ QString rollRefusalAnnouncement(const QString& code, const QString& message, con
     return (t + QLatin1Char(' ') + rollRefusalNextStep(code, message)).trimmed();
 }
 
+void announce(QWidget* source, AlertLevel level, const QString& text) {
+    if (text.isEmpty() || !QAccessible::isActive()) return;
+    if (!source || !source->isVisible()) {  // the window in use; when another program is in front, any window of the studio that shows
+        QWidget* hidden = source;
+        source = QApplication::activeWindow();
+        const QWidgetList all = QApplication::topLevelWidgets();
+        for (qsizetype i = 0; !source && i < all.size(); ++i)
+            if (all[i]->isVisible() && (all[i]->windowType() == Qt::Window || all[i]->windowType() == Qt::Dialog)) source = all[i];
+        if (!source) source = hidden;
+    }
+    if (!source) return;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+    QAccessibleAnnouncementEvent ev(source, text);
+    ev.setPoliteness(level == AlertLevel::Assertive ? QAccessible::AnnouncementPoliteness::Assertive
+                                                    : QAccessible::AnnouncementPoliteness::Polite);
+    QAccessible::updateAccessibility(&ev);
+#else
+    source->setAccessibleName(text);  // raises NameChanged
+#endif
+}
+
 AlertCenter::AlertCenter(QWidget* source, std::function<void(const QString&)> showStatus, QObject* parent)
     : QObject(parent), source_(source), show_(std::move(showStatus)) {}
 
@@ -47,16 +69,7 @@ bool AlertCenter::post(AlertKind kind, AlertLevel level, const QString& text) {
     history_.push_back({kind, level, text, QDateTime::currentDateTime()});
     while (history_.size() > kAlertHistory) history_.pop_front();
     if (show_) show_(text);  // visible status text; never focus, never a window
-    if (source_ && QAccessible::isActive()) {
-#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
-        QAccessibleAnnouncementEvent ev(source_, text);
-        ev.setPoliteness(level == AlertLevel::Assertive ? QAccessible::AnnouncementPoliteness::Assertive
-                                                        : QAccessible::AnnouncementPoliteness::Polite);
-        QAccessible::updateAccessibility(&ev);
-#else
-        source_->setAccessibleName(text);  // raises NameChanged
-#endif
-    }
+    if (source_) announce(source_, level, text);
     return true;
 }
 
@@ -76,11 +89,18 @@ void AlertCenter::onSaveBadge(const mg::ws::SaveBadge& badge) {
     }
 }
 
-void AlertCenter::onComposer(const QString& status, const QString& providerNotice, int awaitingApproval) {
+void AlertCenter::onComposer(const QString& status, const QString& providerNotice, int awaitingApproval, int refusals,
+                             const QString& refusal) {
     // Each source is announced when it changes (a later refresh with the same text stays quiet).
     if (providerNotice != lastNotice_) {
         lastNotice_ = providerNotice;
         if (!providerNotice.isEmpty()) post(AlertKind::Provider, AlertLevel::Assertive, providerNotice);
+    }
+    if (refusals > lastRefusals_) {  // MG-4866: also when the words are those of the refusal before
+        lastRefusals_ = refusals;
+        lastStatus_ = status;
+        last_[int(AlertKind::Provider)].clear();
+        post(AlertKind::Provider, AlertLevel::Assertive, refusal.isEmpty() ? status : refusal);
     }
     if (status != lastStatus_) {
         lastStatus_ = status;

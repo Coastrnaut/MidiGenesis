@@ -382,6 +382,7 @@ MG_TEST_MAIN_ARGS(factory_stop_key, int argc, char** argv) {
         QProcess p;
         ownConsole(p);
         p.start(QCoreApplication::applicationFilePath(), {"factory_stop_key", "hold", file});
+        check(p.waitForStarted(30000), name + "it starts");  // off Windows state() says "starting" until the test looks
         const long long child = childIn(file);
         check(child > 0 && alive(child), name + "the program is at work");
         if (how == How::Close) {

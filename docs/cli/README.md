@@ -966,6 +966,10 @@ as `usage-raw-<at>.txt` beside `usage-log.jsonl` (at most 64 KiB, e-mail address
 strings as `[token]`), names it in that log line (`raw_file`), tries again after 3, 30 and 60 seconds (each try its own log line with its reason), and only then pauses
 with `factory.usage_unknown`, the pause message naming the kept file. An API-key refusal is not retried. Reads of the
 report on one machine take turns (a lock file in the temporary folder), so two runs reading at once both get readings.
+A program that is ended while it takes the turn can leave an empty lock file; on Windows the next run takes it over when it
+is 10 seconds old and no program holds it, on Linux and macOS a person removes it when no run is reading:
+`midigenesis-claude-usage.lock` or `midigenesis-claude-usage-shared.lock` in that folder, with 0 bytes (MG-5236). A run that has waited 5 seconds
+for another reading says so in one line on the error output and names the lock file.
 The studio's own readings keep no text. The studio's factory view writes such a reading to the run's `usage.json` the
 same way (MG-3770), and the runner reads a typed `usage.json` with `five_hour_reported` false as weekly-only.
 
@@ -1030,7 +1034,8 @@ Prints one `mg.factory.endcheck/1` line: `checker`, `label`, `plan_sha256`, `rou
 every planned cell by its last attempt (`replied`, `held`, `refused`, `failed`, `uncertain`, `not_run`, `not_run_pilot` and
 `cells`) and `pass`. `options` compares each attempt record's label, assigned route, seed and request hash with the plan
 and its route identity with the other attempts and with `envelope.json`; `attempts` names a last attempt still open
-(`attempts.open`), a cell with no attempt outside an unreleased pilot (`attempts.missing`), an unreadable record, a
+(`attempts.open`), a cell with no attempt outside an unreleased pilot or an attempt whose folder is gone
+(`attempts.missing`), a record that can't be read in a folder that is there (`attempts.unreadable`), a
 `status.tsv` row that differs from the folders (`attempts.summary_differs`) and a `start` line of `events.log` with no end
 (`attempts.event_unmatched`); `model_pin` compares the served model with the pinned one (`model.mismatch`) and refuses a
 mock record in an arm that is not mock (`model.mock_in_real_arm`); `artifacts` hashes `reply.txt` and `joined.txt` and
@@ -1295,7 +1300,7 @@ or checks the folder first, so a wrong folder is refused at once.
 The studio's **Song factory** tab (Composer) drives the same commands with the same runner and records; it is not a
 second path. **Briefs** makes, imports, checks and saves a brief pool (`factory pool`, never overwriting a file);
 **Sheets** shows each brief's exact outbound text; **Run** chooses the arm and pool files, makes the plan (Alt+M, as
-`factory plan`), approves that plan once (Alt+R, as `factory consent`), takes the usage reading (Alt+U), starts
+`factory plan`), approves that plan once (Alt+W, as `factory consent`), takes the usage reading (Alt+U), starts
 (Alt+B), pauses (Alt+S), continues (Alt+C), stops (Alt+O) and reruns one held, failed, refused or uncertain cell on
 request (Alt+I, as `factory rerun`), with per-cell state, code, next action and tokens; **Songs** lists the song folders,
 records listening notes and decisions and rebuilds the MIDI. Nothing is sent before the approval on a guarded route, and

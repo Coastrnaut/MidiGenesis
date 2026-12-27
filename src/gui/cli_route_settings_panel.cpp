@@ -111,6 +111,7 @@ CliRouteSettingsPanel::CliRouteSettingsPanel(std::shared_ptr<qt::CliStudioRoute>
     form->addRow(openNetworkMode_);
 
     connect(chosen_, &QCheckBox::toggled, this, [this](bool on) { (void)setChosen(on); });
+    for (auto* b : box->findChildren<QPushButton*>()) b->setAutoDefault(false);  // MG-5007: Enter connects and withdraws nothing
     connect(find, &QPushButton::clicked, this, [this] { (void)findProgram(); });
     connect(apply, &QPushButton::clicked, this, [this] { (void)applySettings(); });
     connect(withdraw, &QPushButton::clicked, this, [this] { (void)withdrawConsent(); });

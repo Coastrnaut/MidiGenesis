@@ -2,11 +2,11 @@
   "counts": {
     "binding": 1,
     "cli": 133,
-    "ia": 165,
+    "ia": 164,
     "matcher": 3,
     "mcp": 109,
     "mcp-route": 3,
-    "schema": 451,
+    "schema": 455,
     "sidecar": 1,
     "studio": 217,
     "trace": 2
@@ -2570,15 +2570,6 @@
     {
       "kind": "ia",
       "name": "dialog:QMessageBox",
-      "owner": "MG-584",
-      "owner_source": "registry",
-      "registry": "audit",
-      "spec_path": "specs/584-mg-584-information-architecture",
-      "support": "supported"
-    },
-    {
-      "kind": "ia",
-      "name": "dialog:QMessageBox:A factory run is going",
       "owner": "MG-584",
       "owner_source": "registry",
       "registry": "audit",
@@ -5507,6 +5498,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.factory.endcheck/1",
+      "owner": "MG-3656",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3656-mg-3656-factory-batch",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.factory.event/1",
       "owner": "MG-3659",
       "owner_source": "source-header",
@@ -5759,6 +5759,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.factory.song_usage/1",
+      "owner": "MG-3656",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3656-mg-3656-factory-batch",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.factory.takes/1",
       "owner": "MG-3031",
       "owner_source": "source-header",
@@ -5862,7 +5871,7 @@
       "owner": "MG-4833",
       "owner_source": "source-header",
       "registry": "source",
-      "spec_path": "specs/4833-mg-4833-guard-file-shared-reader",
+      "spec_path": "specs/4833-mg-4833-guard-files",
       "support": "supported"
     },
     {
@@ -7155,11 +7164,29 @@
     },
     {
       "kind": "schema",
-      "name": "mg.spend_tariff/1",
-      "owner": "MG-1336",
+      "name": "mg.spend_record/1",
+      "owner": "MG-1337",
       "owner_source": "source-header",
       "registry": "source",
-      "spec_path": "specs/1336-mg-1336-privacy-provider-spend-ledger-operator-interact",
+      "spec_path": "specs/1337-mg-1337-privacy-provider-spend-ledger-operator-persist",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.spend_summary/1",
+      "owner": "MG-1337",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1337-mg-1337-privacy-provider-spend-ledger-operator-persist",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.spend_tariff/1",
+      "owner": "MG-1337",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1337-mg-1337-privacy-provider-spend-ledger-operator-persist",
       "support": "supported"
     },
     {

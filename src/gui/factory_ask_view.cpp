@@ -16,6 +16,7 @@
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
 
+#include "accessible_alerts.h"
 #include "ai_connection_wiring.h"
 #include "ai_verb_transport.h"
 #include "midigenesis/ai/arm_envelope.h"
@@ -81,7 +82,7 @@ FactoryAskView::FactoryAskView(Env env, QWidget* parent) : QDialog(parent), env_
         return b;
     };
     approve_ = button("factoryAskApprove", tr("&Approve"), tr("Approve this plan once and make the pilot songs"));
-    release_ = button("factoryAskRelease", tr("&Release"), tr("Release the rest of the batch"));
+    release_ = button("factoryAskRelease", tr("R&elease"), tr("Release the rest of the batch"));
     pause_ = button("factoryAskPause", tr("&Pause"), tr("Pause the batch"));
     stop_ = button("factoryAskStop", tr("S&top"), tr("Stop the batch"));
     open_ = button("factoryAskOpen", tr("&Open song"), tr("Open the selected song as a new song"));
@@ -121,6 +122,7 @@ void FactoryAskView::setStatus(const QString& text) {
 
 void FactoryAskView::showError(const QString& code, const QString& message) {
     setStatus(tr("[%1] %2").arg(code, message));
+    announce(this, AlertLevel::Assertive, status_->text());  // MG-4866
 }
 
 bool FactoryAskView::plan(const mg::ai::BatchRequest& request) {
@@ -218,6 +220,7 @@ bool FactoryAskView::pause() {
         status_->repaint();
     });
     show();  // again, with the reason when the file could not be written
+    sayHeld();
     emit batchChanged();
     return true;
 }
@@ -244,8 +247,16 @@ bool FactoryAskView::stop() {
         status_->repaint();
     });
     show();
+    sayHeld();
     emit batchChanged();
     return true;
+}
+
+// MG-4866: a press that changes nothing is said at once; a hold between two steps too. While songs are on their way,
+// finishStep() says how the step ended.
+void FactoryAskView::sayHeld() {
+    const bool failed = !hold_.note().isEmpty();
+    if (failed || !running()) announce(this, failed ? AlertLevel::Assertive : AlertLevel::Polite, status_->text());
 }
 
 QString FactoryAskView::heldText() const {
@@ -284,7 +295,7 @@ void FactoryAskView::updateButtons() {
     const bool waits = !going && waitsForPerson();  // MG-4850 (ruling 347): also after a refused start or a login that ended
     const bool resumes = paused || stopped || (waits && !waiting);
     release_->setEnabled(waiting);
-    pause_->setText(resumes ? tr("&Resume") : tr("&Pause"));
+    pause_->setText(resumes ? tr("Res&ume") : tr("&Pause"));
     pause_->setAccessibleName(resumes ? tr("Resume the batch") : tr("Pause the batch"));
     pause_->setEnabled(going || resumes);
     stop_->setEnabled(going || paused || waiting || waits || (stopped && !askedNote().isEmpty()));  // "Try Stop again" can be done
@@ -384,6 +395,15 @@ void FactoryAskView::runStep() {
     emit batchChanged();
 }
 
+// MG-4866: pilot songs with no reply: refused, failed, cut off or with no known outcome. A held song has arrived.
+int FactoryAskView::pilotMissing() const {
+    const auto states = fac::cellStates(run_);
+    int missing = 0;
+    for (std::size_t i = 0; states.ok() && i < states.value().size() && static_cast<int>(i) < plan_->pilot; ++i)
+        if (const std::string& s = states.value()[i].state; s != "replied" && s != "held") ++missing;
+    return missing;
+}
+
 void FactoryAskView::finishStep() {
     const auto res = worker_.result();
     if (!res.ok()) {
@@ -401,6 +421,7 @@ void FactoryAskView::finishStep() {
         code_ = QString::fromStdString(r.code);
         sendsTotal_ += r.sends;
         QString text;
+        const int missing = r.state == "waiting_for_release" ? pilotMissing() : 0;
         // MG-4852: asked while the last songs of the pilot were in flight, so the runner had no song left to hold; or Stop was asked
         // after the runner had already ended the round for a Pause or a limit. Stop wins, in the state and in the code.
         const bool stopWins = hold_.stopAsked() && (r.state == "waiting_for_release" || r.state == "paused");
@@ -408,6 +429,9 @@ void FactoryAskView::finishStep() {
             state_ = stopWins ? QStringLiteral("stopped") : QStringLiteral("paused");
             code_ = QString::fromLatin1(hold_.heldCode());
             text = heldText();
+        } else if (missing > 0) {  // MG-4866: a pilot song that was refused or failed counts as run
+            text = tr("The pilot has ended, but %1 of its %2 songs did not arrive. Look at the list before you press Release. Nothing more is "
+                      "sent until then.").arg(missing).arg(plan_->pilot);
         } else if (r.state == "waiting_for_release")
             text = tr("The pilot is done: listen to it, then Release the rest (nothing more is sent until then).");
         else if (r.state == "done")
@@ -422,6 +446,10 @@ void FactoryAskView::finishStep() {
         text += lastMomentText();
         if (state_ == QLatin1String("stopped") || state_ == QLatin1String("paused")) showAsked(text);  // MG-4852: the reason stays readable
         else setStatus(text);
+        // MG-4866: said once. A limit or a fault interrupts; the pilot, the end, and the person's own Pause or Stop don't.
+        const bool own = code_ == QLatin1String("factory.stop_file") || code_ == QLatin1String("factory.pause_file") || code_ == QLatin1String("factory.stop_asked") ||
+                         code_ == QLatin1String("factory.pause_asked");
+        announce(this, (r.state == "waiting_for_release" && missing == 0) || r.state == "done" || own ? AlertLevel::Polite : AlertLevel::Assertive, status_->text());
     }
     updateButtons();
     refreshSongs();

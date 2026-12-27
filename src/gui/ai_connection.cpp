@@ -817,8 +817,15 @@ void StudioAiConnection::networkSettingsChanged() {
     else stopForbiddenVerbApiSends();  // no kept session is old, but one that was left before may still be sending
 }
 
+void StudioAiConnection::showPanelLimit(bool reached) {
+    MainWindow* w = window_.data();
+    if (auto* wiring = w ? w->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr)
+        wiring->panelLimitReached(reached);
+}
+
 void StudioAiConnection::leaveVerbApiRoute() {
     if (!verbApiRoute_) return;
+    showPanelLimit(false);  // MG-4866: another limit, price, model, connection or song: the last refusal says nothing about the next request
     verbApiRoute_->refuseNewSends();
     leftVerbApiRoutes_.push_back({verbApiRoute_, verbApiEndpoint_});
     verbApiRoute_.reset();
@@ -946,21 +953,15 @@ LocalModelOfferDialog::LocalModelOfferDialog(const qt::LocalModelOffer& offer, S
     row->addStretch();
     row->addWidget(cancel_);
     row->addWidget(claude_);
-    if (ask) {  // the two answers, one below the other, above Cancel; Enter gives neither
+    use_->setAutoDefault(false);
+    cancel_->setDefault(true);  // MG-4864 (ruling 299): Enter never agrees to a model or to a change of the network mode
+    if (ask) {  // the two answers, one below the other, above Cancel
         lay->addWidget(use_);
         lay->addWidget(both_);
-        use_->setAutoDefault(false);
-        cancel_->setDefault(true);
         setTabOrder(use_, both_);
         setTabOrder(both_, claude_);
     } else {
         row->addWidget(use_);
-        if (mode == Mode::EndsClaudeCode) {  // the answer ends a song: never by Enter without reading
-            use_->setAutoDefault(false);
-            cancel_->setDefault(true);
-        } else {
-            use_->setDefault(true);  // contact with a loopback model was already accepted; using it sends nothing yet
-        }
         setTabOrder(use_, claude_);
     }
     lay->addLayout(row);
@@ -975,7 +976,7 @@ LocalModelOfferDialog::LocalModelOfferDialog(const qt::LocalModelOffer& offer, S
     });
     connect(cancel_, &QPushButton::clicked, this, &QDialog::reject);
     exposeLabelTextTree(this);
-    (ask || mode == Mode::EndsClaudeCode ? cancel_ : use_)->setFocus(Qt::OtherFocusReason);
+    cancel_->setFocus(Qt::OtherFocusReason);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1344,6 +1345,11 @@ void StudioAiConnection::installVerbApiRoute() {
                             [self](const mg::ai::apiroute::Preview& p, const QString& song) {
                                 if (self && self->verbApiConsent_) return self->verbApiConsent_(p, song);
                                 return askApiConsentBox(p, song);
+                            },
+                            [self](const std::shared_ptr<mg::ai::apiroute::ApiVerbRoute>& session, bool reached) {  // MG-4866, on the sending thread
+                                QMetaObject::invokeMethod(qApp, [self, sent = std::weak_ptr(session), reached] {  // the message keeps no session alive
+                                    if (const auto s = sent.lock(); s && self && self->verbApiRoute_ == s) self->showPanelLimit(reached);  // not of a dropped session
+                                }, Qt::QueuedConnection);
                             });
 }
 

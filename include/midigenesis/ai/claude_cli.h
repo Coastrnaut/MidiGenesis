@@ -18,6 +18,9 @@
 
 namespace mg::ai {
 
+// MG-4848: the words when a second Ctrl+C came before a song (code cli.ended_now)
+inline constexpr const char* kCliEndedBeforeStart = "the run was ended before Claude Code was started; nothing was sent";
+
 // ---------------- MG-1205: flag table and help-text flag check ----------------
 
 enum class CliFlagClass { Required, Optional, Forbidden };

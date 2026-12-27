@@ -29,6 +29,7 @@
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -138,6 +139,14 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     form->addRow(QString(), llm_);
     form_ = form;
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
+    ok_ = buttons->button(QDialogButtonBox::Ok);
+    connect(llm_, &QCheckBox::toggled, this, [this](bool asksAi) {
+        ok_->setAutoDefault(!asksAi);
+        ok_->setDefault(!asksAi);
+        const QString keys = asksAi ? tr("Press Space to start it. Enter doesn't start it.") : QString();
+        ok_->setToolTip(keys);
+        ok_->setAccessibleDescription(keys);
+    });
     connect(buttons, &QDialogButtonBox::accepted, this, [this] { if (validate().isEmpty()) accept(); });
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
     auto* lay = new QVBoxLayout(this);
@@ -147,6 +156,11 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     updateEstimate();
     FocusNavigator::normalizeTabKeys(this);  // MG-528: Tab leaves the prompt (no keyboard trap)
     exposeLabelTextTree(this);              // MG-529: status labels speak their live text
+}
+
+void CompositionWizard::keyPressEvent(QKeyEvent* event) {
+    if (planWithLlm() && (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter)) return;
+    QDialog::keyPressEvent(event);
 }
 
 void CompositionWizard::showPrivateLine(std::function<PrivateMarks()> marks) { form_->addRow(QString(), new PrivateLine(std::move(marks), this)); }
@@ -1527,7 +1541,8 @@ LibraryPanel::LibraryPanel(qt::LibraryDb* db, QWidget* parent) : QWidget(parent)
     lay->addWidget(table_);
     lay->addWidget(open);
     confirm_ = [this](const QString& id) {
-        return QMessageBox::question(this, tr("Delete composition"), tr("Permanently remove '%1' from the library index?").arg(id)) == QMessageBox::Yes;
+        return QMessageBox::question(this, tr("Delete composition"), tr("Permanently remove '%1' from the library index?").arg(id),
+                                     QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;  // MG-4864
     };
     search(QString());
 }
@@ -1598,6 +1613,7 @@ ExtensionsDialog::ExtensionsDialog(qt::ExtensionHost* host, QString dir, QWidget
     auto* rescanBtn = new QPushButton(tr("Rescan"), this);
     rescanBtn->setObjectName("extensionRescan");
     rescanBtn->setAccessibleName(tr("Rescan extensions folder"));
+    for (QPushButton* b : {enable, disable, rescanBtn}) b->setAutoDefault(false);  // MG-5007: Enter never turns an extension on
     message_ = new QLabel(this);
     message_->setObjectName("extensionMessage");
     message_->setAccessibleName(tr("Extension status message"));
@@ -1606,6 +1622,7 @@ ExtensionsDialog::ExtensionsDialog(qt::ExtensionHost* host, QString dir, QWidget
     connect(disable, &QPushButton::clicked, this, [this] { if (table_->currentRow() >= 0) disableRow(table_->currentRow()); });
     connect(rescanBtn, &QPushButton::clicked, this, &ExtensionsDialog::rescan);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);
+    buttons->button(QDialogButtonBox::Close)->setAutoDefault(false);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
     auto* row = new QHBoxLayout;
     row->addWidget(enable);

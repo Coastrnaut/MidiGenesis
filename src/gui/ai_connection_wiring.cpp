@@ -121,6 +121,10 @@ void AiConnectionWiring::apply(const qt::ChainOutcome& o) {
                                               .arg(QString::fromStdString(o.unsettled->id.str()), QString::fromStdString(o.unsettled->code)));
 }
 
+void AiConnectionWiring::panelLimitReached(bool reached) {
+    if (indicator_) indicator_->setPanelLimitReached(reached);
+}
+
 AiConnectionWiring::CheckResult AiConnectionWiring::localCheck() const {
     CheckResult r;
     std::unique_ptr<QSettings> settings = qt::openUserSettings(settingsFile_);

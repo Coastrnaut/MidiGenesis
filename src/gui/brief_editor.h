@@ -183,6 +183,7 @@ private:
     void noteUnusedReplies(const QString& reason, QStringList lines = {});
     void openReplyFolder();
     std::vector<SavedReply> replies_;
+    QString callNote_;          // MG-4865: the call of a stopped send, with its number
     QStringList repeatsNotes_;  // MG-4369: Claude Code's own repeats in the sends of the running send, in plain words
     QString replyFolder_;
     std::function<bool(const QString&)> openFolder_;
@@ -217,6 +218,7 @@ private:
     };
     std::optional<Offline> offline_;
     bool sending_ = false, stopped_ = false;
+    bool personStopped_ = false;  // MG-4866: the send ended by Cancel or Stop, not by a setting
     std::shared_ptr<std::atomic<bool>> stopNow_ = std::make_shared<std::atomic<bool>>(false);  // MG-4805: stopped_ for the sending thread
 
     QLabel* route_ = nullptr;

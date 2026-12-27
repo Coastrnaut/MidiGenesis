@@ -46,6 +46,8 @@ const std::string kModel = "claude-opus-5-5";
 const QString kAnswer = QStringLiteral("The tempo is steady.");
 const QString kCancelled = QStringLiteral("Cancelled. Nothing was written and nothing will be resent.");
 const QString kCancelledAfterSend = QStringLiteral("Cancelled. A request had already been sent, so it may still be charged. Nothing was written and nothing will be resent.");
+// MG-4865: a connection that knows its call names it; the page then says the charge once, in those words.
+const auto cancelledCall = [](const char* note) { return QStringLiteral("Cancelled. %1 Nothing was written and nothing will be resent.").arg(QLatin1String(note)); };
 const QString kChanged = QStringLiteral("Nothing was sent: the song changed after this preview");
 
 ai::StructuredResponse answer() {
@@ -228,7 +230,7 @@ private slots:
         QVERIFY(!QFile::exists(b.record()));
         QVERIFY2(said.startsWith("cli.stopped: ") && said.contains("nothing was sent"), qPrintable(said));
         QCOMPARE(b.panel->outcomes().back().kind, std::string("cancelled"));
-        QVERIFY2(b.panel->statusText().startsWith(kCancelled), qPrintable(b.panel->statusText()));
+        QCOMPARE(b.panel->statusText(), cancelledCall("The send was stopped before Claude Code started, so this request was not sent."));
 
         stopNow = false;  // the Stop belonged to that send only
         QVERIFY2(b.send(), qPrintable(b.panel->statusText()));
@@ -341,7 +343,9 @@ private slots:
                 QVERIFY2(b.send(), qPrintable(b.panel->statusText()));
                 QCOMPARE(b.provider->left, left ? 1 : 0);
                 QCOMPARE(b.panel->outcomes().back().kind, std::string("cancelled"));
-                QCOMPARE(b.panel->statusText(), left ? kCancelledAfterSend : kCancelled);
+                QCOMPARE(b.panel->statusText(), !left ? kCancelled
+                                                : api ? cancelledCall("The request had been sent to the Claude API (api-call-1) and may be charged.")
+                                                      : kCancelledAfterSend);
                 if (api) QCOMPARE(b.journal().contains("not_sent"), !left);  // the words and the booking agree
             }
         // Claude Code: the preview is closed, or the program that was started is stopped.
@@ -357,7 +361,8 @@ private slots:
                 return o;
             }));
             QVERIFY2(b.send(), qPrintable(b.panel->statusText()));
-            QCOMPARE(b.panel->statusText(), left ? kCancelledAfterSend : kCancelled);
+            QCOMPARE(b.panel->statusText(), cancelledCall(left ? "Call 1 was started with Claude Code and counts as a call."
+                                                               : "The window was closed before Send, so this request was not sent."));
         }
     }
 

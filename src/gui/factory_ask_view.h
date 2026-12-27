@@ -134,6 +134,8 @@ protected:
 private:
     void runStep();
     void finishStep();
+    int pilotMissing() const;                 // MG-4866
+    void sayHeld();                           // MG-4866: announces a hold, or why it could not be stored
     void refreshSongs();
     void showError(const QString& code, const QString& message);
     void setStatus(const QString& text);

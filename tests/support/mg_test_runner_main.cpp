@@ -62,7 +62,8 @@ int main(int argc, char** argv) {
         for (const auto& p : all) {
             if (std::strcmp(p.name, argv[1]) != 0) continue;
             // Static: it also goes when the program ends with std::exit.
-            static const mgtest::RunTemp temp(std::filesystem::path(argv[0]).stem().string(), p.name);
+            const std::string runner = std::filesystem::path(argv[0]).stem().string();  // apart: GCC 15 takes path(argv[0]) for a declaration
+            static const mgtest::RunTemp temp(runner, p.name);
             mg::test::sweptQtNames() = temp.sweptQtNames();
             argv[1] = argv[0];  // the program sees the runner path as argv[0] and its own arguments after it
             return p.main0 ? p.main0() : p.main2(argc - 1, argv + 1);

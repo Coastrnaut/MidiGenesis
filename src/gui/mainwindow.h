@@ -463,12 +463,14 @@ private:
     bool mayStopBatch();           // MG-4850: a batch of songs that is being made; false: not closed (yet)
     std::vector<StudioBatch> batchesGoing();
     bool closesWhenBatchEnds_ = false;
+    bool closesAfterBatch_ = false;  // this close is that one: no person pressed anything
     void holdBatchesAtSessionEnd();
     int sessionEndWaitMs_ = 60000;
     QPointer<QObject> sessionEndWatch_;
     std::vector<std::pair<QString, bool>> heldAtSessionEnd_;  // MG-4850: folders kept for the next start; true: of the Run page
     bool sessionEnds_ = false;
     bool closesWhenRunEnds_ = false;  // MG-4399: the person stopped the run in order to close
+    bool closesWhenSendEnds_ = false;  // MG-4936: the same for a Claude Code send in its own window
     void announceOpenRefused(const QString& status);  // MG-4049
     bool songCheckWait(std::unique_ptr<QProgressDialog>& progress, const QElapsedTimer& clock,
                        const std::function<void()>& show, bool cancellable);  // MG-4049
@@ -609,6 +611,7 @@ private:
     void tellKeptPlans(const std::vector<KeptPlan>& plans, bool atStart);
     bool mayLosePlans();                                          // closing: asks about each answer that has no file
     std::vector<KeptPlan> unsavedPlans_;                          // not on disk: denied, or the write failed
+    std::vector<KeptPlan> plansGivenUp_;                          // the ones that the last closing question let go
     QPointer<KeptPlansWindow> keptPlansWindow_;
     Status placeComposedSong(ComposedSong made);
     void keepComposedSong(ComposedSong made, const QString& why);

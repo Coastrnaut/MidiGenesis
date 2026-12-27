@@ -276,7 +276,7 @@ void TestMg4852StopIsCertain::pauseHoldsWithoutTheMark() {
     QVERIFY(v.waitIdle(60000));
     QCOMPARE(valve->started.load(), 12);
     QCOMPARE(v.runState(), QStringLiteral("paused"));
-    QVERIFY(v.pauseButton()->text().contains(QStringLiteral("Resume")));
+    QVERIFY(v.pauseButton()->text().remove(QLatin1Char('&')).contains(QStringLiteral("Resume")));
     QVERIFY2(v.statusText().contains(QStringLiteral("Keep the studio open until you want to go on.")) &&  // nothing here reads Pause now
                  !v.statusText().contains(QStringLiteral("Pause again")),
              qPrintable(v.statusText()));
@@ -366,7 +366,7 @@ void TestMg4852StopIsCertain::stopWhileNothingRuns() {
     QCOMPARE(v.statusText(), once);
     QCOMPARE(v.runState(), QStringLiteral("stopped"));
     QCOMPARE(valve->started.load(), 4);
-    QVERIFY2(v.pauseButton()->isEnabled() && v.pauseButton()->text().contains(QStringLiteral("Resume")), qPrintable(v.pauseButton()->text()));
+    QVERIFY2(v.pauseButton()->isEnabled() && v.pauseButton()->text().remove(QLatin1Char('&')).contains(QStringLiteral("Resume")), qPrintable(v.pauseButton()->text()));
     v.pauseButton()->click();
     QVERIFY(v.waitIdle(60000));
     QCOMPARE(v.runState(), QStringLiteral("waiting_for_release"));

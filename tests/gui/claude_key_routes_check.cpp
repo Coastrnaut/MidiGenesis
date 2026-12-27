@@ -274,6 +274,18 @@ void ClaudeKeyRoutesCheck::keysPanelSaysWhatGoverns() {
     QCOMPARE(bytesOf(ledger), ledgerBytes);
     QVERIFY(store->items == items);
     QCOMPARE(store->writes, 2);
+
+    // A damaged record: the window says so, and which key and budget the studio's own sends use is still true.
+    const QString damaged = d.filePath("damaged-ledger.json");
+    QFile f(damaged);
+    QVERIFY(f.open(QIODevice::WriteOnly) && f.write("{\"keys\":") > 0);
+    f.close();
+    const QByteArray damagedBytes = bytesOf(damaged);
+    KeysPanel unreadable(vault, damaged, [] { return QString(); }, nullptr, [&] { return after; });
+    unreadable.refresh();
+    const QString u = unreadable.summaryText();
+    QVERIFY2(u.startsWith("The key-ring ledger cannot be read (") && u.contains("); nothing was changed. ") && u.endsWith(studio), qPrintable(u));
+    QCOMPARE(bytesOf(damaged), damagedBytes);
 }
 
 // US2: a wrong value stored by an older version is named before a request, on each of the three places that speak of it.

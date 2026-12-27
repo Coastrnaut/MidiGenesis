@@ -86,7 +86,7 @@ void TestKeysPanel::withoutARecordNothingIsTouched() {
     for (const auto action : {&Panel::addFromClipboard, &Panel::removeSelected, &Panel::setCapSelected}) {
         Panel panel(vault, QString(), [&] {
             ++clipboardReads;
-            return QString("sk-ant-api03-pretend-key-k1-000000");
+            return QString("sk-ant-api03-FAKE-pretend-key-k1-000000");
         });
         panel.findChild<QLineEdit*>("keysLabel")->setText("k1");
         (panel.*action)();
@@ -173,6 +173,7 @@ void TestKeysPanel::rolloverAmountsAndKeyboard() {
     panel.setCapSelected();
     QCOMPARE(t->item(rowOf(t, "k3"), 4)->text(), QString("10.000000 USD"));
     t->selectRow(rowOf(t, "k3"));
+    panel.setRemoveAsk([](const QString&) { return true; });  // MG-4864: the question itself is in test_safe_questions
     panel.removeSelected();
     QVERIFY(!vault->has("k3"));
     QVERIFY(t->item(rowOf(t, "k3"), 5)->text().contains("removed"));

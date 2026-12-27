@@ -48,6 +48,8 @@ public:
     // MG-4443: a model is asked by this window (from Create candidate until its last answer is stored); a real one, not stopped.
     bool requestRuns() const { return asking_; }
     bool paidRequestRuns() const;
+    // MG-4866: every candidate of the last action is stored and waits in Approvals.
+    bool candidatesStored() const { return candidatesStored_; }
     // Ends the request under way and sends no further one. What has arrived is stored; requestEnded() follows.
     void cancelRequest();
     QString previewText() const;
@@ -66,7 +68,7 @@ public:
     QPlainTextEdit* wordsBox() const { return words_; }
 
 signals:
-    void created(const QString& actionId);
+    void created(const QString& actionId);  // the action ended and is recorded; candidatesStored() says with what
     void approvalsRequested();
     void requestEnded(bool answersKept);  // MG-4443: false: an answer that arrived could not be stored
 
@@ -75,6 +77,7 @@ public slots:
 
 private:
     bool storeCandidates(const orch::ContextProviderSeam& seam);
+    bool sayResult(bool stored);
     void startAsking();
     void stopAsking();
     void showElapsed();
@@ -83,6 +86,7 @@ private:
     bool asking_ = false;
     bool stopped_ = false;           // the person cancelled: no further request
     bool closesWhenEnded_ = false;   // and wants the window closed
+    bool candidatesStored_ = false;  // MG-4866
     bool answersKept_ = true;        // no answer of the last action is missing in the song
     int asked_ = 0;                  // requests this action has started
     std::function<void()> stopRequest_;

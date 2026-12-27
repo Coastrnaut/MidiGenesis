@@ -200,7 +200,7 @@ void PrivateMarksDialog::removeChosen() {
     box.setObjectName(QStringLiteral("privateRemoveBox"));
     box.setTextFormat(Qt::PlainText);
     box.setInformativeText(QString::fromStdString(privateRemovalText(*it, doc_->comp())));
-    auto* yes = box.addButton(tr("&Remove it"), QMessageBox::DestructiveRole);
+    auto* yes = box.addButton(tr("Re&move it"), QMessageBox::DestructiveRole);
     yes->setObjectName(QStringLiteral("privateRemoveYes"));
     auto* no = box.addButton(tr("&Keep it private"), QMessageBox::RejectRole);
     no->setObjectName(QStringLiteral("privateRemoveNo"));

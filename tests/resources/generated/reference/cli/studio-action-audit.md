@@ -8,7 +8,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 165 | none 111, studio 54 |
+| ia | 164 | none 110, studio 54 |
 | legacy | 133 | legacy 107, planned 5, studio 21 |
 | mcp | 103 | mcp 80, planned 3, studio 20 |
 | experiments | 18 | planned 1, studio 17 |
@@ -159,7 +159,6 @@ None.
 | dialog:QInputDialog:Switch branch | dialog | Switch branch (choose) | studio | branch switch |
 | dialog:QInputDialog:Tuning | dialog | Tuning | studio | edit tuning |
 | dialog:QMessageBox | dialog | Confirmations (general) | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
-| dialog:QMessageBox:A factory run is going | dialog | A factory run is going | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
 | dialog:QMessageBox:About MidiGenesis | dialog | About MidiGenesis | none | help or about content; the same text is in docs/ |
 | dialog:QMessageBox:Backup status | dialog | Backup status (message) | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QMessageBox:Cancel run | dialog | Cancel run | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |

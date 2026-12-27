@@ -1237,14 +1237,6 @@
     },
     {
       "coverage": "none",
-      "id": "dialog:QMessageBox:A factory run is going",
-      "kind": "dialog",
-      "name": "A factory run is going",
-      "task": "create",
-      "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
-    },
-    {
-      "coverage": "none",
       "id": "dialog:QMessageBox:About MidiGenesis",
       "kind": "dialog",
       "name": "About MidiGenesis",
@@ -2896,7 +2888,7 @@
         "studio": 17
       },
       "ia": {
-        "none": 111,
+        "none": 110,
         "studio": 54
       },
       "legacy": {
@@ -2911,7 +2903,7 @@
       }
     },
     "experiments": 18,
-    "ia": 165,
+    "ia": 164,
     "legacy": 133,
     "mcp": 103,
     "unmapped": 0,

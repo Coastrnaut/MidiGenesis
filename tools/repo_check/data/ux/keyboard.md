@@ -124,7 +124,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `generators.keepB` | Generators panel: Keep as B | panel:dockGenerators | Alt+B | Alt+B |
 | `generators.apply` | Generators panel: Apply | panel:dockGenerators | Alt+A | Alt+A |
 | `generators.export` | Generators panel: Export MIDI... | panel:dockGenerators | Alt+X | Alt+X |
-| `generators.reset` | Generators panel: Reset parameters | panel:dockGenerators | Alt+R | Alt+R |
+| `generators.reset` | Generators panel: Reset parameters | panel:dockGenerators | Alt+Z | Alt+Z |
 | `generators.find` | Generators panel: Find strategy | panel:dockGenerators | Ctrl+F | Ctrl+F |
 | `providerStudio.stopBatch` | Provider studio: Stop the batch (MG-3847) | panel:dockProviderStudio | Alt+W | Alt+W |
 
@@ -138,8 +138,8 @@ main-window shortcuts.
 | Alt+K | Candidate decisions: Keep as alternative | Candidate decisions |
 | Alt+P | Candidate decisions: Preview part | Candidate decisions |
 | Alt+A | Candidate decisions: Accept part | Candidate decisions |
-| Alt+J | Candidate decisions: Reject | Candidate decisions |
-| Alt+R | Candidate decisions: Restore | Candidate decisions |
+| Alt+R | Candidate decisions: Reject | Candidate decisions |
+| Alt+Z | Candidate decisions: Restore | Candidate decisions |
 | Alt+X | Candidate decisions: Export | Candidate decisions |
 | Alt+U | Candidate decisions: Refresh | Candidate decisions |
 

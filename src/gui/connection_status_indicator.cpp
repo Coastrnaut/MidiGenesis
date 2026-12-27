@@ -41,9 +41,16 @@ void ConnectionStatusIndicator::setUncertainCount(std::size_t n) {
     refreshText();
 }
 
+void ConnectionStatusIndicator::setPanelLimitReached(bool reached) {
+    if (reached == panelLimit_) return;
+    panelLimit_ = reached;
+    refreshText();
+}
+
 void ConnectionStatusIndicator::refreshText() {
     const QString state = QString::fromStdString(mg::ai::connectionStatusText(machine_.status()));
-    const QString text = QString::fromStdString(mg::ai::connectionStatusText(machine_.status(), uncertain_));  // MG-4558
+    const QString text = QString::fromStdString(mg::ai::connectionStatusText(machine_.status(), uncertain_)) +  // MG-4558
+                         (panelLimit_ ? tr("; AI panel: cost limit reached") : QString());
     full_ = text;
     // MG-536 follow-up: while the status bar is crowded (large text) only the state is shown ("AI: connected"); the
     // whole text stays in the tooltip and the accessible description.

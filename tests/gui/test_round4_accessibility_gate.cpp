@@ -404,7 +404,7 @@ void TestRound4AccessibilityGate::gate() {
         auto* offer = waitVisible<LocalModelOfferDialog>(s.w.get());
         QVERIFY(offer);
         s.activate(offer);
-        scan(g, "local_offer", offer, true, offer->useButton(), true);
+        scan(g, "local_offer", offer, true, offer->findChild<QPushButton*>(QStringLiteral("localModelOfferCancel")), true);  // MG-4864: Enter agrees to nothing
         offer->reject();
         start->reject();
         settle();

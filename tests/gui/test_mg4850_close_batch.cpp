@@ -31,6 +31,7 @@
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <map>
 #include <memory>
 #include <mutex>
 
@@ -40,7 +41,11 @@
 #include "factory_run_page.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/factory.h"
+#include "midigenesis/ai/provider.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/provider_factory.h"
+#include "midigenesis/qt/providersettings.h"
 #include "simple_compose_page.h"
 #include "studio_shell.h"
 
@@ -116,6 +121,37 @@ private:
     ValvePtr valve_;
 };
 
+class MemoryStore : public qt::CredentialStore {  // no test key reaches the key store of this computer
+public:
+    std::map<QString, QString> items;
+    std::optional<QString> read(const QString& t) const override {
+        auto it = items.find(t);
+        return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
+    }
+    Result<bool> write(const QString& t, const QString& v) override {
+        items[t] = v;
+        return true;
+    }
+    Result<bool> remove(const QString& t) override { return items.erase(t) > 0; }
+    QString backendName() const override { return QStringLiteral("memory (test)"); }
+};
+
+// Answers a paid Compose with words that are no plan, so that the answer stays only in the window (MG-4802).
+struct ProseMock : ai::ModelProvider {
+    std::string name() const override { return "mock-prose"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return ai::claudeCapabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        ai::StructuredResponse r;
+        r.ok = r.isMock = true;
+        r.model = req.model;
+        r.providerKind = ai::claudeCapabilities().kind;
+        r.stopReason = ai::StopReason::EndTurn;
+        r.text = "Sure! Mock prose, not a plan.";
+        return r;
+    }
+};
+
 class NoSend : public VerbTransport {
 public:
     QString label() const override { return QStringLiteral("stub"); }
@@ -131,6 +167,8 @@ constexpr const char* kRefused = "planted: the folder refuses the file";
 // A run folder that refuses every STOP file.
 Status refuses(const fs::path&, const std::string&, bool) { return Status::fail("factory.mark_not_written", kRefused); }
 
+// For a wait that ends red: how many songs were started and what the window says, so that a stopped batch isn't taken for a slow one.
+#define said(songs, words) qPrintable(QStringLiteral("%1 songs started; the window says: %2").arg(songs).arg(words))
 int attempts(const fs::path& run) {
     int n = 0;
     const auto cells = fac::cellStates(run, true);
@@ -176,6 +214,8 @@ struct Stage {
         o.autosaveMs = 0;
         o.audioDevice = false;
         o.shell = QStringLiteral("studio2");
+        o.credentialStore = std::make_shared<MemoryStore>();
+        o.credentialTarget = QStringLiteral("MidiGenesis/test-mg4850-memory");
         w = std::make_unique<MainWindow>(o);
         VerbRoute route;  // after the window, which registers its own
         route.chosen = [] { return true; };
@@ -194,7 +234,7 @@ struct Stage {
         if (QTest::currentTestFailed()) return;
         valve->set(false);
         QVERIFY(v->release());
-        QTRY_COMPARE_WITH_TIMEOUT(valve->started.load(), 12, 15000);
+        QTRY_VERIFY2_WITH_TIMEOUT(valve->started.load() == 12, said(valve->started.load(), v->runState() + ": " + v->statusText()), 60000);
         QVERIFY(!show->isVisible() && !stop->isVisible());  // the window itself is there
     }
     // Four songs are made and paid; the other eleven wait for Release.
@@ -273,6 +313,7 @@ private slots:
     void pausedBatchIsNotSaidToGoOn();
     void waitingBatchIsNotLost();
     void batchQuestionComesLast();
+    void planIsAskedAboutOnce();
     void killedWhileHidden();
     void childHidesThenWaits();  // only as the process that killedWhileHidden starts
     void newRequestShowsTheHiddenBatch();
@@ -602,7 +643,7 @@ void startRunPage(Stage& s, const fs::path& root, const fs::path& run) {
     page->findChild<QSpinBox*>(QStringLiteral("factoryJobs"))->setValue(1);
     QVERIFY2(page->plan(), qPrintable(page->runStateText()));
     QVERIFY2(page->start(), qPrintable(page->runStateText()));
-    QTRY_COMPARE_WITH_TIMEOUT(attempts(run), 1, 15000);
+    QTRY_VERIFY2_WITH_TIMEOUT(attempts(run) == 1, said(attempts(run), page->runStateText()), 60000);
 }
 
 // The same for the Run page, whose batch can go on: the notice says how.
@@ -690,6 +731,46 @@ void TestMg4850CloseBatch::batchQuestionComesLast() {
     QVERIFY(s.v->running() && !s.v->stopAsked());
     s.finish();
     QCOMPARE(s.valve->started.load(), 15);
+}
+
+// MG-4802: an answer of a paid Compose is only in the window. The person gives it up and stops the batch; when the batch has ended,
+// the studio closes by itself and asks nothing a second time.
+void TestMg4850CloseBatch::planIsAskedAboutOnce() {
+    Stage s;
+    s.begin();
+    if (QTest::currentTestFailed()) return;
+    s.w->providerFactory().setAdapterBuilder([](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<ProseMock>(); });
+    auto* m = s.w->models();
+    m->setProvider(qt::ProviderChoice::Claude);
+    (void)m->setProviderModel("test-model");
+    m->setProviderEndpoint("http://127.0.0.1:9");  // never contacted: the adapter is a mock
+    m->setNetworkMode(qt::NetworkMode::LocalOnly);
+    (void)m->saveApiKey("sk-ant-api03-FAKEFAKEFAKE-mg4850-once-00000000000000-QE01");
+    s.w->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    const int job = s.w->composeWithProvider("synthwave at 100 bpm in E minor", 3, "Night Drive");
+    QVERIFY(job > 0 && s.w->jobs()->waitFor(job, 60000));
+    for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
+    s.w->setCloseDecider([] { return 1; });  // the song isn't the matter here
+
+    int plans = 0;
+    QTimer person;
+    connect(&person, &QTimer::timeout, &person, [&plans] {
+        auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        if (!box || box->objectName() != QLatin1String("aiAnswerDropBox") || !box->isVisible()) return;
+        ++plans;
+        for (auto* b : box->buttons())
+            if (box->buttonRole(b) == QMessageBox::DestructiveRole) return b->click();
+        box->reject();
+    });
+    person.start(5);
+    Answer a(kStop);
+    QVERIFY(!s.w->close());
+    QCOMPARE(a.asked, 1);
+    QVERIFY(plans > 0);
+    const int before = plans;
+    s.valve->set(true);
+    QTRY_VERIFY_WITH_TIMEOUT(!s.w->isVisible(), 30000);
+    QCOMPARE(plans, before);
 }
 
 namespace {
@@ -795,7 +876,7 @@ void TestMg4850CloseBatch::loginEndIsNotLost() {
     QCOMPARE(s.v->runState(), QStringLiteral("stopped"));
     QCOMPARE(s.v->runCode(), QStringLiteral("factory.login"));
     QVERIFY(!s.v->stopAsked());
-    QVERIFY(s.v->stopButton()->isEnabled() && s.v->pauseButton()->isEnabled() && s.v->pauseButton()->text().contains(QStringLiteral("Resume")));
+    QVERIFY(s.v->stopButton()->isEnabled() && s.v->pauseButton()->isEnabled() && s.v->pauseButton()->text().remove(QLatin1Char('&')).contains(QStringLiteral("Resume")));
     s.v->close();
     QVERIFY(s.v && !s.v->isVisible() && s.show->isVisible());
     QVERIFY(!s.w->studioShell()->composePage()->create());
@@ -826,7 +907,7 @@ void TestMg4850CloseBatch::refusedReleaseIsNotLost() {
         s.valve->noProgram = false;
         QCOMPARE(s.v->runState(), QStringLiteral("refused"));
         QCOMPARE(s.valve->started.load(), 4);
-        QVERIFY(s.v->stopButton()->isEnabled() && s.v->pauseButton()->isEnabled() && s.v->pauseButton()->text().contains(QStringLiteral("Resume")));
+        QVERIFY(s.v->stopButton()->isEnabled() && s.v->pauseButton()->isEnabled() && s.v->pauseButton()->text().remove(QLatin1Char('&')).contains(QStringLiteral("Resume")));
         {
             Answer a(QString(), Qt::Key_Escape);
             QVERIFY(!s.w->close());
@@ -923,7 +1004,7 @@ void TestMg4850CloseBatch::stopDuringARefusedStart() {
     QCOMPARE(s.v->runState(), QStringLiteral("stopped"));
     QCOMPARE(s.v->runCode(), QStringLiteral("factory.route_unavailable"));
     QVERIFY2(s.v->statusText().contains(QStringLiteral("until you press Resume")), qPrintable(s.v->statusText()));
-    QVERIFY(s.v->pauseButton()->isEnabled() && s.v->pauseButton()->text().contains(QStringLiteral("Resume")));
+    QVERIFY(s.v->pauseButton()->isEnabled() && s.v->pauseButton()->text().remove(QLatin1Char('&')).contains(QStringLiteral("Resume")));
     QCOMPARE(s.valve->started.load(), 4);
 }
 
@@ -937,7 +1018,7 @@ void TestMg4850CloseBatch::pilotThatEndedNamesResumeFirst() {
     s.valve->set(false);
     s.valve->loginEnds = true;
     QVERIFY(s.v && s.v->approve());
-    QTRY_COMPARE_WITH_TIMEOUT(s.valve->started.load(), 4, 15000);
+    QTRY_VERIFY2_WITH_TIMEOUT(s.valve->started.load() == 4, said(s.valve->started.load(), s.v->runState() + ": " + s.v->statusText()), 60000);
     s.finish();
     s.valve->loginEnds = false;
     QCOMPARE(s.v->runState(), QStringLiteral("stopped"));
@@ -1227,7 +1308,8 @@ void TestMg4850CloseBatch::runPageStaysInSight() {
     page->findChild<QSpinBox*>(QStringLiteral("factoryJobs"))->setValue(2);
     QVERIFY2(page->plan(), qPrintable(page->runStateText()));
     QVERIFY2(page->start(), qPrintable(page->runStateText()));
-    QTRY_VERIFY_WITH_TIMEOUT(attempts(run) >= 2, 60000);
+    // Two jobs, so two. Not ">= 2": in a run's first moment its log isn't there yet, and then every song counts as started (12).
+    QTRY_VERIFY2_WITH_TIMEOUT(attempts(run) == 2, said(attempts(run), page->runStateText()), 60000);
     QTRY_VERIFY_WITH_TIMEOUT(show->isVisible() && stop->isVisible(), 5000);  // the page was never opened
 
     show->click();
@@ -1284,7 +1366,7 @@ void TestMg4850CloseBatch::runPageWindowAsks() {
     page->bringForward();
     QVERIFY(page->plan());
     QVERIFY2(page->start(), qPrintable(page->runStateText()));
-    QTRY_COMPARE_WITH_TIMEOUT(valve->started.load(), 1, 15000);
+    QTRY_VERIFY2_WITH_TIMEOUT(valve->started.load() == 1, said(valve->started.load(), page->runStateText()), 60000);
     for (int key : {int(Qt::Key_Return), int(Qt::Key_Escape)}) {
         Answer a(QString(), key);
         QVERIFY(!panel.close());

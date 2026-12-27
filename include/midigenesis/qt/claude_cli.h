@@ -57,9 +57,6 @@ struct ClaudeCliConfig {
     std::vector<std::string> testExtraArgs;
 };
 
-// MG-4848: the words when a second Ctrl+C came before a song (code cli.ended_now)
-inline constexpr const char* kCliEndedBeforeStart = "the run was ended before Claude Code was started; nothing was sent";
-
 enum class CliRunEnd { Exited, Timeout, IdleTimeout, Cancelled, OutputTooLarge, StartFailed, Refused, Continued };
 std::string cliRunEndName(CliRunEnd e);  // exited | timeout | idle_timeout | cancelled | output_too_large | start_failed | refused | continued
 
