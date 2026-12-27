@@ -185,6 +185,7 @@ struct ProviderFailure {
     int retryAfterMs = -1;  // -1: none given
     bool held = false;  // MG-2354: sent and possibly processed; not repeated unless the person chooses to retry
     bool knownFree = false;  // MG-5240: true only when the service is known not to bill this failure; in memory only
+    TokenUsage usage;        // MG-5240: what the service said about the cost, in an error or in an answer that is refused; in memory only
 };
 ProviderFailure makeFailure(FailureKind kind, std::string code, std::string message, int httpStatus = 0, int retryAfterMs = -1);
 std::string describeFailure(const ProviderFailure& f);  // "[kind] code: message"
