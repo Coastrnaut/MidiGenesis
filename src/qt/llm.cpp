@@ -368,6 +368,7 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     // MG-2335: and judged again against the person's current settings before every request (every tool round).
     out.decision = evaluateAtSendTime(r.url, r.network, r.liveNetwork);
     if (!out.decision.allowed) return out;
+    out.skipsProxy = requestGoesDirect(out.decision);  // MG-4072
     // MG-2334: the request goes only to the address the consent was given for, before any lookup or network object.
     if (!r.checkedOrigin.isEmpty() && !sameOrigin(r.checkedOrigin, out.decision.url.toString())) {
         out.decision.allowed = false;
@@ -407,7 +408,7 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     nam.setRedirectPolicy(QNetworkRequest::ManualRedirectPolicy);  // MG-139 FR-007: redirects are never followed
     // MG-1196, MG-4072: a request to this computer or to an approved LAN server goes to the admitted endpoint itself, never
     // through a system or application proxy (as plainHttpGet); approved remote hosts keep the proxy settings of this computer.
-    if (requestGoesDirect(out.decision)) nam.setProxy(QNetworkProxy::NoProxy);
+    if (out.skipsProxy) nam.setProxy(QNetworkProxy::NoProxy);
     // The request was let through only for its planted proxy: judged again on the proxy this manager will really use, so a
     // request that skips the proxy is refused here, before anything is sent.
     if (plantedProxyOnly && !goesToPlantedProxy(nam.proxy().type() == QNetworkProxy::DefaultProxy ? QNetworkProxy::applicationProxy() : nam.proxy()) &&

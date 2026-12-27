@@ -23,6 +23,7 @@
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/localserver.h"
+#include "midigenesis/qt/transport_counters.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -523,8 +524,8 @@ void TestLocalCompatible::timeoutAboveMaximumRefusedAtSend() {
 
 // MG-4072 AC-1: the transport's one proxy choice (requestGoesDirect, read by guardedPostJson for every POST and stream) is
 // direct for an approved LAN server, as for this computer, and keeps the proxy for an approved remote host (MG-1365 ruling).
-// The LAN server is never contacted in a test: a direct connection would leave this machine. With the stand-in proxy set,
-// the loopback POST of loopbackPostNeverUsesAProxy shows the same choice end to end.
+// The LAN server is never contacted in a test: a direct connection would leave this machine. The transport's own choice for it is
+// read from its result (skipsProxy), which the manager's proxy is set from; the loopback POST shows it carried out.
 void TestLocalCompatible::lanServerNeverUsesAProxy() {
     NetworkSettings loc;
     loc.mode = NetworkMode::LocalOnly;
@@ -545,6 +546,43 @@ void TestLocalCompatible::lanServerNeverUsesAProxy() {
     PolicyDecision refused = lan;
     refused.allowed = false;
     QVERIFY(!requestGoesDirect(refused));
+
+    // The transport itself, with a stand-in proxy set for the program: the LAN request is admitted with no proxy and then refused by
+    // MG_NO_LIVE_CALLS before any network object, so nothing leaves this machine and the proxy sees no connection.
+    QVERIFY2(mg::ai::noLiveCalls(), "this test runs only with MG_NO_LIVE_CALLS=1 (CTest sets it)");
+    MockHttpServer proxy, srv;
+    srv.body = kLocalOk;
+    struct ProxyGuard {
+        QNetworkProxy before = QNetworkProxy::applicationProxy();
+        ~ProxyGuard() { QNetworkProxy::setApplicationProxy(before); }
+    } guard;
+    QNetworkProxy::setApplicationProxy(QNetworkProxy(QNetworkProxy::HttpProxy, QStringLiteral("127.0.0.1"), proxy.port()));
+    std::atomic<bool> cancel{false};
+    GuardedHttpRequest r;
+    r.network = loc;
+    r.body = "{}";
+    r.timeoutMs = 5000;
+    r.url = QStringLiteral("http://192.168.1.20:1234/v1/chat/completions");
+    const auto objects = transportCounters().networkObjects;
+    const auto toLan = guardedPostJson(r, cancel);
+    QCOMPARE(toLan.decision.code, QString("provider.live_refused"));
+    QVERIFY2(toLan.skipsProxy, "the transport would send an approved LAN request through this computer's proxy");
+    QVERIFY(!requestLeft(toLan));
+    QCOMPARE(transportCounters().networkObjects, objects);
+    // The same choice, carried out: this computer is reached although the proxy is set.
+    r.url = QStringLiteral("http://127.0.0.1:%1/v1/chat/completions").arg(srv.port());
+    const auto toSelf = guardedPostJson(r, cancel);
+    QVERIFY(toSelf.decision.allowed && toSelf.skipsProxy);
+    QCOMPARE(toSelf.status, 200);
+    QCOMPARE(srv.requests.size(), 1);
+    QCOMPARE(proxy.connections, 0);
+    // An approved remote host keeps the proxy of this computer.
+    r.network = rem;
+    r.url = QStringLiteral("https://llm.example.org/v1/chat/completions");
+    const auto toRemote = guardedPostJson(r, cancel);
+    QCOMPARE(toRemote.decision.code, QString("provider.live_refused"));
+    QVERIFY(!toRemote.skipsProxy);
+    QCOMPARE(proxy.connections, 0);
 }
 
 // MG-1196: with an application proxy set, a POST to this computer still goes to the server itself. The second half is the

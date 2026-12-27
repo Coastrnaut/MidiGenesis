@@ -51,7 +51,9 @@ public:
         cfg.run.onNoOutput = onNoOutput;
         cfg.run.checkTransmitted = makeFactoryTransmitCheck(req);  // MG-3719: system text, blank line, request
         if (f_.program.fake) cfg.run.testExtraArgs = f_.testExtraArgs;  // MG-4574 test seam: the fake program only
-        cfg.run.beforeStart = [offline = f_.offline, hold = f_.usageHold, planned = plannedArgvSha256](const std::vector<std::string>& args, const std::string&) {
+        cfg.run.beforeStart = [offline = f_.offline, hold = f_.usageHold, planned = plannedArgvSha256, look = lastLook](const std::vector<std::string>& args, const std::string&) {
+            if (look)  // MG-4562: another song could not be stored, STOP, PAUSE ... since the runner booked this one
+                if (const auto told = look()) return makeFailure(FailureKind::PolicyRefused, told->code, told->message);
             // MG-4227: Offline chosen after the check above; the last look before the program starts
             if (auto off = offlineRefusal(offline)) return makeFailure(FailureKind::PolicyRefused, off->code, off->message);
             // MG-4462: the login's stored usage hold, asked again after the program check, so a hold set meanwhile is seen

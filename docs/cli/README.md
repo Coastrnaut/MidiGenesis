@@ -781,6 +781,8 @@ and for the CLI route consent and a fresh usage reading: a reading is typed in w
 minutes and only until the next send starts, so each CLI send needs a new reading (`factory.usage_unknown`,
 `factory.usage_stale`, `cli.usage.five_hour_pause`, `cli.usage.weekly_stop` at 100%, MG-3907). A spend, usage-limit or login
 refusal stops the run; a rate limit and the session limit (below) pause it; nothing is retried, resent or switched.
+For the CLI route these checks are made again after the usage reading. On every route no song starts while another one's reply
+has come but its record isn't finished.
 
 **Offline** and **Local only** in the studio do not stop a song batch that was started from the command line; it goes on
 sending to Anthropic. To stop it, run `factory stop` with its run folder.
@@ -1193,7 +1195,8 @@ reply (`reply-1.txt` and so on) cannot be written, for example on a full disk, t
 code. The run stops before the next send with `factory.reply_unsaved` and exit code 5, also when the cell met the session limit or a
 model limit; a weekly, credit or login stop keeps its own code. Make room on the disk, take the text from
 `record.json`, and start `factory run` again: it sends only songs that were never sent. When `record.json` cannot be written
-either, the cell is uncertain and the run stops with `factory.io`.
+either, the cell is uncertain and the run stops with `factory.io`. A song that was next in line but had not started when the run was
+told to stop is `refused` with `factory.run_stopping`: nothing was sent for it, and `factory rerun --cell N` sends it.
 
 `stream.jsonl` grows while Claude Code answers, so a long song can be followed. Each time Claude Code goes on after the output limit,
 `events.log` gets a line `continuation` with its number and time.

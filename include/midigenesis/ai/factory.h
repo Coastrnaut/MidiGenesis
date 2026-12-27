@@ -297,6 +297,9 @@ public:
     // MG-4574: the planned argv_sha256 of the cell being sent (set by the runner before each send; "" = none planned). A route
     // that builds a command line refuses with factory.argv_mismatch, before the program starts, when its line hashes otherwise.
     std::string plannedArgvSha256;
+    // MG-4562: why the run stops, asked by the runner right before send() and by a route that starts a program right before the
+    // start (it waits for nothing). An error: start nothing and give it back as the refusal of the send.
+    std::function<std::optional<Error>()> lastLook;
 };
 class Route {
 public:
@@ -359,6 +362,13 @@ struct RunOptions {
     int quietPollMs = 30000;
     int failWriteAt = 0;
     bool failReceiptWrite = false;  // test seam: the reply receipt write fails (MG-1373 FR-010)
+    // MG-4562 test seam: called as soon as an ended song gives a reason to stop the run, before that song waits for the start
+    // lock (the unsaved file's name, the refusal's code, "record.json", "usage_after" or "model").
+    std::function<void(const std::string& why)> onStopComing;
+    // MG-5223, for tests only: called with ("reply", cell) right after a send has returned, and with ("waits", 0) when a job begins
+    // to wait for the song of another job that is being closed. closingLineMs: after this wait one line is printed.
+    std::function<void(const char* step, int cell)> onStep;
+    int closingLineMs = 60000;
     // MG-3679: a study is planned only with both hashes (study.unpinned); they are pinned in run.json as `study`.
     std::string protocolSha256;
     std::string pinLockSha256;
@@ -394,6 +404,8 @@ struct RunOptions {
     std::int64_t resetMaxWaitSeconds = kResetMaxWaitHours * 3600;
     int resetTickMs = 1000;
 };
+// MG-4562: a booked song that was not started, because the run was told to stop in between; nothing was sent.
+inline constexpr const char* kRunStoppingCode = "factory.run_stopping";
 // MG-3771: run-id.json, written once when a new run folder is planned; its run_id is copied into every attempt record.
 inline constexpr const char* kRunIdSchema = "mg.factory.run_id/1";
 inline constexpr const char* kRunIdFile = "run-id.json";
