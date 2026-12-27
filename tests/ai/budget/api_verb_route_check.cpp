@@ -19,6 +19,7 @@
 #include <sstream>
 #include <string>
 #include <thread>
+#include <tuple>
 #include <vector>
 
 #include "midigenesis/ai/api_verb_route.h"
@@ -309,6 +310,54 @@ void costAboveTheReservationCase() {
             if (read.ok()) std::printf("verb route, above the reservation %s: settled %lld, expected 101000\n", code, static_cast<long long>(read.value().pots.at("create").settled));
             EXPECT(read.ok() && read.value().pots.at("create").settled == 101000 && read.value().pots.at("create").held == 0);
             EXPECT(close["cost_micros"].asInt() == 101000 && close["cost_unknown"].asBool(false));
+        }
+    }
+}
+
+// MG-4969: the usage came with an answer that isn't used. What it cost counts when it is more than the reservation, and never less than
+// the reservation: the person pressed Cancel and the whole answer came all the same, Claude refused, or the context was used up.
+// A limit of the chain that stopped an answer after it arrived (usage came with it) counts too.
+void costOfAnAnswerNotUsedCase() {
+    struct Case {
+        const char* what;
+        FailureKind kind;
+        const char* code;  // "": a whole answer, and Cancel
+    };
+    for (const Case& c : {Case{"Cancel", FailureKind::Cancelled, ""}, Case{"refusal", FailureKind::Refusal, "claude.refusal"},
+                          Case{"context used up", FailureKind::ContextExhausted, "context.exhausted"}, Case{"a limit after the answer", FailureKind::LimitExceeded, "limits.output"}}) {
+        for (const auto& [served, tokens, cost] : {std::tuple{"claude-dearer", 1000, 102000}, std::tuple{"claude-dearer", 200, 0}, std::tuple{"", 2000, 101000}, std::tuple{"", 200, 0}}) {
+            const fs::path d = freshDir("answer_not_used");
+            auto p = std::make_shared<ScriptProvider>();
+            p->mock = false;
+            auto reply = okReply("CHART v1 ...");
+            if (*c.code) {
+                reply.ok = false;
+                reply.failure = makeFailure(c.kind, c.code, "mock failure", 0);
+            }
+            reply.model = served;
+            reply.usage.outputTokens = tokens;  // the reservation holds 1000
+            p->script = {reply};
+            auto o = options(d);
+            ModelPrice dearer;
+            dearer.model = "claude-dearer";
+            dearer.inputPerMTok = 20.0;
+            dearer.outputPerMTok = 100.0;
+            (void)o.prices.set(dearer);
+            auto r = make(p, o);
+            EXPECT(r->grantConsent(kProject).ok());
+            const auto worst = r->preview(kText).value().worstMicros;
+            if (!*c.code) p->during = [&] { r->cancel(); };
+            const SendOutcome out = r->send(kProject, kText, mg::ai::SongContent::noSong());
+            auto j = BudgetJournal::open(d / "projects" / projectKey(kProject) / "budget-journal.jsonl");
+            const auto read = j.ok() ? j.value().readOut() : decltype(j.value().readOut())::fail("test", "no journal");
+            EXPECT(!out.ok && out.cancelled == !*c.code && p->seen.size() == 1 && read.ok() && worst > 50000 && worst < 101000);
+            if (!read.ok()) continue;
+            const auto& pot = read.value().pots.at("create");
+            const bool right = cost > 0 ? pot.settled == cost && pot.held == 0 : pot.settled == 0 && pot.held == worst;
+            if (!right)
+                std::printf("FAIL verb route, answer not used: %s, model \"%s\", %d tokens: settled %lld, held %lld, expected %d\n", c.what, served, tokens,
+                            static_cast<long long>(pot.settled), static_cast<long long>(pot.held), cost > 0 ? cost : static_cast<int>(worst));
+            EXPECT(right);
         }
     }
 }
@@ -2054,6 +2103,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         otherModelCase();
     costByTheNameCase();
     costAboveTheReservationCase();
+    costOfAnAnswerNotUsedCase();
         consentCase();
         consentTextCase();
         refusalCases();
