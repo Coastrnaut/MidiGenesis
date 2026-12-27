@@ -539,7 +539,7 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
         r.isMock = inner_.isMock();
         r.failure = *capRefusal;
         r.failure.retryable = false;
-    } else if (pinned && req.model != sel.pinnedModel) {
+    } else if (pinned && !req.model.empty() && req.model != sel.pinnedModel) {  // no name: the connection's own model, which is the pin
         r.ok = false;
         r.model = req.model;
         r.providerName = inner_.name();

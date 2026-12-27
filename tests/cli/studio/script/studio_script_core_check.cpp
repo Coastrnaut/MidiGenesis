@@ -533,7 +533,7 @@ void staysChecks() {
         const std::string file = script("s8.jsonl", refusedLast);
         std::vector<std::string> extra = {"--dry-run"};
         if (atomic) extra.push_back("--atomic");
-        expect(runScript(p, file, extra), "S8 dry run", 2, "studio.usage.base_revision", {"line 6 (lock remove) failed", copy}, {"was kept (", "' was kept", "again applies"});
+        expect(runScript(p, file, extra), "S8 dry run", 5, "studio.validation.lock", {"line 6 (lock remove) failed", copy}, {"was kept (", "' was kept", "again applies"});
         EXPECT(head(p) == before && studio({"info"}, p).env["result"]["branches"].size() == 1, "S8 no draft is left in the song");
         std::vector<std::string> args = {"run", "--script", file, "--transcript", transcriptPath()};
         if (atomic) args.push_back("--atomic");

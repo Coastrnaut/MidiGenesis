@@ -1503,9 +1503,14 @@ void TestComposerSession::otherModelAnswerListed() {
 
 // MG-4969: another song folder is open when that answer arrives: it isn't listed there, and the session says so.
 void TestComposerSession::otherModelAnswerOnlyInItsSong() {
-    QTemporaryDir dir, other, consent;
-    StudioDocument doc;
-    QVERIFY(doc.attachWorkspace(dir.path(), "Other model").ok());
+    QTemporaryDir other, consent;
+    {
+        StudioDocument before;
+        QVERIFY(before.attachWorkspace(other.path(), "Open now").ok());
+        before.loadSong(planSong(), "load");
+        QVERIFY(before.flushAutosave());
+    }
+    StudioDocument doc;  // a window that has a song folder keeps it (doc.ws.attached), so the session starts without one
     doc.loadSong(planSong(), "load");
     qt::ConsentStore store(consent.filePath("consent.ini"));
     ComposerSessionPanel p(&doc);
@@ -1522,9 +1527,9 @@ void TestComposerSession::otherModelAnswerOnlyInItsSong() {
     const auto list = orch::refusedAnswers(doc.workspaceService()->store());
     QVERIFY(list.ok());
     QCOMPARE(list.value().answers.size(), std::size_t(0));
-    bool said = false;
-    for (const auto& o : p.coordinator()->roleOutcomes()) said = said || orch::roleOutcomeToJson(o).dump().find("could not be kept in the song") != std::string::npos;
-    QVERIFY(said);
+    std::string said = p.statusText().toStdString();
+    for (const auto& o : p.coordinator()->roleOutcomes()) said += "\n" + orch::roleOutcomeToJson(o).dump();
+    QVERIFY2(said.find("Answers that arrived could not be stored in a song folder") != std::string::npos && said.find(ai::kPinMismatchCode) != std::string::npos, said.c_str());
 }
 
 // MG-4558 (backlog.mg_4558.ac02): the song folder holds a stored session draft per provider role: the first made by the mock

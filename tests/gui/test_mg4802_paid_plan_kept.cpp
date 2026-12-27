@@ -228,6 +228,7 @@ private slots:
         QVERIFY2(d.exists("arrived.txt"), "the child ended before the plan came");
         child.kill();
         QVERIFY(child.waitForFinished(30000));
+        QCOMPARE(unused(d), std::vector<std::string>{kPlan});
 
         Studio s(d, [](int) { return std::string(kPlan); });
         QTRY_VERIFY(s.notice());
@@ -242,9 +243,14 @@ private slots:
         const QString dir = qEnvironmentVariable(kChildDir);
         if (dir.isEmpty()) QSKIP("started only by killedStudioNamesThePlan");
         const QDir d(dir);
-        Studio s(d, [](int) { return std::string(kPlan); });
+        std::atomic<bool> still{false};  // the window handles no events any more; an earlier answer could become a song before that
+        Studio s(d, [&](int) {
+            while (!still) QThread::msleep(5);
+            return std::string(kPlan);
+        });
         QVERIFY(s.compose() > 0);
         QTRY_VERIFY_WITH_TIMEOUT(s.sends.load() == 1, 60000);
+        still = true;
         for (int i = 0; i < 1000 && unused(d).empty(); ++i) QThread::msleep(10);  // no events: the song can't be put in place
         QFile f(d.filePath("arrived.txt"));
         QVERIFY(f.open(QIODevice::WriteOnly));
@@ -344,7 +350,8 @@ private slots:
         Studio s(d, [](int) { return std::string(kPlan); });
         s.served = "model-b";
         QVERIFY(s.ends(s.compose(), "done"));  // made offline
-        QCOMPARE(s.sends.load(), 1);
+        const auto made = s.w.document()->comp().metadata;
+        QVERIFY2(s.sends.load() == 1, made.contains("planNote") ? made.at("planNote").c_str() : "no note");
         QCOMPARE(unused(d), std::vector<std::string>{kPlan});
         QVERIFY(s.notice());
         auto* window = s.open();
