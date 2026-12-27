@@ -39,7 +39,7 @@ After the design: unchanged, no violation to justify.
    - `replaceDurably` and `checkReplaceable` use it for the new and the old file (a scanner likes the new one). `readLimited` uses it for the opening. `removeHeld` and `renameFolder` are the two small steps that the lock and the folder renames need.
    - The text for a held file is "another program has it open" in the place of the system's text.
 2. **Window thread**: `jobs::registerUiThread()` sets 250 ms for the calling thread. The studio's main calls it already.
-3. **Lock** (`factory_watch.cpp`): `runnerLockOwner(run, owner)` answers Mine, Other, Gone or Unreadable, without the process-wide file lock, so that a renewal that waits holds up nobody. `heartbeatRunnerLock` gets the age that the runner knows: a renewal of a lock that is 90 seconds old or older first takes `runner.lock.claim`, the same step as a takeover, and looks again. Its replacing is one try; a hold starts the whole renewal again (FR-016). The claim becomes one small struct for both and holds its maker's token. The lock's files get a mutex of their own, so that a waiting renewal doesn't hold up the log. `releaseRunnerLock` reads the name before every try. `ownsRunnerLock` goes; its callers use the new answer.
+3. **Lock** (`factory_watch.cpp`): `checkRunnerLock(run, owner)` answers ok, `runner_superseded`, `runner_lost`, `lock_held` or `lock_unreadable`, without the process-wide file lock, so that a renewal that waits holds up nobody. `heartbeatRunnerLock` gets the age that the runner knows: a renewal of a lock that is 90 seconds old or older first takes `runner.lock.claim`, the same step as a takeover, and looks again. Its replacing is one try; a hold starts the whole renewal again (FR-016). The claim becomes one small struct for both and holds its maker's token. The lock's files get a mutex of their own, so that a waiting renewal doesn't hold up the log. `releaseRunnerLock` reads the name before every try. `ownsRunnerLock` goes; its callers use the new answer.
 4. **Runner** (`factory_run.cpp`; MG-5240 doesn't touch this file):
    - Booking (first of all, ruling 464): `expected` per song; `create_directory` for the attempt's folder, which fails when it is there on all three systems; else `song_taken` and the next song (FR-015). Before the booking the gate asks `attemptsSeen`; "can't tell" is a wait of its own with its own 120 seconds.
    - `renew()`: one renewal at a time; keeps the moment of the last success on both clocks. The heartbeat thread calls it, every 30 seconds and after a failure every 5 seconds at most.
@@ -80,7 +80,7 @@ src/platform/platform.cpp                      saveAtomic's text, readLimited, t
 src/platform/platform_windows.cpp              tryWhileHeld, heldFile, replaceDurably, checkReplaceable
 src/platform/platform_posix.cpp                one try
 src/core/jobs.cpp                              the window thread's limit
-include/midigenesis/ai/factory.h               runnerLockOwner, kLockStartSeconds
+include/midigenesis/ai/factory.h               checkRunnerLock, attemptsSeen, kLockStartSeconds
 src/ai/factory/factory_watch.cpp               the lock, the log line
 src/ai/factory/factory_run.cpp                 renew, lockLook, texts
 src/workspace_qt/sqlite_store.cpp              rename of the upgrade copy
@@ -94,7 +94,7 @@ docs                                           the guide's lines about a stopped
 ## Wording for the owner (not approved yet)
 
 1. In every save that fails so: "another program has it open" (instead of Windows' "Access is denied").
-2. While a batch waits, once after 5 seconds, in the command line and in the window: "Another program has <path>\runner.lock open. No song starts until it is free." Damaged: "<path>\runner.lock can't be read. No song starts until it can." Reserved: "Another runner may be taking this folder. No song starts until that is clear."
+2. While a batch waits, once after 5 seconds, in the command line and in the window: "Another program has <path>\runner.lock open. No song starts until it is free." Damaged: "<path>\runner.lock can't be read. No song starts until it can." Reserved: "Another runner may be taking this folder. No song starts until that is clear." Another reason: "<path>\runner.lock can't be written. No song starts until it can."
 3. "The batch stopped: another program has had <path>\runner.lock open for N seconds. No further song was started; the songs so far are saved. Start the run again when the file is free."
    - Damaged: "The batch stopped: <path>\runner.lock can't be read since N seconds. No further song was started; the songs so far are saved. Check that no other batch runs in this folder, delete the file, then start the run again."
    - Reserved: "The batch stopped: for N seconds another runner seemed to be taking this folder (<path>\runner.lock.claim). No further song was started; the songs so far are saved. Start the run again in two minutes."

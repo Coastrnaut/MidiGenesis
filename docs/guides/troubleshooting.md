@@ -83,6 +83,19 @@ made. **Generate > Kept AI plans...** lists it. **Make the song from this plan**
 changed the song meanwhile, or a lock is in the way, the open song stays as it is. **Generate > Use the composed song** puts the
 composed one in place. It is kept until you compose again or close the studio.
 
+## "Another program has it open"
+
+OneDrive, a virus scanner or a backup program opens a new file for a moment. On Windows that stops every other program from replacing the file.
+MidiGenesis therefore tries again: for up to 2.5 seconds in a batch and for a quarter of a second in a window. If the file is still
+held, the message names it. The old file stays as it was. Close the other program, or wait until it is done, and save again.
+
+A song batch waits longer. When it can't check or renew its `runner.lock`, no new song starts, and the songs under way go on. After 120
+seconds the batch stops and says why. The songs so far are saved; start the run again when the file is free. If the message says that the
+file can't be read, no other program holds it but its content is damaged: check that no other batch runs in this folder, delete
+`runner.lock`, then start the run again.
+
+A folder that isn't synced avoids these holds.
+
 ## An older version of MidiGenesis doesn't open my song any more
 
 The song was upgraded by a newer version. The studio asks **Upgrade this song?** before it does that; a command that writes to the song or
