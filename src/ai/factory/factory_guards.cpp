@@ -1,12 +1,14 @@
 // MG-4833 (ruling 294): the files of a run folder that guard money or an approval are never guessed. A cost cap that does not read, an
 // attempt whose record is lost, and a pilot release that names nobody stop the run before its next send. See midigenesis/ai/factory.h.
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <map>
 #include <mutex>
 #include <set>
 #include <sstream>
+#include <thread>
 #include <utility>
 
 #include "midigenesis/ai/factory.h"
@@ -317,7 +319,9 @@ Result<PlannedCaps> plannedCaps(const fs::path& runDir, const Json& plan) {
     return out;
 }
 
-std::vector<LostRecord> lostRecords(const fs::path& runDir) {
+namespace {
+// What one look finds.
+std::vector<LostRecord> lostNow(const fs::path& runDir) {
     std::vector<LostRecord> out;
     std::error_code ec;
     const fs::path cells = runDir / "cells";
@@ -360,6 +364,25 @@ std::vector<LostRecord> lostRecords(const fs::path& runDir) {
         }
     }
     return out;
+}
+}  // namespace
+
+std::vector<LostRecord> lostRecords(const fs::path& runDir) {
+    std::vector<LostRecord> lost = lostNow(runDir);
+    // A runner at work makes a song's folder, its record and the start line one after the other and replaces the record at the end. One
+    // look can meet that. Only what every look misses is lost: 5 looks more, 20 ms apart, beside a runner's lock, else one.
+    for (int i = 0; !lost.empty() && i < 5; ++i) {
+        std::error_code ec;
+        const bool runner = fs::exists(runDir / "runner.lock", ec) || ec;
+        if (i > 0 && !runner) break;
+        if (runner) std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        const std::vector<LostRecord> again = lostNow(runDir);
+        const auto found = [&](const LostRecord& l) {
+            return std::none_of(again.begin(), again.end(), [&](const LostRecord& a) { return a.cell == l.cell && a.attempt == l.attempt; });
+        };
+        lost.erase(std::remove_if(lost.begin(), lost.end(), found), lost.end());
+    }
+    return lost;
 }
 
 std::vector<LostRecord> undecidedRecords(const fs::path& runDir, const std::string& planSha256) {
