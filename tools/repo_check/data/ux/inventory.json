@@ -66,6 +66,8 @@
         "action:actionCompose",
         "action:actionRegenerate",
         "action:actionMakeVariations",
+        "action:actionKeptPlans",
+        "action:actionUseComposedSong",
         "action:actionPadBassGuard"
       ]
     },
@@ -572,6 +574,30 @@
       "shortcut_native": "",
       "checkable": false,
       "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionKeptPlans",
+      "menu": "menu:Generate",
+      "text": "Kept AI plans...",
+      "objectName": "actionKeptPlans",
+      "mnemonic": "K",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Read the AI's plans that were paid for, and make a song from one without asking the AI again",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionUseComposedSong",
+      "menu": "menu:Generate",
+      "text": "Use the composed song",
+      "objectName": "actionUseComposedSong",
+      "mnemonic": "U",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "No composed song is kept",
       "shows_dock": ""
     },
     {
@@ -1981,6 +2007,27 @@
         "src/gui/mainwindow.cpp"
       ],
       "controls": []
+    },
+    {
+      "id": "dialog:KeptPlansWindow",
+      "kind": "live",
+      "class": "mg::gui::KeptPlansWindow",
+      "title": "Kept AI plans",
+      "modal": false,
+      "entries": [
+        "action:actionKeptPlans"
+      ],
+      "files": [],
+      "controls": [
+        "control:KeptPlansWindow/keptPlansList",
+        "control:KeptPlansWindow/aiVerbReplyShow",
+        "control:KeptPlansWindow/aiVerbReplyCopy",
+        "control:KeptPlansWindow/aiVerbReplyDelete",
+        "control:KeptPlansWindow/aiVerbReplyText",
+        "control:KeptPlansWindow/aiAnswerSave",
+        "control:KeptPlansWindow/keptPlansMake",
+        "control:KeptPlansWindow/QPushButton:Close"
+      ]
     },
     {
       "id": "dialog:KeyboardReferenceDialog",
@@ -6788,6 +6835,126 @@
       "focusable": true
     },
     {
+      "id": "control:KeptPlansWindow/keptPlansList",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QListWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Kept answers of the AI, the newest first",
+      "spoken_name": "Kept answers of the AI, the newest first",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/aiVerbReplyShow",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Show the reply",
+      "tool_tip": "",
+      "accessible_name": "Show or hide the full reply that was not used",
+      "spoken_name": "Show or hide the full reply that was not used",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/aiVerbReplyCopy",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Copy the reply",
+      "tool_tip": "",
+      "accessible_name": "Copy the full reply that was not used",
+      "spoken_name": "Copy the full reply that was not used",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/aiVerbReplyDelete",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Delete the reply...",
+      "tool_tip": "",
+      "accessible_name": "Delete the reply that was not used, and its file",
+      "spoken_name": "Delete the reply that was not used, and its file",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/aiVerbReplyText",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QPlainTextEdit",
+      "kind": "text",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "The whole answer of the AI",
+      "spoken_name": "The whole answer of the AI",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/aiAnswerSave",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Save the answer as a file...",
+      "tool_tip": "",
+      "accessible_name": "Save the AI's answer as a file",
+      "spoken_name": "Save the AI's answer as a file",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/keptPlansMake",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Make the song from this plan",
+      "tool_tip": "",
+      "accessible_name": "Make the song from this plan without asking the AI again",
+      "spoken_name": "Make the song from this plan without asking the AI again",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/QPushButton:Close",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Close",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "Close",
+      "has_object_name": false,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:ExtensionsDialog/extensionsTable",
       "owner": "dialog:ExtensionsDialog",
       "type": "QTableWidget",
@@ -7463,6 +7630,8 @@
       "action:actionFitLyric",
       "action:actionPrivateParts",
       "action:actionMakeVariations",
+      "action:actionKeptPlans",
+      "action:actionUseComposedSong",
       "action:actionPadBassGuard",
       "action:actionExtensions",
       "action:actionTranscriptControls",
@@ -7539,6 +7708,7 @@
       "control:CompositionWizard/QPushButton:Apply prompt",
       "control:CompositionWizard/QPushButton:OK",
       "control:CompositionWizard/QPushButton:Cancel",
+      "control:KeptPlansWindow/QPushButton:Close",
       "control:ExtensionsDialog/QPushButton:Close",
       "control:KeyboardShortcutsDialog/QLineEdit:Press shortcut",
       "control:KeyboardShortcutsDialog/QPushButton:Close",
@@ -7612,9 +7782,9 @@
   },
   "counts": {
     "menus": 10,
-    "actions": 92,
+    "actions": 94,
     "docks": 16,
-    "controls": 275,
-    "dialogs": 74
+    "controls": 283,
+    "dialogs": 75
   }
 }

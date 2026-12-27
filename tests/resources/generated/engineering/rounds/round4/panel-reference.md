@@ -1733,6 +1733,19 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** File > Export MIDI file... > Save as
 - **Moved by:** MG-598
 
+<a id="ref-dialog-keptplanswindow"></a>
+### Kept AI plans
+
+- **Id:** `dialog:KeptPlansWindow` (window or dialog)
+- **What it does:** Read, copy, save or delete a kept plan, or make its song.
+- **When you need it:** Rarely; task: song; for composer, producer
+- **On the Studio tab:** The studio header, on every page; region: song menu
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Alt+G, K
+- **Help line:** Choose a plan to read it. Make the song from this plan sends nothing. Undo brings the earlier song back.
+- **Today:** Generate > Kept AI plans
+- **Moved by:** MG-596
+
 <a id="ref-dialog-privatemarksdialog"></a>
 ### Private parts
 

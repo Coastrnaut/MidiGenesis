@@ -8,7 +8,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 162 | none 108, studio 54 |
+| ia | 165 | none 111, studio 54 |
 | legacy | 133 | legacy 107, planned 5, studio 21 |
 | mcp | 103 | mcp 80, planned 3, studio 20 |
 | experiments | 18 | planned 1, studio 17 |
@@ -49,6 +49,7 @@ None.
 | action:actionGuidedTour | action | Guided tour | none | help or about content; the same text is in docs/ |
 | action:actionImportArchive | action | Import portable archive | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | action:actionImportMidi | action | Import MIDI | none | studio commands open a song with --project DIR or --input FILE |
+| action:actionKeptPlans | action | Kept AI plans | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | action:actionKeyboardReference | action | Keyboard reference | none | help or about content; the same text is in docs/ |
 | action:actionKeyboardShortcuts | action | Keyboard shortcuts | none | studio setting; headless commands take their options per call |
 | action:actionMakeVariations | action | Make variations | studio | role run |
@@ -102,6 +103,7 @@ None.
 | action:actionTransportLoop | action | Loop | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionTransportToStart | action | Return to start (Studio 2.0 duplicate) | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionUndo | action | Undo | studio | revision restore |
+| action:actionUseComposedSong | action | Use the composed song | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | action:actionViewBack | action | Previous view | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionViewForward | action | Next view | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | dialog:CliSendPreviewDialog | dialog | Send to Claude Code (subscription) | none | the send preview of the studio's opt-in Claude Code (subscription) route; headless runs have no Claude Code route, and proof-d record reads the route's records |
@@ -114,6 +116,7 @@ None.
 | dialog:GuidedTourDialog | dialog | Guided tour | none | help or about content; the same text is in docs/ |
 | dialog:HistorySearchDialog | dialog | Search history | studio | history search |
 | dialog:ImportPreviewDialog | dialog | Import preview | none | studio commands open a song with --project DIR or --input FILE |
+| dialog:KeptPlansWindow | dialog | Kept AI plans | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | dialog:KeyboardReferenceDialog | dialog | Keyboard reference | none | help or about content; the same text is in docs/ |
 | dialog:KeyboardShortcutsDialog | dialog | Keyboard shortcuts | none | studio setting; headless commands take their options per call |
 | dialog:LyricFitDialog | dialog | Fit words to melody | studio | lyric fit |
