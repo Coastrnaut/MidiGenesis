@@ -22,6 +22,7 @@ struct BatchLeft {
     int ended = 0;
     int without = 0;    // of those that ended: no song came (refused, failed, or the stored reply is gone)
     int kept = 0;       // of those that ended: held, because Claude refused or the reply isn't complete; paid, and no finished song
+    int heldBack = 0;   // of `without`: held right before Claude Code started (MG-4562); nothing was sent, a rerun makes it
     int uncertain = 0;  // of those that ended: nobody knows whether one came; it can have cost
     int total = 0;
     bool elsewhere = false;     // a live runner holds the folder; with `idle` it isn't this window's
@@ -39,6 +40,7 @@ BatchLeft batchLeft(const std::filesystem::path& run, int going);
 bool songCanBeOpened(const std::filesystem::path& run, const ai::factory::CellState& song);
 std::filesystem::path songAttemptFolder(const std::filesystem::path& run, int cell, int attempt);
 
+QString heldBackText(const std::filesystem::path& run, int songs);  // MG-4852 FR-013: those songs, and how to make one; "" for none
 QString onRunPageText();  // how to go on with such a batch on the Run page
 QString elsewhereText();  // the Run page or another program is making it
 QString songsStayText(const QString& folder);  // "The songs made so far stay in [folder]."

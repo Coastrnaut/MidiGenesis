@@ -223,7 +223,7 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
 - **FR-015**: The end of a Windows session MUST pause every running batch, all of them in memory first and then with their files, without a question and
   without holding the session up. A window that ends while Pause was asked MUST NOT turn it into a Stop. The windows MUST
   say who paused the batch, and closing MUST ask again once the person is back.
-- **FR-016**: Closing the studio MUST say what is left of a batch of the batch window that has songs never tried and that the person did not stop, and
+- **FR-016**: Closing the studio MUST say what is left of a batch of the batch window that has songs never tried, or songs held right before Claude Code started (MG-4562), and that the person did not stop, and
   ask: the songs never tried, those that are held, those that ended without a song or without a certain outcome, and which button comes first. An idle batch of
   the Run page is not asked about, because it can be started again. The batch question MUST come after
   the questions about AI answers and unsaved changes. Until an earlier batch can be opened (User Story 1), the questions MUST say that the
@@ -233,7 +233,7 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
   batch window that waited for the person then: the number of songs never tried, of songs that ended without a song, of held songs and of songs without a certain outcome, the folder, and how to go on or that the studio
   can't. It MUST stay until the batch is finished or the person puts it away, and it MUST send nothing. When the person calls the
   end of the session off, the batch is no longer named for it; that counts from their first key or press, because a log-off can take
-  longer than a minute.
+  longer than a minute. Songs held right before Claude Code started count as left: the box says how many, and how one is made.
 - **FR-017**: A song that the event log names as started MUST count as uncertain when its folder is missing, and MUST NOT be sent by Resume,
   Release or a new start. (Built with MG-4833.)
 

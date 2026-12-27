@@ -18,8 +18,8 @@ Read at 5403759da5; not reproduced.
   time is seen only before the song after the next one.
 - **Alternatives considered**: only a later look (then a stopped batch would still start a usage reading); no look
   inside the route (a judge found that up to 8 songs, or 16 on the Run page, could still start). Its cost: such a song is marked refused
-  and only a rerun makes it, as with Offline. For Pause this cost isn't worth it, so Pause has no last look.
-- **Where**: `stopNow` in `src/ai/factory/factory_run.cpp` (line 1173, handed over at line 1399), asked in `src/qt/factory_cli_route.cpp`
+  and only a rerun makes it, as with Offline. Since the join with MG-4562 (2026-12-27) the same look covers Pause, consent and limits.
+- **Where**: `lastLook` in `src/ai/factory/factory_run.cpp`, asked in `src/qt/factory_cli_route.cpp`
   (line 70). Test: the last part of `cli.factory_cli_route` in `tests/cli/factory/test_factory_cli_route.cpp`.
 
 ## R2b. A Stop belongs to its folder

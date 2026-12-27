@@ -44,13 +44,14 @@ FactoryBatchNotice::FactoryBatchNotice(QMainWindow* window, Settings settings) :
             const auto run = pathFromUtf8(folder.toStdString());
             const BatchLeft left = batchLeft(run, 0);
             const int unsent = left.waiting + left.later;
-            if (left.known && unsent == 0 && left.uncertain == 0 && !left.elsewhere) continue;  // finished since then
+            if (left.known && unsent == 0 && left.heldBack == 0 && left.uncertain == 0 && !left.elsewhere) continue;  // finished since then
             kept << folder;
             QStringList text;
             if (!left.known) text << tr("What is left of this batch can't be read (%1).").arg(left.code);
             else text << tr("Songs never tried: %1 of %2.").arg(unsent).arg(left.total) +
                              (left.without > 0 ? QLatin1Char(' ') + tr("Songs that ended without a song: %1.").arg(left.without) : QString()) +
                              (left.kept > 0 ? QLatin1Char(' ') + tr("Songs that are held (refused by Claude, or the reply isn't complete): %1.").arg(left.kept) : QString());
+            if (left.heldBack > 0) text << heldBackText(run, left.heldBack);
             if (left.uncertain > 0) text << tr("Songs that had started and have no certain outcome: %1. They may have cost; they are not sent again by themselves.").arg(left.uncertain);
             if (left.elsewhere) text << elsewhereText();
             else text << (runPage ? tr("To go on, choose its folder in the Song factory, then press Continue and then Start on the Run page.")

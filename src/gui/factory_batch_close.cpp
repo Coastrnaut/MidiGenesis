@@ -110,6 +110,7 @@ BatchLeft batchLeft(const std::filesystem::path& run, int going) {
     for (std::size_t i = 0; i < states.value().size(); ++i) {
         const auto& s = states.value()[i];
         if (s.state == "refused" || s.state == "failed" || s.state == "incomplete") ++l.without;
+        if (s.state == "refused" && s.code == fac::kRunStoppingCode) ++l.heldBack;
         if (s.state == "held" && !songCanBeOpened(run, s)) ++l.kept;
         if (s.state == "uncertain" || (going == 0 && !l.elsewhere && s.state == "sending")) ++l.uncertain;
         if (s.attempt > 0) ++tried;
@@ -120,6 +121,17 @@ BatchLeft batchLeft(const std::filesystem::path& run, int going) {
     l.onRunPage = l.waiting > 0 && l.later == 0 && std::filesystem::exists(run / "ask.json", ec) && std::filesystem::exists(run / "arm.json", ec) &&
                   std::filesystem::exists(run / "cells.json", ec);
     return l;
+}
+
+QString heldBackText(const std::filesystem::path& run, int songs) {
+    if (songs == 0) return QString();
+    const QString what = songs == 1 ? words("1 song was held right before Claude Code started. Nothing was sent for it, and Resume doesn't make it.")
+                                    : words("%1 songs were held right before Claude Code started. Nothing was sent for them, and Resume doesn't make them.").arg(songs);
+    std::error_code ec;
+    return what + QLatin1Char(' ') +
+           (std::filesystem::exists(run / "arm.json", ec)
+                ? words("To make such a song, choose the folder of this batch in the Song factory, press Continue on the Run page, choose the song and press Rerun this cell.")
+                : words("To make such a song, use the command factory rerun."));
 }
 
 QString batchStartedText(int going) {
@@ -168,7 +180,8 @@ bool askWaitingBatchClose(QWidget* parent, const BatchLeft& batch, const QString
     QMessageBox box(QMessageBox::Question, words("A batch of songs isn't finished"), leftText(batch), QMessageBox::NoButton, parent);
     box.setObjectName(QStringLiteral("factoryBatchWaitsBox"));
     box.setInformativeText(words("If you close the studio now, the batch window can't go on with this batch later.") + QLatin1Char(' ') +
-                           (batch.onRunPage ? onRunPageText() + QLatin1Char(' ') : QString()) + songsStayText(folder));
+                           (batch.onRunPage ? onRunPageText() + QLatin1Char(' ') : QString()) +
+                           (batch.heldBack > 0 ? heldBackText(pathFromUtf8(folder.toStdString()), batch.heldBack) + QLatin1Char(' ') : QString()) + songsStayText(folder));
     auto* closeIt = box.addButton(words("Close the studio"), QMessageBox::DestructiveRole);
     auto* back = box.addButton(words("Back"), QMessageBox::RejectRole);
     box.setDefaultButton(back);

@@ -255,18 +255,8 @@ QString FactoryAskView::heldText() const {
 }
 
 QString FactoryAskView::lastMomentText() const {
-    int n = 0;
-    if (const auto cells = fac::cellStates(run_, true); cells.ok())
-        for (const auto& c : cells.value())
-            if (c.state == "refused" && c.code == fac::kRunStoppingCode) ++n;
-    if (n == 0) return QString();
-    const QString what = n == 1 ? tr("1 song was held right before Claude Code started. Nothing was sent for it, and Resume doesn't make it.")
-                                : tr("%1 songs were held right before Claude Code started. Nothing was sent for them, and Resume doesn't make them.").arg(n);
-    std::error_code ec;
-    const QString how = fs::exists(run_ / "arm.json", ec)
-                            ? tr("To make such a song, choose the folder of this batch in the Song factory, press Continue on the Run page, choose the song and press Rerun this cell.")
-                            : tr("To make such a song, use the command factory rerun.");
-    return QLatin1Char('\n') + what + QLatin1Char(' ') + how;
+    const QString text = heldBackText(run_, batchLeft(run_, 0).heldBack);
+    return text.isEmpty() ? text : QLatin1Char('\n') + text;
 }
 
 void FactoryAskView::showHeld() {
@@ -303,7 +293,7 @@ void FactoryAskView::updateButtons() {
 bool FactoryAskView::waitsForPerson() const {
     if (running() || !unfinished() || stopAsked()) return false;
     const BatchLeft l = left();
-    return !l.known || l.waiting + l.later > 0;
+    return !l.known || l.waiting + l.later + l.heldBack > 0;
 }
 
 BatchLeft FactoryAskView::left() const {

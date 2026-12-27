@@ -146,6 +146,7 @@ struct Stage {
     std::unique_ptr<MainWindow> w;
     QPointer<FactoryAskView> v;
     QToolButton *show = nullptr, *stop = nullptr;
+    int songs = 15;
 
     explicit Stage(FactoryRunHold::FlagFile flagFile = {}, const QString& folder = {}) {
         const QDir at(folder.isEmpty() ? d.path() : folder);
@@ -199,7 +200,7 @@ struct Stage {
     // Four songs are made and paid; the other eleven wait for Release.
     void beginPilot() {
         SimpleComposePage* page = w->studioShell()->composePage();
-        page->promptEdit()->setPlainText(QStringLiteral("make 15 funk songs"));
+        page->promptEdit()->setPlainText(QStringLiteral("make %1 funk songs").arg(songs));
         QVERIFY(page->create());
         v = w->studioShell()->factoryAskView();
         QVERIFY(v && v->isVisible());
@@ -266,6 +267,7 @@ private slots:
     void unreadableRecordsAreSaid();
     void sessionEndPausesWithoutAsking();
     void nextStartNamesThePausedBatch();
+    void heldLastSongsAreLeft();
     void runPageGoesOnWithThePausedBatch();
     void nextStartNamesTheRunPageBatch();
     void pausedBatchIsNotSaidToGoOn();
@@ -484,6 +486,35 @@ QToolButton* noticeButton(const Stage& s) { return s.w->statusBar()->findChild<Q
 
 // The end of the session asked nobody, so the next start names the batch, and each start after it, until the person puts the notice away.
 // A paid pilot that waited for Release is named too. No start sends anything.
+// Windows closes while the last eight of twelve songs wait for Claude Code: all eight are held, so none is "never tried". The batch
+// is still not finished: the next start names it, says how one is made, and sends nothing.
+void TestMg4850CloseBatch::heldLastSongsAreLeft() {
+    int notUsed = 0;
+    QTemporaryDir d;
+    {
+        Stage s({}, d.path());
+        s.songs = 12;
+        s.begin();
+        if (QTest::currentTestFailed()) return;
+        s.valve->lastLook = true;
+        emit qApp->commitDataRequest(reinterpret_cast<QSessionManager&>(notUsed));
+        s.finish();
+        QCOMPARE(s.v->runState(), QStringLiteral("paused"));
+        QVERIFY2(s.v->statusText().contains(QStringLiteral("8 songs were held right before Claude Code started.")), qPrintable(s.v->statusText()));
+        QVERIFY(s.v->waitsForPerson());
+    }
+    Stage next({}, d.path());
+    QToolButton* notice = noticeButton(next);
+    QVERIFY(notice && notice->isVisible());
+    Answer a(QStringLiteral("Back"));
+    notice->click();
+    QCOMPARE(a.asked, 1);
+    QVERIFY2(a.info.contains(QStringLiteral("Songs never tried: 0 of 12.")) && a.info.contains(QStringLiteral("8 songs were held right before Claude Code started.")) &&
+                 a.info.contains(QStringLiteral("press Rerun this cell")),
+             qPrintable(a.info));
+    QCOMPARE(next.valve->started.load(), 0);
+}
+
 void TestMg4850CloseBatch::nextStartNamesThePausedBatch() {
     int notUsed = 0;
     for (const bool pilotOnly : {false, true}) {

@@ -163,7 +163,7 @@ When a factory window goes away while its batch runs, the run ends after the son
 - "At most the one song in flight" in the assignment means the songs already started; the batch makes up to 8 at once.
 - A song counts as started when its attempt is recorded, so the number in the window can include a song that the last look still
   holds. Stop never ends a song whose Claude Code has started, because that song may already be paid for.
-- A Pause between the record and the start of Claude Code lets this song go, so that a Pause leaves no song that needs a rerun.
+- A Pause between the record and the start of Claude Code holds this song like a Stop (MG-4562 FR-009), so it needs a rerun.
 - The questions of the Run page and the batch window on closing, and a hidden, still running batch, belong to MG-4850, User Story 4, which
   joins together with this feature.
 - The other question boxes of the studio belong to MG-4864.
