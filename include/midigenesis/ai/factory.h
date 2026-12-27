@@ -297,6 +297,9 @@ public:
     // MG-4574: the planned argv_sha256 of the cell being sent (set by the runner before each send; "" = none planned). A route
     // that builds a command line refuses with factory.argv_mismatch, before the program starts, when its line hashes otherwise.
     std::string plannedArgvSha256;
+    // MG-4562: why the run stops, asked by the runner right before send() and by a route that starts a program right before the
+    // start (it waits for nothing). An error: start nothing and give it back as the refusal of the send.
+    std::function<std::optional<Error>()> lastLook;
 };
 class Route {
 public:
@@ -329,6 +332,7 @@ struct RunOptions {
     std::filesystem::path runDir;
     int jobs = kDefaultJobs;              // 1..16
     std::optional<int> capCells;          // sends in this invocation
+    int songsSentBefore = 0;              // MG-4810: by the caller since its start (factory interleave), named when the run halts
     bool dryRun = false;
     std::optional<int> rerunCell;         // factory rerun --cell N
     int pilot = 0;                        // plan: the first N cells are the pilot
@@ -359,6 +363,13 @@ struct RunOptions {
     int quietPollMs = 30000;
     int failWriteAt = 0;
     bool failReceiptWrite = false;  // test seam: the reply receipt write fails (MG-1373 FR-010)
+    // MG-4562 test seam: called as soon as an ended song gives a reason to stop the run, before that song waits for the start
+    // lock (the unsaved file's name, the refusal's code, "record.json", "usage_after" or "model").
+    std::function<void(const std::string& why)> onStopComing;
+    // MG-5223, for tests only: called with ("reply", cell) right after a send has returned, and with ("waits", 0) when a job begins
+    // to wait for the song of another job that is being closed. closingLineMs: after this wait one line is printed.
+    std::function<void(const char* step, int cell)> onStep;
+    int closingLineMs = 60000;
     // MG-3679: a study is planned only with both hashes (study.unpinned); they are pinned in run.json as `study`.
     std::string protocolSha256;
     std::string pinLockSha256;
@@ -394,6 +405,8 @@ struct RunOptions {
     std::int64_t resetMaxWaitSeconds = kResetMaxWaitHours * 3600;
     int resetTickMs = 1000;
 };
+// MG-4562: a booked song that was not started, because the run was told to stop in between; nothing was sent.
+inline constexpr const char* kRunStoppingCode = "factory.run_stopping";
 // MG-3771: run-id.json, written once when a new run folder is planned; its run_id is copied into every attempt record.
 inline constexpr const char* kRunIdSchema = "mg.factory.run_id/1";
 inline constexpr const char* kRunIdFile = "run-id.json";
@@ -403,6 +416,7 @@ struct RunResult {
     std::string code;    // reason code (factory.usage_stale, factory.spend_refusal, ...), "" when done
     std::string message;
     int sends = 0;       // sends started in this invocation
+    int songsSent = 0;   // MG-4810: those of them that left (a song refused before its start is not one)
     int exitCode = 0;    // 0 done, 3 incomplete, 4 paused, 5 stopped
     std::string cell1Text;  // plan / dry run: the exact outbound bytes of the first cell
     std::string cell1System;  // MG-3719: plan / dry run: the first cell's system text ("" when it has none)
@@ -580,7 +594,8 @@ struct CellState {
 };
 // MG-3772: runnerLive true (a live runner holds runner.lock) shows a last attempt still sending, with no recovery
 // record, as state sending, class live, with no rerun advice; false (the default) reads it as uncertain, as before.
-Result<std::vector<CellState>> cellStates(const std::filesystem::path& runDir, bool runnerLive = false);
+// MG-1333: checkReplies false opens no reply file (a changed or missing reply is then not named incomplete here).
+Result<std::vector<CellState>> cellStates(const std::filesystem::path& runDir, bool runnerLive = false, bool checkReplies = true);
 
 // MG-3526: the bench part of an attempt record (`bench`, mg.bench_cell/1): the cell's state (done | stopped | refused |
 // not_run), its billed charge {billed_usd number|null, source}, the one call's cost estimate, its settings and whether a
@@ -775,10 +790,54 @@ struct InterleaveResult {
     std::string orderSha256;
     std::vector<std::tuple<std::string, std::string, std::string, int>> plans;  // name, label, plan sha256, cells
 };
+// MG-4810: a halt between two songs is told with the songs already sent since the start: "nothing was sent" becomes "no further
+// song was sent; N were sent before". With none sent the text stays.
+std::string withSongsSent(std::string text, int songs);
+
 // Plans every run (interleave pin), writes or checks outDir/order.json, then (unless dryRun) sends one open position at a
 // time through runFactory(onlyCell). Errors: factory.interleave, factory.order_changed, factory.out_repo, and any refusal
 // of a run's plan or first send at its position (factory.mixed, consent.required, factory.route_unavailable, ...).
 Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& load, const RouteResolver& resolve,
                                        const InterleaveOptions& opt);
+
+// ---- MG-1378: per-song reported tokens (specs/1378-mg-1378-privacy-provider-spend-ledger-system-present) ---------------
+// Read only: every planned cell of the run in cell order, from the usage block of each attempt record. An attempt whose usage
+// is not reported (or that has no usage block, or whose record cannot be read) is missing for every field, whatever numbers
+// it holds; missing values are never summed, averaged or shown as 0. Reasoning comes only from a record's
+// usage.reasoning_tokens of a reported attempt, never derived. Errors: factory.run (not a factory run folder).
+inline constexpr const char* kSongUsageSchema = "mg.factory.song_usage/1";
+struct ReportedTokens {
+    std::int64_t sum = 0;
+    int attempts = 0;  // the attempts that gave this field
+};
+struct SongTokenUsage {
+    int cell = 0;
+    std::string title;
+    int attempts = 0;  // attempt folders found
+    int reported = 0;  // readable records whose usage.reported is true
+    int missing = 0;   // attempts - reported
+    std::optional<ReportedTokens> inputTokens, outputTokens, reasoningTokens;  // nullopt: no attempt gave the field
+    int reasoningMissing = 0;  // attempts without a reasoning breakdown (reported or not)
+    // Per reported attempt, rounded down; denominator = reported. A field is nullopt when not every reported attempt gave it.
+    bool hasMean = false;
+    std::optional<std::int64_t> meanInput, meanOutput;
+    bool complete = true;      // every attempt reported its input and output (a song with no attempt is complete)
+    std::vector<int> unreadable;  // attempt numbers whose record could not be read
+};
+Result<std::vector<SongTokenUsage>> songTokenUsage(const std::filesystem::path& runDir);
+// {"schema": mg.factory.song_usage/1, "run": runName, "songs": [...]} (data-model.md of the spec); runName is a folder name.
+Json songTokenUsageJson(const std::vector<SongTokenUsage>& songs, const std::string& runName);
+// One line per song: cell N attempts A reported R missing M input S|- output S|- reasoning S|- (K of A) complete|incomplete
+std::string songTokenUsageLine(const SongTokenUsage& s);
+
+// ---- MG-1333: the end check of a paid block (specs/1333-mg-1333-privacy-provider-song-workspace-operator-create) ---------
+// Read only: four checks over the files of a finished run folder (options, attempts, model_pin, artifacts) and the tally of
+// every planned cell by its last attempt. Reply and joined files are read only to hash them; the report holds no brief,
+// prompt or reply byte. It takes no lock and writes nothing. Errors: factory.run (no run.json of mg.factory.run/1),
+// factory.runner_busy (a live runner holds runner.lock; the lock is only read). A failing check is a report with pass false.
+inline constexpr const char* kEndCheckSchema = "mg.factory.endcheck/1";
+Result<Json> blockEndCheck(const std::filesystem::path& runDir, std::int64_t now = 0, const Liveness& live = {});
+// The guard before every hash: false when p lies outside runDir after normalising, or its path names "holdout" in any case.
+bool endCheckPathAllowed(const std::filesystem::path& runDir, const std::filesystem::path& p);
 
 }  // namespace mg::ai::factory

@@ -188,7 +188,7 @@ MG_TEST_MAIN(composer_history_check) {
 
     // ---- bound: nothing removed, request refused ----
     {
-        auto full = recordPrompt(s, "main", b1, "plan", 3);
+        auto full = recordPrompt(s, "main", b1, "plan", 2);  // two entries and the marker of a deleted one, which makes room (MG-4806)
         CHECK(!full.ok() && full.error().code == "composer.history.full");
         CHECK(listPrompts(s).value().size() == 3);
     }

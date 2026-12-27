@@ -100,6 +100,23 @@ QByteArray buildMessagesBody(const mg::ai::StructuredRequest& req, const QString
                                        {"input", toQJson(c.input)}});
         messages.append(QJsonObject{{"role", QString::fromStdString(t.role)}, {"content", content}});
     }
+    // MG-1368: with caching on and a declared song-context turn, that turn's last block is a cache breakpoint too (a text,
+    // tool_result or tool_use block; a thinking block is never marked). No later turn is marked.
+    if (req.cachePrefix && req.stableContextTurn && *req.stableContextTurn < static_cast<std::size_t>(messages.size())) {
+        const auto n = static_cast<qsizetype>(*req.stableContextTurn);
+        QJsonObject msg = messages[n].toObject();
+        QJsonArray content = msg["content"].toArray();
+        if (!content.isEmpty()) {
+            QJsonObject last = content.last().toObject();
+            const QString type = last["type"].toString();
+            if (type == "text" || type == "tool_result" || type == "tool_use") {
+                last["cache_control"] = QJsonObject{{"type", "ephemeral"}};
+                content[content.size() - 1] = last;
+                msg["content"] = content;
+                messages[n] = msg;
+            }
+        }
+    }
     QJsonObject body{{"model", model}, {"max_tokens", req.maxTokens}, {"messages", messages}};
     // MG-1330: with cachePrefix the stable prefix (system, tools) carries an ephemeral cache breakpoint; without it the
     // body keeps its earlier bytes.
@@ -330,8 +347,11 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
     const std::string secret = key->trimmed().toStdString();
     key.reset();
     bool handedOver = false;
-    auto scrub = [&secret, &afterKeyRead, &handedOver, this](StructuredResponse r) {
+    std::optional<std::int64_t> connectMs, firstByteMs;  // MG-1357: the transport's timing, once it ran
+    auto scrub = [&secret, &afterKeyRead, &handedOver, &connectMs, &firstByteMs, this](StructuredResponse r) {
         r = afterKeyRead(std::move(r));  // MG-1356: every result after the key read carries the lookup time
+        r.transportConnectMs = connectMs;  // MG-1357
+        r.transportFirstByteMs = firstByteMs;
         r.sentEffort = handedOver ? cfg_.effort.toStdString() : std::string();  // MG-2620
         auto wipe = [&secret](std::string& s) {  // MG-169: explicit key plus key-like tokens and auth header forms
             s = redactSecrets(QString::fromStdString(s), {QString::fromStdString(secret)}).toStdString();
@@ -349,6 +369,8 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
         }
     const auto res = guardedPostJson(hr, cancelled_);
     hr.headers.clear();
+    connectMs = res.connectMs;  // MG-1357
+    firstByteMs = res.firstByteMs;
     handedOver = true;  // MG-2620: from here every result reports the effort the body carried
     std::string headerRequestId;
     if (auto it = res.headers.find("request-id"); it != res.headers.end()) headerRequestId = it->second.toStdString();

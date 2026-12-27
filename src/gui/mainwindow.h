@@ -40,6 +40,7 @@
 #include "provider_studio.h"
 #include "track_mixer.h"
 #include "key_audition.h"
+#include "kept_plans.h"
 #include "midi_devices_dialog.h"
 #include "midi_recorder.h"
 #include "take_review_dialog.h"
@@ -91,7 +92,7 @@ public:
 
         int autosaveDebounceMs = 500;  // MG-342: completed edits in a workspace are stored after this pause (0..2000)
         int checkpointIntervalMs = 10000;
-        bool workspaceRecoveryPrompt = false;  // MG-346: ask Recover / Open read-only / Export (launch() sets it; tests: Recover)  // MG-343: dirty drafts and session data are checkpointed this often (2000..60000)
+        bool workspaceRecoveryPrompt = false;  // MG-346: ask Recover / Open read-only / Export (launch() sets it; tests: Recover); MG-5235: and before an older song is upgraded (else it isn't opened)  // MG-343: dirty drafts and session data are checkpointed this often (2000..60000)
         // MG-393 migration flag (autocreator.md section 7): "classic" (default, empty) keeps the classic studio;
         // "studio2" builds the Studio 2.0 shell (workspace tabs and pages) around the same document, docks and actions.
         // MG-406: the application picks the shell with shell::chooseShell (Studio 2.0 unless --shell=classic); a window
@@ -406,12 +407,16 @@ public:
     using FallbackLines = std::shared_ptr<std::vector<std::string>>;
     using PadBassRepairs = std::shared_ptr<std::vector<gen::PadBassRepair>>;  // MG-1544, filled the same way
     int startComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks = {},
-                        PadBassRepairs repairs = {});
+                        PadBassRepairs repairs = {}, std::vector<KeptPlan> plans = {});  // MG-4802: `plans`: the kept plan it is made from
     // MG-1544: what the pad and bass guard repaired in the last composed song, one line each.
     QStringList padBassRepairs() const { return padBassRepairs_; }
     // MG-3935: the last composed song that the song folder refused or could not store. It is kept in memory until it is used,
     // another song is composed or the window closes. Using it composes nothing and sends nothing. Error: compose.none_kept.
+    // MG-4843: also one that was made for another song, branch or version than the one open when it was ready.
     Status useComposedSong();
+    // MG-4802: the answers of the paid Compose. showKeptPlans opens their window; composeFromKeptPlan makes the song and sends nothing.
+    KeptPlansWindow* showKeptPlans();
+    int composeFromKeptPlan(const KeptPlan& kept, const ai::SongPlan& plan);
     std::optional<int> keptSongJob() const { return keptSong_ ? std::optional<int>(keptSong_->job) : std::nullopt; }
     QString keptSongReason() const { return keptReason_; }  // why it is not in place, for the Compose page
 
@@ -508,6 +513,7 @@ private:
     void startBackups();
     // MG-4350: the MG-346 recovery question, installed once so that every door asks it.
     void installRecoveryQuestion();
+    void installUpgradeQuestion();  // MG-5235: asked before a song file of an older version is upgraded
     // MG-4350: plan text, composer session, autosave, recovery summary, storage warning, save badge and backups after an attach.
     void afterSongAttached();
     void offerKeptEdits();  // MG-4370: the last of these steps: edits that an earlier session could not save
@@ -569,14 +575,35 @@ private:
     // When the song is not replaced, the status bar says why, and the caller gets the reason.
     Status replaceSong(const Composition& song, const QString& command, std::shared_ptr<const midi::ImportReport> report = {});
     QString notReplacedText(const Error& why) const;
+    // MG-4843: what was open when a Compose started. Its song is put in place only while all four are the same.
+    struct ComposePlace {
+        int song = 0;
+        QString folder, branch, version;  // the song folder, the branch id and the exact version, after waiting edits were stored
+        QString title, branchName;        // for the text
+        QString project;                  // the project file, "" for a song folder; only for the text
+    };
+    ComposePlace composePlace() const;
+    QString otherPlaceText(const ComposePlace& was) const;  // why the song is not put in place; empty when nothing changed
     struct ComposedSong {
         int job = 0;
         QString name;  // of the job
         Composition song;
         QStringList fallbacks, repairs;  // lines of the text of success
         QString planFallback;            // MG-4051: that the AI plan failed and the song was made offline, or empty
+        std::vector<KeptPlan> plans;     // MG-4802: the kept answers of its job
+        ComposePlace madeFor;            // MG-4843
     };
+    // ---- MG-4802 ----
+    QString plansFolder() const { return keptPlansFolder(opt_.libraryPath); }
+    std::vector<KeptPlan> allKeptPlans() const;                   // the files and what only the window holds, newest first
+    void plansUsed(const std::vector<KeptPlan>& plans);           // their song is in place
+    void tellKeptPlans(const std::vector<KeptPlan>& plans, bool atStart);
+    bool mayLosePlans();                                          // closing: asks about each answer that has no file
+    std::vector<KeptPlan> unsavedPlans_;                          // not on disk: denied, or the write failed
+    QPointer<KeptPlansWindow> keptPlansWindow_;
     Status placeComposedSong(ComposedSong made);
+    void keepComposedSong(ComposedSong made, const QString& why);
+    void showComposedSongAction();  // on only while a song is kept
     std::optional<ComposedSong> keptSong_;
     QString keptReason_;
     std::function<QString()> savePathProvider_;  // MG-539

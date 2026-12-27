@@ -877,14 +877,17 @@ verified like any backup (`test_workspace_archive_import`). A refused import lea
 
 ### Schema upgrades
 
-Opening a workspace made by an earlier MidiGenesis version upgrades it in one transaction. Before the first upgrade
-statement the program writes a safety copy to `migration-backups/pre-v<from>-to-v<to>-<UTC time>-<8 hex>/`
+Opening a workspace made by an earlier MidiGenesis version for writing upgrades it in one transaction. The studio asks first, whichever
+way the song is opened (`test_mg5235_ask_before_upgrade`); without the person's yes the song isn't opened and its file isn't changed.
+A command that writes, backs up or archives the song doesn't ask; it writes one line to stderr with the folder of the copy.
+Before the first upgrade statement the program writes a safety copy to `migration-backups/pre-v<from>-to-v<to>-<UTC time>-<8 hex>/`
 (`backup.sqlite` plus `manifest.json`, `mg.migration-backup/1`) and verifies it. A failure or a killed process at any
 statement leaves the workspace at its old version with every row (`core.workspace_migration_safety_standalone`,
 `test_workspace_migration`). Safety copies are never removed by the program. An older workspace is never upgraded
 through a read-only opening: that opening is refused until the song is opened once for writing. A workspace from a newer MidiGenesis is refused
-and left unchanged; this version cannot know what a newer layout means. Restoring a safety copy is not offered in the
-studio (it is a plain database at the old version) and is not covered by an automated test.
+and left unchanged; this version cannot know what a newer layout means. **File > Restore Backup as New Workspace...** and
+`midigenesis_ws restore` make a new song from a safety copy (`test_restore_upgrade_copy`); how to get a song back into an older
+version is in [Troubleshooting](../guides/troubleshooting.md#an-older-version-of-midigenesis-doesnt-open-my-song-any-more).
 
 ### Restore procedure
 

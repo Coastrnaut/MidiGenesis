@@ -79,6 +79,10 @@ foreach(_ta "ac01_every_route;tuned_answer_check;routes" "ac02_ranges_as_before;
         PASS_REGULAR_EXPRESSION "${_ta_program} ${_ta_mode}: OK" TIMEOUT 300)
 endforeach()
 
+# MG-4969: the answer of another model than the pinned one is kept as a refused answer.
+add_test(NAME backlog.mg_4969.other_model_notes_kept COMMAND mg_core_tests refused_answer_check other_model)
+set_tests_properties(backlog.mg_4969.other_model_notes_kept PROPERTIES PASS_REGULAR_EXPRESSION "refused_answer_check other_model: OK" TIMEOUT 300)
+
 # MG-4148: a steered Regenerate or Vary stays in the range of the instrument, and a preview in which nothing changes says why.
 mg_test_program(mg_core_tests steering_range_check core_standalone/steering_range_check.cpp)
 target_link_libraries(steering_range_check PRIVATE mg_core)

@@ -76,6 +76,35 @@ In the studio, see [Recovery](professional.md#recovery) in the professional guid
 - When you open another project or song folder and answer **Discard** to *The song has unsaved changes*, the journal of
   the discarded song is deleted once the other song is open. After **Cancel** it stays.
 
+**A plan that Claude had already sent** is not lost when the studio stops, when you cancel late or when the song could not be
+made. **Generate > Kept AI plans...** lists it. **Make the song from this plan** sends nothing.
+
+**Compose puts its song only in the place of the song it was made for.** When you opened another song, switched the branch or
+changed the song meanwhile, or a lock is in the way, the open song stays as it is. **Generate > Use the composed song** puts the
+composed one in place. It is kept until you compose again or close the studio.
+
+## An older version of MidiGenesis doesn't open my song any more
+
+The song was upgraded by a newer version. The studio asks **Upgrade this song?** before it does that; a command that writes to the song or
+makes a backup of it upgrades without a question and says so in one line. An upgraded song can't be changed back, but a copy of the song
+file from before the upgrade is in the song's folder, in `migration-backups`. Its name begins with both version numbers, for example
+`pre-v11-to-v12-`. MidiGenesis never deletes it.
+
+To go on in the older version, make a new song from that copy **with the older version**:
+
+- In its studio: **File > Restore Backup as New Workspace...**, then the folder of the copy and a new folder for the song. If it shows a
+  list first, choose *A backup folder that I choose*.
+- Or with its command line, where `COPY` is the folder of the copy and `NEWDIR` is a folder that doesn't exist yet:
+
+  ```powershell
+  midigenesis_ws restore COPY --into NEWDIR
+  ```
+
+Don't use the newer version for this: the song that it makes from the copy is upgraded too.
+
+What the copy doesn't hold: everything that you changed after the upgrade, and the other files of the song's folder, such as its `backups`
+and `kept-edits`. The upgraded song keeps all of that and stays as it is, so you can still open it in the newer version.
+
 ## Library database
 
 - Location: `%LOCALAPPDATA%\MidiGenesis\MidiGenesis Studio\library.sqlite` (SQLite through Qt Sql). It is

@@ -57,6 +57,13 @@ PromptHistoryPanel::PromptHistoryPanel(StudioDocument* doc, BriefPanel* target, 
     refresh();
 }
 
+void PromptHistoryPanel::showEvent(QShowEvent* e) {
+    QWidget::showEvent(e);
+    const qint64 seq = selectedSeq();
+    refresh();
+    (void)selectSeq(seq);
+}
+
 void PromptHistoryPanel::refresh() {
     list_->clear();
     if (!doc_ || !doc_->workspaceService()) {

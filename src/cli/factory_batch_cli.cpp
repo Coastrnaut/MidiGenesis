@@ -64,6 +64,8 @@ const char* kUsage =
     "       factory cells --run DIR | --check FILE [--json]   (MG-3526: each cell's charge, estimate, settings and state;\n"
     "       MG-4164: answers after a safety stop are their own group; --json also lists the group's cells)\n"
     "       factory models [--claude PATH] [--json]   (MG-3909: the model ids in the installed CLI package; no send, no start)\n"
+    "       factory song-usage --run DIR [--json]   (MG-1378: reported tokens per song and each value's origin; missing is never 0)\n"
+    "       factory endcheck --run DIR [--out FILE]   (MG-1333: the end check of a finished block; hashes only, writes nothing in DIR)\n"
     "       factory interleave --plan INTERLEAVE.json --out DIR [--dry-run] [--cap-cells N] [--unattended] [--claude PATH]\n"
     "                          [--order ORDER.json] [--purpose P] [--protocol-sha256 H --pin-lock-sha256 H] [--auto-usage]\n"
     "       (run and interleave take --wait-for-reset [--reset-poll-minutes 5..120 (default 10)]\n"
@@ -326,9 +328,50 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         out << c.value().dump() << "\n";
         return 0;
     }
+    if (sub == "song-usage" || sub == "endcheck") {  // MG-1378, MG-1333: read only; their own options only
+        const std::set<std::string> allowed = sub == "song-usage" ? std::set<std::string>{"--run", "--json"} : std::set<std::string>{"--run", "--out"};
+        for (const auto& given : opt)
+            if (!allowed.count(given.first)) return refuse(err, "cli.usage", "factory " + sub + " does not take " + given.first + "\n" + kUsage);
+    }
     if (!has("--run")) return refuse(err, "cli.usage", std::string("--run DIR is required\n") + kUsage);
     const fs::path run = pathFromUtf8(opt["--run"]);
     const std::int64_t now = static_cast<std::int64_t>(std::time(nullptr));
+
+    if (sub == "song-usage") {  // MG-1378: reported tokens per song; reads the run folder only
+        auto songs = fac::songTokenUsage(run);
+        if (!songs.ok()) {
+            (void)refuse(err, songs.error().code, songs.error().message);
+            return 3;
+        }
+        if (has("--json")) {
+            out << fac::songTokenUsageJson(songs.value(), pathToUtf8(run.filename().empty() ? run.parent_path().filename() : run.filename())).dump(1) << "\n";
+        } else {
+            for (const auto& s : songs.value()) out << fac::songTokenUsageLine(s) << "\n";
+        }
+        return out.good() ? 0 : 3;
+    }
+    if (sub == "endcheck") {  // MG-1333: the end check of a finished block; reads the run folder only, takes no lock
+        fs::path target;
+        if (has("--out")) {
+            std::error_code ec;
+            const fs::path file = fs::weakly_canonical(fs::absolute(pathFromUtf8(opt["--out"]), ec), ec);
+            const fs::path dir = fs::weakly_canonical(fs::absolute(run, ec), ec);
+            const auto rel = file.lexically_relative(dir);
+            const std::string r = pathToUtf8(rel);
+            if (!rel.empty() && r != ".." && r.rfind("../", 0) != 0 && r.rfind("..\\", 0) != 0)
+                return refuse(err, "factory.endcheck_out", "--out FILE lies inside the run folder; the end check writes nothing there");
+            target = pathFromUtf8(opt["--out"]);
+        }
+        auto report = fac::blockEndCheck(run, now);
+        if (!report.ok()) return refuse(err, report.error().code, report.error().message);
+        const std::string line = report.value().dump();
+        out << line << "\n";
+        if (!target.empty()) {
+            auto saved = platform::saveAtomic(target, line + "\n");
+            if (!saved.ok()) return refuse(err, saved.error().code, saved.error().message);
+        }
+        return report.value()["pass"].asBool(false) ? 0 : 5;
+    }
 
     if (sub == "ask") return askCommand(opt, run, now, out, err);
     if (sub == "usage") {
@@ -653,7 +696,8 @@ void setFactoryProgram(const fs::path& program) { factoryProgram() = program; }
 
 bool isFactoryBatchCommand(const std::string& sub) {
     static const std::set<std::string> kBatch = {"ask", "plan",   "run",   "rerun", "usage", "consent", "release", "accept-join", "accept-retry",
-                                                 "status", "watch", "pause", "resume", "stop", "interleave", "cells", "models"};
+                                                 "status", "watch", "pause", "resume", "stop", "interleave", "cells", "models",
+                                                 "song-usage", "endcheck"};
     return kBatch.count(sub) > 0;
 }
 

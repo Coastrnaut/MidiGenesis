@@ -55,6 +55,8 @@ public:
     void setDraftLine(const QString& line);
     void setCopyNote(const QString& note);             // what the song's encrypted transcripts did with it
 
+    void setSavedFile(const QString& path);            // where the person saved this answer earlier
+
     bool save();  // asks for a place and writes the bytes; false when nothing was written
     // Whether the answer may be dropped now; asks the person when it would be lost. Closing leaves a kept candidate in the song.
     bool mayDrop(Leave how);
@@ -65,6 +67,7 @@ public:
 
 signals:
     void said(const QString& status);  // what Copy and Delete did
+    void saved(const QString& file);   // save() wrote it
 
 private:
     void updateWhere();

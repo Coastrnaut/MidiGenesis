@@ -88,6 +88,7 @@ struct CliSendPreview {
     std::string model, cliVersion;
     mg::ai::CallsLeft callsLeft;
     mg::ai::ProofRun proofRun = mg::ai::ProofRun::None;
+    std::function<Status()> lastCheck;  // MG-4805: the sender's last look, asked directly before the call is counted and started
     std::string proofRecordProblem;    // MG-4775: why the proof sends left are not known (the record can't be read)
     bool networkModeChosen = true;     // MG-4110: false while the studio has no stored network mode (the send goes online)
     // The transmitted text as one byte string, the form shown in the preview and stored in captured cases: the system

@@ -312,7 +312,9 @@ private slots:
         QVERIFY(plantOldSong(song));
         QCOMPARE(userVersion(song), 10);
         {
-            MainWindow w(opts(d, song));
+            MainWindow w(opts(d, QString()));
+            w.document()->setUpgradeDecider([](const QString&) { return true; });  // MG-5235: the person says yes
+            QVERIFY(w.openSongWorkspace(song, QStringLiteral("Old")).ok());
             settle();
             QVERIFY(w.document()->attached());
             QVERIFY(!w.document()->workspaceReadOnly());
@@ -584,6 +586,7 @@ private slots:
             ~Unhold() { StudioDocument::setSongCheckHoldForTest({}); }
         } unhold;
         MainWindow w(opts(d, QString()));
+        w.document()->setUpgradeDecider([](const QString&) { return true; });  // MG-5235: the person says yes
         settle();
         bool acted = false, cancelShown = true;
         QString label;

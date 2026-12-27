@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "midigenesis/orchestration/contextual_actions.h"
+#include "wait_notice.h"
 
 class QComboBox;
 class QLabel;
@@ -60,6 +61,8 @@ public:
     // MG-4036: the send-rights question for an imported song (test hook; default: a Yes/No box, No by default) and the
     // folder of its record line (default: the studio's per-user data folder).
     using RightsRunner = std::function<bool(const QString& question)>;
+    // MG-4740: stores the edits that are not in the song yet; called before each preview, Create and request.
+    void setBeforeRead(std::function<void()> store) { beforeRead_ = std::move(store); }
     void setRightsRunner(RightsRunner runner) { rightsRunner_ = std::move(runner); }
     void setRightsRecordDir(QString dir) { rightsDir_ = std::move(dir); }
     QPlainTextEdit* wordsBox() const { return words_; }
@@ -87,6 +90,8 @@ private:
     bool answersKept_ = true;        // no answer of the last action is missing in the song
     int asked_ = 0;                  // requests this action has started
     std::function<void()> stopRequest_;
+    std::function<std::int64_t()> waitMs_;    // MG-4822: how long the request is still held back
+    std::unique_ptr<WaitNotice> waitNotice_;
     std::vector<QWidget*> offMeanwhile_;  // the controls that were on before
     QElapsedTimer since_;
     QTimer* tick_ = nullptr;
@@ -101,6 +106,7 @@ private:
     QString branch_;
     orch::ContextActionRequest base_;
     ContextProviderInfo provider_;
+    std::function<void()> beforeRead_;
     std::optional<orch::ContextActionPreview> preview_;
     RightsRunner rightsRunner_;  // MG-4036
     QString rightsDir_;

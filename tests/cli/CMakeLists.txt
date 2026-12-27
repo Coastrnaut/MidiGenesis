@@ -571,6 +571,18 @@ add_test(NAME cli.factory_cells
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_cells"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_cells.cmake")
 set_tests_properties(cli.factory_cells PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_cells: OK" TIMEOUT 300)
+# MG-1333: the end check of a finished factory block (specs/1333-*).
+add_test(NAME cli.factory_endcheck
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_endcheck"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_endcheck.cmake")
+set_tests_properties(cli.factory_endcheck PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_endcheck: OK" TIMEOUT 300)
+# MG-1378: reported tokens per song of a factory run folder (specs/1378-*).
+add_test(NAME cli.factory_song_usage
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_song_usage"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_song_usage.cmake")
+set_tests_properties(cli.factory_song_usage PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_song_usage: OK" TIMEOUT 300)
 # MG-3659: song factory per-song records (specs/3659-*).
 add_test(NAME cli.factory_record
          COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
@@ -3082,6 +3094,17 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     add_test(NAME cli.factory_unsaved_two_jobs COMMAND mg_qt_tests factory_unsaved_two_jobs)
     set_tests_properties(cli.factory_unsaved_two_jobs PROPERTIES PASS_REGULAR_EXPRESSION "factory_unsaved_two_jobs: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-5223 cli.factory_stop_during_usage: a STOP file written while the first usage reading of `factory run --auto-usage` is under
+    # way (the fake's FAKE_CLAUDE_USAGE_WAIT_FILE=PATH@N) keeps every song from starting. Synthetic only.
+    mg_test_program(mg_qt_tests factory_stop_during_usage cli/factory/test_factory_stop_during_usage.cpp)
+    target_link_libraries(factory_stop_during_usage PRIVATE Qt6::Core)
+    target_compile_definitions(factory_stop_during_usage PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_stop_during_usage)
+    add_dependencies(factory_stop_during_usage midigenesis_ws)
+    add_test(NAME cli.factory_stop_during_usage COMMAND mg_qt_tests factory_stop_during_usage)
+    set_tests_properties(cli.factory_stop_during_usage PROPERTIES PASS_REGULAR_EXPRESSION "factory_stop_during_usage: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-4573 cli.factory_usage_headroom: `factory run --auto-usage` starts no song the usage left cannot finish (the largest
     # settled use of one song so far); the pause, the weekly stop, the wait for the reset and the 85% NOT case. Synthetic only.
     mg_test_program(mg_qt_tests factory_usage_headroom cli/factory/test_factory_usage_headroom.cpp)
@@ -3092,6 +3115,16 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     add_dependencies(factory_usage_headroom midigenesis_ws)
     add_test(NAME cli.factory_usage_headroom COMMAND mg_qt_tests factory_usage_headroom)
     set_tests_properties(cli.factory_usage_headroom PROPERTIES PASS_REGULAR_EXPRESSION "factory_usage_headroom: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4810: a run or an interleave that pauses between two songs names the songs sent since its start. Synthetic only.
+    mg_test_program(mg_qt_tests factory_songs_sent_before cli/factory/test_factory_songs_sent_before.cpp)
+    target_link_libraries(factory_songs_sent_before PRIVATE mg_core Qt6::Core)
+    target_compile_definitions(factory_songs_sent_before PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_songs_sent_before)
+    add_dependencies(factory_songs_sent_before midigenesis_ws)
+    add_test(NAME backlog.mg_4810.pause_names_songs_sent COMMAND mg_qt_tests factory_songs_sent_before)
+    set_tests_properties(backlog.mg_4810.pause_names_songs_sent PROPERTIES PASS_REGULAR_EXPRESSION "factory_songs_sent_before: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-4462 cli.factory_hold_before_start: each song of a batch asks the login's stored usage hold before it and again right
     # before the program starts (after the program check); extra usage stops, an unreadable state pauses, at both looks. Synthetic only.

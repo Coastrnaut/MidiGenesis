@@ -21,6 +21,7 @@
 #include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/ai/factory.h"
 #include "network_mode_link.h"
+#include "window_thread.h"
 
 namespace mg::gui {
 
@@ -28,6 +29,7 @@ namespace mg::gui {
 // up being released, and joined, by its own thread.
 struct CliSendJob {
     std::atomic<bool> done{false};
+    std::shared_ptr<std::atomic<bool>> closing = std::make_shared<std::atomic<bool>>(false);  // the window goes and waits for the thread
     qt::CliSendOutcome out;
 };
 
@@ -166,6 +168,7 @@ CliSendPreviewDialog::~CliSendPreviewDialog() {
     if (!sendRuns()) return;
     // The window is destroyed from outside during a send: the send ends first, because it uses the route. A stop that comes
     // before Claude Code has started is lost, so it is repeated. MG-4936: the outcome stays readable through sharedOutcome().
+    *job_->closing = true;
     while (!job_->done) {
         route_.cancel();
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
@@ -345,6 +348,11 @@ QString CliSendPreviewDialog::pressSend() {
         refreshReading();
         return QString::fromStdString(d.code);
     }
+    if (const Status st = lastCheck_ ? lastCheck_() : okStatus(); !st.ok()) {
+        refusedCode_ = QString::fromStdString(st.error().code);
+        setStatus(QString::fromStdString(st.error().code + ": " + st.error().message));
+        return refusedCode_;
+    }
     send_->setEnabled(false);
     cancel_->setEnabled(false);
     stop_->setEnabled(true);
@@ -359,7 +367,12 @@ QString CliSendPreviewDialog::pressSend() {
     }
     auto job = job_;
     // MG-4936: the thread owns copies of all it uses. The route outlives the window, which joins the thread before it goes.
-    sendWorker_ = std::thread([&route = route_, preview = preview_, job, reading] {
+    auto preview = preview_;
+    if (preview.lastCheck)  // MG-4805: it asks the window's thread, which doesn't answer while this window waits for the send to end
+        preview.lastCheck = [check = std::move(preview.lastCheck), closing = job->closing] {
+            return inWindowThread<Status>(closing, check, Status::fail(qt::kCliStoppedBeforeStart, "the window was closed"));
+        };
+    sendWorker_ = std::thread([&route = route_, preview, job, reading] {
         job->out = route.send(preview, reading);
         job->done = true;
     });

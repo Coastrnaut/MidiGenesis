@@ -61,6 +61,12 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
             return out;
         }
     }
+    if (request.lastCheck)  // MG-4805: a Cancel before this window opened, or a song that changed: no preview for a send that cannot go
+        if (const Status look = request.lastCheck(); !look.ok()) {
+            out.failureCode = look.error().code;
+            out.failureText = look.error().message;
+            return out;
+        }
     // The verb's one user turn, with no system prompt (the transmitted text is the request text byte for byte).
     auto p = route_->prepare(projectId(), projectDir(), ai::verbs::verbName(request.verb), std::string(), request.text,
                              request.content);
@@ -71,11 +77,13 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     }
     std::optional<qt::CliSendOutcome> o;
     std::string refused, refusedText;
+    p.value().lastCheck = request.lastCheck;  // MG-4805
     {
         // MG-4936: the window has a parent, which may go first and take it along; so it isn't on the stack, and its outcome is
         // read from what it shares.
         dialog_ = new CliSendPreviewDialog(*route_, p.value(), asking_ ? asking_.data() : QApplication::activeWindow());
         const auto shared = dialog_->sharedOutcome();
+        dialog_->setLastCheck(request.lastCheck);  // MG-4740
         if (runner_) {
             o = runner_(*dialog_);
         } else {
@@ -122,6 +130,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     if (r.response.failure.kind == ai::FailureKind::Cancelled || r.response.failure.code == "cancelled" ||
         r.response.failure.code == "cli.cancelled") {
         out.cancelled = true;
+        out.requestLeft = true;  // MG-4784: the program ran; whether it had sent by then can't be seen here
         // MG-4260 (reader AA 8): Offline or "Local only" ended it (MG-4104, MG-4279), not the person's Cancel
         if (const auto hold = route_->networkHold(); hold) {
             out.failureCode = "route.cli.stopped_by_settings";

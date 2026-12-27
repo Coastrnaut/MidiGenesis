@@ -28,6 +28,7 @@
 #include "cli_send_preview.h"
 #include "cli_verb_transport.h"
 #include "connection_status_indicator.h"
+#include "window_thread.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -590,9 +591,60 @@ private slots:
         QVERIFY(person.acted && !studio);
         QVERIFY(r.cancelled);
         QCOMPARE(r.callRecordId, std::string("call-1"));
-        QVERIFY2(r.callNote.find("Call 1 had been sent") == 0, r.callNote.c_str());
+        QVERIFY2(r.callNote.find("Call 1 was started with Claude Code") == 0, r.callNote.c_str());
         QCOMPARE(linesOf(QDir(CliStudioRoute::providerFolder(tmp.filePath("project"))).filePath("calls.jsonl")).size(), 1);
         QCOMPARE(route->programStarts(), 1);
+        QVERIFY(!route->sending());
+    }
+    // MG-4936 with MG-4805: the window goes while the send asks its last question of the window's thread. The send ends, nothing is
+    // started. Red without the window's own `closing`: both threads wait for each other, and the test runs into its time limit.
+    void destroyedWindowEndsTheLastQuestion() {
+        QTemporaryDir tmp;
+        std::shared_ptr<CliStudioRoute> route = openCounted(tmp, true);
+        QVERIFY(route);
+        std::atomic<bool> armed{false}, waits{false}, go{false};
+        CliProgram p = *route->program();
+        p.environmentSource = [&armed, &waits, &go, inner = p.environmentSource] {
+            if (armed && QThread::currentThread() != qApp->thread()) {
+                waits = true;
+                for (int i = 0; i < 1000 && !go; ++i) QThread::msleep(10);
+            }
+            return inner();
+        };
+        route->setProgram(p);
+        CliRouteVerbTransport transport(route, tmp.filePath("data"));
+        transport.setProject("proj-1", tmp.filePath("project"));
+        QPointer<QWidget> studio = new QWidget;
+        studio->show();
+        studio->activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(studio));
+        auto request = askRequest();
+        request.lastCheck = [closing = std::make_shared<std::atomic<bool>>(false)] {  // the panel that asks stays
+            return inWindowThread<mg::Status>(closing, [] { return mg::okStatus(); }, mg::Status::fail("closed", "closed"));
+        };
+        qsizetype before = -1;
+        QTimer person;
+        connect(&person, &QTimer::timeout, &person, [&] {
+            auto* dlg = qobject_cast<CliSendPreviewDialog*>(QApplication::activeModalWidget());
+            if (!dlg) return;
+            if (before < 0) {
+                dlg->enterReading(12, 34);
+                before = startsIn(tmp).size();
+                armed = true;
+                dlg->sendButton()->click();
+            } else if (waits && studio) {
+                go = true;
+                delete studio.data();
+            }
+        });
+        person.start(20);
+        const VerbSendResult r = transport.send(request);
+        person.stop();
+        QVERIFY(!studio);
+        QVERIFY(r.cancelled && !r.ok);
+        QVERIFY2(r.callRecordId.empty(), r.callRecordId.c_str());
+        QCOMPARE(startsIn(tmp).size(), before);
+        QCOMPARE(route->programStarts(), 0);
         QVERIFY(!route->sending());
     }
     // MG-4936: the asking window owns the send window, also while another window is the active one; so closing the studio finds

@@ -10,12 +10,20 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QTemporaryDir>
+#include <QFileInfo>
+#include <QProcess>
+#include <QTcpServer>
+#include <QUrl>
+#include <QDateTime>
 #include <QtTest/QtTest>
 #include <algorithm>
+#include <functional>
+#include <vector>
 
 #include "../support/mock_http_server.h"
 #include "../tools/provider_smoke_lib.h"
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/ai/structured.h"
 
 using mgtest::MockHttpServer;
@@ -105,9 +113,26 @@ QByteArray allFiles(const QString& dir) {
     return all;
 }
 
+// An invented approval record (mg.auth/1), valid around now; `edit` changes a field.
+QString writeApproval(const QString& path, const std::function<void(QJsonObject&)>& edit = {}) {
+    const QDateTime now = QDateTime::currentDateTimeUtc();
+    auto utc = [&](int hours) { return now.addSecs(hours * 3600).toString("yyyy-MM-dd'T'HH:mm:ss'Z'"); };
+    QJsonObject o{{"schema", "mg.auth/1"}, {"authorization_id", "auth-fake-smoke"}, {"mode", "paid"}, {"provider", "claude"},
+                  {"model", mgsmoke::kApprovedClaudeModel}, {"share", "engineering"}, {"cap_usd", "0.50"},
+                  {"commands", QJsonArray{mgsmoke::kSmokeCommand}}, {"not_before_utc", utc(-1)}, {"not_after_utc", utc(1)},
+                  {"approved_by", "owner"}, {"approval_quote", "FAKE quote for a test"}, {"approved_utc", utc(-2)}};
+    if (edit) edit(o);
+    QFile f(path);
+    if (f.open(QIODevice::WriteOnly)) f.write(QJsonDocument(o).toJson());
+    return path;
+}
+
 mgsmoke::SmokeConfig configFor(const MockHttpServer& claude, const MockHttpServer* local, const QString& keyFile) {
     mgsmoke::SmokeConfig c;
     c.keyFilePath = keyFile;
+    c.authorizationFile = writeApproval(QFileInfo(keyFile).dir().filePath("approval.json"));
+    c.share = "engineering";
+    c.usedDir = QFileInfo(keyFile).dir().filePath("used-approvals");  // never the person's own folder
     c.claudeBase = QString("http://127.0.0.1:%1").arg(claude.port());
     c.allowLoopbackClaudeForTests = true;
     c.claudeTimeoutSeconds = 30;
@@ -118,6 +143,17 @@ mgsmoke::SmokeConfig configFor(const MockHttpServer& claude, const MockHttpServe
         c.localTimeoutSeconds = 30;
     }
     return c;
+}
+
+// The barrier of this test: a start that names a server which is not on this computer, or LM Studio's port, or the machine's own
+// folder of used approvals ends here, whatever the tool's checks let through. The tool itself has no way to the machine's key store.
+int smokesStopped = 0;
+mg::Result<mgsmoke::SmokeOutput> runLocalSmoke(const mgsmoke::SmokeConfig& c, const QString& root) {
+    auto here = [](const QString& url) { const QUrl u(url); return u.host() == "127.0.0.1" && u.port() > 0 && u.port() != 1234; };
+    if (here(c.claudeBase) && (!c.runLocal || here(c.localEndpoint)) && (c.usedDir.isEmpty() || c.usedDir.startsWith(QDir::tempPath())))
+        return mgsmoke::runSmoke(c, root);
+    ++smokesStopped;
+    return mg::Result<mgsmoke::SmokeOutput>::fail("test.stopped_at_barrier", "this start names something outside the test");
 }
 
 int topLevelDirs(const QString& root) { return QDir(root).entryList(QDir::Dirs | QDir::NoDotAndDotDot).size(); }
@@ -143,7 +179,13 @@ public:
 class TestProviderSmoke : public QObject {
     Q_OBJECT
 private slots:
+    void initTestCase() { QVERIFY2(mg::ai::noLiveCalls(), "run this test through CTest: MG_NO_LIVE_CALLS=1 is not set"); }
+    void cleanupTestCase() { QCOMPARE(smokesStopped, 0); }
     void approvedModelIds();
+    void noFittingApprovalNothingIsReadOrSent();
+    void anotherSnapshotIsNotTheApprovedModel();
+    void anApprovalIsGoodForOneStart();
+    void thePracticeOptionsOfTheOtherToolAreRefused();
     void endpointGateRefusesBeforeAnyRequest();
     void modelOutsideScopeIsRefused();
     void scopeGuardRefusesExtraRequests();
@@ -166,7 +208,108 @@ void TestProviderSmoke::approvedModelIds() {
     QVERIFY(b.seed != 0);
 }
 
+// MG-4538: both servers count what reaches them. The key file does not exist, so a run that got past the check would say so.
+void TestProviderSmoke::noFittingApprovalNothingIsReadOrSent() {
+    MockHttpServer claude, local;
+    QTemporaryDir keys, root;
+    struct Case { const char* name; QString record; const char* code; bool claude = true; };
+    auto with = [&](const char* name, const std::function<void(QJsonObject&)>& edit) { return writeApproval(keys.filePath(QString(name) + ".json"), edit); };
+    auto localRecord = [](QJsonObject& o) {
+        o["mode"] = "local_model";
+        o["provider"] = "local";
+        o["model"] = mgsmoke::kApprovedLocalModel;
+        o["share"] = "none";
+        o["cap_usd"] = "0";
+    };
+    const std::vector<Case> cases = {
+        {"none", QString(), "auth.missing"},
+        {"unreadable", keys.filePath("no-such-record.json"), "auth.malformed"},
+        {"local", with("local", localRecord), "auth.mismatch"},
+        {"model", with("model", [](QJsonObject& o) { o["model"] = "claude-sonnet-5-5"; }), "auth.mismatch"},
+        {"share", with("share", [](QJsonObject& o) { o["share"] = "research"; }), "auth.mismatch"},
+        {"command", with("command", [](QJsonObject& o) { o["commands"] = QJsonArray{"production"}; }), "auth.mismatch"},
+        {"expired", with("expired", [](QJsonObject& o) { o["not_before_utc"] = "2026-12-01T00:00:00Z"; o["not_after_utc"] = "2026-12-02T00:00:00Z"; }), "auth.expired"},
+        {"cap", with("cap", [](QJsonObject& o) { o["cap_usd"] = "0.49"; }), "auth.cap_too_low"},
+        {"local-only without a record", QString(), "auth.missing", false},
+        {"local-only with the paid record", with("paid", {}), "auth.mismatch", false}};
+    for (const auto& c : cases) {
+        auto cfg = configFor(claude, &local, keys.filePath("no-such-key-file.txt"));
+        cfg.authorizationFile = c.record;
+        cfg.runClaude = c.claude;
+        const auto r = runLocalSmoke(cfg, root.path());
+        QVERIFY2(!r.ok(), c.name);
+        QVERIFY2(r.error().code == c.code, (std::string(c.name) + ": " + r.error().code).c_str());
+        QVERIFY2(claude.requests.isEmpty() && local.requests.isEmpty(), c.name);
+        QCOMPARE(topLevelDirs(root.path()), 0);
+    }
+}
+
+void TestProviderSmoke::anotherSnapshotIsNotTheApprovedModel() {
+    MockHttpServer claude;
+    claude.script = {claudeModels({"claude-opus-5-5-20261015"}), claudeMessage(validPlanText())};
+    QTemporaryDir keys, root;
+    const auto r = runLocalSmoke(configFor(claude, nullptr, writeKeyFile(keys)), root.path());
+    QVERIFY(r.ok());
+    QCOMPARE(r.value().evidence.claude.status, QString("blocked"));
+    QCOMPARE(claude.requests.size(), 1);  // the model list only, no plan request
+}
+
+void TestProviderSmoke::thePracticeOptionsOfTheOtherToolAreRefused() {
+    // The program itself, started with an approval and a key file that do not exist: a word that looks like a practice run is
+    // refused in every spelling. The local address is a server of this test; nobody connects.
+    QTemporaryDir dir;
+    QTcpServer server;
+    QVERIFY(dir.isValid() && server.listen(QHostAddress::LocalHost));
+    const QString out = dir.filePath("out");
+    for (const char* option : {"--dry-run", "--mock", "--preflight", "--variant"})
+        for (const char* word : {"yes", "Yes", "YES", "true", "1", "", "maybe", "offline"}) {
+            QProcess p;
+            p.start(QStringLiteral(MG_QT_TESTS_EXE), {"provider_smoke", "--authorization", dir.filePath("none.json"), "--share", "engineering", "--key-file",
+                                                      dir.filePath("none.txt"), "--out-root", out, "--local-endpoint",
+                                                      QStringLiteral("http://127.0.0.1:%1").arg(server.serverPort()), option, word});
+            const QString name = QString("%1 '%2'").arg(option, word);
+            QVERIFY2(p.waitForFinished(60000) && p.exitStatus() == QProcess::NormalExit, qPrintable(name));
+            QVERIFY2(p.exitCode() == 2 && p.readAllStandardError().contains("usage: provider_smoke"), qPrintable(name));
+            QVERIFY2(!server.waitForNewConnection(0) && !QFileInfo::exists(out), qPrintable(name));
+        }
+    // "--revision --skip-claude" would take the safe option as its value, and Claude would be asked.
+    for (const char* option : {"--revision", "--out-root", "--share"}) {
+        QProcess p;
+        p.start(QStringLiteral(MG_QT_TESTS_EXE), {"provider_smoke", "--authorization", dir.filePath("none.json"), "--key-file", dir.filePath("none.txt"),
+                                                  "--local-endpoint", QStringLiteral("http://127.0.0.1:%1").arg(server.serverPort()), option, "--skip-claude"});
+        QVERIFY2(p.waitForFinished(60000) && p.exitStatus() == QProcess::NormalExit, option);
+        QVERIFY2(p.exitCode() == 2 && p.readAllStandardError().contains("usage: provider_smoke") && !server.waitForNewConnection(0), option);
+    }
+}
+
+void TestProviderSmoke::anApprovalIsGoodForOneStart() {
+    MockHttpServer claude;
+    claude.script = {claudeModels({"claude-sonnet-5-5"}), claudeModels({"claude-sonnet-5-5"})};  // the approved model is not listed: one request a start
+    QTemporaryDir keys, root;
+    const auto cfg = configFor(claude, nullptr, writeKeyFile(keys));
+    QVERIFY(runLocalSmoke(cfg, root.path()).ok());
+    QCOMPARE(claude.requests.size(), 1);
+    const int dirs = topLevelDirs(root.path());
+    const auto again = runLocalSmoke(cfg, root.path());
+    QVERIFY(!again.ok());
+    QVERIFY2(again.error().code == "auth.already_used", again.error().code.c_str());
+    QCOMPARE(claude.requests.size(), 1);
+    QCOMPARE(topLevelDirs(root.path()), dirs);
+    // A copy under another name is the same approval.
+    auto copied = cfg;
+    copied.authorizationFile = keys.filePath("copy-of-the-approval.json");
+    QVERIFY(QFile::copy(cfg.authorizationFile, copied.authorizationFile));
+    const auto copy = runLocalSmoke(copied, root.path());
+    QVERIFY(!copy.ok() && copy.error().code == "auth.already_used");
+    // Without a folder that remembers, nothing is sent.
+    copied.usedDir.clear();
+    const auto noFolder = runLocalSmoke(copied, root.path());
+    QVERIFY(!noFolder.ok() && noFolder.error().code == "auth.used_folder");
+    QCOMPARE(claude.requests.size(), 1);
+}
+
 void TestProviderSmoke::endpointGateRefusesBeforeAnyRequest() {
+    // Straight to the tool: this test names foreign hosts on purpose, and the tool must refuse them itself.
     QVERIFY(mgsmoke::validateClaudeBase("https://api.anthropic.com", false).ok());
     QVERIFY(mgsmoke::validateClaudeBase("https://api.anthropic.com/", false).ok());
     for (const char* bad : {"http://api.anthropic.com", "https://evil.example.com", "https://api.anthropic.com:8443", "https://user@api.anthropic.com",
@@ -204,13 +347,21 @@ void TestProviderSmoke::modelOutsideScopeIsRefused() {
     srv.script = {claudeModels({"claude-sonnet-5-5", "claude-opus-5-5"})};
     QTemporaryDir keys, root;
     auto cfg = configFor(srv, nullptr, writeKeyFile(keys));
+    const QString opusRecord = cfg.authorizationFile;
     cfg.claudeModel = "claude-sonnet-5-5";
-    auto r = mgsmoke::runSmoke(cfg, root.path());
+    // MG-4538: the approval is checked first, and this record names another model.
+    auto r = runLocalSmoke(cfg, root.path());
+    QVERIFY(!r.ok());
+    QCOMPARE(QString::fromStdString(r.error().code), QString("auth.mismatch"));
+    // Even a record for that model does not widen the tool's own scope.
+    cfg.authorizationFile = writeApproval(keys.filePath("sonnet.json"), [](QJsonObject& o) { o["model"] = "claude-sonnet-5-5"; });
+    r = runLocalSmoke(cfg, root.path());
     QVERIFY(!r.ok());
     QCOMPARE(QString::fromStdString(r.error().code), QString("smoke.model_scope"));
+    cfg.authorizationFile = opusRecord;
     cfg.claudeModel = mgsmoke::kApprovedClaudeModel;
     cfg.claudeMaxOutputTokens = 4096;
-    r = mgsmoke::runSmoke(cfg, root.path());
+    r = runLocalSmoke(cfg, root.path());
     QCOMPARE(QString::fromStdString(r.error().code), QString("smoke.output_cap"));
     QCOMPARE(srv.requests.size(), 0);
     QCOMPARE(topLevelDirs(root.path()), 0);
@@ -277,7 +428,7 @@ void TestProviderSmoke::acceptedRunIsWithinScopeAndKeyFree() {
     claude.script = {claudeModels({"claude-sonnet-5-5", "claude-opus-5-5"}), claudeMessage(plan)};
     local.script = {localModels({mgsmoke::kApprovedLocalModel, "text-embedding-x"}), localChat(plan)};
     QTemporaryDir keys, root;
-    auto r = mgsmoke::runSmoke(configFor(claude, &local, writeKeyFile(keys)), root.path());
+    auto r = runLocalSmoke(configFor(claude, &local, writeKeyFile(keys)), root.path());
     QVERIFY2(r.ok(), r.ok() ? "" : r.error().message.c_str());
     const auto& e = r.value().evidence;
 
@@ -316,7 +467,8 @@ void TestProviderSmoke::acceptedRunIsWithinScopeAndKeyFree() {
     QVERIFY(e.claude.replayChecked);
     QVERIFY(e.claude.replayReproduced);
     QVERIFY(!e.claude.auditSha256.isEmpty());
-    QVERIFY(e.claude.approvals.join('\n').contains(mgsmoke::kClaudeApprovalQuote));
+    QCOMPARE(e.claude.approvals.value(0), QString("Approval record: auth-fake-smoke"));  // the record used, no older approval
+    QCOMPARE(e.local.approvals.value(0), QString("Approval record: auth-fake-smoke"));
 
     QCOMPARE(e.local.status, QString("completed"));
     QCOMPARE(e.local.outcome, QString("accepted"));
@@ -348,7 +500,7 @@ void TestProviderSmoke::authFailureIsRecordedWithoutRetryOrAccountSwitch() {
                            R"("},"request_id":"req_err_1"})";
     claude.script = {claudeModels({"claude-opus-5-5"}), reply(401, err, "request-id: req_err_1\r\n"), claudeMessage(validPlanText())};
     QTemporaryDir keys, root;
-    auto r = mgsmoke::runSmoke(configFor(claude, nullptr, writeKeyFile(keys)), root.path());
+    auto r = runLocalSmoke(configFor(claude, nullptr, writeKeyFile(keys)), root.path());
     QVERIFY2(r.ok(), r.ok() ? "" : r.error().message.c_str());
     const auto& e = r.value().evidence;
     QCOMPARE(claude.requests.size(), 2);  // listing + one plan request; no retry, no second account
@@ -369,7 +521,7 @@ void TestProviderSmoke::unlistedApprovedModelBlocksBeforePlanRequest() {
     MockHttpServer claude;
     claude.script = {claudeModels({"claude-sonnet-5-5", "claude-opus-5"}), claudeMessage(validPlanText())};
     QTemporaryDir keys, root;
-    auto r = mgsmoke::runSmoke(configFor(claude, nullptr, writeKeyFile(keys)), root.path());
+    auto r = runLocalSmoke(configFor(claude, nullptr, writeKeyFile(keys)), root.path());
     QVERIFY(r.ok());
     const auto& e = r.value().evidence;
     QCOMPARE(e.claude.status, QString("blocked"));
@@ -385,7 +537,7 @@ void TestProviderSmoke::repairTurnIsTheLastRequest() {
     claude.script = {claudeModels({"claude-opus-5-5"}), claudeMessage("not json at all", "end_turn", "req_a"), claudeMessage(R"({"title":"x"})", "end_turn", "req_b"),
                      claudeMessage(validPlanText(), "end_turn", "req_c")};
     QTemporaryDir keys, root;
-    auto r = mgsmoke::runSmoke(configFor(claude, nullptr, writeKeyFile(keys)), root.path());
+    auto r = runLocalSmoke(configFor(claude, nullptr, writeKeyFile(keys)), root.path());
     QVERIFY(r.ok());
     const auto& e = r.value().evidence;
     QCOMPARE(claude.requests.size(), 3);  // listing + plan + one repair turn; the third plan reply is never requested
@@ -411,7 +563,7 @@ void TestProviderSmoke::localOutageOnlyBlocksLocal() {
     cfg.runLocal = true;
     cfg.localEndpoint = deadEndpoint;
     cfg.localTimeoutSeconds = 5;
-    auto r = mgsmoke::runSmoke(cfg, root.path());
+    auto r = runLocalSmoke(cfg, root.path());
     QVERIFY(r.ok());
     const auto& e = r.value().evidence;
     QCOMPARE(e.claude.outcome, QString("accepted"));

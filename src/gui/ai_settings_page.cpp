@@ -382,7 +382,8 @@ QString AiSettingsPage::removeLocalConnection() {
     save(account_->removeLocalConnection(stored(), &tokenDeleted));
     showLocalConnection();
     offer_.reset();
-    useDetected_->setEnabled(false);
+    keyServer_.clear();
+    enableUseDetected(false);
     const QString text = tokenDeleted ? tr("Local connection removed, and its token was deleted from %1.").arg(account_->backendName())
                                       : tr("Local connection removed.");
     localStatus_->setText(text);
@@ -390,7 +391,15 @@ QString AiSettingsPage::removeLocalConnection() {
     return text;
 }
 
-bool AiSettingsPage::detectLocalModel() {
+void AiSettingsPage::enableUseDetected(bool on) {
+    // MG-4734: a button that is switched off hands the keyboard to the next one, Save, and a second Space there would save.
+    if (!on && useDetected_->hasFocus()) localStatus_->setFocus();
+    useDetected_->setEnabled(on);
+}
+
+bool AiSettingsPage::detectLocalModel() { return lookForLocalModel({}); }
+
+bool AiSettingsPage::lookForLocalModel(const QString& pickedServer) {
     // MG-4318: the consent and the address as they are stored now; the page's copy may be old. A typed address is used.
     const auto now = stored();
     const QString typed = endpoint_->text().trimmed();
@@ -398,16 +407,35 @@ bool AiSettingsPage::detectLocalModel() {
     o.trigger = qt::ProbeTrigger::AiSettingsOpened;
     o.configuredEndpoint = typed.isEmpty() || (typed == settings_.localEndpoint && !endpoint_->isModified()) ? now.localEndpoint : typed;
     o.consentPolicy.loopback = now.loopbackConsent;
-    auto store = store_;
-    o.tokenFor = [store](const QString& base) { return qt::makeCompatibleTokenSource(store, qt::compatibleTokenTarget(base)); };
+    if (!pickedServer.isEmpty()) {  // MG-4734: the person picked this server; its own key goes there and nowhere else
+        auto store = store_;
+        o.pickedServer = pickedServer;
+        o.tokenFor = [store](const QString& base) { return qt::makeCompatibleTokenSource(store, qt::compatibleTokenTarget(base)); };
+    }
     if (detector_->running()) return false;
+    keyServer_.clear();
+    if (!offer_) enableUseDetected(false);
     localStatus_->setText(tr("Looking for a local model on this computer (127.0.0.1 only)..."));
     return detector_->start(o);
 }
 
 void AiSettingsPage::onDetected(const qt::LocalDetectResult& r) {
     offer_ = r.offer;
-    useDetected_->setEnabled(offer_.has_value());
+    keyServer_.clear();
+    QString named;  // MG-4734: the server that needs its key: with a stored key first, the saved or typed address before others
+    if (!offer_ && !r.keyNeeded.empty()) {  // also when another server answered without a usable model
+        const auto keyStored = [this](const QString& base) {
+            return qt::makeCompatibleTokenSource(store_, qt::compatibleTokenTarget(base))().has_value();
+        };
+        const auto ports = qt::detectPorts(endpoint_->text().trimmed().isEmpty() ? stored().localEndpoint : endpoint_->text().trimmed());
+        const QString own = qt::detectBaseUrl(ports.back());
+        for (const QString& base : r.keyNeeded) {
+            if (!keyStored(base)) continue;
+            if (keyServer_.isEmpty() || base == own) keyServer_ = base;
+        }
+        named = !keyServer_.isEmpty() ? keyServer_ : (r.keyNeeded.empty() ? QString() : r.keyNeeded.front());
+    }
+    enableUseDetected(offer_.has_value() || !keyServer_.isEmpty());
     QString text;
     if (offer_) {
         useDetected_->setText(offer_->label);
@@ -419,14 +447,20 @@ void AiSettingsPage::onDetected(const qt::LocalDetectResult& r) {
                    .arg(offer_->label);
     } else {
         useDetected_->setText(tr("Use detected model"));
-        text = r.detail.isEmpty() ? qt::detectStateText(r.state) : r.detail;
+        const QString others = r.state == qt::DetectState::TokenRequired ? QString() : qt::detectStateText(r.state) + QLatin1Char(' ');
+        text = !named.isEmpty()     ? others + QStringLiteral("%1 (%2)").arg(qt::detectStateText(qt::DetectState::TokenRequired), named)
+               : r.detail.isEmpty() ? qt::detectStateText(r.state)
+                                    : r.detail;
     }
     localStatus_->setText(text);
     post(text, false);
 }
 
 QString AiSettingsPage::useDetectedModel() {
-    if (!offer_) return localStatus_->text();
+    if (!offer_) {
+        if (!keyServer_.isEmpty()) (void)lookForLocalModel(QString(keyServer_));  // MG-4734: the pick; one look, never repeated by itself
+        return localStatus_->text();
+    }
     auto now = stored();
     const int limit = now.limits.maxOutputTokens;
     now = qt::applyLocalOffer(now, *offer_);
@@ -435,7 +469,7 @@ QString AiSettingsPage::useDetectedModel() {
     else outputLimitRead_ = now.limits.maxOutputTokens;
     save(now);
     showLocalConnection();
-    const QString text = tr("Using local model %1. Nothing was sent; the values stay editable here.").arg(settings_.localModel);
+    const QString text = tr("Using local model %1. The values stay editable here.").arg(settings_.localModel);
     localStatus_->setText(text);
     post(text, false);
     return text;

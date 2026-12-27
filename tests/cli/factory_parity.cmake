@@ -244,11 +244,6 @@ endforeach()
 file(WRITE "${rd}/cells.json" "{\"schema\":\"mg.factory.cells/1\",\"cells\":${cells}}")
 file(WRITE "${rd}/mock.json" "{\"schema\":\"mg.factory.mock/1\",\"briefs\":${briefs}}")
 file(WRITE "${rd}/arm.json" [=[{"schema":"mg.factory.arm/1","route":"mock","model":"mock-model","mock":"mock.json"}]=])
-# The expected record follows from the plan: 19 line-end joins (multiples of 10 except 150), 10 repeat (5, 15 ... 95),
-# 3 cut-line; held = 3 model refusals + 1 unresolved seam; 2 timeouts uncertain; 1 malformed failed; 1 spend refused.
-file(WRITE "${rd}/expected.json" [=[{"schema":"mg.factory.parity.expected/1","counts":{"cells":200,
-"states":{"replied":192,"held":4,"uncertain":2,"failed":1,"refused":1,"pending":0},
-"joins":32,"seams":{"line_end":19,"repeat":10,"cut_line":3},"attempts":200,"reruns":0}}]=])
 execute_process(COMMAND "${EXE}" factory run --arm "${rd}/arm.json" --pool "${rd}/cells.json" --run "${rd}/run" --jobs 12
                 RESULT_VARIABLE first OUTPUT_VARIABLE o1 ERROR_VARIABLE e1)
 expect("the spend refusal stops the first run (exit 5): ${first}\n${o1}\n${e1}" first EQUAL 5)
@@ -260,6 +255,35 @@ while(NOT last EQUAL 0 AND NOT last EQUAL 3 AND rounds LESS 5)
                     RESULT_VARIABLE last OUTPUT_VARIABLE o2 ERROR_VARIABLE e2)
 endwhile()
 expect("the run finishes after the stop (exit 0 or 3 with held/uncertain cells): ${last}\n${o2}\n${e2}" last EQUAL 0 OR last EQUAL 3)
+# MG-4562 FR-009: a song that was booked beside song 150 when its spend refusal stopped the run was never sent. It is
+# refused with factory.run_stopping, and the next run leaves it alone. How many there are depends on the timing: 0 to 11.
+set(held_back 0)
+set(held_line_ends 0)
+foreach(n RANGE 1 200)
+    string(LENGTH "${n}" digits)
+    math(EXPR missing "3 - ${digits}")
+    string(REPEAT "0" ${missing} zeros)
+    file(READ "${rd}/run/cells/${zeros}${n}/attempt-1/record.json" record)
+    string(JSON code ERROR_VARIABLE no_code GET "${record}" code)
+    if(code STREQUAL "factory.run_stopping")
+        expect("only a song booked beside song 150 is held back, not song ${n}" n GREATER 150 AND n LESS 162)
+        math(EXPR held_back "${held_back} + 1")
+        math(EXPR m10 "${n} % 10")
+        if(m10 EQUAL 0)
+            math(EXPR held_line_ends "${held_line_ends} + 1")
+        endif()
+    endif()
+endforeach()
+# The expected record follows from the plan: 19 line-end joins (multiples of 10 except 150), 10 repeat (5, 15 ... 95),
+# 3 cut-line; held = 3 model refusals + 1 unresolved seam; 2 timeouts uncertain; 1 malformed failed; 1 spend refused.
+# Each song held back by the stop counts as refused instead of replied.
+math(EXPR replied "192 - ${held_back}")
+math(EXPR refused "1 + ${held_back}")
+math(EXPR line_ends "19 - ${held_line_ends}")
+math(EXPR joins "32 - ${held_line_ends}")
+file(WRITE "${rd}/expected.json" "{\"schema\":\"mg.factory.parity.expected/1\",\"counts\":{\"cells\":200,
+\"states\":{\"replied\":${replied},\"held\":4,\"uncertain\":2,\"failed\":1,\"refused\":${refused},\"pending\":0},
+\"joins\":${joins},\"seams\":{\"line_end\":${line_ends},\"repeat\":10,\"cut_line\":3},\"attempts\":200,\"reruns\":0}}")
 run(0 factory parity --fake-run "${rd}/run" --expected "${rd}/expected.json" --out "${DIR}/reports/fake200.json" --json)
 string(JSON diffs LENGTH "${out}" fake_run differences)
 string(JSON calls GET "${out}" real_calls)
@@ -270,5 +294,5 @@ set(ENV{ANTHROPIC_API_KEY} "planted-not-a-key")
 run(5 factory parity --fake-run "${rd}/run" --expected "${rd}/expected.json" --out "${DIR}/reports/key.json")
 expect("API key refused: ${err}" err MATCHES "factory.parity_key_variable")
 unset(ENV{ANTHROPIC_API_KEY})
-message(STATUS "fake run: 200 cells, ${rounds} resume run(s), 0 differences, 0 real calls")
+message(STATUS "fake run: 200 cells, ${rounds} resume run(s), ${held_back} held back by the stop, 0 differences, 0 real calls")
 message(STATUS "cli.factory_parity: OK")

@@ -50,6 +50,7 @@ class RunSendGate;  // MG-4749
 namespace mg::gui {
 class RunProviderGate;  // MG-832, composer_session.cpp
 class OpenSong;         // MG-4044, composer_session.cpp
+class WaitNotice;       // MG-4822, wait_notice.h
 }
 
 class QCheckBox;
@@ -316,6 +317,7 @@ private:
     // cancellation signal and provider binding (MG-371); the gate refuses requests after the cancel (nothing sent) and
     // forwards the cancel to the chain only while a request is in flight, so an idle cancel never touches the shared
     // connection. A request stopped in flight is reported as uncertain (may be charged) and never resent.
+    std::unique_ptr<WaitNotice> waitNotice_;  // MG-4822
     std::shared_ptr<RunProviderGate> runGate_;
     // MG-4749: the one place each role, tool turn and request of the run asks before it starts; made anew by start().
     std::shared_ptr<orch::RunSendGate> sendGate_;
@@ -326,8 +328,12 @@ private:
     // MG-4749: what the run's thread reads before each request: whether the run's song is shown, with the document's count of
     // changes it was noted for. When the document has moved on since, the run asks the window's thread.
     enum class Where : std::uint64_t { ItsSong = 0, MayBeAnother = 1, Left = 2 };
+    static constexpr std::uint64_t kLocked = 4;  // MG-4740: region locks that cannot be read; noted beside Where
     Where noteWhere();
     std::atomic<std::uint64_t> noted_{0};
+    std::optional<std::uint64_t> settledNote(const StudioDocument::ShownMark& mark) const;  // none: the window must be asked
+    Status lockBeforeSend(const StudioDocument::ShownMark& mark);  // MG-4740
+    Status keepOtherModelAnswer(const ai::StructuredResponse& answer, const QString& folder);  // MG-4969; `folder`: the run's song
     void followShownSong();
     void followRecord();
     void tellOffer();

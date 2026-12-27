@@ -26,6 +26,7 @@ QString ApiRouteVerbTransport::label() const {
 }
 
 bool ApiRouteVerbTransport::isMock() const { return route_->isMock(); }
+std::int64_t ApiRouteVerbTransport::waitBeforeSendMs() const { return route_->waitBeforeSendMs(); }
 bool ApiRouteVerbTransport::replaced() const { return route_->retired() && !route_->stopping(); }
 
 bool ApiRouteVerbTransport::keptInSongRecord() const {
@@ -172,6 +173,13 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
             return out;
         }
     }
+    if (request.lastCheck) {  // MG-4740: the song may have changed while the consent question was open; before the record of rights
+        if (const Status st = request.lastCheck(); !st.ok()) {
+            out.failureCode = st.error().code;
+            out.failureText = st.error().message;
+            return out;
+        }
+    }
     if (!route_->stopped()) {  // MG-4776
         std::string title;
         {
@@ -189,10 +197,11 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
             return out;
         }
     }
-    const ai::apiroute::SendOutcome o = route_->send(project, request.text, request.content, stored);
+    const ai::apiroute::SendOutcome o = route_->send(project, request.text, request.content, stored, request.lastCheck);
     out.callRecordId = o.callRecordId;
     out.cancelled = o.cancelled;
-    if (o.cancelled && o.providerCalled)  // MG-4865
+    out.requestLeft = o.requestLeft;
+    if (o.cancelled && o.providerCalled && o.requestLeft)  // MG-4865
         out.callNote = QObject::tr("The request had been sent to the Claude API (%1) and may be charged.").arg(QString::fromStdString(o.callRecordId)).toStdString();
     out.ok = o.ok;
     out.reply = o.reply;

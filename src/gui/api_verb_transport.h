@@ -38,6 +38,7 @@ public:
 
     QString label() const override;
     bool isMock() const override;
+    std::int64_t waitBeforeSendMs() const override;
     bool keptInSongRecord() const override;
     bool replaced() const override;
     VerbSendResult send(const ai::verbs::VerbRequest& request) override;

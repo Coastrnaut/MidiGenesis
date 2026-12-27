@@ -37,6 +37,9 @@ public:
 signals:
     void reused(qint64 seq);
 
+protected:
+    void showEvent(QShowEvent* e) override;  // MG-4806: other tabs add entries
+
 private:
     qint64 selectedSeq() const;
 

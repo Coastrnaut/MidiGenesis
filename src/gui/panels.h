@@ -135,7 +135,11 @@ private:
 };
 
 // ---------------- MG-116 ----------------
-struct JobContext { std::atomic<bool>* cancel; std::atomic<int>* progress; };
+struct JobContext {
+    std::atomic<bool>* cancel;
+    std::atomic<int>* progress;
+    std::function<bool(const ai::StructuredResponse&)> received = {};  // MG-4802: stores an answer of a paid AI (Compose jobs)
+};
 // MG-547: jobs run on a bounded mg::jobs::JobScheduler (fixed workers, bounded waiting queue, normal priority) instead of
 // the process-wide pool: "queued" until a worker starts the job, a queued job cancelled never runs, a refused start
 // (too many waiting, list closed) is shown as failed with the reason, and the destructor cancels and joins everything.

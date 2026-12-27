@@ -156,6 +156,11 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     tick_ = new QTimer(this);
     tick_->setInterval(1000);
     connect(tick_, &QTimer::timeout, this, &ContextActionDialog::showElapsed);
+    waitNotice_ = std::make_unique<WaitNotice>([this] { return status_->text(); }, [this](const QString& s) { status_->setText(s); }, [this](int seconds) {
+        return tr("Waiting %1 s before asking the model: its provider asked for this pause after too many requests. This request has not "
+                  "been sent yet; Cancel now adds no cost.")
+            .arg(seconds);
+    });
     connect(cancel_, &QPushButton::clicked, this, &ContextActionDialog::cancelRequest);
 
     auto* buttons = new QDialogButtonBox(this);
@@ -238,6 +243,7 @@ bool ContextActionDialog::refreshPreview() {
         status_->setText(noProviderStatus());
         return false;
     }
+    if (beforeRead_) beforeRead_();
     SessionService sessions(song_->store());
     ContextActionService svc(*song_, sessions);
     auto p = svc.preview(branch_.toStdString(), req, static_cast<bool>(provider_.seam));
@@ -315,6 +321,8 @@ void ContextActionDialog::startAsking() {
 void ContextActionDialog::stopAsking() {
     asking_ = false;
     stopRequest_ = {};
+    waitNotice_->stop();
+    waitMs_ = {};
     askingWindow = nullptr;
     tick_->stop();
     progressRow_->hide();
@@ -333,6 +341,7 @@ void ContextActionDialog::cancelRequest() {
     if (!asking_ || stopped_) return;
     stopped_ = true;
     cancel_->setEnabled(false);
+    waitNotice_->stop();
     status_->setText(tr("Cancelling. An answer that still arrives is stored; nothing more is sent."));
     if (stopRequest_) stopRequest_();
 }
@@ -438,7 +447,9 @@ bool ContextActionDialog::confirmRights(QString* why) {
 }
 
 bool ContextActionDialog::createCandidates() {
-    if (asking_ || !preview_) return false;
+    if (asking_) return false;
+    if (beforeRead_) beforeRead_();
+    if (!preview_) return false;
     if (!listUnfinished()) return sayResult(false);  // MG-4400: nothing new is asked for before the paid answers are listed
     stopped_ = false;
     candidatesStored_ = false;
@@ -456,6 +467,7 @@ bool ContextActionDialog::createCandidates() {
     startAsking();
     const bool stored = storeCandidates([this](const ContextProviderCall& call) {
         ContextProviderCall shown = call;
+        shown.waitSource = [this](std::function<std::int64_t()> ms) { waitMs_ = std::move(ms); };
         shown.onRequest = [this](int number, int of, std::function<void()> stop) {
             if (stopped_) return false;
             ++asked_;
@@ -464,7 +476,12 @@ bool ContextActionDialog::createCandidates() {
             progress_->setValue(number - 1);
             status_->setText(of == 1 ? tr("Asking the model. The answer is stored as soon as it arrives.")
                                      : tr("Asking the model for alternative %1 of %2. Each answer is stored as soon as it arrives.").arg(number).arg(of));
+            if (waitMs_) waitNotice_->follow(waitMs_);
             return true;
+        };
+        shown.stillAllowed = [this, asked = call.stillAllowed] {  // MG-4740: with the edits made while this window is open
+            if (beforeRead_) beforeRead_();
+            return asked ? asked() : okStatus();
         };
         return provider_.seam(shown);
     });
@@ -501,7 +518,7 @@ bool ContextActionDialog::storeCandidates(const ContextProviderSeam& seam) {
     }
     if (!v.ok()) {
         status_->setText(tr("Not created: %1").arg(QString::fromStdString(v.error().message)));
-        if (v.error().code == "ctx.stale") (void)refreshPreview();
+        if (v.error().code == "ctx.stale" || v.error().code == "ctx.locked") (void)refreshPreview();  // MG-4740: nothing to send any more
         return false;
     }
     create_->setEnabled(false);

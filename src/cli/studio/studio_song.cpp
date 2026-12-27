@@ -31,6 +31,7 @@
 #include "midigenesis/composer/ai_song_flow.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/generators/genre_profiles.h"
@@ -449,6 +450,15 @@ R cmdSongCreate(Invocation& inv) {
     const std::string draft = draftName(briefHash);
     const std::string target = inv.branch();
     std::optional<Json> record;
+    const auto placesOk = [&]() -> Status {  // MG-4834: before a draft is stored or a provider is asked
+        if (untilIdx < stepIndex("generate")) return okStatus();
+        if (!outPath.empty() && !planOutPath.empty() && isSameFile(pathFromUtf8(outPath), pathFromUtf8(planOutPath)))
+            return Status::fail("studio.usage.same_output", "--out and --plan-out name the same file; give each its own name; nothing was changed");
+        for (const std::string& path : {outPath, planOutPath})
+            if (!path.empty())
+                if (auto place = inv.checkOutputPlace(path, true); !place.ok()) return place;
+        return okStatus();
+    };
     if (auto existing = findBranch(svc, draft)) {
         auto rec = loadFlow(svc, draft);
         if (!rec.ok()) return R(rec.error());
@@ -456,7 +466,9 @@ R cmdSongCreate(Invocation& inv) {
         if (record && !resume)
             return fail("studio.song.exists", "the flow of this brief already exists on draft branch " + draft +
                                                   "; add --resume to continue it (nothing was changed)");
+        if (auto place = placesOk(); !place.ok()) return R(place.error());
     } else {
+        if (auto place = placesOk(); !place.ok()) return R(place.error());
         auto created = svc.createBranch(draft, ws::BranchKind::Draft, target, ws::Actor::cli(inv.allowLockOverride, ws::detectedCliDriver()));
         if (!created.ok()) return R(created.error());
     }
@@ -824,7 +836,9 @@ R cmdSongCreate(Invocation& inv) {
     if (accept.empty() && !prm["accept_plan_value"].isArray() && rec["accept_plan_value"].isArray())
         for (const auto& v : rec["accept_plan_value"].asArray()) accept.push_back(v.asString());
     auto decided = orch::planValueDecisions(view->divergences, accept);
-    if (!decided.ok()) return fail("studio.usage.accept_plan_value", decided.error().message + "; nothing was changed");
+    if (!decided.ok())  // MG-4834: the plan of this very command may be stored already
+        return fail("studio.usage.accept_plan_value",
+                    decided.error().message + (inv.dryRun || !inv.inputPath.empty() ? "; nothing was changed" : "; the plan stays on draft " + draft + " and no song was made"));
     std::vector<orch::PlanValueDecision> decisions = std::move(decided).take();
     reviewed = orch::applyPlanValueDecisions(reviewed, view->divergences, decisions);
     for (const auto& f : accept) {
@@ -981,17 +995,29 @@ R cmdSongCreate(Invocation& inv) {
     if (const auto flags = mgl::songFlags(head->envelope.score); !flags.empty()) out["flags"] = mgl::songFlagsJson(flags);  // MG-1982: of the finished song
     if (const std::string mixed = exporter::channelConflictText(head->envelope.score); !mixed.empty()) out["shared_channels"] = mixed;  // MG-3546 amendment 001
     out["specialists"] = orch::songSpecialistsJson(orch::songSpecialistsWithoutRoles());  // MG-3517
+    std::vector<OutputItem> files;
     if (!outPath.empty()) {
         const auto smf = midi::writeSmf(midi::compositionToSmf(head->envelope.score));
-        auto w = inv.writeOutput(outPath, std::string(smf.begin(), smf.end()), "mid");
-        if (!w.ok()) return w;
-        out["output"] = w.value();
+        files.push_back({outPath, std::string(smf.begin(), smf.end()), "mid"});
     }
-    if (!planOutPath.empty()) {
-        auto w = inv.writeOutput(planOutPath, genText.value(), "mgl");
-        if (!w.ok()) return w;
-        out["plan_output"] = w.value();
+    if (!planOutPath.empty()) files.push_back({planOutPath, genText.value(), "mgl"});
+    auto wrote = inv.writeOutputs(files);
+    if (!wrote.ok()) {  // MG-4834: the song is made; only its files are missing
+        const std::string why = wrote.error().message;
+        if (inv.dryRun || !inv.inputPath.empty()) return fail(wrote.error().code, "the song was made on a copy and was not kept; " + why);
+        Json er = Json::object();
+        er["draft"] = draft;
+        er["revision"] = out["revision"];
+        inv.errorResult = er;
+        const bool some = why.find("; no file was written") == std::string::npos;
+        const bool unapproved = untilIdx > 3 && approve && !(rec["approved"].isBool() && rec["approved"].asBool());
+        return fail(wrote.error().code, "the song was made and is on draft " + draft + " (version " + head->revision.id.str() + "); " + why +
+                                            (unapproved ? "; the approval was not recorded" : "") +
+                                            ". Run the same command with --resume to write the files from it; no provider is asked again" +
+                                            (some ? ", and with --overwrite for the files that are there" : ""));
     }
+    if (!outPath.empty()) out["output"] = wrote.value().front();
+    if (!planOutPath.empty()) out["plan_output"] = wrote.value().back();
     if (untilIdx == 3) return finish("generate", "reached");
 
     // ---- 5. approve: only with the person's --approve ----
@@ -1001,7 +1027,14 @@ R cmdSongCreate(Invocation& inv) {
         rec["approved"] = true;
         rec["approved_by"] = "user";
         rec["approved_note"] = "studio song create --approve";
-        if (auto s = saveRec("approve"); !s.ok()) return R(s.error());
+        if (auto s = saveRec("approve"); !s.ok()) {
+            if (inv.dryRun || !inv.inputPath.empty()) return R(s.error());
+            inv.errorResult = Json(JsonObject{{"draft", Json(draft)}, {"revision", out["revision"]}});  // MG-4834: the song and its files stand
+            return fail(s.error().code, s.error().message + "; the song was made and is on draft " + draft + " (version " + head->revision.id.str() + ")" +
+                                            (files.empty() ? "" : " and its files were written") +
+                                            "; only the approval was not recorded. Run the same command with --resume" +
+                                            (files.empty() ? "" : " and --overwrite") + " to approve it; no provider is asked again");
+        }
     }
     return finish("approve", "approved");
 }

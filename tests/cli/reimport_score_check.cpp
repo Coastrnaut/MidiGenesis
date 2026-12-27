@@ -108,7 +108,7 @@ MG_TEST_MAIN_ARGS(reimport_score_check, int argc, char** argv) {
 
     // The program is ended as soon as its version is seen. It may be quicker than this test: tried until one was ended.
     int ended = 0, tries = 0;
-    for (; ended == 0 && tries < 40; ++tries) {
+    for (; ended == 0 && tries < 200; ++tries) {  // on a busy computer a try succeeds about once in 10 to 20
         const fs::path song = dir / ("ended-" + std::to_string(tries));
         CHECK_MSG(runWs({"create", q(song), "--title", "Ended"}).code == 0, "create");
         const int first = versions(song);

@@ -268,6 +268,15 @@ MG_TEST_MAIN_ARGS(r6_pin_model_check, int argc, char** argv) {
             check(a.failureCode == "connect.pinned_unavailable" && a.selection == "pinned", "US1.3 record failure code and selection");
         }
     }
+    // MG-4969: Compose names no model: the connection's own is the pin, so the request is sent as it is.
+    {
+        CountingProvider inner;
+        inner.served = kOld;
+        SessionAudit audit;
+        audit.modelSelection = pinned.selection;
+        RecordingProvider rec(inner, audit, false, PrivacyPolicy{});
+        check(rec.send(request("")).ok && inner.models == std::vector<std::string>{""}, "MG-4969 a request without a model name is sent by the pinned connection");
+    }
 
     // ---- US1.4 negative: the provider serves another model id ----
     {
@@ -296,12 +305,14 @@ MG_TEST_MAIN_ARGS(r6_pin_model_check, int argc, char** argv) {
         inner.served = kNewer;
         const auto refused = rec.send(request(kOld));
         check(!refused.ok && refused.failure.code == code && !refused.failure.retryable && refused.failure.kind == FailureKind::PolicyRefused, "MG-1329 refused with " + code);
-        check(refused.text.empty() && refused.toolCalls.empty() && refused.contentBlocks.empty(), "MG-1329 nothing of the answer is kept: " + code);
+        check(refused.text.empty() && refused.toolCalls.empty() && refused.contentBlocks.empty(), "MG-1329 nothing of the answer is used: " + code);
+        check(refused.refusedText == "{}" && answeredByOtherModel(refused) && !failedBeforeSending(refused.failure), "MG-4969 its text is handed on, and it counts as sent: " + code);
         check(refused.failure.message.find(kOld) != std::string::npos && (silent || refused.failure.message.find(kNewer) != std::string::npos), "MG-1329 the refusal names the models: " + code);
         inner.silent = false;
         inner.served.clear();
         const auto stopped = rec.send(request(kOld));
         check(!stopped.ok && stopped.failure.code == code && !stopped.failure.retryable && inner.models.size() == 2, "MG-1329 a later send is refused before the provider: " + code);
+        check(stopped.refusedText.empty() && !answeredByOtherModel(stopped) && failedBeforeSending(stopped.failure), "MG-4969 a later refusal is no answer: " + code);
         check(audit.records.size() == 3 && pinStatus(audit.records[0]) == "held" && pinStatus(audit.records[1]) == (silent ? "not reported" : "not held") &&
                   pinStatus(audit.records[2]) == "not reported" && !audit.records[2].pinHeld,
               "MG-1329 the three records: " + code);

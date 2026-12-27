@@ -675,13 +675,14 @@ R cmdProviderSend(Invocation& inv) {
         if (!out.isString()) return Json();
         return inv.writeOutput(out.asString(), m.dump(1) + "\n", "json", &save);
     };
+    const auto whyNot = [&](const Error& e) { return save.cause ? save.cause->message : e.message; };  // the file is named beside it
     if (!d.ok()) {
         // MG-4363 FR-007: when a reply arrived (cut or prose), a run file that could not be written wins: the error names
         // the file and the reason and ends with exit 3; the reply is still shown and the provider's error follows.
         const bool replyArrived = inv.arrived && !inv.arrived->replies.empty();
         std::optional<Error> runFileFailed;
         if (auto w = writeManifest(manifestOnError); !w.ok()) {
-            if (replyArrived) runFileFailed = Error{w.error().code, "the run file " + out.asString() + " was not written (" + w.error().message + "); "};
+            if (replyArrived) runFileFailed = Error{w.error().code, "the run file " + out.asString() + " was not written (" + whyNot(w.error()) + "); "};
             else inv.warnings.push_back("the run manifest was not written: " + w.error().code);
         }
         const auto failWith = [&](const std::string& note) {
@@ -708,7 +709,7 @@ R cmdProviderSend(Invocation& inv) {
     if (j["sent"].asBool()) j["reply"] = d->reply;
     auto w = writeManifest(d->manifest);
     if (!w.ok())  // MG-4363: the reply is not in a result yet, so the runner returns it with this error
-        return R(Error{w.error().code, "the run file " + out.asString() + " was not written (" + w.error().message +
+        return R(Error{w.error().code, "the run file " + out.asString() + " was not written (" + whyNot(w.error()) +
                                            "); the reply is returned with this error and nothing was resent"});
     if (j["sent"].asBool() && inv.arrived) inv.arrived->markInResult();
     if (out.isString()) j["output"] = w.value();
