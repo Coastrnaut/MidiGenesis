@@ -267,7 +267,7 @@ void TestLocalCompatible::brokenUsageIsNotGiven() {
     }
 }
 
-// MG-5240 FR-016: a usage in the body of an error counts like one in an answer (the same rule as for Claude's format).
+// MG-5240 FR-016 (ruling 462): a usage in the body of an error never lowers what is booked (the same rule as for Claude's format).
 void TestLocalCompatible::anErrorCanNameItsUsage() {
     PriceTable prices;
     QVERIFY(prices.set(ModelPrice{"test-model-b", 3.0, 15.0, std::nullopt, std::nullopt, "USD"}).ok());
@@ -276,12 +276,12 @@ void TestLocalCompatible::anErrorCanNameItsUsage() {
     const PreflightEstimate worst = preflightEstimate(q, prices, "test-model-b");
     struct Case {
         const char* usage;
-        std::int64_t in, out;  // what is booked after a free error; -1: the worst case
-        bool given;
+        std::int64_t in, out;  // the counts that can be read
     };
-    for (const Case& c : {Case{R"({"prompt_tokens":5,"completion_tokens":7})", 5, 7, true}, Case{R"({"prompt_tokens":5,"completion_tokens":300})", 5, 300, true},
-                          Case{R"({"completion_tokens":7})", -1, -1, false}, Case{R"({"completion_tokens":300})", -1, 300, false}, Case{R"({"prompt_tokens":5})", -1, -1, false},
-                          Case{R"({"prompt_tokens":0,"completion_tokens":0})", 0, 0, false}, Case{"{}", 0, 0, false}, Case{"null", 0, 0, false}})
+    for (const Case& c : {Case{R"({"prompt_tokens":5,"completion_tokens":7})", 5, 7}, Case{R"({"prompt_tokens":5,"completion_tokens":300})", 5, 300},
+                          Case{R"({"prompt_tokens":9000,"completion_tokens":300})", 9000, 300}, Case{R"({"completion_tokens":7})", 0, 7},
+                          Case{R"({"completion_tokens":300})", 0, 300}, Case{R"({"prompt_tokens":5})", 5, 0},
+                          Case{R"({"prompt_tokens":0,"completion_tokens":0})", 0, 0}, Case{"{}", 0, 0}, Case{"null", 0, 0}})
         for (const int status : {401, 429, 503}) {
             MockHttpServer server;
             server.status = status;
@@ -291,12 +291,12 @@ void TestLocalCompatible::anErrorCanNameItsUsage() {
             BudgetLimits once;
             once.maxRateLimitRetries = 0;
             BudgetedProvider p(inner, once, prices);
+            p.expectNamedModel(true);  // as the studio does for every paid address
             const auto r = p.send(q);
             const QByteArray label = QByteArray::number(status) + " " + c.usage;
-            QVERIFY2(!r.ok && r.usage.reported == c.given, label.constData());
-            const bool saysNothing = c.in == 0 && c.out == 0;
-            const std::int64_t in = c.in < 0 || (saysNothing && status == 503) ? worst.inputTokens : c.in;
-            const std::int64_t out = c.out < 0 || (saysNothing && status == 503) ? worst.outputTokens : c.out;
+            QVERIFY2(!r.ok && !r.usage.reported && r.usage.inputTokens == c.in && r.usage.outputTokens == c.out, label.constData());
+            const bool free = c.in == 0 && c.out == 0 && status != 503;
+            const std::int64_t in = free ? 0 : std::max(worst.inputTokens, c.in), out = free ? 0 : std::max(worst.outputTokens, c.out);
             const auto t = p.ledger().totals();
             QVERIFY2(t.inputTokens == in && t.outputTokens == out, label.constData());
             QVERIFY2(qAbs(t.knownCost - (static_cast<double>(in) * 3.0 + static_cast<double>(out) * 15.0) / 1e6) < 1e-9, label.constData());

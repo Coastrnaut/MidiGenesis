@@ -1003,12 +1003,12 @@ wrapped around any provider:
   refused the request before it ran:
   - HTTP 401, 402, 403, 404, 413 and 429;
   - HTTP 400 from Claude's own address;
-  - HTTP 400 from another address, when it names a spend limit or the context length;
-  - a failed request of a batch at Claude's own address.
+  - HTTP 400 from another address, when it names a spend limit or the context length.
 
-  After every other error (500, 529, a lost connection, an error inside a started answer) the estimate is
-  charged, because nobody knows the cost. When an error does report its tokens, these are charged. The ledger
-  holds counts and codes only, never prompt text or keys. It is a local estimate: your provider's console
+  Claude also doesn't bill a failed request of a batch, so it costs nothing at Claude's own address. After every
+  other error (500, 529, a lost connection, an error inside a started answer) the estimate is charged, because
+  nobody knows the cost. When an error names tokens, the estimate is charged, or the tokens when they cost more.
+  The ledger holds counts and codes only, never prompt text or keys. It is a local estimate: your provider's console
   is the authoritative bill.
 - **Rate limits (HTTP 429).** A retryable rate limit is retried at most `maxRateLimitRetries` times
   (default 2, maximum 5), after the provider's `retry-after` (or 1 s when none is given), only while the

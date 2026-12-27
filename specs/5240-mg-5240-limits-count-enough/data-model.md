@@ -25,7 +25,7 @@ The kinds "timed out" and "overloaded" are `KeepReserved` with every status. So 
 | Field | Rule |
 |---|---|
 | `knownFree` (new, last, default false) | true only when the service is known not to bill the failure: a status 400 from `https://api.anthropic.com`; a status 400 from another address that says "too long" and whose code is `context_length_exceeded` or whose words name the context; an `errored` result of a batch sent to `https://api.anthropic.com`, never a cancelled or expired one. In memory only |
-| `usage` (new, last) | the counts in the body of an error, or those of a whole answer that the program refuses (then `reported` is false). In memory only: not sent, not logged, not stored by itself |
+| `usage` (new, last) | the counts in the body of an error, or those of a whole answer that the program refuses; `reported` is always false, so they only count when they are above the worst case. In memory only: not sent, not logged, not stored by itself |
 
 ## Verb limit (existing: `SettleOutcome` of the journal)
 

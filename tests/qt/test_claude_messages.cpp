@@ -205,20 +205,18 @@ StructuredRequest pricedRequest() {
 bool sameCost(double usd, std::int64_t in, std::int64_t out) { return qAbs(usd - (static_cast<double>(in) * 3.0 + static_cast<double>(out) * 15.0) / 1e6) < 1e-9; }
 }  // namespace
 
-// MG-5240 FR-016: a usage in the body of an error counts like one in an answer. Whole: it is booked, whatever the status. With a
-// count missing: the worst case stays, or the higher amount, also after an error that is otherwise free. Without a token: the
-// status decides.
+// MG-5240 FR-016 (ruling 462): a usage in the body of an error never lowers what is booked. When it names a token, whole or not, the
+// worst case stays, or the higher amount, also after an error that is otherwise free. Without a token the status decides.
 void TestClaudeMessages::anErrorCanNameItsUsage() {
     const PreflightEstimate worst = preflightEstimate(pricedRequest(), testPrices(), "claude-test-model");
     struct Case {
         const char* usage;  // nullptr: none
-        std::int64_t in, out;  // what is booked after a free error; -1: the worst case
-        bool given;
+        std::int64_t in, out;  // the counts that can be read
     };
-    for (const Case& c : {Case{R"({"input_tokens":5,"output_tokens":7})", 5, 7, true}, Case{R"({"input_tokens":5,"output_tokens":3000})", 5, 3000, true},
-                          Case{R"({"output_tokens":7})", -1, -1, false}, Case{R"({"output_tokens":3000})", -1, 3000, false},
-                          Case{R"({"input_tokens":5})", -1, -1, false}, Case{R"({"input_tokens":0,"output_tokens":0})", 0, 0, false}, Case{"{}", 0, 0, false},
-                          Case{R"("none")", 0, 0, false}, Case{nullptr, 0, 0, false}})
+    for (const Case& c : {Case{R"({"input_tokens":5,"output_tokens":7})", 5, 7}, Case{R"({"input_tokens":5,"output_tokens":3000})", 5, 3000},
+                          Case{R"({"input_tokens":20000,"output_tokens":3000})", 20000, 3000}, Case{R"({"output_tokens":7})", 0, 7},
+                          Case{R"({"output_tokens":3000})", 0, 3000}, Case{R"({"input_tokens":5})", 5, 0}, Case{R"({"input_tokens":0,"output_tokens":0})", 0, 0},
+                          Case{"{}", 0, 0}, Case{R"("none")", 0, 0}, Case{nullptr, 0, 0}})
         for (const int status : {401, 429, 529}) {
             MockHttpServer srv;
             srv.status = status;
@@ -230,13 +228,13 @@ void TestClaudeMessages::anErrorCanNameItsUsage() {
             BudgetLimits once;
             once.maxRateLimitRetries = 0;
             BudgetedProvider p(inner, once, testPrices());
+            p.expectNamedModel(true);  // as the studio does for every paid address
             const auto r = p.send(pricedRequest());
             remember(r);
             const QByteArray label = QByteArray::number(status) + " " + QByteArray(c.usage ? c.usage : "no usage");
-            QVERIFY2(!r.ok && r.usage.reported == c.given, label.constData());
-            const bool saysNothing = c.in == 0 && c.out == 0;
-            const std::int64_t in = c.in < 0 || (saysNothing && status == 529) ? worst.inputTokens : c.in;
-            const std::int64_t out = c.out < 0 || (saysNothing && status == 529) ? worst.outputTokens : c.out;
+            QVERIFY2(!r.ok && !r.usage.reported && r.usage.inputTokens == c.in && r.usage.outputTokens == c.out, label.constData());
+            const bool free = c.in == 0 && c.out == 0 && status != 529;
+            const std::int64_t in = free ? 0 : std::max(worst.inputTokens, c.in), out = free ? 0 : std::max(worst.outputTokens, c.out);
             const auto t = p.ledger().totals();
             QVERIFY2(t.inputTokens == in && t.outputTokens == out && sameCost(t.knownCost, in, out), (label + " booked " + QByteArray::number(t.knownCost, 'f', 6)).constData());
         }
