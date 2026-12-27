@@ -1,0 +1,69 @@
+// MG-5245: another program has a file open for a while. A handle of this process stops a replacement, a rename or a removal exactly as
+// one of another program does (Windows). On Linux and macOS an open file stops nothing; there only the time passes.
+#pragma once
+
+#include <chrono>
+#include <filesystem>
+#include <fstream>
+#include <memory>
+#include <thread>
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+namespace mg::test {
+
+enum class Shares { Everything, ReadWrite, Nothing };  // what the other program lets others do; Nothing: they can't even read
+
+class HeldFile {
+public:
+    using Clock = std::chrono::steady_clock;
+    HeldFile(const std::filesystem::path& file, Shares shares, std::chrono::milliseconds howLong) : until_(Clock::now() + howLong) {
+#ifdef _WIN32
+        const DWORD share = shares == Shares::Everything ? FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE
+                            : shares == Shares::ReadWrite ? FILE_SHARE_READ | FILE_SHARE_WRITE
+                                                          : 0;
+        // The program under test may be using the file in this instant; a scanner would come back, too.
+        for (int i = 0; i < 400 && handle_ == INVALID_HANDLE_VALUE; ++i) {
+            handle_ = CreateFileW(file.c_str(), GENERIC_READ, share, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+            if (handle_ == INVALID_HANDLE_VALUE) Sleep(5);
+        }
+        held_ = handle_ != INVALID_HANDLE_VALUE;
+        until_ = Clock::now() + howLong;
+#else
+        (void)shares;
+        held_ = std::filesystem::exists(file);
+#endif
+        thread_ = std::thread([this] {
+            std::this_thread::sleep_until(until_);
+#ifdef _WIN32
+            if (handle_ != INVALID_HANDLE_VALUE) CloseHandle(handle_);
+#endif
+        });
+    }
+    HeldFile(const HeldFile&) = delete;
+    HeldFile& operator=(const HeldFile&) = delete;
+    ~HeldFile() { wait(); }
+    bool held() const { return held_; }             // false: the test itself failed
+    Clock::time_point until() const { return until_; }  // the file is free from here on
+    void wait() {
+        if (thread_.joinable()) thread_.join();
+    }
+
+private:
+    Clock::time_point until_;
+    bool held_ = false;
+#ifdef _WIN32
+    HANDLE handle_ = INVALID_HANDLE_VALUE;
+#endif
+    std::thread thread_;
+};
+
+#ifdef _WIN32
+inline constexpr bool kHoldsBlock = true;
+#else
+inline constexpr bool kHoldsBlock = false;
+#endif
+
+}  // namespace mg::test

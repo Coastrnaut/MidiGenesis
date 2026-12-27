@@ -2859,6 +2859,14 @@ target_link_libraries(factory_drills_check PRIVATE mg_core)
 mg_apply_flags(factory_drills_check)
 add_test(NAME core.factory_drills COMMAND mg_core_tests factory_drills_check)
 set_tests_properties(core.factory_drills PROPERTIES PASS_REGULAR_EXPRESSION "factory_drills_check: OK" TIMEOUT 300)
+# MG-5245: another program holds a file for a moment: saves and reads (held_file), the song runner and its lock (factory_held)
+foreach(_mg5245 held_file factory_held)
+    mg_test_program(mg_core_tests ${_mg5245}_check core_standalone/${_mg5245}_check.cpp)
+    target_link_libraries(${_mg5245}_check PRIVATE mg_core)
+    mg_apply_flags(${_mg5245}_check)
+    add_test(NAME core.${_mg5245} COMMAND mg_core_tests ${_mg5245}_check)
+    set_tests_properties(core.${_mg5245} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg5245}_check: OK" TIMEOUT 300)
+endforeach()
 
 # MG-3590: the candidate flow (keep, list, apply, discard, undo over the song workspace; save and reopen; the stop between
 # commit and confirmation; legacy records; two windows; orphans; autonomy and the theme clone).

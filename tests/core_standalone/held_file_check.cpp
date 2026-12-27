@@ -1,0 +1,130 @@
+// MG-5245 (Qt-free): saving, checking and reading a file that another program has open for a moment. Holds of 0.5 s and 2 s change
+// nothing; a longer one is refused with the file's name; what isn't a hold is answered at once; the window's thread waits briefly.
+#include "mg_test_main.h"
+#include <cstdio>
+#include <string>
+
+#include "held_file.h"
+#include "midigenesis/core/jobs.h"
+#include "midigenesis/core/platform.h"
+
+namespace {
+
+namespace fs = std::filesystem;
+using namespace std::chrono_literals;
+using mg::test::HeldFile;
+using mg::test::kHoldsBlock;
+using mg::test::Shares;
+using Clock = std::chrono::steady_clock;
+
+int failures = 0;
+void check(bool ok, const std::string& what) {
+    if (!ok) {
+        std::printf("FAIL %s\n", what.c_str());
+        ++failures;
+    }
+}
+void put(const fs::path& p, const std::string& s) { std::ofstream(p, std::ios::binary) << s; }
+std::string get(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    return std::string(std::istreambuf_iterator<char>(in), {});
+}
+bool has(const std::string& text, const std::string& what) { return text.find(what) != std::string::npos; }
+long long msSince(Clock::time_point t) { return std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - t).count(); }
+int filesIn(const fs::path& dir) {
+    int n = 0;
+    for (const auto& e : fs::directory_iterator(dir)) {
+        (void)e;
+        ++n;
+    }
+    return n;
+}
+
+}  // namespace
+
+MG_TEST_MAIN(held_file_check) {
+    const fs::path root = fs::temp_directory_path() / ("mg_held_file_" + std::to_string(mg::platform::currentProcessId()));
+    fs::remove_all(root);
+    fs::create_directories(root);
+    const fs::path file = root / "record.json";
+
+    for (const auto hold : {500ms, 2000ms})
+        for (const Shares shares : {Shares::Everything, Shares::ReadWrite, Shares::Nothing}) {
+            const std::string name = std::to_string(hold.count()) + " ms, sharing " + std::to_string(static_cast<int>(shares));
+            put(file, "old");
+            HeldFile held(file, shares, hold);
+            check(held.held(), name + ": the test could not hold the file");
+            const mg::Status saved = mg::platform::saveAtomic(file, "new");
+            check(saved.ok(), name + ": the save goes through after the hold" + (saved.ok() ? "" : ": " + saved.error().message));
+            if (kHoldsBlock) check(Clock::now() >= held.until(), name + ": the hold really was in the way");
+            held.wait();
+            check(get(file) == (saved.ok() ? "new" : "old") && filesIn(root) == 1, name + ": one whole file, nothing left beside it");
+        }
+    for (const auto hold : {500ms, 2000ms}) {
+        const std::string name = "reading, " + std::to_string(hold.count()) + " ms";
+        put(file, "text");
+        HeldFile held(file, Shares::Nothing, hold);
+        const auto text = mg::platform::readLimited(file, 100);
+        check(text.ok() && text.value() == "text", name + ": the text comes after the hold");
+    }
+    {
+        put(file, "old");
+        HeldFile held(file, Shares::Everything, 500ms);
+        const mg::Status s = mg::platform::checkReplaceable(file);
+        check(s.ok(), "the check before a save allows what the save itself can do");
+    }
+    {   // two programs, one after the other
+        put(file, "old");
+        HeldFile first(file, Shares::ReadWrite, 600ms), second(file, Shares::ReadWrite, 1500ms);
+        check(mg::platform::saveAtomic(file, "new").ok(), "two holders in a row");
+    }
+    if (kHoldsBlock) {  // longer than the limit
+        put(file, "old");
+        HeldFile held(file, Shares::ReadWrite, 5000ms);
+        const auto t = Clock::now();
+        const mg::Status s = mg::platform::saveAtomic(file, "new");
+        const long long ms = msSince(t);
+        check(!s.ok() && s.error().code == "io.rename", "a long hold is refused");
+        if (!s.ok()) {
+            check(has(s.error().message, "record.json") && has(s.error().message, "another program has it open"),
+                  "the text names the file and the reason: " + s.error().message);
+        }
+        check(ms >= 2000 && ms <= 4500, "about 2.5 s were tried, not " + std::to_string(ms) + " ms");
+        check(get(file) == "old" && filesIn(root) == 1, "the old file is whole and nothing is left beside it");
+    }
+    if (kHoldsBlock) {  // a guard: the window's own thread
+        put(file, "old");
+        HeldFile held(file, Shares::ReadWrite, 1500ms);
+        long long ms = 0;
+        std::thread window([&] {
+            mg::jobs::registerUiThread();
+            const auto t = Clock::now();
+            (void)mg::platform::saveAtomic(file, "new");
+            ms = msSince(t);
+            mg::jobs::unregisterUiThread();
+        });
+        window.join();
+        check(ms <= 500, "the window's thread waited " + std::to_string(ms) + " ms");
+    }
+    {   // not a hold: answered at once, and no other program is blamed
+        const auto quick = [&](const mg::Status& s, Clock::time_point t, const std::string& name) {
+            check(!s.ok() && msSince(t) <= 500 && !has(s.ok() ? "" : s.error().message, "another program"), name);
+        };
+        fs::create_directories(root / "folder");
+        auto t = Clock::now();
+        quick(mg::platform::saveAtomic(root / "folder", "x"), t, "a folder in the file's place");
+        t = Clock::now();
+        const auto missing = mg::platform::readLimited(root / "none.json", 100);
+        check(!missing.ok() && missing.error().code == "io.not_found" && msSince(t) <= 500, "a missing file");
+        if (kHoldsBlock) {
+            put(file, "old");
+            fs::permissions(file, fs::perms::owner_write | fs::perms::group_write | fs::perms::others_write, fs::perm_options::remove);
+            t = Clock::now();
+            quick(mg::platform::saveAtomic(file, "x"), t, "a read-only file");
+            fs::permissions(file, fs::perms::owner_write, fs::perm_options::add);
+        }
+    }
+    fs::remove_all(root);
+    if (failures == 0) std::printf("held_file_check: OK\n");
+    return failures == 0 ? 0 : 1;
+}
