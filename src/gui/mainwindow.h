@@ -48,6 +48,7 @@
 #include "transport_status.h"
 
 #include "midigenesis/workspace/autosave.h"
+#include "midigenesis/ai/api_verb_route.h"  // MG-5231: UnusedAnswer
 #include "midigenesis/workspace/startup_recovery.h"
 #include "midigenesis/workspace/transcripts.h"
 #include "shell_presentation.h"
@@ -188,6 +189,9 @@ public:
     // for MG-4666's indicator.
     std::size_t showOpenApiCalls(const std::string& projectId);
     std::size_t openApiCallCount() const { return openApiCalls_; }
+    // MG-5231: the stored answers of this song's earlier Claude API requests that weren't used, as the last opening found them
+    // (newest first); the newest is put back into every AI verbs panel, and the status line names them. Reads only.
+    const std::vector<ai::apiroute::UnusedAnswer>& unusedApiAnswers() const { return unusedApiAnswers_; }
     // MG-4716: the project id the AI panel sends with: the workspace's id, "studio-song" when no workspace is attached.
     std::string verbApiProjectId() const;
     static std::string verbApiProjectIdFor(const std::string& workspaceId);  // "studio-song" when empty
@@ -476,6 +480,7 @@ private:
                        const std::function<void()>& show, bool cancellable);  // MG-4049
     bool openingSong_ = false;  // MG-4049: an openSongWorkspace() runs
     std::size_t openApiCalls_ = 0;  // MG-4716
+    std::vector<ai::apiroute::UnusedAnswer> unusedApiAnswers_;  // MG-5231
     QString openCallsStatus_;       // T075: the open-calls text added to the status line in a window that asks no questions
     std::string lastOpenApiCallsProject_;  // MG-4716
     QString lastGenerationFailure_;

@@ -6,7 +6,8 @@
 // itself; with transcripts on, the song keeps one encrypted copy; text that came before a failure is shown.
 // MG-4716: a call left open by a crash (the route's open line, no close line) is shown once at every opening of its song
 // (workspace, read-only, and a plain song file under the "studio-song" key), never for another song; reopening sends nothing
-// and writes nothing.
+// and writes nothing. MG-5231: the answer is stored beside the call record before it is shown; a kill after it arrived brings it
+// back at the next opening, nothing sent; an applied answer is marked used; an unwritable folder keeps it in the window.
 #include "mg_test_main.h"
 #include <QApplication>
 #include <QDirIterator>
@@ -292,7 +293,8 @@ private slots:
         }
     }
 
-    // MG-4260 FR-010 (SC-004). Planted fault: the answer is written to a file of the route.
+    // MG-4260 FR-010 (SC-004), replaced by MG-5231 FR-001/FR-004: the route stores the answer in its own file beside the call
+    // record and nowhere else (no transcript, no audit row); the answer area names the file and asks nothing.
     void apiAnswerIsNotStoredByItself() {
         QTemporaryDir dir;
         Song s;
@@ -306,13 +308,20 @@ private slots:
         QVERIFY(ask(panel, p, dir.path()));
         QVERIFY(panel.answerBox()->textOpen());
         QCOMPARE(panel.answerBox()->shownText(), QString::fromStdString(fixture("replies/create_unreadable.txt")));
-        QCOMPARE(panel.answerBox()->whereText(), QString("This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it."));
+        const QString file = panel.answerBox()->routeFile();
+        QVERIFY2(file.endsWith(QStringLiteral("/replies/api-call-1.txt")), qPrintable(file));
+        QVERIFY2(panel.answerBox()->whereText().startsWith(QStringLiteral("The full reply is saved in %1.").arg(QDir::toNativeSeparators(file))),
+                 qPrintable(panel.answerBox()->whereText()));
+        QFile stored(file);
+        QVERIFY(stored.open(QIODevice::ReadOnly));
+        QCOMPARE(stored.readAll(), QByteArray::fromStdString(fixture("replies/create_unreadable.txt")));
+        stored.close();
         QVERIFY(textInFiles(dir.path(), "api-call-"));  // the call record is there, without the text
-        QVERIFY(!textInFiles(dir.path(), "SECTION"));
+        QVERIFY(!textInFiles(dir.path() + QStringLiteral("/projects"), "SECTION") || textInFiles(QFileInfo(file).path(), "SECTION"));
         QVERIFY(ws::TranscriptVault(s.store).list().value().empty());
         QVERIFY(ws::ProviderAuditLog(s.store).entries(10).value().empty());
         QVERIFY(!panel.mayLoseReply());
-        QCOMPARE(asked, 1);
+        QCOMPARE(asked, 0);  // in its file: nothing is asked
         QCOMPARE(p->calls(), 1);
     }
 
@@ -711,6 +720,101 @@ private slots:
         clearVerbRoute("api");
         qInfo("mg4716 reopen: shown %d times (4 song openings, one read-only, and 1 song file; none in the window that asks no questions), provider calls after the restart 0",
               int(shown.size()));
+    }
+
+    // MG-5231 US2 (AC-2, SC-001): a studio is killed after the answer arrived and was stored, before its closing line and before it
+    // was shown or used. The next opening finds it and sends nothing; the AI verbs panel shows it as not used, naming its file.
+    void answerBackAfterKill() {
+        QTemporaryDir d;
+        const QString song = d.filePath("song.mgworkspace");
+        const QString apiFolder = d.filePath("claude-api");
+        std::string id;
+        {
+            MainWindow w(windowOptions(d));
+            QVERIFY(w.openSongWorkspace(song, QStringLiteral("Answer kept")).ok());
+            id = w.document()->workspaceService()->info().id.str();
+            QVERIFY(w.unusedApiAnswers().empty());
+            w.close();
+        }
+        QProcess child;
+        child.setProcessChannelMode(QProcess::MergedChannels);
+        child.start(QStringLiteral(MG_CORE_TESTS_EXE), {QStringLiteral("api_verb_route_check"), QStringLiteral("answer_kill"), apiFolder, QString::fromStdString(id)});
+        QVERIFY(child.waitForStarted(30000));
+        QByteArray said;
+        QVERIFY(QTest::qWaitFor([&] { said += child.readAll(); return said.contains("stored") || said.contains("returned"); }, 60000));
+        QVERIFY2(said.contains("stored"), said.constData());  // the answer was stored before the route went on
+        child.kill();
+        QVERIFY(child.waitForFinished(30000));
+        const QString replies = QDir(apiFolder).filePath(QStringLiteral("projects/%1/replies").arg(QString::fromStdString(ar::projectKey(id))));
+        const QString file = QDir(replies).filePath(QStringLiteral("api-call-1.txt"));
+        QVERIFY(QFile::exists(file));
+        auto p = provider("CHART v1");  // the restarted studio's route: never called at opening
+        installApiVerbTransport([] { return true; }, [p, apiFolder] { return route(p, apiFolder); }, [] {});
+        const auto before = filesUnder(apiFolder);
+        {
+            MainWindow w(windowOptions(d));  // asks no questions: status line only
+            QVERIFY(w.openSongWorkspace(song, QStringLiteral("Answer kept")).ok());
+            QCOMPARE(w.unusedApiAnswers().size(), std::size_t(1));
+            QCOMPARE(QString::fromStdString(w.unusedApiAnswers().front().text), QStringLiteral("CHART kept after a kill"));
+            QCOMPARE(QString::fromStdString(w.unusedApiAnswers().front().callId), QStringLiteral("api-call-1"));
+            const QString status = w.statusBar()->currentMessage();
+            QVERIFY2(status.contains(QStringLiteral("1 Claude API request(s) with no known outcome")), qPrintable(status));  // MG-4716 first
+            QVERIFY2(status.indexOf(QStringLiteral("An answer of an earlier Claude API request (api-call-1) wasn't used")) >
+                         status.indexOf(QStringLiteral("no known outcome")), qPrintable(status));
+            QVERIFY2(status.contains(QDir::toNativeSeparators(file)), qPrintable(status));
+            w.close();
+        }
+        QCOMPARE(p->calls(), 0);
+        QVERIFY(filesUnder(apiFolder) == before);  // opening writes and renames nothing
+        // The panel puts it back as not used, naming its file; nothing is asked before closing, nothing is sent.
+        Song s;
+        AiVerbPanel panel(*s.svc, "main");
+        int asked = 0;
+        panel.answerBox()->setDropRunner([&] { ++asked; return AiAnswerBox::Choice::GoBack; });
+        panel.showKeptAnswer(QStringLiteral("CHART kept after a kill"), file, QStringLiteral("api-call-1"));
+        QCOMPARE(panel.answerBox()->shownText(), QStringLiteral("CHART kept after a kill"));
+        QCOMPARE(panel.answerBox()->routeFile(), file);
+        QVERIFY(panel.answerBox()->unused());
+        QVERIFY2(panel.statusText().contains(QStringLiteral("(api-call-1)")) && panel.statusText().contains(QStringLiteral("Nothing was sent.")),
+                 qPrintable(panel.statusText()));
+        QVERIFY(!panel.mayLoseReply());
+        QCOMPARE(asked, 0);
+        QCOMPARE(p->calls(), 0);
+    }
+
+    // MG-5231 FR-006: an applied answer's file is marked used and is not offered again; FR-005: when `replies` can't be written,
+    // the answer stays in the window and closing asks.
+    void usedAnswerNotOfferedAgain() {
+        QTemporaryDir dir;
+        Song s;
+        AiVerbPanel panel(*s.svc, "main");
+        auto p = provider(fixture("replies/create_valid.txt"));
+        QVERIFY(ask(panel, p, dir.path()));
+        const QString file = panel.answerBox()->routeFile();
+        QVERIFY2(!file.isEmpty() && QFile::exists(file), qPrintable(file));
+        QVERIFY2(panel.applyResult(), qPrintable(panel.statusText()));
+        QVERIFY(!QFile::exists(file));
+        QVERIFY(QFile::exists(file.left(file.size() - 4) + QStringLiteral(".used.txt")));
+        QVERIFY(ar::unusedAnswers(std::filesystem::path(dir.path().toStdWString()), s.svc->info().id.str()).empty());
+    }
+    void notWritableStaysInWindow() {
+        QTemporaryDir dir;
+        Song s;
+        const std::string id = s.svc->info().id.str();
+        const QString replies = QDir(dir.path()).filePath(QStringLiteral("projects/%1/replies").arg(QString::fromStdString(ar::projectKey(id))));
+        QVERIFY(QDir().mkpath(QFileInfo(replies).path()));
+        {
+            QFile block(replies);  // a file where the folder would be
+            QVERIFY(block.open(QIODevice::WriteOnly));
+            block.write("not a folder");
+        }
+        AiVerbPanel panel(*s.svc, "main");
+        int asked = 0;
+        panel.answerBox()->setDropRunner([&] { ++asked; return AiAnswerBox::Choice::GoBack; });
+        QVERIFY(ask(panel, paid(answered(fixture("replies/create_unreadable.txt"))), dir.path()));
+        QVERIFY(panel.answerBox()->routeFile().isEmpty());
+        QCOMPARE(panel.answerBox()->whereText(), QString("This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it."));
+        QVERIFY(QFileInfo(replies).isFile());
     }
 
     // Ruling 450 (reader 1): a paid request of the new-song window (the song only in memory) is marked "no stored song". When

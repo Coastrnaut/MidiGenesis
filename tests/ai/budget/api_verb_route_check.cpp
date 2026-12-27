@@ -2,7 +2,7 @@
 // Cases: send (one call, one user turn, no tools, reservation and open record before the call, closed after); consent
 // (missing, other model, other cap); budget over cap; unpriced; key ring refused; no cap; spend refusal stops the route;
 // a 429 does not stop it; cancel; a failed close stays open and is reported; a planted open record is reported and never
-// resent; a re-entrant send is refused busy; the reply is stored nowhere by the route, only returned (MG-3939); CLI and API
+// resent; a re-entrant send is refused busy; the reply is stored in its own file beside the record (MG-5231, replacing MG-3939); CLI and API
 // records never pool; MG-4105: a retired route refuses every later send route.api.retired and a retire during a send cancels
 // it (MG-4227: a complete answer is kept, and a stop by the network mode keeps its own words). Every refusal reaches the
 // provider 0 times.
@@ -1908,6 +1908,24 @@ int holdOpenChild(const fs::path& folder, const std::string& projectId, bool son
     return 4;  // only when nobody killed it
 }
 
+// MG-5231: a studio whose answer arrived is killed once the answer is stored, before the closing line and before it is shown.
+int answerKillChild(const fs::path& folder, const std::string& projectId) {
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("CHART kept after a kill")};
+    Options o = options(folder);
+    o.afterAnswerStoredForTest = [] {
+        std::printf("stored\n");
+        std::fflush(stdout);
+        std::this_thread::sleep_for(std::chrono::minutes(10));
+    };
+    auto r = make(p, o);
+    if (!r || !r->grantConsent(projectId).ok()) return 3;
+    (void)r->send(projectId, kText, mg::ai::SongContent::noSong());
+    std::printf("returned\n");  // the answer was never stored first
+    std::fflush(stdout);
+    return 4;
+}
+
 // MG-4716 T025: a projects folder that cannot be listed never counts the other journals as zero. Windows: a deny-list ACE for
 // Everyone; elsewhere: no permissions. Skipped (said so) where the folder can still be listed (for example as root).
 bool denyListing(const fs::path& dir, bool deny) {
@@ -2354,6 +2372,8 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         damagedRecordCase();
     } else if (which == "hold_open" && argc > 3) {
         return holdOpenChild(fs::path(argv[2]), argv[3]);
+    } else if (which == "answer_kill" && argc > 3) {  // MG-5231
+        return answerKillChild(fs::path(argv[2]), argv[3]);
     } else if (which == "hold_open_no_stored_song" && argc > 3) {  // ruling 450: a send of the new-song window, killed
         return holdOpenChild(fs::path(argv[2]), argv[3], false);
     } else if (which == "mg4716") {

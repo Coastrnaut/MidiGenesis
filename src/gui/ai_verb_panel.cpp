@@ -297,6 +297,8 @@ AiVerbPanel::~AiVerbPanel() {
     }
 }
 
+void AiVerbPanel::showKeptAnswer(const QString&, const QString&, const QString&) {}  // MG-5231 stand-in (T002), written in T011
+
 void AiVerbPanel::setTransport(std::shared_ptr<VerbTransport> transport) {
     transport_ = std::move(transport);
     pinnedTransport_ = transport_ != nullptr;

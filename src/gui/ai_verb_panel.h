@@ -112,6 +112,8 @@ public:
     // song, or null when none is open. The preview then names that song if it keeps an encrypted copy.
     void setRecordSong(CopyNotice::RecordSong song);
     bool applyResult();               // the person's Apply
+    // MG-5231: puts a stored answer of an earlier Claude API request that wasn't used back into the answer area, as not used.
+    void showKeptAnswer(const QString& text, const QString& file, const QString& callId);
     // MG-4132 FR-007: stores the person's pending edits before Apply writes the song; returns why they could not be
     // stored, and then Apply does not run (the result stays, nothing is sent again). Unset: nothing is pending.
     void setBeforeWrite(std::function<QString()> store);  // also the brief editor's Apply in this tab
