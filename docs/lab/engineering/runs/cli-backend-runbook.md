@@ -32,10 +32,10 @@ offline-default amendment of the same day:
 3. The auth preflight (MG-1209) runs first in every `--backend cli` command, before Claude Code is started. It refuses
    when an API-key variable is set (writing `cli-preflight-refused.json` in the output folder) and logs the auth mode.
 4. For an API lane on the key ring, the no-send probe checks the share, the caps and the key to be used, and stops
-   before any request:
+   before any request. It reads the real key, so it needs the lane's approval record (MG-5239):
 
 ```text
-mg_real_run aisong --preflight yes --provider claude --share research --out PREFLIGHT_DIR
+mg_real_run aisong --preflight yes --provider claude --share research --authorization AUTH.json --out PREFLIGHT_DIR
 ```
 
 5. A CLI lane runs its cells with `--backend cli` (MG-1215; `fullsong` takes the same options). The usage file holds the

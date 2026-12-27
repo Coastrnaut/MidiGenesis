@@ -81,7 +81,8 @@
 // whose worst case does not fit the share or the combined cap is refused before sending. `spend-total` prints the
 // opening balance, each share and the combined totals, read-only and without key material. --mock yes runs may give
 // --key-ring-ledger FILE (mock keys only); real runs always use the studio's ledger.
-// --preflight yes (chore C27, any command with --share): the no-send real-path probe. It opens the key-ring ledger, seeds
+// --preflight yes (chore C27, any command with --share; without --mock yes it needs --authorization, MG-5239): the no-send real-path
+// probe. It opens the key-ring ledger, seeds
 // the opening balance, checks the hard stop, the caps and the active key's credential (loaded, shown masked to the last 4
 // characters), writes result.json and STOPS before any chain or dispatch exists (exit 0 ready, 3 blocked).
 // Chore C33 (required before any paid run; every new option is strict, a wrong value is a usage exit, and without
@@ -9867,10 +9868,11 @@ bool numbersReadable(const Args& a, const QString& cmd) {
 }
 
 // 0 = go on; 2 = usage. Resets the per-run state (tests call run() several times in one process).
-// MG-1078: the authorization gate. A real (non-mock, non-dry-run, non-offline, non-preflight) run of a command that can
+// MG-1078: the authorization gate. A real (non-mock, non-dry-run, non-offline) run of a command that can
 // contact a provider needs --authorization <mg.auth/1 file> matching the command line; a mock run needs one only with
 // --require-authorization yes. A given record is always validated (dry runs too) and reported. Exit 3 on refusal,
-// before the share, the run lock or any chain. Never prints or copies the approval quote.
+// before the share, the run lock or any chain. Never prints or copies the approval quote. MG-5239: a real --preflight yes needs a
+// record too, since it reads the person's key.
 int authorizationGate(Args& a, const QString& cmd) {
     g_auth = Json();
     if (mgrv::contactsNobody(cmd.toStdString())) return 0;  // every other command asks, also one that is added later
@@ -9896,7 +9898,10 @@ int authorizationGate(Args& a, const QString& cmd) {
         std::fprintf(stderr, "usage: --provider claude|local\n");
         return 2;
     }
-    const bool claude = production || (connect ? a.get("claude", "yes") != "no" : providerArg == "claude");
+    // MG-5239: the key check of a real run reads the person's Claude key, whatever else is on the line: a dry run, another provider,
+    // --claude no or giving up. So it always needs a Claude record. The CLI backend has no key and no share.
+    const bool keyCheck = !mock && !g_cli && a.get("preflight") == "yes";
+    const bool claude = keyCheck || production || (connect ? a.get("claude", "yes") != "no" : providerArg == "claude");
     // resolve acts on --choice (default retry): giving up sends nothing; anything else allows the request to be sent again.
     const bool resolve = cmd == "resolve";
     if (resolve && a.get("choice", "retry") != "retry" && a.get("choice") != "abandon") {
@@ -9910,9 +9915,9 @@ int authorizationGate(Args& a, const QString& cmd) {
             return 2;
         }
     }
-    const bool givesUp = (production && givesUpHeldRequest(a)) || (resolve && a.get("choice") == "abandon");
+    const bool givesUp = !keyCheck && ((production && givesUpHeldRequest(a)) || (resolve && a.get("choice") == "abandon"));
     const bool dry = a.get("dry-run") == "yes" || a.get("preflight") == "yes" || a.get("variant") == "offline";
-    const bool required = !givesUp && (mock ? *requireOpt : !dry);
+    const bool required = keyCheck || (!givesUp && (mock ? *requireOpt : !dry));
     const QString file = a.get("authorization");
     auto refuse = [&](const std::string& code, const std::string& field, const std::string& message) {
         g_auth = Json::object();
