@@ -58,8 +58,8 @@ The owner makes a paid test run. The service lets another model answer than the 
 
 1. **Given** a run that asks for a cheaper model, **When** a dearer model with a known price answers, **Then** the spend file, the journal, the run's total and the key's
    amount all show the usage at the dearer price.
-2. **Given** the same run, **When** a model without a known price answers, or a real connection gives no name, **Then** all four show the higher of the worst case and the usage at the asked price.
-3. **Given** an answer with only one usable count, **When** that count is above its part of the worst case, **Then** all four show the worst case with that part replaced by the count.
+2. **Given** the same run, **When** a model without a known price answers, or a real connection gives no name, **Then** each of the four shows the higher of its own worst case and the usage at the asked price.
+3. **Given** an answer with only one usable count, **When** that count is above its part of the worst case, **Then** each of the four shows its worst case with that part replaced by the count.
 4. **Given** a refusal, **When** it isn't on the closed list, **Then** none of the four shows 0.
 5. **Given** a cheaper model with a known price answers, **When** the answer is booked, **Then** the books show the cheaper price: it is what was really paid.
 
@@ -145,7 +145,7 @@ Booking (O1, b)
   | no usable count, or an error that isn't on the closed list | the worst case |
   | an error on the closed list | the key's amount, the journal and the run's total: 0. The spend file keeps the worst case, as today (FR-003) |
 
-- **FR-002**: The four amounts of one answer MUST be equal to the millionth of a dollar, except where the last row of FR-001 says otherwise.
+- **FR-002**: With both counts usable and a known price, the four amounts of one answer MUST be equal, apart from rounding by one millionth of a dollar. In the other rows each book uses the worst case that it reserved itself: the paid client reserves a little more than the key ring does, so the amounts differ by that margin and none is below its own worst case.
 - **FR-003**: The journal MUST book 0 only for an error on the closed list. The spend file keeps such a refusal at the worst case until the owner's reconciliation, as today, and the existing
   comparison of both files MUST still accept this difference and no other.
 - **FR-004**: The result line of an answer whose price is unknown MUST say so, with the name that the answer gave (or that it gave none).

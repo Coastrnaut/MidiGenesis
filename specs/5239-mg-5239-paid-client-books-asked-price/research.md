@@ -1,0 +1,66 @@
+# Research: The paid test client books what the answering model costs
+
+All facts were read in the source at 5ecd1ebe8f. Nothing was run. No page of a service was needed: this feature adds no price and no statement about billing; the statements it rests on are quoted in
+[MG-5240's research](../5240-mg-5240-limits-count-enough/research.md).
+
+## R1. One rule for the booking
+
+**Decision**: the paid client's send guard asks the functions that the studio's limits use: `billedModel` and `estimateCost` for a full usage, `worstCaseWith` for a single good count, `keyRingCostWithoutUsage` for an error without usage. One small function in the paid client puts them together and returns the amount and whether the price was known.
+
+**Why**: the key ring already books this way (MG-4969, MG-5240). A second set of rules is how O1 came about.
+
+**Details**
+
+- The guard has only the price of the asked model today (`Price`, five numbers). It needs a price table with every confirmed Claude price. `driverPrices` gives one price; it will give all three, with the asked model among them. Then the layers above (window limit, key ring) book a known other model exactly instead of at the higher amount.
+- One confirmed price holds only up to 100,000 input tokens. The table can't say this. The guard therefore leaves such a model out of the table when the answer reports more input than that; its price then counts as unknown. The key ring's own table keeps it, because a request that long can't be sent to that model; for *another* asked model the key ring would book a long answer
+  of the cheap model at the short price. So the ring gets a table without prices that have a limit, unless that model is the asked one.
+- The tariff text in the cost records is made from one model's price only (`spendTariffFromPrices(prices, model)`), so a longer table doesn't change its sum. To be proved by the existing tests of the cost records.
+- The amount reserved before a request comes from `wireWorstUsd` (400 tokens more than the shared estimate). It stays. So the spend file and the key ring have two slightly different worst cases (FR-002).
+
+**Not chosen**: booking in the guard whatever the key ring booked. Practice runs and runs of the tests have no key ring.
+
+## R2. What the journal does with an error
+
+Today the journal books 0 when the error's kind is "rate" or "spend limit" and the status is 400 or higher. The closed list is by status and address. **Decision**: 0 only when both say so; otherwise "uncertain", which keeps the worst case. The spend file keeps every refusal at the worst case, and `compareSpendRecords` accepts a 0 in the journal beside it only for these two
+kinds. Both are unchanged, so old files stay readable. A single good count above its part is booked as an amount, in both files.
+
+## R3. The lock of the key ring file
+
+**Decision**: one lock per file, by the file's full path, held only while the file is read, changed and written.
+
+- Between programs: `NamedProcessLock` with the name from `recordLockName`, which exists (MG-4774) and gives one name for every spelling of a path.
+- Inside one program: that lock lets the same thread in twice on Windows and doesn't keep two threads apart in a sure way everywhere, so a lock of the program's own, one per name, is taken first. Its wait has the same limit.
+- Wait: 5 seconds. A step takes milliseconds; the paid client waits 3 seconds for the spend file's lock in the same way, and the wait must cover several programs in a row.
+- A program that ends in the middle gives its lock back (the system does it). The write goes to a second file that then takes the place of the first, so the file is whole.
+
+**The panel** waits on the thread of the window, at most 5 seconds and only when another program is stuck. That is rare enough to need no extra thread.
+
+**Not chosen**: a check "changed since I read it" without a lock (two programs can both pass it); one lock for the whole paid run (the person couldn't change a key for hours, and today's `RingRunLock` already keeps two paid runs apart).
+
+## R4. The session works on the file
+
+`KeyRingSession` holds the list in memory and hands the whole list to a "save" function after each change. **Decision**: it gets a file to follow. Then each changing action starts with: take the lock, read the file, compare it with what the session last saw (R5), take over what the file says, change, save. Without a file to follow it works as today; the tests that hand in their own save
+function stay as they are.
+
+`preflight` decides on the list that was just read, so a removed key or a lower limit counts from the next request.
+
+## R5. An older copy of the file
+
+What can only grow or stay: the keys (a removed key stays, marked), the mark "removed", the amount spent, the number of change-of-key records. What is reserved changes only through the paid run itself. **Decision**: the comparison looks at these five. A limit, the terms, the mark "credit used up" and the active key may change either way: the person can change them.
+
+When the comparison fails, the error is `keyring.ledger_changed`. Nothing is written and the session refuses every further request.
+
+## R6. "Wait and try again"
+
+`PauseResolution` gets the current prices. No screen offers this choice yet; the callers are tests and `offline_fallback.cpp` (which never chooses it). The dearer of the ordinary and the stored-input price counts for all input tokens, as in the paid client's worst case. The old reservation says nothing about how many tokens were to be stored.
+
+`resolve` also forgets the tokens that the conversation already holds (`retainedContextTokens`, MG-2529), so the new reservation passes the token limits too easily. It is one line and the same place: it is repaired here.
+
+## R7. Refusals before a key is read
+
+Read for every command: where is a key read? `credentialStore()` and the key file are reached from `ChainBuilder::init`, from the key check (`cmdPreflightProbe`) and from `connect`. Each comes after `authorizationGate`. That check lets these through without a record: a dry run, `--variant offline`, giving up, `--preflight yes`, and practice answers. The first three never build a connection.
+`--preflight yes` goes straight to the key check, and because it is looked at before the command, it wins over a dry run, `--claude no`, a local provider and giving up. **Decision**: `authorizationGate` treats it as a run of its own that always needs a Claude record.
+
+The tests' safety stop (`setRealRunBarrier`) ends a real run after the record check with exit 99 and counts it. The new test therefore asks for "not 99" and "not counted": a run that only the safety stop ended is a hole. On today's code this turns red for `--preflight yes --share research` on every command.
+
+The CLI backend has no key ring share; its key check ends as a wrong command line today and stays so.
