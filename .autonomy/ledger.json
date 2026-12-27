@@ -251387,13 +251387,46 @@
       "spec_path": "specs/4730-mg-4730-unindexed-songs-block-worktree-removal",
       "scope": "Removing a worktree refuses when it holds songs that are in no index and not in the backup (worktree_cleanup.cmake:34-47, song_backup_guard.cpp:158-181). Widened: also the unguarded worktree remove --force in tools/evidence/cleanroom.cpp:301, equiv_run.cpp:28, scripts/experiments/evidence.py:1748, scripts/experiments/e26/analysis.py, and cmake/idle_builds.cmake deleting build folders",
       "acceptance": "AC-1: a worktree holding an unindexed, unbacked song is not removed and the song is named [planted] | AC-2: each listed remove path takes the same guard",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "609765cd2085144a6ca92488a90bea27f9faf9e9",
       "started_utc": null,
-      "updated_utc": "2026-12-27T06:36:23+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-27T06:58:36+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T051050Z/configure.log",
+          "log_sha256": "fcccf2afc3e3830faefe39d4ea2cd14066a7295d3d37fede327aefbbfbeb40ee",
+          "kind": "native-windows",
+          "run_id": "20261227T051050Z",
+          "tests": "^(governance\\.song_backup_guard_selftest|governance\\.worktree_removal_guarded|repo_check\\.cleanup_requires_song_backup|repo_check\\.cleanup_unindexed_songs)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T051050Z/build-release.log",
+          "log_sha256": "cbadb3159b937fc5ff74dbad6f5bdd71330ef3a2ffecccb888116a1743489577",
+          "kind": "native-windows",
+          "run_id": "20261227T051050Z",
+          "tests": "^(governance\\.song_backup_guard_selftest|governance\\.worktree_removal_guarded|repo_check\\.cleanup_requires_song_backup|repo_check\\.cleanup_unindexed_songs)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T051050Z/test-product.log",
+          "log_sha256": "574dd62b1061119ac861724a41e91865ef7118bf1731a0eb1adcb6b093737f84",
+          "kind": "native-windows",
+          "run_id": "20261227T051050Z",
+          "tests": "^(governance\\.song_backup_guard_selftest|governance\\.worktree_removal_guarded|repo_check\\.cleanup_requires_song_backup|repo_check\\.cleanup_unindexed_songs)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261227T051050Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -251403,7 +251436,8 @@
         "Lead 2026-12-26: its checklists are closed by the ticks in 011bfd732c; not recorded before its plant log.",
         "Ledger 2026-12-26: its spec folder on main is specs/4730-mg-4730-unindexed-songs-block-worktree-removal; spec_path still names the old slug (mg_ledger has no command that sets it).",
         "Lead 2026-12-26: the outside reader's last look says YES for songs only: finished work folders may be removed only through cmake/worktree_cleanup.cmake with the backup folder; it doesn't guard other ignored files (run logs, AI answers, song databases), so look with git status --ignored first. All 35 faults of the spec's table are red.",
-        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4730-mg-4730-worktree-remove-keeps-songs to specs/4730-mg-4730-unindexed-songs-block-worktree-removal)"
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4730-mg-4730-worktree-remove-keeps-songs to specs/4730-mg-4730-unindexed-songs-block-worktree-removal)",
+        "Gate 9 (MG-1807 run 20261227T051050Z, gated commit 609765cd20, which is now main; candidate check/g9-h = 5eef1c79c9 plus the test repair of cli.group5_midi_export_e2e): 5055 passed, 8 skipped, none failed, no rerun, known-flaky empty. Its spec_path was set to the folder on main before this record (respec). Before the gate, the whole suite on 5eef1c79c9 also passed these tests. Own tests of the product step passed; evidence.r7_cleanroom and governance.r6_agent_slot_builds (scope full, not in the product step) passed in the integration check at b9e13379d6, and evidence.temporary_worktree_songs in the clean run of the same check. All 35 faults of the spec's table red in the integration checks at c2fe184ad3 and before gate 9. Outside reader's last look: YES for songs only (finished work folders go only through cmake/worktree_cleanup.cmake with the backup folder; other ignored files such as run logs, AI answers and song databases are not guarded: look with git status --ignored first); requirements.md read by an outside reader (all 16 met). No open box at the gated commit."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -252379,13 +252413,46 @@
       "spec_path": "specs/4765-mg-4765-resume-same-model",
       "scope": "A resumed tool loop can go on with another model silently: coordinator.cpp:488 passes config_.model, empty for the composer session, and llm.cpp:680 then takes the configured model. Ruling 285 (reversible): a resumed run uses the model it started with; if that is not available or the person chose another, both are named and the person is asked before a send; the model is in the run's record. Found by reading only; the builder shows it red first",
       "acceptance": "AC-1: a resumed run sends to the model it started with [planted: configured model taken] | AC-2: with that model unavailable, both are named and the person is asked before a send | AC-3: the run's record holds the model",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "609765cd2085144a6ca92488a90bea27f9faf9e9",
       "started_utc": null,
-      "updated_utc": "2026-12-27T06:36:23+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-27T06:58:02+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T051050Z/configure.log",
+          "log_sha256": "fcccf2afc3e3830faefe39d4ea2cd14066a7295d3d37fede327aefbbfbeb40ee",
+          "kind": "native-windows",
+          "run_id": "20261227T051050Z",
+          "tests": "^(backlog\\.mg_4765\\.|test_mg4765_resume_model$)"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T051050Z/build-release.log",
+          "log_sha256": "cbadb3159b937fc5ff74dbad6f5bdd71330ef3a2ffecccb888116a1743489577",
+          "kind": "native-windows",
+          "run_id": "20261227T051050Z",
+          "tests": "^(backlog\\.mg_4765\\.|test_mg4765_resume_model$)"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T051050Z/test-product.log",
+          "log_sha256": "574dd62b1061119ac861724a41e91865ef7118bf1731a0eb1adcb6b093737f84",
+          "kind": "native-windows",
+          "run_id": "20261227T051050Z",
+          "tests": "^(backlog\\.mg_4765\\.|test_mg4765_resume_model$)"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261227T051050Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -252399,7 +252466,8 @@
         "Lead 2026-12-26: 36be6fb038 (ruling 412 repaired; replaces 2dd52686ca; unbuilt; research reads). check/g7-d holds the older 51957e22b7; nothing joins from it before 36be6fb038 is merged into it.",
         "Research 2026-12-26: 36be6fb038 not ready (the run limit counts only roles already gone through); af6aec71f2 replaces it (36be6fb038 doesn't link). Owner wording: four new lines in MG-4765's contracts (no calls left; Retry line; Not resumed; settings changed too often).",
         "Lead 2026-12-26: two small gaps after a Resume refused late over an ended run (the plan line until the next refresh; the ended run's reasons not kept, so 'may be charged' can be missing) go to MG-5227.",
-        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4765-mg-4765-resumed-loop-keeps-model to specs/4765-mg-4765-resume-same-model)"
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4765-mg-4765-resumed-loop-keeps-model to specs/4765-mg-4765-resume-same-model)",
+        "Gate 9 (MG-1807 run 20261227T051050Z, gated commit 609765cd20, which is now main; candidate check/g9-h = 5eef1c79c9 plus the test repair of cli.group5_midi_export_e2e): 5055 passed, 8 skipped, none failed, no rerun, known-flaky empty. Its spec_path was set to the folder on main before this record (respec). Before the gate, the whole suite on 5eef1c79c9 also passed these tests. Own tests (32) passed. Outside converge: second outside reading at 61f33a0e3c (CONVERGED); the fault found in the last look (a refused Resume freed the connection of a waiting run) repaired at 62d4f6ed0c and FR-019 at 15f999e761, both read by the outside reader (nothing blocks; two small gaps after a refused Resume over an ended run went to MG-5227); requirements.md read by an outside reader (all met, measurable outcomes met at 61f33a0e3c). All its planted faults red. No open box at the gated commit."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -252700,13 +252768,46 @@
       "spec_path": "specs/4776-mg-4776-damaged-call-record",
       "scope": "The API calls.jsonl reader skips a damaged line silently (api_verb_route.cpp:35-46); the person is told that a call may be missing",
       "acceptance": "AC-1: a planted damaged line gives the notice that a call may be missing",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "609765cd2085144a6ca92488a90bea27f9faf9e9",
       "started_utc": null,
-      "updated_utc": "2026-12-26T21:08:28+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-27T06:59:17+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T051050Z/configure.log",
+          "log_sha256": "fcccf2afc3e3830faefe39d4ea2cd14066a7295d3d37fede327aefbbfbeb40ee",
+          "kind": "native-windows",
+          "run_id": "20261227T051050Z",
+          "tests": "^(core\\.api_verb_route|core\\.shared_log|test_api_verb_route|test_mg4207_session_record)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T051050Z/build-release.log",
+          "log_sha256": "cbadb3159b937fc5ff74dbad6f5bdd71330ef3a2ffecccb888116a1743489577",
+          "kind": "native-windows",
+          "run_id": "20261227T051050Z",
+          "tests": "^(core\\.api_verb_route|core\\.shared_log|test_api_verb_route|test_mg4207_session_record)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T051050Z/test-product.log",
+          "log_sha256": "574dd62b1061119ac861724a41e91865ef7118bf1731a0eb1adcb6b093737f84",
+          "kind": "native-windows",
+          "run_id": "20261227T051050Z",
+          "tests": "^(core\\.api_verb_route|core\\.shared_log|test_api_verb_route|test_mg4207_session_record)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261227T051050Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -252725,7 +252826,8 @@
         "Lead 2026-12-26: 4392e86dcd has one spec line to take into MG-4716's joint branch.",
         "Research 2026-12-26: 3bebf7da63 ready once the joint tests are green; one test and two texts to add; joins only with MG-4833 (which needs research's next read); gate 9.",
         "Ruling 451 (lead, 2026-12-26): FR-016 stays: no send while the call record is empty or missing and its cost record has a damaged line.",
-        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4776-mg-4776-api-calls-log-damaged-line to specs/4776-mg-4776-damaged-call-record)"
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4776-mg-4776-api-calls-log-damaged-line to specs/4776-mg-4776-damaged-call-record)",
+        "Gate 9 (MG-1807 run 20261227T051050Z, gated commit 609765cd20, which is now main; candidate check/g9-h = 5eef1c79c9 plus the test repair of cli.group5_midi_export_e2e): 5055 passed, 8 skipped, none failed, no rerun, known-flaky empty. Its spec_path was set to the folder on main before this record (respec). Before the gate, the whole suite on 5eef1c79c9 also passed these tests. Own tests passed. Outside converge: second independent reading of MG-4716 and MG-4776, last look at e6d111dc9c (MG-4776 CONVERGED; requirements.md and call-record.md read there, every item met). No open box at the gated commit. MG-4716, whose code it builds on, is not recorded from this gate (T038 open; struck tasks still '- [ ]')."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -252907,13 +253009,46 @@
       "spec_path": "specs/4783-mg-4783-crash-says-what-was-sent",
       "scope": "After a crash the studio says 'nothing was sent' (composer_session.cpp:1418-1420) even when the run sent; a run with tools saves no session while it runs. It says so only when the run's own send records hold no send; otherwise it names the answered turns and those that may have been charged",
       "acceptance": "AC-1: a kill before the first send says nothing was sent | AC-2: a kill after a send, and after an answer, names those turns",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "609765cd2085144a6ca92488a90bea27f9faf9e9",
       "started_utc": null,
-      "updated_utc": "2026-12-26T21:08:28+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-27T06:55:03+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T051050Z/configure.log",
+          "log_sha256": "fcccf2afc3e3830faefe39d4ea2cd14066a7295d3d37fede327aefbbfbeb40ee",
+          "kind": "native-windows",
+          "run_id": "20261227T051050Z",
+          "tests": "^(backlog\\.mg_4783\\.|test_mg4783_crash_says_sent$)"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T051050Z/build-release.log",
+          "log_sha256": "cbadb3159b937fc5ff74dbad6f5bdd71330ef3a2ffecccb888116a1743489577",
+          "kind": "native-windows",
+          "run_id": "20261227T051050Z",
+          "tests": "^(backlog\\.mg_4783\\.|test_mg4783_crash_says_sent$)"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T051050Z/test-product.log",
+          "log_sha256": "574dd62b1061119ac861724a41e91865ef7118bf1731a0eb1adcb6b093737f84",
+          "kind": "native-windows",
+          "run_id": "20261227T051050Z",
+          "tests": "^(backlog\\.mg_4783\\.|test_mg4783_crash_says_sent$)"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261227T051050Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -252926,7 +253061,8 @@
         "Research 2026-12-26: 2dd52686ca not ready, most urgent: settings A-B-A pays twice (ruling 412).",
         "Lead 2026-12-26: 36be6fb038 (ruling 412 repaired; replaces 2dd52686ca; unbuilt; research reads). check/g7-d holds the older 51957e22b7; nothing joins from it before 36be6fb038 is merged into it.",
         "Research 2026-12-26: 36be6fb038 not ready (the run limit counts only roles already gone through); af6aec71f2 replaces it (36be6fb038 doesn't link). Owner wording: four new lines in MG-4765's contracts (no calls left; Retry line; Not resumed; settings changed too often).",
-        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4783-mg-4783-crash-notice-names-sends to specs/4783-mg-4783-crash-says-what-was-sent)"
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4783-mg-4783-crash-notice-names-sends to specs/4783-mg-4783-crash-says-what-was-sent)",
+        "Gate 9 (MG-1807 run 20261227T051050Z, gated commit 609765cd20, which is now main; candidate check/g9-h = 5eef1c79c9 plus the test repair of cli.group5_midi_export_e2e): 5055 passed, 8 skipped, none failed, no rerun, known-flaky empty. Its spec_path was set to the folder on main before this record (respec). Before the gate, the whole suite on 5eef1c79c9 also passed these tests. Own tests (23) passed. Outside converge: second outside reading at 61f33a0e3c (CONVERGED), last look before gate 9 at a9b1ba8239 (T015 honest and right); requirements.md read by an outside reader (all 16 met). No open box at the gated commit."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -265030,7 +265166,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-27T06:50:20+00:00",
+  "updated_utc": "2026-12-27T06:59:47+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
