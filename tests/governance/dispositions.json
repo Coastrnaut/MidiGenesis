@@ -601,7 +601,7 @@
     },
     {
       "test": "governance.ledger_batch",
-      "invariant": "governance.ledger_batch (batch ledger edits chore): mg_ledger allocate --from-tsv writes a ledger and plan byte-identical to the same rows given to single allocate --apply calls and never writes an append manifest; mg_ledger note --from-tsv writes the ledger that repeated set ID <same state> --note calls write; amend-acceptance refuses passed, gate-recorded and unknown ids and changes only acceptance and notes; any bad row writes nothing",
+      "invariant": "governance.ledger_batch (batch ledger edits chore): mg_ledger allocate --from-tsv writes a ledger and plan byte-identical to the same rows given to single allocate --apply calls and never writes an append manifest; mg_ledger note --from-tsv writes the ledger that repeated set ID <same state> --note calls write; amend-acceptance refuses passed, gate-recorded and unknown ids and changes only acceptance and notes; respec changes only the spec_path and notes of features that have not passed and refuses a path that is not the complete spec folder of its id; any bad row writes nothing",
       "consumers": [
         "gate",
         "ci",
