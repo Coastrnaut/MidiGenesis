@@ -307,6 +307,13 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
                     " while the call ran, so it was stopped and may be charged; check the account, " + (local ? online : std::string()) + again +
                     " (a rerun may be charged again)"};
     }
+    // MG-4848: a second Ctrl+C, or the closing of the console, ended the run. The run's own halt is the Stop that came with it.
+    if (f.code == "cli.ended_now") {
+        if (!reachedModel) return {"ended_now", "refused", "", "nothing was sent; " + again};
+        return {"ended_now", "uncertain", "",
+                "you ended the run while this song was being written, so it may have been charged; check the account, " + again +
+                    " (a rerun may be charged again)"};
+    }
     if (f.code == "cli.session_limit") return {"rate_limit", "refused", "pause", "wait until the session limit resets, " + again};
     if (f.code == "cli.model_limit")
         return {"spend", "refused", "stop", "wait until the limit of this model resets, " + again + "; runs of other models can go on"};
@@ -805,13 +812,21 @@ Status releaseRun(const fs::path& runDir, const std::string& author, std::int64_
 }
 
 Status setFlag(const fs::path& runDir, const std::string& name, bool on) {
-    if (!fs::exists(runDir / "run.json")) return Status::fail("factory.run", "not a factory run folder");
     std::error_code ec;
+    // MG-4852: a failure names the file with its full path; the caller tells the person.
+    const fs::path file = runDir / name;
+    fs::path shown = file;
+    const std::string named = "the " + name + " file " + pathToUtf8(shown.make_preferred());
+    if (!fs::exists(runDir / "run.json", ec))
+        return Status::fail("factory.run", named + (on ? " could not be written" : " could not be removed") + " (not a factory run folder: no run.json is there)");
     if (!on) {
-        fs::remove(runDir / name, ec);
+        fs::remove(file, ec);
+        if (ec) return Status::fail("factory.mark_not_removed", named + " could not be removed (" + ec.message() + ")");
         return okStatus();
     }
-    return saveText(runDir / name, "set by factory " + std::string(name == "STOP" ? "stop" : "pause") + "\n");
+    const Status s = saveText(file, "set by factory " + std::string(name == "STOP" ? "stop" : "pause") + "\n");
+    if (s.ok() || s.error().code == "io.folder_flush") return okStatus();  // io.folder_flush: the file is there
+    return Status::fail("factory.mark_not_written", named + " could not be written (" + s.error().message + ")");
 }
 
 // MG-3386: a reply that could not be stored is kept in the record (MG-3930); its absent file is not a lost reply.
@@ -1270,6 +1285,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         std::error_code ec;
         return fs::exists(p, ec) || static_cast<bool>(ec);
     };
+    const RunControl* asked = opt.control.get();
     // The stops that come from outside the run. They need no lock, so look() and lastLook() ask the same two functions.
     struct Stop { std::string state, code, message, event, detail; };  // event "": none is written
     auto toldToStop = [&]() -> std::optional<Stop> {  // another runner, STOP or PAUSE
@@ -1280,7 +1296,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                         "superseded", "factory.runner_superseded"};
         }
         if (fileSet(run / "STOP")) return Stop{"stopped", "factory.stop_file", "the STOP file is set", "", ""};
+        if (asked && asked->stop) return Stop{"stopped", "factory.stop_asked", "Stop was asked", "", ""};  // MG-4852: the window; MG-4848: Ctrl+C
         if (fileSet(run / "PAUSE")) return Stop{"paused", "factory.pause_file", "the PAUSE file is set", "", ""};
+        if (asked && asked->pause) return Stop{"paused", "factory.pause_asked", "Pause was asked", "", ""};
         return std::nullopt;
     };
     auto consentGone = [&]() -> std::optional<Stop> {  // MG-3675 FR-003: on a subscription route the consent must still cover a send now
@@ -1366,6 +1384,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             reading = typedInReading(run);
         }
         if (!reading && routeHolds()) return kStop;  // MG-4227: Offline came while the usage was read
+        if (asked && asked->stop && stops(toldToStop())) return kStop;  // MG-4848: it may have cut the reading short
         auto u = checkUsage(reading, arm, now(), lastSend, seq);
         // MG-3929 amendment 001, MG-4462 FR-003, FR-007: typed figures and the usage report alike never get past the stored
         // hold. A hold refuses this song before the program check: it gets an attempt with state refused and the hold's code,
@@ -1455,6 +1474,15 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 if (g == kStop) return;
                 if (g == kClosing) continue;  // a reply came during the reading: wait above, then look and read again
                 waitQuiet = g == kWait;
+                if (!waitQuiet) {  // MG-4852: asked while the checks ran (the usage reading takes seconds)
+                    // Counted first, looked at second: a window that asks now either holds this song or sees it in the count.
+                    if (opt.control) ++opt.control->going;
+                    if (stops(toldToStop())) {
+                        if (opt.control) --opt.control->going;
+                        gateHold.reset();
+                        return;
+                    }
+                }
                 if (!waitQuiet) {
                 cell = work[next++];
                 heldBefore = std::exchange(gateHold, std::nullopt);
@@ -1479,6 +1507,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                          "sending", "", Json(), false);  // MG-3526: a dead runner leaves a stopped cell
                 if (auto s = writeRecord(dir / "record.json", rec); !s.ok()) {  // FR-005: no record, no send
                     halt = "stopped"; haltCode = s.error().code; haltMessage = "the record could not be written: " + s.error().message;
+                    if (opt.control) --opt.control->going;  // MG-4852: it never started
                     std::error_code none;
                     fs::remove(dir, none);  // MG-4833: only an empty folder; a folder without a record means that something was sent
                     return;
@@ -1490,7 +1519,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 }
             }
             if (waitQuiet) {  // FR-007: outside the start lock; STOP and PAUSE still end the wait at the next look
-                std::this_thread::sleep_for(std::chrono::milliseconds(std::max(1, opt.quietPollMs)));
+                // MG-4848: in short steps, so a Stop or a Pause is seen at once
+                for (int left = std::max(1, opt.quietPollMs); left > 0; left -= 200) {
+                    if (opt.control && (opt.control->stop || opt.control->pause)) break;
+                    std::this_thread::sleep_for(std::chrono::milliseconds(std::min(left, 200)));
+                }
                 continue;
             }
             if (!sender) sender = rt.makeSender();
@@ -1922,6 +1955,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (!saved.ok() || !settled) tellStop(saved.ok() ? "usage_after" : "record.json");  // MG-4562: the halt follows below
             std::lock_guard<std::mutex> lock(m);
             --going;  // MG-4573: an ended song reserves nothing, settled or not
+            if (opt.control) --opt.control->going;  // MG-4852
             if (!saved.ok()) { halt = "stopped"; haltCode = saved.error().code; haltMessage = "the record could not be rewritten"; }
             appendEvent(run, ended, "end", cell->number, attempt, state, code);
             (void)writeStatusTsv(run, true);
@@ -2006,9 +2040,14 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                               "read stream.jsonl in the attempt folder, then rerun the failed cells";
             }
             res.errorKey = errorKey;
+            if (code == "cli.ended_now" && halt != "stopped") {  // MG-4848: the person ended the run, also when no song is left
+                halt = "stopped"; haltCode = "factory.stop_asked"; haltMessage = "you ended the run";
+            }
             if (!settled) {
                 appendEvent(run, now(), "unsettled", cell->number, attempt, "paused", "factory.usage_unsettled");
-                if (halt.empty() && next < work.size() && routeHolds()) {  // MG-4227: Offline, so no reading could be taken
+                if (halt.empty() && opt.control && opt.control->stop) {
+                    (void)stops(toldToStop());  // MG-4848: Stop ends the run; the next start reads the usage anew
+                } else if (halt.empty() && next < work.size() && routeHolds()) {  // MG-4227: Offline, so no reading could be taken
                 } else if (canWait && next < work.size() && !(after && after->neverAskAgain)) {  // MG-3910: the run waits until the figures are back
                     if (halt.empty()) figuresMissing(after);
                 } else if (halt.empty() || shouldWait()) {
@@ -2075,6 +2114,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             std::error_code ec;
             return fs::exists(p, ec);
         };
+        auto heldBy = [&run](const char* mark) {  // MG-4852: as at the gate, a mark that can't be examined counts as present
+            std::error_code ec;
+            return fs::exists(run / mark, ec) || static_cast<bool>(ec);
+        };
         appendEvent(run, since, "reset_wait", 0, 0, "paused", haltCode);
         show();
         if (opt.print) opt.print(Json(JsonObject{{"waiting", Json(haltCode)}, {"message", Json(haltMessage + message)}}).dump());
@@ -2085,8 +2128,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 superseded = true;
                 return end("stopped", "factory.runner_superseded", "another runner took this run folder over; this runner sends nothing more");
             }
-            if (present(run / "STOP")) return end("stopped", "factory.stop_file", "the STOP file is set");
-            if (present(run / "PAUSE")) return end("paused", "factory.pause_file", "the PAUSE file is set");
+            if (heldBy("STOP")) return end("stopped", "factory.stop_file", "the STOP file is set");
+            if (opt.control && opt.control->stop) return end("stopped", "factory.stop_asked", "Stop was asked");  // MG-4852
+            if (heldBy("PAUSE")) return end("paused", "factory.pause_file", "the PAUSE file is set");
+            if (opt.control && opt.control->pause) return end("paused", "factory.pause_asked", "Pause was asked");
             const bool quiet = !opt.quietDir.empty() && (present(opt.quietDir / "QUIET") || present(opt.quietDir / "gate.lock"));
             if (notOurs == 0 && !quiet && now() >= nextPoll) {
                 std::optional<UsageReading> r;
@@ -2120,7 +2165,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                  ? usageHeadroom(*last, usageEstimate(run, arm), arm, 0, work[next]->number)
                                                  : HeadroomRefusal{};  // MG-4573: under both limits, yet no room for one song
                 if (reachedLimit(*last, arm).empty() && room.code.empty()) {
-                    if (present(run / "STOP") || present(run / "PAUSE")) continue;  // set during the reading: ended above
+                    if (heldBy("STOP") || heldBy("PAUSE") || (opt.control && (opt.control->stop || opt.control->pause)))
+                        continue;  // set during the reading: ended above
                     auto onDisk = loadJson(run / "run.json");  // FR-007: the plan and the consent, again
                     if (!onDisk || planSha256(*onDisk) != res.planSha256)
                         return end("paused", "factory.plan_changed",

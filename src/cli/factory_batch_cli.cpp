@@ -196,6 +196,38 @@ std::string readResetWait(const std::string& sub, const std::map<std::string, st
     return "";
 }
 
+// MG-4848: Ctrl+C while songs are sent. The first press is the Stop that a window of the studio gives (MG-4852).
+struct RunStopKey {
+    std::shared_ptr<fac::RunControl> control = std::make_shared<fac::RunControl>();
+    platform::StopKey key{control->stop,
+                          "Stopping: no further song starts. Songs under way are finished and stored. Press Ctrl+C again to end at once; "
+                          "a song under way may then have been charged and is lost.",
+                          "Ending now. If a song is under way and its whole answer has not come, it is recorded as uncertain: it may have been "
+                          "charged, and only factory rerun sends it again."};
+};
+
+void sayHowToStop(std::ostream& err, const std::string& run) {
+    err << "To stop: press Ctrl+C once. Songs under way are finished and stored, and no further song starts. Press it twice to end at "
+           "once; a song under way may then have been charged and is lost.\n";
+    if (!run.empty()) err << "From another window: factory stop --run " << run << "\n";
+    err << std::flush;
+}
+
+void sayStopped(std::ostream& err, const std::string& code, bool rerun = false) {
+    if (code != "factory.stop_asked") return;
+    if (rerun) err << "Stopped by Ctrl+C. factory status shows what became of the song. The same command sends it again, which may be charged again.\n";
+    else err << "Stopped by Ctrl+C. The same command goes on with the songs that have no attempt yet. A song that is uncertain or refused is "
+                "sent only by factory rerun; factory status names them.\n";
+}
+
+// A route that was not ready when the person ended the run: a stop, not an error.
+int refuseOrStopped(std::ostream& err, const Error& e, bool rerun = false) {
+    if (e.code != "cli.ended_now") return refuse(err, e.code, e.message);
+    err << e.message << "\n";
+    sayStopped(err, "factory.stop_asked", rerun);
+    return 5;
+}
+
 // MG-3690: `factory interleave`: the cells of 2..16 runs in one seeded order (specs/3690-mg-3690-factory-interleaved-order).
 int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out, std::ostream& err, const HostRoutes& routes,
                       const UsageReaderMaker& usageReader) {
@@ -236,11 +268,16 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
     if (opt.count("--auto-usage")) io.base.usage = usageReader(opt, io.outDir, &io.base.usageFromReply);  // MG-3769: one usage log in --out
     (void)readResetWait("interleave", opt, io.base);  // MG-3910: checked by runFactoryCommand
     std::set<std::string> warned;
+    bool toldStop = io.dryRun;  // MG-4848
     const fac::RunLoader loader = [&](const fac::InterleaveRun& r) -> Result<fac::LoadedRun> {
         fac::LoadedRun l;
         auto arm = fac::readArm(r.arm);
         if (!arm.ok()) return Result<fac::LoadedRun>(arm.error());
         l.arm = std::move(arm.value());
+        if (!toldStop && l.arm.route != "mock") {
+            toldStop = true;
+            sayHowToStop(err, std::string());
+        }
         auto pool = mg::factory::readArmCells(l.arm, r.arm, r.pool, l.poolSha256, l.poolSchema, l.dialect);
         if (!pool.ok()) return Result<fac::LoadedRun>(pool.error());
         l.planVersion = mg::factory::poolPlanVersion(r.pool);  // MG-4574: a pool from before hashes as before
@@ -249,8 +286,11 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
         return l;
     };
     const fac::RouteResolver resolver = [&](const fac::Arm& a, const fs::path& dir) { return routes(a, dir, opt); };
+    std::optional<RunStopKey> stopKey;
+    if (!io.dryRun) io.base.control = stopKey.emplace().control;
     auto res = fac::runInterleave(plan.value(), loader, resolver, io);
-    if (!res.ok()) return refuse(err, res.error().code, res.error().message);
+    stopKey.reset();
+    if (!res.ok()) return refuseOrStopped(err, res.error());
     const auto& r = res.value();
     out << "order sha256 " << r.orderSha256 << " (" << r.positions << " positions, seed " << plan.value().orderSeed << ")\n";
     for (const auto& [name, label, sha, cells] : r.plans)
@@ -262,6 +302,7 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
     }
     out << "interleave " << r.state << (r.code.empty() ? "" : " " + r.code) << (r.message.empty() ? "" : ": " + r.message)
         << ": positions handled " << r.handled << " of " << r.positions << " (sends " << r.sends << ")\n";
+    sayStopped(err, r.code);
     return r.exitCode;
 }
 
@@ -639,8 +680,14 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     (void)readResetWait(sub, opt, ro);  // MG-3910: checked above
     ro.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
     const fac::RouteResolver resolver = [&](const fac::Arm& a, const fs::path& dir) { return routes(a, dir, opt); };
+    std::optional<RunStopKey> stopKey;
+    if (!ro.dryRun) {
+        ro.control = stopKey.emplace().control;
+        if (arm.value().route != "mock") sayHowToStop(err, opt["--run"]);
+    }
     auto res = fac::runFactory(arm.value(), pool.value(), poolSha, resolver, ro);
-    if (!res.ok()) return refuse(err, res.error().code, res.error().message);
+    stopKey.reset();
+    if (!res.ok()) return refuseOrStopped(err, res.error(), sub == "rerun");
     const auto& r = res.value();
     if (ro.dryRun) {
         auto pin = fac::runStatus(run);
@@ -689,6 +736,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     out << "run " << r.state << (r.code.empty() ? "" : " " + r.code) << (r.message.empty() ? "" : ": " + r.message) << " (sends "
         << r.sends << ")\n";
     if (auto c = fac::completion(run); c.ok()) out << fac::completionLine(c.value()) << "\n";
+    sayStopped(err, r.code, sub == "rerun");
     return r.exitCode;
 }
 

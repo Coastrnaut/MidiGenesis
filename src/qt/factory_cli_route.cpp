@@ -67,6 +67,9 @@ public:
                 return makeFailure(FailureKind::PolicyRefused, "factory.argv_mismatch",
                                    "the command line differs from the approved plan (planned " + planned + ", now " + now +
                                        "); read the plan and approve it again with `factory consent --run DIR --plan-sha256 SHA`; nothing was sent");
+            // MG-4852: the checks above take a moment; a Stop meanwhile starts nothing. Last, so that no other check follows it.
+            if (look)
+                if (const auto told = look()) return makeFailure(FailureKind::PolicyRefused, told->code, told->message);
             return ProviderFailure{};
         };
         cfg.model = QString::fromStdString(f_.model);
