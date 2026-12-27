@@ -64,7 +64,7 @@ Several people use one computer. Nobody can make another person's programs work 
 
 **Acceptance Scenarios**:
 
-1. **Given** a link, an ordinary file or another user's folder in the place of the lock folder, **When** a program asks for a lock, **Then** the lock can't be made, the program says so in the words it has today, and nothing is written through the link.
+1. **Given** a link, an ordinary file or another user's folder in the place of the lock folder, **When** a program asks for a lock, **Then** the lock can't be made, the program does what it does today in that case (see "Out of scope"), and nothing is written through the link.
 2. **Given** a lock folder of the user's own that others may write to, **When** a program asks for a lock, **Then** the lock can't be made.
 
 ### Edge Cases
@@ -96,6 +96,7 @@ Several people use one computer. Nobody can make another person's programs work 
 - An older program with another `TMPDIR` than the new one is not seen by the new one, and the other way round. This was so between any two older programs; it ends when the last older program has ended.
 - The locks of the Claude Code usage readings (MG-5236, MG-5242). They lie in the folder of the shared usage record, which is also a temporary folder, so two runs with different settings share neither the record nor its lock.
 - Programs of different users, and programs on different computers: they don't exclude each other. On Linux two users could until now block each other by accident with one lock name; with a folder for each user this ends.
+- What a program does when a lock can't be made stays with each program. Most refuse and say so. Two go on without the lock, as before: the note of a decision beside a guarded file, and the experiment runner's turn at the audio device. FR-004 adds one more cause for this, the untrusted folder. Changing the two is a matter for the lead.
 - A program in a container or with a private `/tmp` of its own doesn't see the locks outside it.
 - Taking the old place away again. It can go once no older program is in use; until then it costs one more small file per lock.
 
