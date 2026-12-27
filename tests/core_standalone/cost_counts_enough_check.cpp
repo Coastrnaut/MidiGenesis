@@ -74,12 +74,14 @@ struct Window {
     std::string reason;
     std::optional<ai::SpendRecord> record;  // the request's cost record
 };
-Window windowBooks(const ai::StructuredResponse& answer, const ai::StructuredRequest& q = request("critic", 1000)) {
+// `paid`: as the studio sets up a paid address, whose answers name their model.
+Window windowBooks(const ai::StructuredResponse& answer, const ai::StructuredRequest& q = request("critic", 1000), bool paid = false) {
     Answers inner({answer});
     ai::BudgetLimits l;
     l.maxRateLimitRetries = 0;
     FakeClock clock;
     ai::BudgetedProvider b(inner, l, prices(), {}, &clock);
+    b.expectNamedModel(paid);
     Window w;
     b.setSpendRecorder([&](const ai::SpendObservation& o) {
         auto r = ai::makeSpendRecord(o, {});
@@ -275,12 +277,12 @@ void endings() {
                             : w.reason == "error response (HTTP " + std::to_string(row.failure.httpStatus) + "), no usage reported; assumed not billed",
                   row.what + ", the window's words: " + w.reason);
     }
-    // FR-003: usage that was reported is booked as it is, also with an error that costs nothing or keeps the worst case.
-    for (const int status : {429, 529}) {
+    // FR-003: the usage of a whole answer is booked as it is, also when the model declined. (An error never gives a whole usage: FR-016.)
+    {
         auto answer = okReply(20, 50);
         answer.ok = false;
-        answer.failure = fromClaude(status, ai::failureKindForHttpStatus(status));
-        const std::string what = "reported usage with " + std::to_string(status);
+        answer.failure = ai::makeFailure(K::Refusal, "claude.refusal", "the model declined the request");
+        const std::string what = "a declined request with its usage";
         const Window w = windowBooks(answer);
         same(w.cost, 810, what + ", window");
         same(keyBooks(answer), 810, what + ", key");
@@ -325,30 +327,51 @@ void batchEndings() {
     check(books(ai::makeFailure(K::Timeout, "batch.expired", "expired")) == 1, "an expired request of a batch keeps the worst case");
 }
 
-// FR-016: an error whose body names tokens, but not a whole usage. The request ran, so the worst case stays or the higher amount,
-// whatever the status; a body that names no token leaves the decision to the status.
+// FR-016 (ruling 462): an error whose body names tokens, one count or both. The request ran, so the worst case stays or the higher
+// amount, in tokens and in money, whatever the status; a body that names no token leaves the decision to the status.
 void errorsThatNameTokens() {
     const auto q = request("critic", 1000);
     const std::int64_t estimate = ai::estimateInputTokensUpperBound(q);
     for (const int status : {400, 401, 402, 413, 429, 529})
-        for (const auto& [in, out] : {std::pair<std::int64_t, std::int64_t>{0, 7}, {5, 0}, {0, 3'000}, {20'000, 0}}) {
+        for (const auto& [in, out] : {std::pair<std::int64_t, std::int64_t>{0, 7}, {5, 0}, {5, 7}, {0, 3'000}, {20'000, 0}, {20'000, 3'000}}) {
             const std::string what = "error " + std::to_string(status) + " with " + std::to_string(in) + "/" + std::to_string(out) + " tokens";
             auto f = fromClaude(status, ai::failureKindForHttpStatus(status));
             f.usage.inputTokens = in;
             f.usage.outputTokens = out;
             const auto answer = failed(f);
             const std::int64_t expected = std::max(estimate, in) * 3 + std::max<std::int64_t>(1000, out) * 15;
-            const Window w = windowBooks(answer);
+            const Window w = windowBooks(answer, q, true);
             same(w.cost, expected, what + ", window");
+            same(w.input, std::max(estimate, in), what + ", window's input tokens");
+            same(w.output, std::max<std::int64_t>(1000, out), what + ", window's output tokens");
             check(w.record.has_value(), what + ": a cost record");
             if (w.record) same(w.record->bookedMicros.value_or(-1), expected, what + ", the request's cost record");
             same(keyBooks(answer), expected, what + ", key");
-            same(songBooks(answer).cost, expected, what + ", song");
+            const Song s = songBooks(answer);
+            same(s.cost, expected, what + ", song");
+            same(s.input, std::max(estimate, in), what + ", song's input tokens");
+            same(s.output, std::max<std::int64_t>(1000, out), what + ", song's output tokens");
             const Verb v = verbBooks(answer);
             const std::int64_t verbEstimate = (v.worst - 15'000) / 3;  // its question is a longer one
             same(v.booked, std::max(verbEstimate, in) * 3 + std::max<std::int64_t>(1000, out) * 15, what + ", verb");
         }
     check(ai::keyRingCostWithoutUsage(fromClaude(401, K::Authentication)) == ai::KeyRingCost::Release, "an error that names no token: its status decides");
+}
+
+// Ruling 462: a good answer without a model's name, or of a model without a price, costs at least what was held. When its usage costs
+// more, the window takes that amount, and the request's cost record takes the same.
+void unknownPriceAboveTheWorstCase() {
+    const std::int64_t worst = worstOf(request("critic", 1000));
+    for (const char* name : {"", "a-model-without-a-price"})
+        for (const auto& [in, out] : {std::pair<std::int64_t, std::int64_t>{20, 50}, {20'000, 3'000}}) {
+            auto answer = okReply(in, out);
+            answer.model = name;
+            const std::string what = "an answer of \"" + std::string(name) + "\" with " + std::to_string(in) + "/" + std::to_string(out) + " tokens";
+            const Window w = windowBooks(answer, request("critic", 1000), true);
+            same(w.cost, std::max(worst, in * 3 + out * 15), what + ", window");
+            check(w.record.has_value(), what + ": a cost record");
+            if (w.record) same(w.record->bookedMicros.value_or(-1), std::max(worst, in * 3 + out * 15), what + ", the request's cost record");
+        }
 }
 
 // ---------------- a usage with one good count (FR-004) ----------------
@@ -629,6 +652,7 @@ MG_TEST_MAIN_ARGS(cost_counts_enough_check, int argc, char** argv) {
     } else if (part == "limits") {
         limits();
         errorsThatNameTokens();
+        unknownPriceAboveTheWorstCase();
         oneGoodCount();
     } else if (part == "estimate") {
         estimate();
