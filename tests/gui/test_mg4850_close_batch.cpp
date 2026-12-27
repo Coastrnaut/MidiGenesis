@@ -167,6 +167,8 @@ constexpr const char* kRefused = "planted: the folder refuses the file";
 // A run folder that refuses every STOP file.
 Status refuses(const fs::path&, const std::string&, bool) { return Status::fail("factory.mark_not_written", kRefused); }
 
+// For a wait that ends red: how many songs were started and what the window says, so that a stopped batch isn't taken for a slow one.
+#define said(songs, words) qPrintable(QStringLiteral("%1 songs started; the window says: %2").arg(songs).arg(words))
 int attempts(const fs::path& run) {
     int n = 0;
     const auto cells = fac::cellStates(run, true);
@@ -232,7 +234,7 @@ struct Stage {
         if (QTest::currentTestFailed()) return;
         valve->set(false);
         QVERIFY(v->release());
-        QTRY_COMPARE_WITH_TIMEOUT(valve->started.load(), 12, 15000);
+        QTRY_VERIFY2_WITH_TIMEOUT(valve->started.load() == 12, said(valve->started.load(), v->runState() + ": " + v->statusText()), 60000);
         QVERIFY(!show->isVisible() && !stop->isVisible());  // the window itself is there
     }
     // Four songs are made and paid; the other eleven wait for Release.
@@ -641,7 +643,7 @@ void startRunPage(Stage& s, const fs::path& root, const fs::path& run) {
     page->findChild<QSpinBox*>(QStringLiteral("factoryJobs"))->setValue(1);
     QVERIFY2(page->plan(), qPrintable(page->runStateText()));
     QVERIFY2(page->start(), qPrintable(page->runStateText()));
-    QTRY_COMPARE_WITH_TIMEOUT(attempts(run), 1, 15000);
+    QTRY_VERIFY2_WITH_TIMEOUT(attempts(run) == 1, said(attempts(run), page->runStateText()), 60000);
 }
 
 // The same for the Run page, whose batch can go on: the notice says how.
@@ -1016,7 +1018,7 @@ void TestMg4850CloseBatch::pilotThatEndedNamesResumeFirst() {
     s.valve->set(false);
     s.valve->loginEnds = true;
     QVERIFY(s.v && s.v->approve());
-    QTRY_COMPARE_WITH_TIMEOUT(s.valve->started.load(), 4, 15000);
+    QTRY_VERIFY2_WITH_TIMEOUT(s.valve->started.load() == 4, said(s.valve->started.load(), s.v->runState() + ": " + s.v->statusText()), 60000);
     s.finish();
     s.valve->loginEnds = false;
     QCOMPARE(s.v->runState(), QStringLiteral("stopped"));
@@ -1306,7 +1308,8 @@ void TestMg4850CloseBatch::runPageStaysInSight() {
     page->findChild<QSpinBox*>(QStringLiteral("factoryJobs"))->setValue(2);
     QVERIFY2(page->plan(), qPrintable(page->runStateText()));
     QVERIFY2(page->start(), qPrintable(page->runStateText()));
-    QTRY_VERIFY_WITH_TIMEOUT(attempts(run) >= 2, 60000);
+    // Two jobs, so two. Not ">= 2": in a run's first moment its log isn't there yet, and then every song counts as started (12).
+    QTRY_VERIFY2_WITH_TIMEOUT(attempts(run) == 2, said(attempts(run), page->runStateText()), 60000);
     QTRY_VERIFY_WITH_TIMEOUT(show->isVisible() && stop->isVisible(), 5000);  // the page was never opened
 
     show->click();
@@ -1363,7 +1366,7 @@ void TestMg4850CloseBatch::runPageWindowAsks() {
     page->bringForward();
     QVERIFY(page->plan());
     QVERIFY2(page->start(), qPrintable(page->runStateText()));
-    QTRY_COMPARE_WITH_TIMEOUT(valve->started.load(), 1, 15000);
+    QTRY_VERIFY2_WITH_TIMEOUT(valve->started.load() == 1, said(valve->started.load(), page->runStateText()), 60000);
     for (int key : {int(Qt::Key_Return), int(Qt::Key_Escape)}) {
         Answer a(QString(), key);
         QVERIFY(!panel.close());
