@@ -50,7 +50,7 @@
 - [x] T012 Build and run the tests of quickstart.md; the case `limit_lock_scope` of MG-4716 stays green (FR-009, SC-006); name the logs in the report
 - [x] T013 Run the plants P1 to P7 of plan.md; the test must turn red at the named place
 - [x] T014 Search `src` for callers of `ApiVerbRoute::resend`: none in the product (FR-010, SC-007); find the product caller of each new function
-- [ ] T015 List the new wording of contracts/damaged-call-record.md for the owner in the report
+- [x] T015 List the new wording of contracts/damaged-call-record.md for the owner in the report
 
 ## Dependencies
 

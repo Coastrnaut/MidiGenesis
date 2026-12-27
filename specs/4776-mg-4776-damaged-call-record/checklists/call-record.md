@@ -10,7 +10,7 @@
 
 - [x] CHK001 Is it defined which lines count as damaged, including lines that can be read but are no record? [Completeness, Spec §FR-001, §Edge Cases]
 - [x] CHK002 Are the content of the notice and the content of the status line both specified for damaged lines? [Completeness, Spec §FR-002, §FR-003]
-- [ ] CHK003 Is every state of the record in which a resend must be refused listed? [Completeness, Spec §FR-004]
+- [x] CHK003 Is every state of the record in which a resend must be refused listed? [Completeness, Spec §FR-004]
 - [x] CHK004 Is it specified what happens to an amount already reserved when a resend is refused late? [Completeness, Spec §FR-005]
 
 ## Requirement Clarity
@@ -53,3 +53,4 @@
   CHK003, 008 and 012 (not confirmed, repaired since), and CHK004, 005, 014 and 017, whose FR-004, User Story 2 or messages
   (the resend now also reads the cost record, with two new refusals) changed.
 - 2026-12-26 (second independent reading, C:/GIT/MidiGenesis-tmp/judge-4716-4776-second.md, read at 2c98f515d8): ticked by hand, one box at a time, only the items it calls MET: CHK004, 005, 008, 014 and 017 (5 boxes). Open for the next reader: CHK003 and CHK012, repaired in fe7f7b3517 (FR-004 names the missing record; US4 scenarios 7, 8 and two edge cases).
+- 2026-12-26 (addendum of the second reading, C:/GIT/MidiGenesis-tmp/judge-4716-4776-second.md, read at ccf83bb159): ticked by hand, one box at a time: CHK003 (MET). CHK012 stays open: the addendum found AC8 false (E3); repaired in 7245701598 and 9be18062e3, for the next reader.
