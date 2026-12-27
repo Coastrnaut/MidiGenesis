@@ -69,7 +69,8 @@ track, with notes; and every track of the round-tripped song has notes.
 - **SC-001**: In the round-trip test, 0 imported tracks have no notes across both scores.
 - **SC-002**: The planted fault (keeping a rest-only part) makes the test fail.
 - **SC-003**: The other MusicXML tests (foreign, bad_files, limits, lint, losses) still pass.
-- **SC-004**: An import changes 0 stored songs: a stored song with a track without notes is the same before and after.
+- **SC-004**: An import changes 0 stored songs other than the one it is brought into, and that song's older versions stay as they are: a
+  stored song with a track without notes is the same before and after.
 
 ## Assumptions
 

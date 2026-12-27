@@ -2,7 +2,8 @@
 //   reimport_score_check <midigenesis_ws> <scratch dir>
 // `reimport DIR two-part.musicxml`, whose second part holds only rests, stores one version with one track of notes. Then the
 // same with the program ended (killed) as soon as the version is seen in the song: after reopening the version is there once,
-// complete, and bringing the file back again stores nothing.
+// complete, and bringing the file back again stores nothing. A stored song that has a track without notes keeps it: an import
+// into another song changes nothing in it, and it still opens as before.
 // Prints "reimport_score_check: OK" on success.
 #include "mg_test_main.h"
 
@@ -87,6 +88,47 @@ int storedOnce(const fs::path& song, const fs::path& score, int before) {
     CHECK_MSG(versions(song) == before + 1, "the second import stored a version");
     return 0;
 }
+
+// Stores a version with one track of one note and one track without notes; 0 when it is stored.
+int storeWithEmptyTrack(const fs::path& song) {
+    auto store = ws::SqliteWorkspaceStore::open(mg::pathToUtf8(song / ws::kDatabaseFileName), {});
+    CHECK_MSG(store.ok(), "the song can't be opened for writing");
+    auto svc = ws::WorkspaceService::open(*store.value());
+    CHECK_MSG(svc.ok(), "the song can't be read");
+    const auto head = svc->snapshot("main");
+    CHECK_MSG(head.ok(), "no newest version");
+    auto edited = head->envelope;
+    mg::Track full, empty;
+    full.name = "Flute";
+    mg::Note note;
+    note.pitch = 74;
+    note.start = 0;
+    note.duration = 480;
+    full.notes = {note};
+    empty.name = "No notes yet";
+    edited.score.tracks = {full, empty};
+    const auto done = svc->commit({"main", head->token.str(), edited, ws::ChangeKind::ManualEdit, "edit", "song", {}}, ws::Actor::user());
+    CHECK_MSG(done.ok(), done.error().message);
+    return 0;
+}
+
+// FR-005: importing into another song leaves a stored song with a track without notes as it is.
+int storedSongStays(const fs::path& dir, const fs::path& score) {
+    const fs::path kept = dir / "kept", other = dir / "other";
+    CHECK_MSG(runWs({"create", q(kept), "--title", "Kept"}).code == 0, "create");
+    CHECK_MSG(runWs({"create", q(other), "--title", "Other"}).code == 0, "create");
+    if (storeWithEmptyTrack(kept) != 0) return 1;
+    mg::Composition before, after;
+    const int first = versions(kept, &before);
+    CHECK_MSG(before.tracks.size() == 2 && before.tracks[1].notes.empty(), "the stored song has no track without notes, so this shows nothing");
+    const Run done = runWs({"reimport", q(other), q(score)});
+    CHECK_MSG(done.code == 0, done.said);
+    CHECK_MSG(versions(kept, &after) == first, "the import stored a version in another song");
+    CHECK_MSG(mg::toJson(after).dump() == mg::toJson(before).dump(), "the import changed another song");
+    const Run whole = runWs({"validate", q(kept)});
+    CHECK_MSG(whole.code == 0, whole.said);
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(reimport_score_check, int argc, char** argv) {
@@ -105,6 +147,8 @@ MG_TEST_MAIN_ARGS(reimport_score_check, int argc, char** argv) {
     const Run done = runWs({"reimport", q(plain), q(score)});
     CHECK_MSG(done.code == 0 && done.said.find("imported musicxml two-part.musicxml") != std::string::npos, done.said);
     if (storedOnce(plain, score, before) != 0) return 1;
+
+    if (storedSongStays(dir, score) != 0) return 1;
 
     // The program is ended as soon as its version is seen. It may be quicker than this test: tried until one was ended.
     int ended = 0, tries = 0;
