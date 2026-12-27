@@ -232,9 +232,55 @@ private slots:
     void rerunAfterStopIsHeld();
     void rerunReadsTheUsage();
     void continueDuringARunIsTrue();
+    void waitForTheLockIsSaid_data();
+    void waitForTheLockIsSaid();
     void killedAfterStop();
     void childStopsThenWaits();  // only as the process that killedAfterStop starts
 };
+
+// MG-5245 FR-019: a batch that waits because its lock file can't be read says so in both windows, the line goes when the wait is over, and
+// the reason of an end stays there.
+void TestMg4852StopIsCertain::waitForTheLockIsSaid_data() {
+    QTest::addColumn<bool>("askWindow");
+    QTest::newRow("run page") << false;
+    QTest::newRow("make songs window") << true;
+}
+void TestMg4852StopIsCertain::waitForTheLockIsSaid() {
+    QFETCH(bool, askWindow);
+    QTemporaryDir d;
+    const fs::path root = pathFromUtf8(d.path().toStdString());
+    auto valve = std::make_shared<Valve>();
+    std::unique_ptr<FactoryAskView> v;
+    Page p;
+    fs::path run;
+    if (askWindow) {
+        v = std::make_unique<FactoryAskView>(askEnv(root, valve));
+        eightGoing(*v, *valve);
+        if (QTest::currentTestFailed()) return;
+        run = folder(*v);
+    } else {
+        valve->set(false);
+        p = runPage(root, valve);
+        run = p.run;
+        QVERIFY(p.page->start());
+        QTRY_COMPARE_WITH_TIMEOUT(valve->started.load(), 2, 15000);
+    }
+    const int going = valve->started;
+    const auto shown = [&] { return askWindow ? v->statusText() : p.state->text(); };
+    const fs::path lock = run / "runner.lock";
+    const std::string mine = bytes(lock).toStdString();
+    put(lock, "{");  // a damaged lock file, on every system
+    valve->set(true);
+    const QString line = QStringLiteral("runner.lock can't be read. No song starts until it can.");
+    QTRY_VERIFY2_WITH_TIMEOUT(shown().contains(line), qPrintable(shown()), 20000);
+    QCOMPARE(valve->started.load(), going);
+    valve->set(false);
+    put(lock, mine);
+    QTRY_VERIFY2_WITH_TIMEOUT(!shown().contains(line) && valve->started > going, qPrintable(shown()), 20000);
+    fs::remove(lock);
+    valve->set(true);
+    QTRY_VERIFY2_WITH_TIMEOUT(shown().contains(QStringLiteral("runner.lock is gone; no further song was started. Start the run again.")), qPrintable(shown()), 20000);
+}
 
 // US1: the folder refuses the STOP file. The eight songs going finish, none of the other twelve starts, and the window says why.
 void TestMg4852StopIsCertain::stopHoldsWithoutTheMark() {

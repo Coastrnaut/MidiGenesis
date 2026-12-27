@@ -56,9 +56,10 @@ public:
     explicit PlantedRoute(Drill& d) : d_(d) {}
     std::string name() const override { return "mock"; }
     bool isMock() const override { return true; }
-    bool usesSubscriptionGuard() const override { return false; }
+    bool usesSubscriptionGuard() const override;
     Json identity() const override { return Json(JsonObject{{"route", Json("planted")}}); }
-    std::unique_ptr<RouteSender> makeSender() override { return std::make_unique<PlantedSender>(d_); }
+    std::optional<Error> sendHold() const override;
+    std::unique_ptr<RouteSender> makeSender() override;
 
 private:
     Drill& d_;
@@ -70,7 +71,14 @@ struct Drill {
     Arm arm;
     std::vector<Cell> cells;
     std::atomic<std::int64_t> clock{kT0};
+    std::atomic<std::int64_t> steady{500};
     std::function<void(int)> during;
+    std::function<void(int)> booked;  // a song is booked and its program not yet started; the first, the second, ... job
+    std::atomic<int> jobsAtStart{0};
+    std::atomic<bool> offline{false};
+    std::atomic<int> usagePercent{-1};  // -1: a route without a usage reading and an approval
+    std::function<void(RunOptions&)> more;
+    std::vector<std::string> waiting;
     std::mutex m;
     std::map<int, int> sends;
     std::map<int, Clock::time_point> began;
@@ -93,13 +101,29 @@ struct Drill {
         o.heartbeatSeconds = heartbeatSeconds;
         o.control = std::move(control);
         o.clock = [this] { return clock.load(); };
+        o.steadyClock = [this] { return steady.load(); };
+        o.onWaiting = [this](const std::string& text) {
+            std::lock_guard<std::mutex> lock(m);
+            waiting.push_back(text);
+        };
         o.print = [this](const std::string& line) {
             std::lock_guard<std::mutex> lock(m);
             printed.push_back(line);
         };
-        auto r = runFactory(arm, cells, "pool-sha", [this](const Arm&, const fs::path&) -> Result<std::unique_ptr<Route>> {
+        const auto route = [this](const Arm&, const fs::path&) -> Result<std::unique_ptr<Route>> {
             return std::unique_ptr<Route>(new PlantedRoute(*this));
-        }, o);
+        };
+        if (usagePercent >= 0) {
+            o.usage = [this]() -> std::optional<UsageReading> { return UsageReading{double(usagePercent), 10, clock, "reader"}; };
+            if (!fs::exists(run / "consent.json")) {
+                o.dryRun = true;
+                const auto plan = runFactory(arm, cells, "pool-sha", route, o);
+                check(plan.ok() && writeConsent(run, plan.value().planSha256, clock, o.programSha256).ok(), run.filename().string() + ": plan and approval");
+                o.dryRun = false;
+            }
+        }
+        if (more) more(o);
+        auto r = runFactory(arm, cells, "pool-sha", route, o);
         if (r.ok()) return r.value();
         RunResult refused;
         refused.state = "refused";
@@ -131,6 +155,15 @@ struct Drill {
             if (sends[c.number] != 1) return false;
         return true;
     }
+    int sent(int song) {
+        std::lock_guard<std::mutex> lock(m);
+        return sends[song];
+    }
+    bool waitFor(const std::function<bool()>& what, std::chrono::seconds limit = 8s) {
+        const auto end = Clock::now() + limit;
+        while (!what() && Clock::now() < end) std::this_thread::sleep_for(5ms);
+        return what();
+    }
     int allSends() {
         int n = 0;
         for (const auto& [song, count] : sends) n += count;
@@ -143,7 +176,23 @@ struct Drill {
     }
 };
 
+bool PlantedRoute::usesSubscriptionGuard() const { return d_.usagePercent >= 0; }
+std::optional<Error> PlantedRoute::sendHold() const {
+    return d_.offline ? std::optional<Error>(Error{"provider.offline", "Offline is on"}) : std::nullopt;
+}
+std::unique_ptr<RouteSender> PlantedRoute::makeSender() {  // the runner calls it once per job, between the booking and the start
+    const int job = ++d_.jobsAtStart;
+    if (d_.booked) d_.booked(job);
+    return std::make_unique<PlantedSender>(d_);
+}
+
 SendOutcome PlantedSender::send(const StructuredRequest& req, const fs::path&) {
+    if (const auto told = lastLook ? lastLook() : std::nullopt) {  // as the Claude Code route right before its program starts
+        SendOutcome refused;
+        refused.response.failure = makeFailure(FailureKind::PolicyRefused, told->code, told->message);
+        refused.reachedModel = false;
+        return refused;
+    }
     const int n = d_.numberByText.at(req.turns.front().text);
     {
         std::lock_guard<std::mutex> lock(d_.m);
@@ -230,6 +279,7 @@ MG_TEST_MAIN(factory_held_check) {
         const RunResult r = d.go();
         check(r.state == "stopped" && r.code == "io.rename" && d.allSends() == 1, "L1 the batch stops after song 1" + told(r));
         check(has(r.message, d.record(1).string()) && has(r.message, "another program has it open"), "L1 the text names the record" + told(r));
+        check(has(r.message, "answer is saved"), "L1 the text says that the answer is safe" + told(r));
         d.holdsOver();
         const RunResult again = d.go();
         check(again.state == "done" && d.eachOnce(), "L1 the next Start keeps song 1 and sends only the others" + told(again));
@@ -240,6 +290,7 @@ MG_TEST_MAIN(factory_held_check) {
         Drill d(root, damaged ? "long-damaged" : "long-lock", 3);
         d.during = [&](int n) {
             if (n == 1) {
+                check(d.waitFor([&] { return d.sent(2) == 1; }), name + ": both songs are under way");
                 if (damaged) put(d.lock(), "{");
                 else d.hold(d.lock(), Shares::ReadWrite, 16000ms);
                 d.clock += 95;  // no renewal for 95 s: no further song
@@ -254,9 +305,14 @@ MG_TEST_MAIN(factory_held_check) {
         check(d.sends[3] == 0 && d.allSends() == 2, name + ": no song starts after 90 s without a renewal");
         check(d.state(2) == "replied", name + ": the song under way is saved, not " + d.state(2));
         check(has(r.message, d.lock().string()) && !has(r.message, "another runner") &&
-                  has(r.message, damaged ? "can't be read" : "another program has it open"),
+                  has(r.message, damaged ? "can't be read" : "another program has had"),
               name + ": the text names the lock file and the reason" + told(r));
-        check(d.saidOnce("no song starts until"), name + ": one line tells what the run waits for");
+        const auto words = r.message.find(" seconds");
+        const auto figure = words == std::string::npos ? std::string::npos : r.message.find_last_not_of("0123456789", words - 1);
+        const int seconds = figure == std::string::npos ? 0 : std::atoi(r.message.c_str() + figure + 1);
+        check(seconds >= 225 && seconds < 240, name + ": the text counts from the last renewal" + told(r));
+        check(has(r.message, damaged ? "delete the file" : "when the file is free"), name + ": the text says what to do" + told(r));
+        check(d.saidOnce("No song starts until"), name + ": one line tells what the run waits for");
     }
 
     for (const bool hidden : {false, true}) {  // T1, T2: a real takeover between two songs; T2: a hold hides it for a moment
@@ -288,6 +344,189 @@ MG_TEST_MAIN(factory_held_check) {
         check(!heartbeatRunnerLock(run, kT0 + 100, mine).ok() && get(run / "runner.lock") == before, "T3 a late renewal gives way to a takeover");
         fs::remove(run / "runner.lock.claim");
         check(heartbeatRunnerLock(run, kT0 + 100, mine).ok() && !fs::exists(run / "runner.lock.claim"), "T3 a late renewal works alone and leaves no claim");
+    }
+    {   // M0: another runner has made the attempt already, whatever the lock says
+        Drill d(root, "made", 3);
+        d.during = [&](int n) {
+            if (n == 1) put((fs::create_directories(d.record(2).parent_path()), d.record(2)), R"({"state":"sending","cell":2,"attempt":1})");
+        };
+        const RunResult r = d.go();
+        check(d.sent(2) == 0 && d.sent(3) == 1, "M0 a song that another runner has started isn't sent; the next one is" + told(r));
+        check(has(get(d.run / "events.log"), "\tsong_taken\t2\t") && d.saidOnce("cell 2: another runner has already started this song"), "M0 it is logged and said");
+    }
+    {   // M1: the first runner's name comes back into the lock after the second one has started the next song
+        Drill d(root, "name-back", 3);
+        d.during = [&](int n) {
+            if (n != 1) return;
+            const std::string mine = get(d.lock());
+            d.clock += 121;
+            check(!takeAs(d.run, d.clock).empty(), "M1 the second runner takes the folder");
+            put((fs::create_directories(d.record(2).parent_path()), d.record(2)), R"({"state":"sending","cell":2,"attempt":1})");
+            put(d.lock(), mine);
+        };
+        const RunResult r = d.go();
+        check(d.sent(1) == 1 && d.sent(2) == 0, "M1 the song of the second runner isn't sent again" + told(r));
+    }
+    {   // M2: a takeover after the booking and before the program starts
+        Drill d(root, "booked", 2);
+        std::string other;
+        d.booked = [&](int) {
+            d.clock += 121;
+            other = takeAs(d.run, d.clock);
+        };
+        const RunResult r = d.go();
+        check(!other.empty() && d.allSends() == 0 && r.code == "factory.runner_superseded", "M2 the booked song isn't started" + told(r));
+        check(has(get(d.lock()), other), "M2 the other runner's lock stays");
+    }
+    if (kHoldsBlock)  // M3: a booked song finds the lock unreadable; meanwhile the person or another song decides otherwise
+        for (const std::string what : {"nothing", "offline", "stop", "usage", "other-song"}) {
+            Drill d(root, "last-look-" + what, 2);
+            const int jobs = what == "other-song" ? 2 : 1;
+            if (what == "usage") d.usagePercent = 10;
+            auto control = std::make_shared<RunControl>();
+            std::thread person;
+            std::atomic<bool> holding{false};
+            d.booked = [&](int job) {
+                if (job != jobs) return;
+                if (jobs == 2) d.waitFor([&] { return d.sent(1) == 1; });
+                d.hold(d.lock(), Shares::Nothing, 1500ms);
+                holding = true;
+                person = std::thread([&] {
+                    std::this_thread::sleep_for(500ms);
+                    if (what == "offline") d.offline = true;
+                    if (what == "stop") control->stop = true;
+                    if (what == "usage") d.usagePercent = 95;
+                });
+            };
+            d.during = [&](int n) {
+                if (what != "other-song" || n != 1) return;
+                d.waitFor([&] { return holding.load(); });
+                std::this_thread::sleep_for(300ms);
+                fs::create_directories(d.record(1).parent_path() / "reply.txt");  // this answer can't be stored
+            };
+            const RunResult r = d.go(jobs, 30, control);
+            if (person.joinable()) person.join();
+            const std::string name = "M3 " + what;
+            if (what == "nothing") {
+                check(r.state == "done" && d.eachOnce(), name + ": the song starts after the hold, and only once" + told(r));
+            } else {
+                const std::string code = what == "offline" ? "provider.offline" : what == "stop" ? "factory.stop_asked"
+                                         : what == "usage" ? "cli.usage.five_hour_pause" : "factory.reply_unsaved";
+                check(r.code == code && d.sent(jobs) == 0, name + ": the song isn't started" + told(r));
+            }
+        }
+    {   // M4, M7: two living runners in one folder, both sending
+        Drill d(root, "two", 4), e(root, "two", 4);
+        std::atomic<bool> firstEnded{false};
+        RunResult second;
+        std::string statusAfterFirst;
+        std::thread other;
+        e.clock = kT0 + 121;
+        e.more = [](RunOptions& o) { o.liveness.host = "other-host"; };
+        e.during = [&](int n) {
+            if (n != 2) return;
+            check(e.waitFor([&] { return firstEnded.load(); }, 15s), "M4 the first runner ends while the second one sends");
+            statusAfterFirst = get(e.run / "status.json");
+        };
+        d.during = [&](int n) {
+            if (n != 1) return;
+            d.clock += 121;
+            other = std::thread([&] { second = e.go(); });
+            check(d.waitFor([&] { return e.sent(2) == 1; }, 15s), "M4 the second runner sends the next song");
+        };
+        const RunResult r = d.go();
+        firstEnded = true;
+        if (other.joinable()) other.join();
+        check(r.code == "factory.runner_superseded", "M4 the first runner says that it lost the folder" + told(r));
+        for (int n = 1; n <= 4; ++n) check(d.sent(n) + e.sent(n) == 1, "M4 song " + std::to_string(n) + " is sent once by both together" + told(second));
+        check(has(statusAfterFirst, "running"), "M7 the status stays the second runner's: " + statusAfterFirst);
+    }
+    if (kHoldsBlock) {  // M7: the removal at the end waits for a hold, and meanwhile the lock gets another owner
+        const fs::path run = root / "release";
+        fs::create_directories(run);
+        const std::string mine = takeAs(run, kT0);
+        const std::string theirs = R"({"pid":1,"host":"other-host","heartbeat_at":1800000200,"owner":"somebody else","epoch":2})";
+        {
+            HeldFile held(run / "runner.lock", Shares::ReadWrite, 1000ms);
+            std::thread ends([&] { releaseRunnerLock(run, mine); });
+            std::this_thread::sleep_for(300ms);
+            put(run / "runner.lock", theirs);
+            ends.join();
+        }
+        check(get(run / "runner.lock") == theirs, "M7 another runner's lock isn't removed");
+    }
+    {   // M6: a reservation left behind by a runner that has ended; the clock set back while the lock can't be renewed
+        const fs::path run = root / "left";
+        fs::create_directories(run);
+        const std::string mine = takeAs(run, kT0);
+        fs::create_directory(run / "runner.lock.claim");
+        const Status s = heartbeatRunnerLock(run, kT0 + 100, mine);
+        check(!s.ok() && s.error().code == "factory.lock_claimed", "M6 a late renewal says that the lock is reserved: " + (s.ok() ? "ok" : s.error().code));
+        fs::last_write_time(run / "runner.lock.claim", fs::file_time_type::clock::now() - 200s);
+        check(heartbeatRunnerLock(run, kT0 + 100, mine).ok() && !fs::exists(run / "runner.lock.claim"), "M6 an old reservation is taken away");
+
+        Drill d(root, "clock-back", 3);
+        d.during = [&](int n) {
+            if (n == 1) {
+                check(d.waitFor([&] { return d.sent(2) == 1; }), "M6 both songs are under way");
+                put(d.lock(), "{");
+                d.clock -= 3600;
+                d.steady += 95;
+            } else if (n == 2) {
+                std::this_thread::sleep_for(3s);
+                d.steady += 130;
+                std::this_thread::sleep_for(1s);
+            }
+        };
+        const RunResult r = d.go(2);
+        check(r.code == "factory.lock_held" && d.sent(3) == 0, "M6 the clock set back: no song without a renewal, and an end" + told(r));
+    }
+    if (kHoldsBlock) {  // W1: a longer wait is told once, and its end too
+        Drill d(root, "told", 2);
+        d.during = [&](int n) {
+            if (n != 1) return;
+            d.hold(d.lock(), Shares::ReadWrite, 8000ms);
+            d.clock += 95;
+        };
+        const RunResult r = d.go();
+        check(r.state == "done" && d.eachOnce() && d.saidOnce("No song starts until"), "W1 the wait is told once" + told(r));
+        check(d.waiting.size() == 2 && has(d.waiting[0], d.lock().string()) && d.waiting[1].empty(), "W1 the window hears of the wait and of its end");
+    }
+    if (kHoldsBlock) {  // C1: the approval can't be read
+        Drill d(root, "approval", 2);
+        d.usagePercent = 10;
+        d.during = [&](int n) {
+            if (n == 1) d.hold(d.run / "consent.json", Shares::Nothing, 5000ms);
+        };
+        const RunResult r = d.go();
+        check(r.state == "paused" && r.code == "consent.unreadable" && d.allSends() == 1 && has(r.message, "consent.json") &&
+                  has(r.message, "another program has it open") && !has(r.message, "approve"),
+              "C1 a held approval: a true text" + told(r));
+        d.holdsOver();
+        const RunResult again = d.go();
+        check(again.state == "done" && d.eachOnce(), "C1 the next Start goes on without a new approval" + told(again));
+    }
+    if (kHoldsBlock) {  // M8: a hold while the run waits for the usage reset
+        Drill d(root, "reset", 2);
+        d.usagePercent = 95;
+        std::atomic<int> readings{0};
+        d.more = [&](RunOptions& o) {
+            o.waitForReset = true;
+            o.resetPollSeconds = 60;
+            o.resetTickMs = 5;
+            o.usage = [&, usage = o.usage] {
+                if (++readings == 1) {
+                    auto r = usage();
+                    d.hold(d.lock(), Shares::Nothing, 800ms);
+                    d.usagePercent = 10;
+                    d.clock += 100;
+                    return r;
+                }
+                return usage();
+            };
+        };
+        const RunResult r = d.go();
+        check(r.state == "done" && d.eachOnce(), "M8 the wait for the reset outlasts a hold" + told(r));
     }
     {   // T4: somebody deleted the lock
         Drill d(root, "gone", 2);
@@ -342,18 +581,21 @@ MG_TEST_MAIN(factory_held_check) {
         Drill d(root, "stop", 2);
         auto control = std::make_shared<RunControl>();
         std::thread person;
+        Clock::time_point asked;
         d.during = [&](int n) {
             if (n != 1) return;
-            d.hold(d.lock(), Shares::ReadWrite, 8000ms);
+            d.hold(d.lock(), Shares::ReadWrite, 12000ms);
             d.clock += 95;
             person = std::thread([&] {
                 std::this_thread::sleep_for(1s);
+                asked = Clock::now();
                 control->stop = true;
             });
         };
         const RunResult r = d.go(1, 30, control);
         check(r.code == "factory.stop_asked" && d.allSends() == 1, "T7 Stop ends the wait for the lock" + told(r));
         if (person.joinable()) person.join();
+        check(Clock::now() - asked < 3s + 2500ms, "T7 Stop is obeyed at once, not when the hold ends");  // 2.5 s: the lock's removal at the end
     }
 
     fs::remove_all(root);

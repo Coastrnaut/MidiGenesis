@@ -349,7 +349,9 @@ struct RunOptions {
     int planVersion = 1;                  // plan: the pool's plan_version (MG-4574: 2 hashes the command lines); a planned folder keeps its own
     std::string purpose = "dev";          // plan: study | pilot | smoke | dev | conformance (pinned; §3 study.purpose)
     std::function<std::int64_t()> clock;  // seconds since the epoch (test seam; default: system clock)
+    std::function<std::int64_t()> steadyClock;  // seconds on a clock that is never set back (test seam; default: steady_clock)
     std::function<void(const std::string& line)> print;  // one line per finished attempt, after its record
+    std::function<void(const std::string& line)> onWaiting;  // MG-5245: what the songs have waited for since 5 s; "": the wait is over
     // MG-3668: the usage source asked before every send on a subscription route (default: the typed-in usage.json, one
     // start per reading; MG-3662's automatic reader gives a fresh reading per start). The guard rules are unchanged.
     std::function<std::optional<UsageReading>()> usage;
