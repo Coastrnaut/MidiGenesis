@@ -10,6 +10,7 @@
 
 #include "ai_song_flow.h"
 #include "brief_panel.h"
+#include "counting_key_store.h"
 #include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/audit.h"
@@ -33,6 +34,7 @@ struct Studio {
 
     explicit Studio(bool otherModel = false, std::size_t longer = 0) {
         MainWindow::Options o;
+        o.credentialStore = std::make_shared<mgtest::CountingStore>();  // MG-4741: never the person's keys
         o.settingsFile = d.filePath("settings.ini");
         o.journalPath = d.filePath("recovery.mgj");
         o.libraryPath = d.filePath("library.sqlite");

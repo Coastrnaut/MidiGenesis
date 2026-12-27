@@ -12,6 +12,7 @@
 #include <chrono>
 #include <thread>
 
+#include "counting_key_store.h"
 #include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/core/project.h"
@@ -48,6 +49,7 @@ struct Studio {
     void open(bool inFolder, const char* layout = "studio2") {
         w.reset();
         MainWindow::Options o;
+        o.credentialStore = std::make_shared<mgtest::CountingStore>();  // MG-4741: never the person's keys
         o.settingsFile = d.filePath("settings.ini");
         o.journalPath = d.filePath("recovery.mgj");
         o.libraryPath = d.filePath("library.sqlite");
@@ -121,6 +123,7 @@ private slots:
         const QString folder = s.d.filePath("other.mgworkspace");
         {
             MainWindow::Options o;
+            o.credentialStore = std::make_shared<mgtest::CountingStore>();  // MG-4741: never the person's keys
             o.settingsFile = s.d.filePath("other.ini");
             o.journalPath = s.d.filePath("other.mgj");
             o.libraryPath = s.d.filePath("other.sqlite");

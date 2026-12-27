@@ -212,6 +212,11 @@ configured Qt plugins folder, and a fatal Qt error is printed to stderr with a n
 (`governance.qt_tests_headless`). Python-based tests are skipped
 when Python is not installed.
 
+Tests never reach a real model or your stored keys: CTest sets `MG_NO_LIVE_CALLS=1`, and `mg_core_tests`, `mg_qt_tests` and
+`mg_studio_tests` set it themselves when started directly. Only the exact value `0` turns this off, and the runner says so;
+any other value counts as `1`. `mg_core_tests --live-call-guard` prints the state. With the guard on, only stored keys whose
+name starts with `MidiGenesis/test/` can be read, written or deleted.
+
 Build outputs (multi-config, `build/windows-msvc/<Config>/`):
 
 | File | Purpose |
