@@ -38,6 +38,8 @@ std::int64_t nowMs() {
     return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
 }
 
+std::int64_t recordTime(const Options& o) { return o.nowForTest ? o.nowForTest() : nowMs(); }
+
 std::int64_t ceilMicros(double usd) {
     if (!(usd >= 0) || !std::isfinite(usd)) return -1;
     return static_cast<std::int64_t>(std::ceil(usd * 1e6 - 1e-6));
@@ -243,6 +245,18 @@ Decided decidedAbout(const CostRecord& record) {
         out.micros = std::max(out.micros, numberIn(line, "booked_micros").value_or(0));
     }
     return out;
+}
+
+// MG-5240: the time of a decision to start a new record: after every call that the record is started with, also when the computer's
+// clock was set back since. A call that is made later is never dated before it (sendImpl). A number that is no time is left out.
+std::int64_t decisionTime(const Options& o, const KnownCalls& calls, const Decided& earlier) {
+    std::int64_t at = std::max(recordTime(o), earlier.at);
+    const auto after = [&at](std::int64_t call) {
+        if (call < INT64_C(999999999999999)) at = std::max(at, call + 1);
+    };
+    for (const auto& c : calls.booked) after(c.at);
+    for (const auto& c : calls.dated) after(c.first);
+    return at;
 }
 
 // Calls that the list names and the record doesn't hold: the record lost lines, or an older copy was put back.
@@ -1008,14 +1022,14 @@ Status ApiVerbRoute::startNewCostRecord(const fs::path& file) {
     if (record == records.end()) return bad("route.api.cost_record", "this cost record is not one of the Claude API's; nothing was changed");
     const guard::Look l = lookAtCostRecord(o_, *record);
     if (l.usable()) return okStatus();  // it was put back meanwhile: it counts
-    if (const Decided decided = decidedAbout(*record); !decided.readable)
-        return bad("route.api.cost_record", decisionsUnreadable(*record, "the cost record", decided.reason));
+    const Decided earlier = decidedAbout(*record);
+    if (!earlier.readable) return bad("route.api.cost_record", decisionsUnreadable(*record, "the cost record", earlier.reason));
     const StillKnown known = stillKnown(o_, *record);
     const bool there = l.state != guard::State::Gone;
     if (auto s = guard::recordDecision(file, "start_new_cost_record",
                                        Json(JsonObject{{"file_was", there ? "unreadable" : "missing"}, {"reason", l.reason}, {"booked_micros", known.micros},
                                                        {"no_longer_counted", known.lost}}),
-                                       nowMs());
+                                       decisionTime(o_, callsOf(o_, *record), earlier));
         !s.ok())
         return s;
     if (there)
@@ -1248,7 +1262,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         rl["resend_of"] = resend->callId;
         rl["call"] = Json(call);
         rl["id"] = id;
-        rl["at"] = Json(nowMs());
+        rl["at"] = Json(recordTime(o_));
         // MG-4776: checked again under the record's lock; another window may have used the key since the check above.
         auto s = appendRecordLine(calls, [&]() -> Result<std::string> {
             if (const auto no = resendRefusal(o_.folder, calls, resend->callId, resend->key)) return bad(no->first, no->second);
@@ -1280,7 +1294,8 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     open["worst_micros"] = Json(pv.value().worstMicros);
     open["journal"] = "project";  // MG-4716: the reservation is in this project's journal (no field: the shared journal)
     if (!songStored) open["no_stored_song"] = true;  // ruling 450: listed at every opening of any song until settled
-    open["at"] = Json(nowMs());
+    // MG-5240: never before the last decision about this record (decisionTime), or the call would count as one that it started with.
+    open["at"] = Json(std::max(recordTime(o_), decidedAbout(own).at));
     if (auto s = appendRecordLine(calls, open.dump()); !s.ok()) {  // MG-4776: on a fresh line after a cut-off one
         (void)j.settle(reservation.value(), SettleOutcome::NotSent, 0, id);
         return refuse("route.api.record_unwritable", "the call record could not be written (" + s.error().code + "); nothing was sent");
@@ -1418,7 +1433,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     close["cost_micros"] = out.costMicros ? Json(*out.costMicros) : more ? Json(*booked) : Json();
     if (more) close["cost_unknown"] = true;
     close["request_id"] = r.requestId;
-    close["at"] = Json(nowMs());
+    close["at"] = Json(recordTime(o_));
     RecordAppendOptions ao;
     if (failNextClose_) {
         ao.append.failAt = platform::AppendFault::Open;
