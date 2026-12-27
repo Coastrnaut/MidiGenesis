@@ -9231,3 +9231,8 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - Next target `69ac74aed6`: compile core and full, then only `test_safe_questions` and `governance.interface_index`. The full suite again only on what becomes `main`.
 
 - 2026-12-27 15:59 EST, PM: gate 10 passed on Windows (5,175 of 5,175) and `69ac74aed6` is `main` now. Next target: the full suite, core and full, on exactly this commit, unpatched, counts and causes. After that you can rest until gate 11.
+
+- 2026-12-27 17:22 EST, PM: thank you, an unpatched `main` with no product fault is a very good end of gate 10. The patch for `cli.factory_stop_key` goes to gate 11.
+  - Next task while gate 11 is being built, on `69ac74aed6`: find tests that are red only now and then. Run the full suite three times under load (twice as many jobs as cores), then every test that was red once 20 times alone. Post a table: test, how often red, cause if you see it, patch if it is the test. No product change.
+  - Leave out the key store tests, and run no `real_validation` program by hand, as before.
+  - I have asked the lead whether you may build MG-5233 (the lock file off Windows); please wait for the answer here.
