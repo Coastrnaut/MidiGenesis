@@ -16,7 +16,7 @@ using namespace mg;
 using namespace mg::gui;
 
 namespace {
-const QString kKey = QStringLiteral("sk-ant-api03-invented-0123456789abcdefghijklmnop");
+const QString kKey = QStringLiteral("sk-ant-api03-FAKE-invented-0123456789abcdefghijklmnop");
 
 MainWindow::Options opts(QTemporaryDir& d) {  // no credentialStore
     MainWindow::Options o;

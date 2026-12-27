@@ -86,7 +86,7 @@ void TestKeysPanel::withoutARecordNothingIsTouched() {
     for (const auto action : {&Panel::addFromClipboard, &Panel::removeSelected, &Panel::setCapSelected}) {
         Panel panel(vault, QString(), [&] {
             ++clipboardReads;
-            return QString("sk-ant-api03-pretend-key-k1-000000");
+            return QString("sk-ant-api03-FAKE-pretend-key-k1-000000");
         });
         panel.findChild<QLineEdit*>("keysLabel")->setText("k1");
         (panel.*action)();

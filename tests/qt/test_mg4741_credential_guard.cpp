@@ -15,7 +15,7 @@ using namespace mg;
 using namespace mg::qt;
 
 namespace {
-const QString kKey = QStringLiteral("sk-ant-api03-invented-0123456789abcdefghijklmnop");
+const QString kKey = QStringLiteral("sk-ant-api03-FAKE-invented-0123456789abcdefghijklmnop");
 const QString kTestTarget = QStringLiteral("MidiGenesis/test/mg4741");
 
 struct Subject {

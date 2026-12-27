@@ -26,7 +26,7 @@ int g_fail = 0;
         }                                                               \
     } while (0)
 
-const std::string kKey = "sk-ant-test-0123456789abcdefghij-mg4741";
+const std::string kKey = "sk-ant-test-FAKE-0123456789abcdefghij-mg4741";
 constexpr const char* kRing = "MidiGenesis/claude-api-key/ring/";
 
 class CountingVault : public KeyVault {
