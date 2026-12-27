@@ -13,7 +13,7 @@ A box is ticked only from a log or an outside reader's written report.
 ## Phase 2: Foundational (blocks all stories)
 
 - [ ] T002 Write the holds of a file in tests/core_standalone/held_file_check.cpp: replace, read, check; 0.5 s and 2 s; sharing everything and nothing; two holders in a row; the new file held; see them red
-- [ ] T003 `tryWhileHeld`, `heldFile`, `setHeldFileWait`, `renameFolder`, `removeHeld` in include/midigenesis/core/platform.h, src/platform/platform.cpp, src/platform/platform_windows.cpp, src/platform/platform_posix.cpp (FR-001, FR-002)
+- [ ] T003 `tryWhileHeld`, `heldFile`, `setHeldFileWait`, `renameFolder` in include/midigenesis/core/platform.h, src/platform/platform.cpp, src/platform/platform_windows.cpp, src/platform/platform_posix.cpp (FR-001, FR-002)
 - [ ] T004 `replaceDurably`, `checkReplaceable`, `readLimited` use it; the text "another program has it open" in src/platform/platform_windows.cpp and src/platform/platform.cpp (FR-003, FR-004)
 
 ## Phase 3: User Story 1 - The batch goes on (P1)
@@ -21,7 +21,7 @@ A box is ticked only from a log or an outside reader's written report.
 **Goal**: a hold of up to 2 seconds changes nothing. **Independent test**: `core.factory_held`, H1 to H4 and E1.
 
 - [ ] T005 [US1] Write H1 to H4 and E1 in tests/core_standalone/factory_held_check.cpp and see them red
-- [ ] T006 [US1] The log line waits, the lock's removal waits, `runnerLockOwner` without the file mutex, in src/ai/factory/factory_watch.cpp and include/midigenesis/ai/factory.h (FR-004, FR-005)
+- [ ] T006 [US1] The log line waits, the lock's removal waits, `checkRunnerLock` without the file mutex, in src/ai/factory/factory_watch.cpp and include/midigenesis/ai/factory.h (FR-004, FR-005)
 - [ ] T007 [US1] `renew()` with the next try after at most 5 s in src/ai/factory/factory_run.cpp (FR-005, FR-010)
 
 ## Phase 4: User Story 2 - No song is paid twice (P1)
@@ -63,7 +63,7 @@ A box is ticked only from a log or an outside reader's written report.
 ## Phase 8: Polish
 
 - [ ] T019 The user path through the real `midigenesis_ws` with the stand-in in tests/cli/factory/test_factory_held_files.cpp (`cli.factory_held_files`, gate tier): holds, a hold beyond the limit, restart, one send per song (FR-014); two processes, a late renewal against a taking (M5, FR-009)
-- [ ] T020 Adapt core.factory_drills, core.factory_watch, core.factory_run, core.factory_reset_wait where they expect the old rule; name each change in the commit
+- [ ] T020 Adapt the older core.factory_* tests that expect the old rule (core.factory_reset_wait and core.factory_model_alias: the planted clock); name each change in the commit
 - [ ] T021 Measure SC-006: a mock batch of 50 songs before and after, without a hold, 5 runs each in turn, middle values, at most 5% or 1 s more; the program from before the change (commit 69ac74aed6, no product change up to this branch's start) is kept beside the worktree for it
 - [ ] T022 The guide's lines about a stopped batch in docs/cli/README.md and the user guide's page about song batches
 - [ ] T023 The plan's wording list equals the product's texts in specs/5245-mg-5245-run-file-short-hold-kept/plan.md

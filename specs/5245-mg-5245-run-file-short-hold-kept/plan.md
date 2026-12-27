@@ -36,7 +36,7 @@ After the design: unchanged, no violation to justify.
    - `tryWhileHeld(paths, step)`: does `step` until it says "finished". Between two tries it looks at the paths. While one is held it waits up to the thread's limit; when none is held but the files exist it waits up to 31 ms as today (a hold can end between the try and the look); when nothing explains the failure it ends at once.
    - `heldFile(path)`: the file that is held, for a folder the first one in it.
    - `setHeldFileWait(ms)`: this thread's limit; returns the earlier one.
-   - `replaceDurably` and `checkReplaceable` use it for the new and the old file (a scanner likes the new one). `readLimited` uses it for the opening. `removeHeld` and `renameFolder` are the two small steps that the lock and the folder renames need.
+   - `replaceDurably` and `checkReplaceable` use it for the new and the old file (a scanner likes the new one). `readLimited` uses it for the opening. `renameFolder` is the small step that the folder renames need.
    - The text for a held file is "another program has it open" in the place of the system's text.
 2. **Window thread**: `jobs::registerUiThread()` sets 250 ms for the calling thread. The studio's main calls it already.
 3. **Lock** (`factory_watch.cpp`): `checkRunnerLock(run, owner)` answers ok, `runner_superseded`, `runner_lost`, `lock_held` or `lock_unreadable`, without the process-wide file lock, so that a renewal that waits holds up nobody. `heartbeatRunnerLock` gets the age that the runner knows: a renewal of a lock that is 90 seconds old or older first takes `runner.lock.claim`, the same step as a takeover, and looks again. Its replacing is one try; a hold starts the whole renewal again (FR-016). The claim becomes one small struct for both and holds its maker's token. The lock's files get a mutex of their own, so that a waiting renewal doesn't hold up the log. `releaseRunnerLock` reads the name before every try. `ownsRunnerLock` goes; its callers use the new answer.
@@ -66,7 +66,7 @@ After the design: unchanged, no violation to justify.
 
 Not tested: a real standby between reading and replacing, or with the reservation held; M0 and M1 plant what it leaves behind.
 - `test_factory_run_page` or its neighbour: the waiting line and the reason of the end stand in the window.
-- Existing tests that expect the old text or `ownsRunnerLock` are adapted: `core.factory_drills`, `core.factory_watch`, `core.factory_run`, `core.factory_reset_wait`.
+- Existing tests whose planted clock runs far ahead at every look are adapted, because the lock's age counts now: `core.factory_reset_wait`, `core.factory_model_alias`.
 
 Holds need Windows; on Linux and macOS those cases check that the step is done once and passes.
 
