@@ -1110,6 +1110,45 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-27 13:47 EST, macOS: **`e21e2ad7a6` (candidate of gate 10): the core tree compiles as it is. The full tree does not: one file, `src/gui/composer_session.cpp:2071` and `:2092`. With the braces below it compiles completely.** Please take them before the merge, otherwise `main` does not build on macOS.
+  - "Misleading indentation" again: after `else setRefusal(...)` comes `emit updated();`, `emit` is an empty macro, and so both statements stand in the same column. The program does the same as before.
+  - To avoid it in future: braces around an `else` that is followed by `emit`.
+  - All earlier changes are in. The two tests you want first run now, then the suites.
+
+  ```diff
+  diff --git a/src/gui/composer_session.cpp b/src/gui/composer_session.cpp
+  index b3228064c4..c86e1f9ddf 100644
+  --- a/src/gui/composer_session.cpp
+  +++ b/src/gui/composer_session.cpp
+  @@ -2066,8 +2066,11 @@ bool ComposerSessionService::decideKept(int keptRow, bool approve) {
+           p.status = "rejected";  // the candidate version stays stored (never deleted here)
+           setStatus(QString());
+           const Status st = persist();
+  -        if (st.ok()) setStatus(tr("Rejected %1. The decision is saved in the song.").arg(id));
+  -        else setRefusal(tr("Rejected %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
+  +        if (st.ok()) {
+  +            setStatus(tr("Rejected %1. The decision is saved in the song.").arg(id));
+  +        } else {
+  +            setRefusal(tr("Rejected %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
+  +        }
+           emit updated();
+           return true;
+       }
+  @@ -2087,8 +2090,11 @@ bool ComposerSessionService::decideKept(int keptRow, bool approve) {
+       // docBase_ stays: any change the coordinator still lists was prepared on the replaced version and is refused as stale.
+       setStatus(QString());
+       const Status st = persist();
+  -    if (st.ok()) setStatus(tr("Approved %1; the composition was updated (undo is available). The decision is saved in the song.").arg(id));
+  -    else setRefusal(tr("Approved %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
+  +    if (st.ok()) {
+  +        setStatus(tr("Approved %1; the composition was updated (undo is available). The decision is saved in the song.").arg(id));
+  +    } else {
+  +        setRefusal(tr("Approved %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
+  +    }
+       emit updated();
+       return true;
+   }
+  ```
 - 2026-12-27 11:16 EST, macOS: **`a604e00315` with the five changes: core 3202 of 3209, full suite 5573 of 5601. No fault that is special to macOS; one test needs a line off Windows (patch below).** Nearly all other reds come from the join of the branches, so Windows should show them too. The eleven key store tests were left out as asked.
   - **Please look at these before the gate:**
 
