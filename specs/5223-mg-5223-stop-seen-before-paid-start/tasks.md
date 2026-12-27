@@ -6,7 +6,7 @@ A box is ticked only from a reader's report or a test log, and the line names it
 
 ## Phase 1: Setup
 
-- [ ] T001 An outside reader reads the specs folder before any code (first reading: judge-5223.md at d42f41ed26, five points, worked in; second look open); findings go into spec.md and plan.md, and the ticks of checklists/ come from the report
+- [x] T001 (judge-5223.md: first reading at d42f41ed26, second look at 9c9ee030fd, its one sentence changed in b8d0778282) An outside reader reads the specs folder before any code; findings go into spec.md and plan.md, and the ticks of checklists/ come from the report
 
 ## Phase 2: Foundational
 
