@@ -79,7 +79,7 @@ QString where() { return focus() ? focus()->objectName() + QLatin1Char('/') + QS
 // One key or one typed text of the table, sent to the open menu or to the focused control.
 void press(const QString& part) {
     QWidget* menu = QApplication::activePopupWidget();
-    QWidget* to = menu ? menu : focus();
+    QWidget* to = menu && menu->focusWidget() ? menu->focusWidget() : menu ? menu : focus();  // the palette is a popup with a field
     QVERIFY2(to, qPrintable(part + ": nothing has the focus"));
     if (part.size() == 1) {
         QTest::keyClick(to, part.at(0).toLatin1());
