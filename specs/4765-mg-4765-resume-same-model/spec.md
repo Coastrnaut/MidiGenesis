@@ -286,7 +286,8 @@ A run waits for the person's decision about its plan. The person opens another b
 
 - **FR-019**: While a run waits for the person's decision about its plan, on this or another branch, Resume MUST be refused before any question, contact or change to a
   record, and the text MUST name that run. A start that is refused because of its settings MUST leave the waiting run's connection, model and record as they were. A run
-  MUST NOT send over the connection of another run.
+  MUST NOT send over the connection of another run. After any refused start or Resume, the run that the session still shows MUST keep its number, its settings (steps, calls,
+  genre) and the names of its model in the session's record and texts, also when that run has ended.
 
 ### Key Entities
 

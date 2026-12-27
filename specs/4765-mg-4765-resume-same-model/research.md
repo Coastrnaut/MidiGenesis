@@ -99,7 +99,9 @@
   - Cancel: the run is recorded as cancelled and can't go on; its connection stays until the next start.
 - **Alternatives considered**: letting each run own its connection: the right shape in the long run, but a change to every start in the core, and Resume would still have replaced the
   waiting run's id, plan and record. Cancelling the waiting run at Resume: loses a paid plan without a word.
-- **Limit**: a refused start still replaces the settings that the waiting run shows in its session record (steps, calls, genre). Nothing is sent with them.
+- **What the session records about the run**: a start and Resume set the settings, the run's number and the model's names before they can be refused. The number of calls also decides
+  between two texts ("this run has no calls left" or the limit of output tokens), and an approved change names the session's model when its answer has no name of its own.
+  When a start is refused and the run before is still there, these values are put back in one place.
 
 ## R8. Whose work is a change?
 

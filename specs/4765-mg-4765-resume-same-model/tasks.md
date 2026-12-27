@@ -139,10 +139,10 @@ every resume of a flow's run. US4 and US5 join with them: without US4 a Yes to a
 - [ ] T054 [P] [US6] docs/guides/ai-composer.md: Resume interrupted run waits until the plan of the other run is decided or that run is cancelled
 - [ ] T055 [US5] `runLimitStopsByName` reads the role's name in "Stopped at ROLE", in tests/gui/test_mg4765_resume_model.cpp (FR-018)
 - [ ] T056 The plants 4765-resume-over-a-waiting-plan, 4765-settings-refused-too-late, 4765-resume-refused-after-cancel and 4765-stopped-role-unnamed: each turns its test in quickstart.md red (log); the tests of quickstart.md are green without them
+- [ ] T057 [US6] Put the settings, the number and the model's names of the run before back when a start or Resume is refused, in src/gui/composer_session.cpp and src/gui/composer_session.h, with the record's check in `waitingPlanKeepsItsConnection` and `refusedResumeKeepsTheEndedRun` in tests/gui/test_mg4765_resume_model.cpp, and the plant 4765-refused-start-renames-the-run (FR-019)
 
-T050 before T051 and T052; T053 after T051; T054 and T055 beside them; T056 last.
+T050 before T051 and T052; T053 and T057 after T051; T054 and T055 beside them; T056 last.
 
 ## Open points for a later id
 
 - F8 of the outside reader was a real fault: a refused start or Resume dropped the connection of a run whose plan waited. Phase 11 repairs it; research R10 lists every place that drops one.
-- A refused start still replaces the settings (steps, calls, genre, origin) that the session record of a waiting run shows. Nothing is sent with them.

@@ -410,6 +410,29 @@ void ComposerSessionService::waitForRun() {
     watcher_->waitForFinished();
 }
 
+// MG-4765: what the session records and says about its run. When a start is refused and the run before is still here, that run gets it back.
+struct ComposerSessionService::KeepsRun {
+    explicit KeepsRun(ComposerSessionService& s)
+        : s(s), params(s.params_), origin(s.origin_), run(s.runId_), mode(s.providerMode_), profile(s.providerProfile_), model(s.providerModel_) {}
+    ~KeepsRun() {
+        if (started || !s.coordinator_) return;
+        s.params_ = params;
+        s.origin_ = origin;
+        s.runId_ = run;
+        s.providerMode_ = mode;
+        s.providerProfile_ = profile;
+        s.providerModel_ = model;
+    }
+    KeepsRun(const KeepsRun&) = delete;
+    KeepsRun& operator=(const KeepsRun&) = delete;
+    ComposerSessionService& s;
+    StartParams params;
+    QString origin;
+    std::string run;
+    QString mode, profile, model;
+    bool started = false;
+};
+
 bool ComposerSessionService::startFromBrief(const StartParams& p) {
     if (isRunning()) {
         setStatus(tr("A session is running; cancel it first."));
@@ -436,9 +459,10 @@ bool ComposerSessionService::startFromBrief(const StartParams& p) {
     if (!p.genre.isEmpty()) brief.genre = p.genre.toStdString();
     brief.durationSeconds = p.durationSeconds;
     brief.title = "Composer session";
+    KeepsRun before(*this);
     params_ = p;
     origin_ = QStringLiteral("brief");
-    return start(std::move(*seed.project), brief);
+    return before.started = start(std::move(*seed.project), brief);
 }
 
 QString ComposerSessionService::lockInTheWayOf(const QString& planText) const {
@@ -520,13 +544,14 @@ bool ComposerSessionService::startFromPlanText(const QString& text, const StartP
         return false;
     }
     if (!mayReplaceSession()) return false;
+    KeepsRun before(*this);
     params_ = p;
     origin_ = QStringLiteral("plan");
     planText_ = text;  // MG-611 follow-up: kept with a durable run so the person can resume it
     planGuard_ = gen::padBassGuardOf(project->score).on;
     overrideProvider_ = p.useProvider ? std::move(provider) : nullptr;
     overrideModel_ = model;
-    const bool started = start(std::move(*project), p.leadBrief, compiled.swaps);  // MG-1589: a brief only when lead_composer is listed
+    const bool started = before.started = start(std::move(*project), p.leadBrief, compiled.swaps);  // MG-1589: a brief only when lead_composer is listed
     overrideProvider_.reset();
     return started;
 }
@@ -2457,6 +2482,7 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
     auto& project = compiled.project;
     if (!project) return refuse(compiled.refusal(tr("Not resumed: %1"), tr("Not resumed: %1.")));
     const ResumeRecord rec = *resume_;
+    KeepsRun before(*this);
     params_ = rec.params;
     origin_ = QStringLiteral("plan");
     planText_ = q(rec.plan);
@@ -2465,7 +2491,7 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
     runId_ = rec.run;
     overrideProvider_ = params_.useProvider ? std::move(provider) : nullptr;
     resuming_ = true;
-    const bool started = start(std::move(*project), std::nullopt, compiled.swaps);
+    const bool started = before.started = start(std::move(*project), std::nullopt, compiled.swaps);
     resuming_ = false;
     decided_.clear();
     overrideProvider_.reset();

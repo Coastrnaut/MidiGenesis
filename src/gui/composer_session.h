@@ -447,6 +447,7 @@ private:
     bool planGuard_ = false;
     QString engineNotice_;  // MG-4278
     std::string runId_;
+    struct KeepsRun;  // MG-4765
     bool resuming_ = false;
     std::optional<ResumeRecord> resume_;
     LoopDecisionPrompter loopPrompter_;

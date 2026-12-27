@@ -21,6 +21,7 @@
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/session_record.h"
 #include "studio_shell.h"
 
 using namespace mg;
@@ -284,6 +285,7 @@ private slots:
     void limitKeepsTheRun();
     void waitingPlanKeepsItsConnection_data();
     void waitingPlanKeepsItsConnection();
+    void refusedResumeKeepsTheEndedRun();
     void cancelledPlanAllowsResume();
 };
 
@@ -1185,6 +1187,8 @@ void TestMg4765ResumeModel::waitingPlanKeepsItsConnection() {
     if (meanwhile == "settings refused") {
         auto bad = p;
         bad.maxSteps = 0;
+        bad.providerCalls = 1;
+        bad.genre = "polka";
         QVERIFY(!service(s)->startFromPlanText(kPlan, bad));
         QVERIFY2(service(s)->statusText().startsWith("Cannot start: maxSteps"), qPrintable(service(s)->statusText()));
     } else if (meanwhile == "another model chosen") {
@@ -1241,6 +1245,55 @@ void TestMg4765ResumeModel::waitingPlanKeepsItsConnection() {
     QVERIFY2(s.requests.count() > before, qPrintable(service(s)->statusText()));
     for (std::size_t i = std::size_t(before); i < song.sentBy.size(); ++i) QVERIFY2(song.sentBy[i] == own, "a request went out over another connection");
     QCOMPARE(goesOn, run + " running");
+    // The session's record names the settings of this run, not those of the start that was refused.
+    const auto told = ws::parseSessionRecord(s.w->document()->draft(QString::fromUtf8(ws::kSessionDraftKey)).value_or(QString()).toStdString());
+    QVERIFY(told.ok());
+    QCOMPARE(told.value().maxSteps, p.maxSteps);
+    QCOMPARE(told.value().providerCalls, p.providerCalls);
+    QCOMPARE(told.value().genre, p.genre.toStdString());
+}
+
+// A run that has ended is still shown, with changes that wait. A Resume on another branch that is refused changes nothing that its record says.
+void TestMg4765ResumeModel::refusedResumeKeepsTheEndedRun() {
+    Song song;
+    auto& s = song.s;
+    ComposerSessionService::StartParams p;
+    planWaits(song, p);
+    if (QTest::currentTestFailed()) return;
+    const auto waits = [&] {
+        const auto rows = service(s)->proposalRows();
+        return int(std::find_if(rows.begin(), rows.end(), [](const auto& r) { return r.approvable; }) - rows.begin());
+    };
+    const auto told = [&] { return s.w->document()->draft(QString::fromUtf8(ws::kSessionDraftKey)).value_or(QString()).toStdString(); };
+    QVERIFY(service(s)->approveRow(waits()));
+    QTRY_VERIFY_WITH_TIMEOUT(!service(s)->isRunning(), 60000);
+    settle();
+    QVERIFY(service(s)->coordinator()->status() == orch::SessionStatus::Completed);
+    QVERIFY2(waits() < service(s)->proposalRows().size(), "no change waits");
+    const auto before = ws::parseSessionRecord(told());
+    QVERIFY(before.ok());
+    const QString run = service(s)->runId();
+    s.w->consentStore().revokeAll();
+    int consentAsked = 0;
+    s.w->setConsentPrompter([&](const qt::ConsentRequest&) {
+        ++consentAsked;
+        return qt::ConsentScope::None;
+    });
+    showBranch(s, "Other");
+    if (QTest::currentTestFailed()) return;
+    pressResume(s);
+    QCOMPARE(consentAsked, 1);
+    QVERIFY2(service(s)->statusText().startsWith("Not resumed: "), qPrintable(service(s)->statusText()));
+    showBranch(s, "main");
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(service(s)->runId(), run);
+    QVERIFY2(service(s)->rejectRow(waits()), qPrintable(service(s)->statusText()));  // the record is written again
+    const auto after = ws::parseSessionRecord(told());
+    QVERIFY(after.ok());
+    QVERIFY(told() != ws::sessionRecordToJson(before.value()).dump());
+    QCOMPARE(after.value().providerMode, before.value().providerMode);
+    QCOMPARE(after.value().maxSteps, before.value().maxSteps);
+    QCOMPARE(after.value().providerCalls, before.value().providerCalls);
 }
 
 // The way out that the refusal names: the run whose plan waits is cancelled, also from the other branch. It sends nothing more, and Resume goes on.
