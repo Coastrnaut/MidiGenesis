@@ -29,6 +29,24 @@ their recent songs. On 2026-12-27 all eight places of the owner's recent-songs l
 - **Stand-in person**: made-up folders, settings, recent songs and keys that a test uses in the place of the person's
   places.
 
+## Clarifications
+
+### Session 2026-12-27
+
+Autonomous run: documented, reversible defaults under the owner's standing instruction; nobody was asked.
+
+- Q: Where does an own profile keep a key the person enters? → A: In memory only, for that run. It is gone when the studio
+  closes, and the window says so.
+- Q: Does an own profile also move the suggested folder for new songs, which is in the person's documents? → A: Yes, to a
+  `songs` folder in the profile, so a test that makes a song doesn't write into the person's documents. A folder that the
+  person picks themselves is used as picked.
+- Q: What happens with an option that looks like the switch but is misspelt (`--profiles x`)? → A: It is refused with exit
+  code 2. The studio ignores other unknown options as before.
+- Q: How does the profile show in the window without changing the window title, which other checks read? → A: As a lasting
+  note in the status bar, with the full folder as its tooltip and accessible description.
+- Q: Do the starts that are meant to fail (`gui.studio_missing_runtime`: a missing library, a missing plug-in) use the
+  switch too? → A: Yes. If such a start ever succeeds by mistake it must not reach the person's places either.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A test start leaves the person's things alone (Priority: P1)
@@ -142,8 +160,9 @@ the person's is read or written.
 - **FR-005**: A refusal MUST open no studio window, MUST name the reason and the folder on the error output, MUST end with
   exit code 2 and MUST happen before anything of the person's places is read or written. In a normal start (not a smoke
   start) the person also sees the message in a message box. There is no fall-back to the person's places.
-- **FR-006**: While an own profile is used, the window MUST show it all the time: that an own profile is used, the folder,
-  and that keys entered here are forgotten when the studio closes.
+- **FR-006**: While an own profile is used, the window MUST show it all the time in a lasting status-bar note: that an own
+  profile is used, the folder's name (the full folder as tooltip and accessible description), and that keys entered here are
+  forgotten when the studio closes. The window title MUST stay as it is.
 - **FR-007**: Without the switch the studio MUST use the same places as before this feature.
 - **FR-008**: Every starter in the repository MUST start the studio with an own profile in a scratch folder of its own:
   the four `studio.startup*` tests, `release.offline_smoke`, `release.offline_pre_acceptance`, the three starts of
