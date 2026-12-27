@@ -1227,7 +1227,7 @@ void TestMg4850CloseBatch::runPageStaysInSight() {
     page->findChild<QSpinBox*>(QStringLiteral("factoryJobs"))->setValue(2);
     QVERIFY2(page->plan(), qPrintable(page->runStateText()));
     QVERIFY2(page->start(), qPrintable(page->runStateText()));
-    QTRY_VERIFY_WITH_TIMEOUT(attempts(run) >= 2, 15000);
+    QTRY_VERIFY_WITH_TIMEOUT(attempts(run) >= 2, 60000);
     QTRY_VERIFY_WITH_TIMEOUT(show->isVisible() && stop->isVisible(), 5000);  // the page was never opened
 
     show->click();

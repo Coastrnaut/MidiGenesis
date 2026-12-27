@@ -3668,16 +3668,16 @@ struct MainWindow::StudioBatch {
 };
 
 std::vector<MainWindow::StudioBatch> MainWindow::batchesGoing() {
-    const auto once = static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection);
+    static constexpr auto once = static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection);
     std::vector<StudioBatch> out;
     if (FactoryAskView* v = shell_ ? shell_->factoryAskView() : nullptr; v && v->running())
         out.push_back({v, v->runDir(), v->left(), v->stopAsked(), v->stopAsked() || v->pauseAsked(), [v] { (void)v->stop(); }, [v] { (void)v->pause(); }, [v] { v->holdPause(); },
-                       [this, v, once](std::function<void()> f) { connect(v, &FactoryAskView::runFinished, this, [f = std::move(f)] { f(); }, once); },
+                       [this, v](std::function<void()> f) { connect(v, &FactoryAskView::runFinished, this, [f = std::move(f)] { f(); }, once); },
                        [v](QObject* by, std::function<void()> f) { connect(v, &FactoryAskView::batchChanged, by, std::move(f)); }, [v] { return v->askedNote(); }});
     for (FactoryRunPage* p : findChildren<FactoryRunPage*>())  // also when its panel floats or was never shown in this window
         if (p->running())
             out.push_back({p, p->runFolder(), p->left(), p->stopAsked(), p->stopAsked() || p->pauseAsked(), [p] { (void)p->stop(); }, [p] { (void)p->pause(); }, [p] { p->holdPause(); },
-                           [this, p, once](std::function<void()> f) { connect(p, &FactoryRunPage::finished, this, [f = std::move(f)] { f(); }, once); },
+                           [this, p](std::function<void()> f) { connect(p, &FactoryRunPage::finished, this, [f = std::move(f)] { f(); }, once); },
                            [p](QObject* by, std::function<void()> f) { connect(p, &FactoryRunPage::batchChanged, by, std::move(f)); }, [p] { return p->askedNote(); }});
     return out;
 }

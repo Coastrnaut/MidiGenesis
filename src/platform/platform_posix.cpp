@@ -849,7 +849,7 @@ void StopKey::listen(bool on) {
         std::memset(&act, 0, sizeof act);
         act.sa_handler = onKeySignal;
         act.sa_flags = SA_RESTART;
-        ::sigemptyset(&act.sa_mask);
+        sigemptyset(&act.sa_mask);  // no "::": a macro on macOS
         ::sigaction(kKeySignals[i], nullptr, &oldKey[i]);
         // nohup: a hang-up that is ignored stays ignored
         if (kKeySignals[i] == SIGALRM || oldKey[i].sa_handler != SIG_IGN) ::sigaction(kKeySignals[i], &act, nullptr);

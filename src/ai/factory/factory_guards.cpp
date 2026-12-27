@@ -403,7 +403,8 @@ std::vector<LostRecord> undecidedRecords(const fs::path& runDir, const std::stri
 }
 
 Status checkRecords(const fs::path& runDir, const std::string& planSha256) {
-    for (const LostRecord& l : undecidedRecords(runDir, planSha256)) {
+    if (const auto lost = undecidedRecords(runDir, planSha256); !lost.empty()) {
+        const LostRecord& l = lost.front();
         const bool list = l.cell == 0 && l.attempt == 1;  // events.log
         return Status::fail("factory.record_unreadable",
                             (l.cell > 0 ? "cell " + std::to_string(l.cell) + ": " : std::string()) + l.sentence +
