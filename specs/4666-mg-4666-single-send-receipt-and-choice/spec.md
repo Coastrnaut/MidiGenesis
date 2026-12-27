@@ -112,6 +112,7 @@ TEST      gui.uncertain_request_choice (new), gate tier
 - The record can't be read, or a line is damaged or from a newer version: the list says what the notice says today. Asking again is refused as today; closing is allowed for an entry that is shown.
 - The amount of an entry isn't known: "highest possible cost unknown", never 0.
 - An entry whose outcome is known but whose record wasn't closed (booked, or ended without a charge): only "Close this record…".
+- Amounts held for requests that the record doesn't list (the notice gives their number): they can't be decided here, because no entry names them. The list repeats the notice's sentence.
 - An old entry without a saved key: "Ask again…" isn't available, and the list says why: "This request is from an older version; write a new one instead."
 - Two windows show the same list: the second decision is refused, and the list is read again.
 - The song is open read-only: closing works, because the record isn't in the song. Asking again isn't available.
@@ -126,7 +127,8 @@ TEST      gui.uncertain_request_choice (new), gate tier
 
 - **FR-001**: The studio MUST show a list "Requests with no known outcome" for the open song: every request that the notice of MG-4716 names, and every request that was closed as failed or
   cancelled while its amount is still held with no known outcome, if the person hasn't decided about it.
-- **FR-002**: Each entry MUST show the time, the model, the key's label, the amount that stays held, and whether it is a stand-in.
+- **FR-002**: Each entry MUST show the time, the model, the key's label, the amount that stays held, and whether it is a stand-in. List, buttons and questions MUST
+  be usable with the keyboard alone and have accessible names.
 - **FR-003**: The list MUST be reachable from the notice at opening, from the Tools menu, and from the panel's message of FR-010.
 - **FR-004**: "Close this record…" MUST ask first and then write one line that names the request and the decision. It MUST NOT send anything or change a budget journal.
 - **FR-005**: A decided request MUST NOT be named again by the notice, the status line at opening or the list. What the cost limit counts MUST stay the same.
