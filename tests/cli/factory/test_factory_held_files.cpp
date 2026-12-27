@@ -106,7 +106,7 @@ struct Out {
     QString text;
 };
 Out finish(QProcess& p, int limitMs) {
-    if (!p.waitForFinished(limitMs)) {
+    if (p.state() != QProcess::NotRunning && !p.waitForFinished(limitMs)) {
         p.kill();
         p.waitForFinished(5000);
     }
@@ -119,10 +119,11 @@ Out finish(QProcess& p, int limitMs) {
 struct Batch {
     std::string name;
     QString dir, run, count;
-    QString program = QStringLiteral(MG_WS_EXE);
+    QString program;
     QProcess scanner;
 
-    Batch(const QString& root, const char* n, int songs) : name(n), dir(root + "/" + n), run(dir + "/run"), count(dir + "/count.txt") {
+    Batch(const QString& root, const char* n, int songs, const QString& by = QStringLiteral(MG_WS_EXE))
+        : name(n), dir(root + "/" + n), run(dir + "/run"), count(dir + "/count.txt"), program(by) {
         QDir().mkpath(dir + "/home");
         write(dir + "/arm.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"high",)"
                                  R"J("max_tokens":8192,"pause_limit":90,"cli_version":"0.0.0-fake (Claude Code)"})J");
@@ -177,8 +178,7 @@ int compare(const QString& before) {
     QTemporaryDir tmp;
     std::vector<double> seconds[2];
     for (int i = 0; i < 10; ++i) {
-        Batch b(tmp.path(), ("speed-" + std::to_string(i)).c_str(), 50);
-        if (i % 2 == 0) b.program = before;
+        Batch b(tmp.path(), ("speed-" + std::to_string(i)).c_str(), 50, i % 2 == 0 ? before : QStringLiteral(MG_WS_EXE));
         QElapsedTimer t;
         t.start();
         const Out o = b.command(b.runArguments());
