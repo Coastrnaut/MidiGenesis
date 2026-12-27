@@ -155,3 +155,9 @@ US1 alone stops the money fault. US2 and US3 close the same gap on the other but
 - [x] T074 [US3] Test in tests/gui/test_run_controls_stop_sends.cpp: Save & close of a run without a saved session stops it, cancels its request once and closes per FR-001, SC-006 (partial)
 - [x] T075 A start that is refused for its configuration releases the run's connection objects as every other refusal does, in src/gui/composer_session.cpp per FR-008 (partial)
 - [x] T076 The plants of T066 and T068 and that of Save & close without its way to the run are red, and one plant for each of T071 and T072 per SC-006 (partial)
+
+## Phase 14: Convergence
+
+- [ ] T077 [US3] A lock that waits for the next autosave is stored before the changes of a run that ended, in `persist()` of src/gui/composer_session.cpp; tests rejectThePlanAfterALock (lock stored and lock waiting), lockDuringARun and endedByForceAfterALock in tests/gui/test_run_controls_stop_sends.cpp per FR-021, US3/AC7 (missing)
+- [ ] T078 [US3] Test in tests/gui/test_run_controls_stop_sends.cpp: while the lock cannot be stored the changes are not saved, the text says so, and the next save stores both per FR-021 (missing)
+- [ ] T079 Plants, one at a time, red and then restored: the run's version lost after a stored lock, the waiting lock not stored first, the changes saved without the waiting lock per SC-006 (missing)
