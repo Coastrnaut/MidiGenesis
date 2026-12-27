@@ -1,0 +1,19 @@
+--- a/src/platform/named_lock_posix.cpp
++++ b/src/platform/named_lock_posix.cpp
+@@ -21,14 +21,8 @@
+ namespace detail {
+ 
+ std::string lockFolder() {
+-#if defined(__APPLE__)
+-    char path[PATH_MAX];
+-    const std::size_t size = ::confstr(_CS_DARWIN_USER_DIR, path, sizeof path);  // this user's own folder; never cleaned by age
+-    if (size == 0 || size > sizeof path) return {};
+-    return (std::filesystem::path(path) / "midigenesis-locks").string();
+-#else
+-    return "/tmp/midigenesis-locks-" + std::to_string(::geteuid());
+-#endif
++    std::error_code ec;
++    return std::filesystem::temp_directory_path(ec).string();  // PLANTED FAULT (AC-4)
+ }
+ 
+ bool makeLockFolder(const std::string& folder) {

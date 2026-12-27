@@ -1,8 +1,11 @@
-// The named process lock off Windows (MG-986, MG-5233).
+// The named process lock off Windows (MG-986, MG-5233): a locked file in one folder per user. The folder doesn't depend on the
+// environment, so two programs with different TMPDIR values meet. Until no program from before MG-5233 is in use, the lock is
+// also held in the old place, the temporary folder of this program, where such a program looks for it.
 #include "midigenesis/core/platform.h"
 #include "named_lock_posix.h"
 
 #include <cerrno>
+#include <climits>
 #include <filesystem>
 #include <string>
 #include <system_error>
@@ -16,85 +19,126 @@
 namespace mg::platform {
 
 namespace detail {
+
 std::string lockFolder() {
-    std::error_code ec;
-    return std::filesystem::temp_directory_path(ec).string();
+#if defined(__APPLE__)
+    char path[PATH_MAX];
+    const std::size_t size = ::confstr(_CS_DARWIN_USER_DIR, path, sizeof path);  // this user's own folder; never cleaned by age
+    if (size == 0 || size > sizeof path) return {};
+    return (std::filesystem::path(path) / "midigenesis-locks").string();
+#else
+    return "/tmp/midigenesis-locks-" + std::to_string(::geteuid());
+#endif
 }
-bool makeLockFolder(const std::string&) { return true; }
+
+bool makeLockFolder(const std::string& folder) {
+    if (::mkdir(folder.c_str(), 0700) != 0 && errno != EEXIST) return false;
+    struct stat s {};
+    return ::lstat(folder.c_str(), &s) == 0 && S_ISDIR(s.st_mode) && s.st_uid == ::geteuid() && (s.st_mode & 077) == 0;
+}
+
 }  // namespace detail
 
-struct NamedProcessLock::Impl {
+namespace {
+
+// One lock file. Released by the kernel when the holder ends, so a dead holder never blocks. The file holds no data.
+struct LockFile {
     int fd = -1;
-    std::string file;
+    std::string path;
+
+    enum class Take { Got, Taken, NoAccess, Failed };  // NoAccess: no program of this user can lock a file there
+
+    Take take(const std::string& file, bool wait) {
+        // Each retry follows a holder that released (and removed the file) while this process waited, so the loop ends;
+        // it is still bounded, and a run of such releases longer than the bound reports the lock as taken.
+        for (int attempt = 0; attempt < 100; ++attempt) {
+            const int f = ::open(file.c_str(), O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW, 0600);
+            if (f < 0) {
+                const int e = errno;
+                const bool none = e == ENOENT || e == ENOTDIR || e == EACCES || e == EPERM || e == EROFS || e == ELOOP;
+                return none ? Take::NoAccess : Take::Failed;
+            }
+            int rc;
+            do {
+                rc = ::flock(f, LOCK_EX | (wait ? 0 : LOCK_NB));
+            } while (rc != 0 && errno == EINTR);
+            if (rc != 0) {
+                ::close(f);
+                return Take::Taken;
+            }
+            // The lock counts only when the path still names the locked file: a holder that released meanwhile removed it.
+            // Retry only when the path is gone (ENOENT) or names another file.
+            struct stat locked {};
+            struct stat named {};
+            if (::fstat(f, &locked) != 0) {
+                ::close(f);
+                return Take::Failed;
+            }
+            if (::stat(file.c_str(), &named) != 0) {
+                const int e = errno;
+                ::close(f);
+                if (e == ENOENT) continue;
+                return Take::Failed;
+            }
+            if (locked.st_dev == named.st_dev && locked.st_ino == named.st_ino) {
+                fd = f;
+                path = file;
+                return Take::Got;
+            }
+            ::close(f);
+        }
+        return Take::Taken;
+    }
+
+    // The holder removes the file while it still holds the lock, so no empty lock file is left behind. A process that opened
+    // the old file and waits on it sees, once it gets the lock, that the path no longer names that file and opens it again.
+    void release() {
+        if (fd < 0) return;
+        ::unlink(path.c_str());
+        ::flock(fd, LOCK_UN);
+        ::close(fd);
+        fd = -1;
+    }
+};
+
+}  // namespace
+
+struct NamedProcessLock::Impl {
+    LockFile own;  // in the lock folder: decides between programs from MG-5233 on
+    LockFile old;  // in the old place: keeps an older program out, and is kept out by it
 };
 
 NamedProcessLock::NamedProcessLock(std::string name) : name_(std::move(name)), impl_(std::make_unique<Impl>()) {}
 
 NamedProcessLock::~NamedProcessLock() {
-    if (impl_->fd >= 0) {
-        // The holder removes the file while it still holds the lock, so no empty lock file is left behind (a lock named
-        // after a folder, such as the bundle swap lock, would otherwise leave one file per folder). A process that
-        // opened the old file and waits on it sees, once it gets the lock, that the path no longer names that file and
-        // opens the path again (acquire below), so two holders never exist.
-        ::unlink(impl_->file.c_str());
-        ::flock(impl_->fd, LOCK_UN);
-        ::close(impl_->fd);
-    }
+    impl_->old.release();
+    impl_->own.release();
 }
 
 bool NamedProcessLock::acquire(bool wait) {
-    // flock on a per-user temp file: released by the kernel when the holder ends, so a dead holder never blocks (the
-    // same effect as an abandoned Windows mutex). The file holds no data; the holder removes it when it releases.
-    if (impl_->fd >= 0) return true;
-    createFailed_ = true;  // until the lock file is open
+    if (held()) return true;
+    createFailed_ = true;
+    const std::string folder = detail::lockFolder();
+    if (folder.empty() || !detail::makeLockFolder(folder)) return false;  // never another folder: two programs could miss each other
+    const std::string file = "/midigenesis-" + name_ + ".lock";
+    const auto own = impl_->own.take(folder + file, wait);
+    createFailed_ = own == LockFile::Take::NoAccess || own == LockFile::Take::Failed;
+    if (own != LockFile::Take::Got) return false;
+
+    // Always in this order. An older program takes only the second file, so nobody waits in a circle.
     std::error_code ec;
-    const std::filesystem::path dir = std::filesystem::temp_directory_path(ec);
-    if (ec) return false;
-    const std::string file = (dir / ("midigenesis-" + name_ + ".lock")).string();
-    // Each retry follows a holder that released (and removed the file) while this process waited, so the loop ends;
-    // it is still bounded, and a run of such releases longer than the bound reports the lock as busy.
-    for (int attempt = 0; attempt < 100; ++attempt) {
-        createFailed_ = true;  // until this open succeeds
-        const int fd = ::open(file.c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0600);
-        if (fd < 0) return false;
-        createFailed_ = false;
-        int rc;
-        do {
-            rc = ::flock(fd, LOCK_EX | (wait ? 0 : LOCK_NB));
-        } while (rc != 0 && errno == EINTR);
-        if (rc != 0) {
-            ::close(fd);
-            return false;
-        }
-        // The lock counts only when the path still names the locked file: a holder that released meanwhile removed it.
-        // Retry only when the path is gone (ENOENT) or names another file; any other failure is reported as "cannot
-        // create" (createFailed_), never retried.
-        struct stat locked {};
-        struct stat named {};
-        if (::fstat(fd, &locked) != 0) {
-            ::close(fd);
-            createFailed_ = true;
-            return false;
-        }
-        if (::stat(file.c_str(), &named) != 0) {
-            const int err = errno;
-            ::close(fd);
-            if (err == ENOENT) continue;  // removed by its last holder: open the path again
-            createFailed_ = true;
-            return false;
-        }
-        if (locked.st_dev == named.st_dev && locked.st_ino == named.st_ino) {
-            impl_->fd = fd;
-            impl_->file = file;
-            return true;
-        }
-        ::close(fd);  // the path names a newer file: open it again
-    }
-    return false;  // the lock changed hands more than the bound allows: busy
+    const std::filesystem::path temp = std::filesystem::temp_directory_path(ec);
+    if (ec) return true;  // an older program can't lock anything there either
+    if (std::filesystem::equivalent(temp, folder, ec)) return true;
+    const auto old = impl_->old.take(temp.string() + file, wait);
+    if (old == LockFile::Take::Got || old == LockFile::Take::NoAccess) return true;
+    createFailed_ = old == LockFile::Take::Failed;
+    impl_->own.release();
+    return false;
 }
 
 bool NamedProcessLock::held() const {
-    return impl_->fd >= 0;
+    return impl_->own.fd >= 0;
 }
 
 }  // namespace mg::platform
