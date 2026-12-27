@@ -14,6 +14,7 @@
 #include <QLockFile>
 #include <QProcess>
 #include <QTemporaryDir>
+#include <QThread>
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
@@ -250,6 +251,8 @@ MG_TEST_MAIN_ARGS(factory_usage_lock_leftover, int argc, char** argv) {
             said += waiting.run.readAllStandardError();
         }
         waiting.ok(said.contains("note: Waiting for another"), "the other run waits at the same lock");
+        // The line can be there before the first reading starts, so look for a second reading for 3 s more.
+        QThread::sleep(3);
         f.ok(read(f.count).count("/usage") == 1, "the other run doesn't read beside it");
         write(go, "go\n");
         for (Part* p : {&f, &g}) {

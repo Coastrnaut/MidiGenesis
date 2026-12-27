@@ -16,9 +16,9 @@
 
 **Goal**: an empty lock file that nobody holds stops no reading. **Independent test**: parts A, B, D and F of the new test, and the write lock test.
 
-- [x] T002 [US1] Write parts A (old), B (just made), D (time ahead) and F (two runs at one file) in tests/cli/factory/test_factory_usage_lock_leftover.cpp (reader; the test passes in the green log)
+- [x] T002 [US1] Write parts A (old), B (just made), D (time ahead) and F (two runs at one file) in tests/cli/factory/test_factory_usage_lock_leftover.cpp (A, B, D: reader; F: the green log only. After the reader's converge F looks 3 s longer for a second reading)
 - [x] T003 [P] [US1] Write the write lock test (an old empty file is taken, one that is held open stays) in tests/qt/test_claude_cli_usage_reader.cpp (reader)
-- [x] T004 [US1] Show T002 and T003 red on the code before the repair: `C:/GIT/MidiGenesis-tmp/slot4-next/red5236-08c2f3d2c3-ctest.log`, product code of 219de4ee7d with the tests of 08c2f3d2c3 (reader). Part F came later and was not run on the old code
+- [x] T004 [US1] Show T002 and T003 red on the code before the repair: `C:/GIT/MidiGenesis-tmp/slot4-next/red5236-08c2f3d2c3-ctest.log`, product code of 219de4ee7d with the tests of 08c2f3d2c3 (reader, in converge.md). Part F came later and was not run on the old code
 - [x] T005 [US1] Write the class in src/qt/usage_lock.h (reader)
 - [x] T006 [US1] Use it at all eight places in src/qt/cli_studio_route.cpp; `setStaleLockTime` is left only in src/qt/usage_lock.h (reader)
 
