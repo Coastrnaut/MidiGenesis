@@ -39,7 +39,7 @@
 
 - [x] T010 Two sentences about the leftover file and the line in docs/cli/README.md (reader)
 - [x] T011 Green: the new test, the usage reader, the factory and the Stop tests (green log: 106 of 106 passed at 9127ac331d)
-- [ ] T012 `cli.factory_unsaved_two_jobs` alone, 150 times, no red run (log named here)
+- [x] T012 `cli.factory_unsaved_two_jobs` alone, 150 times, no red run (`C:/GIT/MidiGenesis-tmp/slot4-next/hang/repaired/summary.tsv`: 150 of 150 green with the program of 9127ac331d, 14.7 to 52.1 seconds each)
 - [x] T013 Outside reading of the spec folder and the change (reader, two readings: 72a4ddf2a5 and 863b348d83)
 
 ## Dependencies
