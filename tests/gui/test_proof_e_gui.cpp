@@ -76,7 +76,7 @@ public:
     VerbSendResult send(const ai::verbs::VerbRequest&) override {
         ++calls;
         VerbSendResult r;
-        r.cancelled = true;
+        r.cancelled = r.requestLeft = true;
         return r;
     }
     void cancel() override {}
@@ -92,7 +92,7 @@ public:
         started = true;
         for (int i = 0; i < 500 && !stop; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
         VerbSendResult r;
-        r.cancelled = stop.load();
+        r.cancelled = r.requestLeft = stop.load();
         r.failureCode = r.cancelled ? "" : "test.timeout";
         return r;
     }
