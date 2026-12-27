@@ -26,13 +26,18 @@
 #include <QNetworkAccessManager>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QSpinBox>
 #include <QTemporaryDir>
 #include <QtTest>
 #include <atomic>
+#include <map>
+#include <memory>
+#include <optional>
 
 #include "ai_connection_wiring.h"
 #include "ai_settings_page.h"
 #include "mainwindow.h"
+#include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/local_detect.h"
 #include "midigenesis/shell/settings_catalog.h"
 #include "settings_window.h"
@@ -76,6 +81,8 @@ private slots:
     void bindingsFollowCommands();
     void searchOpensEntry();
     void aiPageOnePath();
+    void enterPressesNoButton();
+    void enterStoresNoPastedKey();
 };
 
 void TestSettingsWindow::installAndSections() {
@@ -218,6 +225,102 @@ void TestSettingsWindow::searchOpensEntry() {
     QCOMPARE(sw->results()->count(), 1);  // the "no setting matches" line
     QVERIFY(sw->results()->item(0)->text().contains("zzqx"));
     sw->close();
+}
+
+// MG-5007 (ruling 299): Enter on the AI page removes no key and starts no test, on a button or in a field, also when a button is preset.
+void TestSettingsWindow::enterPressesNoButton() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    std::atomic<int> detects{0};
+    scriptDetection(w, detects);
+    AiSettingsPage* page = w.findChild<AiConnectionWiring*>("aiConnectionWiring")->openAiSettings();
+    QVERIFY(page);
+    QTRY_COMPARE(detects.load(), 1);
+    int clicks = 0, buttons = 0;
+    QPushButton* last = nullptr;
+    for (QPushButton* b : page->findChildren<QPushButton*>()) {
+        if (!b->isEnabled() || !b->isVisibleTo(page) || b->objectName() == QLatin1String("aiPrivacyRefresh")) continue;
+        connect(b, &QPushButton::clicked, this, [&clicks] { ++clicks; });
+        b->setFocus(Qt::TabFocusReason);
+        QTest::keyClick(b, Qt::Key_Return);
+        ++buttons;
+        last = b;
+    }
+    QVERIFY(buttons > 2);
+    QCOMPARE(clicks, 0);
+    last->setDefault(true);
+    auto* field = page->findChild<QLineEdit*>();
+    QVERIFY(field);
+    field->setFocus(Qt::TabFocusReason);
+    for (const auto key : {Qt::Key_Return, Qt::Key_Enter}) QTest::keyClick(field, key);
+    QCOMPARE(clicks, 0);
+}
+
+namespace {
+class InventedStore : public qt::CredentialStore {  // in memory; counts what is written and removed
+public:
+    std::map<QString, QString> items;
+    int changes = 0;
+    std::optional<QString> read(const QString& t) const override {
+        const auto it = items.find(t);
+        return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
+    }
+    Result<bool> write(const QString& t, const QString& v) override {
+        ++changes;
+        items[t] = v;
+        return true;
+    }
+    Result<bool> remove(const QString& t) override {
+        ++changes;
+        return items.erase(t) > 0;
+    }
+    QString backendName() const override { return QStringLiteral("memory (test)"); }
+};
+}  // namespace
+
+// MG-5100: a pasted key waits in its field. Enter there or in any other field of the page stores nothing; "Replace key" does, once.
+void TestSettingsWindow::enterStoresNoPastedKey() {
+    QTemporaryDir d;
+    auto store = std::make_shared<InventedStore>();
+    const QString target = QString::fromLatin1(qt::kClaudeCredentialTarget);
+    const QString first = QStringLiteral("sk-ant-api03-") + QStringLiteral("invented").repeated(5);  // built at run time, never real
+    const QString pasted = QStringLiteral("sk-ant-api03-") + QStringLiteral("madeup").repeated(6);
+    store->items[target] = first;
+    auto o = opts(d);
+    o.credentialStore = store;
+    MainWindow w(o);
+    std::atomic<int> detects{0};
+    scriptDetection(w, detects);
+    AiSettingsPage* page = w.findChild<AiConnectionWiring*>("aiConnectionWiring")->openAiSettings();
+    QVERIFY(page);
+    QTRY_COMPARE(detects.load(), 1);
+    page->window()->activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(page->window()));
+    auto* key = page->findChild<QLineEdit*>(QStringLiteral("aiKeyInput"));
+    auto* replace = page->findChild<QPushButton*>(QStringLiteral("aiKeyReplace"));
+    QVERIFY(key && replace);
+    key->setText(pasted);
+    store->changes = 0;
+    QWidgetList fields;
+    for (auto* f : page->findChildren<QLineEdit*>())
+        if (f->isVisibleTo(page) && !qobject_cast<QSpinBox*>(f->parentWidget())) fields << f;
+    for (auto* f : page->findChildren<QSpinBox*>())
+        if (f->isVisibleTo(page)) fields << f;
+    QVERIFY(fields.contains(key) && fields.size() >= 5);  // key, pinned model, address, model, context length
+    for (QWidget* f : fields)
+        for (const auto enter : {Qt::Key_Return, Qt::Key_Enter}) {
+            f->setFocus(Qt::TabFocusReason);
+            QTest::keyClick(f, enter);
+            QVERIFY2(store->changes == 0, qPrintable(f->objectName()));
+            QVERIFY(key->text() == pasted);  // a failure prints no key
+        }
+    QVERIFY(store->items[target] == first);  // compared without printing it
+    replace->setFocus(Qt::TabFocusReason);
+    QTest::keyClick(replace, Qt::Key_Space);
+    QVERIFY(store->items[target] == pasted);
+    key->setText(first);
+    QTest::mouseClick(replace, Qt::LeftButton);
+    QVERIFY(store->items[target] == first);
 }
 
 void TestSettingsWindow::aiPageOnePath() {

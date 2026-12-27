@@ -677,8 +677,11 @@ if(MIDIGENESIS_BUILD_QT)
             target_link_libraries(${n} PRIVATE mg_ws_cli mg_studio_cli mg_workspace_qt)
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
+        if(n MATCHES "^test_(safe_questions|ai_results_announced)$")  # MG-4864, MG-4866: read the source of the studio
+            target_compile_definitions(${n} PRIVATE MG_SRC_DIR="${PROJECT_SOURCE_DIR}/src")
+        endif()
         # MG-3588/MG-3592 (MG-4104, MG-4110): the Claude Code route's GUI tests start the fake claude only (never the real program).
-        if(n MATCHES "^test_(cli_send_preview|proof_d_cases|factory_ask|offline_stops_claude_code|unchosen_network_mode|verb_reply_kept|factory_claude_check|local_only_stops_claude_code|claude_cli_other_model|mg4379_lost_settings_window|private_routes)$")
+        if(n MATCHES "^test_(cli_send_preview|proof_d_cases|factory_ask|offline_stops_claude_code|unchosen_network_mode|verb_reply_kept|factory_claude_check|local_only_stops_claude_code|claude_cli_other_model|mg4379_lost_settings_window|private_routes|safe_questions|ai_results_announced)$")
             target_compile_definitions(${n} PRIVATE MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli"
                 MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli" MG_PROOF_D_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/proof_d")
             target_include_directories(${n} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/qt")
@@ -1375,6 +1378,7 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(test_layered_roll_accessibility PRIVATE Qt6::GuiPrivate)
     target_link_libraries(test_composer_accessibility_ext PRIVATE Qt6::GuiPrivate)  # MG-2522
     target_link_libraries(test_mg4443_actions_reach_the_model PRIVATE Qt6::GuiPrivate)  # MG-4443: a click as the desktop sends it
+    target_link_libraries(test_ai_results_announced PRIVATE Qt6::GuiPrivate)  # MG-4866
     # Studio-window tests run side by side (gate speed-up, 2026-12-20). MG-1197 had put them under one RESOURCE_LOCK,
     # qt-offscreen, so they ran one at a time: the offscreen platform is per process, but the programs shared one
     # settings store (QSettings() without a settings file: the registry under HKCU on Windows) and one set of

@@ -49,6 +49,10 @@ public:
     QListWidget* sectionList() const { return list_; }
     QListWidget* results() const { return results_; }
 
+protected:
+    // MG-5007 (ruling 299): the pages hold buttons that remove a key or start a test; Enter in a field presses none of them.
+    void keyPressEvent(QKeyEvent* event) override;
+
 private:
     void build();
     void ensurePages(const QString& section);

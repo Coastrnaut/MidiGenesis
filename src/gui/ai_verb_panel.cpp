@@ -16,6 +16,7 @@
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
 
+#include "accessible_alerts.h"
 #include "ai_answer_box.h"
 #include "ai_verb_preview.h"
 #include "midigenesis/workspace/transcripts.h"
@@ -153,8 +154,10 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     auto* srow = new QHBoxLayout();
     send_ = new QPushButton(tr("Sen&d"), this);
     send_->setObjectName("aiVerbSend");
+    send_->setAutoDefault(false);  // MG-4864: Enter elsewhere in the New song window never sends
     send_->setAccessibleName(tr("Send the text shown above, once"));
     cancel_ = new QPushButton(tr("&Cancel send"), this);
+    cancel_->setAutoDefault(false);  // nor stops a paid request
     cancel_->setObjectName("aiVerbCancelSend");
     cancel_->setAccessibleName(tr("Stop the running request"));
     srow->addWidget(send_);
@@ -202,8 +205,16 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
 
     watcher_ = new QFutureWatcher<VerbSendResult>(this);
     connect(watcher_, &QFutureWatcher<VerbSendResult>::finished, this, [this] {
-        reply(watcher_->result());
+        const std::size_t before = outcomes_.size();
+        const VerbSendResult r = watcher_->result();
+        reply(r);
         awaitingReply_ = false;
+        // MG-4866: said once, when the result is complete. What failed, was refused or could not be saved interrupts; what the person
+        // stopped doesn't.
+        const bool bad = (outcomes_.size() > before &&
+                          (outcomes_.back().kind == "refused" || (outcomes_.back().kind == "cancelled" && !outcomes_.back().code.empty()))) ||
+                         (r.cancelled && r.unusedReply && r.replyFile.empty());
+        announce(this, bad ? AlertLevel::Assertive : AlertLevel::Polite, statusText());
         updateHeader();
         requestEnded();
     });
@@ -566,23 +577,23 @@ bool AiVerbPanel::answerQuestion(int choice) {
 
 bool AiVerbPanel::confirmSend() {
     if (!request_ || !transport_ || busy() || check_) return false;
-    if (!copyNotice_->stillTrue(transport_.get())) {  // MG-4260: nobody sends without knowing where a copy goes
-        setStatus(tr("Nothing was sent: whether the open song keeps a copy has changed since this preview. Read the lines above Send again, then press Send."));
+    const auto nothingSent = [this](const QString& why) {  // MG-4866: a pressed Send that sends nothing is said
+        setStatus(why);
+        announce(this, AlertLevel::Assertive, statusText());
         return false;
-    }
+    };
+    if (!copyNotice_->stillTrue(transport_.get()))  // MG-4260: nobody sends without knowing where a copy goes
+        return nothingSent(tr("Nothing was sent: whether the open song keeps a copy has changed since this preview. Read the lines above Send again, then press Send."));
     // MG-4260 (reader AA fault 3): the request was made from the song as the preview showed it. When the song changed
     // since, its answer could not be applied, so nothing is sent or booked; the person prepares a new preview.
     if (song_ && headToken() != preparedToken_) {
         request_.reset();
         if (outbound_) outbound_->clear();
-        setStatus(tr("Nothing was sent: the song changed after this preview, so its answer could not be applied. Press Prepare for a new preview."));
         updateHeader();
-        return false;
+        return nothingSent(tr("Nothing was sent: the song changed after this preview, so its answer could not be applied. Press Prepare for a new preview."));
     }
-    if (!answerBox_->mayDrop(AiAnswerBox::Leave::Send)) {  // the new answer takes its place
-        setStatus(tr("Nothing was sent. The earlier reply is kept above."));
-        return false;
-    }
+    if (!answerBox_->mayDrop(AiAnswerBox::Leave::Send))  // the new answer takes its place
+        return nothingSent(tr("Nothing was sent. The earlier reply is kept above."));
     auto t = transport_;
     v::VerbRequest req = *request_;
     if (req.material.imported()) {
@@ -606,17 +617,15 @@ bool AiVerbPanel::confirmSend() {
             if (auto kept = rightsRecorder_(*song_, req.material.origin, yes); !kept.ok()) {
                 record("refused", kept.error().code);
                 request_.reset();
-                setStatus(tr("Nothing was sent: your answer about this imported song could not be stored (%1).").arg(q(kept.error().code)));
                 updateHeader();
-                return false;
+                return nothingSent(tr("Nothing was sent: your answer about this imported song could not be stored (%1).").arg(q(kept.error().code)));
             }
         }
         if (!yes) {
             record("refused", ai::sendrights::kDeclinedCode);
             request_.reset();
-            setStatus(tr("Nothing was sent: you did not confirm that you may send this imported song (%1).").arg(q(ai::sendrights::kDeclinedCode)));
             updateHeader();
-            return false;
+            return nothingSent(tr("Nothing was sent: you did not confirm that you may send this imported song (%1).").arg(q(ai::sendrights::kDeclinedCode)));
         }
         ai::sendrights::Confirmation c;
         c.requestTextSha256 = req.textSha256;
@@ -630,6 +639,7 @@ bool AiVerbPanel::confirmSend() {
         t->setSongStored(songStored_);                      // ruling 450
         t->setSongTitle(song_->info().title);
     }
+    t->setAskingWindow(window());
     repeatsNote_.clear();  // MG-4369: a note belongs to one send's result
     setStatus(tr("Sending once to %1...").arg(transport_->label()));
     watcher_->setFuture(QtConcurrent::run([t, req] { return t->send(req); }));
@@ -667,11 +677,13 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     }
     const QString arrived =
         gotText_ || file.isEmpty() ? QString() : QStringLiteral(" ") + tr("What arrived is stored in %1.").arg(QDir::toNativeSeparators(file));
+    // MG-4865: a request that went out is named with its call before "nothing will be resent".
+    const QString ended = (r.callNote.empty() ? QString() : QLatin1Char(' ') + q(r.callNote)) + QLatin1Char(' ') + tr("Nothing was written and nothing will be resent.");
     if (r.cancelled && (r.failureCode == "route.api.stopped_by_settings" || r.failureCode == "route.cli.stopped_by_settings")) {
         // MG-4260 (reader AA 8): a setting stopped it, not the person's Cancel
         record("cancelled", r.failureCode);
         request_.reset();
-        const QString why = tr("Stopped (%1): %2. Nothing was written and nothing will be resent.").arg(q(r.failureCode), q(r.failureText));
+        const QString why = tr("Stopped (%1): %2.").arg(q(r.failureCode), q(r.failureText)) + ended;
         if (gotText_) notUsed(why + QLatin1Char(' ') + tr("This is what had arrived before the request was stopped."));
         else setStatus(why + arrived);
         return;
@@ -686,14 +698,19 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         record("cancelled", {});
         request_.reset();
         if (gotText_ && r.unusedReply && r.replyFile.empty())
-            notUsed(tr("Cancelled. Nothing was written and nothing will be resent. The answer had arrived whole, but it could not be saved on this computer."));
-        else if (gotText_) notUsed(tr("Cancelled. Nothing was written and nothing will be resent. This is what had arrived before the call was cancelled."));
-        else setStatus(tr("Cancelled. Nothing was written and nothing will be resent.") + arrived);
+            notUsed(tr("Cancelled.") + ended + QLatin1Char(' ') + tr("The answer had arrived whole, but it could not be saved on this computer."));
+        else if (gotText_) notUsed(tr("Cancelled.") + ended + QLatin1Char(' ') + tr("This is what had arrived before the call was cancelled."));
+        else setStatus(tr("Cancelled.") + ended + arrived);
         return;
     }
     if (!r.ok) {
         record("refused", r.failureCode);
         request_.reset();
+        if (r.failureCode == "journal.over_pot" || r.failureCode == "journal.over_global") {  // MG-4866: said here, not by the status bar
+            setStatus(tr("Nothing was sent (%1): your cost limit has no room for this request. Raise the limit in the Models panel, then press "
+                         "Prepare. The song is unchanged.").arg(q(r.failureCode)));
+            return;
+        }
         notUsed(tr("The AI call did not complete (%1): %2. The song is unchanged; nothing is resent.").arg(q(r.failureCode), q(r.failureText)) + arrived);
         return;
     }
@@ -846,6 +863,7 @@ bool AiVerbPanel::applyResult() {
     if (!check_ || !check_->canApply() || !preview_->applyEnabled()) return false;
     if (const QString why = beforeWrite_ ? beforeWrite_() : QString(); !why.isEmpty()) {
         setStatus(tr("%1 Nothing was changed; the result stays for Apply.").arg(why));
+        announce(this, AlertLevel::Assertive, statusText());  // MG-4866
         return false;
     }
     const auto& req = *request_;
@@ -854,6 +872,7 @@ bool AiVerbPanel::applyResult() {
         if (headToken() != preparedToken_) {  // FR-011 (MG-3592): the open song changed after the preview
             record("refused", "candidate.stale");
             notUsed(tr("Apply refused (candidate.stale): the song changed after the preview. Nothing was written; prepare again."));
+            announce(this, AlertLevel::Assertive, statusText());  // MG-4866
             check_.reset();  // one outcome per call: the result cannot be applied any more
             request_.reset();
             updateHeader();
@@ -865,6 +884,7 @@ bool AiVerbPanel::applyResult() {
         if (!r.ok()) {
             record("refused", r.error().code);
             notUsed(tr("Apply refused (%1): %2. The song is unchanged.").arg(q(r.error().code), q(r.error().message)));
+            announce(this, AlertLevel::Assertive, statusText());  // MG-4866
             check_.reset();
             request_.reset();
             updateHeader();
@@ -883,6 +903,7 @@ bool AiVerbPanel::applyResult() {
         if (!r.ok()) {
             record("refused", r.error().code);
             notUsed(tr("Apply refused (%1): %2. The song is unchanged.").arg(q(r.error().code), q(r.error().message)));
+            announce(this, AlertLevel::Assertive, statusText());  // MG-4866
             check_.reset();
             request_.reset();  // MG-4260 (reader AA fault 3): one outcome per call; Send stays off until a new preview
             updateHeader();
@@ -901,8 +922,12 @@ bool AiVerbPanel::applyResult() {
     check_.reset();
     request_.reset();
     preview_->clear();
-    if (notStored_.isEmpty()) answerBox_->clear();
-    else notUsed(tr("The new song was not stored: %1").arg(notStored_));
+    if (notStored_.isEmpty()) {
+        answerBox_->clear();
+    } else {
+        notUsed(tr("The new song was not stored: %1").arg(notStored_));
+        announce(this, AlertLevel::Assertive, statusText());  // MG-4866
+    }
     updateHeader();
     emit songChanged();
     return true;

@@ -22,8 +22,8 @@
 
 ## R5. Action count
 - Decision: count per R2 parts: start (Alt+O) 1, palette (Ctrl+K, text, Enter) 3, reading the status 0 (focus lands on the studio),
-  new song (Alt+F, W) 2, wizard finish (Enter) 1, play (Space) 1, save (Ctrl+S) 1, export (Alt+F, P, file name, Enter)
-  4 = 13 <= 16.
+  new song (Ctrl+1, Tab) 2, generate (description, Ctrl+Enter) 2, play (Alt+N, P) 2, save (Ctrl+S, file name, Enter) 3,
+  export (Alt+X, folder, Enter) 3 = 16 <= 16 (corrected 2026-12-25 after the walk in the real window).
 
 ## R6. Offline words
 - Decision: `connectionStateText(OfferMode::Offline, "", false, "")` must say the studio is offline in words and contain

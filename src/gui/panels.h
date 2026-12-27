@@ -67,7 +67,12 @@ public:
     // model-planned ways build their own request, so MainWindow::composeFromWizard passes it on.
     QCheckBox* drumsFollowPartsCheck() const { return drumsFollowParts_; }
 
+protected:
+    // MG-5007 (ruling 299): Enter doesn't start a composition that asks an AI for the plan.
+    void keyPressEvent(QKeyEvent* event) override;
+
 private:
+    QPushButton* ok_;
     QCheckBox* llm_;
     QCheckBox* drumsFollowParts_;
     QPlainTextEdit* prompt_;

@@ -454,6 +454,7 @@ private:
     bool mayStopSessionRequest();
     bool askToStopRequests();      // MG-4443: that question alone; true: stop them and close
     bool closesWhenRunEnds_ = false;  // MG-4399: the person stopped the run in order to close
+    bool closesWhenSendEnds_ = false;  // MG-4936: the same for a Claude Code send in its own window
     void announceOpenRefused(const QString& status);  // MG-4049
     bool songCheckWait(std::unique_ptr<QProgressDialog>& progress, const QElapsedTimer& clock,
                        const std::function<void()>& show, bool cancellable);  // MG-4049

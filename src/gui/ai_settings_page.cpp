@@ -34,6 +34,7 @@ std::unique_ptr<QSettings> openSettings(const QString& file) {
 }
 QPushButton* button(QWidget* parent, const QString& text, const QString& accessible) {
     auto* b = new QPushButton(text, parent);
+    b->setAutoDefault(false);  // MG-5007: Enter never removes a key or connects
     b->setAccessibleName(accessible);
     return b;
 }

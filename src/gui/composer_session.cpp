@@ -435,7 +435,7 @@ struct ComposerSessionService::KeepsRun {
 
 bool ComposerSessionService::startFromBrief(const StartParams& p) {
     if (isRunning()) {
-        setStatus(tr("A session is running; cancel it first."));
+        setRefusal(tr("A session is running; cancel it first."));
         emit updated();
         return false;
     }
@@ -445,11 +445,11 @@ bool ComposerSessionService::startFromBrief(const StartParams& p) {
     if (!seed.project) {
         if (seed.lockInTheWay) offer_ = planOfTheSong();
         if (offer_) {
-            setStatus(tr("Not started: %1.").arg(seed.why) + QLatin1Char(' ') +
+            setRefusal(tr("Not started: %1.").arg(seed.why) + QLatin1Char(' ') +
                       tr("Nothing was sent. Unlock it, or start from the plan \"%1\" of the open song with the button below.").arg(offer_->title));
             offer_->message = status_;
         } else {
-            setStatus(seed.refusal(tr("Cannot start: %1"), tr("Not started: %1.")));
+            setRefusal(seed.refusal(tr("Cannot start: %1"), tr("Not started: %1.")));
         }
         emit updated();
         return false;
@@ -500,7 +500,7 @@ bool ComposerSessionService::startOfferedPlan(const StartParams& p) {
     if (!offer_ || isRunning()) return false;
     if ((planSupplier_ ? planSupplier_() : QString()) != offer_->text) {
         offer_.reset();
-        setStatus(tr("Not started: the plan was changed after it was offered. Look at it and start again. Nothing was sent."));
+        setRefusal(tr("Not started: the plan was changed after it was offered. Look at it and start again. Nothing was sent."));
         emit updated();
         return false;
     }
@@ -509,14 +509,14 @@ bool ComposerSessionService::startOfferedPlan(const StartParams& p) {
 
 bool ComposerSessionService::startFromPlan(const StartParams& p) {
     if (isRunning()) {
-        setStatus(tr("A session is running; cancel it first."));
+        setRefusal(tr("A session is running; cancel it first."));
         emit updated();
         return false;
     }
     const QString text = planSupplier_ ? planSupplier_() : QString();
     if (text.trimmed().isEmpty()) {
         offer_.reset();
-        setStatus(tr("Cannot start: there is no MGL plan. Write one in the MGL plan panel or start from a brief."));
+        setRefusal(tr("Cannot start: there is no MGL plan. Write one in the MGL plan panel or start from a brief."));
         emit updated();
         return false;
     }
@@ -526,20 +526,20 @@ bool ComposerSessionService::startFromPlan(const StartParams& p) {
 
 bool ComposerSessionService::startFromPlanText(const QString& text, const StartParams& p, std::shared_ptr<ai::ModelProvider> provider, const QString& model) {
     if (isRunning()) {
-        setStatus(tr("A session is running; cancel it first."));
+        setRefusal(tr("A session is running; cancel it first."));
         emit updated();
         return false;
     }
     offer_.reset();
     if (text.trimmed().isEmpty()) {
-        setStatus(tr("Cannot start: the plan is empty."));
+        setRefusal(tr("Cannot start: the plan is empty."));
         emit updated();
         return false;
     }
     auto compiled = compilePlan(text, gen::padBassGuardFor(&doc_->comp(), doc_->stepGuard(), {}), doc_->comp());
     auto& project = compiled.project;
     if (!project) {
-        setStatus(compiled.refusal(tr("Cannot start: %1"), tr("Not started: %1.")));
+        setRefusal(compiled.refusal(tr("Cannot start: %1"), tr("Not started: %1.")));
         emit updated();
         return false;
     }
@@ -902,7 +902,7 @@ bool ComposerSessionService::mayReplaceSession() {
     // MG-4399: a paid answer that a song folder could keep but does not yet. Without a folder nothing of a session is ever kept.
     if (const auto* svc = doc_->workspaceService();
         svc && !svc->readOnly() && !docBranch_.isEmpty() && unsavedAnswers() > 0 && !saveUnsavedAnswers()) {
-        setStatus(tr("Not started: %n change(s) of the last AI answer are not saved in the song yet. Approve or reject them, or start again "
+        setRefusal(tr("Not started: %n change(s) of the last AI answer are not saved in the song yet. Approve or reject them, or start again "
                      "when the song can be saved. Nothing was sent.", nullptr, unsavedAnswers()));
         emit updated();
         return false;
@@ -912,7 +912,7 @@ bool ComposerSessionService::mayReplaceSession() {
     for (const auto& p : restored_->proposals) open += (p.status == "staged" || p.status == "restaged") && p.candidateRevision ? 1 : 0;
     if (open == 0) return true;
     if (replacePrompter_ && replacePrompter_(open)) return true;
-    setStatus(tr("Kept the saved session: %n change(s) still await your decision. Approve or reject them first, or confirm starting over.",
+    setRefusal(tr("Kept the saved session: %n change(s) still await your decision. Approve or reject them first, or confirm starting over.",
                  "", open));
     emit updated();
     return false;
@@ -921,31 +921,31 @@ bool ComposerSessionService::mayReplaceSession() {
 bool ComposerSessionService::start(mgl::Project project, std::optional<orch::CompositionBrief> brief, const std::vector<gen::EngineSwap>& swaps) {
     auto created = orch::CompositionState::create(std::move(project));
     if (!created.ok()) {
-        setStatus(tr("Cannot start: %1").arg(q(created.error.message)));
+        setRefusal(tr("Cannot start: %1").arg(q(created.error.message)));
         emit updated();
         return false;
     }
     // MG-833 (RP-178 F5-06): no billable work starts while saving the song fails (save before requests; MG-337 FR-007).
     if (params_.useProvider && doc_ && !doc_->criticalPersistenceAvailable()) {
-        setStatus(tr("Not started: saving the song is failing, so no AI request is sent until a save succeeds. Retry the save "
+        setRefusal(tr("Not started: saving the song is failing, so no AI request is sent until a save succeeds. Retry the save "
                      "(File menu or the save status) and start again."));
         emit updated();
         return false;
     }
     if (params_.useProvider && doc_)  // MG-4338: before the consent question
         if (const auto no = ai::privateRefusal(doc_->privateMarksSource()())) {
-            setStatus(q(no->message));
+            setRefusal(q(no->message));
             emit updated();
             return false;
         }
     // MG-1593: combinations that would mislabel the run are refused before anything is chosen or sent.
     if (params_.useTools && (params_.toolTurns < orch::kMinRoleToolTurns || params_.toolTurns > orch::kMaxRoleToolTurns)) {
-        setStatus(tr("Not started: tool turns must be 2..8 (got %1). Nothing was sent.").arg(params_.toolTurns));
+        setRefusal(tr("Not started: tool turns must be 2..8 (got %1). Nothing was sent.").arg(params_.toolTurns));
         emit updated();
         return false;
     }
     if (!params_.useTools && params_.toolTurns != orch::kDefaultRoleToolTurns) {
-        setStatus(tr("Not started: tools off makes one turn per role; tool turns do not apply. Nothing was sent."));
+        setRefusal(tr("Not started: tools off makes one turn per role; tool turns do not apply. Nothing was sent."));
         emit updated();
         return false;
     }
@@ -957,7 +957,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     cfg.roles = params_.roles;  // MG-614: empty = the default session
     // MG-4765: before the connection changes. A session whose plan waits stays when this start is refused, and uses the old one.
     if (auto bad = orch::validateSessionConfig(cfg)) {
-        setStatus(tr("Cannot start: %1").arg(q(*bad)));
+        setRefusal(tr("Cannot start: %1").arg(q(*bad)));
         emit updated();
         return false;
     }
@@ -981,7 +981,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     // MG-4765: the connection was built again since the comparison; its model is the one the person agreed to, or nothing starts.
     if (const ResumeRecord::Model built{providerModel_.toStdString(), providerProfile_.toStdString()};
         resuming_ && params_.useProvider && built != resumeModel_) {
-        setStatus(tr("Not resumed: the chosen model changed from %1 to %2 while Resume was starting. Nothing was sent by this Resume; resume again "
+        setRefusal(tr("Not resumed: the chosen model changed from %1 to %2 while Resume was starting. Nothing was sent by this Resume; resume again "
                      "to go on with %2.").arg(modelText(resumeModel_), modelText(built)));
         releaseRunProvider();
         emit updated();
@@ -1257,7 +1257,7 @@ QString ComposerSessionService::resumeRefusal() const {
 bool ComposerSessionService::resumePaused() {
     if (!isPaused() || sendGate_->stopped()) return false;
     if (const QString why = resumeRefusal(); !why.isEmpty()) {
-        setStatus(why);
+        setRefusal(why);
         emit updated();
         return false;
     }
@@ -1325,21 +1325,22 @@ bool ComposerSessionService::approveRow(int row) {
     if (coordinator_ && !isRunning() && row >= static_cast<int>(coordinator_->proposals().size()))  // MG-4103
         return decideKept(row - static_cast<int>(coordinator_->proposals().size()), true);
     if (!coordinator_ || isRunning() || row < 0 || row >= static_cast<int>(coordinator_->proposals().size())) {
-        setStatus(tr("Select a staged change first."));
+        setRefusal(tr("Select a staged change first."));
         emit updated();
         return false;
     }
     const auto& p = coordinator_->proposals()[static_cast<std::size_t>(row)];
     if (p.pendingId.empty() || !awaiting(p.status)) {
-        setStatus(tr("%1 is not awaiting approval.").arg(q(p.id)));
+        setRefusal(tr("%1 is not awaiting approval.").arg(q(p.id)));
         emit updated();
         return false;
     }
     // MG-2430: an AI role's change is announced once, applied or not; the person's own proposals are not.
     const bool aiChange = p.author.kind != orch::ProposalAuthorKind::Person;
     const std::string aiRole = p.role;
-    auto refusedAi = [&](const QString& code, const QString& reason) {
+    auto refused = [&](const QString& code, const QString& reason) {  // MG-4866: note_ holds the words; said once either way
         if (aiChange) emit aiChangeDecided(false, q(shell::aiChangeRefusedText(aiRole, code.toStdString(), reason.toStdString())));
+        else countRefusal(note_);
     };
     // MG-327: the song may have changed since the session started (manual edits, another writer). Refuse before the
     // session records an approval, so the panel and the document never disagree; nothing is overwritten. MG-3947, MG-4044: locks that
@@ -1348,7 +1349,7 @@ bool ComposerSessionService::approveRow(int row) {
     if (songChangedSinceStart(songNow)) {
         note_ = tr("Not applied: ws.service.stale the song changed since this session was prepared; start a new session or review again.") +
                 harmonyNote(p.pendingId);
-        refusedAi(QStringLiteral("ws.service.stale"), tr("the song changed since this session was prepared"));
+        refused(QStringLiteral("ws.service.stale"), tr("the song changed since this session was prepared"));
         afterDecision();
         return false;
     }
@@ -1362,7 +1363,7 @@ bool ComposerSessionService::approveRow(int row) {
     if (const auto no = state_->checkApproval(approval); !no.ok()) {
         (void)state_->approve(approval);  // refused in the same way; marks an outdated change as stale
         note_ = tr("Not applied: %1.").arg(q(no.code + " " + no.message));
-        refusedAi(q(no.code), q(no.message));
+        refused(q(no.code), q(no.message));
         afterDecision();
         return false;
     }
@@ -1388,7 +1389,7 @@ bool ComposerSessionService::approveRow(int row) {
                                draft != saved_.end() && draft->second.candidateRevision ? q(draft->second.candidateRevision->str())
                                                                                         : QString())) {
         note_ = tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why);
-        refusedAi(doc_->lastErrorCode(), why);
+        refused(doc_->lastErrorCode(), why);
         afterDecision();
         return false;
     }
@@ -1410,6 +1411,7 @@ bool ComposerSessionService::approveRow(int row) {
     note_ = tr("Approved %1; the composition was updated (undo is available).").arg(q(p.id));
     if (const auto res = state_->approve(approval); !res.ok()) {  // not expected: nothing else uses the state meanwhile
         note_ = tr("The change is in the song (undo is available), but the session could not record it: %1.").arg(q(res.error.code + " " + res.error.message));
+        countRefusal(note_);
         docBase_.clear();  // the session no longer matches the song: its next approval is refused as out of date
     }
     approvedAuthor_ = p.author;  // MG-4207: the exchange this change came from, when known
@@ -1430,13 +1432,13 @@ std::string ComposerSessionService::tokenNow(const std::string& baseToken) const
 bool ComposerSessionService::approveRestored(int row) {
     auto& rec = *restored_;
     if (row < 0 || row >= static_cast<int>(rec.proposals.size())) {
-        setStatus(tr("Select a staged change first."));
+        setRefusal(tr("Select a staged change first."));
         emit updated();
         return false;
     }
     auto& p = rec.proposals[static_cast<std::size_t>(row)];
     if ((p.status != "staged" && p.status != "restaged") || !p.candidateRevision) {
-        setStatus(tr("%1 is not awaiting approval.").arg(q(p.id)));
+        setRefusal(tr("%1 is not awaiting approval.").arg(q(p.id)));
         emit updated();
         return false;
     }
@@ -1473,7 +1475,7 @@ bool ComposerSessionService::approveRestored(int row) {
     if (!persistsHere()) setStatus(done);
     else if (st.ok()) setStatus(done + tr(" The decision is saved in the song."));
     else {
-        setStatus(done + tr(" The session record could not be saved (%1): the decision is lost when the song is reopened unless a "
+        setRefusal(done + tr(" The session record could not be saved (%1): the decision is lost when the song is reopened unless a "
                             "later save succeeds. Retry the save from the save status.").arg(q(st.error().code)));
     }
     emit updated();
@@ -1483,9 +1485,17 @@ bool ComposerSessionService::approveRestored(int row) {
 bool ComposerSessionService::rejectRow(int row) {
     if (!coordinator_ && restored_) {
         auto& rec = *restored_;
-        if (row < 0 || row >= static_cast<int>(rec.proposals.size())) return false;
+        if (row < 0 || row >= static_cast<int>(rec.proposals.size())) {
+            setRefusal(tr("Select a staged change first."));
+            emit updated();
+            return false;
+        }
         auto& p = rec.proposals[static_cast<std::size_t>(row)];
-        if (p.status != "staged" && p.status != "restaged") return false;
+        if (p.status != "staged" && p.status != "restaged") {
+            setRefusal(tr("%1 is not awaiting approval.").arg(q(p.id)));
+            emit updated();
+            return false;
+        }
         p.status = "rejected";  // the candidate version stays stored (never deleted here)
         const QString id = q(p.id);
         setStatus(QString());
@@ -1493,7 +1503,7 @@ bool ComposerSessionService::rejectRow(int row) {
         if (!persistsHere()) setStatus(tr("Rejected %1.").arg(id));
         else if (st.ok()) setStatus(tr("Rejected %1. The decision is saved in the song.").arg(id));
         else {
-            setStatus(tr("Rejected %1, but the decision could not be saved (%2): it is lost when the song is reopened unless a later "
+            setRefusal(tr("Rejected %1, but the decision could not be saved (%2): it is lost when the song is reopened unless a later "
                          "save succeeds. Retry the save from the save status.").arg(id, q(st.error().code)));
         }
         emit updated();
@@ -1502,25 +1512,26 @@ bool ComposerSessionService::rejectRow(int row) {
     if (coordinator_ && !isRunning() && row >= static_cast<int>(coordinator_->proposals().size()))  // MG-4103
         return decideKept(row - static_cast<int>(coordinator_->proposals().size()), false);
     if (!coordinator_ || isRunning() || row < 0 || row >= static_cast<int>(coordinator_->proposals().size())) {
-        setStatus(tr("Select a staged change first."));
+        setRefusal(tr("Select a staged change first."));
         emit updated();
         return false;
     }
     const auto& p = coordinator_->proposals()[static_cast<std::size_t>(row)];
     if (p.pendingId.empty() || !awaiting(p.status)) {
-        setStatus(tr("%1 is not awaiting approval.").arg(q(p.id)));
+        setRefusal(tr("%1 is not awaiting approval.").arg(q(p.id)));
         emit updated();
         return false;
     }
     // MG-4749: without the plan the run would go on with requests whose changes this song could not take.
     if (provider_ && coordinator_->status() == orch::SessionStatus::AwaitingApproval && !resumeRefusal().isEmpty()) {
-        setStatus(tr("Not rejected: the run would go on, but the song changed since it started or another branch is open, so its changes could "
+        setRefusal(tr("Not rejected: the run would go on, but the song changed since it started or another branch is open, so its changes could "
                      "not be applied. Go back to that song, or cancel the run. Nothing was sent."));
         emit updated();
         return false;
     }
     const auto err = state_->reject(p.pendingId);
     note_ = err.ok() ? tr("Rejected %1.").arg(q(p.id)) : tr("Not rejected: %1.").arg(q(err.code));
+    if (!err.ok()) countRefusal(note_);
     afterDecision();
     return err.ok();
 }
@@ -1957,13 +1968,13 @@ std::vector<std::size_t> ComposerSessionService::keptOnly() const {
 bool ComposerSessionService::decideKept(int keptRow, bool approve) {
     const auto only = keptOnly();
     if (keptRow < 0 || keptRow >= static_cast<int>(only.size())) {
-        setStatus(tr("Select a staged change first."));
+        setRefusal(tr("Select a staged change first."));
         emit updated();
         return false;
     }
     auto& p = runKept_[only[static_cast<std::size_t>(keptRow)]];
     if ((p.status != "staged" && p.status != "restaged") || !p.candidateRevision) {
-        setStatus(tr("%1 is not awaiting approval.").arg(q(p.id)));
+        setRefusal(tr("%1 is not awaiting approval.").arg(q(p.id)));
         emit updated();
         return false;
     }
@@ -1972,8 +1983,8 @@ bool ComposerSessionService::decideKept(int keptRow, bool approve) {
         p.status = "rejected";  // the candidate version stays stored (never deleted here)
         setStatus(QString());
         const Status st = persist();
-        setStatus(st.ok() ? tr("Rejected %1. The decision is saved in the song.").arg(id)
-                          : tr("Rejected %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
+        if (st.ok()) setStatus(tr("Rejected %1. The decision is saved in the song.").arg(id));
+        else setRefusal(tr("Rejected %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
         emit updated();
         return true;
     }
@@ -1993,8 +2004,8 @@ bool ComposerSessionService::decideKept(int keptRow, bool approve) {
     // docBase_ stays: any change the coordinator still lists was prepared on the replaced version and is refused as stale.
     setStatus(QString());
     const Status st = persist();
-    setStatus(st.ok() ? tr("Approved %1; the composition was updated (undo is available). The decision is saved in the song.").arg(id)
-                      : tr("Approved %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
+    if (st.ok()) setStatus(tr("Approved %1; the composition was updated (undo is available). The decision is saved in the song.").arg(id));
+    else setRefusal(tr("Approved %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
     emit updated();
     return true;
 }
@@ -2433,7 +2444,7 @@ QString ComposerSessionService::modelRefusal() {
 
 bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provider, const QString& model) {
     auto refuse = [this](const QString& why) {
-        setStatus(why);
+        setRefusal(why);
         emit updated();
         return false;
     };
@@ -2650,7 +2661,7 @@ void ComposerSessionPanel::build() {
             return QMessageBox::question(this, tr("Start a new composer session"),
                                          tr("The saved session still has %n change(s) awaiting your decision. Their candidates stay saved "
                                             "in the song workspace. Start a new session anyway?",
-                                            "", open)) == QMessageBox::Yes;
+                                            "", open), QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;  // MG-4864
         });
     connect(svc_, &ComposerSessionService::updated, this, [this] {
         refreshViews();

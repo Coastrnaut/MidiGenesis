@@ -9,6 +9,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QTableWidget>
 #include <QVBoxLayout>
@@ -110,8 +111,10 @@ void KeysPanel::refresh() {
     auto l = mg::ai::loadKeyRingLedger(ledgerPath_.toStdString());
     table_->setRowCount(0);
     log_->clear();
+    const QString studio = QLatin1Char(' ') +
+                           tr("The studio's own sends use the Claude account key and the budget in %1.").arg(tr("Provider studio > Cost and budget"));
     if (!l.ok()) {
-        combined_->setText(tr("The key-ring ledger cannot be read (%1); nothing was changed.").arg(QString::fromStdString(l.error().code)));
+        combined_->setText(tr("The key-ring ledger cannot be read (%1); nothing was changed.").arg(QString::fromStdString(l.error().code)) + studio);
         return;
     }
     const auto& led = l.value();
@@ -141,8 +144,7 @@ void KeysPanel::refresh() {
                                             led.active.empty() ? tr("none") : QString::fromStdString(led.active),
                                             g.stopped ? tr("Paid dispatch through the ring stopped since %1.").arg(stop)
                                                       : tr("Paid dispatch through the ring stops at %1.").arg(stop));
-    combined_->setText(ring + QLatin1Char(' ') +
-                       tr("The studio's own sends use the Claude account key and the budget in %1.").arg(tr("Provider studio > Cost and budget")));
+    combined_->setText(ring + studio);
     for (const auto& r : led.rollovers) log_->addItem(QString::fromStdString(r.at + "  " + mg::ai::rolloverNoticeText(r)));
 }
 
@@ -168,10 +170,26 @@ void KeysPanel::addFromClipboard() {
     setStatus(tr("Key %1 added with a cap of %2.").arg(QString::fromStdString(label), usd(cap)));
 }
 
+// MG-4864: the Delete key alone never removes a key and its stored secret.
+bool KeysPanel::askRemove(const QString& label) {
+    QMessageBox box(QMessageBox::Warning, tr("Remove key"),
+                    tr("Remove key %1 and its stored secret? Its spend stays in the ledger.").arg(label),
+                    QMessageBox::NoButton, this);
+    box.setObjectName(QStringLiteral("keysRemoveBox"));
+    box.setAccessibleName(tr("Remove key"));
+    QPushButton* remove = box.addButton(tr("Remove the key"), QMessageBox::DestructiveRole);
+    QPushButton* keep = box.addButton(tr("Keep the key"), QMessageBox::RejectRole);
+    box.setDefaultButton(keep);
+    box.setEscapeButton(keep);
+    box.exec();
+    return box.clickedButton() == remove;
+}
+
 void KeysPanel::removeSelected() {
     const QString label = selectedLabel();
     if (label.isEmpty()) return setStatus(tr("Select a key to remove."));
     if (!vault_) return setStatus(tr("No secure key store is available."));
+    if (!(removeAsk_ ? removeAsk_(label) : askRemove(label))) return setStatus(tr("Key %1 was not removed.").arg(label));
     auto l = mg::ai::loadKeyRingLedger(ledgerPath_.toStdString());
     if (!l.ok()) return setStatus(tr("The key-ring ledger cannot be read (%1).").arg(QString::fromStdString(l.error().code)));
     const std::string path = ledgerPath_.toStdString();

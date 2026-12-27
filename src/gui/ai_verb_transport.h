@@ -19,6 +19,8 @@
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/verbs.h"
 
+class QWidget;
+
 namespace mg::gui {
 
 struct VerbSendResult {
@@ -34,6 +36,7 @@ struct VerbSendResult {
     // MG-1329 FR-012: a kept answer of another model than `modelAsked`; "" = the answer named no model. Shown and recorded.
     std::optional<std::string> modelServed;
     std::string modelAsked;    // set with modelServed
+    std::string callNote;      // MG-4865: cancelled: whether a request had gone out, and what it counts as ("" = not known)
     std::string cliVersion;    // recorded in the candidate details when known
     std::string repeatsNote;   // MG-4369: plain words when Claude Code repeated the request in spite of the 0, else ""; MG-4774: also when the call's record could not be saved
     // MG-4260: `reply` may also hold what came with a failure or before a cancel (shown, never applied).
@@ -68,6 +71,9 @@ public:
     virtual void setSongTitle(const std::string& title) { (void)title; }
     // Ruling 450: false while the song has no stored folder (the new-song window); set with setProject before each send.
     virtual void setSongStored(bool stored) { (void)stored; }
+    // MG-4936: the window that asks for the next send (from the GUI thread). A route that opens a window of its own makes it
+    // the parent, so that closing the studio finds a running send whichever window is active.
+    virtual void setAskingWindow(QWidget* window) { (void)window; }
 };
 
 // Any ai::ModelProvider as a transport: the request text is the one user turn; the response's request id is the call

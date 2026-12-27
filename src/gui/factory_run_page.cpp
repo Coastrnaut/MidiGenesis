@@ -158,7 +158,7 @@ FactoryRunPage::FactoryRunPage(fac::RouteResolver routes, FactoryPanel* panel, Q
     auto* privateNote = named(new QLabel(tr("A song batch sends no part of the open song."), this), QStringLiteral("factoryPrivateNote"), tr("Private parts"));  // MG-4341
     privateNote->setWordWrap(true);
     v->addWidget(privateNote);
-    approve_ = makeButton(this, tr("App&rove this plan"), QStringLiteral("factoryApprove"), tr("Approve this plan"));
+    approve_ = makeButton(this, tr("Approve this plan (&W)"), QStringLiteral("factoryApprove"), tr("Approve this plan"));
     approve_->setEnabled(false);
     v->addWidget(approve_);
 
@@ -592,7 +592,7 @@ bool FactoryRunPage::eventFilter(QObject* watched, QEvent* event) {
         const bool yes = closeAsk_ ? closeAsk_()
                                    : QMessageBox::question(this, tr("A factory run is going"),
                                                            tr("Stop the run and close? Sends already started finish or reach their limit; "
-                                                              "nothing is resent.")) == QMessageBox::Yes;
+                                                              "nothing is resent."), QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;  // MG-4864
         event->ignore();
         if (yes) {
             closeAfterRun_ = true;
