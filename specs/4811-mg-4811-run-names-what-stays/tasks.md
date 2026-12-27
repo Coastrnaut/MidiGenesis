@@ -42,7 +42,7 @@
 ## Phase 6: Polish
 
 - [ ] T011 Register both tests in tests/core/CMakeLists.txt
-- [ ] T012 Build; run `^(backlog\.mg_4811\.|core\.r6_studio_script_|backlog\.mg2669\.)` and the area tests of the studio commands
+- [ ] T012 Build; run `^(backlog\.mg_4811\.|core\.r6_studio_script_|backlog\.mg2669\.)` and the area tests of the studio commands. Logs (C:/GIT/MidiGenesis-tmp/w-4749/logs): test-green454.log, test-join3.log.
 - [ ] T013 The planted faults of quickstart.md, each red, then restored (SC-003)
 
 ## Dependencies & Execution Order

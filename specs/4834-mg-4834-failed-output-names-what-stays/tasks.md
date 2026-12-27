@@ -37,7 +37,7 @@
 ## Phase 6: Polish
 
 - [ ] T010 Register the test in tests/core/CMakeLists.txt
-- [ ] T011 Build; run the tests of quickstart.md
+- [ ] T011 Build; run the tests of quickstart.md. Logs (C:/GIT/MidiGenesis-tmp/w-4749/logs): test-green454.log, test-join3.log.
 - [ ] T012 The planted faults of quickstart.md, each red, then restored (SC-004)
 - [ ] T013 Equal places refused, the lost approval and the refused plan value, in src/cli/studio/studio_song.cpp; tests/cli/studio/song/failed_output_check.cpp (the approval: a store that refuses the next save; the plan value: a draft record with a field that this program does not know, because the command line refuses such a field before it starts)
 
