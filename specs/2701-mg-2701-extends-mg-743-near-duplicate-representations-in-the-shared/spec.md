@@ -20,6 +20,13 @@ Autonomous run: each answer is a documented, reversible default chosen by the ag
 - Q: Where are the results shown? → A: As Qt-free library functions with JSON and text forms, read by the check program; no CLI, MCP or GUI surface in this feature (a later id may add one).
 - Q: How is "unknown" similarity treated in grouping and suppression? → A: Never as similar: an unknown candidate stays its own output and is kept, marked unknown.
 
+### Session 2026-12-27
+
+Repair of the outside reader's findings (gate 9, requirements-read.md), no question asked, no behaviour changed.
+
+- Q: What happens in the scenarios that named no action? → A: The step their story describes: grouping (US1), suppression (US2), the flag-rate report (US3), the section query (US4) or the golden cases (US5) run.
+- Q: Is "nothing here is a legal determination" something to test? → A: No. It says how the results are to be read, so it is an assumption and no longer part of FR-008.
+
 ## User Scenarios & Testing *(mandatory)*
 
 MG-743 gives one detector library with three representations (interval, contour, onset) and exact resemblance and
@@ -40,8 +47,8 @@ metric values. The grouping lists one group {039..044} and three single candidat
 **Acceptance Scenarios**:
 
 1. **Given** the pool, **When** grouping runs, **Then** 039-044 are one group named by its best-ranked member, with all six ids listed.
-2. **Given** two candidates with equal metric values and different notes, **Then** they stay two outputs.
-3. **Given** a candidate without music (missing id), **Then** it stays a single output with its fingerprint unknown.
+2. **Given** two candidates with equal metric values and different notes, **When** grouping runs, **Then** they stay two outputs.
+3. **Given** a candidate without music (missing id), **When** grouping runs, **Then** it stays a single output with its fingerprint unknown.
 
 ---
 
@@ -57,9 +64,9 @@ With the interval representation and threshold 0.8, the shortlist is {1, 3} and 
 
 **Acceptance Scenarios**:
 
-1. **Given** the ranked list, **Then** the shortlist keeps rank 1, drops rank 2 naming rank 1 and its resemblance, keeps rank 3.
-2. **Given** any pool, **Then** the top-ranked candidate is in the shortlist.
-3. **Given** unknown similarity (empty representation), **Then** the candidate is kept and its resemblance is listed as "unknown", never dropped.
+1. **Given** the ranked list, **When** suppression runs, **Then** the shortlist keeps rank 1, drops rank 2 naming rank 1 and its resemblance, keeps rank 3.
+2. **Given** any pool, **When** suppression runs, **Then** the top-ranked candidate is in the shortlist.
+3. **Given** unknown similarity (empty representation), **When** suppression runs, **Then** the candidate is kept and its resemblance is listed as "unknown", never dropped.
 
 ---
 
@@ -75,8 +82,8 @@ threshold; transposed copies are flagged at rate 1.0 by interval; re-timed copie
 
 **Acceptance Scenarios**:
 
-1. **Given** the fixture set, **Then** the table has 4 x 3 rows with counts and rates, and the threshold and n are stated.
-2. **Given** a rerun, **Then** the table is byte-identical.
+1. **Given** the fixture set, **When** the flag-rate report is made, **Then** the table has 4 x 3 rows with counts and rates, and the threshold and n are stated.
+2. **Given** a flag-rate report of the fixture set, **When** the report is made again, **Then** the table is byte-identical.
 
 ---
 
@@ -93,9 +100,9 @@ verse pair with interval resemblance 1.0 and the verse-repeat flag; the text con
 
 **Acceptance Scenarios**:
 
-1. **Given** the song, **Then** the verse pair is listed with its resemblance and flagged "verse repeat (threshold 0.8)".
-2. **Given** a section with no pitched notes, **Then** its pairs are "unknown", never 0 and never flagged.
-3. **Given** a song without declared sections, **Then** the query says so and returns no pairs.
+1. **Given** the song, **When** the section query runs, **Then** the verse pair is listed with its resemblance and flagged "verse repeat (threshold 0.8)".
+2. **Given** a section with no pitched notes, **When** the section query runs, **Then** its pairs are "unknown", never 0 and never flagged.
+3. **Given** a song without declared sections, **When** the section query runs, **Then** the query says so and returns no pairs.
 
 ---
 
@@ -111,8 +118,8 @@ fails only the contour case.
 
 **Acceptance Scenarios**:
 
-1. **Given** unchanged code, **Then** all three cases pass and the existing combined golden still passes.
-2. **Given** a change to one representation, **Then** only its case fails.
+1. **Given** unchanged code, **When** the golden cases run, **Then** all three cases pass and the existing combined golden still passes.
+2. **Given** a change to one representation, **When** the golden cases run, **Then** only its case fails.
 
 ### Edge Cases
 
@@ -132,7 +139,7 @@ fails only the contour case.
 - **FR-005**: A verse-repeat flag MUST mark verse pairs whose interval resemblance reaches the threshold (default 0.8), with the threshold in the report (ac06).
 - **FR-006**: Each representation MUST have its own golden and its own test case (ac07); the MG-743 combined golden stays.
 - **FR-007**: All of it is read-only and opt-in: the ranking, its archive, the MG-743 functions, the MG-270 batch diversity results and every stored project and score stay unchanged.
-- **FR-008**: No metric registry row; no metric value or definition changes; nothing here is a legal determination.
+- **FR-008**: No metric registry row; no metric value or definition changes.
 
 ### Key Entities
 
@@ -158,6 +165,7 @@ fails only the contour case.
 - "Equal fingerprint" means identical notes as listed in FR-001 (byte-identical music); transposed or re-timed copies are near duplicates, not equal.
 - Fixture copies are generated from the frozen MG-743 fixture songs by documented transforms; no copied music.
 - "Verse" means a section whose label starts with "verse" (case-insensitive).
+- The results are measurements; nothing here is a legal determination (until 2026-12-27 part of FR-008).
 
 ## Notes
 

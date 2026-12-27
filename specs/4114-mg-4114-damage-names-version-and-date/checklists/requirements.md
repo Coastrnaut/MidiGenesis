@@ -20,7 +20,7 @@ Each item was judged on its own; the note names the section that meets it.
 - [x] Requirements are testable and unambiguous (met: Met: each FR names the added words, where, and what stays.)
 - [x] Success criteria are measurable (met: Met: SC-001..004 are counts.)
 - [x] Success criteria are technology-agnostic (no implementation details) (met: Met: SC speak of places and messages.)
-- [x] All acceptance scenarios are defined (met: Met: US1 has 3 and US2 has 2 Given/When/Then scenarios.)
+- [ ] All acceptance scenarios are defined (met: Met: US1 has 3 and US2 has 2 Given/When/Then scenarios.) (outside reader, gate 9, 2026-12-27, requirements-read.md: not met, US2 scenario 2 has no When)
 - [x] Edge cases are identified (met: Met: four edge cases (no name, envelope, unlistable history, many objects).)
 - [x] Scope is clearly bounded (met: Met: Assumptions put MG-4050 and MG-4049 aside; FR-001 lists the places.)
 - [x] Dependencies and assumptions identified (met: Met: predecessor MG-4050 and the separate studio guard are named.)
