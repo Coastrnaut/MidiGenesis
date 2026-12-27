@@ -21,7 +21,7 @@
 ## Requirement Consistency
 
 - [x] CHK007 Do FR-006 and FR-003 agree that compile's own message stays? [Consistency, Spec §FR-006]
-- [ ] CHK008 Does FR-007 agree with the shared version of MG-4839 and MG-4867? [Consistency, Spec §FR-007, §Assumptions]
+- [x] CHK008 Does FR-007 agree with the shared version of MG-4839 and MG-4867? [Consistency, Spec §FR-007, §Assumptions] (ticked 2026-12-26: met, outside reader judge-gate10.md, section "MG-4837 and MG-4839 on main (f9c492b1d8)": spec.md line 33, FR-007, the Assumptions and T011 say the same; the spec folder is unchanged since f9c492b1d8)
 
 ## Scenario and Edge Case Coverage
 

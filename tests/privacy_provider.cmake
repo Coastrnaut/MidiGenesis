@@ -225,6 +225,15 @@ mg_apply_flags(mg2353_max_tokens_cap_check)
 add_test(NAME backlog.r8_080.ac01 COMMAND mg_core_tests mg2353_max_tokens_cap_check)
 set_tests_properties(backlog.r8_080.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2353_max_tokens_cap_check: OK" TIMEOUT 300)
 
+# MG-4735: several providers draw on one count and never pass a limit together, also at the same time.
+mg_test_program(mg_core_tests shared_spend_count_check core_standalone/shared_spend_count_check.cpp)
+target_link_libraries(shared_spend_count_check PRIVATE mg_core)
+mg_apply_flags(shared_spend_count_check)
+foreach(_part threads held booked batch said)
+    add_test(NAME core.mg_4735_shared_count.${_part} COMMAND mg_core_tests shared_spend_count_check ${_part})
+    set_tests_properties(core.mg_4735_shared_count.${_part} PROPERTIES PASS_REGULAR_EXPRESSION "shared_spend_count_check: OK" TIMEOUT 300)
+endforeach()
+
 # MG-2380 (R8-107, extends MG-220): output headroom for the request preview; the context summary's schema and version.
 mg_test_program(mg_core_tests mg2380_output_headroom_check core_standalone/mg2380_output_headroom_check.cpp)
 target_link_libraries(mg2380_output_headroom_check PRIVATE mg_core)

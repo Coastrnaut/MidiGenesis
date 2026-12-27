@@ -35,6 +35,8 @@
 namespace mg::gui {
 
 namespace {
+constexpr const char* kNotAskedAgain = "plan.cancelled";  // MG-4749
+
 QString qs(const std::string& s) { return QString::fromStdString(s); }
 QString qs(std::string_view s) { return QString::fromUtf8(s.data(), static_cast<int>(s.size())); }
 
@@ -183,8 +185,11 @@ bool AiSongFlow::begin() {
             emit planReady(proposal_->draft, qs(proposal_->mgl), sourceText(proposal_->provenance));
             break;
         case composer::AiFlowStep::Generate:
-            setStatus(tr("Step 4 of 5: the plan is approved and its session started. If the generation was interrupted, "
-                         "choose Resume interrupted run in the composer Session tab (answered turns are not sent again)."));
+            // MG-4749: Resume is named only when it is offered (a cancelled run isn't).
+            setStatus(composer_ && composer_->resumeInfo().available
+                          ? tr("Step 4 of 5: the plan is approved and its session started. If the generation was interrupted, "
+                               "choose Resume interrupted run in the composer Session tab (answered turns are not sent again).")
+                          : tr("Step 4 of 5: the plan is approved and its session started."));
             break;
         case composer::AiFlowStep::Approve:
             setStatus(tr("Step 5 of 5: approve or reject each generated change in the Session tab."));
@@ -217,6 +222,11 @@ std::optional<AiSongFlow::Connection> AiSongFlow::clearedToSend(
         setStatus(qs(no->message));
         return std::nullopt;
     }
+    // MG-4783: the generation would be refused for it, so no plan is asked for and paid first.
+    if (const QString no = composer_ ? composer_->unreadableRecords(false) : QString(); !no.isEmpty()) {
+        setStatus(no);
+        return std::nullopt;
+    }
     if (!planner_) planner_ = std::make_unique<orch::SongSessionPlanner>(*svc);
     std::optional<PlanQuestion> q = question(*svc);
     if (!q) return std::nullopt;
@@ -235,6 +245,11 @@ std::optional<AiSongFlow::Connection> AiSongFlow::clearedToSend(
     base_ = std::move(q->base);
     briefHash_ = std::move(q->briefHash);
     Connection c = provider_ ? provider_() : Connection{nullptr, tr("no AI connection is set up"), {}};
+    if (c.provider && composer_ && ai::mayCharge(*c.provider))
+        if (const QString no = composer_->unreadableRecords(); !no.isEmpty()) {
+            setStatus(no);
+            return std::nullopt;
+        }
     if (c.provider) {  // MG-4149: read anew for each question; a list that cannot be read stops it before it is recorded
         auto list = ws::readNameList(settingsFile_.toStdString());
         if (!list.ok()) {
@@ -346,7 +361,7 @@ void AiSongFlow::dropHeld(const QString& why) {
 void AiSongFlow::sendAsync() {
     std::shared_ptr<ai::ModelProvider> p = inFlight_;
     ai::StructuredRequest req = ask_->request;
-    cancelledWait_ = false;
+    cancelled_ = cancelledWait_ = false;
     watcher_->setFuture(QtConcurrent::run([p, req] { return p->send(req); }));
     waitNotice_->follow(waitOf(p));
 }
@@ -354,8 +369,15 @@ void AiSongFlow::sendAsync() {
 void AiSongFlow::onReply() {
     waitNotice_->stop();
     if (!ask_ || !planner_) return;
-    const ai::StructuredResponse reply = watcher_->result();
+    ai::StructuredResponse reply = watcher_->result();
     auto step = planner_->receive(*ask_, reply);
+    if (cancelled_ && step.ok() && step.value().status == orch::LlmPlanStatus::NeedsRepair) {
+        // MG-4749: the answer that was paid for needs another request; after Cancel it is recorded as not sent.
+        reply = ai::failedResponse(*inFlight_, ai::makeFailure(ai::FailureKind::Cancelled, kNotAskedAgain,
+                                                               tr("you cancelled, and the plan that arrived was not complete or not valid; it was not asked "
+                                                                  "for again").toStdString()));
+        step = planner_->receive(*ask_, reply);
+    }
     if (!step.ok()) {
         ask_.reset();
         inFlight_.reset();
@@ -373,7 +395,9 @@ void AiSongFlow::onReply() {
     // a text that is too long, with what to do.
     const std::string& code = reply.failure.code;
     // MG-4379: and so is a lost limit, with the way to confirm it.
-    const bool told = !reply.ok && (code == "net.uncertain_delivery" || code == ai::kPrivacyTextTooLong || code == ai::kLimitsUnconfirmedCode || code == ai::kRateLimitWaitCode ||
+    // MG-4735: and so is a spending limit, with its value, what is used and where it is set; and a wait that the provider asked for (MG-4822).
+    const bool limit = reply.failure.kind == ai::FailureKind::LimitExceeded && (code.rfind("budget.", 0) == 0 || code == "consent.max_requests");
+    const bool told = !reply.ok && (limit || code == "net.uncertain_delivery" || code == kNotAskedAgain || code == ai::kPrivacyTextTooLong || code == ai::kLimitsUnconfirmedCode ||
                                     ai::factory::networkHolds(code));
     showOutcome(*step.value().outcome, told ? qs(reply.failure.message) : QString());
 }
@@ -644,12 +668,13 @@ bool AiSongFlow::approvePlan() {
     ComposerSessionService::StartParams p;
     p.seed = 1;
     std::shared_ptr<ai::ModelProvider> roleProvider;
-    QString generationNote;
+    QString generationNote, roleModel;
     if (proposal_->provenance.source == orch::kPlanSourceModel) {
         // The roles use the same connection that planned (its consent was given there); without one the generation
         // runs offline and the status says so.
         const Connection c = provider_ ? provider_() : Connection{nullptr, tr("no AI connection is set up"), {}};
         roleProvider = c.provider;
+        roleModel = c.model;
         if (!roleProvider) generationNote = tr(" The roles run offline: %1.").arg(c.unavailable);
     } else {
         generationNote = tr(" The roles run offline (the plan came from the offline fallback).");
@@ -671,7 +696,7 @@ bool AiSongFlow::approvePlan() {
                               .arg(p.providerCalls)
                               .arg(ComposerSessionService::toolCostNote());
     composer_->setDurableLoopSession(adopted.value().start.session.record.id);
-    const bool started = composer_->startFromPlanText(qs(mgl.value()), p, roleProvider);
+    const bool started = composer_->startFromPlanText(qs(mgl.value()), p, roleProvider, roleModel);
     generating_ = started;  // set after the start: a refused start must not look like a finished generation
     if (started) startedRoles_ = p.roles;
     if (!started) {
@@ -813,6 +838,7 @@ void AiSongFlow::cancel() {
         setStatus(cancelledWaitText(who));
         return;
     }
+    if (ask_) cancelled_ = true;  // MG-4749
     if (watcher_->isRunning() && inFlight_) {
         cancelledWait_ = inFlight_->waitBeforeSendMs() > 0;  // MG-4822
         waitNotice_->stop();

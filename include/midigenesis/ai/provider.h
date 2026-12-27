@@ -4,6 +4,7 @@
 // (local OpenAI-compatible, Claude Messages API) live in the optional Qt service layer and implement
 // ModelProvider. Mock providers test protocols only and are never reported as real model results.
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -76,6 +77,11 @@ struct TrackAlias {
     std::string name;
     std::string alias;
 };
+// MG-4749: a request of a run that the person can pause or cancel. `Waits`: the layer waits for its turn; the request doesn't count
+// as under way (Yes: go on waiting). `Now`: its turn has come. Yes: send it at once; Wait: the run is paused, give the turn back and
+// ask `WhenAllowed`, which waits until the person resumes or cancels. No: the run was stopped.
+enum class SendAsk { Waits, Now, WhenAllowed };
+enum class SendAnswer { Yes, Wait, No };
 struct StructuredRequest {
     std::string model;
     std::string system;
@@ -116,7 +122,18 @@ struct StructuredRequest {
     // from a song; absent = a way that sends no opened song (or one checked by its caller, MG-3449). Read only by the
     // send-rights check of the provider chain and the consent gate: never serialised, shown to a model or hashed.
     std::optional<sendrights::Material> material;
+    // MG-4749: for a layer that waits before it sends this request; see SendAsk. False: end the request, nothing is sent.
+    // Empty = no question. Never serialised or hashed.
+    std::function<SendAnswer(SendAsk)> askToSend;
+    // MG-4749: asked last, directly before the request leaves: after its turn, a wait, a question about the cost, stop and pause
+    // (MG-4740: the locks). An error ends this request only, with its code and message; nothing was sent. Asked again after each
+    // Resume, on the sending thread. Empty = no question. Never serialised or hashed.
+    std::function<Status()> lastCheck;
+    // MG-4749: the song already holds a record of this request, where its answer goes. Never serialised or hashed.
+    bool recorded = false;
 };
+struct ProviderFailure;
+std::optional<ProviderFailure> refusedAtLast(const StructuredRequest& req);  // MG-4749: the answer of lastCheck; nothing = send it
 bool validReasoningSetting(std::string_view value);  // "", off, low, medium, high
 
 enum class StopReason { None, EndTurn, MaxTokens, StopSequence, ToolUse, PauseTurn, Refusal, ContextWindowExceeded, Unknown };
@@ -168,6 +185,10 @@ struct ProviderFailure {
 ProviderFailure makeFailure(FailureKind kind, std::string code, std::string message, int httpStatus = 0, int retryAfterMs = -1);
 std::string describeFailure(const ProviderFailure& f);  // "[kind] code: message"
 
+// MG-4765: the model that gave a stored answer, as the run named it then: its name and the kind of provider (providerKindName).
+struct AnsweredBy {
+    std::string model, provider;
+};
 struct StructuredResponse {
     bool ok = false;
     std::string text;
@@ -200,6 +221,8 @@ struct StructuredResponse {
     // was stored; nullopt when none was stored. A record annotation, not part of the answer: never sent, hashed, shown or
     // written to a transcript. It lets a result say which exchange it came from.
     std::optional<std::int64_t> recordedExchange;
+    std::optional<AnsweredBy> answeredBy;  // MG-4765: set only when the answer was stored by an earlier part of the run
+    int earlierCalls = 0;  // MG-4765: further requests that earlier parts of the run made for it; they count towards the call limits
     // MG-4260: the words of a reply that arrived and was then refused by the outermost checks (MG-489), or the part of one that
     // came before its stream broke, so `text` is empty.
     // Only for showing it, as plain text, to the person who paid for it: never parsed, applied, sent, hashed, logged or
@@ -235,12 +258,16 @@ public:
     // record of a request that never left. Sends nothing; thread-safe.
     virtual std::int64_t pauseBeforeNextMs() const { return 0; }
 };
+// MG-4749: a request may cost money: a real model that is not on this computer or that uses the person's account. A model on
+// this computer and a stand-in are free.
+bool mayCharge(const ModelProvider& p);
 
 // MG-4338: refuses a request whose song has a private mark now, or that doesn't say what it holds. Nothing leaves and no layer
 // inside it is asked, so a refusal costs nothing.
 class PrivateGateProvider : public ModelProvider {
 public:
-    explicit PrivateGateProvider(ModelProvider& inner) : inner_(inner) {}
+    // `last` (MG-4749): the gate next to the connection. It also asks lastCheck, after consent and every change of key or account.
+    explicit PrivateGateProvider(ModelProvider& inner, bool last = false) : inner_(inner), last_(last) {}
     ModelProvider& inner() const { return inner_; }  // for reading a provider's records; a request goes through send()
     std::string name() const override { return inner_.name(); }
     bool isMock() const override { return inner_.isMock(); }
@@ -252,6 +279,7 @@ public:
 
 private:
     ModelProvider& inner_;
+    bool last_ = false;
 };
 // The refusal as a failure of the kind "refused by a rule" (failedBeforeSending: nothing was sent), or nothing.
 std::optional<ProviderFailure> privateFailure(const SongContent& content);

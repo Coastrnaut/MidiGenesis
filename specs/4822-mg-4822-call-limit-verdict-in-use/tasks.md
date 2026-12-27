@@ -44,6 +44,8 @@ No shared prerequisite; the two stories touch different files.
 
 - [ ] T020 [US2] Record a refused long pause as a provider failure and not as a spent budget, in src/orchestration/roles/role.cpp, with its case in tests/core_standalone/role_fallback_check.cpp (FR-014)
 
+- [ ] T021 [US2] Pause (MG-4749) while a request is held back: it counts as not sent, and the status stays with the pause, in src/gui/composer_session.cpp, with its case in pauseAfterRateLimitShown of tests/gui/test_composer_session.cpp (found when both features met for gate 10)
+
 ## Phase 5: Polish & Cross-Cutting Concerns
 
 - [ ] T011 Build the targets of quickstart.md and run its tests green (log)
@@ -52,7 +54,7 @@ No shared prerequisite; the two stories touch different files.
 
 ## Dependencies & Execution Order
 
-T001 first. T002 → T003. T005 → T006 → T007 → T008 → T009 → T014 → T015 → T016 → T017 → T018 → T019 → T020. T011 needs all code; T012 needs T011; T013 is last.
+T001 first. T002 → T003. T005 → T006 → T007 → T008 → T009 → T014 → T015 → T016 → T017 → T018 → T019 → T020 → T021. T011 needs all code; T012 needs T011; T013 is last.
 
 ### Parallel Opportunities
 

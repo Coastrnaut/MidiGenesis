@@ -442,6 +442,15 @@ private slots:
         CliSendPreviewDialog dlg(route, p.value(), nullptr, [](const QString&) { return true; });
         QVERIFY(dlg.callsLeftText().contains("Calls left under your cap: 2"));
         QVERIFY(dlg.callsLeftText().contains("Proof D sends left: 4"));
+        // MG-4775: a damaged record: no number is promised, and the window says why.
+        {
+            QFile f(route.proofBudgetFile());
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write("damaged\n") == 8);
+        }
+        p = route.prepare("proj-1", tmp.filePath("project"), "create", "", "a song", mg::ai::SongContent::noSong());
+        QVERIFY(p.ok());
+        CliSendPreviewDialog damaged(route, p.value(), nullptr, [](const QString&) { return true; });
+        QVERIFY2(damaged.callsLeftText().contains("Proof D sends left: not known (line 1 of proof-budget.jsonl is damaged"), qPrintable(damaged.callsLeftText()));
     }
     void settingsSectionOptInAndAnnounced() {
         QTemporaryDir tmp;

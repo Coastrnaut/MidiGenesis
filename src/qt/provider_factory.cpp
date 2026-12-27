@@ -398,7 +398,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         push(std::make_unique<IdentityRecordingProvider>(*cur, *identityLog, identityResolverFor(o, chain->planModel_)), "call_identity");
     }
     // MG-4338: asked again directly before each attempt, because a retry can wait for minutes and a mark can come meanwhile.
-    push(std::make_unique<PrivateGateProvider>(*cur), "private_check");
+    push(std::make_unique<PrivateGateProvider>(*cur, true), "private_check");
     if (o.innerGuard) {
         auto g = o.innerGuard(*cur);
         if (!g) return fail("factory.adapter_null", "the inner guard returned no provider");
@@ -439,7 +439,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         if (!paidDestination) limits.unconfirmed.clear();
         auto b = std::make_unique<BudgetedProvider>(*cur, limits, std::move(o.prices), std::move(o.approver));
         b->setDefaultModel(chain->planModel_);
-        if (o.budgetSession) b->continueFrom(o.budgetSession->used);  // MG-4280
+        if (o.spendCount) b->shareCount(std::move(o.spendCount));  // MG-4354
         // RP-179 C12-R1: a real adapter at a non-loopback destination is billable; without a price it needs the
         // person's recorded approval (budget.price_missing otherwise, nothing sent).
         // MG-1208 (owner Q3): the CLI backend runs on the person's Claude Code subscription; not billable per token.

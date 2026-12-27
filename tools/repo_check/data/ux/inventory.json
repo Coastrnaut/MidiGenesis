@@ -2612,12 +2612,14 @@
         "function:TrackManagerPanel::confirmRemoval",
         "function:askKeptEdit",
         "function:confirmJournalDiscard",
-        "function:confirmKeptEditDiscard"
+        "function:confirmKeptEditDiscard",
+        "function:showOpenCallsNotice"
       ],
       "files": [
         "src/gui/ai_answer_box.cpp",
         "src/gui/ai_connection.cpp",
         "src/gui/ai_verb_panel.cpp",
+        "src/gui/api_verb_transport.cpp",
         "src/gui/brief_editor.cpp",
         "src/gui/cli_send_preview.cpp",
         "src/gui/composer_session.cpp",
@@ -4661,7 +4663,7 @@
       "type": "QPushButton",
       "kind": "button",
       "text": "Resume interrupted run",
-      "tool_tip": "Continues the interrupted AI run from its saved records; answered turns are not sent again.",
+      "tool_tip": "Continues the interrupted AI run from its saved records; answers that the song holds are not asked for again without asking you.",
       "accessible_name": "Resume the interrupted AI run",
       "spoken_name": "Resume the interrupted AI run",
       "has_object_name": true,

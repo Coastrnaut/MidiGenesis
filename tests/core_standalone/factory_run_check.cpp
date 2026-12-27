@@ -773,6 +773,7 @@ MG_TEST_MAIN(factory_run_check) {
         writeFile(r.run / "cells" / "001" / "attempt-1" / "record.json",
                   Json(JsonObject{{"schema", Json(kAttemptSchema)}, {"state", Json("sending")}, {"started_at", Json(r.clock - 100)},
                                   {"request_sha256", pin["cells"].asArray()[0]["request_sha256"]}}).dump());
+        writeFile(r.run / "events.log", "2027-01-15T08:00:00Z\tstart\t1\t1\tsending\t\n");  // the runner writes it before each send (MG-4833)
         auto res = r.go(arm, pool(2));
         check(res.ok() && res.value().exitCode == 3 && r.planted.sends == 1, "uncertain cell skipped, never resent");
         auto states = cellStates(r.run).value();

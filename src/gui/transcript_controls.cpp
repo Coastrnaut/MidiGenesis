@@ -273,6 +273,7 @@ void TranscriptControlsDialog::deleteRecords() {
         return;
     }
     auto r = port_.removeRecords();
+    if (r.ok() && recordsDeleted_) recordsDeleted_();
     setStatus(r.ok() ? tr("%1 records and %2 transcripts were deleted.").arg(r.value()).arg(transcripts)
                      : tr("Nothing was deleted (%1).").arg(qs(r.error().code)));
     refresh();

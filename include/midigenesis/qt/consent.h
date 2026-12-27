@@ -42,6 +42,7 @@ struct ConsentRequest {
     // text; not part of the consent key.
     bool otherComputer = false;
     bool unencrypted = false;
+    std::string requestsPlace;  // MG-4735: the page that set maxRequestsPerSession, when it is not the Models panel; only for the refusal
 };
 
 // The categories MidiGenesis sends to a model provider (never audio, files, keys or personal data).
@@ -135,7 +136,7 @@ private:
     int listener_ = 0;
     bool alwaysRequire_ = false;
     bool revoked_ = false;
-    int sent_ = 0;
+    std::atomic<int> sent_{0};
 };
 
 // Sequential queue of provider requests. Each request re-checks consent just before it starts; a revocation

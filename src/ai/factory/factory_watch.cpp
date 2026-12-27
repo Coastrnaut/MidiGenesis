@@ -88,6 +88,12 @@ std::int64_t lastProgress(const fs::path& run, const std::vector<CellState>& cel
     return last;
 }
 
+Status busyWith(const std::optional<Json>& lock) {
+    if (!lock) return Status::fail("factory.runner_busy", "runner.lock cannot be read; check that no runner is alive, then remove it");
+    return Status::fail("factory.runner_busy", "runner " + std::to_string((*lock)["pid"].asInt()) + " on " + (*lock)["host"].asString() +
+                                                   " holds this run; nothing was sent");
+}
+
 bool needsPerson(const std::string& state) {
     return state == "held" || state == "uncertain" || state == "refused" || state == "failed" || state == "incomplete";  // MG-3386
 }
@@ -123,11 +129,7 @@ Result<Json> takeRunnerLock(const fs::path& runDir, std::int64_t now, const Live
     std::int64_t epoch = 0;
     if (fs::exists(p)) {
         auto old = loadJson(p);
-        if (!old)
-            return Result<Json>::fail("factory.runner_busy", "runner.lock cannot be read; check that no runner is alive, then remove it");
-        if (holderAlive(*old, now, live))
-            return Result<Json>::fail("factory.runner_busy", "runner " + std::to_string((*old)["pid"].asInt()) + " on " +
-                                                                 (*old)["host"].asString() + " holds this run; nothing was sent");
+        if (!old || holderAlive(*old, now, live)) return Result<Json>(busyWith(old).error());
         const bool fresh = now - (*old)["heartbeat_at"].asInt(0) <= kTakeoverSeconds;
         epoch = (*old)["epoch"].asInt(0);
         takeover = Json(JsonObject{{"old_pid", (*old)["pid"]}, {"old_host", (*old)["host"]}, {"old_epoch", Json(epoch)},
@@ -173,6 +175,13 @@ void releaseRunnerLock(const fs::path& runDir, const std::string& owner) {
     std::error_code ec;
     if (l && (*l)["pid"].asInt() == platform::currentProcessId() && (owner.empty() || (*l)["owner"].asString() == owner))
         fs::remove(runDir / "runner.lock", ec);
+}
+
+Status runnerBusy(const fs::path& runDir, std::int64_t now, const Liveness& live) {
+    std::lock_guard<std::mutex> lock(fileMutex());
+    if (!fs::exists(runDir / "runner.lock")) return okStatus();
+    const auto l = loadJson(runDir / "runner.lock");
+    return l && !holderAlive(*l, now, live) ? okStatus() : busyWith(l);
 }
 
 std::optional<bool> runnerAlive(const fs::path& runDir, std::int64_t now, const Liveness& live) {
@@ -262,6 +271,9 @@ Json resetWaiting(const fs::path& runDir, std::int64_t now, const Liveness& live
 
 bool appendEvent(const fs::path& runDir, std::int64_t now, const std::string& kind, int cell, int attempt,
                  const std::string& state, const std::string& code) {
+    // Ruling 349: a new log never hides that the earlier one is lost. A run's first line comes just after runner.epoch.
+    if (kind != "runner_start" && kind != "log_lost" && startedLogGone(runDir) && !appendEvent(runDir, now, "log_lost", 0, 1, "unknown", "an earlier events.log is lost"))
+        return false;
     std::lock_guard<std::mutex> lock(fileMutex());
     std::ofstream out(runDir / "events.log", std::ios::binary | std::ios::app);
     out << iso(now) << '\t' << kind << '\t' << cell << '\t' << attempt << '\t' << clean(state) << '\t' << clean(code) << '\n';
@@ -431,7 +443,11 @@ Result<Json> attention(const fs::path& runDir, std::int64_t now, std::int64_t st
             add("usage", 0, "no fresh usage reading (each CLI send needs one)", "factory usage " + dir + " --five-hour P --weekly P");
     }
     const int pilot = static_cast<int>((*pin)["pilot"].asInt(0));
-    if (pilot > 0 && !fs::exists(runDir / "release.json")) {
+    for (const LostRecord& l : undecidedRecords(runDir, planSha256(*pin)))  // MG-4833
+        add("record", l.cell, l.sentence, "put back a copy of the file, or read the plan and factory consent " + dir + " --plan-sha256 " + planSha256(*pin));
+    const auto released = pilot > 0 ? releasedBy(runDir) : Result<std::string>(std::string());
+    if (!released.ok()) add("release", 0, released.error().message, "read the pilot, then factory release " + dir + " --author NAME");
+    if (pilot > 0 && released.ok() && released.value().empty()) {
         bool pilotDone = true;
         for (std::size_t i = 0; i < cells.value().size() && static_cast<int>(i) < pilot; ++i)
             if (cells.value()[i].attempt == 0) pilotDone = false;

@@ -35,7 +35,7 @@ struct VerbSendResult {
     std::optional<std::string> modelServed;
     std::string modelAsked;    // set with modelServed
     std::string cliVersion;    // recorded in the candidate details when known
-    std::string repeatsNote;   // MG-4369: plain words when Claude Code repeated the request in spite of the 0, else ""
+    std::string repeatsNote;   // MG-4369: plain words when Claude Code repeated the request in spite of the 0, else ""; MG-4774: also when the call's record could not be saved
     // MG-4260: `reply` may also hold what came with a failure or before a cancel (shown, never applied).
     std::optional<std::int64_t> recordedExchange;  // MG-4207: the row of this call in the song's record
     std::string stopReasonRaw;  // "" when Claude Code reported none (MG-4619)
@@ -66,6 +66,10 @@ public:
         (void)projectId;
         (void)projectDir;
     }
+    // MG-4776: the title of that song, for messages about its records.
+    virtual void setSongTitle(const std::string& title) { (void)title; }
+    // Ruling 450: false while the song has no stored folder (the new-song window); set with setProject before each send.
+    virtual void setSongStored(bool stored) { (void)stored; }
 };
 
 // Any ai::ModelProvider as a transport: the request text is the one user turn; the response's request id is the call

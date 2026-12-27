@@ -68,4 +68,4 @@ User story 2 is true today and is tested first; user story 1 then says it; user 
 
 ## Gate 4c review (2026-12-25)
 
-- T013 stays open: the plant run (spec-handover/MG-4397-plants-run-2026-12-24, ctest -R factory_ask) turned cli.factory_ask and test_factory_ask red but never ran test_factory_panel (T005), so 'exactly T003 to T005' is not shown.
+- T013 stays open: the plant run (spec-handover/MG-4397-plants-run-2026-12-24, ctest -R factory_ask) turned cli.factory_ask and test_factory_ask red but never ran test_factory_panel (T005), so 'exactly T003 to T005' is not shown. On 2026-12-26 (432cb8db7c, C:/GIT/MidiGenesis-tmp/slot4-next/plbatch1-4397-test.log) cli.factory_ask, test_factory_ask and test_factory_panel were all red. Only these three ran with the fault, so whether no other test fails is for a reviewer to accept.

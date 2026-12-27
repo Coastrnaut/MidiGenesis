@@ -10,7 +10,7 @@
 #include <filesystem>
 
 #include "midigenesis/core/json.h"
-#include "midigenesis/core/platform.h"
+#include "midigenesis/core/record_append.h"
 
 namespace mg::gui {
 
@@ -39,6 +39,16 @@ void ApiRouteVerbTransport::setProject(const std::string& projectId, const QStri
     projectId_ = projectId;
 }
 
+void ApiRouteVerbTransport::setSongStored(bool stored) {
+    std::lock_guard<std::mutex> l(m_);
+    songStored_ = stored;
+}
+
+void ApiRouteVerbTransport::setSongTitle(const std::string& title) {
+    std::lock_guard<std::mutex> l(m_);
+    songTitle_ = title;
+}
+
 std::string ApiRouteVerbTransport::projectId() const {
     std::lock_guard<std::mutex> l(m_);
     return projectId_.empty() ? std::string("studio-song") : projectId_;
@@ -48,6 +58,30 @@ bool askApiConsentBox(const ai::apiroute::Preview& p, const QString& songName) {
     const QString text = QString::fromStdString(ai::apiroute::consentText(p, songName.toStdString()));  // MG-4437: the text the consent is compared with
     return QMessageBox::question(nullptr, QObject::tr("Claude API for this song"), text, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) ==
            QMessageBox::Yes;
+}
+
+namespace {
+OpenCallsNoticeSink& openCallsSink() {
+    static OpenCallsNoticeSink sink;
+    return sink;
+}
+}  // namespace
+
+void setOpenCallsNoticeSink(OpenCallsNoticeSink sink) { openCallsSink() = std::move(sink); }
+
+void showOpenCallsNotice(QWidget* parent, const std::string& text) {
+    if (text.empty()) return;
+    const QString all = QString::fromStdString(text);
+    const qsizetype cut = all.indexOf(QLatin1Char('\n'));
+    const QString title = cut < 0 ? all : all.left(cut);
+    const QString body = cut < 0 ? QString() : all.mid(cut + 1).trimmed();
+    if (openCallsSink()) {
+        openCallsSink()(title, body);
+        return;
+    }
+    QMessageBox box(QMessageBox::Warning, title, body, QMessageBox::Ok, parent);
+    box.setObjectName(QStringLiteral("openApiCallsBox"));
+    box.exec();
 }
 
 bool ApiRouteVerbTransport::askConsent(const ai::apiroute::Preview& p) {
@@ -70,6 +104,11 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
         }
     }
     const std::string project = projectId();
+    bool stored = true;  // ruling 450: read with the project, at the start of this send
+    {
+        std::lock_guard<std::mutex> l(m_);
+        stored = songStored_;
+    }
     if (const auto no = ai::privateRefusal(request.content)) {  // MG-4338: before every question, record and cost
         out.failureCode = no->code;
         out.failureText = no->message;
@@ -85,6 +124,30 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
         if (const auto refusal = route_->refusalBeforeSend(request.text)) {
             out.failureCode = refusal->code;
             out.failureText = refusal->message;
+            return out;
+        }
+    }
+    // MG-4833: the person decides before the consent, about one cost record at a time.
+    for (std::filesystem::path decided; !route_->stopped();) {
+        const auto problem = route_->costRecordProblem(project);
+        if (!problem) break;
+        bool startNew = false;
+        const auto ask = [this, &startNew, &problem] {
+            const QString text = QString::fromStdString(problem->error.message);
+            startNew = costRecordRunner_ ? costRecordRunner_(text)
+                                         : QMessageBox::question(nullptr, QObject::tr("Cost record of the Claude API"),
+                                                                 text + QStringLiteral("\n\n") + QObject::tr("Start a new cost record?"),
+                                                                 QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;
+        };
+        if (!problem->file.empty() && problem->file != decided) {  // a new record that doesn't count either is no way out
+            if (!qApp || QThread::currentThread() == qApp->thread()) ask();
+            else QMetaObject::invokeMethod(qApp, ask, Qt::BlockingQueuedConnection);
+        }
+        decided = problem->file;
+        const Status made = startNew ? route_->startNewCostRecord(problem->file) : Status(problem->error);
+        if (!made.ok()) {
+            out.failureCode = made.error().code;
+            out.failureText = made.error().message;
             return out;
         }
     }
@@ -109,16 +172,24 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
             return out;
         }
     }
+    if (!route_->stopped()) {  // MG-4776
+        std::string title;
+        {
+            std::lock_guard<std::mutex> l(m_);
+            title = songTitle_;
+        }
+        ai::apiroute::noteSongTitle(route_->options().folder, project, title);
+    }
     if (request.material.imported() && !route_->stopped()) {
         // MG-3449: the person's Yes is recorded with this request, beside the route's call records, before the send.
         const std::filesystem::path dir = route_->options().folder / "projects" / ai::apiroute::projectKey(project);
-        if (auto s = ai::sendrights::appendRecord(dir, request.material, *request.rights, label().toStdString()); !s.ok()) {
+        if (auto s = ai::sendrights::appendRecord(dir, request.material, *request.rights, label().toStdString(), kWindowRecordWait); !s.ok()) {
             out.failureCode = s.error().code;
             out.failureText = s.error().message;
             return out;
         }
     }
-    const ai::apiroute::SendOutcome o = route_->send(project, request.text, request.content);
+    const ai::apiroute::SendOutcome o = route_->send(project, request.text, request.content, stored);
     out.callRecordId = o.callRecordId;
     out.cancelled = o.cancelled;
     out.ok = o.ok;
@@ -145,7 +216,9 @@ void ApiRouteVerbTransport::recordOutcome(const ai::verbs::VerbOutcome& o) {
     const std::filesystem::path dir = route_->options().folder / "projects" / ai::apiroute::projectKey(projectId());
     std::error_code ec;
     std::filesystem::create_directories(dir, ec);
-    (void)platform::appendDurable(dir / "outcomes.jsonl", j.dump() + "\n");
+    RecordAppendOptions wait;
+    wait.lockWait = std::chrono::seconds(2);  // this runs in the window's own thread
+    (void)appendRecordLine(dir / "outcomes.jsonl", j.dump(), wait);  // MG-4774
 }
 
 void installApiVerbTransport(std::function<bool()> chosen, std::function<std::shared_ptr<ai::apiroute::ApiVerbRoute>()> route,

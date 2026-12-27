@@ -117,6 +117,11 @@ ProviderParametersPanel::ProviderParametersPanel(std::shared_ptr<qt::ProviderPar
     grid->addWidget(retirement, r, 1, 1, 3);
     values_["retirement"] = retirement;
     lay->addLayout(grid);
+    auto* scope = new QLabel(qt::limitScopeText(), this);  // MG-4735
+    scope->setObjectName("paramsLimitScope");
+    scope->setAccessibleName(tr("What the limits count"));
+    scope->setWordWrap(true);
+    lay->addWidget(scope);
     message_ = new QLabel(this);
     message_->setObjectName("paramsMessage");
     message_->setAccessibleName(tr("Parameter message"));

@@ -315,6 +315,14 @@ void TestComposerSession::pauseAfterRateLimitShown() {
     mock->holdAnswer = false;
     QTRY_VERIFY2_WITH_TIMEOUT(waits(5), qPrintable(p.statusText()), 20000);
     QTRY_COMPARE_WITH_TIMEOUT(mock->requests->load(), 1, 20000);
+    // MG-4749: Pause while the request is held back. Nothing has left, so no request is said to finish, and the wait doesn't hide the pause.
+    QVERIFY(!p.service()->requestInFlight());
+    QVERIFY(p.service()->pause());
+    QVERIFY2(p.statusText().startsWith("Paused: nothing more is sent"), qPrintable(p.statusText()));
+    QTest::qWait(400);
+    QVERIFY2(p.statusText().startsWith("Paused: nothing more is sent"), qPrintable(p.statusText()));
+    QVERIFY2(p.service()->resumePaused(), qPrintable(p.statusText()));
+    QTRY_VERIFY2_WITH_TIMEOUT(waits(5), qPrintable(p.statusText()), 20000);
     p.cancel();
     QCOMPARE(p.statusText(), QStringLiteral("Cancelling the wait; the request that was held back had not been sent when you cancelled."));
     WAIT_IDLE(p);
@@ -1203,11 +1211,13 @@ void TestComposerSession::anotherSongIsNotFollowed() {
         bool done = true;
         s.mock->during = [&](int request, bool) {
             if (request == 1) done = done && doc.loadSong(other, "load").ok();
-            if (request == 2) done = done && lockFirstTrack(doc, true);
         };
         QVERIFY2(s.panel.startFromPlan(), qPrintable(s.panel.statusText()));
         WAIT_IDLE(s.panel);
         QVERIFY(done);
+        // MG-4749: the run ends with its song; before, it went on with requests whose changes the new song could not take.
+        QCOMPARE(s.mock->told, std::vector<bool>{false});
+        QCOMPARE(s.panel.coordinator()->status(), orch::SessionStatus::Cancelled);
         // The run may look at any moment, so the other song must be known as one when changed() tells of it, not only afterwards.
         std::vector<bool> coming;
         connect(&doc, &StudioDocument::changed, this, [&] { coming.push_back(doc.otherSongComing()); });
@@ -1215,6 +1225,9 @@ void TestComposerSession::anotherSongIsNotFollowed() {
             for (Track& t : c.tracks) t.locked = false;
             return okStatus();
         }));
+        s.mock->during = {};
+        QVERIFY2(s.panel.startFromPlan(), qPrintable(s.panel.statusText()));  // a run of the song shown now
+        WAIT_IDLE(s.panel);
         // Not the session's own song loaded again. MG-4044 FR-006: "An approval MUST be refused as out of date only when the open
         // song differs from the version the session was prepared on in more than its locks." With the same music it would not.
         // The third song has no lock, so that nothing but its other music can refuse the change.

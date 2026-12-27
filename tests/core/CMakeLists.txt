@@ -2548,6 +2548,12 @@ add_test(NAME core.budget_journal_faults COMMAND mg_budget_journal_check --self 
 # from that journal path; the lock waits are 30 s (default) and a 5 s live holder against a 200 ms wait.
 set_tests_properties(core.budget_journal_faults PROPERTIES PASS_REGULAR_EXPRESSION "budget_journal_check: OK"
                      TIMEOUT 900)
+# MG-4774: two programs never lose a line in a shared log. Starts copies of itself; its own work folder, 0 sends.
+mg_test_program(mg_core_tests shared_log_check core_standalone/shared_log_check.cpp)
+target_link_libraries(shared_log_check PRIVATE mg_core)
+mg_apply_flags(shared_log_check)
+add_test(NAME core.shared_log COMMAND mg_core_tests shared_log_check run $<TARGET_FILE:mg_core_tests> "${CMAKE_CURRENT_BINARY_DIR}/shared_log")
+set_tests_properties(core.shared_log PROPERTIES PASS_REGULAR_EXPRESSION "shared_log_check: OK" TIMEOUT 600)
 # MG-3655: the Claude API route for the AI verbs (scripted mock only, 0 network): consent, journal reservation, open and
 # closed call records, pinned key (a key ring refused), spend refusal stops, no resend, busy, never pooled with the CLI.
 mg_test_program(mg_core_tests api_verb_route_check ai/budget/api_verb_route_check.cpp)

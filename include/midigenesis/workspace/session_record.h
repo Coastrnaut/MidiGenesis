@@ -42,6 +42,12 @@ struct SessionProposalRecord {
     std::optional<RevisionId> candidateRevision;
     std::string candidateHash;
     std::string candidateBranch;
+    bool offlineByLimit = false;  // MG-4735: its role worked offline because a limit stopped the request. JSON "offline_by_limit" only when true
+};
+
+// MG-4735: a role that went on offline because a limit stopped its request, with the limit's sentence.
+struct SessionOfflineRole {
+    std::string role, reason;
 };
 
 struct SessionRecord {
@@ -60,6 +66,7 @@ struct SessionRecord {
     // MG-4558: the model change lines shown at Start (orch::announceRoleModelChanges, one per role, in role order), recorded
     // before the first request. JSON "model_changes" only when not empty, so earlier records are unchanged.
     std::vector<std::string> modelChanges;
+    std::vector<SessionOfflineRole> offlineRoles;  // MG-4735: JSON "offline_roles" only when not empty
 };
 
 Json sessionRecordToJson(const SessionRecord& r);

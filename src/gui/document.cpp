@@ -11,6 +11,7 @@
 #include <chrono>
 #include <future>
 #include <map>
+#include <utility>
 #include <atomic>
 #include <mutex>
 #include <thread>
@@ -114,6 +115,18 @@ struct StudioDocument::ClassicMarks {
     PrivateMarks marks;
 };
 
+// MG-4749: from before another song can be shown until every observer knows it.
+struct StudioDocument::ShowsSong {
+    explicit ShowsSong(StudioDocument& d) : mark(*d.shownMark_) {
+        ++mark.underWay;
+        ++mark.change;
+    }
+    ~ShowsSong() { --mark.underWay; }
+    ShowsSong(const ShowsSong&) = delete;
+    ShowsSong& operator=(const ShowsSong&) = delete;
+    ShownMark& mark;
+};
+
 StudioDocument::StudioDocument(QObject* parent) : QObject(parent) {
     comp_.title = "Untitled";
     rememberMarks();
@@ -125,10 +138,18 @@ StudioDocument::StudioDocument(QObject* parent) : QObject(parent) {
     connect(saveTimer_, &QTimer::timeout, this, &StudioDocument::onSaveTimer);
     connect(this, &StudioDocument::changed, this, [this] {
         ++displaySeq_;
-        if (!previewing()) songOf_.try_emplace(versionKey(comp()), song_);
+        ++shownMark_->change;
+        if (!previewing()) {
+            const auto key = versionKey(comp());
+            const bool again = std::exchange(readAgain_, false);
+            songOf_.try_emplace(key, song_);
+            const auto [it, unseen] = numberOf_.try_emplace(key, again ? songs_ + 1 : number_);
+            if (unseen && again) unsure_.insert(++songs_);
+            number_ = it->second;
+        }
         followImportMark();  // MG-4036
     });
-    songOf_[versionKey(comp_)] = song_;
+    songOf_[versionKey(comp_)] = numberOf_[versionKey(comp_)] = song_;
     keepTimer_ = new QTimer(this);  // MG-4370
     keepTimer_->setSingleShot(true);
     keepTimer_->setInterval(250);
@@ -282,7 +303,7 @@ bool StudioDocument::flushPending(QString* error) {
     auto r = ws_->autosave->flush();
     emit saveStateChanged();
     if (r.outcome == ws::FlushOutcome::Committed || r.outcome == ws::FlushOutcome::NoChange) {
-        if (r.shownReplaced) tellChanged();  // observers re-read the stored head
+        if (r.shownReplaced) tellStored();  // observers re-read the stored head
         return true;
     }
     const Error e = r.error ? *r.error : Error{"ws.autosave.flush", "pending edits were not stored"};
@@ -332,7 +353,7 @@ ws::FlushResult StudioDocument::settleStore(bool fromFlush) {
     } else if (r.error) {
         lastErrorCode_ = qs(r.error->code);
     }
-    if (r.shownReplaced) tellChanged();
+    if (r.shownReplaced) tellStored();
     tellTakenBack(r);
     return r;
 }
@@ -364,7 +385,7 @@ void StudioDocument::onSaveTimer() {
     emit saveStateChanged();
     if (r.outcome == ws::FlushOutcome::Committed || r.outcome == ws::FlushOutcome::NoChange) {
         ok();
-        if (r.shownReplaced) tellChanged();  // observers re-read the stored head (no reference to a freed copy)
+        if (r.shownReplaced) tellStored();  // observers re-read the stored head (no reference to a freed copy)
         return;
     }
     if (r.error) {
@@ -533,8 +554,8 @@ std::function<PrivateMarks()> StudioDocument::privateMarksSource() const {
     };
 }
 
-Result<std::vector<ws::EarlierSend>> StudioDocument::earlierSends() const {
-    if (!ws_) return std::vector<ws::EarlierSend>{};
+Result<ws::EarlierSends> StudioDocument::earlierSends() const {
+    if (!ws_) return ws::EarlierSends{};
     return ws::earlierSends(ws_->service->store(), ws_->dir.toStdString());
 }
 
@@ -606,6 +627,7 @@ void StudioDocument::followImportMark() {
 
 Status StudioDocument::loadSong(const Composition& c, const QString& label, std::shared_ptr<const midi::ImportReport> report) {
     markImport(c);  // MG-4036
+    const ShowsSong shows(*this);
     const QScopedValueRollback<bool> loading(loadingSong_, true);
     if (ws_) {
         if (auto st = storeSong(c, label); !st.ok()) return st;
@@ -655,7 +677,7 @@ std::shared_ptr<const midi::ImportReport> StudioDocument::importReport() const {
 
 void StudioDocument::startSong() {
     song_ = ++songs_;
-    songOf_[versionKey(comp())] = song_;
+    songOf_[versionKey(comp())] = numberOf_[versionKey(comp())] = number_ = song_;
     if (!ws_) rememberMarks();
 }
 
@@ -664,10 +686,28 @@ bool StudioDocument::otherSongComing() const {
     return loadingSong_ || (it != songOf_.end() && it->second != song_);
 }
 
+int StudioDocument::shownSong() const {
+    const auto it = numberOf_.find(versionKey(comp()));
+    return it == numberOf_.end() ? number_ : it->second;
+}
+
+bool StudioDocument::sureOfSong(int number) const { return !unsure_.count(number); }
+
 // For the answers of the store: a loaded song that it refuses later gives the last song back.
-void StudioDocument::tellChanged() {
+void StudioDocument::tellStored() {
     emit changed();
     tellWhenOtherSong();
+}
+
+// Also for a version that was read again from the history: not made here just now.
+void StudioDocument::tellChanged() {
+    tellReadAgain();
+    tellWhenOtherSong();
+}
+
+void StudioDocument::tellReadAgain() {
+    const QScopedValueRollback<bool> reading(readAgain_, true);
+    emit changed();
 }
 
 // A version that this session has not seen yet counts as one of the song shown.
@@ -771,11 +811,11 @@ void StudioDocument::stepHistory(bool redo) {
         return;
     }
     if (!(redo ? ws_->bridge->canRedo() : ws_->bridge->canUndo())) return;
+    const ShowsSong shows(*this);
     auto r = redo ? ws_->bridge->redo() : ws_->bridge->undo();
     if (r.ok()) {
         ok();
-        emit changed();
-        tellWhenOtherSong();
+        tellChanged();
         return;
     }
     if (r.error().code == "ws.service.stale") {  // MG-3934: another writer's song, as after a refused edit
@@ -830,6 +870,7 @@ void StudioDocument::dropFileAtBoundary(std::uint64_t before) {
 
 void StudioDocument::undo() {
     if (ws_) return stepHistory(false);
+    const ShowsSong shows(*this);
     const std::uint64_t before = history_.position();
     if (auto* c = history_.undo()) {
         dropFileAtBoundary(before);
@@ -839,6 +880,7 @@ void StudioDocument::undo() {
 
 void StudioDocument::redo() {
     if (ws_) return stepHistory(true);
+    const ShowsSong shows(*this);
     const std::uint64_t before = history_.position();
     if (auto* c = history_.redo()) {
         dropFileAtBoundary(before);
@@ -878,6 +920,7 @@ Status StudioDocument::load(const QString& path) {
     // present song in the window.
     c = loadProject(path.toStdString());
     if (!c) return c.error();
+    const ShowsSong shows(*this);
     const QScopedValueRollback<bool> loading(loadingSong_, true);
     markImport(c.value());  // MG-4036 send-rights: a project opened is a new import; marked only after the question (MG-4349)
     comp_ = c.value();
@@ -1014,7 +1057,7 @@ bool StudioDocument::acceptWorkbenchPreview(const ws::WorkbenchPreview& preview,
     if (!flushKeeping(error)) return false;
     auto r = ws::acceptPreview(*ws_->bridge, preview, label.toStdString());
     if (!r.ok()) {
-        if (r.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) emit changed();
+        if (r.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) tellChanged();
         return fail(qs(r.error().code), qs(r.error().message), error);
     }
     ok();
@@ -1036,7 +1079,7 @@ bool StudioDocument::acceptStoredCandidate(const QString& revision, const QStrin
     auto r = ws::acceptStoredCandidate(*ws_->bridge, id.value(), hash.toStdString(), baseToken.toStdString(), label.toStdString(),
                                        origin.value());
     if (!r.ok()) {
-        if (r.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) emit changed();
+        if (r.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) tellChanged();
         return fail(qs(r.error().code), qs(r.error().message), error);
     }
     ok();
@@ -1048,6 +1091,7 @@ bool StudioDocument::acceptStoredCandidate(const QString& revision, const QStrin
 bool StudioDocument::followCommittedHead(QString* error) {
     if (!ws_) return true;
     if (!flushKeeping(error)) return false;
+    const ShowsSong shows(*this);
     auto r = ws_->bridge->refresh();
     if (!r.ok()) return fail(qs(r.error().code), qs(r.error().message), error);
     ok();
@@ -1101,6 +1145,15 @@ Status StudioDocument::saveDraft(const QString& key, const QString& text, bool s
     emit saveStateChanged();
     if (!r.ok()) return r.error();
     return okStatus();
+}
+
+Status StudioDocument::saveDraftOn(const QString& branchId, const QString& key, const QString& text) {
+    if (!ws_ || branchId == activeBranchId()) return saveDraft(key, text, true);
+    auto other = ws::CheckpointScheduler::create(*ws_->service, branchId.toStdString(), nullptr, {}, clock_.elapsed());
+    if (!other.ok()) return other.error();
+    if (auto st = other->setDraft(key.toStdString(), text.toStdString()); !st) return st;
+    auto r = other->stage(clock_.elapsed());
+    return r.ok() ? okStatus() : Status(r.error());
 }
 
 std::optional<QString> StudioDocument::draft(const QString& key) const {
@@ -1228,7 +1281,7 @@ bool StudioDocument::commitMerge(const ws::StagedMerge& staged, const std::vecto
     }
     auto c = ws::commitMerge(*ws_->bridge, ready, label.toStdString());
     if (!c.ok()) {
-        if (c.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) emit changed();
+        if (c.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) tellChanged();
         return fail(qs(c.error().code), qs(c.error().message), error);
     }
     ok();
@@ -1248,14 +1301,14 @@ bool StudioDocument::previewRestore(const QString& target, QString* summary, QSt
 bool StudioDocument::restoreVersion(const QString& target, QString* error) {
     if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("Restoring needs a song workspace."), error);
     if (!flushKeeping(error)) return false;
+    const ShowsSong shows(*this);
     auto r = ws::restoreVersion(*ws_->bridge, target.toStdString(), "restore " + target.toStdString());
     if (!r.ok()) {
-        if (r.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) emit changed();
+        if (r.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) tellChanged();
         return fail(qs(r.error().code), qs(r.error().message), error);
     }
     ok();
-    emit changed();
-    tellWhenOtherSong();
+    tellChanged();
     return true;
 }
 
@@ -1341,7 +1394,7 @@ bool StudioDocument::acceptPromotion(const ws::StagedPromotion& staged, const QS
     if (!flushKeeping(error)) return false;
     auto c = ws::commitPromotion(*ws_->bridge, staged, label.toStdString());
     if (!c.ok()) {
-        if (c.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) emit changed();
+        if (c.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) tellChanged();
         return fail(qs(c.error().code), qs(c.error().message), error);
     }
     promotionNote_.clear();
@@ -1490,6 +1543,7 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
     // Read the target first (nothing is written when it is unknown, archived or unreadable).
     auto target = ws::resolveSwitchTarget(*ws_->service, branch.toStdString());
     if (!target.ok()) return fail(qs(target.error().code), qs(target.error().message), error);
+    const ShowsSong shows(*this);
     // The person's work on the leaving branch stays there: transient preview dropped, pending edit stored, drafts kept.
     cancelPreview();
     if (!flushKeeping(error)) return false;
@@ -1522,7 +1576,7 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
     startOnShownBranch(*ws_->service, *ws_->checkpoints, ws_->bridge->branchId().str(), clock_.elapsed());  // MG-4350: the next open shows this branch
     ok();
     emit saveStateChanged();
-    emit changed();
+    tellReadAgain();  // MG-4749: the head of the other branch may be an older song
     return true;
 }
 
@@ -1690,6 +1744,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
         auto sched = ws::BackupScheduler::create(*link->store, ws::sqliteStoreOpener(), bp);
         if (sched.ok()) link->backups.emplace(std::move(sched).take());
     }
+    const ShowsSong shows(*this);
     ws_ = std::move(link);
     removeStoredKeptEdits();
     if (observer) (void)observer(ws::OpenPhase::Done);

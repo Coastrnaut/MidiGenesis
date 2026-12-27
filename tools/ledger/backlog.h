@@ -46,6 +46,14 @@
 //       does (note appended, started_utc filled when empty, updated_utc set); passed ids included, the state and
 //       every other field unchanged. Unknown ids, empty notes and validator problems of the noted ids refuse the
 //       whole batch with nothing written. One ledger load and one write. Without --apply a dry run.
+//   mg_ledger [--root DIR] respec --from-tsv FILE [--apply]
+//       FILE rows are id, new spec_path, note. Corrects the spec_path of a feature whose ledger record names a folder
+//       that does not exist (validate refuses its pass otherwise). The record gets the new path and the note, with the
+//       old and the new path added to it; no other field changes. Refused, with nothing written, for: an unknown id, an
+//       id named twice, a passed or an archived feature; a path that is not specs/<name> with the id's number at the
+//       start of <name>, written as in the id (138-..., 0138-... is refused); a folder that does not exist (upper and
+//       lower case count) or lacks spec.md, plan.md, tasks.md or checklists/requirements.md; a path another feature
+//       has; the path the feature already has; an empty note; a new validator violation. Without --apply a dry run.
 //
 // Exit codes: 0 ok, 1 refused or internal error, 2 usage error.
 #pragma once
@@ -61,5 +69,6 @@ int cmdBacklog(const Paths& paths, const std::vector<std::string>& rest);
 int cmdAllocate(const Paths& paths, const std::vector<std::string>& rest);
 int cmdAmendAcceptance(const Paths& paths, const std::vector<std::string>& rest);
 int cmdNote(const Paths& paths, const std::vector<std::string>& rest);
+int cmdRespec(const Paths& paths, const std::vector<std::string>& rest);
 
 }  // namespace mgledger

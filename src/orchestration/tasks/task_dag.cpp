@@ -305,6 +305,8 @@ Result<TaskGraph> TaskGraph::fromJson(const Json& j) {
     return g;
 }
 
+bool isAnswerTask(std::string_view key) { return key.starts_with(kAnswerTaskPrefix); }
+
 ReadyReport readyTasks(const TaskGraph& graph, const std::map<std::string, TaskState, std::less<>>& states) {
     auto stateOf = [&](const std::string& key) {
         auto it = states.find(key);
@@ -312,7 +314,7 @@ ReadyReport readyTasks(const TaskGraph& graph, const std::map<std::string, TaskS
     };
     ReadyReport r;
     for (const auto& key : graph.topologicalOrder()) {
-        if (stateOf(key) != TaskState::Queued) continue;
+        if (stateOf(key) != TaskState::Queued || isAnswerTask(key)) continue;
         BlockedTask b{key, {}, {}};
         std::vector<FallbackUse> uses;
         for (const auto& p : graph.find(key)->prerequisites) {

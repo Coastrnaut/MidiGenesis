@@ -12,7 +12,7 @@ Entry points (no binary entry point): src/analysis/near_duplicates.cpp `groupIde
 |------|------|--------------------------|--------|
 | FR-001 identical notes grouped, ties apart | :50-71 | backlog.r8_428.ac01, ac02 (tier_gate) | met |
 | FR-002 suppression walk, top kept | :88-123 | backlog.r8_428.ac03 | met |
-| FR-003 copies and flag-rate table | not built | none | open |
+| FR-003 copies and flag-rate table | flagRates over the altered songs, copies.tsv (built after this first table) | backlog.r8_428.ac04 (Passed in gate 8, run 20261226T203601Z, #334) | met (outside closeout read of 2026-12-26) |
 | FR-004 section pairs, unknown, never "copy" | :144-180, text :182 | backlog.r8_428.ac05 | met |
 | FR-005 verse-repeat flag with threshold | :176 | backlog.r8_428.ac06 | met |
 | FR-006 per-representation goldens | not built | none | open |
@@ -40,7 +40,7 @@ Logs in C:/GIT/MidiGenesis-tmp/g6-converge-1/. Each test is followed by the log 
 |---|---|---|
 | FR-001, SC-001 | near_duplicates.cpp groupIdenticalCandidates | backlog.r8_428.ac01 (t1.log:17), backlog.r8_428.ac02 (t1.log:27) |
 | FR-002, SC-002, SC-007 | suppressNearDuplicates; unknown similarity kept | backlog.r8_428.ac03 (t1.log:24) |
-| FR-003, SC-003 | flagRates over the altered songs, copies.tsv | backlog.r8_428.ac04 (NO PASS LINE) |
+| FR-003, SC-003 | flagRates over the altered songs, copies.tsv | backlog.r8_428.ac04 (Passed in gate 8, run 20261226T203601Z, #334) |
 | FR-004, FR-005, SC-004 | similarSections | backlog.r8_428.ac05 (t1.log:28), backlog.r8_428.ac06 (t1.log:31) |
 | FR-006, SC-005 | one golden per representation | backlog.r8_428.ac07_interval (t1.log:33), backlog.r8_428.ac07_contour (t1.log:35), backlog.r8_428.ac07_onset (t1.log:39) |
 | FR-007, FR-008 | older functions and metric values | core.r6_simrepr_invariance (t1.log:64), core.r6_simrepr_containment (t1.log:18), core.r6_simrepr_deterministic (t1.log:23), cli.analyze_all_metrics (t1.log:148), core.metrics_identity_w1 (t1.log:210), cli.r6_studio_analyze_seeds (t1.log:211) |

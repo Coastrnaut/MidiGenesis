@@ -140,7 +140,7 @@ private slots:
         QVERIFY(b.studio->sendBatch().contains("Nothing was sent"));
         // A refused offer.
         QVERIFY(b.studio->setBudget(1, 0, 0));  // one request is already used
-        QVERIFY2(b.press("studioBatchOffer").contains("requests cap"), qPrintable(b.note()));
+        QVERIFY2(b.press("studioBatchOffer").contains("your request limit"), qPrintable(b.note()));
         QVERIFY(!b.canSend() && b.studio->sendBatch().contains("Nothing was sent"));
         QCOMPARE(b.server.connections, 0);
 
