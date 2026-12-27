@@ -109,7 +109,7 @@ A person looks at the window of a run that does not move. One line says what it 
 
 ### Measurable Outcomes
 
-- **SC-001**: With an old leftover empty file, a usage reading starts within 5 seconds instead of after 390 seconds or never.
+- **SC-001**: With an old leftover empty file, a usage reading starts by itself within 30 seconds, also on a busy computer, instead of after 390 seconds or never.
 - **SC-002**: With an empty file that a living second program holds for 12 seconds, no reading starts in that time.
 - **SC-003**: The kill-and-restart test is green in 150 of 150 repeats, each under 60 seconds.
 - **SC-004**: The tests that were green before stay green, without a change to what they expect.

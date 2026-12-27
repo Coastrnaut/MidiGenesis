@@ -45,8 +45,8 @@ After the design: unchanged, no violation to justify.
 
 - `cli.factory_usage_lock_leftover` (new, gate tier, `tests/cli/factory/test_factory_usage_lock_leftover.cpp`): the real `midigenesis_ws factory run` with one song and the stand-in. A second program, the test program itself in another role, holds the lock file where a living holder is needed.
   - A: empty file, 60 seconds old, held by nobody. The run ends by itself within 30 seconds. Red before the repair.
-  - B: empty file, just made. The first reading starts no earlier than 9 seconds after the file was made (its time is read with a tolerance of 1 second), and the run ends by itself.
-  - C: a second program made the file, holds it open, has written nothing, and the file's time is 60 seconds back. No reading starts while it lives (12 seconds). Then it is ended, its empty file stays, and the run goes on.
+  - B: empty file, just made. The first reading starts no earlier than 9 seconds after the start of the run, and the run ends by itself.
+  - C: a second program made the file, holds it open, has written nothing, and the file's time is 60 seconds back. No reading starts while it lives (14 seconds). Then it is ended, its empty file stays, and the run goes on.
   - D: empty file with a time one hour ahead. The first reading starts after 4 seconds or more, and the run ends by itself.
   - E: a second program holds Qt's lock as today's program does, with its name in it and the file's time 60 seconds back. No reading starts while it lives.
   - The waiting line: once in C and E, naming the file; never in A.
