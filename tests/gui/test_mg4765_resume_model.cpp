@@ -110,8 +110,9 @@ struct Song {
     bool paid = false;
     Start how;
     struct Model : MockRequests::Adapter {
-        Model(MockRequests& r, const qt::AdapterSpec& spec, bool charges, bool tools, std::shared_ptr<int> alive, int name, std::vector<int>& sentBy)
-            : Adapter(r, spec), charges(charges), tools(tools), alive(std::move(alive)), own(name), sentBy(sentBy) {}
+        Model(MockRequests& r, const qt::AdapterSpec& spec, bool charges, bool tools, std::shared_ptr<int> alive, std::vector<std::weak_ptr<int>>& built,
+              std::vector<int>& sentBy)
+            : Adapter(r, spec), charges(charges), tools(tools), alive(std::move(alive)), own(int(built.size())), sentBy(sentBy) { built.push_back(life); }
         bool isMock() const override { return !charges; }
         ai::ProviderCapabilities capabilities() const override {
             auto c = Adapter::capabilities();
@@ -130,9 +131,10 @@ struct Song {
         bool charges, tools;
         std::shared_ptr<int> alive;  // its count is the number of connection objects that still exist, and one
         int own;                     // the number of this connection
+        std::shared_ptr<int> life = std::make_shared<int>(0);
         std::vector<int>& sentBy;
     };
-    int built = 0;            // connections, each with its own number
+    std::vector<std::weak_ptr<int>> built;  // every connection; expired when its object is gone
     std::vector<int> sentBy;  // the connection of each request
     std::shared_ptr<int> connections = std::make_shared<int>(0);
 
@@ -157,7 +159,7 @@ struct Song {
         s.open(how);
         if (QTest::currentTestFailed()) return;
         s.w->providerFactory().setAdapterBuilder([this](const qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
-            return std::make_unique<Model>(s.requests, spec, paid, tools, connections, ++built, sentBy);
+            return std::make_unique<Model>(s.requests, spec, paid, tools, connections, built, sentBy);
         });
         askForTools(s);
         s.requests.answer = R"({"commentary":"Checked the song."})";
@@ -931,7 +933,7 @@ void TestMg4765ResumeModel::toolsOffKeepsAnswersAndPlan() {
     const std::string plan = fields(s)["plan"].asString();
     QVERIFY(!plan.empty());
     s.w->providerFactory().setAdapterBuilder([&s, &song](const qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
-        return std::make_unique<Song::Model>(s.requests, spec, false, false, song.connections, ++song.built, song.sentBy);
+        return std::make_unique<Song::Model>(s.requests, spec, false, false, song.connections, song.built, song.sentBy);
     });
     choose(s, qt::ProviderChoice::LocalCompatible, QStringLiteral("a-local-model"));
     Presser answer(kGoOn);
@@ -1180,6 +1182,15 @@ void TestMg4765ResumeModel::waitingPlanKeepsItsConnection() {
     } else {
         if (meanwhile == "consent refused") {
             choose(s, qt::ProviderChoice::Claude, kOther, false);
+            {
+                qt::StudioProviderPrefs prices;  // a model without a price is refused before the consent question
+                prices.priceModel = kOther;
+                prices.inputPerMTok = 3.0;
+                prices.outputPerMTok = 15.0;
+                QSettings ini(s.ini(), QSettings::IniFormat);
+                qt::saveStudioProviderPrefs(ini, prices);
+                ini.sync();
+            }
             service(s)->setModelChangePrompter([](const QString&, const QString&) { return true; });
             s.w->setConsentPrompter([&](const qt::ConsentRequest&) {
                 ++consentAsked;
@@ -1194,12 +1205,15 @@ void TestMg4765ResumeModel::waitingPlanKeepsItsConnection() {
         show("Other");
         if (QTest::currentTestFailed()) return;
         pressResume(s);
-        qInfo().noquote() << service(s)->statusText() << consentAsked << answer.asked;
+        const QString said = service(s)->statusText();
+        qInfo().noquote() << said << consentAsked << answer.asked.size();
         QVERIFY(!service(s)->isRunning());
+        QVERIFY(said.startsWith("Not resumed: "));
         show("main");
         if (QTest::currentTestFailed()) return;
     }
     QCOMPARE(s.requests.count(), before);
+    QVERIFY2(!song.built[std::size_t(own)].expired(), "the connection of the run whose plan waits is gone");
     // The run's own record says that it goes on before its next request leaves.
     std::string goesOn;
     s.requests.onSend = [&] {
