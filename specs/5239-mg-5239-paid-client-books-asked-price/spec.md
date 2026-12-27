@@ -38,6 +38,12 @@ What is wrong today:
 
 ### Session 2026-12-27 (documented decisions; reversible)
 
+- Q: May a run keep the lock while its request is under way? → A: No. The lock is held only while the file is read, changed and written, once before the request (reservation) and once after it (booking). In between the person can change the key ring.
+- Q: The person removes the key that the run is using. What happens? → A: The request that is under way is still booked on that key, because it was sent with it. The next request takes the next usable key, with the notice that the run gives today for a change of key. Without another key nothing is sent.
+- Q: How does a run notice an older copy of the file? → A: In the key ring nothing ever gets less: a key stays in the list also when it is removed, a removed key stays removed, and the amounts spent only grow. Only the run itself lowers what is reserved. So a missing key, a removed key that is back, or a lower amount shows an older copy. The run then stops and leaves the file for the person to look at.
+- Q: Why does the key check `--preflight yes` need a record now, although ruling 372 counted it among the free runs? → A: It sends nothing, but it reads the real key, and the lead's order for this feature is that every safe-looking option is refused before a key is read. Dry runs and practice answers stay free: they read no real key. A key check with practice answers stays free too: it only looks at an invented place in the key store.
+- Q: The price went down before "wait and try again". Why keep the old amount? → A: Too much is allowed, too little isn't. The amount is only reserved; the booking after the answer uses the real price.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The books show what an answer cost (Priority: P1)
@@ -152,7 +158,7 @@ Key ring (O6)
 - **FR-007**: A paid run MUST decide on the file as it is at that moment: which key is active, its limit, whether it is removed, and all limits taken together. A change by the person counts from the run's next request.
 - **FR-008**: A change MUST wait at most 5 seconds for the lock. Then nothing is changed and the person sees that another program is using the key list and that they can try again. A paid run treats this like a file that can't be
   written: it sends nothing more.
-- **FR-009**: Before it writes, a paid run MUST check that the file still holds every key that the run used, with at least the amount that the run last saw. If it doesn't, or the file is gone or can't be read, the run MUST leave the file as it is, say so, and send nothing more.
+- **FR-009**: Before it writes, a paid run MUST check that the file still holds every key that it last saw, that no removed key is back, and that no amount spent or reserved is lower than it last saw. If one of these fails, or the file is gone or can't be read, the run MUST leave the file as it is, say so, and send nothing more.
 - **FR-010**: When a key is added or removed, the key's secret and the file MUST not come apart: a failed file change leaves no new secret behind, and removing keeps today's order.
 - **FR-011**: Commands and panels that only show the key ring MUST work without waiting for the lock.
 
