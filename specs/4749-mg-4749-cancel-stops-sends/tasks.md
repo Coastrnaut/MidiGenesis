@@ -59,7 +59,7 @@
 - [x] T021 Plants: the bar without the service, and the stored-status check removed; both red in tests/gui/test_run_controls_stop_sends.cpp, then restored and green
 - [x] T022 List each place that starts a paid run with its stop button, and what closing the window, opening another song and changing the account do, from src/gui and src/orchestration, in the report
 - [ ] T023 Run the feature tests and the area tests of tests/composer_controls.cmake and tests/qt/CMakeLists.txt
-- [ ] T024 Generated lists in a separate last commit
+- [x] T024 Generated lists in a separate last commit (ticked 2026-12-26 from the log join-r2/g9/summary.txt, 23:16 to 23:18: UI inventory, interface index and test audit renewed on 808b34c2de; they are the last commit of gate 9's candidate)
 
 ## Phase 8: Repairs after research's judgement J4749
 
