@@ -64,7 +64,7 @@ until that log exists.
 
 - [x] T013 [P] Add one sentence to "Interrupted work" in docs/guides/ai-composer.md
 - [x] T014 Build mg_core_tests and mg_studio_tests from tests/qt/CMakeLists.txt and tests/CMakeLists.txt; run the tests of quickstart.md green (log)
-- [ ] T015 Apply each plant of C:/GIT/MidiGenesis-tmp/w-4783/plants/ and of plants-4765/ beside it (4783-*.patch) to src/gui/composer_session.cpp, src/orchestration/durable_role_loops.cpp or src/workspace/durable_tool_loop.cpp; the named test turns red, and green without it (log per plant)
+- [ ] T015 Apply each plant of C:/GIT/MidiGenesis-tmp/w-4783/plants/ and of plants-4765/ beside it (4783-*.patch) to src/gui/composer_session.cpp, src/orchestration/durable_role_loops.cpp or src/workspace/durable_tool_loop.cpp; the named test turns red, and green without it (log per plant). Not among them: `4783-promise-with-unreadable-records`, which takes out only the second of two guards that read the same records, so nobody sees a difference; `4783-offer-with-unreadable-records` (the first guard) and `4783-promise-and-offer-with-unreadable-records` (both) in plants-g9/ take its place
 
 ## Dependencies & Execution Order
 
