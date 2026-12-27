@@ -57,6 +57,11 @@
 # Re-pinned for MG-4341: Edit > Private parts (action:actionPrivateParts, Alt+E, I) and its dialog (dialog:PrivateMarksDialog).
 # with the other rows that came to main and to gate 2 since then. Earlier value of resources/ux/ia-catalogue.json:
 #   f0830c6df6456c88336b66c08b473ddc9fd765f358accbce857fcb9781922f4a
+# Re-pinned for MG-4802: Generate > Kept AI plans (action:actionKeptPlans, Alt+G, K) and its window (dialog:KeptPlansWindow).
+# Earlier value of resources/ux/ia-catalogue.json:
+#   e87500d61da9a981c655af44323f920a367be8719784d943862b3b7542c1e0e7
+# Re-pinned for MG-4843: Generate > Use the composed song (action:actionUseComposedSong, Alt+G, U). Earlier value:
+#   b20a7044fa24f4979d856752fb9c8242f6b5f516e7e70bfe7d988b071fd371d1
 # Then the sources the product configure generated (GEN) must embed exactly the working-copy bytes of each file, with the icons in file-name
 # order. Reads files only.
 cmake_minimum_required(VERSION 3.25)
@@ -83,7 +88,7 @@ set(want
     "resources/design/icons/stop.svg=b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb"
     "resources/design/icons/task.svg=13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53"
     "resources/design/icons/uncertain.svg=2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e"
-    "resources/ux/ia-catalogue.json=e87500d61da9a981c655af44323f920a367be8719784d943862b3b7542c1e0e7")
+    "resources/ux/ia-catalogue.json=285205fb9ea1879f7ce3f075b2006e8fd8aa2fccb42db54d20ca3307f77c4429")
 set(bad "")
 set(equal 0)
 foreach(pair IN LISTS want)

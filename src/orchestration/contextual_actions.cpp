@@ -3,7 +3,9 @@
 
 #include <algorithm>
 #include <set>
+#include <tuple>
 
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/project.h"
@@ -17,6 +19,7 @@
 #include "midigenesis/orchestration/task_assignment.h"
 #include "midigenesis/orchestration/task_dag.h"
 #include "midigenesis/orchestration/variant_jobs.h"
+#include "midigenesis/workspace/lock_send_check.h"
 
 namespace mg::orch {
 
@@ -446,6 +449,20 @@ std::pair<Tick, Tick> contextRangeTicks(const Composition& song, const ContextTa
     return {song.timeMap.barToTick(target.fromBar - 1), song.timeMap.barToTick(target.toBar)};
 }
 
+namespace {
+// MG-4740: the locks that refuse every answer to a request for this target, as ctx.locked. Answers change notes only.
+Status lockInTheWay(const Composition& song, const ContextTarget& target, const std::vector<StableId>& chosenNotes) {
+    ws::SendReach reach;
+    for (const Track& t : song.tracks)
+        if (std::find(target.tracks.begin(), target.tracks.end(), t.name) != target.tracks.end()) reach.tracks.push_back(t.id);
+    std::tie(reach.begin, reach.end) = contextRangeTicks(song, target);
+    reach.notes = chosenNotes;
+    reach.add = reach.remove = reach.pitch = reach.velocity = reach.length = reach.timing = true;
+    std::string why = ws::lockInTheWayOfSend(song, reach);
+    return why.empty() ? okStatus() : Status::fail("ctx.locked", std::move(why));
+}
+}  // namespace
+
 std::string contextRangeText(const Composition& song, const ContextTarget& target, bool widened) {
     // Runs of bars with one meter, 1-based.
     struct Run { int from, to, num, den; };
@@ -517,7 +534,7 @@ std::string ContextActionView::stateText() const {
         case ContextActionState::Failed:
             return "failed (" + code + "): no candidate was stored" +
                    (refused > 0 ? ". " + refusedText()
-                    : code == ai::kPrivacyTextTooLong && !reason.empty() ? ": " + reason  // MG-4314: what to do is in the reason
+                    : (code == ai::kPrivacyTextTooLong || code == "ctx.locked") && !reason.empty() ? ": " + reason  // MG-4314: what to do is in the reason
                                                                          : std::string()) +
                    (unstored > 0 ? (refused > 0 ? " " : ". ") + unstoredText() : std::string());
     }
@@ -568,6 +585,9 @@ Result<ContextActionPreview> ContextActionService::preview(std::string_view bran
     }
     if (req.route == ContextRoute::Provider && !providerAvailable)
         return fail("ctx.provider_unavailable", "no provider is available; the offline engine can do this without a model");
+    if (req.route == ContextRoute::Provider)  // MG-4740: no preview of a request whose every answer the locks refuse
+        if (auto st = lockInTheWay(base, target.value(), instructionFor(base, req, target.value(), roleFor(base, req, target.value())).notes); !st.ok())
+            return st.error();
 
     ContextActionPreview p;
     p.request = req;
@@ -801,7 +821,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
             r.of = actionId;
             r.task = tid;
             r.title = contextActionLabel(req.action, req.target) + ": " + p.target.label;
-            r.model = served.empty() ? req.model : served;
+            r.model = served.empty() && r.code != ai::kPinNotReportedCode ? req.model : served;  // MG-4969: no model was named
             r.mock = req.mock;
             if (auto s = keepRefusedAnswer(*song_, *ids_, r, now()); !s.ok()) {
                 storeError = s.error();
@@ -836,6 +856,11 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
             return okStatus();
         };
         call.onAnswer = judge;
+        call.stillAllowed = [&]() -> Status {  // MG-4740: the consent questions and earlier answers take time
+            auto head = song_->snapshot(branch);
+            if (!head.ok()) return head.error();
+            return lockInTheWay(head.value().envelope.score, p.target, instruction.notes);
+        };
         auto reply = seam(call);
         // MG-4400: storing an answer failed. What was kept before still ends as usual below; with nothing kept this is the error.
         const auto keptNothing = [&] { return stored.empty() && refused == 0; };
@@ -865,11 +890,13 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
             }
             if (reply.value().failure && !storeError) {
                 failure = reply.value().failure->code.empty() ? std::string("provider.failed") : reply.value().failure->code;
-                if (contextFailureIsRefusedReply(failure)) {  // received and paid for, but not readable or refused by the chain
+                const ContextProviderFailure& why = *reply.value().failure;
+                if (why.otherModel || contextFailureIsRefusedReply(failure)) {  // received and paid for, but not readable or refused by the chain
                     RefusedAnswer unread;
+                    if (why.answer) unread = describeRefusedAnswer(base, *why.answer, {});  // MG-4969: its notes
                     unread.code = failure;
                     unread.reasons = {reply.value().failure->message};
-                    if (auto s = keepRefused(std::move(unread), reply.value().failure->servedModel); !s.ok()) {
+                    if (auto s = keepRefused(std::move(unread), why.servedModel); !s.ok()) {
                         if (keptNothing()) return s.error();
                         unstored = 1;
                     }
@@ -877,7 +904,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
                 if (stored.empty()) {
                     outcome = "failed";
                     code = failure;
-                    if (failure == ai::kPrivacyTextTooLong && reason.empty()) reason = reply.value().failure->message;  // MG-4314
+                    if ((failure == ai::kPrivacyTextTooLong || failure == "ctx.locked") && reason.empty()) reason = reply.value().failure->message;  // MG-4314
                 }
             }
             if (judged == 0 && code.empty()) {

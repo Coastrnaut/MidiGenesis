@@ -16,6 +16,7 @@
 #include <thread>
 #include <utility>
 
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/secret_scan.h"
@@ -1069,14 +1070,15 @@ bool ApiVerbRoute::retired() const {
     return retired_;
 }
 
-SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& text, const SongContent& content, bool songStored) {
-    return sendImpl(projectId, text, content, nullptr, songStored);
+SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& text, const SongContent& content, bool songStored,
+                               std::function<Status()> lastCheck) {
+    return sendImpl(projectId, text, content, nullptr, songStored, std::move(lastCheck));
 }
 
 SendOutcome ApiVerbRoute::resend(const std::string& projectId, const std::string& callId, const std::string& resendKey,
                                  const std::string& text, const SongContent& content) {
     const Resend r{callId, resendKey};
-    return sendImpl(projectId, text, content, &r, true);
+    return sendImpl(projectId, text, content, &r, true, {});
 }
 
 namespace {
@@ -1156,7 +1158,7 @@ std::optional<std::pair<std::string, std::string>> resendRefusal(const fs::path&
 }  // namespace
 
 SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::string& text, const SongContent& content, const Resend* resend,
-                                   bool songStored) {
+                                   bool songStored, std::function<Status()> lastCheck) {
     SendOutcome out;
     out.outcome = "refused";
     auto refuse = [&](const std::string& code, const std::string& message) {
@@ -1201,6 +1203,16 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         return refuse("route.api.consent_required", "the Claude API is not allowed for this song with model " + o_.model + " and this cap; nothing was sent");
     auto pv = preview(text);
     if (!pv.ok()) return refuse(pv.error().code, pv.error().message);
+
+    StructuredRequest req = requestFor(o_, text, content);
+    bool heldBack = false;  // MG-4805: the last question refused, so nothing left, also when a Cancel came meanwhile
+    if (lastCheck)
+        req.lastCheck = [&heldBack, ask = std::move(lastCheck)] {
+            const Status st = ask();
+            heldBack = !st.ok();
+            return st;
+        };
+    if (const auto no = refusedAtLast(req)) return refuse(no->code, no->message);  // MG-4740; after the reset above, so its Cancel counts
 
     // The budget reservation (MG-1079): header caps are wide; the current cap applies through potCapMicros.
     // MG-4716: each project books in its own journal; the shared journal of earlier versions is only read. The cost limit stays
@@ -1291,16 +1303,24 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
 
     out.callRecordId = id;
     out.providerCalled = true;
-    const StructuredResponse r = provider_->send(requestFor(o_, text, content));  // exactly one call; never repeated here
+    const StructuredResponse r = provider_->send(req);  // exactly one call; never repeated here
     out.recordedExchange = r.recordedExchange;
     out.usage = r.usage;
     // MG-4260: also what came with a failure, before a cancel, or in a reply that the chain refused. Shown, never recorded.
     out.reply = r.text.empty() ? r.refusedText : r.text;
     SettleOutcome settle = SettleOutcome::Uncertain;
     std::int64_t charge = 0;
+    std::optional<std::int64_t> booked;  // what is booked as spent; empty: the reservation stays
     if (r.usage.reported) {
-        const CostEstimate c = estimateCost(r.usage, o_.prices, o_.model);
+        // MG-4969: the name in the answer decides, whether a model was pinned or not. Without a price for that model, or without a
+        // name (only a mock need not give one), the cost is unknown and the reservation stays.
+        const bool unnamed = r.model.empty() && (!provider_->isMock() || answeredByOtherModel(r));
+        const CostEstimate c = estimateCost(r.usage, o_.prices, unnamed ? std::string() : billedModel(o_.prices, o_.model, r.model));
         if (c.known && ceilMicros(c.amount) >= 0) out.costMicros = ceilMicros(c.amount);
+        // Not known: the reservation counts, or the usage at the price asked for when that is more.
+        const CostEstimate asked = estimateCost(r.usage, o_.prices, o_.model);
+        if (!out.costMicros && asked.known && ceilMicros(asked.amount) > pv.value().worstMicros) booked = ceilMicros(asked.amount);
+        else booked = out.costMicros;
     }
     // MG-4227: the studio retires this route when the settings change (Offline, for example), and that cancels the call too. An
     // answer that was complete all the same is paid for and kept, and a stop by the network mode keeps its own words. The person's
@@ -1312,7 +1332,10 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         std::lock_guard<std::mutex> l(m_);
         stoppedBySettings = retiredStop_;
     }
-    const bool endsCancelled = cancelled_ && (!stoppedBySettings || (!r.ok && r.failure.kind == FailureKind::Cancelled));
+    // MG-4805: a Cancel while the request waited, or right after the last question: the connection says itself that nothing left.
+    const bool nothingLeft = !r.ok && !r.usage.reported && failedBeforeSending(r.failure);
+    out.requestLeft = !nothingLeft && !heldBack;  // MG-4784
+    const bool endsCancelled = !heldBack && cancelled_ && (!stoppedBySettings || (!r.ok && r.failure.kind == FailureKind::Cancelled));
     if (endsCancelled) {
         out.cancelled = true;
         out.outcome = "cancelled";
@@ -1324,33 +1347,34 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
                 out.failureText = retiredWhy_;
             }
         }
-        settle = SettleOutcome::Uncertain;  // it may have reached the provider: held, never resent
+        settle = nothingLeft ? SettleOutcome::NotSent : SettleOutcome::Uncertain;  // else it may have reached the provider: held, never resent
     } else if (r.ok && r.stopReason == StopReason::MaxTokens) {
         // MG-4048 x MG-4131: a reply cut at the output limit was received and paid for, but it is not used (the words of
         // MG-4205); the call record keeps its code, usage and served model, and nothing is sent again.
         out.outcome = "failed";
         out.failureCode = "route.api.reply_cut_off";
         out.failureText = "the AI reply was cut at the output limit and was not used; nothing was sent again";
-        if (out.costMicros) {
+        if (booked) {
             settle = SettleOutcome::Charged;
-            charge = *out.costMicros;
+            charge = *booked;
         }
     } else if (r.ok) {
         out.ok = true;
         out.outcome = "ok";
-        if (out.costMicros) {
+        if (booked) {
             settle = SettleOutcome::Charged;
-            charge = *out.costMicros;
+            charge = *booked;
         }
     } else {
         out.failureCode = r.failure.code.empty() ? std::string("ai.provider.failed") : r.failure.code;
         out.failureText = r.failure.message;
-        settle = settleFor(r.failure);
+        settle = nothingLeft && r.failure.kind == FailureKind::Cancelled ? SettleOutcome::NotSent : settleFor(r.failure);
         // MG-4131: a reply the chain refused after it arrived (response.*, provider.malformed) was paid for: booked as
         // charged when its cost is known, not as uncertain.
-        if ((out.failureCode.rfind("response.", 0) == 0 || out.failureCode == "provider.malformed") && out.costMicros) {
+        // MG-4969: and so was the answer of another model.
+        if ((out.failureCode.rfind("response.", 0) == 0 || out.failureCode == "provider.malformed" || answeredByOtherModel(r)) && booked) {
             settle = SettleOutcome::Charged;
-            charge = *out.costMicros;
+            charge = *booked;
         }
         // MG-4260 FR-032 (converge T065): a setting retired the route with its reason (Offline, Local only, a host taken off
         // the list), and the call then ended as a failure of its own, for example MG-4227's watch aborting it
@@ -1388,7 +1412,9 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     close["usage_reported"] = r.usage.reported;
     close["input_tokens"] = Json(r.usage.inputTokens);
     close["output_tokens"] = Json(r.usage.outputTokens);
-    close["cost_micros"] = out.costMicros ? Json(*out.costMicros) : Json();
+    const bool more = booked && !out.costMicros && settle == SettleOutcome::Charged;  // MG-4969: at least this much; the cost isn't known
+    close["cost_micros"] = out.costMicros ? Json(*out.costMicros) : more ? Json(*booked) : Json();
+    if (more) close["cost_unknown"] = true;
     close["request_id"] = r.requestId;
     close["at"] = Json(nowMs());
     RecordAppendOptions ao;

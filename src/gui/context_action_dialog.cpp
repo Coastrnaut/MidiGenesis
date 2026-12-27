@@ -236,6 +236,7 @@ bool ContextActionDialog::refreshPreview() {
         status_->setText(noProviderStatus());
         return false;
     }
+    if (beforeRead_) beforeRead_();
     SessionService sessions(song_->store());
     ContextActionService svc(*song_, sessions);
     auto p = svc.preview(branch_.toStdString(), req, static_cast<bool>(provider_.seam));
@@ -435,6 +436,7 @@ bool ContextActionDialog::confirmRights(QString* why) {
 }
 
 bool ContextActionDialog::createCandidates() {
+    if (beforeRead_ && !asking_) beforeRead_();
     if (asking_ || !preview_ || !listUnfinished()) return false;  // MG-4400: nothing new is asked for before the paid answers are listed
     stopped_ = false;
     asked_ = 0;
@@ -462,6 +464,10 @@ bool ContextActionDialog::createCandidates() {
                                      : tr("Asking the model for alternative %1 of %2. Each answer is stored as soon as it arrives.").arg(number).arg(of));
             if (waitMs_) waitNotice_->follow(waitMs_);
             return true;
+        };
+        shown.stillAllowed = [this, asked = call.stillAllowed] {  // MG-4740: with the edits made while this window is open
+            if (beforeRead_) beforeRead_();
+            return asked ? asked() : okStatus();
         };
         return provider_.seam(shown);
     });
@@ -491,7 +497,7 @@ bool ContextActionDialog::storeCandidates(const ContextProviderSeam& seam) {
     }
     if (!v.ok()) {
         status_->setText(tr("Not created: %1").arg(QString::fromStdString(v.error().message)));
-        if (v.error().code == "ctx.stale") (void)refreshPreview();
+        if (v.error().code == "ctx.stale" || v.error().code == "ctx.locked") (void)refreshPreview();  // MG-4740: nothing to send any more
         return false;
     }
     create_->setEnabled(false);

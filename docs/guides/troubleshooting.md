@@ -76,6 +76,13 @@ In the studio, see [Recovery](professional.md#recovery) in the professional guid
 - When you open another project or song folder and answer **Discard** to *The song has unsaved changes*, the journal of
   the discarded song is deleted once the other song is open. After **Cancel** it stays.
 
+**A plan that Claude had already sent** is not lost when the studio stops, when you cancel late or when the song could not be
+made. **Generate > Kept AI plans...** lists it. **Make the song from this plan** sends nothing.
+
+**Compose puts its song only in the place of the song it was made for.** When you opened another song, switched the branch or
+changed the song meanwhile, or a lock is in the way, the open song stays as it is. **Generate > Use the composed song** puts the
+composed one in place. It is kept until you compose again or close the studio.
+
 ## An older version of MidiGenesis doesn't open my song any more
 
 The song was upgraded by a newer version. The studio asks **Upgrade this song?** before it does that; a command that writes to the song or

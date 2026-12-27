@@ -1816,6 +1816,13 @@ target_link_libraries(studio_song_offline_lane_check PRIVATE mg_studio_cli mg_co
 mg_apply_flags(studio_song_offline_lane_check)
 add_test(NAME backlog.cap_0259.ac03_offline_lane_song COMMAND mg_core_tests studio_song_offline_lane_check "${CMAKE_CURRENT_BINARY_DIR}/studio_song_offline_lane")
 set_tests_properties(backlog.cap_0259.ac03_offline_lane_song PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_offline_lane_check: OK" TIMEOUT 600)
+# MG-4834: a file of a finished song that can't be written.
+mg_test_program(mg_core_tests studio_song_failed_output_check cli/studio/song/failed_output_check.cpp)
+target_link_libraries(studio_song_failed_output_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(studio_song_failed_output_check)
+add_test(NAME backlog.mg_4834.failed_output COMMAND mg_core_tests studio_song_failed_output_check "${CMAKE_CURRENT_BINARY_DIR}/studio_song_failed_output"
+         "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs/main-01.mgl")
+set_tests_properties(backlog.mg_4834.failed_output PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_failed_output_check: OK" TIMEOUT 600)
 # MG-3986: the key of a brief file is used in full or refused by name before anything is asked or saved. In-memory songs; Qt-free.
 mg_test_program(mg_core_tests studio_song_brief_key_check cli/studio/song/brief_key_check.cpp)
 target_link_libraries(studio_song_brief_key_check PRIVATE mg_studio_cli mg_core)
@@ -1836,6 +1843,14 @@ endforeach()
 add_test(NAME backlog.mg2669.ac01_pinned_build_replay COMMAND mg_core_tests r6_studio_script_check pinned
          "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_script_pinned")
 set_tests_properties(backlog.mg2669.ac01_pinned_build_replay PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_script_check: OK" TIMEOUT 300)
+# MG-4811: studio run says what stays in the song, and tries the transcript's place before the first line.
+foreach(_mg_run "names_what_stays;stays" "place_tried_first;place")
+    list(GET _mg_run 0 _mg_run_name)
+    list(GET _mg_run 1 _mg_run_mode)
+    add_test(NAME backlog.mg_4811.${_mg_run_name} COMMAND mg_core_tests r6_studio_script_check ${_mg_run_mode}
+             "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_script_${_mg_run_mode}")
+    set_tests_properties(backlog.mg_4811.${_mg_run_name} PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_script_check: OK" TIMEOUT 300)
+endforeach()
 # MG-2663 core.r6_studio_branch_stock_<mode>: the MG-690 branch verbs on the stock song examples/morning_canon.mgl
 # (semantic sentences, pinned head hashes with studio-path parity, stale refusals, a named run replayed line by line).
 mg_test_program(mg_core_tests r6_studio_branch_stock_check cli/studio/branch/studio_branch_stock_check.cpp)
@@ -2882,6 +2897,13 @@ target_link_libraries(ai_verbs_check PRIVATE mg_core)
 mg_apply_flags(ai_verbs_check)
 add_test(NAME core.ai_verbs COMMAND mg_core_tests ai_verbs_check "${MG_FIXTURE_DIR}/ai_verbs")
 set_tests_properties(core.ai_verbs PROPERTIES PASS_REGULAR_EXPRESSION "ai_verbs_check: OK" TIMEOUT 300)
+
+# MG-4740: which locks are in the way of an AI request, asked with the commit's own lock rule before anything is paid for.
+mg_test_program(mg_core_tests lock_send_check core/test_lock_send_check.cpp)
+target_link_libraries(lock_send_check PRIVATE mg_core)
+mg_apply_flags(lock_send_check)
+add_test(NAME core.lock_send_check COMMAND mg_core_tests lock_send_check)
+set_tests_properties(core.lock_send_check PROPERTIES PASS_REGULAR_EXPRESSION "lock_send_check: OK" TIMEOUT 300)
 
 # MG-3602 (proof E, slice 1): the sentence-to-song core path over captured replies: the brief (profiles as data, local
 # reading, strict interpreter reply, BRIEF section, comparison) and the run on a draft branch (sends with F2 run events,

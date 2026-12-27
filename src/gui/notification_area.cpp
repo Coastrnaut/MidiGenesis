@@ -75,6 +75,8 @@ void NotificationHub::runAction(const QString& id, std::uint64_t notice) {
         w_->showPanel(QStringLiteral("dockJobs"));
     } else if (id == QLatin1String("useComposedSong")) {  // MG-3935
         (void)w_->useComposedSong();
+    } else if (id == QLatin1String("showKeptPlans")) {  // MG-4802
+        w_->showKeptPlans();
     } else if (id == QLatin1String("details")) {
         w_->showPanel(QStringLiteral("dockNotifications"));
         emit detailsRequested(notice);

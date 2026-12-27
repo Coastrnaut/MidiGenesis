@@ -225,6 +225,13 @@ mg_apply_flags(mg2353_max_tokens_cap_check)
 add_test(NAME backlog.r8_080.ac01 COMMAND mg_core_tests mg2353_max_tokens_cap_check)
 set_tests_properties(backlog.r8_080.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2353_max_tokens_cap_check: OK" TIMEOUT 300)
 
+# MG-4969: an answer of a model without a price, or without a name, keeps the worst case booked (session and song).
+mg_test_program(mg_core_tests unknown_model_price_check ai/budget/unknown_model_price_check.cpp)
+target_link_libraries(unknown_model_price_check PRIVATE mg_core)
+mg_apply_flags(unknown_model_price_check)
+add_test(NAME backlog.mg_4969.unknown_price COMMAND mg_core_tests unknown_model_price_check)
+set_tests_properties(backlog.mg_4969.unknown_price PROPERTIES PASS_REGULAR_EXPRESSION "unknown_model_price_check: OK" TIMEOUT 300)
+
 # MG-4735: several providers draw on one count and never pass a limit together, also at the same time.
 mg_test_program(mg_core_tests shared_spend_count_check core_standalone/shared_spend_count_check.cpp)
 target_link_libraries(shared_spend_count_check PRIVATE mg_core)

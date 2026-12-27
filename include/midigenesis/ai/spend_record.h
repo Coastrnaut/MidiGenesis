@@ -139,6 +139,7 @@ struct SpendObservation {
     bool mock = false;
     std::optional<SpendTariff> tariff;       // absent when the prices give no exact tariff for the model
     std::optional<std::int64_t> worstMicros;  // spendWorstCaseMicros under `tariff`
+    bool priceUnknown = false;  // MG-4969: another model answered, without a price here or without a name: the worst case is booked
 };
 // The driver's labels of one record.
 struct SpendContext {

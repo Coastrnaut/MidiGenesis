@@ -44,7 +44,7 @@ namespace ar = mg::ai::apiroute;
 
 namespace {
 
-constexpr const char* kServed = "claude-test-model-served-by-mock";
+constexpr const char* kServed = "claude-test-model-20260901";  // the asked model with its date, so its price is known (MG-4969)
 constexpr const char* kWords = "secret-words-of-the";
 const QString kOnlyHere = QStringLiteral("This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it.");
 

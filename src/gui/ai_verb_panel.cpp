@@ -26,10 +26,15 @@
 #include "midigenesis/workspace/chart_project.h"
 #include "network_mode_link.h"
 #include "private_line.h"
+#include "window_thread.h"
 
 namespace mg::gui {
 
 namespace v = ai::verbs;
+
+constexpr const char* kLockedCode = "ai.verb.locked";         // MG-4740: refused before the send
+constexpr const char* kNotStoredCode = "ai.verb.not_stored";  // MG-4740: the newest edits could not be stored first
+constexpr const char* kSongChangedCode = "ai.verb.song_changed";  // MG-4805: the song is not the one of the preview any more
 
 namespace {
 QString q(const std::string& s) { return QString::fromStdString(s); }
@@ -274,6 +279,7 @@ void AiVerbPanel::selectionFromControls() {
 }
 
 AiVerbPanel::~AiVerbPanel() {
+    *closing_ = true;
     if (watcher_->isRunning()) {
         if (transport_) transport_->cancel();
         watcher_->waitForFinished();
@@ -515,8 +521,25 @@ bool AiVerbPanel::prepare() {
         if (fields_->text().trimmed().isEmpty()) fields_->setText(fieldsText(v::fieldsNamedIn(input_.sentence)));
         input_.scope.permittedFields = parseFields(fields_->text());
     }
+    // MG-4740: the person's newest edits, a new lock among them, are in the song before it is read. Ask changes nothing.
+    if (const QString why = beforeWrite_ && input_.verb != v::Verb::Ask ? beforeWrite_() : QString(); !why.isEmpty()) {
+        setStatus(tr("%1 Nothing was sent.").arg(why));
+        updateHeader();
+        return false;
+    }
     input_.song = nullptr;
-    if (input_.verb != v::Verb::Create) {
+    input_.replaces = nullptr;
+    std::optional<Composition> open;  // Create: the song that the new one would take the place of
+    if (input_.verb == v::Verb::Create && song_) {
+        auto head = song_->snapshot(branch_);
+        if (!head.ok()) {
+            setStatus(tr("The song could not be read: %1").arg(q(head.error().message)));
+            updateHeader();
+            return false;
+        }
+        open = head.value().envelope.score;
+        input_.replaces = &*open;
+    } else if (input_.verb != v::Verb::Create) {
         auto head = song_->snapshot(branch_);
         if (!head.ok()) {
             setStatus(tr("The song could not be read: %1").arg(q(head.error().message)));
@@ -529,6 +552,7 @@ bool AiVerbPanel::prepare() {
         input_.song = &*base_;
     }
     auto prepared = v::buildVerbRequest(input_);
+    input_.replaces = nullptr;  // it ends with this function
     if (!prepared.ok()) {
         // MG-4338: a refusal because of private marks is a whole sentence for the person already.
         setStatus(ai::isPrivateRefusal(prepared.error().code) ? q(prepared.error().message)
@@ -571,6 +595,35 @@ bool AiVerbPanel::answerQuestion(int choice) {
     return prepare();
 }
 
+std::string AiVerbPanel::lockInTheWay(v::Verb verb, const v::VerbScope& scope) const {
+    if (!song_ || verb == v::Verb::Ask) return {};
+    auto head = song_->snapshot(branch_);
+    if (head.ok()) return v::lockInTheWay(verb, scope, head.value().envelope.score);
+    return preparedToken_.empty() ? std::string() : std::string("the song could not be read");  // empty: there was no song yet
+}
+
+bool AiVerbPanel::stopBeforeSend() {
+    if (!song_) return false;
+    const bool changes = request_->verb != v::Verb::Ask;
+    if (const QString why = beforeWrite_ && changes ? beforeWrite_() : QString(); !why.isEmpty()) {
+        setStatus(tr("%1 Nothing was sent.").arg(why));
+        return true;
+    }
+    const std::string lock = lockInTheWay(request_->verb, request_->scope);
+    if (lock.empty() && headToken() == preparedToken_) return false;
+    request_.reset();
+    notSent(lock.empty() ? kSongChangedCode : kLockedCode, lock);
+    updateHeader();
+    return true;
+}
+
+void AiVerbPanel::notSent(const std::string& code, const std::string& why) {
+    if (code != kNotStoredCode && outbound_) outbound_->clear();
+    setStatus(code == kSongChangedCode
+                  ? tr("Nothing was sent: the song changed after this preview, so its answer could not be applied. Press Prepare for a new preview.")
+                  : tr("Nothing was sent (%1): %2").arg(q(code), q(why)));
+}
+
 bool AiVerbPanel::confirmSend() {
     if (!request_ || !transport_ || busy() || check_) return false;
     if (!copyNotice_->stillTrue(transport_.get())) {  // MG-4260: nobody sends without knowing where a copy goes
@@ -578,14 +631,9 @@ bool AiVerbPanel::confirmSend() {
         return false;
     }
     // MG-4260 (reader AA fault 3): the request was made from the song as the preview showed it. When the song changed
-    // since, its answer could not be applied, so nothing is sent or booked; the person prepares a new preview.
-    if (song_ && headToken() != preparedToken_) {
-        request_.reset();
-        if (outbound_) outbound_->clear();
-        setStatus(tr("Nothing was sent: the song changed after this preview, so its answer could not be applied. Press Prepare for a new preview."));
-        updateHeader();
-        return false;
-    }
+    // since, its answer could not be applied, so nothing is sent or booked; the person prepares a new preview. MG-4740: a lock
+    // that refuses every answer is named.
+    if (stopBeforeSend()) return false;
     if (!answerBox_->mayDrop(AiAnswerBox::Leave::Send)) {  // the new answer takes its place
         setStatus(tr("Nothing was sent. The earlier reply is kept above."));
         return false;
@@ -630,6 +678,15 @@ bool AiVerbPanel::confirmSend() {
         c.at = QDateTime::currentSecsSinceEpoch();
         req.rights = c;
     }
+    if (stopBeforeSend()) return false;  // MG-4740: the song can change while a question is open
+    if (req.verb != v::Verb::Ask)  // MG-4740: again after the backend's own questions and waits
+        req.lastCheck = [this, closing = closing_, verb = req.verb, scope = req.scope] {
+            return inWindowThread<Status>(closing, [this, verb, scope]() -> Status {
+                if (const QString why = beforeWrite_ ? beforeWrite_() : QString(); !why.isEmpty()) return Status::fail(kNotStoredCode, why.toStdString());
+                const std::string lock = lockInTheWay(verb, scope);
+                return lock.empty() ? okStatus() : Status::fail(kLockedCode, lock);
+            }, Status::fail(kLockedCode, "the window was closed"));
+        };
     awaitingReply_ = true;
     copyNotice_->sending();
     if (song_) {
@@ -638,6 +695,18 @@ bool AiVerbPanel::confirmSend() {
         t->setSongTitle(song_->info().title);
     }
     repeatsNote_.clear();  // MG-4369: a note belongs to one send's result
+    // MG-4805: after the question about the locks: is the song still the one of the preview, and did the person cancel meanwhile?
+    auto stop = stopAsked_ = std::make_shared<std::atomic<bool>>(false);  // a Cancel counts from here on, whatever the route resets
+    req.lastCheck = [this, stop, closing = closing_, locks = std::move(req.lastCheck)]() -> Status {
+        const Status stopped = Status::fail(v::kStoppedBeforeSendCode, "cancelled before the request left; nothing was sent");
+        if (*stop) return stopped;
+        if (locks)
+            if (const Status st = locks(); !st.ok()) return *stop ? stopped : st;
+        const Status same = inWindowThread<Status>(closing, [this]() -> Status {
+            return headToken() == preparedToken_ ? okStatus() : Status::fail(kSongChangedCode, "the song changed after this preview");
+        }, stopped);
+        return *stop ? stopped : same;
+    };
     setStatus(tr("Sending once to %1...").arg(transport_->label()));
     watcher_->setFuture(QtConcurrent::run([t, req] { return t->send(req); }));
     waitNotice_->follow([t] { return t->waitBeforeSendMs(); });
@@ -652,6 +721,7 @@ void AiVerbPanel::setSongStored(bool stored) {
 
 void AiVerbPanel::cancel() {
     if (!watcher_->isRunning() || !transport_) return;  // an ended call has nothing left to stop
+    if (stopAsked_) *stopAsked_ = true;
     const bool waiting = transport_->waitBeforeSendMs() > 0;  // MG-4822
     waitNotice_->stop();
     transport_->cancel();
@@ -693,18 +763,24 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         modelNote_->setText(q(ai::otherModelText(*modelServed_, modelAsked_)));
         modelNote_->show();
     }
-    if (r.cancelled) {
+    if (r.cancelled || r.failureCode == v::kStoppedBeforeSendCode) {
         record("cancelled", {});
         request_.reset();
+        const QString said = (r.requestLeft ? q(v::cancelledAfterSend()) : tr("Cancelled.")) + QLatin1Char(' ') +  // MG-4784
+                             tr("Nothing was written and nothing will be resent.");
         if (gotText_ && r.unusedReply && r.replyFile.empty())
-            notUsed(tr("Cancelled. Nothing was written and nothing will be resent. The answer had arrived whole, but it could not be saved on this computer."));
-        else if (gotText_) notUsed(tr("Cancelled. Nothing was written and nothing will be resent. This is what had arrived before the call was cancelled."));
-        else setStatus(tr("Cancelled. Nothing was written and nothing will be resent.") + arrived);
+            notUsed(said + QLatin1Char(' ') + tr("The answer had arrived whole, but it could not be saved on this computer."));
+        else if (gotText_) notUsed(said + QLatin1Char(' ') + tr("This is what had arrived before the call was cancelled."));
+        else setStatus(said + arrived);
         return;
     }
     if (!r.ok) {
         record("refused", r.failureCode);
         request_.reset();
+        if (r.failureCode == kLockedCode || r.failureCode == kNotStoredCode || r.failureCode == kSongChangedCode) {
+            notSent(r.failureCode, r.failureText);  // MG-4740: refused at the last question before the send
+            return;
+        }
         notUsed(tr("The AI call did not complete (%1): %2. The song is unchanged; nothing is resent.").arg(q(r.failureCode), q(r.failureText)) + arrived);
         return;
     }

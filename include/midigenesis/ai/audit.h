@@ -216,6 +216,9 @@ enum class PinStopReason { None, Mismatch, NotReported };
 using PinStop = std::atomic<PinStopReason>;
 inline constexpr const char* kPinMismatchCode = "connect.served_model_mismatch";        // the answer named another model
 inline constexpr const char* kPinNotReportedCode = "connect.served_model_not_reported";  // the answer named no model
+// MG-4969: true for an answer that arrived and was refused for its model (its text is in refusedText); false for a later request
+// that the same stop refused before it was sent, although the code is the same.
+bool answeredByOtherModel(const StructuredResponse& r);
 
 struct SessionAudit {
     int version = kAuditFormatVersion;

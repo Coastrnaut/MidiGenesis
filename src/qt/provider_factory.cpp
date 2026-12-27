@@ -407,12 +407,19 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     if (o.accounts) push(std::make_unique<AccountFailoverProvider>(*cur, *o.accounts, o.accountNotices), "account_failover");
     if (o.keyRing) push(std::make_unique<mg::ai::KeyRolloverProvider>(*cur, *o.keyRing, o.prices), "key_ring");  // MG-871
     if (o.consentStore) push(std::make_unique<ConsentGatedProvider>(*cur, *o.consentStore, *o.consentRequest, consentRequired), "consent_gate");
+    // MG-4379: a limit that was lost stops every request that can cost money, also with a mock adapter in its place. A model
+    // on this computer and the Claude Code subscription are not paid per request and go on.
+    const bool paidDestination = o.claude ? !endpointIsLoopback(o.claude->baseUrl) : o.local ? remote : false;
+    // MG-4969: a paid address names the model of each answer. Without the name, the budget layers keep the worst case booked.
+    const bool pinnedRun = o.claude && !o.claude->pinnedModel.isEmpty() && o.claude->pinnedModel == o.claude->model;
+    const bool namesModel = pinnedRun || ((o.claude || paidDestination) && !mockAdapter);
     mg::ws::PersistentBudgetProvider* persistentBudgetLayer = nullptr;
     if (o.persistentBudget) {
         mg::ws::BudgetBinding binding{o.persistentBudget->sessionLabel, o.persistentBudget->role, o.persistentBudget->providerProfile,
                                       chain->planModel_};
         chain->persistentPort_ = o.persistentBudget->port;
         auto layer = std::make_unique<mg::ws::PersistentBudgetProvider>(*cur, *chain->persistentPort_, std::move(binding), o.prices);
+        layer->expectNamedModel(namesModel);
         persistentBudgetLayer = layer.get();
         chain->persistentBudget_ = layer.get();
         push(std::move(layer), "persistent_budget");
@@ -433,12 +440,10 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
              "failover_policy");
     }
     {
-        // MG-4379: a limit that was lost stops every request that can cost money, also with a mock adapter in its place. A model
-        // on this computer and the Claude Code subscription are not paid per request and go on.
-        const bool paidDestination = o.claude ? !endpointIsLoopback(o.claude->baseUrl) : o.local ? remote : false;
         if (!paidDestination) limits.unconfirmed.clear();
         auto b = std::make_unique<BudgetedProvider>(*cur, limits, std::move(o.prices), std::move(o.approver));
         b->setDefaultModel(chain->planModel_);
+        b->expectNamedModel(namesModel);
         if (o.spendCount) b->shareCount(std::move(o.spendCount));  // MG-4354
         // RP-179 C12-R1: a real adapter at a non-loopback destination is billable; without a price it needs the
         // person's recorded approval (budget.price_missing otherwise, nothing sent).
@@ -495,7 +500,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     // MG-2357: the run setup records what this chain enforces and sends, not what a caller says about it.
     chain->audit_->declaredBudget = limits;
     // MG-1329: a chain for the pinned model is a pinned run: the audit layer keeps only answers that name that model.
-    if (o.claude && !o.claude->pinnedModel.isEmpty() && o.claude->pinnedModel == o.claude->model) {
+    if (pinnedRun) {
         auto& sel = chain->audit_->modelSelection;
         sel.selection = mg::ai::SelectionReason::Pinned;
         sel.model = sel.pinnedModel = o.claude->pinnedModel.toStdString();

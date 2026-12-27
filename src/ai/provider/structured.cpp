@@ -2,8 +2,10 @@
 // semantic validation and bounded repair. No Qt, no network.
 #include "midigenesis/ai/structured.h"
 
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"  // MG-4051: failedBeforeSending
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/generators/math.h"  // MG-4802: every engine of the registry
 
 #include <algorithm>
 #include <cctype>
@@ -365,6 +367,7 @@ StructuredResult requestStructured(ModelProvider& provider, StructuredRequest re
         out.attempts = attempt;
         StructuredResponse r = provider.send(req);
         out.last = r;
+        const bool mayAskAgain = !opts.received || opts.received(r);  // MG-4802
         auto stop = [&](FailureKind k, const std::string& code, const std::string& msg) {
             out.failure = makeFailure(k, code, msg);
             out.failures.push_back(code + ": " + msg);
@@ -404,7 +407,7 @@ StructuredResult requestStructured(ModelProvider& provider, StructuredRequest re
         reason = clipUtf8(reason, 400);
         out.failures.push_back(reason);
         out.failure = makeFailure(FailureKind::MalformedResponse, codeOf(reason), reason);
-        if (attempt == maxAttempts) break;
+        if (attempt == maxAttempts || !mayAskAgain) break;
         // Bounded repair: the rejected reply (excerpt) and the reason; the conversation ends with a user turn.
         req.turns.push_back({"assistant", r.text.empty() ? std::string("(empty reply)") : clipUtf8(r.text, opts.repairExcerptChars)});
         req.turns.push_back({"user", "Your previous reply was rejected (" + reason + ")." + (hint.empty() ? std::string() : " " + hint) +
@@ -498,6 +501,19 @@ Result<SongPlan> requestPlanStructured(ModelProvider& provider, const std::strin
     return p;
 }
 
+Result<SongPlan> planFromKeptText(const std::string& text) {
+    auto parsed = parseStructuredReply(text, false);
+    if (!parsed) return parsed.error();
+    // The brief is not stored with the text, and a request offers only some engines per role, by its brief: every engine counts.
+    Json schema = planOutputSchema();
+    JsonArray engines;
+    for (const auto& e : gen::GeneratorRegistry::builtin().list()) engines.push_back(Json(e.id));
+    schema["properties"]["tracks"]["items"]["properties"]["engine"]["enum"] = Json(std::move(engines));
+    const Json v = normaliseEnumCase(parsed.value(), schema);
+    if (const auto bad = validateJsonSchema(v, schema)) return Result<SongPlan>::fail("structured.schema", (bad->path.empty() ? std::string("/") : bad->path) + ": " + bad->message);
+    return planFromJson(v);
+}
+
 Result<SongPlan> planWithStructuredFallback(ModelProvider* provider, const std::string& prompt, std::uint64_t seed, FallbackReport* report,
                                             const StructuredOptions& opts) {
     FallbackReport local;
@@ -522,9 +538,10 @@ Result<SongPlan> planWithStructuredFallback(ModelProvider* provider, const std::
         }
         // MG-4051: the note names the failure, how many requests were sent and that none was sent again.
         // MG-4314: a text that is too long: the note says what to do.
-        const bool tooLong = sr.failure.code == kPrivacyTextTooLong;
+        // MG-4969: another model answered: the note names both.
+        const bool said = sr.failure.code == kPrivacyTextTooLong || sr.failure.code == kPinMismatchCode || sr.failure.code == kPinNotReportedCode;
         rep.note = "provider plan rejected (" + p.error().code + ", " + failureKindName(sr.failure.kind) +
-                   (tooLong ? ": " + sr.failure.message : std::string()) + ") after " + std::to_string(rep.retries.sent) +
+                   (said ? ": " + sr.failure.message : std::string()) + ") after " + std::to_string(rep.retries.sent) +
                    " request(s); algorithmic fallback; nothing was sent again";
     } else {
         rep.note = "no provider configured; algorithmic planner";

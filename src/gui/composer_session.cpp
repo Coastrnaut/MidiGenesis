@@ -28,6 +28,7 @@
 #include <QStandardPaths>
 #include <atomic>
 #include <chrono>
+#include <thread>
 #include <future>
 #include <iterator>
 #include <mutex>
@@ -41,12 +42,15 @@
 
 #include "consentdialog.h"
 #include "private_line.h"
+#include "midigenesis/ai/audit.h"
 #include "wait_notice.h"
 #include "window_thread.h"
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/structured.h"
 #include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mcp/role_tools.h"
+#include "midigenesis/orchestration/refused_answer.h"     // MG-4969
 #include "midigenesis/orchestration/role_model_change.h"  // MG-4558
 #include "midigenesis/orchestration/run_send_gate.h"      // MG-4749
 #include "midigenesis/orchestration/session_controls.h"
@@ -171,7 +175,11 @@ std::string newRunId(const std::string& previous) {
 class RunProviderGate : public ai::ModelProvider {
 public:
     // MG-4749: `gate` decides about each request (paused: it waits; stopped or a stored stop: nothing is sent).
-    RunProviderGate(std::shared_ptr<ai::ModelProvider> inner, std::shared_ptr<orch::RunSendGate> gate) : inner_(std::move(inner)), gate_(std::move(gate)) {}
+    // MG-4740: `locks` is the last question before each request.
+    // MG-4969: `keep` stores the paid answer of another model, which the run doesn't use.
+    using KeepOther = std::function<Status(const ai::StructuredResponse&)>;
+    RunProviderGate(std::shared_ptr<ai::ModelProvider> inner, std::shared_ptr<orch::RunSendGate> gate, std::function<Status()> locks, KeepOther keep)
+        : inner_(std::move(inner)), gate_(std::move(gate)), locks_(std::move(locks)), keep_(std::move(keep)) {}
     std::string name() const override { return inner_->name(); }
     bool isMock() const override { return inner_->isMock(); }
     ai::ProviderCapabilities capabilities() const override { return inner_->capabilities(); }
@@ -186,13 +194,19 @@ public:
         if (one.ask(ai::SendAsk::WhenAllowed) != ai::SendAnswer::Yes)
             return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, "budget.cancelled",
                                                              "the session was cancelled before request; nothing was sent"));
-        if (auto f = ai::refusedAtLast(req)) return ai::failedResponse(*this, std::move(*f));
         ai::StructuredRequest asked = req;
+        asked.lastCheck = [locks = locks_, own = req.lastCheck]() -> Status {
+            if (Status st = locks ? locks() : okStatus(); !st.ok()) return st;
+            return own ? own() : okStatus();
+        };
+        if (auto f = ai::refusedAtLast(asked)) return ai::failedResponse(*this, std::move(*f));
         asked.askToSend = [&one](ai::SendAsk a) { return one.ask(a); };  // the layers inside answer before send() returns
         ai::StructuredResponse r = inner_->send(asked);
         // MG-4227: Offline chosen in this window also stops it; that call then ends as net.uncertain_delivery.
         const bool stopped = r.failure.kind == ai::FailureKind::Cancelled || (gate_->stopped() && r.failure.code == "net.uncertain_delivery");
         if (!r.ok && stopped && !ai::failedBeforeSending(r.failure)) stoppedInFlight_ = true;
+        if (ai::answeredByOtherModel(r))
+            if (const Status kept = keep_(r); !kept.ok()) r.failure.message += ". The answer could not be kept in the song: " + kept.error().message;
         return r;
     }
     void cancel() override {
@@ -207,6 +221,8 @@ public:
 private:
     std::shared_ptr<ai::ModelProvider> inner_;
     std::shared_ptr<orch::RunSendGate> gate_;
+    std::function<Status()> locks_;
+    KeepOther keep_;
     std::atomic<bool> stoppedInFlight_{false};
 };
 
@@ -306,8 +322,18 @@ bool ComposerSessionService::mayBeItsSong() const {
 ComposerSessionService::Where ComposerSessionService::noteWhere() {
     const std::uint64_t change = doc_->shownMark()->change;
     const Where w = !awayFromItsSong() ? Where::ItsSong : mayBeItsSong() ? Where::MayBeAnother : Where::Left;
-    noted_ = change << 2 | static_cast<std::uint64_t>(w);
+    noted_ = change << 3 | (lockInTheWayOf(QString()).isEmpty() ? 0u : kLocked) | static_cast<std::uint64_t>(w);
     return w;
+}
+
+// An edit is under way for a moment only, and is noted at its end. A run that comes just then waits for that and not for a busy window.
+std::optional<std::uint64_t> ComposerSessionService::settledNote(const StudioDocument::ShownMark& mark) const {
+    for (int i = 0;; ++i) {
+        const std::uint64_t noted = noted_;  // read first: a change after it makes the counts differ
+        if (mark.underWay == 0 && mark.change == noted >> 3) return noted;
+        if (i == 50 || *closing_ || QThread::currentThread() == thread()) return std::nullopt;
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
 }
 
 // The changes of a run could not be applied to another song, so the run is stopped. The same music (the song loaded again)
@@ -485,6 +511,44 @@ QString ComposerSessionService::lockInTheWayOf(const QString& planText) const {
     return made.lockInTheWay ? made.why : QString();
 }
 
+// MG-4740: a role may add tracks and bars, so a lock that can be read never refuses every answer (each role's own part: MG-4357).
+// Region locks that cannot be read refuse every change.
+// The run reads what the window's thread noted, as it does for the song shown; only a lock or a change is asked for there.
+Status ComposerSessionService::lockBeforeSend(const StudioDocument::ShownMark& mark) {
+    if (const auto noted = settledNote(mark); noted && !(*noted & kLocked) && static_cast<Where>(*noted & 3) != Where::Left) return okStatus();
+    return inWindowThread<Status>(closing_, [this]() -> Status {
+        // MG-4749: another song's locks say nothing about this run; the run is stopped or waits (followShownSong).
+        if (const Where w = noteWhere(); w == Where::Left) return Status::fail(kLeftSongCode, "another song or branch is open; nothing was sent");
+        else if (w == Where::MayBeAnother) return okStatus();
+        const QString lock = lockInTheWayOf(QString());
+        return lock.isEmpty() ? okStatus() : Status::fail("session.locked", (tr("nothing was sent: %1").arg(lock)).toStdString());
+    }, Status::fail(orch::kRunStoppedCode, "the session closed"));
+}
+
+// MG-4969: listed in AI activity under "Refused AI answers", with its notes when it has any. Without a song folder that can be
+// written nothing of a session is kept.
+Status ComposerSessionService::keepOtherModelAnswer(const ai::StructuredResponse& answer, const QString& folder) {
+    return inWindowThread<Status>(closing_, [&answer, folder, this]() -> Status {
+        if (doc_->workspaceFolder() != folder) return Status::fail(kLeftSongCode, "another song is open");  // never into that one
+        ws::WorkspaceService* svc = doc_->workspaceService();
+        if (!svc || svc->readOnly()) return okStatus();
+        auto& ids = ws::processIdGenerator();
+        auto task = ids.next<ws::IdKind::Task>();
+        if (!task.ok()) return task.error();
+        orch::RefusedAnswer kept;
+        if (auto j = ai::parseStructuredReply(answer.refusedText, false); j.ok() && j.value().isObject())
+            kept = orch::describeRefusedAnswer(docBaseScore_, j.value(), {});
+        kept.title = tr("AI session %1: an answer of another model").arg(q(runId_)).toStdString();
+        kept.of = runId_;
+        kept.task = task.value();
+        kept.code = answer.failure.code;
+        kept.reasons = {answer.failure.message};
+        kept.model = answer.model;
+        kept.mock = answer.isMock;
+        return orch::keepRefusedAnswer(*svc, ids, kept, ws::utcNow());
+    }, Status::fail(orch::kRunStoppedCode, "the session closed"));
+}
+
 // MG-4045: the text of the plan panel, when it is the plan of the open song: the same tracks, and a session over it would keep
 // every lock. The panel can hold the plan of another song, because loading a song does not change its text.
 std::optional<ComposerSessionService::PlanOffer> ComposerSessionService::planOfTheSong() const {
@@ -660,7 +724,8 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
             innerProvider_ = std::make_shared<ai::sendrights::MaterialTaggingProvider>(innerProvider_, material);
         }
     }
-    runGate_ = std::make_shared<RunProviderGate>(innerProvider_, sendGate_);  // MG-832
+    runGate_ = std::make_shared<RunProviderGate>(innerProvider_, sendGate_, [this, mark = doc_->shownMark()] { return lockBeforeSend(*mark); },  // MG-832
+                                                 [this, folder = doc_->workspaceFolder()](const ai::StructuredResponse& r) { return keepOtherModelAnswer(r, folder); });
     runSignal_ = std::make_unique<orch::CancellationSignal>();
     runBinding_ = runSignal_->bindProvider(*runGate_);
     provider_ = runGate_;
@@ -1198,8 +1263,7 @@ void ComposerSessionService::openSendGate() {
                    : w == Where::MayBeAnother ? Status::fail("orch.pause.paused", "the version shown may be of another song")
                                               : Status::fail(kLeftSongCode, "another song or branch is open");
         };
-        const std::uint64_t noted = noted_;  // read first: a change after it makes the counts differ
-        if (mark->underWay == 0 && mark->change == noted >> 2) return answer(static_cast<Where>(noted & 3));
+        if (const auto noted = settledNote(*mark)) return answer(static_cast<Where>(*noted & 3));
         return inWindowThread<Status>(closing_, [this, answer] { return answer(noteWhere()); }, Status::fail(orch::kRunStoppedCode, "the session closed"));
     };
     sendGate_ = std::make_shared<orch::RunSendGate>(

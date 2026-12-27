@@ -357,6 +357,14 @@
     },
     {
       "coverage": "none",
+      "id": "action:actionKeptPlans",
+      "kind": "action",
+      "name": "Kept AI plans",
+      "task": "song",
+      "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
+    },
+    {
+      "coverage": "none",
       "id": "action:actionKeyboardReference",
       "kind": "action",
       "name": "Keyboard reference",
@@ -781,6 +789,14 @@
     },
     {
       "coverage": "none",
+      "id": "action:actionUseComposedSong",
+      "kind": "action",
+      "name": "Use the composed song",
+      "task": "song",
+      "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
+    },
+    {
+      "coverage": "none",
       "id": "action:actionViewBack",
       "kind": "action",
       "name": "Previous view",
@@ -874,6 +890,14 @@
       "name": "Import preview",
       "task": "song",
       "value": "studio commands open a song with --project DIR or --input FILE"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:KeptPlansWindow",
+      "kind": "dialog",
+      "name": "Kept AI plans",
+      "task": "song",
+      "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
     },
     {
       "coverage": "none",
@@ -2872,7 +2896,7 @@
         "studio": 17
       },
       "ia": {
-        "none": 108,
+        "none": 111,
         "studio": 54
       },
       "legacy": {
@@ -2887,7 +2911,7 @@
       }
     },
     "experiments": 18,
-    "ia": 162,
+    "ia": 165,
     "legacy": 133,
     "mcp": 103,
     "unmapped": 0,

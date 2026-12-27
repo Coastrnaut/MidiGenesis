@@ -170,6 +170,7 @@ the text without saying so.
 | The folder `kept-edits` of the song, or of your application data folder when the song's folder cannot be written | Only while edits could not be saved: the music with these edits, their names, the time and the reason | You |
 | The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
 | The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent and one record per call, without the text of requests or answers | You |
+| The folder `compose-plans` in your application data folder | Only with **Generate > Compose** and Claude: every answer as plain text. The folder is not in the song and stays when you delete the song | You: **Generate > Kept AI plans...** shows and deletes the answers |
 | Only the AI panel's window | The answer of the Claude API to a request of the AI panel, until you save it as a file | You |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
 | A local model server | Whatever the server's settings keep | You, through the server's settings |

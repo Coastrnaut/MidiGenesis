@@ -445,7 +445,9 @@ int hardStop(const fs::path& dir) {
     {
         Rig rig(dir, "before", ring({{"k1", 0}}));
         rig.now = "2026-12-13T04:58:59.999Z";
-        Double d(*rig.session, {okReply(10)}, false);
+        auto named = okReply(10);
+        named.model = kModel;  // MG-4969: a real connection names the model that answered
+        Double d(*rig.session, {named}, false);
         ai::KeyRolloverProvider p(d, *rig.session, prices());
         CHECK(p.send(request(100)).ok);
         CHECK(d.calls == 1);

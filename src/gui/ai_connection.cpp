@@ -16,6 +16,7 @@
 #include <QSettings>
 #include <QVBoxLayout>
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 
 #include "accessible_alerts.h"
@@ -30,6 +31,7 @@
 #include "off_ui_thread.h"
 #include "provider_parameters_panel.h"
 #include "provider_studio.h"
+#include "midigenesis/ai/audit.h"
 #include "wait_notice.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/consent_policy.h"
@@ -47,6 +49,7 @@
 #include "midigenesis/qt/studioprefs.h"
 #include "panels.h"
 #include "midigenesis/qt/usersettings.h"
+#include "window_thread.h"
 
 namespace mg::gui {
 
@@ -597,6 +600,11 @@ namespace {
 // MG-4048: why one reply of a contextual action ends the action, or nullopt when it can be read. MG-4131: a reply that
 // was received keeps the model that served it, so its record under "Refused AI answers" names that model.
 std::optional<orch::ContextProviderFailure> contextReplyFailure(const mg::ai::StructuredResponse& resp) {
+    if (mg::ai::answeredByOtherModel(resp)) {  // MG-4969: before the cut, because it also explains why nothing more is sent
+        orch::ContextProviderFailure f{resp.failure.code, resp.failure.message, resp.model, true, std::nullopt};
+        if (auto j = mg::ai::parseStructuredReply(resp.refusedText, false); j.ok() && j.value().isObject()) f.answer = std::move(j).take();
+        return f;
+    }
     // The cut is named first: the studio's validating provider refuses a reply cut inside its JSON as malformed but keeps
     // its stop reason (the words of MG-4205 on the command line).
     if (resp.stopReason == mg::ai::StopReason::MaxTokens)
@@ -657,12 +665,21 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
         // imported song the person has not confirmed (ContextActionDialog asks first). Never sent.
         if (call.material.imported()) req.material = call.material;
         req.songTracks = call.songTracks;  // MG-611: the chain withholds the track names. Never sent.
+        if (call.stillAllowed)  // MG-4740: a lock set since the preview or since the last answer
+            if (auto st = call.stillAllowed(); !st.ok()) {
+                reply.failure = orch::ContextProviderFailure{st.error().code, st.error().message};
+                break;
+            }
         if (call.waitSource) call.waitSource(waitOf(model));  // MG-4822
         // MG-4443: the transport refuses a request on the window's thread, so each one runs on a worker.
         if (call.onRequest && !call.onRequest(i + 1, n, [model] { model->cancel(); })) {
             reply.failure = orch::ContextProviderFailure{orch::kContextCancelled, "cancelled; this alternative was not asked for"};
             break;
         }
+        if (call.stillAllowed)  // MG-4740: again when its turn has come. This function waits for the answer with a live window.
+            req.lastCheck = [&call, closing = std::make_shared<std::atomic<bool>>(false)] {
+                return inWindowThread<Status>(closing, call.stillAllowed, Status::fail(orch::kContextCancelled, "the window was closed"));
+            };
         const auto resp = runOffUiThread<mg::ai::StructuredResponse>([&] { return model->send(req); }, QEventLoop::AllEvents);
         // Only a request that left this computer counts: one the budget, consent or policy layer refused before sending
         // was never sent (the same rule as the plan notice of MG-4051).

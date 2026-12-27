@@ -8,6 +8,7 @@
 #include <map>
 #include <set>
 #include <optional>
+#include <utility>
 
 #include "midigenesis/ai/model_support.h"
 #include "midigenesis/ai/record_text.h"
@@ -452,6 +453,10 @@ ProviderFailure pinFailure(PinStopReason why, std::string message) {
 }
 }  // namespace
 
+bool answeredByOtherModel(const StructuredResponse& r) {
+    return !r.ok && r.failure.httpStatus != 0 && (r.failure.code == kPinMismatchCode || r.failure.code == kPinNotReportedCode);
+}
+
 RecordingProvider::RecordingProvider(ModelProvider& inner, SessionAudit& audit, bool recordTranscript, PrivacyPolicy policy)
     : inner_(inner), audit_(audit), transcript_(recordTranscript), policy_(std::move(policy)) {
     const auto caps = inner_.capabilities();
@@ -542,7 +547,7 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
         r.isMock = inner_.isMock();
         r.failure = *capRefusal;
         r.failure.retryable = false;
-    } else if (pinned && req.model != sel.pinnedModel) {
+    } else if (pinned && !req.model.empty() && req.model != sel.pinnedModel) {  // no name: the connection's own model, which is the pin
         r.ok = false;
         r.model = req.model;
         r.providerName = inner_.name();
@@ -562,18 +567,19 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
         r = inner_.send(req);
         noteRunSetup(req, r);
         served = !(r.ok && r.model.empty());
-        // MG-1329: only an answer that names exactly the pinned model is kept. Its tokens stay counted (it was billed).
+        // MG-1329: only an answer that names exactly the pinned model is used. Its tokens stay counted (it was billed).
         if (pinned && r.ok && r.model != sel.pinnedModel) {
             const auto why = served ? PinStopReason::Mismatch : PinStopReason::NotReported;
             if (!audit_.pinStop) audit_.pinStop = std::make_shared<PinStop>(PinStopReason::None);
             audit_.pinStop->store(why);
             r.ok = false;
-            r.text.clear();
+            r.refusedText = std::exchange(r.text, {});  // MG-4969: paid for, so the caller keeps it as refused
             r.toolCalls.clear();
             r.contentBlocks.clear();
             r.failure = pinFailure(why, "this run is pinned to " + sel.pinnedModel + "; the answer " +
                                             (served ? "came from " + boundedRedacted(r.model, kRecordIdBytes) : std::string("did not name its model")) +
-                                            " and was not kept. Nothing was sent again");
+                                            " and was not used. Nothing was sent again");
+            r.failure.httpStatus = 200;  // MG-4969: it was answered, so no layer takes it for a request that never left
         }
     }
     // MG-1356: the provider's time only; the adapter's key lookup (secure storage) is not provider latency.
@@ -593,9 +599,10 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     rec.mock = inner_.isMock() || r.isMock;
     rec.providerClass = providerClassFor(rec.providerKind, innerCaps.remote, rec.mock, rec.provider);
     stampTelemetry(rec, audit_.localModel);
-    rec.model = r.model.empty() ? req.model : r.model;
+    const std::string asked = pinned && req.model.empty() ? sel.pinnedModel : req.model;  // MG-4969: no name asks for the connection's own
+    rec.model = r.model.empty() ? asked : r.model;
     rec.modelReported = served;  // MG-3798: false when the requested id above is not a served one
-    if (!r.model.empty() && !req.model.empty() && r.model != req.model) rec.requestedModel = req.model;  // served != requested
+    if (!r.model.empty() && !asked.empty() && r.model != asked) rec.requestedModel = asked;  // served != requested
     rec.effortSent = boundedEffort(r.sentEffort);  // MG-2620: the effort this call carried, beside the served model
     if (rec.providerKind == providerKindName(ProviderKind::LocalCompatible) && !rec.mock)
         rec.effortAccepted = reasoningVerdict(rec.effortSent, r.usage);  // MG-2596
@@ -606,7 +613,7 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     rec.previousCapabilityFingerprint = previousFingerprint;
     if (pinned) {
         // MG-1331: an answer that named no model proves nothing about the pin (`model` then holds the requested id).
-        rec.pinHeld = rec.modelReported && req.model == sel.pinnedModel && rec.model == sel.pinnedModel;
+        rec.pinHeld = rec.modelReported && asked == sel.pinnedModel && rec.model == sel.pinnedModel;
         if (!rec.pinHeld && rec.requestedModel.empty()) rec.requestedModel = sel.pinnedModel;
     }
     rec.schemaHash = requestSchemaHash(req);

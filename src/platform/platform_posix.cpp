@@ -50,6 +50,12 @@ Status checkedReplace(const std::filesystem::path& tmp, const std::filesystem::p
     return replaceFile(tmp, target);
 }
 
+// A rename replaces read-only and open files here; only a folder stays in the way.
+Status checkReplaceable(const std::filesystem::path& target) {
+    std::error_code ec;
+    return std::filesystem::is_directory(target, ec) ? Status::fail("io.rename", "it is a folder") : okStatus();
+}
+
 std::optional<std::string> getEnv(std::string_view name) {
     const std::string n(name);
     const char* v = std::getenv(n.c_str());
