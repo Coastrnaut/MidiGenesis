@@ -16371,3 +16371,35 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5232 — Leftovers of passed features named in MG-4666 get a note or their own id
 
 **Dependency:** none. **Spec slug:** mg-5232-mg4666-leftovers. **Scope:** Functions without a caller and records named in MG-4666 research.md section 1 for MG-682, MG-1211, MG-3592, MG-3662 and MG-4048: each gets a note in its own folder (amendment) or its own id. **Acceptance:** AC-1: each of the five has a written disposition, an amendment named in its ledger notes or a new id; AC-2: no passed spec folder is edited except by a named amendment.
+
+#### MG-5233 — Off Windows the named process lock lives in one fixed folder per user
+
+**Dependency:** none. **Spec slug:** mg-5233-posix-lock-folder-per-user. **Scope:** Off Windows NamedProcessLock (src/platform/platform_posix.cpp) keeps its lock file in temp_directory_path(), so two programs of one person with a different TMPDIR don't see each other's lock and may write at the same time (shared logs, guard file, delivery stores, settings, bundle swap, experiment lease). Windows is not affected; no damage seen. **Acceptance:** AC-1: two programs of one user with different TMPDIR values exclude each other on one named lock; AC-2: the lock folder is fixed per user and doesn't depend on TMPDIR; AC-3: Windows outputs unchanged; AC-4: a planted fault that puts the lock back in the temporary folder turns the test red.
+
+#### MG-5234 — The studio can start with a profile of its own, and the startup tests use it
+
+**Dependency:** none. **Spec slug:** mg-5234-studio-profile-switch. **Scope:** The studio has no switch for a profile of its own (settings file, recent songs, app data, credential store: the fields exist in MainWindow::Options, main.cpp doesn't set them), so the studio.startup* tests start the program with the person's real settings and read the stored Claude key. **Acceptance:** AC-1: a command-line switch gives the studio its own settings file, recent songs, app data and credential store; AC-2: every studio.startup* test uses it and touches none of the person's settings or stored keys; AC-3: a planted fault that drops the switch in one test turns a guard red.
+
+#### MG-5235 — The studio asks before it raises a song to a newer song format
+
+**Dependency:** none. **Spec slug:** mg-5235-ask-before-song-upgrade. **Scope:** The studio raises a song to a newer song format on opening without asking (version 11 to 12 today), and the older programs then refuse the song; the command-line backup and .mgarchive export do the same. **Acceptance:** AC-1: before raising, the studio says what happens and where the copy is, and offers opening read-only instead; AC-2: the same for backup and .mgarchive export on the command line; AC-3: the guide names the way back (the old program's restore); AC-4: a planted fault that raises without asking turns the test red.
+
+#### MG-5236 — The next factory run says what it waits for after a runner died, and a dead runner holds nothing
+
+**Dependency:** none. **Spec slug:** mg-5236-factory-wait-after-dead-runner-named. **Scope:** When the runner before it died during a usage reading, the next factory run waits up to 330 or 390 s without a word (the turn lock in cli_studio_route.cpp, a started reading in the shared file). Also open, cause unknown: a rare hang of cli.factory_unsaved_two_jobs in its KILL step (12-27), which is not this shared record, since that test shares nothing. **Acceptance:** AC-1: while it waits, the run says what it waits for, on the screen and in events.log; AC-2: a holder is compared by process id and start time, so a dead process holds nothing and the run goes on at once; AC-3: a planted fault that compares the process id only turns the test red.
+
+#### MG-5237 — Leftovers of the stored-key guard are closed
+
+**Dependency:** none. **Spec slug:** mg-5237-key-guard-leftovers. **Scope:** Gaps around the stored-key guard: helper programs started by hand without MG_NO_LIVE_CALLS, direct Windows calls in three tests, and a malformed test prefix that falls back to the real key ring. **Acceptance:** AC-1: helper programs started by hand get MG_NO_LIVE_CALLS or refuse to start without it; AC-2: the three tests go through the guarded calls; AC-3: a malformed test prefix is refused, never the real key ring; AC-4: planted faults for each turn their tests red.
+
+#### MG-5238 — A pinned run accepts the dated name of its own model
+
+**Dependency:** none. **Spec slug:** mg-5238-dated-model-name. **Scope:** A pinned run refuses the dated name of its own model, and a batch answer that carries a dated name gets the untrue note that another model answered. **Acceptance:** AC-1: a pinned run accepts the dated name of its pinned model; AC-2: a batch answer with the dated name of the asked model gets no other-model note; AC-3: a really different model is still named; AC-4: a planted fault that compares names exactly turns the test red.
+
+#### MG-5239 — The paid client books the price of the model that answered, under a key ring lock
+
+**Dependency:** none. **Spec slug:** mg-5239-paid-client-books-asked-price. **Scope:** The paid client of real_validation books the asked model's price, not that of the model that answered (tests/tools/real_validation.cpp and key_ring.cpp); the key ring file is written without a lock; provider_pause.cpp reserves at the old price. **Acceptance:** AC-1: a send is booked at the price of the model that answered; AC-2: the key ring file is written under a lock, two writers lose nothing; AC-3: the pause reserve uses the current price; AC-4: planted faults for each turn their tests red; AC-5: the real_validation ban is not lifted before this feature passes.
+
+#### MG-5240 — The studio limits count every answer in full
+
+**Dependency:** none. **Spec slug:** mg-5240-studio-limits-count-in-full. **Scope:** The studio limits count too little: an error answer without usage counts 0 (also 5xx, budget.cpp), usage without token counts counts 0 (qt/llm.cpp), and returned thinking blocks are missing from the reserve (budget.cpp). **Acceptance:** AC-1: an error answer without usage, 5xx included, is booked at its reserve, not 0; AC-2: usage without token counts is booked at the reserve; AC-3: the reserve includes returned thinking blocks; AC-4: planted faults for each turn their tests red.
