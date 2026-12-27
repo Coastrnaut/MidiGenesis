@@ -20,6 +20,16 @@ program refuses the song. It asks first." Source: the start check of studio 6097
 - The command line does the same in commands that write into a song or make a copy of it. It says nothing about the upgrade either.
 - Read-only opening of an older song doesn't exist: it is refused.
 
+## Clarifications
+
+### Session 2026-12-27 (documented defaults; reversible)
+
+- Q: What happens when nobody can be asked? → A: The song isn't upgraded and isn't opened; the reason is said (W4). This also holds for program parts that open a song without a window.
+- Q: Which question comes first? → A: The one about unsaved changes in the window, as for every opening. Then the read-only check of the song file, and only when the file is whole and older, this question. So nobody is asked about a file that can't be upgraded anyway.
+- Q: Can the question name the exact folder of the copy? → A: No, its name holds the time of the upgrade. The question names the folder `migration-backups` of the song with its full path; the command line names the exact folder, because it speaks after the upgrade.
+- Q: What does "unchanged" cover? → A: The bytes of the song file, and that no copy was made. The lock file and the database's own journal files can appear with any opening, as today.
+- Q: Does the answer Don't open at the start of the program stay visible? → A: Yes. The status line shows it again after the window has built its pages, as for a failed opening.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The studio asks before it upgrades my song (Priority: P1)
@@ -105,8 +115,8 @@ copy, and says what is not in it.
 - **FR-004**: Until the person has answered Upgrade and open, the song file MUST keep its bytes and no copy MUST be made. No list, preview, check or
   backup of the studio MUST upgrade a song file.
 - **FR-005**: After Don't open, the studio MUST keep the song that was in the window, and MUST say that the older song wasn't opened and wasn't
-  changed (W2, W3).
-- **FR-006**: The question MUST NOT come for a song of the present version, a new or empty song, a damaged older song, or a song that another program
+  changed (W2, W3), also after a start with that song.
+- **FR-006**: The question MUST come after the question about unsaved changes and after the read-only check of the song file. It MUST NOT come for a song of the present version, a new or empty song, a damaged older song, or a song that another program
   holds.
 - **FR-007**: When nobody can be asked, the studio MUST NOT upgrade the song, and MUST say why it wasn't opened (W4).
 - **FR-008**: A command of `midigenesis_ws` or the start of `midigenesis_ws_mcp` that upgraded a song MUST write one line to the error output with the old and the new
