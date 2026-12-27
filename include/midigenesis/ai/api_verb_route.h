@@ -175,6 +175,7 @@ public:
 
     const Options& options() const { return o_; }
     bool isMock() const { return provider_->isMock(); }
+    std::int64_t waitBeforeSendMs() const { return provider_->waitBeforeSendMs(); }  // MG-4822
     std::string armLabel() const;
 
     // MG-4314: the refusal that send() would give for this text before anything else (a text that is too long), or nothing.

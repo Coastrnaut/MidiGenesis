@@ -114,6 +114,10 @@ struct StructuredRequest {
     // Claude adapter marks the system block and the last tool as a cache breakpoint; the local adapter sends nothing for
     // it. Hashed only when true.
     bool cachePrefix = false;
+    // MG-1368: the last turn whose content stays the same across the calls of one conversation (the song context). With
+    // cachePrefix the Claude adapter also marks that turn's last block as a cache breakpoint; no later turn is marked.
+    // Unset: MG-1330's marking. Never serialised; hashed ("stable_turn") only when cachePrefix is true.
+    std::optional<std::size_t> stableContextTurn;
     // MG-4036: the opened song this request carries material of (origin and identity), set by the way that builds it
     // from a song; absent = a way that sends no opened song (or one checked by its caller, MG-3449). Read only by the
     // send-rights check of the provider chain and the consent gate: never serialised, shown to a model or hashed.
@@ -205,6 +209,10 @@ struct StructuredResponse {
     // more than once), 0 when no key was read. Latency timers subtract it; it is never serialised, hashed, logged,
     // written to a transcript or shown.
     std::int64_t credentialReadMs = 0;
+    // MG-1357: copied from the transport of the attempt whose answer is returned: ms from its start to the connection
+    // accepting the request, and to the first answer byte. Unset when not measured (nothing reached the network). Never
+    // serialised to a provider, hashed or shown as model text.
+    std::optional<std::int64_t> transportConnectMs, transportFirstByteMs;
     // MG-2620: the provider-native effort value the request carried when it was handed to the transport (Claude
     // output_config.effort; local reasoning_effort or "off"); empty when none was sent or nothing was handed over.
     // Copied into the audit record; never serialised to a provider, hashed or shown as model text.
@@ -241,6 +249,14 @@ public:
     // media), or nothing. Budgets, consent questions and call records outside the privacy step ask this first. Decorators
     // forward it to their inner provider. It sends, books and changes nothing; nothing also means "not known here".
     virtual std::optional<ProviderFailure> refusalBeforeSend(const StructuredRequest&) const { return std::nullopt; }
+    // MG-4822: how long the attempt now in send() is still held back on this computer because the provider asked for a pause after
+    // too many requests, in milliseconds. Above 0: nothing of this attempt has left. 0: it isn't held, or not known here.
+    // Thread-safe, unlike send().
+    virtual std::int64_t waitBeforeSendMs() const { return 0; }
+    // MG-4822: how long a send() called now would first be held back for such a pause, in milliseconds. 0: not at all, not known here,
+    // or the pause is too long and send() would refuse at once. A caller that waits this out before it stores the request leaves no
+    // record of a request that never left. Sends nothing; thread-safe.
+    virtual std::int64_t pauseBeforeNextMs() const { return 0; }
 };
 // MG-4749: a request may cost money: a real model that is not on this computer or that uses the person's account. A model on
 // this computer and a stand-in are free.

@@ -241,6 +241,14 @@
       "reason": "MG-4188 cli.factory_marks and cli.factory_marks_planted through midigenesis factory record init, post, rebuild and status on mock song folders. A failed command, a missing remark or warning line, a wrong post.json entry, a rebuild event without the entry, a status without the song lines or the run total, a remark that changes the exit code or state, or a remarks list for a song without remarks ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); in the planted run every expectation must miss on the twins without the marks or the script fails the same way. The OK line is printed only at the end, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "factory-endcheck-song-usage-mg1333-mg1378",
+      "programs": [
+        "factory_endcheck.cmake",
+        "factory_song_usage.cmake"
+      ],
+      "reason": "MG-1333 factory endcheck and MG-1378 factory song-usage CLI drivers on a synthetic mock run (nothing is sent). Each case checks the exit code and the printed text, and the first one that differs ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the script's last statement, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "network-census-mg3303",
       "programs": [
         "network_census.cmake"
@@ -1731,6 +1739,11 @@
         "export_cli_production_revision.cmake"
       ],
       "reason": "MG-1786 (backlog.cap_0299.ac02): a failed step, a headless production export whose files differ from the window's, a planted production-drop-conductor that is not caught, a note count other than revision R1's or a song file without the tempo map first fails a ps_check (tests/cmake/production_song.cmake; the script's run macro checks each exit code with it), which ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement."
+    },
+    {
+      "id": "whole-song-crossing-mg1327",
+      "match": "backlog\\.cap_0041\\.ac01_whole_song_hatching_crossing_notes",
+      "reason": "MG-1327 whole-song bench with proposal hatching and notes that start off screen (program whole_song_crossing_check on mg_core_tests). Qt-free bench with an independent geometric reference and a start-only culling plant that must fail: each failed check prints FAIL and the program returns 1 after 'whole_song_crossing_check: FAIL <n>'; the OK line is printed only when both timing rows were measured, all 17 views drew every reference note and mark, every window held a crossing note and the plant was caught with bench.missing_crossing."
     }
   ]
 }

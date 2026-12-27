@@ -136,6 +136,11 @@ void TestRealValidationCli::dryPlansNameTheBackend() {
     QVERIFY(!QFileInfo::exists(QDir(path("dry-cli")).filePath("cli-cells.jsonl")));
     // aisong too
     QCOMPARE(run("aisong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--out", path("dry-ai")} + fakeSingle()), 0);
+    // MG-1337: the CLI backend books no cost, so --spend-records would leave an empty file: the same run is refused with it.
+    const QString costFile = QDir(path("dry-ai-cost")).filePath("cost.jsonl");
+    QCOMPARE(run("aisong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--out", path("dry-ai-cost"),
+                                       "--spend-records", costFile} + fakeSingle()), 2);
+    QVERIFY(!QFileInfo::exists(costFile));
     QCOMPARE(readJson(QDir(path("dry-ai")).filePath("dry-run.json"))["backend"].asString(), std::string("cli"));
 }
 

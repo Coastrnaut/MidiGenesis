@@ -34,7 +34,7 @@ price is unknown.
 ## Comparison (new file, `mg.real.dry_compare/1`)
 
 `{schema, dry: {path_name, identity}, run: {path_name, identity}, stages: [{cell, bound_total, reported_total
-{input_tokens, output_tokens, requests_reported, requests_missing}, within: bool}], roles: [{role, requests: [{stage,
+{input_tokens, output_tokens, requests_reported, requests_missing}, within: true|false|"missing"}], roles: [{role, requests: [{stage,
 n, input_tokens|"missing", output_tokens|"missing", bound {input_tokens, output_tokens}, mark: within|over|missing}]}],
 money: {reservation_micros, mock_micros: 0, money_source: "mock"}}`. Identity = command, brief_hash, seed, provider,
 model, max_tokens, plan_max_tokens, max_calls. Path names are folder names only, never full paths.

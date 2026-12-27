@@ -680,6 +680,45 @@ private slots:
                  QStringLiteral("factory.no_persistent_budget"));
     }
 
+    // MG-4822: a chain whose retries belong to the durable policy also keeps the hold after a rate limit: it repeats nothing by
+    // itself, and the next request is held back.
+    void durableChainWithTheHoldRepeatsNothing() {
+        const auto limited = [](int waitMs) {
+            StructuredResponse r;
+            r.failure = makeFailure(FailureKind::RateLimited, "http.429", "slow down", 429, waitMs);
+            return r;
+        };
+        const auto build = [](ProviderFactory& f) {
+            ProviderChainOptions o;
+            o.local = loopbackConfig();
+            o.retryOwner = RetryOwner::DurablePolicy;
+            o.holdNextAfterRateLimit = true;
+            return f.build(o);
+        };
+        {
+            ProviderFactory f;
+            MockSeam seam{localCaps()};
+            seam.script = {limited(1), okResponse()};
+            seam.install(f);
+            auto chain = build(f);
+            QVERIFY(chain.ok());
+            QVERIFY(!chain.value()->send(simpleRequest()).ok);  // a wait of 1 ms: a loop that repeats would have done so
+            QCOMPARE(seam.last->calls(), 1);
+            QVERIFY(chain.value()->send(simpleRequest()).ok);  // the caller's own next request
+            QCOMPARE(seam.last->calls(), 2);
+        }
+        ProviderFactory f;
+        MockSeam seam{localCaps()};
+        seam.script = {limited(90'000), okResponse()};
+        seam.install(f);
+        auto chain = build(f);
+        QVERIFY(chain.ok());
+        QVERIFY(!chain.value()->send(simpleRequest()).ok);
+        const auto next = chain.value()->send(simpleRequest());
+        QCOMPARE(QString::fromStdString(next.failure.code), QString::fromUtf8(kRateLimitWaitCode));
+        QCOMPARE(seam.last->calls(), 1);
+    }
+
     // MG-494 (a) + (b): an MG-372 retry chain through a factory chain with a workspace budget. Every attempt's ledger
     // reservation is made first, linked by its journal intent and adopted by the chain's persistent budget layer, so the
     // journal view, the ledger view and the single accounted total agree, with one adapter call per journal attempt.

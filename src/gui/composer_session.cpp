@@ -41,6 +41,7 @@
 
 #include "consentdialog.h"
 #include "private_line.h"
+#include "wait_notice.h"
 #include "window_thread.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/generators/engine_swap.h"
@@ -199,8 +200,9 @@ public:
         if (gate_->inFlight()) inner_->cancel();  // only a request in flight is cancelled; an idle connection is left alone
     }
     void resetCancel() override { inner_->resetCancel(); }
+    std::int64_t waitBeforeSendMs() const override { return gate_->inFlight() ? inner_->waitBeforeSendMs() : 0; }  // MG-4822
     bool stoppedInFlight() const { return stoppedInFlight_; }
-    bool inFlight() const { return gate_->inFlight(); }
+    bool inFlight() const { return gate_->inFlight() && inner_->waitBeforeSendMs() <= 0; }  // MG-4822: held back, so not sent yet
 
 private:
     std::shared_ptr<ai::ModelProvider> inner_;
@@ -264,7 +266,17 @@ ComposerSessionService::ComposerSessionService(StudioDocument* doc, QObject* par
     connect(doc_, &StudioDocument::songLoaded, this, &ComposerSessionService::followShownSong);
     connect(doc_, &StudioDocument::projectOpened, this, &ComposerSessionService::followShownSong);
     watcher_ = new QFutureWatcher<void>(this);
+    waitNotice_ = std::make_unique<WaitNotice>([this] { return status_; }, [this](const QString& s) {
+        setStatus(s);
+        emit updated();
+    }, [this](int seconds) {
+        return tr("Waiting %1 s before the next request (%2): the provider asked for this pause after too many requests. That request has "
+                  "not been sent yet; Cancel now adds no cost.")
+            .arg(seconds)
+            .arg(providerMode_);
+    });
     connect(watcher_, &QFutureWatcher<void>::finished, this, [this] {
+        waitNotice_->stop();
         endTold_ = true;
         finishRefresh();
         persist();  // MG-330: outcomes are saved before they are listed as approvable in a later panel or session
@@ -1155,6 +1167,8 @@ void ComposerSessionService::runAsync() {
     if (auto* bridge = doc_->bridge(); bridge && bridge->token() == docBase_.toStdString()) runBase_ = bridge->head();
     endTold_ = false;
     watcher_->setFuture(QtConcurrent::run([c] { c->run(); }));
+    // MG-4822: while the run is paused, the status stays with the pause.
+    waitNotice_->follow([this, wait = waitOf(runGate_)] { return isPaused() ? std::int64_t{0} : wait(); });
     emit updated();
 }
 
@@ -1208,7 +1222,9 @@ bool ComposerSessionService::songChangedSinceStart(const QString& token) const {
     return (token.isEmpty() ? doc_->displayToken() : token) != docBase_ && (docBase_.isEmpty() || !orch::onlyLocksDiffer(docBaseScore_, doc_->comp()));
 }
 
-bool ComposerSessionService::requestInFlight() const { return sendGate_ && sendGate_->inFlight(); }
+bool ComposerSessionService::requestInFlight() const {
+    return sendGate_ && sendGate_->inFlight() && !(runGate_ && runGate_->waitBeforeSendMs() > 0);  // MG-4822: held back, so not sent yet
+}
 
 QString ComposerSessionService::runName() const {
     return runSession_ ? tr("run %1 of session %2").arg(q(runId_), q(runSession_->str())) : tr("run %1 of the Session tab").arg(q(runId_));
@@ -1270,6 +1286,8 @@ bool ComposerSessionService::resumePaused() {
 
 void ComposerSessionService::cancel() {
     if (!coordinator_) return;
+    const bool waiting = isRunning() && runGate_ && runGate_->waitBeforeSendMs() > 0;  // MG-4822
+    waitNotice_->stop();
     if (sendGate_) sendGate_->stop();  // MG-4749: first, so a paused run wakes up and ends
     coordinator_->cancel();
     if (runSignal_) runSignal_->cancel();  // MG-832: the provider request in flight is cancelled too (once)
@@ -1283,7 +1301,8 @@ void ComposerSessionService::cancel() {
         emit updated();
         return;
     }
-    setStatus(runGate_ && runGate_->inFlight()
+    setStatus(waiting ? tr("Cancelling the wait; the request that was held back had not been sent when you cancelled.")
+              : runGate_ && runGate_->inFlight()
                   ? tr("Cancelling: waiting for the provider to stop; a request already sent may be charged.")
                   : tr("Cancelled: no further role runs. Staged changes stay pending until you approve or reject them."));
     emit updated();

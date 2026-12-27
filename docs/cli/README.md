@@ -997,6 +997,43 @@ before. `mg_evidence backend-check` reads the same mark as `safety_stop_group` o
 such cells with others (`backend_check.safety_pooled`) unless the unit says `"safety_stop_group": "included"`. Research's
 own scripts read these counts; they are not part of the product.
 
+#### Song factory: reported tokens per song (MG-1378)
+
+```text
+midigenesis factory song-usage --run DIR [--json]   (one line per planned cell, in cell order)
+```
+
+Each line reads `cell N attempts A reported R missing M input S|- output S|- reasoning S|- (K of A) complete|incomplete`.
+The figures are the sums of the attempts whose usage was reported; an attempt that reported no usage, has no usage block or
+whose record cannot be read is missing for every figure (`-` when no attempt reported it), never 0. Reasoning tokens come
+only from the provider's own breakdown, which the runner records as `usage.reasoning_tokens` (records written before this
+field have none, so their reasoning is missing). `--json` gives `mg.factory.song_usage/1`: per song `input_tokens`,
+`output_tokens` and `reasoning_tokens` as `{sum, attempts, origin: "reported"}` or null, `reasoning_missing`,
+`mean_per_reported_attempt` (`{input_tokens, output_tokens, denominator}`, rounded down, over the reported attempts),
+`complete` and the attempt numbers in `unreadable`. It reads the run folder only. Exit 0; 2 for a usage error; 3 for
+`factory.run` (not a factory run folder).
+
+#### Song factory: the end check of a finished block (MG-1333)
+
+```text
+midigenesis factory endcheck --run DIR [--out FILE]
+```
+
+Prints one `mg.factory.endcheck/1` line: `checker`, `label`, `plan_sha256`, `route` (a mock block says `mock`), four checks
+(`options`, `attempts`, `model_pin`, `artifacts`, each `{pass, failures [{cell, attempt, code, field}]}`), the `tally` of
+every planned cell by its last attempt (`replied`, `held`, `refused`, `failed`, `uncertain`, `not_run`, `not_run_pilot` and
+`cells`) and `pass`. `options` compares each attempt record's label, assigned route, seed and request hash with the plan
+and its route identity with the other attempts and with `envelope.json`; `attempts` names a last attempt still open
+(`attempts.open`), a cell with no attempt outside an unreleased pilot (`attempts.missing`), an unreadable record, a
+`status.tsv` row that differs from the folders (`attempts.summary_differs`) and a `start` line of `events.log` with no end
+(`attempts.event_unmatched`); `model_pin` compares the served model with the pinned one (`model.mismatch`) and refuses a
+mock record in an arm that is not mock (`model.mock_in_real_arm`); `artifacts` hashes `reply.txt` and `joined.txt` and
+compares with the recorded sha256 (`artifacts.hash_mismatch`, `artifacts.missing_file`, `artifacts.no_recorded_hash`; a
+path outside the block or naming a holdout is never hashed, `artifacts.path_refused`). Files are only hashed: the report
+holds no brief, prompt or reply text. It writes nothing in the block and takes no lock; `--out` saves the same line to a
+file outside the block. Exit 0 when every check passes, 5 when one fails (the report is printed first), 2 for
+`cli.usage`, `factory.run`, `factory.runner_busy` (a live runner holds the folder) or `factory.endcheck_out` (FILE inside DIR).
+
 #### Song factory: detach, watch and the needs-a-person list (MG-3669)
 
 ```text
@@ -3921,6 +3958,10 @@ instead of main (default main). Every answer names `read`: the branch and the ve
 line names the version its result came from (`read_from`). An unknown branch is refused with `studio.usage.role_branch` (exit 2)
 before anything is sent. Proposals are made against main, so a role that proposes changes says first, in `draft_note` and as a
 warning (also in a dry run), that it can stage nothing on a draft.
+
+The result of a run names its `call_limit`: the requests counted at the provider, the run's own count, the reserved requests and
+the limit (`--max-turns` plus one final request without tools). When they do not fit, or the final request brought no usable answer in words, `ok` is false, `reasons` names why, and a
+warning says it; the run's outcome and exit code stay the same.
 
 ### Command index
 

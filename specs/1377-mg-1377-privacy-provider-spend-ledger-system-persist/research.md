@@ -12,8 +12,9 @@
 
 ## R2 Request identity
 
-- **Decision**: `requestHash(const StructuredRequest&)` (include/midigenesis/ai/audit.h:79): SHA-256 over canonical JSON
-  of max tokens, model, schema hash, system and turns.
+- **Decision** (research ruling R168): `requestHash(request, 2)` (include/midigenesis/ai/audit.h), version 2 of the audit
+  request hash. Unlike version 1 it also covers each turn's tool calls and tool results, so two requests that differ only
+  there are different identities. It is taken at the key-ring layer in both attempts, after any change an outer layer made.
 - **Rationale**: it already identifies a request in every audit record, it carries no text (only a hash) and any change
   of prompt, model or limit changes it.
 - **Alternatives**: the caller's cell name (not checkable against the bytes sent); the provider's request id (assigned
@@ -29,10 +30,14 @@
 
 ## R4 Where the second attempt is made
 
-- **Decision**: an explicit `KeyRolloverProvider::sendCarryover(req, carryoverId)`; `send` keeps "one call per send".
-- **Rationale**: keeps the MG-871 no-resend rule literal (nothing resends by itself) and makes the second attempt a
-  visible caller decision. The lane drivers adopt it in a later id (split).
-- **Alternatives**: `send` resending internally on the next key (an automatic resend; rejected by the binding rules);
+- **Decision** (corrected 2026-12-25): the caller sends the same request again through the outermost provider of its chain,
+  with the carry-over id on the request. `KeyRolloverProvider::send` sees the id and takes the carry-over path; it keeps
+  "one call per send". There is no public send call for a carry-over on the ring.
+- **Rationale**: the provider chain adds the consent gate and the persistent budget outside the key ring
+  (src/qt/provider_factory.cpp, `makeProviderChain`). A method on the ring would skip both: a second attempt without
+  consent and without a booked budget. Entering at the outermost provider makes that impossible, keeps the MG-871 no-resend
+  rule literal (nothing resends by itself) and stays a visible caller decision. The lane drivers adopt it in a later id.
+- **Alternatives**: `KeyRolloverProvider::sendCarryover(req, id)` (the first design; rejected for the reason above); `send` resending internally on the next key (an automatic resend; rejected by the binding rules);
   matching any later `send` of the same hash (an ordinary repeated request would be blocked or counted wrongly).
 
 ## R5 Durability order

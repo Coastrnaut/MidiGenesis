@@ -15,7 +15,11 @@
 3. Refusal: an instrument word whose word before is without, no, minus or except (or whose word two before is one of them and the word
    between is a, an, the or any) is not stated, unless it also occurs elsewhere unrefused. Each refused word gives the conflict line
    `"without drums" is not understood: the text cannot leave a part out, so drums may still play` (the refusal word and the instrument word
-   as written, lower-cased).
+   as written, lower-cased). Only blanks (one line break at most) or one hyphen may stand between these words: "no, drums up
+   front" refuses nothing. An instrument name (MG-3321: choir, violin, cello, electric bass, sitar, ...) after a refusal is
+   no request, so the plan does not add it, and gives the same line with the whole name; its words name no part ("without
+   electric bass" does not ask for bass). A name that is also asked for without a refusal is a request, with no line. Known
+   limit: only the name right after the refusal is refused ("without violin or cello" still asks for the cello).
 4. The read-back's `notes` holds the lines of 2 and 3 in text order. A brief with the mark 3 shows the same lines (ai::requestNoteLines):
    warnings of `studio song create --brief`, `request_notes` of `midigenesis_ws compose --brief --json` and "note: <line>" in its
    text; with a tempo field, without the correction line.

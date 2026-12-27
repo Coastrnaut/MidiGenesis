@@ -429,7 +429,7 @@ int modeCli(const std::string& ws, const std::string& core, const fs::path& tran
             ai::KeyRingSession s(l.value(), [&](const ai::KeyRingLedger& x) { return ai::saveKeyRingLedger(ledger, x); }, {}, {},
                                  [] { return std::string("2026-12-06T10:00:00.000Z"); });
             s.setCredentialCheck([](const std::string&) { return true; });
-            EXPECT(s.creditExhausted("k1").ok(), "10: scripted credit-exhausted rollover");
+            EXPECT(s.creditExhausted("k1", std::string(64, 'c'), 3702, true).ok(), "10: scripted credit-exhausted rollover");
         }
     }
     p = list();
@@ -439,10 +439,24 @@ int modeCli(const std::string& ws, const std::string& core, const fs::path& tran
             found = found || (r["reason"].asString() == "credit_exhausted" && r["from"].asString() == "k1" && r["to"].asString() == "k3" &&
                               r["at"].asString() == "2026-12-06T10:00:00.000Z" && r["spent_micros"].isObject());
         EXPECT(found, "10: the rollover log shows time, from, to, reason and spent per key");
+        // MG-1377 FR-012: the refused request is listed, with its documented fields and no request hash
+        const Json& refused = p.env["result"]["carryovers"];
+        EXPECT(refused.isArray() && refused.size() == 1, "10: one request refused for credit is listed");
+        if (refused.size() == 1) {
+            const Json& row = refused.asArray()[0];
+            EXPECT(row.asObject().size() == 10 && row["id"].asString() == "co-1" && row["from"].asString() == "k1" && row["to"].asString() == "k3" &&
+                       row["state"].asString() == "open" && approx(row["released_usd"].asDouble(), 0.003702),
+                   "10: its keys, state and released amount");
+        }
+        EXPECT(p.env.dump().find(std::string(64, 'c')) == std::string::npos, "10: no request hash in the list");
         EXPECT(p.env["result"]["active"].asString() == "k3" && (*keyOf(p.env["result"], "k1"))["exhausted"].asBool(), "10: k3 active, k1 exhausted");
     }
     p = runWs({"studio", "keys", "caps", "k1", "--clear-exhausted", "--json"});
     EXPECT(p.exit == 0 && !p.env["result"]["exhausted"].asBool(), "10: --clear-exhausted clears the mark");
+    p = runWs({"studio", "keys", "terms", "k1", "--version", "2026-11-01", "--source", "terms-page", "--json"});
+    EXPECT(p.exit == 0 && p.env["result"]["terms"]["version"].asString() == "2026-11-01" && p.env["result"]["terms"]["source"].asString() == "terms-page" &&
+               !p.env["result"]["terms"]["recorded_at"].asString().empty(),
+           "10: keys terms answers with the terms it recorded");
 
     hostDouble(g_work);
 

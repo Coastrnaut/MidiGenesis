@@ -20,6 +20,7 @@
 
 #include "ai_verb_transport.h"
 #include "copy_notice.h"
+#include "wait_notice.h"
 #include "midigenesis/ai/verbs.h"
 #include "midigenesis/orchestration/candidate_flow.h"
 
@@ -211,6 +212,7 @@ private:
     bool gotText_ = false;  // the last call brought text; the box holds it
     ProofEPanel* proofE_ = nullptr;
     QFutureWatcher<VerbSendResult>* watcher_ = nullptr;
+    std::unique_ptr<WaitNotice> waitNotice_;  // MG-4822
     bool awaitingReply_ = false;  // from Send until reply() has handled the result
 };
 

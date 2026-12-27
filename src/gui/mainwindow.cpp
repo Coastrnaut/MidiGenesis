@@ -253,6 +253,7 @@ void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string
     // MG-4735: read here for every caller, so that none can leave the limits of the parameters page (MG-588) out.
     o.budget = qt::studioChainLimits(prefs, qt::parameterLimits(settingsPath(), o.claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible));
     if (o.consentRequest && o.budget->maxRequests == o.consentRequest->maxRequestsPerSession) o.consentRequest->requestsPlace = o.budget->requestsPlace;
+    o.holdNextAfterRateLimit = true;  // MG-4822: the next request waits as long as the provider asked
     o.prices = qt::priceTableFor(prefs);
     o.unpricedApproved = prefs.allowUnpricedBillable;  // RP-179 C12-R1: the recorded approval (Provider studio), never automatic
     enterInSongRecord(o, role);

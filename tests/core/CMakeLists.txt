@@ -2641,6 +2641,14 @@ add_test(NAME backlog.cap_0010.ac02_stress_scene_p95 COMMAND mg_core_tests whole
 set_tests_properties(backlog.cap_0010.ac02_stress_scene_p95 PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_bench_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
 add_test(NAME backlog.cap_0010.ac03_forced_raster_click_identity COMMAND mg_core_tests whole_song_bench_check ac03)
 set_tests_properties(backlog.cap_0010.ac03_forced_raster_click_identity PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_bench_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
+# MG-1327: the whole-song bench with the proposal hatching timed present and absent, and notes and marks that start
+# off screen checked against a plain geometric reference in 16 scrolled windows; start-only culling plant (Qt-free).
+# RUN_SERIAL: it times raster frames of the 100,000-note song.
+mg_test_program(mg_core_tests whole_song_crossing_check core_standalone/whole_song_crossing_check.cpp)
+target_link_libraries(whole_song_crossing_check PRIVATE mg_core)
+mg_apply_flags(whole_song_crossing_check)
+add_test(NAME backlog.cap_0041.ac01_whole_song_hatching_crossing_notes COMMAND mg_core_tests whole_song_crossing_check)
+set_tests_properties(backlog.cap_0041.ac01_whole_song_hatching_crossing_notes PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_crossing_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
 # MG-1297: a failed revision request is revised from the history: saved, linked, nothing dispatched (event-log count
 # and a counting scripted mock); original, candidate and branch head unchanged; dispatching revise plant (Qt-free).
 mg_test_program(mg_core_tests revise_failed_request_check core_standalone/revise_failed_request_check.cpp)
@@ -2672,6 +2680,9 @@ target_link_libraries(final_turn_check PRIVATE mg_core)
 mg_apply_flags(final_turn_check)
 add_test(NAME core.final_turn COMMAND mg_core_tests final_turn_check all)
 set_tests_properties(core.final_turn PROPERTIES PASS_REGULAR_EXPRESSION "final_turn_check: OK")
+# MG-1363 (CAP-0077) ac01: the ceiling verdict on a tool loop under the budget layer, counted at the transport.
+add_test(NAME backlog.cap_0077.ac01_ceiling_verdict COMMAND mg_core_tests final_turn_check ceiling)
+set_tests_properties(backlog.cap_0077.ac01_ceiling_verdict PROPERTIES PASS_REGULAR_EXPRESSION "final_turn_check: OK" TIMEOUT 300)
 # MG-2769: every use of an ordering function or container whose order the standard leaves open, in the mg_core folders of
 # the two portable-source parts, is listed with a reviewed reason in core_standalone/order_sites.tsv (planted cases first);
 # and the comparison of note-identity receipts of two or more platforms on planted receipts. Every preset.

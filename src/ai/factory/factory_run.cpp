@@ -826,7 +826,7 @@ static std::string lostRecordAction(const fs::path& attemptFolder) {
            ". If not, check the account for this song, then make a new plan for it if you still need it";
 }
 
-Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLive) {
+Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLive, bool checkReplies) {
     auto pin = loadJson(runDir / "run.json");
     if (!pin) return Result<std::vector<CellState>>::fail("factory.run", "not a factory run folder");
     std::vector<CellState> out;
@@ -882,7 +882,7 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
                 s.nextAction = (*v)["next_action"].asString();
             }
             // MG-3386: a reply on record whose file is gone or changed is incomplete (after the rules above; reads only).
-            if (r && (s.state == "replied" || s.state == "held") && (*r)["reply_sha256"].isString() && !replyFileUnsaved(*r)) {
+            if (checkReplies && r && (s.state == "replied" || s.state == "held") && (*r)["reply_sha256"].isString() && !replyFileUnsaved(*r)) {
                 const fs::path reply = attemptDir(runDir, s.number, s.attempt) / "reply.txt";
                 std::error_code none;
                 const bool present = fs::exists(reply, none);
@@ -1860,8 +1860,13 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 }
             }
             rec["stop_reason"] = Json(stopReasonName(resp.stopReason));
-            rec["usage"] = Json(JsonObject{{"reported", Json(resp.usage.reported)}, {"input_tokens", Json(resp.usage.inputTokens)},
-                                           {"output_tokens", Json(resp.usage.outputTokens)}});
+            JsonObject usageBlock{{"reported", Json(resp.usage.reported)}, {"input_tokens", Json(resp.usage.inputTokens)},
+                                  {"output_tokens", Json(resp.usage.outputTokens)}};
+            // MG-1378 FR-001: the reasoning share only when the provider gave a breakdown of a reported usage (never 0 for "not
+            // given"); a negative number is no count, so it is left out and shows as missing.
+            if (resp.usage.reported && resp.usage.reasoningReported && resp.usage.reasoningTokens >= 0)
+                usageBlock["reasoning_tokens"] = Json(resp.usage.reasoningTokens);
+            rec["usage"] = Json(std::move(usageBlock));
             if (!out.identity.isNull()) rec["send_identity"] = out.identity;
             rec["cost_usd_eq"] = out.costUsdEq && std::isfinite(*out.costUsdEq) ? Json(*out.costUsdEq) : Json();  // amendment 002
             rec["ended_at"] = Json(ended);

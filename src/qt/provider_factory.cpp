@@ -140,6 +140,8 @@ void ProviderChain::cancel() {
     top_->cancel();
 }
 void ProviderChain::resetCancel() { top_->resetCancel(); }
+std::int64_t ProviderChain::waitBeforeSendMs() const { return budget_ ? budget_->waitBeforeSendMs() : 0; }
+std::int64_t ProviderChain::pauseBeforeNextMs() const { return budget_ ? budget_->pauseBeforeNextMs() : 0; }
 std::optional<mg::ai::ProviderFailure> ProviderChain::refusalBeforeSend(const mg::ai::StructuredRequest& req) const {
     return privacy_->refusalBeforeSend(withCaching(req));
 }
@@ -443,12 +445,14 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         // MG-1208 (owner Q3): the CLI backend runs on the person's Claude Code subscription; not billable per token.
         b->setUnpricedAdmission({paidDestination && !mockAdapter, o.unpricedApproved});
         if (o.accountLabel) b->setAccountLabel(std::move(o.accountLabel));
-        if (o.retryOwner == RetryOwner::DurablePolicy) {
-            RetryPolicy none;  // MG-177 loop disabled: one call per send
-            none.retryOn.clear();
-            none.maxRetries = 0;
-            b->setRetryPolicy(none);
+        if (o.spendRecorder) b->setSpendRecorder(std::move(o.spendRecorder));  // MG-1337
+        RetryPolicy retry = rateLimitOnlyPolicy(limits.maxRateLimitRetries, limits.maxRetryWaitMs);
+        if (o.retryOwner == RetryOwner::DurablePolicy) {  // MG-177 loop disabled: one call per send
+            retry.retryOn.clear();
+            retry.maxRetries = 0;
         }
+        retry.holdNextAfterRateLimit = o.holdNextAfterRateLimit;  // MG-4822: repeats nothing, whoever owns the retries
+        b->setRetryPolicy(retry);
         chain->retryOwner_ = o.retryOwner;
         chain->budget_ = b.get();
         push(std::move(b), "budget");
