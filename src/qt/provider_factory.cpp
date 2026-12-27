@@ -407,9 +407,12 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     if (o.accounts) push(std::make_unique<AccountFailoverProvider>(*cur, *o.accounts, o.accountNotices), "account_failover");
     if (o.keyRing) push(std::make_unique<mg::ai::KeyRolloverProvider>(*cur, *o.keyRing, o.prices), "key_ring");  // MG-871
     if (o.consentStore) push(std::make_unique<ConsentGatedProvider>(*cur, *o.consentStore, *o.consentRequest, consentRequired), "consent_gate");
-    // MG-4969: the Claude API names the model of each answer. Without the name, the budget layers keep the worst case booked.
+    // MG-4379: a limit that was lost stops every request that can cost money, also with a mock adapter in its place. A model
+    // on this computer and the Claude Code subscription are not paid per request and go on.
+    const bool paidDestination = o.claude ? !endpointIsLoopback(o.claude->baseUrl) : o.local ? remote : false;
+    // MG-4969: a paid address names the model of each answer. Without the name, the budget layers keep the worst case booked.
     const bool pinnedRun = o.claude && !o.claude->pinnedModel.isEmpty() && o.claude->pinnedModel == o.claude->model;
-    const bool namesModel = pinnedRun || (o.claude && !mockAdapter);
+    const bool namesModel = pinnedRun || ((o.claude || paidDestination) && !mockAdapter);
     mg::ws::PersistentBudgetProvider* persistentBudgetLayer = nullptr;
     if (o.persistentBudget) {
         mg::ws::BudgetBinding binding{o.persistentBudget->sessionLabel, o.persistentBudget->role, o.persistentBudget->providerProfile,
@@ -437,9 +440,6 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
              "failover_policy");
     }
     {
-        // MG-4379: a limit that was lost stops every request that can cost money, also with a mock adapter in its place. A model
-        // on this computer and the Claude Code subscription are not paid per request and go on.
-        const bool paidDestination = o.claude ? !endpointIsLoopback(o.claude->baseUrl) : o.local ? remote : false;
         if (!paidDestination) limits.unconfirmed.clear();
         auto b = std::make_unique<BudgetedProvider>(*cur, limits, std::move(o.prices), std::move(o.approver));
         b->setDefaultModel(chain->planModel_);

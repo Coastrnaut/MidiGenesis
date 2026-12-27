@@ -75,11 +75,11 @@ CostEstimate estimateCost(const TokenUsage& u, const PriceTable& prices, const s
     return c;
 }
 
-std::string billedModel(const TokenUsage& u, const PriceTable& prices, const std::string& asked, const std::string& served) {
+std::string billedModel(const PriceTable& prices, const std::string& asked, const std::string& served) {
     if (served.empty()) return asked;
     const bool dated = !asked.empty() && served.size() == asked.size() + 9 && served.compare(0, asked.size(), asked) == 0 && served[asked.size()] == '-' &&
                        std::all_of(served.end() - 8, served.end(), [](char c) { return c >= '0' && c <= '9'; });
-    return dated && !estimateCost(u, prices, served).known ? asked : served;
+    return dated && !prices.find(served) ? asked : served;
 }
 
 std::string formatCost(const CostEstimate& c) {
@@ -819,7 +819,7 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
                                     const StructuredResponse& r, bool approvedUnpriced) {
     // MG-4969: another model answered, and it has no price here or its name is missing: its cost can't be known.
     const std::string planned = pricingModel(req, nullptr);
-    const std::string billed = billedModel(r.usage, prices_, planned, r.model);
+    const std::string billed = billedModel(prices_, planned, r.model);
     const bool priceUnknown = r.usage.reported && !planned.empty() &&
                               (r.model.empty() ? expectName_ || !learnedModel_.empty() : billed != planned && !estimateCost(r.usage, prices_, billed).known);
     const std::string& model = priceUnknown || billed == planned ? planned : priced;

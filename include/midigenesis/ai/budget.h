@@ -54,7 +54,7 @@ struct CostEstimate {
 CostEstimate estimateCost(const TokenUsage& u, const PriceTable& prices, const std::string& model);
 // MG-4969: the model whose price an answer costs: the one that answered. `asked` when the answer names no model, or names the asked
 // one with its date behind it (claude-x-20261201) and that dated name has no price of its own.
-std::string billedModel(const TokenUsage& u, const PriceTable& prices, const std::string& asked, const std::string& served);
+std::string billedModel(const PriceTable& prices, const std::string& asked, const std::string& served);
 std::string formatCost(const CostEstimate& c);  // "0.033000 USD (estimate from user prices)" | "unknown (<reason>)"
 
 // Input-token estimate before sending: ceil(chars / 2) + 16 per turn, system prompt, tool definitions and output schema

@@ -1311,8 +1311,10 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     SettleOutcome settle = SettleOutcome::Uncertain;
     std::int64_t charge = 0;
     if (r.usage.reported) {
-        // MG-4969: another model's answer costs that model's price; without one the cost is unknown and the reservation stays
-        const CostEstimate c = estimateCost(r.usage, o_.prices, !answeredByOtherModel(r) ? o_.model : r.model.empty() ? std::string() : billedModel(r.usage, o_.prices, o_.model, r.model));
+        // MG-4969: the name in the answer decides, whether a model was pinned or not. Without a price for that model, or without a
+        // name (only a mock need not give one), the cost is unknown and the reservation stays.
+        const bool unnamed = r.model.empty() && (!provider_->isMock() || answeredByOtherModel(r));
+        const CostEstimate c = estimateCost(r.usage, o_.prices, unnamed ? std::string() : billedModel(o_.prices, o_.model, r.model));
         if (c.known && ceilMicros(c.amount) >= 0) out.costMicros = ceilMicros(c.amount);
     }
     // MG-4227: the studio retires this route when the settings change (Offline, for example), and that cancels the call too. An

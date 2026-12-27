@@ -423,7 +423,7 @@ void BatchSender::book(const std::string& model, const BatchRequestRecord& worst
         a.chargedInput = u.inputTokens + u.cacheCreationInputTokens + u.cacheReadInputTokens;
         a.chargedOutput = u.outputTokens;
         a.cost = estimateCost(u, prices_, a.model);  // full prices: a batch discount is never assumed
-        const std::string billed = billedModel(u, prices_, a.model, response->model);
+        const std::string billed = billedModel(prices_, a.model, response->model);
         const CostEstimate served = estimateCost(u, prices_, billed);
         if (response->model.empty() || (billed != a.model && !served.known)) {  // MG-4969: the cost can't be known: the worst case stays booked
             if (worst.cost.known && (!a.cost.known || worst.cost.amount > a.cost.amount)) a.cost = worst.cost;
