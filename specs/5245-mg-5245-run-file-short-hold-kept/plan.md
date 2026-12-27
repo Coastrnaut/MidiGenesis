@@ -99,7 +99,7 @@ docs                                           the guide's lines about a stopped
 4. "<path>\runner.lock is gone; no further song was started. Start the run again."
 5. "the record could not be rewritten: cannot replace '<path>\record.json': another program has it open. Claude's answer is saved and won't be sent for again. Start the run again when the file is free." (the last two sentences only when that is so)
 6. Backup and restore: "... could not be finished: another program has <file name> open". Upgrade copy: the same, and "your song is unchanged" as today's sentence around it says.
-7. "cell N: another runner has already started this song in this folder; it isn't sent a second time."
+7. "cell N: another runner has already started this song in this folder; it isn't sent a second time." When the log and the folders can't be read: "cell N: the run's files can't show whether this song was started before; it isn't sent now."
 8. "<path>\consent.json can't be read, because another program has it open; nothing was sent. Start the run again when the file is free."
 9. In a song's own record: "the runner's lock could not be checked before this song started; nothing was sent".
 

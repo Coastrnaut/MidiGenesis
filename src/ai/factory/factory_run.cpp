@@ -1198,6 +1198,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     if (!work.empty() && !pin.value().contains("dialect"))  // MG-4210 FR-010: with the lock held, so of two runs only one can keep its dialect
         if (auto s = checkKeptDialect(run, opt.planDialect, true, now()); !s.ok()) return R(s.error());
 
+    // MG-5245 FR-015: the last attempt of a song that this run knows of (0 when it isn't here). With another one on the disk the song is not
+    // this run's, whatever the lock says. Under m, once the songs are going.
+    std::map<int, int> knownAttempt;
+    if (opt.rerunCell) knownAttempt[*opt.rerunCell] = lastAttempt(run, *opt.rerunCell);
     std::mutex m;
     std::size_t next = 0;
     std::string halt, haltCode, haltMessage;
@@ -1499,8 +1503,22 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 if (!waitQuiet) {
                 cell = work[next++];
                 heldBefore = std::exchange(gateHold, std::nullopt);
-                attempt = lastAttempt(run, cell->number) + 1;
+                attempt = knownAttempt[cell->number] + 1;
                 dir = attemptDir(run, cell->number, attempt);
+                // MG-5245 FR-015: one step makes the folder or finds it there, so of two runners only one can start this attempt.
+                std::error_code none;
+                fs::create_directories(dir.parent_path(), none);
+                const bool expected = lastAttempt(run, cell->number) == attempt - 1;  // false also when the log can't be read
+                if (!expected || (!fs::create_directory(dir, none) && fs::exists(dir, none))) {
+                    const bool taken = fs::exists(dir, none);
+                    appendEvent(run, now(), "song_taken", cell->number, attempt, "skipped", taken ? "another runner" : "unknown");
+                    if (opt.print)
+                        opt.print("cell " + std::to_string(cell->number) +
+                                  (taken ? ": another runner has already started this song in this folder; it isn't sent a second time."
+                                         : ": the run's files can't show whether this song was started before; it isn't sent now."));
+                    if (opt.control) --opt.control->going;
+                    continue;
+                }
                 started = now();
                 rec = Json(JsonObject{{"schema", Json(kAttemptSchema)}, {"song_id", Json(arm.label + ":" + std::to_string(cell->number))},
                                       {"label", Json(arm.label)}, {"purpose", Json(purpose)},
@@ -1521,7 +1539,6 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 if (auto s = writeRecord(dir / "record.json", rec); !s.ok()) {  // FR-005: no record, no send
                     halt = "stopped"; haltCode = s.error().code; haltMessage = "the record could not be written: " + s.error().message;
                     if (opt.control) --opt.control->going;  // MG-4852: it never started
-                    std::error_code none;
                     fs::remove(dir, none);  // MG-4833: only an empty folder; a folder without a record means that something was sent
                     return;
                 }
