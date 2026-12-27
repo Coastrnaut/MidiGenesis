@@ -85,7 +85,7 @@ State on 2026-12-27: the folder is corrected after the second reading, a604e0031
 2. **Tests of O2, run red.** The pattern is `tests/ai/budget/unknown_model_price_check.cpp` (window, song, key and batch) and `costByTheNameCase` in `tests/ai/budget/api_verb_route_check.cpp` (verb). The stand-in must say `isMock() == false`, since the cost record books 0 for a mock. Retries of a 429 must be off in the
    table, and each row needs a fresh journal, because a spend refusal stops the verb route.
 3. **Code of O2**: `key_ring.cpp:589`, `budget.cpp:854`, `api_verb_route.cpp:373` (the outcome text and the stop at 1383 and 1392 go by the failure's kind), `batch_send.cpp:436`, `claude.cpp:409`, `claude_batch.cpp:58`, `resilience.cpp:207`.
-4. **Older tests that expect 0 and will change**: `batch_other_model_check.cpp:101` and `batch_route_check.cpp:204` (an unmarked 500 in a batch), `test_claude_batch_route.cpp:273` (an errored result at an address on this computer), and the table in `multikey_check.cpp:570`.
+4. **Older tests that expect 0 and will change**: `batch_other_model_check.cpp:101` and `batch_route_check.cpp:204` (an unmarked 500 in a batch), `test_claude_batch_route.cpp:273` (an errored result at an address on this computer), and the table in `multikey_check.cpp:579`.
 5. Then O3 (`llm.cpp:803`) and O4 (`toolloop.cpp`, `estimateInputTokensUpperBound` in `budget.cpp`), each with its tests red first and its own commit.
 
 The build tree in w-4783 holds almost no compiler files, so the first build makes nearly everything that its named targets need. Note the free space before and after it.
