@@ -22,7 +22,7 @@ Unattended run. "Lead" marks the lead's rulings of this day; the others are the 
 - Q: Should the owner be written aside and moved into place, so that no empty file can arise? → A: No (lead: only if the old and the new program still exclude each other). The lock file keeps its form, and the leftover file is dealt with when it is found.
 - Q: Which locks does the rule hold for? → A: Every lock of the usage readings, from one shared piece of code (lead).
 - Q: What if the file's time lies in the future? → A: The run watches the empty file for 5 seconds and then takes it, if nobody holds it.
-- Q: Does the open start that a dead runner leaves in the shared record belong to this feature? → A: No; it changes the rules of the shared record. It is named as out of scope and needs an id of its own (lead: only if it is small).
+- Q: Does the open start that a dead runner leaves in the shared record belong to this feature? → A: No; it changes the rules of the shared record. It is named as out of scope and belongs to MG-5242 (lead, ruling 460).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -99,8 +99,8 @@ A person looks at the window of a run that does not move. One line says what it 
 
 - The write lock keeps others out for at most 10 seconds; after that a waiting program writes without it, so a change can be lost when a living program holds it for longer. This is older than this feature and starts no second reading. It belongs to MG-4927.
 - On Linux and macOS a leftover file at the write lock costs 10 seconds at every write and is not named on the screen.
-- A runner that died during a running usage reading leaves an open start in the shared record; the next run waits up to 330 seconds until that start counts as failed. Comparing the process id and the start time there is a change of the shared record's rules, and is left for an id of its own. The line of FR-009 also appears in that wait.
-- Writing the waiting line into events.log: left for the same id.
+- A runner that died during a running usage reading leaves an open start in the shared record; the next run waits up to 330 seconds until that start counts as failed. Comparing the process id and the start time there is a change of the shared record's rules, and belongs to MG-5242. The line of FR-009 also appears in that wait.
+- Writing the waiting line into events.log: MG-5242, too.
 - Linux and macOS: taking the empty file away there (see FR-008).
 
 ### Key Entities

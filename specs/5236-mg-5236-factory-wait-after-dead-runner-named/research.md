@@ -35,4 +35,4 @@ Read in Qt's source for 6.11 and 6.8.3 (`qlockfile.cpp`, `qlockfile_win.cpp`, `q
 
 ## R5. Left out: the open start of a dead runner
 
-When a runner dies during a reading, the shared record keeps "reading n started" with a process id. The next run waits until the read limit plus 30 seconds (330 seconds) have passed. Ending that wait earlier needs the process's start time in the record or a comparison with it, a rule for who counts the failure, and the 60 seconds of hold after it. That is a change of the record's rules, not of a lock. It needs an id of its own.
+When a runner dies during a reading, the shared record keeps "reading n started" with a process id. The next run waits until the read limit plus 30 seconds (330 seconds) have passed. Ending that wait earlier needs the process's start time in the record or a comparison with it, a rule for who counts the failure, and the 60 seconds of hold after it. That is a change of the record's rules, not of a lock. It belongs to MG-5242 (lead, ruling 460).
