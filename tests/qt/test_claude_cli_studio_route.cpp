@@ -609,10 +609,10 @@ private slots:
         QVERIFY(!QFileInfo::exists(r.record()));
         QVERIFY(!QFileInfo::exists(CliStudioRoute::providerFolder(r.project()) + "/refusals.jsonl"));
         QVERIFY(!QFileInfo::exists(CliStudioRoute::providerFolder(r.project()) + "/calls.jsonl"));
-        // Without a Stop the same send is a refusal, so the look above was the provider's.
+        // Without a Stop the same send is a refusal, and its code is the provider's own (the look before it says cli.api_key_source).
         looks = 0;
         pressStop = false;
-        QCOMPARE(QString::fromStdString(r.route->send(p, r.reading()).decision.code), QString("cli.api_key_source"));
+        QCOMPARE(QString::fromStdString(r.route->send(p, r.reading()).decision.code), QString("cli.api_key_env"));
     }
     void personalCapCountsStartsOnly() {
         Rig r;
