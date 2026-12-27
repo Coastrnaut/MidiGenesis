@@ -19,6 +19,8 @@
 //                        MG-3773: FAKE_CLAUDE_USAGE_ONCE (first call only), FAKE_CLAUDE_USAGE_BUSY (a clash marker).
 //                        MG-3929: FAKE_CLAUDE_USAGE_DELAY_MS delays the report ("MS@N": only the Nth start counted
 //                        in FAKE_CLAUDE_COUNT, MG-4562).
+//                        MG-5223: FAKE_CLAUDE_USAGE_WAIT_FILE=PATH@N: the Nth start counted in FAKE_CLAUDE_COUNT
+//                        answers only when PATH exists; after 60 s without it: an error (exit 5), no report.
 //   FAKE_CLAUDE_FIXTURE_SEQ  MG-3909: fixture paths separated by ';' with FAKE_CLAUDE_SEQ_COUNTER (a counter file): the
 //                        Nth replay start replays the Nth fixture (the last one repeats); usage calls do not count.
 //   MG_FAKE_CLAUDE_CASE  MG-3592 case mode: a captured-case folder (case.json, reply.txt, expected_request.txt). The
@@ -40,8 +42,10 @@
 #include <thread>
 #include <vector>
 
+#include "cli_bridge/claude_stand_in.h"
 #include "mg_test_main.h"
 #include "midigenesis/ai/claude_cli.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 
@@ -259,6 +263,7 @@ void startSilentChild() {
 }  // namespace
 
 MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
+    if (mg::clibridge::printsStandInMark(argc, argv)) return 0;
     binaryStdio();
     std::vector<std::string> args;
     for (int i = 1; i < argc; ++i) args.emplace_back(argv[i]);
@@ -379,6 +384,26 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
         }
         if (const int d = toInt(delay, 0, 600000, 0); d > 0)
             std::this_thread::sleep_for(std::chrono::milliseconds(d));
+        // MG-5223: FAKE_CLAUDE_USAGE_WAIT_FILE=PATH@N: the Nth counted start answers when PATH exists, so a test decides by a
+        // signal, not by a time, what happens during the reading. The limit of 60 s only ends a broken test.
+        if (const std::string wait = envOr("FAKE_CLAUDE_USAGE_WAIT_FILE"); wait.rfind('@') != std::string::npos) {
+            const auto at = wait.rfind('@');
+            const std::filesystem::path signal = mg::pathFromUtf8(wait.substr(0, at));
+            std::ifstream counted(envOr("FAKE_CLAUDE_COUNT"), std::ios::binary);
+            int starts = 0;
+            for (std::string l; std::getline(counted, l);) ++starts;
+            if (starts == toInt(wait.substr(at + 1), 1, 100000, 0)) {
+                const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(60);
+                std::error_code ec;
+                while (!std::filesystem::exists(signal, ec)) {
+                    if (std::chrono::steady_clock::now() >= until) {
+                        std::cerr << "fake_claude_cli: the file of FAKE_CLAUDE_USAGE_WAIT_FILE did not come\n";
+                        return 5;
+                    }
+                    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+                }
+            }
+        }
         // MG-3929: FAKE_CLAUDE_USAGE_HANG_FIRST=N: the first N starts counted in FAKE_CLAUDE_COUNT never answer.
         if (const int n = toInt(envOr("FAKE_CLAUDE_USAGE_HANG_FIRST"), 0, 1000, 0); n > 0) {
             std::ifstream counted(envOr("FAKE_CLAUDE_COUNT"), std::ios::binary);

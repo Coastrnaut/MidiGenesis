@@ -55,6 +55,8 @@ public:
     // MG-4260 FR-032: the AI settings or the open song changed after this transport was made; a running send
     // goes on (false when it is being stopped), the next is refused.
     virtual bool replaced() const { return false; }
+    // MG-4822: how long the running send is still held back here after a rate limit, in milliseconds; above 0 nothing of it has left.
+    virtual std::int64_t waitBeforeSendMs() const { return 0; }
     // Blocking; called off the GUI thread. One attempt.
     virtual VerbSendResult send(const ai::verbs::VerbRequest& request) = 0;
     virtual void cancel() = 0;  // from the GUI thread while send() runs
@@ -80,6 +82,7 @@ public:
         : provider_(std::move(provider)), label_(std::move(label)), maxTokens_(maxTokens) {}
     QString label() const override { return label_; }
     bool isMock() const override { return provider_->isMock(); }
+    std::int64_t waitBeforeSendMs() const override { return provider_->waitBeforeSendMs(); }
     VerbSendResult send(const ai::verbs::VerbRequest& request) override {
         if (const auto no = ai::privateRefusal(request.content)) {  // MG-4338
             VerbSendResult refused;

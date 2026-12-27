@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/mcp/role_tools.h"
 #include "midigenesis/mgl/compiler.h"
@@ -252,6 +253,9 @@ MG_TEST_MAIN(role_fallback_check) {
         s.failure = ai::makeFailure(ai::FailureKind::ServerError, "http.500", "server error (mock)", 500);
         a = ask(s);
         check(a.prov.fallbackCode == kFallbackProviderFailure && a.prov.stopReasonRaw.empty(), "server error: provider_failure");
+        s.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, ai::kRateLimitWaitCode, "the provider asked to wait (mock)");
+        a = ask(s);
+        check(a.prov.fallbackCode == kFallbackProviderFailure, "MG-4822: a pause that the provider asked for is not the person's spent budget");
         a = ask(reply(true, kAnswer, ai::StopReason::EndTurn, "end_turn"), 1);
         check(a.prov.fallbackCode == kFallbackBudget && a.sends == 0, "call budget spent: budget, nothing sent");
         a = ask(reply(true, kAnswer, ai::StopReason::EndTurn, "end_turn"));

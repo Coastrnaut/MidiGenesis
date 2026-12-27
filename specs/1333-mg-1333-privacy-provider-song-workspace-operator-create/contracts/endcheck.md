@@ -25,7 +25,13 @@ bool endCheckPathAllowed(const std::filesystem::path& runDir, const std::filesys
 - All four checks always run; their order in the report is options, attempts, model_pin, artifacts.
 - Hash-only: reply and joined files are read through `sha256File` only.
 - A path that resolves outside `runDir` or contains "holdout" in any case is refused with `artifacts.path_refused`,
-  never hashed.
+  never hashed. This guard runs before any file of the block is hashed.
+- `options` also compares each record's `route_actual` with the arm's route (`options.route`).
+- `attempts` fails with `attempts.event_unmatched` (cell 0) when `events.log` is missing or unreadable while attempts exist,
+  and with `attempts.open` for an earlier attempt that was left sending.
+- `model_pin`: for an alias arm the pinned model is the first resolved model of `model-resolved.json` plus the changes a
+  person accepted; for a reply recovered from its receipt, the served model comes from `reply-receipt.json`.
+- `artifacts`: the `joined.txt` of a recovered reply is compared with the receipt's `joined_sha256`.
 
 ## Test names
 

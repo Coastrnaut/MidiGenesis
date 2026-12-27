@@ -73,3 +73,7 @@ MVP: US1 (MG-1364a). 15 tasks: US1 4, US2 3, US3 4, shared 4.
 ## Gate 4c review (2026-12-25)
 
 - T001, T002, T007-T009, T012, T014-T019 stay open: converge.md lists 5 gaps (no payload declaration or auditPayload, no loopback guard, ac02 not registered, resend not reachable from the product).
+
+**AC-3 is split out to MG-4821 (lead, 2026-12-25)**: the warning about a local model server that is open to the network needs
+an observation of its listening address on each platform and a consent question at every place that contacts it. Until then no
+warning text promises that question: the clause is taken out of the four messages (new wording on the owner's list).

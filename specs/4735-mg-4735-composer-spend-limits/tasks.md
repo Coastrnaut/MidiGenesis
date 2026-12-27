@@ -74,7 +74,7 @@ tests/support/studio_accounts.h
 ## Phase 7: Polish & Cross-Cutting Concerns
 
 - [x] T022 Planted faults, each red and then green again, logs in the report: today's composer supplier (limits and own count) against every group of tests/gui/test_mg4735_one_count.cpp; `applySpendSafety` without the parameters page against the Generate > Compose test; the flow's count inside its connection against the test that the count goes on; each other page with a count of its own against T016 and T019; look and hold apart in src/ai/keys/budget.cpp against the threads; the sentence left out of the role's reason against T009; the offline roles left out of the outcome against T021; not stored against T032; not stored during the run against its kill test; the open batches added twice against T028
-- [ ] T023 Tests of the touched areas (budget, provider factory, provider studio, batches, panels, composer session, AI song flow, AI connection, MG-4280, MG-4287, MG-4207) and the product guards, tests/
+- [x] T023 Tests of the touched areas (budget, provider factory, provider studio, batches, panels, composer session, AI song flow, AI connection, MG-4280, MG-4287, MG-4207) and the product guards, tests/ (Log: gate 9, MG-1807 run 20261227T051050Z at 609765cd20, 5055 of 5055.)
 - [x] T024 The guide says that all pages share one limit, what a new window and a local model do, and what holds without a limit of the person's own, in docs/guides/ai-composer.md
 - [x] T025 Generated lists in a separate last commit (test census, test audit, interface index) (ticked 2026-12-26 from the log join-r2/g9/summary.txt, 23:16 to 23:18: UI inventory, interface index and test audit renewed on 808b34c2de; they are the last commit of gate 9's candidate)
 

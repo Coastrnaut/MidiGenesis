@@ -32,6 +32,7 @@
 #include "provider_parameters_panel.h"
 #include "provider_studio.h"
 #include "midigenesis/ai/audit.h"
+#include "wait_notice.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/consent_policy.h"
 #include "midigenesis/ai/structured.h"
@@ -216,8 +217,7 @@ qt::LocalDetectOptions StudioAiConnection::detectOptions(qt::ProbeTrigger trigge
     o.configuredEndpoint = ps.localEndpoint;
     o.ports = detectPorts_;
     o.consentPolicy = consentPolicyOf(ps);
-    auto store = store_;
-    o.tokenFor = [store](const QString& base) { return qt::makeCompatibleTokenSource(store, qt::compatibleTokenTarget(base)); };
+    // MG-4734: a first look, so no token source: a server that needs its key is picked on the AI settings page.
     return o;  // deriver empty: the MG-588 derivation (deriveLocalParameters)
 }
 
@@ -551,6 +551,11 @@ public:
     std::optional<mg::ai::ProviderFailure> refusalBeforeSend(const mg::ai::StructuredRequest& req) const override {  // MG-4314
         return chain_->refusalBeforeSend(req);
     }
+    std::int64_t waitBeforeSendMs() const override {  // MG-4822: of this object's own request, not of the other one's
+        std::lock_guard lock(m_);
+        return sending_ ? chain_->waitBeforeSendMs() : 0;
+    }
+    std::int64_t pauseBeforeNextMs() const override { return chain_->pauseBeforeNextMs(); }
 
 private:
     mg::ai::StructuredResponse neverSent() const {
@@ -559,7 +564,7 @@ private:
     }
     std::shared_ptr<mg::ai::ModelProvider> chain_;
     std::shared_ptr<std::timed_mutex> turn_;
-    std::mutex m_;
+    mutable std::mutex m_;
     bool sending_ = false;
     std::atomic<bool> cancelled_{false};
 };
@@ -665,6 +670,7 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
                 reply.failure = orch::ContextProviderFailure{st.error().code, st.error().message};
                 break;
             }
+        if (call.waitSource) call.waitSource(waitOf(model));  // MG-4822
         // MG-4443: the transport refuses a request on the window's thread, so each one runs on a worker.
         if (call.onRequest && !call.onRequest(i + 1, n, [model] { model->cancel(); })) {
             reply.failure = orch::ContextProviderFailure{orch::kContextCancelled, "cancelled; this alternative was not asked for"};

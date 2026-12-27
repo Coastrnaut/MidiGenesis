@@ -833,7 +833,7 @@ bool hasAccelerandoWord(const std::string& s) {
 
 // MG-3948: the words of a lower-cased request (a letter, a digit or a byte above 0x7F belongs to a word), each with
 // whether only spaces separate it from the word before (for the phrase "very complex").
-struct RequestWord { std::string text; bool spaceBefore = false; };
+struct RequestWord { std::string text; bool spaceBefore = false; std::size_t at = 0; };
 std::vector<RequestWord> requestWordsOf(const std::string& s) {
     const auto inWord = [&](std::size_t i) { return std::isalnum(static_cast<unsigned char>(s[i])) || static_cast<unsigned char>(s[i]) >= 0x80; };
     std::vector<RequestWord> out;
@@ -844,7 +844,7 @@ std::vector<RequestWord> requestWordsOf(const std::string& s) {
         while (i < s.size() && inWord(i)) ++i;
         bool spaces = !out.empty() && from > gapFrom;
         for (std::size_t k = gapFrom; spaces && k < from; ++k) spaces = s[k] == ' ' || s[k] == '\t';
-        out.push_back({s.substr(from, i - from), spaces});
+        out.push_back({s.substr(from, i - from), spaces, from});
         gapFrom = i;
     }
     return out;
@@ -861,30 +861,23 @@ bool instrumentNamed(const std::string& s, const std::vector<RequestWord>& words
     if (!whole) return s.find(kw) != std::string::npos;
     return std::any_of(words.begin(), words.end(), [&](const RequestWord& w) { return namesInstrument(w.text, kw, role); });
 }
-// MG-4134 (reading 3, contracts/reading3.md §3): the refusal before words[k] ("without", "no", "minus", "except", one of
-// "a", "an", "the", "any" allowed between) as written, or "".
-std::string refusalBefore(const std::vector<RequestWord>& words, std::size_t k) {
-    static const std::set<std::string> refusals = {"without", "no", "minus", "except"};
-    static const std::set<std::string> articles = {"a", "an", "the", "any"};
-    if (k >= 1 && refusals.count(words[k - 1].text)) return words[k - 1].text;
-    if (k >= 2 && articles.count(words[k - 1].text) && refusals.count(words[k - 2].text)) return words[k - 2].text + " " + words[k - 1].text;
-    return "";
-}
-// MG-4134: an instrument keyword is asked for when one of its whole-word occurrences has no refusal before it; with
-// `refusing`, a keyword named only after refusals is not asked for, and its refusal phrases go to `refused`.
-bool instrumentAsked(const std::vector<RequestWord>& words, const std::string& kw, TrackRole role, bool refusing, std::vector<std::string>* refused) {
+// MG-4134 (reading 3, contracts/reading3.md §3): an instrument keyword is asked for when one of its whole-word occurrences
+// in the lower-cased text has no refusal before it. A keyword named only after refusals is not asked for, and its refusal
+// phrases go to `refused`. A keyword inside a refused name ("without electric bass") is neither: the name's own line says it.
+bool instrumentAsked(const std::string& s, const std::vector<RequestWord>& words, const std::vector<RefusedInstrument>& refusedNames,
+                     const std::string& kw, TrackRole role, std::vector<std::string>* refused) {
     bool asked = false;
-    for (std::size_t k = 0; k < words.size(); ++k) {
-        if (!namesInstrument(words[k].text, kw, role)) continue;
-        const std::string r = refusing ? refusalBefore(words, k) : std::string();
+    for (const RequestWord& w : words) {
+        if (!namesInstrument(w.text, kw, role)) continue;
+        if (std::any_of(refusedNames.begin(), refusedNames.end(), [&](const RefusedInstrument& n) { return w.at >= n.from && w.at < n.to; })) continue;
+        const std::string r = refusalBefore(s, w.at);
         if (r.empty()) asked = true;
-        else if (refused) refused->push_back(r + " " + words[k].text);
+        else if (refused) refused->push_back(r + " " + w.text);
     }
     return asked;
 }
 std::string refusalLine(const std::string& phrase) {
-    const std::string part = phrase.substr(phrase.rfind(' ') + 1);
-    return "\"" + phrase + "\" is not understood: the text cannot leave a part out, so " + part + " may still play";
+    return "\"" + phrase + "\" is not understood: the text cannot leave a part out, so " + refusedPart(phrase) + " may still play";
 }
 bool hasRequestWord(const std::vector<RequestWord>& words, std::string_view w) {
     return std::any_of(words.begin(), words.end(), [&](const RequestWord& x) { return x.text == w; });
@@ -1089,10 +1082,14 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
     const std::vector<RequestWord> words = whole ? requestWordsOf(s) : std::vector<RequestWord>{};
     const auto said = [&](const char* w) { return whole ? hasRequestWord(words, w) : s.find(w) != std::string::npos; };
     if (reading >= RequestReading::NoteValues) {  // MG-4134: a refused part is not asked for, and the refusal is named
+        std::vector<RefusedInstrument> refusedNames;  // "without violin": no request, so the plan adds no violin
+        auto requests = instrumentRequestsInPrompt(prompt, refusedNames);
+        if (grammar == PromptKeyGrammar::Current) c.instrumentRequests = std::move(requests);
+        else refusedNames.clear();
         std::vector<std::pair<TrackRole, std::vector<std::string>>> refusedParts;
         for (const auto& [kw, role] : instrumentWords()) {
             std::vector<std::string> refused;
-            if (instrumentAsked(words, kw, role, true, &refused)) {
+            if (instrumentAsked(s, words, refusedNames, kw, role, &refused)) {
                 if (std::find(c.instruments.begin(), c.instruments.end(), role) == c.instruments.end()) c.instruments.push_back(role);
             } else if (!refused.empty()) {
                 refusedParts.emplace_back(role, std::move(refused));
@@ -1103,6 +1100,9 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
             for (const auto& phrase : phrases)
                 if (std::find(c.conflicts.begin(), c.conflicts.end(), refusalLine(phrase)) == c.conflicts.end()) c.conflicts.push_back(refusalLine(phrase));
         }
+        for (const auto& n : refusedNames)
+            if (!n.askedElsewhere && std::find(c.conflicts.begin(), c.conflicts.end(), refusalLine(n.phrase)) == c.conflicts.end())
+                c.conflicts.push_back(refusalLine(n.phrase));
     } else {
         for (const auto& [kw, role] : instrumentWords())
             if (instrumentNamed(s, words, whole, kw, role) && std::find(c.instruments.begin(), c.instruments.end(), role) == c.instruments.end())
@@ -1126,7 +1126,7 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
     }
     if (c.mood && *c.mood == "calm" && c.tempo && *c.tempo > 150) c.conflicts.push_back("calm mood requested with a fast tempo");
     if (c.tempo && (*c.tempo < 40 || *c.tempo > 200)) c.conflicts.push_back("tempo outside 40-200 BPM");
-    if (grammar == PromptKeyGrammar::Current) c.instrumentRequests = instrumentRequestsInPrompt(prompt);  // MG-3321
+    if (grammar == PromptKeyGrammar::Current && reading < RequestReading::NoteValues) c.instrumentRequests = instrumentRequestsInPrompt(prompt);  // MG-3321
     return c;
 }
 
@@ -1236,9 +1236,11 @@ std::vector<std::string> statedInstrumentWords(const std::string& prompt, Reques
     std::vector<std::string> out;
     const bool refusing = reading >= RequestReading::NoteValues;  // MG-4134: a refused part is not stated
     std::set<TrackRole> asked;
+    std::vector<RefusedInstrument> refusedNames;
+    if (refusing) (void)instrumentRequestsInPrompt(prompt, refusedNames);
     if (refusing)
         for (const auto& [kw, role] : instrumentWords())
-            if (instrumentAsked(words, kw, role, true, nullptr)) asked.insert(role);
+            if (instrumentAsked(s, words, refusedNames, kw, role, nullptr)) asked.insert(role);
     for (const auto& [kw, role] : instrumentWords())
         if (instrumentNamed(s, words, whole, kw, role) && (!refusing || asked.count(role))) out.push_back(kw);
     return out;
@@ -1274,7 +1276,7 @@ std::vector<std::string> earlierReadingDifferences(const std::string& prompt) {
     for (const auto& line : newest.conflicts)
         if (const auto at = line.find(refusal); at != std::string::npos && line.size() > 1) {
             const std::string phrase = line.substr(1, at - 1);
-            out.push_back("\"" + phrase + "\" asks for " + phrase.substr(phrase.rfind(' ') + 1));
+            out.push_back("\"" + phrase + "\" asks for " + refusedPart(phrase));
         }
     if (out.empty()) out.push_back("its words are read the earlier way");  // never a difference without a note
     return out;

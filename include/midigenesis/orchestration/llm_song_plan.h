@@ -430,6 +430,10 @@ struct PlanContinuationOptions {
 // or a provider failure without a stop reason, which keeps its own code).
 std::string planStopCode(const ai::StructuredResponse& reply);
 
+// MG-4822: the attempt ended rate limited, or was held back because the provider's wait was still running (nothing sent). The
+// person may retry either.
+bool planAttemptRateLimited(const PlanAttemptView& attempt);
+
 class SongSessionPlanner {
 public:
     using Clock = std::function<ws::UtcTime()>;

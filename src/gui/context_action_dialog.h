@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "midigenesis/orchestration/contextual_actions.h"
+#include "wait_notice.h"
 
 class QComboBox;
 class QLabel;
@@ -85,6 +86,8 @@ private:
     bool answersKept_ = true;        // no answer of the last action is missing in the song
     int asked_ = 0;                  // requests this action has started
     std::function<void()> stopRequest_;
+    std::function<std::int64_t()> waitMs_;    // MG-4822: how long the request is still held back
+    std::unique_ptr<WaitNotice> waitNotice_;
     std::vector<QWidget*> offMeanwhile_;  // the controls that were on before
     QElapsedTimer since_;
     QTimer* tick_ = nullptr;

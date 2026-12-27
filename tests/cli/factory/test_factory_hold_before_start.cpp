@@ -195,6 +195,27 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
               "a note during the check of the program: the last look refuses cell 2 (exit 5): exit " + std::to_string(two.code) + "\n" +
                   two.out.toStdString());
     }
+    // ---- MG-4562: STOP set during cell 2's check of the program; the runner's last look sees it before Claude Code starts ----
+    {
+        Case c = fresh(false);
+        Out one = run(ws, withFake(c.args, fake) << "--cap-cells" << "1", c.env);
+        check(started(c, 1), "cell 1 is sent: " + one.out.toStdString());
+        Out two = run(ws, withFake(c.args, wrap), QStringList(c.env) << "FAKE_CLAUDE_VERSION_MARK=" + c.run + "/STOP|1|stop");
+        check(QFileInfo::exists(c.run + "/STOP"), "the fake wrote STOP at cell 2's check of the program");
+        check(two.code == 5 && two.out.contains("factory.stop_file") && refusedWith(c, 2, "factory.run_stopping") && !QFileInfo::exists(cell(c, 3)),
+              "MG-4562: STOP during the check of the program: cell 2 never starts (exit 5): exit " + std::to_string(two.code) + "\n" + two.out.toStdString());
+    }
+    // ---- MG-4562: PAUSE set, or the consent replaced, during cell 2's check of the program ----
+    for (const bool pause : {true, false}) {
+        Case c = fresh(false);
+        Out one = run(ws, withFake(c.args, fake) << "--cap-cells" << "1", c.env);
+        check(started(c, 1), "cell 1 is sent: " + one.out.toStdString());
+        Out two = run(ws, withFake(c.args, wrap), QStringList(c.env) << "FAKE_CLAUDE_VERSION_MARK=" + c.run + (pause ? "/PAUSE|1|pause" : "/consent.json|1|withdrawn"));
+        check(two.code == 4 && two.out.contains(pause ? "factory.pause_file" : "consent.stale") && refusedWith(c, 2, "factory.run_stopping") &&
+                  !QFileInfo::exists(cell(c, 3)),
+              std::string("MG-4562: ") + (pause ? "PAUSE" : "the consent replaced") + " during the check of the program: cell 2 never starts (exit 4): exit " +
+                  std::to_string(two.code) + "\n" + two.out.toStdString());
+    }
     // ---- FR-002: an unreadable usage state pauses (exit 4) at the runner's look ----
     {
         Case c = fresh(false);

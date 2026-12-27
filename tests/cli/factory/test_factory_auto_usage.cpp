@@ -170,11 +170,12 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         check(before.value("five_hour_percent").toDouble() == 10 && before.value("weekly_percent").toDouble() == 20,
               "AC-1: the reading's figures are the report's");
         const auto lines = logLines(r);
-        bool allOk = lines.size() == 6;
+        // MG-5223: a reply that comes while the other job reads the usage makes that job read again, so each of the 3 replies can add one line
+        bool allOk = lines.size() >= 6 && lines.size() <= 9;
         for (const auto& l : lines)
             allOk = allOk && l.value("schema").toString() == "mg.cli_usage_reading/1" && l.value("ok").toBool() &&
                     l.value("source").toString() == "claude /usage";
-        check(allOk, "AC-1: six usage-log lines (before and after each send), all ok");
+        check(allOk, "AC-1: a usage-log line before and after each send, at most one more for each reply, all ok (" + std::to_string(lines.size()) + ")");
         check(!read(r + "/usage-log.jsonl").contains("resets 3pm"), "the report text is never kept");
 
         // rerun one cell: gated and settled the same way
@@ -317,7 +318,8 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
     // ---- AC-6 (owner decision 322): weekly-only reports ----
     {
         const QString r = d + "/run6";
-        Out o = run(ws, prepared(r, d + "/pool.json"), {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/weeklyonly.txt"});
+        // one job, so that the number of readings is exact (MG-5223)
+        Out o = run(ws, prepared(r, d + "/pool.json") << "--jobs" << "1", {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/weeklyonly.txt"});
         bool all = o.code == 0 && o.out.contains("run done");
         for (int c = 1; c <= 3; ++c) {
             const QJsonObject rec = record(r, c, 1);

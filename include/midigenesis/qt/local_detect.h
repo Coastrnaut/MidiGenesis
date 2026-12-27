@@ -95,6 +95,7 @@ struct LocalDetectResult {
     ProbeTrigger trigger = ProbeTrigger::PlainLaunch;
     std::vector<QString> probed;          // every requested URL (no secrets), in order
     std::vector<LocalModelFacts> models;  // every model reported, all ports, server order
+    std::vector<QString> keyNeeded;       // MG-4734: base URLs that answered 401 or 403, in the order asked (never a key)
     std::optional<LocalModelOffer> offer;
     int requests = 0;
     qint64 elapsedMs = 0;
@@ -122,7 +123,12 @@ struct LocalDetectOptions {
     int requestTimeoutMs = kDetectRequestTimeoutMs;  // clamped to 100..2000
     mg::ai::ConsentPolicy consentPolicy;  // MG-486: "require" asks before contacting loopback servers too
     ConsentCheck consent;
-    // MG-178 optional LM Studio token per endpoint (e.g. makeCompatibleTokenSource for compatibleTokenTarget(base)).
+    // MG-4734: empty = a first look, which never reads or sends a stored token. Set to one entry of a first look's keyNeeded
+    // (http://127.0.0.1:<port>/v1) after the person picked that server: only this address is asked, with its own token. Any
+    // other form is refused (NotAllowed) before anything is read or sent.
+    QString pickedServer;
+    // MG-178 optional LM Studio token per endpoint (e.g. makeCompatibleTokenSource for compatibleTokenTarget(base)). Read only
+    // for pickedServer (MG-4734).
     std::function<SecretSource(const QString& baseUrl)> tokenFor;
     LocalParameterDeriver deriver;  // MG-588 seam
 };

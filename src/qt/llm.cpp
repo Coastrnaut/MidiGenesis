@@ -231,6 +231,14 @@ private:
     QElapsedTimer since_;
 };
 
+// MG-1357: the timing figures in order, never past the total: connectMs <= firstByteMs <= elapsedMs.
+void clampTransportTiming(GuardedHttpResult& out) {
+    if (out.firstByteMs && *out.firstByteMs > out.elapsedMs) out.firstByteMs = out.elapsedMs;
+    if (out.connectMs && *out.connectMs > out.elapsedMs) out.connectMs = out.elapsedMs;
+    if (out.connectMs && out.firstByteMs && *out.connectMs > *out.firstByteMs) out.connectMs = out.firstByteMs;
+    if (!out.connectMs && out.firstByteMs) out.connectMs = out.firstByteMs;  // an answer means the connection was there
+}
+
 void plainHttpGet(const GuardedHttpRequest& r, const std::atomic<bool>& cancel, GuardedHttpResult& out) {
     const QUrl& url = out.decision.url;
     QByteArray target = url.path(QUrl::FullyEncoded).toUtf8();
@@ -263,8 +271,13 @@ void plainHttpGet(const GuardedHttpRequest& r, const std::atomic<bool>& cancel, 
         const bool cancelAsked = cancel.load() || (r.shouldCancel && r.shouldCancel());
         if (live.ends(out, cancelAsked, done)) stop();  // an answer that is complete is kept
     });
-    QObject::connect(&socket, &QTcpSocket::connected, &loop, [&] { out.getSent = socket.write(request) > 0; });
+    QElapsedTimer timer;
+    QObject::connect(&socket, &QTcpSocket::connected, &loop, [&] {
+        if (!out.connectMs) out.connectMs = timer.elapsed();  // MG-1357
+        out.getSent = socket.write(request) > 0;
+    });
     QObject::connect(&socket, &QTcpSocket::readyRead, &loop, [&] {
+        if (!out.firstByteMs) out.firstByteMs = timer.elapsed();  // MG-1357
         if (done) return;
         raw += socket.readAll();
         if (r.idleTimeoutMs > 0) idle.start(r.idleTimeoutMs);
@@ -278,7 +291,6 @@ void plainHttpGet(const GuardedHttpRequest& r, const std::atomic<bool>& cancel, 
         else if (out.errorString.isEmpty()) out.errorString = socket.errorString();
         stop();
     });
-    QElapsedTimer timer;
     timer.start();
     socket.connectToHost(url.host(), static_cast<quint16>(url.port(80)));
     deadline.start(r.timeoutMs);
@@ -286,6 +298,7 @@ void plainHttpGet(const GuardedHttpRequest& r, const std::atomic<bool>& cancel, 
     if (r.idleTimeoutMs > 0) idle.start(r.idleTimeoutMs);
     if (!done) loop.exec();
     out.elapsedMs = timer.elapsed();
+    clampTransportTiming(out);  // MG-1357
     if (!out.timedOut && !out.cancelled && !out.tooLarge) {
         raw += socket.readAll();
         parsed = parsePlainHttpResponse(raw, eof);
@@ -368,6 +381,7 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     // MG-2335: and judged again against the person's current settings before every request (every tool round).
     out.decision = evaluateAtSendTime(r.url, r.network, r.liveNetwork);
     if (!out.decision.allowed) return out;
+    out.skipsProxy = requestGoesDirect(out.decision);  // MG-4072
     // MG-2334: the request goes only to the address the consent was given for, before any lookup or network object.
     if (!r.checkedOrigin.isEmpty() && !sameOrigin(r.checkedOrigin, out.decision.url.toString())) {
         out.decision.allowed = false;
@@ -407,7 +421,7 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     nam.setRedirectPolicy(QNetworkRequest::ManualRedirectPolicy);  // MG-139 FR-007: redirects are never followed
     // MG-1196, MG-4072: a request to this computer or to an approved LAN server goes to the admitted endpoint itself, never
     // through a system or application proxy (as plainHttpGet); approved remote hosts keep the proxy settings of this computer.
-    if (requestGoesDirect(out.decision)) nam.setProxy(QNetworkProxy::NoProxy);
+    if (out.skipsProxy) nam.setProxy(QNetworkProxy::NoProxy);
     // The request was let through only for its planted proxy: judged again on the proxy this manager will really use, so a
     // request that skips the proxy is refused here, before anything is sent.
     if (plantedProxyOnly && !goesToPlantedProxy(nam.proxy().type() == QNetworkProxy::DefaultProxy ? QNetworkProxy::applicationProxy() : nam.proxy()) &&
@@ -460,6 +474,16 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
         }
     });
     if (r.method == "GET") QObject::connect(reply, &QNetworkReply::requestSent, &loop, [&] { out.getSent = true; });
+    // MG-1357: the connection accepted the request (TLS done, first body bytes taken, or a GET written), and the first
+    // answer byte (its headers), on the clock of elapsedMs.
+    auto connected = [&] {
+        if (!out.connectMs) out.connectMs = timer.elapsed();
+    };
+    QObject::connect(reply, &QNetworkReply::requestSent, &loop, connected);
+    QObject::connect(reply, &QNetworkReply::encrypted, &loop, connected);
+    QObject::connect(reply, &QNetworkReply::metaDataChanged, &loop, [&] {
+        if (!out.firstByteMs) out.firstByteMs = timer.elapsed();
+    });
     // MG-175: streaming reader with an idle bound; 2xx bytes go to onChunk, error bodies are collected (bounded).
     QTimer idle;
     idle.setSingleShot(true);
@@ -484,6 +508,7 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     }
     // RP-179: uploadProgress(sent, total) with sent == total means the whole body was handed to the connection.
     QObject::connect(reply, &QNetworkReply::uploadProgress, &loop, [&](qint64 sent, qint64 total) {
+        if (sent > 0 && !out.connectMs) out.connectMs = timer.elapsed();  // MG-1357
         if (sent > 0) out.uploadStarted = true;
         if (total > 0 && sent >= total) out.uploadComplete = true;
     });
@@ -494,6 +519,7 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     poll.start(25);
     if (!reply->isFinished()) loop.exec();
     out.elapsedMs = timer.elapsed();
+    clampTransportTiming(out);  // MG-1357
     out.status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     for (const auto& [name, value] : reply->rawHeaderPairs()) out.headers[name.toLower()] = value;
     if (r.onChunk) pump();  // bytes that arrived together with the end of the reply
@@ -665,8 +691,12 @@ mg::ai::ProviderCapabilities OpenAiCompatibleProvider::capabilities() const {
 mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::StructuredRequest& req) {
     keyReadMs_ = 0;
     handedOver_ = false;
+    connectMs_.reset();
+    firstByteMs_.reset();
     auto r = sendOnce(req);
     r.credentialReadMs = keyReadMs_;
+    r.transportConnectMs = connectMs_;  // MG-1357
+    r.transportFirstByteMs = firstByteMs_;
     r.sentEffort = handedOver_ ? req.reasoning : std::string();  // MG-2620: the reasoning value the body carried
     return r;
 }
@@ -736,6 +766,8 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::sendOnce(const mg::ai::Stru
     handedOver_ = true;  // MG-2620
     if (cfg_.onTransport) cfg_.onTransport(hr.body, requestLeft(res));  // MG-1196
     last_.elapsedMs = res.elapsedMs;
+    connectMs_ = res.connectMs;  // MG-1357
+    firstByteMs_ = res.firstByteMs;
     last_.httpStatus = res.status;
     const int status = res.status;
     if (auto f = compatibleFailure(res)) return scrub(failedResponse(*this, *f));

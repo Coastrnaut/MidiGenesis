@@ -1624,6 +1624,9 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     }
     ws::SqliteOptions opt;
     opt.readOnly = link->lock == nullptr;  // another instance holds the project: read-only second opener (MG-325)
+    // MG-5235: every way to open a song in the studio comes through here; nothing has written to the song file yet.
+    if (damage_.olderVersion > 0 && !opt.readOnly)
+        if (auto st = mayUpgrade(dir); !st.ok()) return st;  // the link releases the lock
     // MG-4049 (reader K): the store open below upgrades an older file (after its safety copy): no Cancel from here on.
     if (damage_.beforeUpgrade && !opt.readOnly) upgradedInOpen_ = true;
     auto store = ws::SqliteWorkspaceStore::open((QDir(dir).absolutePath() + "/" + ws::kDatabaseFileName).toStdString(), opt);
@@ -1784,6 +1787,17 @@ Status StudioDocument::recheckAfterUpgrade(WorkspaceLink& link, const ws::OpenOb
     return okStatus();
 }
 
+// MG-5235: only the person's yes lets the upgrade start.
+Status StudioDocument::mayUpgrade(const QString& dir) const {
+    if (!upgradeDecider_)
+        return Status::fail("doc.open.upgrade_not_asked",
+                            tr("This song was saved by an older version of MidiGenesis and has to be upgraded before it can be opened. This window "
+                               "can't ask you, so the song was not opened. Its song file was not changed.")
+                                .toStdString());
+    if (upgradeDecider_(QDir(dir).absoluteFilePath(QString::fromLatin1(ws::kMigrationBackupDirectoryName)))) return okStatus();
+    return Status::fail("doc.open.cancelled", tr("The song was not opened. Its song file was not changed.").toStdString());
+}
+
 Status StudioDocument::oldDamagedRefusal(const SongDamage& damage) {
     return Status::fail("ws.health.corrupt", tr("The song file is damaged (%1) and was written by an older version, so it "
                                                 "cannot be shown read-only. It was neither upgraded nor changed; restore a "
@@ -1827,6 +1841,7 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
         bool ran = false;
         bool offThread = false;
         bool beforeUpgrade = false;
+        int olderVersion = 0;
     };
     const auto windowThread = std::this_thread::get_id();
     const std::function<void()> hold = songCheckHold();
@@ -1849,6 +1864,14 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
             return r;
         }
         r.problems = std::move(found).take();
+        if (r.beforeUpgrade) {  // MG-5235
+            const auto about = store.value()->diagnostics();
+            if (!about.ok()) {
+                r.error = about.error().code + ": " + about.error().message;
+                return r;
+            }
+            r.olderVersion = about->userVersion;
+        }
         // MG-4050: the history check (version graph, each version's content and commit record) in the same off-thread
         // check, once at the opening; an old file not yet upgraded gets the file check only.
         if (!r.beforeUpgrade) {
@@ -1873,6 +1896,7 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
     out.cancelRequested = cancel;
     out.checkRan = r.ran;
     out.beforeUpgrade = r.beforeUpgrade;
+    out.olderVersion = r.olderVersion;
     out.checkedOffWindowThread = r.offThread;
     if (!r.ran) out.problems << tr("the integrity check could not run (%1)").arg(qs(r.error));
     for (const auto& p : r.problems) out.problems << qs(p);

@@ -66,5 +66,7 @@ struct MigrationCopyListing {
 Result<std::vector<MigrationCopyListing>> listMigrationCopies(const std::string& songFolder);
 // One sentence for the backup status: how many copies are kept, the newest date and how to restore; empty without copies.
 std::string describeMigrationCopies(const std::vector<MigrationCopyListing>& copies);
+// MG-5235: the line a command writes to the error output when its opening upgraded the song; `directory`: the copy's folder.
+std::string songUpgradeLine(const MigrationBackupManifest& copy, const std::string& directory);
 
 }  // namespace mg::ws

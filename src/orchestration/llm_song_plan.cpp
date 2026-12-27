@@ -14,6 +14,7 @@
 #include <utility>
 
 #include "midigenesis/ai/audit.h"
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/grammar_decoding.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/counterexamples.h"
@@ -949,6 +950,11 @@ Result<PlanAsk> SongSessionPlanner::begin(const PlanDraft& base, std::string bri
     return ask;
 }
 
+bool planAttemptRateLimited(const PlanAttemptView& a) {
+    return a.status == LlmPlanStatus::ProviderFailed &&
+           (a.failureKind == ai::failureKindName(ai::FailureKind::RateLimited) || a.failureCode == ai::kRateLimitWaitCode);
+}
+
 Result<PlanAsk> SongSessionPlanner::retryRateLimited(std::string_view failedAttempt, const PlanDraft& base, const PlanProviderLabel& who,
                                                      int maxTokens) {
     auto h = history();
@@ -956,7 +962,7 @@ Result<PlanAsk> SongSessionPlanner::retryRateLimited(std::string_view failedAtte
     if (h.value().empty() || h.value().back().attempt != failedAttempt)
         return fail("orch.llmplan.not_rate_limited", "only the newest plan attempt can be retried; nothing was sent");
     const PlanAttemptView failed = h.value().back();
-    if (failed.status != LlmPlanStatus::ProviderFailed || failed.failureKind != ai::failureKindName(ai::FailureKind::RateLimited))
+    if (!planAttemptRateLimited(failed))
         return fail("orch.llmplan.not_rate_limited", "the newest plan attempt did not end rate limited; nothing was sent");
     if (who.provider != failed.provenance.provider || who.model != failed.provenance.model)
         return fail("orch.llmplan.retry_provider", "the rate-limited request went to " + failed.provenance.provider + " (" +

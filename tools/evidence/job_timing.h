@@ -3,7 +3,8 @@
 // monotonic clock (injectable; steady_clock milliseconds by default), a marks file holds them as JSON lines, and
 // buildRecord() turns a marks file into one `mg.evidence.job_timing/1` record. Provider time comes only from provider
 // send/answer marks (`measured`) or per-call durations (`audit_duration`), never from the job's total: without either
-// the provider fields stay null (`unavailable`), and a job that sent nothing says `none_sent`. checkTiming() returns the
+// the provider fields stay null (`unavailable`), a job that sent nothing says `none_sent`, and a job cancelled while one call
+// was still open says `open_call` (the first send and the number of sends are kept, the provider time is unknown). checkTiming() returns the
 // first refusal reason of a record, or "" when it is honest. Qt-free, network-free; a record holds marks, counts and
 // durations only (no prompt, answer, request id, path or credential).
 #pragma once
@@ -16,6 +17,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace mgevidence {
@@ -41,6 +43,11 @@ inline constexpr const char* kTimingReasons[] = {"malformed", "provider_copied",
 // Thrown by buildRecord() and JobTimer::record() when the marks cannot make a record (reason `malformed`).
 struct JobTimingMalformed : std::runtime_error {
     using std::runtime_error::runtime_error;
+};
+// The marks can be read but contradict each other in a way the finished record would hide; `reason` is the refusal.
+struct JobTimingRefused : JobTimingMalformed {
+    JobTimingRefused(std::string why, const std::string& message) : JobTimingMalformed(message), reason(std::move(why)) {}
+    std::string reason;
 };
 
 std::int64_t steadyNowMs();

@@ -206,7 +206,14 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     connect(proofE_, &ProofEPanel::sendEnded, this, [this] { requestEnded(); });
 
     watcher_ = new QFutureWatcher<VerbSendResult>(this);
+    waitNotice_ = std::make_unique<WaitNotice>([this] { return status_->text(); }, [this](const QString& s) { setStatus(s); }, [this](int seconds) {
+        return tr("Waiting %1 s before sending to %2: the provider asked for this pause after too many requests. This request has not been sent "
+                  "yet; Cancel send now adds no cost.")
+            .arg(seconds)
+            .arg(transport_ ? transport_->label() : tr("the AI"));
+    });
     connect(watcher_, &QFutureWatcher<VerbSendResult>::finished, this, [this] {
+        waitNotice_->stop();
         reply(watcher_->result());
         awaitingReply_ = false;
         updateHeader();
@@ -702,6 +709,7 @@ bool AiVerbPanel::confirmSend() {
     };
     setStatus(tr("Sending once to %1...").arg(transport_->label()));
     watcher_->setFuture(QtConcurrent::run([t, req] { return t->send(req); }));
+    waitNotice_->follow([t] { return t->waitBeforeSendMs(); });
     updateHeader();
     return true;
 }
@@ -714,8 +722,11 @@ void AiVerbPanel::setSongStored(bool stored) {
 void AiVerbPanel::cancel() {
     if (!watcher_->isRunning() || !transport_) return;  // an ended call has nothing left to stop
     if (stopAsked_) *stopAsked_ = true;
+    const bool waiting = transport_->waitBeforeSendMs() > 0;  // MG-4822
+    waitNotice_->stop();
     transport_->cancel();
-    setStatus(tr("Cancelling; nothing will be written or resent."));
+    setStatus(waiting ? tr("Cancelling the wait; the request had not been sent when you cancelled.")
+                      : tr("Cancelling; nothing will be written or resent."));
 }
 
 void AiVerbPanel::record(std::string kind, std::string code, std::string version) {

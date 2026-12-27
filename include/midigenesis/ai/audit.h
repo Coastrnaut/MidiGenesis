@@ -50,8 +50,10 @@ inline constexpr const char* kAuditRecordFields[] = {"seq",          "provider",
 // MG-3798: model_reported (false) only on an accepted answer that named no model.
 // MG-1155: previous_capability_fingerprint only on a capability.changed refusal (the run's first fingerprint).
 // MG-2596: effort_accepted only on a local-compatible call that handed a reasoning setting over (honoured | ignored | unknown).
+// MG-1368: cache only on a Claude call made with prompt caching on: {"prefix": true, "kind": "ephemeral", "marked": [...]}.
+// MG-1357: connect_ms and first_byte_ms (ms from transport start) only when the transport measured them; never hashed.
 inline constexpr const char* kAuditRecordOptionalFields[] = {"requested_model", "previous_capability_fingerprint", "model_reported",
-                                                             "effort_accepted"};
+                                                             "effort_accepted", "cache", "connect_ms", "first_byte_ms"};
 inline constexpr const char* kAuditTranscriptFields[] = {"request", "response_text", "tool_calls", "stop_reason", "usage", "redaction_altered"};
 
 // MG-2357: the fields of the audit-level "run_setup" object (hashes, identities and numbers only, never text). Written
@@ -117,6 +119,13 @@ struct AuditRecord {
     std::string model;           // the model id the provider served (its answer's model), else the requested id
     std::string requestedModel;  // fix 2026-12-03: the requested (e.g. pinned) id when it differs from `model`; JSON
                                  // "requested_model", written only then (older audits without it read as equal)
+    // MG-1368: the cache settings of a Claude call made with prompt caching on: {"prefix": true, "kind": "ephemeral",
+    // "marked": ordered subset of "system", "tools", "turn:<n>"}. JSON "cache", absent otherwise (and in older audits).
+    std::optional<Json> cache;
+    // MG-1357: the transport's connection set-up and first-byte times (ms, 0 <= connect <= first byte <= latency);
+    // JSON "connect_ms", "first_byte_ms", written only when measured (absent in older audits and calls that never
+    // reached the network). Not part of any hash or the reproducibility manifest.
+    std::optional<std::int64_t> connectMs, firstByteMs;
     // MG-3798: false when an accepted answer named no model (`model` then holds the requested id); JSON "model_reported",
     // written only when false (audits without it read as reported).
     bool modelReported = true;

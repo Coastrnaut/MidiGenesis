@@ -239,7 +239,8 @@ R cmdKeysTerms(Invocation& inv) {
     });
     if (auto s = session.recordTerms(label, inv.params["version"].asString(), inv.params["source"].asString()); !s.ok()) return s.error();
     if (inv.dryRun) inv.warnings.push_back("dry run: the ledger was not changed");
-    const ai::RingKey* k = session.snapshot().find(label);
+    const ai::KeyRingLedger saved = session.snapshot();  // kept: find() points into it
+    const ai::RingKey* k = saved.find(label);
     Json t = Json::object();
     t["version"] = k->terms->version;
     t["source"] = k->terms->source;
@@ -508,7 +509,10 @@ void addKeysCommands(Registry& r) {
                            "terms": {"type": "object", "description": "MG-3528: the provider terms recorded for the key (version, source, recorded_at); absent when none"}}}},
                        "active": {"type": "string"}, "combined_cap_usd": {"type": "number"}, "combined_spent_usd": {"type": "number"},
                        "combined_reserved_usd": {"type": "number"}, "combined_remaining_usd": {"type": "number"},
-                       "rollovers": {"type": "array", "items": {"type": "object"}}}})J",
+                       "rollovers": {"type": "array", "items": {"type": "object"}},
+                       "carryovers": {"type": "array", "description": "MG-1377: requests a key refused for credit, one row each; absent when none",
+                           "items": {"type": "object", "required": ["id", "from", "to", "state", "refused_at", "used_at", "released_usd",
+                               "reserved_usd", "charged_usd", "outcome"]}}}})J",
                    "read", {{{"studio", "keys", "list", "--ledger", "{outdir}/keyring-ledger.json", "--json"}, 0, "an empty ring in a new ledger"}})));
     r.add(row("keys add", "add a Claude key under a label; the key is read from --key-from stdin or clipboard, never from the command line",
               writeCodes, cmdKeysAdd,

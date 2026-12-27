@@ -30,6 +30,7 @@
 #include <QPlainTextEdit>
 #include <QPointer>
 #include <QProgressBar>
+#include <QRegularExpression>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QSqlDatabase>
@@ -377,7 +378,39 @@ private slots:
     void unstoredAnswerKeepsItOpen();
     void noSendWithoutConsentOrNetwork();
     void markedSongIsNeverSent();
+    void pauseIsShown();
 };
+
+// MG-4822: the provider answered "too many requests" and named a pause. The next action waits for it, and its window says so; Cancel
+// then sends nothing.
+void TestMg4443ActionsReachTheModel::pauseIsShown() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    s.model.script = {{429, "Too Many Requests", R"({"error":{"message":"slow down","type":"rate_limit_error"}})", "retry-after: 40\r\n"}};
+    s.model.body = answer(41);
+    ContextActionDialog* dlg = s.action(ContextActionKind::Revise, 1);
+    QVERIFY(dlg && dlg->createButton()->isEnabled());
+    QVERIFY(!dlg->createCandidates());
+    QCOMPARE(s.asked(), 1);
+    dlg->close();
+
+    dlg = s.action(ContextActionKind::Revise, 1);
+    QVERIFY(dlg && dlg->createButton()->isEnabled());
+    static const QRegularExpression waits(
+        "^Waiting (40|[1-3]?\\d) s before asking the model: .+ after too many requests\\. This request has not been sent yet; Cancel now adds no cost\\.$");
+    Meanwhile person(s, {{[&] { return waits.match(dlg->statusText()).hasMatch(); }, [&] {
+        QCOMPARE(s.asked(), 1);
+        realClick(dlg->findChild<QPushButton*>("contextActionCancel"));
+    }}});
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    QVERIFY2(person.done(), qPrintable(person.text() + ": " + dlg->statusText()));
+    QCOMPARE(dlg->statusText(), QStringLiteral("Cancelled: nothing was sent, and no candidate was stored."));
+    QTest::qWait(300);
+    QCOMPARE(s.asked(), 1);
+    QCOMPARE(s.waiting(), 0);
+}
 
 void TestMg4443ActionsReachTheModel::actionsReachTheModel() {
     NamedWindowThread asInMain;

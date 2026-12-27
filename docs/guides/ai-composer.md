@@ -1000,7 +1000,9 @@ wrapped around any provider:
   attempt: no retry is hidden. A spend-limit 429 (`enforced_spend_limit_reached`, no `retry-after`)
   and responses carrying `x-should-retry: false` are never retried. Cancelling during a wait returns
   within about 10 ms. **The studio sets the number of repeats to 0:** after a rate limit the request fails with its reason,
-  and you start it again.
+  and you start it again. When the provider named a wait, your next request on this connection leaves only when that time has
+  passed. Until then the page (AI song, composer session, AI verbs, or the window of an AI action) says how many seconds it still waits and that the request has not been sent; Cancel then costs nothing. A wait longer than `maxRetryWaitMs` is not sat out: the request is refused with the seconds
+  left, nothing is sent, and you can choose Retry this step again.
 
 Provider facts used here were verified on the official Claude documentation on 2026-11-30 (rate
 limits, errors, pricing pages); see `specs/176-mg-176-cost-and-rate-budget/research.md`.
@@ -1140,8 +1142,8 @@ under its own license; MidiGenesis neither ships nor downloads models.
    (`reasoning_tokens`) is shown in the budget ledger because it is part of the output. Give such models a
    generous output limit: if the limit is used up before any answer, the result is a typed
    `response.truncated` failure telling you to raise it.
-7. If you enabled **Require Authentication** in LM Studio, store the token in the provider settings.
-   It is kept in the Windows Credential Manager under `MidiGenesis/compatible-token/<host>:<port>`,
+7. If you enabled **Require Authentication** in LM Studio, its token is read from the Windows Credential Manager;
+   the studio has no field for it yet. It is kept there under `MidiGenesis/compatible-token/<host>:<port>`,
    sent as `Authorization: Bearer`, and removed from every error text. Without it the server's 401
    becomes an `authentication` failure telling you to add the token.
 
@@ -1152,8 +1154,10 @@ Studio's model list (`/api/v1/models`, then `/api/v0/models`, then `/v1/models`)
 embedding models, and offers "Use local model <name>" for the first loaded chat model together with its loaded
 context length and derived limits (for example `qwen/qwen3.8-27b` loaded with 66048 tokens: context 66048, output
 limit 16384, timeout 5 minutes). Nothing is sent to the model by detection and nothing changes until you confirm the
-offer; then the values above become your local provider settings and stay editable. If the server needs a token,
-lists several models without a loaded state, or answers in an unexpected way, the AI settings say so.
+offer; then the values above become your local provider settings and stay editable. This look never sends a
+stored token. If a server needs one, the AI settings name its address; when a token is stored for exactly that
+address, *Use detected model* asks that server again with it. If a server lists several models without a loaded
+state, or answers in an unexpected way, the AI settings say so.
 
 A server on this computer needs no consent and no API key. A server elsewhere is used only when you
 choose it explicitly: an approved private-network profile (LM Studio's "Serve on Local Network") or
@@ -1207,6 +1211,11 @@ side by side. It spends the owner's tokens: run it once, only inside an approval
 
 Hard limits, enforced in code and covered by `test_provider_smoke` on loopback mocks:
 
+- Approval: `--authorization FILE` names an approval record (`mg.auth/1`) for the command `provider-smoke`, the model used and
+  the share given with `--share`, with a cap of at least 0.50 USD. A record is good for one start: the tool writes
+  `<authorization_id>.used` into the folder `used-approvals` of the user's MidiGenesis Studio data and refuses the record, or a
+  copy of it, the next time. Without a fitting record the tool stops with exit code 3
+  before it reads the key file, and nothing is sent.
 - Claude endpoint: HTTPS, exactly `api.anthropic.com`, port 443, approved-remote network mode with only that
   host allowlisted. Anything else is refused before any connection.
 - Key: the first account of the key file given with `--key-file`, loaded only through the app's key-file
@@ -1214,7 +1223,7 @@ Hard limits, enforced in code and covered by `test_provider_smoke` on loopback m
   addresses never reach the console, logs or evidence (the evidence says "account 1").
 - Requests: one model listing (`GET /v1/models?limit=100`), then at most two plan requests (the plan and
   one repair turn), each capped at 2048 output tokens with reasoning effort `low`. Nothing is sent after
-  that. Only `claude-opus-5-5` (or a dated snapshot of it) is accepted; if it is not listed, the run stops
+  that. Only `claude-opus-5-5`, the model of the approval record, is used; if it is not listed, the run stops
   before any plan request.
 - Consent is granted for this session only, for exactly that host, provider and model. The budget has no
   automatic retries. A failure (authentication, rate or spend limit, 4xx) is recorded as the typed failure and
@@ -1222,7 +1231,8 @@ Hard limits, enforced in code and covered by `test_provider_smoke` on loopback m
 - Local model: loopback only, `qwen/qwen3.8-27b`, MG-128 settings (4096 output tokens, 900 s timeout).
 
 ```powershell
-build\windows-msvc\Release\mg_qt_tests.exe provider_smoke --key-file C:\path\to\claude-api.txt `
+build\windows-msvc\Release\mg_qt_tests.exe provider_smoke --authorization C:\path\to\approval.json --share engineering `
+  --key-file C:\path\to\claude-api.txt `
   --out-root .autonomy\evidence\MG-181\real-smoke --revision (git rev-parse HEAD)
 ```
 
@@ -1231,7 +1241,7 @@ the response model, request ids, usage (input, output, cache write and read, rea
 timings, outcome (accepted, repaired or fallback), plan and MIDI SHA-256, and the cost. The cost reads
 "price not configured" unless prices were entered. The run directory also holds conformance next to the
 algorithmic baseline, the owner approvals, a plain audit per provider (no transcript) with an offline replay
-check, and the key-material scan result. Exit codes: 0 completed, 3 a section blocked, 4 tool error.
+check, and the key-material scan result. Exit codes: 0 completed, 3 no fitting approval or a section blocked, 4 tool error.
 
 ### Privacy and retention (MG-179)
 

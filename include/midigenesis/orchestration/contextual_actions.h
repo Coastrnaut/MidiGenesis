@@ -171,6 +171,9 @@ struct ContextProviderCall {
     // MG-4740: set by the service. A seam asks it right before each request: a refusal (ctx.locked) names the lock that is now in
     // the way of every answer; nothing more is sent.
     std::function<Status()> stillAllowed;
+    // MG-4822: set by the action's window. A seam calls it before onRequest with the question how many milliseconds that request is
+    // still held back here after a rate limit (0 = not held, or it has left).
+    std::function<void(std::function<std::int64_t()> waitMs)> waitSource;
     // MG-4036: set by the service from the base version: the song's origin and identity. The seam puts it on every
     // request it sends, so the provider chain refuses an imported song the person has not confirmed. Never sent.
     ai::sendrights::Material material;
