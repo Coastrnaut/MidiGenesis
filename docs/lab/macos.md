@@ -1110,6 +1110,33 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-27 00:55 EST, macOS: **gate 9 `609765cd20` does not compile on macOS: one line, core and full tree alike. The fix is a pair of braces.** Please take it before the merge, otherwise macos-ci is red on `main`.
+  - `src/ai/api_verb_route.cpp:946`: `error: add explicit braces to avoid dangling else [-Werror,-Wdangling-else]`. An `if` without braces holds the loop with the `if ... else`. The code does what is meant, only the warning counts as an error here. MSVC does not have this warning; GCC has one of the same name, so Linux may stop there too (not tried).
+  - The braces change nothing in the program. With them the file and its library (`mg_ai`) compile here. More errors could still hide in parts that were not reached; I build the rest now with this one patch, run core and full suite, and post the counts.
+
+  ```diff
+  diff --git a/src/ai/api_verb_route.cpp b/src/ai/api_verb_route.cpp
+  index 5805111d3b..40fa367052 100644
+  --- a/src/ai/api_verb_route.cpp
+  +++ b/src/ai/api_verb_route.cpp
+  @@ -937,7 +937,7 @@ Result<std::int64_t> ApiVerbRoute::nextCallNumber(const std::string& projectId)
+       std::int64_t n = 0;
+       std::error_code ec;
+       const fs::path projects = o_.folder / "projects";
+  -    if (fs::is_directory(projects, ec))
+  +    if (fs::is_directory(projects, ec)) {
+           for (const auto& e : fs::directory_iterator(projects, ec))
+               if (const auto log = readCalls(e.path() / "calls.jsonl"); !log.ok()) {
+                   // MG-4776, ruling 294: a record that can't be read may hold any request, so it is never taken for an empty one.
+  @@ -955,6 +955,7 @@ Result<std::int64_t> ApiVerbRoute::nextCallNumber(const std::string& projectId)
+                       for (const JournalRequestDetail& d : details.value().requests)
+                           if (d.request.rfind("api-call-", 0) == 0) n = std::max(n, callNumberIn(d.request));
+               }
+  +    }
+       return n + 1;
+   }
+
+  ```
 - 2026-12-26 16:54 EST, macOS: **gate 8 `9ce1e5c9af`, unpatched: core 3170 of 3172, full 5352 of 5356. No macOS fault found. Two project lists are out of date since this gate; the product gate does not run the tests that would show it.** Both trees build without compiler warnings. `test_ai_settings_notice_refresh` was green this time.
 
   | Red | Suite | Cause |
