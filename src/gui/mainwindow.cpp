@@ -169,7 +169,10 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     resize(1400, 900);
     connect(doc_, &StudioDocument::projectOpened, this, &MainWindow::announceSongProvider);  // MG-4128, before the first open
     // ---- MG-327 migration flag: attach the studio document to a song workspace (legacy .mgproj mode otherwise) ----
-    if (opt_.workspaceRecoveryPrompt) installRecoveryQuestion();  // MG-4350: every door asks, not only --workspace
+    if (opt_.workspaceRecoveryPrompt) {
+        installRecoveryQuestion();  // MG-4350: every door asks, not only --workspace
+        installUpgradeQuestion();   // MG-5235
+    }
     // MG-4350: an attach that did not come through openSongWorkspace (the New Song ways) gets the same after-open steps;
     // openSongWorkspace takes them itself, after its own messages.
     connect(doc_, &StudioDocument::workspaceAttached, this, [this] {
@@ -179,7 +182,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     QString openCallsLine;  // T075 (judge 6f): the open-calls count, shown again after the shell restores its page too
     if (!opt_.workspaceDir.isEmpty()) {
         const Status st = openSongWorkspace(opt_.workspaceDir, QStringLiteral("Untitled"));  // MG-4049: the shared way to open
-        if (!st.ok() && st.error().code != "doc.open.cancelled") openFailure = statusBar()->currentMessage();
+        if (!st.ok()) openFailure = statusBar()->currentMessage();  // MG-5235: also after Cancel and Don't open
         else if (st.ok() && !openCallsStatus_.isEmpty()) openCallsLine = statusBar()->currentMessage();
     }
     // ---- end MG-327 ----
@@ -1876,6 +1879,24 @@ void MainWindow::installRecoveryQuestion() {
             return StudioDocument::RecoveryChoice{ws::RecoveryAction::OpenReadOnly, {}};
         }
         return StudioDocument::RecoveryChoice{ws::RecoveryAction::Recover, {}};
+    });
+}
+
+// MG-5235: an upgraded song can't be opened by older programs any more, so the person decides, whichever way the song is opened.
+void MainWindow::installUpgradeQuestion() {
+    doc_->setUpgradeDecider([this](const QString& copyFolder) {
+        QMessageBox box(QMessageBox::Question, tr("Upgrade this song?"), tr("This song was saved by an older version of MidiGenesis."),
+                        QMessageBox::NoButton, this);
+        box.setInformativeText(tr("To open it here, its song file has to be upgraded. After that, older versions of MidiGenesis can't open this "
+                                  "song any more.\n\nBefore the upgrade, a copy of the song file as it is now is kept in this folder:\n%1\n\nIf "
+                                  "you don't open it, the song file stays exactly as it is.")
+                                   .arg(QDir::toNativeSeparators(copyFolder)));
+        auto* upgrade = box.addButton(tr("&Upgrade and open"), QMessageBox::AcceptRole);
+        auto* dontOpen = box.addButton(tr("&Don't open"), QMessageBox::RejectRole);
+        box.setDefaultButton(dontOpen);
+        box.setEscapeButton(dontOpen);  // Escape and the close button
+        box.exec();
+        return box.clickedButton() == upgrade;
     });
 }
 

@@ -189,6 +189,8 @@ int main(int argc, char** cargv) {
         }
         opened = std::move(o).take();
         store = opened->store;
+        if (const auto& copy = opened->store->migrationBackup())  // MG-5235
+            std::fprintf(stderr, "midigenesis_ws_mcp: %s\n", ws::songUpgradeLine(copy->manifest, copy->directory).c_str());
         sqlite = opened->store.get();
     } else {
         ws::SqliteOptions ro;

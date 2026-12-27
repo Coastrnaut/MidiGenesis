@@ -165,6 +165,7 @@ public:
         // The file still needed its schema upgrade (or had no tables yet): only the checks that need no schema ran, and
         // the whole report runs again after the upgrade, before anything else is stored.
         bool beforeUpgrade = false;
+        int olderVersion = 0;  // MG-5235: the older version of a song file that needs the upgrade; 0: present version or no tables yet
         bool cancelRequested = false;  // Cancel was pressed while the check ran (the open then ends, nothing stored)
     };
     const SongDamage& songDamage() const { return damage_; }
@@ -382,6 +383,10 @@ public:
     };
     using RecoveryDecider = std::function<RecoveryChoice(const ws::RecoveryScan&)>;
     void setRecoveryDecider(RecoveryDecider d) { recoveryDecider_ = std::move(d); }
+    // MG-5235: asked before a song file of an older version is upgraded, because older programs can't open the song afterwards.
+    // It gets the folder that will hold the copy. True upgrades; false, or no decider, leaves the file as it is and unopened.
+    using UpgradeDecider = std::function<bool(const QString& copyFolder)>;
+    void setUpgradeDecider(UpgradeDecider d) { upgradeDecider_ = std::move(d); }
     const ws::RecoveryScan* recoveryScan() const;  // the scan of this attach (null in legacy mode or when not scanned)
     QString recoverySummary() const;               // plain sentences: condition, last approved take, next task, pending proposals
     // MG-3816: the last approved take and what changed since, and one line per changed note. Set before the decider is
@@ -510,6 +515,7 @@ private:
     SongDamage checkSongFile(const std::string& dbPath, const ws::OpenObserver& observer, bool cancellable = true) const;  // MG-4049
     Status recheckAfterUpgrade(WorkspaceLink& link, const ws::OpenObserver& observer);  // MG-4049
     static Status oldDamagedRefusal(const SongDamage& damage);                                    // MG-4049
+    Status mayUpgrade(const QString& dir) const;                                                  // MG-5235
     Status recordProposalAccepted(const std::string& candidate, const std::string& acceptedRevision);  // MG-4112
     std::optional<Error> damageRefusal() const;                                                   // MG-4049
     Status attachImpl(const QString& dir, const QString& title, bool forceReadOnly, const ws::OpenObserver& observer);  // MG-346, MG-550
@@ -582,6 +588,7 @@ private:
     std::unique_ptr<WorkspaceLink> ws_;
     SongDamage damage_;  // MG-4049: the integrity report of the attached song
     RecoveryDecider recoveryDecider_;                 // MG-346
+    UpgradeDecider upgradeDecider_;                   // MG-5235
     QString recoveryTake_, recoveryTakeNotes_;        // MG-3816
     QString recoveryExportFailure_;                   // MG-4350
     std::shared_ptr<const ws::RecoveryScan> scan_;    // MG-346: the last startup scan

@@ -183,4 +183,13 @@ std::string describeMigrationCopies(const std::vector<MigrationCopyListing>& cop
     return out + "; File > Restore Backup as New Workspace restores one.";
 }
 
+std::string songUpgradeLine(const MigrationBackupManifest& copy, const std::string& directory) {
+    std::error_code ec;
+    fs::path full = fs::absolute(pathFromUtf8(directory), ec);
+    if (ec) full = pathFromUtf8(directory);
+    return "note: this song's file was upgraded from version " + std::to_string(copy.fromVersion) + " to version " + std::to_string(copy.toVersion) +
+           "; older versions of MidiGenesis can't open it any more. A copy from before the upgrade is in " +
+           pathToUtf8(full.lexically_normal().make_preferred());
+}
+
 }  // namespace mg::ws
