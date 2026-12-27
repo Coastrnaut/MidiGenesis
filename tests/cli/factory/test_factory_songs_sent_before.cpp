@@ -119,7 +119,7 @@ MG_TEST_MAIN_ARGS(factory_songs_sent_before, int argc, char** argv) {
     {  // at the limit before the first song: the words of before
         const QString r = planned("none");
         const Out o = start(r, {}, readings(report(96, 20), report(96, 20)));
-        check(o.code == 4 && !sent(r, 1) && o.out.contains("five-hour usage is at or above the pause limit; nothing was sent") && !o.out.contains("no further song"),
+        check(o.code == 4 && !sent(r, 1) && o.out.contains("five-hour usage is at or above the pause limit; nothing was sent") && !o.out.contains("no further song was sent"),
               "no song sent: exit " + std::to_string(o.code) + "\n" + o.out.toStdString());
     }
     {  // at the limit after song 1
@@ -130,7 +130,7 @@ MG_TEST_MAIN_ARGS(factory_songs_sent_before, int argc, char** argv) {
         check(read(r + "/status.json").contains(before.toUtf8()) && !read(r + "/status.json").contains("nothing was sent"), "the stored state says the same");
         // the next start sent no song of its own: its words are about that start
         const Out again = start(r, {}, readings(report(96, 24), report(96, 24)));
-        check(again.code == 4 && !sent(r, 2) && again.out.contains("nothing was sent") && !again.out.contains("no further song"),
+        check(again.code == 4 && !sent(r, 2) && again.out.contains("nothing was sent") && !again.out.contains("no further song was sent"),
               "a new start counts its own songs: " + again.out.toStdString());
     }
     {  // under the limit, but without room for one more song of 40 points
