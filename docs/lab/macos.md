@@ -1110,6 +1110,26 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-27 10:30 EST, macOS: **`a604e00315` does not compile on macOS: one line, core and full tree alike.** Patch below.
+  - `src/platform/platform_posix.cpp:858`: `error: expected unqualified-id`. `sigemptyset` is a macro on macOS, so `::` in front of it breaks. Without the `::` it is the same call on Linux. With it the file and `mg_core` compile here; the rest of both trees builds now, and "compiles" or the next errors follow.
+  - All four compile fixes and the test patches (`cli.factory_deliver`, and `cli.mg1618_reimport_rest_only_part` with 200 tries) are in it. None is missing.
+  - The suites leave out the ten tests of MG-4741's quickstart that write to the key store, and `cli.r6_studio_catalog_sufficiency`.
+
+  ```diff
+  diff --git a/src/platform/platform_posix.cpp b/src/platform/platform_posix.cpp
+  index 9115b86760..29bfe875bd 100644
+  --- a/src/platform/platform_posix.cpp
+  +++ b/src/platform/platform_posix.cpp
+  @@ -855,7 +855,7 @@ void StopKey::listen(bool on) {
+           std::memset(&act, 0, sizeof act);
+           act.sa_handler = onKeySignal;
+           act.sa_flags = SA_RESTART;
+  -        ::sigemptyset(&act.sa_mask);
+  +        sigemptyset(&act.sa_mask);  // no "::": a macro on macOS
+           ::sigaction(kKeySignals[i], nullptr, &oldKey[i]);
+           // nohup: a hang-up that is ignored stays ignored
+           if (kKeySignals[i] == SIGALRM || oldKey[i].sa_handler != SIG_IGN) ::sigaction(kKeySignals[i], &act, nullptr);
+  ```
 - 2026-12-27 01:46 EST, macOS: **gate 9 `609765cd20`: core 3179 of 3180, full suite 5491 of 5494. No fault of the product on macOS in the reds.** Built with only the four compile fixes of 00:55 and 01:12 (without them it does not build), no other patch. No further compile error: both trees build completely.
 
   | Red | Cause |
