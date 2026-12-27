@@ -17,14 +17,14 @@
 - [x] Requirements are testable and unambiguous (FR-001 defines the four states; FR-005, FR-007 list what counts as an earlier use)
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined (three stories; US3 moved to MG-4776)
+- [x] All acceptance scenarios are defined (three stories; US3 moved to MG-4776)
 - [x] Edge cases are identified (first start, torn line, failed decision, a file that comes back)
 - [x] Scope is clearly bounded (MG-4852, MG-4874 and MG-4321 are named)
 - [x] Dependencies and assumptions identified
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria (FR-001..004: all stories; FR-005, 006: US2; FR-007..009, 018: US1; FR-010, 011: withdrawn; FR-012..016, 019..021: US4; FR-017: SC-005)
+- [x] All functional requirements have clear acceptance criteria (FR-001..004: all stories; FR-005, 006: US2; FR-007..009, 018: US1; FR-010, 011: withdrawn; FR-012..016, 019..021: US4; FR-017: SC-005)
 - [x] User scenarios cover primary flows
 - [ ] Feature meets measurable outcomes defined in Success Criteria (as specified; proven at implement)
 - [x] No implementation details leak into specification
@@ -35,3 +35,5 @@
 - 2026-12-26: 13 ticks come from the outside reading C:/GIT/MidiGenesis-tmp/judge-4833-g9.md, section 4, of c374a0c594. Open: "All
   acceptance scenarios" (met there, but scenarios 11 and 12 of US4 came after it), "All functional requirements have clear acceptance
   criteria" and "Feature meets measurable outcomes" (not met there).
+- 2026-12-26: the first two of these three are ticked from the second reading in the same report ("Second reading", section 4), of
+  277d3cae60. "Feature meets measurable outcomes" stays open until the plants have run.
