@@ -52,6 +52,7 @@ int statusOfErrorType(const QString& type) {
 
 mg::ai::StructuredResponse failed(mg::ai::ProviderFailure f) {
     mg::ai::StructuredResponse r;
+    r.usage = f.usage;
     r.failure = std::move(f);
     return r;
 }

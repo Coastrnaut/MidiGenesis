@@ -161,6 +161,10 @@ struct TokenUsage {
     // false = not reported, so no message may name hidden reasoning as the cause of a cut-off. In memory only.
     bool reasoningReported = false;
 };
+// MG-5240: a count of at least one token shows that the request ran, also when the usage as a whole isn't given.
+inline bool namesTokens(const TokenUsage& u) {
+    return u.inputTokens > 0 || u.outputTokens > 0 || u.cacheCreationInputTokens > 0 || u.cacheReadInputTokens > 0;
+}
 // A reported tier name, or "" for text that is none of the three documented names.
 inline std::string knownServiceTier(const std::string& reported) {
     return reported == "standard" || reported == "priority" || reported == "batch" ? reported : std::string();
@@ -292,7 +296,7 @@ std::optional<ProviderFailure> privateFailure(const SongContent& content);
 std::optional<Error> privateWords(const StructuredRequest& req);
 
 // Response skeleton carrying the provider identity and a failure.
-StructuredResponse failedResponse(const ModelProvider& p, ProviderFailure f);
+StructuredResponse failedResponse(const ModelProvider& p, ProviderFailure f);  // with the usage that the failure names
 
 // Always fails with kind Offline; never touches the network (FR-006).
 class OfflineProvider : public ModelProvider {

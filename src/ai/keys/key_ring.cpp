@@ -604,6 +604,7 @@ bool refusedFree(const ProviderFailure& f) {
 KeyRingCost keyRingCostWithoutUsage(const ProviderFailure& f) {
     const FailureClass c = classOf(f.kind);
     if (c == FailureClass::Answered) return KeyRingCost::ChargeWorst;
+    if (namesTokens(f.usage)) return KeyRingCost::KeepReserved;  // the service counted tokens, so the request ran, whatever the status
     if (c == FailureClass::Uncertain || f.code.starts_with("response.")) return KeyRingCost::KeepReserved;
     if (c == FailureClass::CreditRefusal) return refusedFree(f) ? KeyRingCost::Release : KeyRingCost::KeepReserved;
     // The provider's own error type without an HTTP error status is an error inside an answer that had started.
