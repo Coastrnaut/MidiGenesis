@@ -214,8 +214,7 @@ qt::LocalDetectOptions StudioAiConnection::detectOptions(qt::ProbeTrigger trigge
     o.configuredEndpoint = ps.localEndpoint;
     o.ports = detectPorts_;
     o.consentPolicy = consentPolicyOf(ps);
-    auto store = store_;
-    o.tokenFor = [store](const QString& base) { return qt::makeCompatibleTokenSource(store, qt::compatibleTokenTarget(base)); };
+    // MG-4734: a first look, so no token source: a server that needs its key is picked on the AI settings page.
     return o;  // deriver empty: the MG-588 derivation (deriveLocalParameters)
 }
 
