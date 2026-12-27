@@ -28,7 +28,7 @@
 ## Acceptance Criteria Quality
 
 - [x] CHK011 Can each success criterion be measured, with "every possible cut" and "0 bytes" as fixed numbers? [Measurability, Spec §SC-001, §SC-004]
-- [ ] CHK012 Does each requirement have an acceptance scenario, an edge case or a success criterion that decides it? [Acceptance Criteria, Spec §Requirements]
+- [x] CHK012 Does each requirement have an acceptance scenario, an edge case or a success criterion that decides it? [Acceptance Criteria, Spec §Requirements]
 
 ## Scenario and Edge Case Coverage
 
@@ -54,3 +54,4 @@
   (the resend now also reads the cost record, with two new refusals) changed.
 - 2026-12-26 (second independent reading, C:/GIT/MidiGenesis-tmp/judge-4716-4776-second.md, read at 2c98f515d8): ticked by hand, one box at a time, only the items it calls MET: CHK004, 005, 008, 014 and 017 (5 boxes). Open for the next reader: CHK003 and CHK012, repaired in fe7f7b3517 (FR-004 names the missing record; US4 scenarios 7, 8 and two edge cases).
 - 2026-12-26 (addendum of the second reading, C:/GIT/MidiGenesis-tmp/judge-4716-4776-second.md, read at ccf83bb159): ticked by hand, one box at a time: CHK003 (MET). CHK012 stays open: the addendum found AC8 false (E3); repaired in 7245701598 and 9be18062e3, for the next reader.
+- 2026-12-26 (last look of the second reading, reader a23c8, C:/GIT/MidiGenesis-tmp/judge-4716-4776-second.md "Last look", read at e6d111dc9c): ticked by hand: CHK012 (MET).
