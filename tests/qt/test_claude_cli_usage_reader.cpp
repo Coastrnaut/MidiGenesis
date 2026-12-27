@@ -709,6 +709,35 @@ private slots:
         QVERIFY(now && !now->modelReplyStop && now->failedReads == 1 && !QFileInfo::exists(beside));
     }
 
+    // MG-5236: a write lock file without an owner, as a program leaves it that is ended while it takes the lock. Windows: an old one
+    // that nobody holds is taken, one that is held open stays. Linux and macOS: both stay. The write itself comes in every case.
+    void anOwnerlessWriteLockIsTakenOnlyWhenNobodyHoldsIt() {
+        for (const bool held : {false, true}) {
+            QTemporaryDir share;
+            const std::int64_t clock = 1'800'000'000;
+            SharedUsage s;
+            s.failedReads = 1;
+            s.modelReplyStop = SharedUsage::Stop{clock - 60, 3};
+            plant(share.filePath(kOwnState), s);
+            auto l = lane(share, clock, "0");
+            const QString path = share.filePath("midigenesis-claude-usage-shared.lock");
+            QFile lock(path);
+            QVERIFY(lock.open(QIODevice::ReadWrite));
+            if (!held) lock.close();
+            std::error_code ec;
+            std::filesystem::last_write_time(std::filesystem::path(path.toStdU16String()),
+                                             std::filesystem::file_time_type::clock::now() - std::chrono::seconds(60), ec);
+            QVERIFY(!ec);
+            const auto cleared = l->route->clearSuspectedStop();
+            QVERIFY2(cleared.ok() && cleared.value(), cleared.ok() ? "no stop" : cleared.error().message.c_str());
+#ifdef _WIN32
+            QCOMPARE(QFileInfo::exists(path), held);
+#else
+            QVERIFY(QFileInfo::exists(path));
+#endif
+        }
+    }
+
     // MG-4198 (reader's check of 2026-12-22, a30): an extra-usage mark 25 hours old is replaced by the new one, so the
     // other lanes are held again; a replacement that cannot be written is logged. (Before: the old mark stayed, counted
     // for nothing, and the write was reported as done.)

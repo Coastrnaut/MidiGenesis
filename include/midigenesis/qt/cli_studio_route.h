@@ -239,6 +239,8 @@ public:
     // reported, or the unreadable-state refusal when the file cannot be read. nullopt: no hold.
     std::optional<Error> storedUsageHold() const;
     void setUsageShareFolder(const QString& dir) { shareDir_ = dir; }
+    // MG-5236: called once per readUsage() that has waited 5 s for another usage reading of this computer, with one line that says so.
+    void setUsageWaitNote(std::function<void(const std::string&)> f) { usageWaitNote_ = std::move(f); }
     // Test seam (MG-3908 FR-003): the environment whose API-key variable names are checked when no program is found;
     // default: this process. Names only; no value is read.
     void setNoProgramEnvironmentSource(std::function<mg::ai::EnvMap()> f) { noProgramEnv_ = std::move(f); }
@@ -299,6 +301,7 @@ private:
     int programStarts_ = 0;
     int usageTimeoutMs_ = static_cast<int>(mg::ai::kUsageReadTimeoutSeconds) * 1000;  // MG-3929
     QString shareDir_;                   // MG-3929 (empty: the temporary folder)
+    std::function<void(const std::string&)> usageWaitNote_;  // MG-5236
     int holdSeconds_ = static_cast<int>(mg::ai::kUsageFailureHoldSeconds);  // MG-3929
     // MG-3929: the login's failed-read number this route is charged up to (-1: not begun; set at its first look).
     std::int64_t chargedFailures_ = -1;
