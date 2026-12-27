@@ -110,8 +110,8 @@ struct Song {
     bool paid = false;
     Start how;
     struct Model : MockRequests::Adapter {
-        Model(MockRequests& r, const qt::AdapterSpec& spec, bool charges, bool tools, std::shared_ptr<int> alive)
-            : Adapter(r, spec), charges(charges), tools(tools), alive(std::move(alive)) {}
+        Model(MockRequests& r, const qt::AdapterSpec& spec, bool charges, bool tools, std::shared_ptr<int> alive, int name, std::vector<int>& sentBy)
+            : Adapter(r, spec), charges(charges), tools(tools), alive(std::move(alive)), own(name), sentBy(sentBy) {}
         bool isMock() const override { return !charges; }
         ai::ProviderCapabilities capabilities() const override {
             auto c = Adapter::capabilities();
@@ -119,13 +119,21 @@ struct Song {
             return c;
         }
         ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+            {
+                std::lock_guard<std::mutex> l(requests.m);
+                sentBy.push_back(own);
+            }
             auto r = Adapter::send(req);
             r.isMock = !charges;
             return r;
         }
         bool charges, tools;
         std::shared_ptr<int> alive;  // its count is the number of connection objects that still exist, and one
+        int own;                     // the number of this connection
+        std::vector<int>& sentBy;
     };
+    int built = 0;            // connections, each with its own number
+    std::vector<int> sentBy;  // the connection of each request
     std::shared_ptr<int> connections = std::make_shared<int>(0);
 
     // `charges`: the MOCK counts as a real model at Claude's own address, so its requests cost money. No request can leave (NoWayOut).
@@ -149,7 +157,7 @@ struct Song {
         s.open(how);
         if (QTest::currentTestFailed()) return;
         s.w->providerFactory().setAdapterBuilder([this](const qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
-            return std::make_unique<Model>(s.requests, spec, paid, tools, connections);
+            return std::make_unique<Model>(s.requests, spec, paid, tools, connections, ++built, sentBy);
         });
         askForTools(s);
         s.requests.answer = R"({"commentary":"Checked the song."})";
@@ -209,7 +217,7 @@ struct Song {
 };
 
 // Another choice in the Models panel: stored, and allowed for this session.
-void choose(StudioWindow& s, qt::ProviderChoice provider, const QString& model) {
+void choose(StudioWindow& s, qt::ProviderChoice provider, const QString& model, bool allow = true) {
     auto p = s.stored();
     p.provider = provider;
     if (provider == qt::ProviderChoice::Claude) p.claudeModel = model;
@@ -224,7 +232,7 @@ void choose(StudioWindow& s, qt::ProviderChoice provider, const QString& model) 
         s.w->models()->setEndpoint(p.localEndpoint);
         s.w->models()->setModelName(model);
     }
-    if (provider != qt::ProviderChoice::Offline) s.w->consentStore().grant(qt::consentRequestFor(p), qt::ConsentScope::Session);
+    if (allow && provider != qt::ProviderChoice::Offline) s.w->consentStore().grant(qt::consentRequestFor(p), qt::ConsentScope::Session);
 }
 // "Resume interrupted run" in the Session tab.
 void pressResume(StudioWindow& s) {
@@ -272,6 +280,8 @@ private slots:
     void decisionsStoredTogether();
     void noPriceIsNotResumed();
     void limitKeepsTheRun();
+    void waitingPlanKeepsItsConnection_data();
+    void waitingPlanKeepsItsConnection();
 };
 
 void TestMg4765ResumeModel::anotherModelIsAsked() {
@@ -921,7 +931,7 @@ void TestMg4765ResumeModel::toolsOffKeepsAnswersAndPlan() {
     const std::string plan = fields(s)["plan"].asString();
     QVERIFY(!plan.empty());
     s.w->providerFactory().setAdapterBuilder([&s, &song](const qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
-        return std::make_unique<Song::Model>(s.requests, spec, false, false, song.connections);
+        return std::make_unique<Song::Model>(s.requests, spec, false, false, song.connections, ++song.built, song.sentBy);
     });
     choose(s, qt::ProviderChoice::LocalCompatible, QStringLiteral("a-local-model"));
     Presser answer(kGoOn);
@@ -1110,6 +1120,101 @@ void TestMg4765ResumeModel::limitKeepsTheRun() {
     interrupted(s, 4);
     if (QTest::currentTestFailed()) return;
     song.nothingAskedTwice();
+}
+
+// A run waits for the decision about its plan while something else asks for a connection and is refused, or the settings change.
+// The run then goes on with its own connection only.
+void TestMg4765ResumeModel::waitingPlanKeepsItsConnection_data() {
+    QTest::addColumn<QString>("meanwhile");
+    QTest::addColumn<bool>("approve");
+    for (const char* meanwhile : {"consent refused", "ask again cancelled", "settings refused", "another model chosen"})
+        for (const bool approve : {true, false})
+            QTest::addRow("%s, %s", meanwhile, approve ? "approve" : "reject") << QString::fromLatin1(meanwhile) << approve;
+}
+
+void TestMg4765ResumeModel::waitingPlanKeepsItsConnection() {
+    QFETCH(QString, meanwhile);
+    QFETCH(bool, approve);
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    auto* doc = s.w->document();
+    const auto show = [doc](const char* branch) {
+        QString why;
+        QVERIFY2(doc->switchBranch(QString::fromLatin1(branch), nullptr, &why), qPrintable(why));
+        settle();
+    };
+    // Branch Other has an interrupted run.
+    QVERIFY(doc->workspaceService()->createBranch("Other", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+    show("Other");
+    song.run(2, 32, Song::twoRoles());
+    if (QTest::currentTestFailed()) return;
+    // On main another run's plan waits for the person.
+    show("main");
+    if (QTest::currentTestFailed()) return;
+    ComposerSessionService::StartParams p;
+    p.useProvider = true;
+    p.useTools = false;
+    p.providerCalls = 32;
+    p.roles = orch::defaultSessionRoles();
+    p.roles.insert(p.roles.begin(), orch::kLeadComposerRole);
+    p.leadBrief.emplace().durationSeconds = 30;
+    QVERIFY2(service(s)->startFromPlanText(kPlan, p), qPrintable(service(s)->statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(!service(s)->isRunning(), 60000);
+    settle();
+    QVERIFY(service(s)->coordinator() && service(s)->coordinator()->status() == orch::SessionStatus::AwaitingApproval);
+    const std::string run = fields(s)["run"].asString();
+    const int before = s.requests.count();
+    QVERIFY(before > 2);
+    const int own = song.sentBy.back();
+    int consentAsked = 0;
+    Presser answer(QStringLiteral("Cancel"));
+    if (meanwhile == "settings refused") {
+        auto bad = p;
+        bad.maxSteps = 0;
+        QVERIFY(!service(s)->startFromPlanText(kPlan, bad));
+        QVERIFY2(service(s)->statusText().startsWith("Cannot start: maxSteps"), qPrintable(service(s)->statusText()));
+    } else if (meanwhile == "another model chosen") {
+        choose(s, qt::ProviderChoice::Claude, kOther);
+    } else {
+        if (meanwhile == "consent refused") {
+            choose(s, qt::ProviderChoice::Claude, kOther, false);
+            service(s)->setModelChangePrompter([](const QString&, const QString&) { return true; });
+            s.w->setConsentPrompter([&](const qt::ConsentRequest&) {
+                ++consentAsked;
+                return qt::ConsentScope::None;
+            });
+        } else {
+            service(s)->setRoleToolsDisabled([] {
+                const auto all = orch::aiSongSessionRoles();
+                return std::set<std::string>(all.begin(), all.end());
+            });
+        }
+        show("Other");
+        if (QTest::currentTestFailed()) return;
+        pressResume(s);
+        qInfo().noquote() << service(s)->statusText() << consentAsked << answer.asked;
+        QVERIFY(!service(s)->isRunning());
+        show("main");
+        if (QTest::currentTestFailed()) return;
+    }
+    QCOMPARE(s.requests.count(), before);
+    // The run's own record says that it goes on before its next request leaves.
+    std::string goesOn;
+    s.requests.onSend = [&] {
+        if (s.requests.count() == before + 1)
+            QMetaObject::invokeMethod(service(s), [&] { goesOn = fields(s)["run"].asString() + " " + fields(s)["state"].asString(); }, Qt::BlockingQueuedConnection);
+    };
+    const auto rows = service(s)->proposalRows();
+    const auto row = std::find_if(rows.begin(), rows.end(), [](const auto& r) { return r.approvable; }) - rows.begin();
+    const bool decided = approve ? service(s)->approveRow(int(row)) : service(s)->rejectRow(int(row));
+    QVERIFY2(decided, qPrintable(service(s)->statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(!service(s)->isRunning(), 60000);
+    s.requests.onSend = nullptr;
+    QVERIFY2(s.requests.count() > before, qPrintable(service(s)->statusText()));
+    for (std::size_t i = std::size_t(before); i < song.sentBy.size(); ++i) QVERIFY2(song.sentBy[i] == own, "a request went out over another connection");
+    QCOMPARE(goesOn, run + " running");
 }
 
 MG_QTEST_MAIN(test_mg4765_resume_model, TestMg4765ResumeModel)
