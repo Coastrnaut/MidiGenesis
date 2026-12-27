@@ -6,10 +6,11 @@
 // the folder sends all 4. KILL: the runner ended during the held reading and started again sends no cell twice and never
 // takes cell 1 for answered.
 // The checks go by the order of the events, not by a number of sends: when cell 2 ends before cell 1, its job may start
-// cell 3 before cell 1's failure is known, and that is allowed.
-// Not seen here (MG-5223): a job that is reading the usage for its own start when cell 1 fails. The runner looks at the stop again
-// after that reading (MG-4562), so it starts nothing. Its start line would come before the reply_unsaved line, because that line
-// waits for the same lock, so the order alone cannot show it; core.factory_run checks it with a planted reading.
+// cell 3 before cell 1's failure is known, and that is allowed. When cell 1's reply comes while the second job is still reading the
+// usage for cell 2, cell 2 rightly never starts (MG-5223); core.factory_run holds a second send under way with a barrier.
+// Not seen here: a job that is reading the usage for its own start when cell 1 fails looks at every stop again (MG-4562, MG-5223).
+// An extra start line would come before the reply_unsaved line, because that line waits for the same lock, so the order alone
+// would look right. core.factory_run and cli.factory_stop_during_usage hold that reading and see it.
 #include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QDir>
@@ -190,12 +191,17 @@ MG_TEST_MAIN_ARGS(factory_unsaved_two_jobs, int argc, char** argv) {
         check(b.code == 5 && b.out.contains("stream.jsonl could not be stored; its text is in the attempt's record.json; the run stops"),
               "exit 5 and the line names the file and that the run stops: exit " + std::to_string(b.code) + "\n" + b.out.toStdString());
         const QByteArray log = read(r + "/events.log");
-        check(sent(r, 1, 1) && sent(r, 2, 1) && !startAfterStop(log), "SC-001: no send starts after the stop\n" + log.toStdString());
-        check(starts(log, 1) == 1 && starts(log, 2) == 1 && starts(log, 3) <= 1 && starts(log, 4) <= 1, "no cell is sent twice\n" + log.toStdString());
+        check(sent(r, 1, 1) && !startAfterStop(log), "SC-001: no send starts after the stop\n" + log.toStdString());
+        check(starts(log, 1) == 1 && starts(log, 2) <= 1 && starts(log, 3) <= 1 && starts(log, 4) <= 1, "no cell is sent twice\n" + log.toStdString());
         check(rec.value("state").toString() == "held" && rec.value("code").toString() == "factory.reply_unsaved" &&
                   rec.value("unsaved").toArray().size() == 1 && rec.value("unsaved").toArray().at(0).toObject().value("file").toString() == "stream.jsonl",
               "cell 1's record: held, factory.reply_unsaved, unsaved[0].file stream.jsonl");
-        check(record(r, 2, 1).value("state").toString() == "replied", "FR-003: the send under way finished and was stored");
+        // Cell 2 is under way (stored), booked while its program was still being checked (refused, MG-4562 FR-009), or never booked (MG-5223).
+        const QJsonObject two = record(r, 2, 1);
+        check(starts(log, 2) == 1 ? two.value("state").toString() == "replied" ||
+                                        (two.value("state").toString() == "refused" && two.value("code").toString() == "factory.run_stopping")
+                                  : !sent(r, 2, 1),
+              "FR-003: a send under way finished and was stored; a song whose program had not started was not sent\n" + log.toStdString());
         check(b.eventDuringRead, "FR-004: the reply_unsaved event is in events.log while the after-send reading is still held");
     }
 
@@ -218,7 +224,7 @@ MG_TEST_MAIN_ARGS(factory_unsaved_two_jobs, int argc, char** argv) {
             b = runBlocked(ws, prepared(r), {ok, "FAKE_CLAUDE_COUNT=" + count, "FAKE_CLAUDE_USAGE_DELAY_MS=5000@3"}, r, true);
         }
         check(b.rigged && b.eventDuringRead, "KILL: the stop was recorded before the runner was ended");
-        // On a busy machine the second job may not have begun yet; cell 2 is then sent after the restart, and only then.
+        // The second job may not have booked cell 2 yet; cell 2 is then sent after the restart, and only then.
         check(sent(r, 1, 1) && !startAfterStop(read(r + "/events.log")), "KILL: no send started between the stop and the end");
         Out again = run(ws, runArgs(r), {ok});
         const QByteArray log = read(r + "/events.log");

@@ -35,8 +35,9 @@ tests/cli/CMakeLists.txt:2878-2890).
    network, overload, rate limit, MG-3910 waits), `factory.model_limit`, `factory.claude_check` and `factory.spend_refusal`. A stop set before by another worker is never replaced. Test: T003a.
 3. The after-send read (:1464-1476) runs as today for the held cell.
 3a. The second look (FR-008, FR-009; 2026-12-25). A flag set before the lock says that a stop is coming, because `gate()` holds the lock while it reads the
-   usage. `stoppedMeanwhile` asks for that flag, STOP, PAUSE, Offline and the consent again and is the last thing before each of `gate()`'s two "go" answers.
-   After the reset wait the cell goes through the whole of `gate()` again. `lastLook` asks the same once more, with the model of an alias arm: in the runner
+   usage. Since the join with MG-5223 `gate()` asks `look()`, the whole list of stops, before and after the reading; it replaces `stoppedMeanwhile`, and a job waits
+   while another song is being closed, so it sees that song's stop as a halt. The flag is asked only by `lastLook`.
+   After the reset wait the cell goes through the whole of `gate()` again. `lastLook` asks the flag (the model of an alias arm included), another runner, STOP, PAUSE and the consent once more: in the runner
    after "go", and in the Claude Code route as the last step before the program starts (after its check of the program). A cell stopped there is not sent
    and not charged (`factory.run_stopping`).
 4. Fake program: the planted usage report fixture gains a delay field (test seam in tests/ only).

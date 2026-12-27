@@ -365,6 +365,10 @@ struct RunOptions {
     // MG-4562 test seam: called as soon as an ended song gives a reason to stop the run, before that song waits for the start
     // lock (the unsaved file's name, the refusal's code, "record.json", "usage_after" or "model").
     std::function<void(const std::string& why)> onStopComing;
+    // MG-5223, for tests only: called with ("reply", cell) right after a send has returned, and with ("waits", 0) when a job begins
+    // to wait for the song of another job that is being closed. closingLineMs: after this wait one line is printed.
+    std::function<void(const char* step, int cell)> onStep;
+    int closingLineMs = 60000;
     // MG-3679: a study is planned only with both hashes (study.unpinned); they are pinned in run.json as `study`.
     std::string protocolSha256;
     std::string pinLockSha256;
