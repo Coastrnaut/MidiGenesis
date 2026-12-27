@@ -1,0 +1,24 @@
+{
+  "arms": {
+    "A": {
+      "api": 2,
+      "cli": 0
+    },
+    "A-cli": {
+      "api": 0,
+      "cli": 1
+    }
+  },
+  "counts": {
+    "api": 2,
+    "cells": 3,
+    "cli": 1,
+    "excluded": 0,
+    "mock_cells": 3,
+    "switched_cells": 0,
+    "units": 2
+  },
+  "defects": [],
+  "result": "pass",
+  "schema": "mg.evidence.backend_check_report/1"
+}

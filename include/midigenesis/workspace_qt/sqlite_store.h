@@ -43,7 +43,29 @@ struct SqliteOptions {
     // helper files are missing ("unable to open database file"), so the read-only fallback can be proven where the
     // engine does not fail. Read-only opens only; a writable open ignores it.
     bool simulateMissingSidecarFailureForTest = false;
+    // MG-2784 test only: a read-only open's first attempt fails with this code (for example ws.store.permission, as
+    // Apple's SQLite reports a write-ahead file without its helper files), whether or not the helper files exist.
+    std::string simulatedReadOnlyOpenFailureForTest;
+    // MG-2784 test only: called after a read-only open failed and before the helper files are checked again (a test
+    // may start a writer here), and called when the unchangeable retry is about to run.
+    std::function<void()> beforeReadOnlyFallbackCheckForTest;
+    std::function<void()> readOnlyFallbackStartsForTest;
+    std::function<void()> readOnlyFallbackReadDoneForTest;  // MG-2784: after the unchangeable read, before its re-checks
+    // MG-4167 test only, the planted fault: read the song file's header with a plain file handle before the read-only
+    // open, as before MG-4167 (on Linux this drops the process's record locks on the song).
+    bool headerReadFirstForTest = false;
+    // MG-4167 test only: called by closeCompacted() at the helper-file removal, while it holds the exclusive lock.
+    std::function<void()> closeCompactionRemovalForTest;
+    // MG-4049: a read-only open made only to check the file's integrity before the real open. A file that still needs a
+    // schema upgrade, or holds no tables yet, is opened without the schema gate (schemaPending() is then true) and is
+    // neither upgraded nor changed; such a store is for fileProblems() only. Requires readOnly.
+    bool integrityCheckOnly = false;
 };
+
+// MG-4167: true while a connection of this process (any SqliteWorkspaceStore that is not closed, except an
+// unchangeable read-only fallback) has the song file at `path` open; false for a missing file. Nothing may open such a
+// file with plain file functions: on Linux closing that handle drops the process's locks on the song.
+bool songOpenInThisProcess(const std::string& path);
 
 // MG-2784 (extends MG-344): the explicit close compaction. Contract:
 // specs/2784-mg-2784-extends-mg-344-checkpoint-compaction/contracts/close-compaction.md.
@@ -103,6 +125,7 @@ public:
     Result<std::unique_ptr<StoreReader>> read() override;
     Result<std::unique_ptr<StoreTransaction>> write() override;
     bool readOnly() const override;
+    ReadingOpener readingOpener() const override;  // a read-only connection of its own
 
     Result<SqliteDiagnostics> diagnostics();
     // MG-344: journal status (wal file size, journal_size_limit = 64 MiB set at writable opens, auto-fold pages) and a
@@ -119,6 +142,12 @@ public:
     void setStatementHookForTest(StatementHook hook);
     // integrity_check, foreign_key_check and a re-hash of every blob; empty when all are clean.
     Result<std::vector<std::string>> integrityProblems() override;
+    // MG-4049: true when this integrity-check-only open found a file that still needs its schema upgrade, or holds no
+    // tables yet; integrityProblems() then reads tables the file may not have, and fileProblems() is the check to run.
+    bool schemaPending() const;
+    // MG-4049: the checks that need no particular schema: integrity_check, foreign_key_check and, when the file has a
+    // blobs table of hash, kind and data, a re-hash of every blob. Empty when all are clean.
+    Result<std::vector<std::string>> fileProblems();
     // MG-347: VACUUM INTO the new file `path` (one consistent snapshot of the committed state, write-ahead journal
     // included; the live file is never copied), then on a separate connection to the copy only: delete the rows of
     // `scrubTables` (names from workspaceExportExclusions() only), switch the copy to the rollback journal and compact

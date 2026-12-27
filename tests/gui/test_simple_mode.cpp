@@ -5,6 +5,7 @@
 #include "mg_test_main.h"
 #include <QAction>
 #include <QComboBox>
+#include <QFile>
 #include <QLabel>
 #include <QNetworkAccessManager>
 #include <QPlainTextEdit>
@@ -16,6 +17,7 @@
 #include <fstream>
 #include <sstream>
 
+#include "ai_answer_box.h"
 #include "ai_new_song_window.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_preview.h"
@@ -50,9 +52,9 @@ int notes(const Composition& c) {
 // MG-3660: a stub verb backend; replies with `reply` when sent (counts sends).
 class ReplyStub : public VerbTransport {
 public:
-    explicit ReplyStub(std::string reply = {}) : reply_(std::move(reply)) {}
+    explicit ReplyStub(std::string reply = {}, bool paid = false) : reply_(std::move(reply)), paid_(paid) {}
     QString label() const override { return QStringLiteral("Claude API stub"); }
-    bool isMock() const override { return true; }
+    bool isMock() const override { return !paid_; }  // MG-4260: a stand-in whose answers count as paid
     VerbSendResult send(const ai::verbs::VerbRequest&) override {
         ++sends;
         VerbSendResult r;
@@ -66,6 +68,7 @@ public:
 
 private:
     std::string reply_;
+    bool paid_ = false;
 };
 std::string fixtureText(const std::string& rel) {
     std::ifstream f(std::string(MG_FIXTURE_DIR) + "/ai_verbs/" + rel, std::ios::binary);
@@ -103,6 +106,7 @@ private slots:
     void apiChosenOpensPreparedPanel();
     void unavailableRefusesWithOfflineButton();
     void noSongCreateMakesNewProject();
+    void closingAsksBeforePaidAnswerIsLost();
 };
 
 void TestSimpleMode::pageIsTheComposeWorkspace() {
@@ -361,6 +365,62 @@ void TestSimpleMode::noSongCreateMakesNewProject() {
     const QStringList made = QDir(songs.path()).entryList(QDir::Dirs | QDir::NoDotAndDotDot);
     QCOMPARE(made.size(), 1);
     QVERIFY(notes(w.document()->comp()) > 0);
+    clearVerbRoute("api");
+}
+
+// MG-4260 US3: a paid answer that is nowhere else is asked about before the new-song window (Close, Escape, X) or the
+// studio closes, and it counts as unsaved again when the applied song gets no folder. Planted fault: no question.
+void TestSimpleMode::closingAsksBeforePaidAnswerIsLost() {
+    QTemporaryDir d, songs;
+    MainWindow w(opts(d));
+    w.show();
+    const QString blocked = songs.filePath("not-a-folder");
+    {
+        QFile f(blocked);
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write("x") == 1);
+    }
+    w.studioShell()->setNewSongFolder(blocked);
+    auto stub = std::make_shared<ReplyStub>(fixtureText("replies/create_valid.txt"), true);
+    setVerbRoute("api", routeOf(stub));
+    SimpleComposePage* p = w.studioShell()->composePage();
+    p->promptEdit()->setPlainText(QStringLiteral("an industrial metal song at 140 BPM"));
+    QVERIFY(p->create());
+    AiNewSongWindow* win = w.studioShell()->newSongWindow();
+    QVERIFY(win && win->isVisible());
+    AiVerbPanel* panel = win->panel();
+    AiAnswerBox* box = panel->answerBox();
+    int asked = 0;
+    auto choice = AiAnswerBox::Choice::GoBack;
+    box->setDropRunner([&] {
+        ++asked;
+        return choice;
+    });
+    QVERIFY(panel->confirmSend());
+    QTRY_VERIFY_WITH_TIMEOUT(!panel->busy() && panel->preview()->applyEnabled(), 10000);
+    auto stillOpen = [&](int questions) { return asked == questions && win->isVisible() && box->hasAnswer(); };
+    win->findChild<QPushButton*>(QStringLiteral("aiNewSongClose"))->click();
+    QVERIFY(stillOpen(1));
+    QTest::keyClick(win, Qt::Key_Escape);
+    QVERIFY(stillOpen(2));
+    win->close();  // the window's X
+    QVERIFY(stillOpen(3));
+    QVERIFY(!w.close());
+    QVERIFY(w.isVisible() && stillOpen(4));
+    (void)p->create();  // a second Create would replace the answer
+    QVERIFY(stillOpen(5));
+    QCOMPARE(stub->sends, 1);
+    // Apply works, but the song's folder cannot be made
+    (void)panel->applyResult();
+    QVERIFY(!w.document()->workspaceService());
+    QVERIFY(box->textOpen());
+    QCOMPARE(box->shownText(), QString::fromStdString(fixtureText("replies/create_valid.txt")));
+    win->close();
+    QVERIFY(stillOpen(6));
+    choice = AiAnswerBox::Choice::Discard;
+    win->close();
+    QCOMPARE(asked, 7);
+    QVERIFY(!win->isVisible());
+    QCOMPARE(stub->sends, 1);
     clearVerbRoute("api");
 }
 

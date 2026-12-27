@@ -1,7 +1,7 @@
 // MG-1565 (CAP-0198 AC-1, AC-2) through real widget input (offscreen): LayeredRollWidget + LayeredRollEditor +
 // StudioDocument. Enter on a voice-leading finding (found by the real MG-742 checker on a planted parallel-fifth passage)
-// selects exactly its two notes, one per voice, the note cursor on the upper voice's note; a stale finding and an
-// out-of-scope pair are refused with the selection kept. Shift+F10 opens the note menu at the cursor note; Escape returns
+// selects exactly its two notes, one per voice, the note cursor on the upper voice's note; a stale finding is refused with
+// the selection kept; a note outside the edit scope is left out and its track named (MG-1564). Shift+F10 opens the note menu at the cursor note; Escape returns
 // focus to the roll with the same cursor note and no song change; a chosen action is one undo step; no cursor note, no menu.
 // MG-3777: paste modes from the keyboard (slot pasteModes).
 #include "mg_test_main.h"
@@ -104,14 +104,16 @@ void TestLayeredRollInteract::enterSelectsFindingPair() {
     QVERIFY(r.view.selectionText().contains(QStringLiteral("2 notes selected")));
     QCOMPARE(toJson(r.doc.comp()).dump(), before);  // selecting is not an edit
 
-    // Out of scope (focus mode on Soprano): refused, the selection kept, never one note of the pair.
+    // One note out of scope (focus mode on Soprano): the other is selected and the status names the Bass (MG-1564, which
+    // replaced the refusal of the whole pair).
     r.editor->setFocusMode();
     QSignalSpy refused(&r.view, &gui::LayeredRollWidget::editRefused);
     r.view.adoptSelection({});
-    QVERIFY(!r.view.selectFinding(0));
-    QCOMPARE(refused.count(), 1);
-    QCOMPARE(refused.at(0).at(0).toString(), QStringLiteral("pianoroll.finding_out_of_scope"));
-    QVERIFY(r.view.gesture().selectedIds().empty());
+    QVERIFY(r.view.selectFinding(0));
+    QCOMPARE(refused.count(), 0);
+    QCOMPARE(r.view.gesture().selectedIds().size(), std::size_t(1));
+    QCOMPARE(r.view.gesture().selection().front().trackId, r.S);
+    QVERIFY(r.view.statusText().contains(QStringLiteral("The finding's other note is on Bass")));
 
     // Stale: the Bass note at the finding's tick is gone; Enter refuses and selects nothing else.
     r.editor->setMultiTrack({r.S, r.B});

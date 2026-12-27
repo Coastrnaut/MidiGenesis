@@ -15,6 +15,7 @@
 #include "midigenesis/export/ai_provenance.h"
 #include "midigenesis/export/audio.h"
 #include "midigenesis/export/musicxml_import.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/midi/smf.h"
 
@@ -77,7 +78,7 @@ std::string safeFileName(const std::string& raw);  // no path separators, reserv
 struct ExportDrop {
     std::string target;       // "full_composition.mid", "variations/<name>.mid" or "score.musicxml"
     std::string kind;         // tempo_change, key_change, same_pitch_overlap, overlap_truncated, percussion_track,
-                              // microtiming, controllers, velocities, chord_symbol, muted_track (legato is written as text since
+                              // microtiming, controllers, velocities, chord_symbol, muted_track, value_limited (MG-4193), lyric_left_out (MG-4123) (legato is written as text since
                               // MG-2319; chord_duration and duplicate_pitch are no
                               // longer produced: MG-1267/MG-1268 write such notes in further voices)
     std::string disposition;  // dropped, changed, fixed
@@ -182,6 +183,8 @@ struct RecordedPlan {
     std::string planSha256;  // empty: the version has no plan
     std::string model;
     std::optional<std::int64_t> auditId;
+    // MG-2322: the mg.model_support/1 record of the plan's recorded call (modelRequest.support); unset = not written.
+    std::optional<Json> support;
 };
 struct BundleOptions { bool renderAudio = true; bool includeVariations = true; bool includeMusicXml = true; audio::RenderOptions audio; std::uint64_t variationSeed = 99;
                        std::string failAfterFile;  // test hook: simulate a failure after writing this file
@@ -205,6 +208,11 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
                        // bundle callers are unchanged.
                        bool originalityScreen = false;
                        std::vector<analysis::ScreenSource> screenSources;
+                       // MG-2304: the screen's track and feature restriction (default none: the report is unchanged);
+                       // set, originality_screen.json carries the same restricted_to block as studio screen.
+                       std::vector<std::string> screenTracks;
+                       std::vector<analysis::SimRepr> screenFeatures;
+                       bool screenRecordReferenceSet = false;  // MG-2417: reference_set in originality_screen.json
                        // MG-1225: opt-in AI provenance mark (default none: bytes unchanged). When set, every MIDI file and
                        // the score carry the mark and export_report.json lists its text as "aiProvenance".
                        std::optional<AiProvenanceMark> aiProvenance;
@@ -276,6 +284,14 @@ std::string keptBundleCopies(const std::string& parentDir, const std::string& na
 std::vector<ScoreFinding> scoreNotation(const std::string& xml);
 // The song without its muted tracks. Code bundle.all_muted when it has music and all of it is muted.
 Result<Composition> withoutMutedTracks(const Composition& song);
+// MG-4195: one line per track whose mute flag is set, in song order, for the output of export and midi-export:
+// "track <n> '<name>' is muted in the song but is in the MIDI files with its <count>, so it plays there (--exclude-muted
+// leaves it out)" when leftOut is false, "track <n> '<name>' is muted in the song and is left out of the MIDI files
+// (<count>)" when it is true. <n> is the 1-based place in `song`, <name> the track name or its role name, <count>
+// "1 note", "N notes" or "no notes"; a part with no notes is not said to play. Empty when no track is muted.
+// optionHint false leaves out " (--exclude-muted leaves it out)", for `export SONG --out`, which refuses that option.
+// MG-4292: `where` replaces "the MIDI files" ("the score" for an output that is a score alone).
+std::vector<std::string> mutedPartLines(const Composition& song, bool leftOut, bool optionHint = true, const std::string& where = "the MIDI files");
 // For the report of files that were written from withoutMutedTracks(song): gives its items the track numbers of `song` and
 // adds one item (muted_track) for `target` per left-out track with music.
 void reportMutedTracks(ExportDropReport& report, const Composition& song, const std::string& target);
@@ -308,7 +324,10 @@ Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* re
 // must hold name, version, soundfont.name, soundfont.sha256 and soundfont.version, and the renderer name, SoundFont name
 // and SHA-256 must equal the record's (contract specs/3483-mg-3483-bundle-renderer-identity/contracts).
 Status checkBundleFiles(const std::string& folder);
-struct ReproCheck { bool deterministic = false; bool identical = false; std::string reason; std::vector<std::string> missingAssets; };
+struct ReproCheck {
+    bool deterministic = false; bool identical = false; std::string reason; std::vector<std::string> missingAssets;
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: in the song made again
+};
 ReproCheck reproduce(const Json& manifest, const std::string& expectedMidiSha256);
 
 }  // namespace mg::exporter

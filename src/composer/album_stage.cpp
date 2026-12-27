@@ -62,6 +62,7 @@ Json songToJson(const SongReceipt& s, std::size_t position, int version) {
     j["position"] = static_cast<std::int64_t>(position);
     j["bible_sha256"] = s.bibleSha256;
     j["declared"] = declared;
+    if (version > 2 && s.realised && s.songVersion) j["song_version"] = *s.songVersion;  // MG-4117
     if (!s.realised) {
         j["realised"] = "missing";
         return j;
@@ -109,8 +110,12 @@ Json seamToJson(const StageRecord& r, std::size_t i) {
 // The record without its sha256.
 Json body(const StageRecord& r) {
     Json j = Json::object();
-    j["schema"] = r.version > 1 ? kAlbumStageSchema2 : kAlbumStageSchema;
+    j["schema"] = r.version > 2 ? kAlbumStageSchema3 : r.version > 1 ? kAlbumStageSchema2 : kAlbumStageSchema;
     j["album_revision"] = r.albumRevision;
+    if (r.version > 2) {  // MG-4117
+        j["album_head"] = r.albumHead;
+        j["songs_read"] = kStageSongsRead;
+    }
     j["binary_sha256"] = r.binarySha256;
     j["bible"] = bibleToJson(r.bible);
     std::vector<std::string> notDeclared;
@@ -155,6 +160,10 @@ Result<SongReceipt> readSong(const Json& j, int version) {
         s.title = declared["title"].asString();
     }
     if (realised.isString() && realised.asString() == "missing") return s;
+    if (version > 2) {  // MG-4117: a realised song names the version that was measured
+        if (!j["song_version"].isString()) return lacks("song_version");
+        s.songVersion = j["song_version"].asString();
+    }
     if (!realised["tempo_start"].isNumber() || !realised["tempo_end"].isNumber() || !realised["programs"].isArray()) return lacks("realised");
     RealisedSong x;
     x.tempoStart = realised["tempo_start"].asDouble();
@@ -177,6 +186,10 @@ Result<SongReceipt> readSong(const Json& j, int version) {
     }
     s.realised = std::move(x);
     return s;
+}
+
+bool hex64(const std::string& s) {
+    return s.size() == 64 && s.find_first_not_of("0123456789abcdef") == std::string::npos;
 }
 
 bool bibleTwice(std::string_view text) {
@@ -255,6 +268,43 @@ Status addStageFacts(StageRecord& r, const Album& a, const std::vector<const Com
     return okStatus();
 }
 
+std::vector<SongSource> songSources(const std::vector<const Album*>& history, const Album& a, const std::vector<std::string>& versions) {
+    std::vector<SongSource> out(a.tracks.size());
+    for (std::size_t i = 0; i < a.tracks.size(); ++i) {
+        if (i >= versions.size() || versions[i].empty()) continue;
+        out[i].version = versions[i];
+        for (const Album* h : history) {
+            if (!h) continue;
+            const bool stored = std::any_of(h->tracks.begin(), h->tracks.end(), [&](const Track& t) {
+                return t.id == a.tracks[i].id && t.song && t.song->revision == versions[i];
+            });
+            if (stored) {
+                out[i].bibleSha256 = bibleSha256(h->bible);
+                break;
+            }
+        }
+    }
+    return out;
+}
+
+Status addStageVersions(StageRecord& r, const std::vector<SongSource>& sources, std::string albumHead) {
+    if (r.version != 2) return Status::fail("ws.album.metrics", "version 3 is made from a version 2 record");
+    if (sources.size() != r.songs.size()) return Status::fail("ws.album.metrics", "the record and the song versions do not have the same number of songs");
+    if (albumHead.empty()) return Status::fail("ws.album.metrics", "the record needs the head album revision");
+    for (std::size_t i = 0; i < r.songs.size(); ++i) {
+        SongReceipt& s = r.songs[i];
+        s.songVersion.reset();
+        if (!s.realised) continue;  // a missing song keeps the record's bible
+        if (!sources[i].version || sources[i].version->empty())
+            return Status::fail("ws.album.metrics", "song " + s.id + " has a realisation but no song version");
+        s.songVersion = *sources[i].version;
+        s.bibleSha256 = sources[i].bibleSha256.value_or(kStageBibleUnknown);
+    }
+    r.albumHead = std::move(albumHead);
+    r.version = 3;
+    return okStatus();
+}
+
 std::string seamKeyOutcome(const StageRecord& r, std::size_t i) {
     const std::string relation = i < r.keyRelations.size() ? r.keyRelations[i] : "undeclared";
     if (relation == "undeclared" || relation == "free") return "undeclared";
@@ -267,6 +317,8 @@ const std::vector<StageField>& stageRecordFields() {
     static const std::vector<StageField> fields = {
         {"schema", "name and version of this record format"},
         {"album_revision", "the album revision the record describes"},
+        {"album_head", "the newest album revision when the record was written"},
+        {"songs_read", "which version of each song was measured: always the newest version of each song, also for an older album revision"},
         {"binary_sha256", "SHA-256 of the program that wrote the record"},
         {"bible", "what the whole album declares; the record holds it once"},
         {"bible.motifs[].name", "name of an album motif"},
@@ -281,7 +333,8 @@ const std::vector<StageField>& stageRecordFields() {
         {"seam_tempo_rule", "what the tempo at a join is compared with"},
         {"songs[].id", "id of the song in the album"},
         {"songs[].position", "place of the song in the album, from 1"},
-        {"songs[].bible_sha256", "SHA-256 of the bible the song was made under"},
+        {"songs[].bible_sha256", "SHA-256 of the bible of the album revision that stored the measured song version, or unknown; a song without a version names the record's bible"},
+        {"songs[].song_version", "the song version that was measured (rev_...); absent when the song has no version yet"},
         {"songs[].declared.title", "title the album gives the song"},
         {"songs[].declared.tempo", "tempo the album plans for the song, in beats per minute"},
         {"songs[].declared.key", "key the album plans for the song"},
@@ -320,16 +373,22 @@ Result<StageRecord> readStageRecord(std::string_view text) {
     const Json& j = parsed.value();
     if (!j["schema"].isString()) return lacks("schema");
     const std::string schema = j["schema"].asString();
-    if (schema != kAlbumStageSchema && schema != kAlbumStageSchema2)
-        return refuse("unknown_version", "unknown record version '" + schema + "' (this build reads " + kAlbumStageSchema + " and " + kAlbumStageSchema2 + ")");
+    if (schema != kAlbumStageSchema && schema != kAlbumStageSchema2 && schema != kAlbumStageSchema3)
+        return refuse("unknown_version", "unknown record version '" + schema + "' (this build reads " + kAlbumStageSchema + ", " + kAlbumStageSchema2 +
+                                             " and " + kAlbumStageSchema3 + ")");
     if (!j.contains("bible")) return refuse("missing_bible", "the record holds no bible");
     for (const char* field : {"album_revision", "binary_sha256", "sha256", "seam_tempo_rule"})
         if (!j[field].isString()) return lacks(field);
     for (const char* field : {"songs", "seams", "not_declared"})
         if (!j[field].isArray()) return lacks(field);
     StageRecord r;
-    r.version = schema == kAlbumStageSchema2 ? 2 : 1;
+    r.version = schema == kAlbumStageSchema3 ? 3 : schema == kAlbumStageSchema2 ? 2 : 1;
     r.albumRevision = j["album_revision"].asString();
+    if (r.version > 2) {  // MG-4117
+        for (const char* field : {"album_head", "songs_read"})
+            if (!j[field].isString()) return lacks(field);
+        r.albumHead = j["album_head"].asString();
+    }
     r.binarySha256 = j["binary_sha256"].asString();
     for (const auto& x : j["songs"].asArray()) {
         auto song = readSong(x, r.version);
@@ -348,8 +407,15 @@ Result<StageRecord> readStageRecord(std::string_view text) {
     if (!bible.ok()) return refuse("truncated", "the bible is not valid: " + bible.error().message);
     r.bible = bible.value();
     const std::string own = bibleSha256(r.bible);
-    for (const auto& s : r.songs)
-        if (s.bibleSha256 != own) return refuse("other_bible", "song " + s.id + " was made under another bible");
+    for (const auto& s : r.songs) {
+        if (s.bibleSha256 == own) continue;
+        // MG-4117: in version 3 a realised song may name the earlier bible it was made under, or say unknown.
+        if (r.version > 2 && s.realised) {
+            if (s.bibleSha256 == kStageBibleUnknown || hex64(s.bibleSha256)) continue;
+            return lacks("songs[].bible_sha256");
+        }
+        return refuse("other_bible", "song " + s.id + " was made under another bible");
+    }
     if (stageRecordText(r) != text) return refuse("not_canonical", "the record is not in its canonical form");
     return r;
 }

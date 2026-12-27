@@ -2,8 +2,10 @@
 // result names projects by id and root-relative name only, and nothing is written to disk.
 #include <string>
 
+#include "midigenesis/ai/sent_names.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
+#include "midigenesis/orchestration/workbench.h"
 #include "tool_support.h"
 
 namespace mg::mcp {
@@ -117,17 +119,33 @@ ToolOutcome closeSession(const Json& a, ToolContext& ctx) {
     return ok(std::move(r));
 }
 
+// MG-3953: on the song server the song itself, at the head of its main branch, with its plan when that describes the music.
+Result<const ProjectEntry*> offerCurrentSong(ToolContext& ctx, const std::string& sessionId) {
+    auto head = ctx.songWorkspace->snapshot("main");
+    if (!head.ok()) return head.error();
+    const Composition& score = head->envelope.score;
+    auto planned = orch::wb::planState(score).project;
+    return ctx.workspace->offerSong(sessionId, head->token.str(), ai::songForProvider(score).title, planned ? std::move(*planned) : mgl::Project{{}, score});
+}
+
 ToolOutcome listProjects(const Json& a, ToolContext& ctx) {
     if (!ctx.workspace) return noWorkspace();
-    auto list = ctx.workspace->listProjects(a["session_id"].asString());
+    const std::string sid = a["session_id"].asString();
+    auto list = ctx.workspace->listProjects(sid);
     if (!list.ok()) return fail(list.error());
     JsonArray ps;
-    for (const auto* p : list.value()) {
+    const auto add = [&ps](const ProjectEntry& p) {
         Json e = Json::object();
-        e["project_id"] = Json(p->id);
-        e["root_id"] = Json(p->rootId);
-        e["name"] = Json(p->name);
+        e["project_id"] = Json(p.id);
+        e["root_id"] = Json(p.rootId);
+        e["name"] = Json(p.name);
         ps.push_back(std::move(e));
+    };
+    for (const auto* p : list.value()) add(*p);
+    if (ctx.workspace->offersSong() && ctx.songWorkspace) {
+        auto song = offerCurrentSong(ctx, sid);
+        if (!song.ok()) return fail(song.error());
+        add(*song.value());
     }
     Json r = Json::object();
     r["truncated"] = Json(list.value().size() >= ctx.workspace->limits().maxListedProjects);
@@ -138,6 +156,8 @@ ToolOutcome listProjects(const Json& a, ToolContext& ctx) {
 ToolOutcome openProject(const Json& a, ToolContext& ctx) {
     if (!ctx.workspace) return noWorkspace();
     const std::string sid = a["session_id"].asString(), pid = a["project_id"].asString();
+    if (const Session* s = ctx.workspace->session(sid); s && s->offered.count(pid) && ctx.songWorkspace)
+        if (auto song = offerCurrentSong(ctx, sid); !song.ok()) return fail(song.error());  // the song may have moved on since it was listed
     auto op = ctx.workspace->openProject(sid, pid);
     if (!op.ok()) return fail(op.error());
     const auto& p = op.value()->project;
@@ -147,10 +167,11 @@ ToolOutcome openProject(const Json& a, ToolContext& ctx) {
     r["project_id"] = Json(pid);
     r["name"] = Json(ctx.workspace->session(sid)->projects.at(pid).name);
     r["revision"] = Json(op.value()->revision);
-    r["title"] = Json(p.plan.title.value_or(""));
+    r["title"] = Json(p.plan.title.value_or(op.value()->songToken.empty() ? std::string() : ai::songForProvider(p.score).title));  // a song without a plan has its own
     r["tracks"] = Json(static_cast<std::int64_t>(p.score.tracks.size()));
     r["sections"] = Json(static_cast<std::int64_t>(p.score.sections.size()));
     r["notes"] = Json(notes);
+    support::noteEngineSwaps(r, op.value()->engineSwaps);
     return ok(std::move(r));
 }
 
@@ -174,6 +195,7 @@ ToolOutcome createCandidate(const Json& a, ToolContext& ctx) {
     r["tracks_changed"] = stringsArray(d.tracksChanged);
     r["sections_changed"] = stringsArray(d.sectionsChanged);
     support::addHeard(r, c.value()->notes);
+    support::noteEngineSwaps(r, c.value()->engineSwaps);
     return ok(std::move(r));
 }
 
@@ -235,6 +257,7 @@ ToolOutcome createSong(const Json& a, ToolContext& ctx) {
     r["song_id"] = Json(st->songId);
     r["revision"] = Json(st->revision);
     r["summary"] = songSummary(st.value());
+    support::noteEngineSwaps(r, st->engineSwaps);
     return ok(std::move(r));
 }
 
@@ -272,6 +295,7 @@ ToolOutcome reviseSong(const Json& a, ToolContext& ctx) {
     r["proposal_id"] = Json(p.value()->id);
     r["base_revision"] = Json(p.value()->baseToken);
     r["diff"] = std::move(diff);
+    support::noteEngineSwaps(r, p.value()->engineSwaps);
     return ok(std::move(r));
 }
 
@@ -283,6 +307,7 @@ ToolOutcome commitSong(const Json& a, ToolContext& ctx) {
     Json r = Json::object();
     r["revision"] = Json(st->revision);
     r["summary"] = songSummary(st.value());
+    support::noteEngineSwaps(r, st->engineSwaps);
     return ok(std::move(r));
 }
 const char* kStrings = R"({"type":"array","maxItems":10000,"items":{"type":"string"}})";
@@ -303,6 +328,7 @@ void registerWorkspaceTools(ToolRegistry& r) {
         s.handler = std::move(h);
         addBuiltin(r, std::move(s));
     };
+    const auto swapped = [](const std::string& out) { return support::withEngineSwaps(Json::parse(out).value()).dump(); };  // MG-4274
     add("workspace.open_session", "Open a workspace session",
         "Opens an isolated session over the workspace roots the user configured when starting the server. Returns an opaque "
         "session id; projects, candidates and ids are private to the session and discarded when it closes.",
@@ -312,13 +338,14 @@ void registerWorkspaceTools(ToolRegistry& r) {
            "limits":{"type":"object","properties":{"max_open_projects":{"type":"integer"},"max_candidates":{"type":"integer"}}}}})",
         {"workspace.session"}, SideEffect::CandidateWrite, openSession);
     add("workspace.close_session", "Close a workspace session",
-        "Closes a session and discards its open projects and temporary candidates. Project files are never modified.",
+        "Closes a session and discards its open projects, its temporary candidates and the songs written in it. Those songs "
+        "cannot be got back. Project files are never modified.",
         inputSchema({{"session_id", kSessionId}}, {"session_id"}),
         R"({"type":"object","required":["closed","discarded_candidates"],"properties":{"closed":{"type":"boolean"},"discarded_candidates":{"type":"integer","minimum":0}}})",
         {"workspace.session"}, SideEffect::CandidateWrite, closeSession);
     add("workspace.list_projects", "List workspace projects",
-        "Lists MGL projects (*.mgl) under the configured roots as opaque project ids with root-relative names. Ids are valid "
-        "only in the given session.",
+        "Lists MGL projects (*.mgl) under the configured roots as opaque project ids with root-relative names. The names of all "
+        "projects and folders below the roots are returned. Ids are valid only in the given session.",
         inputSchema({{"session_id", kSessionId}}, {"session_id"}),
         R"({"type":"object","required":["projects","truncated"],"properties":{"truncated":{"type":"boolean"},
            "projects":{"type":"array","items":{"type":"object","required":["project_id","root_id","name"],"properties":{
@@ -328,9 +355,9 @@ void registerWorkspaceTools(ToolRegistry& r) {
         "Loads a listed project into session memory (parse + compile) and returns its revision and a short summary. The "
         "project file is read, never written.",
         inputSchema({{"session_id", kSessionId}, {"project_id", kProjectId}}, {"session_id", "project_id"}),
-        R"({"type":"object","required":["project_id","name","revision","title","tracks","sections","notes"],"properties":{
+        swapped(R"({"type":"object","required":["project_id","name","revision","title","tracks","sections","notes"],"properties":{
            "project_id":{"type":"string"},"name":{"type":"string"},"revision":{"type":"string"},"title":{"type":"string"},
-           "tracks":{"type":"integer","minimum":0},"sections":{"type":"integer","minimum":0},"notes":{"type":"integer","minimum":0}}})",
+           "tracks":{"type":"integer","minimum":0},"sections":{"type":"integer","minimum":0},"notes":{"type":"integer","minimum":0}}})").c_str(),
         {"workspace.session", "score.read"}, SideEffect::ReadOnly, openProject);
     Json candIn = inputSchema({{"session_id", kSessionId}, {"project_id", kProjectId},
                                {"transaction", R"({"type":"string","minLength":2,"maxLength":262144})"},
@@ -349,7 +376,7 @@ void registerWorkspaceTools(ToolRegistry& r) {
         "Applies an MGL transaction to a copy of an open project (or of one of its candidates) and keeps the result as a "
         "temporary in-memory candidate. Locked tracks, sections, chords and notes are refused; the base revision must match. "
         "The project itself and its file are not changed.",
-        std::move(candIn), candOut.dump().c_str(), {"candidate.write", "score.read"}, SideEffect::CandidateWrite, createCandidate);
+        std::move(candIn), swapped(candOut.dump()).c_str(), {"candidate.write", "score.read"}, SideEffect::CandidateWrite, createCandidate);
     add("candidate.list", "List session candidates", "Lists the temporary candidates of a session with their revisions.",
         inputSchema({{"session_id", kSessionId}}, {"session_id"}),
         R"({"type":"object","required":["candidates"],"properties":{"candidates":{"type":"array","items":{"type":"object",
@@ -377,7 +404,7 @@ void registerWorkspaceTools(ToolRegistry& r) {
                      {"mgl", R"({"type":"string","minLength":1,"maxLength":1048576,"description":"MGL plan text or MGL JSON"})"},
                      {"guard_pad_bass", R"({"type":"boolean","description":"Repair a pad or bass line that stays on one pitch or one held note. Stored with the song. Default true"})"}},
                     {"session_id", "title", "mgl"}),
-        createOut.c_str(), {"workspace.session", "candidate.write"}, SideEffect::CandidateWrite, createSong);
+        swapped(createOut).c_str(), {"workspace.session", "candidate.write"}, SideEffect::CandidateWrite, createSong);
     const std::string openOut = withSummary(R"({"type":"object","required":["song_id","revision","mgl","summary"],"properties":{"song_id":{"type":"string"},"mgl":{"type":"string"}}})", {"revision"});
     add("workspace.open_song", "Read a song by id",
         "Returns the current revision of a song created in this session, its MGL plan text and a summary.",
@@ -394,14 +421,14 @@ void registerWorkspaceTools(ToolRegistry& r) {
     add("workspace.revise_song", "Propose a revision of a song",
         "Applies an MGL transaction to the current revision of a song (locked tracks, sections, chords and notes are refused) "
         "and keeps the result as a proposal with its diff. Nothing changes until workspace.commit_song.",
-        std::move(reviseIn), reviseOut.c_str(), {"workspace.session", "candidate.write"}, SideEffect::CandidateWrite, reviseSong);
+        std::move(reviseIn), swapped(reviseOut).c_str(), {"workspace.session", "candidate.write"}, SideEffect::CandidateWrite, reviseSong);
     const std::string commitOut = withSummary(R"({"type":"object","required":["revision","summary"],"properties":{}})", {"revision"});
     add("workspace.commit_song", "Commit a proposed revision",
         "Commits a proposal as the song's new revision when base_revision is still the song's revision (else ws.service.stale). "
         "A session restricted to a role may only propose (mcp.workspace.propose_only).",
         inputSchema({{"session_id", kSessionId}, {"song_id", kSongId}, {"proposal_id", kProposalId}, {"base_revision", kSongRevision}},
                     {"session_id", "song_id", "proposal_id", "base_revision"}),
-        commitOut.c_str(), {"workspace.session", "candidate.write"}, SideEffect::CandidateWrite, commitSong);
+        swapped(commitOut).c_str(), {"workspace.session", "candidate.write"}, SideEffect::CandidateWrite, commitSong);
 }
 
 }  // namespace mg::mcp

@@ -40,6 +40,15 @@
       "unreachable": "raised only when the lint is asked for engine cells (MG-3793: `mgl validate --lint`, MCP `mgl.lint`); the census lints with the default options; mgl_lint_engine_preconditions_check covers it"
     },
     {
+      "code": "lint.harmony.cadence_not_realised",
+      "hint": "always",
+      "rule": "lint.harmony.cadence_not_realised",
+      "severity": "warning",
+      "stage": "lint",
+      "template": "CADENCE {x} at score bar {n} is declared but not realised: {x}",
+      "unreachable": "raised only when the lint is asked for engine cells (`mgl validate --lint`, MCP `mgl.lint`); the census lints with the default options; mg4837_true_guides_check covers it"
+    },
+    {
       "code": "lint.names.duplicate",
       "example": "MGL 1\\x0aCOMPOSITION \"Lint seed\"\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION VERSE 8 BARS { TYPE VERSE; HARMONY loop }\\x0aSECTION CHORUS 8 BARS { TYPE CHORUS; HARMONY loop }\\x0aSECTION VERSE 8 BARS { TYPE VERSE; HARMONY loop }\\x0aHARMONY loop { C | Am | F | G }\\x0aTHEME HOOK { MOTIF C5 E5 A4 C5 F4 A4 G4 B4; RHYTHM 1/2 1/2 1/2 1/2 1/2 1/2 1/2 1/2 }\\x0aTRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }\\x0aTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..G2; PROGRAM 33 }\\x0aTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..G4; PROGRAM 89 }\\x0aTRACK LEAD { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0a",
       "example_kind": "plan",
@@ -283,6 +292,15 @@
       "unreachable": "needs a base composition (locks or another time map); the census compiles without a base"
     },
     {
+      "code": "mgl.compile.chord_tone_fit",
+      "hint": "never",
+      "rule": "compile checks",
+      "severity": "note",
+      "stage": "compile",
+      "template": "harmony.chord_tone_ratio {x} is above the upper edge {x} of the GENRE {x} band (advisory only: the band is engine-calibrated, not a quality target)",
+      "unreachable": "raised only when a GENRE plan's compiled song lies above its calibrated chord-tone band (MG-1960), which the census plans do not; chord_tone_fit_check covers it"
+    },
+    {
       "code": "mgl.compile.clipped",
       "hint": "sometimes",
       "rule": "compile checks",
@@ -416,6 +434,16 @@
       "unreachable": "needs a base composition (locks or another time map); the census compiles without a base"
     },
     {
+      "code": "mgl.compile.mark_only",
+      "example": "MGL 1\\x0aSECTION A 1 BARS\\x0aTRACK L { ROLE lead }\\x0aPATCH TRACK L BAR 1 { NOTE C5 AT BAR 1 LENGTH 1/4 ARTICULATION STACCATO }",
+      "example_kind": "plan",
+      "hint": "never",
+      "rule": "compile checks",
+      "severity": "note",
+      "stage": "compile",
+      "template": "ARTICULATION STACCATO is a mark for the score and for instruments with key switches; it doesn't change length or velocity. For a short note write a shorter LENGTH, for an accent a higher VELOCITY."
+    },
+    {
       "code": "mgl.compile.max_leap",
       "example": "MGL 1\\x0aSECTION A 1 BARS\\x0aTHEME T { MOTIF C4 C5; RHYTHM 1/2 1/2 }\\x0aTRACK L { ROLE lead; THEME T; MAX_LEAP 5 }",
       "example_kind": "plan",
@@ -463,6 +491,16 @@
       "stage": "compile",
       "template": "{x} cannot be expressed in a compose request",
       "unreachable": "raised only by the compose-request projection, not by compile"
+    },
+    {
+      "code": "mgl.compile.setting_silences",
+      "example": "MGL 1\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION A 4 BARS { HARMONY h }\\x0aHARMONY h { C | Am | F | G }\\x0aTHEME T { MOTIF C5 E5 G5 E5; RHYTHM 1/4 1/4 1/4 1/4 }\\x0aTRACK BASS { ENGINE bass_octave; ROLE bass; REGISTER A1..A2; DENSITY 0 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "compile checks",
+      "severity": "note",
+      "stage": "compile",
+      "template": "track BASS in section A: DENSITY 0 leaves it without notes"
     },
     {
       "code": "mgl.compile.sound_rules",
@@ -558,6 +596,16 @@
       "severity": "note",
       "stage": "compile",
       "template": "VOICING now shapes the chords; songs made before this version sound different"
+    },
+    {
+      "code": "mgl.cue.unreachable",
+      "example": "MGL 1\\x0aTEMPO 120\\x0aCUE 60 SECONDS\\x0aSECTION A 4 BARS",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "cue",
+      "severity": "error",
+      "stage": "value",
+      "template": "the cue needs 16.000 BPM from bar 1 (more than 15% from 120.000 BPM); 30 bars in 'A' would fit"
     },
     {
       "code": "mgl.decompile.chord",
@@ -1406,6 +1454,24 @@
       "template": "theme 'T' cannot have the upbeat {x}: no note or rest ends there"
     },
     {
+      "code": "mgl.name.invisible_code_point",
+      "hint": "always",
+      "rule": "value checks",
+      "severity": "warning",
+      "stage": "value",
+      "template": "title has {x} {x} at column {x}",
+      "unreachable": "the census plans have no invisible title character and no reserved entry name (MG-1970); mgl.name_validation covers it"
+    },
+    {
+      "code": "mgl.name.reserved",
+      "hint": "always",
+      "rule": "value checks",
+      "severity": "warning",
+      "stage": "value",
+      "template": "{x} name {x} is a reserved MGL word",
+      "unreachable": "the census plans have no invisible title character and no reserved entry name (MG-1970); mgl.name_validation covers it"
+    },
+    {
       "code": "mgl.parse.bad_beat",
       "example": "MGL 1\\x0aTHEME T { MOTIF C4; TRANSFORM AUGMENT 1/4. }",
       "example_kind": "plan",
@@ -1960,6 +2026,15 @@
       "unreachable": "mgl.tuning_table.refused covers it (MG-1424); the recorded quality census keeps its sample"
     },
     {
+      "code": "mgl.sem.brief_duration_mismatch",
+      "hint": "always",
+      "rule": "semantic checks",
+      "severity": "warning",
+      "stage": "semantic",
+      "template": "plan lasts {x}; the brief asks for {x} (allowed {x} to {x})",
+      "unreachable": "plan length differs from the brief (MG-1978): raised by `mgl validate --brief` with a duration_seconds brief, not by plan input alone; cli.mgl_validate_brief_duration covers it"
+    },
+    {
       "code": "mgl.sem.brief_genre_mismatch",
       "hint": "always",
       "rule": "semantic checks",
@@ -1967,6 +2042,24 @@
       "stage": "semantic",
       "template": "GENRE {x} contradicts the brief genre '{x}'",
       "unreachable": "raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it"
+    },
+    {
+      "code": "mgl.sem.brief_key_mismatch",
+      "hint": "always",
+      "rule": "semantic checks",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "KEY {x} contradicts the brief key {x}",
+      "unreachable": "raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it"
+    },
+    {
+      "code": "mgl.sem.brief_metre_mismatch",
+      "hint": "always",
+      "rule": "semantic checks",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "METER {x} contradicts the brief metre {x}",
+      "unreachable": "raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it"
     },
     {
       "code": "mgl.sem.brief_no_genre",
@@ -1978,6 +2071,33 @@
       "unreachable": "raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it"
     },
     {
+      "code": "mgl.sem.brief_no_key",
+      "hint": "never",
+      "rule": "semantic checks",
+      "severity": "note",
+      "stage": "semantic",
+      "template": "the brief states no key, so KEY {x} is the plan's choice",
+      "unreachable": "raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it"
+    },
+    {
+      "code": "mgl.sem.brief_no_metre",
+      "hint": "never",
+      "rule": "semantic checks",
+      "severity": "note",
+      "stage": "semantic",
+      "template": "the brief states no metre, so METER {x} is the plan's choice",
+      "unreachable": "raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it"
+    },
+    {
+      "code": "mgl.sem.brief_no_tempo",
+      "hint": "never",
+      "rule": "semantic checks",
+      "severity": "note",
+      "stage": "semantic",
+      "template": "the brief states no tempo, so TEMPO {x} is the plan's choice",
+      "unreachable": "raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it"
+    },
+    {
       "code": "mgl.sem.brief_style_mismatch",
       "hint": "always",
       "rule": "semantic checks",
@@ -1985,6 +2105,15 @@
       "stage": "semantic",
       "template": "STYLE {x} contradicts the brief genre '{x}'",
       "unreachable": "raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it"
+    },
+    {
+      "code": "mgl.sem.brief_tempo_mismatch",
+      "hint": "always",
+      "rule": "semantic checks",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "TEMPO {x} contradicts the brief tempo {x} BPM (allowed 0.5 BPM)",
+      "unreachable": "raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it"
     },
     {
       "code": "mgl.sem.brief_unstated",
@@ -2103,6 +2232,15 @@
       "severity": "error",
       "stage": "semantic",
       "template": "tempo {x} BPM is out of range"
+    },
+    {
+      "code": "mgl.sem.register_engine_fit",
+      "hint": "always",
+      "rule": "semantic checks",
+      "severity": "warning",
+      "stage": "semantic",
+      "template": "engine {x} cannot play track {x} in REGISTER {x} ({x} semitones); {x}",
+      "unreachable": "register cannot host engine (MG-1972): the census plans give every engine a register it plays; mgl.register_warning covers it"
     },
     {
       "code": "mgl.sem.role_mismatch",
@@ -2579,6 +2717,6 @@
       "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
     }
   ],
-  "count": 269,
+  "count": 284,
   "schema": "midigenesis.mgl.diagnostics.v1"
 }

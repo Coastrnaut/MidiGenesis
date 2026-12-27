@@ -95,6 +95,9 @@ struct ArchiveRequest {
     platform::SaveOptions replaceOptions;  // test switches of the last step (replaceFile, placeNewFile); no product caller
     ArchiveTranscripts transcripts = ArchiveTranscripts::Excluded;
     ArchiveLocalDrafts localDrafts = ArchiveLocalDrafts::Excluded;  // MG-624
+    // MG-4207: the records of AI exchanges without text stay out, as the transcripts do. They go along with protected
+    // transcripts (which refer to them) or when asked for; archives written before this rule hold them.
+    bool exchangeRecords = false;
     bool renders = true;  // MG-676: data-only renders of every branch head (false: the MG-353 layout exactly)
     std::vector<ArchiveAsset> assets;
     std::optional<UtcTime> now;

@@ -11,3 +11,6 @@ set_tests_properties(core.inspector_findings PROPERTIES PASS_REGULAR_EXPRESSION 
 # MG-2177: import keeps each part's SMF track; note.hanging names the source track (case source_track).
 add_test(NAME backlog.cap_0541.ac01_import_map_names_source_track COMMAND mg_core_tests inspector_findings_check source_track)
 set_tests_properties(backlog.cap_0541.ac01_import_map_names_source_track PROPERTIES PASS_REGULAR_EXPRESSION "inspector_findings_check: OK" TIMEOUT 300)
+# MG-3378: the hanging-note finding gives imported, repaired, pedal-sustained and arrangement beats apart (case durations).
+add_test(NAME backlog.mg_3378.ac01_hanging COMMAND mg_core_tests inspector_findings_check durations)
+set_tests_properties(backlog.mg_3378.ac01_hanging PROPERTIES PASS_REGULAR_EXPRESSION "inspector_findings_check: OK" TIMEOUT 300)

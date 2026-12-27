@@ -1,0 +1,8 @@
+{
+  "lanes": {
+    "lane-a": {"dispatched": ["a1", "a2"], "refused": [], "replayed": []},
+    "lane-b": {"dispatched": ["b1", "b2"], "refused": [], "replayed": []},
+    "lane-c": {"dispatched": ["c1"], "refused": ["c2"], "replayed": []}
+  },
+  "schema": "mg.spend_lane_manifest/1"
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "mg.auto.mock_script/1",
+  "id": "key_flip",
+  "description": "MG-4237: the repair moves MEL down an octave as asked (max pitch 76) and turns one G into an A. It keeps KEY C_MAJOR and every note in C major; the notes-only estimate moves from C major (margin under 0.05) to A minor.",
+  "seed": 1,
+  "max_iterations": 1,
+  "limits": {
+    "requests": 10,
+    "seconds": 3600,
+    "cost_micros": 0
+  },
+  "provider_repairs": true,
+  "located": [
+    {
+      "track": "MEL",
+      "from": 1,
+      "to": 6,
+      "kind": "max_pitch",
+      "bound": 76
+    }
+  ],
+  "recurrence_ceiling": null,
+  "responses": [
+    {
+      "kind": "plan",
+      "mgl": "MGL 1\nCOMPOSITION \"Key Flip\"\nKEY C_MAJOR\nTEMPO 120\nMETER 4/4\nSECTION A 6 BARS\nTHEME T { MOTIF C5 E5 G5 A5 C5 E5 G5 A5 D5 F5 B4 R C5 E5 G5 A5 C5 E5 G5 A5 D5 F5 B4 R }\nTRACK MEL { ROLE PIANO; THEME T }\n"
+    },
+    {
+      "kind": "repair",
+      "mgl": "MGL 1\nCOMPOSITION \"Key Flip\"\nKEY C_MAJOR\nTEMPO 120\nMETER 4/4\nSECTION A 6 BARS\nTHEME T { MOTIF C4 E4 G4 A4 C4 E4 G4 A4 D4 F4 B3 R C4 E4 A4 A4 C4 E4 G4 A4 D4 F4 B3 R }\nTRACK MEL { ROLE PIANO; THEME T }\n"
+    }
+  ]
+}

@@ -52,6 +52,7 @@ struct ModeDecision {
     std::string planDigest;
     std::optional<ws::TaskId> task;  // patch only
     std::string candidate;           // patch only: MG-363 record hash
+    std::string editedFrom;          // MG-2468: patch only, when `candidate` is the person's edit: the original record
     std::string milestone;           // milestone only (MG-368)
     ws::RevisionId baseRevision;
     std::optional<ws::RevisionId> resultRevision;  // patch approval only

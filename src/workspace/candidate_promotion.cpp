@@ -6,6 +6,9 @@
 #include <set>
 #include <string>
 
+#include "midigenesis/workspace/merge_numbers.h"
+#include "midigenesis/workspace/storage_budget.h"
+
 namespace mg::ws {
 
 Result<std::vector<CandidateVersion>> listCandidateVersions(WorkspaceService& service) {
@@ -59,6 +62,12 @@ Result<StagedPromotion> stagePromotion(WorkspaceService& service, std::string_vi
                                        const PromotionStageOptions& options) {
     auto snap = verifyCandidate(service, candidate, candidateHash);
     if (!snap.ok()) return snap.error();
+    {  // MG-2011: no merge is offered for a rejected candidate (verifyCandidate itself stays unguarded: rejecting,
+       // reinstating and keeping as an alternative select candidates through it).
+        auto rd = service.store().read();
+        if (!rd.ok()) return rd.error();
+        if (auto st = refuseRejectedCandidate(*rd.value(), snap->revision.id); !st.ok()) return st.error();
+    }
     auto merge = stageMerge(service, target, snap->revision.id.str(), scope);
     if (!merge.ok()) return merge.error();
     StagedPromotion out{snap->revision.id, snap->revision.envelopeHash, snap->revision.author, std::nullopt, std::move(merge).take()};
@@ -71,8 +80,25 @@ Result<StagedPromotion> stagePromotion(WorkspaceService& service, std::string_vi
 Result<CommitResult> commitPromotion(DocumentBridge& person, const StagedPromotion& staged, std::string label) {
     if (!staged.merge.clean())
         return Error{"ws.merge.conflicts", std::to_string(staged.merge.conflicts.size()) + " conflict(s) must be resolved before accepting"};
-    return person.promote(staged.merge.proposed, staged.merge.currentToken, staged.candidate, staged.candidateHash, std::move(label),
-                          staged.merge.target.id);
+    if (staged.merge.partial()) {
+        // MG-4263: a promotion limited to tracks or bars that leaves part of the candidate behind is recorded with one
+        // parent, as a limited merge, so the rest stays mergeable; the song remembers the candidate (MG-3559).
+        // MG-2011: this limited acceptance is no Promote merge, so the service does not check the candidate's disposition;
+        // it is checked here, just before the save (a read-only workspace keeps its own refusal).
+        if (!person.readOnly()) {
+            auto rd = person.service().store().read();
+            if (!rd.ok()) return rd.error();
+            if (auto st = refuseRejectedCandidate(*rd.value(), staged.candidate); !st.ok()) return st.error();
+        }
+        RevisionEnvelope proposed = staged.merge.proposed;
+        rememberMerge(proposed.score, staged.merge);
+        return person.partialMerge(std::move(proposed), staged.merge.currentToken, staged.candidate,
+                                   partialScopeText(staged.merge.scope) + "; promotion of " + staged.candidateHash, std::move(label), staged.merge.target.id);
+    }
+    RevisionEnvelope proposed = staged.merge.proposed;
+    rememberMerge(proposed.score, staged.merge);
+    return person.promote(std::move(proposed), staged.merge.currentToken, staged.candidate, staged.candidateHash, std::move(label),
+                          staged.merge.target.id, staged.provider);  // MG-2547: the promoted version keeps the model credit
 }
 
 }  // namespace mg::ws

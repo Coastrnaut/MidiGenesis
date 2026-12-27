@@ -28,6 +28,7 @@ const std::vector<std::pair<std::string, std::string>> kSources = {
     {"kAuditRecordFields", "include/midigenesis/ai/audit.h"},
     {"kAuditRecordOptionalFields", "include/midigenesis/ai/audit.h"},
     {"kAuditTranscriptFields", "include/midigenesis/ai/audit.h"},
+    {"kRunSetupFields", "include/midigenesis/ai/audit.h"},
     {"kWireDispatchFields", "tests/tools/real_validation.h"},
     {"kWireDispatchOptionalFields", "tests/tools/real_validation.h"},
     {"kWireResultFields", "tests/tools/real_validation.h"},

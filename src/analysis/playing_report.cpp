@@ -51,6 +51,20 @@ std::vector<Span> pedalTimes(const Track& track, Tick songEnd) {
     return out;
 }
 
+// MG-3378: the parts of `times` inside `with`.
+std::vector<Span> sharedSpans(const std::vector<Span>& times, const Span& with) {
+    std::vector<Span> out;
+    for (const auto& t : times) {
+        const Span cut{std::max(t.from, with.from), std::min(t.to, with.to), 0};
+        if (cut.length() > 0) out.push_back(cut);
+    }
+    return out;
+}
+
+double secondsBetween(const Composition& song, Tick from, Tick to) {
+    return to > from ? song.timeMap.tickToSeconds(to) - song.timeMap.tickToSeconds(from) : 0.0;
+}
+
 Tick sharedTime(const std::vector<Span>& times, const Span& with) {
     Tick sum = 0;
     for (const auto& t : times) sum += std::max<Tick>(0, std::min(t.to, with.to) - std::max(t.from, with.from));
@@ -105,7 +119,18 @@ PlayingTrack measure(const Composition& song, const Track& track, const Span& ra
     out.notes = static_cast<int>(notes.size());
 
     Tick held = 0, shortened = 0, rest = 0;
+    // MG-3378: beats and seconds of every gap (no note sounds by its written length) and of its pedal-held parts.
+    double gapBeats = 0, gapSeconds = 0;
+    const auto addGap = [&](const Span& gap) {
+        gapBeats += beatsBetween(song, gap.from, gap.to);
+        gapSeconds += secondsBetween(song, gap.from, gap.to);
+        for (const auto& p : sharedSpans(pedal, gap)) {
+            out.pedalSustainedBeats += beatsBetween(song, p.from, p.to);
+            out.pedalSustainedSeconds += secondsBetween(song, p.from, p.to);
+        }
+    };
     const auto addRest = [&](const Span& gap) {
+        addGap(gap);
         const Tick underPedal = sharedTime(pedal, gap), silent = gap.length() - underPedal;
         held += underPedal;
         rest += silent;
@@ -124,6 +149,7 @@ PlayingTrack measure(const Composition& song, const Track& track, const Span& ra
             if (beforeFirst || beats >= kRestBeats || (beats >= kShortRestBeats && gap.length() > lengthBefore)) {
                 addRest(gap);
             } else {
+                addGap(gap);
                 const Tick underPedal = sharedTime(pedal, gap);
                 held += underPedal;
                 shortened += gap.length() - underPedal;
@@ -148,10 +174,21 @@ PlayingTrack measure(const Composition& song, const Track& track, const Span& ra
     out.shortened = static_cast<double>(shortened) / all;
     out.rest = static_cast<double>(rest) / all;
     out.sounding = static_cast<double>(range.length() - held - shortened - rest) / all;
+    // MG-3378: the note time is what the gaps leave of the range.
+    out.noteBeats = std::max(0.0, beatsBetween(song, range.from, range.to) - gapBeats);
+    out.noteSeconds = std::max(0.0, secondsBetween(song, range.from, range.to) - gapSeconds);
     return out;
 }
 
 std::string percent(double share) { return std::to_string(static_cast<int>(std::lround(100.0 * share))) + "%"; }
+
+// MG-3378: a number of beats with at most two decimals, without trailing zeros.
+std::string beatsText(double beats) {
+    std::string s = std::to_string(std::round(beats * 100.0) / 100.0);
+    s.erase(s.find_last_not_of('0') + 1);
+    if (!s.empty() && s.back() == '.') s.pop_back();
+    return s;
+}
 
 }  // namespace
 
@@ -160,6 +197,8 @@ PlayingReport playingReport(const Composition& song, const PlayingScope& scope) 
     const Tick end = song.endTick();
     const Span range{std::max<Tick>(0, scope.from), scope.to < 0 ? end : std::min(scope.to, end), 0};
     if (range.length() <= 0) return out;
+    out.arrangementBeats = beatsBetween(song, range.from, range.to);  // MG-3378
+    out.arrangementSeconds = secondsBetween(song, range.from, range.to);
     for (std::size_t i = 0; i < song.tracks.size(); ++i) {
         if (scope.track >= 0 && static_cast<std::size_t>(scope.track) != i) continue;
         const Track& track = song.tracks[i];
@@ -173,7 +212,10 @@ Json playingReportToJson(const PlayingReport& report) {
     Json j = Json::object();
     j["about"] = Json("For each pitched track: sounding, pedal_held, shortened and rest are shares of the time and add up to 1. shortened is the "
                       "silence after a short note, up to the next start. gate is the length of a note divided by the distance to the next "
-                      "start. overlaps counts notes that still sound when a later one starts.");
+                      "start. overlaps counts notes that still sound when a later one starts. note_beats (the time a note sounds by its written length), "
+                      "pedal_sustained_beats (the pedal_held time) and arrangement_beats (the scope's length) are reported apart and never summed.");
+    j["arrangement_beats"] = Json(report.arrangementBeats);  // MG-3378
+    j["arrangement_seconds"] = Json(report.arrangementSeconds);
     Json tracks = Json::array();
     for (const auto& t : report.tracks) {
         Json o = Json::object();
@@ -199,6 +241,10 @@ Json playingReportToJson(const PlayingReport& report) {
         o["short_gates"] = Json(t.shortGates);
         o["overlaps"] = Json(t.overlaps);
         o["same_pitch_overlaps"] = Json(t.samePitchOverlaps);
+        o["note_beats"] = Json(t.noteBeats);  // MG-3378
+        o["note_seconds"] = Json(t.noteSeconds);
+        o["pedal_sustained_beats"] = Json(t.pedalSustainedBeats);
+        o["pedal_sustained_seconds"] = Json(t.pedalSustainedSeconds);
         tracks.push(o);
     }
     j["tracks"] = tracks;
@@ -228,7 +274,9 @@ std::string playingReportText(const PlayingReport& report) {
             out += " Notes fill " + percent(t.gate->middle) + " of their place (" + percent(t.gate->lowest) + " to " + percent(t.gate->highest) + "), " +
                    std::to_string(t.shortGates) + " less than half.";
         out += " Overlaps: " + std::to_string(t.overlaps) + " (same pitch: " + std::to_string(t.samePitchOverlaps) + "). Pedal: " +
-               std::to_string(t.pedalPresses) + " times, " + percent(t.pedalShare) + " of the time.\n";
+               std::to_string(t.pedalPresses) + " times, " + percent(t.pedalShare) + " of the time.";
+        out += " Durations: notes sound " + beatsText(t.noteBeats) + " beats, the pedal holds " + beatsText(t.pedalSustainedBeats) +
+               " more; the arrangement is " + beatsText(report.arrangementBeats) + " beats.\n";  // MG-3378
     }
     if (!report.leftOut.empty()) {
         out += "Left out (drums): ";
@@ -238,6 +286,26 @@ std::string playingReportText(const PlayingReport& report) {
     return out + "Silence of a beat or more is a rest, from half a beat on when it is longer than the note before it. "
                  "The place of a note ends where the next one starts: 100% is tied, more overlaps. The pedal is down from controller value 64. "
                  "Conventions, not a judgement.";
+}
+
+double beatsBetween(const Composition& song, Tick from, Tick to) {
+    double beats = 0;
+    for (Tick t = std::max<Tick>(0, from); t < to;) {
+        const int bar = song.timeMap.tickToBar(t).bar;
+        const Tick barEnd = song.timeMap.barToTick(bar + 1);
+        const Tick end = barEnd > t ? std::min(to, barEnd) : to;
+        const Tick beat = song.timeMap.ticksPerBeat(bar);
+        if (beat > 0) beats += static_cast<double>(end - t) / static_cast<double>(beat);
+        t = end;
+    }
+    return beats;
+}
+
+double pedalSustainedBeatsFrom(const Composition& song, const Track& track, Tick at) {
+    const Tick end = song.endTick();
+    for (const auto& p : pedalTimes(track, end))
+        if (p.from <= at && at < p.to) return beatsBetween(song, at, std::min(p.to, end));
+    return 0.0;
 }
 
 }  // namespace mg::analysis

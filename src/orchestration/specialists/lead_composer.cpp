@@ -380,7 +380,8 @@ LeadResult planComposition(const CompositionBrief& brief, const RoleContext& ctx
         if (auto hit = artistMarker(b.text); hit.hit)
             return refuse("orch.lead.artist_reference", "the brief references an artist or song ('" + hit.marker +
                                                             "'); describe genre, mood and form instead (no artist imitation)");
-        const ai::ConstraintSet cs = ai::compilePrompt(b.text);
+        const ai::ConstraintSet cs = ai::compilePrompt(b.text, ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current,
+                                                       static_cast<ai::RequestReading>(b.reading));  // MG-3948
         if (!b.genre && cs.genre) b.genre = cs.genre;
         if (!b.tempo && cs.tempo) b.tempo = cs.tempo;
         if (!b.key && cs.key) b.key = cs.key;

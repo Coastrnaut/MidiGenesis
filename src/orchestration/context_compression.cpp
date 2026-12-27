@@ -39,12 +39,15 @@ std::string cut(std::string s, std::size_t max) {
     return s;
 }
 
-std::string safeValue(const std::string& v) {
+// MG-4314: `shortenedFrom` is the full size of a value that was cut, 0 for one that is whole or replaced.
+std::string safeValue(const std::string& v, std::size_t& shortenedFrom) {
+    shortenedFrom = 0;
     ai::StructuredRequest probe;
     probe.system = v;
     ProviderBudget b;
     b.maxPromptBytes = static_cast<std::size_t>(-1);
     if (promptMinimizationViolation(probe, b)) return "[redacted]";
+    if (v.size() > kMaxConstraintValueInContext) shortenedFrom = v.size();
     return cut(v, kMaxConstraintValueInContext);
 }
 
@@ -240,7 +243,11 @@ ContextSummary compressContext(const Snapshot& s, const ContextOptions& o) {
             x["kind"] = constraintKindName(k.kind);
             x["hard"] = k.hard;
             x["owner"] = k.owner;
-            if (!drop.count("constraint_values")) x["value"] = safeValue(k.value);
+            if (!drop.count("constraint_values")) {
+                std::size_t shortenedFrom = 0;
+                x["value"] = safeValue(k.value, shortenedFrom);
+                if (shortenedFrom > 0) x["shortened_from_bytes"] = static_cast<std::int64_t>(shortenedFrom);  // MG-4314: never cut silently
+            }
             cons.push(x);
         }
         j["constraints"] = cons;

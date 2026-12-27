@@ -2,6 +2,7 @@
 // table as `midigenesis_ws studio` on an in-memory song loaded from --input FILE and writes outputs only to explicit
 // paths; it has no persistent project store, so --project exits 7 (studio.host.no_persistent_store). Built by every
 // preset including the core-only ones; links only mg_studio_cli and mg_core. No Qt, no network.
+#include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -59,5 +60,10 @@ int wmain(int argc, wchar_t** argv) {
     return hostMain(args);
 }
 #else
-int main(int argc, char** argv) { return hostMain(std::vector<std::string>(argv + 1, argv + argc)); }
+int main(int argc, char** argv) {
+    // MG-4363 FR-011: a closed standard output ends with exit 3 and its sentence, never by SIGPIPE (Windows reports it
+    // as a write error already).
+    (void)std::signal(SIGPIPE, SIG_IGN);
+    return hostMain(std::vector<std::string>(argv + 1, argv + argc));
+}
 #endif

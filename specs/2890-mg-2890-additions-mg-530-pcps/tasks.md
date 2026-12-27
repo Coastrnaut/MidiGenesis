@@ -18,7 +18,7 @@
 ## Phase 3: Polish
 
 - [X] T003 Compile `mg_studio_tests`, warnings as errors
-- [ ] T004 Run the new test; if it fails, correct src/gui/pianoroll_accessible.cpp (FR-005; run deferred to the final test run)
+- [X] T004 Run the new test; if it fails, correct src/gui/pianoroll_accessible.cpp (FR-005; run deferred to the final test run) (met: backlog.mg_2890.ac01_stale_item_after_zoom passed in the gate on 2545c2dbc6, so no correction was needed, judged by the independent reader 2026-12-23)
 
 ## Dependencies
 

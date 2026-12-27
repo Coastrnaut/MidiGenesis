@@ -153,7 +153,8 @@ const std::vector<WordCase>& wordCases() {
         {"dark techno in E minor at 128 bpm with a bass", {}},
         {"Fast fast FAST jazz", {"Fast"}},                          // repeats in other case: once, as first written
         {"progressive trance with shimmering pads", {"shimmering"}},  // genre phrase words and "pads" (read as pad) kept
-        {"darkness and guitars at 120 bpm in F# minor", {}},       // substring reads and combined words are supported
+        // MG-3948: "dark" is read as a whole word only, so "darkness" asks for nothing and is named; a plural still counts
+        {"darkness and guitars at 120 bpm in F# minor", {"darkness"}},
         {"a song for my grandmother", {"grandmother"}},             // common words are never named
         {"", {}},
     };
@@ -209,6 +210,8 @@ int unsupportedMode(bool plantedOnly) {
           }, false) == 0, "FallbackReport.unsupportedNote");
     check(runWordCases([](const std::string& p) { return ai::unsupportedWordsNotice(p); }, false) == 0, "unsupportedWordsNotice");
     for (const auto& c : wordCases()) check(ai::unsupportedPromptWords(c.prompt) == c.words, std::string("word list for '") + c.prompt + "'");
+    // MG-3948: a brief stored before that change keeps its reading, where "darkness" sets the mood and is not named
+    check(ai::unsupportedPromptWords("darkness and guitars at 120 bpm in F# minor", ai::RequestReading::Earlier).empty(), "darkness in the earlier reading");
     // the planted fault fails on every case that has words
     check(runWordCases(planted, true) == withWords, "the planted fault (no notice) is caught on every case with words");
     // the notice never changes the plan: the plan equals the plan of the prompt with the named words removed

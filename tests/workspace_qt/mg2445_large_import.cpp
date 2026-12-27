@@ -1,6 +1,6 @@
 // MG-2445 (extends MG-333): importing a very large project is refused cleanly by `midigenesis_ws import`.
 // ac01: (1) a project file over the 256 MiB project file limit and (2) a project under it whose song is over the 64 MiB
-//       stored-song limit are refused with ws.import.too_large, exit 3 and one sentence naming the limit, before the
+//       stored-song limit are refused with ws.import.too_large, exit 5 and one sentence naming the limit, before the
 //       target folder is created (an existing empty target stays empty), with and without --json and with a journal; no
 //       output names a path; the source is unchanged. (3) a large project that fits and (4) a small ordinary project
 //       still import and the stored song equals the project's song.
@@ -94,14 +94,14 @@ bool namesPath(const std::string& text, const QString& root) {
     return text.find(a) != std::string::npos || text.find(b) != std::string::npos || text.find(".mgproj") != std::string::npos;
 }
 
-// The import is refused cleanly: code, exit 3, the limit sentence, no path, no target, source unchanged.
+// The import is refused cleanly: code, exit 5, the limit sentence, no path, no target, source unchanged.
 int expectRefused(const QString& root, const QString& src, const std::string& limit, const std::vector<std::string>& extra,
                   const QString& target, bool targetExisted) {
     const std::string before = fingerprint(src);
     std::vector<std::string> args = {"import", u8(src), "--into", u8(target)};
     args.insert(args.end(), extra.begin(), extra.end());
     const Out r = runCli(args);
-    CHECK_MSG(r.code == mg::wscli::kExitIo, r.all());
+    CHECK_MSG(r.code == mg::wscli::kExitValidation, r.all());
     CHECK_MSG(r.all().find("ws.import.too_large") != std::string::npos, r.all());
     CHECK_MSG(r.all().find("larger than " + limit + " MiB") != std::string::npos, r.all());
     CHECK_MSG(r.all().find("nothing was imported") != std::string::npos, r.all());
@@ -201,7 +201,7 @@ int caseAc01(const QString& root) {
         CHECK(r.out.find("imported mgproj small.mgproj") != std::string::npos);
     }
     std::printf("mg2445_large_import ac01: OK a project file over 256 MiB and a %lld-byte project whose song is %zu bytes "
-                "stored (over 64 MiB) were refused with ws.import.too_large, exit 3 and the limit named, before any target "
+                "stored (over 64 MiB) were refused with ws.import.too_large, exit 5 and the limit named, before any target "
                 "was created, with and without --json and with a journal, no path printed, sources unchanged; a 50000-note "
                 "project and a small project imported unchanged\n",
                 static_cast<long long>(fileBytes), storedBytes);

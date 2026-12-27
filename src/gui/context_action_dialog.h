@@ -4,18 +4,26 @@
 // counts per alternative, locked tracks left alone, route and engine; the provider route shows the payload size and
 // fingerprint and is unavailable without a provider). Create is enabled only for a current, valid preview and stores
 // the request and candidates that wait for approval; the song itself never changes here. Fully keyboard operable.
+// MG-4443: while a model is asked the window shows which alternative it makes and the time, and offers Cancel; the rest of the
+// studio stays usable. Closing it asks first when the request is a paid one.
 #include <QDialog>
+#include <QElapsedTimer>
 #include <QString>
 
+#include <functional>
 #include <optional>
+#include <vector>
 
 #include "midigenesis/orchestration/contextual_actions.h"
+#include "wait_notice.h"
 
 class QComboBox;
 class QLabel;
 class QPlainTextEdit;
+class QProgressBar;
 class QPushButton;
 class QSpinBox;
+class QTimer;
 
 namespace mg::gui {
 
@@ -23,6 +31,7 @@ struct ContextProviderInfo {
     orch::ContextProviderSeam seam;  // empty = no provider available
     QString profile, model;
     bool mock = false;
+    QString unavailable;  // MG-4165: why no model can be used (empty when there is a seam, or when not known)
 };
 
 class ContextActionDialog : public QDialog {
@@ -33,25 +42,79 @@ public:
 
     orch::ContextActionRequest request() const;
     bool refreshPreview();  // false when the preview was refused (reason in the preview text and status)
-    bool createCandidates();  // false when refused or nothing was stored
+    // False when refused or nothing was stored. MG-4443: with a model it returns when the action has ended, and handles keys and
+    // clicks meanwhile.
+    bool createCandidates();
+    // MG-4443: a model is asked by this window (from Create candidate until its last answer is stored); a real one, not stopped.
+    bool requestRuns() const { return asking_; }
+    bool paidRequestRuns() const;
+    // MG-4866: every candidate of the last action is stored and waits in Approvals.
+    bool candidatesStored() const { return candidatesStored_; }
+    // Ends the request under way and sends no further one. What has arrived is stored; requestEnded() follows.
+    void cancelRequest();
     QString previewText() const;
     QString statusText() const;
     const std::optional<orch::ContextActionPreview>& preview() const { return preview_; }
     QPushButton* createButton() const { return create_; }
     QComboBox* routeBox() const { return route_; }
     QSpinBox* countBox() const { return count_; }
+    // MG-4036: the send-rights question for an imported song (test hook; default: a Yes/No box, No by default) and the
+    // folder of its record line (default: the studio's per-user data folder).
+    using RightsRunner = std::function<bool(const QString& question)>;
+    // MG-4740: stores the edits that are not in the song yet; called before each preview, Create and request.
+    void setBeforeRead(std::function<void()> store) { beforeRead_ = std::move(store); }
+    void setRightsRunner(RightsRunner runner) { rightsRunner_ = std::move(runner); }
+    void setRightsRecordDir(QString dir) { rightsDir_ = std::move(dir); }
     QPlainTextEdit* wordsBox() const { return words_; }
 
 signals:
-    void created(const QString& actionId);
+    void created(const QString& actionId);  // the action ended and is recorded; candidatesStored() says with what
     void approvalsRequested();
+    void requestEnded(bool answersKept);  // MG-4443: false: an answer that arrived could not be stored
+
+public slots:
+    void reject() override;  // MG-4443: Close, Escape and the window's own close button
 
 private:
+    bool storeCandidates(const orch::ContextProviderSeam& seam);
+    bool sayResult(bool stored);
+    void startAsking();
+    void stopAsking();
+    void showElapsed();
+    bool mayStopRequest();  // the question before closing
+    QString cancelledText(const orch::ContextActionView& view) const;
+    bool asking_ = false;
+    bool stopped_ = false;           // the person cancelled: no further request
+    bool closesWhenEnded_ = false;   // and wants the window closed
+    bool candidatesStored_ = false;  // MG-4866
+    bool answersKept_ = true;        // no answer of the last action is missing in the song
+    int asked_ = 0;                  // requests this action has started
+    std::function<void()> stopRequest_;
+    std::function<std::int64_t()> waitMs_;    // MG-4822: how long the request is still held back
+    std::unique_ptr<WaitNotice> waitNotice_;
+    std::vector<QWidget*> offMeanwhile_;  // the controls that were on before
+    QElapsedTimer since_;
+    QTimer* tick_ = nullptr;
+    QWidget* progressRow_ = nullptr;
+    QProgressBar* progress_ = nullptr;
+    QLabel* elapsed_ = nullptr;
+    QPushButton* cancel_ = nullptr;
+    QString storedStatusText(const orch::ContextActionView& view) const;  // MG-4048
+    QString noProviderLabel() const;   // MG-4165: the route item without a model, with the reason when known
+    QString noProviderStatus() const;  // MG-4165: the status line without a model, with the reason when known
     ws::WorkspaceService* song_;
     QString branch_;
     orch::ContextActionRequest base_;
     ContextProviderInfo provider_;
+    std::function<void()> beforeRead_;
     std::optional<orch::ContextActionPreview> preview_;
+    RightsRunner rightsRunner_;  // MG-4036
+    QString rightsDir_;
+    bool confirmRights(QString* why);  // MG-4036: true when nothing needs asking or the person said Yes
+    std::optional<orch::UnfinishedAction> unfinished_;  // MG-4400: answers stored in the song that Approvals does not list yet
+    bool listUnfinished();  // tries it (again); false: the status says why it is still not listed
+    void showUnfinished();
+    void openApprovals();
     QLabel* target_ = nullptr;
     QSpinBox* count_ = nullptr;
     QSpinBox* seed_ = nullptr;

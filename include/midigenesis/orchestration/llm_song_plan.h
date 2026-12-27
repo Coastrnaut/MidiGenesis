@@ -39,6 +39,7 @@
 #include <vector>
 
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/song_flags.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
@@ -56,6 +57,8 @@ inline constexpr const char* kLlmPlanRequestEvent = "plan.llm.request";
 inline constexpr const char* kLlmPlanResultEvent = "plan.llm.result";
 inline constexpr const char* kLlmPlanAdoptedEvent = "plan.llm.adopted";
 inline constexpr const char* kLlmPlanRepairEvent = "plan.llm.repair";  // MG-624
+// MG-1961: the announced fix of a refused attempt, staged for the person's review (the attempt stays refused).
+inline constexpr const char* kLlmPlanFixStagedEvent = "plan.llm.fix_staged";
 // MG-624: event payload field naming a `draft` blob that stays local (left out of portable archives by default).
 inline constexpr const char* kLocalOnlyDraftField = "localOnlyDraft";
 inline constexpr std::size_t kMaxLlmPlanReplyBytes = 65536;
@@ -73,6 +76,9 @@ inline constexpr const char* kPlanStopMaxTokens = "provider.max_tokens";
 inline constexpr const char* kPlanStopRefusal = "provider.refusal";
 inline constexpr const char* kPlanStopPauseTurn = "provider.pause_turn";
 inline constexpr const char* kPlanStopContextWindow = "provider.context_window_exceeded";
+// MG-4740: a plan request that was recorded and then not sent, because a lock is in the way. As the answer to a repair request it
+// leaves the first answer refused with its reasons and its text.
+inline constexpr const char* kPlanLocked = "plan.locked";
 inline constexpr const char* kPlanStopReserve = "budget.tokens";
 inline constexpr const char* kPlanSourceModel = "model";
 inline constexpr const char* kPlanSourceOffline = "offline_fallback";
@@ -105,7 +111,14 @@ inline constexpr int kPlanPromptVersionRanges = 4;
 inline constexpr int kPlanPromptVersionKitVoicing = 5;
 inline constexpr int kPlanPromptVersionGuideVoicing = 6;
 inline constexpr int kPlanPromptVersionRangesVoicing = 7;
-inline constexpr int kPlanPromptVersionLast = kPlanPromptVersionRangesVoicing;
+// MG-3950: versions 5, 6 and 7 with the directions that change the notes (FOLLOW HARMONY on a THEME track, VARIATION, DEVELOPMENT,
+// ENERGY a TO b). Opt-in; the default stays 2.
+inline constexpr int kPlanPromptVersionKitDirections = 8;
+inline constexpr int kPlanPromptVersionGuideDirections = 9;
+inline constexpr int kPlanPromptVersionRangesDirections = 10;
+inline constexpr int kPlanPromptVersionLast = kPlanPromptVersionRangesDirections;
+// The version's texts say that these directions act, so the kit rules do not call them without effect.
+inline constexpr bool planPromptAllowsDirections(int v) { return v >= kPlanPromptVersionKitDirections && v <= kPlanPromptVersionLast; }
 inline constexpr bool isPlanPromptVersion(std::int64_t v) { return v >= kPlanPromptVersionMg593 && v <= kPlanPromptVersionLast; }
 inline constexpr std::size_t kMaxPlanLintFindingsInRepair = 20;
 inline constexpr std::size_t kMaxPlanLintTextBytes = 12288;
@@ -126,12 +139,17 @@ private:
     int before_;
 };
 struct PlanPromptOptions {
-    int version = defaultPlanPromptVersion();   // 1 = MG-593, 2 = kit, 3 = kit + songwriter guide (MG-628), 4 = kit + ranges (MG-3793), 5 to 7 = 2 to 4 with VOICING right (MG-3829)
+    int version = defaultPlanPromptVersion();   // 1 = MG-593, 2 = kit, 3 = kit + songwriter guide (MG-628), 4 = kit + ranges (MG-3793), 5 to 7 = 2 to 4 with VOICING right (MG-3829), 8 to 10 = 5 to 7 with the directions right (MG-3950)
     bool enforceKit = false;               // plan.kit.* findings send the reply back (default: advisories only)
     std::string reasoning = kDefaultPlanReasoning;  // ai::StructuredRequest::reasoning ("" = model default)
     bool lessons = false;  // MG-1975: add the advisory plan.lessons v1 block to the system text (not v1)
     bool counterexamples = false;  // MG-2708: end a repair turn with the typed counterexamples and the statements to keep (not v1)
     bool grammar = false;  // MG-2709: end the system text with plan.grammar v1 and the MGL grammar (EBNF), as `mgl grammar` prints it (not v1)
+    // MG-1965: send a tempo or metre nobody chose as a marked default line (planRequestBriefText) and record
+    // `defaultsMarked: true` on the request event (not v1). Off: every request is byte-identical to before.
+    bool markDefaults = false;
+    // MG-1254: attach the MGL grammar in this format to the plan and the repair request ("" = none, the default).
+    std::string grammarFormat = {};
 };
 struct PlanCheckOptions {
     bool lintErrorsRefuse = false;  // MG-619 lint errors become refusal reasons (the planner sets this for model replies)
@@ -139,6 +157,8 @@ struct PlanCheckOptions {
     // MG-1977: the owner's private deny list of artist, band and song names (never stored). Imitation phrases are
     // always scanned; every hit is a refusal reason plan.artist_reference (see plan_artist_scan.h).
     std::vector<std::string> artistDenyList;
+    // MG-3950: the prompt version the reply answers. From version 8 on plan.kit.unrealised is not reported.
+    int promptVersion = kPlanPromptVersionKit;
 };
 // Kit rule codes (advisories unless enforced): plan.kit.no_harmony, plan.kit.no_bass, plan.kit.no_lead,
 // plan.kit.no_harmony_part, plan.kit.no_register, plan.kit.section_length, plan.kit.loop_length, plan.kit.avoid_engine,
@@ -154,8 +174,10 @@ struct FallbackAnnouncement {
 // Research mismatch item 11b: a plan value that differs from the person's brief. The brief's value stays in the draft.
 inline constexpr const char* kDivergenceTempo = "tempo";
 inline constexpr const char* kDivergenceMeter = "meter";
+// MG-1966: the plan's KEY differs from a key the brief states (tonic pitch class and mode family, mgl::sameKey).
+inline constexpr const char* kDivergenceKey = "key";
 struct PlanDivergence {
-    std::string field;  // tempo | meter
+    std::string field;  // tempo | meter | key
     std::string brief;  // the brief's value as text ("120", "4/4"), kept in the draft
     std::string plan;   // the plan's value as text, adopted only by the person's choice
     bool operator==(const PlanDivergence&) const = default;
@@ -181,7 +203,7 @@ inline constexpr const char* kDecisionPlanAccepted = "plan_accepted";
 inline constexpr const char* kDecisionSourceDefault = "default";
 inline constexpr const char* kDecisionSourceAccept = "accept_plan_value";
 inline constexpr const char* kDecisionSourceInvalid = "invalid_plan_value";
-const std::vector<std::string>& acceptPlanValueFields();  // tempo, meter
+const std::vector<std::string>& acceptPlanValueFields();  // tempo, meter, key (MG-1966)
 struct PlanValueDecision {
     std::string field, brief, plan;
     std::string decision;  // brief_kept | plan_accepted
@@ -228,6 +250,12 @@ struct PlanRepairPayload {
 std::string planConflictSetText(const std::vector<PlanReason>& hard, const std::vector<PlanReason>& soft);
 ai::StructuredRequest llmPlanRepairRequest(const PlanDraft& base, const std::string& model, int maxTokens, const PlanRepairPayload& repair,
                                      const PlanPromptOptions& options);
+// MG-1965: the brief lines of a plan request. planBriefText(base) unless options.markDefaults is set (version 2 and
+// later); then a tempo or metre nobody chose is sent as "Tempo: 120 BPM (a default: the person did not choose it, so the
+// plan may set another)" (the same for Metre), in planBriefText's order. The stored session brief never carries the mark.
+inline constexpr const char* kPlanDefaultMark = " (a default: the person did not choose it, so the plan may set another)";
+std::string planRequestBriefText(const PlanDraft& base, const PlanPromptOptions& options);
+bool planRequestMarksDefaults(const PlanPromptOptions& options);  // markDefaults and not version 1
 std::string llmPlanRequestDigest(const ai::StructuredRequest& req);  // SHA-256 hex of the canonical request JSON
 std::optional<std::string> extractMgl(std::string_view reply);
 
@@ -237,18 +265,26 @@ struct LlmPlanCheck {
     std::string mgl;  // extracted MGL text, with the lines that the program added (MG-3546)
     std::string sentMgl;  // the text as the AI or the person wrote it; a repair is compared with this one (MG-1982)
     std::vector<PlanReason> reasons;  // empty when ok; bounded
+    int droppedReasons = 0;           // MG-1980: reasons beyond kMaxLlmPlanReasons that were left out
     // MG-625: the MG-619 lint report of the loaded plan (absent when it did not load) and the kit rule findings.
     bool linted = false;
     std::string lintText;                 // planLintText of the report ("" when not linted)
     std::size_t lintErrors = 0, lintWarnings = 0;
     std::vector<PlanReason> advisories;   // plan.kit.* and lint warnings, not refusal reasons unless enforced
     std::vector<PlanDivergence> divergences;  // item 11b: plan tempo / metre that differ from the brief (brief kept)
+    // MG-1978: set only when the brief states a length and the plan does not fit
+    std::optional<mgl::PlanLengthFit> lengthFit;
     // MG-1982: the plan is accepted, and the song it gives is flagged (no notes, silent section, ...); one row per brief part.
     std::vector<mgl::SongFlag> flags;
     std::vector<PlanPart> translation;
 };
 LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base);
 LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, const PlanCheckOptions& options);
+// The checked plan that the built-in planner makes from the brief. Stores nothing and contacts nobody; planOffline() stores it.
+// Error: orch.llmplan.offline (it cannot plan this brief).
+Result<LlmPlanCheck> builtInPlan(const PlanDraft& base);
+// MG-4149: the options of every local check of a repaired plan (the repair field, repairRefused, stageRefusedFix).
+PlanCheckOptions repairCheckOptions(std::vector<std::string> artistDenyList);
 // The lint report as repair-turn text: "Lint report (MG-619): N errors, M warnings", then up to `maxFindings`
 // formatLintFinding lines, the count left out and the skipped rules; at most kMaxPlanLintTextBytes.
 std::string planLintText(const mgl::LintReport& report, std::size_t maxFindings = kMaxPlanLintFindingsInRepair);
@@ -293,7 +329,12 @@ struct PlanAsk {
     bool finished = false;
     // MG-1982: the refused first answer and why, for the repair report.
     std::string rejectedMgl;
+    std::string rejectedText;  // MG-4740: the text that the reasons point into
     std::vector<PlanReason> rejectedReasons;
+    int rejectedDropped = 0;  // MG-4740: reasons beyond kMaxLlmPlanReasons
+    // MG-4363: the last reply given to receive() did not pass the plan checks. Set before anything is stored, so it also
+    // holds when receive() fails or throws because the song cannot be written.
+    bool replyRefused = false;
 };
 
 struct LlmPlanOutcome {
@@ -302,10 +343,13 @@ struct LlmPlanOutcome {
     PlanDraft draft;  // proposed / offline_fallback
     std::string mgl;
     std::vector<PlanReason> reasons;
+    int droppedReasons = 0;  // MG-1980, refused: reason codes beyond kMaxLlmPlanReasons that were left out
     PlanProvenance provenance;
     std::string failureKind, failureCode;  // provider_failed
     std::string refusedMgl;  // MG-624, refused: the kept MGL text the reasons point into ("" when the reply had none)
     std::vector<PlanDivergence> divergences;  // item 11b, proposed: stored with the result before it is shown
+    // MG-1978: set only when the brief states a length and the plan does not fit
+    std::optional<mgl::PlanLengthFit> lengthFit;
     // MG-1982, plans only: stored with the result. A flagged plan stays proposed; mgl::countsApart tells whether it
     // counts with the successes.
     std::vector<mgl::SongFlag> flags;
@@ -316,6 +360,27 @@ struct LlmPlanOutcome {
 struct PlanStep {
     LlmPlanStatus status = LlmPlanStatus::Refused;  // NeedsRepair: send ask.request again
     std::optional<LlmPlanOutcome> outcome;           // set when the attempt finished
+};
+
+// MG-1961 (contract specs/1961-mg-1961-mgl-plan-and-diagnostics-system-create-part-1-of-part-4/contracts/stage-fix.md):
+// a staged fix of a refused plan. The song and the attempt are unchanged; the person adopts `text` with repairRefused.
+struct StagedPlanFix {
+    std::string attempt;
+    std::string code;       // the diagnostic the fix answers
+    std::string rationale;  // the fix's one-line rationale, <= 300 bytes
+    std::string text;       // the staged plan (the refused text with the fix applied), <= kMaxLlmPlanReplyBytes
+    std::string refusedHash, stagedHash;  // Draft content hashes
+    bool passes = false;    // the staged text passes the checks repairRefused applies
+};
+
+// MG-1980: one model reply of an attempt that the check rejected (a repaired turn, or the final turn of a refused attempt).
+// The text stays local (a Draft blob named by localOnlyDraft); a portable copy without it reads as not_in_copy.
+struct PlanRejectedTurn {
+    int turn = 0;
+    std::vector<std::string> codes;  // refusal reason codes in report order, at most kMaxLlmPlanReasons
+    int droppedCodes = 0;
+    std::string text, textHash;
+    std::string availability;  // present | not_in_copy | no_plan
 };
 
 struct PlanAttemptView {
@@ -336,11 +401,15 @@ struct PlanAttemptView {
     bool refusedMglMissing = false;  // recorded but not in this copy (e.g. a portable archive left it out)
     int repairs = 0;                 // person repairs stored for this attempt
     std::vector<PlanDivergence> divergences;  // item 11b: of the stored proposal
+    // MG-1978: set only when the brief states a length and the plan does not fit
+    std::optional<mgl::PlanLengthFit> lengthFit;
     std::vector<mgl::SongFlag> flags;      // MG-1982: of the stored proposal, like the two below
     std::vector<PlanPart> translation;
     PlanRepairReport repair;
     std::vector<std::string> adoptedDivergences;  // item 11b: fields whose plan value the person adopted
     std::vector<PlanValueDecision> planValueDecisions;  // MG-674: decisions recorded at adoption (empty when none)
+    std::vector<PlanRejectedTurn> rejectedTurns;  // MG-1980: in turn order
+    std::string retryOf;  // MG-1316: the rate-limited attempt this attempt retries (the person's retry); empty otherwise
 };
 
 struct PlanAdoption {
@@ -361,6 +430,10 @@ struct PlanContinuationOptions {
 // or a provider failure without a stop reason, which keeps its own code).
 std::string planStopCode(const ai::StructuredResponse& reply);
 
+// MG-4822: the attempt ended rate limited, or was held back because the provider's wait was still running (nothing sent). The
+// person may retry either.
+bool planAttemptRateLimited(const PlanAttemptView& attempt);
+
 class SongSessionPlanner {
 public:
     using Clock = std::function<ws::UtcTime()>;
@@ -369,6 +442,15 @@ public:
 
     // Errors: ws.service.read_only, ws.store.*. Nothing is sent here.
     Result<PlanAsk> begin(const PlanDraft& base, std::string briefHash, const PlanProviderLabel& who, int maxTokens = kDefaultLlmPlanMaxTokens);
+    // MG-1316 (contract specs/1316-mg-1316-privacy-provider-studio-window-musician-persist/contracts/plan-retry.md): the
+    // person's retry of the newest plan attempt when it ended rate limited. Records one new attempt (turn 1, retryOf, kind
+    // "retry") with the failed attempt's brief hash before returning its request; the caller sends it once. Nothing is sent
+    // here, and the failed attempt's stored result is not changed. Errors: orch.llmplan.not_rate_limited (not the newest
+    // attempt, or not provider_failed/rate_limited), orch.llmplan.retry_provider (another provider label or model; the
+    // message names both), orch.llmplan.retry_changed (the rebuilt request's digest differs from the failed attempt's first
+    // request), ws.service.read_only, ws.store.*.
+    Result<PlanAsk> retryRateLimited(std::string_view failedAttempt, const PlanDraft& base, const PlanProviderLabel& who,
+                                     int maxTokens = kDefaultLlmPlanMaxTokens);
     // Errors: orch.llmplan.state (finished ask), ws.store.*. NeedsRepair updates `ask` (turn 2, new request recorded).
     Result<PlanStep> receive(PlanAsk& ask, const ai::StructuredResponse& reply);
     // begin, send, receive (at most two sends). Errors as begin/receive.
@@ -393,6 +475,13 @@ public:
     // refused (new reasons, refusedMgl = the edit) or proposed (draft, mgl, provenance.personRepaired), stored before
     // it is returned. Never contacts a provider.
     Result<LlmPlanOutcome> repairRefused(std::string_view attempt, std::string_view text, const PlanDraft& base, const TaskActor& actor);
+    // MG-1961: stages the announced fix of a refused attempt: the first offered MGL fix (MG-750) of the first error
+    // diagnostic, in the checker's order, that carries one, applied to a copy of the kept text. Stores the staged text
+    // as a local-only draft and one plan.llm.fix_staged event before returning; changes no revision, branch or attempt
+    // status and never contacts a provider. Any actor may stage; only the person adopts (repairRefused). Errors:
+    // ws.service.read_only, orch.llmplan.unknown, orch.llmplan.not_refused, orch.llmplan.no_fix (no kept text, no
+    // offered fix, or the fix does not apply), orch.llmplan.repair_text (staged text over kMaxLlmPlanReplyBytes), ws.store.*.
+    Result<StagedPlanFix> stageRefusedFix(std::string_view attempt, const PlanDraft& base);
     Result<std::vector<PlanAttemptView>> history();  // oldest first; read-only
     Result<std::optional<PlanAttemptView>> attempt(std::string_view id);
     Result<std::optional<PlanProvenance>> provenanceOf(std::string_view plan);
@@ -401,6 +490,9 @@ public:
     const PlanPromptOptions& promptOptions() const { return options_; }
     // MG-1128: the bounded continuation (default off: the studio and the GUI flow keep their behaviour).
     void setContinuation(PlanContinuationOptions options) { continuation_ = std::move(options); }
+    // MG-4740: asked by receive() before a further request of an attempt (repair or continuation) is recorded. False: no further request;
+    // the attempt ends with the answer it has: refused with its reasons and its kept text, or as a reply that was cut off.
+    void setNextRequestCheck(std::function<bool()> mayAskAgain) { mayAskAgain_ = std::move(mayAskAgain); }
     // MG-1977: the deny list every plan check of this planner uses (first replies and repair replies).
     void setArtistDenyList(std::vector<std::string> list) { artistDenyList_ = std::move(list); }
 
@@ -412,6 +504,7 @@ private:
     Clock clock_;
     PlanPromptOptions options_;
     PlanContinuationOptions continuation_;
+    std::function<bool()> mayAskAgain_;
     std::vector<std::string> artistDenyList_;  // MG-1977
     std::optional<std::vector<PlanValueDecision>> pendingDecisions_;  // MG-674: recorded by the next adoption
 };

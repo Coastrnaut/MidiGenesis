@@ -6,6 +6,8 @@
 
 #include <QFile>
 #include <QFileInfo>
+#include <QDateTime>
+#include <QTimeZone>
 #include <QUrl>
 #include <QSqlDatabase>
 #include <QSqlError>
@@ -18,6 +20,8 @@
 #include <filesystem>
 #include <fstream>
 #include <initializer_list>
+#include <map>
+#include <mutex>
 #include <random>
 #include <sstream>
 #include <system_error>
@@ -49,6 +53,9 @@ struct SqliteWorkspaceStore::Impl {
     mutable int statementIndex = 0;
     bool closed = false;            // MG-2784: closeCompacted() closed the connection
     bool readOnlyFallback = false;  // MG-2784: opened read-only without journal helper files
+    QString openKey;                // MG-4167: key in the open-songs list (empty: not counted)
+    std::function<void()> closeCompactionRemovalHook;  // MG-4167 test only (SqliteOptions)
+    bool schemaPending = false;     // MG-4049: an integrity-check-only open of a file not at the current schema
     QSqlDatabase db() const { return QSqlDatabase::database(conn, false); }
 };
 
@@ -535,6 +542,8 @@ Result<ProviderBudgetRecord> budgetFromRow(const QSqlQuery& r) {
     b.limits.maxCostMicros = r.value(8).toLongLong();
     b.limits.currency = str(r.value(9));
     b.createdAt = t.value();
+    b.maxCallCostMicros = optIntOf(r.value(11));  // MG-2529: NULL = no cost policy
+    if (const auto k = optIntOf(r.value(12))) b.breakerThreshold = static_cast<int>(*k);
     return b;
 }
 
@@ -559,25 +568,25 @@ Result<std::optional<ProviderBudgetRecord>> firstBudget(Result<QSqlQuery> q) {
 Result<std::optional<ProviderBudgetRecord>> readBudget(const Impl& impl, const BudgetId& id) {
     return firstBudget(runSql(impl,
                               "SELECT id, kind, parent_id, session_label, role, max_requests, max_input_tokens, max_output_tokens, "
-                              "max_cost_micros, currency, created_at FROM provider_budgets WHERE id = ?",
+                              "max_cost_micros, currency, created_at, max_call_cost_micros, breaker_threshold FROM provider_budgets WHERE id = ?",
                               {text(id.str())}));
 }
 Result<std::optional<ProviderBudgetRecord>> readSessionBudget(const Impl& impl, std::string_view label) {
     return firstBudget(runSql(impl,
                               "SELECT id, kind, parent_id, session_label, role, max_requests, max_input_tokens, max_output_tokens, "
-                              "max_cost_micros, currency, created_at FROM provider_budgets WHERE kind = 'session' AND session_label = ?",
+                              "max_cost_micros, currency, created_at, max_call_cost_micros, breaker_threshold FROM provider_budgets WHERE kind = 'session' AND session_label = ?",
                               {text(std::string(label))}));
 }
 Result<std::vector<ProviderBudgetRecord>> readSessionBudgets(const Impl& impl) {
     return budgetsOf(runSql(impl,
                             "SELECT id, kind, parent_id, session_label, role, max_requests, max_input_tokens, max_output_tokens, "
-                            "max_cost_micros, currency, created_at FROM provider_budgets WHERE kind = 'session' ORDER BY rowid",
+                            "max_cost_micros, currency, created_at, max_call_cost_micros, breaker_threshold FROM provider_budgets WHERE kind = 'session' ORDER BY rowid",
                             {}));
 }
 Result<std::vector<ProviderBudgetRecord>> readRoleBudgets(const Impl& impl, const BudgetId& session) {
     return budgetsOf(runSql(impl,
                             "SELECT id, kind, parent_id, session_label, role, max_requests, max_input_tokens, max_output_tokens, "
-                            "max_cost_micros, currency, created_at FROM provider_budgets WHERE kind = 'role' AND parent_id = ? "
+                            "max_cost_micros, currency, created_at, max_call_cost_micros, breaker_threshold FROM provider_budgets WHERE kind = 'role' AND parent_id = ? "
                             "ORDER BY rowid",
                             {text(session.str())}));
 }
@@ -615,6 +624,7 @@ Result<ProviderAttemptRecord> attemptFromRow(const QSqlQuery& r) {
     a.failureCode = str(r.value(16));
     a.createdAt = created.value();
     a.updatedAt = updated.value();
+    a.retainedContextTokens = optIntOf(r.value(19)).value_or(0);  // MG-2529: NULL reads 0
     return a;
 }
 
@@ -662,7 +672,7 @@ Result<std::optional<ProviderAttemptRecord>> readAttempt(const Impl& impl, const
     auto all = attemptsOf(runSql(impl,
                                  "SELECT id, session_budget_id, role_budget_id, role, provider_profile, model, state, dispatched, "
                                  "reserved_input_tokens, reserved_output_tokens, reserved_cost_micros, usage_known, input_tokens, "
-                                 "output_tokens, cost_micros, overrun, failure_code, created_at, updated_at FROM provider_attempts "
+                                 "output_tokens, cost_micros, overrun, failure_code, created_at, updated_at, retained_context_tokens FROM provider_attempts "
                                  "WHERE id = ?",
                                  {text(id.str())}));
     if (!all.ok()) return all.error();
@@ -673,7 +683,7 @@ Result<std::vector<ProviderAttemptRecord>> readAttempts(const Impl& impl, const 
     return attemptsOf(runSql(impl,
                              "SELECT id, session_budget_id, role_budget_id, role, provider_profile, model, state, dispatched, "
                              "reserved_input_tokens, reserved_output_tokens, reserved_cost_micros, usage_known, input_tokens, "
-                             "output_tokens, cost_micros, overrun, failure_code, created_at, updated_at FROM provider_attempts "
+                             "output_tokens, cost_micros, overrun, failure_code, created_at, updated_at, retained_context_tokens FROM provider_attempts "
                              "WHERE session_budget_id = ? ORDER BY rowid",
                              {text(session.str())}));
 }
@@ -681,7 +691,7 @@ Result<std::vector<ProviderAttemptRecord>> readOpenAttempts(const Impl& impl) {
     return attemptsOf(runSql(impl,
                              "SELECT id, session_budget_id, role_budget_id, role, provider_profile, model, state, dispatched, "
                              "reserved_input_tokens, reserved_output_tokens, reserved_cost_micros, usage_known, input_tokens, "
-                             "output_tokens, cost_micros, overrun, failure_code, created_at, updated_at FROM provider_attempts "
+                             "output_tokens, cost_micros, overrun, failure_code, created_at, updated_at, retained_context_tokens FROM provider_attempts "
                              "WHERE state IN ('reserved', 'dispatched') ORDER BY rowid"));
 }
 
@@ -1205,6 +1215,14 @@ public:
     }
     // MG-340
     Result<std::optional<JournalEntry>> journalEntry(const AttemptId& id) override { return readJournalEntry(impl_, id); }
+    Result<std::optional<JournalEntry>> journalEntryForProviderAttempt(const ProviderAttemptId& id) override {  // MG-2529
+        auto q = runSql(impl_, "SELECT attempt_id FROM request_journal WHERE provider_attempt_id = ? LIMIT 1", {text(id.str())});
+        if (!q.ok()) return q.error();
+        if (!q.value().next()) return std::optional<JournalEntry>{};
+        auto aid = idOf<IdKind::Attempt>(q.value().value(0));
+        if (!aid.ok()) return aid.error();
+        return readJournalEntry(impl_, aid.value());
+    }
     Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) override { return readAttemptsForSession(impl_, session); }
     Result<std::optional<CandidateRecord>> candidateForAttempt(const AttemptId& id) override { return readCandidateForAttempt(impl_, id); }
     Result<std::vector<ProposalRecord>> proposals(std::optional<ProposalStatus> status, std::size_t limit) override {
@@ -1247,6 +1265,14 @@ public:
     }
     // MG-340
     Result<std::optional<JournalEntry>> journalEntry(const AttemptId& id) override { return readJournalEntry(impl_, id); }
+    Result<std::optional<JournalEntry>> journalEntryForProviderAttempt(const ProviderAttemptId& id) override {  // MG-2529
+        auto q = runSql(impl_, "SELECT attempt_id FROM request_journal WHERE provider_attempt_id = ? LIMIT 1", {text(id.str())});
+        if (!q.ok()) return q.error();
+        if (!q.value().next()) return std::optional<JournalEntry>{};
+        auto aid = idOf<IdKind::Attempt>(q.value().value(0));
+        if (!aid.ok()) return aid.error();
+        return readJournalEntry(impl_, aid.value());
+    }
     Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) override { return readAttemptsForSession(impl_, session); }
     Status insertJournalEntry(const JournalEntry& e) override {
         if (done_) return closed();
@@ -1423,27 +1449,38 @@ public:
         if (done_) return closed();
         return statusOf(runSql(impl_,
                                "INSERT INTO provider_budgets (id, kind, parent_id, session_label, role, max_requests, max_input_tokens, "
-                               "max_output_tokens, max_cost_micros, currency, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                               "max_output_tokens, max_cost_micros, currency, created_at, max_call_cost_micros, breaker_threshold) "
+                               "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                                {text(b.id.str()), text(std::string(budgetKindName(b.kind))),
                                 optText(b.parent ? std::optional<std::string>(b.parent->str()) : std::nullopt), text(b.sessionLabel),
                                 optText(b.role.empty() ? std::nullopt : std::optional<std::string>(b.role)), integer(b.limits.maxRequests),
                                 integer(b.limits.maxInputTokens), integer(b.limits.maxOutputTokens), integer(b.limits.maxCostMicros),
-                                text(b.limits.currency), timeText(b.createdAt)}));
+                                text(b.limits.currency), timeText(b.createdAt), optInt(b.maxCallCostMicros),
+                                optInt(b.breakerThreshold ? std::optional<std::int64_t>(*b.breakerThreshold) : std::nullopt)}));
+    }
+    Status updateProviderBudgetGuards(const ProviderBudgetRecord& b) override {  // MG-2529
+        if (done_) return closed();
+        auto q = runSql(impl_, "UPDATE provider_budgets SET max_call_cost_micros = ?, breaker_threshold = ? WHERE id = ?",
+                        {optInt(b.maxCallCostMicros),
+                         optInt(b.breakerThreshold ? std::optional<std::int64_t>(*b.breakerThreshold) : std::nullopt), text(b.id.str())});
+        if (!q.ok()) return q.error();
+        if (q.value().numRowsAffected() != 1) return Status::fail("ws.store.constraint", "unknown provider budget " + b.id.str());
+        return okStatus();
     }
     Status insertProviderAttempt(const ProviderAttemptRecord& a) override {
         if (done_) return closed();
         return statusOf(runSql(impl_,
                                "INSERT INTO provider_attempts (id, session_budget_id, role_budget_id, role, provider_profile, model, state, "
                                "dispatched, reserved_input_tokens, reserved_output_tokens, reserved_cost_micros, usage_known, input_tokens, "
-                               "output_tokens, cost_micros, overrun, failure_code, created_at, updated_at) "
-                               "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                               "output_tokens, cost_micros, overrun, failure_code, created_at, updated_at, retained_context_tokens) "
+                               "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                                {text(a.id.str()), text(a.sessionBudget.str()),
                                 optText(a.roleBudget ? std::optional<std::string>(a.roleBudget->str()) : std::nullopt), text(a.role),
                                 text(a.providerProfile), text(a.model), text(std::string(attemptStateName(a.state))),
                                 integer(a.dispatched ? 1 : 0), integer(a.reservedInputTokens), integer(a.reservedOutputTokens),
                                 optInt(a.reservedCostMicros), integer(a.usageKnown ? 1 : 0), optInt(a.inputTokens), optInt(a.outputTokens),
                                 optInt(a.costMicros), integer(a.overrun ? 1 : 0), text(a.failureCode), timeText(a.createdAt),
-                                timeText(a.updatedAt)}));
+                                timeText(a.updatedAt), integer(a.retainedContextTokens)}));
     }
     Status updateProviderAttempt(const ProviderAttemptRecord& a) override {
         if (done_) return closed();
@@ -1464,12 +1501,14 @@ public:
         if (!last.ok()) return last.error();
         const std::string prev = last.value().next() ? str(last.value().value(0)) : std::string(kAuditChainGenesis);
         const std::string chain = auditChainHash(prev, e);
+        auto next = nextAuditSeqAfterErase();  // MG-4207
+        if (!next.ok()) return next.error();
         auto q = runSql(impl_,
-                        "INSERT INTO provider_audit (attempt_id, session_label, role, provider_profile, provider_name, provider_kind, mock, "
+                        "INSERT INTO provider_audit (seq, attempt_id, session_label, role, provider_profile, provider_name, provider_kind, mock, "
                         "model, request_id, schema_hash, request_hash, response_hash, tools, stop_reason, outcome, failure_kind, "
                         "failure_code, http_status, usage_known, input_tokens, output_tokens, created_at, chain_hash) "
-                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                        {optText(e.attempt ? std::optional<std::string>(e.attempt->str()) : std::nullopt), text(e.sessionLabel), text(e.role),
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        {optInt(next.value()), optText(e.attempt ? std::optional<std::string>(e.attempt->str()) : std::nullopt), text(e.sessionLabel), text(e.role),
                          text(e.providerProfile), text(e.providerName), text(e.providerKind), integer(e.mock ? 1 : 0), text(e.model),
                          text(e.requestId), text(e.schemaHash), text(e.requestHash), optText(e.responseHash), text(toolsJson(e.tools)),
                          text(e.stopReason), text(std::string(e.outcome == AuditOutcome::Completed ? "completed"
@@ -1503,6 +1542,18 @@ public:
         if (!q.ok()) return q.error();
         if (q.value().numRowsAffected() != 1) return Status::fail("ws.store.constraint", "audit row missing or already linked");
         return okStatus();
+    }
+    // MG-4207. The last number is kept as a view preference, because SQLite would start again at 1 in an empty table.
+    Status eraseProviderAudit(UtcTime at) override {
+        if (done_) return closed();
+        auto last = runSql(impl_, "SELECT max(seq) FROM provider_audit");
+        if (!last.ok()) return last.error();
+        if (last.value().next() && !last.value().value(0).isNull()) {
+            const std::string seq = std::to_string(last.value().value(0).toLongLong());
+            if (auto s = putViewPreference(kExchangeRecordsScope, kExchangeRecordsLastKey, seq, at); !s.ok()) return s;
+        }
+        if (auto s = statusOf(runSql(impl_, "DELETE FROM provider_audit")); !s.ok()) return s;
+        return statusOf(runSql(impl_, "DELETE FROM events WHERE kind = ?", {text(std::string(kAuditBuildEvent))}));
     }
     Status putViewPreference(std::string_view scope, std::string_view key, std::string_view value, UtcTime at) override {
         if (done_) return closed();
@@ -1664,6 +1715,14 @@ public:
 
 private:
     static Status closed() { return Status::fail("ws.store.closed", "transaction already finished"); }
+    // The number of the first audit row after eraseProviderAudit; no value: SQLite's own next number is right.
+    Result<std::optional<std::int64_t>> nextAuditSeqAfterErase() {
+        auto q = runSql(impl_, "SELECT value FROM view_preferences WHERE scope = ? AND key = ? AND NOT EXISTS (SELECT 1 FROM provider_audit)",
+                        {text(kExchangeRecordsScope), text(kExchangeRecordsLastKey)});
+        if (!q.ok()) return q.error();
+        if (!q.value().next()) return std::optional<std::int64_t>{};
+        return std::optional<std::int64_t>(q.value().value(0).toLongLong() + 1);
+    }
     Impl& impl_;
     SqlBlobStore blobs_;
     bool done_ = false;
@@ -1685,6 +1744,35 @@ Result<std::string> pragmaText(const Impl& impl, const char* sql) {
 }
 
 std::atomic<unsigned> g_connectionCounter{0};
+
+// MG-4167: the songs this process has open through the engine (every connection except an unchangeable read-only
+// fallback, which holds no locks), counted by canonical path. On Linux closing any handle of a file drops every
+// record lock the process holds on that file (Apple's SQLite on macOS keeps its own), so nothing may open such a song
+// with plain file functions: the writer's shared lock would be gone, and another program closing the song would take
+// itself for the last user and delete the journal helper files (the next save is then lost). walWithoutSidecars asks
+// here before reading a header.
+std::mutex g_openSongsMutex;
+std::map<QString, int> g_openSongs;
+QString openSongKey(const QString& path) {
+    const QFileInfo info(path);
+    QString key = info.canonicalFilePath();
+    if (key.isEmpty()) key = info.absoluteFilePath();
+#if defined(_WIN32) || defined(__APPLE__)
+    key = key.toLower();  // the default file systems there ignore letter case
+#endif
+    return key;
+}
+void addOpenSong(const QString& key) {
+    std::lock_guard<std::mutex> lock(g_openSongsMutex);
+    ++g_openSongs[key];
+}
+void removeOpenSong(QString& key) {
+    if (key.isEmpty()) return;
+    std::lock_guard<std::mutex> lock(g_openSongsMutex);
+    const auto it = g_openSongs.find(key);
+    if (it != g_openSongs.end() && --it->second <= 0) g_openSongs.erase(it);
+    key.clear();
+}
 constexpr long long kJournalSizeLimit = 64LL * 1024 * 1024;  // MG-344 (= mg::ws::kJournalSizeLimitBytes)
 
 std::int64_t walFileBytes(const Impl& impl) {
@@ -1870,18 +1958,58 @@ SqliteWorkspaceStore::~SqliteWorkspaceStore() {
     if (!impl_ || impl_->closed) return;
     { QSqlDatabase::database(impl_->conn, false).close(); }
     QSqlDatabase::removeDatabase(impl_->conn);
+    removeOpenSong(impl_->openKey);  // MG-4167: only after the close, while the locks were still held
+}
+
+bool songOpenInThisProcess(const std::string& path) {
+    const QString q = QString::fromUtf8(path.c_str(), static_cast<qsizetype>(path.size()));
+    if (!QFileInfo::exists(q)) return false;
+    const QString key = openSongKey(q);
+    std::lock_guard<std::mutex> lock(g_openSongsMutex);
+    return g_openSongs.count(key) > 0;
 }
 
 namespace {
-// MG-2784: the file header says write-ahead logging (bytes 18 and 19 are 2) and neither journal helper file exists.
-bool walWithoutSidecars(const std::string& path) {
-    const QString q = QString::fromUtf8(path.c_str(), static_cast<qsizetype>(path.size()));
+bool sidecarByName(const QString& q) {
+    return QFileInfo::exists(q + QStringLiteral("-wal")) || QFileInfo::exists(q + QStringLiteral("-shm"));
+}
+bool walHeader(const QString& q) {
     QFile f(q);
     if (!f.open(QIODevice::ReadOnly)) return false;
     const QByteArray head = f.read(100);
     if (head.size() < 20 || !head.startsWith(QByteArrayLiteral("SQLite format 3"))) return false;
-    if (head[18] != 2 || head[19] != 2) return false;
-    return !QFileInfo::exists(q + QStringLiteral("-wal")) && !QFileInfo::exists(q + QStringLiteral("-shm"));
+    return head[18] == 2 && head[19] == 2;
+}
+// MG-2784, MG-4167: the file header says write-ahead logging (bytes 18 and 19 are 2) and neither journal helper file
+// exists. The helper files are looked at by name first (no file opened), then the open-songs list: the header is read
+// with a plain handle only when neither helper file exists and this process does not have the song open, because
+// closing that handle would drop this process's locks on it (also right after a writer's open, before its first read,
+// when no helper file exists yet).
+bool walWithoutSidecars(const std::string& path) {
+    const QString q = QString::fromUtf8(path.c_str(), static_cast<qsizetype>(path.size()));
+    if (sidecarByName(q)) return false;
+    if (songOpenInThisProcess(path)) return false;
+    return walHeader(q);
+}
+// MG-4167 test only: the order before MG-4167 (header first, then the helper files, no open-songs check), the planted
+// fault of headerReadFirstForTest.
+bool walWithoutSidecarsHeaderFirst(const std::string& path) {
+    const QString q = QString::fromUtf8(path.c_str(), static_cast<qsizetype>(path.size()));
+    return walHeader(q) && !sidecarByName(q);
+}
+// MG-2784: the song file's size and last write time (milliseconds), taken before the unchangeable read and compared
+// after it: a writer that opened, wrote and closed the song during the read (its helper files gone again) changes them.
+struct FileStamp {
+    bool ok = false;
+    qint64 size = -1;
+    qint64 modifiedMs = -1;
+    bool operator==(const FileStamp&) const = default;
+};
+FileStamp fileStamp(const std::string& path) {
+    QFileInfo info(QString::fromUtf8(path.c_str(), static_cast<qsizetype>(path.size())));
+    info.setCaching(false);
+    if (!info.exists()) return {};
+    return FileStamp{true, info.size(), info.lastModified(QTimeZone::UTC).toMSecsSinceEpoch()};
 }
 constexpr const char* kFallbackNotice =
     "The song was opened read-only without its journal helper files; nothing can be changed in this window.";
@@ -1897,15 +2025,37 @@ std::string_view closeCompactionOutcomeName(CloseCompactionOutcome o) {
 }
 
 Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const std::string& path, SqliteOptions options) {
-    const bool sidecarsMissing = options.readOnly && walWithoutSidecars(path);
-    auto first = openImpl(path, options, false, sidecarsMissing && options.simulateMissingSidecarFailureForTest);
-    if (first.ok() || !options.readOnly || !sidecarsMissing) return first;
+    // MG-4167: the normal open runs first; the song file is looked at only after a read-only open failed. The planted
+    // fault (test only) restores the order before MG-4167: the header read with a plain handle before every read-only open.
+    if (options.readOnly && options.headerReadFirstForTest) (void)walWithoutSidecarsHeaderFirst(path);
+    const bool simulate = options.readOnly && options.simulateMissingSidecarFailureForTest &&
+                          !sidecarByName(QString::fromUtf8(path.c_str(), static_cast<qsizetype>(path.size())));
+    Result<std::unique_ptr<SqliteWorkspaceStore>> first =
+        options.readOnly && !options.simulatedReadOnlyOpenFailureForTest.empty()
+            ? Result<std::unique_ptr<SqliteWorkspaceStore>>(
+                  Error{options.simulatedReadOnlyOpenFailureForTest, "cannot open the workspace database: unable to open database file"})
+            : openImpl(path, options, false, simulate);
+    if (first.ok() || !options.readOnly) return first;
     const std::string code = first.error().code;
-    if (code != "ws.store.open" && code != "ws.store.io" && code != "ws.store.sql") return first;
+    // ws.store.permission: Apple's SQLite reports a write-ahead file whose helper files it may not create as "unable to
+    // open database file" (SQLITE_CANTOPEN). A file that cannot be read at all never gets here: its header cannot be
+    // read, so it does not count as a write-ahead file without helper files, and the permission fault is returned.
+    if (code != "ws.store.open" && code != "ws.store.io" && code != "ws.store.sql" && code != "ws.store.permission") return first;
+    if (!walWithoutSidecars(path)) return first;  // MG-4167: helper files by name, this process's open songs, the header
     // MG-2784: a read-only open of a write-ahead song failed and its journal helper files are missing, so no writer is
-    // active: open it as unchangeable (no locks, no helper files). It stays read-only and refuses every write.
+    // active: open it as unchangeable (no locks, no helper files). It stays read-only and refuses every write. The
+    // helper files are checked again right before the retry and after it: a writer that opened the song meanwhile
+    // creates them, and then the first error is returned instead of an unchangeable view. The file's size and last
+    // write time must also be the same after the read as before it.
+    if (options.beforeReadOnlyFallbackCheckForTest) options.beforeReadOnlyFallbackCheckForTest();
+    if (!walWithoutSidecars(path)) return first;
+    const FileStamp stamp = fileStamp(path);
+    if (!stamp.ok) return first;
+    if (options.readOnlyFallbackStartsForTest) options.readOnlyFallbackStartsForTest();
     auto fallback = openImpl(path, options, true, false);
     if (!fallback.ok()) return first;
+    if (options.readOnlyFallbackReadDoneForTest) options.readOnlyFallbackReadDoneForTest();
+    if (!walWithoutSidecars(path) || !(fileStamp(path) == stamp)) return first;
     return fallback;
 }
 
@@ -1949,6 +2099,12 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
             return e;
         }
     }
+    // MG-4167: counted from the open (before the engine's first lock) until the close; an unchangeable open holds no locks.
+    if (!immutable) {
+        impl->openKey = openSongKey(qpath);
+        addOpenSong(impl->openKey);
+    }
+    impl->closeCompactionRemovalHook = options.closeCompactionRemovalForTest;
     std::unique_ptr<SqliteWorkspaceStore> store(new SqliteWorkspaceStore(std::move(impl)));
     Impl& im = *store->impl_;
 
@@ -1966,7 +2122,10 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
     if (!userVersion.ok()) return userVersion.error();
     if (tables.value() > 0 && appId.value() != kApplicationId)
         return R::fail("ws.store.not_workspace", "the file is a database of another application");
-    if (tables.value() == 0 && options.readOnly) return R::fail("ws.store.not_workspace", "the file holds no workspace");
+    if (options.integrityCheckOnly && !options.readOnly)
+        return R::fail("ws.store.invalid", "an integrity-check-only open must be read-only");
+    if (tables.value() == 0 && options.integrityCheckOnly) im.schemaPending = true;  // MG-4049: nothing to check yet
+    else if (tables.value() == 0 && options.readOnly) return R::fail("ws.store.not_workspace", "the file holds no workspace");
     if (userVersion.value() > kSchemaVersion)
         return R::fail("ws.schema.newer", "workspace schema " + std::to_string(userVersion.value()) + " was written by a newer MidiGenesis");
     // MG-352: an existing workspace at an older schema gets a verified safety copy of its unchanged state before this
@@ -1974,7 +2133,9 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
     {
         auto state = classifySchema(tables.value(), userVersion.value());
         if (!state.ok()) return state.error();
-        if (state.value() == SchemaState::Upgrade) {
+        if (state.value() == SchemaState::Upgrade && options.integrityCheckOnly) {
+            im.schemaPending = true;  // MG-4049: checked as it is; the real open upgrades it after its safety copy
+        } else if (state.value() == SchemaState::Upgrade) {
             if (options.readOnly)
                 return R::fail("ws.store.read_only", "the workspace needs a schema upgrade, which a read-only open cannot apply");
             if (auto plan = planMigrations(userVersion.value()); !plan.ok()) return plan.error();
@@ -2025,7 +2186,8 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
     if (report.refusal) return *report.refusal;
     im.durability = report;
 
-    if (auto s = migrate(im, userVersion.value(), options.migrationHookForTest); !s.ok()) return s.error();
+    if (!im.schemaPending)
+        if (auto s = migrate(im, userVersion.value(), options.migrationHookForTest); !s.ok()) return s.error();
     if (!options.readOnly)
         if (auto s = recordDurability(im); !s.ok()) return s.error();
     return store;
@@ -2061,6 +2223,15 @@ Result<std::unique_ptr<StoreTransaction>> SqliteWorkspaceStore::write() {
 }
 
 bool SqliteWorkspaceStore::readOnly() const { return impl_->readOnly; }
+WorkspaceStore::ReadingOpener SqliteWorkspaceStore::readingOpener() const {
+    return [path = impl_->path.toStdString()]() -> Result<std::unique_ptr<WorkspaceStore>> {
+        SqliteOptions onlyRead;
+        onlyRead.readOnly = true;
+        auto s = open(path, onlyRead);
+        if (!s.ok()) return s.error();
+        return std::unique_ptr<WorkspaceStore>(std::move(s).take());
+    };
+}
 
 const DurabilityReport& SqliteWorkspaceStore::durability() const { return impl_->durability; }
 
@@ -2164,14 +2335,26 @@ Result<CloseCompaction> SqliteWorkspaceStore::closeCompacted() {
             }
         }
     }
-    { impl_->db().close(); }
-    QSqlDatabase::removeDatabase(impl_->conn);
-    impl_->closed = true;
     if (c.outcome == CloseCompactionOutcome::Done) {
         // Apple's system SQLite (the one Qt's driver links on macOS) keeps the -shm index after the switch to DELETE and
         // the last close; with no -wal left it indexes nothing, and every later WAL open rebuilds it. Other builds
-        // already removed it, so this changes nothing there.
-        if (!QFileInfo::exists(path + QStringLiteral("-wal"))) QFile::remove(path + QStringLiteral("-shm"));
+        // already removed it, so this changes nothing there. MG-4167: it is removed while this connection still has the
+        // song to itself (the rollback journal's exclusive lock), so no writer can open the song and map that index
+        // between this close and the removal; with a journal file, a mode other than "delete" or the lock refused,
+        // nothing is removed and sidecarsRemoved below says so.
+        if (runPlain(*impl_, QStringLiteral("BEGIN EXCLUSIVE")).ok()) {
+            if (impl_->closeCompactionRemovalHook) impl_->closeCompactionRemovalHook();
+            auto mode = pragmaText(*impl_, "PRAGMA journal_mode");
+            if (mode.ok() && mode.value() == "delete" && !QFileInfo::exists(path + QStringLiteral("-wal")))
+                QFile::remove(path + QStringLiteral("-shm"));
+            (void)runPlain(*impl_, QStringLiteral("ROLLBACK"));
+        }
+    }
+    { impl_->db().close(); }
+    QSqlDatabase::removeDatabase(impl_->conn);
+    impl_->closed = true;
+    removeOpenSong(impl_->openKey);  // MG-4167: after the close
+    if (c.outcome == CloseCompactionOutcome::Done) {
         c.sidecarsRemoved = !QFileInfo::exists(path + QStringLiteral("-wal")) && !QFileInfo::exists(path + QStringLiteral("-shm"));
     }
     return c;
@@ -2269,6 +2452,31 @@ Result<std::vector<std::string>> SqliteWorkspaceStore::integrityProblems() {
     return out;
 }
 
+bool SqliteWorkspaceStore::schemaPending() const { return impl_->schemaPending; }
+
+Result<std::vector<std::string>> SqliteWorkspaceStore::fileProblems() {
+    if (auto t = threadCheck(*impl_); !t.ok()) return t.error();
+    std::vector<std::string> out;
+    auto ic = runSql(*impl_, "PRAGMA integrity_check");
+    if (!ic.ok()) return ic.error();
+    while (ic.value().next()) {
+        const std::string line = str(ic.value().value(0));
+        if (line != "ok") out.push_back("integrity_check: " + line);
+    }
+    auto fk = runSql(*impl_, "PRAGMA foreign_key_check");
+    if (!fk.ok()) return fk.error();
+    while (fk.value().next())
+        out.push_back("foreign_key_check: table " + str(fk.value().value(0)) + " row " + str(fk.value().value(1)) + " references " +
+                      str(fk.value().value(2)));
+    auto cols = runSql(*impl_, "SELECT count(*) FROM pragma_table_info('blobs') WHERE name IN ('hash', 'kind', 'data')");
+    if (!cols.ok()) return cols.error();
+    if (cols.value().next() && cols.value().value(0).toLongLong() == 3) {
+        SqlBlobStore blobs(*impl_, false);
+        for (const auto& p : blobs.verifyAll()) out.push_back(p.code + " " + p.hash);
+    }
+    return out;
+}
+
 // MG-347: consistent snapshot into a new file; the copy alone is scrubbed and compacted.
 Status SqliteWorkspaceStore::snapshotInto(const std::string& path, const std::vector<std::string>& scrubTables) {
     if (auto t = threadCheck(*impl_); !t.ok()) return t;
@@ -2281,6 +2489,15 @@ Status SqliteWorkspaceStore::snapshotInto(const std::string& path, const std::ve
                 "DELETE FROM blobs WHERE kind = 'draft' AND hash IN (SELECT json_extract(payload, '$.localOnlyDraft') FROM events "
                 "WHERE json_valid(payload) AND json_type(payload, '$.localOnlyDraft') = 'text') AND hash NOT IN "
                 "(SELECT draft_hash FROM checkpoints WHERE draft_hash IS NOT NULL)"));
+            continue;
+        }
+        if (t == kExchangeRecordsExclusion) {  // MG-4207; transcripts refer to these rows, so they must go as well
+            if (std::find(scrubTables.begin(), scrubTables.end(), "provider_transcripts") == scrubTables.end())
+                return Status::fail("ws.store.invalid", "the records of AI exchanges are left out only together with the transcripts");
+            deletes.push_back(QStringLiteral("DELETE FROM provider_audit"));
+            deletes.push_back(QStringLiteral("DELETE FROM events WHERE kind = '%1'")
+                                  .arg(QString::fromUtf8(kAuditBuildEvent.data(), static_cast<qsizetype>(kAuditBuildEvent.size()))));
+            deletes.push_back(QStringLiteral("DELETE FROM view_preferences WHERE scope = '%1'").arg(QString::fromUtf8(kExchangeRecordsScope)));
             continue;
         }
         const auto& allowed = workspaceExportExclusions();

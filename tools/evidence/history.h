@@ -6,6 +6,11 @@
 // every id commits to the whole ancestry. `history verify` checks each record and walks its parent links to the
 // original, so an edited ancestor (in place, or renamed to its new digest) breaks every descendant. `history prov`
 // exports one verified title as PROV-JSON (entity, wasDerivedFrom, hadMember).
+// MG-4168 (specs/4168-mg-4168-history-verify-title-sees-newest): with a title, the rows are the records of that title
+// plus every revision the title's own files name (pointers/<title>.json revision and prior, trusted/<title>.json
+// revision), in one id-sorted list. A named revision that is not stored (anchor_missing), broken (its problems plus
+// anchor) or of another title (title_mismatch), or a title file that is not a JSON object (anchor_unreadable), fails
+// the check and prov refuses it. A title that is not a plain file name is a usage error (exit 2).
 #pragma once
 
 #include "cli.h"

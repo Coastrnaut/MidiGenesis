@@ -27,6 +27,7 @@ struct OutlinePlanOptions {
     int outlineMaxTokens = 4096;
     int detailMaxTokens = 1024;
     std::size_t maxHarmonies = 32;
+    std::vector<std::string> artistDenyList;  // MG-4149: the check of the finished plan uses it (PlanCheckOptions)
 };
 struct OutlinePlanStep {
     std::string kind;     // outline | detail

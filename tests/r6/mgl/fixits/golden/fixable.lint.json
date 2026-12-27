@@ -54,6 +54,7 @@
       "line": 3,
       "message": "engine 'bass_octav' is not a registered strategy",
       "path": "/tracks/0/engine",
+      "quote": "bass_octav",
       "severity": "error"
     }
   ],

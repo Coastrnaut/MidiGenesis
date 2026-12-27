@@ -52,6 +52,7 @@ struct BatchItem { QString name; gen::ComposeRequest request; };
 struct BatchOutcome {
     QString name; QString id; bool ok = false; QString error; QString directory;
     int takeIndex = -1; QString originName; qint64 originSeed = 0;
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: in this song
 };
 // Composes and exports each item into outputRoot/<safe name> with bounded concurrency; cancellable; records
 // every item in the library ("running" -> "done"/"failed"/"cancelled"). MG-2321: the library entry is tagged

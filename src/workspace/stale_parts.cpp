@@ -91,7 +91,7 @@ ProposalCheck checkProposal(WorkspaceService& service, std::string_view candidat
     const auto made = service.snapshotAt(candidate);
     if (!made.ok()) return unknown(made.error());
     if (const auto s = checkStaleCandidate(from->envelope.score, made->envelope.score, m.current.score, m.proposed.score); !s.ok()) {
-        out.state = "stale";
+        out.state = s.error().code == "ws.merge.conflicts" ? "conflict" : "stale";  // MG-4156: a tempo both versions changed
         out.code = s.error().code;
         out.detail = s.error().message;
         return out;

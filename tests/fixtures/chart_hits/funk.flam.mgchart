@@ -1,0 +1,12 @@
+SONG "Meeting Hits"
+TEMPO 100
+METRE 4/4
+SEED 1
+# made up for MG-4221: a wanted flam, the soft row is late by 24 ticks
+PAT accent SNARE
+snare ....X... ....X...
+PAT ghost SNARE late=20
+snare ....g... ....g...
+SECTION "Verse" bars=2
+1-2 accent, ghost
+END OF SONG

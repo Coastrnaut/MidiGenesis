@@ -2,7 +2,7 @@
 // MG-476 stage history panel: the seven session stages with their status as a word (completed, current, skipped, not
 // reached) and the recorded start and completion times, the timeline of recorded session events and branch checkpoints
 // (time, kind, actor, detail), the full history as text and a status line. Recorded times only; nothing is estimated.
-// Read only. Not docked yet.
+// Read only. Shown in the Roles dock (Stages tab).
 #include <QString>
 #include <QWidget>
 

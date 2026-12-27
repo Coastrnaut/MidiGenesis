@@ -7,7 +7,8 @@
 // cannot be undone; earlier backups may still contain the candidates) and removes exactly the previewed plan through the
 // workspace service. MG-3813: a read-only list names what uses the space, largest first, the versions that added the most
 // and the size of the song file and its backups; a statement above the candidates says that removal is permanent (neither
-// Undo nor Restore version brings a candidate back). Keyboard: every control is in the tab order with an accessible name; list rows are plain text.
+// Undo nor Restore version brings a candidate back). MG-4263: a draft that was merged only in part names its left-over changes
+// and is removed only after a second question about them. Keyboard: every control is in the tab order with an accessible name; list rows are plain text.
 #include <QDialog>
 #include <QString>
 #include <optional>
@@ -40,7 +41,8 @@ public:
     bool refresh();
     bool applyBudget();
     bool preview();                     // plan for the checked candidates
-    bool removeNow(bool askConfirmation = true);
+    // MG-4263: a plan that would lose changes no branch took needs `loseLeftOver`, or a yes to a second question of its own.
+    bool removeNow(bool askConfirmation = true, bool loseLeftOver = false);
     void setChecked(const QString& revision, bool on);
     const std::optional<ws::CleanupPlan>& plan() const { return plan_; }
     QString statusText() const;
@@ -48,6 +50,7 @@ public:
 private:
     std::vector<ws::RevisionId> checkedRevisions() const;
     void showUse(const ws::StorageReport& report);
+    QString lossText() const;  // MG-4263: what the plan would lose, one line per draft; empty when nothing
     StudioDocument* doc_;
     QLabel* report_ = nullptr;
     QListWidget* use_ = nullptr;

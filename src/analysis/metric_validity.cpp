@@ -8,6 +8,7 @@
 #include <numeric>
 #include <set>
 
+#include "midigenesis/analysis/localization.h"
 #include "midigenesis/analysis/paired_stats.h"
 #include "midigenesis/analysis/transform_suite.h"
 #include "midigenesis/core/random.h"
@@ -363,12 +364,15 @@ std::vector<InvarianceRow> invarianceChecks(const std::vector<analysis::Calibrat
                 if (it == acc.end()) continue;
                 if (row.values.size() < 4 || !row.values[0] || !row.values[3]) { ++it->second.unknown; continue; }
                 ++it->second.pieces;
-                it->second.maxAbsChange = std::max(it->second.maxAbsChange, std::abs(*row.values[3] - *row.values[0]));
+                const double change = *row.values[3] - *row.values[0];
+                if (std::abs(change) > std::abs(it->second.largestChange)) it->second.largestChange = change;  // MG-2420
+                it->second.maxAbsChange = std::max(it->second.maxAbsChange, std::abs(change));
             }
         }
         for (const auto& id : studiedMetrics()) {
             auto r = acc[id];
             r.maxAbsChange = round6(r.maxAbsChange);
+            r.largestChange = round6(r.largestChange);
             r.pass = r.pieces > 0 && r.maxAbsChange <= r.tolerance;
             rows.push_back(r);
         }
@@ -415,6 +419,12 @@ std::vector<KnownGroupsRow> knownGroups(const std::vector<analysis::CalibrationR
         }
         r.shareExpected = r.n ? static_cast<double>(expected) / r.n : 0.0;
         r.meanChange = r.n ? stats::mean(d) : 0.0;
+        if (r.n) {  // MG-2420
+            std::vector<double> sorted = d;
+            std::sort(sorted.begin(), sorted.end());
+            const std::size_t h = sorted.size() / 2;
+            r.medianChange = sorted.size() % 2 ? sorted[h] : (sorted[h - 1] + sorted[h]) / 2.0;
+        }
         r.test = stats::wilcoxonSignedRank(d);
         r.r = stats::rankBiserial(r.test);
         const auto ci = stats::bootstrapRankBiserial(d, 2000, seed);
@@ -669,6 +679,189 @@ Json reportToJson(const ValidityReport& r) {
     Json lim = Json::array();
     for (const auto& x : r.limitations) lim.push(x);
     j["limitations"] = lim;
+    return j;
+}
+
+// ---------------- MG-2420 extension block ----------------
+
+std::string statedDirection(const std::string& expectation) {
+    if (expectation == "invariant" || expectation == "near-invariant" || expectation == "unchanged") return "unchanged";
+    if (expectation == "lower") return "down";
+    return "none stated";
+}
+
+namespace {
+DirectionReading reading(const std::string& metric, const std::string& perturbation, const std::string& expectation, bool unchanged, double sign) {
+    DirectionReading d;
+    d.metric = metric;
+    d.perturbation = perturbation;
+    d.stated = statedDirection(expectation);
+    d.observed = unchanged ? "unchanged" : (sign > 0 ? "up" : "down");
+    d.agree = d.stated != "none stated" && d.stated == d.observed;
+    return d;
+}
+}  // namespace
+
+DirectionReading directionOf(const InvarianceRow& row) {
+    return reading(row.metric, row.perturbation, row.expectation, row.maxAbsChange <= row.tolerance, row.largestChange);
+}
+
+DirectionReading directionOf(const KnownGroupsRow& row) {
+    return reading(row.metric, "pitch shuffle", row.expectation, std::abs(row.medianChange) <= 1e-9, row.medianChange);
+}
+
+std::vector<StratifiedRanking> stratifiedRanking(const Json& report, const std::vector<RankStabilityRow>& pooled) {
+    static const std::vector<std::string> outcomeIds = {"O1", "O2", "O3", "O4", "O5"};
+    const bool have = report.isObject() && report["cells"].isArray() && !report["cells"].asArray().empty();
+    std::vector<StratifiedRanking> out;
+    for (const auto& oid : outcomeIds) {
+        StratifiedRanking s;
+        s.outcome = oid;
+        for (const auto& p : pooled)
+            if (p.outcome == oid) s.pooledOrder = p.ranking;
+        if (!have) {
+            s.status = "not run: no benchmark report";
+            out.push_back(s);
+            continue;
+        }
+        // prompt -> arm -> values over seeds
+        std::map<std::string, std::map<std::string, std::vector<double>>> v;
+        for (const auto& c : report["cells"].asArray()) {
+            if (c["status"].asString() != "ok") continue;
+            const auto& x = c["outcomes"][oid];
+            if (!x.isNumber()) continue;
+            v[c["prompt"].asString()][c["arm"].asString()].push_back(x.asDouble());
+        }
+        std::map<std::string, std::pair<double, int>> rankSum;  // arm -> (sum of ranks, strata)
+        for (const auto& [prompt, arms] : v) {
+            if (arms.size() < 2) {
+                s.excluded.push_back(prompt);
+                continue;
+            }
+            s.strata.push_back(prompt);
+            std::vector<std::string> ids;
+            std::vector<double> negMeans;  // rank 1 = highest mean
+            for (const auto& [arm, xs] : arms) {
+                ids.push_back(arm);
+                negMeans.push_back(-std::accumulate(xs.begin(), xs.end(), 0.0) / static_cast<double>(xs.size()));
+            }
+            const auto ranks = midRanks(negMeans);
+            for (std::size_t i = 0; i < ids.size(); ++i) {
+                rankSum[ids[i]].first += ranks[i];
+                ++rankSum[ids[i]].second;
+            }
+        }
+        for (const auto& [arm, sum] : rankSum) s.arms.push_back({arm, sum.first / sum.second, sum.second});
+        std::stable_sort(s.arms.begin(), s.arms.end(), [](const StratifiedArm& a, const StratifiedArm& b) {
+            return a.meanRank != b.meanRank ? a.meanRank < b.meanRank : a.arm < b.arm;
+        });
+        for (const auto& a : s.arms) s.order.push_back(a.arm);
+        s.status = s.strata.empty() ? "not run: no prompt with two valued arms" : "run";
+        out.push_back(s);
+    }
+    return out;
+}
+
+Result<PerTrackReading> perTrackRhythm(const Composition& c, const std::string& metric) {
+    using R = Result<PerTrackReading>;
+    if (metric.rfind("rhythm.", 0) != 0) return R::fail("validity.not_rhythm_metric", "'" + metric + "' is not a rhythm-family metric");
+    analysis::LocalizationOptions o;
+    o.kinds = {analysis::SliceKind::Track};
+    auto loc = analysis::localizeMetric(c, metric, o);
+    if (!loc) return R::fail(loc.error().code, loc.error().message);
+    PerTrackReading p;
+    p.metric = metric;
+    if (loc.value().global.unknown) p.combinedReason = loc.value().global.explanation;
+    else p.combined = loc.value().global.value;
+    for (const auto& s : loc.value().slices) {
+        TrackReading t;
+        t.track = s.track;
+        t.name = s.label;
+        if (s.unknown) t.reason = s.explanation.empty() ? "unknown" : s.explanation;
+        else t.value = s.value;
+        p.tracks.push_back(t);
+    }
+    return p;
+}
+
+ValidityExtension validityExtension(const ValidityReport& report, const Json* benchmarkReport, const std::vector<analysis::CalibrationReference>& refs) {
+    ValidityExtension e;
+    for (const auto& r : report.invariance) e.directions.push_back(directionOf(r));
+    for (const auto& r : report.knownGroups) e.directions.push_back(directionOf(r));
+    e.stratified = stratifiedRanking(benchmarkReport ? *benchmarkReport : Json::object(), report.rankStability);
+    for (const auto& id : studiedMetrics()) {
+        if (id.rfind("rhythm.", 0) != 0) continue;
+        for (const auto& ref : refs)
+            if (auto p = perTrackRhythm(ref.composition, id)) {
+                p.value().piece = ref.id;
+                e.perTrack.push_back(p.value());
+            }
+    }
+    return e;
+}
+
+Json extensionToJson(const ValidityExtension& e) {
+    Json j = Json::object();
+    Json directions = Json::array();
+    for (const auto& d : e.directions) {
+        Json o = Json::object();
+        o["metric"] = d.metric;
+        o["perturbation"] = d.perturbation;
+        o["stated"] = d.stated;
+        o["observed"] = d.observed;
+        o["agree"] = Json(d.agree);
+        directions.push(o);
+    }
+    j["directions"] = directions;
+    auto strings = [](const std::vector<std::string>& v) {
+        Json a = Json::array();
+        for (const auto& s : v) a.push(Json(s));
+        return a;
+    };
+    Json stratified = Json::array();
+    for (const auto& s : e.stratified) {
+        Json o = Json::object();
+        o["outcome"] = s.outcome;
+        o["status"] = s.status;
+        o["strata"] = strings(s.strata);
+        o["excluded"] = strings(s.excluded);
+        Json arms = Json::array();
+        for (const auto& a : s.arms) {
+            Json x = Json::object();
+            x["arm"] = a.arm;
+            x["meanRank"] = num(a.meanRank);
+            x["strata"] = Json(a.strata);
+            arms.push(x);
+        }
+        o["arms"] = arms;
+        o["order"] = strings(s.order);
+        o["pooledOrder"] = strings(s.pooledOrder);
+        stratified.push(o);
+    }
+    j["stratified"] = stratified;
+    Json perTrack = Json::array();
+    for (const auto& p : e.perTrack) {
+        Json o = Json::object();
+        if (!p.piece.empty()) o["piece"] = p.piece;
+        o["metric"] = p.metric;
+        o["combined"] = num(p.combined);
+        if (!p.combinedReason.empty()) o["reason"] = p.combinedReason;
+        Json tracks = Json::array();
+        for (const auto& t : p.tracks) {
+            Json x = Json::object();
+            x["track"] = Json(t.track);
+            x["name"] = t.name;
+            if (t.value) x["value"] = num(*t.value);
+            else {
+                x["unknown"] = Json(true);
+                x["reason"] = t.reason;
+            }
+            tracks.push(x);
+        }
+        o["tracks"] = tracks;
+        perTrack.push(o);
+    }
+    j["perTrack"] = perTrack;
     return j;
 }
 

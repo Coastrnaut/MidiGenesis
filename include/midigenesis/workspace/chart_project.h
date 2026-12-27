@@ -29,8 +29,10 @@ inline constexpr const char* kProtectedCode = "ws.service.ai_notes_protected";
 Result<RevisionEnvelope> chartEnvelope(std::string_view text, chart::Dialect dialect, const std::string& writer,
                                        const chart::ExpandOptions& options = {});
 // One version on `branch` from the chart: kind manual_edit, reason "MG Chart import". Nothing is stored on error.
+// MG-4146: with `provider` (a model's chart the person applies) the version is the person's approval naming that model.
 Result<CommitResult> importChart(WorkspaceService& service, std::string_view branch, std::string_view text, chart::Dialect dialect,
-                                 const std::string& writer, const Actor& caller, const chart::ExpandOptions& options = {});
+                                 const std::string& writer, const Actor& caller, const chart::ExpandOptions& options = {},
+                                 const std::optional<ProviderRef>& provider = std::nullopt);
 // The kept source text of a chart score; chart.project.no_source when the score is not a chart version.
 Result<std::string> chartSourceOf(const Composition& score);
 

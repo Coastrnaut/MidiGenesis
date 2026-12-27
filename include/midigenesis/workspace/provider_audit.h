@@ -10,6 +10,8 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -95,6 +97,10 @@ struct AuditBuilds {
 };
 Result<AuditBuilds> auditBuilds(StoreReader& reader);
 
+// MG-4207: after the records were deleted, the last number that was given (a view preference of the song).
+inline constexpr const char* kExchangeRecordsScope = "provider.audit";
+inline constexpr const char* kExchangeRecordsLastKey = "last_deleted";
+
 class ProviderAuditPort {
 public:
     virtual ~ProviderAuditPort() = default;
@@ -120,6 +126,22 @@ private:
     WriterQueue& queue_;
 };
 
+// MG-4207: opens the song store for each append (a new or shared connection per call, as OpenOnUseBudgetPort), so a
+// worker thread never shares the document's connection. Errors: ws.store.closed, ProviderAuditLog::append errors.
+class OpenOnUseAuditPort final : public ProviderAuditPort {
+public:
+    using StoreOpener = std::function<Result<std::shared_ptr<WorkspaceStore>>()>;
+    explicit OpenOnUseAuditPort(StoreOpener open) : open_(std::move(open)) {}
+    Result<std::int64_t> append(const ProviderAuditRecord& entry) override;
+    // MG-4207: the same connection rule for the other uses of a recorded exchange (transcript, accepted score).
+    Result<std::shared_ptr<WorkspaceStore>> open();
+
+private:
+    std::mutex m_;
+    StoreOpener open_;
+};
+
+
 // ModelProvider decorator: forwards, then appends one audit entry. An append failure never alters the response; it is
 // counted (auditFailures) and kept (lastAuditError). `attemptSource` names the MG-485 attempt of the exchange.
 class PersistentAuditProvider : public mg::ai::ModelProvider {
@@ -136,8 +158,14 @@ public:
     int auditFailures() const { return failures_.load(); }
     std::optional<Error> lastAuditError() const;
     std::optional<std::int64_t> lastSeq() const { return lastSeq_; }
+    // MG-4207: called once after each appended row with its seq and the exchange (as this layer saw it); never after a
+    // failed append, and it cannot alter the answer. After a stored row the response also carries its seq
+    // (StructuredResponse::recordedExchange), so a result can say which exchange it came from.
+    using RecordedHook = std::function<void(std::int64_t seq, const mg::ai::StructuredRequest&, const mg::ai::StructuredResponse&)>;
+    void setRecordedHook(RecordedHook hook) { hook_ = std::move(hook); }
 
 private:
+    RecordedHook hook_;
     mg::ai::ModelProvider& inner_;
     ProviderAuditPort& port_;
     AuditBinding binding_;

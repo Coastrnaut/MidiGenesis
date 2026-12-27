@@ -5,12 +5,13 @@
 #include <memory>
 
 #include "pianoroll_raster.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 namespace {
 const QString kKey = QStringLiteral("ui/rollSoundCues");
 std::unique_ptr<QSettings> settings(const QString& file) {
-    return file.isEmpty() ? std::make_unique<QSettings>() : std::make_unique<QSettings>(file, QSettings::IniFormat);
+    return qt::openUserSettings(file);
 }
 }  // namespace
 

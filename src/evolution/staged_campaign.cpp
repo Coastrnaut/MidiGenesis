@@ -226,6 +226,7 @@ Result<StageOutcome> runStage(const StagedCampaignConfig& cfg, const std::string
             rec["population"] = ec.population;
             rec["generations"] = ec.generations;
             rec["notes"] = static_cast<std::uint64_t>(noteCount(er.best.comp));
+            gen::addEngineSwapList(rec, er.best.engineSwaps);  // MG-4274
             rec["guard"] = guard.toJson(er.best.id, campaignGuardVerdict(er.best.comp, analysis::computeMetrics(er.best.comp), ceiling));
             break;
         }

@@ -82,6 +82,10 @@ std::vector<exporter::SoundFontRights> approvedSoundFonts(const QStringList& man
 // match and it was taken at least 2 s after the modification time; otherwise the file is read again, so an approval
 // always follows the content.
 std::int64_t soundFontFingerprintReads();
+// MG-4052: the SoundFont's fingerprint under that same rule (one look at size and times for a settled file, a full read
+// otherwise); the studio compares it with the one of its last resolution before every use. Errors as inspectSoundFont
+// (soundfont.missing, ...).
+Result<exporter::SoundFontInfo> soundFontFingerprint(const QString& path);
 
 // MG-1429: the lossless ways of naming one SoundFont file to a FluidSynth library. The first entry is always the path
 // as given (UTF-8, native separators). On Windows, for a path with a character above code 127, older FluidSynth builds

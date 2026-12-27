@@ -187,7 +187,72 @@ void addBends(std::vector<RawEvent>& out, int channel, const std::vector<const T
     if (last != 0) out.push_back(bendEvent(end, channel, 0));
 }
 
-void retune(RawTrack& track, int home, const std::vector<const TunedNote*>& notes) {
+RawEvent sysEx(Tick tick, std::vector<std::uint8_t> data) {
+    RawEvent e;
+    e.tick = tick;
+    e.status = 0xF0;
+    e.data = std::move(data);
+    return e;
+}
+// MIDI Tuning Standard real-time single-note tuning change, tuning program 0: `key` sounds `semitones` (fractional) above note 0.
+RawEvent keyTuning(Tick tick, int key, double semitones) {
+    int whole = static_cast<int>(std::floor(semitones));
+    int fraction = static_cast<int>(std::lround((semitones - whole) * 16384.0));
+    if (fraction >= 16384) { ++whole; fraction = 0; }
+    return sysEx(tick, {0x7F, 0x7F, 0x08, 0x02, 0x00, 0x01, static_cast<std::uint8_t>(key), static_cast<std::uint8_t>(whole),
+                        static_cast<std::uint8_t>(fraction >> 7), static_cast<std::uint8_t>(fraction & 0x7F), 0xF7});
+}
+
+// MG-3916: a note that found no free channel for its bend is tuned by key on the first channel of its part where no other note
+// of the same key overlaps it and the bend does not change while it sounds; the key tuning allows for that channel's bend at
+// the start. Returns how many were tuned so.
+int tuneByKey(const RawTrack& track, std::vector<RawEvent>& out, const std::vector<int>& channels, const std::vector<const TunedNote*>& tuned,
+              const std::vector<TunedNote*>& gaps, const std::vector<OwnBend>& own, std::vector<int>& channelOf) {
+    const auto keyOf = [&track](const TunedNote* n) { return static_cast<int>(track.events[n->on].data[0]); };
+    const auto rangeAt = [&own](Tick t) {
+        double range = kStartRange;
+        for (const OwnBend& o : own)
+            if (o.tick <= t) range = o.range;
+        return range;
+    };
+    std::map<int, std::vector<std::pair<Tick, int>>> bends;  // channel -> (tick, value), in time order
+    for (const RawEvent& e : out)
+        if (isChannelEvent(e) && e.kind() == 0xE0 && e.data.size() > 1) bends[e.channel()].push_back({e.tick, e.data[0] + 128 * e.data[1] - 8192});
+    std::map<int, std::vector<std::pair<const TunedNote*, int>>> held;  // channel -> notes on it, with their keys
+    for (const TunedNote* n : tuned) held[n->channel].push_back({n, keyOf(n)});
+    std::set<int> selected;
+    int count = 0;
+    for (TunedNote* n : gaps) {
+        const int key = keyOf(n);
+        for (const int ch : channels) {
+            const bool overlap = std::any_of(held[ch].begin(), held[ch].end(), [&](const auto& h) {
+                return h.second == key && h.first->start < n->end && n->start < h.first->end;
+            });
+            if (overlap) continue;
+            int bendAtStart = 0;
+            bool moves = false;
+            for (const auto& [tick, value] : bends[ch]) {
+                if (tick <= n->start) bendAtStart = value;
+                else if (tick < n->end) moves = true;
+            }
+            if (moves) continue;
+            const double target = key + (n->shift - bendAtStart / kBendSteps * rangeAt(n->start)) / 100.0;
+            if (target < 0 || target >= 128) continue;
+            if (selected.insert(ch).second)
+                for (const auto& [number, value] : {std::pair{101, 0}, {100, 3}, {6, 0}, {101, 127}, {100, 127}}) out.push_back(controller(0, ch, number, value));
+            out.push_back(keyTuning(n->start, key, target));
+            out.push_back(keyTuning(n->end, key, key));
+            n->channel = ch;
+            channelOf[n->on] = channelOf[n->off] = ch;
+            held[ch].push_back({n, key});
+            ++count;
+            break;
+        }
+    }
+    return count;
+}
+
+int retune(RawTrack& track, int home, const std::vector<const TunedNote*>& notes, const std::vector<TunedNote*>& gaps = {}) {
     std::vector<int> channels{};
     for (const TunedNote* n : notes) channels.push_back(n->channel);
     std::sort(channels.begin(), channels.end());
@@ -220,6 +285,9 @@ void retune(RawTrack& track, int home, const std::vector<const TunedNote*>& note
     }
     std::vector<int> channelOf(track.events.size(), home);
     for (const TunedNote* n : notes) channelOf[n->on] = channelOf[n->off] = n->channel;
+    std::vector<TunedNote*> waiting = gaps;  // in time order
+    std::stable_sort(waiting.begin(), waiting.end(), [](const TunedNote* x, const TunedNote* y) { return x->start < y->start; });
+    const int byKey = waiting.empty() ? 0 : tuneByKey(track, out, channels, notes, waiting, own, channelOf);
     for (std::size_t i = 0; i < track.events.size(); ++i) {
         const RawEvent& e = track.events[i];
         if (!isNoteOn(e) && !isNoteOff(e)) continue;
@@ -229,6 +297,7 @@ void retune(RawTrack& track, int home, const std::vector<const TunedNote*>& note
     for (const RawEvent& e : track.events)
         if (e.isMeta() && e.metaType == 0x2F) out.push_back(e);
     track.events = std::move(out);
+    return byKey;
 }
 
 std::string decimal(double v) {
@@ -301,23 +370,25 @@ void applyTuning(SmfFile& file, const Composition& song, SmfExportReport* report
     int needed = 0;
     auto notes = plan(file, song, *tuning, needed);
     std::map<std::size_t, std::vector<const TunedNote*>> parts;
-    std::map<std::size_t, int> home, missing;
+    std::map<std::size_t, std::vector<TunedNote*>> gaps;
+    std::map<std::size_t, int> home, missing, byKey;
     for (const TunedNote& n : notes)
         if (n.channel >= 0) home.try_emplace(n.part, n.channel);
     for (TunedNote& n : notes) {
         if (n.channel >= 0) {
             parts[n.part].push_back(&n);
-        } else {  // played on the part's channel with the bend that channel has
+        } else {  // MG-3916: tuned by key where it can be, else played on the part's channel with the bend that channel has
             ++missing[n.part];
+            gaps[n.part].push_back(&n);
             home.try_emplace(n.part, song.tracks[n.part].channel & 0x0F);
             parts.try_emplace(n.part);
         }
     }
-    for (const auto& [part, list] : parts) retune(file.tracks[part + 1], home[part], list);
+    for (const auto& [part, list] : parts) byKey[part] = retune(file.tracks[part + 1], home[part], list, gaps[part]);
     if (!report) return;
     for (const auto& [part, count] : missing) {
         const Track& t = song.tracks[part];
-        report->tuningGaps.push_back({static_cast<int>(part), t.name.empty() ? roleName(t.role) : t.name, count});
+        report->tuningGaps.push_back({static_cast<int>(part), t.name.empty() ? roleName(t.role) : t.name, count, byKey[part], count - byKey[part]});
     }
 }
 

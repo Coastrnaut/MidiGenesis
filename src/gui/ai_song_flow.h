@@ -19,7 +19,9 @@
 // proposal (marked repaired by the person) and the flow moves to plan review. Nothing is sent.
 #include <QFutureWatcher>
 #include <QObject>
+#include <QStringList>
 #include <QWidget>
+#include <atomic>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -28,6 +30,7 @@
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/composer/ai_song_flow.h"
 #include "midigenesis/composer/brief.h"
+#include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 
 class QLabel;
@@ -35,10 +38,12 @@ class QPushButton;
 class QCheckBox;
 class QSpinBox;
 class QListWidget;
+class QTimer;
 
 namespace mg::gui {
 
 class RefusedPlanDialog;
+class WaitNotice;
 class StudioDocument;
 class ComposerSessionService;
 
@@ -51,6 +56,7 @@ public:
         QString unavailable;
         QString model;  // "" = provider default
         int maxTokens = 0;  // output limit of the plan request; 0 = the planner's default (4096)
+        bool constrainToGrammar = false;  // MG-1254: the saved option; refused when the provider takes no grammar
     };
     using ProviderSource = std::function<Connection()>;
     using BriefSource = std::function<composer::SongBrief()>;
@@ -72,6 +78,8 @@ public:
         if (writeLayers_) writeLayers_(layers);
     }
     QString layerLimits() const { return layerLimits_ && layers() != 0 ? layerLimits_(layers()) : QString(); }
+    // MG-4149: the window's own settings file; the person's name list lies beside it ("" = the usual settings folder).
+    void setSettingsFile(const QString& path) { settingsFile_ = path; }
     void setSessionsSource(SessionsSource f) { sessions_ = std::move(f); }
     // The reviewed plan (the plan editor's form); unset = the stored proposal unchanged.
     void setReviewSource(DraftSource f) { review_ = std::move(f); }
@@ -89,7 +97,19 @@ public:
     // MG-624: the newest plan attempt when it is refused (its kept text and reasons), read from the song.
     std::optional<orch::PlanAttemptView> refusedAttempt() const;
     bool hasRefusedPlan() const { return refused_; }
-    // Local check of an edited plan (nothing stored, nothing sent).
+    // MG-1316: a song is open, nothing is in flight and the newest plan attempt ended rate limited (read from the song).
+    bool retryAvailable() const;
+    // MG-1592: the status line of the last step, worded by how the generation really ended.
+    struct GenerationEnd {
+        orch::SessionStatus status = orch::SessionStatus::Completed;
+        int open = 0;             // changes waiting for a decision
+        QString details;          // the session service's own sentence (the reason of a failure is there)
+        QString notRun;           // MG-3517: the specialists that did not work, as a sentence
+        QStringList staged;       // "<role> <count>"
+        QStringList waiting;      // MG-1592: sections with changes waiting, "<label> (bars a-b): <count>"
+    };
+    static QString generationEndText(const GenerationEnd& end);
+    // Local check of an edited plan (nothing stored, nothing sent), with the person's name list as it is now (MG-4149).
     std::vector<orch::PlanReason> checkRepair(const QString& text) const;
     // The person's repair of the refused attempt: saved, then shown; a valid plan moves the flow to Review.
     Result<orch::LlmPlanOutcome> saveRepair(const QString& text);
@@ -121,6 +141,9 @@ public slots:
     bool askForPlan();
     // Only after an announced, shown fallback: the built-in plan.
     bool continueOffline();
+    // MG-1316: the person's retry of the rate-limited plan request: the same request once, recorded first. Never saves the
+    // brief or reads the Brief tab.
+    bool retryPlanStep();
     // The person's approval of the reviewed plan; starts the generation through the roles.
     bool approvePlan();
     void cancel();
@@ -139,10 +162,30 @@ signals:
 private:
     void setStep(composer::AiFlowStep s);
     void setStatus(const QString& s);
+    // One plan question: what it says (checked for private words), the base plan, the brief's hash, and how the brief is saved
+    // before anything is asked (sets the hash; empty for a retry, which saves nothing).
+    struct PlanQuestion {
+        std::string words;
+        orch::PlanDraft base;
+        std::string briefHash;
+        std::function<bool(PlanQuestion&)> save;
+    };
+    // Every check between the person's press and the record of a plan request, for the first request and for the retry
+    // (MG-1316) alike: busy, song, private marks and words, the saved brief, locks (MG-4043), the connection with its consent,
+    // the name list (MG-4149) and the grammar (MG-1254). A new check belongs here. The answer is the connection to send with;
+    // nullopt = nothing is sent or recorded, and the status line says why. Budget and limits are the connection's own.
+    std::optional<Connection> clearedToSend(const std::function<std::optional<PlanQuestion>(ws::WorkspaceService&)>& question,
+                                            QString* namesNote = nullptr);
     void announceFallback(const QString& reason);
+    void sayNotAsked(const QString& lock);  // MG-4740, MG-4043
     void sendAsync();
+    // MG-4822: calls `go` at once, or after the pause that the provider asked for. Until then nothing of the request is stored or
+    // sent, so Cancel, another song or the end of the program leave the flow as it was.
+    bool afterThePause(const std::shared_ptr<ai::ModelProvider>& provider, const QString& who, std::function<bool()> go);
+    void lookAtThePause();
+    void dropHeld(const QString& why);
     void onReply();
-    void showOutcome(const orch::LlmPlanOutcome& out);
+    void showOutcome(const orch::LlmPlanOutcome& out, const QString& detail = {});  // detail: added to a failed request's reason
     void composerUpdated();
     ws::WorkspaceService* song() const;
     std::string branch() const;
@@ -153,6 +196,7 @@ private:
     ComposerSessionService* composer_;
     ProviderSource provider_;
     BriefSource brief_;
+    QString settingsFile_;  // MG-4149
     std::function<void(int)> writeLayers_;
     std::function<QString(int)> layerLimits_;
     SessionsSource sessions_;
@@ -164,8 +208,14 @@ private:
     std::optional<orch::PlanDraft> base_;
     std::string briefHash_;
     std::unique_ptr<orch::SongSessionPlanner> planner_;
+    // MG-4043: the locks of the open song that a plan from `base` cannot keep; empty when there are none.
+    QString lockInTheWayOf(const orch::PlanDraft& base) const;
+    std::shared_ptr<std::atomic<bool>> closing_ = std::make_shared<std::atomic<bool>>(false);  // MG-4740: see window_thread.h
+    QString repairLock_;  // MG-4740: why the repair request of the last answer was not sent
     std::shared_ptr<ai::ModelProvider> inFlight_;
     std::optional<orch::PlanAsk> ask_;
+    bool requestLeft_ = false;  // MG-4784: a request of this question has gone out
+    bool cancelled_ = false;  // MG-4749: the person cancelled the plan request; no repair is asked for
     std::optional<orch::LlmPlanOutcome> proposal_;
     QString attempt_;
     std::optional<std::vector<std::string>> chosenRoles_;  // MG-1589: unset = the default choice
@@ -173,10 +223,24 @@ private:
     std::vector<std::string> acceptPlanValue_;  // MG-1280: fields whose plan value the person chose
     std::vector<composer::PlanSectionState> planSections_;  // MG-3775
     QString planSectionsNote_;                              // MG-3775
+    QString planTextNote_;                                  // MG-3986: why the approved plan can't be shown; kept until it is shown again
     bool generating_ = false;
     bool refused_ = false;  // MG-624: the newest attempt is refused
     QFutureWatcher<ai::StructuredResponse>* watcher_;
+    std::unique_ptr<WaitNotice> waitNotice_;  // MG-4822: a request that is already recorded and held back in send()
+    struct Held {  // MG-4822: a question that waits, not yet recorded
+        std::shared_ptr<ai::ModelProvider> provider;
+        QString who;
+        std::function<bool()> go;
+        ws::WorkspaceService* song = nullptr;
+        std::string branch;
+    };
+    std::optional<Held> held_;
+    QTimer* pause_ = nullptr;
+    bool cancelledWait_ = false;              // MG-4822: Cancel was pressed while the request was held back after a rate limit
 };
+
+class NetworkModeButton;
 
 // The step panel of the AI composer's "Compose with AI" tab: the five steps as text (current, done, to do - not colour
 // alone), the status line (also the fallback announcement), the next action and "Continue offline" when announced.
@@ -189,6 +253,7 @@ public:
     QLabel* stepsLabel() const { return steps_; }
     QLabel* statusLabel() const { return status_; }
     QPushButton* refusedButton() const { return refused_; }
+    QPushButton* retryButton() const { return retry_; }  // MG-1316: shown only when the plan request was rate limited
     QPushButton* newPlanButton() const { return newPlan_; }  // MG-1982: shown at plan review when the plan has no notes or the like
     // MG-1280: one checkbox per plan-versus-brief conflict at plan review (object name planValueChoice_<field>).
     std::vector<QCheckBox*> planValueChoices() const { return choiceBoxes_; }
@@ -222,10 +287,12 @@ private:
     QString choicesKey_;
     QLabel* steps_;
     QLabel* status_;
+    NetworkModeButton* openNetworkMode_;  // MG-4279: under a "Local only" refusal
     QPushButton* primary_;
     QPushButton* offline_;
     QPushButton* refused_;
     QPushButton* newPlan_;
+    QPushButton* retry_;
     RefusedPlanDialog* dialog_ = nullptr;
 };
 

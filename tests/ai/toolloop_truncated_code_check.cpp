@@ -232,6 +232,21 @@ MG_TEST_MAIN(toolloop_truncated_code_check) {
         const auto r = runToolLoop(p, base(), tools(ran), o);
         EXPECT(r.ok && r.toolsWithheld && p.requests.size() == 2 && p.requests[1].tools.empty());
     }
+    {  // MG-4554: with withholdOnUnreportedUsage off (the role path) unreported usage keeps the tools; the minimum still holds
+        int ran = 0;
+        ToolLoopOptions o;
+        o.outputBudgetTokens = 10000;
+        o.minToolCallTokens = 100;
+        o.withholdOnUnreportedUsage = false;
+        Recording p({Recording::toolUse("toolu_1", 10, false), Recording::endTurn("C minor", 5)});
+        const auto r = runToolLoop(p, base(), tools(ran), o);
+        EXPECT(r.ok && !r.toolsWithheld && p.requests.size() == 2 && p.requests[1].tools.size() == 1);
+        ToolLoopOptions low = o;
+        low.outputBudgetTokens = 150;  // after a reported 60: left 90 < 100, so the second request goes without tools
+        Recording q({Recording::toolUse("toolu_1", 60), Recording::endTurn("C minor", 5)});
+        const auto r2 = runToolLoop(q, base(), tools(ran), low);
+        EXPECT(r2.ok && r2.toolsWithheld && q.requests.size() == 2 && q.requests[1].tools.empty() && q.requests[1].maxTokens == 90);
+    }
     {  // edge: minimum 0 never withholds
         int ran = 0;
         ToolLoopOptions o;

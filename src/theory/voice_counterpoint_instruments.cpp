@@ -349,6 +349,13 @@ ResolvedInstrument instrumentForTrack(TrackRole role, int program) {
     return {&defaultInstrumentFor(role), RangeSource::RoleDefault};
 }
 
+const InstrumentProfile* catalogueInstrumentForProgram(int program) {  // MG-4139
+    for (const auto* list : {&instruments(), &gmRangeInstruments()})
+        for (const auto& i : *list)
+            if (i.program == program && i.role != TrackRole::Drums && i.role != TrackRole::Percussion) return &i;
+    return nullptr;
+}
+
 std::string midiPitchName(int pitch) { return spellPitchClass(((pitch % 12) + 12) % 12, false) + std::to_string(pitch / 12 - 1); }
 
 std::vector<InstrumentIssue> checkInstrument(const Track& t, const InstrumentProfile& p) {

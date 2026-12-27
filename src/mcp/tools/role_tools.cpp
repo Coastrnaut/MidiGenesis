@@ -244,8 +244,13 @@ ai::ClientTool registryClientTool(const ToolSpec& spec, const orch::RoleToolEntr
             "sections and the independent critic's findings). Returns the statement map, counts, an outcome and the text with "
             "contradicted and unsupported statements marked. Support by measured facts is not a judgement of musical quality. "
             "Read only; changes nothing.";
+    else if (spec.name == "song.history")  // MG-4283: what a role is sent stays as it was
+        t.definition.description = "Newest-first versions of a branch with author, reason and revision token. Read only.";
     else if (isSongBoundTool(spec.name))
         t.definition.description = text::replaceAll(spec.description, " (project_id from song.info)", "");
+    if (spec.name == "chart.from_score")  // MG-4283: a role gets the chart text without its comments (plainChartJson)
+        t.definition.description =
+            text::replaceAll(t.definition.description, " Returns the person's stored chart text with its title and comments.", "");
     t.definition.inputSchema = roleProjection(spec, e.optional).value();
     t.definition.strict = true;
     return t;

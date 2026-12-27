@@ -143,7 +143,8 @@ foreach(_gs IN LISTS _golden_scripts)
     list(GET _gs 0 _gn)
     list(GET _gs 1 _gp)
     execute_process(COMMAND "${CMAKE_COMMAND}" "-DWS=${STUDIO_CORE}" "-DCORE=${STUDIO_CORE}" "-DLEGACY=${LEGACY}" "-DFIXTURES=${_fx}"
-                            "-DGOLDEN_DIR=${_fx}/r6_registry_report" "-DRECORD_SET=${SET}" "-DWORK=${SET}/../.record-work/${_gn}" -P "${_gp}"
+                            "-DGOLDEN_DIR=${_fx}/r6_registry_report" "-DRECORD_SET=${SET}" "-DSONG_MAKER=${CORE_TESTS}"
+                            "-DWORK=${SET}/../.record-work/${_gn}" -P "${_gp}"
                             OUTPUT_QUIET ERROR_QUIET)
 endforeach()
 file(REMOVE_RECURSE "${SET}/../.record-work")

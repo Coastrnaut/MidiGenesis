@@ -28,7 +28,7 @@ on:
     inputs:
       repro:
         # MG-1012: manual byte-reproducibility check (job repro-release); off unless chosen, so no push runs it.
-        description: 'Also run the two-folder release reproducibility check (repro-release, about 2-4 h)'
+        description: 'Also run the two-folder release reproducibility check (repro-release, the release programs only)'
         type: boolean
         default: false
   # Debug compilation runs on push. See docs/guides/build.md#regression-and-ci.
@@ -42,11 +42,14 @@ permissions:
 concurrency:
   group: windows-ci-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+env:
+  # MG-4742: every step, also one that starts a test program directly, runs without real models and stored keys.
+  MG_NO_LIVE_CALLS: '1'
 jobs:
   # Release build for the test shards (critical path; about 10 min warm with sccache).
   build-release:
     runs-on: windows-2022
-    timeout-minutes: 180  # a build with few cache hits takes over 120 (run 50768785789: 38 % hits after a large batch)
+    timeout-minutes: 240  # a build with few cache hits needs most of 180 (run 51911835119: 168 min at 42 % hits after header changes)
     env:
       MIDIGENESIS_SCCACHE: 'ON'
       SCCACHE_GHA_ENABLED: 'true'
@@ -290,6 +293,27 @@ jobs:
           $shardArgs = $env:MG_SHARD_ARGS -split ' ', 2
           ctest --preset windows-msvc-ci-ninja-release --output-on-failure -LE "^registered_run$" -j 4 --timeout 900 $shardArgs[0] $shardArgs[1] --output-junit $junit
           exit $LASTEXITCODE
+      # CTest prints the output of failed tests only. These 8 checks (MG-1204) end with one line that holds their case counts, or
+      # "skipped"; this step copies it from CTest's own log, so a passed check shows what it checked. It fails nothing.
+      - name: Show the case counts of the client and replay checks
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $log = "build/windows-msvc-ci-ninja/Testing/Temporary/LastTest.log"
+          if (-not (Test-Path $log)) { "no LastTest.log"; exit 0 }
+          $names = "r6_studio_client_cli_parity", "studio_client_cli_parity.shard2", "studio_client_cli_parity.shard3",
+                   "studio_client_cli_parity.shard4", "r6_operator_authored_replay", "operator_authored_replay.shard2",
+                   "operator_authored_replay.shard3", "operator_authored_replay.shard4"
+          $name = ""; $last = ""; $reading = $false; $found = 0
+          foreach ($line in Get-Content $log) {
+            if ($line -match '^\d+/\d+ Testing: cli\.(\S+)$') { $name = $Matches[1]; $last = ""; $reading = $false; continue }
+            if ($names -notcontains $name) { continue }
+            if ($line -eq "Output:") { $reading = $true; continue }
+            if ($line -eq "<end of output>") { "cli.$($name): $last"; $found++; $name = ""; continue }
+            if ($reading -and $line.Trim() -and $line -notmatch '^-+$') { $last = $line.Trim() }
+          }
+          "$found of the 8 client and replay checks ran in this shard"
+          exit 0
       - name: Diagnose test_studio per function (MG-142)
         if: failure()
         shell: pwsh
@@ -453,7 +477,7 @@ jobs:
   # The Qt-free core Debug compile check follows in the same job.
   build-debug:
     runs-on: windows-2022
-    timeout-minutes: 120
+    timeout-minutes: 240  # run 51911835119 was cut off at 120, 17 steps before the end of the first of two builds (42 % cache hits)
     env:
       MIDIGENESIS_SCCACHE: 'ON'
       SCCACHE_GHA_ENABLED: 'true'
@@ -528,10 +552,17 @@ jobs:
   # manifest (cmake/repro_manifest.cmake: every file except build by-products, with its SHA-256, size and the Qt version
   # string); the two manifests must be byte-equal. The scan of both folders for both checkout roots is information only:
   # it says where a difference comes from, the compare decides.
+  # Only the programs in MG_REPRO_PROGRAMS are built: those the package installs (cmake/MidiGenesisInstall.cmake) and the
+  # other ones of the frozen evidence build, without the test runners. A full build has over 5000 steps for each folder and
+  # stopped at a warning in a test (run 51367523835). The manifest step fails when a named program is not there.
   repro-release:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.repro }}
     runs-on: windows-2022
     timeout-minutes: 240
+    env:
+      MG_REPRO_PROGRAMS: >-
+        midigenesis midigenesis_mcp midigenesis_studio midigenesis_ws midigenesis_ws_mcp midigenesis_visualhost
+        sample_extension midigenesis_studio_core mg_evidence mg_evidence_poll mg_repo_check
     steps:
       - uses: actions/checkout@v4
         with:
@@ -562,11 +593,12 @@ jobs:
       - name: Build Release in both folders (no compiler cache, reproducible paths)
         shell: pwsh
         run: |
+          $programs = -split $env:MG_REPRO_PROGRAMS
           foreach ($d in 'a', 'repro-second-checkout-b') {
             Push-Location $d
             cmake --preset windows-msvc-ci-ninja -DMIDIGENESIS_SCCACHE=OFF -DMIDIGENESIS_REPRODUCIBLE_PATHS=ON "-DPython3_EXECUTABLE=$env:MG_PYTHON3"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            cmake --build --preset windows-msvc-ci-ninja-release -j 4
+            cmake --build --preset windows-msvc-ci-ninja-release -j 4 --target $programs
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             Pop-Location
           }
@@ -574,8 +606,9 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force repro | Out-Null
+          $programs = (-split $env:MG_REPRO_PROGRAMS) -join '|'
           foreach ($d in 'a', 'repro-second-checkout-b') {
-            cmake "-DMODE=write" "-DDIR=$d/build/windows-msvc-ci-ninja/Release" "-DOUT=repro/manifest-$d.txt" -P a/cmake/repro_manifest.cmake
+            cmake "-DMODE=write" "-DDIR=$d/build/windows-msvc-ci-ninja/Release" "-DOUT=repro/manifest-$d.txt" "-DPROGRAMS=$programs" -P a/cmake/repro_manifest.cmake
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
       - name: Where the checkout roots occur in the binaries (information only)

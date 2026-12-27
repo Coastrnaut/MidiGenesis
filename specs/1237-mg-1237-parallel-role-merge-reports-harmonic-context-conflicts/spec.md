@@ -22,6 +22,12 @@ Ledger acceptance (verbatim):
 - Q: Does unpitched percussion depend on harmony? → A: No: a dependent side touching only percussion-channel tracks is never stale. FR-003, US2 scenario 2.
 - Q: Is the check on by default for every caller, including the full-song workflow? → A: Yes, on by default; a per-batch switch exists for the planted failure; the full-song workflow's foundation stage has harmony and lead windows on the same bars, so it runs them in two batches (harmony first). FR-007, Assumptions. (Corrected in review 2026-12-12: the first answer wrongly said its stages run one role on disjoint bars.)
 
+### Session 2026-12-23
+
+Answers are the independent reader's repair sentences (reader ae11, 2026-12-23).
+
+- Q: What are the context bars of a conflict? → A: The sorted 1-based bars that both results touch (the shared part of their FR-002 bars).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A melody written against old chords is not merged silently (Priority: P1)
@@ -103,7 +109,7 @@ MG-373 check `core.parallel_roles_standalone`.
 ### Key Entities
 
 - **Job report**: per job key, outcome, conflict kind, context bars, conflicting job key.
-- **Context bars**: sorted 1-based bar numbers shared by the two results.
+- **Context bars of a conflict**: the sorted 1-based bars that both results touch (the shared part of their FR-002 bars).
 
 ## Success Criteria *(mandatory)*
 

@@ -1,9 +1,9 @@
 # MG-1246 regression.x8_contour_wave_census: the contour_wave lead (the generator that calls sine for its wave) pinned
 # as MIDI hashes, beside the X1 census. It runs `midigenesis generate --preset <p> --seed <s> --strategy
 # lead=contour_wave --out <mid> --project <proj>` for presets progressive_trance, synthwave and ambient at seeds 1-3
-# (9 outputs) and compares each SMF hash with the committed table tests/fixtures/x8_census/contour_wave_v1.tsv. A
-# changed MIDI byte, a missing or an extra row fails it. The table was written from the build before MG-1246 moved the
-# generator math to mg::pmath, so a pass also shows that move kept the Windows bytes.
+# (9 outputs) and compares each SMF hash with the committed table tests/fixtures/x8_census/contour_wave_v2.tsv (contour_wave_v1.tsv keeps the earlier outputs). A
+# changed MIDI byte, a missing or an extra row fails it. Version 1 was written from the build before MG-1246 moved
+# the generator math to mg::pmath and showed that the move kept the Windows bytes; MG-3844 changed 6 of the 9 outputs.
 #
 # Usage:
 #   check: cmake -DMG=<midigenesis> -DTABLE=<table.tsv> -DWORK=<dir> -P x8_contour_wave_census.cmake

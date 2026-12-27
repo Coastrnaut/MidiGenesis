@@ -36,10 +36,11 @@ endif()
 # MG-3811: a full run-all leaves out sealed and paid entries and every report says so (planted entries only).
 if(TARGET mg_evidence)
     mg_test_program(mg_core_tests run_all_skips "${PROJECT_SOURCE_DIR}/tests/evidence/run_all_skips/run_all_skips.cpp")
-    target_link_libraries(run_all_skips PRIVATE mg_test_harness hb_test_support)
+    target_link_libraries(run_all_skips PRIVATE mg_core mg_test_harness hb_test_support)  # mg_core: reproduce_track.h includes its JSON
     mg_apply_flags(run_all_skips)
     foreach(_mg_r6x IN ITEMS "skips_sealed sealed" "skips_paid paid" "named_sealed_refused named"
-                             "dependent_of_skipped_not_run dependent" "skipped_counts_reported counts")
+                             "dependent_of_skipped_not_run dependent" "skipped_counts_reported counts"
+                             "reproduce_nothing_compared nothing")
         separate_arguments(_mg_r6x)
         list(GET _mg_r6x 0 _mg_skip_name)
         list(GET _mg_r6x 1 _mg_skip_mode)
@@ -47,6 +48,23 @@ if(TARGET mg_evidence)
         set_tests_properties(evidence.run_all_${_mg_skip_name} PROPERTIES LABELS evidence TIMEOUT 900
                              PASS_REGULAR_EXPRESSION "run_all_skips_${_mg_skip_mode}: OK")
     endforeach()
+    # MG-4536: a stopped run-all --rerun-all resumes with its finished entries reused and rerun_all kept; a plan.json
+    # whose choice cannot be read is refused and changes nothing (planted entries only).
+    mg_test_program(mg_core_tests run_all_resume "${PROJECT_SOURCE_DIR}/tests/evidence/run_all_resume/run_all_resume.cpp")
+    target_link_libraries(run_all_resume PRIVATE mg_test_harness hb_test_support)
+    target_include_directories(run_all_resume PRIVATE "${PROJECT_SOURCE_DIR}/tests/r6/pipeline/resume")  # journal_common.h
+    mg_apply_flags(run_all_resume)
+    add_test(NAME evidence.run_all_resume_rerun_all COMMAND mg_core_tests run_all_resume rerun_all ${_mg_hb_args})
+    set_tests_properties(evidence.run_all_resume_rerun_all PROPERTIES LABELS evidence TIMEOUT 900
+                         PASS_REGULAR_EXPRESSION "run_all_resume_rerun_all: OK")
+    # MG-3927: one real output of each bundle and lineage command matches exactly one shape of
+    # evidence-bundle.schema.json; {"hello":1} and a write record without content_root match none.
+    mg_test_program(mg_core_tests bundle_schema_shapes "${PROJECT_SOURCE_DIR}/tests/evidence/bundle_schema_shapes/bundle_schema_shapes.cpp")
+    target_link_libraries(bundle_schema_shapes PRIVATE mg_test_harness hb_test_support)
+    mg_apply_flags(bundle_schema_shapes)
+    add_test(NAME evidence.bundle_schema_shapes COMMAND mg_core_tests bundle_schema_shapes ${_mg_hb_args})
+    set_tests_properties(evidence.bundle_schema_shapes PROPERTIES LABELS evidence TIMEOUT 600
+                         PASS_REGULAR_EXPRESSION "bundle_schema_shapes: OK")
 endif()
 
 # MG-776: holdout unseal (scripts/experiments/corpus.py holdout unseal) and verification (studio corpus
@@ -344,7 +362,8 @@ mg_r7_converted_test(
     SUBJECT_HEADERS tools/evidence/tables.h
     SUBJECT_LIBS mg_evidence_lib
     ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_claims_root.h tests/r6/hb/decimal_text.h tests/r6/hb/pyrandom.h
-    ALLOW_LINKS hb_test_support
+                   midigenesis/core/platform.h
+    ALLOW_LINKS hb_test_support mg_platform
     FIXTURES tests/r6/paper/drift/fixtures tests/r6/paper/drift/report-golden.json
     OLD_HARNESS tests/r6/paper/drift/test_drift.py)
 foreach(_mg_r6x IN ITEMS clean planted unmarked)
@@ -352,6 +371,12 @@ foreach(_mg_r6x IN ITEMS clean planted unmarked)
     set_tests_properties(governance.r6_drift_${_mg_r6x} PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_drift_${_mg_r6x}: OK" TIMEOUT 300)
 endforeach()
+# DRF-012 measures CPU time (this process and its mg_evidence children), not wall time. Its planted case: the planted
+# study with the limit lowered to 0 s by the test-only --drf012-limit must fail DRF-012 and nothing else.
+add_test(NAME governance.r6_drift_planted_slow COMMAND mg_core_tests r6_drift planted ${_mg_hb_args} --drf012-limit 0)
+set_tests_properties(governance.r6_drift_planted_slow PROPERTIES LABELS governance TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "FAIL DRF-012: study took [0-9.]+ s of CPU \\(limit 0 s"
+                     FAIL_REGULAR_EXPRESSION "FAIL DRF-0(0[0-9]|1[013-9]|2[0-9])|FAIL DRF-SC")
 endif()
 
 # MG-1083c3 (Round 8): evidence.r7_reproduce, evidence.r7_reproduce_tracks and evidence.r7_release (registered in

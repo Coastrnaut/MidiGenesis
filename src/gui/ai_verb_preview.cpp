@@ -53,6 +53,8 @@ QString verbPreviewText(const ai::verbs::VerbCheck& c) {
     if (!c.diagnostics.empty()) {
         t << QObject::tr("The reply could not be read, so it cannot be applied:");
         for (const auto& d : c.diagnostics) t << "  " + q(d);
+        if (!c.warnings.empty()) t << QObject::tr("Other remarks:");
+        for (const auto& w : c.warnings) t << "  " + q(w);
         return t.join("\n");
     }
     switch (c.kind) {
@@ -76,6 +78,9 @@ QString verbPreviewText(const ai::verbs::VerbCheck& c) {
         t << q(c.text);
         return t.join("\n");
     }
+    // MG-4260: before the details, so that nobody applies a song with filled rows without knowing.
+    if (!c.warnings.empty()) t << QObject::tr("Remarks (the result can be applied):");
+    for (const auto& w : c.warnings) t << "  " + q(w);
     for (const auto& lc : c.changes) t << laneLine(lc);
     if (c.kind == v::ReplyKind::Fragment) {
         t << QObject::tr("Sounding at the start: %1").arg(joined(c.atBegin.sounding));
@@ -121,22 +126,30 @@ AiVerbPreview::AiVerbPreview(QWidget* parent) : QWidget(parent) {
     clear();
 }
 
-void AiVerbPreview::show(const ai::verbs::VerbCheck& check, const QString& note) {
+void AiVerbPreview::show(const ai::verbs::VerbCheck& check, const QString& note, bool keptOk) {
     QString t = verbPreviewText(check);
     if (!note.isEmpty()) t += "\n" + note;
     body_->setPlainText(t);
     hasResult_ = check.result.has_value();
     hasDiagnostics_ = !check.diagnostics.empty();
     hasConflicts_ = !check.conflicts.empty();
+    keptOk_ = keptOk;
     accept_->setChecked(false);
     accept_->setVisible(hasConflicts_);
     cancel_->setEnabled(true);
     updateApply();
 }
 
+void AiVerbPreview::showRefused(const QString& reason) {
+    clear();
+    body_->setPlainText(reason);
+    cancel_->setEnabled(true);
+}
+
 void AiVerbPreview::clear() {
     body_->clear();
     hasResult_ = hasConflicts_ = hasDiagnostics_ = false;
+    keptOk_ = true;
     accept_->setVisible(false);
     cancel_->setEnabled(false);
     updateApply();
@@ -147,7 +160,7 @@ bool AiVerbPreview::applyEnabled() const { return apply_->isEnabled(); }
 void AiVerbPreview::acceptConflicts(bool on) { accept_->setChecked(on); }
 
 void AiVerbPreview::updateApply() {
-    apply_->setEnabled(hasResult_ && !hasDiagnostics_ && (!hasConflicts_ || accept_->isChecked()));
+    apply_->setEnabled(keptOk_ && hasResult_ && !hasDiagnostics_ && (!hasConflicts_ || accept_->isChecked()));
 }
 
 }  // namespace mg::gui

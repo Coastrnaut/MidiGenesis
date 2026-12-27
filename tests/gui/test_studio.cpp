@@ -429,9 +429,11 @@ private slots:
         // MG-139: networking is off by default; the mode is an explicit, persisted user choice.
         QCOMPARE(int(mm->networkSettings().mode), int(qt::NetworkMode::Offline));
         QVERIFY(mm->findChild<QComboBox*>("networkMode"));
+        QVERIFY(mm->llmGateReason().contains("no network mode was chosen yet"));  // MG-4436
+        mm->setNetworkMode(qt::NetworkMode::Offline);
         QVERIFY(mm->llmGateReason().contains("networking is off"));
         mm->setNetworkMode(qt::NetworkMode::LocalOnly);
-        QVERIFY(!mm->llmGateReason().contains("networking is off"));
+        QVERIFY(mm->llmGateReason().isEmpty());
         {
             ModelManager again(d.filePath("settings.ini"));
             QCOMPARE(int(again.networkSettings().mode), int(qt::NetworkMode::LocalOnly));

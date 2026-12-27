@@ -33,6 +33,10 @@ Autonomous run: each answer is the recommended option, recorded as a reversible 
 - Q: Does a refused regeneration through the variant service count as failed or refused? → A: It stays the service's
   existing outcome for a generator error (failed, with the code), so nothing new is added to the job records.
 
+### Session 2026-12-23
+
+- Q: What values can the report fields take, which are the four hook shapes, and what happens when a chord tone is in reach at the final beat? → A: (reader acac, regen.md CHK005/CHK006, requirements.md #6) FR-007 lists the value sets; the four shapes are listed in FR-009 with shape = brief seed mod 4; FR-005 moves the last fresh note to the nearest chord tone in reach (ties downward). Counting that move in the report is out of scope for this id (lead, 2026-12-23: the kit's report shape stays; a count would be a new id).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a songwriter who regenerates a region of a song next to a hook they want kept and echoed, and the
@@ -146,17 +150,23 @@ and motif on, the patch's in-region notes match the hook relation.
   register holds no such pitch class.
 - **FR-005**: With a hard register, when the last fresh note lies in the region's final beat and its pitch is not a tone of the
   chord sounding at its onset (the locked adjacent harmony, see Clarifications), and no chord tone within 6 semitones lies inside the register, the
-  request MUST fail with `regen.context_conflict` naming the chord and the register.
+  request MUST fail with `regen.context_conflict` naming the chord and the register. When such a chord tone exists, the last
+  fresh note moves to the nearest one inside the register (ties downward); the report counts this move (final-beat
+  retargets, lead 2026-12-24: FR-006 allows no relaxation without a report).
 - **FR-006**: Every refusal MUST leave the song unchanged (the event hash before equals after) and never rewrite or
   unlock a lock; no constraint is relaxed without a report.
 - **FR-007**: The report MUST give motif placed count, motif unavailable reason, octave shift, register folds and
-  register leave-outs.
+  register leave-outs and final-beat retargets. The motif unavailable reason is one of no_hook, no_fresh_notes, song_start, empty_window or empty
+  (motif placed); the octave shift is a multiple of 12 semitones.
 - **FR-008**: The offline variant generator MUST offer a context mode with the same options; its default is the basic
   arm unchanged.
 - **FR-009**: The kit MUST register two operations, `regen_basic/1` and `regen_context/1`, that build the same fixture
   song from the brief, regenerate the same region and track with the attempt seed and differ only in the context
   option (and the context-only parameters); their output is the result song as MIDI; a refusal is a failed attempt
   carrying the error code.
+  The fixture's hook (bar 1, 480 ticks per beat) is one of four shapes, shape = brief seed mod 4, each as (onset, length,
+  pitch): 0 (0,480,60) (480,240,64) (720,240,67) (960,960,72); 1 (0,240,67) (240,240,65) (480,480,64) (960,960,60);
+  2 (0,720,64) (720,240,62) (960,480,60) (1440,480,67); 3 (0,480,72) (480,480,71) (960,480,67) (1440,480,64).
 - **FR-010**: A dev test MUST plan and run the two-arm definition (three dev briefs, one seed), check pairing and
   recording of all outcomes, run the planted-conflict variant, and build the anonymous listening pair with its key
   outside the pair folder.

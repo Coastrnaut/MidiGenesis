@@ -45,6 +45,8 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionSongTuning` | Edit > Tuning... (MG-3549) | window | none | Alt+E, G |
 | `actionMarkHook` | Edit > Mark selection as hook (MG-3831) | window | none | Alt+E, K |
 | `actionRemoveHookMark` | Edit > Remove hook mark (MG-3831) | window | none | Alt+E, E |
+| `actionFitLyric` | Edit > Fit words to melody... (MG-4123) | window | none | Alt+E, W |
+| `actionPrivateParts` | Edit > Private parts... (MG-4341) | window | none | Alt+E, I |
 | `actionRetrySave` | Edit > Retry save | window | none | Alt+E, V |
 | `actionSaveRecoveryCopy` | Edit > Save Recovery Copy... | window | none | Alt+E, Y |
 | `actionSwitchBranch` | Edit > Switch branch... | window | Ctrl+Alt+B | Ctrl+Alt+B or Alt+E, B |
@@ -57,6 +59,8 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionRegenerate` | Generate > Regenerate selection | window | Ctrl+R | Ctrl+R or Alt+G, R |
 | `actionPadBassGuard` | Generate > Pad and bass guard (MG-1544) | window | none | Alt+G, P |
 | `actionMakeVariations` | Generate > Make variations | window | none | Alt+G, V |
+| `actionKeptPlans` | Generate > Kept AI plans... (MG-4802) | window | none | Alt+G, K |
+| `actionUseComposedSong` | Generate > Use the composed song (MG-4843) | window | none | Alt+G, U |
 | `actionExtensions` | Tools > Extensions... | window | none | Alt+T, E |
 | `actionGenerateExtension` | Tools > Generate into selected track (extension) | window | none | Alt+T, G |
 | `actionTranscriptControls` | Tools > Transcripts... | window | none | Alt+T, T |
@@ -120,7 +124,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `generators.keepB` | Generators panel: Keep as B | panel:dockGenerators | Alt+B | Alt+B |
 | `generators.apply` | Generators panel: Apply | panel:dockGenerators | Alt+A | Alt+A |
 | `generators.export` | Generators panel: Export MIDI... | panel:dockGenerators | Alt+X | Alt+X |
-| `generators.reset` | Generators panel: Reset parameters | panel:dockGenerators | Alt+R | Alt+R |
+| `generators.reset` | Generators panel: Reset parameters | panel:dockGenerators | Alt+Z | Alt+Z |
 | `generators.find` | Generators panel: Find strategy | panel:dockGenerators | Ctrl+F | Ctrl+F |
 | `providerStudio.stopBatch` | Provider studio: Stop the batch (MG-3847) | panel:dockProviderStudio | Alt+W | Alt+W |
 
@@ -134,10 +138,27 @@ main-window shortcuts.
 | Alt+K | Candidate decisions: Keep as alternative | Candidate decisions |
 | Alt+P | Candidate decisions: Preview part | Candidate decisions |
 | Alt+A | Candidate decisions: Accept part | Candidate decisions |
-| Alt+J | Candidate decisions: Reject | Candidate decisions |
-| Alt+R | Candidate decisions: Restore | Candidate decisions |
+| Alt+R | Candidate decisions: Reject | Candidate decisions |
+| Alt+Z | Candidate decisions: Restore | Candidate decisions |
 | Alt+X | Candidate decisions: Export | Candidate decisions |
 | Alt+U | Candidate decisions: Refresh | Candidate decisions |
+
+## Approval inbox (MG-454, MG-2468)
+
+Keys of the approval inbox (the composer's Approvals tab and the review hub). They act only inside the inbox and are not
+main-window shortcuts; none is Alt plus a menu-bar access key. MG-2468 adds Edit candidate (Alt+I, a guided session's
+waiting candidate opens in the "Edit candidate" dialog; Escape cancels and returns to the list) and Discard edit (Alt+Y).
+
+| Key | Command | Window |
+| --- | --- | --- |
+| Alt+A | Approval inbox: Approve | Approval inbox |
+| Alt+R | Approval inbox: Reject | Approval inbox |
+| Alt+C | Approval inbox: Compare | Approval inbox |
+| Alt+P | Approval inbox: Preview replacement | Approval inbox |
+| Alt+I | Approval inbox: Edit candidate | Approval inbox |
+| Alt+Y | Approval inbox: Discard edit | Approval inbox |
+| Alt+O | Approval inbox: Promote to a branch | Approval inbox |
+| Alt+U | Approval inbox: Refresh | Approval inbox |
 
 ## Compare dock (MG-497..506, Studio 2.0)
 
@@ -319,6 +340,8 @@ and the header To start button.
 | `actionShowMotifLane` | View > Panels > Motif lane | window | none | Alt+V, P, O |
 | `actionShowEnergyCurve` | View > Panels > Energy curve | window | none | Alt+V, P, Y |
 | `actionShowAlbum` | View > Panels > Album | window | none | Alt+V, P, B |
+| `actionShowBoundaryCadences` | View > Panels > Boundary cadences | window | none | Alt+V, P, D |
+| `actionShowPunchJoins` | View > Panels > Punch joins | window | none | Alt+V, P, U |
 | `actionShowInspector` | View > Panels > Context inspector | window | none | Alt+V, P, X |
 | `actionShowFindingAudition` | View > Panels > Finding audition | window | Ctrl+Alt+F | Ctrl+Alt+F or Alt+V, P, A |
 | `actionShowNotifications` | View > Panels > Notifications | window | none | Alt+V, P, F |

@@ -1,0 +1,124 @@
+# Feature Specification: Strict restore refuses a damaged song; salvage restore lists what was lost and keeps the rest
+
+**Feature Branch**: `feat/spec-ahead-2`
+
+**Created**: 2026-12-22
+
+**Status**: Draft
+
+**Input**: MG-1641 (ledger AC-6, source CAP-0229, owner-start): "Strict restore refuses a damaged workspace, and salvage
+restore lists the damaged versions and restores the intact ones." Test
+`backlog.cap_0229.ac06_salvage_lists_damaged_versions`. Fail: strict restore opens a damaged workspace, or salvage
+hides what was lost.
+
+Already on main: strict restore (MG-349, restore as a new song from a backup) checks every file and decodes every
+version, and refuses on any damage, leaving nothing behind (`test_workspace_restore`, `test_fault_corruption`). A
+damaged song can still show an older readable version (MG-2112). Missing: a salvage restore that builds a new song from
+the versions that still read, and a list of the versions that could not be saved.
+
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: What makes a version "intact"? → A: Its stored content reads and decodes and its recorded content hashes match
+  (the full content check the restore already uses); any failure makes it lost, with the error code as the damage code.
+- Q: Who is the author of the kept versions? → A: The person (salvage is the person's action); each kept version's
+  reason reads "Salvaged version #N" and keeps the source version id, so nothing claims to be the original record.
+- Q: Is the salvage report stored with the new song? → A: Yes, as one event in the new song's history (kind
+  `workspace.salvaged`, ids and numbers only), written in the same step as the song is published; it is also returned.
+- Q: Is there a command-line form? → A: Not in this feature; the library call is used by the acceptance check and by the
+  studio (GUI split).
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Strict restore still refuses damage (Priority: P1)
+
+A musician restores a song whose stored data is damaged. Strict restore, the default, refuses with a plain message
+and creates nothing, so damaged music never appears as if it were whole.
+
+**Why this priority**: half of the acceptance; it must stay the default.
+
+**Independent Test**: damage one stored version of a song, run strict restore on it: refused, no folder created.
+
+**Acceptance Scenarios**:
+
+1. **Given** a song with one damaged version, **When** strict restore runs, **Then** it is refused, names the damage
+   kind, and no target folder exists afterwards.
+2. **Given** an undamaged song, **When** strict restore runs, **Then** it succeeds exactly as today.
+
+---
+
+### User Story 2 - Salvage restore keeps every intact version and lists the lost ones (Priority: P1)
+
+The musician chooses salvage restore on the damaged song. A new song is created holding every version that still
+reads, in the same order on the same branches, and a list names each damaged version (number, branch, when it was made,
+what was wrong). Nothing is hidden: the count of saved plus lost versions equals the source's count.
+
+**Why this priority**: the other half of the acceptance; "salvage hides what was lost" is the named failure.
+
+**Independent Test**: a song with 6 versions on main and 2 on an alternative, two of them damaged: salvage gives a new
+song with 6 readable versions whose music equals the source's, and lists the 2 damaged ones.
+
+**Acceptance Scenarios**:
+
+1. **Given** versions 1-6 on main with version 4 damaged, **When** salvage runs, **Then** the new song's main holds
+   versions 1, 2, 3, 5, 6 with identical music, in that order, and the list names version 4.
+2. **Given** an alternative branch forked at the damaged version 4, **When** salvage runs, **Then** the alternative is
+   kept, forked from version 3 (the nearest intact one), and the report says so.
+3. **Given** a salvage, **When** the report is read, **Then** saved + lost equals the number of source versions, and the
+   report names the parts that are not carried (sessions, proposals, named versions, checkpoints).
+4. **Given** the source song, **When** salvage has run, **Then** the source is unchanged (it was only read).
+
+### Edge Cases
+
+- Every version damaged: salvage refuses (nothing to keep) and creates nothing.
+- The database cannot be opened at all: salvage refuses with the open error; nothing is created.
+- The target folder exists: refused, as for strict restore; the existing folder is never written.
+- A damaged version that is a branch head: the branch is kept up to its last intact version; the report marks the head
+  as lost.
+- A merge version: kept with its first parent only when intact; the report says its other parents were dropped.
+- Locks and region locks in kept versions are carried with the music (they are part of each version).
+- Song kinds: workspace songs only; a classic `.mgproj` file has its own text recovery.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: Strict restore MUST stay the default and MUST keep refusing any damaged song with nothing created.
+- **FR-002**: Salvage restore MUST be a separate, explicitly chosen action that reads the source only.
+- **FR-003**: Salvage MUST create a new song folder holding every source version that reads intact, with identical
+  music, on the same branches in the same order.
+- **FR-004**: A branch whose fork point is damaged MUST fork from the nearest intact version on its parent's line, and
+  the report MUST say so.
+- **FR-005**: Salvage MUST report every damaged version (sequence number, branch, creation time, damage code), counts
+  of saved and lost versions that add up to the source total, the parts it does not carry, and whether
+  the source's recorded backup fingerprint no longer matched.
+- **FR-006**: Salvage MUST refuse, creating nothing, when no version is intact, the source cannot be opened, or the
+  target exists.
+- **FR-007**: The report MUST contain no file paths; neither action MAY make a network or provider call.
+- **FR-008**: Each kept version MUST be stored through the song's normal versioned change path, so every kept version
+  passes the same validation as any edit.
+
+### Key Entities
+
+- **Salvage report**: source workspace id, saved count, lost count, list of lost versions (sequence, branch, time,
+  code), list of re-forked branches, list of parts not carried, fingerprint-mismatch flag, the new song's id.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: Strict restore on the planted damaged song: refused, 0 folders created.
+- **SC-002**: Salvage on the planted song: 6 saved, 2 lost, saved + lost = 8 = source total.
+- **SC-003**: 6 of 6 saved versions have music equal to the source version (canonical hash equal).
+- **SC-004**: The source database's bytes are unchanged after both actions.
+
+## Assumptions
+
+- The source is a song folder's database or a backup folder's database; for a backup folder salvage reads the database
+  even when the backup's file fingerprint no longer matches (the mismatch is reported).
+- Kept versions are new versions of a new song (new ids); each records the source version it came from in its reason.
+- The studio's "Salvage restore" choice and the report view are the GUI split MG-1641-gui (studio window slot).
+- Possible split (if over 3 hours): MG-1641 main branch only; MG-1641b other branches and re-forks.

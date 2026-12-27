@@ -89,7 +89,7 @@ struct VariantResult {
     std::string candidate;  // MG-363 record hash (stored only)
     bool created = false;   // stored: false when an identical candidate already existed
     std::optional<int> sameAs;  // stored: an earlier index of this job with the same candidate
-    std::string message;        // why an offline variant failed, in words; JSON "message", absent in other and older records
+    std::string message;        // why an offline variant failed or (MG-4131) any variant was refused, in words; JSON "message", absent in other and older records
     std::string code;           // refused / failed code, or not-run reason (limit.requests | limit.tokens | limit.time | cancelled)
     std::int64_t requests = 0;
     std::optional<std::int64_t> tokens;  // reported; nullopt = unknown

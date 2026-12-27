@@ -3,6 +3,8 @@
 // reads no credential file; never passes --bare.
 #include "midigenesis/qt/claude_cli.h"
 #include "midigenesis/ai/live_call_guard.h"
+#include "midigenesis/core/platform.h"
+#include "stop_key_child.h"
 
 #include <QCryptographicHash>
 #include <QDir>
@@ -34,6 +36,9 @@ namespace mg::qt {
 
 using namespace mg::ai;
 
+// MG-4848: a second Ctrl+C or the closing of the console
+static const char* const kEndedNow = "the run was ended while Claude Code was working; the request may have been charged";
+
 std::string cliRunEndName(CliRunEnd e) {
     switch (e) {
         case CliRunEnd::Exited: return "exited";
@@ -43,6 +48,7 @@ std::string cliRunEndName(CliRunEnd e) {
         case CliRunEnd::OutputTooLarge: return "output_too_large";
         case CliRunEnd::StartFailed: return "start_failed";
         case CliRunEnd::Refused: return "refused";
+        case CliRunEnd::Continued: return "continued";
     }
     return "unknown";
 }
@@ -137,6 +143,9 @@ CliRunResult refused(CliRunResult r, FailureKind kind, std::string code, std::st
 
 }  // namespace
 
+static std::atomic<int> runsNow{0};
+int claudeCliRunsNow() { return runsNow.load(); }
+
 CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, const std::string& stdinText,
                           const std::atomic<bool>* cancel) {
     CliRunResult r;
@@ -146,6 +155,7 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         return r;
     }
     r.args = built.args->args;
+    r.args.insert(r.args.end(), cfg.testExtraArgs.begin(), cfg.testExtraArgs.end());  // MG-4574 test seam (fake only)
     r.maxTurnsControl = built.args->maxTurnsControl;
     r.effortControl = built.args->effortControl;
     // MG-3588 FR-008: a built command line never carries --bare (it forces API-key authentication).
@@ -160,6 +170,11 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
     if (r.binarySha256.empty())
         return refused(std::move(r), FailureKind::Unsupported, "cli.binary_unreadable",
                        "the Claude Code program file could not be read; nothing was started");
+    // MG-4116: a help report counts only for the program file it came from; this is the last look before the start.
+    if (inv.support.helpRead && inv.support.programSha256 != r.binarySha256) {
+        ProviderFailure f = cliProgramChangedRefusal(!inv.allowedTools.empty());
+        return refused(std::move(r), f.kind, f.code, f.message);
+    }
     // MG-3774: no live model call outside a consented run (MG_NO_LIVE_CALLS=1 refuses unless a planted stand-in).
     if (const auto live = cliLiveCallRefusal(cfg.program))
         return refused(std::move(r), FailureKind::PolicyRefused, live->code, live->message);
@@ -186,6 +201,7 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
                        "the CLI cell folder lies inside a git repository; nothing was started");
 
     const EnvMap childEnv = buildCliEnvironment(parent, cfg.extraEnv, cfg.maxOutputTokens);
+    r.repeatNotPassed = cliRepeatVariablesNotPassed(parent, cfg.extraEnv);  // MG-4369: named, never passed
     QProcessEnvironment env;
     for (const auto& [k, v] : childEnv) {
         env.insert(QString::fromStdString(k), QString::fromStdString(v));
@@ -222,12 +238,13 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
     p.setWorkingDirectory(cell.path());
     p.setProcessEnvironment(env);
     p.setProcessChannelMode(QProcess::SeparateChannels);
-#ifndef _WIN32
-    if (cfg.endProcessTree) p.setChildProcessModifier([] { ::setpgid(0, 0); });  // MG-3668: own process group
-#endif
+    ChildTree tree(p, cfg.endProcessTree);  // MG-3668, MG-4848
+    if (platform::StopKey::endNow())
+        return refused(std::move(r), FailureKind::Cancelled, "cli.ended_now", kCliEndedBeforeStart);
     QElapsedTimer total;
     total.start();
     p.start();
+    tree.started();
     if (!p.waitForStarted(30000)) {
         r.end = CliRunEnd::StartFailed;
         r.failure = makeFailure(FailureKind::Unsupported, "cli.start_failed", "the CLI program could not be started");
@@ -235,60 +252,93 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         return r;
     }
     r.started = true;
-#ifdef _WIN32
-    // MG-3668: the child joins a job object (kill on close); processes it starts later join it too. A process the child
-    // starts before this assignment would not (the CLI starts its helpers much later than this).
-    struct Job {
-        HANDLE h = nullptr;
-        ~Job() { if (h) CloseHandle(h); }
-    } job;
-    if (cfg.endProcessTree) {
-        job.h = CreateJobObjectW(nullptr, nullptr);
-        HANDLE proc = OpenProcess(PROCESS_SET_QUOTA | PROCESS_TERMINATE, FALSE, static_cast<DWORD>(p.processId()));
-        JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
-        limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-        if (!job.h || !proc || !SetInformationJobObject(job.h, JobObjectExtendedLimitInformation, &limits, sizeof limits) ||
-            !AssignProcessToJobObject(job.h, proc)) {
-            if (job.h) CloseHandle(job.h);
-            job.h = nullptr;
-        }
-        if (proc) CloseHandle(proc);
+    struct Running {  // MG-4279: counted until this run returns
+        Running() { ++runsNow; }
+        ~Running() { --runsNow; }
+    } running;
+    if (cancel && cancel->load()) {  // MG-4936: stopped while the program was starting; it isn't given the text
+        tree.end();
+        p.kill();  // own child only
+        p.waitForFinished(5000);
+        r.end = CliRunEnd::Cancelled;
+        r.failure = makeFailure(FailureKind::Cancelled, "cli.cancelled", "the CLI run was cancelled before the text was handed over");
+        r.elapsedMs = total.elapsed();
+        r.stdoutSha256 = sha256Hex(QByteArray());
+        return r;
     }
-#endif
-    const auto endTree = [&] {
-        if (!cfg.endProcessTree) return;
-#ifdef _WIN32
-        if (job.h) TerminateJobObject(job.h, 1);
-#else
-        if (p.processId() > 0) ::kill(-static_cast<pid_t>(p.processId()), SIGKILL);
-#endif
-    };
     p.write(stdinText.data(), static_cast<qint64>(stdinText.size()));
     p.closeWriteChannel();
 
     QByteArray out;
+    // MG-3930: the output goes into the transcript file while it arrives; a failed write is tried once more at the end.
+    const QString transcript = cfg.transcriptDir.isEmpty()
+                                   ? QString()
+                                   : QDir(cfg.transcriptDir).filePath(cfg.transcriptName.isEmpty() ? QStringLiteral("cli-stream.jsonl") : cfg.transcriptName);
+    QFile live(transcript);
+    qsizetype written = 0;
+    bool liveOk = !transcript.isEmpty() && QDir().mkpath(cfg.transcriptDir) &&
+                  live.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Unbuffered);
+    const auto writeNew = [&] {
+        const qsizetype more = out.size() - written;
+        if (!liveOk || more <= 0) return;
+        liveOk = live.write(out.constData() + written, more) == more;
+        written = out.size();
+    };
     QElapsedTimer idle;
     idle.start();
     auto stop = [&](CliRunEnd end, FailureKind kind, const char* code, const char* message) {
         r.end = end;
         r.failure = makeFailure(kind, code, message);
-        endTree();  // MG-3668: the child's whole tree when asked
+        tree.end();  // MG-3668: the child's whole tree when asked
         p.kill();   // own child only
         p.waitForFinished(5000);
         out += p.readAllStandardOutput();
     };
     bool stopped = false;
+    qsizetype scanned = 0;  // MG-3912: the complete lines before this were looked at
+    int continuations = 0;
+    const auto continued = [&] {  // reads the new complete lines
+        const int before = continuations;
+        for (qsizetype nl = out.indexOf('\n', scanned); nl >= 0; nl = out.indexOf('\n', scanned)) {
+            const std::string_view line(out.constData() + scanned, static_cast<std::size_t>(nl - scanned));
+            scanned = nl + 1;
+            if (cliSyntheticUserLine(line)) {
+                ++continuations;
+                if (cfg.onContinuation) cfg.onContinuation(continuations);
+            }
+        }
+        return continuations > before;
+    };
+    bool silent = false, spoke = false;  // MG-4200: what was told
+    const auto tellSilence = [&](bool running) {
+        if (!cfg.onNoOutput || cfg.noOutputMs <= 0 || spoke) return;
+        if (!out.isEmpty()) {
+            spoke = true;  // output that came in time ends the watching, too
+            if (silent) cfg.onNoOutput(true);
+        } else if (running && !silent && total.elapsed() >= cfg.noOutputMs) {
+            silent = true;
+            cfg.onNoOutput(false);
+        }
+    };
     while (true) {
         const bool finished = p.state() == QProcess::NotRunning || p.waitForFinished(0);
         p.waitForReadyRead(finished ? 0 : 50);
         const QByteArray chunk = p.readAllStandardOutput();
         if (!chunk.isEmpty()) {
             out += chunk;
+            writeNew();
             idle.restart();
         }
+        tellSilence(!finished);
         p.readAllStandardError();  // drained, never logged (may hold prompt echoes)
         if (finished || p.state() == QProcess::NotRunning) {
             out += p.readAllStandardOutput();
+            break;
+        }
+        if (continued() && cfg.endAtContinuation) {
+            stop(CliRunEnd::Continued, FailureKind::LimitExceeded, "cli.continued",
+                 "Claude Code continued the reply past the output limit; the run was ended");
+            stopped = true;
             break;
         }
         if (out.size() > kCliMaxOutputBytes) {
@@ -298,6 +348,11 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         }
         if (cancel && cancel->load()) {
             stop(CliRunEnd::Cancelled, FailureKind::Cancelled, "cli.cancelled", "the CLI run was cancelled");
+            stopped = true;
+            break;
+        }
+        if (platform::StopKey::endNow()) {
+            stop(CliRunEnd::Cancelled, FailureKind::Cancelled, "cli.ended_now", kEndedNow);
             stopped = true;
             break;
         }
@@ -317,16 +372,29 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         out += p.readAllStandardOutput();
         r.end = CliRunEnd::Exited;
         r.exitCode = p.exitStatus() == QProcess::NormalExit ? p.exitCode() : -1;
+        // MG-4848: Claude Code may have ended before the look above. Without its result line the song isn't finished, whatever the
+        // exit code says. A whole answer with a clean end stays the result.
+        if (platform::StopKey::endNow() && (r.exitCode != 0 || !parseCliStream(out.toStdString(), CliExpectations{}, false).sawResult)) {
+            r.end = CliRunEnd::Cancelled;
+            r.failure = makeFailure(FailureKind::Cancelled, "cli.ended_now", kEndedNow);
+            tree.end();
+        }
     }
+    tellSilence(false);  // MG-4200: output in the last piece
     r.elapsedMs = total.elapsed();
     r.out = out.toStdString();
     r.stdoutSha256 = sha256Hex(out);
-    if (!cfg.transcriptDir.isEmpty()) {
-        QDir().mkpath(cfg.transcriptDir);
-        const QString name = cfg.transcriptName.isEmpty() ? QStringLiteral("cli-stream.jsonl") : cfg.transcriptName;
-        QFile f(QDir(cfg.transcriptDir).filePath(name));
-        if (f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write(out) == out.size()) {
-            r.transcriptPath = f.fileName();
+    if (!stopped) (void)continued();  // a continuation in the last piece
+    if (!transcript.isEmpty()) {
+        writeNew();
+        live.close();
+        if (!liveOk) {
+            QDir().mkpath(cfg.transcriptDir);
+            QFile again(transcript);
+            liveOk = again.open(QIODevice::WriteOnly | QIODevice::Truncate) && again.write(out) == out.size() && again.flush();
+        }
+        if (liveOk) {
+            r.transcriptPath = transcript;
             r.transcriptSha256 = r.stdoutSha256;
         }
     }

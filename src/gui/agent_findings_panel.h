@@ -3,7 +3,8 @@
 // role, where, explanation, source), the caveats of the current row (metric registry caveats and measurement basis, or the
 // stated-finding label), the full view as text and a status line. Enter or double-click on a row emits
 // navigateRequested with the finding's track, tick range and cited notes still present, so an editor can jump straight
-// to the note or section; a whole-song finding (MG-2243) emits nothing and says the view stays. Read only: showing findings never writes. Not docked yet.
+// to the note or section; a whole-song finding (MG-2243) emits nothing and says the view stays. Read only: showing findings never writes.
+// Shown in the Roles dock (Findings tab).
 #include <QList>
 #include <QString>
 #include <QWidget>

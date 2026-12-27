@@ -2,7 +2,8 @@
 // workspace headless with the checks the studio runs before any commit: the one plan validation (mgl::checkPlan, MG-831)
 // and the plan lint (mgl::lintPlan, MG-619); errors refuse with exit 4 (parse) or 5 (validation, lint) and the located
 // diagnostics in the envelope's result, nothing written. `plan apply` then applies the studio's compile guard
-// (ws::compileGuard, MG-464: music that did not come from the current plan is replaced only with --replace) and commits
+// (ws::compileGuard, MG-464: music that did not come from the current plan is replaced, and words fitted to the melody
+// are dropped (MG-4123), only with --replace) and commits
 // through the studio's single compile path ws::compilePlan (MG-328) on a person's DocumentBridge, against
 // --base-revision. `plan diff` previews the same compile without writing. Contract:
 // specs/686-mg-686-plan-edit-and-mgl-apply-commands/contracts/studio-plan.md. Qt-free, offline.
@@ -15,12 +16,16 @@
 
 #include "studio_core.h"
 
+#include "midigenesis/analysis/calibration.h"
+#include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/exit_codes.h"
 #include "midigenesis/mgl/fixits.h"
 #include "midigenesis/mgl/lint.h"
+#include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/document_bridge.h"
@@ -259,6 +264,7 @@ Json changeReport(const ws::RevisionEnvelope& from, const ws::RevisionEnvelope& 
 // ---------------- the compile preview over a head ----------------
 struct Preview {
     ws::RevisionEnvelope proposed;
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278
 };
 
 // MG-1544: --guard-pad-bass true or false; without it a song that has no note yet gets the guard, any other song keeps its setting.
@@ -288,7 +294,7 @@ Result<Preview> preview(Invocation& inv, const PlanChecked& plan, const ws::Snap
     if (!st.project) return Result<Preview>::fail("ws.plan.compile", "the compiled plan could not be read back; nothing was written");
     auto env = ws::compiledEnvelope(head.envelope, st.project->plan, *loaded.composition);
     if (!env.ok()) return Result<Preview>(env.error());
-    return Preview{std::move(env).take()};
+    return Preview{std::move(env).take(), std::move(loaded.engineSwaps)};
 }
 
 std::uint64_t seedOf(const Invocation& inv) { return inv.seed.value_or(1); }
@@ -299,6 +305,7 @@ Result<Json> cmdPlanShow(Invocation& inv) {
     if (!snap.ok() && snap.error().code.rfind("ws.id.", 0) == 0)
         return Result<Json>::fail("ws.service.revision", "malformed version id: " + snap.error().message);
     if (!snap.ok()) return Result<Json>(snap.error());
+    snap->envelope.score = ws::withPresentPrivateMarks(std::move(snap->envelope.score), inv.service.presentPrivateMarks().marks);  // MG-4340
     const ws::PlanView v = ws::planViewOf(snap->envelope);
     Json out = Json::object();
     out["revision"] = snap->revision.id.str();
@@ -326,6 +333,35 @@ Result<Json> cmdPlanLint(Invocation& inv) {
     return c->report;
 }
 
+// MG-2304: the melody-category registry metrics (normalized values, registry order) of the song now and of the plan's
+// preview; delta is after - before, null when either side is unknown.
+Json melodyMetricsJson(const Composition& before, const Composition& after, std::uint64_t seed) {
+    const auto a = analysis::computeSymbolicMetrics(before);
+    const auto b = analysis::computeSymbolicMetrics(after);
+    std::map<std::string, const analysis::MetricValue*> afterById;
+    for (const auto& v : b) afterById[v.id] = &v;
+    Json rows = Json::array();
+    for (const auto& v : a) {
+        const analysis::MetricSpec* spec = analysis::findMetricSpec(v.id);
+        if (!spec || spec->category != analysis::MetricCategory::Melody) continue;
+        const auto it = afterById.find(v.id);
+        const analysis::MetricValue* w = it == afterById.end() ? nullptr : it->second;
+        const bool unknownAfter = !w || w->unknown;
+        Json row = Json::object();
+        row["metric"] = v.id;
+        row["before"] = v.unknown ? Json() : Json(v.value);
+        row["after"] = unknownAfter ? Json() : Json(w->value);
+        row["delta"] = v.unknown || unknownAfter ? Json() : Json(w->value - v.value);
+        row["unknown_before"] = v.unknown;
+        row["unknown_after"] = unknownAfter;
+        rows.push(std::move(row));
+    }
+    Json out = Json::object();
+    out["seed"] = Json(seed);
+    out["rows"] = std::move(rows);
+    return out;
+}
+
 Result<Json> cmdPlanDiff(Invocation& inv) {
     auto c = checkedPlan(inv);
     if (!c.ok()) return Result<Json>(c.error());
@@ -344,6 +380,9 @@ Result<Json> cmdPlanDiff(Invocation& inv) {
     out["to_hash"] = enc->contentHash();
     out["music_hash"] = musicHash(p->proposed.score);
     out["change"] = changeReport(head->envelope, p->proposed);
+    gen::addEngineSwaps(out, p->engineSwaps);  // MG-4278
+    if (inv.params["melody_metrics"].asBool(false))  // MG-2304
+        out["melody_metrics"] = melodyMetricsJson(head->envelope.score, p->proposed.score, seed);
     Json warnings = Json::array();
     for (const auto& w : c->warnings) warnings.push(w);
     out["warnings"] = warnings;
@@ -360,12 +399,14 @@ Result<Json> cmdPlanApply(Invocation& inv) {
     if (!bridge.ok()) return Result<Json>(bridge.error());
     const ws::Snapshot head = bridge->head();
     // The studio's compile guard (MG-464): this command checks and previews in the same call, so the dry run is
-    // current; replacing music that did not come from the current plan needs the person's --replace.
+    // current; replacing music that did not come from the current plan, or dropping words fitted to the melody (MG-4123),
+    // needs the person's --replace.
     ws::CompileGuardInput g;
     g.planState = head.envelope.planState;
     g.songHasNotes = hasNotes(head.envelope.score);
     g.planValid = true;
     g.dryRunCurrent = true;
+    g.fittedWords = midi::fittedWordsText(head.envelope.score);
     g.confirmed = inv.params["replace"].isBool() && inv.params["replace"].asBool();
     const auto decision = ws::compileGuard(g);
     if (decision.outcome != ws::CompileGuardOutcome::Allowed)
@@ -378,6 +419,8 @@ Result<Json> cmdPlanApply(Invocation& inv) {
     ws::CompileRequest req;
     req.guardPadBass = guard;
     req.padBassRepairs = &repairs;
+    std::vector<gen::EngineSwap> swaps;
+    req.engineSwaps = &swaps;
     req.source = c->file.text;
     req.seed = seed;
     req.baseToken = bridge->token();
@@ -407,13 +450,16 @@ Result<Json> cmdPlanApply(Invocation& inv) {
     out["change"] = changeReport(head.envelope, snap->envelope);
     if (req.planAuditId) out["plan_audit_id"] = Json(*req.planAuditId);  // MG-1236
     if (gen::padBassGuardOf(snap->envelope.score).on) out["pad_bass_repairs"] = gen::padBassRepairsJson(repairs);  // MG-1544
+    gen::addEngineSwaps(out, swaps);  // MG-4278
     Json warnings = Json::array();
     for (const auto& w : c->warnings) warnings.push(w);
+    if (!g.fittedWords.empty()) warnings.push(midi::droppedWordsText(g.fittedWords));
     out["warnings"] = warnings;
     return out;
 }
 
 // ---------------- catalog ----------------
+const char* kSwapProps = R"js(, "engine_swap_count": {"type": "integer", "minimum": 0, "description": "in how many parts of a section another engine than the asked one played, or none"}, "engine_swaps": {"type": "array", "items": {"type": "object"}, "description": "when there are any: track, section, bars, asked and played engine, reason"})js";
 const char* kMglProp = R"js("mgl": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the MGL plan file (MGL text or MGL JSON, at most 1 MiB)"})js";
 const char* kBranchProp = R"js("branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch name or id, default main"})js";
 
@@ -494,10 +540,15 @@ void addPlanCommands(Registry& r) {
     const std::string diffOutput = std::string(R"js({"type": "object", "required": ["file", "sha256", "seed", "from_hash", "to_hash",
         "music_hash", "change", "warnings"], "properties": {"file": {"type": "string"}, "sha256": {"type": "string"}, "seed": {"type": "integer"},
         "from_hash": {"type": "string"}, "to_hash": {"type": "string"}, "music_hash": {"type": "string"}, "change": )js") +
-                                   changeSchema() + R"js(, "warnings": {"type": "array", "items": {"type": "string"}}}})js";
+                                   changeSchema() + kSwapProps + R"js(, "warnings": {"type": "array", "items": {"type": "string"}},
+        "melody_metrics": {"type": "object", "required": ["seed", "rows"], "description": "MG-2304, only with --melody-metrics: the melody-category registry metrics before and after (normalized, registry order)",
+            "properties": {"seed": {"type": "integer"}, "rows": {"type": "array", "items": {"type": "object", "required": ["metric", "unknown_before", "unknown_after"], "description": "also before, after and delta (number, or null when unknown)",
+                "properties": {"metric": {"type": "string"}, "unknown_before": {"type": "boolean"}, "unknown_after": {"type": "boolean"}}}}}}}})js";
     add(r, "plan diff", "how the song would change if --mgl FILE were applied with --seed (by track and by section); writes nothing", false,
         cmdPlanDiff,
-        info(closed(branch + ", " + mgl, "\"mgl\""), diffOutput, "read",
+        info(closed(branch + ", " + mgl + R"js(, "melody_metrics": {"type": "boolean", "description": "MG-2304: add the melody-category registry metrics of the song and of the plan's preview, with their deltas (--melody-metrics)"})js",
+                    "\"mgl\""),
+             diffOutput, "read",
              {{{"studio", "plan", "diff", "--mgl", "{song}", "--input", "{song}", "--json"}, 5,
                "a plan with a lint error is refused before any compile (exit 5); a clean plan prints the change by track and section"}},
              "optional"));
@@ -507,12 +558,12 @@ void addPlanCommands(Registry& r) {
         "file": {"type": "string"}, "sha256": {"type": "string"}, "seed": {"type": "integer"}, "revision": {"type": "string"},
         "token": {"type": "string"}, "sequence": {"type": "integer"}, "content_hash": {"type": "string"}, "score_hash": {"type": "string"},
         "music_hash": {"type": "string"}, "plan_state": {"type": "string"}, "versions": {"type": "integer"}, "plan_audit_id": {"type": "integer"}, "change": )js") +
-                                    changeSchema() + R"js(, "warnings": {"type": "array", "items": {"type": "string"}}}})js";
+                                    changeSchema() + kSwapProps + R"js(, "warnings": {"type": "array", "items": {"type": "string"}}}})js";
     add(r, "plan apply",
         "check, compile (--seed) and commit --mgl FILE as the next version (needs --base-revision unless --dry-run; --replace to replace music not "
         "from the current plan)",
         true, cmdPlanApply,
-        info(closed(branch + ", " + mgl + R"js(, "replace": {"type": "boolean", "description": "replace music that did not come from the current plan (--replace)"}, "plan_audit_id": {"type": "string", "pattern": "^[1-9][0-9]{0,17}$", "description": "MG-1236: the provider audit row of the exchange that wrote this plan; its model label and id are recorded with the version (--plan-audit-id)"}, "guard_pad_bass": {"type": "boolean", "description": "MG-1544: repair a stuck pad or bass line and list each repair; stored with the song, so later versions keep it. On for a song that has no note yet, else the stored setting (--guard-pad-bass, or --guard-pad-bass false)"})js",
+        info(closed(branch + ", " + mgl + R"js(, "replace": {"type": "boolean", "description": "replace music that did not come from the current plan, and drop words fitted to the melody (--replace)"}, "plan_audit_id": {"type": "string", "pattern": "^[1-9][0-9]{0,17}$", "description": "MG-1236: the provider audit row of the exchange that wrote this plan; its model label and id are recorded with the version (--plan-audit-id)"}, "guard_pad_bass": {"type": "boolean", "description": "MG-1544: repair a stuck pad or bass line and list each repair; stored with the song, so later versions keep it. On for a song that has no note yet, else the stored setting (--guard-pad-bass, or --guard-pad-bass false)"})js",
                     "\"mgl\""),
              applyOutput, "write",
              {{{"studio", "plan", "apply", "--mgl", "{song}", "--input", "{song}", "--replace", "--dry-run", "--json"}, 5,

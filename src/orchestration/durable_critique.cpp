@@ -8,7 +8,11 @@
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/localization.h"
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/analysis/registry_report.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/midi/smf.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/candidate_note_diff.h"
 #include "midigenesis/orchestration/independent_critic.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/workspace/document_bridge.h"
@@ -34,8 +38,12 @@ Json citationToJson(const CritiqueCitation& c) {
     j["metric"] = c.metric;
     j["kind"] = c.kind;
     j["track"] = c.track;
-    j["bar"] = c.bar;
-    j["bars"] = c.bars;
+    if (c.located) {
+        j["bar"] = c.bar;
+        j["bars"] = c.bars;
+    } else {
+        j["located"] = false;  // MG-2672: no bar for a round whose target was not found
+    }
     j["value"] = c.value;
     j["typical"] = c.typical;
     j["deviation"] = c.deviation;
@@ -48,8 +56,11 @@ CritiqueCitation citationFromJson(const Json& j) {
     c.metric = j["metric"].asString();
     c.kind = j["kind"].asString();
     c.track = j["track"].asString();
-    c.bar = static_cast<int>(j["bar"].asInt(1));
-    c.bars = static_cast<int>(j["bars"].asInt(1));
+    c.located = j["located"].asBool(true);  // MG-2672: absent in older records = located
+    if (c.located) {
+        c.bar = static_cast<int>(j["bar"].asInt(1));
+        c.bars = static_cast<int>(j["bars"].asInt(1));
+    }
     c.value = j["value"].asDouble();
     c.typical = j["typical"].asDouble();
     c.deviation = j["deviation"].asDouble();
@@ -151,6 +162,81 @@ std::optional<std::string> validateExceptions(const std::vector<CritiqueExceptio
     return std::nullopt;
 }
 
+// MG-4274: a round writes bars again with the engine of the plan; what the edit says about them replaces what `list` said. The
+// plan may rename a repeated section, so the section's name comes from the song.
+void takeEngineSwaps(std::vector<gen::EngineSwap>* list, const mgl::Transaction& tx, const mgl::TxReceipt& receipt, const Composition& score) {
+    if (!list) return;
+    std::vector<gen::EngineSwap> fresh = receipt.engineSwaps;
+    for (gen::EngineSwap& s : fresh)
+        for (const Section& sec : score.sections)
+            if (s.fromBar > sec.startBar && s.fromBar <= sec.startBar + sec.bars) s.section = sec.label;
+    for (const mgl::TxOp& op : tx.ops)  // the revision specialist always names bars, never a section
+        if (op.kind == mgl::TxOpKind::RegeneratePhrase && op.from && op.to) gen::writeOverEngineSwaps(*list, op.track, *op.from, *op.to, fresh);
+}
+
+// MG-2725: the round's note changes (MG-498) between the version before it and the version it evaluated.
+RoundNoteDiff roundNoteDiff(const Composition& before, const Composition& after) {
+    RoundNoteDiff d;
+    auto nd = diffNotes(before, after);
+    if (!nd.ok()) return d;
+    d.added = static_cast<int>(nd.value().added);
+    d.removed = static_cast<int>(nd.value().removed);
+    d.modified = static_cast<int>(nd.value().changed);
+    for (const auto& c : nd.value().changes) {
+        if (d.changes.size() >= kRoundNoteChangesMax) {
+            d.cut = true;
+            break;
+        }
+        RoundNoteChange rc;
+        rc.kind = c.kind == roll::ChangeKind::Added ? "added" : c.kind == roll::ChangeKind::Removed ? "removed" : "modified";
+        rc.track = c.track.substr(0, 64);
+        rc.bar = c.bar;
+        rc.beat = c.beat;
+        for (auto f : c.fields) rc.fields.emplace_back(noteFieldName(f));
+        auto side = [](const roll::NoteItem& n) { return RoundNoteChange::Side{n.start, n.duration, n.velocity, n.pitch}; };
+        if (c.before) rc.before = side(*c.before);
+        if (c.after) rc.after = side(*c.after);
+        d.changes.push_back(std::move(rc));
+    }
+    return d;
+}
+
+std::string midiHash(const Composition& c) {
+    const auto bytes = midi::writeSmf(midi::compositionToSmf(c));
+    return sha256Hex(std::string(bytes.begin(), bytes.end()));
+}
+
+}  // namespace
+
+// SHA-256 of the exported MIDI before and after; a failed export is recorded as orch.critique.render.
+RoundRenderedChange roundRenderedChange(const Composition& before, const Composition& after, const MidiFingerprint& fingerprint) {
+    RoundRenderedChange r;
+    try {
+        r.beforeHash = fingerprint ? fingerprint(before) : midiHash(before);
+        r.afterHash = fingerprint ? fingerprint(after) : midiHash(after);
+        r.changed = r.beforeHash != r.afterHash;
+    } catch (...) {
+        r = RoundRenderedChange{};
+        r.error = "orch.critique.render";
+    }
+    return r;
+}
+
+namespace {
+
+Json sideJson(const RoundNoteChange::Side& s) {
+    Json j = Json::object();
+    j["pitch"] = s.pitch;
+    j["start"] = static_cast<std::int64_t>(s.start);
+    j["duration"] = static_cast<std::int64_t>(s.duration);
+    j["velocity"] = s.velocity;
+    return j;
+}
+std::optional<RoundNoteChange::Side> sideFrom(const Json& j) {
+    if (!j.isObject()) return std::nullopt;
+    return RoundNoteChange::Side{j["start"].asInt(), j["duration"].asInt(), static_cast<int>(j["velocity"].asInt()), static_cast<int>(j["pitch"].asInt())};
+}
+
 }  // namespace
 
 Json critiqueRoundToJson(const CritiqueRoundRecord& r) {
@@ -209,6 +295,41 @@ Json critiqueRoundToJson(const CritiqueRoundRecord& r) {
         }
         j["exceptions"] = ex;
     }
+    // MG-2725: only when present, so MG-374-era records stay byte-identical.
+    if (r.revisionCount) j["revision_count"] = *r.revisionCount;
+    if (r.noteDiff) {
+        Json nd = Json::object();
+        nd["added"] = r.noteDiff->added;
+        nd["removed"] = r.noteDiff->removed;
+        nd["modified"] = r.noteDiff->modified;
+        nd["cut"] = r.noteDiff->cut;
+        Json ch = Json::array();
+        for (const auto& c : r.noteDiff->changes) {
+            Json o = Json::object();
+            o["kind"] = c.kind;
+            o["track"] = c.track;
+            o["bar"] = c.bar;
+            o["beat"] = c.beat;
+            if (c.kind == "modified") {
+                Json f = Json::array();
+                for (const auto& x : c.fields) f.push(x);
+                o["fields"] = f;
+            }
+            if (c.before) o["before"] = sideJson(*c.before);
+            if (c.after) o["after"] = sideJson(*c.after);
+            ch.push(o);
+        }
+        nd["changes"] = ch;
+        j["note_diff"] = nd;
+    }
+    if (r.renderedChange) {
+        Json rc = Json::object();
+        rc["before_sha256"] = r.renderedChange->beforeHash;
+        rc["after_sha256"] = r.renderedChange->afterHash;
+        rc["changed"] = r.renderedChange->changed;
+        rc["error"] = r.renderedChange->error;
+        j["rendered_change"] = rc;
+    }
     j["basis"] = kMeasurementBasis;
     j["aesthetic_judgement"] = false;
     return j;
@@ -251,6 +372,33 @@ Result<CritiqueRoundRecord> critiqueRoundFromJson(const Json& j) {
     if (j["exceptions"].isArray())
         for (const auto& e : j["exceptions"].asArray())
             r.exceptions.push_back(CritiqueException{static_cast<int>(e["bar"].asInt()), static_cast<int>(e["bars"].asInt()), e["reason"].asString()});
+    if (j["revision_count"].isInt()) r.revisionCount = static_cast<int>(j["revision_count"].asInt());
+    if (j["note_diff"].isObject()) {
+        const Json& nd = j["note_diff"];
+        RoundNoteDiff d;
+        d.added = static_cast<int>(nd["added"].asInt());
+        d.removed = static_cast<int>(nd["removed"].asInt());
+        d.modified = static_cast<int>(nd["modified"].asInt());
+        d.cut = nd["cut"].asBool();
+        if (nd["changes"].isArray())
+            for (const auto& o : nd["changes"].asArray()) {
+                RoundNoteChange c;
+                c.kind = o["kind"].asString();
+                c.track = o["track"].asString();
+                c.bar = static_cast<int>(o["bar"].asInt());
+                c.beat = static_cast<int>(o["beat"].asInt());
+                if (o["fields"].isArray())
+                    for (const auto& f : o["fields"].asArray()) c.fields.push_back(f.asString());
+                c.before = sideFrom(o["before"]);
+                c.after = sideFrom(o["after"]);
+                d.changes.push_back(std::move(c));
+            }
+        r.noteDiff = std::move(d);
+    }
+    if (j["rendered_change"].isObject()) {
+        const Json& rc = j["rendered_change"];
+        r.renderedChange = RoundRenderedChange{rc["before_sha256"].asString(), rc["after_sha256"].asString(), rc["changed"].asBool(), rc["error"].asString()};
+    }
     return r;
 }
 
@@ -332,8 +480,10 @@ Result<CritiqueLoopState> DurableCritiqueLoop::run(const CritiqueLoopConfig& con
         if (!loaded.ok()) return R::fail("orch.critique.replay", "round " + std::to_string(r.round) + " patch does not load");
         auto tx = *loaded.transaction;
         tx.baseRevision = mgl::revisionOf(current);
-        if (!mgl::applyTransaction(current, tx).ok || mgl::revisionOf(current) != r.revisionAfter)
+        const auto receipt = mgl::applyTransaction(current, tx);
+        if (!receipt.ok || mgl::revisionOf(current) != r.revisionAfter)
             return R::fail("orch.critique.replay", "round " + std::to_string(r.round) + " does not reproduce its recorded version");
+        takeEngineSwaps(config.engineSwaps, tx, receipt, current.score);
     }
 
     auto measureNow = [&](const mgl::Project& p) {
@@ -377,7 +527,7 @@ Result<CritiqueLoopState> DurableCritiqueLoop::run(const CritiqueLoopConfig& con
         rec.reason = ir.reason;
         rec.findingId = ir.findingId;
         const CriticReport before = measureNow(current);
-        if (const CriticFinding* f = findFinding(before, ir.findingId)) rec.citation = citationOf(*f);
+        rec.citation = roundCitation(before, ir.findingId, ir.metric, ir.track);
         rec.loadBefore = ir.before.load;
         rec.loadAfter = ir.after.load;
         rec.findingsBefore = ir.before.findings;
@@ -404,11 +554,13 @@ Result<CritiqueLoopState> DurableCritiqueLoop::run(const CritiqueLoopConfig& con
         }
         rec.exceptions = config.exceptions;
         std::optional<mgl::Project> next;
+        mgl::TxReceipt written;
         if (ir.accepted) {
             next = current;
             auto tx = ir.transaction;
             tx.baseRevision = mgl::revisionOf(*next);
-            if (!mgl::applyTransaction(*next, tx).ok || mgl::revisionOf(*next) != ir.after.revision)
+            written = mgl::applyTransaction(*next, tx);
+            if (!written.ok || mgl::revisionOf(*next) != ir.after.revision)
                 return R::fail("orch.critique.replay", "round " + std::to_string(r) + " does not reproduce its measured version");
             // MG-2301: a revision that touches an intentional exception bar is not kept.
             if (const CritiqueException* e = changedException(config.base.envelope.score, next->score, config.exceptions)) {
@@ -418,7 +570,23 @@ Result<CritiqueLoopState> DurableCritiqueLoop::run(const CritiqueLoopConfig& con
                 next.reset();
             }
         }
+        // MG-2725: the version this round evaluated (kept: the next version; rolled back: the base with the round's
+        // transaction applied, or the base itself when it does not apply), compared with the version before it.
+        {
+            mgl::Project evaluated = current;
+            if (next) {
+                evaluated = *next;
+            } else {
+                auto tx = ir.transaction;
+                tx.baseRevision = mgl::revisionOf(evaluated);
+                if (!mgl::applyTransaction(evaluated, tx).ok) evaluated = current;
+            }
+            rec.revisionCount = kept + (next ? 1 : 0);
+            rec.noteDiff = roundNoteDiff(current.score, evaluated.score);
+            rec.renderedChange = roundRenderedChange(current.score, evaluated.score);
+        }
         if (next) {
+            takeEngineSwaps(config.engineSwaps, ir.transaction, written, next->score);
             // The kept version as a candidate on its own draft branch, found again when already stored (no duplicate).
             auto env = ws::envelopeWithScore(config.base.envelope, next->score, "critique round " + std::to_string(r));
             if (!env.ok()) return env.error();
@@ -461,8 +629,20 @@ Result<CritiqueLoopState> DurableCritiqueLoop::run(const CritiqueLoopConfig& con
 
 // ---------------- citations ----------------
 
+CritiqueCitation roundCitation(const CriticReport& before, const std::string& findingId, const std::string& metric, const std::string& track) {
+    const CriticFinding* found = findFinding(before, findingId);
+    if (found && found->bar >= 1 && found->bars >= 1) return citationOf(*found);
+    // MG-2672: the target is not in the measured critique (or has no bar): the record carries no bar
+    CritiqueCitation c = found ? citationOf(*found) : CritiqueCitation{"critic", metric, "", track};
+    c.located = false;
+    c.bar = 1;
+    c.bars = 1;
+    return c;
+}
+
 Status verifyFindingCitation(const Composition& score, const CritiqueCitation& c, const std::vector<IntentConstraint>& constraints,
                              const CriticOptions& options) {
+    if (!c.located) return Status::fail("orch.critique.citation", "the citation is not located");  // MG-2672
     CriticInput in;
     in.score = score;
     in.constraints = constraints;
@@ -478,6 +658,7 @@ Status verifyFindingCitation(const Composition& score, const CritiqueCitation& c
 }
 
 Status verifyToolCitation(const Composition& score, const CritiqueCitation& c) {
+    if (!c.located) return Status::fail("orch.critique.citation", "the citation is not located");  // MG-2672
     auto loc = analysis::localizeMetric(score, c.metric);
     if (!loc.ok()) return Status::fail("orch.critique.citation", "metric " + c.metric + " cannot be localized");
     for (const auto& s : loc.value().slices) {
@@ -592,6 +773,7 @@ std::vector<ai::ClientTool> critiqueClientTools(const CritiqueToolContext& conte
             if (!va->unknown) j["previous"] = va->value;
             if (!vb->unknown) j["current"] = vb->value;
             if (!va->unknown && !vb->unknown) j["delta"] = vb->value - va->value;
+            j["sample"] = analysis::comparisonSampleToJson(analysis::singleSampleStatement(2));  // MG-2630
             return okJson(basisFields(j));
         }});
     return tools;

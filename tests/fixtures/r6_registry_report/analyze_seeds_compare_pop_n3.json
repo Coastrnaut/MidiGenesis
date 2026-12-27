@@ -1,0 +1,4054 @@
+{
+ "command": "analyze seeds-compare",
+ "content_hash": "79488cf34eb2f8a9b6e8a4353bd25811e691a539e4d0b335b135b34f582c8d4e",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "against": {
+   "file": "rock.mgl",
+   "sha256": "<against-sha256>"
+  },
+  "bootstrap": {
+   "level": 0.95,
+   "quantile": "type7",
+   "resamples": 10000,
+   "seed": 20261203,
+   "statistic": "mean; difference of means (against - spec), independent resampling"
+  },
+  "interpretation": "diagnostic, not quality",
+  "metric_count": 153,
+  "metrics": [
+   {
+    "against": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "known": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "baseline.harmony",
+    "id": "harmony.scale_alignment",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "known": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.9254385964912281,
+     "ci_low": 0.9152542372881355,
+     "known": 3,
+     "mean": 0.921897611259788,
+     "sd": 0.0057575085771494824,
+     "unknown": 0
+    },
+    "difference": 0.0008746880893613085,
+    "difference_high": 0.005208953119226867,
+    "difference_low": -0.005557813085370844,
+    "evidence_status": "checked",
+    "family": "baseline.harmony",
+    "id": "harmony.chord_tone_ratio",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.922173274596182,
+     "ci_low": 0.9193548387096774,
+     "known": 3,
+     "mean": 0.9210229231704267,
+     "sd": 0.001478827519769444,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.12844036697247707,
+     "ci_low": 0.08584686774941995,
+     "known": 3,
+     "mean": 0.1013141357118967,
+     "sd": 0.023569049894003727,
+     "unknown": 0
+    },
+    "difference": 0.0483872053077525,
+    "difference_high": 0.07426592866735274,
+    "difference_low": 0.03145007944821153,
+    "evidence_status": "unchecked",
+    "family": "baseline.harmony",
+    "id": "harmony.dissonance_rate",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.05693565807745718,
+     "ci_low": 0.048651998760458635,
+     "known": 3,
+     "mean": 0.052926930404144194,
+     "sd": 0.004148240751861663,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "baseline.harmony",
+    "id": "harmony.cadence_strength",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "known": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "baseline.harmony",
+    "id": "harmony.harmonic_rhythm_regularity",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "known": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": null,
+     "ci_low": null,
+     "known": 0,
+     "mean": null,
+     "sd": null,
+     "unknown": 3
+    },
+    "difference": null,
+    "difference_high": null,
+    "difference_low": null,
+    "evidence_status": "unchecked",
+    "family": "baseline.harmony",
+    "id": "harmony.voice_leading_smoothness",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.8974358974358975,
+     "ci_low": 0.8974358974358975,
+     "known": 3,
+     "mean": 0.8974358974358975,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": true
+   },
+   {
+    "against": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "baseline.harmony",
+    "id": "harmony.chromaticism",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.359375,
+     "ci_low": 0.2974683544303797,
+     "known": 3,
+     "mean": 0.3267909220650285,
+     "sd": 0.031081928487466468,
+     "unknown": 0
+    },
+    "difference": -0.21698416459798914,
+    "difference_high": -0.18459323384526227,
+    "difference_low": -0.24546499682854855,
+    "evidence_status": "checked",
+    "family": "baseline.melody",
+    "id": "melody.stepwise_ratio",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.5555555555555556,
+     "ci_low": 0.5320197044334976,
+     "known": 3,
+     "mean": 0.5437750866630177,
+     "sd": 0.01176794561575707,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.2463768115942029,
+     "ci_low": 0.22641509433962267,
+     "known": 3,
+     "mean": 0.23956451509269594,
+     "sd": 0.011390210567535376,
+     "unknown": 0
+    },
+    "difference": -0.38236383572018795,
+    "difference_high": -0.3040721365268494,
+    "difference_low": -0.4924199513001809,
+    "evidence_status": "checked",
+    "family": "baseline.melody",
+    "id": "melody.leap_recovery",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.7321428571428571,
+     "ci_low": 0.5434782608695652,
+     "known": 3,
+     "mean": 0.6219283508128839,
+     "sd": 0.09826146794664543,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.8902439024390244,
+     "ci_low": 0.8724489795918368,
+     "known": 3,
+     "mean": 0.8838605903065834,
+     "sd": 0.009905940629690442,
+     "unknown": 0
+    },
+    "difference": 0.08558256114620133,
+    "difference_high": 0.11870303677026373,
+    "difference_low": 0.05930096971037758,
+    "evidence_status": "checked",
+    "family": "baseline.melody",
+    "id": "melody.motif_recurrence",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.8249999999999998,
+     "ci_low": 0.7647058823529411,
+     "known": 3,
+     "mean": 0.798278029160382,
+     "sd": 0.030725215032639697,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.6287425149700598,
+     "ci_low": 0.5846994535519126,
+     "known": 3,
+     "mean": 0.6021355975475252,
+     "sd": 0.023409936537859923,
+     "unknown": 0
+    },
+    "difference": 0.1264968769416927,
+    "difference_high": 0.194756196567981,
+    "difference_low": 0.07427682251774448,
+    "evidence_status": "unchecked",
+    "family": "baseline.melody",
+    "id": "melody.contour_variety",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.5172413793103449,
+     "ci_low": 0.40462427745664736,
+     "known": 3,
+     "mean": 0.4756387206058325,
+     "sd": 0.061801639991560346,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.5833333333333334,
+     "ci_low": 0.5833333333333334,
+     "known": 3,
+     "mean": 0.5833333333333334,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": -0.29166666666666663,
+    "difference_high": -0.29166666666666663,
+    "difference_low": -0.29166666666666663,
+    "evidence_status": "unchecked",
+    "family": "baseline.melody",
+    "id": "melody.range_usage",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.875,
+     "ci_low": 0.875,
+     "known": 3,
+     "mean": 0.875,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.7464131059677711,
+     "ci_low": 0.7382112394853878,
+     "known": 3,
+     "mean": 0.7412371799343087,
+     "sd": 0.0045038296991574385,
+     "unknown": 0
+    },
+    "difference": -0.02311589245313117,
+    "difference_high": -0.010546262901159342,
+    "difference_low": -0.03260764945778316,
+    "evidence_status": "unchecked",
+    "family": "baseline.melody",
+    "id": "melody.pitch_entropy",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.7717648624122475,
+     "ci_low": 0.751491457880675,
+     "known": 3,
+     "mean": 0.7643530723874399,
+     "sd": 0.011181599750854183,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.7765178016480014,
+     "ci_low": 0.7642526660845844,
+     "known": 3,
+     "mean": 0.7706132362623679,
+     "sd": 0.006145269959497068,
+     "unknown": 0
+    },
+    "difference": 0.06534328506265552,
+    "difference_high": 0.0900040135361958,
+    "difference_low": 0.046776216543603644,
+    "evidence_status": "unchecked",
+    "family": "baseline.melody",
+    "id": "melody.interval_entropy",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.7240452927199109,
+     "ci_low": 0.6806092227261721,
+     "known": 3,
+     "mean": 0.7052699511997124,
+     "sd": 0.022308101192575067,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.08695652173913043,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.057971014492753624,
+     "sd": 0.0502043712338805,
+     "unknown": 0
+    },
+    "difference": -0.5072463768115941,
+    "difference_high": -0.44927536231884063,
+    "difference_low": -0.5652173913043478,
+    "evidence_status": "checked",
+    "family": "baseline.melody",
+    "id": "melody.phrase_development",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.6086956521739131,
+     "ci_low": 0.5217391304347826,
+     "known": 3,
+     "mean": 0.5652173913043478,
+     "sd": 0.043478260869565244,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.34938882421420264,
+     "ci_low": 0.3440922190201729,
+     "known": 3,
+     "mean": 0.34654496312940725,
+     "sd": 0.002669875654742108,
+     "unknown": 0
+    },
+    "difference": 0.047300061779832814,
+    "difference_high": 0.049996247093911206,
+    "difference_low": 0.04484731767059846,
+    "evidence_status": "unchecked",
+    "family": "baseline.rhythm",
+    "id": "rhythm.syncopation",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.3000544069640914,
+     "ci_low": 0.2986186348862405,
+     "known": 3,
+     "mean": 0.29924490134957443,
+     "sd": 0.000735216161940675,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.5291066282420749,
+     "ci_low": 0.5203725261932479,
+     "known": 3,
+     "mean": 0.5252649813030023,
+     "sd": 0.004460861240669748,
+     "unknown": 0
+    },
+    "difference": -0.09970722117413622,
+    "difference_high": -0.09533492630159768,
+    "difference_low": -0.10445603752113752,
+    "evidence_status": "unchecked",
+    "family": "baseline.rhythm",
+    "id": "rhythm.meter_coherence",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.6268096514745308,
+     "ci_low": 0.6224268689057422,
+     "known": 3,
+     "mean": 0.6249722024771385,
+     "sd": 0.002275526573983276,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.5833956284206528,
+     "ci_low": 0.5505041154499077,
+     "known": 3,
+     "mean": 0.5651444109389824,
+     "sd": 0.016740429343467634,
+     "unknown": 0
+    },
+    "difference": -0.07913505901733908,
+    "difference_high": -0.06230986935626859,
+    "difference_low": -0.09346041190883747,
+    "evidence_status": "unchecked",
+    "family": "baseline.rhythm",
+    "id": "rhythm.diversity",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.6463353829720738,
+     "ci_low": 0.6411124717175453,
+     "known": 3,
+     "mean": 0.6442794699563215,
+     "sd": 0.0027830888007367993,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.9344864900424144,
+     "ci_low": 0.9239389598342728,
+     "known": 3,
+     "mean": 0.9287483638120889,
+     "sd": 0.005334743868232451,
+     "unknown": 0
+    },
+    "difference": 0.12659629381438753,
+    "difference_high": 0.13244462258836487,
+    "difference_low": 0.12094041200958616,
+    "evidence_status": "unchecked",
+    "family": "baseline.rhythm",
+    "id": "rhythm.density_consistency",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.8052275591411041,
+     "ci_low": 0.7982301030273136,
+     "known": 3,
+     "mean": 0.8021520699977014,
+     "sd": 0.0035747016029018886,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.7498784044238588,
+     "ci_low": 0.7279547725002272,
+     "known": 3,
+     "mean": 0.7376178703451431,
+     "sd": 0.011190237505174436,
+     "unknown": 0
+    },
+    "difference": -0.02028783359230657,
+    "difference_high": -0.009063858486657916,
+    "difference_low": -0.029950931437222494,
+    "evidence_status": "unchecked",
+    "family": "baseline.rhythm",
+    "id": "rhythm.groove_consistency",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.761025306263401,
+     "ci_low": 0.7547761762047478,
+     "known": 3,
+     "mean": 0.7579057039374497,
+     "sd": 0.003124576852593897,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.7858722388740471,
+     "ci_low": 0.754823565578142,
+     "known": 3,
+     "mean": 0.772576511536973,
+     "sd": 0.015997034935905104,
+     "unknown": 0
+    },
+    "difference": 0.10149267500595494,
+    "difference_high": 0.12236405386002913,
+    "difference_low": 0.08062129615188096,
+    "evidence_status": "unchecked",
+    "family": "baseline.rhythm",
+    "id": "rhythm.accent_alignment",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.6833075549797775,
+     "ci_low": 0.6517420917134604,
+     "known": 3,
+     "mean": 0.6710838365310181,
+     "sd": 0.016943858543569196,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.14870689655172414,
+     "ci_low": 0.11403508771929823,
+     "known": 3,
+     "mean": 0.13519970904272174,
+     "sd": 0.018561002165690073,
+     "unknown": 0
+    },
+    "difference": -0.2878270656424433,
+    "difference_high": -0.2695355687267351,
+    "difference_low": -0.3089916869658669,
+    "evidence_status": "unchecked",
+    "family": "baseline.arrangement",
+    "id": "arrangement.register_collisions",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.4353182751540041,
+     "ci_low": 0.41434262948207173,
+     "known": 3,
+     "mean": 0.4230267746851651,
+     "sd": 0.01094322561444254,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.6180555555555556,
+     "ci_low": 0.6041666666666666,
+     "known": 3,
+     "mean": 0.6087962962962963,
+     "sd": 0.008018753738744838,
+     "unknown": 0
+    },
+    "difference": 0.017129629629629606,
+    "difference_high": 0.026388888888888906,
+    "difference_low": 0.012499999999999956,
+    "evidence_status": "unchecked",
+    "family": "baseline.arrangement",
+    "id": "arrangement.role_separation",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.5916666666666667,
+     "ci_low": 0.5916666666666667,
+     "known": 3,
+     "mean": 0.5916666666666667,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.37596685962572907,
+     "ci_low": 0.32002025840500814,
+     "known": 3,
+     "mean": 0.3483234801005443,
+     "sd": 0.027979136705855015,
+     "unknown": 0
+    },
+    "difference": 0.14780924217042055,
+    "difference_high": 0.18125456693290687,
+    "difference_low": 0.11436391740793425,
+    "evidence_status": "unchecked",
+    "family": "baseline.arrangement",
+    "id": "arrangement.density_balance",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.21762076460333302,
+     "ci_low": 0.17323139153659506,
+     "known": 3,
+     "mean": 0.20051423793012377,
+     "sd": 0.023880373167145693,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "known": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "baseline.arrangement",
+    "id": "arrangement.instrumentation_coverage",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "known": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.07883512862608816,
+     "ci_low": 0.06139528081861003,
+     "known": 3,
+     "mean": 0.0703238723357102,
+     "sd": 0.008727410807656384,
+     "unknown": 0
+    },
+    "difference": -0.1656033064922242,
+    "difference_high": -0.15762481332800468,
+    "difference_low": -0.17389284550942458,
+    "evidence_status": "unchecked",
+    "family": "baseline.arrangement",
+    "id": "arrangement.section_contrast",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.23763175758015112,
+     "ci_low": 0.23411631070197636,
+     "known": 3,
+     "mean": 0.23592717882793443,
+     "sd": 0.0017601320295775886,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.29464285714285715,
+     "ci_low": 0.29464285714285715,
+     "known": 3,
+     "mean": 0.29464285714285715,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": -0.36160714285714285,
+    "difference_high": -0.36160714285714285,
+    "difference_low": -0.36160714285714285,
+    "evidence_status": "unchecked",
+    "family": "baseline.arrangement",
+    "id": "arrangement.polyphony",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.65625,
+     "ci_low": 0.65625,
+     "known": 3,
+     "mean": 0.65625,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.9489804748504809,
+     "ci_low": 0.9050061905120842,
+     "known": 3,
+     "mean": 0.9307485512383421,
+     "sd": 0.022929008264693705,
+     "unknown": 0
+    },
+    "difference": 0.04878396567892396,
+    "difference_high": 0.07034974340197153,
+    "difference_low": 0.024939156479048208,
+    "evidence_status": "unchecked",
+    "family": "baseline.longform",
+    "id": "longform.energy_arc_fit",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.8938823999201998,
+     "ci_low": 0.8731593510894542,
+     "known": 3,
+     "mean": 0.8819645855594181,
+     "sd": 0.01070641412392164,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.375,
+     "ci_low": 0.375,
+     "known": 3,
+     "mean": 0.375,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.07500000000000001,
+    "difference_high": 0.07500000000000001,
+    "difference_low": 0.07500000000000001,
+    "evidence_status": "unchecked",
+    "family": "baseline.longform",
+    "id": "longform.theme_recurrence",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.3,
+     "ci_low": 0.3,
+     "known": 3,
+     "mean": 0.3,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "baseline.longform",
+    "id": "longform.final_resolution",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.8703703703703703,
+     "ci_low": 0.8379629629629629,
+     "known": 3,
+     "mean": 0.8487654320987654,
+     "sd": 0.01871042539040456,
+     "unknown": 0
+    },
+    "difference": 0.05287171229200205,
+    "difference_high": 0.07447665056360697,
+    "difference_low": 0.03361513687600637,
+    "evidence_status": "unchecked",
+    "family": "baseline.longform",
+    "id": "longform.repetition_balance",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.8115942028985508,
+     "ci_low": 0.7862318840579711,
+     "known": 3,
+     "mean": 0.7958937198067634,
+     "sd": 0.013717169917391987,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.9413362303096143,
+     "ci_low": 0.9304164470216131,
+     "known": 3,
+     "mean": 0.935188013238006,
+     "sd": 0.00558854117342812,
+     "unknown": 0
+    },
+    "difference": 0.08870897176921133,
+    "difference_high": 0.09864710643781638,
+    "difference_low": 0.0787708371006065,
+    "evidence_status": "unchecked",
+    "family": "baseline.longform",
+    "id": "longform.transition_smoothness",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.8557651991614256,
+     "ci_low": 0.836870578443612,
+     "known": 3,
+     "mean": 0.8464790414687947,
+     "sd": 0.00945143288412132,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": -0.3,
+    "difference_high": -0.3,
+    "difference_low": -0.3,
+    "evidence_status": "unchecked",
+    "family": "baseline.longform",
+    "id": "longform.tension_resolution",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.3,
+     "ci_low": 0.3,
+     "known": 3,
+     "mean": 0.3,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.8571428571428572,
+     "ci_low": 0.8571428571428572,
+     "known": 3,
+     "mean": 0.8571428571428572,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": -0.017857142857142794,
+    "difference_high": -0.017857142857142794,
+    "difference_low": -0.017857142857142794,
+    "evidence_status": "unchecked",
+    "family": "baseline.longform",
+    "id": "longform.form_balance",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.875,
+     "ci_low": 0.875,
+     "known": 3,
+     "mean": 0.875,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.33858267716535434,
+     "ci_low": 0.33858267716535434,
+     "known": 3,
+     "mean": 0.33858267716535434,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "baseline.expression",
+    "id": "expression.velocity_range",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.33858267716535434,
+     "ci_low": 0.33858267716535434,
+     "known": 3,
+     "mean": 0.33858267716535434,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.005671037805099577,
+     "ci_low": 0.00029124195121370717,
+     "known": 3,
+     "mean": 0.002339633270405516,
+     "sd": 0.0029103510167567364,
+     "unknown": 0
+    },
+    "difference": -0.012359050279618145,
+    "difference_high": -0.004072273594262417,
+    "difference_low": -0.018872397413927867,
+    "evidence_status": "unchecked",
+    "family": "baseline.expression",
+    "id": "expression.velocity_arc",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.020317026379148045,
+     "ci_low": 0.006156780830104747,
+     "known": 3,
+     "mean": 0.014698683550023661,
+     "sd": 0.007519211416671101,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "baseline.expression",
+    "id": "expression.microtiming",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.4710850605825578,
+     "ci_low": 0.46473375736252837,
+     "known": 3,
+     "mean": 0.4678450514768792,
+     "sd": 0.003177607403367096,
+     "unknown": 0
+    },
+    "difference": 0.31877698657000775,
+    "difference_high": 0.32179288260062444,
+    "difference_low": 0.3157490275462895,
+    "evidence_status": "unchecked",
+    "family": "baseline.expression",
+    "id": "expression.articulation_variety",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.1499070743133222,
+     "ci_low": 0.14831239059105333,
+     "known": 3,
+     "mean": 0.1490680649068715,
+     "sd": 0.0008006013967733131,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.9983121895493836,
+     "ci_low": 0.9961802052090111,
+     "known": 3,
+     "mean": 0.9969988472394959,
+     "sd": 0.0011488627340675356,
+     "unknown": 0
+    },
+    "difference": 0.00868478629406566,
+    "difference_high": 0.010858631497299709,
+    "difference_low": 0.006402960507137623,
+    "evidence_status": "unchecked",
+    "family": "baseline.expression",
+    "id": "expression.dynamic_arc_fit",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.9906904074291717,
+     "ci_low": 0.9863008561598425,
+     "known": 3,
+     "mean": 0.9883140609454303,
+     "sd": 0.0022171928211639916,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.75,
+     "ci_low": 0.75,
+     "known": 3,
+     "mean": 0.75,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": -0.050000000000000155,
+    "difference_high": -0.050000000000000155,
+    "difference_low": -0.050000000000000155,
+    "evidence_status": "unchecked",
+    "family": "pitch",
+    "id": "pitch.range_semitones",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.8000000000000002,
+     "ci_low": 0.8000000000000002,
+     "known": 3,
+     "mean": 0.8000000000000002,
+     "sd": 1.3597399555105182e-16,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.7269754381401056,
+     "ci_low": 0.7150721280063008,
+     "known": 3,
+     "mean": 0.722013441338173,
+     "sd": 0.006193582846757966,
+     "unknown": 0
+    },
+    "difference": -0.03800837280458591,
+    "difference_high": -0.03271352350294232,
+    "difference_low": -0.04437486166303761,
+    "evidence_status": "unchecked",
+    "family": "pitch",
+    "id": "pitch.class_entropy_weighted",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.7621011481834222,
+     "ci_low": 0.7581199104122964,
+     "known": 3,
+     "mean": 0.7600218141427589,
+     "sd": 0.001996540679223222,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.4387686235540407,
+     "ci_low": 0.41973106319506776,
+     "known": 3,
+     "mean": 0.4289379983871961,
+     "sd": 0.009534092405352806,
+     "unknown": 0
+    },
+    "difference": -0.1774015416675791,
+    "difference_high": -0.16563628220943866,
+    "difference_low": -0.18916680112571954,
+    "evidence_status": "unchecked",
+    "family": "pitch",
+    "id": "pitch.class_transition_entropy",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.615596958063673,
+     "ci_low": 0.5993387400482246,
+     "known": 3,
+     "mean": 0.6063395400547752,
+     "sd": 0.008360721073319621,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.375,
+     "ci_low": 0.375,
+     "known": 3,
+     "mean": 0.375,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": -0.14583333333333337,
+    "difference_high": -0.14583333333333337,
+    "difference_low": -0.14583333333333337,
+    "evidence_status": "unchecked",
+    "family": "pitch",
+    "id": "pitch.unique_count",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.5208333333333334,
+     "ci_low": 0.5208333333333334,
+     "known": 3,
+     "mean": 0.5208333333333334,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.2290748898678414,
+     "ci_low": 0.21861471861471862,
+     "known": 3,
+     "mean": 0.22546305335068892,
+     "sd": 0.005933800316953058,
+     "unknown": 0
+    },
+    "difference": 0.17694282986895038,
+    "difference_high": 0.18665762204077757,
+    "difference_low": 0.16750384480800995,
+    "evidence_status": "unchecked",
+    "family": "pitch",
+    "id": "pitch.repeated_ratio",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.056537102473498226,
+     "ci_low": 0.038680318543799774,
+     "known": 3,
+     "mean": 0.048520223481738546,
+     "sd": 0.00906690414520391,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.07145244642601774,
+     "ci_low": 0.04659735161144716,
+     "known": 3,
+     "mean": 0.05835325210623383,
+     "sd": 0.012481877394267663,
+     "unknown": 0
+    },
+    "difference": -0.036705440820120776,
+    "difference_high": -0.023606246500336867,
+    "difference_low": -0.048461341314907445,
+    "evidence_status": "unchecked",
+    "family": "pitch",
+    "id": "pitch.register_shift_jsd",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.0950586929263546,
+     "ci_low": 0.0950586929263546,
+     "known": 3,
+     "mean": 0.0950586929263546,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.3787425149700599,
+     "ci_low": 0.34380692167577415,
+     "known": 3,
+     "mean": 0.35907985129958847,
+     "sd": 0.01787669554073743,
+     "unknown": 0
+    },
+    "difference": 0.04789894142922274,
+    "difference_high": 0.07632455264833604,
+    "difference_low": 0.0208995985514957,
+    "evidence_status": "unchecked",
+    "family": "interval",
+    "id": "interval.mean_abs",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.3288177339901478,
+     "ci_low": 0.28275529865125243,
+     "known": 3,
+     "mean": 0.31118090987036573,
+     "sd": 0.0248542839897572,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.36526946107784425,
+     "ci_low": 0.2896174863387978,
+     "known": 3,
+     "mean": 0.33387353858611685,
+     "sd": 0.03943149151981602,
+     "unknown": 0
+    },
+    "difference": 0.05059392831826659,
+    "difference_high": 0.08987287133914296,
+    "difference_low": 0.006754003171005218,
+    "evidence_status": "unchecked",
+    "family": "interval",
+    "id": "interval.leap_ratio",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.30808080808080807,
+     "ci_low": 0.2658959537572254,
+     "known": 3,
+     "mean": 0.28327961026785026,
+     "sd": 0.022048932464052186,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.7070063694267515,
+     "ci_low": 0.643979057591623,
+     "known": 3,
+     "mean": 0.67715293326648,
+     "sd": 0.0316445808665267,
+     "unknown": 0
+    },
+    "difference": 0.14919761866637282,
+    "difference_high": 0.20204355743901709,
+    "difference_low": 0.09635167989372828,
+    "evidence_status": "unchecked",
+    "family": "interval",
+    "id": "interval.contour_reversal_rate",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.5797872340425532,
+     "ci_low": 0.4842767295597484,
+     "known": 3,
+     "mean": 0.5279553146001071,
+     "sd": 0.04827444213084354,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.4216867469879519,
+     "ci_low": 0.3333333333333333,
+     "known": 3,
+     "mean": 0.3762154846492196,
+     "sd": 0.04423357376498647,
+     "unknown": 0
+    },
+    "difference": 0.03495383910482025,
+    "difference_high": 0.08670139267777344,
+    "difference_low": -0.01679371446813316,
+    "evidence_status": "unchecked",
+    "family": "interval",
+    "id": "interval.longest_repeat",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.38372093023255816,
+     "ci_low": 0.31683168316831684,
+     "known": 3,
+     "mean": 0.34126164554439936,
+     "sd": 0.03690982512123058,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.9056603773584907,
+     "ci_low": 0.8524590163934426,
+     "known": 3,
+     "mean": 0.8855567061298714,
+     "sd": 0.028883032906350223,
+     "unknown": 0
+    },
+    "difference": 0.02934722304939763,
+    "difference_high": 0.10214410270893026,
+    "difference_low": -0.04301472244155713,
+    "evidence_status": "unchecked",
+    "family": "interval",
+    "id": "interval.gap_fill",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.9285714285714285,
+     "ci_low": 0.7704918032786884,
+     "known": 3,
+     "mean": 0.8562094830804737,
+     "sd": 0.07988162312077417,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.3840864413168954,
+     "ci_low": 0.3317999241972726,
+     "known": 3,
+     "mean": 0.3566492589666199,
+     "sd": 0.026239144125747287,
+     "unknown": 0
+    },
+    "difference": 0.00046376900224792683,
+    "difference_high": 0.029428486784771057,
+    "difference_low": -0.028500948780275204,
+    "evidence_status": "unchecked",
+    "family": "interval",
+    "id": "interval.transition_entropy",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.3712524939250157,
+     "ci_low": 0.33664485769706914,
+     "known": 3,
+     "mean": 0.356185489964372,
+     "sd": 0.017732234320329637,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.907605279698303,
+     "ci_low": 0.8830923947203017,
+     "known": 3,
+     "mean": 0.8969201759899433,
+     "sd": 0.012554987024159782,
+     "unknown": 0
+    },
+    "difference": -0.04735693244379158,
+    "difference_high": -0.035169906527429684,
+    "difference_low": -0.06118471371343326,
+    "evidence_status": "unchecked",
+    "family": "harmony.ext",
+    "id": "harmony.chord_tone_duration",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.9503012048192772,
+     "ci_low": 0.9382530120481928,
+     "known": 3,
+     "mean": 0.9442771084337349,
+     "sd": 0.006024096385542188,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.5555555555555556,
+     "ci_low": 0.4000000000000001,
+     "known": 3,
+     "mean": 0.45577342047930286,
+     "sd": 0.08661384379189176,
+     "unknown": 0
+    },
+    "difference": -0.18745127934917055,
+    "difference_high": -0.0697332182348831,
+    "difference_low": -0.3078629431570608,
+    "evidence_status": "unchecked",
+    "family": "harmony.ext",
+    "id": "harmony.accented_nct_resolution",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.7636363636363637,
+     "ci_low": 0.5660377358490566,
+     "known": 3,
+     "mean": 0.6432246998284734,
+     "sd": 0.10565313735191637,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.24553571428571427,
+     "ci_low": 0.24553571428571427,
+     "known": 3,
+     "mean": 0.24553571428571427,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.011160714285714274,
+    "difference_high": 0.011160714285714274,
+    "difference_low": 0.011160714285714274,
+    "evidence_status": "unchecked",
+    "family": "harmony.ext",
+    "id": "harmony.change_rate",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.234375,
+     "ci_low": 0.234375,
+     "known": 3,
+     "mean": 0.234375,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.2606060606060607,
+     "ci_low": 0.2606060606060607,
+     "known": 3,
+     "mean": 0.2606060606060607,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": -0.10050505050505032,
+    "difference_high": -0.10050505050505032,
+    "difference_low": -0.10050505050505032,
+    "evidence_status": "unchecked",
+    "family": "harmony.ext",
+    "id": "harmony.common_tone_retention",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.361111111111111,
+     "ci_low": 0.361111111111111,
+     "known": 3,
+     "mean": 0.361111111111111,
+     "sd": 6.798699777552591e-17,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.5521581545964057,
+     "ci_low": 0.5521581545964057,
+     "known": 3,
+     "mean": 0.5521581545964057,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": -0.17350648894620346,
+    "difference_high": -0.17350648894620346,
+    "difference_low": -0.17350648894620346,
+    "evidence_status": "unchecked",
+    "family": "harmony.ext",
+    "id": "harmony.progression_entropy",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.7256646435426092,
+     "ci_low": 0.7256646435426092,
+     "known": 3,
+     "mean": 0.7256646435426092,
+     "sd": 1.3597399555105182e-16,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "known": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "harmony.ext",
+    "id": "harmony.cadence_coverage",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "known": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.274390243902439,
+     "ci_low": 0.25947603121516166,
+     "known": 3,
+     "mean": 0.2666770898478215,
+     "sd": 0.007470282210949491,
+     "unknown": 0
+    },
+    "difference": 0.11125826880421072,
+    "difference_high": 0.1211324404387604,
+    "difference_low": 0.10138409716966118,
+    "evidence_status": "unchecked",
+    "family": "voice",
+    "id": "voice.assignment_cost",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.16080402010050251,
+     "ci_low": 0.14609571788413098,
+     "known": 3,
+     "mean": 0.1554188210436108,
+     "sd": 0.008106408271418043,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.618421052631579,
+     "ci_low": 0.5818965517241379,
+     "known": 3,
+     "mean": 0.5980225347852389,
+     "sd": 0.01863332248292622,
+     "unknown": 0
+    },
+    "difference": 0.13229862906133322,
+    "difference_high": 0.15632531454899884,
+    "difference_low": 0.10979885057471261,
+    "evidence_status": "unchecked",
+    "family": "voice",
+    "id": "voice.outer_contrary_motion",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.48,
+     "ci_low": 0.4444444444444444,
+     "known": 3,
+     "mean": 0.4657239057239057,
+     "sd": 0.0187838958886046,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.09513274336283185,
+     "ci_low": 0.05357142857142857,
+     "known": 3,
+     "mean": 0.067425200168563,
+     "sd": 0.023995436282691462,
+     "unknown": 0
+    },
+    "difference": -0.10676735991998855,
+    "difference_high": -0.08043849319630793,
+    "difference_low": -0.1247373949579832,
+    "evidence_status": "unchecked",
+    "family": "voice",
+    "id": "voice.crossing_rate",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.1796875,
+     "ci_low": 0.16733870967741934,
+     "known": 3,
+     "mean": 0.17419256008855155,
+     "sd": 0.006285549611400616,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": -0.006851502424830905,
+    "difference_high": -0.004597701149425287,
+    "difference_low": -0.011337868480725622,
+    "evidence_status": "unchecked",
+    "family": "voice",
+    "id": "voice.spacing_wide_rate",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.011337868480725622,
+     "ci_low": 0.004597701149425287,
+     "known": 3,
+     "mean": 0.006851502424830905,
+     "sd": 0.003885321484483921,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "known": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.11846163295209777,
+    "difference_high": 0.1315789473684209,
+    "difference_low": 0.10752688172043012,
+    "evidence_status": "unchecked",
+    "family": "voice",
+    "id": "voice.unresolved_tendency",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.8924731182795699,
+     "ci_low": 0.8684210526315791,
+     "known": 3,
+     "mean": 0.8815383670479022,
+     "sd": 0.012173666334554974,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.009852216748768473,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.003284072249589491,
+     "sd": 0.005688179992016018,
+     "unknown": 0
+    },
+    "difference": -0.03340857501062558,
+    "difference_high": -0.025602182288711542,
+    "difference_low": -0.041444362255202837,
+    "evidence_status": "unchecked",
+    "family": "voice",
+    "id": "voice.parallel_perfect_rate",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.04472843450479233,
+     "ci_low": 0.031161473087818695,
+     "known": 3,
+     "mean": 0.036692647260215074,
+     "sd": 0.007121827399159385,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.35031321548887107,
+     "ci_low": 0.33514162282023774,
+     "known": 3,
+     "mean": 0.34405211835268906,
+     "sd": 0.007925199677127888,
+     "unknown": 0
+    },
+    "difference": 0.0250603093879469,
+    "difference_high": 0.037664108174957245,
+    "difference_low": 0.01245651060093661,
+    "evidence_status": "unchecked",
+    "family": "tension",
+    "id": "tension.pc_dispersion",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.32921962742019845,
+     "ci_low": 0.30657982372780085,
+     "known": 3,
+     "mean": 0.31899180896474216,
+     "sd": 0.011476851319267938,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.17056211276268538,
+     "ci_low": 0.1664098844461304,
+     "known": 3,
+     "mean": 0.16845779912312128,
+     "sd": 0.002076688621443948,
+     "unknown": 0
+    },
+    "difference": -0.062046127885233365,
+    "difference_high": -0.05889943495598135,
+    "difference_low": -0.06576521023705839,
+    "evidence_status": "unchecked",
+    "family": "tension",
+    "id": "tension.centroid_motion",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.23422300936017962,
+     "ci_low": 0.2283536127759058,
+     "known": 3,
+     "mean": 0.23050392700835465,
+     "sd": 0.003233918540277338,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.13648304420778448,
+     "ci_low": 0.1292661733795934,
+     "known": 3,
+     "mean": 0.13354534488147865,
+     "sd": 0.003790839858934857,
+     "unknown": 0
+    },
+    "difference": -0.015605343333464278,
+    "difference_high": -0.012667644007158474,
+    "difference_low": -0.019690338522551087,
+    "evidence_status": "unchecked",
+    "family": "tension",
+    "id": "tension.key_distance",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.14980857315411333,
+     "ci_low": 0.14841744727499748,
+     "known": 3,
+     "mean": 0.14915068821494293,
+     "sd": 0.0006986177052051248,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": null,
+     "ci_low": null,
+     "known": 0,
+     "mean": null,
+     "sd": null,
+     "unknown": 3
+    },
+    "difference": null,
+    "difference_high": null,
+    "difference_low": null,
+    "evidence_status": "unchecked",
+    "family": "tension",
+    "id": "tension.curve_correlation",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": null,
+     "ci_low": null,
+     "known": 0,
+     "mean": null,
+     "sd": null,
+     "unknown": 3
+    },
+    "unknown_any": true
+   },
+   {
+    "against": {
+     "ci_high": 0.140625,
+     "ci_low": 0.125,
+     "known": 3,
+     "mean": 0.13541666666666666,
+     "sd": 0.009021097956087902,
+     "unknown": 0
+    },
+    "difference": -0.08125000000000002,
+    "difference_high": -0.071875,
+    "difference_low": -0.09166666666666667,
+    "evidence_status": "unchecked",
+    "family": "tension",
+    "id": "tension.resolution_lag",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.225,
+     "ci_low": 0.2125,
+     "known": 3,
+     "mean": 0.21666666666666667,
+     "sd": 0.007216878364870329,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.9372852223207108,
+     "ci_low": 0.9233277112808325,
+     "known": 3,
+     "mean": 0.9311366481129064,
+     "sd": 0.007125351334505145,
+     "unknown": 0
+    },
+    "difference": 0.005839698946472072,
+    "difference_high": 0.01382051202762824,
+    "difference_low": -0.00214111413468443,
+    "evidence_status": "unchecked",
+    "family": "rhythm.ext",
+    "id": "rhythm.onset_entropy",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.9296783048379091,
+     "ci_low": 0.919693376634318,
+     "known": 3,
+     "mean": 0.9252969491664343,
+     "sd": 0.0051034359355776075,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.125,
+     "ci_low": 0.125,
+     "known": 3,
+     "mean": 0.125,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "rhythm.ext",
+    "id": "rhythm.ioi_median",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.125,
+     "ci_low": 0.125,
+     "known": 3,
+     "mean": 0.125,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.23795329681274746,
+     "ci_low": 0.23158531138867133,
+     "known": 3,
+     "mean": 0.2341230546155855,
+     "sd": 0.0033750147823943272,
+     "unknown": 0
+    },
+    "difference": -0.08596036747995431,
+    "difference_high": -0.08185897463228023,
+    "difference_low": -0.08964667890873965,
+    "evidence_status": "unchecked",
+    "family": "rhythm.ext",
+    "id": "rhythm.duration_entropy",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.32304639398699486,
+     "ci_low": 0.3171102008680488,
+     "known": 3,
+     "mean": 0.3200834220955398,
+     "sd": 0.002968109831698029,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.04269125683060109,
+     "ci_low": 0.03443619176232275,
+     "known": 3,
+     "mean": 0.03802553371176557,
+     "sd": 0.004231485807224775,
+     "unknown": 0
+    },
+    "difference": 0.028784176244219604,
+    "difference_high": 0.033449899363055126,
+    "difference_low": 0.024587820745450517,
+    "evidence_status": "unchecked",
+    "family": "rhythm.ext",
+    "id": "rhythm.lhl_syncopation",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.01141008174386921,
+     "ci_low": 0.006724949562878279,
+     "known": 3,
+     "mean": 0.009241357467545966,
+     "sd": 0.0023618380167579824,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.8199675324675325,
+     "ci_low": 0.7990665584415585,
+     "known": 3,
+     "mean": 0.8083198051948052,
+     "sd": 0.010654240072724058,
+     "unknown": 0
+    },
+    "difference": -0.009822555916305875,
+    "difference_high": 0.002032414923039849,
+    "difference_low": -0.0216775267556516,
+    "evidence_status": "unchecked",
+    "family": "rhythm.ext",
+    "id": "rhythm.pattern_similarity",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.826171875,
+     "ci_low": 0.8115079365079364,
+     "known": 3,
+     "mean": 0.818142361111111,
+     "sd": 0.007430846426288956,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.888752222040234,
+     "ci_low": 0.8873805462713819,
+     "known": 3,
+     "mean": 0.8881107602640407,
+     "sd": 0.0006901313792747406,
+     "unknown": 0
+    },
+    "difference": -0.038599384265341374,
+    "difference_high": -0.03552519373024854,
+    "difference_low": -0.041212375662513345,
+    "evidence_status": "unchecked",
+    "family": "rhythm.ext",
+    "id": "rhythm.metric_accent_alignment",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.929323135926554,
+     "ci_low": 0.9233629652579145,
+     "known": 3,
+     "mean": 0.926710144529382,
+     "sd": 0.0030471597391504334,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.4735945485519591,
+     "ci_low": 0.4735945485519591,
+     "known": 3,
+     "mean": 0.4735945485519591,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": -0.3705119153263679,
+    "difference_high": -0.3705119153263679,
+    "difference_low": -0.3705119153263679,
+    "evidence_status": "unchecked",
+    "family": "groove",
+    "id": "groove.kick_bass_alignment",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.844106463878327,
+     "ci_low": 0.844106463878327,
+     "known": 3,
+     "mean": 0.844106463878327,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": -0.07645680374654525,
+    "difference_high": -0.07459207459207459,
+    "difference_low": -0.07766990291262135,
+    "evidence_status": "unchecked",
+    "family": "groove",
+    "id": "groove.complementary_coverage",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.07766990291262135,
+     "ci_low": 0.07459207459207459,
+     "known": 3,
+     "mean": 0.07645680374654525,
+     "sd": 0.0016391226384932925,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.8445593952838397,
+     "ci_low": 0.4414117035601857,
+     "known": 3,
+     "mean": 0.6168291495008482,
+     "sd": 0.20660224371007027,
+     "unknown": 0
+    },
+    "difference": 0.2053771366119294,
+    "difference_high": 0.499460330594318,
+    "difference_low": -0.07258628596682692,
+    "evidence_status": "unchecked",
+    "family": "groove",
+    "id": "groove.accent_agreement",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.6371026356253462,
+     "ci_low": 0.15800074540183456,
+     "known": 3,
+     "mean": 0.4114520128889188,
+     "sd": 0.24075778739295145,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.8028673835125448,
+     "ci_low": 0.7818499127399651,
+     "known": 3,
+     "mean": 0.7911498968729024,
+     "sd": 0.010715258195512865,
+     "unknown": 0
+    },
+    "difference": 0.025355284385657928,
+    "difference_high": 0.03920958622087711,
+    "difference_low": 0.011500982550438854,
+    "evidence_status": "unchecked",
+    "family": "groove",
+    "id": "groove.onset_collision_density",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.7783094098883573,
+     "ci_low": 0.7577639751552795,
+     "known": 3,
+     "mean": 0.7657946124872445,
+     "sd": 0.01098223523409941,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "groove",
+    "id": "groove.timing_deviation",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.18897468897468897,
+     "ci_low": 0.18602531102531103,
+     "known": 3,
+     "mean": 0.1877949377949378,
+     "sd": 0.001560664115278337,
+     "unknown": 0
+    },
+    "difference": -0.3291852571513587,
+    "difference_high": -0.32614557190828375,
+    "difference_low": -0.3322403237657475,
+    "evidence_status": "unchecked",
+    "family": "texture",
+    "id": "texture.polyphony_mean",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.5202318867573105,
+     "ci_low": 0.5140622089774631,
+     "known": 3,
+     "mean": 0.5169801949462965,
+     "sd": 0.0030983464410253587,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.1079553652751853,
+     "ci_low": 0.10601983599590613,
+     "known": 3,
+     "mean": 0.10718683679926223,
+     "sd": 0.001027450020455577,
+     "unknown": 0
+    },
+    "difference": -0.6364865488935428,
+    "difference_high": -0.6271085095356224,
+    "difference_low": -0.6460178881571843,
+    "evidence_status": "unchecked",
+    "family": "texture",
+    "id": "texture.polyphony_variance",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.7533280770059432,
+     "ci_low": 0.7342953463348846,
+     "known": 3,
+     "mean": 0.7436733856928051,
+     "sd": 0.009519380832150167,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "texture",
+    "id": "texture.empty_beat_rate",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.48214285714285715,
+     "ci_low": 0.41071428571428575,
+     "known": 3,
+     "mean": 0.44642857142857145,
+     "sd": 0.035714285714285726,
+     "unknown": 0
+    },
+    "difference": -0.4044828869047619,
+    "difference_high": -0.37137276785714285,
+    "difference_low": -0.4401971726190476,
+    "evidence_status": "unchecked",
+    "family": "texture",
+    "id": "texture.sustained_overlap",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.859375,
+     "ci_low": 0.841796875,
+     "known": 3,
+     "mean": 0.8509114583333334,
+     "sd": 0.008807128423482215,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.28012387387387383,
+     "ci_low": 0.269801051051051,
+     "known": 3,
+     "mean": 0.2753065565565565,
+     "sd": 0.005195706881129769,
+     "unknown": 0
+    },
+    "difference": -0.26128079676808497,
+    "difference_high": -0.25646347945076764,
+    "difference_low": -0.26678630227359046,
+    "evidence_status": "unchecked",
+    "family": "texture",
+    "id": "texture.register_occupancy",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.5365873533246415,
+     "ci_low": 0.5365873533246415,
+     "known": 3,
+     "mean": 0.5365873533246415,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.030612244897959332,
+     "ci_low": 0.030612244897959332,
+     "known": 3,
+     "mean": 0.030612244897959332,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": -0.14809869260204067,
+    "difference_high": -0.14809869260204067,
+    "difference_low": -0.14809869260204067,
+    "evidence_status": "unchecked",
+    "family": "texture",
+    "id": "texture.active_track_variance",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.1787109375,
+     "ci_low": 0.1787109375,
+     "known": 3,
+     "mean": 0.1787109375,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.7740894093102358,
+     "ci_low": 0.7616156769362666,
+     "known": 3,
+     "mean": 0.7670743589377338,
+     "sd": 0.006380847256761465,
+     "unknown": 0
+    },
+    "difference": 0.01909260210373409,
+    "difference_high": 0.025950479107867297,
+    "difference_low": 0.013791093470636007,
+    "evidence_status": "unchecked",
+    "family": "texture",
+    "id": "texture.density_arc",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.7499902220708977,
+     "ci_low": 0.7467417641629973,
+     "known": 3,
+     "mean": 0.7479817568339997,
+     "sd": 0.0017552869447047576,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.5316049327591233,
+     "ci_low": 0.5133755970114807,
+     "known": 3,
+     "mean": 0.5213478619616008,
+     "sd": 0.009326972915706036,
+     "unknown": 0
+    },
+    "difference": 0.21823009626460316,
+    "difference_high": 0.22848716706212574,
+    "difference_low": 0.20886851468931872,
+    "evidence_status": "unchecked",
+    "family": "form",
+    "id": "form.self_similarity_mean",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.30677011588690123,
+     "ci_low": 0.29691470690869054,
+     "known": 3,
+     "mean": 0.3031177656969976,
+     "sd": 0.005400171969245577,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "known": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.3125,
+    "difference_high": 0.375,
+    "difference_low": 0.28125,
+    "evidence_status": "unchecked",
+    "family": "form",
+    "id": "form.repeated_block_coverage",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.71875,
+     "ci_low": 0.625,
+     "known": 3,
+     "mean": 0.6875,
+     "sd": 0.05412658773652741,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.5146286811139981,
+     "ci_low": 0.49790503164532945,
+     "known": 3,
+     "mean": 0.5069561172260154,
+     "sd": 0.008446617928535958,
+     "unknown": 0
+    },
+    "difference": -0.20548994526240283,
+    "difference_high": -0.19611953585855801,
+    "difference_low": -0.21486035466624764,
+    "evidence_status": "unchecked",
+    "family": "form",
+    "id": "form.section_contrast",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.7192704983619883,
+     "ci_low": 0.7078829196191223,
+     "known": 3,
+     "mean": 0.7124460624884182,
+     "sd": 0.0060211561966641005,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "known": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.17708333333333337,
+    "difference_high": 0.234375,
+    "difference_low": 0.125,
+    "evidence_status": "unchecked",
+    "family": "form",
+    "id": "form.motif_recurrence",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.875,
+     "ci_low": 0.765625,
+     "known": 3,
+     "mean": 0.8229166666666666,
+     "sd": 0.054873196629441345,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.4653063164471701,
+     "ci_low": 0.4595996699052652,
+     "known": 3,
+     "mean": 0.4615283345992492,
+     "sd": 0.0032720687860194773,
+     "unknown": 0
+    },
+    "difference": -0.018564188698074746,
+    "difference_high": -0.014787101104197953,
+    "difference_low": -0.021103598163097592,
+    "evidence_status": "unchecked",
+    "family": "form",
+    "id": "form.boundary_novelty",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.4813660169453888,
+     "ci_low": 0.4794544350922254,
+     "known": 3,
+     "mean": 0.48009252329732394,
+     "sd": 0.0011028786665128886,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": null,
+     "ci_low": null,
+     "known": 0,
+     "mean": null,
+     "sd": null,
+     "unknown": 3
+    },
+    "difference": null,
+    "difference_high": null,
+    "difference_low": null,
+    "evidence_status": "unchecked",
+    "family": "form",
+    "id": "form.phrase_length_entropy",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.5283208335737187,
+     "ci_low": 0.5283208335737187,
+     "known": 3,
+     "mean": 0.5283208335737187,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": true
+   },
+   {
+    "against": {
+     "ci_high": 0.90625,
+     "ci_low": 0.7613636363636364,
+     "known": 3,
+     "mean": 0.83364898989899,
+     "sd": 0.07244369759504778,
+     "unknown": 0
+    },
+    "difference": -0.005778447742733395,
+    "difference_high": 0.06682256235827666,
+    "difference_low": -0.07774170274170278,
+    "evidence_status": "unchecked",
+    "family": "development",
+    "id": "development.motif_edit_distance",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.8630952380952381,
+     "ci_low": 0.8010204081632653,
+     "known": 3,
+     "mean": 0.8394274376417233,
+     "sd": 0.03355971963467718,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.14285714285714285,
+     "ci_low": 0.14285714285714285,
+     "known": 3,
+     "mean": 0.14285714285714285,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "development",
+    "id": "development.transformation_diversity",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.14285714285714285,
+     "ci_low": 0.14285714285714285,
+     "known": 3,
+     "mean": 0.14285714285714285,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.25,
+     "ci_low": 0.25,
+     "known": 3,
+     "mean": 0.25,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.16875,
+    "difference_high": 0.175,
+    "difference_low": 0.15625,
+    "evidence_status": "unchecked",
+    "family": "development",
+    "id": "development.thematic_return_timing",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.09375,
+     "ci_low": 0.075,
+     "known": 3,
+     "mean": 0.08125,
+     "sd": 0.010825317547305485,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.4000000000000001,
+     "ci_low": 0.3803680981595092,
+     "known": 3,
+     "mean": 0.38861431949823494,
+     "sd": 0.010185531176426713,
+     "unknown": 0
+    },
+    "difference": -0.004541551154158774,
+    "difference_high": 0.02173729237285404,
+    "difference_low": -0.03571892940178284,
+    "evidence_status": "unchecked",
+    "family": "development",
+    "id": "development.novelty_ratio",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.4260355029585799,
+     "ci_low": 0.36683417085427134,
+     "known": 3,
+     "mean": 0.3931558706523937,
+     "sd": 0.030140575472548607,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.09749999999999999,
+     "ci_low": 0.08159722222222221,
+     "known": 3,
+     "mean": 0.0893133991429446,
+     "sd": 0.007961818841963944,
+     "unknown": 0
+    },
+    "difference": 0.00446859103829686,
+    "difference_high": 0.01410413062828253,
+    "difference_low": -0.005166948551688824,
+    "evidence_status": "unchecked",
+    "family": "development",
+    "id": "development.repetition_balance",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.09297052154195011,
+     "ci_low": 0.07996668054977092,
+     "known": 3,
+     "mean": 0.08484480810464774,
+     "sd": 0.00708414290406872,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.5971173381423703,
+     "ci_low": 0.5173466737110535,
+     "known": 3,
+     "mean": 0.5630338962997806,
+     "sd": 0.04113180669089027,
+     "unknown": 0
+    },
+    "difference": -0.18353045285689207,
+    "difference_high": -0.10251249508355043,
+    "difference_low": -0.2763653376672577,
+    "evidence_status": "unchecked",
+    "family": "expressive",
+    "id": "expressive.velocity_contour_correlation",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.8393992339670384,
+     "ci_low": 0.6761160250783304,
+     "known": 3,
+     "mean": 0.7465643491566727,
+     "sd": 0.08391197859843852,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.1847046447129331,
+     "ci_low": 0.1828857931220136,
+     "known": 3,
+     "mean": 0.18407533741143353,
+     "sd": 0.0010307542817874387,
+     "unknown": 0
+    },
+    "difference": 0.007738826843675606,
+    "difference_high": 0.010616756576143221,
+    "difference_low": 0.004837873673348203,
+    "evidence_status": "unchecked",
+    "family": "expressive",
+    "id": "expressive.dynamic_range",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.17923746373808533,
+     "ci_low": 0.17343555739743058,
+     "known": 3,
+     "mean": 0.17633651056775793,
+     "sd": 0.002900953170327375,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.8571005587549708,
+     "ci_low": 0.8520075707616926,
+     "known": 3,
+     "mean": 0.8545744987960942,
+     "sd": 0.0025467399405155237,
+     "unknown": 0
+    },
+    "difference": -0.1135706484483765,
+    "difference_high": -0.11110085911055012,
+    "difference_low": -0.11608130586172771,
+    "evidence_status": "unchecked",
+    "family": "expressive",
+    "id": "expressive.articulation_ratio",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.9685204621310342,
+     "ci_low": 0.9675633293344945,
+     "known": 3,
+     "mean": 0.9681451472444706,
+     "sd": 0.0005108898330969852,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "expressive",
+    "id": "expressive.tempo_deviation",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.5236842105263158,
+     "ci_low": 0.4394736842105263,
+     "known": 3,
+     "mean": 0.48157894736842105,
+     "sd": 0.0421052631578947,
+     "unknown": 0
+    },
+    "difference": 0.13022778185907047,
+    "difference_high": 0.17998515574354884,
+    "difference_low": 0.08047040797459226,
+    "evidence_status": "unchecked",
+    "family": "expressive",
+    "id": "expressive.phrase_end_lengthening",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.3734380276933469,
+     "ci_low": 0.3083764323557016,
+     "known": 3,
+     "mean": 0.3513511655093506,
+     "sd": 0.03722203866264604,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.46049436464148313,
+     "ci_low": 0.40845236280053876,
+     "known": 3,
+     "mean": 0.439590972821184,
+     "sd": 0.027489311697635032,
+     "unknown": 0
+    },
+    "difference": 0.17471107257689106,
+    "difference_high": 0.19812099609416078,
+    "difference_low": 0.14357246255624584,
+    "evidence_status": "unchecked",
+    "family": "expressive",
+    "id": "expressive.accent_consistency",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.273477564757606,
+     "ci_low": 0.25528979604674107,
+     "known": 3,
+     "mean": 0.2648799002442929,
+     "sd": 0.009134409398812719,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.6751421557817125,
+     "ci_low": 0.6733941570204282,
+     "known": 3,
+     "mean": 0.6745141356782405,
+     "sd": 0.0009723128775012212,
+     "unknown": 0
+    },
+    "difference": -0.009337125265401647,
+    "difference_high": -0.008320281541636554,
+    "difference_low": -0.010408740535871375,
+    "evidence_status": "unchecked",
+    "family": "audio",
+    "id": "audio.rms_dbfs",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.6843338018009882,
+     "ci_low": 0.6830312693909778,
+     "known": 3,
+     "mean": 0.6838512609436421,
+     "sd": 0.0007138293904077783,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.9348849299607206,
+     "ci_low": 0.9269327693297386,
+     "known": 3,
+     "mean": 0.9321648878846663,
+     "sd": 0.004532340548989789,
+     "unknown": 0
+    },
+    "difference": 0.004531098876582096,
+    "difference_high": 0.009147442736945122,
+    "difference_low": -0.0007010196783454603,
+    "evidence_status": "unchecked",
+    "family": "audio",
+    "id": "audio.peak_dbfs",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.9313437280921285,
+     "ci_low": 0.9254468571420219,
+     "known": 3,
+     "mean": 0.9276337890080842,
+     "sd": 0.0032300054164152753,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "audio",
+    "id": "audio.clipping_ratio",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.7456396439016325,
+     "ci_low": 0.7419948430303497,
+     "known": 3,
+     "mean": 0.7438731877617912,
+     "sd": 0.001824974695858475,
+     "unknown": 0
+    },
+    "difference": 0.030916094710304542,
+    "difference_high": 0.03257347604426464,
+    "difference_low": 0.029037749978863214,
+    "evidence_status": "unchecked",
+    "family": "audio",
+    "id": "audio.crest_factor_db",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.7134205536492918,
+     "ci_low": 0.71235739627352,
+     "known": 3,
+     "mean": 0.7129570930514867,
+     "sd": 0.0005445145764837553,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.007328271234328095,
+     "ci_low": 0.007328271234328095,
+     "known": 3,
+     "mean": 0.007328271234328095,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.001767098332406963,
+    "difference_high": 0.001767098332406963,
+    "difference_low": 0.001767098332406963,
+    "evidence_status": "unchecked",
+    "family": "audio",
+    "id": "audio.silence_fraction",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.005561172901921132,
+     "ci_low": 0.005561172901921132,
+     "known": 3,
+     "mean": 0.005561172901921132,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.06725663716814159,
+     "ci_low": 0.06460176991150443,
+     "known": 3,
+     "mean": 0.06637168141592921,
+     "sd": 0.0015327883252821881,
+     "unknown": 0
+    },
+    "difference": 0.05937409207971039,
+    "difference_high": 0.06122423256795295,
+    "difference_low": 0.05752395159146781,
+    "evidence_status": "unchecked",
+    "family": "audio",
+    "id": "audio.transient_density",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.007962774072249,
+     "ci_low": 0.005067219864158456,
+     "known": 3,
+     "mean": 0.0069975893362188195,
+     "sd": 0.0016717490014942296,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.27437408506309174,
+     "ci_low": 0.2729974319741533,
+     "known": 3,
+     "mean": 0.2736716508112433,
+     "sd": 0.0006887601280877259,
+     "unknown": 0
+    },
+    "difference": 0.05526008974126431,
+    "difference_high": 0.0567043203294231,
+    "difference_low": 0.054059409041974454,
+    "evidence_status": "unchecked",
+    "family": "audio",
+    "id": "audio.spectral_centroid_hz",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.21918220934396246,
+     "ci_low": 0.21695682033503147,
+     "known": 3,
+     "mean": 0.21841156106997897,
+     "sd": 0.0012605855510946647,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "known": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "song",
+    "id": "song.hook_recurrence",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "known": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.8571428571428572,
+     "ci_low": 0.5714285714285714,
+     "known": 3,
+     "mean": 0.7619047619047619,
+     "sd": 0.16495721976846456,
+     "unknown": 0
+    },
+    "difference": 0.28571428571428564,
+    "difference_high": 0.5714285714285714,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "song",
+    "id": "song.hook_distinctiveness",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.7142857142857143,
+     "ci_low": 0.1428571428571429,
+     "known": 3,
+     "mean": 0.4761904761904762,
+     "sd": 0.29738085706659034,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.75,
+     "ci_low": 0.671875,
+     "known": 3,
+     "mean": 0.7100694444444445,
+     "sd": 0.039091424476380913,
+     "unknown": 0
+    },
+    "difference": 0.0980902777777779,
+    "difference_high": 0.1527777777777778,
+    "difference_low": 0.04340277777777779,
+    "evidence_status": "unchecked",
+    "family": "song",
+    "id": "song.melody_chord_tone_time",
+    "kind": "guard",
+    "spec": {
+     "ci_high": 0.6536458333333334,
+     "ci_low": 0.5677083333333334,
+     "known": 3,
+     "mean": 0.6119791666666666,
+     "sd": 0.043027894900672665,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.9375,
+     "ci_low": 0.8636363636363636,
+     "known": 3,
+     "mean": 0.8898524720893142,
+     "sd": 0.04133326141492974,
+     "unknown": 0
+    },
+    "difference": 0.04211363630692688,
+    "difference_high": 0.08976116421761271,
+    "difference_low": 0.0033645144526279758,
+    "evidence_status": "unchecked",
+    "family": "song",
+    "id": "song.melody_strong_beat_chord_tones",
+    "kind": "guard",
+    "spec": {
+     "ci_high": 0.8651685393258427,
+     "ci_low": 0.8227848101265823,
+     "known": 3,
+     "mean": 0.8477388357823873,
+     "sd": 0.02217107784134216,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "known": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "song",
+    "id": "song.melody_in_scale_time",
+    "kind": "guard",
+    "spec": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "known": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.625,
+     "ci_low": 0.5,
+     "known": 3,
+     "mean": 0.5416666666666666,
+     "sd": 0.07216878364870323,
+     "unknown": 0
+    },
+    "difference": 0.06355218855218853,
+    "difference_high": 0.20833333333333331,
+    "difference_low": -0.05218855218855223,
+    "evidence_status": "unchecked",
+    "family": "song",
+    "id": "song.melody_fit_section_min",
+    "kind": "guard",
+    "spec": {
+     "ci_high": 0.5555555555555556,
+     "ci_low": 0.3333333333333333,
+     "known": 3,
+     "mean": 0.4781144781144781,
+     "sd": 0.1254858259500621,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.10426906481778116,
+     "ci_low": 0.0867883507174932,
+     "known": 3,
+     "mean": 0.0934045256670415,
+     "sd": 0.009483158237289667,
+     "unknown": 0
+    },
+    "difference": -0.09754105564308657,
+    "difference_high": -0.08667651649234691,
+    "difference_low": -0.10733542428731317,
+    "evidence_status": "unchecked",
+    "family": "song",
+    "id": "song.section_contrast",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.19777156066227064,
+     "ci_low": 0.1858691688298788,
+     "known": 3,
+     "mean": 0.19094558131012807,
+     "sd": 0.006141048038597881,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.8517824410875624,
+     "ci_low": 0.8368959058806724,
+     "known": 3,
+     "mean": 0.8445295308207897,
+     "sd": 0.007450566445805848,
+     "unknown": 0
+    },
+    "difference": 0.07408355876228578,
+    "difference_high": 0.08133646902905844,
+    "difference_low": 0.06696541023885805,
+    "evidence_status": "unchecked",
+    "family": "song",
+    "id": "song.energy_curve_fit",
+    "kind": "guard",
+    "spec": {
+     "ci_high": 0.7737536129492021,
+     "ci_low": 0.767285702585808,
+     "known": 3,
+     "mean": 0.770445972058504,
+     "sd": 0.0032364725965714973,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.6833333333333332,
+     "ci_low": 0.6833333333333332,
+     "known": 3,
+     "mean": 0.6833333333333332,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": -0.2796296296296299,
+    "difference_high": -0.2611111111111113,
+    "difference_low": -0.31666666666666676,
+    "evidence_status": "unchecked",
+    "family": "seam",
+    "id": "seam.pitch_jump",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 1.0,
+     "ci_low": 0.9444444444444445,
+     "known": 3,
+     "mean": 0.9629629629629631,
+     "sd": 0.03207501495497916,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.08738048005125805,
+     "ci_low": 0.06347589192416779,
+     "known": 3,
+     "mean": 0.07411962442306617,
+     "sd": 0.012165292166112101,
+     "unknown": 0
+    },
+    "difference": -0.09601176846604768,
+    "difference_high": -0.08256883556317567,
+    "difference_low": -0.10945470136891976,
+    "evidence_status": "unchecked",
+    "family": "seam",
+    "id": "seam.density_step",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.17688644608751916,
+     "ci_low": 0.16046223550599326,
+     "known": 3,
+     "mean": 0.17013139288911386,
+     "sd": 0.008591139371824232,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.24761904761904763,
+     "ci_low": 0.22857142857142856,
+     "known": 3,
+     "mean": 0.2349206349206349,
+     "sd": 0.010997147984564309,
+     "unknown": 0
+    },
+    "difference": -0.10864197530864197,
+    "difference_high": -0.09682539682539676,
+    "difference_low": -0.11834215167548504,
+    "evidence_status": "unchecked",
+    "family": "seam",
+    "id": "seam.harmonic_continuity",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.34814814814814815,
+     "ci_low": 0.33809523809523806,
+     "known": 3,
+     "mean": 0.34356261022927687,
+     "sd": 0.005084139437530729,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": null,
+     "ci_low": null,
+     "known": 1,
+     "mean": 0.0,
+     "sd": null,
+     "unknown": 2
+    },
+    "difference": -0.38888888888888884,
+    "difference_high": null,
+    "difference_low": null,
+    "evidence_status": "unchecked",
+    "family": "seam",
+    "id": "seam.cadence_at_boundary",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.5,
+     "ci_low": 0.3333333333333333,
+     "known": 3,
+     "mean": 0.38888888888888884,
+     "sd": 0.09622504486493764,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.6666666666666666,
+     "ci_low": 0.5,
+     "known": 3,
+     "mean": 0.5555555555555555,
+     "sd": 0.0962250448649376,
+     "unknown": 0
+    },
+    "difference": -0.05555555555555558,
+    "difference_high": 0.05555555555555558,
+    "difference_low": -0.16666666666666663,
+    "evidence_status": "unchecked",
+    "family": "seam",
+    "id": "seam.closing_long_note",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.6666666666666666,
+     "ci_low": 0.5,
+     "known": 3,
+     "mean": 0.611111111111111,
+     "sd": 0.0962250448649376,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.5,
+     "ci_low": 0.5,
+     "known": 3,
+     "mean": 0.5,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.3888888888888889,
+    "difference_high": 0.5,
+    "difference_low": 0.33333333333333337,
+    "evidence_status": "unchecked",
+    "family": "seam",
+    "id": "seam.closing_tonic",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.16666666666666666,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.1111111111111111,
+     "sd": 0.09622504486493763,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.6904761904761904,
+     "ci_low": 0.6739130434782609,
+     "known": 3,
+     "mean": 0.6847964113181503,
+     "sd": 0.009428279853513069,
+     "unknown": 0
+    },
+    "difference": 0.086850914168213,
+    "difference_high": 0.11159489649767118,
+    "difference_low": 0.062247391710307354,
+    "evidence_status": "unchecked",
+    "family": "literature",
+    "id": "harmony.melody_onset_chord_tone_ratio",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.6225490196078431,
+     "ci_low": 0.5678391959798995,
+     "known": 3,
+     "mean": 0.5979454971499373,
+     "sd": 0.027766916114617277,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.75,
+     "ci_low": 0.6710526315789473,
+     "known": 3,
+     "mean": 0.7044534412955464,
+     "sd": 0.04085108516317929,
+     "unknown": 0
+    },
+    "difference": 0.1287353199964918,
+    "difference_high": 0.1870199203863554,
+    "difference_low": 0.0704507196066283,
+    "evidence_status": "unchecked",
+    "family": "literature",
+    "id": "harmony.melodic_anchoring_index",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.6222222222222222,
+     "ci_low": 0.5263157894736842,
+     "known": 3,
+     "mean": 0.5757181212990546,
+     "sd": 0.04801885845591632,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.7538817068198215,
+     "ci_low": 0.7057749673700822,
+     "known": 3,
+     "mean": 0.7329640650898331,
+     "sd": 0.024658932768774133,
+     "unknown": 0
+    },
+    "difference": 0.05455538049148112,
+    "difference_high": 0.07547302222146923,
+    "difference_low": 0.028387452122387136,
+    "evidence_status": "unchecked",
+    "family": "literature",
+    "id": "form.structureness_short",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.6810463141462432,
+     "ci_low": 0.6767922244011184,
+     "known": 3,
+     "mean": 0.678408684598352,
+     "sd": 0.0023035646337655077,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.6545707609608817,
+     "ci_low": 0.653510680111596,
+     "known": 3,
+     "mean": 0.6539107712080027,
+     "sd": 0.0005758500981008104,
+     "unknown": 0
+    },
+    "difference": 0.006897619347693396,
+    "difference_high": 0.0079532657333099,
+    "difference_low": 0.005668359031937853,
+    "evidence_status": "unchecked",
+    "family": "literature",
+    "id": "form.structureness_mid",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.6482891429893762,
+     "ci_low": 0.6461822846818123,
+     "known": 3,
+     "mean": 0.6470131518603093,
+     "sd": 0.0011217461747499385,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.7315005933741666,
+     "ci_low": 0.7233547487123294,
+     "known": 3,
+     "mean": 0.7272161694536541,
+     "sd": 0.004089363652317798,
+     "unknown": 0
+    },
+    "difference": 0.0812505719372888,
+    "difference_high": 0.08540006377530052,
+    "difference_low": 0.07752408327846483,
+    "evidence_status": "unchecked",
+    "family": "literature",
+    "id": "form.structureness_long",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.6471775612211558,
+     "ci_low": 0.645157217540219,
+     "known": 3,
+     "mean": 0.6459655975163653,
+     "sd": 0.0010689279754946036,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.3838610038610038,
+     "ci_low": 0.35520028957528965,
+     "known": 3,
+     "mean": 0.3711701775304717,
+     "sd": 0.014609015014556085,
+     "unknown": 0
+    },
+    "difference": 0.06995651561565586,
+    "difference_high": 0.08527815963521651,
+    "difference_low": 0.053986627660473796,
+    "evidence_status": "unchecked",
+    "family": "literature",
+    "id": "rhythm.cross_track_beat_sync",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.3126239302730009,
+     "ci_low": 0.2953197125000331,
+     "known": 3,
+     "mean": 0.30121366191481586,
+     "sd": 0.009883386018848894,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "literature",
+    "id": "rhythm.cross_track_beat_dispersion",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "literature",
+    "id": "rhythm.measured_swing_ratio",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "literature",
+    "id": "form.section_exact_repeat_share",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.11209368943339852,
+     "ci_low": 0.0671708693012733,
+     "known": 3,
+     "mean": 0.08856126396556008,
+     "sd": 0.022537882867038367,
+     "unknown": 0
+    },
+    "difference": -0.006497428960794527,
+    "difference_high": 0.017034996507043917,
+    "difference_low": -0.0278878236250813,
+    "evidence_status": "unchecked",
+    "family": "relative_register",
+    "id": "pitch.relative_register_shift_jsd",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.0950586929263546,
+     "ci_low": 0.0950586929263546,
+     "known": 3,
+     "mean": 0.0950586929263546,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.29044669669669665,
+     "ci_low": 0.2759947447447447,
+     "known": 3,
+     "mean": 0.2815002502502502,
+     "sd": 0.007816315290766117,
+     "unknown": 0
+    },
+    "difference": -0.25508710307439125,
+    "difference_high": -0.24614065662794482,
+    "difference_low": -0.26059260857989675,
+    "evidence_status": "unchecked",
+    "family": "relative_register",
+    "id": "texture.relative_register_occupancy",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.5365873533246415,
+     "ci_low": 0.5365873533246415,
+     "known": 3,
+     "mean": 0.5365873533246415,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.4874053030303031,
+     "ci_low": 0.4830638111888112,
+     "known": 3,
+     "mean": 0.48540430529066897,
+     "sd": 0.00219056640789714,
+     "unknown": 0
+    },
+    "difference": -0.012015444868743175,
+    "difference_high": -0.009883694089923012,
+    "difference_low": -0.014355938970600945,
+    "evidence_status": "unchecked",
+    "family": "coordination",
+    "id": "texture.onset_alignment_excess",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.4983532901833873,
+     "ci_low": 0.49629952968841856,
+     "known": 3,
+     "mean": 0.49741975015941214,
+     "sd": 0.0010395288522440425,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.31324786324786325,
+     "ci_low": 0.31324786324786325,
+     "known": 3,
+     "mean": 0.31324786324786325,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.06471761560503952,
+    "difference_high": 0.06471761560503952,
+    "difference_low": 0.06471761560503952,
+    "evidence_status": "unchecked",
+    "family": "coordination",
+    "id": "texture.pitch_range_overlap",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.24853024764282372,
+     "ci_low": 0.24853024764282372,
+     "known": 3,
+     "mean": 0.24853024764282372,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.057284293615146024,
+     "ci_low": 0.039994102376493194,
+     "known": 3,
+     "mean": 0.04998802862568833,
+     "sd": 0.008955205774939676,
+     "unknown": 0
+    },
+    "difference": -0.09271878993063326,
+    "difference_high": -0.0761693538061462,
+    "difference_low": -0.10926822605512024,
+    "evidence_status": "unchecked",
+    "family": "coordination",
+    "id": "melody.late_song_surprise",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.15958559432690986,
+     "ci_low": 0.12722747719210162,
+     "known": 3,
+     "mean": 0.14270681855632159,
+     "sd": 0.016224387465195358,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.8000000000000002,
+     "ci_low": 0.6,
+     "known": 3,
+     "mean": 0.7333333333333334,
+     "sd": 0.11547005383792519,
+     "unknown": 0
+    },
+    "difference": 0.13333333333333341,
+    "difference_high": 0.20000000000000018,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "coordination",
+    "id": "form.hierarchy_depth",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.6,
+     "ci_low": 0.6,
+     "known": 3,
+     "mean": 0.6,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.04011461318051576,
+     "ci_low": 0.03715170278637771,
+     "known": 3,
+     "mean": 0.03878475461654321,
+     "sd": 0.0015045444886813385,
+     "unknown": 0
+    },
+    "difference": 0.03047160961640634,
+    "difference_high": 0.0356140870591712,
+    "difference_low": 0.026467698968753138,
+    "evidence_status": "unchecked",
+    "family": "versioned",
+    "id": "voice.parallel_perfect_rate_v2",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.011574074074074075,
+     "ci_low": 0.0025252525252525255,
+     "known": 3,
+     "mean": 0.00831314500013687,
+     "sd": 0.005025878120080018,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "versioned",
+    "id": "harmony.cadence_strength_v2",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "versioned",
+    "id": "longform.final_resolution_v2",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.37599398237696113,
+     "ci_low": 0.31064257028112446,
+     "known": 3,
+     "mean": 0.34166883867601633,
+     "sd": 0.032800361270017,
+     "unknown": 0
+    },
+    "difference": -0.20993645363273855,
+    "difference_high": -0.17615131768807774,
+    "difference_low": -0.24077303890837903,
+    "evidence_status": "unchecked",
+    "family": "versioned",
+    "id": "melody.stepwise_ratio_v2",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.5667623041271243,
+     "ci_low": 0.5396039603960396,
+     "known": 3,
+     "mean": 0.5516052923087549,
+     "sd": 0.013851449213138215,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.21836007130124777,
+     "ci_low": 0.1575091575091575,
+     "known": 3,
+     "mean": 0.18537624278233777,
+     "sd": 0.0307464505823866,
+     "unknown": 0
+    },
+    "difference": -0.4371560078070006,
+    "difference_high": -0.3507713810801496,
+    "difference_low": -0.5305693949014934,
+    "evidence_status": "unchecked",
+    "family": "versioned",
+    "id": "melody.leap_recovery_v2",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.7235290850263146,
+     "ci_low": 0.5361476238624874,
+     "known": 3,
+     "mean": 0.6225322505893384,
+     "sd": 0.09454147480125116,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.9685506732813608,
+     "ci_low": 0.9375757575757575,
+     "known": 3,
+     "mean": 0.9573273346185162,
+     "sd": 0.017158364961172297,
+     "unknown": 0
+    },
+    "difference": 0.10761093741650707,
+    "difference_high": 0.14396825132705526,
+    "difference_low": 0.0772170192857804,
+    "evidence_status": "unchecked",
+    "family": "versioned",
+    "id": "melody.motif_recurrence_v2",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.8726675552170601,
+     "ci_low": 0.8124607165304839,
+     "known": 3,
+     "mean": 0.8497163972020091,
+     "sd": 0.03255273233509036,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.6265060240963856,
+     "ci_low": 0.5757575757575758,
+     "known": 3,
+     "mean": 0.5948937274238479,
+     "sd": 0.027578830610855004,
+     "unknown": 0
+    },
+    "difference": 0.12179700800099075,
+    "difference_high": 0.18569698101779925,
+    "difference_low": 0.06892261156723134,
+    "evidence_status": "unchecked",
+    "family": "versioned",
+    "id": "melody.contour_variety_v2",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.5148514851485149,
+     "ci_low": 0.4069767441860465,
+     "known": 3,
+     "mean": 0.4730967194228572,
+     "sd": 0.05791793772504073,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.4383417508417508,
+     "ci_low": 0.43448795180722893,
+     "known": 3,
+     "mean": 0.43647131724440963,
+     "sd": 0.0019293799392441058,
+     "unknown": 0
+    },
+    "difference": -0.08456435415710656,
+    "difference_high": -0.07995037904278829,
+    "difference_low": -0.09031687984417519,
+    "evidence_status": "unchecked",
+    "family": "versioned",
+    "id": "melody.range_usage_v2",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.527374031007752,
+     "ci_low": 0.5171204620462047,
+     "known": 3,
+     "mean": 0.5210356714015162,
+     "sd": 0.005539644570386907,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.7119633597207041,
+     "ci_low": 0.6827426397947652,
+     "known": 3,
+     "mean": 0.702078930524106,
+     "sd": 0.016747115664291205,
+     "unknown": 0
+    },
+    "difference": -0.04911508183277358,
+    "difference_high": -0.030526334050687942,
+    "difference_low": -0.06839201971899378,
+    "evidence_status": "unchecked",
+    "family": "versioned",
+    "id": "melody.pitch_entropy_v2",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.7601018730067729,
+     "ci_low": 0.7335563495864547,
+     "known": 3,
+     "mean": 0.7511940123568795,
+     "sd": 0.015274923476482388,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.6762889438260192,
+     "ci_low": 0.6532791583501808,
+     "known": 3,
+     "mean": 0.6662236447950923,
+     "sd": 0.011771994182578526,
+     "unknown": 0
+    },
+    "difference": 0.01626507602905336,
+    "difference_high": 0.033132999968254806,
+    "difference_low": 0.0004901835542954203,
+    "evidence_status": "unchecked",
+    "family": "versioned",
+    "id": "melody.interval_entropy_v2",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.6593795246960066,
+     "ci_low": 0.6330906448268375,
+     "known": 3,
+     "mean": 0.649958568766039,
+     "sd": 0.014641355831746411,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": -0.5944248893074882,
+    "difference_high": -0.5796031379787725,
+    "difference_low": -0.6201620162016201,
+    "evidence_status": "unchecked",
+    "family": "versioned",
+    "id": "melody.phrase_development_v2",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.6201620162016201,
+     "ci_low": 0.5796031379787725,
+     "known": 3,
+     "mean": 0.5944248893074882,
+     "sd": 0.022374421075739864,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": 0.0,
+    "difference_high": 0.0,
+    "difference_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "versioned",
+    "id": "harmony.chromaticism_weighted",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "known": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.7858722388740471,
+     "ci_low": 0.754823565578142,
+     "known": 3,
+     "mean": 0.772576511536973,
+     "sd": 0.015997034935905104,
+     "unknown": 0
+    },
+    "difference": 0.10149267500595494,
+    "difference_high": 0.12236405386002913,
+    "difference_low": 0.08062129615188096,
+    "evidence_status": "unchecked",
+    "family": "versioned",
+    "id": "rhythm.accent_alignment_v2",
+    "kind": "conformance",
+    "spec": {
+     "ci_high": 0.6833075549797775,
+     "ci_low": 0.6517420917134604,
+     "known": 3,
+     "mean": 0.6710838365310181,
+     "sd": 0.016943858543569196,
+     "unknown": 0
+    },
+    "unknown_any": false
+   },
+   {
+    "against": {
+     "ci_high": 0.4735945485519591,
+     "ci_low": 0.4735945485519591,
+     "known": 3,
+     "mean": 0.4735945485519591,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "difference": -0.3705119153263679,
+    "difference_high": -0.3705119153263679,
+    "difference_low": -0.3705119153263679,
+    "evidence_status": "unchecked",
+    "family": "versioned",
+    "id": "groove.kick_bass_alignment_v2",
+    "kind": "descriptor",
+    "spec": {
+     "ci_high": 0.844106463878327,
+     "ci_low": 0.844106463878327,
+     "known": 3,
+     "mean": 0.844106463878327,
+     "sd": 0.0,
+     "unknown": 0
+    },
+    "unknown_any": false
+   }
+  ],
+  "realisations": {
+   "against": [
+    {
+     "score_hash": "99190edb8e2ee52a5c874663ab54d1736072dae6ab5579bf84835857f98e742e",
+     "seed": 1
+    },
+    {
+     "score_hash": "614f2b8ea209e01c408354d647b60a58ba697fdeb8e4bbd471aa9ee2c5bcbe54",
+     "seed": 2
+    },
+    {
+     "score_hash": "af3a520be7b88a229f383c1fa21076e9572565d8f7b1ed50ff181d5e3158d3be",
+     "seed": 3
+    }
+   ],
+   "spec": [
+    {
+     "score_hash": "2caed4fe36c50addf7c3585da2728dbf1c1c477bebbe9758c0bf8331d0d80e2f",
+     "seed": 1
+    },
+    {
+     "score_hash": "9431cd46ed4fd232b5904eba1a3f80dfd72f1448f2e442807b3481acf30f8e79",
+     "seed": 2
+    },
+    {
+     "score_hash": "0fcf143bb356009e0dc2b0f8e87ccecb5b2c369f5f74b3edbc3af21d9116fbfd",
+     "seed": 3
+    }
+   ]
+  },
+  "registry_size": 153,
+  "sample": {
+   "interval": true,
+   "note": "3 seeds per side: seed spread (SD) and bootstrap intervals where a side has two or more known values",
+   "per_side": [
+    3,
+    3
+   ],
+   "seed_spread": true
+  },
+  "schema": "mg.analyze_seeds.compare.v1",
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "spec": {
+   "file": "pop.mgl",
+   "sha256": "<spec-sha256>"
+  }
+ },
+ "revision": "rev_019b76da-a800-7cb5-bca7-ded65328e4e9",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

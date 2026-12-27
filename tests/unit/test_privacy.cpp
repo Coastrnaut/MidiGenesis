@@ -160,7 +160,7 @@ void TestPrivacy::sanitizeRequestCoversAllText() {
     req.tools = {{"set_tempo", "tempo tool, docs at /" "home/x/doc.txt", Json::parse(R"({"type":"object"})").value(), true}};
     req.maxTokens = 32;
     auto p = policy();
-    p.maxTurnChars = 20;  // "make it like [email] said" (25 chars) must be cut
+    p.maxTurnChars = 20;  // "make it like [email] said" has 25 bytes: too long, reported and never cut (MG-4314)
     RedactionReport r;
     const auto s = sanitizeRequest(req, p, &r);
     QVERIFY(s.system.find("Users") == std::string::npos);
@@ -168,8 +168,10 @@ void TestPrivacy::sanitizeRequestCoversAllText() {
     QVERIFY(s.turns[1].text.find("Alexandra") == std::string::npos);
     QVERIFY(s.tools[0].description.find("/home") == std::string::npos);
     QCOMPARE(s.tools[0].name, std::string("set_tempo"));
-    QVERIFY(s.turns[0].text.size() <= 20);
-    QVERIFY(r.truncated);
+    QCOMPARE(s.turns[0].text, std::string("make it like [email] said"));
+    QVERIFY(r.tooLong() && !r.truncated);
+    QCOMPARE(r.textLimit, std::size_t(20));
+    QCOMPARE(r.longestText, std::size_t(25));
     QCOMPARE(s.maxTokens, 32);
 }
 

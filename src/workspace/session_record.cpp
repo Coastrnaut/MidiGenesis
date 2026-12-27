@@ -61,9 +61,25 @@ Json sessionRecordToJson(const SessionRecord& r) {
         o["candidate_revision"] = p.candidateRevision ? Json(p.candidateRevision->str()) : Json();
         o["candidate_hash"] = Json(p.candidateHash);
         o["candidate_branch"] = Json(p.candidateBranch);
+        if (p.offlineByLimit) o["offline_by_limit"] = Json(true);  // MG-4735
         props.push_back(std::move(o));
     }
     j["proposals"] = Json(std::move(props));
+    if (!r.modelChanges.empty()) {  // MG-4558
+        JsonArray lines;
+        for (const auto& l : r.modelChanges) lines.push_back(Json(l));
+        j["model_changes"] = Json(std::move(lines));
+    }
+    if (!r.offlineRoles.empty()) {  // MG-4735
+        JsonArray roles;
+        for (const auto& x : r.offlineRoles) {
+            Json o = Json::object();
+            o["role"] = Json(x.role);
+            o["reason"] = Json(x.reason);
+            roles.push_back(std::move(o));
+        }
+        j["offline_roles"] = Json(std::move(roles));
+    }
     return j;
 }
 
@@ -109,7 +125,28 @@ Result<SessionRecord> sessionRecordFromJson(const Json& j) {
                 if (!id.ok()) return R::fail("ws.session.field", "candidate_revision is not a revision id");
                 pr.candidateRevision = id.value();
             }
+            if (p.contains("offline_by_limit")) {  // MG-4735
+                if (!p["offline_by_limit"].isBool()) return R::fail("ws.session.field", "offline_by_limit must be true or false");
+                pr.offlineByLimit = p["offline_by_limit"].asBool();
+            }
             r.proposals.push_back(std::move(pr));
+        }
+    }
+    if (j.contains("model_changes")) {  // MG-4558
+        if (!j["model_changes"].isArray()) return R::fail("ws.session.field", "model_changes must be an array");
+        for (const auto& l : j["model_changes"].asArray()) {
+            if (!l.isString() || l.asString().size() > kMaxSessionText || r.modelChanges.size() >= kMaxSessionTasks)
+                return R::fail("ws.session.field", "a model change line is malformed");
+            r.modelChanges.push_back(l.asString());
+        }
+    }
+    if (j.contains("offline_roles")) {  // MG-4735
+        if (!j["offline_roles"].isArray()) return R::fail("ws.session.field", "offline_roles must be an array");
+        for (const auto& x : j["offline_roles"].asArray()) {
+            SessionOfflineRole o;
+            if (!x.isObject() || !text(x, "role", o.role, 64) || !text(x, "reason", o.reason) || r.offlineRoles.size() >= kMaxSessionTasks)
+                return R::fail("ws.session.field", "an offline role is malformed");
+            r.offlineRoles.push_back(std::move(o));
         }
     }
     return r;

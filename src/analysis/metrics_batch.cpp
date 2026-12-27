@@ -4,6 +4,7 @@
 #include "midigenesis/analysis/metrics_batch.h"
 
 #include <algorithm>
+#include <map>
 #include <atomic>
 #include <ostream>
 #include <set>
@@ -20,6 +21,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/musicxml_import.h"
 #include "midigenesis/midi/song_open.h"
+#include "midigenesis/mgl/input_kind.h"
 #include "midigenesis/theory/opened_song.h"
 
 namespace mg::analysis {
@@ -63,14 +65,16 @@ BatchRow failedRow(BatchRow row, std::string status) {
 
 }  // namespace
 
-Result<Composition> openSongForAnalysis(const std::string& path, std::ostream& notes) {
+Result<Composition> openSongForAnalysis(const std::string& path, std::ostream& notes, std::ostream* warnings) {
+    // MG-2238: a plan given as the song is refused by its content; every other input keeps its branch.
+    if (const auto kind = mgl::classifyFile(path); kind == mgl::InputKind::MglText || kind == mgl::InputKind::MglJson)
+        return Result<Composition>::fail(mgl::kInputMglPlanCode, mgl::kInputMglPlanMessage);
     if (path.size() > 7 && path.substr(path.size() - 7) == ".mgproj") return loadProject(path);
     if (songtext::isSongTextPath(path)) return songtext::loadScore(path, notes);
     if (exporter::isScorePath(path)) return exporter::loadScoreFile(path, notes);  // MG-1603
     auto opened = midi::openSongFile(path);
     if (!opened) return opened.error();
-    for (const auto& w : opened->report.warnings)  // MG-2234
-        if (midi::isOpenNote(w.code)) notes << "note: " << w.message << "\n";
+    midi::writeImportLines(opened->report, notes, warnings);  // MG-2234, MG-2742, MG-4163
     midi::OpenedSong song = std::move(opened).take();
     for (const std::string& remark : theory::completeOpenedSong(song.song, song.report.tracksWithoutProgram))
         notes << "remark: " << remark << "\n";  // MG-3549, MG-3552
@@ -107,6 +111,25 @@ const Track* melodyTrackByIndex(const Composition& c, std::size_t index, std::st
         return nullptr;
     }
     return t;
+}
+
+LeadLookup leadLookup(const Composition& c, const std::string& value, std::string* why) {
+    LeadLookup out;
+    if (const auto index = leadTrackIndex(value)) {  // `#N`: the N-th track as the song opens (MG-3703 clarification)
+        out.track = melodyTrackByIndex(c, *index, why);
+        out.state = out.track ? "mapped" : "invalid";
+        return out;
+    }
+    const bool named = std::any_of(c.tracks.begin(), c.tracks.end(), [&](const Track& t) { return t.name == value; });
+    out.track = melodyTrackByName(c, value, why);  // gives today's reason in every failing case
+    out.state = out.track ? "mapped" : named ? "invalid" : "no_match";
+    return out;
+}
+
+std::map<std::string, std::uint64_t> leadStateCounts(const std::vector<BatchRow>& rows) {
+    std::map<std::string, std::uint64_t> counts{{"mapped", 0}, {"missing", 0}, {"no_match", 0}, {"invalid", 0}, {"not_looked_up", 0}};
+    for (const auto& r : rows) ++counts[r.leadState.empty() ? "missing" : r.leadState];
+    return counts;
 }
 
 Result<std::vector<BatchEntry>> parseBatchList(std::string_view text, const std::filesystem::path& listFolder) {
@@ -148,18 +171,25 @@ BatchRow scoreBatchEntry(const BatchEntry& entry, const std::string& leadTrack) 
     row.leadTrack = leadTrack;
     const std::string path = pathToUtf8(entry.path);
     auto sha = sha256File(path);
-    if (!sha) return failedRow(std::move(row), "error: io: " + sha.error().message);
+    if (!sha) {
+        row.leadState = "not_looked_up";  // MG-3044
+        return failedRow(std::move(row), "error: io: " + sha.error().message);
+    }
     row.sha256 = sha->first;
     std::ostringstream discarded;  // loader notes: printed by analyze, not part of the table
     auto c = openSongForAnalysis(path, discarded);
-    if (!c) return failedRow(std::move(row), std::string(c.error().code.rfind("io.", 0) == 0 ? "error: io: " : "error: parse: ") + c.error().message);
+    if (!c) {
+        row.leadState = "not_looked_up";  // MG-3044
+        return failedRow(std::move(row), std::string(c.error().code.rfind("io.", 0) == 0 ? "error: io: " : "error: parse: ") + c.error().message);
+    }
     const Composition& song = c.value();
     const Track* selected = nullptr;
     if (!leadTrack.empty()) {
         std::string why;
-        const auto index = leadTrackIndex(leadTrack);  // `#N`: the N-th track as the song opens (MG-3703 clarification)
-        selected = index ? melodyTrackByIndex(song, *index, &why) : melodyTrackByName(song, leadTrack, &why);
-        if (!selected) return failedRow(std::move(row), "error: melody-track: " + why);
+        const auto lookup = leadLookup(song, leadTrack, &why);  // MG-3044: the state comes before today's reason
+        row.leadState = lookup.state;
+        selected = lookup.track;
+        if (!selected) return failedRow(std::move(row), "error: melody-track: " + lookup.state + ": " + why);
     }
     // As `analyze --all`: every registered metric from the one registry-wide engine (MG-667) ...
     const auto values = registryReport(song).values;
@@ -237,6 +267,70 @@ std::string metricsBatchTable(const std::vector<BatchRow>& rows, const std::stri
         out += "\n";
     }
     return out;
+}
+
+// ---------------------------------------------------------------- MG-2998 coverage report
+
+std::vector<CoverageLine> metricsBatchCoverage(const std::vector<const BatchRow*>& rows) {
+    const auto& registry = metricRegistry();
+    std::vector<CoverageLine> out;
+    out.reserve(registry.size());
+    for (std::size_t i = 0; i < registry.size(); ++i) {
+        CoverageLine line;
+        line.metric = registry[i].id;
+        line.failureCondition = registry[i].unknownWhen;
+        std::map<std::string, std::uint64_t> reasons;
+        for (const BatchRow* r : rows) {
+            if (!r->ok()) {
+                ++line.notScored;
+            } else if (i < r->statuses.size() && r->statuses[i] == "known") {
+                ++line.eligible;
+            } else {
+                ++line.missing;
+                ++reasons[i < r->statuses.size() ? r->statuses[i] : std::string("not scored")];
+            }
+        }
+        for (const auto& [reason, count] : reasons)  // map order: the smaller text wins a tie
+            if (count > line.topReasonCount) {
+                line.topReason = reason;
+                line.topReasonCount = count;
+            }
+        out.push_back(std::move(line));
+    }
+    return out;
+}
+
+std::string metricsBatchCoverageText(const std::vector<CoverageLine>& lines, const std::string& scorerSha256, std::uint64_t rows,
+                                     std::string_view unit) {
+    std::string out = std::string("# ") + kMetricsBatchCoverageSchema + "\n# scorer_sha256 " + scorerSha256 + "\n# rows " +
+                      std::to_string(rows) + " " + std::string(unit) + "\n";
+    out += "metric\teligible\tmissing\tnot_scored\tfailure_condition\ttop_reason\ttop_reason_count\n";
+    for (const auto& l : lines)
+        out += cell(l.metric) + "\t" + std::to_string(l.eligible) + "\t" + std::to_string(l.missing) + "\t" + std::to_string(l.notScored) +
+               "\t" + cell(l.failureCondition) + "\t" + cell(l.topReason) + "\t" + std::to_string(l.topReasonCount) + "\n";
+    return out;
+}
+
+Status validateCoverage(const std::vector<CoverageLine>& lines, const std::vector<const BatchRow*>& rows) {
+    const auto& registry = metricRegistry();
+    const auto expected = metricsBatchCoverage(rows);
+    if (lines.size() != registry.size())
+        return Status::fail("coverage.lines", std::to_string(lines.size()) + " lines for " + std::to_string(registry.size()) + " metrics");
+    const std::uint64_t n = rows.size();
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        const auto& l = lines[i];
+        if (l.metric != registry[i].id) return Status::fail("coverage.order", "line " + std::to_string(i) + " is " + l.metric + ", not " + registry[i].id);
+        if (l.eligible + l.missing + l.notScored != n)
+            return Status::fail("coverage.sum", l.metric + ": eligible + missing + not scored is not " + std::to_string(n));
+        const auto& e = expected[i];
+        if (l.eligible != e.eligible || l.missing != e.missing || l.notScored != e.notScored)
+            return Status::fail("coverage.recount", l.metric + ": the counts disagree with the table's rows");
+        if (l.failureCondition.empty() || l.failureCondition != e.failureCondition)
+            return Status::fail("coverage.condition", l.metric + ": the failure condition is blank or not the registry's");
+        if (l.topReason != e.topReason || l.topReasonCount != e.topReasonCount)
+            return Status::fail("coverage.reason", l.metric + ": the top reason disagrees with the rows");
+    }
+    return okStatus();
 }
 
 // ---------------------------------------------------------------- MG-3708 drum-part mode

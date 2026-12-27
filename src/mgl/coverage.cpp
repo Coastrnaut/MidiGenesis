@@ -2,6 +2,7 @@
 #include "midigenesis/mgl/coverage.h"
 
 #include "midigenesis/core/score.h"
+#include "midigenesis/mgl/directives.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::mgl {
@@ -47,6 +48,7 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("document.genre", K::Statement, "/genre", "GENRE POP", "Stated genre: an id of `midigenesis presets`. A track with no ENGINE, THEME, IN material or PATCH takes the preset's engine for its role, and a track with no INSTRUMENT or PROGRAM its instrument (note mgl.compile.genre_default); nothing the plan states changes. The compiled song records it and `midigenesis analyze` compares it with the brief.", R::Compiled, "MG-3763"));
     v.push_back(c("document.style", K::Statement, "/style", "STYLE LOFI", "Stated style: a free word of 1 to 32 letters, digits or underscores. It changes no note; the compiled song records it (mgl.style) and `midigenesis mgl validate --brief` compares it with the brief genre.", R::Recorded, "MG-1959"));
     v.push_back(c("document.arrange", K::Statement, "/arrange", "ARRANGE ENERGY", "Section ENERGY also shapes ENGINE cells: pad, strings, arpeggio, winds, brass and percussion rest below 0.4 (PARAM energy_entry sets a track's own entry), pitched non-drum cells keep 0.4 + 1.2 e of their onsets (chords whole) below 0.5, and pitched non-bass cells double strong-beat notes an octave up from 0.7. Without it every plan compiles as before.", R::Compiled, "MG-3756"));
+    v.push_back(c("document.cue", K::Statement, "/cue_seconds", "CUE 42.5 SECONDS", "Cue length in seconds (0 < n <= 3600, at most 3 decimals), before the first SECTION: one tempo change at the first bar of the last section makes the compiled song end on the cue within 1 ms, within 15% of the tempo there (mgl.cue.unreachable otherwise). `mgl inspect` lists the section times and the fit. Without it every plan compiles as before.", R::Compiled, "MG-2339"));
     v.push_back(c("document.channels", K::Statement, "/channels", "CHANNELS REPEAT", "For a file that a DAW plays: after the 15th melodic channel the other melodic tracks use the channels again, with one warning. Without it more than 15 melodic tracks without CHANNEL are refused (mgl.arr.too_many_tracks).", R::Compiled, "MG-3546"));
     v.push_back(c("document.ppq", K::Statement, "/ppq", "PPQ 960", "Ticks per quarter note of the compiled score (default 480).", R::Compiled, "MG-147"));
     v.push_back(c("document.pickup", K::Statement, "/pickup", "PICKUP 1/4", "Anacrusis: a bar 0 of the given length before bar 1; sections still start at bar 1, so pickup notes are the upbeat of a theme (PICKUP in THEME) or written with PATCH TRACK t BAR 0 (warning mgl.compile.pickup_empty otherwise).", R::Compiled, "MG-151"));
@@ -82,7 +84,7 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("harmony.chord_symbol", K::Notation, "/harmonies/*/bars/*/*=symbol", "C/E", "Chord symbol: root, quality suffix and optional slash bass.", R::Compiled, "MG-147"));
     v.push_back(c("harmony.roman_numeral", K::Notation, "/harmonies/*/bars/*/*=numeral", "V7/V", "Roman numeral resolved in the key in force (document key or latest modulation).", R::Compiled, "MG-152"));
     v.push_back(c("harmony.repeat_group", K::Field, "/harmonies/*/bars/*/repeat", "[ F | C ] x2", "Repeats a group of bars; groups nest up to 8 levels in text.", R::Compiled, "MG-147"));
-    v.push_back(c("cadence.bar", K::Field, "/harmonies/*/cadences/*/bar", "CADENCE HALF AT BAR 4", "Harmony bar where a cadence goal is checked against its last two chords when both are roman numerals (default: the last bar; mismatches give mgl.harm.cadence_mismatch) and whose last chord shapes the ENGINE notes (melody arrival and approach, bass roots, chord top and bottom).", R::Validated, "MG-152"));
+    v.push_back(c("cadence.bar", K::Field, "/harmonies/*/cadences/*/bar", "CADENCE HALF AT BAR 4", "Harmony bar where a cadence goal is checked against its last two chords, numerals or chord names read in the key in force (default: the last bar; mismatches give mgl.harm.cadence_mismatch, a warning when a chord is a name) and whose last chord shapes the ENGINE notes (melody arrival and approach, bass roots, chord top and bottom).", R::Validated, "MG-152"));
     v.push_back(c("modulation.key", K::Field, "/harmonies/*/modulations/*/key", "MODULATE A_MINOR AT BAR 9", "Key in force from the modulation bar for roman numerals; written as a score key change where the key in force changes.", R::Compiled, "MG-152"));
     v.push_back(c("modulation.bar", K::Field, "/harmonies/*/modulations/*/bar", "MODULATE A_MINOR AT BAR 9", "Harmony bar at which the modulation takes effect.", R::Compiled, "MG-152"));
     v.push_back(c("harmony.lock", K::Field, "/harmonies/*/locks/*", "LOCK BARS 2..3", "Marks harmony bars as locked chord events; recompiles and patches never change them.", R::Compiled, "MG-152", {"LOCK BAR 2"}));
@@ -127,6 +129,7 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("override.section", K::Field, "/tracks/*/overrides/*/section", "IN CHORUS { ... }", "Section to which a track override applies.", R::Compiled, "MG-154"));
     v.push_back(c("override.engine", K::Field, "/tracks/*/overrides/*/engine", "IN CHORUS { ENGINE bass_walking }", "Engine used in that section only.", R::Compiled, "MG-154"));
     v.push_back(c("override.theme", K::Field, "/tracks/*/overrides/*/theme", "IN CHORUS { THEME HOOK }", "Theme or phrase the track tiles in that section instead of its THEME or ENGINE (an ENGINE in the same block wins and the THEME warns mgl.compile.no_effect, MG-1401).", R::Compiled, "MG-617"));
+    v.push_back(c("override.theme_transforms", K::Field, "/tracks/*/overrides/*/theme_transforms", "IN CHORUS { THEME MAIN TRANSPOSE 5 }", "Phrase-item transforms after the override THEME vary that theme in that section only; the motif keeps its identity and the cell origin names the transforms.", R::Compiled, "MG-2370"));
     v.push_back(c("override.density", K::Field, "/tracks/*/overrides/*/density", "IN CHORUS { DENSITY 0.9 }", "Density in that section only (MG-164).", R::Compiled, "MG-154"));
     v.push_back(c("override.param", K::Field, "/tracks/*/overrides/*/params/*", "IN CHORUS { PARAM rest = 0.5 }", "Engine parameter merged over the track's parameters in that section.", R::Compiled, "MG-154"));
     v.push_back(c("override.variation", K::Field, "/tracks/*/overrides/*/variation", "IN CHORUS { VARIATION 0.4 }", "Variation in that section only (MG-637, as track VARIATION); a muted, theme or unplayed section warns mgl.compile.no_effect.", R::Compiled, "MG-154"));
@@ -154,7 +157,7 @@ std::vector<ConstructInfo> build() {
 
     // ---- enumerated values (each distinct semantics; the enumerated field itself is not counted) ----
     auto values = [&](const char* group, const char* json, const char* textPrefix, R r, const char* since,
-                      std::initializer_list<std::pair<const char*, const char*>> items) {
+                      std::initializer_list<std::pair<const char*, std::string>> items) {
         for (const auto& [value, meaning] : items)
             v.push_back(ConstructInfo{std::string(group) + "." + value, K::Value, std::string(json) + "=" + value,
                                       std::string(textPrefix) + upper(value), meaning, r, since, {std::string(textPrefix) + value}});
@@ -194,25 +197,26 @@ std::vector<ConstructInfo> build() {
            {{"clear", "Removes notes, controllers or both inside the region."},
             {"note", "Adds one exact note."},
             {"velocity", "Sets the velocity of every unlocked note in the region."},
-            {"articulation", "Sets the articulation of every unlocked note in the region."},
+            {"articulation", std::string("Marks every unlocked note in the region: ") + kMarkOnlyText},
             {"cc", "Adds one controller event."},
             {"bend", "Adds one pitch-bend event."},
             {"pressure", "Adds one channel pressure event, or with a pitch one poly pressure event for that key (MG-1393)."}});
     values("clear_target", "/patches/*/ops/*/target", "CLEAR ", R::Compiled, "MG-155",
            {{"notes", "CLEAR removes notes only."}, {"controls", "CLEAR removes controller, bend and pressure events only."}, {"all", "CLEAR removes notes and controls (text CLEAR without a target)."}});
     values("articulation", "/patches/*/ops/*/articulation", "ARTICULATION ", R::Compiled, "MG-155",
-           {{"normal", "Default articulation."},
-            {"staccato", "Detached, shortened note."},
-            {"legato", "Connected to the next note."},
-            {"accent", "Emphasized attack."},
-            {"tenuto", "Held for its full value."},
-            {"marcato", "Strongly accented."}});
+           {{"normal", "No mark."},  // MG-4839: the others are marks only; nothing here may promise another sound
+            {"staccato", std::string("Staccato, ") + kMarkOnlyText},
+            {"legato", std::string("Legato, ") + kMarkOnlyText},
+            {"accent", std::string("Accent, ") + kMarkOnlyText},
+            {"tenuto", std::string("Tenuto, ") + kMarkOnlyText},
+            {"marcato", std::string("Marcato, ") + kMarkOnlyText}});
     values("follow", "/tracks/*/follow/kind", "FOLLOW ", R::Validated, "MG-147",
            {{"harmony", "The target must name a declared harmony (mgl.sem.unknown_reference otherwise)."},
             {"track", "The target must name another track; follow cycles are errors (mgl.sem.cycle)."}});
     values("follow_mode", "/tracks/*/follow/mode", "FOLLOW HARMONY main ", R::Compiled, "MG-620",
            {{"snap", "Default on a THEME track: strong-beat theme notes (beat 1, and beat 3 in 4/4) that are not chord tones move to the nearest chord tone."},
-            {"transpose", "Every theme note moves by the scale steps from the key tonic to the sounding chord's root (smallest move; chromatic roots move by semitones)."}});
+            {"transpose", "Every theme note moves by the scale steps from the key tonic to the sounding chord's root (smallest move; chromatic roots move by semitones)."},
+            {"relative", "MG-2592: theme notes on the tonic triad or its diatonic seventh keep that role in the sounding chord (A major turns C E G into A C# E); other notes keep their scale steps from the preceding role note."}});
     // Track roles: score roles with role defaults (instrument program/range, drum channel 10), validated against TrackRole.
     for (int i = 0; i <= static_cast<int>(TrackRole::Other); ++i) {
         const auto role = static_cast<TrackRole>(i);

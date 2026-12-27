@@ -88,6 +88,26 @@ target_link_libraries(workspace_storage_budget_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_storage_budget_core_check)
 add_test(NAME core.workspace_storage_budget_standalone COMMAND mg_core_tests workspace_storage_budget_core_check)
 set_tests_properties(core.workspace_storage_budget_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_storage_budget_check: OK")
+# MG-4609: the guide's words about Storage and cleanup pinned to a real cleanup and a scan of the guide pages. Decided by the
+# exit status (and any FAIL line), not by a pass pattern on the OK line.
+mg_test_program(mg_core_tests workspace_cleanup_text_core_check core_standalone/workspace_cleanup_text_check.cpp)
+target_link_libraries(workspace_cleanup_text_core_check PRIVATE mg_core)
+target_compile_definitions(workspace_cleanup_text_core_check PRIVATE MG_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+mg_apply_flags(workspace_cleanup_text_core_check)
+add_test(NAME core.workspace_cleanup_text_matches COMMAND mg_core_tests workspace_cleanup_text_core_check)
+set_tests_properties(core.workspace_cleanup_text_matches PROPERTIES FAIL_REGULAR_EXPRESSION "FAIL")
+# MG-4263: older workspaces get the rest of an earlier limited merge back (earlierPartial, conflicts, unclear).
+mg_test_program(mg_core_tests mg4263_merge_rest_core_check core_standalone/merge_rest_check.cpp)
+target_link_libraries(mg4263_merge_rest_core_check PRIVATE mg_core)
+mg_apply_flags(mg4263_merge_rest_core_check)
+add_test(NAME core.mg4263.merge_rest COMMAND mg_core_tests mg4263_merge_rest_core_check)
+set_tests_properties(core.mg4263.merge_rest PROPERTIES PASS_REGULAR_EXPRESSION "merge_rest_check: OK")
+# MG-4263 (SC-009): made-up songs, a random order of limited merges, undos, edits and merges both ways (fixed seeds): nothing is lost.
+mg_test_program(mg_core_tests mg4263_merge_property_core_check core_standalone/merge_rest_property_check.cpp)
+target_link_libraries(mg4263_merge_property_core_check PRIVATE mg_core)
+mg_apply_flags(mg4263_merge_property_core_check)
+add_test(NAME core.mg4263.merge_property COMMAND mg_core_tests mg4263_merge_property_core_check)
+set_tests_properties(core.mg4263.merge_property PROPERTIES PASS_REGULAR_EXPRESSION "merge_rest_property_check: OK" TIMEOUT 60)
 
 # MG-390: portable history - the history description lists every branch, version, name, removed sequence and referenced
 # object; deterministic, digest-guarded JSON, objects verified, carried in the backup summary, older manifests parse.
@@ -147,3 +167,50 @@ target_link_libraries(lyric_prosody_check PRIVATE mg_core)
 mg_apply_flags(lyric_prosody_check)
 add_test(NAME backlog.cap_0223.ac06_lyric_prosody_from_brief COMMAND mg_core_tests lyric_prosody_check)
 set_tests_properties(backlog.cap_0223.ac06_lyric_prosody_from_brief PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "lyric_prosody_check: OK")
+
+# MG-2547 (backlog.r8_274.ac01): a candidate promoted by merge keeps the candidate's provider label (model credit) on the
+# promoted version and its phrase-lineage step; an offline candidate gives none; an ordinary merge with a label is refused;
+# the planted passed route (promote with no label) is caught. In memory, no provider call.
+mg_test_program(mg_core_tests promotion_credit_check core_standalone/promotion_credit_check.cpp)
+target_link_libraries(promotion_credit_check PRIVATE mg_core)
+mg_apply_flags(promotion_credit_check)
+add_test(NAME backlog.r8_274.ac01 COMMAND mg_core_tests promotion_credit_check)
+set_tests_properties(backlog.r8_274.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "promotion_credit_check: OK" TIMEOUT 300)
+# end MG-2547
+
+# MG-1643 AC-3 (backlog.cap_0231.ac03_section_move_one_change): a version made by an MG-437 section move is one move in
+# its history entry (label, old and new bar, notes), not a list of note changes; a move plus a pitch change names both;
+# a plain note shift and the identity diff stay as before; two moves are both named. In memory, Qt-free.
+mg_test_program(mg_core_tests section_move_history_check core_standalone/section_move_history_check.cpp)
+target_link_libraries(section_move_history_check PRIVATE mg_core)
+mg_apply_flags(section_move_history_check)
+add_test(NAME backlog.cap_0231.ac03_section_move_one_change COMMAND mg_core_tests section_move_history_check)
+set_tests_properties(backlog.cap_0231.ac03_section_move_one_change PROPERTIES PASS_REGULAR_EXPRESSION "section_move_history_check: OK" TIMEOUT 300)
+# end MG-1643 AC-3
+
+# MG-1643 AC-2 (backlog.cap_0231.ac02_last_branch_explicit): reopening names the last viewed branch (view state only)
+# and leaves every head and the pending candidate as they were; archived and missing records open main with the reason.
+mg_test_program(mg_core_tests last_branch_check core_standalone/last_branch_check.cpp)
+target_link_libraries(last_branch_check PRIVATE mg_core)
+mg_apply_flags(last_branch_check)
+add_test(NAME backlog.cap_0231.ac02_last_branch_explicit COMMAND mg_core_tests last_branch_check)
+set_tests_properties(backlog.cap_0231.ac02_last_branch_explicit PROPERTIES PASS_REGULAR_EXPRESSION "last_branch_check: OK" TIMEOUT 300)
+# end MG-1643 AC-2
+
+# MG-1642 AC-1 (backlog.cap_0230.ac01_search_names_change_source): a history search result names the branch a change was
+# made on and every merge, in order, that carried it into another branch; archived and removed branches are still named.
+mg_test_program(mg_core_tests change_source_check core_standalone/change_source_check.cpp)
+target_link_libraries(change_source_check PRIVATE mg_core)
+mg_apply_flags(change_source_check)
+add_test(NAME backlog.cap_0230.ac01_search_names_change_source COMMAND mg_core_tests change_source_check)
+set_tests_properties(backlog.cap_0230.ac01_search_names_change_source PROPERTIES PASS_REGULAR_EXPRESSION "change_source_check: OK" TIMEOUT 300)
+# end MG-1642 AC-1
+
+# MG-1642 AC-3 (backlog.cap_0230.ac03_merge_reports_both_bases): the merge base report names every candidate base
+# (a criss-cross history gives two, ascending) with both sides' changes since each; unrelated sides have none; read only.
+mg_test_program(mg_core_tests merge_bases_check core_standalone/merge_bases_check.cpp)
+target_link_libraries(merge_bases_check PRIVATE mg_core)
+mg_apply_flags(merge_bases_check)
+add_test(NAME backlog.cap_0230.ac03_merge_reports_both_bases COMMAND mg_core_tests merge_bases_check)
+set_tests_properties(backlog.cap_0230.ac03_merge_reports_both_bases PROPERTIES PASS_REGULAR_EXPRESSION "merge_bases_check: OK" TIMEOUT 300)
+# end MG-1642 AC-3

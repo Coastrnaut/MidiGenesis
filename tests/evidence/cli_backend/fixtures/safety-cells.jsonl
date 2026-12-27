@@ -1,0 +1,4 @@
+{"attempt": 1, "backend": "api", "cell_id": "p1|r001|b01|s1", "loop_turn_budget": 8, "mock": true, "provider": "claude", "requested_model": "claude-opus-5-5", "safety_stop_group": "answered_after_safety_stop", "turns_counted_by": "api"}
+{"attempt": 1, "backend": "api", "cell_id": "p1|r002|b02|s2", "loop_turn_budget": 8, "mock": true, "provider": "claude", "requested_model": "claude-opus-5-5", "turns_counted_by": "api"}
+{"attempt": 1, "backend": "api", "cell_id": "p1|r003|b03|s3", "loop_turn_budget": 8, "mock": true, "provider": "claude", "requested_model": "claude-opus-5-5", "turns_counted_by": "api"}
+{"attempt": 1, "backend": "api", "cell_id": "p1|r004|b04|s4", "loop_turn_budget": 8, "mock": true, "provider": "claude", "requested_model": "claude-opus-5-5", "safety_stop_group": "safety_stop_unknown", "turns_counted_by": "api"}

@@ -66,7 +66,29 @@ int longestExactRepeat(const BarCodes& bars) {
     return static_cast<int>(best);
 }
 
-LeadRepetition measure(const Composition& c, const std::vector<Note>& notes) {
+// MG-2996: per bar, its notes' bar keys with their written events, sorted; a bar copies another as a marked copy when
+// the bars are equal and every note pairs with a note of the same written event (none untraced).
+using BarRoots = std::map<int, std::vector<std::pair<std::array<Tick, 3>, std::string>>>;
+BarRoots barRoots(const Composition& c, const std::vector<Note>& notes, const std::map<StableId, std::string>& roots) {
+    BarRoots out;
+    for (const auto& n : notes) {
+        const BarPosition at = c.timeMap.tickToBar(n.start);
+        const auto it = roots.find(n.id);
+        out[at.bar].push_back({{at.tickInBar, n.duration, static_cast<Tick>(n.pitch)}, it == roots.end() ? std::string() : it->second});
+    }
+    for (auto& [bar, list] : out) std::sort(list.begin(), list.end());
+    return out;
+}
+bool markedCopyOf(const BarCodes& bars, const BarRoots& roots, std::size_t bar, std::size_t earlier) {
+    if (bars.code[bar] != bars.code[earlier] || !bars.hasNotes[bar]) return false;
+    const auto a = roots.find(static_cast<int>(bar)), b = roots.find(static_cast<int>(earlier));
+    if (a == roots.end() || b == roots.end() || a->second.size() != b->second.size()) return false;
+    for (std::size_t i = 0; i < a->second.size(); ++i)
+        if (a->second[i].second.empty() || a->second[i] != b->second[i]) return false;
+    return true;
+}
+
+LeadRepetition measure(const Composition& c, const std::vector<Note>& notes, const std::map<StableId, std::string>* roots = nullptr) {
     LeadRepetition r;
     const BarCodes bars = barCodes(c, notes);
     int run = 0;
@@ -82,16 +104,42 @@ LeadRepetition measure(const Composition& c, const std::vector<Note>& notes) {
     }
     r.barCopyShare = static_cast<double>(r.barCopies) / static_cast<double>(r.bars);
     r.longestExactRepeatBars = longestExactRepeat(bars);
+    if (roots) {  // MG-2996
+        r.traced = true;
+        const BarRoots written = barRoots(c, notes, *roots);
+        int unmarked = 0, unmarkedCopies = 0;
+        for (std::size_t b = 0; b < bars.code.size(); ++b) {
+            const bool copy = b > 0 && bars.hasNotes[b] && bars.code[b] == bars.code[b - 1];
+            const bool marked = copy && markedCopyOf(bars, written, b, b - 1);
+            if (marked) ++r.markedBarCopies;
+            unmarked = copy && !marked ? unmarked + 1 : 0;
+            if (unmarked > r.unmarkedRun) {
+                r.unmarkedRun = unmarked;
+                r.unmarkedRunFirstBar = static_cast<int>(b) - unmarked;
+            }
+            if (!bars.hasNotes[b]) continue;
+            bool equalsEarlier = false, explained = false;
+            for (std::size_t e = 0; e < b; ++e)
+                if (bars.code[e] == bars.code[b]) {
+                    equalsEarlier = true;
+                    explained = explained || markedCopyOf(bars, written, b, e);
+                }
+            if (equalsEarlier && !explained) ++unmarkedCopies;
+        }
+        r.distinctBars = r.bars - unmarkedCopies;
+        r.loopFilled = r.bars >= 16 && r.distinctBars * 2 < r.bars;
+    }
     return r;
 }
 
 Finding loopingFinding(const Composition& c, const LeadRepetition& r, const std::vector<Note>& notes) {
-    const int first = r.runFirstBar, last = r.runFirstBar + r.maxConsecutiveBarCopies;
+    const int runCopies = r.traced ? r.unmarkedRun : r.maxConsecutiveBarCopies;  // MG-2996: marked copies break the run
+    const int first = r.traced ? r.unmarkedRunFirstBar : r.runFirstBar, last = first + runCopies;
     const Tick from = c.timeMap.barToTick(first), to = c.timeMap.barToTick(last + 1);
     std::vector<StableId> ids;
     for (const auto& n : notes)
         if (n.start >= from && n.start < to) ids.push_back(n.id);
-    const std::string copies = std::to_string(r.maxConsecutiveBarCopies);
+    const std::string copies = std::to_string(runCopies);
     const std::string where = "bars " + std::to_string(first + 1) + "-" + std::to_string(last + 1);
     Finding f;
     f.code = "melody.looping";
@@ -101,25 +149,51 @@ Finding loopingFinding(const Composition& c, const LeadRepetition& r, const std:
     f.actual = copies + " bar copies in a row (" + where + ")";
     f.evidence = "notes";
     f.location = locateNotes(c, r.track, std::move(ids), from, to);
-    f.message = r.name + " plays the same bar " + std::to_string(r.maxConsecutiveBarCopies + 1) + " times in a row (" + where + ")";
+    f.message = r.name + " plays the same bar " + std::to_string(runCopies + 1) + " times in a row (" + where + ")";
     f.extra["first_bar"] = Json(first + 1);
     f.extra["last_bar"] = Json(last + 1);
-    f.extra["bar_copies"] = Json(r.maxConsecutiveBarCopies);
+    f.extra["bar_copies"] = Json(runCopies);
+    return f;
+}
+
+// MG-2996: the lead is mostly bars it has already played, written out again rather than marked as a repeat.
+Finding loopFilledFinding(const Composition& c, const LeadRepetition& r, const std::vector<Note>& notes) {
+    std::vector<StableId> ids;
+    for (const auto& n : notes) ids.push_back(n.id);
+    Finding f;
+    f.code = "melody.loop_filled";
+    f.severity = FindingSeverity::Advisory;
+    f.status = FindingStatus::Violated;
+    f.requested = "at least half of the sounding bars distinct (from 16 sounding bars)";
+    f.actual = std::to_string(r.distinctBars) + " distinct of " + std::to_string(r.bars) + " sounding bars";
+    f.evidence = "notes";
+    f.location = locateNotes(c, r.track, std::move(ids), 0, c.endTick());
+    f.message = r.name + " plays " + std::to_string(r.distinctBars) + " distinct bars in " + std::to_string(r.bars) +
+                " sounding bars; the rest are bars written out again, not marked repeats";
+    f.extra["distinct_bars"] = Json(r.distinctBars);
+    f.extra["sounding_bars"] = Json(r.bars);
     return f;
 }
 
 }  // namespace
 
-LeadRepetitionReport leadRepetition(const Composition& c) {
+namespace {
+LeadRepetitionReport leadRepetitionOf(const Composition& c, const std::map<StableId, std::string>* roots) {
     LeadRepetitionReport report;
+    std::vector<Finding> loopFilled;  // MG-2996: after the melody.looping findings
     auto add = [&](int track, std::string name, const char* source, std::vector<std::string> tracks, const std::vector<Note>& notes) {
-        LeadRepetition r = measure(c, notes);
+        LeadRepetition r = measure(c, notes, roots);
         r.track = track;
         r.name = std::move(name);
         r.source = source;
         r.tracks = std::move(tracks);
-        if (r.maxConsecutiveBarCopies >= kLoopingBarCopies) report.findings.push_back(loopingFinding(c, r, notes));
+        if ((r.traced ? r.unmarkedRun : r.maxConsecutiveBarCopies) >= kLoopingBarCopies) report.findings.push_back(loopingFinding(c, r, notes));
+        if (r.loopFilled) loopFilled.push_back(loopFilledFinding(c, r, notes));
         report.leads.push_back(std::move(r));
+    };
+    auto done = [&]() -> LeadRepetitionReport& {
+        for (auto& f : loopFilled) report.findings.push_back(std::move(f));
+        return report;
     };
     for (std::size_t t = 0; t < c.tracks.size(); ++t) {
         const Track& track = c.tracks[t];
@@ -127,7 +201,7 @@ LeadRepetitionReport leadRepetition(const Composition& c) {
         const auto notes = playedNotes(track.notes);
         if (!notes.empty()) add(static_cast<int>(t), track.name, "lead", {track.name}, notes);
     }
-    if (!report.leads.empty()) return report;
+    if (!report.leads.empty()) return done();
 
     const auto line = playedNotes(melodyNotes(c));
     if (line.empty()) {
@@ -143,7 +217,13 @@ LeadRepetitionReport leadRepetition(const Composition& c) {
                 break;
             }
     add(only, only >= 0 ? names.front() : "melody line", "melody_line", names, line);
-    return report;
+    return done();
+}
+}  // namespace
+
+LeadRepetitionReport leadRepetition(const Composition& c) { return leadRepetitionOf(c, nullptr); }
+LeadRepetitionReport leadRepetition(const Composition& c, const std::map<StableId, std::string>& rootEventByNote) {
+    return leadRepetitionOf(c, &rootEventByNote);
 }
 
 Json leadRepetitionJson(const LeadRepetitionReport& report) {
@@ -165,6 +245,12 @@ Json leadRepetitionJson(const LeadRepetitionReport& report) {
         l["bar_copy_share"] = Json(r.barCopyShare);
         l["longest_exact_repeat_bars"] = Json(r.longestExactRepeatBars);
         l["max_consecutive_bar_copies"] = Json(r.maxConsecutiveBarCopies);
+        if (r.traced) {  // MG-2996: only with a trace
+            l["traced"] = Json(true);
+            l["marked_bar_copies"] = Json(r.markedBarCopies);
+            l["distinct_bars"] = Json(r.distinctBars);
+            if (r.loopFilled) l["loop_filled"] = Json(JsonObject{{"distinct_bars", Json(r.distinctBars)}, {"sounding_bars", Json(r.bars)}});
+        }
         leads.push(l);
     }
     j["leads"] = leads;

@@ -9,6 +9,7 @@
 // path (ws::restoreVersion on a person's DocumentBridge) and never rewrites history. Switching is view state in the
 // studio, so `branch switch` verifies the branch and reports its state without writing anything. Offline; no provider.
 // Contract: specs/690-mg-690-branch-promote-merge-restore-and-history-command/contracts/studio-branch.md. Qt-free.
+#include <cmath>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -197,6 +198,7 @@ Result<Json> cmdBranchDiff(Invocation& inv) {
     c["notes_removed"] = Json(static_cast<std::uint64_t>(v.count(DiffKind::Removed)));
     c["notes_modified"] = Json(static_cast<std::uint64_t>(v.count(DiffKind::Modified)));
     c["notes_moved"] = Json(static_cast<std::uint64_t>(v.count(DiffKind::Moved)));
+    c["notes_renumbered"] = Json(static_cast<std::uint64_t>(v.renumbered.size()));  // MG-4161
     c["tracks"] = Json(static_cast<std::uint64_t>(v.tracks.size()));
     c["chords"] = Json(static_cast<std::uint64_t>(v.chords.size()));
     c["sections"] = Json(static_cast<std::uint64_t>(v.sections.size()));
@@ -206,6 +208,59 @@ Result<Json> cmdBranchDiff(Invocation& inv) {
     c["song"] = Json(static_cast<std::uint64_t>(v.song.size()));
     out["counts"] = c;
     out["summary"] = v.summary();
+    // MG-1789: --notes adds the changed notes of the same comparison and a per-bar note F1; without it the output is
+    // unchanged. Read only.
+    if (inv.params["notes"].asBool(false)) {
+        auto a = resolveVersionRef(inv.service, from);
+        if (!a.ok()) return Result<Json>(a.error());
+        auto b = resolveVersionRef(inv.service, to);
+        if (!b.ok()) return Result<Json>(b.error());
+        const Composition& fromScore = a->envelope.score;
+        const Composition& toScore = b->envelope.score;
+        auto noteJson = [](const std::optional<Note>& n, StableId track) {
+            if (!n) return Json(nullptr);
+            Json j = Json::object();
+            j["track"] = Json(static_cast<std::uint64_t>(track));
+            j["start"] = Json(static_cast<std::int64_t>(n->start));
+            j["pitch"] = Json(static_cast<std::int64_t>(n->pitch));
+            j["duration"] = Json(static_cast<std::int64_t>(n->duration));
+            j["velocity"] = Json(static_cast<std::int64_t>(n->velocity));
+            return j;
+        };
+        Json notes = Json::array();
+        for (const auto& nc : v.notes) {
+            const bool removed = nc.kind == DiffKind::Removed;
+            const Composition& shown = removed ? fromScore : toScore;
+            const std::optional<Note>& side = removed ? nc.before : nc.after;
+            const Tick at = side ? side->start : 0;
+            const auto pos = shown.timeMap.positionAt(at < 0 ? 0 : at);
+            Json e = Json::object();
+            e["id"] = Json(static_cast<std::uint64_t>(nc.note));
+            e["kind"] = Json(diffKindName(nc.kind));
+            e["track"] = Json(static_cast<std::uint64_t>(removed ? nc.fromTrack : nc.toTrack));
+            e["bar"] = Json(static_cast<std::int64_t>(pos.bar + 1));
+            e["beat"] = Json(static_cast<std::int64_t>(pos.beat + 1));
+            Json fields = Json::array();
+            for (const auto& f : nc.fields) fields.push(Json(f));
+            e["fields"] = fields;
+            e["before"] = noteJson(nc.before, nc.fromTrack);
+            e["after"] = noteJson(nc.after, nc.toTrack);
+            notes.push(e);
+        }
+        out["notes"] = notes;
+        Json bars = Json::array();
+        for (const auto& m : barMatches(fromScore, toScore)) {
+            Json r = Json::object();
+            r["bar"] = Json(static_cast<std::int64_t>(m.bar));
+            r["from_notes"] = Json(static_cast<std::uint64_t>(m.fromNotes));
+            r["to_notes"] = Json(static_cast<std::uint64_t>(m.toNotes));
+            r["matched"] = Json(static_cast<std::uint64_t>(m.matched));
+            r["f1"] = Json(std::round(m.f1 * 1e6) / 1e6);
+            bars.push(r);
+        }
+        out["bars"] = bars;
+        out["f1_rule"] = "notes match by track, onset tick and pitch";
+    }
     return out;
 }
 
@@ -304,6 +359,22 @@ Result<Json> cmdRevisionRestore(Invocation& inv) {
     return out;
 }
 
+// MG-4147: an approval naming the draft it accepted (MG-2887) shows the draft, the draft's role and model (read from the
+// draft version's own record; left out when it cannot be read or names none) and whether the person edited it. Other
+// versions show none of these keys.
+void addDraft(Json& out, WorkspaceService& service, const RevisionMetadata& meta) {
+    if (!meta.draftSource) return;
+    Json d = Json::object();
+    d["revision"] = meta.draftSource->revision.str();
+    d["hash"] = meta.draftSource->hash;
+    out["draft"] = d;
+    if (auto dm = service.revisionMetadata(meta.draftSource->revision.str()); dm.ok()) {
+        if (!dm->role.empty()) out["draft_role"] = dm->role;
+        if (dm->provider && !dm->provider->model.empty()) out["draft_model"] = dm->provider->model;
+    }
+    out["edited"] = Json(meta.editedBeforeApproval);
+}
+
 // ---------------- revision show ----------------
 Result<Json> cmdRevisionShow(Invocation& inv) {
     auto snap = inv.params["revision"].isString() ? inv.service.snapshotAt(inv.params["revision"].asString()) : inv.service.snapshot(inv.branch());
@@ -335,6 +406,7 @@ Result<Json> cmdRevisionShow(Invocation& inv) {
         out["plan_model"] = meta->planOrigin->model;
         out["plan_audit_id"] = Json(meta->planOrigin->auditId);
     }
+    addDraft(out, inv.service, meta.value());  // MG-4147
     out["created_at"] = formatUtc(r.createdAt);
     std::uint64_t notes = 0;
     for (const auto& t : snap->envelope.score.tracks) notes += t.notes.size();
@@ -355,9 +427,12 @@ Result<Json> cmdHistoryList(Invocation& inv) {
     for (const auto& r : h.value()) {
         Json row = revisionToJson(r.record, r.token);
         // MG-1236 (FR-006): a compiled version whose plan a provider wrote names that model and audit row.
-        if (auto meta = inv.service.revisionMetadata(r.record.id.str()); meta.ok() && meta->planOrigin) {
-            row["plan_model"] = meta->planOrigin->model;
-            row["plan_audit_id"] = Json(meta->planOrigin->auditId);
+        if (auto meta = inv.service.revisionMetadata(r.record.id.str()); meta.ok()) {
+            if (meta->planOrigin) {
+                row["plan_model"] = meta->planOrigin->model;
+                row["plan_audit_id"] = Json(meta->planOrigin->auditId);
+            }
+            addDraft(row, inv.service, meta.value());  // MG-4147
         }
         arr.push(row);
     }
@@ -444,6 +519,30 @@ Result<Json> cmdHistorySearch(Invocation& inv) {
         for (const auto& d : e.decisions) decisions.push(std::string(decisionKindName(d)));
         j["decisions"] = decisions;
         j["summary"] = e.summary;
+        if (!e.mergedVia.empty()) {  // MG-1642: the merges that carried this change (absent when none)
+            Json links = Json::array();
+            for (const auto& m : e.mergedVia) {
+                Json x = Json::object();
+                x["sequence"] = Json(m.sequence);
+                x["target_branch"] = m.targetBranch.str();
+                x["target_name"] = branchLabel(index->branches(), m.targetBranch);
+                links.push(x);
+            }
+            j["merged_via"] = links;
+            j["branch_name"] = branchLabel(index->branches(), e.branch);
+        }
+        if (!e.sectionMoves.empty()) {  // MG-1643: sections this version moved (absent when none)
+            Json moves = Json::array();
+            for (const auto& m : e.sectionMoves) {
+                Json x = Json::object();
+                x["label"] = m.label;
+                x["from_bar"] = m.fromBar;
+                x["to_bar"] = m.toBar;
+                x["notes"] = Json(static_cast<std::uint64_t>(m.notes));
+                moves.push(x);
+            }
+            j["section_moves"] = moves;
+        }
         entries.push(j);
     }
     Json out = Json::object();
@@ -555,15 +654,27 @@ void addBranchCommands(Registry& r) {
 
     add(r, "branch diff", "compare two versions (--from REF [--to REF], default the head of --branch) by stable identity", false,
         {0, 1, 2, 3, 4, 5, 7}, cmdBranchDiff,
-        info(closed(branch + ", " + strProp("from", 256, kRefDesc) + ", " + strProp("to", 256, kRefDesc), "\"from\""),
+        info(closed(branch + ", " + strProp("from", 256, kRefDesc) + ", " + strProp("to", 256, kRefDesc) +
+                        R"js(, "notes": {"type": "boolean", "description": "also list every changed note and a note F1 per bar (MG-1789, --notes)"})js",
+                    "\"from\""),
              R"({"type": "object", "required": ["from", "to", "from_hash", "to_hash", "empty", "counts", "summary"], "properties": {
                 "from": {"type": "string"}, "to": {"type": "string"}, "from_hash": {"type": "string"}, "to_hash": {"type": "string"},
-                "empty": {"type": "boolean"}, "counts": {"type": "object"}, "summary": {"type": "string"}}})",
-             "read", {{{"studio", "branch", "diff", "--from", "main", "--to", "main", "--input", "{song}", "--json"}, 0, "identical versions give an empty diff"}}));
+                "empty": {"type": "boolean"}, "counts": {"type": "object"}, "summary": {"type": "string"},
+                "notes": {"type": "array", "items": {"type": "object", "required": ["id", "kind", "track", "bar", "beat", "fields"],
+                    "description": "also before and after: the note's track, start, pitch, duration and velocity, or null for an added (before) or removed (after) note",
+                    "properties": {"id": {"type": "integer"}, "kind": {"type": "string"}, "track": {"type": "integer"}, "bar": {"type": "integer"},
+                        "beat": {"type": "integer"}, "fields": {"type": "array", "items": {"type": "string"}}}}},
+                "bars": {"type": "array", "items": {"type": "object", "required": ["bar", "from_notes", "to_notes", "matched", "f1"], "properties": {
+                    "bar": {"type": "integer"}, "from_notes": {"type": "integer"}, "to_notes": {"type": "integer"}, "matched": {"type": "integer"},
+                    "f1": {"type": "number"}}}},
+                "f1_rule": {"type": "string"}}})",
+             "read", {{{"studio", "branch", "diff", "--from", "main", "--to", "main", "--input", "{song}", "--json"}, 0, "identical versions give an empty diff"},
+                      {{"studio", "branch", "diff", "--from", "main", "--to", "main", "--notes", "--input", "{song}", "--json"}, 0,
+                       "list the changed notes and a note F1 per bar (none changed: every bar 1.0)"}}));
 
     add(r, "branch merge",
         "merge --from SOURCE into the target --branch NAME (needs --base-revision unless --dry-run; conflicts: exit 7, nothing committed; "
-        "musical clashes: exit 7 unless --accept-semantic)",
+        "musical clashes: exit 7 unless --accept-semantic; a merge that takes nothing: exit 7 ws.merge.nothing_taken)",
         true, {0, 1, 2, 3, 4, 5, 7}, cmdBranchMerge,
         info(closed(branch + ", " + strProp("from", 256, kRefDesc) +
                         R"js(, "accept_semantic": {"type": "boolean", "description": "explicit approval of the merge's semantic findings (--accept-semantic)"})js" +
@@ -610,6 +721,8 @@ void addBranchCommands(Registry& r) {
                 "author": {"type": "string"}, "author_type": {"type": "string"}, "role": {"type": "string"}, "reason": {"type": "string"},
                 "parents": {"type": "array", "items": {"type": "string"}}, "restore_target": {"type": "string"},
                 "provider": {"type": "object"}, "plan_model": {"type": "string"}, "plan_audit_id": {"type": "integer"},
+                "draft": {"type": "object", "description": "MG-4147: only for an approval naming its draft: revision, hash"},
+                "draft_role": {"type": "string"}, "draft_model": {"type": "string"}, "edited": {"type": "boolean"},
                 "created_at": {"type": "string"}, "tracks": {"type": "integer"}, "notes": {"type": "integer"},
                 "album": {"type": "object", "description": "MG-3038: only for a track of the workspace's album: id, title, track, track_title, position"}}})",
              "read", {{{"studio", "revision", "show", "--input", "{song}", "--json"}, 0, "facts of the head of main"}}));
@@ -620,7 +733,8 @@ void addBranchCommands(Registry& r) {
              R"({"type": "object", "required": ["branch", "revisions"], "properties": {"branch": {"type": "string"},
                 "revisions": {"type": "array", "items": {"type": "object", "required": ["id", "sequence", "token", "branch", "author"], "properties": {
                 "id": {"type": "string"}, "sequence": {"type": "integer"}, "token": {"type": "string"}, "branch": {"type": "string"},
-                "author": {"type": "string"}}}}}})",
+                "author": {"type": "string"}, "draft": {"type": "object"}, "draft_role": {"type": "string"},
+                "draft_model": {"type": "string"}, "edited": {"type": "boolean"}}}}}})",
              "read", {{{"studio", "history", "list", "--input", "{song}", "--json"}, 0, "the versions of main"}}));
 
     add(r, "history search",

@@ -116,7 +116,7 @@ void record(const fs::path& dir) {
     const auto read = album::readStageRecord(readFile(first));
     EXPECT(read.ok(), "the file is read back" + (read.ok() ? std::string() : ": " + read.error().message));
     if (!read.ok()) return;
-    EXPECT(album::stageRecordText(read.value()) == readFile(first) && read->version == 2 && read->binarySha256.size() == 64, "one canonical text, with the program's sha256");
+    EXPECT(album::stageRecordText(read.value()) == readFile(first) && read->version == 3 && read->binarySha256.size() == 64, "one canonical text, with the program's sha256");
     EXPECT(read->albumRevision == r.result()["album"]["token"].asString() && r.result()["album"]["number"].asInt() == 5, "the newest revision");
     EXPECT(Json::parse(readFile(first)).value() == r.result()["record"], "the answer shows the same record");
 
@@ -192,6 +192,9 @@ Json fullRecord() {
     EXPECT(r.ok(), "the full record is built" + (r.ok() ? std::string() : ": " + r.error().message));
     if (!r.ok()) return Json();
     EXPECT(album::addStageFacts(r.value(), a, scores).ok(), "with the facts of version 2");
+    // MG-4117: and the song versions of version 3 (one from an earlier bible).
+    const std::vector<album::SongSource> sources{{std::string("rev_one"), std::string(64, 'e')}, {std::string("rev_two"), std::nullopt}, {}};
+    EXPECT(album::addStageVersions(r.value(), sources, "a2-head").ok(), "with the song versions of version 3");
     EXPECT(r->songs[0].realised->hooks.size() == 1, "a figure of an album motif is no hook: " + std::to_string(r->songs[0].realised->hooks.size()));
     return Json::parse(album::stageRecordText(r.value())).value();
 }

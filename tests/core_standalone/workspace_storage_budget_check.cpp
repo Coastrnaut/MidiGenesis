@@ -9,15 +9,20 @@
 // is unchanged and still verifies, and the cleanup is recorded; empty, ineligible, stale-code, read-only and assistant
 // requests remove nothing.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <cstdio>
 #include <functional>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/workspace/candidate_promotion.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/revision_graph.h"
+#include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/storage_budget.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
@@ -334,10 +339,242 @@ int run() {
     return 0;
 }
 
+// MG-4263 (FR-013, SC-008): an assistant draft that a merge limited to bars took in part keeps the rest. The merge is
+// recorded with one parent and names the rest; the cleanup never offers the draft, and its only reason is
+// rest_not_merged [planted: a cleanup that ignores the rest offers it; the same draft before the merge is eligible]; a
+// whole merge afterwards takes the rest (not ws.merge.nothing).
+int checkPartialMergeKeepsDraft() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "Rest");
+    CHECK(svc.ok());
+    auto& s = svc.value();
+    CHECK(edit(s, "main", [](mg::Composition& c) { c = song(); }).ok());
+    auto head = s.snapshot("main");
+    CHECK(head.ok());
+    mg::Composition idea = head->envelope.score;
+    idea.tracks[0].notes[0].pitch += 2;   // tick 0: inside bar 1
+    idea.tracks[0].notes[15].pitch += 2;  // tick 3600: outside bar 1
+    const mg::StableId restNote = idea.tracks[0].notes[15].id;
+    auto draft = saveCandidate(s, head.value(), "candidate/rest", envelopeFromScore(idea).value(), "bass", "idea", "", ProviderRef{"local-qwen", "qwen3"});
+    CHECK(draft.ok());
+    const auto eligibleNow = [&](bool& eligible, std::vector<std::string>& reasons) {
+        auto rd = store.read();
+        if (!rd.ok()) return false;
+        auto l = cleanupCandidates(*rd.value());
+        if (!l.ok()) return false;
+        const auto* c = find(l.value(), draft->revision);
+        if (!c) return false;
+        eligible = c->eligible;
+        reasons = c->reasons;
+        return true;
+    };
+    bool eligible = false;
+    std::vector<std::string> reasons;
+    // The merge commit below becomes the newest version; before it, the draft is the newest (that reason is not the guard).
+    CHECK(edit(s, "main", [](mg::Composition& c) { c.title = "Rest 2"; }).ok());
+    CHECK(eligibleNow(eligible, reasons) && eligible);  // planted: without the guard the draft is removable
+    MergeScope bar1;
+    bar1.begin = 0;
+    bar1.end = 480;
+    auto staged = stageMerge(s, "main", draft->revision.str(), bar1);
+    CHECK(staged.ok() && staged->clean() && staged->partial());
+    const std::string restKey = "note:" + std::to_string(restNote);
+    CHECK(std::find(staged->rest.begin(), staged->rest.end(), restKey) != staged->rest.end());
+    CHECK(std::find(staged->leftOut.begin(), staged->leftOut.end(), MergeLeftOut{restKey, "outside_scope"}) != staged->leftOut.end());
+    {
+        auto person = DocumentBridge::attach(s, "main");
+        CHECK(person.ok() && commitMerge(person.value(), staged.value(), "take bar 1").ok());
+    }
+    auto mainHead = s.snapshot("main");
+    CHECK(mainHead.ok() && mainHead->revision.parents.size() == 1);
+    CHECK(eligibleNow(eligible, reasons) && !eligible);
+    CHECK(reasons == std::vector<std::string>{"rest_not_merged"});
+    auto again = stageMerge(s, "main", draft->revision.str(), MergeScope{});
+    CHECK(again.ok() && !again->partial());
+    CHECK(std::find(again->applied.begin(), again->applied.end(), restKey) != again->applied.end());
+    return 0;
+}
+
+// MG-4263 way 1 (FR-013): two limited merges of one draft, the second undone, and the third change made on main by hand. The song does
+// not have the note of the undone merge, so the draft is the only copy of it and is never offered.
+// [planted: the undone merge still counts: nothing is left over and the draft is offered as safe to remove]
+int checkUndoneMergeKeepsDraft() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "Undone");
+    CHECK(svc.ok());
+    auto& s = svc.value();
+    CHECK(edit(s, "main", [](mg::Composition& c) { c = song(); }).ok());
+    auto head = s.snapshot("main");
+    CHECK(head.ok());
+    mg::Composition idea = head->envelope.score;
+    for (const std::size_t k : {std::size_t{0}, std::size_t{8}, std::size_t{15}}) idea.tracks[0].notes[k].pitch += 2;  // ticks 0, 1920 and 3600
+    const std::string undoneKey = "note:" + std::to_string(idea.tracks[0].notes[15].id);
+    auto draft = saveCandidate(s, head.value(), "candidate/undone", envelopeFromScore(idea).value(), "bass", "idea", "", ProviderRef{"local-qwen", "qwen3"});
+    CHECK(draft.ok());
+    for (const mg::Tick from : {mg::Tick(0), mg::Tick(3360)}) {
+        MergeScope part;
+        part.begin = from;
+        part.end = from + 480;
+        const auto staged = stageMerge(s, "main", draft->revision.str(), part);
+        CHECK(staged.ok() && staged->clean() && staged->partial());
+        auto person = DocumentBridge::attach(s, "main");
+        CHECK(person.ok() && commitMerge(person.value(), staged.value(), "a part").ok());
+    }
+    {
+        auto person = DocumentBridge::attach(s, "main");
+        CHECK(person.ok() && person->undo().ok());
+    }
+    CHECK(edit(s, "main", [](mg::Composition& c) { c.tracks[0].notes[8].pitch += 2; }).ok());
+    auto rd = store.read();
+    CHECK(rd.ok());
+    const auto list = cleanupCandidates(*rd.value());
+    CHECK(list.ok());
+    const auto* c = find(list.value(), draft->revision);
+    CHECK(c && !c->eligible && c->reasons == std::vector<std::string>{"rest_not_merged"});
+    CHECK(c->leftOver && c->leftOver->rest.items == std::vector<std::string>{undoneKey});
+    return 0;
+}
+
+// MG-4263 T038 (FR-013): drafts of an older workspace. The older program recorded a merge limited to bars as complete (the
+// draft as a merge parent), and the acceptance of selected bars (MG-508) with one parent and no trace the cleanup looked at.
+// Both drafts still hold a note that main does not have. [planted: without the comparison the older merge names only
+// merge_parent, and the accepted draft is offered for removal: its bar 8 note is lost for good]
+struct OldDraft {
+    MemoryWorkspaceStore store;
+    std::optional<WorkspaceService> svc;
+    std::optional<SavedCandidate> draft;
+    std::string restKey;
+    // `accepted`: the acceptance of bar 1; otherwise the older program's merge of bar 1.
+    explicit OldDraft(bool accepted) {
+        auto s = WorkspaceService::create(store, "old");
+        if (!s.ok()) return;
+        svc.emplace(std::move(s).take());
+        if (!edit(*svc, "main", [](mg::Composition& c) { c = song(); }).ok()) return;
+        const auto head = svc->snapshot("main");
+        if (!head.ok()) return;
+        mg::Composition idea = head->envelope.score;
+        idea.tracks[0].notes[0].pitch += 2;   // taken
+        idea.tracks[0].notes[15].pitch += 2;  // left out
+        restKey = "note:" + std::to_string(idea.tracks[0].notes[15].id);
+        auto saved = saveCandidate(*svc, head.value(), "candidate/old", envelopeFromScore(idea).value(), "bass", "idea", "",
+                                   ProviderRef{"local-qwen", "qwen3"});
+        if (!saved.ok()) return;
+        MergeScope first;
+        first.begin = 0;
+        first.end = 240;
+        const auto staged = stageMerge(*svc, "main", saved->revision.str(), first);
+        if (!staged.ok()) return;
+        auto person = DocumentBridge::attach(*svc, "main");
+        if (!person.ok()) return;
+        const auto done = accepted ? person->acceptPartial(staged->proposed, staged->currentToken, saved->revision, saved->hash, "bars 1-1", "take bar 1",
+                                                           staged->target.id, std::nullopt)
+                                   : person->merge(staged->proposed, staged->currentToken, {saved->revision}, "old program: bar 1", staged->target.id);
+        if (!done.ok()) return;
+        draft = saved.value();
+    }
+    std::optional<CleanupCandidate> listed() {
+        auto rd = store.read();
+        if (!rd.ok()) return std::nullopt;
+        const auto l = cleanupCandidates(*rd.value());
+        if (!l.ok()) return std::nullopt;
+        const auto* c = find(l.value(), draft->revision);
+        return c ? std::optional<CleanupCandidate>(*c) : std::nullopt;
+    }
+};
+int checkOlderDraftKept() {
+    for (const bool accepted : {false, true}) {
+        OldDraft f(accepted);
+        CHECK(f.draft);
+        const auto c = f.listed();
+        CHECK(c && !c->eligible && hasReason(&*c, kReasonRestNotMerged));
+        CHECK(hasReason(&*c, "merge_parent") == !accepted);
+        CHECK(c->onlyLeftOver == accepted);
+        CHECK(c->leftOver && c->leftOver->into == "main" && c->leftOver->rest.items == std::vector<std::string>{f.restKey});
+        CHECK(c->leftOver->rest.parts.size() == 1 && c->leftOver->rest.parts[0].changes == 1);
+        CHECK(CODE(previewCleanup(*f.store.read().value(), {f.draft->revision}), accepted ? "ws.cleanup.left_over" : "ws.cleanup.ineligible"));
+    }
+    return 0;
+}
+// MG-4263 T040 (FR-013): removing such a draft on purpose names what would be lost and needs its own yes, beside the code of
+// the plan. [planted: the plan's code alone is enough: the draft and its note are gone]
+int checkRemovalNeedsItsOwnYes() {
+    OldDraft f(true);
+    CHECK(f.draft);
+    const std::vector<RevisionId> one{f.draft->revision};
+    const auto refused = previewCleanup(*f.store.read().value(), one);
+    CHECK(!refused.ok() && refused.error().code == "ws.cleanup.left_over");
+    CHECK(refused.error().message.find("not in main: track ") != std::string::npos && refused.error().message.find("(Bass) bar 2, 1 change;") != std::string::npos);
+    const auto plan = previewCleanup(*f.store.read().value(), one, true);
+    CHECK(plan.ok() && plan->losses.size() == 1 && plan->losses[0].revision == f.draft->revision);
+    CHECK(plan->losses[0].leftOver.rest.items == std::vector<std::string>{f.restKey});
+    CHECK(cleanupPlanJson(plan.value()).find(f.restKey) != std::string::npos);
+    CHECK(CODE(f.svc->cleanupCandidates(one, plan->code, Actor::user()), "ws.cleanup.left_over"));
+    CHECK(f.svc->snapshotAt(f.draft->revision.str()).ok());
+    CHECK(CODE(f.svc->cleanupCandidates(one, plan->code, Actor::agent("bass"), true), "ws.service.not_permitted"));
+    CHECK(CODE(f.svc->cleanupCandidates(one, std::string(64, '0'), Actor::user(), true), "ws.cleanup.changed"));
+    CHECK(f.svc->cleanupCandidates(one, plan->code, Actor::user(), true).ok());
+    CHECK(!f.svc->snapshotAt(f.draft->revision.str()).ok());
+    // The song goes on without that draft: the record names a version that is gone, and nothing fails over it.
+    CHECK(f.svc->createBranch("next", BranchKind::Draft, "main", Actor::user()).ok());
+    CHECK(edit(*f.svc, "next", [](mg::Composition& c) { c.tracks[0].notes[4].pitch += 1; }).ok());
+    CHECK(stageMerge(*f.svc, "main", "next", MergeScope{}).ok());
+    // An older merge has the draft as a parent: the history needs it, so no yes removes it.
+    OldDraft g(false);
+    CHECK(g.draft);
+    CHECK(CODE(previewCleanup(*g.store.read().value(), {g.draft->revision}, true), "ws.cleanup.ineligible"));
+    return 0;
+}
+// MG-4263 T039 (FR-013): rest_not_merged ends once nothing is left over: after a merge of the whole draft (which names the
+// draft as a merge parent), and after the person made the same change on main by hand (the draft can be removed then).
+// [planted: a reason read from the record alone stays for ever]
+int checkRestCleared() {
+    for (const bool byHand : {false, true}) {
+        OldDraft f(true);
+        CHECK(f.draft);
+        const auto before = f.listed();
+        CHECK(before && hasReason(&*before, kReasonRestNotMerged));
+        if (byHand) {
+            // With another title, so that no version of main has exactly the draft's content (that is a reason of its own).
+            CHECK(edit(*f.svc, "main", [](mg::Composition& c) { c.tracks[0].notes[15].pitch += 2; c.title = "Later"; }).ok());
+        } else {
+            const auto rest = stageMerge(*f.svc, "main", f.draft->revision.str(), MergeScope{});
+            CHECK(rest.ok() && rest->clean() && rest->applied == std::vector<std::string>{f.restKey});
+            auto person = DocumentBridge::attach(*f.svc, "main");
+            CHECK(person.ok() && commitMerge(person.value(), rest.value(), "the rest").ok());
+        }
+        const auto after = f.listed();
+        CHECK(after && !after->leftOver && !hasReason(&*after, kReasonRestNotMerged));
+        CHECK(after->eligible == byHand && hasReason(&*after, "merge_parent") == !byHand);
+    }
+    return 0;
+}
+// A version that cannot be read: what the draft holds cannot be compared; that is never "nothing left over".
+int checkUnreadableKept() {
+    OldDraft f(true);
+    CHECK(f.draft);
+    auto rd = f.store.read();
+    CHECK(rd.ok());
+    const auto graph = RevisionGraph::load(*rd.value());
+    const auto gone = processIdGenerator().next<IdKind::Revision>();
+    CHECK(graph.ok() && gone.ok());
+    const auto main = f.svc->snapshot("main");
+    CHECK(main.ok());
+    CHECK(draftRest(*rd.value(), graph.value(), gone.value(), f.draft->revision).unknown == "ws.service.revision");
+    CHECK(draftRest(*rd.value(), graph.value(), main->revision.id, gone.value()).unknown == "ws.service.revision");
+    CHECK(!draftRest(*rd.value(), graph.value(), main->revision.id, gone.value()).empty());
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(workspace_storage_budget_core_check) {
     if (run() != 0) return 1;
+    if (checkPartialMergeKeepsDraft() != 0) return 1;
+    if (checkUndoneMergeKeepsDraft() != 0) return 1;
+    if (checkOlderDraftKept() != 0) return 1;
+    if (checkRestCleared() != 0) return 1;
+    if (checkRemovalNeedsItsOwnYes() != 0) return 1;
+    if (checkUnreadableKept() != 0) return 1;
     std::printf("workspace_storage_budget_check: OK\n");
     return 0;
 }

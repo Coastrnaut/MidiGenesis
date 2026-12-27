@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/theory/theory.h"
 #include "specialists/specialist_util.h"
 
 namespace mg::orch {
@@ -42,6 +43,88 @@ std::string fmt(double v) {
     char buf[32];
     std::snprintf(buf, sizeof buf, "%.4f", v);
     return buf;
+}
+
+// ---- MG-4237: the scale_share_v2 key rule ----
+double round6(double v) { return std::round(v * 1e6) / 1e6; }
+
+std::vector<int> pitchClassSet(const KeySignature& k) {
+    auto s = theory::findScale(k.scale);
+    if (!s.ok()) return {};
+    auto pcs = theory::scalePitchClasses(k.tonic, s.value());
+    for (auto& x : pcs) x = ((x % 12) + 12) % 12;
+    std::sort(pcs.begin(), pcs.end());
+    pcs.erase(std::unique(pcs.begin(), pcs.end()), pcs.end());
+    return pcs;
+}
+
+// The note time (duration) of pitched notes (every track but drums and percussion) whose pitch class is in `scale`,
+// over the note time of all pitched notes, rounded to 6 decimals; nullopt without pitched note time or scale.
+std::optional<double> scaleShare(const Composition& c, const std::vector<int>& scale) {
+    if (scale.empty()) return std::nullopt;
+    double in = 0, total = 0;
+    for (const auto& t : c.tracks) {
+        if (t.role == TrackRole::Drums || t.role == TrackRole::Percussion) continue;
+        for (const auto& n : t.notes) {
+            const int pc = ((n.pitch % 12) + 12) % 12;
+            total += static_cast<double>(n.duration);
+            if (std::binary_search(scale.begin(), scale.end(), pc)) in += static_cast<double>(n.duration);
+        }
+    }
+    if (total <= 0) return std::nullopt;
+    return round6(in / total);
+}
+
+std::string keyName(const KeySignature& k) { return analysis::adherenceKeyText(k); }
+
+std::string declaredText(const Composition& c) { return c.keyDeclared ? keyName(c.key) : std::string("not declared"); }
+
+std::string estimateText(const analysis::KeyVerdict& v) {
+    if (v.status == "not_estimable") return "not estimable";
+    if (v.reason == "tie") return "tie";
+    return v.realisedText;
+}
+
+Json optionalNumber(const std::optional<double>& v) { return v ? Json(round6(*v)) : Json(); }
+
+std::string shareText(const std::optional<double>& v) { return v ? fmt(*v) : std::string("not measurable"); }
+
+// The decision of FR-002/FR-004/FR-011 for a key field that breaks under estimate_v1; fills `keyCheck`, returns true when
+// the field is kept.
+bool keepFlippedKey(const KeySignature& asked, const Composition& before, const Composition& after, Json& keyCheck, std::string& warning) {
+    const analysis::KeyVerdict vb = analysis::keyVerdictNotesOnly(asked, before);
+    const analysis::KeyVerdict va = analysis::keyVerdictNotesOnly(asked, after);
+    const std::vector<int> scale = pitchClassSet(asked);
+    const std::optional<double> sb = scaleShare(before, scale), sa = scaleShare(after, scale);
+    const bool declared = before.keyDeclared && after.keyDeclared;
+    const bool sameDeclared = declared && before.key == after.key;
+    const bool askedDeclared = declared && after.key.tonic == asked.tonic && !scale.empty() && pitchClassSet(after.key) == scale;
+    std::string reason;
+    if (!declared) reason = "key_not_declared";
+    else if (!sameDeclared && !askedDeclared) reason = "declared_key_changed";
+    else if (!sb || !sa) reason = "share_not_measurable";
+    else if (*sa < *sb) reason = "share_lowered";
+    else reason = "declared_key_and_share_held";
+    const bool kept = reason == "declared_key_and_share_held";
+    Json k = Json::object();
+    k["rule"] = keyRecheckRuleName(KeyRecheckRule::ScaleShareV2);
+    k["asked"] = keyName(asked);
+    k["estimate_before"] = estimateText(vb);
+    k["estimate_after"] = estimateText(va);
+    k["margin_before"] = optionalNumber(vb.margin);
+    k["margin_after"] = optionalNumber(va.margin);
+    k["scale_share_before"] = optionalNumber(sb);
+    k["scale_share_after"] = optionalNumber(sa);
+    k["declared_before"] = declaredText(before);
+    k["declared_after"] = declaredText(after);
+    k["outcome"] = kept ? "warning" : "rejected";
+    k["reason"] = reason;
+    keyCheck = std::move(k);
+    if (kept)
+        warning = "the key estimate moved from " + estimateText(vb) + " to " + estimateText(va) + ", but the declared key " + declaredText(after) +
+                  (sameDeclared ? " is unchanged" : " is now the asked key") + " and the share of note time in " + keyName(asked) + " went from " + shareText(sb) + " to " + shareText(sa) +
+                  "; the edit is kept";
+    return kept;
 }
 
 Json measureToJson(const IterationMeasure& m) {
@@ -91,6 +174,14 @@ std::optional<std::string> validateIterationOptions(const IterationOptions& o) {
     return std::nullopt;
 }
 
+std::string keyRecheckRuleName(KeyRecheckRule r) { return r == KeyRecheckRule::EstimateV1 ? "estimate_v1" : "scale_share_v2"; }
+
+std::optional<KeyRecheckRule> keyRecheckRuleFromFlag(std::string_view flag) {
+    if (flag == "estimate-v1") return KeyRecheckRule::EstimateV1;
+    if (flag == "scale-share-v2") return KeyRecheckRule::ScaleShareV2;
+    return std::nullopt;
+}
+
 std::string RecheckResult::message() const {
     std::string list;
     for (const auto& f : broken) list += (list.empty() ? "" : ", ") + f;
@@ -114,10 +205,17 @@ Json RecheckResult::toJson() const {
     for (const auto& f : broken) b.push(Json(f));
     j["broken"] = b;
     j["refused"] = refused();
+    if (!keyCheck.isNull()) j["key_check"] = keyCheck;  // MG-4237: only when the estimate left the asked key (scale_share_v2)
+    if (!warnings.empty()) {
+        Json w = Json::array();
+        for (const auto& x : warnings) w.push(Json(x));
+        j["warnings"] = w;
+    }
     return j;
 }
 
-Result<RecheckResult> recheckBriefConstraints(const analysis::AdherenceTargets& brief, const Composition& before, const Composition& after) {
+Result<RecheckResult> recheckBriefConstraints(const analysis::AdherenceTargets& brief, const Composition& before, const Composition& after,
+                                              KeyRecheckRule rule) {
     auto b = analysis::scoreVsTargets(brief, before);
     if (!b.ok()) return b.error();
     auto a = analysis::scoreVsTargets(brief, after);
@@ -138,15 +236,35 @@ Result<RecheckResult> recheckBriefConstraints(const analysis::AdherenceTargets& 
         } else {
             const bool was = fb["pass"].asBool(), is = fa["pass"].asBool();
             s.status = was ? (is ? "kept" : "broken") : (is ? "fixed" : "unsatisfied_before");
+            // MG-4237: under scale_share_v2 a flipped estimate alone does not break the key field (FR-002..FR-005).
+            // Under estimate_v1 the field stays broken and nothing recorded changes; when scale_share_v2 would have kept
+            // it, the person is told the option (hint, never serialised; FR-012).
+            if (s.status == "broken" && s.field == "key" && brief.key) {
+                Json keyCheck;
+                std::string warning;
+                const bool keep = keepFlippedKey(*brief.key, before, after, keyCheck, warning);
+                if (rule == KeyRecheckRule::ScaleShareV2) {
+                    out.keyCheck = std::move(keyCheck);
+                    if (keep) {
+                        s.status = "kept_estimate_flipped";
+                        out.warnings.push_back(std::move(warning));
+                    }
+                } else if (keep) {
+                    out.hint = "the edit was refused only because the key estimate left " + keyName(*brief.key) +
+                               ", while the declared key held and the share of note time in the asked scale did not fall; "
+                               "--key-recheck scale-share-v2 keeps such an edit with a warning";
+                }
+            }
         }
         if (s.status == "broken") out.broken.push_back(s.field);
         out.fields.push_back(std::move(s));
     }
+    if (out.broken != std::vector<std::string>{"key"}) out.hint.clear();  // MG-4237: only when the key alone broke
     return out;
 }
 
-Status recheckGate(const analysis::AdherenceTargets& brief, const Composition& before, const Composition& after) {
-    auto r = recheckBriefConstraints(brief, before, after);
+Status recheckGate(const analysis::AdherenceTargets& brief, const Composition& before, const Composition& after, KeyRecheckRule rule) {
+    auto r = recheckBriefConstraints(brief, before, after, rule);
     if (!r.ok()) return r.error();
     if (r.value().refused()) return Error{kRecheckBrokenCode, r.value().message()};
     return okStatus();
@@ -280,7 +398,7 @@ IterationResult iterateCritique(const Snapshot& snapshot, const IterationOptions
         ctx.model = o.model;
         std::optional<ai::SongScopedProvider> scoped;  // MG-611/MG-179: the privacy layer withholds this song's track names
         if (providerMode && !budgetSpent()) {
-            ctx.provider = &scoped.emplace(*o.provider, p.score);
+            ctx.provider = &scoped.emplace(*o.provider, p.score, o.privateMarks);
             ctx.budget.maxCalls = 1;
             ctx.budget.maxOutputTokens = static_cast<int>(std::min<std::int64_t>(ctx.budget.maxOutputTokens, o.maxOutputTokens - out.outputTokens));
         }
@@ -371,11 +489,12 @@ IterationResult iterateCritique(const Snapshot& snapshot, const IterationOptions
             round.reason = "rejected: the patch could not be applied";
             ++stagnant;
         } else {
+            round.engineSwaps = receipt.engineSwaps;
             Measured after = measure(next);
             round.after = after.measure;
             std::string broken;  // MG-674: the re-check gate runs before a round can be accepted
             if (o.brief) {
-                auto rc = recheckBriefConstraints(*o.brief, current.score, next.score);
+                auto rc = recheckBriefConstraints(*o.brief, current.score, next.score, o.keyRecheck);  // MG-4237
                 if (rc.ok()) {
                     round.recheck = rc.value().toJson();
                     for (const auto& f : rc.value().broken) broken += (broken.empty() ? "" : ", ") + f;
@@ -487,6 +606,7 @@ Json iterationResultToJson(const IterationResult& r) {
         o["notes_added"] = x.notesAdded;
         o["notes_removed"] = x.notesRemoved;
         o["notes_modified"] = x.notesModified;
+        gen::addEngineSwapList(o, x.engineSwaps);
         o["transaction"] = mgl::transactionToJson(x.transaction);
         o["accepted"] = x.accepted;
         o["reason"] = x.reason;

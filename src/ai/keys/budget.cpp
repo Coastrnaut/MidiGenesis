@@ -6,7 +6,10 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <exception>
 #include <thread>
+
+#include "midigenesis/ai/privacy.h"
 
 namespace mg::ai {
 
@@ -18,6 +21,7 @@ std::string fmt(double v, const char* f = "%.6f") {
     std::snprintf(buf, sizeof buf, f, v);
     return buf;
 }
+
 
 std::string seconds(std::int64_t ms) { return std::to_string((ms + 999) / 1000) + " s"; }
 
@@ -69,6 +73,13 @@ CostEstimate estimateCost(const TokenUsage& u, const PriceTable& prices, const s
     c.amount = sum / 1e6;
     c.reason = "estimate from user prices";
     return c;
+}
+
+std::string billedModel(const PriceTable& prices, const std::string& asked, const std::string& served) {
+    if (served.empty()) return asked;
+    const bool dated = !asked.empty() && served.size() == asked.size() + 9 && served.compare(0, asked.size(), asked) == 0 && served[asked.size()] == '-' &&
+                       std::all_of(served.end() - 8, served.end(), [](char c) { return c >= '0' && c <= '9'; });
+    return dated && !prices.find(served) ? asked : served;
 }
 
 std::string formatCost(const CostEstimate& c) {
@@ -126,7 +137,37 @@ BudgetLimits stricterLimits(const BudgetLimits& a, const BudgetLimits& b) {
     r.maxRateLimitRetries = std::min(a.maxRateLimitRetries, b.maxRateLimitRetries);
     r.maxRetryWaitMs = std::min(a.maxRetryWaitMs, b.maxRetryWaitMs);
     r.requestsPerMinute = lim(a.requestsPerMinute, b.requestsPerMinute);
+    r.unconfirmed = a.unconfirmed.empty() ? b.unconfirmed : a.unconfirmed;  // MG-4379: a lost limit stays lost
     return r;
+}
+
+std::string limitsUnconfirmedText(const std::string& unconfirmed) {
+    if (unconfirmed == kParametersUnreadable) return unconfirmed + " cannot be read; connect the model again there; nothing was sent";
+    return unconfirmed + " cannot be read from the settings; check the limits in the Provider studio (Cost and budget) and press "
+                         "\"Use these limits\"; nothing was sent";  // short: the Composer session's log keeps 300 bytes a line
+}
+
+std::string limitReachedText(const BudgetLimits& limits, const OverCapRequest& over, const std::string& including, const std::string& currency) {
+    const bool cost = over.dimension == BudgetDimension::Cost;
+    const std::string& place = cost ? limits.costPlace : over.dimension == BudgetDimension::Requests ? limits.requestsPlace
+                             : over.dimension == BudgetDimension::TotalTokens ? limits.totalTokensPlace : std::string();
+    if (place.empty()) return {};
+    const auto amount = [cost](double v) {
+        if (cost) return fmt(v, "%.6g");
+        std::string s = fmt(v, "%.0f");
+        for (int i = static_cast<int>(s.size()) - 3; i > 0; i -= 3) s.insert(static_cast<std::size_t>(i), ",");
+        return s;
+    };
+    const std::string name = cost ? "cost" : over.dimension == BudgetDimension::Requests ? "request" : "token";
+    const std::string limit = "your " + name + " limit of " + amount(over.limit) + (cost && !currency.empty() ? " " + currency : std::string());
+    if (over.reason == kThisCostUnknown) return limit + " cannot be checked: this model has no price; nothing was sent. The limit is set in " + place;
+    if (over.reason == kOpenBatchCostUnknown)  // opening the studio again would not help: the open batch is counted there too
+        return limit + " cannot be checked: an open batch has no known price; nothing was sent. Get its results in the Provider studio, or remove the limit in " + place;
+    if (over.reason == kEarlierCostUnknown)
+        return limit + " cannot be checked: an earlier request has no known price; nothing was sent. Remove the limit in " + place +
+               ", or open the studio again to start a new count";
+    return "it could go past " + limit + " (used " + amount(over.used) + " since this window opened, this request up to " + amount(over.worstCase) +
+           (including.empty() ? including : ", with " + including) + "); nothing was sent. The limit is set in " + place;
 }
 
 Result<bool> validateLimits(const BudgetLimits& l) {
@@ -194,6 +235,7 @@ void BudgetLedger::record(AttemptRecord a) {
     } else {
         ++totals_.unknownCostAttempts;
     }
+    if (a.lateCancel) ++totals_.lateCancelledAttempts;  // MG-2648
     attempts_.push_back(std::move(a));
 }
 
@@ -227,12 +269,19 @@ std::string BudgetLedger::summary() const {
              " in=" + std::to_string(a.chargedInput) + " out=" + std::to_string(a.chargedOutput) + (a.usageReported ? "" : " (usage not reported)") +
              " cost=" + formatCost(a.cost) + (a.approvedOverCap ? " approved-over-cap" : "") + (a.approvedUnpriced ? " approved-unpriced" : "") +
              (a.failureCode.empty() ? "" : " failure=" + a.failureCode) +
+             (a.armWaitMs >= 0 ? " arm_wait=" + (a.armWaitGiven ? std::to_string(a.armWaitMs) : std::string("0(no retry-after)")) : std::string()) +  // MG-1363: only when set
              (a.account.empty() ? "" : " account=" + a.account);
     }
     return s;
 }
 
 // ---------------- MG-678: cap hits ----------------
+void BudgetLedger::markArmWait(std::int64_t ms, bool given) {
+    if (attempts_.empty()) return;
+    attempts_.back().armWaitMs = ms;
+    attempts_.back().armWaitGiven = given;
+}
+
 void BudgetLedger::recordCapHit(const std::string& callClass, BudgetDimension d, bool approved) {
     auto& c = capHits_[callClass.empty() ? std::string(kUnlabelledCallClass) : callClass][budgetDimensionName(d)];
     ++c.hits;
@@ -256,9 +305,47 @@ Json BudgetLedger::capHitsJson() const {
     return out;
 }
 
+// ---------------- MG-2648: stop reasons per call class ----------------
+void BudgetLedger::recordStop(const std::string& callClass, StopReason r) {
+    auto& c = stops_[callClass.empty() ? std::string(kUnlabelledCallClass) : callClass];
+    ++c.sent;
+    if (r == StopReason::MaxTokens) ++c.maxTokens;
+    else if (r == StopReason::None) ++c.stopUnknown;
+}
+
+Json BudgetLedger::countersJson() const {
+    Json out = Json::object();
+    out["cap_hits"] = capHitsJson();
+    Json scope = Json::object();
+    scope["counts"] = Json("events");
+    Json ne = Json::array();
+    ne.push(Json("musical_quality"));
+    scope["not_established"] = std::move(ne);
+    out["scope"] = std::move(scope);
+    Json stops = Json::object();
+    for (const auto& [cls, c] : stops_) {
+        Json e = Json::object();
+        e["sent"] = c.sent;
+        e["max_tokens"] = c.maxTokens;
+        e["stop_unknown"] = c.stopUnknown;
+        stops[cls] = std::move(e);
+    }
+    out["stops"] = std::move(stops);
+    return out;
+}
+
 // ---------------- MG-678: plan precheck ----------------
 bool PlanPrecheck::admitted() const {
-    return std::none_of(lines.begin(), lines.end(), [](const PlanShareLine& l) { return l.over; });
+    return std::none_of(lines.begin(), lines.end(), [](const PlanShareLine& l) { return l.over; }) && !(steps && steps->over) &&
+           !(wait && wait->over);
+}
+
+std::vector<std::string> PlanPrecheck::failedChecks() const {
+    std::vector<std::string> out;
+    if (std::any_of(lines.begin(), lines.end(), [](const PlanShareLine& l) { return l.over; })) out.emplace_back(kPlanOverShareCode);
+    if (steps && steps->over) out.emplace_back(kPlanOverStepsCode);
+    if (wait && wait->over) out.emplace_back(kPlanWaitOverBoundCode);
+    return out;
 }
 
 std::string PlanPrecheck::message() const {
@@ -269,8 +356,17 @@ std::string PlanPrecheck::message() const {
         const char* f = l.dimension == BudgetDimension::Cost ? "%.6f" : "%g";
         parts += budgetDimensionName(l.dimension) + " (share " + fmt(l.share, f) + ", plan " + fmt(l.plan, f) + ")";
     }
-    if (parts.empty()) return {};
-    return "plan over the role's share: " + parts + "; nothing was sent";
+    std::string text;
+    if (!parts.empty()) text = "plan over the role's share: " + parts;
+    // MG-2648: the step allowance and the wait bound, each named on its own.
+    if (steps && steps->over)
+        text += (text.empty() ? "" : "; ") + std::string("plan over the step allowance (allowance ") + std::to_string(steps->allowance) +
+                ", plan " + std::to_string(steps->calls) + ")";
+    if (wait && wait->over)
+        text += (text.empty() ? "" : "; ") + std::string("plan waits longer than allowed (bound ") + std::to_string(wait->boundMs) +
+                " ms, pace wait " + std::to_string(wait->paceWaitMs) + " ms)";
+    if (text.empty()) return {};
+    return text + "; nothing was sent";
 }
 
 Json PlanPrecheck::toJson() const {
@@ -291,6 +387,26 @@ Json PlanPrecheck::toJson() const {
         ls.push(std::move(e));
     }
     o["lines"] = std::move(ls);
+    if (bounded) {  // MG-2648; absent without bounds, so the MG-678 JSON is unchanged
+        o["late_cancelled"] = lateCancelled;
+        if (steps) {
+            Json e = Json::object();
+            e["allowance"] = steps->allowance;
+            e["calls"] = steps->calls;
+            e["with_retries"] = steps->withRetries;
+            e["over"] = steps->over;
+            o["steps"] = std::move(e);
+        }
+        if (wait) {
+            Json e = Json::object();
+            e["bound_ms"] = wait->boundMs;
+            e["pace_wait_ms"] = wait->paceWaitMs;
+            e["retry_wait_worst_ms"] = wait->retryWaitWorstMs;
+            e["over"] = wait->over;
+            e["may_exceed"] = wait->mayExceed;
+            o["wait"] = std::move(e);
+        }
+    }
     return o;
 }
 
@@ -333,12 +449,49 @@ Result<PlanPrecheck> precheckPlanBudget(const std::vector<StructuredRequest>& pl
         // An unknown cost (no complete price, or earlier unpriced attempts) cannot be shown to fit the share.
         if (!plan.empty() && (!costKnown || used.unknownCostAttempts > 0)) l->over = true;
     }
+    p.lateCancelled = used.lateCancelledAttempts;
+    return p;
+}
+
+Result<PlanPrecheck> precheckPlanBudget(const std::vector<StructuredRequest>& plan, int rolesSharing, const BudgetLimits& limits,
+                                        const BudgetTotals& used, const PriceTable& prices, const std::string& model, const PlanBounds& bounds) {
+    if (bounds.stepAllowance && *bounds.stepAllowance < 0)
+        return Result<PlanPrecheck>::fail(kPlanInvalidCode, "the step allowance must be 0 (no check) or more (got " +
+                                                                std::to_string(*bounds.stepAllowance) + "); nothing was sent");
+    if (bounds.maxWaitMs && (*bounds.maxWaitMs < 0 || *bounds.maxWaitMs > kMaxPlanWaitBoundMs))
+        return Result<PlanPrecheck>::fail(kPlanInvalidCode, "the wait bound must be 0 (no check) or 1.." + std::to_string(kMaxPlanWaitBoundMs) +
+                                                                " ms (got " + std::to_string(*bounds.maxWaitMs) + "); nothing was sent");
+    auto r = precheckPlanBudget(plan, rolesSharing, limits, used, prices, model);
+    if (!r.ok()) return r;
+    PlanPrecheck p = r.value();
+    p.bounded = bounds.stepAllowance.has_value() || bounds.maxWaitMs.has_value();
+    const int calls = p.calls;
+    if (bounds.stepAllowance && *bounds.stepAllowance > 0) {
+        PlanStepLine s;
+        s.allowance = *bounds.stepAllowance;
+        s.calls = calls;
+        s.withRetries = calls * (1 + std::max(0, limits.maxRateLimitRetries));
+        s.over = calls > s.allowance;
+        p.steps = s;
+    }
+    if (bounds.maxWaitMs && *bounds.maxWaitMs > 0) {
+        PlanWaitLine w;
+        w.boundMs = *bounds.maxWaitMs;
+        if (limits.requestsPerMinute > 0 && calls > 1) {
+            const std::int64_t gap = (60000 + limits.requestsPerMinute - 1) / limits.requestsPerMinute;  // ceil(60000 / rpm)
+            w.paceWaitMs = static_cast<std::int64_t>(calls - 1) * gap;
+        }
+        w.retryWaitWorstMs = static_cast<std::int64_t>(calls) * std::max(0, limits.maxRateLimitRetries) * std::max(0, limits.maxRetryWaitMs);
+        w.over = w.paceWaitMs > w.boundMs;
+        w.mayExceed = w.paceWaitMs + w.retryWaitWorstMs > w.boundMs;
+        p.wait = w;
+    }
     return p;
 }
 
 Status planPrecheckGate(const PlanPrecheck& p) {
     if (p.admitted()) return okStatus();
-    return Status::fail(kPlanOverShareCode, p.message());
+    return Status::fail(p.failedChecks().front(), p.message());
 }
 
 // ---------------- decorator ----------------
@@ -356,8 +509,35 @@ bool failedBeforeSending(const ProviderFailure& f) {
             return f.httpStatus == 0;
         case FailureKind::Cancelled:
             return f.httpStatus == 0 && (f.code == "budget.cancelled" || f.message.find("before request") != std::string::npos);
+        case FailureKind::SpendLimit:  // MG-1337: the key ring's own refusals come before its one send; a provider's has a status
+            return f.httpStatus == 0 && f.code.rfind("keyring.", 0) == 0;
         default:
             return false;
+    }
+}
+
+bool noAnswerFromModel(const ProviderFailure& f) {
+    switch (f.kind) {
+        case FailureKind::None:
+        case FailureKind::Cancelled:
+        case FailureKind::MalformedResponse:
+        case FailureKind::Refusal:
+        case FailureKind::ContextExhausted: return false;
+        default:  // a cut-off answer is an answer
+            return f.code != kPrivacyTextTooLong && f.code != "response.truncated" && f.code.rfind("tool.", 0) != 0;
+    }
+}
+
+bool refusedByProvider(const ProviderFailure& f) {
+    if (f.held || f.httpStatus < 400 || f.httpStatus >= 500) return false;
+    switch (f.kind) {
+        case FailureKind::InvalidRequest:
+        case FailureKind::Authentication:
+        case FailureKind::Permission:
+        case FailureKind::NotFound:
+        case FailureKind::RateLimited:
+        case FailureKind::SpendLimit: return true;
+        default: return false;
     }
 }
 
@@ -374,7 +554,13 @@ std::string BudgetedProvider::pricingModel(const StructuredRequest& req, const S
 }
 
 Result<PlanPrecheck> BudgetedProvider::precheckPlan(const std::vector<StructuredRequest>& plan, int rolesSharing) const {
-    return precheckPlanBudget(plan, rolesSharing, limits_, ledger_.totals(), prices_, !defaultModel_.empty() ? defaultModel_ : learnedModel_);
+    return precheckPlanBudget(plan, rolesSharing, limits_, count_ ? count_->totals() : ledger_.totals(), prices_,
+                              !defaultModel_.empty() ? defaultModel_ : learnedModel_);
+}
+
+Result<PlanPrecheck> BudgetedProvider::precheckPlan(const std::vector<StructuredRequest>& plan, int rolesSharing, const PlanBounds& bounds) const {
+    return precheckPlanBudget(plan, rolesSharing, limits_, count_ ? count_->totals() : ledger_.totals(), prices_,
+                              !defaultModel_.empty() ? defaultModel_ : learnedModel_, bounds);
 }
 
 void BudgetedProvider::cancel() {
@@ -387,23 +573,57 @@ void BudgetedProvider::resetCancel() {
     inner_.resetCancel();
 }
 
+std::int64_t BudgetedProvider::waitBeforeSendMs() const {
+    const std::int64_t until = waitingUntilMs_;
+    return until < 0 ? 0 : std::max<std::int64_t>(1, until - clock_.nowMs());
+}
+
+std::int64_t BudgetedProvider::pauseBeforeNextMs() const {  // the limits, the policy and the start time are set before the first send
+    // With no request left send() refuses at once, so nothing is waited for. Whoever waits asks here again until the pause is over.
+    if (count_ && !approver_ && limits_.maxRequests > 0 && count_->totals().requestsSent >= limits_.maxRequests) return 0;
+    const std::int64_t until = holdUntilMs_, now = clock_.nowMs();
+    const std::int64_t hold = until - now;
+    if (until < 0 || hold <= 0) return 0;
+    const bool refused = hold > (policy_ ? policy_->maxRetryWaitMs : limits_.maxRetryWaitMs) ||
+                         (limits_.maxDurationMs > 0 && now - startMs_ + hold > limits_.maxDurationMs);  // as pace() decides
+    return refused ? 0 : hold;
+}
+
+namespace {
+ProviderFailure priceMissing(const std::string& model) {
+    return makeFailure(FailureKind::LimitExceeded, kPriceMissingCode,
+                       "no price for the billable model '" + (model.empty() ? std::string("(none)") : model.substr(0, 60)) +
+                           "'; nothing was sent. Enter its price in the Provider studio (Cost and budget), or allow "
+                           "sending without a price there");  // short: the session's log keeps 300 bytes a line
+}
+}  // namespace
+
+std::optional<ProviderFailure> BudgetedProvider::priceRefusal(const std::string& model) const {
+    StructuredRequest req;
+    req.model = model;
+    const std::string priced = pricingModel(req, nullptr);
+    if (!unpriced_.billable || unpriced_.approvedByPerson || preflightEstimate(req, prices_, priced).cost.known) return std::nullopt;
+    return priceMissing(priced);
+}
+
 std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredRequest& req, const std::string& model, int retryIndex, bool* approved,
                                                            bool* approvedUnpriced) {
-    const auto& t = ledger_.totals();
+    // MG-4354: with a shared count the look and the reservation are one step, so that two providers never pass on the same rest.
+    std::unique_lock<std::mutex> lock;
+    if (count_) lock = std::unique_lock(count_->m_);
+    const BudgetTotals t = count_ ? count_->totalsLocked() : ledger_.totals();
+    const std::string including = count_ ? count_->includingLocked() : std::string();  // MG-4735
+    const bool openUnpriced = count_ && count_->batchesOpen_.unknownCostAttempts > 0;
     const PreflightEstimate est = preflightEstimate(req, prices_, model);
     const std::int64_t in = est.inputTokens;
     const std::int64_t out = est.outputTokens;
     // RP-179 C12-R1: a billable request without a complete price is not admitted silently. Only the person's recorded
     // approval admits it (the over-cap approver is not asked); nothing is sent otherwise and nothing is retried.
     *approvedUnpriced = false;
+    if (!limits_.unconfirmed.empty())  // MG-4379: before every other question
+        return makeFailure(FailureKind::LimitExceeded, kLimitsUnconfirmedCode, limitsUnconfirmedText(limits_.unconfirmed));
     if (unpriced_.billable && !est.cost.known) {
-        if (!unpriced_.approvedByPerson)
-            return makeFailure(FailureKind::LimitExceeded, kPriceMissingCode,
-                               "no price is configured for the billable model '" + (model.empty() ? std::string("(none)") : model) + "' (" +
-                                   est.cost.reason +
-                                   "): the preflight cost estimate cannot be made and the spend would be unknown. Enter the model's input and "
-                                   "output prices (Provider studio, Cost and budget), or explicitly approve sending without a price there; "
-                                   "nothing was sent");
+        if (!unpriced_.approvedByPerson) return priceMissing(model);
         *approvedUnpriced = true;
     }
     // MG-2353: a cap that includes the output cannot bound a request without a positive output limit.
@@ -429,9 +649,10 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
     if (limits_.maxCost > 0) {
         const auto& c = est.cost;
         if (!c.known)
-            cross(BudgetDimension::Cost, limits_.maxCost, t.knownCost, 0, "cost unknown: " + c.reason + "; the cost limit cannot be enforced");
+            cross(BudgetDimension::Cost, limits_.maxCost, t.knownCost, 0,
+                  limits_.costPlace.empty() ? "cost unknown: " + c.reason + "; the cost limit cannot be enforced" : std::string(kThisCostUnknown));
         else if (t.unknownCostAttempts > 0)
-            cross(BudgetDimension::Cost, limits_.maxCost, t.knownCost, c.amount, "cost unknown: earlier attempts in this session have no price");
+            cross(BudgetDimension::Cost, limits_.maxCost, t.knownCost, c.amount, openUnpriced ? kOpenBatchCostUnknown : kEarlierCostUnknown);
         else if (t.knownCost + c.amount > limits_.maxCost)
             cross(BudgetDimension::Cost, limits_.maxCost, t.knownCost, c.amount, "the worst-case cost of this request could exceed the cost limit");
     }
@@ -443,11 +664,14 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
     // MG-678: one cap hit per crossed dimension for the request's call class. Once one dimension is refused the
     // attempt is refused; the remaining crossed dimensions count as refused too (the approver is not asked again).
     const std::string callClass = req.role.empty() ? std::string(kUnlabelledCallClass) : req.role;
+    if (lock.owns_lock() && !crossed.empty()) lock.unlock();  // the approver may ask a person
     for (std::size_t i = 0; i < crossed.size(); ++i) {
         const auto& o = crossed[i];
         if (!approver_ || !approver_(o)) {
             for (std::size_t j = i; j < crossed.size(); ++j) ledger_.recordCapHit(callClass, crossed[j].dimension, false);
             const std::string dim = budgetDimensionName(o.dimension);
+            if (const std::string said = limitReachedText(limits_, o, including, est.cost.currency); !said.empty())
+                return makeFailure(FailureKind::LimitExceeded, "budget." + dim, said);
             return makeFailure(FailureKind::LimitExceeded, "budget." + dim,
                                dim + " limit " + fmt(o.limit, "%g") + " (used " + fmt(o.used, "%g") + ", this attempt up to " + fmt(o.worstCase, "%g") +
                                    "): " + o.reason + "; not approved, nothing was sent");
@@ -455,26 +679,152 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
         ledger_.recordCapHit(callClass, o.dimension, true);
     }
     *approved = !crossed.empty();
+    if (count_) {
+        if (!lock.owns_lock()) lock.lock();
+        BudgetTotals r;
+        r.requestsSent = 1;
+        r.inputTokens = in;
+        r.outputTokens = out;
+        if (est.cost.known) r.knownCost = est.cost.amount;
+        else r.unknownCostAttempts = 1;
+        auto& all = count_->reserved_;
+        all.requestsSent += r.requestsSent;
+        all.inputTokens += r.inputTokens;
+        all.outputTokens += r.outputTokens;
+        all.knownCost += r.knownCost;
+        all.unknownCostAttempts += r.unknownCostAttempts;
+        reservation_ = r;
+    }
     return std::nullopt;
+}
+
+BudgetTotals SpendCount::totals() const {
+    std::lock_guard lock(m_);
+    return totalsLocked();
+}
+
+BudgetTotals SpendCount::totalsLocked() const {
+    BudgetTotals t = booked_.totals();
+    addTotals(t, reserved_);
+    addTotals(t, batchesUsed_);
+    addTotals(t, batchesOpen_);
+    return t;
+}
+
+BudgetTotals SpendCount::totalsWithoutBatches() const {
+    std::lock_guard lock(m_);
+    BudgetTotals t = booked_.totals();
+    addTotals(t, reserved_);
+    return t;
+}
+
+void SpendCount::setBatches(const BudgetTotals& used, const BudgetTotals& open) {
+    std::lock_guard lock(m_);
+    batchesUsed_ = used;
+    batchesOpen_ = open;
+}
+
+std::string SpendCount::including() const {
+    std::lock_guard lock(m_);
+    return includingLocked();
+}
+
+std::string SpendCount::includingLocked() const {
+    if (reserved_.requestsSent > 0) return "a request that is still on its way";
+    return batchesOpen_.requestsSent > 0 ? kBatchStillOpen : "";
+}
+
+BudgetLedger SpendCount::booked() const {
+    std::lock_guard lock(m_);
+    return booked_;
+}
+
+std::optional<OverCapRequest> SpendCount::holdBatch(const BudgetLimits& l, const BudgetTotals& worst) {
+    std::lock_guard lock(m_);
+    const BudgetTotals t = totalsLocked();
+    const std::int64_t used = t.inputTokens + t.outputTokens, more = worst.inputTokens + worst.outputTokens;
+    if (l.maxRequests > 0 && t.requestsSent + worst.requestsSent > l.maxRequests)
+        return OverCapRequest{BudgetDimension::Requests, double(l.maxRequests), double(t.requestsSent), double(worst.requestsSent), 0, {}};
+    if (l.maxTotalTokens > 0 && used + more > l.maxTotalTokens)
+        return OverCapRequest{BudgetDimension::TotalTokens, double(l.maxTotalTokens), double(used), double(more), 0, {}};
+    if (l.maxCost > 0 && worst.unknownCostAttempts > 0) return OverCapRequest{BudgetDimension::Cost, l.maxCost, t.knownCost, 0, 0, kThisCostUnknown};
+    if (l.maxCost > 0 && t.unknownCostAttempts > 0)
+        return OverCapRequest{BudgetDimension::Cost, l.maxCost, t.knownCost, 0, 0, batchesOpen_.unknownCostAttempts > 0 ? kOpenBatchCostUnknown : kEarlierCostUnknown};
+    if (l.maxCost > 0 && t.knownCost + worst.knownCost > l.maxCost)
+        return OverCapRequest{BudgetDimension::Cost, l.maxCost, t.knownCost, worst.knownCost, 0, {}};
+    addTotals(batchesOpen_, worst);
+    return std::nullopt;
+}
+
+void addTotals(BudgetTotals& to, const BudgetTotals& more) {
+    to.requestsSent += more.requestsSent;
+    to.inputTokens += more.inputTokens;
+    to.outputTokens += more.outputTokens;
+    to.knownCost += more.knownCost;
+    to.unknownCostAttempts += more.unknownCostAttempts;
+}
+
+void BudgetedProvider::releaseReservationLocked() {
+    if (!reservation_) return;
+    auto& all = count_->reserved_;
+    all.requestsSent -= reservation_->requestsSent;
+    all.inputTokens -= reservation_->inputTokens;
+    all.outputTokens -= reservation_->outputTokens;
+    all.unknownCostAttempts -= reservation_->unknownCostAttempts;
+    all.knownCost = all.requestsSent > 0 ? all.knownCost - reservation_->knownCost : 0;  // no rounding rest
+    reservation_.reset();
 }
 
 std::optional<ProviderFailure> BudgetedProvider::pace(std::int64_t* waited) {
     *waited = 0;
+    // MG-1363: an arm that holds after a 429 waits out the recorded retry-after before its next send.
+    if (holdUntilMs_ >= 0) {
+        const std::int64_t now = clock_.nowMs();
+        const std::int64_t hold = holdUntilMs_ - now;
+        if (hold > 0) {
+            if (limits_.maxDurationMs > 0 && now - startMs_ + hold > limits_.maxDurationMs)
+                return makeFailure(FailureKind::LimitExceeded, "budget.pace",
+                                   "the provider's rate limit asks for a wait of " + seconds(hold) + ", longer than the remaining session time; nothing was sent");
+            // MG-4822: a wait longer than the policy's longest retry wait is not sat out; the hold stays for the send after it.
+            const int longest = policy_ ? policy_->maxRetryWaitMs : limits_.maxRetryWaitMs;
+            if (hold > longest)
+                return makeFailure(FailureKind::LimitExceeded, kRateLimitWaitCode,
+                                   "the provider asked to wait after too many requests; " + seconds(hold) + " are left, longer than the longest wait for a request (" +
+                                       seconds(longest) + "); nothing was sent",
+                                   0, static_cast<int>(std::min<std::int64_t>(hold, 2147483647)));
+            // A cancelled wait keeps the hold: the next send waits out what is left of it.
+            // The last look: a cancel that came as the wait ended sends nothing either.
+            waitingUntilMs_ = holdUntilMs_.load();
+            const bool over = clock_.sleepMs(hold, cancelled_) && !cancelled_;
+            waitingUntilMs_ = -1;
+            if (!over)
+                return makeFailure(FailureKind::Cancelled, "budget.cancelled", "cancelled while waiting out a rate limit; nothing was sent");
+            *waited = hold;
+        }
+        holdUntilMs_ = -1;
+    }
     if (limits_.requestsPerMinute <= 0) return std::nullopt;
     const auto now = clock_.nowMs();
     while (!sendTimes_.empty() && sendTimes_.front() <= now - 60000) sendTimes_.pop_front();
     if (static_cast<int>(sendTimes_.size()) < limits_.requestsPerMinute) return std::nullopt;
     const std::int64_t wait = sendTimes_.front() + 60000 - now;
+    const std::int64_t held = *waited;
     if (limits_.maxDurationMs > 0 && now - startMs_ + wait > limits_.maxDurationMs)
         return makeFailure(FailureKind::LimitExceeded, "budget.pace",
                            "the requests-per-minute pace needs a wait of " + seconds(wait) + ", longer than the remaining session time; nothing was sent");
     if (!clock_.sleepMs(wait, cancelled_)) return makeFailure(FailureKind::Cancelled, "budget.cancelled", "cancelled while pacing; nothing was sent");
-    *waited = wait;
+    *waited = held + wait;
     return std::nullopt;
 }
 
-void BudgetedProvider::recordResult(const StructuredRequest& req, const std::string& model, int retryIndex, bool approved, std::int64_t waited,
+void BudgetedProvider::recordResult(const StructuredRequest& req, const std::string& priced, int retryIndex, bool approved, std::int64_t waited,
                                     const StructuredResponse& r, bool approvedUnpriced) {
+    // MG-4969: another model answered, and it has no price here or its name is missing: its cost can't be known.
+    const std::string planned = pricingModel(req, nullptr);
+    const std::string billed = billedModel(prices_, planned, r.model);
+    const bool priceUnknown = r.usage.reported && !planned.empty() &&
+                              (r.model.empty() ? expectName_ || !learnedModel_.empty() : billed != planned && !estimateCost(r.usage, prices_, billed).known);
+    const std::string& model = priceUnknown || billed == planned ? planned : priced;
     AttemptRecord a;
     a.retryIndex = retryIndex;
     a.model = model;
@@ -486,12 +836,23 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
     a.sent = r.ok || r.usage.reported || !failedBeforeSending(r.failure);  // reported usage proves an answer
     a.usage = r.usage;
     a.usageReported = r.usage.reported;
+    a.lateCancel = a.sent && !r.ok && r.failure.kind == FailureKind::Cancelled;  // MG-2648
+    // MG-2648: stop reasons of sent attempts per call class (the request's role label, as the cap hits).
+    if (a.sent) ledger_.recordStop(req.role, r.stopReason);
     if (!a.sent) {
         a.cost = {true, 0, {}, "not sent"};
     } else if (r.usage.reported) {
         a.chargedInput = r.usage.inputTokens + r.usage.cacheCreationInputTokens + r.usage.cacheReadInputTokens;
         a.chargedOutput = r.usage.outputTokens;
         a.cost = estimateCost(r.usage, prices_, model);
+        if (priceUnknown) {  // what was held for the request stays booked
+            const CostEstimate worst = preflightEstimate(req, prices_, model).cost;
+            if (worst.known) a.cost.amount = std::max(worst.amount, a.cost.known ? a.cost.amount : 0.0);
+            a.cost.known = worst.known;
+            a.cost.currency = worst.currency;
+            a.cost.reason = "cost unknown: " + (r.model.empty() ? std::string("the answer named no model") : "no price for " + r.model.substr(0, 60) + ", which answered") +
+                            "; worst case charged; " + worst.reason;
+        }
     } else if (!r.ok && r.failure.httpStatus >= 400) {
         a.cost = {true, 0, {}, "error response (HTTP " + std::to_string(r.failure.httpStatus) + "), no usage reported; assumed not billed"};
     } else {
@@ -503,7 +864,36 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
         a.cost = req.cachePrefix ? preflightEstimate(req, prices_, model).cost : estimateCost(worst, prices_, model);  // MG-1330
         a.cost.reason = "usage not reported; worst case charged; " + a.cost.reason;
     }
+    const bool sent = a.sent;
+    if (r.failure.kind == FailureKind::LimitExceeded && !a.sent) a.limitText = r.failure.message;
+    if (count_) {
+        std::lock_guard lock(count_->m_);
+        releaseReservationLocked();
+        count_->booked_.record(a);
+    }
     ledger_.record(std::move(a));
+    // MG-1337: the cost record observes what was decided above and changes nothing of it.
+    if (spendRecorder_ && spendRecordFailure_.empty()) {
+        SpendObservation o;
+        o.request = &req;
+        o.response = &r;
+        o.model = model;
+        o.retryIndex = retryIndex;
+        o.sent = sent;
+        o.mock = inner_.isMock() || r.isMock;
+        o.priceUnknown = priceUnknown;
+        if (auto t = spendTariffFromPrices(prices_, model); t.ok()) {
+            o.worstMicros = spendWorstCaseMicros(req, t.value());
+            o.tariff = std::move(t).take();
+        }
+        Status s = okStatus();
+        try {
+            s = spendRecorder_(o);
+        } catch (const std::exception&) {
+            s = Status::fail(kSpendRecordsWriteFailedCode, "the cost record could not be made");
+        }
+        if (!s.ok()) spendRecordFailure_ = s.error().code;
+    }
 }
 
 StructuredResponse BudgetedProvider::send(const StructuredRequest& req) {
@@ -524,6 +914,11 @@ StructuredResponse BudgetedProvider::sendOnce(const StructuredRequest& req) {
     std::int64_t retryWaited = 0;  // MG-177: total retry waiting in this call
     std::int64_t lookupMs = 0;     // MG-1356: the key lookups of every attempt, excluded from latency by the timers
     for (;;) {
+        // MG-1337: no send without its cost record: after a failed record write nothing more is sent.
+        if (!spendRecordFailure_.empty())
+            return failedResponse(inner_, makeFailure(FailureKind::LimitExceeded, kSpendRecordsWriteFailedCode,
+                                                      "a cost record of this run could not be written (" + spendRecordFailure_ +
+                                                          "); no further request is sent in this run; nothing was sent"));
         const std::string model = pricingModel(req, nullptr);
         auto refuse = [&](ProviderFailure f) {
             auto r = failedResponse(inner_, std::move(f));
@@ -532,12 +927,19 @@ StructuredResponse BudgetedProvider::sendOnce(const StructuredRequest& req) {
             return r;
         };
         if (cancelled_) return refuse(makeFailure(FailureKind::Cancelled, "budget.cancelled", "cancelled before request; nothing was sent"));
+        // MG-1337 FR-016: with cost records on, a price that whole micro-USD cannot hold is refused before the send.
+        if (spendRecorder_)
+            if (const auto t = spendTariffFromPrices(prices_, model); !t.ok() && t.error().code == kSpendTariffNotExactCode)
+                return refuse(makeFailure(FailureKind::InvalidRequest, t.error().code, t.error().message + "; nothing was sent"));
         bool approved = false;
         bool approvedUnpriced = false;
         if (auto f = preflight(req, model, retry, &approved, &approvedUnpriced)) return refuse(*f);
         std::int64_t paced = 0;
         if (auto f = pace(&paced)) return refuse(*f);
         waitBefore += paced;
+        if ((retry > 0 || paced > 0 || approved || approvedUnpriced) && req.askToSend && req.askToSend(SendAsk::WhenAllowed) != SendAnswer::Yes)  // MG-4749: paused or cancelled during the wait or the question
+            return refuse(makeFailure(FailureKind::Cancelled, "budget.cancelled", "the run was stopped during the wait; nothing more was sent"));
+        if (auto f = refusedAtLast(req)) return refuse(std::move(*f));
         auto r = inner_.send(req);
         lookupMs += r.credentialReadMs;
         r.credentialReadMs = lookupMs;
@@ -548,7 +950,18 @@ StructuredResponse BudgetedProvider::sendOnce(const StructuredRequest& req) {
         // MG-177: one retry loop; the policy decides (default: MG-176 rate-limit-only behaviour).
         const auto decision = decideRetry(policy, r.failure, retry, retryWaited);
         if (!decision.retry) {
+            // MG-1363: an arm that holds after a 429 records the wait on the attempt and holds its next send; no resend.
+            if (policy.holdNextAfterRateLimit && r.failure.kind == FailureKind::RateLimited && ledger_.attempts().back().sent) {
+                const std::int64_t armWait = std::max<std::int64_t>(0, r.failure.retryAfterMs);
+                ledger_.markArmWait(armWait, r.failure.retryAfterMs >= 0);
+                holdUntilMs_ = clock_.nowMs() + armWait;
+            }
             r.failure.message += decision.note;
+            // MG-2354: a sent request that may have been processed is held for the person (never repeated here).
+            if (ledger_.attempts().back().sent && possiblyProcessed(r.failure)) {
+                r.failure.held = true;
+                r.failure.message += kHeldSuffix;
+            }
             return r;
         }
         ++retry;

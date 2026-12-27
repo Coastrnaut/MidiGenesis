@@ -259,8 +259,9 @@ void TestDevelopIdeaTaskPath::developIdea() {
     }));
     QCOMPARE(QString::fromStdString(doc->comp().title), QStringLiteral("hook"));  // MG-1657: the name inside the file, not my-hook
     QCOMPARE(doc->comp().metadata.at("source"), std::string("smf-import"));
-    // FR-001: the imported mark (metadata source above) and the report in words: file, tracks, notes, warnings
-    QVERIFY2(QRegularExpression(QStringLiteral("^Imported my-hook\\.mid: 1 tracks, 16 notes, [0-9]+ import warnings\\.$"))
+    // FR-001: the imported mark (metadata source above) and the report in words: file, tracks, notes, warnings; MG-4177: and
+    // the role that the track name gave
+    QVERIFY2(QRegularExpression(QStringLiteral("^Imported my-hook\\.mid: 1 tracks, 16 notes, [0-9]+ import warnings\\. Roles from track names: Lead \\(lead\\)\\.$"))
                  .match(w.statusBar()->currentMessage()).hasMatch(),
              qPrintable(w.statusBar()->currentMessage()));
     QVERIFY(doc->canUndo());  // one undoable change

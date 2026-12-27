@@ -1,0 +1,26 @@
+# MG-4187 remarks: fire and no-fire charts (made up for MG-4187). Only the codes of MG-4187 are compared.
+# fixture	dialect	findings (code@line:severity, comma-separated; - for none)
+funk.over_kit.fire.mgchart	funk	chart.note.over_kit@16:note
+funk.over_kit.clean.mgchart	funk	-
+funk.over_kit_kit.clean.mgchart	funk	-
+funk.over_kit_steps.fire.mgchart	funk	chart.note.over_kit@12:note
+funk.over_kit_steps.clean.mgchart	funk	-
+funk.layer_skipped.fire.mgchart	funk	chart.note.layer_skipped@6:note
+funk.layer_skipped.clean.mgchart	funk	-
+funk.exact_marks.fire.mgchart	funk	chart.mark.exact_ignored@7:note
+funk.exact_marks.clean.mgchart	funk	-
+funk.exact_marks_v3.fire.mgchart	funk	chart.mark.exact_ignored@8:note
+funk.len_unused.fire.mgchart	funk	chart.option.len_unused@6:note,chart.option.len_unused@8:note
+funk.len_unused.clean.mgchart	funk	-
+funk.len_used.clean.mgchart	funk	-
+funk.copy_unused.fire.mgchart	funk	chart.option.copy_unused@8:note,chart.option.copy_unused@9:note
+funk.copy_unused.clean.mgchart	funk	-
+funk.copy_own_line.clean.mgchart	funk	-
+funk.swing_compound.fire.mgchart	funk	chart.swing.compound_metre@4:note,chart.swing.compound_metre@11:note
+funk.swing_compound.clean.mgchart	funk	-
+funk.swing_pat.fire.mgchart	funk	chart.swing.compound_metre@6:note
+funk.swing_simple.clean.mgchart	funk	-
+industrial.swing_compound.fire.mgchart	industrial	chart.swing.compound_metre@5:note
+funk.at_late.fire.mgchart	funk	chart.velocity.late_at@8:note
+funk.at_late.clean.mgchart	funk	-
+funk.at_late_v3.clean.mgchart	funk	-

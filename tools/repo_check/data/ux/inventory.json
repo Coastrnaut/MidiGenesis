@@ -53,7 +53,9 @@
         "action:actionSearchHistory",
         "action:actionSongTuning",
         "action:actionMarkHook",
-        "action:actionRemoveHookMark"
+        "action:actionRemoveHookMark",
+        "action:actionFitLyric",
+        "action:actionPrivateParts"
       ]
     },
     {
@@ -64,6 +66,8 @@
         "action:actionCompose",
         "action:actionRegenerate",
         "action:actionMakeVariations",
+        "action:actionKeptPlans",
+        "action:actionUseComposedSong",
         "action:actionPadBassGuard"
       ]
     },
@@ -513,6 +517,30 @@
       "shows_dock": ""
     },
     {
+      "id": "action:actionFitLyric",
+      "menu": "menu:Edit",
+      "text": "Fit words to melody...",
+      "objectName": "actionFitLyric",
+      "mnemonic": "W",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Fit your words to the notes of one part and keep them with the song; no note changes",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionPrivateParts",
+      "menu": "menu:Edit",
+      "text": "Private parts...",
+      "objectName": "actionPrivateParts",
+      "mnemonic": "I",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Mark tracks, bars, sections or the whole song as private: AI features and connected assistants then don't get this song",
+      "shows_dock": ""
+    },
+    {
       "id": "action:actionCompose",
       "menu": "menu:Generate",
       "text": "Compose...",
@@ -546,6 +574,30 @@
       "shortcut_native": "",
       "checkable": false,
       "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionKeptPlans",
+      "menu": "menu:Generate",
+      "text": "Kept AI plans...",
+      "objectName": "actionKeptPlans",
+      "mnemonic": "K",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Read the AI's plans that were paid for, and make a song from one without asking the AI again",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionUseComposedSong",
+      "menu": "menu:Generate",
+      "text": "Use the composed song",
+      "objectName": "actionUseComposedSong",
+      "mnemonic": "U",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "No composed song is kept",
       "shows_dock": ""
     },
     {
@@ -1559,7 +1611,8 @@
         "control:dockComposerSession/sessionResumeRun",
         "control:dockComposerSession/sessionProposals",
         "control:dockComposerSession/sessionFindings",
-        "control:dockComposerSession/sessionLog"
+        "control:dockComposerSession/sessionLog",
+        "control:dockComposerSession/sessionStartOfferedPlan"
       ]
     },
     {
@@ -1602,6 +1655,7 @@
         "control:dockProviderStudio/studioMaxRequests",
         "control:dockProviderStudio/studioMaxTokens",
         "control:dockProviderStudio/studioMaxCost",
+        "control:dockProviderStudio/studioConfirmLimits",
         "control:dockProviderStudio/studioAllowUnpriced",
         "control:dockProviderStudio/studioBatchOptIn",
         "control:dockProviderStudio/studioBatchOffer",
@@ -1612,7 +1666,8 @@
         "control:dockProviderStudio/studioShareTitle",
         "control:dockProviderStudio/studioShareTracks",
         "control:dockProviderStudio/providerStudioInspectPayload",
-        "control:dockProviderStudio/studioDeleteTranscripts"
+        "control:dockProviderStudio/studioDeleteTranscripts",
+        "control:dockProviderStudio/studioDeleteKeptTranscripts"
       ]
     },
     {
@@ -1817,20 +1872,6 @@
   ],
   "dialogs": [
     {
-      "id": "dialog:CliSendPreviewDialog",
-      "kind": "source-scan",
-      "class": "CliSendPreviewDialog",
-      "title": "",
-      "modal": true,
-      "entries": [
-        "function:CliRouteVerbTransport::runPreview"
-      ],
-      "files": [
-        "src/gui/cli_verb_transport.cpp"
-      ],
-      "controls": []
-    },
-    {
       "id": "dialog:CompositionWizard",
       "kind": "live",
       "class": "mg::gui::CompositionWizard",
@@ -1868,16 +1909,11 @@
       "modal": true,
       "entries": [
         "dock:dockProviderStudio",
-        "function:ComposerSessionService::grantProvider",
         "function:MainWindow::build",
-        "function:MainWindow::ensureConsent",
-        "function:StudioAiConnection::route",
         "function:StudioShell::StudioShell",
-        "function:requestConsent"
+        "function:confirmRecipient"
       ],
       "files": [
-        "src/gui/ai_connection.cpp",
-        "src/gui/composer_session.cpp",
         "src/gui/consentdialog.cpp",
         "src/gui/mainwindow.cpp",
         "src/gui/provider_studio.cpp",
@@ -1959,6 +1995,27 @@
       "controls": []
     },
     {
+      "id": "dialog:KeptPlansWindow",
+      "kind": "live",
+      "class": "mg::gui::KeptPlansWindow",
+      "title": "Kept AI plans",
+      "modal": false,
+      "entries": [
+        "action:actionKeptPlans"
+      ],
+      "files": [],
+      "controls": [
+        "control:KeptPlansWindow/keptPlansList",
+        "control:KeptPlansWindow/aiVerbReplyShow",
+        "control:KeptPlansWindow/aiVerbReplyCopy",
+        "control:KeptPlansWindow/aiVerbReplyDelete",
+        "control:KeptPlansWindow/aiVerbReplyText",
+        "control:KeptPlansWindow/aiAnswerSave",
+        "control:KeptPlansWindow/keptPlansMake",
+        "control:KeptPlansWindow/QPushButton:Close"
+      ]
+    },
+    {
       "id": "dialog:KeyboardReferenceDialog",
       "kind": "live",
       "class": "mg::gui::KeyboardReferenceDialog",
@@ -1993,6 +2050,26 @@
         "control:KeyboardShortcutsDialog/keymapClear",
         "control:KeyboardShortcutsDialog/keymapReset",
         "control:KeyboardShortcutsDialog/QPushButton:Close"
+      ]
+    },
+    {
+      "id": "dialog:LyricFitDialog",
+      "kind": "live",
+      "class": "mg::gui::LyricFitDialog",
+      "title": "Fit words to melody",
+      "modal": true,
+      "entries": [
+        "action:actionFitLyric"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": [
+        "control:LyricFitDialog/lyricFitPart",
+        "control:LyricFitDialog/lyricFitWords",
+        "control:LyricFitDialog/lyricFitButton",
+        "control:LyricFitDialog/lyricFitSave",
+        "control:LyricFitDialog/lyricFitClose"
       ]
     },
     {
@@ -2042,15 +2119,42 @@
       "controls": []
     },
     {
+      "id": "dialog:PrivateMarksDialog",
+      "kind": "live",
+      "class": "mg::gui::PrivateMarksDialog",
+      "title": "Private parts",
+      "modal": true,
+      "entries": [
+        "action:actionPrivateParts"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": [
+        "control:PrivateMarksDialog/privateKind",
+        "control:PrivateMarksDialog/privateTracks",
+        "control:PrivateMarksDialog/privateSection",
+        "control:PrivateMarksDialog/privateFirstBar",
+        "control:PrivateMarksDialog/privateLastBar",
+        "control:PrivateMarksDialog/privateMark",
+        "control:PrivateMarksDialog/privateList",
+        "control:PrivateMarksDialog/privateRemove",
+        "control:PrivateMarksDialog/privateSettle",
+        "control:PrivateMarksDialog/privateClose"
+      ]
+    },
+    {
       "id": "dialog:QDialog",
       "kind": "source-scan",
       "class": "QDialog",
       "title": "",
       "modal": true,
       "entries": [
-        "action:actionExportPlannedMidi"
+        "action:actionExportPlannedMidi",
+        "function:ApprovalInboxPanel::editSelected"
       ],
       "files": [
+        "src/gui/approval_inbox_panel.cpp",
         "src/gui/mainwindow.cpp"
       ],
       "controls": []
@@ -2202,7 +2306,7 @@
       "title": "Export song",
       "modal": true,
       "entries": [
-        "function:MainWindow::MainWindow"
+        "function:MainWindow::installRecoveryQuestion"
       ],
       "files": [
         "src/gui/mainwindow.cpp"
@@ -2354,6 +2458,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QFileDialog:Save the AI's answer",
+      "kind": "source-scan",
+      "class": "QFileDialog",
+      "title": "Save the AI's answer",
+      "modal": true,
+      "entries": [
+        "function:AiAnswerBox::save"
+      ],
+      "files": [
+        "src/gui/ai_answer_box.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QFileDialog:SoundFont",
       "kind": "source-scan",
       "class": "QFileDialog",
@@ -2501,44 +2619,57 @@
       "modal": true,
       "entries": [
         "dock:dockComposerSession",
+        "function:AiAnswerBox::ask",
+        "function:AiAnswerBox::remove",
         "function:AiVerbPanel::confirmSend",
+        "function:AiVerbPanel::mayStopRequest",
         "function:CliSendPreviewDialog::pressSend",
+        "function:ComposerSessionService::confirmSendRights",
+        "function:ContextActionDialog::confirmRights",
+        "function:ContextActionDialog::mayStopRequest",
         "function:ExportAssistantDialog::askReplace",
-        "function:MainWindow::MainWindow",
-        "function:MainWindow::askAboutUnsavedSong",
+        "function:FactoryBatchNotice::open",
+        "function:KeysPanel::askRemove",
+        "function:MainWindow::askAboutPrivateParts",
+        "function:MainWindow::askBeforeOtherSong",
         "function:MainWindow::askCloseAfterFailedSave",
+        "function:MainWindow::askToStopRequests",
         "function:MainWindow::build",
         "function:MainWindow::exportBundleTo",
         "function:MainWindow::importMidiFile",
+        "function:MainWindow::installRecoveryQuestion",
+        "function:MainWindow::installUpgradeQuestion",
+        "function:MainWindow::mayLoseSessionAnswer",
         "function:MainWindow::newSongCommand",
+        "function:PrivateMarksDialog::removeChosen",
         "function:ProofEPanel::confirmSend",
         "function:ProofEPanel::reviewPersonal",
+        "function:StudioAiConnection::offeredCloudRoute",
         "function:TrackManagerPanel::confirmRemoval",
-        "function:confirmJournalDiscard"
+        "function:askBatchClose",
+        "function:askKeptEdit",
+        "function:askWaitingBatchClose",
+        "function:confirmJournalDiscard",
+        "function:confirmKeptEditDiscard",
+        "function:showOpenCallsNotice"
       ],
       "files": [
+        "src/gui/ai_answer_box.cpp",
+        "src/gui/ai_connection.cpp",
         "src/gui/ai_verb_panel.cpp",
+        "src/gui/api_verb_transport.cpp",
         "src/gui/brief_editor.cpp",
         "src/gui/cli_send_preview.cpp",
         "src/gui/composer_session.cpp",
+        "src/gui/context_action_dialog.cpp",
         "src/gui/export_assistant_dialog.cpp",
+        "src/gui/factory_batch_close.cpp",
+        "src/gui/factory_batch_notice.cpp",
+        "src/gui/keys_panel.cpp",
         "src/gui/mainwindow.cpp",
+        "src/gui/private_marks_panel.cpp",
         "src/gui/recovery_prompt.cpp",
         "src/gui/track_manager_panel.cpp"
-      ],
-      "controls": []
-    },
-    {
-      "id": "dialog:QMessageBox:A factory run is going",
-      "kind": "source-scan",
-      "class": "QMessageBox",
-      "title": "A factory run is going",
-      "modal": true,
-      "entries": [
-        "function:FactoryRunPage::eventFilter"
-      ],
-      "files": [
-        "src/gui/factory_run_page.cpp"
       ],
       "controls": []
     },
@@ -2633,9 +2764,11 @@
       "title": "Delete transcripts",
       "modal": true,
       "entries": [
+        "dock:dockProviderStudio",
         "function:TranscriptControlsDialog::TranscriptControlsDialog"
       ],
       "files": [
+        "src/gui/provider_studio.cpp",
         "src/gui/transcript_controls.cpp"
       ],
       "controls": []
@@ -2797,6 +2930,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QMessageBox:Settings file damaged",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Settings file damaged",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::launch"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox:Start a new composer session",
       "kind": "source-scan",
       "class": "QMessageBox",
@@ -2842,6 +2989,20 @@
         "control:RegisterPlannerDialog/registerPlannerApply",
         "control:RegisterPlannerDialog/registerPlannerClose"
       ]
+    },
+    {
+      "id": "dialog:ResumeChoiceDialog",
+      "kind": "source-scan",
+      "class": "ResumeChoiceDialog",
+      "title": "",
+      "modal": true,
+      "entries": [
+        "function:SessionControlsBar::resume"
+      ],
+      "files": [
+        "src/gui/session_controls_bar.cpp"
+      ],
+      "controls": []
     },
     {
       "id": "dialog:StorageDialog",
@@ -4288,7 +4449,7 @@
       "owner": "dock:dockGenerators",
       "type": "QPushButton",
       "kind": "button",
-      "text": "Reset parameters (Alt+R)",
+      "text": "Reset parameters (Alt+Z)",
       "tool_tip": "",
       "accessible_name": "Reset parameters to defaults",
       "spoken_name": "Reset parameters to defaults",
@@ -4529,7 +4690,7 @@
       "type": "QPushButton",
       "kind": "button",
       "text": "Resume interrupted run",
-      "tool_tip": "Continues the interrupted AI run from its saved records; answered turns are not sent again.",
+      "tool_tip": "Continues the interrupted AI run from its saved records; answers that the song holds are not asked for again without asking you.",
       "accessible_name": "Resume the interrupted AI run",
       "spoken_name": "Resume the interrupted AI run",
       "has_object_name": true,
@@ -4581,6 +4742,21 @@
       "has_accessible_name": true,
       "enabled": true,
       "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockComposerSession/sessionStartOfferedPlan",
+      "owner": "dock:dockComposerSession",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "",
+      "tool_tip": "Starts a session over this plan with the settings of this page. Genre and duration of the brief are not used.",
+      "accessible_name": "Start from the plan of the open song",
+      "spoken_name": "Start from the plan of the open song",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
       "focusable": true
     },
     {
@@ -4869,6 +5045,21 @@
       "focusable": true
     },
     {
+      "id": "control:dockProviderStudio/studioConfirmLimits",
+      "owner": "dock:dockProviderStudio",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Use these limits",
+      "tool_tip": "",
+      "accessible_name": "Use the limits shown here",
+      "spoken_name": "Use the limits shown here",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
       "id": "control:dockProviderStudio/studioAllowUnpriced",
       "owner": "dock:dockProviderStudio",
       "type": "QCheckBox",
@@ -5031,6 +5222,21 @@
       "has_accessible_name": true,
       "enabled": true,
       "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockProviderStudio/studioDeleteKeptTranscripts",
+      "owner": "dock:dockProviderStudio",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Delete the kept transcripts",
+      "tool_tip": "",
+      "accessible_name": "Delete the older transcripts kept because you said no",
+      "spoken_name": "Delete the older transcripts kept because you said no",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
       "focusable": true
     },
     {
@@ -6159,6 +6365,231 @@
       "focusable": true
     },
     {
+      "id": "control:LyricFitDialog/lyricFitPart",
+      "owner": "dialog:LyricFitDialog",
+      "type": "QComboBox",
+      "kind": "combo",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Part",
+      "spoken_name": "Part",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:LyricFitDialog/lyricFitWords",
+      "owner": "dialog:LyricFitDialog",
+      "type": "QPlainTextEdit",
+      "kind": "text",
+      "text": "'ev-ery 'night I 'call",
+      "tool_tip": "",
+      "accessible_name": "Words",
+      "spoken_name": "Words",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:LyricFitDialog/lyricFitButton",
+      "owner": "dialog:LyricFitDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Fit",
+      "tool_tip": "",
+      "accessible_name": "Fit",
+      "spoken_name": "Fit",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:LyricFitDialog/lyricFitSave",
+      "owner": "dialog:LyricFitDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Save",
+      "tool_tip": "",
+      "accessible_name": "Save",
+      "spoken_name": "Save",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:LyricFitDialog/lyricFitClose",
+      "owner": "dialog:LyricFitDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Close",
+      "tool_tip": "",
+      "accessible_name": "Close",
+      "spoken_name": "Close",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:PrivateMarksDialog/privateKind",
+      "owner": "dialog:PrivateMarksDialog",
+      "type": "QComboBox",
+      "kind": "combo",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "What to mark private",
+      "spoken_name": "What to mark private",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:PrivateMarksDialog/privateTracks",
+      "owner": "dialog:PrivateMarksDialog",
+      "type": "QListWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Tracks to mark; the space bar ticks a track",
+      "spoken_name": "Tracks to mark; the space bar ticks a track",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:PrivateMarksDialog/privateSection",
+      "owner": "dialog:PrivateMarksDialog",
+      "type": "QComboBox",
+      "kind": "combo",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Section to mark",
+      "spoken_name": "Section to mark",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:PrivateMarksDialog/privateFirstBar",
+      "owner": "dialog:PrivateMarksDialog",
+      "type": "QSpinBox",
+      "kind": "spin",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "First bar to mark",
+      "spoken_name": "First bar to mark",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:PrivateMarksDialog/privateLastBar",
+      "owner": "dialog:PrivateMarksDialog",
+      "type": "QSpinBox",
+      "kind": "spin",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Last bar to mark",
+      "spoken_name": "Last bar to mark",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:PrivateMarksDialog/privateMark",
+      "owner": "dialog:PrivateMarksDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Mark private",
+      "tool_tip": "",
+      "accessible_name": "Mark private",
+      "spoken_name": "Mark private",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:PrivateMarksDialog/privateList",
+      "owner": "dialog:PrivateMarksDialog",
+      "type": "QListWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Private parts of this song",
+      "spoken_name": "Private parts of this song",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:PrivateMarksDialog/privateRemove",
+      "owner": "dialog:PrivateMarksDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Remove the mark...",
+      "tool_tip": "",
+      "accessible_name": "Remove the chosen mark; a question comes first",
+      "spoken_name": "Remove the chosen mark; a question comes first",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:PrivateMarksDialog/privateSettle",
+      "owner": "dialog:PrivateMarksDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Settle as private song",
+      "tool_tip": "",
+      "accessible_name": "Settle marks that can't be read or lost their place: the whole song becomes private",
+      "spoken_name": "Settle marks that can't be read or lost their place: the whole song becomes private",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:PrivateMarksDialog/privateClose",
+      "owner": "dialog:PrivateMarksDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Close",
+      "tool_tip": "",
+      "accessible_name": "Close",
+      "spoken_name": "Close",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:CompositionWizard/wizardPrompt",
       "owner": "dialog:CompositionWizard",
       "type": "QPlainTextEdit",
@@ -6377,6 +6808,126 @@
       "tool_tip": "",
       "accessible_name": "",
       "spoken_name": "Cancel",
+      "has_object_name": false,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/keptPlansList",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QListWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Kept answers of the AI, the newest first",
+      "spoken_name": "Kept answers of the AI, the newest first",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/aiVerbReplyShow",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Show the reply",
+      "tool_tip": "",
+      "accessible_name": "Show or hide the full reply that was not used",
+      "spoken_name": "Show or hide the full reply that was not used",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/aiVerbReplyCopy",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Copy the reply",
+      "tool_tip": "",
+      "accessible_name": "Copy the full reply that was not used",
+      "spoken_name": "Copy the full reply that was not used",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/aiVerbReplyDelete",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Delete the reply...",
+      "tool_tip": "",
+      "accessible_name": "Delete the reply that was not used, and its file",
+      "spoken_name": "Delete the reply that was not used, and its file",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/aiVerbReplyText",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QPlainTextEdit",
+      "kind": "text",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "The whole answer of the AI",
+      "spoken_name": "The whole answer of the AI",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/aiAnswerSave",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Save the answer as a file...",
+      "tool_tip": "",
+      "accessible_name": "Save the AI's answer as a file",
+      "spoken_name": "Save the AI's answer as a file",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/keptPlansMake",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Make the song from this plan",
+      "tool_tip": "",
+      "accessible_name": "Make the song from this plan without asking the AI again",
+      "spoken_name": "Make the song from this plan without asking the AI again",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/QPushButton:Close",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Close",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "Close",
       "has_object_name": false,
       "has_accessible_name": false,
       "enabled": true,
@@ -6771,11 +7322,11 @@
       "context": "widget-with-children"
     },
     {
-      "id": "shortcut:dock:dockGenerators/Alt+R",
+      "id": "shortcut:dock:dockGenerators/Alt+Z",
       "owner": "dock:dockGenerators",
       "kind": "QShortcut",
-      "sequence": "Alt+R",
-      "sequence_native": "Alt+R",
+      "sequence": "Alt+Z",
+      "sequence_native": "Alt+Z",
       "context": "widget-with-children"
     },
     {
@@ -6859,12 +7410,6 @@
       ]
     },
     {
-      "sequence": "Alt+R",
-      "ids": [
-        "shortcut:dock:dockGenerators/Alt+R"
-      ]
-    },
-    {
       "sequence": "Alt+W",
       "ids": [
         "shortcut:dock:dockProviderStudio/Alt+W"
@@ -6874,6 +7419,12 @@
       "sequence": "Alt+X",
       "ids": [
         "shortcut:dock:dockGenerators/Alt+X"
+      ]
+    },
+    {
+      "sequence": "Alt+Z",
+      "ids": [
+        "shortcut:dock:dockGenerators/Alt+Z"
       ]
     },
     {
@@ -7056,7 +7607,11 @@
       "action:actionSongTuning",
       "action:actionMarkHook",
       "action:actionRemoveHookMark",
+      "action:actionFitLyric",
+      "action:actionPrivateParts",
       "action:actionMakeVariations",
+      "action:actionKeptPlans",
+      "action:actionUseComposedSong",
       "action:actionPadBassGuard",
       "action:actionExtensions",
       "action:actionTranscriptControls",
@@ -7133,6 +7688,7 @@
       "control:CompositionWizard/QPushButton:Apply prompt",
       "control:CompositionWizard/QPushButton:OK",
       "control:CompositionWizard/QPushButton:Cancel",
+      "control:KeptPlansWindow/QPushButton:Close",
       "control:ExtensionsDialog/QPushButton:Close",
       "control:KeyboardShortcutsDialog/QLineEdit:Press shortcut",
       "control:KeyboardShortcutsDialog/QPushButton:Close",
@@ -7151,7 +7707,6 @@
     "duplicate_mnemonics": [],
     "local_shortcuts_shadowing_menu_mnemonics": [],
     "modal_dialog_sites": [
-      "dialog:CliSendPreviewDialog",
       "dialog:ConsentDialog",
       "dialog:HistorySearchDialog",
       "dialog:ImportPreviewDialog",
@@ -7170,6 +7725,7 @@
       "dialog:QFileDialog:New song workspace folder",
       "dialog:QFileDialog:Run folder",
       "dialog:QFileDialog:Save alternative as new song",
+      "dialog:QFileDialog:Save the AI's answer",
       "dialog:QFileDialog:SoundFont",
       "dialog:QInputDialog:Add a drum row",
       "dialog:QInputDialog:Generate with extension",
@@ -7179,7 +7735,6 @@
       "dialog:QInputDialog:Set velocity",
       "dialog:QInputDialog:Switch branch",
       "dialog:QMessageBox",
-      "dialog:QMessageBox:A factory run is going",
       "dialog:QMessageBox:Cancel run",
       "dialog:QMessageBox:Consent needed",
       "dialog:QMessageBox:Delete composition",
@@ -7195,17 +7750,19 @@
       "dialog:QMessageBox:Restore backup",
       "dialog:QMessageBox:Restore version",
       "dialog:QMessageBox:Send again",
+      "dialog:QMessageBox:Settings file damaged",
       "dialog:QMessageBox:Start a new composer session",
       "dialog:QMessageBox:Unsaved changes",
+      "dialog:ResumeChoiceDialog",
       "dialog:StorageDialog",
       "dialog:TranscriptControlsDialog"
     ]
   },
   "counts": {
     "menus": 10,
-    "actions": 90,
+    "actions": 94,
     "docks": 16,
-    "controls": 257,
-    "dialogs": 69
+    "controls": 283,
+    "dialogs": 73
   }
 }

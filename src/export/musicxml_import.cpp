@@ -15,6 +15,7 @@
 #include <stdexcept>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/text.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/theory/theory.h"
 
@@ -61,7 +62,7 @@ public:
     explicit XmlReader(const std::string& text) : s_(text) {}
 
     Result<Element> document() {
-        if (s_.size() > kMaxBytes) return Result<Element>::fail("musicxml.too_large", "the score is larger than 64 MB");
+        if (s_.size() > kMaxBytes) return Result<Element>::fail("musicxml.too_large", "the score is " + std::to_string(s_.size()) + " bytes, limit " + std::to_string(kMaxBytes) + " bytes");  // MG-1607
         if (s_.rfind("\xEF\xBB\xBF", 0) == 0) at_ = 3;
         Element root;
         if (!prolog() || !element(root, 0)) return *error_;
@@ -188,7 +189,7 @@ private:
 
     bool element(Element& e, int depth) {
         if (depth > kMaxDepth) return fail("musicxml.too_deep", "elements are nested too deeply");
-        if (++elements_ > kMaxElements) return fail("musicxml.too_large", "the score has too many elements");
+        if (++elements_ > kMaxElements) return fail("musicxml.too_large", "the score has more than " + std::to_string(kMaxElements) + " elements, limit " + std::to_string(kMaxElements) + " elements");  // MG-1607
         if (s_[at_] != '<') return syntax("text outside an element");
         ++at_;
         if (!name(e.name) || !attributes(e)) return false;
@@ -328,6 +329,7 @@ public:
         std::vector<const Element*> parts;
         for (const auto& e : root.children)
             if (e.name == "part") parts.push_back(&e);
+        if (const Element* list = root.child("part-list")) findPartsWithoutMusic(*list, parts);
         c.keyDeclared = false;
         c.tempoDeclared = false;
         if (auto s = checkBars(parts); !s.ok()) return s.error();
@@ -371,13 +373,26 @@ private:
         }
     }
 
+    // MG-4264: the parts that the list names and the file has no music for: no such part, or a part without a bar.
+    void findPartsWithoutMusic(const Element& list, const std::vector<const Element*>& parts) {
+        std::set<std::string> seen;
+        for (const Element* part : parts)
+            if (part->child("measure")) seen.insert(part->attribute("id"));
+        for (const auto& p : list.children) {
+            if (p.name != "score-part" || !seen.insert(p.attribute("id")).second) continue;
+            const std::string written = p.childText("part-name");
+            const std::string name = text::cutBetweenLetters(text::oneLine(written.empty() ? p.attribute("id") : written), 128);
+            out_.notRead.push_back({"part_missing", 0, name, 0, "the score lists the part \"" + name + "\", but the file has no music for it"});
+        }
+    }
+
     // Not too many bars, and every division of the beat is usable: a wrong one would make all lengths after it wrong.
     static Status checkBars(const std::vector<const Element*>& parts) {
         for (std::size_t p = 0; p < parts.size(); ++p) {
             int bar = 0;
             for (const auto& m : parts[p]->children) {
                 if (m.name != "measure") continue;
-                if (++bar > kMaxMeasures) return Status::fail("musicxml.too_large", "the score has more than " + std::to_string(kMaxMeasures) + " bars");
+                if (++bar > kMaxMeasures) return Status::fail("musicxml.too_large", "the score has more than " + std::to_string(kMaxMeasures) + " bars, limit " + std::to_string(kMaxMeasures) + " bars");  // MG-1607
                 for (const auto& a : m.children) {
                     const Element* divisions = a.name == "attributes" ? a.child("divisions") : nullptr;
                     if (divisions && wholeOr(divisions->text, 0, 1, kMaxDivisions) == 0)

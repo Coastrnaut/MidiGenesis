@@ -21,7 +21,7 @@ Result<gen::ComposeRequest> simpleRequest(std::string_view prompt, const SimpleS
         return Result<gen::ComposeRequest>::fail("shell.simple.empty_brief", "describe the song or choose at least one musical setting");
     if (prompt.size() > kMaxPromptChars)
         return Result<gen::ComposeRequest>::fail("shell.simple.prompt_too_long", "the description is longer than 4000 characters");
-    ai::ConstraintSet c = ai::compilePrompt(std::string(prompt));
+    ai::ConstraintSet c = ai::compileNewPrompt(std::string(prompt));  // MG-3948: a new request
     if (s.genre) {
         if (!gen::findPreset(*s.genre)) return Result<gen::ComposeRequest>::fail("shell.simple.genre", "unknown style " + *s.genre);
         c.genre = *s.genre;
@@ -61,6 +61,7 @@ std::string_view flowStateId(FlowState s) {
         case FlowState::Listened: return "listened";
         case FlowState::Failed: return "failed";
         case FlowState::Cancelled: return "cancelled";
+        case FlowState::Kept: return "kept";
     }
     return "empty";
 }
@@ -109,6 +110,20 @@ void FirstSongFlow::playbackUnavailable(std::string_view reason) {
     playbackReason_ = std::string(reason);
 }
 
+void FirstSongFlow::kept(int jobId, std::string_view reason) {
+    const bool ownJob = jobId == job_ && (state_ == FlowState::Creating || state_ == FlowState::Created || state_ == FlowState::Listened);
+    if (!ownJob && state_ != FlowState::Kept) return;
+    job_ = jobId;
+    detail_ = std::string(reason);
+    state_ = FlowState::Kept;
+}
+
+void FirstSongFlow::keptUsed() {
+    if (state_ != FlowState::Kept) return;
+    detail_.clear();
+    state_ = FlowState::Created;
+}
+
 void FirstSongFlow::songEmptied() {  // MG-1684
     if (state_ != FlowState::Created && state_ != FlowState::Listened) return;
     state_ = hasBrief_ ? FlowState::Ready : FlowState::Empty;
@@ -127,6 +142,7 @@ NextAction FirstSongFlow::next() const {
         case FlowState::Listened: return {"edit", "Open in Edit", true};
         case FlowState::Failed:
         case FlowState::Cancelled: return {"retry", "Try again", true};
+        case FlowState::Kept: return {"use", "Use the composed song", true, "retry", "Compose again"};
     }
     return {"describe", "Describe your song", false};
 }
@@ -144,6 +160,7 @@ std::string FirstSongFlow::statusText() const {
         case FlowState::Listened: return "Playing the song. Open it in Edit to change notes, or describe a new one.";
         case FlowState::Failed: return "The song was not created: " + detail_ + ". Nothing in the song changed.";
         case FlowState::Cancelled: return "Creation was cancelled. Nothing in the song changed.";
+        case FlowState::Kept: return "The composed song is kept, but not in place: " + detail_;
     }
     return {};
 }

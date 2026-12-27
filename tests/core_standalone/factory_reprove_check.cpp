@@ -22,6 +22,7 @@
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/orchestration/factory_provenance.h"
+#include "midigenesis/orchestration/factory_record.h"
 #include "midigenesis/orchestration/factory_reprove.h"
 
 namespace {
@@ -171,6 +172,17 @@ MG_TEST_MAIN_ARGS(factory_reprove_check, int argc, char** argv) {
                   "the re-proving build is recorded");
             check(fs::exists(root / "out1" / "reprove.json") && !fs::exists(root / "out1" / "reprove.json.tmp"), "report in place");
         }
+        // MG-4250 FR-016: a joined song names the BAR rule version it was judged by, as its record says; the record stays as it is.
+        const std::string header = R"({"purpose":"dev","from_cell":{"text":{"warnings":["repeated lines taken out before line 9 of joined.txt, not yet accepted by a person: x",)"
+                                   R"("joined at a line end after line 4 of joined.txt, accepted by the BAR rule, version 2, not by a person"]}}})";
+        write(root / "songs" / "judged" / "record.json", header);
+        write(root / "songs" / "earlier" / "record.json", R"({"purpose":"dev","from_cell":{"text":{"warnings":["joined at line 4 of joined.txt, accepted by the BAR rule, not by a person"]}}})");
+        auto judged = run(R"({"schema":"mg.factory.reprove.plan/1","items":[{"id":"j","kind":"song","dir":"songs/judged"},{"id":"e","kind":"song","dir":"songs/earlier"}]})", "outBar");
+        check(judged.ok() && judged.value().report["results"].asArray().at(0)["bar_rule_version"].asInt() == 2 &&
+                  !judged.value().report["results"].asArray().at(1).contains("bar_rule_version"),
+              "a result names version 2, and a record without a number gets none");
+        std::ifstream kept(root / "songs" / "judged" / "record.json", std::ios::binary);
+        check(std::string((std::istreambuf_iterator<char>(kept)), std::istreambuf_iterator<char>()) == header, "the song record is not rewritten");
         // The same folder again is refused; so is a folder inside a song folder.
         auto again = run(R"({"schema":"mg.factory.reprove.plan/1","items":[{"id":"gone","kind":"song","dir":"songs/none"}]})", "out1");
         check(!again.ok() && again.error().code == "factory.usage", "an existing report folder is refused");
@@ -423,6 +435,40 @@ MG_TEST_MAIN_ARGS(factory_reprove_check, int argc, char** argv) {
                   "SC-A08: one census.tsv row per result, harness rows included");
         }
         check(snapshot() == before, "SC-A08: every planted harness folder is byte-identical after the run");
+    }
+
+    // --- MG-4847: a record from before the mark for the lane rules stays without it, and a different sound result says what changed
+    {
+        const std::string sixty4(64, 'a');
+        const std::string header = R"({"schema":"mg.factory.song/1","run_id":"run-lanes","cell":1,"purpose":"dev","mock":true,"build":{"version":"0.0.0-test","commit":"0000000"},"brief":{"sha256":")" +
+                                   sixty4 + R"(","seed":"7"},"prompt":{"schema":"mg.factory.prompt/1","sha256":")" + sixty4 +
+                                   R"("},"arm":{"label":"api dev","route":"api","model":"test-model","effort":"default","tools":"none"},"api":{"model_id":"test-model","key_label":"dev"},"consent":"consent-dev"})";
+        std::ifstream in(argv[1], std::ios::binary);
+        const std::string chart((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        write(root / "lanes" / "reply.txt", "BEGIN CHART\n" + chart + "\nEND CHART\n");
+        write(root / "lanes" / "kit.json", R"({"schema":"mg.kit.keymap/1","lanes":{"01":{"keys":[]}}})");
+        for (const bool marked : {false, true}) {
+            const std::string song = marked ? "lanes/002" : "lanes/001";
+            fs::create_directories(root / song);
+            check(mg::factory::writeHeader((root / song).string(), parse(header)).ok(), "a song record for " + song);
+            fp::PostOptions o;
+            o.reply = (root / "lanes" / "reply.txt").string();
+            o.songDir = (root / song).string();
+            o.keymap = (root / "lanes" / "kit.json").string();
+            o.laneRulesMark = marked;
+            const auto made = fp::postReply(o);
+            check(made.ok() && made.value().record["sound"].contains("lane_rules") == marked && made.value().record["sound"]["silent"].asInt() > 0,
+                  song + ": " + (made.ok() ? made.value().record["sound"].dump() : made.error().message));
+            const auto out = run(R"({"schema":"mg.factory.reprove.plan/1","items":[{"id":"s","kind":"song","dir":")" + song + R"(","keymap":"lanes/kit.json"}]})",
+                                 marked ? "out-lanes-2" : "out-lanes-1");
+            check(out.ok() && out.value().reproved == 1 && !out.value().report["results"].asArray().at(0).contains("lane_rules_note"),
+                  song + ": re-proved without a difference: " + (out.ok() ? out.value().report.dump() : out.error().message));
+        }
+        const Json old = parse(R"({"sound":{"keymap_sha256":"k","status":"fail","silent":4}})"), now = parse(R"({"sound":{"keymap_sha256":"k","status":"pass","silent":0}})");
+        const Json newer = parse(R"({"sound":{"keymap_sha256":"k","lane_rules":"mg.keymap.lanes/1","status":"fail","silent":4}})");
+        check(fp::olderLaneRulesNote(old, fp::compareRecords(old, now)).find("no longer by words") != std::string::npos, "an older record with another sound result is explained");
+        check(fp::olderLaneRulesNote(newer, fp::compareRecords(newer, now)).empty(), "a marked record is not explained away");
+        check(fp::olderLaneRulesNote(old, fp::compareRecords(old, old)).empty(), "no difference, no note");
     }
 
     // --- MG-3686: the provenance part of a re-proved attempt (planted records)

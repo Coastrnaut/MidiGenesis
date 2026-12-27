@@ -69,6 +69,15 @@ Result<CandidateDisposition> record(ws::WorkspaceService& service, ws::IdGenerat
 Result<CandidateDisposition> rejectCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const CandidateSelection& selection,
                                              std::string rationale, const ws::Actor& caller, ws::UtcTime at) {
     if (auto s = checkCaller(service, caller, rationale); !s.ok()) return s.error();
+    // MG-2468: the person's own edit of a candidate is discarded the same way. Its version is written by the person, so
+    // resolveSelection, which wants an assistant's version, refuses it; its record names it, with the same content checks.
+    if (selection.candidate.rfind("rev_", 0) != 0) {
+        if (auto l = loadCandidate(service, selection.candidate); l.ok() && l->record.editedFrom) {
+            if (l->record.candidateHash != selection.expectedHash)
+                return Result<CandidateDisposition>::fail("cand.integrity", "the candidate record names other content than the one selected");
+            return record(service, ids, l->record.candidateRevision, l->record.candidateHash, selection.candidate, true, rationale, caller, at);
+        }
+    }
     auto sel = resolveSelection(service, selection);
     if (!sel.ok()) return sel.error();
     return record(service, ids, sel->revision, sel->hash, sel->recordHash, true, rationale, caller, at);

@@ -70,6 +70,24 @@ Result<PromptTemplate> parseTemplate(std::string_view json);
 std::vector<TemplateIssue> textSafetyIssues(std::string_view text, std::string_view where = {});
 std::vector<TemplateIssue> templateSafetyIssues(const PromptTemplate& t);
 
+// MG-2511: an actionable explanation of each screening hit (the screening itself is unchanged). position counts
+// code points from 1 (0 = the whole text); found names a character by code point, never by the character itself.
+struct ScreeningExplanation {
+    std::string code;            // as the refusal: composer.template.hidden, .override or .artist
+    std::string where;           // field or parameter
+    std::size_t position = 0;
+    std::string found;           // "U+200C zero width non-joiner", the phrase, or the reference
+    std::string why;
+    std::string writingSystems;  // who uses the character legitimately; empty when no common use
+    std::string fix;
+};
+// Every hidden character in text order, then the first override phrase, then the artist reference.
+std::vector<ScreeningExplanation> explainScreening(std::string_view text, std::string_view where = {});
+// The fields in templateSafetyIssues order.
+std::vector<ScreeningExplanation> explainTemplateScreening(const PromptTemplate& t);
+// One line per explanation, at most 8 character lines per field, then "<where>: N more invisible characters ...".
+std::string screeningNoticeText(const std::vector<ScreeningExplanation>& explanations);
+
 // The built-in catalogue (validated once; a defect aborts nothing but yields an empty list, which the check fails).
 const std::vector<PromptTemplate>& builtinTemplates();
 // Built-in templates whose id, name or description contains `query` (ASCII case-insensitive), optionally of a category.

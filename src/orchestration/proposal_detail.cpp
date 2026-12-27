@@ -263,6 +263,17 @@ Result<ProposalDetail> proposalDetail(ws::WorkspaceService& song, std::string_vi
         hi = std::max(hi, n.end());
         tracks.insert(track);
     };
+    // MG-2516: every (track, bar) a changed note sounds in, in the version it belongs to.
+    std::set<std::pair<std::string, int>> touched;
+    std::set<int> touchedBars;
+    auto touch = [&](const Composition& c, const std::string& track, const Note& n) {
+        const int first = c.timeMap.tickToBar(n.start).bar + 1;
+        const int last = c.timeMap.tickToBar(std::max<Tick>(n.start, n.end() - 1)).bar + 1;
+        for (int b = first; b <= last; ++b) {
+            touched.insert({track, b});
+            touchedBars.insert(b);
+        }
+    };
     for (const auto& [id, tn] : was) {
         auto it = now.find(id);
         if (it == now.end()) {
@@ -275,6 +286,7 @@ Result<ProposalDetail> proposalDetail(ws::WorkspaceService& song, std::string_vi
             c.text = "removed " + c.track + " note " + std::to_string(id) + " (" + pitchName(tn.second.pitch) + ") at bar " +
                      std::to_string(c.bar) + " beat " + std::to_string(c.beat);
             span(tn.first, tn.second);
+            touch(before, tn.first, tn.second);
             d.changes.push_back(std::move(c));
         } else if (!(it->second.second == tn.second) || it->second.first != tn.first) {
             NoteChange c;
@@ -297,6 +309,8 @@ Result<ProposalDetail> proposalDetail(ws::WorkspaceService& song, std::string_vi
                      std::to_string(c.beat);
             span(tn.first, a);
             span(c.track, b);
+            touch(before, tn.first, a);
+            touch(after, c.track, b);
             d.changes.push_back(std::move(c));
         }
     }
@@ -310,8 +324,24 @@ Result<ProposalDetail> proposalDetail(ws::WorkspaceService& song, std::string_vi
             c.text = "added " + c.track + " " + pitchName(tn.second.pitch) + " at bar " + std::to_string(c.bar) + " beat " +
                      std::to_string(c.beat) + " (length " + std::to_string(tn.second.duration) + " ticks)";
             span(tn.first, tn.second);
+            touch(after, tn.first, tn.second);
             d.changes.push_back(std::move(c));
         }
+    if (d.rationale) {  // MG-2516
+        const auto& fs = d.rationale->findings;
+        for (std::size_t i = 0; i < fs.size(); ++i) {
+            SummaryCheck k;
+            k.finding = i;
+            k.supported = fs[i].track.empty() ? touchedBars.count(fs[i].bar) > 0 : touched.count({fs[i].track, fs[i].bar}) > 0;
+            if (!k.supported) {
+                k.reason = fs[i].track.empty() ? "no note changed in bar " + std::to_string(fs[i].bar)
+                                               : "no note changed on track " + fs[i].track + " in bar " + std::to_string(fs[i].bar);
+                ++d.unsupportedFindings;
+            }
+            d.summaryChecks.push_back(std::move(k));
+        }
+        d.summarySupported = d.changes.size() > 0 || (d.rationale->summary.empty() && fs.empty());
+    }
     if (any) {
         d.changedRegion = true;
         d.fromTick = lo;
@@ -368,8 +398,16 @@ std::string ProposalDetail::text() const {
     t += std::string(kRationaleHeading) + ":\n";
     if (rationale && !rationale->summary.empty()) {
         t += rationale->summary + "\n";
-        for (const auto& f : rationale->findings)
+        for (std::size_t i = 0; i < rationale->findings.size(); ++i) {
+            const auto& f = rationale->findings[i];
             t += "- bar " + std::to_string(f.bar) + (f.track.empty() ? "" : " (" + f.track + ")") + ": " + f.message + "\n";
+            if (i < summaryChecks.size() && !summaryChecks[i].supported)  // MG-2516
+                t += "  (not supported by the changed notes: " + summaryChecks[i].reason + ")\n";
+        }
+        if (unsupportedFindings > 0)
+            t += "Summary check: " + std::to_string(unsupportedFindings) + " of " + std::to_string(rationale->findings.size()) +
+                 " finding(s) not supported by the changed notes (this compares the summary with the notes, it does not judge the music).\n";
+        if (!summarySupported) t += "(The summary is not supported by the changed notes: no note changed in this result.)\n";
         t += "(" + std::string(kRationaleDisclaimer) + ")\n";
     } else {
         t += "No summary was recorded with this result.\n";

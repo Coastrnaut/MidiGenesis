@@ -15,6 +15,7 @@
 #include <memory>
 
 #include "system_prefs.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 
@@ -23,7 +24,7 @@ constexpr int kSteps[] = {100, 125, 150, 175, 200, 225};
 static_assert(kSteps[0] == kMinTextScale && kSteps[5] == kMaxTextScale, "menu steps span the Windows range");
 
 std::unique_ptr<QSettings> openSettings(const QString& file) {
-    return std::unique_ptr<QSettings>(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+    return qt::openUserSettings(file);
 }
 }  // namespace
 

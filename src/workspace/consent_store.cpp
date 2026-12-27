@@ -13,6 +13,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/file_identity.h"  // MG-4218
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/service.h"
 
@@ -30,24 +31,6 @@ namespace {
 
 Error err(std::string code, std::string message) { return Error{std::move(code), std::move(message)}; }
 
-// Environment text as a path (wide on Windows, so non-ASCII folders survive).
-std::optional<fs::path> envPath(const char* name) {
-#ifdef _WIN32
-    std::wstring wname(name, name + std::char_traits<char>::length(name));
-    wchar_t* v = nullptr;
-    std::size_t n = 0;
-    if (_wdupenv_s(&v, &n, wname.c_str()) != 0 || !v) return std::nullopt;
-    fs::path p(v);
-    std::free(v);
-    if (p.empty()) return std::nullopt;
-    return p;
-#else
-    const char* v = std::getenv(name);
-    if (!v || !*v) return std::nullopt;
-    return fs::path(v);
-#endif
-}
-
 bool validScope(std::string_view s) { return s == "mock" || s == "replay"; }
 bool validActor(std::string_view s) { return s == "cli" || s == "studio"; }
 bool validSource(std::string_view s) { return s == "recorded" || s == "imported"; }
@@ -59,11 +42,13 @@ Json grantToJson(const ConsentGrant& g) {
         j["project"] = g.project;
         j["anchor"] = g.anchor;
         j["scope"] = g.scope;
+        if (!g.place.empty()) j["place"] = g.place;  // MG-4218: only when set
+        if (!g.file.empty()) j["file"] = g.file;
     } else {
         j["provider"] = g.provider;
         j["destination"] = g.destination;
         j["model"] = g.model;
-        if (g.textVersion > kConsentTextVersion) j["text_version"] = Json(static_cast<std::int64_t>(g.textVersion));
+        if (g.textVersion > kFirstConsentTextVersion) j["text_version"] = Json(static_cast<std::int64_t>(g.textVersion));
         if (!g.rights.empty()) j["rights"] = g.rights;  // MG-2530: only when set (a plain grant is written as before)
     }
     j["actor"] = g.actor;
@@ -86,6 +71,9 @@ std::optional<ConsentGrant> grantFromJson(const Json& j) {
         g.anchor = j["anchor"].asString();
         g.scope = j["scope"].asString();
         if (g.project.empty() || g.anchor.size() != 32 || !validScope(g.scope)) return std::nullopt;
+        g.place = j["place"].isString() ? j["place"].asString() : std::string();
+        g.file = j["file"].isString() ? j["file"].asString() : std::string();
+        if ((!g.place.empty() || !g.file.empty()) && (g.place.size() != 64 || g.file.size() != 64)) return std::nullopt;  // MG-4218
         return g;
     }
     if (g.kind == "provider") {
@@ -100,8 +88,31 @@ std::optional<ConsentGrant> grantFromJson(const Json& j) {
     return std::nullopt;
 }
 
+Json rightsToJson(const RightsAnswer& r) {
+    return Json(JsonObject{{"project", Json(r.project)}, {"anchor", Json(r.anchor)}, {"origin", Json(r.origin)}, {"answer", Json(r.yes ? "yes" : "no")},
+                           {"statement", Json(r.statement)}, {"actor", Json(r.actor)}, {"recorded_at", Json(r.recordedAt)}});
+}
+
+// An answer with a missing or invalid field is ignored: the question then reads as not answered.
+std::optional<RightsAnswer> rightsFromJson(const Json& j) {
+    if (!j.isObject()) return std::nullopt;
+    RightsAnswer r;
+    r.project = j["project"].asString();
+    r.anchor = j["anchor"].asString();
+    r.origin = j["origin"].asString();
+    const std::string answer = j["answer"].asString();
+    r.yes = answer == "yes";
+    r.statement = j["statement"].asString();
+    r.actor = j["actor"].asString();
+    r.recordedAt = j["recorded_at"].asString();
+    if (r.project.empty() || r.anchor.size() != 32 || r.origin.empty() || (answer != "yes" && answer != "no") || r.statement.empty() ||
+        !validActor(r.actor) || !parseUtc(r.recordedAt).ok())
+        return std::nullopt;
+    return r;
+}
+
 auto grantKey(const ConsentGrant& g) {
-    return std::tie(g.kind, g.provider, g.destination, g.model, g.project, g.anchor, g.scope);
+    return std::tie(g.kind, g.provider, g.destination, g.model, g.project, g.anchor, g.scope, g.place);
 }
 
 std::string serialize(ConsentSnapshot s) {
@@ -120,6 +131,14 @@ std::string serialize(ConsentSnapshot s) {
         imports.push(e);
     }
     j["imports"] = imports;
+    if (!s.rightsAnswers.empty()) {  // MG-1290: a store without an answer keeps its bytes
+        std::sort(s.rightsAnswers.begin(), s.rightsAnswers.end(), [](const RightsAnswer& a, const RightsAnswer& b) {
+            return std::tie(a.project, a.anchor, a.origin) < std::tie(b.project, b.anchor, b.origin);
+        });
+        Json answers = Json::array();
+        for (const auto& r : s.rightsAnswers) answers.push(rightsToJson(r));
+        j["rights_answers"] = answers;
+    }
     return j.dump(2) + "\n";
 }
 
@@ -202,12 +221,34 @@ bool ConsentSnapshot::hasImport(std::string_view item) const {
     return std::any_of(imports.begin(), imports.end(), [&](const ConsentImportMarker& m) { return m.item == item; });
 }
 
+// Wide on Windows, so non-ASCII folders survive.
+std::optional<fs::path> environmentPath(const char* name) {
+#ifdef _WIN32
+    std::wstring wname(name, name + std::char_traits<char>::length(name));
+    wchar_t* v = nullptr;
+    std::size_t n = 0;
+    if (_wdupenv_s(&v, &n, wname.c_str()) != 0 || !v) return std::nullopt;
+    fs::path p(v);
+    std::free(v);
+    if (p.empty()) return std::nullopt;
+    return p;
+#else
+    const char* v = std::getenv(name);
+    if (!v || !*v) return std::nullopt;
+    return fs::path(v);
+#endif
+}
+
+fs::path userSettingsFolder() {
+    for (const char* name : {"APPDATA", "LOCALAPPDATA", "HOME"})
+        if (auto base = environmentPath(name)) return *base / "MidiGenesis";
+    return fs::path("MidiGenesis");
+}
+
 fs::path resolveConsentStorePath(const std::string& settingsFileUtf8) {
     if (!settingsFileUtf8.empty()) return pathFromUtf8(settingsFileUtf8).parent_path() / kConsentStoreFileName;
-    if (auto p = envPath(kConsentStoreEnv)) return *p;
-    for (const char* name : {"APPDATA", "LOCALAPPDATA", "HOME"})
-        if (auto base = envPath(name)) return *base / "MidiGenesis" / kConsentStoreFileName;
-    return fs::path("MidiGenesis") / kConsentStoreFileName;
+    if (auto p = environmentPath(kConsentStoreEnv)) return *p;
+    return userSettingsFolder() / kConsentStoreFileName;
 }
 
 ConsentStoreFile::ConsentStoreFile(fs::path path, ConsentStoreOptions options) : path_(std::move(path)), options_(options) {}
@@ -218,7 +259,15 @@ Result<ConsentSnapshot> ConsentStoreFile::load() const {
         if (ec) return err("ws.consent.store_io", "the consent store cannot be read: " + ec.message());
         return ConsentSnapshot{};
     }
+    // MG-4201: on Windows the file cannot be opened for a moment while another program's update renames its new copy
+    // over it. The open is tried again within the lock wait; a file that stays unopenable is still refused.
     std::ifstream in(path_, std::ios::binary);
+    const auto deadline = std::chrono::steady_clock::now() + options_.lockWait;
+    while (!in && std::chrono::steady_clock::now() < deadline) {
+        std::this_thread::sleep_for(options_.lockStep);
+        in.clear();
+        in.open(path_, std::ios::binary);
+    }
     if (!in) return err("ws.consent.store_io", "the consent store cannot be opened");
     std::ostringstream ss;
     ss << in.rdbuf();
@@ -232,6 +281,9 @@ Result<ConsentSnapshot> ConsentStoreFile::load() const {
     for (const auto& m : j.value()["imports"].asArray())
         if (m.isObject() && m["item"].isString() && !m["item"].asString().empty())
             s.imports.push_back({m["item"].asString(), m["imported_at"].asString()});
+    if (j.value()["rights_answers"].isArray())
+        for (const auto& r : j.value()["rights_answers"].asArray())
+            if (auto answer = rightsFromJson(r)) s.rightsAnswers.push_back(*answer);
     return s;
 }
 
@@ -346,6 +398,50 @@ Result<std::vector<ConsentGrant>> ConsentStoreFile::providerGrants() const {
     return out;
 }
 
+namespace {
+SongFileIdentityForTest& fileIdentityHook() {
+    static SongFileIdentityForTest hook;
+    return hook;
+}
+SongFileStatusForTest& fileStatusHook() {
+    static SongFileStatusForTest hook;
+    return hook;
+}
+}  // namespace
+
+void setSongFileIdentityForTest(SongFileIdentityForTest fn) { fileIdentityHook() = std::move(fn); }
+void setSongFileStatusForTest(SongFileStatusForTest fn) { fileStatusHook() = std::move(fn); }
+
+bool oldSongConsentMayCover(std::string_view scope) { return scope == "mock" || scope == "replay"; }
+
+Result<SongPlace> songPlaceOf(const std::string& folderUtf8, const std::string& databaseFileName) {
+    if (folderUtf8.empty()) return SongPlace{};
+    const std::filesystem::path db = pathFromUtf8(folderUtf8) / pathFromUtf8(databaseFileName);
+    std::error_code ec;
+    const auto status = fileStatusHook() ? fileStatusHook()(db, ec) : std::filesystem::status(db, ec);
+    // Only a file that is not there means "no song database here" (a song held in memory). Any other failure is a place
+    // that cannot be read: an empty place would match the consent of every copy of the song.
+    if (status.type() == std::filesystem::file_type::not_found) return SongPlace{};
+    if (ec || status.type() == std::filesystem::file_type::none || status.type() == std::filesystem::file_type::unknown)
+        return err("ws.consent.place", "the song's database file cannot be read, so no consent can be shown for it");
+    if (!std::filesystem::is_regular_file(status)) return SongPlace{};  // a folder of that name is no song database
+    bool complete = false;
+    const auto id = fileIdentityHook() ? fileIdentityHook()(db, &complete) : platform::fileIdentity(db, &complete);
+    if (!id) return err("ws.consent.place", "the song's database file cannot be identified, so no consent can be shown for it");
+    SongPlace p;
+    p.fileKnown = complete;
+    p.pathKey = sha256Hex(platform::comparablePath(pathFromUtf8(folderUtf8)));
+    p.fileKey = sha256Hex(*id);
+    return p;
+}
+
+std::string consentNoteSentence(std::string_view note) {
+    if (note == kConsentNoteMoved) return "this song was moved since the consent was given; consent again here";
+    if (note == kConsentNoteCopy)
+        return "this song is a copy, a restored backup or an unpacked archive of the song you consented for; consent again here";
+    return {};
+}
+
 Result<std::optional<std::string>> songConsentAnchor(WorkspaceService& song) {
     using R = Result<std::optional<std::string>>;
     auto v = song.viewPreference(kSongConsentScope, kSongConsentAnchorKey);
@@ -369,13 +465,18 @@ bool sameSong(const ConsentGrant& g, std::string_view project, std::string_view 
     return g.kind == "song" && g.project == project && g.anchor == anchor && g.scope == scope;
 }
 
+// MG-4218: the same song at the same place (a grant without a place has none).
+bool samePlace(const ConsentGrant& g, const SongPlace& p) { return g.place == p.pathKey && g.file == p.fileKey; }
+
+
 }  // namespace
 
 std::string legacySongMarker(std::string_view project, std::string_view scope, std::string_view rowText) {
     return "song:" + std::string(project) + ":" + std::string(scope) + ":" + sha256Hex(std::string(rowText)).substr(0, 16);
 }
 
-Status recordSongConsent(ConsentStoreFile& store, WorkspaceService& song, std::string_view scope, std::string_view actor, UtcTime at) {
+Status recordSongConsent(ConsentStoreFile& store, WorkspaceService& song, std::string_view scope, std::string_view actor, UtcTime at,
+                         const SongPlace& place) {
     if (!validScope(scope)) return err("ws.consent.scope", "song consent scope must be mock or replay");
     if (!validActor(actor)) return err("ws.consent.actor", "unknown actor");
     if (auto s = store.load(); !s.ok()) return s.error();  // a damaged store is refused before the song is touched
@@ -389,16 +490,68 @@ Status recordSongConsent(ConsentStoreFile& store, WorkspaceService& song, std::s
     g.actor = actor;
     g.recordedAt = formatUtc(at);
     g.source = "recorded";
+    g.place = place.pathKey;  // MG-4218
+    g.file = place.fileKey;
     return store.update([&](ConsentSnapshot& s) -> Status {
-        s.grants.erase(std::remove_if(s.grants.begin(), s.grants.end(), [&](const ConsentGrant& e) { return sameSong(e, g.project, g.anchor, g.scope); }),
+        // MG-4218: only this place's grant is replaced; another place's grant and an old grant without a place stay.
+        s.grants.erase(std::remove_if(s.grants.begin(), s.grants.end(),
+                                      [&](const ConsentGrant& e) {
+                                          // MG-4218 (lead ruling 2026-12-22): an old grant without a place may be the
+                                          // original's; recording in a copy never takes it away.
+                                          return sameSong(e, g.project, g.anchor, g.scope) && !e.place.empty() && samePlace(e, place);
+                                      }),
                        s.grants.end());
         s.grants.push_back(g);
         return okStatus();
     });
 }
 
+namespace {
+auto isAnswerOf(std::string project, std::string anchor, std::string origin) {
+    return [project = std::move(project), anchor = std::move(anchor), origin = std::move(origin)](const RightsAnswer& r) {
+        return r.project == project && r.anchor == anchor && r.origin == origin;
+    };
+}
+}  // namespace
+
+Status recordRightsAnswer(ConsentStoreFile& store, WorkspaceService& song, std::string_view origin, bool yes, std::string_view actor, UtcTime at) {
+    if (origin.empty()) return err("ws.consent.not_imported", "this song is the person's own material: there is no rights question");
+    if (!validActor(actor)) return err("ws.consent.actor", "unknown actor");
+    if (auto s = store.load(); !s.ok()) return s.error();  // a damaged store is refused before the song is touched
+    auto anchor = ensureAnchor(song);
+    if (!anchor.ok()) return anchor.error();
+    const RightsAnswer r{song.info().id.str(), anchor.value(), std::string(origin), yes, kConsentRightsStatement, std::string(actor), formatUtc(at)};
+    return store.update([&](ConsentSnapshot& s) -> Status {
+        std::erase_if(s.rightsAnswers, isAnswerOf(r.project, r.anchor, r.origin));
+        s.rightsAnswers.push_back(r);
+        return okStatus();
+    });
+}
+
+Result<std::optional<RightsAnswer>> findRightsAnswer(const ConsentStoreFile& store, WorkspaceService& song, std::string_view origin) {
+    using R = Result<std::optional<RightsAnswer>>;
+    auto snap = store.load();
+    if (!snap.ok()) return R(snap.error());
+    auto anchor = songConsentAnchor(song);
+    if (!anchor.ok()) return R(anchor.error());
+    if (!anchor.value()) return std::optional<RightsAnswer>{};
+    const auto& all = snap.value().rightsAnswers;
+    const auto it = std::find_if(all.begin(), all.end(), isAnswerOf(song.info().id.str(), *anchor.value(), std::string(origin)));
+    return it == all.end() ? std::optional<RightsAnswer>{} : std::optional<RightsAnswer>(*it);
+}
+
+Status clearRightsAnswer(ConsentStoreFile& store, WorkspaceService& song, std::string_view origin) {
+    auto anchor = songConsentAnchor(song);
+    if (!anchor.ok()) return anchor.error();
+    if (!anchor.value()) return okStatus();  // never answered
+    return store.update([&](ConsentSnapshot& s) -> Status {
+        std::erase_if(s.rightsAnswers, isAnswerOf(song.info().id.str(), *anchor.value(), std::string(origin)));
+        return okStatus();
+    });
+}
+
 Result<std::optional<ConsentGrant>> findSongConsent(ConsentStoreFile& store, WorkspaceService& song, std::string_view scope,
-                                                    bool allowImport, UtcTime importAt) {
+                                                    bool allowImport, UtcTime importAt, const SongPlace& place, std::string* note) {
     using R = Result<std::optional<ConsentGrant>>;
     if (!validScope(scope)) return std::optional<ConsentGrant>{};
     auto snap = store.load();
@@ -427,10 +580,15 @@ Result<std::optional<ConsentGrant>> findSongConsent(ConsentStoreFile& store, Wor
             g.recordedAt = j.value()["recorded_at"].asString();
             if (!parseUtc(g.recordedAt).ok()) g.recordedAt = formatUtc(importAt);
             g.source = "imported";
+            g.place = place.pathKey;  // MG-4218: an imported row belongs to the song where it is imported
+            g.file = place.fileKey;
             auto st = store.update([&](ConsentSnapshot& s) -> Status {
                 if (s.hasImport(marker)) return okStatus();
                 s.imports.push_back({marker, formatUtc(importAt)});
-                s.grants.erase(std::remove_if(s.grants.begin(), s.grants.end(), [&](const ConsentGrant& e) { return sameSong(e, g.project, g.anchor, g.scope); }),
+                s.grants.erase(std::remove_if(s.grants.begin(), s.grants.end(),
+                                              [&](const ConsentGrant& e) {
+                                                  return sameSong(e, g.project, g.anchor, g.scope) && e.place == g.place && e.file == g.file;
+                                              }),
                                s.grants.end());
                 s.grants.push_back(g);
                 return okStatus();
@@ -444,8 +602,42 @@ Result<std::optional<ConsentGrant>> findSongConsent(ConsentStoreFile& store, Wor
     auto anchor = songConsentAnchor(song);
     if (!anchor.ok()) return R(anchor.error());
     if (!anchor.value()) return std::optional<ConsentGrant>{};
-    for (const auto& g : snap.value().grants)
-        if (sameSong(g, project, *anchor.value(), scope)) return std::optional<ConsentGrant>(g);
+    if (!place.known()) {  // no place known (a song held in memory): as before MG-4218
+        for (const auto& g : snap.value().grants)
+            if (sameSong(g, project, *anchor.value(), scope)) return std::optional<ConsentGrant>(g);
+        return std::optional<ConsentGrant>{};
+    }
+    // MG-4218: a grant at this place covers; an old grant without a place covers and is tied to this place.
+    const ConsentGrant* legacy = nullptr;
+    bool moved = false, elsewhere = false;
+    for (const auto& g : snap.value().grants) {
+        if (!sameSong(g, project, *anchor.value(), scope)) continue;
+        if (samePlace(g, place)) return std::optional<ConsentGrant>(g);
+        if (g.place.empty()) {
+            legacy = &g;
+        } else {
+            elsewhere = true;
+            moved = moved || g.file == place.fileKey;
+        }
+    }
+    if (legacy && oldSongConsentMayCover(scope)) {  // the rule: only scopes that send nothing may use an old grant
+        ConsentGrant bound = *legacy;
+        bound.place = place.pathKey;
+        bound.file = place.fileKey;
+        if (allowImport) {
+            auto st = store.update([&](ConsentSnapshot& s) -> Status {
+                for (auto& e : s.grants)
+                    if (sameSong(e, project, *anchor.value(), scope) && e.place.empty()) {
+                        e.place = bound.place;
+                        e.file = bound.file;
+                    }
+                return okStatus();
+            });
+            if (!st.ok()) return R(st.error());
+        }
+        return std::optional<ConsentGrant>(bound);
+    }
+    if (elsewhere && note) *note = moved ? kConsentNoteMoved : kConsentNoteCopy;
     return std::optional<ConsentGrant>{};
 }
 

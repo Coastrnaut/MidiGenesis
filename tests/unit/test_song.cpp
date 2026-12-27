@@ -71,6 +71,9 @@ private slots:
         req.key = KeySignature{2, "minor"};
         req.seed = 2026;
         req.roles = {TrackRole::Drums, TrackRole::Bass, TrackRole::Piano, TrackRole::Lead, TrackRole::Strings, TrackRole::Pad, TrackRole::Arpeggio};
+        // MG-3844: the AutoCreator reference fixture keeps the earlier theme route (theme also in the quiet breakdown), as
+        // the frozen metric baselines of the same song do; with the new default the lead states the theme in 2 sections.
+        req.themeBelowEntryEnergy = true;
         ComposeReport rep;
         auto c = composeSong(req, &rep);
         QVERIFY(c.ok());

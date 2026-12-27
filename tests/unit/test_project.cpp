@@ -1,9 +1,12 @@
 // MG-020 project persistence: atomic save, hash check, undo, recovery journal with simulated interruption.
 #include "mg_test_main.h"
+#include <QElapsedTimer>
 #include <QTemporaryDir>
 #include <QtTest>
 
 #include <fstream>
+#include <iterator>
+#include <string>
 
 #include "midigenesis/core/project.h"
 
@@ -104,6 +107,122 @@ private slots:
         QCOMPARE(r.value().tracks[0].notes.size(), std::size_t(3));
         QVERIFY(j.clear().ok());
         QVERIFY(!j.recoverLatest().ok());
+    }
+    // MG-3913: a damaged or torn record no longer hides the later autosaves.
+    void journalReadsPastDamagedRecords() {
+        auto record = [](const std::string& body) {
+            return "MGJ1 " + std::to_string(body.size()) + " " + sha256Hex(body) + "\n" + body + "\n";
+        };
+        const std::string a = toJson(sample(2)).dump(), b = toJson(sample(5)).dump();
+        const std::string goodB = record(b);
+        struct Damage {
+            const char* name;
+            std::string bytes;
+        };
+        const std::string hashOfA = sha256Hex(a);
+        const Damage damages[] = {
+            {"wrong hash", "MGJ1 " + std::to_string(a.size()) + " " + std::string(64, '0') + "\n" + a + "\n"},
+            {"wrong length", "MGJ1 " + std::to_string(a.size() - 3) + " " + hashOfA + "\n" + a + "\n"},
+            {"torn header", "MGJ1 12"},
+            {"torn body", "MGJ1 " + std::to_string(a.size()) + " " + hashOfA + "\n" + a.substr(0, a.size() / 2)},
+            {"body with MGJ1", "MGJ1 40 " + std::string(64, 'f') + "\n{\"title\":\"MGJ1 9 abc\nMGJ1 5 00\n\"}"},
+        };
+        for (const Damage& d : damages) {
+            QTemporaryDir dir;
+            const std::string path = dir.filePath("journal.mgj").toStdString();
+            { std::ofstream o(path, std::ios::binary); o << record(a) << d.bytes << goodB; }
+            auto r = RecoveryJournal(path).recoverLatest();
+            QVERIFY2(r.ok(), d.name);
+            QVERIFY2(r.value().tracks[0].notes.size() == std::size_t(5), d.name);  // the later save B, not A
+        }
+        // Undamaged: append writes exactly the record bytes and recovers the newest content, as before.
+        {
+            QTemporaryDir dir;
+            RecoveryJournal j(dir.filePath("journal.mgj").toStdString());
+            QVERIFY(j.append(sample(2)).ok());
+            QVERIFY(j.append(sample(5)).ok());
+            std::ifstream in(j.path(), std::ios::binary);
+            const std::string written((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            QCOMPARE(written, record(a) + goodB);
+            QCOMPARE(j.recoverLatest().value().tracks[0].notes.size(), std::size_t(5));
+        }
+        // Every record damaged: nothing is offered (journal.empty), and a false header is never accepted.
+        {
+            QTemporaryDir dir;
+            const std::string path = dir.filePath("journal.mgj").toStdString();
+            { std::ofstream o(path, std::ios::binary); o << damages[0].bytes << damages[4].bytes << damages[3].bytes; }
+            auto r = RecoveryJournal(path).recoverLatest();
+            QVERIFY(!r.ok());
+            QCOMPARE(QString::fromStdString(r.error().code), QString("journal.empty"));
+        }
+    }
+    // MG-4202: a whole record that lost only its line break counts, whatever follows it. The songs have 2, 5 and 7 notes.
+    void journalCountsARecordWithoutItsLineBreak() {
+        auto header = [](std::size_t length, const std::string& hash) { return "MGJ1 " + std::to_string(length) + " " + hash + "\n"; };
+        auto record = [&](const std::string& body, const std::string& end) { return header(body.size(), sha256Hex(body)) + body + end; };
+        const std::string older = toJson(sample(2)).dump(), a = toJson(sample(5)).dump(), b = toJson(sample(7)).dump();
+        Composition named = sample(5);
+        named.title = "MGJ1 9 abc\nMGJ1 5 00";  // written as one line: a line break in a title is two characters
+        const std::string titled = toJson(named).dump();
+        const std::string cutA = record(a, "");
+        const std::string damagedB = header(b.size(), std::string(64, '0')) + b + "\n";
+        const std::string tornB = header(b.size(), sha256Hex(b)) + b.substr(0, b.size() / 2);
+        struct Case {
+            const char* name;
+            std::string bytes;
+            std::size_t notes;
+        };
+        const Case cases[] = {
+            {"scenario 1: a torn record behind it", cutA + tornB, 5},
+            {"scenario 1: a torn header behind it", cutA + "MGJ1 12", 5},
+            {"a later autosave with a wrong check sum behind it", cutA + damagedB, 5},
+            {"scenario 2: a whole record behind it", cutA + record(b, "\n"), 7},
+            {"scenario 3: an older record in front", record(older, "\n") + cutA + tornB, 5},
+            {"scenario 4: other bytes behind it", cutA + "}}} no record", 5},
+            {"last in the file", record(older, "\n") + cutA, 5},
+            {"several in a row", record(older, "") + cutA + record(b, "") + damagedB, 7},
+            {"a header text in its title", record(titled, "") + tornB, 5},
+            {"a header text in its title, a whole record right behind it", record(titled, "") + record(b, "\n"), 7},
+            {"its line break was changed", record(a, "#") + tornB, 5},
+            {"a length that ends inside the next record", record(older, "\n") + header(b.size() + 20, sha256Hex(a)) + a + "\n" + damagedB, 2},
+            {"length 0 behind it", cutA + header(0, sha256Hex(std::string())) + "\n", 5},
+        };
+        for (const Case& c : cases) {
+            QTemporaryDir dir;
+            const std::string path = dir.filePath("journal.mgj").toStdString();
+            { std::ofstream o(path, std::ios::binary); o << c.bytes; }
+            auto r = RecoveryJournal(path).recoverLatest();
+            QVERIFY2(r.ok(), c.name);
+            QVERIFY2(r.value().tracks[0].notes.size() == c.notes, c.name);
+        }
+    }
+    // MG-4202: the work stays bounded by the length of the file. Reading every claimed length, or looking for the line
+    // break of every header text on one line, takes far longer than the limit here.
+    void longDamagedJournalIsReadQuickly() {
+        const std::string body = toJson(sample(5)).dump();
+        const std::string good = "MGJ1 " + std::to_string(body.size()) + " " + sha256Hex(body) + "\n" + body + "\n";
+        constexpr std::size_t kHeaders = 20000, kLine = 5 + 8 + 1 + 64 + 1;  // each header claims all that is behind it
+        std::string claims = good;
+        claims.reserve(good.size() + kHeaders * kLine);
+        for (std::size_t i = 1; i <= kHeaders; ++i) {
+            const std::string length = std::to_string((kHeaders - i) * kLine);
+            claims += "MGJ1 " + std::string(8 - length.size(), '0') + length + " " + std::string(64, 'f') + "\n";
+        }
+        std::string oneLine = good;
+        oneLine.reserve(good.size() + 600000 * 5);
+        for (int i = 0; i < 600000; ++i) oneLine += "MGJ1 ";
+        for (const std::string* file : {&claims, &oneLine}) {
+            QTemporaryDir dir;
+            const std::string path = dir.filePath("journal.mgj").toStdString();
+            { std::ofstream o(path, std::ios::binary); o << *file; }
+            QElapsedTimer clock;
+            clock.start();
+            auto r = RecoveryJournal(path).recoverLatest();
+            const qint64 ms = clock.elapsed();
+            QVERIFY(r.ok());
+            QCOMPARE(r.value().tracks[0].notes.size(), std::size_t(5));
+            QVERIFY2(ms < 10000, qPrintable(QString("%1 ms").arg(ms)));
+        }
     }
 };
 

@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <iterator>
 #include <map>
+#include <set>
 #include <optional>
 #include <cmath>
 #include <cstdio>
@@ -38,10 +39,36 @@ constexpr const char* kRepairSystem =
     "You revise the MidiGenesis song plan so that the located failed check is satisfied and every satisfied check stays "
     "satisfied. Reply with the complete revised MGL 1 text only.";
 
-std::string firstErrorCode(const std::vector<mgl::Diagnostic>& ds) {
+constexpr const char* kEngineFallbackCode = "mgl.compile.engine_fallback";  // the warning behind every engine swap
+
+PlanTextError firstError(const std::vector<mgl::Diagnostic>& ds) {
     for (const auto& d : ds)
-        if (d.severity == mgl::Severity::Error) return d.code;
-    return "refused";
+        if (d.severity == mgl::Severity::Error) return {d.location.line, d.code, d.message};
+    return {0, "refused", "the text gives no song"};
+}
+
+std::string firstErrorCode(const std::vector<mgl::Diagnostic>& ds) { return firstError(ds).code; }
+
+// MG-4262: the warnings of a compile without the ones about engines, which engineSwaps holds.
+std::vector<std::string> otherWarnings(const mgl::CompileResult& compiled) {
+    std::vector<std::string> out;
+    for (const auto& d : compiled.diagnostics)
+        if (d.severity == mgl::Severity::Warning && d.code != kEngineFallbackCode) out.push_back(d.code + ": " + d.message);
+    return out;
+}
+
+// MG-4262: a repair wrote some bars of `before` again and gave `after`, a song of the same plan. The warnings that depend on the notes are
+// said anew where the repair changed them; every other warning stays as it was.
+void renewNoteWarnings(std::vector<std::string>& warnings, const mgl::Document& plan, const Composition& before, const Composition& after) {
+    const auto was = mgl::noteWarnings(plan, before), now = mgl::noteWarnings(plan, after);
+    for (std::size_t i = 0; i < std::min(was.size(), now.size()); ++i) {
+        if (was[i].message == now[i].message) continue;
+        const std::string start = now[i].code + ": " + now[i].about;
+        const auto same = [&](const std::string& w) { return w.rfind(start, 0) == 0; };
+        const auto place = std::find_if(warnings.begin(), warnings.end(), same) - warnings.begin();
+        std::erase_if(warnings, same);
+        if (!now[i].message.empty()) warnings.insert(warnings.begin() + place, now[i].code + ": " + now[i].message);
+    }
 }
 
 std::string twoDigits(std::size_t i) {
@@ -65,14 +92,16 @@ std::string briefSummary(const analysis::AdherenceTargets& b) {
 
 struct Realised {
     std::optional<mgl::Project> project;
-    std::string code;  // first error diagnostic when not realised
+    PlanTextError error;  // the first error when not realised
+    std::vector<std::string> warnings;
+    std::vector<gen::EngineSwap> engineSwaps;
 };
 
 Realised realise(std::string_view text, std::uint64_t seed, const gen::PadBassGuard& guard) {
     Realised r;
     auto parsed = mgl::parseText(text);
     if (!parsed.ok()) {
-        r.code = firstErrorCode(parsed.diagnostics);
+        r.error = firstError(parsed.diagnostics);
         return r;
     }
     // MG-763: an error-severity lint finding refuses the reply as a lint failure (plan_malformed:lint.*).
@@ -80,7 +109,7 @@ Realised realise(std::string_view text, std::uint64_t seed, const gen::PadBassGu
         const mgl::LintReport lint = mgl::lintPlan(*parsed.document);
         for (const auto& f : lint.findings)
             if (f.severity == mgl::Severity::Error) {
-                r.code = f.rule;
+                r.error = {f.location.line, f.rule, f.message};
                 return r;
             }
     }
@@ -90,10 +119,12 @@ Realised realise(std::string_view text, std::uint64_t seed, const gen::PadBassGu
     co.oneNoteRiff = guard.oneNoteRiff;
     auto compiled = mgl::compile(*parsed.document, co);
     if (!compiled.ok()) {
-        r.code = firstErrorCode(compiled.diagnostics);
+        r.error = firstError(compiled.diagnostics);
         return r;
     }
     r.project = mgl::Project{*parsed.document, *compiled.composition};
+    r.warnings = otherWarnings(compiled);
+    r.engineSwaps = mgl::engineSwaps(compiled);
     return r;
 }
 
@@ -129,6 +160,18 @@ Json seamValues(const Composition& c) {
 }
 
 }  // namespace
+
+std::optional<PlanTextError> checkPlanText(const std::string& text, std::uint64_t seed, bool guardPadBass) {
+    Realised r = realise(text, seed, {guardPadBass, {}});
+    if (r.project && r.project->score.tracks.empty()) {
+        PlanTextError none;
+        none.code = "orch.auto.loop.no_part";
+        none.message = "the text names no part (TRACK), so it gives no song";
+        return none;
+    }
+    if (r.project) return std::nullopt;
+    return r.error;
+}
 
 bool isHeldOutGuardMetric(std::string_view id) {
     for (const auto& m : analysis::seamMetricIds()) {
@@ -368,6 +411,8 @@ Json LoopStep::toJson() const {
     o["seed"] = Json(static_cast<std::int64_t>(seed));
     if (!reason.empty()) o["reason"] = Json(reason);
     if (!code.empty()) o["code"] = Json(code);
+    if (!warning.empty()) o["warning"] = Json(warning);  // MG-4237
+    if (!keyCheck.isNull()) o["key_check"] = keyCheck;   // MG-4237
     return Json(std::move(o));
 }
 
@@ -397,6 +442,8 @@ Json AnytimeRecord::toJson() const {
     o["best_revision"] = Json(bestRevision);
     o["objective"] = objective.toJson();
     o["regressions_refused"] = Json(regressionsRefused);  // MG-1257
+    if (!phase.empty()) o["phase"] = Json(phase);         // MG-2715: only when the run turned a new option on
+    if (seed) o["seed"] = Json(static_cast<std::int64_t>(*seed));
     return Json(std::move(o));
 }
 
@@ -410,16 +457,64 @@ Json StateCheck::toJson() const {
     return Json(std::move(o));
 }
 
+std::vector<std::string> LoopRun::songWarnings() const {
+    std::vector<std::string> out = warnings;
+    for (const gen::EngineSwap& s : engineSwaps) out.push_back(std::string(kEngineFallbackCode) + ": " + gen::engineSwapText(s));
+    return out;
+}
+
 std::vector<std::string> LoopRun::sequence() const {
     std::vector<std::string> s;
     for (const auto& st : steps) s.push_back(st.kind);
     return s;
 }
 
+bool isLimitStopOutcome(const std::string& outcome) {
+    for (const char* n : {"max_iterations", "budget_requests", "budget_seconds", "budget_cost", "budget_evaluations"})
+        if (outcome == n) return true;
+    return false;
+}
+
+Json LoopCounts::toJson() const {
+    JsonObject o;
+    o["brief"] = Json(briefId);
+    o["refused"] = Json(refused);
+    o["limit_stop"] = Json(limitStop);
+    o["repeat_fail_stop"] = Json(repeatFailStop);
+    o["repeat_fail"] = repeatFail ? Json(*repeatFail) : Json();
+    return Json(std::move(o));
+}
+
+Json BriefLoopCounts::toJson() const {
+    JsonObject o;
+    o["brief"] = Json(briefId);
+    o["runs"] = Json(runs);
+    o["refused"] = Json(refused);
+    o["limit_stops"] = Json(limitStops);
+    o["repeat_fail_stops"] = Json(repeatFailStops);
+    return Json(std::move(o));
+}
+
+std::vector<BriefLoopCounts> sumLoopCountsByBrief(const std::vector<LoopRun>& runs) {
+    std::map<std::string, BriefLoopCounts> by;
+    for (const auto& r : runs) {
+        BriefLoopCounts& b = by[r.counts.briefId];
+        b.briefId = r.counts.briefId;
+        b.runs += 1;
+        b.refused += r.counts.refused;
+        b.limitStops += r.counts.limitStop;
+        b.repeatFailStops += r.counts.repeatFailStop;
+    }
+    std::vector<BriefLoopCounts> out;
+    for (auto& [k, v] : by) out.push_back(std::move(v));
+    return out;
+}
+
 Json LoopRun::toJson() const {
     JsonObject o;
     o["schema"] = Json(kAutoLoopSchema);
     o["outcome"] = Json(outcome);
+    if (!freshOutcome.empty()) o["fresh_outcome"] = Json(freshOutcome);  // MG-2715
     o["iterations"] = Json(iterations);
     o["evaluations"] = Json(evaluations);
     o["provider_requests"] = Json(providerRequests);
@@ -440,6 +535,7 @@ Json LoopRun::toJson() const {
     for (const auto& a : anytime) at.push_back(a.toJson());
     o["anytime"] = Json(std::move(at));
     if (stateCheck) o["state_check"] = stateCheck->toJson();
+    o["counts"] = counts.toJson();  // MG-1958
     return Json(std::move(o));
 }
 
@@ -513,6 +609,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         a.objective = loopObjective(best->evaluation);
         for (const auto& st : run.steps)  // MG-1257: the iteration's re-check refusals
             if (st.iteration == iteration && st.kind == "recheck" && st.code == kRecheckBrokenCode) ++a.regressionsRefused;
+        if (stopPolicy.marksPhases()) a.phase = "repair";  // MG-2715
         run.anytime.push_back(std::move(a));
         return okStatus();
     };
@@ -557,11 +654,27 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         s.reason = outcome;
         s.code = std::move(code);
         run.outcome = std::move(outcome);
+        {  // MG-1958: counts from the run's own steps
+            LoopCounts& k = run.counts;
+            k.briefId = o.briefId;
+            k.repeatFail = stopPolicy.repeatFailOption();
+            std::set<int> refusedAt;
+            for (const auto& st : run.steps)
+                if (st.iteration >= 1 && (st.kind == "repair" || st.kind == "recheck") && !st.code.empty() &&
+                    st.code.rfind("not_admitted:", 0) != 0)
+                    refusedAt.insert(st.iteration);
+            k.refused = static_cast<int>(refusedAt.size());
+            k.limitStop = isLimitStopOutcome(run.outcome) ? 1 : 0;
+            k.repeatFailStop = run.outcome == "repeat_fail" ? 1 : 0;
+        }
         flush();
         if (logErr) return *logErr;
         if (best) {
             run.final = best->evaluation;
             run.finalRevision = best->evaluation.revision;
+            selector.finished(*best);  // MG-4124
+            run.warnings = best->warnings;
+            run.engineSwaps = best->engineSwaps;
         }
         if (auto st = record(iteration); !st.ok()) return st.error();
         auto sc = checkLoopState(*song_, branch, run);
@@ -658,7 +771,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         LoopStep& s = addStep(0, "realise");
         s.seed = o.seed;
         if (!first.project) {
-            s.code = "plan_malformed:" + first.code;
+            s.code = "plan_malformed:" + first.error.code;
             return finish(0, "plan_malformed", s.code);
         }
         s.revisionOut = mgl::revisionOf(*first.project);
@@ -674,7 +787,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
     auto e0 = evaluateLoopSong(*first.project, brief, o.located, o.recurrenceCeiling);
     if (!e0.ok()) return e0.error();
     ++run.evaluations;
-    LoopCandidate current{*first.project, e0.value(), source, o.seed};
+    LoopCandidate current{*first.project, e0.value(), source, o.seed, first.warnings, first.engineSwaps};
     {
         LoopStep& s = addStep(0, "check");
         s.revisionIn = current.evaluation.revision;
@@ -683,9 +796,28 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
     }
     if (auto st = stage(0, current); !st.ok()) return st.error();
     best = &current;
+    std::set<std::string> evaluatedRevisions{current.evaluation.revision};  // MG-2715: every song evaluated in the run
+    bool lastRepeated = false;  // MG-2715: the previous iteration's repair gave an already evaluated song
 
     // ---- iterations ----
+    std::string lastFaultKey, pendingFaultKey;  // MG-1958: the fault of the previous iteration and of the run of failures
+    int repeatFailures = 0;
     for (int i = 1;; ++i) {
+        if (!pendingFaultKey.empty()) {  // iteration i - 1 located a fault: did it keep a candidate?
+            bool kept = false;
+            for (const auto& st : run.steps)
+                if (st.iteration == i - 1 && st.kind == "select" && st.code.empty()) kept = true;
+            if (kept) {
+                repeatFailures = 0;
+                lastFaultKey.clear();
+            } else if (pendingFaultKey == lastFaultKey) {
+                ++repeatFailures;
+            } else {
+                lastFaultKey = pendingFaultKey;
+                repeatFailures = 1;
+            }
+            pendingFaultKey.clear();
+        }
         run.final = current.evaluation;
         run.finalRevision = current.evaluation.revision;
         if (auto st = record(i - 1); !st.ok()) return st.error();
@@ -697,11 +829,108 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
             return finish(i - 1, "not_admitted", closed ? "orch.session.closed" : "orch.session.paused");
         }
         LoopProgress p{i, run.evaluations, run.providerRequests, &current.evaluation, o.providerRepairs, lastUsage, limits};
-        if (auto rule = stopPolicy.stop(p)) return finish(i - 1, *rule);
+        p.repeatFailures = repeatFailures;
+        p.repeatedRevision = lastRepeated;
+        lastRepeated = false;
+        if (auto rule = stopPolicy.stop(p)) {
+            const auto freshBudget = stopPolicy.freshSampleBudget();
+            const bool freshAfter = *rule == kFixedPointRule || *rule == kRevisionCapRule || *rule == "patience";
+            if (!freshBudget || !freshAfter || run.evaluations >= *freshBudget) return finish(i - 1, *rule);
+            // ---- MG-2715 fresh samples: offline songs from the plan at seed + k until the budget is spent or a song
+            // satisfies every hard check; the best song of the run (MG-761 objective, ties earliest) is kept. Never
+            // the provider. ----
+            const int last = i - 1;
+            LoopCandidate bestSong = current;
+            bool freshBest = false;
+            std::string end;
+            int k = 0;
+            for (;;) {
+                if (bestSong.evaluation.satisfiedHard == bestSong.evaluation.hardTotal) {
+                    end = "satisfied";
+                    break;
+                }
+                if (run.evaluations >= *freshBudget) {
+                    end = "budget_evaluations";
+                    break;
+                }
+                {  // the seconds budget and the person's cancel still hold: checked before each sample
+                    auto u = autonomy_->usage(session);
+                    if (!u.ok()) return u.error();
+                    LoopProgress fp{last + k + 1, run.evaluations, run.providerRequests, &bestSong.evaluation, false, u.value(), limits};
+                    if (auto e = stopPolicy.freshEnd(fp)) {
+                        end = *e;
+                        break;
+                    }
+                    auto sv = sessions_->load(session);  // the person's stop of the session
+                    if (!sv.ok()) return sv.error();
+                    if (sv.value().record.status != ws::SessionStatus::Active) {
+                        end = "cancelled";
+                        break;
+                    }
+                }
+                ++k;
+                const std::uint64_t freshSeed = o.seed + static_cast<std::uint64_t>(k);
+                Realised fr = realise(planText, freshSeed, {o.guardPadBass, {}});
+                LoopStep& s = addStep(last + k, "fresh");
+                s.action = "offline_sample";
+                s.seed = freshSeed;
+                ++run.evaluations;  // FR-011: every sample counts, a repeated one too
+                std::optional<LoopEvaluation> sample;
+                if (!fr.project) {
+                    s.code = "plan_malformed:" + fr.error.code;
+                } else {
+                    auto ev = evaluateLoopSong(*fr.project, brief, o.located, o.recurrenceCeiling);
+                    if (!ev.ok()) return ev.error();
+                    sample = ev.value();
+                    s.revisionOut = sample->revision;
+                    s.evaluation = sample->toJson();
+                    const bool repeated = !evaluatedRevisions.insert(sample->revision).second;
+                    const bool better = improves(loopObjective(*sample), loopObjective(bestSong.evaluation), 0.0);
+                    s.reason = better ? "best so far" : repeated ? "already evaluated" : "not better";
+                    if (better) {
+                        bestSong = LoopCandidate{*fr.project, *sample, "offline", freshSeed, fr.warnings, fr.engineSwaps};
+                        freshBest = true;
+                    }
+                }
+                auto u = autonomy_->usage(session);
+                if (!u.ok()) return u.error();
+                AnytimeRecord a;
+                a.iteration = last + k;
+                a.evaluations = run.evaluations;
+                a.providerCalls = run.providerRequests;
+                a.inputTokens = inputTokens;
+                a.outputTokens = outputTokens;
+                a.costLabel = source;
+                a.elapsedSeconds = u.value().elapsedSeconds;
+                a.bestSatisfied = bestSong.evaluation.satisfiedHard;
+                a.hardTotal = bestSong.evaluation.hardTotal;
+                for (const auto& ch : bestSong.evaluation.checks) {
+                    auto& f = a.families[ch.family];
+                    f.first += ch.satisfied ? 1 : 0;
+                    ++f.second;
+                }
+                a.bestRevision = bestSong.evaluation.revision;
+                a.objective = sample ? loopObjective(*sample) : LoopObjective{};
+                a.phase = "fresh";
+                a.seed = freshSeed;
+                run.anytime.push_back(std::move(a));
+            }
+            if (freshBest) {  // the best song is a fresh sample: staged once more as the final revision
+                LoopStep& s = addStep(last + k, "select");
+                s.revisionIn = current.evaluation.revision;
+                s.revisionOut = bestSong.evaluation.revision;
+                s.reason = "best objective of the run (fresh sample seed " + std::to_string(bestSong.seed) + ")";
+                current = std::move(bestSong);
+                if (auto st = stage(last + k, current); !st.ok()) return st.error();
+            }
+            run.freshOutcome = end;
+            return finish(last + k, *rule + "+" + end);
+        }
         if (current.evaluation.satisfiedHard == current.evaluation.hardTotal) return finish(i - 1, "satisfied");  // any policy
         auto fault = locator.locateIn(current.evaluation, current.project, &run.criteria);
         if (!fault) return finish(i - 1, "plan_faults_only");
         run.iterations = i;
+        pendingFaultKey = fault->checkId + "|" + fault->track + "|" + std::to_string(fault->fromBar) + ".." + std::to_string(fault->toBar);
         const std::uint64_t seed = o.seed + static_cast<std::uint64_t>(i);
         {
             LoopStep& s = addStep(i, "locate");
@@ -714,6 +943,9 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         repairStep.revisionIn = current.evaluation.revision;
         repairStep.seed = seed;
         std::optional<mgl::Project> cand;
+        std::vector<std::string> candWarnings;  // MG-4262: what the compiler says about the candidate
+        std::vector<gen::EngineSwap> candSwaps;
+        bool someBars = false;  // the candidate is the current song with some bars written again
         if (o.providerRepairs) {
             repairStep.action = "mock_repair";
             std::string text, code;
@@ -730,7 +962,9 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
             }
             Realised rr = realise(text, seed, gen::padBassGuardOf(current.project.score));
             if (rr.project) cand = std::move(rr.project);
-            else repairStep.code = "plan_malformed:" + rr.code;
+            else repairStep.code = "plan_malformed:" + rr.error.code;
+            candWarnings = std::move(rr.warnings);
+            candSwaps = std::move(rr.engineSwaps);
         } else {
             // locks and exclusions of the draft head as it is now (a person's later lock change counts)
             auto h = song_->snapshot(branch);
@@ -748,6 +982,8 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
                 auto res = mgl::compile(current.project.plan, co);
                 if (res.ok()) cand = mgl::Project{current.project.plan, *res.composition};
                 else repairStep.code = "repair_refused:" + firstErrorCode(res.diagnostics);
+                candWarnings = otherWarnings(res);
+                candSwaps = mgl::engineSwaps(res);
             } else {
                 repairStep.action = "located_repair";
                 mgl::Project pr = current.project;
@@ -768,10 +1004,15 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
                     auto ha = spanHash(window, pr.plan, pr.score);
                     if (!hb.ok() || !ha.ok() || hb.value() != ha.value()) repairStep.code = "span_leak";
                     else cand = std::move(pr);
+                    someBars = true;
+                    candWarnings = current.warnings;
+                    candSwaps = current.engineSwaps;
+                    gen::writeOverEngineSwaps(candSwaps, fault->track, fault->fromBar, fault->toBar, r.engineSwaps);
                 }
             }
         }
         if (cand && o.candidateHook) o.candidateHook(*cand, i);
+        if (cand && someBars) renewNoteWarnings(candWarnings, current.project.plan, current.project.score, cand->score);
         {
             LoopStep& s = addStep(i, "repair");
             s.action = repairStep.action;
@@ -784,7 +1025,8 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         auto ec = evaluateLoopSong(*cand, brief, o.located, o.recurrenceCeiling);
         if (!ec.ok()) return ec.error();
         ++run.evaluations;
-        LoopCandidate candidate{std::move(*cand), ec.value(), source, seed};
+        lastRepeated = !evaluatedRevisions.insert(ec.value().revision).second;  // MG-2715
+        LoopCandidate candidate{std::move(*cand), ec.value(), source, seed, std::move(candWarnings), std::move(candSwaps)};
         {
             LoopStep& s = addStep(i, "check");
             s.revisionIn = candidate.evaluation.revision;
@@ -795,14 +1037,17 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
             s.revisionIn = current.evaluation.revision;
             s.revisionOut = candidate.evaluation.revision;
             std::vector<std::string> broken;
-            auto rc = recheckBriefConstraints(brief, current.project.score, candidate.project.score);
+            auto rc = recheckBriefConstraints(brief, current.project.score, candidate.project.score, o.keyRecheck);  // MG-4237
             if (!rc.ok()) return rc.error();
+            s.keyCheck = rc.value().keyCheck;
+            for (const auto& w : rc.value().warnings) s.warning += (s.warning.empty() ? "" : "; ") + w;
             for (const auto& b : rc.value().broken) broken.push_back("brief." + b);
             for (const auto& c : current.evaluation.checks) {
                 if (!c.satisfied || c.family == "brief") continue;
                 const LoopCheck* after = candidate.evaluation.check(c.id);
                 if (!after || !after->satisfied) broken.push_back(c.id);
             }
+            if (broken == std::vector<std::string>{"brief.key"}) s.hint = rc.value().hint;  // MG-4237: never serialised
             if (!broken.empty()) {
                 s.code = kRecheckBrokenCode;
                 for (std::size_t k = 0; k < broken.size(); ++k) s.reason += (k ? "," : "") + broken[k];

@@ -18,8 +18,8 @@
 namespace mg::mgl {
 
 inline constexpr const char* kMglGrammarId = "midigenesis.mgl.grammar.v1";
-inline constexpr int kMglGrammarRevision = 8;  // 2: GENRE, PRESSURE, THEME item METER; 3: CHANNELS REPEAT; 4: SCALE, DIATONIC and the items of MG-1478, MG-1519, MG-1465, MG-1404;
-                                              // 5: ARRANGE ENERGY, section ENDING, track KEY_CHANGE (MG-3756, MG-3759, MG-3760); 6: STYLE (MG-1959); 7: TUNING (MG-1424); 8: ANCHOR (MG-3812)
+inline constexpr int kMglGrammarRevision = 9;  // 2: GENRE, PRESSURE, THEME item METER; 3: CHANNELS REPEAT; 4: SCALE, DIATONIC and the items of MG-1478, MG-1519, MG-1465, MG-1404;
+                                              // 5: ARRANGE ENERGY, section ENDING, track KEY_CHANGE (MG-3756, MG-3759, MG-3760); 6: STYLE (MG-1959); 7: TUNING (MG-1424); 8: ANCHOR (MG-3812); 9: CUE (MG-2339), follow mode RELATIVE (MG-2592)
 
 struct GrammarProduction {
     std::string name;                           // lower snake case, unique
@@ -60,6 +60,9 @@ std::string grammarSentenceText(const GrammarProduction& p, const std::string& s
 Json mglGrammarJson();             // the JSON grammar including table_sha256
 std::string mglGrammarJsonText();  // mglGrammarJson().dump(2) + "\n"
 std::string mglGrammarEbnf();      // EBNF text, LF line ends
+// MG-1254: the same table as GBNF, the grammar text llama.cpp's server takes (grammar_gbnf.cpp). It accepts slightly more
+// than the parser, so a constrained reply is still parsed and validated.
+std::string mglGrammarGbnf();
 Json mglGrammarJsonSchema();       // JSON Schema (subset of validateJsonSchema) of the grammar format
 std::string mglGrammarSchemaText();
 std::string mglGrammarTableSha256();  // sha256 of the compact dump of the grammar JSON without table_sha256

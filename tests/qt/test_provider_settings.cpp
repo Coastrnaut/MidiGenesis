@@ -66,6 +66,7 @@ private slots:
     void invalidWorkspaceRefusedBeforeConnection();
     void noHardcodedModelIdInProductSources();
     void localModelSettingsForLargeModels();
+    void grammarOptionsAreOffAndLocalOnly();
 };
 
 void TestProviderSettings::defaultsAreOffline() {
@@ -98,6 +99,7 @@ void TestProviderSettings::roundTripAndInvalidValues() {
     p.localEndpoint = "http://127.0.0.1:1234/v1";
     p.limits = {2048, 90, 25};
     p.claudePinnedModel = "pinned-model_7";  // fix 2026-12-03: pin beside the newest-Opus default
+    p.keyRingLabel = "ring-a";  // MG-1329
     {
         QSettings s(path, QSettings::IniFormat);
         saveProviderSettings(s, p);
@@ -115,6 +117,14 @@ void TestProviderSettings::roundTripAndInvalidValues() {
         QCOMPARE(q.limits.timeoutSeconds, 90);
         QCOMPARE(q.limits.maxRequestsPerSession, 25);
         QCOMPARE(q.claudePinnedModel, QString("pinned-model_7"));
+        QCOMPARE(q.keyRingLabel, QString("ring-a"));
+        // MG-1329: a text that is no label is not written, and a stored one is not turned into "no label".
+        s.setValue("providers/claude/keyRingLabel", "not a label");
+        auto bad = loadProviderSettings(s);
+        QCOMPARE(bad.keyRingLabel, QString("not a label"));
+        saveProviderSettings(s, bad);
+        QCOMPARE(s.value("providers/claude/keyRingLabel").toString(), QString("not a label"));
+        saveProviderSettings(s, p);
         QCOMPARE(s.value("providers/claude/pinnedModel").toString(), QString("pinned-model_7"));
         QCOMPARE(s.value("providers/version").toInt(), kProviderSettingsVersion);
     }
@@ -138,6 +148,8 @@ void TestProviderSettings::roundTripAndInvalidValues() {
     {  // settings written before the pin existed load with no pin
         QSettings s(path, QSettings::IniFormat);
         s.remove("providers/claude/pinnedModel");
+        s.remove("providers/claude/keyRingLabel");
+        QVERIFY(loadProviderSettings(s).keyRingLabel.isEmpty());  // MG-1329: the old key route
         QVERIFY(loadProviderSettings(s).claudePinnedModel.isEmpty());
     }
 }
@@ -374,7 +386,7 @@ void TestProviderSettings::adapterConfigurations() {
 }
 
 // MG-1196: the consent text of a server on this computer names the whole plan that `studio critique s5a` sends. A grant
-// given under the earlier text is not used for it: the window asks again. Claude and approved remote servers keep their text.
+// given under the earlier text is not used for it: the window asks again. Claude and approved remote servers have their own text.
 void TestProviderSettings::localConsentNamesThePlanAndIsAskedAgain() {
     ProviderSettings p;
     p.provider = ProviderChoice::LocalCompatible;
@@ -387,7 +399,7 @@ void TestProviderSettings::localConsentNamesThePlanAndIsAskedAgain() {
     QTemporaryDir d;
     const QString settings = d.filePath("s.ini");
     ConsentRequest earlier = local;
-    earlier.textVersion = mg::ws::kConsentTextVersion;
+    earlier.textVersion = 2;  // the text before MG-2528
     ConsentStore(settings).grant(earlier, ConsentScope::Persistent);
     QCOMPARE(ConsentStore(settings).grantFor(earlier), ConsentScope::Persistent);
     QCOMPARE(ConsentStore(settings).grantFor(local), ConsentScope::None);
@@ -512,11 +524,19 @@ void TestProviderSettings::localModelSettingsForLargeModels() {
         QVERIFY(c.apiToken);
         QCOMPARE(tokenReads, 0);  // read on demand only
     }
-    {  // an inconsistent stored value loads as the defaults
+    {  // MG-4430: a damaged value alone goes back to its default, stored or given
         QSettings s(path, QSettings::IniFormat);
-        s.setValue("providers/local/contextTokens", 10);
-        QCOMPARE(loadProviderSettings(s).local.contextTokens, 0);
-        QVERIFY(loadProviderSettings(s).local.supportsTools);  // the whole group falls back
+        s.setValue("providers/local/contextTokens", "many");
+        auto q = loadProviderSettings(s);
+        QCOMPARE(q.local.contextTokens, 0);
+        QCOMPARE(q.local.timeoutSeconds, 600);
+        QVERIFY(!q.local.supportsTools);
+        q.local.contextTokens = 32768;
+        q.local.timeoutSeconds = kMaxLocalTimeoutSeconds + 1;
+        saveProviderSettings(s, q);
+        QCOMPARE(s.value("providers/local/timeoutSeconds").toInt(), 0);
+        QCOMPARE(s.value("providers/local/contextTokens").toInt(), 32768);
+        QCOMPARE(s.value("providers/local/supportsTools").toString(), QString("false"));
     }
     // The configured context length refuses an oversized request before any connection.
     MockHttpServer srv;
@@ -533,6 +553,50 @@ void TestProviderSettings::localModelSettingsForLargeModels() {
     QCOMPARE(r.failure.kind, FailureKind::ContextExhausted);
     QTest::qWait(50);
     QCOMPARE(srv.connections, 0);
+    // MG-4430: an output limit that does not fit is stored with the connection as it is, and its requests are not sent.
+    p.limits.maxOutputTokens = 9000;
+    p.local = {8192, 600, false, true};
+    QSettings s(path, QSettings::IniFormat);
+    saveProviderSettings(s, p);
+    const auto q = loadProviderSettings(s);
+    QCOMPARE(q.local.contextTokens, 8192);
+    QCOMPARE(q.local.timeoutSeconds, 600);
+    QVERIFY(!q.local.supportsTools);
+    OpenAiCompatibleProvider misfit(localConfigFrom(q, net, {}));
+    req.turns = {{"user", "hello"}};
+    req.maxTokens = q.limits.maxOutputTokens;
+    const auto refused = misfit.send(req);
+    QVERIFY(!refused.ok);
+    QCOMPARE(refused.failure.kind, FailureKind::ContextExhausted);
+    QVERIFY2(refused.failure.message.find("9000") != std::string::npos && refused.failure.message.find("8192") != std::string::npos,
+             refused.failure.message.c_str());
+    QTest::qWait(50);
+    QCOMPARE(srv.connections, 0);
+}
+
+// MG-1254: both off by default; stored only while on; only the local server gets the capability.
+void TestProviderSettings::grammarOptionsAreOffAndLocalOnly() {
+    QTemporaryDir d;
+    QSettings s(d.filePath("grammar.ini"), QSettings::IniFormat);
+    ProviderSettings p;
+    p.provider = ProviderChoice::LocalCompatible;
+    p.localEndpoint = "http://127.0.0.1:8080/v1";
+    p.localModel = "test-model";
+    saveProviderSettings(s, p);
+    QVERIFY(!s.contains("providers/local/supportsGrammar") && !s.contains("providers/local/constrainPlans"));
+    QVERIFY(!capabilitiesFor(p).grammarConstrained);
+    QVERIFY(!localConfigFrom(p, {}, {}).supportsGrammar);
+    p.local.supportsGrammar = true;
+    p.local.constrainPlans = true;
+    saveProviderSettings(s, p);
+    const auto q = loadProviderSettings(s);
+    QVERIFY(q.local.supportsGrammar && q.local.constrainPlans);
+    QVERIFY(capabilitiesFor(q).grammarConstrained);
+    QCOMPARE(capabilitiesFor(q).grammarFormat, std::string("gbnf"));
+    QVERIFY(localConfigFrom(q, {}, {}).supportsGrammar);
+    auto claude = q;
+    claude.provider = ProviderChoice::Claude;
+    QVERIFY(!capabilitiesFor(claude).grammarConstrained);
 }
 
 MG_QTEST_GUILESS_MAIN(test_provider_settings, TestProviderSettings)

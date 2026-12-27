@@ -288,7 +288,7 @@ void TestDocumentWorkspace::newOnAttachedSongDoesNotEmptyMain() {
 }
 
 // MG-1562: a song that the store refuses because of a lock is not shown, so nobody is told that another song is there.
-// With a delay the new song is shown until the store refuses it; then the last one is back, and that is told.
+// MG-3935: with a delay too, the folder answers before the new song is shown.
 // The other song has no lock where the song shown has one, so the window stores it as a lock change, and a lock change that
 // also changes the locked note is refused as ws.service.lock_change_content (RP-179 C07 #6).
 void TestDocumentWorkspace::refusedSongIsNotAnnounced() {
@@ -302,7 +302,7 @@ void TestDocumentWorkspace::refusedSongIsNotAnnounced() {
     other.title = "Another";
     bump(other, 1, 5);
     QSignalSpy told(&doc, &StudioDocument::songLoaded);
-    doc.loadSong(other, "Import MIDI");
+    QVERIFY(!doc.loadSong(other, "Import MIDI").ok());
     QCOMPARE(doc.lastErrorCode(), QString("ws.service.lock_change_content"));
     QCOMPARE(canon(doc.comp()), last);
     QCOMPARE(told.count(), 0);
@@ -310,13 +310,11 @@ void TestDocumentWorkspace::refusedSongIsNotAnnounced() {
     ws::AutosaveOptions later;
     later.debounceMs = 2000;
     QVERIFY(doc.setAutosaveOptions(later).ok());
-    doc.loadSong(other, "Import MIDI");
-    QCOMPARE(canon(doc.comp()), canon(other));
-    QCOMPARE(told.count(), 1);
-    QVERIFY(!doc.flushAutosave());
+    QVERIFY(!doc.loadSong(other, "Import MIDI").ok());
     QCOMPARE(doc.lastErrorCode(), QString("ws.service.lock_change_content"));
     QCOMPARE(canon(doc.comp()), last);
-    QCOMPARE(told.count(), 2);
+    QCOMPARE(told.count(), 0);
+    QVERIFY(!doc.hasPendingEdits());
 }
 
 void TestDocumentWorkspace::recoveredSongIsAnnounced() {

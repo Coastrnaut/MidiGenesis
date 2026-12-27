@@ -103,6 +103,17 @@ Diagnostic placedError(const Error& e, const SourcePlace& place) {
     return d;
 }
 
+// MG-4064: a refusal of the plan's header checks ("/meters/0/denominator", "/tempos/0/bpm", "/key/...", "/ppq") gets the
+// place of the input field it comes from. Diagnostics of other paths are left as they are.
+void placeHeader(const NoteTable& table, std::vector<Diagnostic>& ds) {
+    for (Diagnostic& d : ds) {
+        auto under = [&](const std::string& prefix) { return d.path == prefix || d.path.rfind(prefix + "/", 0) == 0; };
+        const SourcePlace* place = under("/meters") ? &table.meterPlace : under("/tempos") ? &table.tempoPlace
+                                 : under("/key")    ? &table.keyPlace   : under("/ppq")    ? &table.ppqPlace : nullptr;
+        if (place && !place->label.empty()) addPlace(d, *place);
+    }
+}
+
 ImportResult buildSong(const NoteTable& table, std::vector<Diagnostic> diagnostics) {
     ImportResult out;
     out.diagnostics = std::move(diagnostics);
@@ -111,9 +122,17 @@ ImportResult buildSong(const NoteTable& table, std::vector<Diagnostic> diagnosti
     };
     Json plan = planHead(table);
     LoadResult head = fromJson(plan);
-    if (!head.ok()) { add(std::move(head.diagnostics)); return out; }
+    if (!head.ok()) {
+        placeHeader(table, head.diagnostics);
+        add(std::move(head.diagnostics));
+        return out;
+    }
     TimelineResult time = buildTimeline(*head.document);
-    if (!time.ok()) { add(std::move(time.diagnostics)); return out; }
+    if (!time.ok()) {
+        placeHeader(table, time.diagnostics);
+        add(std::move(time.diagnostics));
+        return out;
+    }
     const MusicalTimeline& timeline = *time.timeline;
     const int ppq = timeline.ppq();
 
@@ -241,6 +260,10 @@ bool readNoteList(std::string_view text, NoteTable& table, DiagnosticSink& sink)
     if (list["title"].isString()) table.title = list["title"].asString();
     else if (list["passage_id"].isString()) table.title = list["passage_id"].asString();
     if (!in.integer(list, "ppq", "", table.ppq)) return false;
+    table.ppqPlace.label = "/ppq";  // MG-4064: the places of the header values
+    table.meterPlace.label = "/meter";
+    if (list.contains("tempo")) table.tempoPlace.label = "/tempo";
+    if (!list["key"].isNull()) table.keyPlace.label = "/key";
     const Json& meter = list["meter"];
     if (!meter.isArray() || meter.size() != 2 || !meter.asArray()[0].isInt() || !meter.asArray()[1].isInt())
         return in.fail("/meter", "needs two whole numbers");

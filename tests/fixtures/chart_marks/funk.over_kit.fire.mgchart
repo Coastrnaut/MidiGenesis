@@ -1,0 +1,18 @@
+SONG "t"
+TEMPO 100
+METRE 4/4
+SWING 50
+KEY C D E F G A B
+PAT hand CONGA
+conga x... x... x... x...
+PAT shake PERC
+shaker x.x. x.x. x.x. x.x.
+PAT beat KIT
+kick x... .... x... ....
+snare .... x... .... x...
+SECTION "A" bars=2
+1-2 hand
+1-2 shake
+1 beat over
+2 beat
+END OF SONG

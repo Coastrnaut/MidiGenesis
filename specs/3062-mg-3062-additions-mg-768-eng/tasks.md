@@ -33,7 +33,7 @@ None: the test program and its registration exist.
 
 - [X] T006 Describe the new cases in the head of `tests/r6/autonomy/album/auto_album_loop_check.cpp`; the old cases stay (FR-007)
 - [X] T007 Compile the check's target `r6_auto_album_loop_check` (linking `mg_core_tests` is left to the full build)
-- [ ] T008 Run `core.r6_auto_album_loop` (left to the final test run) (FR-001 to FR-007)
+- [X] T008 Run `core.r6_auto_album_loop` (left to the final test run) (FR-001 to FR-007) (met: it passed in the gate on 2545c2dbc6, judged by the independent reader 2026-12-23)
 
 ## Dependencies
 

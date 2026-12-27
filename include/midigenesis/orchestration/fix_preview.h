@@ -5,6 +5,7 @@
 // no Qt, no files, no network; the same plan, song and seed give the same report.
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -12,6 +13,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mgl/diagnostic.h"
 
 namespace mg::orch {
@@ -67,6 +69,7 @@ struct FixPreview {
     bool compared = false;   // false: before or after is not available, and the four counts are 0
     std::size_t added = 0, removed = 0, addedOutside = 0, removedOutside = 0;
     std::vector<PreviewReason> reasons;  // against applying the fix
+    std::optional<std::vector<gen::EngineSwap>> engineSwaps;  // MG-4278: in the corrected plan; not set when it cannot be played
     bool safe() const { return reasons.empty(); }
 };
 

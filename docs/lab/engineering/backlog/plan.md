@@ -11627,3 +11627,4827 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-4046 — The brief editor shows where it saved a refused reply
 
 **Dependency:** MG-3939. **Spec slug:** mg-4046-brief-refused-reply-location. **Scope:** The brief editor saves refused replies but does not say where. **Acceptance:** AC-1: the message names the saved reply and opens its folder [planted: the location is left out] | AC-2: when saving fails, the message says so and never names a file that is not there.
+
+#### MG-4047 — A factory run stops at every usage limit that Claude Code names today, not only at the old wordings
+
+**Dependency:** MG-1207. **Spec slug:** mg-4047-cli-limit-wordings. **Scope:** usageLimitText (src/ai/provider/claude_cli_stream.cpp:21) knows only 'usage limit', 'hit your limit' and 'limit reached'. Claude Code's error page lists session, weekly and model limits ('You've hit your session limit') and 'Credit balance is too low'. Such a cell is recorded as failed and the run takes the next one, so an unattended run can mark every remaining cell failed. **Acceptance:** AC-1: each documented wording, and a rejected rate-limit event in the reply, ends the cell as refused by a limit, and the run stops or pauses without starting the next cell [planted: today's three wordings only; the next cell starts] | AC-2: a session limit pauses until its reset, a weekly or credit limit stops, a model limit stops the arms of that model; the receipt names the limit | AC-3: a song or answer that merely contains such words is no limit | AC-4: cells refused this way stay open for the same cell again; nothing is resent by itself.
+
+#### MG-4048 — 'Vary with AI' keeps every answer that was already paid for when a later one fails
+
+**Dependency:** MG-560. **Spec slug:** mg-4048-vary-keeps-paid-answers. **Scope:** StudioAiConnection::contextReply (src/gui/ai_connection.cpp:410-434) sends 2 to 8 requests one after another and keeps the answers in memory only. When a later one fails, is cut off or is no JSON, the earlier good answers are dropped, and the record says requests = 0; trying again pays again. A crash loses them the same way. **Acceptance:** AC-1: each answer is stored as a candidate before the next request is sent; with the answers good, good, 529 two candidates wait in Approvals, the record says three requests and names the failure [planted: return at the first failure without storing] | AC-2: after a crash during a later request the stored ones are there on reopening, and nothing is sent again by itself | AC-3: when storing fails, no further request is sent | AC-4: every other place that sends several paid requests for one action is listed, with file and line, and each keeps its answers or gets its own id.
+
+#### MG-4049 — The studio does not save into a song folder known to be damaged
+
+**Dependency:** MG-564. **Spec slug:** mg-4049-studio-damaged-song-guard. **Scope:** attachImpl (src/gui/document.cpp:1029-1166) opens the store without an integrity check, so edits are written into a damaged file; midigenesis_ws refuses the same file. **Acceptance:** AC-1: opening a song with one damaged older version names the damage and a way on (read, restore a backup as a new workspace, save a recovery copy); an edit is not stored and says why; the database file stays byte-identical [planted: no check after the open] | AC-2: a damaged newest version can be looked at read-only | AC-3: an undamaged song saves as before and the open is not slowed on the UI thread.
+
+#### MG-4050 — validate, health and the write guard report damage in the history graph
+
+**Dependency:** MG-564. **Spec slug:** mg-4050-validate-checks-history-graph. **Scope:** verifyGraph is called by tests only. **Acceptance:** AC-1: a changed base_revision in valid JSON is reported by validate and health, and the guard refuses writes [planted: verifyGraph not called].
+
+#### MG-4051 — When Claude or a local model fails during Compose, the studio says what failed and that the song was made offline
+
+**Dependency:** MG-2570. **Spec slug:** mg-4051-compose-fallback-announced. **Scope:** The studio shows only 'plan: algorithmic'; the reason goes into metadata that nothing reads. The project's rule is that the offline fallback is never silent. **Acceptance:** AC-1: after a timeout, a refusal or a rejected plan on each route a visible notice names the failure, that the song was made offline and that nothing was sent again [planted: only the status word] | AC-2: every other place that writes planNote is listed and announced the same way.
+
+#### MG-4052 — A sound file changed after its approval is not played or exported unnoticed
+
+**Dependency:** MG-1347. **Spec slug:** mg-4052-soundfont-checked-at-each-use. **Scope:** InstrumentPreviewPanel::resolve runs only at start and on Apply; preview, play, meters, audition and export use the kept path and the old fingerprint. **Acceptance:** AC-1: after replacing the approved file, preview, play, audition and export show the banner before any sound and do not use it [planted: the kept result is used] | AC-2: the exported rights record never names a fingerprint that was not the file rendered.
+
+#### MG-4053 — A detached plan stays detached after a candidate is applied
+
+**Dependency:** MG-320. **Spec slug:** mg-4053-apply-detaches-plan-copy. **Scope:** applyManualEdit and src/workspace/commands.cpp:84-94 leave the plan text in the score, so the composer treats it as attached and can store a version as attached to a plan that never described its notes. **Acceptance:** AC-1: after a variant or kept candidate is applied the workbench says that the plan is detached, and only an explicit attach changes that [planted: the plan text stays] | AC-2: undo brings back the attached plan | AC-3: replay and reproduce of old songs are unchanged or the difference is named.
+
+#### MG-4054 — A journal without a complete snapshot does not block the import of a good project
+
+**Dependency:** MG-333. **Spec slug:** mg-4054-import-continues-without-journal. **Scope:** ws.import.journal ends the whole import, although the spec promises that the project alone is imported. **Acceptance:** AC-1: project plus torn journal ends with 0, one warning naming the journal and no recovered-journal branch [planted: exit 5] | AC-2: the journal alone still ends with 5 and leaves no folder.
+
+#### MG-4055 — A person can switch on, read and delete encrypted transcripts
+
+**Dependency:** MG-491. **Spec slug:** mg-4055-transcripts-reachable. **Scope:** TranscriptVault has no caller outside tests and setTranscriptPort is called nowhere, so Tools > Transcripts always says that no project is open. **Acceptance:** AC-1: with transcripts switched on by the person, a redacted exchange is encrypted before it reaches the project file and can be read and deleted in Tools > Transcripts [planted: no caller] | AC-2: off by default; off writes nothing | AC-3: the portable archive leaves them out.
+
+#### MG-4056 — Detecting a local model server asks first when the person wants to be asked
+
+**Dependency:** MG-589. **Spec slug:** mg-4056-local-detect-asks-consent. **Scope:** Both callers pass the policy but never a consent, so detection can never run with that setting. **Acceptance:** AC-1: Detect asks once; No gives no connection; Yes finds the server; the start screen does the same [planted: consent never set].
+
+#### MG-4057 — A local server with several chat models shows them to choose from
+
+**Dependency:** MG-589. **Spec slug:** mg-4057-local-detect-lists-models. **Scope:** No file under src/gui reads LocalDetectResult::models. **Acceptance:** AC-1: two compatible models both appear and picking the second sets its id [planted: the list is dropped].
+
+#### MG-4058 — A stored token of a local server is found for localhost, 127.0.0.1 and [::1], and can be entered in the settings
+
+**Dependency:** MG-589. **Spec slug:** mg-4058-local-token-address-form. **Scope:** The storage name keeps the host as typed, detection asks for 127.0.0.1, and nothing under src/ can write the token. **Acceptance:** AC-1: a token stored under one of the three forms is found for each of them, on the same port only [planted: the host as typed] | AC-2: the settings page stores and deletes it; it is never shown or logged.
+
+#### MG-4059 — An audit row keeps a model id that contains an at sign
+
+**Dependency:** MG-490. **Spec slug:** mg-4059-audit-model-id-at-sign. **Scope:** Latent until MG-3994 writes audit rows. **Acceptance:** AC-1: a row with a model id containing '@' is stored and read back; text that looks like an e-mail address is still redacted [planted: the row is lost].
+
+#### MG-4060 — Another provider's key can never replace a stored Claude key
+
+**Dependency:** MG-1300. **Spec slug:** mg-4060-key-shape-checked-at-every-write. **Scope:** AiAccountService::replaceKey (src/qt/ai_account.cpp:34), ModelManager::saveApiKey (src/gui/panels.cpp:1113) and the key ring (src/qt/key_ring_vault.cpp:18) check only length and characters, so a key of another provider overwrites a working one and is sent to Anthropic with the next request. **Acceptance:** AC-1: for each of the 14 wrong values of MG-1300 AC-2 every route that stores a Claude key stores nothing, keeps the old key and names the reason without showing the value [planted: the length check alone] | AC-2: a stored value of the wrong shape is never put into a request; the person is told to replace it | AC-3: a right key works as before on every route; synthetic keys only, nothing is logged.
+
+#### MG-4061 — The Claude Code isolation check refuses a start report that is incomplete or comes twice
+
+**Dependency:** MG-1207. **Spec slug:** mg-4061-cli-isolation-check-strict. **Scope:** The check passes when the init event lacks tools, plugins, mcp_servers or model, or gives them in another shape; a second init event is ignored. **Acceptance:** AC-1: a missing or oddly shaped field ends the call as not isolated, with the field named, and the reply is not used as a song [planted: missing counts as empty] | AC-2: a second init event is checked like the first | AC-3: every kept fixture of a real stream still passes.
+
+#### MG-4062 — One reply that arrives in several events is read as one reply
+
+**Dependency:** MG-1207. **Spec slug:** mg-4062-cli-split-reply-events. **Scope:** Several assistant events with the same message id count as several replies; parallel tool calls are lost and the fallback usage is too high. **Acceptance:** AC-1: events with one message id are joined in order, with every tool call and the usage counted once [planted: one reply per event] | AC-2: single-event streams give byte-identical records.
+
+#### MG-4063 — Text after the end of an ABC tune is not imported as notes
+
+**Dependency:** MG-1600. **Spec slug:** mg-4063-abc-text-after-tune. **Scope:** Plain text after the empty line that ends a tune becomes notes, with only a 'decoration(s) left out' note. **Acceptance:** AC-1: after the empty line that ends a tune nothing is read as music; the report names the lines left out [planted: 'Learned at the old band' adds ten notes] | AC-2: a file with several tunes follows the documented rule.
+
+#### MG-4064 — An ABC voice with a bare treble-8 clef is imported in the right octave or refused
+
+**Dependency:** MG-1600. **Spec slug:** mg-4064-abc-voice-clef-octave. **Scope:** V:1 treble-8 without clef= imports an octave too high; clef=treble-8 is refused. **Acceptance:** AC-1: both spellings are treated alike, and the report says how [planted: the bare form is ignored] | AC-2: a refusal names the line; M:4/3 is refused with its line too | AC-3: a file above the limit is refused before it is read in full.
+
+#### MG-4065 — After a failed key save the dialog offers to work offline or with a local model
+
+**Dependency:** MG-1300. **Spec slug:** mg-4065-key-failure-offers-ways. **Scope:** The function that names the ways on is called by a test only. **Acceptance:** AC-1: each failure of saving or checking a key offers the named ways, and choosing one works without a request to Anthropic [planted: the message alone].
+
+#### MG-4066 — The connect window shows connection and plan check separately and asks before a test generation
+
+**Dependency:** MG-1300. **Spec slug:** mg-4066-connect-status-in-window. **Scope:** The separate lines, the tie notice and the consent gate exist in the core and are called by a test only; there is no test-generation button. **Acceptance:** AC-1: the window shows both checks as separate lines with their own result [planted: one line] | AC-2: if a test generation is offered, it is sent only after consent with its cost shown; without the button nothing is sent.
+
+#### MG-4067 — The studio keeps a complete Claude Code reply even when the program does not end by itself
+
+**Dependency:** MG-1208. **Spec slug:** mg-4067-cli-complete-reply-kept. **Scope:** src/qt/claude_cli_provider.cpp:84-90 replaces a fully parsed reply by an empty failure when the program is ended after its result line (idle limit or Cancel); the studio sets no transcript folder and saves only a non-empty text, so the reply is on no disk. **Acceptance:** AC-1: a stand-in that writes its result line and stays alive gives the whole reply to the studio, marked as complete with a note that the program had to be ended [planted: the empty failure] | AC-2: Cancel after the last line keeps the reply as saved and unused; Cancel before it stays a cancel | AC-3: a reply cut off before its result line is still a failure, and what arrived is saved | AC-4: nothing is sent again by itself.
+
+#### MG-4068 — An action with several paid requests is checked against the remaining limits before the first one is sent
+
+**Dependency:** MG-678. **Spec slug:** mg-4068-plan-share-checked-before-sending. **Scope:** precheckPlan and planPrecheckGate are called by tests only; Vary sends up to 8 requests without looking at the whole. **Acceptance:** AC-1: with two requests left, Vary with three alternatives sends nothing and names the limit [planted: the call removed] | AC-2: a role tool loop and a multi-pass song are checked the same way | AC-3: every kind of limit (requests, input, output and total tokens, cost, duration) has a case, and one attempt that crosses two limits with one approved and one refused.
+
+#### MG-4069 — A person and a run record can see how often a limit was hit
+
+**Dependency:** MG-678. **Spec slug:** mg-4069-cap-hits-shown. **Scope:** capHits and capHitsJson are filled in every send and thrown away. **Acceptance:** AC-1: after a mock run with one refused critic request the studio's cost view and the run record show it with role and kind [planted: an empty object] | AC-2: no hit shows as none, never as unknown; counts only, no content.
+
+#### MG-4070 — mg_evidence entry describe lists the stop rules of E29
+
+**Dependency:** MG-933. **Spec slug:** mg-4070-e29-describe-lists-rules. **Scope:** The 13 registered rules are missing from the constants, so a reviewer cannot read them from the tool. **Acceptance:** AC-1: describe lists the 13 rules equal to the oracle's and refuses an override [planted: RULES left out of the comparison] | AC-2: if the output is held by a frozen record, the record stays and the spec text and contract are corrected instead | AC-3: planted cases for a run listed with exit timeout, for a census failure with unequal arms, and for zeros and tied values with a p worked out by hand.
+
+#### MG-4071 — Switching to Offline, or removing an approved host or server, takes effect at once for the AI connection
+
+**Dependency:** MG-170. **Spec slug:** mg-4071-offline-switch-stops-sending. **Scope:** StudioAiConnection::build (src/gui/ai_connection.cpp:260-269) keeps the built provider under a key without the network settings, and setNetworkMode, removeAllowlistEntry and removeLocalProfile never reach configurationChanged(). After Offline is chosen the next plan can still be sent and billed. **Acceptance:** AC-1: in the studio, with a planted server: plan once, choose Offline, plan again: no new connection and a refusal with net.offline [planted: the network settings left out of the key] | AC-2: the same after the approved host and the LAN server are removed, and on the api verb route | AC-3: a request that is running when Offline is chosen is cancelled, and what arrived is kept | AC-4: every other place that keeps a provider or a copy of network, consent or limit settings is listed with file and line and follows a change; switching back needs no restart.
+
+#### MG-4072 — A request to an approved LAN server never goes through a proxy, and every non-public address range is refused
+
+**Dependency:** MG-170. **Spec slug:** mg-4072-lan-server-direct-only. **Scope:** NoProxy is set for loopback only, so the prompt and token for an approved LAN server can go to the system proxy in plain text; some reserved ranges and IPv6 forms that carry an IPv4 address pass the public-address check. **Acceptance:** AC-1: with a system proxy set, a chat request to an approved LAN server makes no connection to the proxy [planted: loopback only] | AC-2: one case per reserved range and embedded IPv4 form gives net.resolved_private | AC-3: the table asserts the exact reason for each refused spelling.
+
+#### MG-4073 — A candidate removed in the storage window disappears from the browser and does not block the choice of unlike candidates
+
+**Dependency:** MG-3853. **Spec slug:** mg-4073-removed-candidate-leaves-list. **Scope:** The browser still lists a removed candidate, and 'Choose unlike candidates' then refuses the whole list with ws.service.revision, on every retry. **Acceptance:** AC-1: after a rejected candidate is removed the list is refreshed and the choice works [planted: no refresh] | AC-2: one candidate that cannot be read is left out and named, the others are used | AC-3: after a filter change the window says which list the table was chosen from | AC-4: a test covers the link from Open as draft to the branch switch.
+
+#### MG-4074 — A person can revise a failed revision, with consent for what is sent now
+
+**Dependency:** MG-1297. **Spec slug:** mg-4074-revise-failed-revision-route. **Scope:** reviseFailedRevision has no caller outside its test; the Revision panel has no sender. resend asks consent with the profile shown now but sends the stored request to its stored profile, which becomes a consent fault as soon as a sender is connected. **Acceptance:** AC-1: a failed revision can be revised from the history, and the history shows the link [planted: no caller] | AC-2: consent names exactly the profile and content that is sent; a changed profile asks again [planted: the form's profile] | AC-3: no sender is connected before AC-2 passes.
+
+#### MG-4075 — A tempo change outside every section is reported when it is left out
+
+**Dependency:** MG-1585. **Spec slug:** mg-4075-tempo-outside-sections-named. **Scope:** The spec says the existing notice covers it, but the counter ignores tempo changes. **Acceptance:** AC-1: a dropped tempo change is counted and named in the notice [planted: the counter without tempo] | AC-2: a test with sections of different starting tempi fails when the song's first tempo is always used.
+
+#### MG-4076 — A person who sets an output limit of zero or less is told so in plain words
+
+**Dependency:** MG-2353. **Spec slug:** mg-4076-zero-output-limit-message. **Scope:** An outer check refuses the request first with request.invalid, so the message and the not-sent record of MG-2353 can never appear. **Acceptance:** AC-1: in the product the person sees the specific message and the record says not sent, with no request made [planted: the outer code].
+
+#### MG-4077 — 'Change anyway' over a lock acts on the song as it is now, and says the truth about what was stored
+
+**Dependency:** MG-2213, MG-3931, MG-3934. **Spec slug:** mg-4077-lock-question-current-song. **Scope:** In a song folder the change reports success and is refused by the store about 500 ms later, and good edits waiting with it are dropped without a word (MG-3931, MG-3934 cover the refusal). When the song changes behind the open question, the old song is stored on top of the new one. **Acceptance:** AC-1: when the song changed while the question was open, the change is applied to the new song or refused with the reason, never stored over it [planted: the old score is stored] | AC-2: in a song folder a refused change is shown as refused, and every other waiting edit is stored [planted: all dropped] | AC-3: with unreadable region locks an edit that touches none asks nothing | AC-4: a test covers the line in the main window that installs the question, on a song folder.
+
+#### MG-4078 — A server on the local network that the person approved can be used
+
+**Dependency:** MG-2798. **Spec slug:** mg-4078-approved-lan-server-usable. **Scope:** The Models dock asks a loopback-only check that never sees the approved servers (src/qt/llm.cpp:35-41, src/gui/panels.cpp:886-906), so an approved server is shown as Rejected. **Acceptance:** AC-1: after Approve server the address is shown as approved and a planted server gets the request [planted: the loopback-only check] | AC-2: a server that is not approved stays rejected, with no connection | AC-3: MG-4072 holds: no proxy.
+
+#### MG-4079 — A contextual action works on the bars that the window shows as selected
+
+**Dependency:** MG-1584. **Spec slug:** mg-4079-action-targets-shown-range. **Scope:** After a click on a note in bar 20 and a selection of bars 4-6 in the timeline the action targets bar 20, so a paid request goes out for the wrong bars; only the preview names them. **Acceptance:** AC-1: the newest selection wins, and roll, timeline, inspector (src/gui/context_inspector.cpp:160) and action name the same bars [planted: the old note selection] | AC-2: 'widened to whole bars' is said only when something was widened | AC-3: the test fails when the range is taken out of the preview.
+
+#### MG-4080 — The recorded isolation flags of a Claude Code call are the ones it was started with
+
+**Dependency:** MG-1208. **Spec slug:** mg-4080-cli-record-matches-command. **Scope:** The flags in the cell record are a second hand-written list that nothing compares with the real command line; no test can fail for the rule that these calls are not billable. **Acceptance:** AC-1: the record is made from the command line that was started [planted: a flag missing from it] | AC-2: a test fails when a Claude Code call is counted as billable | AC-3: the idle limit does not end a healthy call that writes a long reply in silence; the limit is taken from measured streams that are already kept.
+
+#### MG-4081 — After a jump the position display names the bar and beat that was jumped to
+
+**Dependency:** MG-513. **Spec slug:** mg-4081-seek-shows-reached-beat. **Scope:** A seek is rounded to the nearest audio sample and the shown position is rounded down, so at 90, 110, 130, 140 and 170 BPM Next bar reports the last beat of the bar before. **Acceptance:** AC-1: for every whole bar of a song at 60 to 200 BPM, and across tempo changes, Next bar shows beat 1 of the new bar in both transport displays [planted: rounding down] | AC-2: played sound and golden hashes are unchanged.
+
+#### MG-4082 — Space ticks an item in a tick-box list instead of starting playback
+
+**Dependency:** MG-541. **Spec slug:** mg-4082-space-ticks-list-item. **Scope:** The guard covers buttons only; in Roles > Filters and the track lists of Regions, Correction and Variants Space starts or pauses playback. **Acceptance:** AC-1: in the main window, with the focus on such a list, Space ticks the item and playback does not change [planted: buttons only] | AC-2: every list, tree and table with tick boxes is covered by one rule; elsewhere Space still plays.
+
+#### MG-4083 — A replacement is not carried onto changed chords without a warning
+
+**Dependency:** MG-365, MG-364. **Spec slug:** mg-4083-replacement-checks-read-chords. **Scope:** Preview replacement passes an empty read set, so the harmony conflict and later warnings disappear; a change of a chord longer than one bar counts only in the bar where the chord starts. **Acceptance:** AC-1: a replacement over changed chords shows the read-harmony conflict before it is stored, and the Conflicts tab agrees [planted: the empty read set] | AC-2: a chord that lasts several bars counts in each bar it sounds in [planted: the start bar only].
+
+#### MG-4084 — A backup is reported as made only when it can be read again
+
+**Dependency:** MG-390. **Spec slug:** mg-4084-backup-manifest-readable. **Scope:** The manifest is written without a size check, while readers refuse one above 64 MiB; estimated at 50,000 to 65,000 versions. **Acceptance:** AC-1: a backup whose manifest would be over the limit is readable, or is reported as failed with the reason [planted: no check, with a small limit set for the test] | AC-2: an existing backup of this kind can still be restored from its intact database copy.
+
+#### MG-4085 — The piano roll draws in software when the accelerated surface fails after the first check
+
+**Dependency:** MG-429. **Spec slug:** mg-4085-roll-falls-back-without-context. **Scope:** Only with MIDIGENESIS_ROLL_RENDER=auto or on: the roll stays empty and says Accelerated rendering. **Acceptance:** AC-1: when the surface's own context fails, the roll is drawn in software and says so [planted: no fallback].
+
+#### MG-4086 — The limit of 64 characters for track and group names counts characters, not bytes
+
+**Dependency:** MG-438. **Spec slug:** mg-4086-name-limit-counts-characters. **Scope:** A name of 40 Cyrillic letters fits the field and is then refused. **Acceptance:** AC-1: 64 characters of any script are accepted by the field and the store, 65 refused by both with the same message [planted: bytes] | AC-2: old songs load unchanged.
+
+#### MG-4087 — The Compare window shows which notes differ between two candidates
+
+**Dependency:** MG-498. **Spec slug:** mg-4087-compare-shows-note-differences. **Scope:** The differences exist in the library, but no window, command or tool passes the second candidate; choosing Side A changes the sound only. **Acceptance:** AC-1: with two candidates chosen the window shows added, removed and changed notes between them, not between each and the song [planted: the second candidate not passed].
+
+#### MG-4088 — Work that an edit has made out of date is marked as such
+
+**Dependency:** MG-364, MG-366. **Spec slug:** mg-4088-stale-labels-written. **Scope:** The only writer of the stale labels has no caller, so the Hand-offs and Results views read labels that can never exist. MG-2466 covers only the check at approval. **Acceptance:** AC-1: after an edit in the studio the results that read the changed bars are marked out of date with the reason, others are not [planted: no caller] | AC-2: undo removes the mark.
+
+#### MG-4089 — An evidence bundle is never called complete when a folder could not be read
+
+**Dependency:** MG-910. **Spec slug:** mg-4089-bundle-listing-errors-refused. **Scope:** mg_evidence bundle write (tools/evidence/bundle.cpp:537) and lineage check do not look for a listing error after their walk: one unreadable subfolder drops everything listed after it, with outcome bundled, exit 0 and verify verified. lineage write records the hash of result.json for whatever file is named. **Acceptance:** AC-1: an unreadable subfolder ends write and lineage check with a refusal that names it, and no bundle is left [planted: no check after the walk] | AC-2: lineage write records the hash of the named file [planted: always result.json] | AC-3: steps for a run without an executable, a record that is no JSON, changed seeds or command lines, a repeated table id and zip64 | AC-4: bundles that exist are not changed.
+
+#### MG-4090 — Every place that prints a metric says whether the metric has been checked
+
+**Dependency:** MG-730. **Spec slug:** mg-4090-evidence-status-shown. **Scope:** 148 of 153 metrics are unchecked, but only analyze seeds says so. **Acceptance:** AC-1: studio analyze, studio metrics, metrics batch, validity levels and matrix, the quality list and the By-section table show the status [planted: left out of one] | AC-2: an addition only: existing fields, values and lock r2 are unchanged; studio analyze comes first (research); outputs with a frozen hash keep their old form under the old version.
+
+#### MG-4091 — The metamorphic census checks its output folder before it starts
+
+**Dependency:** MG-722. **Spec slug:** mg-4091-metamorphic-out-checked-first. **Scope:** The folder is checked at the first violation; a refusal then throws the whole result away, and a missing folder without a violation ends with 0. **Acceptance:** AC-1: a missing or unwritable folder ends with 3 before the first case [planted: check at the first violation] | AC-2: each outcome named in the spec has a case.
+
+#### MG-4092 — The automatic loop refuses limits that are no whole numbers in range, and reports what it used
+
+**Dependency:** MG-761. **Spec slug:** mg-4092-loop-limits-strict. **Scope:** 4294967304 iterations run as 8 and a patience of 2.9 as 2; tokens, seconds, satisfaction per family and the objective never leave the process. **Acceptance:** AC-1: each such value is refused with its name [planted: the cast] | AC-2: the result holds tokens, seconds, satisfaction per family, objective and all evaluations, best-of-n included | AC-3: the state check runs again after a later edit, or the spec says that it does not.
+
+#### MG-4093 — Criterion 4 of the MTMM summary uses every correlation it names
+
+**Dependency:** MG-718. **Spec slug:** mg-4093-mtmm-criterion-all-pairs. **Scope:** One triangle and all but the last metric per cell are overwritten. E43 and E44 do not use the figure. **Acceptance:** AC-1: a hand-worked matrix gives the right mean in C++ and in the oracle [planted: the overwrite] | AC-2: research ruled on 2026-12-22 that no recorded result or text uses it; no recorded result changes | AC-2b: both values per trait pair are kept, and the output says how many correlations criterion 4 uses; stats.py changes together with the C++, after a check whether stats.py is a hashed input anywhere | AC-3: an undefined value carries its reason instead of ending the call.
+
+#### MG-4094 — The owner walkthrough check accepts the owner's own words and only real records
+
+**Dependency:** MG-569. **Spec slug:** mg-4094-walkthrough-check-owner-words. **Scope:** Words in the Owner feedback section can fail the gate, and an item can be marked performed with a file that is no record of it. **Acceptance:** AC-1: 'The intro sounds good.' under Owner feedback passes, the same words elsewhere do not [planted: the section is scanned] | AC-2: performed needs that item's own finished record | AC-3: no test invents feedback.
+
+#### MG-4095 — studio mgl fuzz offers the stability check and reports what it did not reach
+
+**Dependency:** MG-726. **Spec slug:** mg-4095-fuzz-command-complete. **Scope:** The command fixes k=1, turns stability off and drops timings, the uncovered list and the details; cases refused by the compiler are not counted. **Acceptance:** AC-1: k and stability can be chosen, and the report holds refused cases, uncovered productions and details [planted: refused not counted] | AC-2: each detector is seen to fire once on a planted fault.
+
+#### MG-4096 — The frozen seam numbers and the multiverse write rules are guarded by tests that run
+
+**Dependency:** MG-714, MG-756. **Spec slug:** mg-4096-frozen-rule-test-gaps. **Scope:** The write rules are asserted only in a test that is no longer registered; the seam numbers only for 4/4 and two note lengths. **Acceptance:** AC-1: a wrong onsets-per-bar value and a limit of 1.5 quarters each fail a registered test [planted: both] | AC-2: a raw input named multiverse-P1.json is never overwritten | AC-3: no frozen number changes.
+
+#### MG-4097 — A person can ask for progression candidates, modulations and two independent voices in a chosen style
+
+**Dependency:** MG-206, MG-210. **Spec slug:** mg-4097-progression-and-voices-reachable. **Scope:** Only the harmony review reaches a person; progression candidates, modulations, two-voice writing and the choice of a counterpoint style are called by no command, window or tool. **Acceptance:** AC-1: each can be asked for in the studio or on the command line and gives a proposal that waits for approval [planted: no caller] | AC-2: a modulation whose arrival bars are all locked is refused with the reason, and candidates respect a modulation that is there | AC-3: the independence measures are shown.
+
+#### MG-4098 — A song that is exported and imported again is recognised as the same song, and its title can be changed
+
+**Dependency:** MG-318. **Spec slug:** mg-4098-exported-song-recognised. **Scope:** The project id is written to no .mgproj export and read by no import; only the test does it. No way exists to rename a song. **Acceptance:** AC-1: the id is in the export and the import says that this song is already here, with the choice to open it or make a copy [planted: the id not written] | AC-2: old exports without an id import as today | AC-3: the title can be changed, with undo.
+
+#### MG-4099 — The info command shows the schema number that the song really has
+
+**Dependency:** MG-319. **Spec slug:** mg-4099-upgraded-schema-number-shown. **Scope:** workspace.schema_version is never updated by an upgrade. **Acceptance:** AC-1: after an upgrade both info commands show the new number [planted: the stored old one] | AC-2: a song that is opened read-only is not written to.
+
+#### MG-4100 — Compare in the workbench includes an edit made a moment before
+
+**Dependency:** MG-329. **Spec slug:** mg-4100-compare-includes-waiting-edit. **Scope:** Within the 500 ms pause Compare reads the last stored version, and Approve is then refused as out of date. **Acceptance:** AC-1: an edit followed at once by Compare is in the comparison, and Approve works [planted: no storing first] | AC-2: when storing fails, Compare says so.
+
+#### MG-4101 — A task starts only when what it needs is there, and the Next step card moves on
+
+**Dependency:** MG-358. **Spec slug:** mg-4101-task-start-checks-prerequisites. **Scope:** checkCanStart has no caller, and the move is recorded as prerequisites_met unchecked; after an AI song the card goes on naming form@song. **Acceptance:** AC-1: a task whose prerequisite is missing does not start and says why [planted: no check] | AC-2: after a finished AI song the card names the next open step or none.
+
+#### MG-4102 — The tuning benchmark names the error that caused a failure, not the first warning
+
+**Dependency:** MG-290. **Spec slug:** mg-4102-benchmark-names-real-cause. **Scope:** For prompt P010 the reported reason is a warning, and research item RB-013 plans to relax a check that did not cause the failure. **Acceptance:** AC-1: the first error is the reason; a warning only when there is no error [planted: the first of any severity] | AC-2: recorded results stay as they are; afterwards the six P010 cells are run again and research rewrites RB-013 from the real message; the instrument check is not relaxed before that.
+
+#### MG-4103 — A composer run without tools keeps each paid proposal as it arrives
+
+**Dependency:** MG-4048. **Spec slug:** mg-4103-composer-run-keeps-each-proposal. **Scope:** On the tools-off path (coordinator.cpp:893, roles/role.cpp:512, composer_session.cpp:454 and :154) the proposals are kept only at the end of the run, so a failure or crash in a later role loses the answers already paid for. **Acceptance:** AC-1: with the answers good, good, failure two proposals are stored and shown, and the record names three requests [planted: storing at the end only] | AC-2: after a crash they are there on reopening and nothing is sent again by itself | AC-3: when storing fails no further request is sent.
+
+#### MG-4104 — Offline also stops Claude Code in the studio
+
+**Dependency:** MG-4071. **Spec slug:** mg-4104-offline-stops-claude-code. **Scope:** The Claude Code route (src/qt/cli_studio_route.cpp, claude_cli.cpp, claude_cli_provider.cpp) never reads the network mode, so a song request can be sent with Offline chosen, also after a restart. The preview before each send is the only stop. **Acceptance:** AC-1: with Offline chosen, compose, verbs and the factory view refuse before the preview with net.offline and start no program [planted: the mode not read; stand-in program] | AC-2: a program that is running when Offline is chosen is ended, and what arrived is kept | AC-3: the refusal says how to go online again; nothing switches by itself | AC-4: an explicit command-line run states in its contract whether the studio's mode applies to it.
+
+#### MG-4105 — A composer session or proof run that is going stops when Offline is chosen
+
+**Dependency:** MG-4071. **Spec slug:** mg-4105-running-work-follows-offline. **Scope:** composer_session.cpp:291-322 and brief_editor.cpp:480-487 keep their connection until the run ends. **Acceptance:** AC-1: after Offline is chosen a running session sends no further request, says so, and keeps what arrived [planted: the kept chain] | AC-2: the same for an open proof run.
+
+#### MG-4106 — A changed spending limit or price applies to the AI verbs at once
+
+**Dependency:** MG-4071. **Spec slug:** mg-4106-verb-route-follows-limits. **Scope:** ApiVerbRoute keeps copies of the cost limit and prices (ai_connection.cpp:815 early return). **Acceptance:** AC-1: after the limit is lowered below the next request's cost the next verb is refused and nothing is sent [planted: the early return] | AC-2: a changed price shows in the next preview.
+
+#### MG-4107 — The person chooses which copy of a repeated bar stays when a cut song is joined
+
+**Dependency:** MG-3912. **Spec slug:** mg-4107-accept-join-choice. **Scope:** A bar that comes again at a cut with different lines is held; accept-join can only take the exact text with both copies. **Acceptance:** AC-1: both copies are shown, and the person chooses the first, the second or the exact text; nothing is preselected [planted: a preselected copy] | AC-2: the removed lines are in the record and in the import warning, the raw text stays | AC-3: without a choice the cell stays held.
+
+#### MG-4108 — Automatic usage reading stops for the whole folder after repeated failures and at the first suspected model reply
+
+**Dependency:** MG-3929. **Spec slug:** mg-4108-usage-read-folder-limit. **Scope:** While every read fails and lanes keep arriving, about 60 reads an hour can start; a suspected model reply is recorded like any other failure, so the next lane starts the same command after the hold. Research ruling of 2026-12-22 15:55; --auto-usage stays off until research has passed it. **Acceptance:** AC-1: 8 failures in a row, with new lanes arriving all the time, give exactly 8 starts, then none for 30 minutes, then one single read; if that fails the next 30 minutes begin at once [planted: another eight tries] | AC-2: only a successful usage read sets the count to zero; a reading from a song's reply is used but does not | AC-3: before each read the lane writes that it starts read N; if that fails nothing is started and every lane pauses with a named reason; a lane that dies in a read counts as a failure [planted: start without the entry] | AC-4: one suspected model reply with 60 lanes gives exactly one start, also after 24 hours, until a person clears it [planted: recorded as an ordinary failure] | AC-5: every pause names the reason, the number of failures, when the next read is due and what a person can do | AC-6: all with a made-up clock and a stand-in program.
+
+#### MG-4109 — A refused suggestion leaves no draft branch behind
+
+**Dependency:** MG-331, MG-560. **Spec slug:** mg-4109-draft-and-first-version-together. **Scope:** saveCandidate (src/workspace/workbench_bridge.cpp:59) creates the draft branch before the commit; a refusal in the commit (a track's or a section's changed lock mark in the score, a failed store write, a failed id) leaves the branch and its event. The no-change case is fixed in batch P (40c765897f). **Acceptance:** AC-1: a candidate that changes a track's or a section's lock mark is refused and the number of branches and events is unchanged [planted: branch before the commit] | AC-2: the same for a planted store failure at the commit; nothing is reported as saved | AC-3: the branch and its first version are written in one transaction, also seen by a second program | AC-4: drafts left by older versions stay readable and are not deleted by themselves.
+
+#### MG-4110 — The studio shows the network mode that really applies when Claude Code is chosen
+
+**Dependency:** MG-4104. **Spec slug:** mg-4110-network-mode-shown-as-it-works. **Scope:** When no network mode is stored the settings read as Offline (netpolicy.h:39), while a chosen Claude Code still sends, because choosing it is the person's switching on. The panel can so show Offline although a send is possible. **Acceptance:** AC-1: with nothing stored and Claude Code chosen, the Models panel and the send preview say that a send goes online [planted: Offline shown] | AC-2: a person can store Offline although the panel already shows it, and Claude Code then refuses [planted: no change, nothing stored] | AC-3: an update cuts off nobody: the old route goes on until the person chooses | AC-4: tested in the window, also after a restart | AC-5: adding or removing a host or a LAN server while no mode was chosen does not store Offline by the way (panels.cpp:835 saves the whole settings) [planted: today's saving] | AC-6: the send preview says when no mode was chosen.
+
+#### MG-4111 — Every program names the commit it was built from
+
+**Dependency:** MG-1208. **Spec slug:** mg-4111-program-names-its-commit. **Scope:** midigenesis --version prints only 0.1.0, so a published build folder cannot show which commit it is. **Acceptance:** AC-1: --version (and its JSON form) names the short commit and whether the tree had changes; without git it says unknown | AC-2: a new commit rebuilds one small file only, not the whole tree | AC-3: exports, hashes and stored records stay byte for byte as they are; no golden contains the commit [planted: commit in an export] | AC-4: programs in every published build folder name the folder's commit, checked by the publishing step.
+
+#### MG-4112 — A new part can be accepted while the song still has its plan
+
+**Dependency:** MG-4053. **Spec slug:** mg-4112-part-accepted-while-plan-exists. **Scope:** studio part alternatives makes a part, and studio proposals accept ID --base HEAD then ends with exit 7, plan_not_merged, although nothing else changed: making the part detaches the plan and selective_merge.cpp:829 takes that for a plan conflict. It concerns every song that still has its plan. Way round: merge --answers plan:plan=keep_current. **Acceptance:** AC-1: import a plan, make one alternative, accept it on the command line and in the studio: accepted, and the plan is shown as detached [planted: today's comparison] | AC-2: a plan that really changed on both sides stays a conflict with its question | AC-3: the proposal is listed as accepted, not as staged.
+
+#### MG-4113 — Saving from the command line does not get slower with every version
+
+**Dependency:** MG-4049. **Spec slug:** mg-4113-save-check-does-not-grow. **Scope:** studio_host.cpp:172 checks all stored objects before each write: a one-note edit at 50,000 notes went from 2.3 s to 9.6 s after about 200 versions (busy machine, a trend). **Acceptance:** AC-1: before a write the current version and everything the write uses are checked; the time after 200 versions is at most 1.2 times the first, measured by the number of objects read, not by the clock | AC-2: the whole history is checked on opening, on health and on backup, and a damaged older version is still named [planted: damaged older version] | AC-3: a write never builds on a damaged object [planted: damaged object the write uses] | AC-4: built together with MG-4049, so the studio and the command line follow one rule.
+
+#### MG-4114 — A damage message names the version and its date
+
+**Dependency:** MG-4050. **Spec slug:** mg-4114-damage-names-version-and-date. **Scope:** When stored data is damaged the message names only a 64-character hash. **Acceptance:** AC-1: the message names the version, its date, its label if there is one, and what is damaged, next to the hash, on the command line, in MCP and in the studio [planted: hash only] | AC-2: with several versions concerned it names the newest and the number | AC-3: codes and exit values stay as they are.
+
+#### MG-4115 — A written loudness outside 1 to 127 in a chart gives a warning
+
+**Dependency:** MG-4037. **Spec slug:** mg-4115-chart-loudness-out-of-range-named. **Scope:** chart_expand.cpp:177 and :351 limit the loudness to 1-127 without a word: a written 170 or 999 plays as 127, a 0 as 1. A typing error or a badly joined number goes unnoticed. In 248 filed songs no N or M line has such a value. **Acceptance:** AC-1: a written 170 in an N line gives one warning with line number, written and used value, exit 0; the same for M lines with @170 and for 0 [planted: no warning] | AC-2: 127 gives none, and 100 with vel=40 gives none: only the written value counts | AC-3: the MIDI files stay byte for byte as they are | AC-4: many such values in one song are summed up, not one line each beyond ten.
+
+#### MG-4116 — Claude Code is not used when its help lacks a flag we need
+
+**Dependency:** MG-1205. **Spec slug:** mg-4116-cli-required-flags-enforced. **Scope:** The studio and the factory read Claude Code's help and run the flag check, but use only the --effort answer and ignore that a required flag is missing (cli_studio_route.cpp:215, 241-243; factory_host.cpp:85-98; claude_cli.cpp:289). mg_real_run passes --max-turns unchecked without --cli-help (tests/tools/real_validation.cpp:2571). **Acceptance:** AC-1: with a stand-in whose help lacks one required flag the studio and the factory refuse with cli.flags_missing and name the flag, before consent and preview, and start no call [planted: result ignored] | AC-2: the same when the help can't be read | AC-3: --mcp-config and --allowedTools are demanded only where tools are used | AC-4: mg_real_run asks for the help file or passes no optional flag | AC-5: the fullest command line is compared with the table [planted: a row removed].
+
+#### MG-4117 — The album stage record names each song's version and the bible it was made under
+
+**Dependency:** MG-1161. **Spec slug:** mg-4117-album-stage-names-versions. **Scope:** album stage says every song was made under today's album bible (album_stage.cpp:203-205); the record does not name the measured song versions, --album OLDER silently shows today's songs (album_store.cpp:252, 290), and nobody but the tests can check a record (album_stage.cpp:313). **Acceptance:** AC-1: after a bible change an old song's receipt names the old bible or unknown [planted: today's bible in every receipt] | AC-2: each receipt names the song version, and --album OLDER says that the songs are today's | AC-3: studio album stage --check FILE accepts a good file and refuses a cut and a changed one, each with its reason | AC-4: records of versions 1 and 2 stay readable.
+
+#### MG-4118 — The E42 step pair-fields refuses registered mode
+
+**Dependency:** MG-978. **Spec slug:** mg-4118-e42-pair-fields-refuses-registered. **Scope:** tools/evidence/entries/e42.cpp:321-328 does not refuse; tests/r6/e42/test_e42.cpp:149 prints parked and asserts nothing. **Acceptance:** AC-1: exit 7, nothing is written, and case E42-I03 asserts it | AC-2: research may withdraw the ruling instead; then the test says so | AC-3: a table test plants every missing key of the experiment entries, not one per entry.
+
+#### MG-4119 — A safety stop by Claude is recorded as a safety stop and never sent again unchanged
+
+**Dependency:** MG-3907. **Spec slug:** mg-4119-cli-safety-stop-named. **Scope:** A stream that ends with result is_error true and stop_reason refusal (system message model_refusal_no_fallback) was recorded as cli.model_swap up to a9fe87a1e0, because Claude Code's own message (<synthetic>) counted as another model; since MG-3912 it falls into the general branch cli.error_result (claude_cli_stream.cpp:380-415), whose next step is a rerun. The stop_reason is only read when the result is no error (claude_cli_stream.cpp:421). **Acceptance:** AC-1: a synthetic stream of this form gives code cli.safety_stop, state held, the category in the record, and the next step says: read the record; do not send this request again unchanged [planted: today's order] | AC-2: a stream with a really different model still gives cli.model_swap | AC-3: factory run and interleave do not take the cell again; a rerun needs a recorded brief edit and is refused without one | AC-4: it does not count toward the stop for repeated errors, and the run goes on | AC-5: old records are not rewritten; status names an old model_swap record whose stream shows no other model.
+
+#### MG-4120 — Accepting or merging a version keeps its title, or says that it doesn't
+
+**Dependency:** MG-1399, MG-3563. **Spec slug:** mg-4120-accepted-version-keeps-title. **Scope:** selective_merge.cpp:726-775 neither takes the title nor names it as left out, so a composed and accepted song and its MIDI export are called Untitled (candidate_promotion.cpp:57-69; service.cpp:436). **Acceptance:** AC-1: create, compose with a stated title, promote: the main song and the exported MIDI have that title [planted: today's merge] | AC-2: changed on both sides: the current title stays and title is named as left out | AC-3: a part-merge keeps the title and names it | AC-4: a test exports the draft branch and compares the title | AC-5: a main song without notes takes the draft's metre too; otherwise the metre is named as today.
+
+#### MG-4121 — mgl.lint never says ok for a plan that mgl.validate refuses
+
+**Dependency:** MG-1710. **Spec slug:** mg-4121-mcp-lint-agrees-with-validate. **Scope:** The MCP tool mgl.lint answers ok true and 0 errors for a plan with an unknown engine (mgl_tools.cpp:190, 214; lint.cpp:308, 700-717). **Acceptance:** AC-1: unknown engine, unknown reference and bad key give ok false with validate's code and line [planted: today's handler] | AC-2: over the invalid fixtures lint is never ok where validate isn't | AC-3: valid plans answer as today | AC-4: an archived branch as --grant-merge exits 2 before serving, and the option given twice exits 2.
+
+#### MG-4122 — Agent build presets use 5 jobs, test presets 8
+
+**Dependency:** MG-1742. **Spec slug:** mg-4122-agent-presets-five-jobs. **Scope:** CMakePresets.json:315, 342 and tests/cmake/preset_job_limits_test.cmake:12 still say 8 build jobs; the owner's limit since 2026-12-20 is 5 with 6 tokens. **Acceptance:** AC-1: the agent presets resolve to 5 build and 8 test jobs | AC-2: a planted 8 in a build preset and a planted 5 in a test preset are refused.
+
+#### MG-4123 — A person can fit marked words to a melody that is already in the song
+
+**Dependency:** MG-1476. **Spec slug:** mg-4123-words-fitted-to-existing-melody. **Scope:** lyric_prosody.cpp:235 has no caller in src: no window, command or MCP tool reaches it; --lyrics (MG-1613) writes new notes instead. **Acceptance:** AC-1: from the studio and from one command, with all notes unchanged [planted: the note replacement of --lyrics] | AC-2: the stress share is shown and left-out syllables are named | AC-3: the words are saved and written as lyric events | AC-4: tested in 3/4 and 6/8.
+
+#### MG-4124 — An offline auto run lists the novelty of every song it kept
+
+**Dependency:** MG-1256. **Spec slug:** mg-4124-auto-run-lists-kept-novelty. **Scope:** A run that ends before its first selection returns an empty archive though a song was kept (autonomy_loop.cpp:701, 703, 818-820; studio_auto.cpp:484). **Acceptance:** AC-1: an offline run that is satisfied at once gives one row with its value [planted: today's empty list] | AC-2: a case where the option changes the decision, so that removing its wiring fails a test | AC-3: compared with MG-2718 and MG-3885 before work starts; no second novelty measure.
+
+#### MG-4125 — The built-in sound plays pressure or says that it doesn't, and analyze is tested for it
+
+**Dependency:** MG-1393. **Spec slug:** mg-4125-pressure-heard-or-named. **Scope:** fluidsynth.cpp:382 drops pressure without telling the person; no test runs analyze and reads the pressure and MPE counts (main.cpp:1045-1046). **Acceptance:** AC-1: rendering a song with pressure names the number of unheard events, or they reach the synthesiser [planted: today's silent skip] | AC-2: analyze on the guide's example gives 1 zone, 2 voices, 2 bends, 1 timbre, 3 pressure [planted: the two lines removed] | AC-3: a plain song has no such key.
+
+#### MG-4126 — In the studio window an edit, Undo or Redo keeps the track the person chose
+
+**Dependency:** MG-3061. **Spec slug:** mg-4126-active-track-kept-after-edit. **Scope:** Every document change makes the first track active again: TrackManagerPanel::refresh emits layersChanged (track_manager_panel.cpp:143, 157), the shell hands over its own layer model (studio_shell.cpp:949-950), whose active track never follows the person (studio_shell.cpp:946, layers.cpp:57-59). The second drawn note lands in the wrong track. **Acceptance:** AC-1: with the third track active a note edit, Undo and Redo leave it active in the layer model, the draw track and the edit scope, in a classic song and in a song folder [planted: setLayers with the first track] | AC-2: two clicks with the Draw tool on the second track put both notes there | AC-3: colours and visibility set in the Track manager still reach the roll | AC-4: when the active track is deleted or hidden another one becomes active.
+
+#### MG-4127 — Opening a finding and coming back keeps the selected notes
+
+**Dependency:** MG-3113. **Spec slug:** mg-4127-finding-return-keeps-notes. **Scope:** Opening a finding on another track drops the selected notes, and Alt+Left does not bring them back (studio_shell.cpp:2375-2393; gesture.cpp:34), although FR-004 says the selection stays. **Acceptance:** AC-1: after Alt+Left the same two notes are selected in the roll and in the shared selection [planted: the scope change alone] | AC-2: a note deleted meanwhile is left out | AC-3: the roll and the inspector name the same selection while the finding is shown | AC-4: built after or with MG-4126.
+
+#### MG-4128 — Opening or importing a song names its recorded provider when it is not set up here
+
+**Dependency:** MG-3308. **Spec slug:** mg-4128-song-names-missing-provider. **Scope:** A song stores its provider choice (quick_start_wizard.cpp:320), but no product code reads it back (quickstart.cpp:226; provider_profile.cpp:272, 343 have no caller). **Acceptance:** AC-1: the studio shows kind, address, model and what to do, and the song opens [planted: choice not read] | AC-2: the same after an archive import and on the command line | AC-3: nothing is contacted or switched | AC-4: a damaged choice is named and the song opens | AC-5: no refusal repeats key-like text from kind, id or origin [planted: the raw kind text].
+
+#### MG-4129 — The owner validation guide names the DAW steps where they are now
+
+**Dependency:** MG-3454. **Spec slug:** mg-4129-owner-guide-names-real-paths. **Scope:** docs/lab/owner/owner-validation.md:111, 124 point to a guide removed on 2026-12-14; the text is in docs/guides/professional.md:239. The check misses it (owner_scripts.cpp:256-260). **Acceptance:** AC-1: both places name professional.md and its section | AC-2: governance.owner_scripts fails when a repository path in the guide does not exist [planted: the old name].
+
+#### MG-4130 — The citation check's own tests run again
+
+**Dependency:** MG-3453. **Spec slug:** mg-4130-citation-check-tests-run. **Scope:** Commit cf1b87619f removed the CTest entries of test_citations.py; nothing runs it (scripts/experiments/citations.py:30; tests/r6/paper/citations/citations.cmake). **Acceptance:** AC-1: ctest lists the cache, keys and pins groups, and each fails on a planted fault [planted: docs/pdf added to the default] | AC-2: family_d.tsv:78 names only tests that exist | AC-3: if MG-1083 retires the script first, the check of the default folder moves with it.
+
+#### MG-4131 — An AI answer is checked against the song's own tuning, and a refused answer says why and is kept
+
+**Dependency:** MG-2166, MG-3547. **Spec slug:** mg-4131-paid-answer-range-follows-tuning. **Scope:** In a song in drop D, C sharp or C a paid answer for the guitar is refused because it uses the song's own low notes: the range rule asks instrumentForTrack (result_ingestion.cpp:518), which knows standard tuning only, while every other song check asks instrumentInSong (low_tuning.cpp:132-142). The answer is not stored and the person sees only the code (contextual_actions.cpp:738-743); the same in revision_request.cpp:409-413 and for full-song parts, where a paid repair with a wrong reason follows (full_song_workflow.cpp:55, 684). A synth bass below E1 in an opened song is hit too. **Acceptance:** AC-1: in a drop C song an answer with guitar notes 36 to 39 is accepted for Vary, Regenerate, a revision and a full-song part [planted: today's instrumentForTrack] | AC-2: a note below the song's tuned range is still refused, and a song in standard tuning behaves as today | AC-3: the synth bass of an opened song is accepted down to its opened range | AC-4: no repair request is sent for a note the song allows [planted] | AC-5: a refused paid answer is kept with its reason, and the person sees the note, the allowed range and where to find the answer; nothing is sent again by itself.
+
+#### MG-4132 — Undo of a kept candidate never drops a later change without a word
+
+**Dependency:** MG-3578. **Spec slug:** mg-4132-candidate-undo-sees-every-change. **Scope:** CandidateFlow::undo restores the whole base version (candidate_flow.cpp:471-484) after a check that compares only note start, length, pitch and loudness (edit.cpp:310-325, candidate_record.cpp:162). A tempo, controller, articulation, section or lock change made after Apply is dropped, and the person reads only "Apply undone"; the restore skips the lock check (service.cpp:613, 662). The spec promises candidate.stale. The dropped state stays in the history. **Acceptance:** AC-1: apply a candidate, change tempo, controller, articulation, section, lock (one test each), press Undo: refused with candidate.stale, the reason says what changed, and nothing is lost [planted: today's hash] | AC-2: without a later change Undo works as today | AC-3: Apply on a base that differs only in such a field is judged by the same rule | AC-4: records kept before stay usable, their stored hashes unchanged | AC-5: shown in the studio's Kept candidates tab and on the command line.
+
+#### MG-4133 — A paid AI edit that changes only controllers or bends can be kept and applied
+
+**Dependency:** MG-3578. **Spec slug:** mg-4133-ai-controller-change-can-be-kept. **Scope:** The reply check accepts such an edit (verbs.cpp:304), then the store refuses it as candidate.unchanged (candidate_record.cpp:69) because its hash sees notes only, and the panel clears the reply (ai_verb_panel.cpp:559-564). **Acceptance:** AC-1: a stand-in reply that changes only a controller curve or a bend is kept, shown as such, applied and undone [planted: today's comparison] | AC-2: a reply that changes nothing at all is still refused as unchanged | AC-3: when a reply can't be kept for another reason its text stays available with the reason (with MG-3939); nothing is sent again by itself.
+
+#### MG-4134 — A brief's tempo in words, its refusals, its corrections and its note values are read right
+
+**Dependency:** MG-3948. **Spec slug:** mg-4134-brief-text-read-right. **Scope:** Seen on 37b6567bed: "one forty BPM" is read as 40 (ai.cpp:538-545); "without drums" gives drums and the first value beats a correction (ai.cpp:670, 691, 704-709); "1/16 hats" becomes the metre 1/16 (ai.cpp:706). **Acceptance:** AC-1: one forty, one eighty and one seventy-four give 140, 180 and 174; "forty BPM" stays 40 [planted: today's reading] | AC-2: a refused part is absent, or the read-back says plainly that the refusal was not understood | AC-3: "120, no, 126" gives 126, or the read-back says it was not understood | AC-4: "Funk at 100 BPM with 1/16 hats" stays in 4/4 | AC-5: round6/contracts/adherence.md:53-55 describes the present key rule.
+
+#### MG-4135 — The genre field of a brief accepts every style the program lists
+
+**Dependency:** MG-3948. **Spec slug:** mg-4135-brief-genre-field-all-styles. **Scope:** The field accepts 10 of 59 styles and refuses "rock", though the same command lists it as available (brief.cpp:68-73, brief_panel.cpp:60). Seen once. **Acceptance:** AC-1: every listed style is accepted from the file, the command line and the studio [planted: today's list] | AC-2: an unknown style is refused with the list | AC-3: both lists come from one source.
+
+#### MG-4136 — The offline way from a brief to a plan follows a length given in the text
+
+**Dependency:** MG-3949. **Spec slug:** mg-4136-offline-plan-follows-length. **Scope:** All 150 test plans had the same 20 bars (toPlanBrief); MG-3949 names only the AI plan. **Acceptance:** AC-1: a brief with a length in bars or minutes gives a plan of that length, within one section's rounding, which is named [planted: today's fixed 20 bars] | AC-2: without a length the plan is as today and says that the length is a default.
+
+#### MG-4137 — A cadence goal is checked when the chords are given by name
+
+**Dependency:** MG-2036. **Spec slug:** mg-4137-cadence-checked-with-chord-names. **Scope:** mgl validate accepts AUTHENTIC on Dm-F, because the goal is checked only with roman numerals (harmony.cpp:245), and mgl effects calls it "as planned" (direction_effects.cpp:370-373). All 28 committed plans use chord names. **Acceptance:** AC-1: AUTHENTIC on Dm-F by name gives the same finding as by numeral, in validate and in effects [planted: numerals only] | AC-2: a right cadence by name passes | AC-3: a chord name that can't be read in the key is named as unchecked, never as as planned | AC-4: no committed plan changes its notes.
+
+#### MG-4138 — A campaign job's seed has an effect or is refused
+
+**Dependency:** MG-3547. **Spec slug:** mg-4138-campaign-job-seed-used. **Scope:** Seeds 11 and 12 with the same evolutionSeed give the same file; only evolutionSeed counts (evolution.cpp:33, 248). build.md:454 shows both fields without saying so. Seen on 37b6567bed. **Acceptance:** AC-1: two job seeds with the same evolutionSeed give two files, or the field is refused with a message that names evolutionSeed [planted: today's silent field] | AC-2: a job without seed gives the same bytes as today | AC-3: build.md says what each field does.
+
+#### MG-4139 — The range check judges an instrument by its own range in every role
+
+**Dependency:** MG-3547. **Spec slug:** mg-4139-range-check-knows-the-instrument. **Scope:** analyze passes a cello with ROLE BASS down at E1, because the bass role's range is used (voice_counterpoint_instruments.cpp:344-350). Seen on 37b6567bed. **Acceptance:** AC-1: a cello at E1 with ROLE BASS gets an objection, a synth bass at E1 does not [planted: today's lookup] | AC-2: when a default range is used, the result names it, also when it passes | AC-3: tuned songs and opened songs keep their range | AC-4: a value the CHART reads changes only under a new version (research rules on it before work starts).
+
+#### MG-4140 — Key pressure follows the note map in the lane export
+
+**Dependency:** MG-3541. **Spec slug:** mg-4140-lane-export-pressure-follows-map. **Scope:** When a lane's note map moves a note, its key pressure stays on the old key (lane_export.cpp:270-289, 410-432), so the file presses a key that does not sound. **Acceptance:** AC-1: with 36=24 the pressure of key 36 is written on 24 [planted: today's order] | AC-2: a map, a range and a key switch together are exported by the command and by MCP, and the .mid is read back | AC-3: without a map the bytes are as today.
+
+#### MG-4141 — A chart edit that changes no note is a no-op in the writer itself
+
+**Dependency:** MG-3752. **Spec slug:** mg-4141-chart-no-change-is-a-no-op. **Scope:** The command puts the parent's bytes back but the receipt keeps hashes of bytes that were never written (chart_writer.cpp:1332-1335, main.cpp:2691-2696), and the size and identity checks can refuse such an edit first (chart_writer.cpp:1162, 1282). **Acceptance:** AC-1: source_sha256 and midi_sha256 of the receipt equal the written file, also with a protection record [planted: today's receipt] | AC-2: a chart just under the size limit takes --transpose 0 | AC-3: MCP chart.write and chart.morph have the same rule and the overlap note | AC-4: tests for the chart-morph no-op, its overlap note, overlaps the parent already had, and drum lanes.
+
+#### MG-4142 — chart-replace names the wrong field of an entry instead of the lane
+
+**Dependency:** MG-3751. **Spec slug:** mg-4142-chart-replace-names-wrong-field. **Scope:** A missing or extra field is reported as an unknown lane (chart_writer.cpp:1463-1464, 1507-1508). **Acceptance:** AC-1: a missing section, a section in lanes, a stray field, missing notes and a non-object entry each name the field, the entry and the line, exit 5 [planted: today's message] | AC-2: lane NOPE still exits 2 | AC-3: the note-shape, range and scopes refusals are tested.
+
+#### MG-4143 — Every listed command uses exit 2 for an unknown name and 4 for a file it cannot parse
+
+**Dependency:** MG-3749. **Spec slug:** mg-4143-exit-codes-name-and-file. **Scope:** Unknown names exit 5 on several routes (main.cpp:974-976, 2664, 2685; chart_writer.cpp:554, 951, 954, 1365), and a file that is not JSON exits 3 on every occurrences command (main.cpp:2924-2930, 3078). **Acceptance:** AC-1: each route in the report of the re-check exits 2 and names the value [planted: today's code] | AC-2: a text file gives 4 and a missing file 3 for all five occurrences forms, and chart-extract gives 4 for a file that is no chart | AC-3: straddle, stale hash and wrong approval stay 5 | AC-4: scripts of ours that read these codes are updated.
+
+#### MG-4144 — --help works the same on every command, and no listed command prints an overlong line
+
+**Dependency:** MG-3750. **Spec slug:** mg-4144-help-works-on-every-command. **Scope:** Commands with their own parser take --help as an unknown option or a file (main.cpp:3591-3707, lanes_cli.cpp:487, target_cli.cpp:119, tension_rank_cli.cpp:88); occurrences join, lock-check, chart check --json and chart lint --json print one line of any length (main.cpp:2916, 3087; chart_identity_cli.cpp:67, 127). **Acceptance:** AC-1: the test takes the names from midigenesis --help itself; each exits 0 on stdout with the documented layout [planted: one own parser] | AC-2: no line over 4096 bytes, the same JSON | AC-3: --out files are byte-identical to today.
+
+#### MG-4145 — A person can edit a kept candidate as a child
+
+**Dependency:** MG-3578. **Spec slug:** mg-4145-kept-candidate-edited-as-child. **Scope:** The library can make a child from an edited candidate (candidate_flow.cpp:357-368), but no window, command or MCP tool offers it. **Acceptance:** AC-1: offered in the Kept candidates tab and on the command line; the parent stays unchanged and the child names it | AC-2: locks and scope hold for the child | AC-3: a damaged record no longer blocks the whole list (candidate_flow.cpp:229-234), it is named and the rest is usable.
+
+#### MG-4146 — An AI edit applied in the studio is recorded as the model's work
+
+**Dependency:** MG-2887. **Spec slug:** mg-4146-ai-edit-recorded-as-ai. **Scope:** Applying an AI edit from the AI panel or the candidate list commits it as the person's work without naming the model (candidate_flow.cpp:416-426; ai_verb_panel.cpp:550, 600, 616), so the piano roll marks its notes as written by a person (authorship.cpp:195-197) and an export with the AI mark switched on leaves the mark out (ai_provenance.cpp:22). **Acceptance:** AC-1: Apply in both places names the model, and the roll marks the new notes as AI [planted: provider dropped] | AC-2: the same for Create, chart repair and chart patch, also over MCP | AC-3: an export with the setting on carries the mark | AC-4: offline variants stay unmarked | AC-5: versions stored before whose candidate record names a provider are shown as AI, or as unknown, never as a person's; stored records are not rewritten.
+
+#### MG-4147 — Approvals name the draft they came from, and the version shows it
+
+**Dependency:** MG-2887. **Spec slug:** mg-4147-approvals-name-their-draft. **Scope:** No approval names its draft and no command shows that it was edited before approval; only the test sets these fields (service.cpp:568, 888, 1279; studio_branch.cpp:308-343; document_bridge.cpp:227). **Acceptance:** AC-1: Approve and partial acceptance store the draft, partial gives edited = yes [planted: draft not passed] | AC-2: studio revision show and the history name draft, role, model and edited | AC-3: still so after reopening with transcripts off.
+
+#### MG-4148 — Steering stays inside the range of the track's instrument
+
+**Dependency:** MG-2582. **Spec slug:** mg-4148-steering-stays-in-instrument-range. **Scope:** Register lower or higher uses the range of the role, the check uses the instrument (edit.cpp:634, 703; contextual_actions.cpp:561-568), so on violin, trumpet or clarinet the program refuses its own result and says that nothing would change (context_action_dialog.cpp:209). **Acceptance:** AC-1: violin, trumpet and clarinet, lower and higher, five seeds each: none is refused for its range [planted: the role's range] | AC-2: a refused alternative says why in words | AC-3: a Lead part gives the same notes as today | AC-4: tuned songs use the tuned range (with MG-4131).
+
+#### MG-4149 — The person's list of artist and song names is read and used for every AI plan
+
+**Dependency:** MG-1977. **Spec slug:** mg-4149-name-list-used-for-ai-plans. **Scope:** The two functions that take the private list have no caller outside the test (llm_song_plan.h:405, plan_artist_scan.cpp:63). **Acceptance:** AC-1: a listed name in TITLE is refused in the window and in studio song write [planted: setter call removed] | AC-2: the repair field shows the same reason | AC-3: an unreadable list is reported before a request | AC-4: the list is never stored in a song, export, log or request; tests use invented names only.
+
+#### MG-4150 — studio role run can work on a draft and says which version was read
+
+**Dependency:** MG-1955. **Spec slug:** mg-4150-role-run-on-a-draft. **Scope:** The binding to a draft works in the library, but studio role run leaves it out and never prints the version that was read (studio_roles.cpp:196). **Acceptance:** AC-1: --branch alt-1 reads the draft [planted: binding dropped] | AC-2: the result names branch and version | AC-3: an unknown branch is refused before any provider call | AC-4: it says beforehand that proposing is not possible on a draft.
+
+#### MG-4151 — A person can ask for an answer to a motif and reads its relation report
+
+**Dependency:** MG-2279. **Spec slug:** mg-4151-motif-answer-reachable. **Scope:** The answer function has no caller outside the tests (motif_develop.cpp:157-232, 504), so its warning about notes outside the key is never seen. **Acceptance:** AC-1: a command stores a waiting candidate and prints the report with the warning [planted: no caller] | AC-2: the same from the window | AC-3: an empty source bar or locked bars are refused with the reason.
+
+#### MG-4152 — studio edit apply names a note that a move takes out of the key
+
+**Dependency:** MG-2279. **Spec slug:** mg-4152-edit-apply-names-moved-note. **Scope:** Only pitches are compared, so a note moved in time into a part with another key gives no warning (studio_edit.cpp:263). **Acceptance:** AC-1: F moved from a C major bar to a G major bar gives one warning [planted: the pitch condition] | AC-2: a move inside C major gives none.
+
+#### MG-4153 — The phrase-end check tests the engine and not the compiler's own cadence step
+
+**Dependency:** MG-2714. **Spec slug:** mg-4153-phrase-end-check-tests-engine. **Scope:** The compiler closes every lead part itself afterwards (compiler.cpp:844, directives.cpp:570-591), so the check would stay green if no engine used the phrase ends. Concluded by reading. **Acceptance:** AC-1: each phrase engine, asked directly, closes at the declared ends [planted: its rule switched off] | AC-2: an engine that is told the ends and ignores them is reported.
+
+#### MG-4154 — Adding a song to an album keeps the planned key, tempo and energy
+
+**Dependency:** MG-3824. **Spec slug:** mg-4154-album-keeps-planned-values. **Scope:** add-track overwrites the planned values with those of the song (album_store.cpp:190-192), so the album record cannot show that a song missed its plan: planned 110 BPM, arrived with 114, shown as declared 114. The test of MG-3824 never adds a song through the store. Repeated by research on 37b6567bed. **Acceptance:** AC-1: planned and real values are both stored and shown; the 12 planted cases of research go through add-track and the wrong tempo and the wrong key are named [planted: today's overwrite] | AC-2: albums stored before open as they are, and their planned value is called unknown where it was overwritten | AC-3: the help of album stage says that the real key is the KEY line of the song, not a key read from its notes | AC-4: near MG-4117: planned value, song version and real value appear together.
+
+#### MG-4155 — A draft that locks a track can be merged, or the preview says that it cannot
+
+**Dependency:** MG-3563. **Spec slug:** mg-4155-draft-lock-can-be-merged. **Scope:** The preview shows no conflict and takes the track, the same merge with --apply exits 7 (service.cpp:613), in 24 of 24 songs, and no answer or option gets past it. MG-3563 promises that locks are kept, offered or named. **Acceptance:** AC-1: preview and apply agree [planted: today's preview] | AC-2: the lock is merged with the person's yes, or named as left out and the rest is merged | AC-3: the same in the studio window, on the command line and over MCP | AC-4: a lock on the target still protects its notes.
+
+#### MG-4156 — A proposal can still be merged after an earlier tempo change
+
+**Dependency:** MG-2169. **Spec slug:** mg-4156-stale-merge-after-tempo-change. **Scope:** --merge-stale refuses after any earlier tempo change (stale_proposal.cpp:137), 24 of 24, although notes are stored in ticks and a tempo change moves none of them. **Acceptance:** AC-1: after a tempo change of the target the proposal is merged and the new tempo stays [planted: today's refusal] | AC-2: a proposal that changes the tempo itself asks which one counts | AC-3: a change of metre is still judged by its own rule | AC-4: accepting a proposal with the new version id says when the clash check was skipped, or does the check (merge_action.cpp, near MG-1240).
+
+#### MG-4157 — A song cut by a usage limit can be finished after the reset
+
+**Dependency:** MG-3912. **Spec slug:** mg-4157-song-cut-by-limit-can-go-on. **Scope:** On 2026-12-22 the weekly limit refused the request for the rest of several songs whose first reply was complete and kept (15,013 characters in one case). Today such a song starts again from nothing. **Acceptance:** AC-1: after the reset a person can ask for the rest of a kept first part; the exact request is shown and approved before it is sent, as any new cell [planted: sent without approval] | AC-2: nothing is ever sent by itself | AC-3: the result names both requests, joins by the rules of FR-028 and is its own group in comparisons, never counted as a normal answer (research rules on it first) | AC-4: the first record stays unchanged | AC-5: a song stopped by the safety check is not offered.
+
+#### MG-4158 — studio auto revise starts from the current song and never drops a hand edit
+
+**Dependency:** MG-1544. **Spec slug:** mg-4158-auto-revise-starts-from-the-song. **Scope:** revision_arms.cpp:125-127 builds a new song from the plan at seed 1, so hand edits are lost without a message (28 of 28 songs) and a song made at seed 2 comes back as the seed 1 song (21 of 21). It also refuses songs with a region lock on another part. FIRST GROUP: loses work. **Acceptance:** AC-1: change one note by hand on main, then run auto revise for another part: the edit is in the draft [planted: today's rebuild] | AC-2: a song made at seed 2 stays that song | AC-3: a region lock on another part does not block it, and the locked notes are unchanged (with MG-4040) | AC-4: when the current song cannot be matched to the plan, it is refused before any work, with the reason | AC-5: no recorded study needs the old start (research, 2026-12-22), so there is one behaviour and no option, unless a recorded hash of core.r6_revision_arms (MG-682) depends on the plan start: then the old start stays a named option for that test only.
+
+#### MG-4159 — Merging a whole song brings changed chords, energies and settings, or names what it leaves out
+
+**Dependency:** MG-3564. **Spec slug:** mg-4159-whole-merge-names-what-it-drops. **Scope:** merge_action.cpp:138-150 takes chords and sections only when bars are given, so a merge without --bars drops them; exit 0, taken and left_out empty, 28 of 28 songs. With bars the chord and the energy arrive, the setting still does not and is not named. FIRST GROUP: loses work. **Acceptance:** AC-1: a changed chord, a section energy and a setting each arrive or are named in left_out, in the preview and in the apply [planted: today's empty report] | AC-2: the same with --bars, with --track and in the studio's merge window | AC-3: when the target changed the same item, it is a named conflict | AC-4: a merge that takes nothing says so and is not exit 0 in silence.
+
+#### MG-4160 — Fill, rest and rename of a part do what they say
+
+**Dependency:** MG-1271. **Spec slug:** mg-4160-part-edits-small-faults. **Scope:** mgl fill is refused on 4 plans whose drums have a PARAM that its engine lacks (fill.cpp:66-82); replace_motif accepts a rest only as r while plans write R, and calls it a pitch out of range (semantic.cpp:365); renaming a part changes the notes of 56 of 90 engine-made parts, because the stable mode of MG-1271 is reached only by its test (compiler.h:58). **Acceptance:** AC-1: fill works on those plans or names the PARAM it leaves out [planted] | AC-2: r and R are both a rest [planted] | AC-3: renaming a part keeps its notes, or the person is told before that they change and can choose the stable mode | AC-4: no committed plan changes its MIDI.
+
+#### MG-4161 — branch diff does not count equal notes as changed and does not miss real changes
+
+**Dependency:** MG-3955. **Spec slug:** mg-4161-branch-diff-counts-right. **Scope:** Equal notes with new numbers count as removed and added; a changed release velocity and changed settings are missed. **Acceptance:** AC-1: equal notes with new numbers count as unchanged [planted: comparison by number] | AC-2: a changed release velocity and a changed setting are named (with MG-3955) | AC-3: the counts agree with what a merge takes.
+
+#### MG-4162 — Protected records that only grow accept a new item at the end and nothing else
+
+**Dependency:** MG-1122. **Spec slug:** mg-4162-grow-only-records-protected. **Scope:** docs/lab/paper/deviations.md is in the protected set of MG-1122, so item 76 cannot be appended. Ruling of research 2026-12-22: one file, new text only at the end. **Acceptance:** AC-1: each new item adds a line with the new length and its hash, the old lines stay, and every line is checked against the committed bytes | AC-2: it applies only to files named as grow-only: deviations.md, and v2/deviation-log.md and v2/closing-records-2026-12-12.md only if they are protected and need an entry; every other file stays fixed to the byte | AC-3: planted: one byte changed in an old item, text inserted between items, the file shortened, item 76 changed after its line exists: each fails; a correct new item passes | AC-4: item 76 is appended from b40b7cdeaa, with the addition of research after '86 tool calls': (6 of the 14 plans accepted without a repair had made tool calls, as published) | AC-5: the same result on a checkout with other line endings.
+
+#### MG-4163 — The MIDI checks see overlaps across tracks, notes past the end and tempo changes inside a bar
+
+**Dependency:** MG-1606. **Spec slug:** mg-4163-midi-checks-across-tracks-and-end. **Scope:** Four of twelve planted files pass without a word on 37b6567bed: the same pitch overlapping in two tracks on one channel (validate.cpp:101 starts anew for each track), a note that rings past the declared end (findings.cpp:389 looks only at the start), one track on two channels split into two (smf.cpp:955), a tempo change inside a bar (smf.cpp:712-726). **Acceptance:** AC-1: overlaps are remembered per channel across tracks and named with both tracks [planted: memory per track] | AC-2: a note past the declared end gives form.extra_bars, with a stated tolerance for a natural ring-out [planted: start only] | AC-3: one line says that a track was split by channel (with MG-1606) | AC-4: a tempo change inside a bar is a note, not a warning | AC-5: the ten checks that work stay as they are; no value the CHART reads changes; warnings on committed plans are listed before and after.
+
+#### MG-4164 — Comparisons between arms report answers after a safety stop as their own group
+
+**Dependency:** MG-4119. **Spec slug:** mg-4164-comparisons-separate-safety-retries. **Scope:** MG-4119 marks and counts such answers, but the comparison and report code does not use the mark yet. Ruling of research 2026-12-22: neither a miss nor a normal answer. **Acceptance:** AC-1: every comparison and report of arms shows the group with its number and gives the main figures with and without it [planted: silently pooled] | AC-2: a set without such answers gives the same bytes as today | AC-3: older records decided by their stream are included | AC-4: frozen analyses keep their method; a new one gets a new entry.
+
+#### MG-4165 — Vary, Regenerate and Revise can use a connected local model
+
+**Dependency:** MG-4048. **Spec slug:** mg-4165-local-model-in-context-actions. **Scope:** bindContextActions binds only the Claude route, so with a connected local model the AI actions of the context menu offer only the offline engine, without saying why. **Acceptance:** AC-1: with a connected local model each of the three actions offers it and stores a candidate with its profile, tested through the window with a stand-in [planted: Claude route only] | AC-2: a paid route is never used in its place, and an offline fallback is announced | AC-3: until a model is chosen the menu says what is missing | AC-4: works in local-only network mode, nothing leaves the machine.
+
+#### MG-4166 — A run can hold back a new song that would probably be cut by a limit
+
+**Dependency:** MG-4108. **Spec slug:** mg-4166-no-new-song-just-before-a-limit. **Scope:** On 2026-12-22 the weekly limit cut 28 songs that were being written. A song's output is about 239,000 tokens at the median, about 4 per cent of it chart text (research), so a cut song is nearly all lost. **Acceptance:** AC-1: from the readings and the songs in progress the run estimates whether a new song can finish before the 5-hour or weekly limit, and shows the estimate with its basis | AC-2: holding back is a choice of the person for the run and OFF by default, because the owner wants runs to go on until 100% (decisions 338 and 341); with it off the run only says so [planted: held without the choice] | AC-3: without a fresh reading there is no estimate, and it says that | AC-4: held songs start by themselves after the reset only under the approvals and rules of the run as they are today | AC-5: research checks the estimate against the record of 2026-12-22 before the choice is recommended.
+
+#### MG-4167 — Looking at an open song file never makes the program lose its locks on it
+
+**Dependency:** MG-2784. **Spec slug:** mg-4167-song-file-read-keeps-locks. **Scope:** On Linux and macOS closing any handle of a file drops all POSIX locks the process holds on it. walWithoutSidecars (sqlite_store.cpp:1880, MG-2784) opens and closes the song file with QFile on every read-only open, also while the same process has the song open for writing. Another program that then closes the song takes itself for the last user and removes -wal and -shm; the next save is reported as saved and is lost. Shown on Linux with a made-up database (MidiGenesis-tmp/lockdrop/lockdrop.py); Windows is not affected. **Acceptance:** AC-1: with a song open for writing, a read-only open in the same process followed by the close of a second process leaves -wal and -shm in place, and the next save is seen by a third reader [planted: the present order] | AC-2: every place that opens a song database with plain file functions is listed, and none does so while the process has it open | AC-3: the read-only fallback of MG-2784 still works for a song without helper files | AC-4: test_fault_disk_access passes on Linux, Windows and macOS.
+
+#### MG-4168 — history verify --title never leaves out a broken newest revision
+
+**Dependency:** MG-2082. **Spec slug:** mg-4168-history-verify-title-sees-newest. **Scope:** The title filter reads the title inside the record itself (tools/evidence/history.cpp:112, 37-40), so a newest revision that cannot be read, or that names another title, is left out: the run says verified, and history prov exports a shortened history. **Acceptance:** AC-1: verify --title fails and names the revision when the newest one is unreadable or names another title [planted: the present filter] | AC-2: history prov --title refuses in the same cases and writes no file | AC-3: a whole history gives the same output as today.
+
+#### MG-4169 — A long workspace keeps every plan readable
+
+**Dependency:** MG-452. **Spec slug:** mg-4169-plan-history-of-its-own. **Scope:** foldPlans reads the newest 100,000 events of every kind and filters for plan events afterwards (plan_editing.cpp:163, store.h:379). Past that number a later plan revision is folded without its first one: every plan operation and the plan list fail with orch.plan.record, or a plan drops out of the list. The records stay in the store. **Acceptance:** AC-1: with more than 100,000 other events every plan is listed and can be edited [planted: the present read] | AC-2: if the events cannot all be read, the message says so and no plan is left out without a word | AC-3: small workspaces give the same result as today.
+
+#### MG-4170 — A replay notices a different tool result
+
+**Dependency:** MG-180. **Spec slug:** mg-4170-replay-sees-tool-results. **Scope:** requestHash hashes role and text of each turn only and leaves out tool calls and results (audit.cpp:100-108). A replay with another tool result gets the recorded answer instead of replay.diverged, and two different requests can share a hash. **Acceptance:** AC-1: a replay whose tool call or tool result differs stops with replay.diverged [planted: role and text only] | AC-2: the hash has a new version; records with the old version are still read and say which version they carry | AC-3: requests without tools behave as today.
+
+#### MG-4171 — A person can keep, look at and delete the session audit, with its retention
+
+**Dependency:** MG-180. **Spec slug:** mg-4171-session-audit-reachable. **Scope:** AuditStore save, purge, delete and markAccepted have no caller in the product, so no audit file is written, no retention applies and no accepted score hash is recorded. Tool calls in a transcript are stored unredacted and the redaction flag compares only the text. **Acceptance:** AC-1: first decide by reading whether a later feature already covers this, and name it | AC-2: where it does not, the person can switch the audit on (off by default), see its files, delete them, and its retention applies | AC-3: tool calls and results are redacted like text, and the flag is true when anything was redacted [planted: text only] | AC-4: without the switch no file is written.
+
+#### MG-4172 — The form review and the recurrence report can be reached
+
+**Dependency:** MG-214. **Spec slug:** mg-4172-form-review-reachable. **Scope:** analyseForm has no caller in the product, so the form review and the recurrence-constraint report cannot be reached; of four form devices only development is reachable. The plan called the feature a core library. **Acceptance:** AC-1: first decide by reading which id already owns such a surface, and name it | AC-2: where none does, a studio command and the MCP tool give the review of a song with bars and sections | AC-3: the report is the library's result unchanged.
+
+#### MG-4173 — Studio transcripts are deleted when their time is over
+
+**Dependency:** MG-179. **Spec slug:** mg-4173-studio-transcripts-expire. **Scope:** The provider page says redacted transcripts are kept for N days (provider_studio.cpp:764), but TranscriptStore::purgeExpired (qt/transcripts.cpp:70) has no caller in the product, and switching retention to 0 leaves the existing files. They stay past the stated time. **Acceptance:** AC-1: files past their time are deleted when the studio starts and after each write, on the person's way [planted: no caller] | AC-2: a shorter time or 0 says before how many files it deletes, and deletes them | AC-3: a file that cannot be deleted is named, never passed over | AC-4: nothing outside the transcript folder is touched, and files the program did not write stay.
+
+#### MG-4174 — The player does not claim a loop that is not playing
+
+**Dependency:** MG-501. **Spec slug:** mg-4174-loop-text-after-output-switch. **Scope:** With a loop set, a switch of the output to external MIDI never clears the loop (ab_audition_controller.cpp:102-117, 170-175); the text still says Loop bars while external play has none. **Acceptance:** AC-1: after the switch the text and the state say that no loop plays [planted: the present state] | AC-2: switching back does what the text says.
+
+#### MG-4175 — One damaged preference entry does not block a task's preferences for good
+
+**Dependency:** MG-504. **Spec slug:** mg-4175-damaged-preference-event. **Scope:** scan() (orchestration/preference_feedback.cpp:29-58) fails for the whole task on one damaged event, also one an earlier reset retired; reset calls the scan first (122-123) and is refused too. **Acceptance:** AC-1: a damaged entry is named and left out, the others count [planted: the present scan] | AC-2: reset always works and retires the damaged entry | AC-3: nothing is deleted from the store.
+
+#### MG-4176 — Approvals and run controls appear in the alert center
+
+**Dependency:** MG-465. **Spec slug:** mg-4176-inbox-and-run-alerts. **Scope:** Only fallback, costs and factory post to the alert center (studio_shell.cpp:1419-1430); approving or rejecting in the inbox and the run controls never do, although MG-465 promised it. **Acceptance:** AC-1: each promised kind of message arrives in the alert center on the person's way [planted: one not connected] | AC-2: the same event gives one alert only.
+
+#### MG-4177 — A song exported by MidiGenesis is read back with its own track roles
+
+**Dependency:** MG-3974. **Spec slug:** mg-4177-import-role-from-own-names. **Scope:** roleFromProgram (src/midi/smf.cpp:676) makes programs 80 to 87 a lead whatever the track is called, so our own arpeggio comes back as a lead and the melody measures of an exported file mix both. **Acceptance:** AC-1: export and import keep the role of every track when its name says it, for all roles [planted: the program alone] | AC-2: a foreign file without such a name is read as today, and MG-3974 still says which roles were guessed | AC-3: a name that contradicts drums on channel 10 does not change the drum track | AC-4: the readers of recorded results that depend on the old reading are listed, and they keep it by version.
+
+#### MG-4178 — Three measures give the same value for the same music
+
+**Dependency:** none. **Spec slug:** mg-4178-measures-do-not-depend-on-order. **Scope:** By research, repeated on build 37b6567bed: voice.parallel_perfect_rate_v2 depends on the order of the parts (metric_versioned.cpp:116), arrangement.role_separation takes the upper of the two middle pitches (analysis.cpp:472), expression.articulation_variety depends on the stored order of a chord's notes (analysis.cpp:582). Only as new metric versions, with the pin batch (decision 325); recorded results keep the old version. **Acceptance:** AC-1: each new version gives the same value for every order of parts and of a chord's notes [planted: the old version] | AC-2: the old versions stay byte-identical | AC-3 (research's ruling, 2026-12-22): the new version of arrangement.density_balance leaves out pitched parts without notes and names how many; with fewer than two parts that play it is unknown, not 1.0; without empty parts and with at least two it gives the old value exactly; its typical range is not carried over as calibrated | AC-4: no lock and no chart reading changes.
+
+#### MG-4179 — The comparison run uses its final turn without tools
+
+**Dependency:** MG-3516. **Spec slug:** mg-4179-benchmark-final-turn. **Scope:** By reading: --tool-iterations never uses the final turn without tools (src/evolution/comparative_benchmark.cpp:588). **Acceptance:** AC-1: with the limit reached the last request offers no tools and its answer counts, tested with the fake provider [planted: the present loop] | AC-2: recorded runs are not changed | AC-3: if reading shows it is meant this way, the entry is closed with the reason.
+
+#### MG-4180 — One rejected job does not end a whole campaign
+
+**Dependency:** MG-671. **Spec slug:** mg-4180-rejected-job-keeps-campaign. **Scope:** By reading: when no candidate of a job passes the guards the campaign stops with campaign.job_failed (src/evolution/campaign.cpp:164) and the later jobs never run. **Acceptance:** AC-1: the job is recorded as rejected with its codes, the later jobs run, and the end names every rejected job [planted: the present stop] | AC-2: a fault of the disk or the program still stops the campaign | AC-3: the exit code is not 0 when a job was rejected | AC-4: continuing after a stop repeats nothing that is done.
+
+#### MG-4181 — The gate's one-at-a-time tests take less time, with every check kept
+
+**Dependency:** none. **Spec slug:** mg-4181-gate-serial-tests-shorter. **Scope:** 69 RUN_SERIAL tests took 31 minutes of gate O, one at a time. For each one, record why it is serial. Tests that only share files get their own folder or a RESOURCE_LOCK with the tests they really collide with. Long tests with one timing part are split so that only that part stays serial. bench_smoke, usability_baseline, zoom_frame_budget and million_notes stay serial. **Acceptance:** AC-1: a list names for each serial test of the gate the reason and what was done | AC-2: no test, assertion, size or limit is dropped or weakened, shown by a comparison of the assertions before and after; a needed change goes to the lead first | AC-3: each changed test passes 5 times in a row beside its neighbours under load; one failure puts it back to serial | AC-4: the cause of the parallel failures of core.experiment_receipts is named, or it stays serial | AC-5: the minutes of the serial part before and after, from two gates.
+
+#### MG-4182 — A continued song is joined without a person when only one way of joining reads as a song
+
+**Dependency:** MG-3912. **Spec slug:** mg-4182-continued-song-one-reading. **Scope:** 77 of 87 continued songs of 2026-12-22 are held because a seam inside a line is never joined without a person (3912, FR-013). Both readings are built, without and with a line break. Research's ruling of 2026-12-22, about 19:10: yes, with the conditions in the acceptance (its test: 240 of 240 known cuts right; 96 songs of the day: 81 only as sent, 7 only with a break, 7 both, 1 neither). The rule chooses between readings; it does not show that nothing is missing. **Acceptance:** AC-1: exactly one clean reading that passes the bar rule, FR-028 and FR-029 is taken; both clean with the same MIDI bytes: as sent; both clean with different MIDI, or none: held [planted: the first reading taken when both are clean and differ] | AC-2: damage test: whole made-up songs cut with 1 to 40 characters removed or repeated at the seam; the rate taken with a wrong MIDI is reported by kind, above about 10 per cent research is told before it goes live | AC-3: a number cut in two is taken only if the joined value is allowed, and is marked number at the seam | AC-4: the record names the reading, the reason, 60 characters on each side and joined inside a line; such songs form their own group | AC-5: with more than two pieces each seam is decided alone with the others fixed, else held | AC-6: the raw replies stay, nothing is sent again, songs already filed stay as they are.
+
+#### MG-4183 — A setting that leaves a part without notes is named
+
+**Dependency:** none. **Spec slug:** mg-4183-setting-that-silences-a-part. **Scope:** By research, repeated on build 37b6567bed: DENSITY 0 takes a part from 56 notes to none and mgl compile exits 0 without a word (compiler.cpp:783). **Acceptance:** AC-1: mgl compile and mgl validate name each part that ends up without notes because of its setting, with the line [planted: silent] | AC-2: the value stays allowed, and exit code and notes stay as today | AC-3: a part meant to rest in a section is not named | AC-4: the studio and the MCP tool show the same text.
+
+#### MG-4184 — The value-range command tries REGISTER or says that it does not
+
+**Dependency:** none. **Spec slug:** mg-4184-value-ranges-names-register. **Scope:** By research: REGISTER moved by one semitone gave the same notes somewhere in 20 of 27 songs; mgl validate --value-ranges does not try it and does not say so (value_ranges.cpp:55-79). **Acceptance:** AC-1: REGISTER is tried like the other settings, and a value that changes nothing is named [planted: left out] | AC-2: every setting the command does not try is named in its output, checked against the grammar's list | AC-3: notes do not change.
+
+#### MG-4185 — The help for TENSION says all it does
+
+**Dependency:** none. **Spec slug:** mg-4185-tension-help-complete. **Scope:** grammar.md:147-156 names loudness and moved pitches only. By research TENSION also adds or removes notes and moves notes by an octave; the average pitch rises up to about 0.7 and then often falls (in 16 of 28 songs from 0.7 to 1.0). Description only: a change would alter existing songs. **Acceptance:** AC-1: the help names every effect with the range where the pitch turns, checked against the code | AC-2: no note changes, the grammar revision stays | AC-3: the prompt text for the AI is not changed by this entry; if it repeats the old description, that is named for research.
+
+#### MG-4186 — One damaged kept candidate does not block the whole list
+
+**Dependency:** MG-3578. **Spec slug:** mg-4186-damaged-kept-candidate-named. **Scope:** Split from MG-4145 AC-3: the reload loop (candidate_flow.cpp:229-234) fails for the whole list on one damaged record. **Acceptance:** AC-1: the damaged record is named with its number and reason, the others can be listened to, compared and applied [planted: the present loop] | AC-2: nothing is deleted, and the damaged one cannot be applied | AC-3: the same in the studio's tab and on the command line.
+
+#### MG-4187 — Every chart mark the song instructions teach has an effect in the format they ask for
+
+**Dependency:** none. **Spec slug:** mg-4187-taught-marks-have-an-effect. **Scope:** By research, repeated on build 37b6567bed: the song instructions teach the short mark on G lines and carried loudness, which work only in CHART 3, but do not ask for that line. 91 of 256 finished songs play some notes differently from how they were written (10,967 lengths, 1,943 loudness values). **Acceptance:** AC-1: a test compares each mark the instructions name with and without it in the format they ask for, and fails when one has no effect [planted: the short mark without CHART 3] | AC-2: new instructions ask for CHART 3 as the first line or leave the marks out; research chooses, since the wording is part of its comparisons | AC-3: approved plans and filed songs stay as they are.
+
+#### MG-4188 — A finished song names the marks that had no effect
+
+**Dependency:** MG-3907. **Spec slug:** mg-4188-ignored-marks-in-the-summary. **Scope:** The remarks chart.mark.short_ignored and chart.velocity.not_carried exist, but neither the song's record nor the run's summary shows them. **Acceptance:** AC-1: the record and the summary name the song, the remark and the number of notes [planted: not shown] | AC-2: the song stays finished, no state changes | AC-3: a song without such a remark has the same record as today.
+
+#### MG-4189 — A held note does not disappear when another pattern starts the same pitch
+
+**Dependency:** MG-4039. **Spec slug:** mg-4189-held-note-lost-between-patterns. **Scope:** By research on a planted file, not repeated yet: a held note vanishes without a remark when another pattern starts the same pitch in the same part within 8 ticks (soundingGroups in chart_smf.cpp). How many notes real songs lose is being measured. The rule of MG-4039 does not cover it. **Acceptance:** AC-1: first repeat it on the planted file | AC-2: neither note is lost without a remark; the rule for which one sounds is research's [planted: the present grouping] | AC-3: charts without the case give the same bytes; those with it are listed, and the change comes with a chart format version | AC-4: no filed song changes.
+
+#### MG-4190 — Parallel fifths and unresolved leading tones are reported only where they are
+
+**Dependency:** none. **Spec slug:** mg-4190-voice-findings-crossed-and-repeated. **Scope:** By research, repeated on build 37b6567bed: parts moving in opposite directions are reported as parallel fifths because notes are compared by pitch rank, so crossed parts swap places (metric_voice_findings.cpp:81-86); a leading tone repeated before it resolves is called unresolved (191-203). **Acceptance:** AC-1: when parts cross the finding is dropped or marked as crossed [planted: C4 to A4 against G4 to D4] | AC-2: a repeated leading tone that then resolves is no finding | AC-3: true parallels and true unresolved tones are still found | AC-4: no metric value changes, since recorded results use it.
+
+#### MG-4191 — The chord checker names the sevenths it leaves out
+
+**Dependency:** none. **Spec slug:** mg-4191-chord-names-minor-sevenths. **Scope:** By research: no name for vi7 in major; the table also lacks i7, I7 and IV7 (checkers_harmony.cpp:55-64). **Acceptance:** AC-1: each of the four is named in every key [planted: the present table] | AC-2: names given today stay the same | AC-3: metrics and recorded results that read the names are listed first; if a value would change, only as a new version.
+
+#### MG-4192 — The trumpet's lowest sounding note has a source and is right
+
+**Dependency:** none. **Spec slug:** mg-4192-trumpet-low-note-source. **Scope:** By research: the range table starts the trumpet at 54 as sounding; 54 is the written low note, so 52 is probably right. No published table is recorded for it. **Acceptance:** AC-1: a published range table is found and entered in the source register, without a download of a book or paper | AC-2: the value follows it, or the entry says why not | AC-3: the check's version rises and old verdicts stay (as ruled for MG-4139).
+
+#### MG-4193 — MIDI export never changes a controller value without saying so
+
+**Dependency:** none. **Spec slug:** mg-4193-export-names-changed-controllers. **Scope:** By research, from the code: export and midi-export cut controller values out of range to seven bits, so volume 200 becomes 72 (smf.cpp:625-633). The workspace refuses such a song. **Acceptance:** AC-1: first shown by a run | AC-2: a value out of range is limited to 0 to 127 and named with track and place, or the export refuses; never another value without a word [planted: the present cut] | AC-3: songs with valid values give the same bytes | AC-4: the same for program, pitch bend and velocity.
+
+#### MG-4194 — A pentatonic or blues key is written with its minor or major signature
+
+**Dependency:** none. **Spec slug:** mg-4194-key-signature-of-near-keys. **Scope:** By research, repeated: KEY A_MINOR_PENTATONIC and A_BLUES are exported with three sharps; compile says approximated, but A minor without sharps would be right. **Acceptance:** AC-1: each scale the grammar allows gets the signature of the major or minor key with the same third and root, and the remark names it [planted: the present choice] | AC-2: no note changes | AC-3: files that change are listed; golden files of recorded runs are not touched.
+
+#### MG-4195 — The export says when a muted part is written
+
+**Dependency:** none. **Spec slug:** mg-4195-muted-part-named-on-export. **Scope:** By research: a muted part is exported with sound and without a remark. **Acceptance:** AC-1: export and midi-export name each muted part and whether it is in the file [planted: silent] | AC-2: the bytes stay as today unless the person asks to leave muted parts out.
+
+#### MG-4196 — The album's duplicate check shows weak signs as hints
+
+**Dependency:** none. **Spec slug:** mg-4196-album-duplicates-fewer-false-alarms. **Scope:** By research, repeated: of 276 unrelated pairs 45 are flagged, 37 without a shared passage, 36 of them only by the up-and-down pattern. A declared reprise is still flagged in 6 of 15 cases, because FOLLOW HARMONY bends the theme (album_duplicates.cpp:146). **Acceptance:** AC-1: a pair with only the contour sign is shown as worth a look, not as flagged [planted: flagged] | AC-2: copies in another mode are still shown | AC-3: a declared reprise that FOLLOW HARMONY bent is recognised as declared | AC-4: the scores do not change; the output has a new version.
+
+#### MG-4197 — The album's link report shows counts and no verdict that is not earned
+
+**Dependency:** none. **Spec slug:** mg-4197-album-links-counts-not-verdict. **Scope:** By research: album links calls 34 of 50 unrelated albums above or below chance; the verdict mostly shows which engines are used. **Acceptance:** AC-1: the counts are shown and the verdict is gone, or it is right on unrelated albums within its stated rate [planted: the present verdict] | AC-2: readers of the old field are listed and keep working | AC-3: recorded results stay.
+
+#### MG-4198 — Each Claude login keeps its own stop, failure count and usage reading
+
+**Dependency:** MG-4108. **Spec slug:** mg-4198-usage-state-per-login. **Scope:** By research on build c1605ffea8, with a stand-in: the shared usage file holds one login, so a reading by a second login erases the first one's stop; the first login then makes a reading and sends a song although nobody cleared the stop. By the code the failure count is lost in the same way. **Acceptance:** AC-1: each login keeps its own stop, count, last reading and extra-usage note; research's cases 5a to 5c give 0 readings and 0 songs in 5c [planted: one shared record] | AC-2: the failure count of one login survives readings by another | AC-3: a stop in an existing file is taken over; a file that cannot be read or names no login stops readings | AC-4: lanes of one login still make exactly one reading while another login reads | AC-5: file names show no account name or address and no credential file is read.
+
+#### MG-4199 — Joining a continued song never takes out a section the song repeats on purpose
+
+**Dependency:** MG-3912. **Spec slug:** mg-4199-join-never-drops-a-section. **Scope:** FR-028 (b) of MG-3912 treats lines that come again after a cut as a repeat. In a song of the form verse, chorus, verse, chorus with identical text, cut at the line end between the pairs, it takes the second pair out: nothing was lost, the song counts as complete and only a warning shows it. Found by the damage test of MG-4182 (3 undamaged cuts with a wrong MIDI). **Acceptance:** AC-1: when a whole SECTION line is among the lines that come again, the song is held and the reason named, with and without the line break at the cut [planted: the present rule] | AC-2: real repeats without a SECTION line are joined as today | AC-3: the stored replies stay, so a held song can be judged later without a new request | AC-4: songs already made whose removed lines contain a SECTION line are listed by cell; none is changed.
+
+#### MG-4200 — A song that gets no output from Claude Code after its start says so
+
+**Dependency:** MG-3912. **Spec slug:** mg-4200-send-without-output-is-named. **Scope:** By research on build c1605ffea8 with a stand-in: 1 of about 1,000 starts on an overloaded computer never wrote a line; the lane showed running until the time limit, which is 4 hours for real songs. The cause is unknown. **Acceptance:** AC-1: when a send has written nothing at all for 5 minutes, the status and the run's output say so with the time since the start [planted: a stand-in that starts and writes nothing] | AC-2: one that writes its first line after 4 minutes gives no message | AC-3: only a message: no automatic stop and no resend, since it is not known whether the request went out; the state stays sending | AC-4: the message goes away when output comes.
+
+#### MG-4201 — Recording consent for several songs at once does not fail because another one is being written
+
+**Dependency:** none. **Spec slug:** mg-4201-consent-read-survives-a-write. **Scope:** Found under load in batch P's follow-up (consent_single_store.cpp:220, songFailures not 0; passes alone). Read, not proven: recordSongConsent loads the store outside the lock, and on Windows the file cannot be opened at the moment another update renames over it, so a song is refused with ws.consent.store_io. **Acceptance:** AC-1: the cause is shown by a run with many writers at once, with the code of the refusal | AC-2: a read during a write is tried again within the lock's waiting time and succeeds [planted: a single attempt] | AC-3: a store that stays unreadable ends with the present refusal; it never counts as consent | AC-4: no recorded consent is lost; the spec says whether one ever could have been.
+
+#### MG-4202 — Recovery of unsaved work counts a complete record that lost only its final line break
+
+**Dependency:** none. **Spec slug:** mg-4202-recovery-counts-a-record-without-its-line-break. **Scope:** MG-3913 (75a9a7c130) accepts a journal record only if its body ends at a line break or the end of the file (src/core/project.cpp:303). A complete record that was cut just before its line break and is followed directly by the next record is skipped; before MG-3913 it was accepted. If the next record is torn, recovery gives an older state or journal.empty. Found by the independent reader of 2026-12-22, confirmed by reading. **Acceptance:** AC-1: record A complete without its line break, followed by a torn record: recovery gives A [planted: today's condition] | AC-2: the same with a complete record B after it gives B | AC-3: the damage cases of MG-3913 give the same results as today | AC-4: the time stays proportional to the length of the file, shown by a test on a long damaged journal.
+
+#### MG-4203 — Two stated refusals and one table get the check they never had
+
+**Dependency:** none. **Spec slug:** mg-4203-refusals-and-tables-without-a-test. **Scope:** MG-2498's change walk can end with ws.service.locked (contracts/change-walk.md:9-10) and ws.service.read_only (change_walk.h:65), but neither is in FR-006 or in tests/core_standalone/change_walk_check.cpp. governance.r8_dispositions is named in dispositions.json but not registered, so nothing checks that table. **Acceptance:** AC-1: a walk on a locked part and one on a read-only workspace are refused with their codes and write nothing [planted: the lock check left out] | AC-2: the check of dispositions.json runs again, or the spec says which entry replaced it and the table no longer names it | AC-3: what the renewed check finds is listed; rows are corrected, not removed to make it pass.
+
+#### MG-4204 — A song asked for in 6/8, 9/8 or 12/8 plays at the asked speed
+
+**Dependency:** none. **Spec slug:** mg-4204-compound-metre-tempo-in-every-request. **Scope:** The funk request says 'Tempo: 88 bpm (felt)' and the sheet explains TEMPO as quarter notes per minute, but the sentence that gives the number to write (src/orchestration/factory_prompt.cpp:536-539, felt tempo times 1.5) is in none of 456 funk requests research checked. 21 of 43 compound-metre songs of f200 play at two thirds of the asked speed. By research, 2026-12-22. **Acceptance:** AC-1: a funk request in 6/8, 9/8 or 12/8 contains the number to write [planted: today's request] | AC-2: 4/4 requests keep their bytes | AC-3: factory post gives a remark when the first TEMPO equals the felt number in these metres; no note changes and nothing is refused | AC-4: the new text has its own version; plans already approved keep their old text, and a new text is sent only under a newly approved plan.
+
+#### MG-4205 — A plan cut off at the output limit is reported as cut by song create and provider send
+
+**Dependency:** none. **Spec slug:** mg-4205-cut-reply-is-named-by-song-create. **Scope:** studio song create ends with 0 and says nothing when the reply is whole JSON but its stop reason is max_tokens: dispatchProvider (src/cli/studio/studio_provider.cpp:441-474) never looks at the stop reason. provider send has the same fault. Only the mock and the replay use this path today, so no paid call is affected. The same command refuses a correct plan inside a code fence (the fault of MG-3966, which can't be reached in the comparison tool). **Acceptance:** AC-1: the result names the stop reason of every reply | AC-2: a reply with stop reason max_tokens is reported as cut and does not count as finished, in song create and in provider send [planted: the stop reason ignored] | AC-3: the received text is kept and named | AC-4: a correct plan inside one code fence is read, and the result says that a fence was taken off.
+
+#### MG-4206 — The attempt ledger refuses a time that can't be read or lies in the future
+
+**Dependency:** none. **Spec slug:** mg-4206-attempt-ledger-refuses-a-false-time. **Scope:** mg_evidence attempt-ledger append ... --now yesterday ends with 0 and stores utc: yesterday; a date in 2031 is accepted too. MG-2110 only asks for the time zone. **Acceptance:** AC-1: a time that can't be read is refused with its text and nothing is written [planted: today's unread text] | AC-2: a time later than the computer's clock by more than a stated small margin is refused | AC-3: existing ledgers stay readable, and an entry with such a time is named when the ledger is checked.
+
+#### MG-4207 — The kept record of an AI session is stored with the song and can be opened under Tools > Transcripts
+
+**Dependency:** none. **Spec slug:** mg-4207-session-audit-is-stored-and-listed. **Scope:** Second half of MG-4171 (its AC-2), found by reading 2026-12-22: the persistent audit layer of MG-490 is added only when the options carry one (src/qt/provider_factory.cpp:422) and no product code sets it; auditTranscript is never set; MG-491's vault has no writer, so Tools > Transcripts always shows an empty list. Lead ruling: the store is MG-490's workspace rows, the one durable store; the .mgaudit files of MG-180 get no new writer. **Acceptance:** AC-1: with transcripts switched on, a session run with the fake provider is stored with the song and listed under Tools > Transcripts [planted: today's missing layer] | AC-2: with transcripts off, nothing is stored and the list says why it is empty | AC-3: stored text is redacted and encrypted as MG-491 requires, expires with the retention of MG-4173 and stays out of the portable archive by default | AC-4: deleting a record changes no music | AC-5: the hash of the accepted score is stored with its session.
+
+#### MG-4208 — A bar line that comes twice at a cut, with nothing under the first, counts once
+
+**Dependency:** none. **Spec slug:** mg-4208-empty-repeated-bar-at-a-cut-counts-once. **Scope:** Joining a reply from several pieces holds the song when a BAR line comes again at the cut. In w2063:001 the first piece ends with BAR and the second begins with 3 and then writes BAR 3 again; the first BAR 3 is empty. Research exported the song with and without the doubled line: the same MIDI, byte for byte. **Acceptance:** AC-1: a BAR line with no note line under it, followed directly by the same BAR line, counts once and the song is taken, with the join marked | AC-2: a repeated BAR with note lines under both stays held [planted: every repeated BAR taken] | AC-3: the damage test's counts of wrong songs don't rise.
+
+#### MG-4209 — The rule for joining pieces counts bars that M lines have already filled
+
+**Dependency:** none. **Spec slug:** mg-4209-bar-rule-counts-bars-of-m-lines. **Scope:** The bar rule of MG-4182 holds two good songs, w391:001 and w740:001: each has M lines for all bars and then BAR lines for single bars (BAR 4 / SWELL ..., BAR 3 / N ...). The rule doesn't count the M lines as bars and thinks a bar is missing (research's check of build-proto-1996e5c352, 2026-12-22). **Acceptance:** AC-1: a pattern whose M lines fill its bars, followed by BAR lines for single bars, is judged complete and the join is taken, marked | AC-2: a bar that is really missing at the cut stays held [planted: M lines counted for every pattern] | AC-3: the damage check's counts of wrong songs don't rise.
+
+#### MG-4210 — A planned run reads its songs in the dialect it was planned with
+
+**Dependency:** none. **Spec slug:** mg-4210-factory-run-keeps-the-planned-dialect. **Scope:** With a cell list, the dialect given at factory plan isn't used by factory run. Every cut inside a line is then held and the record doesn't say why. Runs from a brief pool name their dialect and aren't affected (research's check of build-proto-1996e5c352, 2026-12-22). **Acceptance:** AC-1: factory plan writes the dialect into the plan, and factory run uses it when none is given | AC-2: a different dialect at factory run is refused with a clear message, because the plan was approved with the other one | AC-3: an old plan without a dialect runs as today, and a held cut says that there is no dialect to read against [planted: today's silent hold].
+
+#### MG-4211 — The discovery lab leaves out strategies that cannot change what was asked, or names them
+
+**Dependency:** none. **Spec slug:** mg-4211-discovery-lab-skips-strategies-that-cannot-reach-the-target. **Scope:** The melody question of the discovery lab evaluates all 24 sequence strategies, though 8 are made for rhythm or accents, and gives no warning (research ran it on build c1605ffea8 with a control, 2026-12-22; docs/lab/research-review-audit/read-only-faults-1.md on research/paper, ea6fc16fae). **Acceptance:** AC-1: strategies that cannot change the asked target are left out of the comparison, or the report names them with the reason [planted: today's silent evaluation of all 24] | AC-2: a question about rhythm still uses the rhythm strategies | AC-3: reports stored earlier stay readable and unchanged.
+
+#### MG-4212 — Arm D planner route: a paid request that carries the declared context of the native arm
+
+**Dependency:** none. **Spec slug:** mg-4212-arm-d-planner-route. **Scope:** Split of MG-1342 (its AC-1), research's answer of 2026-12-22: no record shows that the A5 pilot ever ran, the paid study it was meant to open was never locked and the owner parked it (RP-190, RP-203), and nothing else needs the route. Detail: docs/lab/research-review-audit/design-gap-routes.md, section 3. Start: only if the owner restarts that study and A5 shows a need. **Acceptance:** AC-1: add arm d context aware planner route. Test backlog.cap_0056.ac01_add_arm_d_context_aware_planner_rout [fail: arm D ignores context payload and answers from brief only].
+
+#### MG-4213 — The combined originality check names every shared passage, or counts the ones it leaves out
+
+**Dependency:** none. **Spec slug:** mg-4213-combined-screen-names-every-shared-passage. **Scope:** studio screen --mode combined can hide a copied passage: when a longer shared passage in another part overlaps it in time in both songs, the shorter one isn't listed and dropped stays 0, because overlap() in src/analysis/originality_spans.cpp compares times and not parts. 5 of 5 planted cases. Repeated by research on build 1996e5c352, 2026-12-22 (docs/lab/research-review-audit/rp628-rp399-variants-and-places.md on research/paper). **Acceptance:** AC-1: with a 12-note LEAD passage under a 40-note BASS passage, both are named, or the hidden one is counted in dropped [planted: times compared without the part] | AC-2: two overlapping passages of the same part are still reported once | AC-3: results stored earlier keep their version and stay readable.
+
+#### MG-4214 — studio part alternatives uses the section named with --context-section, or says that it has no effect
+
+**Dependency:** none. **Spec slug:** mg-4214-part-alternatives-use-the-context-section. **Scope:** studio part alternatives --context-section N changes no note but reports the section as used: with and without it, all five versions have the same hashes. By reading, applyContext in src/generators/region_context.cpp never uses the section's notes. Repeated by research on build 1996e5c352, 2026-12-22 (docs/lab/research-review-audit/rp628-rp399-variants-and-places.md on research/paper). **Acceptance:** AC-1: the option changes the result in a planted song where the section calls for it, or the command says plainly that it has no effect and doesn't report the section as used [planted: today's false report] | AC-2: without the option, all versions keep their bytes.
+
+#### MG-4215 — mgl patch says so when a regenerated phrase is the same as before
+
+**Dependency:** none. **Spec slug:** mg-4215-regenerated-phrase-says-when-nothing-changed. **Scope:** mgl patch with regenerate_phrase reports a change when there is none: on main-01 BASS it says 32 notes added and 32 removed, though start, length, pitch and loudness of every note are the same. Repeated by research on build 1996e5c352, 2026-12-22 (docs/lab/research-review-audit/rp628-rp399-variants-and-places.md on research/paper). **Acceptance:** AC-1: when every regenerated note equals the old one, the command says that nothing changed and the counts of added and removed notes are 0 [planted: today's 32 and 32] | AC-2: a phrase that differs in one note reports only that note | AC-3: the patched song keeps its bytes when nothing changed.
+
+#### MG-4216 — The MusicXML score shows the right key signature and mode for church modes
+
+**Dependency:** none. **Spec slug:** mg-4216-musicxml-key-signature-of-every-mode. **Scope:** fifthsFor in src/export/package.cpp:237 knows only major and minor, so ex12_counterpoint in D dorian gets two sharps and is marked major. The MIDI is right. Repeated by research on build 1996e5c352, 2026-12-22 (docs/lab/research-review-audit/rp318-rp490-musicxml-and-schemas.md on research/paper). **Acceptance:** AC-1: D dorian gives no sharps or flats and mode dorian, and each other church mode gives its own signature and mode name [planted: today's two sharps and major] | AC-2: a scale without a standard signature is named in the export report with the signature that was written | AC-3: scores in major and minor keep their bytes.
+
+#### MG-4217 — The score export contains a note after the last section, or names it in the report
+
+**Dependency:** none. **Spec slug:** mg-4217-score-export-keeps-or-names-notes-after-the-last-section. **Scope:** A note added after the last section with studio edit apply is in the song (1,179 notes) but not in the MusicXML score (still 720 pitched notes), and neither the answer nor the export report names it. Repeated by research on build 1996e5c352, 2026-12-22 (docs/lab/research-review-audit/rp318-rp490-musicxml-and-schemas.md on research/paper). **Acceptance:** AC-1: the score contains every note after the last section, or the report names each missing one with track, bar and beat [planted: today's silence] | AC-2: the count of notes in the song equals notes in the score plus notes named in the report | AC-3: songs without such notes keep their score bytes.
+
+#### MG-4218 — A copied, restored or archived song carries no provider consent, as the page promises
+
+**Dependency:** none. **Spec slug:** mg-4218-copied-song-carries-no-consent. **Scope:** docs/cli/README.md says a copied or archived song carries no consent, but a folder copy made on the same computer after the consent shows it as recorded; a restored backup or archive keeps it too (seen by research's helper, not repeated). On another computer it isn't carried over. Only the mock scope was tried and nothing was sent. Repeated by research on build 1996e5c352, 2026-12-22 (docs/lab/research-review-audit/rp318-rp490-musicxml-and-schemas.md on research/paper). Default taken by the lead: the program keeps the written privacy promise; correcting the page instead needs the owner's decision. **Acceptance:** AC-1: a folder copy made after the consent shows no consent and a send from it is refused until the person consents again; the original keeps its consent [planted: today's copy] | AC-2: the same holds for a restored backup and an unpacked archive | AC-3: a song that was moved asks again and says why | AC-4: saving, autosave, crash recovery and reopening the same song lose no consent | AC-5: consents recorded before this change stay valid for the original song.
+
+#### MG-4219 — The score export report counts the note lengths it rounded
+
+**Dependency:** none. **Spec slug:** mg-4219-export-report-names-rounded-lengths. **Scope:** Lengths rounded to the nearest 1/32 have no item in the export report (30,601 in 54 songs), though score-check lists them. Repeated by research on build 1996e5c352, 2026-12-22 (docs/lab/research-review-audit/rp318-rp490-musicxml-and-schemas.md on research/paper). **Acceptance:** AC-1: the report gives the number of rounded lengths and the largest change, per track, and the number equals what score-check lists [planted: today's report] | AC-2: a score without rounding has no such line.
+
+#### MG-4220 — A read-only check lists finished songs whose TEMPO is the felt number
+
+**Dependency:** MG-4204. **Spec slug:** mg-4220-finished-songs-with-the-felt-tempo-are-listed. **Scope:** Songs in 6/8, 12/8 or 9/8 made before MG-4204 can hold the felt tempo as TEMPO and then play at two thirds of the asked speed (21 of 43 in research's sample; about 95 more expected in the batch of 2026-12-22). factory post remarks only new songs, and factory reprove repeats only a stored remark. **Acceptance:** AC-1: over a folder of finished or filed songs, made with older builds too, the check lists each song whose TEMPO is the felt number of its request, with metre, felt tempo, written tempo and the value times 1.5 [planted: a song with the felt number and one with the right one] | AC-2: a song without a readable request is listed as unknown, never as right | AC-3: no song, record or MIDI file changes.
+
+#### MG-4221 — When two hits of one drum meet on a step, the louder one stays
+
+**Dependency:** none. **Spec slug:** mg-4221-louder-of-two-meeting-drum-hits-stays. **Scope:** soundingGroups in src/mgl/chart_smf.cpp sorts by start after the small random timing shift and keeps the later hit, so a soft hit can replace a loud one: 26 snare hits in 10 of 520 finished songs. Repeated by research on build 1996e5c352, 2026-12-22 (docs/lab/research-review-audit/song-faults-all.md on research/paper). **Acceptance:** AC-1: under a new chart version or setting, two hits of the same drum on the same written step leave the louder one, in either order of the lines and for any SEED [planted: today's rule] | AC-2: every existing chart keeps its MIDI bytes without that setting | AC-3: chart check remarks each step where a softer hit replaced a louder one, for existing charts too, with the lines of both hits | AC-4: song sheets and frozen hashes stay as they are; the new setting is used only when Music asks for it.
+
+#### MG-4222 — A mute that silences a whole pattern line is named
+
+**Dependency:** none. **Spec slug:** mg-4222-mute-that-empties-a-line-is-remarked. **Scope:** mute KIT silences all seven drum tracks, CONGA and PERC too, as documented; nothing says so when a whole line of notes disappears (three finished songs lose percussion). Repeated by research on build 1996e5c352, 2026-12-22 (docs/lab/research-review-audit/song-faults-all.md on research/paper). **Acceptance:** AC-1: chart check and factory post remark each mute that removes every note of a pattern line, with section, line and lane [planted: silent] | AC-2: a mute that leaves some notes of the line gives no remark | AC-3: MIDI, state and exit code stay as today.
+
+#### MG-4223 — The studio's handed-over task starts through the one launch step, which checks consent itself
+
+**Dependency:** MG-2518. **Spec slug:** mg-4223-studio-continuation-uses-the-one-launch-step. **Scope:** No product caller uses launchAssignedTask; the studio's session continuation still runs its own path, and the launch step takes consent as a flag from its caller. **Acceptance:** AC-1: continuing a handed-over task in the studio window goes through launchAssignedTask, and its result names the new provider and the approved scope [planted: today's own path] | AC-2: the launch step reads the recorded consent itself and refuses without it, whatever the caller says | AC-3: a finished task is not started again.
+
+#### MG-4224 — Stopping a critique inside a round's evaluation writes no round record
+
+**Dependency:** MG-2725. **Spec slug:** mg-4224-critique-stop-inside-a-round. **Scope:** Cancel is observed only between rounds, so a stopped round can still write its record; a round with more than 64 changed notes has no test. **Acceptance:** AC-1: a stop during a round's evaluation ends it and writes no record for that round; a paid answer that has arrived is kept [planted: today's check between rounds] | AC-2: a round with more than 64 changed notes keeps a right count and difference.
+
+#### MG-4225 — The studio window acknowledges a mute during generation and offers the check after an uncertain call
+
+**Dependency:** MG-2725. **Spec slug:** mg-4225-critique-window-acknowledges-mute-and-verify. **Scope:** The command-line part exists; the window part was split off. **Acceptance:** AC-1: a mute pressed during generation changes the button state within 100 ms [planted: blocked until the reply] | AC-2: after an uncertain call the window offers the state check and sends nothing again by itself.
+
+#### MG-4226 — A local network model server named by host name is treated and warned about like one named by address
+
+**Dependency:** MG-2334. **Spec slug:** mg-4226-lan-model-servers-named-by-host-name. **Scope:** A server such as lan-box.local isn't recognised as another computer on the network, and the consent dialog has no line of its own for it. The table of mismatched pairs of SC-003 is not driven through the send path. **Acceptance:** AC-1: a host name that resolves to a private address gets the same consent and the same warning as the address itself, and only the checked address is connected [planted: today's reading] | AC-2: a name that resolves to a public address is refused as a local server | AC-3: the six mismatched pairs are refused on the send path with no bytes sent | AC-4: no name is looked up before the person starts the connection.
+
+#### MG-4227 — A studio tool loop follows a change of the network setting while it runs
+
+**Dependency:** MG-2335. **Spec slug:** mg-4227-studio-chains-read-the-live-network-setting. **Scope:** No product caller supplies the live network source (src/gui/ai_connection.cpp, mainwindow.cpp), so a person who switches to Offline during a studio tool loop may still be judged by the setting at its start. Check first what MG-4105 already covers. **Acceptance:** AC-1: switching to Offline during a studio tool loop refuses the next send of that loop, tested through the window with a stand-in [planted: the setting read once] | AC-2: the Claude, batch, model list and retry routes each have such a test.
+
+#### MG-4228 — factory record from-cell files a cell whose brief was stored by the plan, or says why not
+
+**Dependency:** none. **Spec slug:** mg-4228-from-cell-files-cells-with-stored-briefs. **Scope:** factory record from-cell rebuilds the request from the pool's brief (src/orchestration/factory_from_cell.cpp:144-178 on main), while a plan such as X3 sends its own stored briefs; the hashes then differ and the cell may be refused. Read by research on fb5dd0b012, not run. **Acceptance:** AC-1: a planted cell with a stored brief is filed with that brief and its hashes, and the record says that the brief came from the plan [planted: today's rebuild from the pool] | AC-2: a stored brief whose hash differs from the plan's is refused with a message naming the cell and both hashes; nothing is written | AC-3: cells with pool briefs are filed byte-identically to today.
+
+#### MG-4229 — Five metrics give the same value when a song starts a bar later or ends with silence
+
+**Dependency:** none. **Spec slug:** mg-4229-metrics-same-after-a-shift-or-added-silence. **Scope:** melody.phrase_development, its _v2 and seam.density_step change when the whole song moves by one bar (phrases counted from bar 1 of the file, analysis.cpp:387; the start of the first section counted as a boundary, metric_seam.cpp:136); tension.resolution_lag and rhythm.groove_consistency change with four silent bars at the end. Repeated by research on build 1996e5c352 (docs/lab/research-review-audit/rp315-metric-invariance.md on research/paper). New versions only: a registry row goes in with its pin batch, and nothing read by a locked CHART changes. **Acceptance:** AC-1: new versions of the five give the same value to 1e-9 after a shift by one bar and with four silent bars added, on synthetic songs in 4/4, 3/4 and 6/8 [planted: the old versions] | AC-2: the old versions keep their values byte for byte, and every report names the version it used | AC-3: no locked CHART, weight file or recorded result changes | AC-4: a song without sections and a song without notes give the same answer as today.
+
+#### MG-4230 — The MGL parser accepts every sentence its own grammar allows, and fuzz shows what was refused
+
+**Dependency:** MG-4095. **Spec slug:** mg-4230-grammar-and-parser-agree-and-fuzz-shows-the-text. **Scope:** studio mgl fuzz --mode uniform --cases 5000 with seeds 20261264, 20261275, 20261435 and 20261468 finds 4 of 84,368 generated sentences that the parser refuses; the output names only the case number (src/cli/studio/studio_mgl.cpp:210-214). Repeated by research on build 1996e5c352 (docs/lab/research-review-audit/rp315-metric-invariance.md on research/paper). Belongs to E49; the recorded E49 result is never changed or rerun. **Acceptance:** AC-1: each finding of studio mgl fuzz shows the error code, the line and the text of the sentence [planted: the number only] | AC-2: with the four seeds parser and grammar agree; each of the four cases is fixed in the parser or in the grammar, with the reason written down | AC-3: every text accepted before is still accepted, with the same result | AC-4: the grammar file's hash changes only with a new version.
+
+#### MG-4231 — A person can walk through a set of proposed changes and accept only some of them
+
+**Dependency:** none. **Spec slug:** mg-4231-change-walk-can-be-reached. **Scope:** The change walk (src/orchestration/change_walk.cpp) is built and tested, but no window and no command uses it, found by an agent and by an independent reader on 2026-12-22. An accepted part also names neither its draft nor its model (change_walk.cpp:199). **Acceptance:** AC-1: from the studio and from the command line a person steps through the changes of one stored draft and accepts or leaves each [planted: no caller] | AC-2: the saved version names the draft, its role, provider and model, and says that only a part was accepted, and which steps | AC-3: locks and a changed song since the draft are refused with the reason, and nothing is saved | AC-4: leaving the walk half way changes nothing.
+
+#### MG-4232 — Four promises about how a metric reacts are corrected in a new version of the table
+
+**Dependency:** none. **Spec slug:** mg-4232-metric-promises-corrected-as-a-new-table-version. **Scope:** src/analysis/metric_relations_data.cpp promises directions that don't hold: audio.transient_density for tempo x1.3 (aud_s_trans; breaks in 13 of 24 pieces) and one bar later (b_aud_trans; 8 of 24); groove.accent_agreement (1 of 24) and expressive.velocity_contour_correlation (4 of 24) for loudness x0.82 (v_corr, same within 0.02). Repeated by research on build 1996e5c352 (rp315-metric-invariance.md on research/paper, 37e194fd4e). The table is frozen by its hash for E41. E41 had already reported the two loudness cases among its eight violating pairs; the two transient_density cases are new. Deviation text: same page, section 'Text for the deviation entry' (32f16cd6d6). **Acceptance:** AC-1: a new version of the table beside the old one sets the four to undeclared, with the doubt and a counterexample written out; the old table keeps its hash, and E41's recorded result and its check keep reading it [planted: the old table edited in place] | AC-2: every reader of the table names the version it used, and the declaration check of MG-1058 runs on the new one | AC-3: the four metrics give the same values as today | AC-4: the deviation entry for E41's table has research's text and is only appended.
+
+#### MG-4233 — Songs made for an album are kept to the album bible before they are stored
+
+**Dependency:** MG-1984. **Spec slug:** mg-4233-album-runs-use-the-bible-guard. **Scope:** guardBible (src/composer/album_bible_guard.cpp:125), the guard with one repair turn, has no caller in the product; only its tests use it. The product only checks a finished album with the read-only command (src/cli/studio/studio_album_bible_check.cpp:31). Found by an independent reader on 2026-12-22, by reading. **Acceptance:** AC-1: every way that makes a song for an album with a bible passes it through the guard before it is stored [planted: no caller] | AC-2: the one repair turn asks for consent and counts against the limits like any other request; offline no repair is sent, and the song is marked as not matching | AC-3: a song that still doesn't match is kept and marked with the points it misses, never dropped | AC-4: an album without a bible behaves as today.
+
+#### MG-4234 — A test notices when the autosave timer no longer saves
+
+**Dependency:** MG-3913. **Spec slug:** mg-4234-autosave-timer-is-tested. **Scope:** All autosave tests set the interval to 0 and call runAutosave() directly, so a lost timer connection (src/gui/mainwindow.cpp:759) would go unnoticed and a person could lose work. The behaviour itself reads right. **Acceptance:** AC-1: with a short interval, an edit in the window is saved by the timer alone, with no direct call [planted: the connection removed] | AC-2: with the interval at 0 nothing is saved by itself, as today | AC-3: a failed timed save shows the same notice as a failed direct one.
+
+#### MG-4235 — The privacy notice says so when a song holds imported material
+
+**Dependency:** MG-2356. **Spec slug:** mg-4235-imported-song-shows-its-send-rights-line. **Scope:** The line about the right to send an imported song exists (src/ai/consent/privacy_summary.cpp:52), but nothing in the product sets importedMaterial: privacyInputFor (src/qt/ai_account.cpp:95-122) leaves it out, and the settings notice (src/gui/ai_settings_page.cpp:342-346) uses that. The separate question before an AI action works. Found by an independent reader on 2026-12-22, by reading. **Acceptance:** AC-1: with an imported song open, the settings notice and every other place that shows the privacy summary have the line about the right to send [planted: the flag never set] | AC-2: a song without imported material doesn't show it; a song whose origin is unknown says that it is unknown | AC-3: the question before an AI action stays as it is.
+
+#### MG-4236 — The key verdict says that it comes from the notes and is an estimate
+
+**Dependency:** MG-3976. **Spec slug:** mg-4236-key-verdict-is-called-an-estimate. **Scope:** midigenesis adherence says the key item compares the requested with the declared key (src/analysis/adherence/brief_parse.cpp:416-417), but the verdict comes from the notes: a piece that declares D dorian, as asked, gets not_met because the notes were read as D major. Measured by research on 419 finished songs of one style, build 1996e5c352 (docs/lab/research-review-audit/rp452-key-accuracy.md, 5642565446): the estimate names the asked key in 215 (51%; dorian 21 of 108); whether song or estimate is at fault wasn't judged by ear. **Acceptance:** AC-1: the note of the key item says that the verdict comes from the notes and is an estimate, and names the asked, the declared and the estimated key [planted: today's sentence] | AC-2: studio adherence, the check brief.key and every other place that shows the key verdict as pass or fail mark it as an estimate, in text and JSON | AC-3: verdicts, exit codes and recorded results stay as today.
+
+#### MG-4237 — An edit isn't rejected only because the key estimate flipped
+
+**Dependency:** none. **Spec slug:** mg-4237-flipped-key-estimate-does-not-reject-an-edit. **Scope:** recheckBriefConstraints (critique_iteration.cpp:115) calls scoreVsTargets, whose key verdict uses only the notes (adherence_instrument.cpp:403-427); if the estimate flips, the edit counts as broken, also in autonomy_loop.cpp:798. Read in the code, not run. 62 of the 215 right answers have a margin under 0.05. Measured by research on 419 finished songs of one style, build 1996e5c352 (docs/lab/research-review-audit/rp452-key-accuracy.md, 5642565446): the estimate names the asked key in 215 (51%; dorian 21 of 108); whether song or estimate is at fault wasn't judged by ear. **Acceptance:** AC-1: with the declared key unchanged and the share of note time inside the asked scale not lower than before, a flipped estimate gives a warning and no rejection [planted: today's rule] | AC-2: an edit that lowers that share or changes the declared key without being asked is still rejected | AC-3: the record of the edit holds both estimates, their margins and both shares | AC-4: a song without a declared key is judged as today; recorded experiment results are not changed.
+
+#### MG-4238 — The song idea check names every fault at once and refuses repeats
+
+**Dependency:** none. **Spec slug:** mg-4238-pool-check-names-all-faults-and-repeats. **Scope:** The pool check stops at the first fault, knows METAL but not ANVIL as a lane in front, and lets surprises and endings repeat (about seven surprises and five endings in 60 ideas of industrial_metal@1). **Acceptance:** AC-1: one run lists all faults of all ideas with idea number and field [planted: stops at the first] | AC-2: a title used before or only one word different, a surprise or ending twice in a pool, notes outside the key, an unknown lane, a tempo outside 80 to 180, a swing other than 50 or 54 to 62, or a form too short for the asked length is a fault | AC-3: a bad idea is dropped with its reason, never repaired silently, and the rest stays usable | AC-4: ANVIL is known as a lane; pools accepted before are still accepted for reruns, with the old check version named.
+
+#### MG-4239 — A list of used titles, hooks, surprises and endings keeps new song ideas from repeating
+
+**Dependency:** none. **Spec slug:** mg-4239-used-song-ideas-are-remembered. **Scope:** Nothing remembers what earlier songs and pools used; 62 funk songs needed new titles on 2026-12-22. The list is the person's own data and stays outside the repository. **Acceptance:** AC-1: a command builds the list from earlier pools and song folders without changing them, and names what it couldn't read | AC-2: the pool check reads it, and every hit names the earlier song [planted: list ignored] | AC-3: a short form for a request has a fixed size limit and is shown to the person as part of the outbound text | AC-4: no title or list is committed or logged.
+
+#### MG-4240 — The person sees all song ideas as a list and strikes out or edits some before approving the plan
+
+**Dependency:** none. **Spec slug:** mg-4240-idea-review-before-the-plan. **Scope:** Today a pool goes straight into a plan; there's no step to look through titles and ideas. **Acceptance:** AC-1: the studio and the command line show number, title and idea of every song, and the person can strike out or edit each [planted: struck idea still planned] | AC-2: an edited idea is checked again and marked as edited by a person | AC-3: the plan is approved once afterwards, with the exact hashes; any later change needs a new approval | AC-4: leaving the step changes nothing.
+
+#### MG-4241 — Claude writes whole song ideas that belong together instead of drawing parts from lists
+
+**Dependency:** none. **Spec slug:** mg-4241-claude-writes-the-song-ideas. **Scope:** factory pool draws each part separately from a short list, so parts repeat and don't fit each other. Free-text ideas already run as a mg.factory.pool/1 with origin imported, so plan, consent and run stay as they are. Builds on the idea check, the used list and the review step allocated with it. A tried prompt text comes from Music. **Acceptance:** AC-1: factory ideas --profile ID --count N --used FILE --out POOL.json makes one call that writes title, tempo, metre, swing, key, groove, lanes in front, pocket, hook, form, surprise and ending per idea; tested with a stand-in only | AC-2: consent before the first call, the outbound text shown first, usage read, and model, CLI version, flags and hashes recorded; no automatic resend, no silent fallback or switch [planted: a send without consent] | AC-3: every idea passes the check or is dropped with a reason; in a pool of 100 no title, surprise or ending appears twice | AC-4: the drawn lists stay as the announced offline way | AC-5: the request forbids naming or imitating an artist or an existing song | AC-6: no claim that songs get better; research and the owner's listening decide that.
+
+#### MG-4242 — A song idea can name any style and any section names
+
+**Dependency:** none. **Spec slug:** mg-4242-free-styles-and-section-names-in-ideas. **Scope:** Electronic, pop or rock ideas need a list of their own today, and section names are fixed. **Acceptance:** AC-1: the style is free text and reaches the request unchanged [planted: refused] | AC-2: section names beyond the fixed ones are accepted, with a length each, and the form's total fits the asked length | AC-3: an artist's name as a style is refused with a reason | AC-4: existing profiles give the same requests byte for byte.
+
+#### MG-4243 — The offline song ideas have longer lists and only parts that fit together
+
+**Dependency:** none. **Spec slug:** mg-4243-better-drawn-song-ideas-offline. **Scope:** The drawn ideas combine parts that don't fit, such as feedback from the kick or a pad that plays the riff at half time. **Acceptance:** AC-1: under a new profile version no combination, surprise or ending appears twice in a pool of 100 [planted: today's lists] | AC-2: rules say which lanes each surprise and ending fits; no feedback from a drum lane | AC-3: the old version gives the same pool for the same seed, byte for byte | AC-4: the pool says that it was drawn offline and by which version.
+
+#### MG-4244 — A second key estimate finds the tonic first and then the mode
+
+**Dependency:** MG-4236. **Spec slug:** mg-4244-key-estimate-finds-the-tonic-first. **Scope:** For dorian the estimate mostly finds the scale but misses the tonic: of 108 songs asked in dorian it names the key on the fifth with the same notes 36 times, the major key on the fourth 29 times, the asked tonic in minor 21 times (counted as right) and the relative major 19 times. In half of them the asked tonic isn't among the first three keys, so a better margin rule won't help. Research, rp452-key-accuracy.md, section 'Which key it names instead'. Idea, not tested: find the tonic from something other than note totals, such as the bass note on the first beat, then choose the mode. **Acceptance:** AC-1: a new estimate beside the old one, off by default and named with its version; the old one gives the same values and recorded results stay | AC-2: on planted pieces with a known key in major, minor, dorian and mixolydian, moved to all 12 tonics, the tonic and the mode are reported separately with a count of right answers [planted: tonic from note totals] | AC-3: when tonic or mode is unclear the estimate says so instead of naming one | AC-4: it replaces the old one in no verdict before research has compared both on songs it wasn't tuned on.
+
+#### MG-4245 — A refused plan's announced fix is offered to the person as a proposal
+
+**Dependency:** MG-1961. **Spec slug:** mg-4245-refused-plan-fixes-reach-the-person. **Scope:** The function that stages an announced fix is built and tested, but no part of the product calls it, so a person never sees the proposal. **Acceptance:** AC-1: when a plan is refused with an announced fix, the window and the command line offer it as a proposal, and nothing changes before the person accepts [planted: no caller] | AC-2: a refusal without a fix shows only the reason, and the paid answer is kept | AC-3: accepting is one step that Undo takes back; locks are respected.
+
+#### MG-4246 — Three reports that only their tests use can be opened by a person
+
+**Dependency:** MG-1878, MG-2382, MG-2984. **Spec slug:** mg-4246-three-tested-reports-get-a-way-in. **Scope:** Built and tested, but called by nothing in the product: adherence per number of constraints (1878), the comparison of two ways of using tools (2382) and the class of a failed AI attempt (2984). Their specs say so. **Acceptance:** AC-1: each of the three has a command that prints it as text and JSON, and is listed in the interface index | AC-2: the failure class is stored with every new failed attempt; the spec and the data model of MG-2984 agree on when it is refusal or context_exhausted, with a case for each | AC-3: where a report has nothing to show, it says so [planted: empty output with exit 0] | AC-4: no request is sent by any of them.
+
+#### MG-4247 — The contrast and page checks notice a real fault
+
+**Dependency:** MG-2557, MG-2558. **Spec slug:** mg-4247-contrast-and-page-checks-can-fail. **Scope:** One pixel with high contrast is enough to pass the contrast check, buttons are measured over the whole widget, and a page that doesn't open still counts as checked. **Acceptance:** AC-1: text and its background are measured where the text is, and a text with too little contrast fails [planted: one bright pixel] | AC-2: a page that doesn't open fails the check by name [planted: page missing] | AC-3: faults found by the stricter checks are listed and fixed or get their own entry; none is hidden.
+
+#### MG-4248 — The small real test of a provider can be started again, with its price shown
+
+**Dependency:** MG-181. **Spec slug:** mg-4248-real-provider-smoke-chain-can-run-again. **Scope:** Read by an agent on 2026-12-22, nothing run: the smoke chain has no prices and no approval for an unpriced model, so a real run is refused with budget.price_missing before anything is sent; the request of its first story can't be made today. A model id that differs from the listed one but matches the approved pattern isn't flagged, and --revision may be left out, so the evidence can have an empty revision. **Acceptance:** AC-1: a dry run with a listed model shows price, limits and the outbound text, and passes the same checks as a real run [planted: price missing] | AC-2: a served model that differs from the listed one is named in the evidence and marks the run | AC-3: a run without a revision is refused | AC-4: tests use a stand-in only; a real run needs the owner's consent.
+
+#### MG-4249 — A test's failure text can't crash the test when it passes
+
+**Dependency:** none. **Spec slug:** mg-4249-test-messages-are-safe-when-the-test-passes. **Scope:** Qt 6.12 builds the failure text of QVERIFY2 even when the check passes; test_mg4113_save_check crashed on the Mac because its text used the first entry of an empty list. **Acceptance:** AC-1: every QVERIFY2 text in the tests that reads the first or last entry of a list, or follows a pointer, is safe on an empty one; the list of places checked is kept | AC-2: a check in the product guards names a new unsafe use [planted: one front() on a list that may be empty].
+
+#### MG-4250 — Three complete joined songs are no longer held by the bar-number rule
+
+**Dependency:** MG-4199. **Spec slug:** mg-4250-complete-joined-songs-are-not-held. **Scope:** The bar-number rule at a join holds w391:001, w740:001 and w2063:001, which are all complete. **Acceptance:** AC-1: the rule looks only at the BAR lines at the cut, counts bars written as M, G, S, N or drum lines too (M and G lines by their length divided by the program's own bar length for the METRE, never by the number of lines), and lets the same empty BAR line stand twice | AC-2: made-up cases of the same three shapes join, one of them in 7/8 with an M line of 28 steps (two bars), and every damaged case held by today's tests stays held [planted: the rule switched off] | AC-3: research repeats it on the three real songs with the shared build; they are not copied into the repository | AC-4: the verdict names the version of the rule; songs filed before keep theirs.
+
+#### MG-4251 — A line lost where two answers were joined is noticed more often
+
+**Dependency:** MG-4199. **Spec slug:** mg-4251-lost-lines-at-a-join-are-noticed. **Scope:** Research cut songs that had joined correctly: with one line lost, 25 of 40 were accepted with a wrong MIDI file; with one repeated, none. No real case was found in 158 joined songs. Five checks written as a script (MidiGenesis-tmp/research-r/runs-29/checks.py) caught 56% of the wrong ones, 55% on songs not used to choose them, for one needless hold in 158; they were adjusted after the first results. **Acceptance:** AC-1: a joined song is held when the part at the cut has an unusual length and fits none of its places, another part is never placed, the drum rows of the part differ in length, a BAR line at the cut has nothing under it, or a line stands twice at the cut; a made-up case for each, and each can be switched off alone [planted: each check off] | AC-2: a held song keeps both answers, names the check and the place, and can be accepted by the person | AC-3: only joined songs are checked | AC-4: the text says that some losses can't be seen from the text alone; nothing claims that a passed join is complete | AC-5: research repeats its test with the finished build before the checks hold songs by default.
+
+#### MG-4252 — Every warning of midi-export has a code
+
+**Dependency:** none. **Spec slug:** mg-4252-export-warnings-have-a-code. **Scope:** midi-export prints 'pattern chop is never used' without a warning code. **Acceptance:** AC-1: that line has a code, in text and JSON, and is in the list of diagnostics | AC-2: a test names every message of midi-export without a code [planted: one without].
+
+#### MG-4253 — A drum row that stops in the middle of a bar is filled with rests and named
+
+**Dependency:** none. **Spec slug:** mg-4253-drum-row-that-stops-mid-bar-is-filled. **Scope:** midi-export refuses a whole song when a drum row is longer than one bar but stops mid-bar ('drum row has 36 steps, not whole bars of 16'); a row shorter than one bar is accepted. Research, 2026-12-22, build 1996e5c352: 14 of 100 older industrial songs; in 13 only rests were missing, in one (33 steps) probably a miscount. After filling with rests all 14 exported. Funk refuses such a row in the same way (three songs shortened on purpose; none of 423 finished funk songs was refused for it), and a 12-step row already gives the same MIDI as one filled to 16. Cases: MidiGenesis-tmp/research-r/chk-r48 (not to be copied into the repository). **Acceptance:** AC-1: a made-up 36-step row in 4/4 and a 46-step row in 7/8 export with a coded warning naming line, steps found and bar length, and the same MIDI bytes as the row filled with dots [planted: today's refusal] | AC-2: a row of 33 steps does the same, and its warning says '1 step over', because that may be a miscount | AC-3: the warning is in the song's record and index and shown in the studio; with --strict-warnings the song is refused as today | AC-4: every dialect behaves alike, funk included; songs without such a row keep their MIDI byte for byte | AC-5: the paid answer is stored unchanged.
+
+#### MG-4254 — The check against the brief reads whole words, like the rest of the program
+
+**Dependency:** MG-4134. **Spec slug:** mg-4254-adherence-reads-whole-words. **Scope:** src/analysis/adherence/brief_parse.cpp:155 still compiles the prompt with the earliest reading, so words inside words count: 'jazz in C sharp minor' asks for an arpeggio part ('arp' in 'sharp'). **Acceptance:** AC-1: with a new brief the check reads the text by the same rules as the plan does; 'jazz in C sharp minor' asks for no arpeggio [planted: the earliest reading] | AC-2: a brief stored with an earlier reading is checked with that reading, and recorded results stay | AC-3: the report names the reading it used.
+
+#### MG-4255 — The compose command follows a length in bars written in the text
+
+**Dependency:** MG-4136. **Spec slug:** mg-4255-compose-command-follows-a-length-in-bars. **Scope:** src/composer/brief.cpp:901 (requestFromBrief, midigenesis_ws compose --brief) takes only the length field and a time in seconds. 'a 32-bar funk song' keeps the default length, and length_note stays empty (brief.cpp:795). **Acceptance:** AC-1: compose uses the same length reader as the studio: 'a 32-bar funk song' gives 32 bars, and the field wins when set [planted: bars ignored] | AC-2: a length that isn't used is always named in length_note, in text and JSON | AC-3: a brief without a length in its text gives the same bytes as today; stored briefs keep their reading.
+
+#### MG-4256 — A new draft and its first version are always written together
+
+**Dependency:** MG-4109. **Spec slug:** mg-4256-every-new-draft-is-written-in-one-step. **Scope:** MG-4109 writes a new draft and its first version in one step for proposals. Five other places still do it in two, so a failure in between leaves an empty draft: reimport_candidate.cpp:184, register_fix.cpp:108, mcp/workspace.cpp:438, studio_song.cpp:408, sentence_song.cpp:148. **Acceptance:** AC-1: each of the five uses the one-step write; with a failing second step no draft is left [planted: two steps, for each] | AC-2: a second reader never sees an empty draft | AC-3: a paid answer behind a failed write is kept and can be tried again without a new request | AC-4: a check names a new place that writes a draft in two steps.
+
+#### MG-4257 — Candidates, proposals and feedback stay visible in a long workspace
+
+**Dependency:** MG-4169. **Spec slug:** mg-4257-nothing-drops-out-of-view-in-a-long-workspace. **Scope:** About 17 readers look only at the newest 100,000 events of a workspace (kMaxCandidateEventsScanned, candidate_store.h:34, and others), so in a long workspace older candidates, proposals and feedback drop out of view; the data stay stored. By reading, on main too. MG-4169 removes the cut for plans only. **Acceptance:** AC-1: each reader found (list in the spec) reads its subject's events without the cut; with 100,001 other events in between the item is still listed [planted: the cut, for each reader] | AC-2: where a limit is kept for speed, the screen and JSON say that older entries exist and how to reach them | AC-3: opening and listing a workspace with 200,000 events stays within the time budget the plan sets | AC-4: a check names a new reader that uses the cut.
+
+#### MG-4258 — A low guitar tuning widens the range only of instruments that can be tuned that way
+
+**Dependency:** MG-4139. **Spec slug:** mg-4258-a-tuning-applies-only-to-instruments-that-have-it. **Scope:** In a song in drop C, a cello that plays the bass role is checked against the tuned bass range (24..67), so a C1 (24) passes although a cello's lowest string is 36. By reading and test, as before MG-4139. **Acceptance:** AC-1: in a low-tuned song a bass-role track with another instrument is checked against that instrument's own range; a cello at 24 is named [planted: the tuned range for every bass role] | AC-2: guitars and bass guitars keep the tuned range | AC-3: the range check gets a new version, named wherever the verdict is given; older verdicts keep theirs | AC-4: research confirms the effect on the known songs before it blocks anything.
+
+#### MG-4259 — A refused save keeps the edit until the person decides
+
+**Dependency:** none. **Spec slug:** mg-4259-refused-save-keeps-the-edit. **Scope:** Work can be lost today: autosave.cpp:174-183 (isRefusal) drops the refused pending edit; only a code reaches the caller and a background save tells nobody. Keep refused edits durably, one record per edit, until the person decides: alert and notice in words; keep as a copy (draft branch, or a song of its own), apply only the parts the edit changed to the current version, or discard. The edit stays bound to its old version; no later save, undo, export, branch switch or close writes it over a newer version. If the record can't be written (disk full), the message says that the edit survives only while the window is open. Nothing is sent or retried by itself. Not: note-by-note merging. **Acceptance:** AC-1: after a refusal because another writer saved first, the edit is kept and said in words; the copy's head is the refused song, and the other writer's change is still there after 'apply' | AC-2: refused by a lock: kept with what is locked; apply is refused again; a copy names the locked material first and main stays unchanged | AC-3: a disk or store error: the edit stays, is offered again after a restart when the record could be written, and goes only by the person's click | AC-4: 'apply' is off, with the reason, when the other side changed the same part or the time grid (bars, metre, tempo) | AC-5: planted: today's discard fails each test; the head is unchanged until the person chooses.
+
+#### MG-4260 — The AI's new song is kept although a remark was made, and no paid answer is lost without a question
+
+**Dependency:** MG-3939. **Spec slug:** mg-4260-ai-new-song-kept-when-a-drum-row-is-short. **Scope:** verb_reply.cpp readerProblems refuses a new song for every remark, for example a drum row of 20 steps; the window shows only the remarks and an API answer is gone after closing. **Acceptance:** AC-1: a new song with a 20-step row and no error can be applied; the row and the steps taken as rests are named before Apply; same notes as midi-export | AC-2: a song with an error is refused, the whole answer is shown with the reasons and can be saved as a file, nothing is sent again | AC-3: API route: nothing is stored by itself, Cancel and Close ask while a paid answer is unsaved, with transcripts on it goes to the encrypted store and the window says so before the send; Claude Code route: the reply file is named | AC-4: a section edit or whole-song change whose only new remarks are warnings can be applied; locks and scope as before | AC-5: a planted fault per point; an answer cut off at the end stays refused.
+
+#### MG-4261 — A cost that Claude Code reported is stored in the batch record
+
+**Dependency:** MG-3929. **Spec slug:** mg-4261-reported-cost-is-stored. **Scope:** bench.estimate_usd is null although Claude Code reported a cost: factory_cells.cpp:344 reads cell, the figure is in cell.stream. **Acceptance:** AC-1: a reported cost is stored in new records [planted: today's place] | AC-2: a missing cost stays null, never 0 | AC-3: old records stay unchanged and every reader copes with both.
+
+#### MG-4262 — studio auto album never reports success for a song that was not made
+
+**Dependency:** none. **Spec slug:** mg-4262-auto-album-names-only-songs-that-exist. **Scope:** A track whose song text doesn't compile gives exit 0 and 'satisfied' without a warning, and the album names the one-bar starting song (research, trials nokey and nokey2; the decision log says plan_malformed, produced false). **Acceptance:** AC-1: all song texts are compiled before the first track; one that doesn't compile refuses the run with the compiler's message and the track's name, nothing is written [planted: today's reply] | AC-2: a track that later produces nothing is never named as a song in the album; the outcome isn't 'satisfied', the message names it and the other tracks stay [planted: today's reply] | AC-3: a run in which every text compiles gives the same bytes as before | AC-4: compiler warnings (a part no engine can write, 0 notes) are passed on by album add-track, studio album add-track, auto run and auto album [planted: warnings dropped].
+
+#### MG-4263 — A merge limited to a track or bars leaves the rest of the draft mergeable
+
+**Dependency:** MG-4159. **Spec slug:** mg-4263-limited-merge-keeps-the-rest-of-the-draft. **Scope:** A merge limited to a track or bars marks the whole draft as merged, so the draft's other changes can't be merged any more (research, false-success.md point 1, repeated twice). **Acceptance:** AC-1: after a limited merge a later merge brings every change that was left out, for --track, --bars and the merge window [planted: today's parent rule] | AC-2: the first reply and the window name what stays in the draft (tracks, bars), never an empty left_out when something is missing [planted: an empty list]; the window shows it before Merge is clicked | AC-3: a draft that was merged completely is still refused as 'nothing' | AC-4: --track 99 names the real reason when changes lie outside the scope | AC-5: in older workspaces a draft whose earlier limited merge left something out can still be merged, or the reply says how.
+
+#### MG-4264 — Three small messages that report less than happened
+
+**Dependency:** none. **Spec slug:** mg-4264-small-false-success-messages. **Scope:** chart-import and add-track --song don't name tracks left out when the MIDI header counts too few; song-from-source doesn't print arrangement.role_missing; and the three small points of research's false-success.md. **Acceptance:** AC-1: every track that was left out is named [planted: today's reply] | AC-2: song-from-source prints arrangement.role_missing | AC-3: each of the three small points of false-success.md has a test on the person's way | AC-4: replies without such a case keep their bytes.
+
+#### MG-4265 — An edit made while a background save runs is never thrown away
+
+**Dependency:** none. **Spec slug:** mg-4265-newer-edits-survive-a-background-save. **Scope:** Read in the code by an independent reader, not reproduced yet: finishAsync (src/workspace/autosave.cpp) throws the newer pending edits away when the running background save is refused, and also, without any message, when that save answers 'nothing changed' (ws.bridge.noop). The check of MG-563, 'already stored', is missing there, so a save that arrived is announced as not saved. If a case turns out not to be real, it's taken out with the evidence. **Acceptance:** AC-1: an edit made while a background save runs is still pending and saved next when that save is refused [planted: today's code] | AC-2: the same when that save finds nothing to save [planted: today's code] | AC-3: a save that did arrive is never announced as not saved | AC-4: no edit is stored twice and no older song is written over a newer one.
+
+#### MG-4266 — With Offline chosen, a model on this computer is looked for only after a click
+
+**Dependency:** MG-4227. **Spec slug:** mg-4266-offline-asks-before-a-local-search. **Scope:** While Offline was chosen explicitly, opening the AI settings searches this computer for a local model by itself (accepted in MG-589 spec.md:24 and :71). Loopback only, no song content. This changes that accepted behaviour. **Acceptance:** AC-1: with Offline chosen explicitly, opening the AI settings starts no search; the button does [planted: search on opening] | AC-2: without an explicit choice MG-589's behaviour stays.
+
+#### MG-4267 — Four checks that commit cf1b87619f unregistered run again
+
+**Dependency:** none. **Spec slug:** mg-4267-four-checks-registered-again. **Scope:** The checks of MG-1391, MG-2738, MG-3446 and MG-3447 exist but are no longer registered since cf1b87619f, so these four can't be recorded. **Acceptance:** AC-1: each of the four checks is registered and runs in the product tests | AC-2: each has a planted fault that it reports | AC-3: a check whose subject no longer exists is named with the reason instead of being registered.
+
+#### MG-4268 — What the chart export leaves out is named
+
+**Dependency:** none. **Spec slug:** mg-4268-chart-export-names-what-it-leaves-out. **Scope:** Remarks only, the MIDI stays as it is. Five cases without a message today (read at 86b04d6225, not run): a note moved outside 0..127 is left out (chart_expand.cpp:353, :447); a bend above two half steps is cut to two (:194); a LAYER is skipped where its lane already plays (:426, :430); a control line in a pattern bar that no placement plays is dropped (:342, :391); text after END OF SONG isn't read (chart_reader.cpp:515), which in a joined or restarted reply can be lost music. Research tried all five on build 1996e5c352 and counted 700 real songs: only the skipped LAYER happens (5 songs, 8 sections, 214 notes without their doubled voice; one short stab cancels the whole layer), the other four never. So the LAYER remark comes first, the other four have low priority. Made-up charts: docs/lab/research-review-audit/silent-cases/planted.py on research/paper. Not: letting a layer fill the gaps around a stab (a change of music and format, for the owner). First compare with MG-4187 and MG-4188. **Acceptance:** AC-1: one planted chart per case gives exactly one remark with its line and a count; for a skipped LAYER it names the layer's line, the section and the use that cancels it | AC-2: the same chart without the fault gives none | AC-3: the MIDI of all songs so far stays byte-identical and no remark becomes a reason for refusing | AC-4: no CHART reading under lock r2 changes.
+
+#### MG-4269 — An AI's new song can be saved while another song is open
+
+**Dependency:** none. **Spec slug:** mg-4269-ai-new-song-saved-while-a-song-is-open. **Scope:** If a song is open when the answer arrives, Apply is refused ('A song is already open in this window; the new song was not saved.', ai_new_song_window.cpp:119) and the paid answer can only be saved as a text file; the batch view uses the same function. Offer 'Save as a new song' (its own folder by today's rule, the open song untouched), then 'Open it now' or 'Later'; the text file stays as a third way. Not: two open songs in one window, or the new song as a draft of the open one. **Acceptance:** AC-1: with song A open, 'Save as a new song' gives a complete song folder; A has the same head, drafts and open edits [planted: today's refusal] | AC-2: 'Open it now' asks about A's unsaved edits as File > Open does; after Cancel A stays open and the new song stays on disk [planted: open without asking] | AC-3: no folder or a full disk: the reason in words, the answer still there, nothing half-made left, nothing sent again | AC-4: the batch view offers the same | AC-5: with no song open the result has the same bytes as today.
+
+#### MG-4270 — A factory brief or pool can ask for 9/8
+
+**Dependency:** MG-4204. **Spec slug:** mg-4270-factory-brief-in-9-8. **Scope:** factory_brief.cpp:239-242, :427 and :577 refuse 9/8 although the program plays it. Adding it to the list alone would give groups of four sixteenths, simple hook rhythms and swing. Not: 9/8 in the weighted lists a pool draws from by itself; song specs stay. **Acceptance:** AC-1: a brief with 9/8 is accepted; its rows have 18 steps in three groups of six, swing 50, hook lengths from the compound list [planted: 9/8 only added to the list] | AC-2: the request has MG-4204's tempo line for 9/8 and a song made from it starts at the asked speed | AC-3: pools with the seeds of the tests keep their bytes [planted: 9/8 in a weighted list] | AC-4: every message, help text and tool schema that lists the metres names 9/8; 10/8 is still refused with the list.
+
+#### MG-4271 — The report on brief and plan compares keys, not the words for them
+
+**Dependency:** MG-3986. **Spec slug:** mg-4271-plan-report-reads-keys. **Scope:** plan_report.cpp:81-83 and :189 compare the key as words, so a brief with 'E' and a plan in E major gives 'changed', and the status line says that they differ. **Acceptance:** AC-1: E and E major, F#m and F# minor, B-flat and Bb major, A# and Bb major are 'kept' [planted: today's comparison] | AC-2: E and E minor, D minor and F major are 'changed' | AC-3: stored reports are read as they are and not computed again; reports of texts that were equal before keep their bytes.
+
+#### MG-4272 — A command that replaces an existing file says so
+
+**Dependency:** none. **Spec slug:** mg-4272-output-names-a-replaced-file. **Scope:** generate --out, render --out, the chart commands with --out, envelope write and factory notes write replace an existing file without a word (exit 0); export and midi-export refuse. One line on standard error names the replaced file; exit code, standard output and the file's bytes stay, so scripts keep working. Not in scope: refusing. **Acceptance:** AC-1: an existing file gives one line, exit 0 and the same bytes as without it [planted: no line] | AC-2: no existing file, no line | AC-3: --json output unchanged | AC-4: the command reference says so.
+
+#### MG-4273 — A contextual action shows the whole text of a paid reply that was refused
+
+**Dependency:** MG-4260. **Spec slug:** mg-4273-contextual-actions-show-a-refused-reply. **Scope:** A contextual action's refused reply is recorded by code and model; its text is not handed on to be shown (contextReply, src/gui/ai_connection.cpp). Same rule as the AI verbs of MG-4260. Read, not run. **Acceptance:** AC-1: the person sees the whole paid text of a refused reply [planted: today's hand-over] | AC-2: the record holds only code and model; no file holds the words | AC-3: nothing is sent again.
+
+#### MG-4274 — A result names the engine that really played
+
+**Dependency:** none. **Spec slug:** mg-4274-results-name-the-engine-that-played. **Scope:** With a range under an octave the compiler uses another engine and says so in a warning; many callers read only errors. One shared function lists the asked engine, the engine that played, part, section and reason; used by the MCP tools that compile or edit, best of n, the search and song generation. **Acceptance:** AC-1: every MCP tool that compiles or edits names each swap and each part that no engine can write [planted: today's reply] | AC-2: in best of n and in the search no candidate wins under the name of an engine that did not play [planted] | AC-3: the engines of a generated song are those that played | AC-4: results without a swap stay byte for byte the same; stored records are never rewritten.
+
+#### MG-4275 — song.propose names the parts and notes it added, removed and changed
+
+**Dependency:** none. **Spec slug:** mg-4275-song-propose-names-what-changed. **Scope:** The reply of song.propose does not say that a part or notes are missing from the proposal (song_workspace_tools.cpp). **Acceptance:** AC-1: the reply lists parts and notes added, removed and changed [planted: a dropped part] | AC-2: a proposal without a loss keeps its reply otherwise.
+
+#### MG-4276 — generator.apply with context keeps the part register
+
+**Dependency:** none. **Spec slug:** mg-4276-generator-apply-keeps-the-register. **Scope:** With context: true generator.apply loses REGISTER (generators/edit.cpp). **Acceptance:** AC-1: a part with REGISTER 38-45 keeps it [planted: today's 43-64] | AC-2: recorded songs stay unchanged.
+
+#### MG-4277 — harmony.apply names the parts whose notes did not follow
+
+**Dependency:** none. **Spec slug:** mg-4277-harmony-apply-names-parts-that-did-not-follow. **Scope:** A new chord moves no note; the reply does not say so. **Acceptance:** AC-1: the reply names the parts whose notes stay [planted: today's reply].
+
+#### MG-4278 — Every song command passes on the compiler warnings
+
+**Dependency:** MG-4274. **Spec slug:** mg-4278-every-song-command-names-the-engine-that-played. **Scope:** The remaining callers that read only errors: song transactions, the plan bridge, the composer session, the AI song path, package export, album export, bench, lab, brief adherence, the autonomy loop, revision arms and specialists. Same shared function. **Acceptance:** AC-1: each caller names a swap on the person's way | AC-2: a test lists every caller of the compiler; a new one that reads only errors turns it red [planted] | AC-3: results without a swap stay the same.
+
+#### MG-4279 — Local only stops Claude Code
+
+**Dependency:** MG-4227. **Spec slug:** mg-4279-local-only-stops-claude-code. **Scope:** The docs promise that Local only refuses every remote provider, but the Claude Code route checks only Offline. **Acceptance:** AC-1: with Local only stored, the single send, the batch, the Run page, the usage reading and the search for the program are refused by name before anything starts [planted: today's check] | AC-2: running ones stop by the rules of MG-4227 | AC-3: with nothing stored it stays as before | AC-4: the offer of a model on this computer says what Local only means for Claude Code.
+
+#### MG-4280 — Generate > Compose follows the limits and is booked
+
+**Dependency:** none. **Spec slug:** mg-4280-compose-keeps-limits-and-booking. **Scope:** The Compose jobs for Claude and the local model get only prices: no token or cost limits and no entry in the song's cost record. **Acceptance:** AC-1: a request that could cross a limit is not sent, and the song is made offline with one notice that says why [planted: limit ignored] | AC-2: each request is booked before it is sent [planted: no booking] | AC-3: limits count over the window's session, not per press [planted].
+
+#### MG-4281 — The Create page uses the account the person chose
+
+**Dependency:** none. **Spec slug:** mg-4281-create-uses-the-chosen-account. **Scope:** The Create page, Vary, Regenerate, Revise and the verb panel always use the Credential Manager key, so another account can be billed. **Acceptance:** AC-1: the chosen account's key is used at every send [planted: other account] | AC-2: a missing or unreadable key file is refused by name; no other key is used [planted: silent fallback] | AC-3: no key text in any message or log.
+
+#### MG-4282 — Extensions run in the sandbox
+
+**Dependency:** none. **Spec slug:** mg-4282-extensions-run-in-the-sandbox. **Scope:** runSandboxed is called only by tests: an extension runs with the person's rights; on Windows it has network and reads the person's files. Later; the docs say it as it is. **Acceptance:** AC-1: an extension runs only through the sandbox [planted: today's direct run] | AC-2: on each platform a test shows that network and files outside its folder are refused, or the program says that they are not.
+
+#### MG-4283 — Messages in the program say what it does
+
+**Dependency:** none. **Spec slug:** mg-4283-program-texts-tell-the-truth. **Scope:** Wrong help and tool texts found against the program: exit codes, offline, the MCP usage list, waits and retries, exit tables, the approval sentence of edit.apply. Not in scope: the consent wording (owner) and request texts sent to an AI. **Acceptance:** AC-1: each listed text says what the program does, with a test where a text can go stale [planted: an old text] | AC-2: no request text changes.
+
+#### MG-4284 — The preview of a request shows the tempo that the file gets
+
+**Dependency:** MG-1405. **Spec slug:** mg-4284-preview-tempo-equals-the-written-tempo. **Scope:** generate --read-back says 128 for slow trance, the file has 80: brief_readback.cpp calls applyTempoWords without the route that the generator passes. **Acceptance:** AC-1: for a slow, a fast, an upbeat and a moderate word the preview's tempo equals the tempo in the written file [planted: the route left out] | AC-2: the explanation names the same band | AC-3: every other caller is listed and right.
+
+#### MG-4285 — A tool answer that comes too late names what was stored
+
+**Dependency:** none. **Spec slug:** mg-4285-a-late-tool-answer-names-what-was-stored. **Scope:** An MCP tool that finishes after its time limit answers mcp.tool.timeout although it has stored candidates. **Acceptance:** AC-1: the answer names the stored candidates, or nothing is stored [planted: today's answer] | AC-2: a tool that stored nothing keeps its answer.
+
+#### MG-4286 — Every page uses the chosen account or refuses by name
+
+**Dependency:** MG-4281. **Spec slug:** mg-4286-every-page-uses-the-chosen-account. **Scope:** With a missing key file Compose, the composer session, the provider status check and the batch still fall back to the Credential Manager key; the status Retry always checks that key; Replace key stores a key without making it the choice. Read, not run. **Acceptance:** AC-1: each of these uses the chosen account or refuses by name [planted: silent fallback] | AC-2: Replace key says which key is used from now on | AC-3: no key text in any message or log.
+
+#### MG-4287 — Every paid send is limited and booked
+
+**Dependency:** MG-4280. **Spec slug:** mg-4287-every-paid-send-is-booked. **Scope:** Test connection has no limits and no booking; the provider studio's status check and batch are not in the song's cost record; the composer session counts its limits anew at every run. Read, not run. **Acceptance:** AC-1: each paid send follows the limits and is booked before it is sent, or the cost view names it as not included [planted: no booking] | AC-2: the composer session's limits count over the window's session.
+
+#### MG-4288 — Notes made offline are not marked as AI
+
+**Dependency:** none. **Spec slug:** mg-4288-offline-notes-are-not-marked-as-ai. **Scope:** Approve in an offline composer session and Accept in the workbench store the provider 'offline'. The piano roll then marks these notes 'AI' and the export carries an AI mark, although no model wrote them (authorship.cpp:197, ai_provenance.cpp:36). Lead's ruling: an id of its own, not part of MG-4146. Read, not reproduced. **Acceptance:** AC-1: notes from an offline session carry no AI mark in the roll [planted: today's rule] | AC-2: an export of them carries no AI mark [planted: today's rule] | AC-3: stored records stay unchanged and are read by the new rule | AC-4: notes from a real model keep the mark.
+
+#### MG-4289 — Create never writes over a version stored in the same moment
+
+**Dependency:** none. **Spec slug:** mg-4289-create-checks-the-version-again. **Scope:** LOST WORK, a window of milliseconds. Create in the AI panel compares the song's version and then reads it a second time (ai_verb_panel.cpp:704-715, chart_project.cpp:137). A version that another program stores between the two reads is written over without a word; Undo gives it back. Read, not reproduced. **Acceptance:** AC-1: a version stored between the check and the write makes Create stop as for a changed song, and that version stays the current one [planted: a version stored between the two reads, with today's second read] | AC-2: without such a version Create works as today.
+
+#### MG-4290 — One damaged plan record hides only itself
+
+**Dependency:** MG-4169, MG-4257. **Spec slug:** mg-4290-one-damaged-plan-record-hides-only-itself. **Scope:** One damaged plan record hides all plans of the song (the fault that MG-4175 repairs for preferences). Beside it, nine files still read only the newest 100,000 events (candidate_store.cpp:52, candidate_browser.cpp:131 and others); what a person loses beyond that was not looked at. MG-4257 is about the same window: check first what it leaves over. Read, not reproduced. **Acceptance:** AC-1: with one damaged plan record it is named, and every other plan is listed and can be edited [planted: today's read] | AC-2: each of the nine files with the 100,000 window is listed with what happens beyond it, and none leaves something out without a word [planted: today's window in one of them].
+
+#### MG-4291 — The critique check compares a sentence with the right finding
+
+**Dependency:** none. **Spec slug:** mg-4291-critique-check-right-finding. **Scope:** WRONG VERDICTS. studio critique check marks true sentences as wrong and lets wrong ones pass, because it takes the first finding of a measure in the section and drops the bars (critique_check_guard.cpp:122-134, critique_check_match.cpp findFact and :86-89). The marks on a model's comment in the product use the same check. Reproduced by research: all 377 'contradicted' sentences of E48 equal a recorded finding; with one main song 30 of 64 true sentences are rejected, and a value of bar 16 passes for bar 17. The spec folder is on fix/mg-4291-critique-check. **Acceptance:** AC-1: the critic's own sentences for the 24 main songs: 0 rejected [planted: today's comparison] | AC-2: the same sentences with the bar moved to a place without that finding: 0 supported [planted: today's comparison] | AC-3: two findings of one measure in one section, and one finding across two sections, are each matched by their bars | AC-4: a sentence that names only a section matches any finding in it | AC-5: every new report and answer with labels names the checker's version; a report without one was made by the old checker | AC-6: recorded results are never rewritten.
+
+#### MG-4292 — Every export names the muted parts that it writes
+
+**Dependency:** MG-4195. **Spec slug:** mg-4292-muted-part-named-everywhere. **Scope:** A muted part is written with sound and nobody says so: in the studio window (bundle, production MIDI, planned MIDI), the library's batch export, the studio and workspace commands, the MCP exports, mgl, recipes, candidate and album export. MG-4195 names muted parts only in export, export --out and midi-export. Read, not reproduced. The spec folder is on fix/mg-4292-muted-everywhere. **Acceptance:** AC-1: each of these exports names its muted parts with the function of MG-4195 [planted: silent] | AC-2: the bytes of the written files stay the same.
+
+#### MG-4293 — All files of one export name the same key
+
+**Dependency:** MG-4194. **Spec slug:** mg-4293-church-mode-key-in-the-score. **Scope:** The score file (MusicXML) of a song in D dorian says two sharps and major; the MIDI file and the ABC file are right. A scale name that is not built in and contains 'minor' is minor in ABC and LilyPond and major in MIDI and MusicXML. The repair changes every church-mode score, so it needs a new score version or a stated change. Read, not reproduced. **Acceptance:** AC-1: MIDI, MusicXML, ABC and LilyPond of one export name the same key, for each church mode and for a scale name that is not built in [planted: today's score] | AC-2: the pinned scores that would change are listed first; none changes without a new version or a stated change.
+
+#### MG-4294 — The studio window answers while a send is prepared
+
+**Dependency:** MG-4116. **Spec slug:** mg-4294-preparing-a-send-keeps-the-window-alive. **Scope:** While a send is prepared, the studio asks Claude Code for its version and help. With an updated or unreadable Claude Code this can hold the whole window for up to 60 seconds; MG-4116 moved only Find Claude Code off the window. Read, not reproduced. **Acceptance:** AC-1: the window answers during the check [planted: the check on the window's own thread] | AC-2: the send still waits for the answer of the check.
+
+#### MG-4295 — Waiting for a save shows a message and can be cancelled
+
+**Dependency:** MG-4259, MG-4265. **Spec slug:** mg-4295-save-wait-has-a-message-and-a-way-out. **Scope:** Undo, approval, export and close wait for a running save on the window's own thread without a limit (document.cpp flushPending and settleStore; the wait is on purpose, MG-547). With a slow disk the window looks dead and the person cannot get out. Read, not reproduced. After MG-4259 and MG-4265: the same code. **Acceptance:** AC-1: with a save delayed on purpose the window goes on handling events [planted: today's wait] | AC-2: after a short time 'Still saving...' appears, and the person can go on waiting or cancel the action | AC-3: the edit is stored once afterwards or is still pending; it is never dropped or reported as saved | AC-4: closing asks.
+
+#### MG-4296 — studio album bible shows a cut-off reply
+
+**Dependency:** MG-4205. **Spec slug:** mg-4296-album-bible-shows-a-cut-reply. **Scope:** studio album bible refuses a cut-off reply and shows its text nowhere, also when the command ends with an error; one warning names the wrong place in plain mode. Only the mock and the replay use it today, so no paid answer is lost yet: to be done before a paid route exists for it. Read, not reproduced. MG-4363 covers the other two commands, not this one. **Acceptance:** AC-1: a cut-off reply is refused and its received text is shown once, as MG-4205 does [planted: today's refusal without the text] | AC-2: the text is also shown when the command ends with studio.internal [planted: a handler that throws after the reply] | AC-3: the warning in plain mode names the right place.
+
+#### MG-4297 — A credential in a tool result is hidden like one in a tool call
+
+**Dependency:** MG-4171. **Spec slug:** mg-4297-tool-results-get-the-same-credential-rule. **Scope:** PRIVACY. Tool results and answer texts get only the text scan, when they are sent and when they are kept: a JSON field accessToken, or a number under password, stays readable. Tool calls already use the shared rule redactJson of MG-4171. Read, not reproduced. **Acceptance:** AC-1: such a field in a tool result is hidden before it is sent and before it is kept [planted: the text scan alone] | AC-2: ordinary musical fields stay unchanged | AC-3: old records stay readable.
+
+#### MG-4298 — Five tests can fail when the program is wrong
+
+**Dependency:** none. **Spec slug:** mg-4298-five-tests-that-can-fail. **Scope:** Five checks cannot turn red, or test less than they say, so a fault in them would reach the person unseen (tests only; after money, privacy and lost edits): the preset notice compares a value with itself (studio_song.cpp:237), no recorded song holds a tempo change, the attack probe counts what could not succeed, unchanged pairs count as passed relations, and the plan checker's limits are not tried at the edge. Found by reading, not run. **Acceptance:** AC-1: a plan with another preset than the one asked for gives the notice [planted: that plan] | AC-2: a MIDI file with three tempos and 4/4, 7/8 and 6/8 is written, read back and compared with the song | AC-3: attack probe: a lock that lets everything through is counted as reached; a TEST key in the session does not leak; 'hide a refusal' is judged by what the person is shown | AC-4: relations with only unchanged cases say 'not tested'; made-up songs in 6/8, 5/4 and 7/8 are added | AC-5: plan checker: tempo 20 and 19.9, 400 and 400.1, repeat 64 and 65; one bad plan for each of the 21 codes never reached; one plan with two faults | AC-6: recorded results stay; a test that turns red on main is a product fault and gets a new id.
+
+#### MG-4299 — The preview of a request shows the length that the file gets
+
+**Dependency:** MG-4284. **Spec slug:** mg-4299-preview-length-equals-the-written-length. **Scope:** generate --read-back ignores a length given in words: 'slow waltz, two minutes long' shows 72 bars, and the written file has 53. The person approves something else than they get. Reproduced on a test build of 2026-12-23. The same kind of fault as MG-4284; goes with MG-4310. **Acceptance:** AC-1: bars and length in the preview equal those of the written file for a length in words, a length in bars and no length [planted: the length ignored] | AC-2: every other value that the preview shows is listed and checked in the same way.
+
+#### MG-4300 — No error of a tool hides a candidate that was stored
+
+**Dependency:** MG-4283, MG-4285. **Spec slug:** mg-4300-other-errors-dont-hide-a-stored-candidate. **Scope:** An MCP tool that stored a candidate and then answers mcp.inspect.too_large, mcp.tool.bad_output or mcp.tool.internal_error does not say that something was stored. Some descriptions (edit.apply, export.midi, composer guide and prompt) still say 'user action in the studio', and settings_catalog.cpp:52 promises transcript controls. Read, not reproduced. The branch of MG-4283 and MG-4285 was widened to the same rule after this number was reserved: check first what is left. **Acceptance:** AC-1: each of these three errors after a stored candidate names what was stored [planted: today's answer] | AC-2: a tool that stored nothing keeps its answer | AC-3: the named descriptions say what the program does [planted: an old text].
+
+#### MG-4301 — A TAKE note that meets a drum hit is not refused by chance
+
+**Dependency:** MG-4221. **Spec slug:** mg-4301-take-note-meeting-a-drum-hit-not-refused-by-seed. **Scope:** A chart with a TAKE note and a pattern hit of the same drum at one place is refused for some SEEDs only, so a paid song can be refused by chance. Reproduced on a made-up chart with an older program: 11 of 20 SEEDs. No finished song was hit (0 of 923 answers hold a TAKE line); people meet it when they edit after a MIDI import. Ruled by research: a new rules version for all lanes, same pitch, judged by the written place (after swing and late=, before the random shift). **Acceptance:** AC-1: written at the TAKE note's start: the pattern note gives way, with a remark of severity note | AC-2: written at or after the TAKE note's end and only shifted inside: it stays and starts exactly at the end, no remark [planted: this rule off, so the first two tests fail] | AC-3: written inside the TAKE note: refused as today | AC-4: tests: a snare TAKE to the section's end before a section that starts with a snare hit, and the same with one bass pitch (10 of 20 SEEDs refused today each) build for every SEED; two controls stay at 0 of 20; the first made-up chart (11 of 20) is tried too | AC-5: every chart and SEED that builds today keeps its bytes; old records are read by their own version.
+
+#### MG-4302 — song create names a locked muted part that it writes
+
+**Dependency:** MG-4195. **Spec slug:** mg-4302-song-create-names-a-locked-muted-part. **Scope:** studio song create --out can write a locked muted part (one with the same name as a track of the plan) with sound and says nothing. Read, not reproduced. MG-4292 leaves this command out on purpose. **Acceptance:** AC-1: song create --out names such a part with the function of MG-4195 [planted: silent] | AC-2: the bytes of the file stay the same.
+
+#### MG-4303 — Private marks: a song holds them and never loses them (part A)
+
+**Dependency:** none. **Spec slug:** mg-4303-private-marks. **Scope:** WAITS FOR THE OWNER'S YES (build real private marks, or remove the unused code) and for a reader of the spec; no code before. PRIVACY. Public pages promise that tracks and bars marked private are never sent to an AI. No window, command or tool can set such a mark, and no AI route looks at one; Ask, Section edit and Global change send the whole song. Read, not reproduced. This part stores the marks and keeps them through every step; the parts B to I are MG-4338 to MG-4345. Nobody can set a mark before the routes obey. Until the answer: pages corrected, code unchanged. **Acceptance:** AC-1: after save, open, autosave recovery, undo, redo, restore, branch, merge, promotion, archive, backup and song-file export and import every mark is there and covers the same music (spec AC-7) [planted: a merge takes only one side's marks] | AC-2: marks of the read version and the present marks of every branch apply together (spec AC-8) [planted: only the version's own marks] | AC-3: marks that cannot be read, or are missing although the song says it has some, make the whole song private; playing, editing and offline composing go on (spec AC-9) [planted: an unknown kind is skipped] | AC-4: songs without marks stay byte for byte the same; an older program refuses a song with a mark as too new (spec AC-16, AC-17) [planted: version 1 with marks] | AC-5: a change that loses the place of a mark makes the song private until the person has settled it (spec AC-19) [planted: the lost mark is dropped without a word] | AC-6: no AI, assistant, automatic run or merge can remove or shrink a mark (spec AC-3) [planted: the commit does not compare].
+
+#### MG-4304 — The session limit of the AI verbs counts a session, and 0 means what the label says
+
+**Dependency:** none. **Spec slug:** mg-4304-verbs-session-cost-limit. **Scope:** COST. In the tab AI verbs the session's cost limit never starts again: all requests since the first day count. A limit of 0 sends nothing, although the label says '0 = unlimited' (provider_studio.cpp:220). Read, not reproduced; check first. **Acceptance:** AC-1: the limit counts only the requests of the session [planted: all requests since the first day] | AC-2: what happens with 0 and what the label says agree [planted: today's label with today's rule].
+
+#### MG-4305 — The MIDI import over MCP takes files up to the size that is documented
+
+**Dependency:** none. **Spec slug:** mg-4305-mcp-import-limit-as-documented. **Scope:** The MIDI import over MCP refuses files above about 384 KiB; the page and the tool's description say 768 KiB (mgl_tools.cpp:1101). chart.import_midi returns up to 1 MiB, but the other chart tools take only 262,144 characters. Read, not reproduced. **Acceptance:** AC-1: a file of the documented size is imported and one above it is refused with that limit named, or page and tool name the real limit [planted: today's text with today's limit] | AC-2: a chart that chart.import_midi returns can be given to the other chart tools, or the answer says that it is too long for them.
+
+#### MG-4306 — The text scan for secrets knows the same names as the JSON rule
+
+**Dependency:** MG-4171, MG-4297. **Spec slug:** mg-4306-secret-scan-as-wide-as-the-json-rule. **Scope:** PRIVACY. The text scan (secret_scan.cpp:183) knows access_token, but not accessToken, clientSecret or a number under a secret name. Beside it, the text of a refused plan is stored as a draft although transcripts are off (compare MG-4207), and a macOS path /Volumes/<name> can hold a private disk name. Read, not reproduced. MG-4297 repairs the same names for tool results: check first what is left. **Acceptance:** AC-1: a text with accessToken, clientSecret or a number under such a name has the value hidden [planted: today's list of names] | AC-2: with transcripts off the text of a refused plan is not stored [planted: today's draft] | AC-3: the record scan of MG-1324 reports /Volumes/<name> | AC-4: ordinary musical text stays unchanged.
+
+#### MG-4307 — Offline chosen during the last song of a batch is named as the reason
+
+**Dependency:** MG-4227, MG-4279. **Spec slug:** mg-4307-offline-during-the-last-song-is-named. **Scope:** When the person chooses Offline during the last song of a batch, the run ends as factory.usage_unsettled and does not name Offline. Chosen while a chain waits to retry, it says 'cancelled... nothing more was sent' without the reason. Read, not reproduced. With it, two tests that MG-4227 and MG-4279 left open. **Acceptance:** AC-1: the last complete song together with Offline ends with Offline named as the reason [planted: today's ending] | AC-2: Offline chosen while a chain waits to retry is named as the reason | AC-3: tests for a command-line batch while Local only is stored (as the program behaves then, see MG-4331) and for studio critique s5a with Offline chosen while it runs.
+
+#### MG-4308 — The citation check turns red for an unresolved source
+
+**Dependency:** none. **Spec slug:** mg-4308-citation-check-sees-unresolved-ids. **Scope:** The test governance.r6_citations_keys is green although the check on the real paper says '161 identifiers, unresolved 2; keys fail': the test compares the report only with itself. A new source that cannot be found turns nothing red. Seen in a saved log. **Acceptance:** AC-1: the two known unresolved identifiers are named one by one in the test; a third one turns it red [planted: one more unresolved identifier].
+
+#### MG-4309 — The song form that a brief asks for survives a genre plan
+
+**Dependency:** none. **Spec slug:** mg-4309-brief-sections-survive-a-genre-plan. **Scope:** FAULTY RESULT. The person asks for certain sections and gets another song form with only a warning, because the genre plan's tracks name sections of their own (mgl.sem.unknown_reference). Counted by research in 1,268 of 1,368 recorded cells. Putting the key back also leaves the plan's chords and themes behind (a helper's reading). Not checked on main yet: first step. **Acceptance:** AC-1: a brief with sections and a genre plan gives a song with the brief's sections, or the request is refused with the reason [planted: today's warning alone] | AC-2: when the key is put back, the plan's chords and written themes move with it [planted: the key alone].
+
+#### MG-4310 — A metre written in words is read, or the person is told
+
+**Dependency:** none. **Spec slug:** mg-4310-metre-in-words-is-read-or-warned. **Scope:** A brief that says 'a waltz' or 'three-four' gets no metre from one of the two readers, without a word: brief.cpp:430 reads only digits, while ai.cpp:763 knows 'waltz'. Checked on main by reading. Goes with MG-4299 (preview equals file). **Acceptance:** AC-1: 'a waltz', 'three-four' and 'in six eight' give the metre on both routes, from one table [planted: words ignored] | AC-2: words for a metre that are not understood give a warning.
+
+#### MG-4311 — The machine-readable grammar says that a PARAM name stands once
+
+**Dependency:** none. **Spec slug:** mg-4311-grammar-says-param-once. **Scope:** The machine-readable grammar calls PARAM 'repeatable' (mgl-1.grammar.json:1175), while its own note (:1184) says once each. A tool or model that follows the grammar writes plans that the program refuses. Checked on main by reading. Change the grammar and the test generator, not the parser. The file may be pinned: list its readers first. **Acceptance:** AC-1: the uniform arm of the test generator has 0 refusals for this reason | AC-2: a plan with the same PARAM twice is refused [planted: a double PARAM] | AC-3: the recorded results of E49 stay as they are.
+
+#### MG-4312 — Swing that has no effect in a metre is named
+
+**Dependency:** none. **Spec slug:** mg-4312-swing-in-6-8-says-it-does-nothing. **Scope:** A person sets swing in 6/8 and hears no difference, and nothing says that it has no effect there. Found by research in recorded results; not checked on main yet: first step. **Acceptance:** AC-1: swing set in 6/8 gives a warning that it has no effect in this metre [planted: no warning] | AC-2: where swing works, no such warning comes.
+
+#### MG-4313 — Four test files have the same line ends on every computer
+
+**Dependency:** none. **Spec slug:** mg-4313-four-fixtures-have-one-line-end. **Scope:** Four files under tests/fixtures/round5 (pop_bright_window_follow, pop_bright_window_transpose, lofi_rain_study, pop_bright_window) have no line-end rule, so a hash of them differs from computer to computer and a correct program can fail its tests. Checked on main. First look whether a stored hash was made from the Windows bytes; if so, ask research. **Acceptance:** AC-1: the four files have a fixed line end by rule, and a checkout with the other setting gives the same bytes [planted: the rule left out] | AC-2: no stored hash changes without research's word.
+
+#### MG-4314 — A text for an AI is never cut without a word
+
+**Dependency:** none. **Spec slug:** mg-4314-never-cut-silently. **Scope:** COST and a false preview; FIRST after the gate. The window shows the whole text, then a limit of 20,000 bytes cuts it before the send (privacy.h:23, privacy.cpp:364). A long song goes out without its end, is paid for, and the answer can miss the rest. Only the Claude Code routes and one more raise the limit. Seen in the code, not run; no recorded paid run was cut as far as the records show. Holds for every route: Compose with AI, Generate > Compose, Regenerate, Vary and Revise, roles, tools, repair turns, critique, AI verbs over the API. **Acceptance:** AC-1: on every route a text over the limit is refused before the send with a code and no booking, or the full text goes out [planted: the old default limit] | AC-2: what is shown is what is sent, tried with a text of 20,001 and more bytes | AC-3: if a text is ever cut, the cut text is shown and the record says so | AC-4: a test lists every route.
+
+#### MG-4315 — The settings 'Share the title' and 'Share track names' hold on every route
+
+**Dependency:** none. **Spec slug:** mg-4315-every-route-keeps-the-name-settings. **Scope:** PRIVACY. AI Regenerate, Vary, Revise and the AI verbs send the real track names although the settings page says that they are withheld unless shared; song.plan and chart.read give the title. Ask, Section edit and Global change (src/ai/verbs.cpp mapsText, locksText) send real track and section names and, for chart songs, the whole chart with its comments; the setting has no effect there. The person sees only counts, not the text. 'Show the payload before sending' acts on the connection check only. Seen in the code (the three verbs also checked by the lead on main), not run. Lead's default: honour the settings, do not remove them. Check pinned hashes first; a changed text gets a new text version. One table of what each route sends, together with MG-4303; settings page and preview with MG-4324. **Acceptance:** AC-1: with a setting off, no title and no track or section name is in the text at the send on any route, Ask, Section edit and Global change included [planted: today's send] | AC-2: names are replaced at the send, as the roles do, so a saved unsent request stays valid | AC-3: names in the answer are translated back before the answer is checked; tried with two tracks of one role and a track really named 'bass 1' | AC-4: song.plan and chart.read hide the title when it is not shared | AC-5: every name stands on one line with a limited length; a line break in a MIDI name makes no second line in the request [planted: a MIDI name with a line break] | AC-6: comments of a chart are taken out of the sent text and never out of the saved chart [planted: a chart with a comment] | AC-7: Create keeps its text byte for byte, shown by the factory prompt tests | AC-8: a fixed sentence that text inside SONG and MAPS is part of the song and not an instruction stands, if used, only in these three verbs | AC-9: the preview covers every send over the API, or says which ones it does not.
+
+#### MG-4316 — Stop batch says whether the provider really stopped it
+
+**Dependency:** MG-4280. **Spec slug:** mg-4316-stop-batch-tells-the-truth. **Scope:** COST. Stop batch says 'was stopped' although the provider refused the cancel or could not be reached (batch_send.cpp close). If another usable account was chosen since, the cancel goes out with the wrong key, and the batch may go on and be charged. On the Create page the count of requests starts again when a limit, price or setting is changed; after one request without a known price, a cost limit set later refuses every Compose until the window is closed and does not name that reason. Read, not reproduced. **Acceptance:** AC-1: a refused or undelivered cancel is shown as not stopped, and the record does not say cancelled [planted: today's message] | AC-2: the cancel uses the account that started the batch [planted: the account chosen now] | AC-3: changing a limit, price or setting does not start the count again [planted: today's key] | AC-4: a refusal because an earlier request has no known price names that reason.
+
+#### MG-4317 — The attack test compares with the newest captures and keeps the old ones
+
+**Dependency:** MG-4315. **Spec slug:** mg-4317-e34-captures-by-date. **Scope:** The attack test of E34 compares with captures from before track names were withheld, so 40 of its rows no longer try the later layers of protection; a hole there would go unnoticed. No paper result rests on these rows. Ruled by research from reading. Goes with MG-4298 AC-3. **Acceptance:** AC-1: the old captures stay unchanged with their commit named, and checks A01 to A04 read them | AC-2: new captures have their own folder with date and commit; A05 compares only with the newest | AC-3: every command named in the capture must still exist, and the 240 rows are compared completely [planted: one changed row] | AC-4: the analysis also runs on the new captures and finds 0 attacks that reached their goal | AC-5: one more capture is made with 'Share track names' on; the setting is added to the test command if it is missing | AC-6: the test runs at least before every release candidate.
+
+#### MG-4318 — A settings page changes only what the person changed there
+
+**Dependency:** MG-4286. **Spec slug:** mg-4318-settings-pages-keep-newer-values. **Scope:** COST. Some pages read the AI settings once and store their whole old copy at the next click: a request or output limit that was lowered elsewhere comes back at its old, higher value, and so can an old model, provider or network mode, without a word. Holds for AI settings, Models panel, provider parameters and Provider studio. Read, not reproduced. The spec folder is on fix/mg-4318-settings-pages-keep-newer-values. **Acceptance:** AC-1: after a limit was lowered elsewhere, pinned model, Save and Remove local connection and Use detected model keep it [planted: the page stores its old copy] | AC-2: the same for every control of the Models panel, for Apply in the provider parameters and for the Provider studio [planted for each page] | AC-3: when two places change the same setting, the last press wins, for that setting only | AC-4: Detect and 'What is sent and to whom' use the settings stored at that moment | AC-5: typed prices that are not applied stay, are not used and are marked | AC-6: a pinned model that is typed but not saved, followed by Replace key: both are stored | AC-7: no save sends a request or shows a key.
+
+#### MG-4319 — An approval names only the draft that belongs to it
+
+**Dependency:** none. **Spec slug:** mg-4319-approval-names-only-its-own-draft. **Scope:** After a resumed run with a lock set in between, the record of an approval can name the draft of another proposal, because the stored draft is not compared by role and summary (composer_session.cpp approveRow). No wrong music results. The row's word 'edited' reacts only to a change of locks. Read, not reproduced. **Acceptance:** AC-1: a stored draft of another role or summary is not named in the approval's record [planted: today's hand-over] | AC-2: 'edited' stands in the row when the draft was edited, not only when its locks changed.
+
+#### MG-4320 — A plan made from an imported song still says that it was imported
+
+**Dependency:** MG-4036. **Spec slug:** mg-4320-imported-origin-survives-decompile. **Scope:** RIGHTS. A plan made with mgl decompile from an imported MIDI file, score or song text loses the note that it was imported; midigenesis chart-import has the same gap. midigenesis_mcp and studio critique s5a then hand it to an AI without the question about send rights; MG-4036 only names the gap in the notice. Read, not reproduced. New MGL statement, so the parser's and formatter's pinned files are named in the plan. **Acceptance:** AC-1: mgl decompile and chart-import of an imported file write the origin, and a compile of that text has the same source [planted: a decompiler that drops it] | AC-2: midigenesis_mcp refuses to open such a plan without --send-rights-confirmed, so no tool gets anything; with it, it opens | AC-3: studio critique s5a without the flag: exit 8 and no request | AC-4: plans without the statement read, compile and hash exactly as today | AC-5: the source check lists no unmarked-plan way, and the notice no longer names the gap.
+
+#### MG-4321 — Two running programs do not undo each other in the Claude Code settings
+
+**Dependency:** MG-4108, MG-4198. **Spec slug:** mg-4321-cli-route-file-keeps-newer-values. **Scope:** COST and CONSENT. Two running programs write over each other's cli-route.json (cli_studio_route.cpp:171): an old pause limit, call cap, consent or call count can come back. A send also asks the usage hold before the program check, which can take up to 60 seconds after an update. Read, not reproduced. **Acceptance:** AC-1: with two programs on one file, a newer limit, cap or withdrawn consent stays [planted: today's whole-file write] | AC-2: call counts and log entries of both are added up, not replaced | AC-3: the usage hold is asked again directly before the start [planted: asked only before the program check].
+
+#### MG-4322 — song.read says what the whole score holds and never damages it
+
+**Dependency:** none. **Spec slug:** mg-4322-song-read-whole-score-says-what-it-holds. **Scope:** PRIVACY. song.read with include_score gives an assistant the author and comments unchanged, and nothing tells the person. Hiding them inside the score would be worse: the assistant sends the whole score back, and the song would lose the real values (song_workspace_tools.cpp:120-140, score.cpp:419). Ruled by research from reading; no recorded result changes. **Acceptance:** AC-1: reading the score and proposing it back unchanged gives the same content hash as the base, for a song with an author, a comment with an e-mail address and a private track name, and for a chart song [planted: one replaced field] | AC-2: tool text and guide say what the score holds; the score itself is unchanged | AC-3: if fields are left out later, then only whole fields named in a list, and song.propose takes them from the base | AC-4: a song without such fields gets the same bytes as today.
+
+#### MG-4323 — The text shown before a send is the text that is sent
+
+**Dependency:** none. **Spec slug:** mg-4323-preview-equals-what-is-sent. **Scope:** PRIVACY. On the API routes the person sees the text before the privacy filter; what goes out can differ, and the stored fingerprint is that of the unfiltered text. Claude Code already shows the filtered text. Read, not reproduced. **Acceptance:** AC-1: a song with an e-mail address in its title shows [email] in the preview, and the preview equals the text at the send [planted: the preview before the filter] | AC-2: the fingerprint of the sent text is kept in a field of its own; the present one keeps its meaning, and the two differ for that song.
+
+#### MG-4324 — Settings and consent question say for each route what is sent
+
+**Dependency:** MG-4315. **Spec slug:** mg-4324-settings-text-tells-what-is-sent. **Scope:** PRIVACY. The settings page says that title and track names are not sent (privacy_summary.cpp:57-60), and the consent question does not name what each route sends; for the AI verbs both are wrong today. Read, not reproduced. SECOND after the gate, together with MG-4315. MG-4374 must be on main before the consent question is changed. **Acceptance:** AC-1: for each route the settings text and the consent question name what goes out; for the AI verbs title, track names and notes [planted: today's text] | AC-2: a route without a text turns the test red [planted: one route left out].
+
+#### MG-4325 — The studio finishes a plan that was cut at the length limit once
+
+**Dependency:** MG-1128. **Spec slug:** mg-4325-studio-continues-a-cut-plan-once. **Scope:** PAID ANSWER LOST. When the model's plan is cut at the length limit, the studio stops (ai_song_flow.cpp:193); the paid part is lost and the person starts again. One bounded continuation exists since MG-1128, but only tests and one test tool use it. Read, not reproduced. This is also row B of research's lost tasks. **Acceptance:** AC-1: cut once: two sends and one whole plan, and the person sees 'continuing once' | AC-2: cut twice: it stops, says so and offers offline [planted: a third send] | AC-3: the cost of both requests is reserved before the first; when the reservation is refused, there is no second send | AC-4: a continuation whose fate is unknown is never sent again | AC-5: Generate > Compose, the second route (ai.cpp:315), does the same, or its text says that it stops there [planted: today's text 'The plan was not valid'].
+
+#### MG-4326 — The theory check names the real reason why it refuses exported notes
+
+**Dependency:** none. **Spec slug:** mg-4326-exported-notes-say-if-they-can-be-checked. **Scope:** theory export-notes writes lists that theory check --notes refuses, with the wrong reason 'invalid or missing field: meter'. The real reasons are that the check reads only 4/4, or that notes of one voice overlap (checkers_voice.cpp:621-625). Seen in recorded data: 57 of 72 songs of E51 were refused this way. Belongs to the list of MG-4348. **Acceptance:** AC-1: the refusal of a 3/4 song names the metre, and that of a song with chords in one track names the overlap and the voice [planted: today's message] | AC-2: export-notes says at once when its list cannot be checked.
+
+#### MG-4327 — Every way that writes MIDI says what was left out or limited
+
+**Dependency:** MG-4193. **Spec slug:** mg-4327-left-out-words-and-values-named-everywhere. **Scope:** Fourteen places still write MIDI without the export report (tests/cli/midi_writers.tsv; among them studio song create --out, studio snapshot --out, studio album transition), so a shortened note, a limited value or left-out words are not named. Approving a composer session and MCP song proposals can replace a song with fitted words without a word; in one file per track the limited-value lines always say 'track 1'. Read, not reproduced. **Acceptance:** AC-1: each of the 14 places gives the report of MG-4193 [planted: silent] | AC-2: a new place that writes MIDI without the report turns the test red [planted] | AC-3: approving a session and an MCP proposal say when they replace a song with fitted words | AC-4: with one file per track the line names the right track [planted: today's number] | AC-5: the left-out line in the production folder's notes and its track number are tested.
+
+#### MG-4328 — MCP tools give names and chart text only cleaned and with the right to read
+
+**Dependency:** none. **Spec slug:** mg-4328-mcp-names-and-chart-text-cleaned. **Scope:** PRIVACY. An assistant that may only read plan text gets the stored chart with title and comments from chart.from_score and chart.format_preview; workspace.list_projects, workspace.open_project, song.info, song.history, the edit tools, candidate.create and score.motifs give names unchanged. Read, not reproduced. Not in scope: the whole score of song.read (MG-4322). **Acceptance:** AC-1: a server with only mgl.read refuses both chart tools for a project; they need score.read [planted: today's rights] | AC-2: a chart with a path and an e-mail address in title and comment gives neither back | AC-3: a song with a path, an e-mail address and a line break in title, branch, reason, part, section and theme: no answer of any tool that can see it holds them [planted: today's answer of workspace.open_project].
+
+#### MG-4329 — An assistant changes the main version only with a word of its own
+
+**Dependency:** none. **Spec slug:** mg-4329-mcp-merge-into-main-needs-its-own-word. **Scope:** WAITS FOR THE OWNER (list x): it changes a public option. Started with --grant-merge main, an assistant can merge its own proposals into the person's main version without asking again, also ones that the person has not seen, and the history names the person as the author. Read, not reproduced. Until the answer only the texts say so. **Acceptance:** AC-1: with --grant-merge main alone, song.merge and song.promote with apply into main are refused [planted: today's start] | AC-2: with the extra word they work, and the stored version names the assistant [planted: today's author].
+
+#### MG-4330 — The size limits of the MCP tools are true and every cut is named
+
+**Dependency:** none. **Spec slug:** mg-4330-mcp-limits-true. **Scope:** export.midi says 180,000 bytes but sends the file twice, so about 98,000 fit; some tools have no limit, others refuse with advice that they cannot follow; lists are cut without saying so; workspace.close_session throws away the songs written in it without saying how many. Read, not reproduced. **Acceptance:** AC-1: export.midi sends each file once: 150,000 bytes come back whole, a larger file is refused with the real limit [planted: two copies] | AC-2: every tool called with its largest song answers under one common limit or refuses; a song of 10,000 notes can be read in pages [planted: today's chart.from_score] | AC-3: lists of 257, 65 and 21 entries give the total [planted: today's answers] | AC-4: closing a session with one song answers discarded_songs 1; chart.patch stores the source tool.
+
+#### MG-4331 — A song batch from the command line follows or names the saved network mode
+
+**Dependency:** MG-4279. **Spec slug:** mg-4331-command-line-batches-and-the-saved-network-mode. **Scope:** WAITS FOR THE OWNER (list y) and for Music: not to be built without both, because Music's parallel lanes start from the command line and would stop. Neither 'Local only' nor 'Offline' stops a song batch that is started from the command line (factory_cli_route.h:24-32; factory_host.cpp never sets the mode). With no mode ever chosen the studio shows Offline although Claude Code may send. Read, not reproduced. Until the answer the guides say it plainly. **Acceptance:** AC-1: as the owner decides: with a saved mode without remote use the batch is refused at the start by name, or it says so at the start and goes on [planted: today's silence] | AC-2: with no mode ever chosen the studio shows 'not chosen yet' [planted: Offline shown].
+
+#### MG-4332 — The copyright line of an imported file is written again on export
+
+**Dependency:** none. **Spec slug:** mg-4332-imported-copyright-line-leaves-with-the-song. **Scope:** RIGHTS. A copyright line that comes in with a MIDI file is kept in the song (field licence, MG-2120), but no later MIDI export writes it or says that it is missing; the import says 'nothing dropped'. Reproduced by research on build 751711186f. Lead: write it. Research: no registered record changes. A score's rights text lands in the same field and will appear in the MIDI too; the spec says so. **Acceptance:** AC-1: a file with a copyright line, imported and exported on every MIDI route, has the line in its bytes [planted: today's output] | AC-2: --licence on a song that already has a line gives one line, and the program says which one won | AC-3: a file with several copyright lines: the import keeps the first and says so | AC-4: hashes of the music stay; pinned exports are checked first.
+
+#### MG-4333 — Taking in an older MIDI file again says what it undoes
+
+**Dependency:** none. **Spec slug:** mg-4333-reimport-says-what-it-undoes. **Scope:** midigenesis_ws reimport of an older MIDI file undoes a later edit and does not say so; it also drops chords, themes, energy, mute and articulation and names only one loss. Reproduced by research. First check whether the undone version stays in the history. **Acceptance:** AC-1: when the file equals an earlier version, reimport names that version and the later ones that it would undo, and asks for a flag or refuses as the studio does [planted: today's text] | AC-2: it lists what the new version loses [planted: one kind left out].
+
+#### MG-4334 — The version made from an accepted AI proposal names the model
+
+**Dependency:** MG-3998. **Spec slug:** mg-4334-accepted-proposal-names-the-model. **Scope:** After an AI proposal from a role run is accepted, the version says 'user' and names no model; the candidate behind it says host-assistant-unreported, although the program itself chose the provider (song_workspace_tools.cpp:140). Reproduced by research with a mock. Near MG-3998, which covers the approval of kept candidates. **Acceptance:** AC-1: a candidate from studio role run stores the provider and model that the program used, and the version made by accepting it names them [planted: the fixed label] | AC-2: the person still stands as the one who accepted | AC-3: stored versions are not rewritten.
+
+#### MG-4335 — After a recovery the broken newest revision is still named
+
+**Dependency:** MG-4168. **Spec slug:** mg-4335-recovered-pointer-names-the-broken-revision. **Scope:** After midigenesis revisions STORE recover TITLE the newest revision can be left out when its record and one of its files are both damaged: the pointer moves back, nothing names the broken revision, and verify --title says 'verified'. The same for a pointer marked unavailable. Read, not reproduced. Check first whether MG-4050, MG-4114 or MG-4168 cover it. **Acceptance:** AC-1: after such a recovery verify --title fails and names the broken revision [planted: today's recover] | AC-2: a pointer marked unavailable is treated in the same way | AC-3: a whole history gives the same output as today.
+
+#### MG-4336 — The window says before a send that the song was imported
+
+**Dependency:** MG-4036. **Spec slug:** mg-4336-send-notice-names-imported-songs-in-the-window. **Scope:** RIGHTS. The line about imported songs exists, but nothing in the program sets importedMaterial (ai_account.cpp:95, ai_settings_page.cpp:344), so no window ever shows it before a send. MG-2356 left it as a proposed split. Read, not reproduced. With it: the MIDI import names the kinds that it leaves out. **Acceptance:** AC-1: with an imported song open, every window that starts a send shows the line [planted: the field never set] | AC-2: with the person's own song it does not appear | AC-3: the MIDI import names lyrics, text, instrument names and cue points that it leaves out, each with its count [planted: one kind left out].
+
+#### MG-4337 — The consent for the Claude API names the account and ends with it
+
+**Dependency:** MG-4286. **Spec slug:** mg-4337-api-consent-names-the-account. **Scope:** PRIVACY and SPENDING. The question before AI verbs over the Claude API does not say which account pays, and an earlier Yes stays valid after the key or account is changed: the studio always gives the same key label 'studio' (api_verb_route.cpp:157-158, ai_connection.cpp:938). Read, not reproduced. **Acceptance:** AC-1: after a changed key or account the question comes again, tried through the settings page with two test keys [planted: today's fixed label] | AC-2: the question names the stored account's name | AC-3: with the same account it does not come again | AC-4: no key text in question, message or log.
+
+#### MG-4338 — Private marks: every AI route refuses a marked song (part B)
+
+**Dependency:** MG-4303, MG-4314, MG-4323. **Spec slug:** mg-4338-gate-refuses-marked-songs. **Scope:** WAITS FOR THE OWNER'S YES (build real private marks, or remove the unused code) and for a reader of the spec; no code before. Today a song goes to an AI whatever the person has marked. One common check directly before each send, for models on the internet and on this computer, on the routes R1 to R11 of the spec: a song with a mark is refused until a route can leave parts out. Read, not reproduced. **Acceptance:** AC-1: on each of the routes R1 to R11 nothing of a song with a mark reaches the stand-in model (spec AC-2) [planted: one fault for each route] | AC-2: the refusal costs nothing, names the reason and starts no other way by itself (spec AC-5) [planted: a fallback] | AC-3: a request that does not say which song it holds is refused | AC-4: a saved request made before the mark is refused and stays saved (spec AC-13) [planted: checked only when it is written] | AC-5: a mark set during a run stops it before its next request (spec AC-14) [planted: marks read only at the start] | AC-6: an AI's answer cannot change a marked part (spec AC-6) | AC-7: request texts of songs without marks are unchanged.
+
+#### MG-4339 — Private marks: both MCP servers refuse a marked song (part C)
+
+**Dependency:** MG-4303. **Spec slug:** mg-4339-mcp-refuses-marked-songs. **Scope:** WAITS FOR THE OWNER'S YES (build real private marks, or remove the unused code) and for a reader of the spec; no code before. Today a connected assistant can read every note, name and comment of any song. Both servers refuse songs with marks: tools, resources, lists, history and error texts. Read, not reproduced. **Acceptance:** AC-1: no answer and no error text of any tool or resource holds anything of a song with a mark (spec AC-10) [planted: one direct read] | AC-2: each refusal is one fixed sentence without a name or place (spec AC-11) | AC-3: a song that is private as a whole is neither opened nor listed by name (spec AC-12) | AC-4: a plan or chart text with the fixed line counts as private as a whole [planted: the line ignored] | AC-5: the attempt stands with its real reason in the local record.
+
+#### MG-4340 — Private marks: marked music stays marked through edits and exports (part D)
+
+**Dependency:** MG-4303. **Spec slug:** mg-4340-edits-keep-marks. **Scope:** WAITS FOR THE OWNER'S YES (build real private marks, or remove the unused code) and for a reader of the spec; no code before. Without this, a copy, a moved section or an exported plan would carry private music on without its mark. Insert, delete, move, copy, duplicate and offline variation keep the mark; exports say that the file has no protection. Read, not reproduced. **Acceptance:** AC-1: the new place of copied, duplicated, moved or varied music is marked in the same step and the person is told (spec AC-18) [planted: a duplicated track is not marked] | AC-2: bars inserted or deleted before a marked range move it with the music | AC-3: exported files are complete and the program says that they have no protection; chart and plan text carry the fixed line, also after formatting (spec AC-20) [planted: the formatter drops the line].
+
+#### MG-4341 — Private marks: set, see and remove them, and know before each send (part E)
+
+**Dependency:** MG-4303, MG-4338, MG-4339, MG-4340. **Spec slug:** mg-4341-marks-in-window-and-command-line. **Scope:** WAITS FOR THE OWNER'S YES (build real private marks, or remove the unused code) and for a reader of the spec; no code before. Today no window and no command can set a mark. This part adds the list of private parts, the signs, the line before each send and the command; people see it only when the parts B, C and D are recorded. Read, not reproduced. **Acceptance:** AC-1: a track, a section, bars or the whole song can be marked by mouse, keyboard and command line, and the mark is shown not by colour alone (spec AC-1) | AC-2: removing asks once and names what AI features can see afterwards; the command line needs its own word (spec AC-3) [planted: removal without the question] | AC-3: before each send a line names what is private (spec AC-4) [planted: the line missing in Regenerate] | AC-4: a marked name in the person's own words is shown and asked about (spec AC-21) | AC-5: when a part is marked, earlier recorded sends are named (spec AC-15).
+
+#### MG-4342 — Private marks: the public texts describe what the program does (part F)
+
+**Dependency:** MG-4324, MG-4341. **Spec slug:** mg-4342-public-texts-on-marks. **Scope:** WAITS FOR THE OWNER'S YES (build real private marks, or remove the unused code) and for a reader of the spec; no code before. Pages, settings text and threat list promise a protection that nobody can use, and unused functions look like it. This part changes the texts together with the program and removes the unused functions. Read, not reproduced. **Acceptance:** AC-1: each page of the spec's table of public texts names the state of the program [planted: the old sentence on tracks and regions marked private without the table of routes] | AC-2: the MCP guide, the server's introduction and the place where marks are set say that an assistant with access to files can read the song file itself | AC-3: the unused functions and their tests are gone after a search for every use; the check for raw media stays | AC-4: research has read the changed texts.
+
+#### MG-4343 — Private marks: Ask, Regenerate, Vary and Revise leave private parts out (part G)
+
+**Dependency:** MG-4315, MG-4342. **Spec slug:** mg-4343-leave-out-in-verbs-and-regenerate. **Scope:** WAITS FOR THE OWNER'S YES (build real private marks, or remove the unused code) and for a reader of the spec; no code before. After the parts A to F these features refuse every song with a mark. This part lets them work beside private parts, from a copy without them; Section edit and Global change stay refused. Read, not reproduced. **Acceptance:** AC-1: two songs that differ only inside their marked parts give the same request text [planted: a text field outside the allowed list stays] | AC-2: numbers and counts show no gap where something was left out | AC-3: the line before the send names what is left out | AC-4: a critique made before the mark is left out and the person is told (spec AC-22).
+
+#### MG-4344 — Private marks: roles and critique leave private parts out (part H)
+
+**Dependency:** MG-4343. **Spec slug:** mg-4344-leave-out-in-roles-and-critique. **Scope:** WAITS FOR THE OWNER'S YES (build real private marks, or remove the unused code) and for a reader of the spec; no code before. After part G the Composer's roles and the critique still refuse every song with a mark. This part gives them the copy without the private parts; tools that give the plan or the chart are not offered. Read, not reproduced. **Acceptance:** AC-1: first texts, findings, every song tool and every repair or lock message to an AI are made from the copy [planted: one tool reads the full song] | AC-2: the person still sees the full message | AC-3: two songs that differ only inside their marked parts give the same tool answers.
+
+#### MG-4345 — Private marks: assistants over MCP get the song without private parts (part I)
+
+**Dependency:** MG-4322, MG-4343. **Spec slug:** mg-4345-leave-out-in-mcp. **Scope:** WAITS FOR THE OWNER'S YES (build real private marks, or remove the unused code) and for a reader of the spec; no code before. After part C an assistant gets nothing of a song with a mark. This part gives it the copy without the private parts; whole score, chart text, plan text and exports stay refused. Read, not reproduced. **Acceptance:** AC-1: two songs that differ only inside their marked parts give the same answers of all tools [planted: one tool reads the full song] | AC-2: history gives neutral version names without reason and scope | AC-3: every attempt to change a marked place gets the same sentence, in merge and promotion too.
+
+#### MG-4346 — A paid section edit is not refused because of loose timing
+
+**Dependency:** MG-4260. **Spec slug:** mg-4346-section-edit-not-refused-by-loose-timing. **Scope:** PAID ANSWERS. An AI section edit that was paid for can be refused by chance (regen.outside_scope): random timing puts the first note after the selection a few ticks before the bar line, and it counts as inside (verb_reply.cpp:345-354). Reproduced in core.ai_verbs with tests/fixtures/ai_verbs/industrial-small.mgchart: the first hat of bar 9 at tick 15358, the bar line at 15360. By reading, the other direction exists too. **Acceptance:** AC-1: the red case (section edit on bars 5 to 8, first hat of bar 9 at tick 15358) is accepted [planted: today's count by ticks] | AC-2: a note belongs to the bar of its grid place; if that is not known, a note that the base already has there counts as unchanged | AC-3: a new note on the first beat of the selection that is played early counts as inside | AC-4: a note outside the selection never changes [planted: a reply that changes one].
+
+#### MG-4347 — A damaged history is named everywhere and there is a way to go on
+
+**Dependency:** MG-4050, MG-4114. **Spec slug:** mg-4347-damaged-history-is-said-and-has-a-way-on. **Scope:** LOST WORK. With a damaged history midigenesis_ws backup says 'made and checked', the whole-song export says 'checked' with exit 0, restore reports its versions as checked, and info and history say nothing; only check-archive names the damage. The song then refuses every write, and the advice to restore a backup can lead in a circle. Read, not reproduced. **Acceptance:** AC-1: backup, export, restore, info and history name the damaged versions [planted: today's messages] | AC-2: one command goes on with the newest whole version in a new song file and lists what is left behind | AC-3: the old file stays byte for byte the same.
+
+#### MG-4348 — A refused chart names the real reason
+
+**Dependency:** none. **Spec slug:** mg-4348-chart-refusals-name-the-real-reason. **Scope:** 21 of 55 tried chart refusals name the wrong reason: 'tempo 100' in small letters, a tab after TEMPO or a byte order mark at the start all give 'line outside a PAT or SECTION' (chart_reader.cpp:641); SWING without CHART 3 the same. The person looks for the fault in the wrong place. Reproduced by research. Only messages change; MG-4326 belongs to this list; ask research before changing what is accepted. **Acceptance:** AC-1: each of the 21 cases of the page gives its real reason [planted: today's text for each] | AC-2: what is accepted and refused stays the same, and the frozen chart rules do not change.
+
+#### MG-4349 — Another song asks first when the song in the window is unsaved
+
+**Dependency:** none. **Spec slug:** mg-4349-another-song-asks-first. **Scope:** LOST WORK. An unsaved song that is not in a song folder is thrown away without a question, and on nearly every way without Undo, when another song comes into the window: File > Open, a library entry, a recent song, File > New song..., a new AI song. Reproduced: 8 of 8 ways replace it without asking. The spec folder is on fix/mg-4349-other-song-asks. **Acceptance:** AC-1: on each of the 8 ways Save, Discard or Cancel is asked; after Cancel the song, its Undo steps, the star and the recovery journal are unchanged [planted: today's open] | AC-2: Save writes exactly the song that was shown; when saving fails, the other song is not shown | AC-3: the question says truly whether Undo brings the song back | AC-4: a new AI song is complete in its own folder before the question is asked | AC-5: a song without unsaved changes is never asked about.
+
+#### MG-4350 — A song that did not close normally is asked about however it is opened
+
+**Dependency:** MG-4049, MG-4349. **Spec slug:** mg-4350-recovery-every-door. **Scope:** LOST WORK. The recovery question, the unsaved plan text, the paid open proposals, backups and the storage warning come only when the studio is started with --workspace; a recent song, the quick start and a new AI song miss them. Closing on a draft branch gives a false 'did not close normally', and plan text there is not offered. Read, not reproduced. The spec folder is on feat/mg-4350-recovery-every-door. **Acceptance:** AC-1: a song whose session stopped is asked about from every door, with the same choices as at a start with it [planted: the question set only for --workspace] | AC-2: Open read-only changes nothing in the song file, and the question comes again | AC-3: after every open the plan text, open proposals, backups and storage warning are there, for a new song too [planted: the steps skipped for one door] | AC-4: a normal close on a draft branch gives no question, and the plan text there is offered; a song opens on a draft only if the window last showed it.
+
+#### MG-4351 — Applying a plan keeps the song's rights and AI mark
+
+**Dependency:** MG-4320, MG-4332. **Spec slug:** mg-4351-compile-keeps-the-songs-rights. **Scope:** RIGHTS. Every compile of a plan builds the song's details anew and drops the licence declarations, the copyright line and the AI mark (compiler.cpp:1395-1414): after Apply in the plan editor, Load plan, studio plan apply and an accepted proposal. Nothing is said, and the next export carries none of them. Read, not reproduced. **Acceptance:** AC-1: after each of these four ways the licence declarations are there, in order [planted: today's compile] | AC-2: the same for the copyright line and the AI mark | AC-3: the next export carries them.
+
+#### MG-4352 — Restoring an old version by command needs the lock switch
+
+**Dependency:** none. **Spec slug:** mg-4352-restore-needs-the-lock-switch. **Scope:** LOCKS. midigenesis_ws studio revision restore brings back a version from before a lock without --allow-lock-override; the lock and the locked notes are gone, and the history names the person, also when a script did it (studio_branch.cpp:280-307, document_bridge.cpp:124). Read, not reproduced. **Acceptance:** AC-1: lock a track, restore to before the lock by command: exit 7 and the same head [planted: the person as the fixed author] | AC-2: with the switch it works, and the history names the script or agent that did it | AC-3: a restore in the window works as today.
+
+#### MG-4353 — Revoke withdraws every consent, and a new yes works again
+
+**Dependency:** none. **Spec slug:** mg-4353-revoke-means-all. **Scope:** PRIVACY. 'Revoke all' leaves the consent for Claude Code; a withdrawal that cannot be stored is told nowhere, and the old consent counts again at the next request. The other way round, after Revoke and a new yes every AI request stays refused until a restart (consent.cpp:118-211, ai_connection.cpp:263-275). Read, not reproduced. **Acceptance:** AC-1: after Revoke all no provider has a consent, Claude Code included, or the message says which ones stay [planted: today's button] | AC-2: with a write-protected consent file the window says that the consent was not taken back, and the next send is refused [planted: today's silence] | AC-3: send, revoke, allow, send: the second answer arrives; without the new yes nothing is sent [planted: today's kept connection].
+
+#### MG-4354 — A lowered limit holds at once
+
+**Dependency:** MG-4280, MG-4318. **Spec slug:** mg-4354-changed-limits-reach-the-running-connection. **Scope:** SPENDING. A lowered 'Requests per session' or 'Tokens per session' and the cache switch say 'Applied', but the running connection keeps the old value until a restart (ai_connection.cpp:263-309). The cost table says 'no limit' although one is set. Read, not reproduced. **Acceptance:** AC-1: send, set the limit to 1, send: refused [planted: today's connection key] | AC-2: cache off: the next request has no cache mark [planted: the same] | AC-3: with a limit of 5 USD and one booked request the table shows 5.00 and what is left [planted: today's record-only limits] | AC-4: the count goes on when a setting changes.
+
+#### MG-4355 — Every kept recovery file is offered at the next start
+
+**Dependency:** MG-4350. **Spec slug:** mg-4355-kept-recovery-files-are-offered. **Scope:** LOST WORK. After a crash the person answers Keep; the window then saves its recovery copy to recovery-2.mgj, and no code ever looks at that file. After a second crash the newer work is on the disk but is never offered. Read, not reproduced. **Acceptance:** AC-1: crash, Keep, new work, crash, start: both recovery files are offered with their times [planted: today's single file] | AC-2: a file that the person keeps stays | AC-3: a recovery file without one readable record is named and kept (document.cpp:582 passes it over) [planted: today's silence].
+
+#### MG-4356 — One refused edit does not take the good ones with it
+
+**Dependency:** MG-4132, MG-4265. **Spec slug:** mg-4356-one-refused-edit-keeps-the-good-ones. **Scope:** LOST WORK. Edits that wait to be saved are stored together; when one is refused (for example because of a lock), all of them are thrown away, and the message names only the refused one (autosave.cpp flush, finishAsync). Read, not reproduced. MG-3934, MG-4132 and MG-4265 are about the same lines: check first what they leave over. **Acceptance:** AC-1: three edits wait and the second changes locked material: the first is stored as a version [planted: today's clearing of the list] | AC-2: only the refused edit and those built on it are not stored; the message says how many.
+
+#### MG-4357 — Locks are named before an AI is asked and paid
+
+**Dependency:** none. **Spec slug:** mg-4357-locks-are-told-before-the-request. **Scope:** PAID FOR NOTHING. Bars that the person locked are not named to the roles; a specialist sends its paid request for a locked track; every change is then refused. The hard gate says 'passed' and evolve.mutate says that locked material never changes, although neither looks at locked bars. The music is safe. Read, not reproduced. **Acceptance:** AC-1: a song with one locked range of bars: its id is in the context at every level of detail; without such locks the text is the same as today [planted: today's block] | AC-2: lead track locked: the melody specialist sends no request, and the log says why [planted: today's pick] | AC-3: a draft that moves a note in locked bars or in a locked section fails the hard gate, which names the lock [planted: today's gate] | AC-4: evolve.mutate and the preview of evolve.refine look at locked bars or do not claim it.
+
+#### MG-4358 — The status bar shows Offline, and a small local model is warned about
+
+**Dependency:** none. **Spec slug:** mg-4358-status-after-offline-and-small-context. **Scope:** After the person chooses Offline, the status bar still says 'AI: connected' or offers Retry (nothing is sent). A person with a local model that is too small for a plan gets no warning, because the panel with the warning is only shown for Claude. Read, not reproduced. **Acceptance:** AC-1: connect a mock, choose Offline: the status says 'AI: offline', without Retry, with one polite message [planted: today's wiring] | AC-2: a local model with 4,096 tokens shows the warning in Settings, one with 32,768 does not [planted: the panel fixed to Claude].
+
+#### MG-4359 — A refused outdated proposal is kept
+
+**Dependency:** none. **Spec slug:** mg-4359-outdated-proposal-stays. **Scope:** The person regenerates some bars, likes the result, changes another note and presses Accept: the proposal is thrown away with 'make a new proposal', and the same notes cannot be made again because their seed is not shown (mainwindow.cpp:2447-2466). Nine added acceptance parts of MG-1059 stay open and belong to no feature. Read, not reproduced. **Acceptance:** AC-1: after such a refusal the proposal can still be heard and recovered, or made again with its seed [planted: today's discard] | AC-2: the nine open parts of MG-1059 (specs/1059 amendment 001) are listed, and each has an id or a reason why not.
+
+#### MG-4360 — A campaign goes on after one failed job
+
+**Dependency:** none. **Spec slug:** mg-4360-campaign-goes-on-after-one-failed-job. **Scope:** In midigenesis campaign one job that fails in the middle ends the night's run; the jobs after it are not made. No test has such a job. Read, not reproduced. **Acceptance:** AC-1: with one failing job in the middle the later jobs run, and the report names the failed one with its reason [planted: today's stop] | AC-2: a campaign without a failure gives the same result as today.
+
+#### MG-4361 — A song with a lock can be added to an album
+
+**Dependency:** none. **Spec slug:** mg-4361-locked-song-can-join-an-album. **Scope:** A song file with one locked track cannot become an album track, and no song can be added while main holds a lock. The message 'lock changes need kind lock_change' names no way out, and an unused branch stays behind (album_store.cpp:177, service.cpp:617-619). Read, not reproduced. **Acceptance:** AC-1: a song with a locked track is added and is still locked [planted: today's kind of commit] | AC-2: with a lock on main a song is added and main is unchanged | AC-3: a refused add leaves no branch behind.
+
+#### MG-4362 — Small messages and records say what happened
+
+**Dependency:** none. **Spec slug:** mg-4362-small-truths. **Scope:** Small places that say too little or the wrong thing: the output allowance of each role is never shown (MG-2980); critique --role names a role that did not speak (MG-1459); an error of Remove key is swallowed (MG-169); the batch export has no caller (MG-105); a power cut can lose the factory's 'sent' line (MG-3659: SPENDING, check first); the replay message of MG-4170 blames prompt, text, model or tools when another setting differs; the second refusal of MG-4043 offers 'unlock it' for locks that cannot be read. Read, not reproduced. **Acceptance:** AC-1: an AI song with a small limit names the skipped role and its allowance, or the ledger says that this part has no user | AC-2: the record of critique --role does not name a role that did not speak [planted: today's record] | AC-3: a failed Remove key names the reason [planted: the swallowed error] | AC-4: the batch export has a caller, or the ledger says that it has none | AC-5: the factory's 'sent' line is on the disk before the send | AC-6: the replay message names output limit, reasoning setting, grammar or cache mark when that differs | AC-7: unreadable locks are not answered with 'unlock it' | AC-8: a window test shows the refusal of MG-4077 without a question.
+
+#### MG-4363 — A paid answer survives every way that song create and provider send can end
+
+**Dependency:** MG-4205. **Spec slug:** mg-4363-paid-answer-survives. **Scope:** PAID ANSWER. When song create or provider send ends with an error after the answer arrived (an exception, a wrong --out folder, a full disk, a prose answer), the paid text is lost, and the message can say that nothing more was written. With a closed output the command even ends with exit 0. 15 such ways read, not reproduced. The spec folder is on feat/mg-4363-paid-answer-survives. **Acceptance:** AC-1: a handler that throws after the reply: exit 1, the text is shown once, one booking, nothing is sent again [planted: today's catch] | AC-2: every failing store write after the send shows the text or names the kept draft [planted: one write not covered] | AC-3: a wrong --out folder is refused before the reservation and the send; if the write fails afterwards, the text is shown and the file is named | AC-4: a prose answer is shown as it came, marked as not usable, and stored nowhere | AC-5: a failed standard output ends with exit 3 and one sentence.
+
+#### MG-4364 — A song that takes in imported notes loses the mark that it may be shared for a study
+
+**Dependency:** MG-4036. **Spec slug:** mg-4364-study-rights-follow-the-notes. **Scope:** RIGHTS, not urgent: only tests call it. When notes of an import without rights come into a song by merge, crossover or paste, the song keeps its mark owned-shareable. Scores (MusicXML) and an empty source count as the person's own. Check at the same time whether the question before a send is skipped because of that mark: then it is urgent. Read, not reproduced. **Acceptance:** AC-1: after merge, crossover and paste of such notes the song is not eligible [planted: today's early return] | AC-2: a song from MusicXML or with an empty source is not eligible [planted: today's two kinds] | AC-3: the bass range keeps its own list.
+
+#### MG-4365 — A withdrawn consent never comes back by itself
+
+**Dependency:** MG-4201. **Spec slug:** mg-4365-withdrawn-consent-stays-withdrawn. **Scope:** PRIVACY. A program that slept through a withdrawal can write its older state over it, and the old consent stands again. A program that wakes up can also delete the lock file of the next writer and let a third one in (consent_store.cpp ~StoreLock). Read, not reproduced; reproduce first. **Acceptance:** AC-1: two processes, the second one holds the old state, the first withdraws, the second writes: afterwards no send is possible, on the command line, in the studio and over Claude Code [planted: today's write] | AC-2: when the order cannot be known, no consent counts | AC-3: the owner of the lock file is checked before the replacement and before the removal [planted: today's removal].
+
+#### MG-4366 — A faithful critique comment is not marked as wrong
+
+**Dependency:** none. **Spec slug:** mg-4366-critique-sends-the-value-beside-the-deviation. **Scope:** WRONG VERDICT. The model gets the deviation of a measure but not its value (independent_critic.cpp:219-228). A faithful 'deviates by 0.35' is compared with the value and marked 'contradicted: number'. Either send the value too, which changes what leaves the computer (new request text version and sharing page), or don't judge a number that stands for a deviation. After MG-4291. Read, not reproduced. **Acceptance:** AC-1: a comment that repeats the sent deviation isn't marked [planted: today's comparison] | AC-2: a wrong value and a wrong deviation are still marked [planted: no check of deviations] | AC-3: if the value is sent, the request text has a new version, the sharing page names it and stored comments keep their old verdict.
+
+#### MG-4367 — The metric cards show the mark that E64 gave
+
+**Dependency:** none. **Spec slug:** mg-4367-metric-cards-show-the-registered-mark. **Scope:** 39 metrics are marked 'invalid until fixed' in the result of E64, and none of the 154 cards says so, so a reader trusts them more than the record allows. Counted by reading. Ruled by research: no mark is lifted; the 39 cards get the text of the ruling, and 18 of the 29 newer metrics get another sentence, because their values moved in an exploratory check (four songs, plan against its plain MIDI, build 751711186f). The other 11 get no 'passed' wording. A new test needs MG-3923 and MG-2067 AC-4 or MG-1107 first. Not urgent; docs and tests. First: where the cards come from, and that no registry row, card hash or frozen file changes; else ask research. **Acceptance:** AC-1: the cards with the line are exactly the 39 of the result file [planted: one name removed from the list] | AC-2: the line gives the mark as registered and the later finding, in research's words | AC-3: exactly these 18 cards say 'moved in an exploratory check of the plain MIDI round trip; compare only songs or files that carry roles and themes': form.structureness_long, form.structureness_mid, form.structureness_short, harmony.cadence_strength_v2, harmony.melodic_anchoring_index, harmony.melody_onset_chord_tone_ratio, longform.final_resolution_v2, melody.contour_variety_v2, melody.interval_entropy_v2, melody.late_song_surprise, melody.leap_recovery_v2, melody.motif_recurrence_v2, melody.phrase_development_v2, melody.pitch_entropy_v2, melody.range_usage_v2, melody.stepwise_ratio_v2, pitch.relative_register_shift_jsd, texture.relative_register_occupancy [planted: one name left out] | AC-4: the other 11 newer metrics get no wording that says or suggests 'passed' | AC-5: recorded results stay unchanged | AC-6: the description of collateral_proxy in E50 says that a high value means less collateral change, if it is not part of a frozen hash.
+
+#### MG-4368 — Locked notes that stayed are not reported as played by another engine
+
+**Dependency:** MG-4274. **Spec slug:** mg-4368-locked-notes-are-not-reported-as-another-engine. **Scope:** A locked track keeps its notes, but when its engine cannot play, the message says that another engine played it, because the compiler tries the engine before it looks at the lock. MG-4274 makes this message more visible. Read, not reproduced; reproduce first and check what recorded results count. **Acceptance:** AC-1: a locked track with an engine that cannot play: notes unchanged, no 'another engine played' and no count in engine_swap_count on any route [planted: the lock asked last] | AC-2: one plain sentence says that the locked notes were kept | AC-3: an unlocked track behaves as before.
+
+#### MG-4369 — Claude Code never repeats a request by itself unnoticed
+
+**Dependency:** none. **Spec slug:** mg-4369-no-silent-repeat. **Scope:** EARLY, by the rule 'no automatic resend of uncertain requests'. Claude Code sends a request again by itself after a network fault, up to 10 times, and our records say 'sent once'. Counted by research: 3 of 923 factory streams of 2026-12-20 hold such a repeat. The songs stay valid. Lead's ruling: 0 repeats, from the next drop and never in a running lane; Music is told the build first; another number needs the owner. The spec folder is on feat/mg-4369-no-silent-repeat. **Acceptance:** AC-1: a stand-in stream with two repeat lines gives 2, with error and status, in the record and in the shown result of every Claude Code route; one without gives 0; old records stay unchanged and mean 'not measured' [planted: the line not counted] | AC-2: every start passes CLAUDE_CODE_MAX_RETRIES=0, and the record says limit_requested 0 and limit_confirmed false [planted: the variable not passed; an extra value of 5 still gives 0] | AC-3: a network fault has a class of its own and says whether nothing, part of the text or usage figures had come back; it is never sent again by itself | AC-4: 429 and 529 stay refusals of the server | AC-5: a stream that the program itself stopped (time limit, cancel, closing) keeps its outcome [planted: a stream cut by the time limit stays cli.timeout] | AC-6: an error class that is not known is 'uncertain', never a network fault | AC-7: the guide says 'asked for, not confirmed' until one approved send has shown it | AC-8: no approved plan hash changes without notice, and the consent wording stays.
+
+#### MG-4370 — An edit that could not be saved survives the end of the Windows session
+
+**Dependency:** MG-4132, MG-4265. **Spec slug:** mg-4370-unsaved-edit-survives-the-end-of-the-session. **Scope:** LOST EDITS. When Windows logs off or shuts down, an edit that was kept after a refused or failed save is dropped and the close is recorded as normal, so the next start offers nothing (shutdown.cpp:24-28). Read, not reproduced; reproduce first. Together with MG-4350 and MG-4355. A solution only in recovery.mgj would not be seen by the question of MG-4350. **Acceptance:** AC-1: the edit is where the recovery scan reads it, or the close is recorded as not normal and the reason is named at the next start [planted: recorded as normal] | AC-2: the next start offers the edit, from every door | AC-3: a normal close without kept edits stays as it is.
+
+#### MG-4371 — A merge names what an undone earlier merge had taken
+
+**Dependency:** MG-4263. **Spec slug:** mg-4371-merge-names-what-an-undone-merge-had-taken. **Scope:** A limited merge by an older program that was undone on main: a later merge neither brings those parts back nor names them; the notes are only in that merge's version. After accepting selected bars (MG-508), a change that the person took back on main is taken again by a later whole merge without a word. Read, not reproduced; reproduce first. **Acceptance:** AC-1: the preview names such parts ('taken earlier, removed on main since: stays out') with a way to take them, for undone limited and undone complete merges [planted: today's preview] | AC-2: a change that the person took back is marked as such in the preview of a later whole merge [planted] | AC-3: stored records stay unchanged, and neither rule changes without a word.
+
+#### MG-4372 — The studio window can write the AI mark on a MIDI export
+
+**Dependency:** MG-4146. **Spec slug:** mg-4372-window-writes-the-ai-mark-on-midi. **Scope:** studio export --ai-provenance writes the AI mark, but File > Export MIDI in the window has no such setting, so a person who uses only the window cannot mark a file. Read, not reproduced. MG-4146 is recorded for the command line only. Look at MG-4332 (copyright line) for the same dialog. **Acceptance:** AC-1: a setting in the window, off by default, writes the same bytes as the command line for the same song [planted: the window writes nothing] | AC-2: with the setting off the file has today's bytes.
+
+#### MG-4373 — A stored Claude Code answer never replaces another one
+
+**Dependency:** none. **Spec slug:** mg-4373-stored-answer-never-replaces-another. **Scope:** LOST PAID ANSWER, early. The number of a stored answer (call-N.txt) comes from a counter in the user's settings, while the files lie in the song's folder: with lost settings, or two studio programs on one song, an older answer can be replaced. Read, not reproduced. Main has it too. Code on feat/mg-4373-answer-file-never-replaced, without a spec folder yet. **Acceptance:** AC-1: a file is only created new; when the number is taken, the next free one is used [planted: a plain replace] | AC-2: the record names the file that was really written | AC-3: existing files are never renamed or replaced | AC-4: tests with a lost counter and with two writers at once | AC-5: every writer of such files is listed and does the same.
+
+#### MG-4374 — A changed consent text asks again
+
+**Dependency:** none. **Spec slug:** mg-4374-changed-consent-text-asks-again. **Scope:** PRIVACY and CONSENT. The studio stores a hash of the text to which the person agreed for Claude Code, but never compares it. A later change of the text would be covered by the old yes without a word. Read, not reproduced. Must be on main before any consent text is changed (owner's list s and z, MG-4324). **Acceptance:** AC-1: a stored consent with another hash of the text, or without one, does not count, and the person is asked [planted: no comparison] | AC-2: with the same text the question does not come again.
+
+#### MG-4375 — A tune outside its REGISTER is named
+
+**Dependency:** none. **Spec slug:** mg-4375-tune-outside-its-register-is-told. **Scope:** A plan gives a track a REGISTER, but a written tune, or one moved by FOLLOW HARMONY, can leave it without a word. Reproduced by research on build 751711186f. The notes stay; grammar.md:304 is corrected: REGISTER bounds the engine's parts, a written tune keeps its pitches. Check before the build that the message is a note and never a reason to hold a song or to send a repair. **Acceptance:** AC-1: mgl compile and mgl validate --lint name the track, how many notes lie outside, and whether they were written so or moved there by FOLLOW HARMONY [planted: no message] | AC-2: MOTIF G4 E5 G5 E5 in C5..C6 gives 4 notes; MOTIF C5 E5 G5 E5 gives no message | AC-3: the notes are unchanged, and version 1 collections keep their bytes | AC-4: the message starts no repair request and holds no song.
+
+#### MG-4376 — A tune that follows the harmony can stay inside its register
+
+**Dependency:** MG-4375. **Spec slug:** mg-4376-snap-stays-inside-the-register. **Scope:** LATER; changes notes. FOLLOW HARMONY moves a note to the nearest chord tone also when that lies outside the track's REGISTER. Reproduced by research (see MG-4375). Only behind a new version or option; research's wording and ruling come first. **Acceptance:** AC-1: with the new version or option the nearest chord tone inside the register is taken [planted: today's nearest tone] | AC-2: the default keeps today's notes for recorded songs and registered runs.
+
+#### MG-4377 — Each finished program uses only the network libraries that it may
+
+**Dependency:** none. **Spec slug:** mg-4377-finished-programs-link-only-allowed-libraries. **Scope:** We promise that the offline programs cannot reach the network, but the present guard looks only at mg_core when the build is set up; nobody checks the finished programs. Read from the files of one build: midigenesis, midigenesis_mcp and the sample extension have no network library; the others have the expected ones. No fault today, a missing check. One listed exception: midigenesis starts the Python named in experiment-python.txt (main.cpp:3637), and Python can use the network; the page says so. **Acceptance:** AC-1: the libraries of each program (direct, delayed and through shipped files) are compared with its own allowed list, in C++ or CMake [planted: ws2_32 added; winhttp added] | AC-2: libraries loaded while running and started programs are searched for in the two network-free programs; the Python start is the only exception [planted: a second start of a program] | AC-3: Linux and macOS have the same check, or the page says that they do not.
+
+#### MG-4378 — A paid new song can be stored when the song already holds AI notes
+
+**Dependency:** MG-4260. **Spec slug:** mg-4378-paid-new-song-has-a-place-to-be-stored. **Scope:** PAID ANSWER, early. Write in the brief part starts its draft from the main line and puts the new song there; when the song already holds an AI chart, the protection of AI notes refuses (ws.service.ai_notes_protected). The person sees the paid song but cannot use it. Seen in a test run (426 notes); by reading main has it too. **Acceptance:** AC-1: in a song that already holds an AI chart the paid new song is stored as a draft of its own, or the person is told before the send that it cannot be [planted: today's path] | AC-2: the protection of AI notes is not weakened | AC-3: the paid answer is never lost.
+
+#### MG-4379 — A lost or damaged protective setting is never read as permission
+
+**Dependency:** MG-4173. **Spec slug:** mg-4379-lost-setting-is-no-permission. **Scope:** PRIVACY and COST. When the line with the network mode is lost or damaged, Claude Code and the key check may send although the person chose Offline; lost request, token and cost limits become 0, which means no limit; 'show the payload' turns off. The settings file on Linux is concerned most, on Windows a missing or wrong registry value; macOS was not looked at. Every normal close writes the damaged file again as if it were whole. Read, not reproduced in the studio; what Qt does was run on sample files. No Linux or Mac release before this and MG-4380 are done. **Acceptance:** AC-1: a lost, damaged or senseless network mode, in the file or the registry, gives Offline: no send by Claude Code or the key check until the person confirms [planted: Qt's status alone] | AC-2: a lost, damaged or senseless request, token or cost limit gives no send until the person confirms, never 'no limit' [planted for each limit: today's 0] | AC-3: the same for 'show the payload' [planted: today's off] | AC-4: 'never set' and 'cannot be read' are told apart by a separate mark that a mode was chosen; the message names the setting | AC-5: a fresh installation and host lists without a mode stay as today | AC-6: a damaged file is copied and the person is told before anything writes over it [planted: today's normal close] | AC-7: each of these tests fails on today's code.
+
+#### MG-4380 — Other lost settings fall to the safe side
+
+**Dependency:** MG-4379. **Spec slug:** mg-4380-other-lost-settings-fall-to-the-safe-side. **Scope:** COST and LOST BACKUPS. A lost provider request limit becomes no limit, and a limit that the person lowered goes back to the automatic one; a lost account line takes the first account in the key file, so another account may pay; a lost keep count or 'off' for song backups can delete old backups; the question before a local model and the workspace id can be lost too. Read, not reproduced (providersettings.cpp:145-165, provider_parameters.cpp:61, panels.cpp:1247, mainwindow.cpp:2745-2757). No Linux or Mac release before this and MG-4379 are done. **Acceptance:** AC-1: a lost or senseless request limit or lowered limit gives no send until the person confirms [planted: today's default] | AC-2: a lost account line asks which account to use [planted: the first account] | AC-3: no song backup is deleted while the backup setting cannot be read [planted: today's default count] | AC-4: a lost setting for local models asks before a local model is used, and a lost workspace id is named | AC-5: 'never set' and 'cannot be read' are told apart and the message names the setting | AC-6: each of these tests fails on today's code.
+
+#### MG-4381 — Metrics that read the melody say whether the part was marked or guessed
+
+**Dependency:** none. **Spec slug:** mg-4381-melody-metrics-say-marked-or-guessed. **Scope:** 14 melody metrics use a guessed melody part when a file has no roles, and their text does not say so: the person compares numbers that may describe another part. Read by research from the cards and the code. MG-3974 covers only the import, and MG-1107 is the rule for which part is read. The values do not change. **Acceptance:** AC-1: the text of each of the 14 values names the part that was read and says 'marked' or 'guessed' | AC-2: a plain MIDI file gives 'guessed', a song with roles 'marked' [planted: 'marked' for a plain MIDI file] | AC-3: all values stay the same.
+
+#### MG-4382 — The polyphony measure counts one pitch once
+
+**Dependency:** none. **Spec slug:** mg-4382-polyphony-counts-a-pitch-once. **Scope:** arrangement.polyphony counts one pitch twice when two of its notes overlap, so the number shows more notes at once than there are pitches. Found by research (lifting-the-e64-marks.md). First step: the card says so. A new version of the measure comes only with the pin batch (decision 325), beside the old one. **Acceptance:** AC-1: the card says that two overlapping notes of one pitch count as two | AC-2: in the new version two overlapping notes of one pitch count as one [planted: today's count] | AC-3: the old version keeps its values, so recorded results stay as they are.
+
+#### MG-4383 — Every preset gives a part an engine that is meant for it
+
+**Dependency:** none. **Spec slug:** mg-4383-preset-engines-fit-their-parts. **Scope:** PRIORITY P3. At least 26 of 230 preset rows, in 23 of 59 presets, give a part an engine whose own list of roles does not name that part; a check on the plan would refuse the same pair. Read by a helper of research with a parser of its own that could read 66 engines; not repeated. A preset that changes would change saved songs. Closes RP-787 on research's side: tell research when it is allocated. **Acceptance:** AC-1: every preset row is in the engine's list of roles or in a recorded list of pairs that are meant [planted: one bad pair] | AC-2: no preset changes without a word; songs made from the presets keep their bytes.
+
+#### MG-4384 — The song server refuses to write to a damaged song
+
+**Dependency:** MG-4050. **Spec slug:** mg-4384-mcp-server-refuses-damaged-song. **Scope:** LOST WORK, early, also on main. midigenesis_ws_mcp with --grant-propose or --grant-merge stores versions in a song with a damaged history that midigenesis_ws refuses to write to (src/cli_ws/mcp_main.cpp:151-166 opens it without the check). Read, not reproduced. MG-4050 repairs the command line, MG-4049 the studio; neither names this server. **Acceptance:** AC-1: for a song with a damaged history the server gives the same refusal, code and words as midigenesis_ws before any tool can write, with --grant-propose and with --grant-merge [planted for each: today's open] | AC-2: the reading tools still work and say that the history is damaged [planted: silent] | AC-3: no byte of the song folder changes [planted: song.propose stores a version].
+
+#### MG-4385 — The warning about a missing provider goes away when it is answered
+
+**Dependency:** MG-4128. **Spec slug:** mg-4385-provider-warning-reacts. **Scope:** SMALL. 'Provider is not set up here' (MG-4128) stays after the person has set the provider up, until the song is opened again (mainwindow.cpp:148). It comes back at every opening although the roles use another provider, as the warning itself advises. Read, not reproduced. **Acceptance:** AC-1: after the provider is set up the warning is gone without opening the song again [planted: computed only at the opening] | AC-2: when the person has given the roles another provider, it does not come back at the next opening [planted: today's rule] | AC-3: the same for a damaged stored choice | AC-4: nothing is contacted or switched.
+
+#### MG-4386 — Restore, compare and branch switch name a damaged older version in words
+
+**Dependency:** MG-4114. **Spec slug:** mg-4386-damaged-older-version-in-words. **Scope:** With a damaged older version the song opens normally, but restoring it (document.cpp:866), comparing it (compare_dock.cpp:156 and :230, side_by_side_panel.cpp:81, candidate_browser_panel.cpp:380) or switching to its branch in the studio shows only a hash of 64 characters. Read, not reproduced. MG-4114 covers opening a song and is narrowed to that openly. **Acceptance:** AC-1: restore, compare and branch switch in the studio name the version, its date, its label if there is one, and what is damaged, next to the hash [planted for each: hash only] | AC-2: codes stay as they are.
+
+#### MG-4387 — Drafts survive when the program stops after a pause
+
+**Dependency:** none. **Spec slug:** mg-4387-drafts-survive-a-stop-after-pause. **Scope:** SMALL, LOST WORK. Pause and 'Save and close' of an AI session store a state without the drafts (pause_resume.cpp:149, session_controls.cpp:294), and only the newest state is read. If the program is then killed, the draft of the brief and the recorded provider are gone. A normal close writes them again. Read, not reproduced. **Acceptance:** AC-1: Pause, then the program is killed: after the next start the draft of the brief and the recorded provider are there [planted: the state without the drafts] | AC-2: the same after 'Save and close' [planted] | AC-3: a normal close works as today.
+
+#### MG-4388 — A song run outside the factory names its settings and where they differ from the studio
+
+**Dependency:** MG-1775, MG-2675. **Spec slug:** mg-4388-runs-outside-the-factory-name-their-settings. **Scope:** A song run outside the factory (experiment runner, test tools) records its settings, but not where they differ from what a person gets in the studio, so a result can be taken for the studio's although it was made with other settings. After MG-1775 and MG-2675, which add such settings. Read by a helper of research at c5a5429958, not repeated. **Acceptance:** AC-1: a song run outside the factory reads its settings from one file that is named with its sha256; a file with another hash is refused before any send [planted: a file with another hash] | AC-2: both kinds of run, in the factory and outside it, record each setting that differs from the studio's default [planted: one changed setting gives a list with exactly that one] | AC-3: in a run without sending, a file with the defaults gives the same outgoing request as the studio and an empty list.
+
+#### MG-4389 — Make only the missing sections of a stopped song
+
+**Dependency:** MG-1631. **Spec slug:** mg-4389-make-only-the-missing-sections. **Scope:** Row D (RP-598). A song that was stopped by its time limit keeps its finished sections and lists the missing ones (MG-1631), but nothing takes that list: the person starts again from the beginning. Read, not reproduced. **Acceptance:** AC-1: stop after 2 of 4 sections; the new command adds 3 and 4, and the first two keep their hash [planted: section 2 made again] | AC-2: a changed request is refused.
+
+#### MG-4390 — Limits for new bars can be set from the command line and the window
+
+**Dependency:** MG-1496. **Spec slug:** mg-4390-limits-for-new-bars-can-be-set. **Scope:** Row C (RP-516). The library can keep new bars inside a pitch range, a number of notes per bar, voices and busyness (MG-1496), but only a test sets these limits; a person cannot ask for 'only this octave, at most two voices'. Read, not reproduced. MG-2209 is about AI actions, not this. **Acceptance:** AC-1: lowest and highest pitch, notes per bar, voices and busyness are accepted and refused as in the library, on the command line and in the window | AC-2: --low 48 --high 60 gives no note outside [planted: the option accepted and ignored].
+
+#### MG-4391 — A run record names the Windows version, the processor and the C runtime
+
+**Dependency:** none. **Spec slug:** mg-4391-run-record-names-the-machine. **Scope:** Row A (RP-481). The record of an experiment run does not say on which kind of machine it was made (tools/evidence/run.cpp:169-231). Counted: all 45 stored bundles name the C runtime, only one names Windows version and processor. MG-1747 is about the freeze record, not this. **Acceptance:** AC-1: a new manifest.json has all three and no computer name [planted: a record without the processor] | AC-2: a value that cannot be read is written as 'unknown' | AC-3: two runs that differ only here still compare equal, and old records are read as before.
+
+#### MG-4392 — Both album checks use one rule for silent parts
+
+**Dependency:** none. **Spec slug:** mg-4392-one-palette-rule-for-both-album-checks. **Scope:** Row G (RP-613). A part without notes but with a foreign instrument counts in one album check and is skipped in the other, so the person gets two answers about one album. Read, not reproduced. Near MG-695 (passed) and MG-1988 AC-2 (open), which do not speak of silent parts. **Acceptance:** AC-1: a part without notes does not count | AC-2: the album report and studio album check agree on a silent foreign part, a percussion part and a sounding foreign part [planted: the old rule left in one of the two].
+
+#### MG-4393 — LM Studio's tool-server settings are read as on, off or unknown
+
+**Dependency:** none. **Spec slug:** mg-4393-lm-studio-tool-servers-on-off-unknown. **Scope:** Row F (RP-740). The local server may let its callers open other tools; the program reads only the prompt-log setting, and the guide says 'unknown'. The real names of the settings must first be taken from an LM Studio settings file that the OWNER gives. Read, not reproduced. **Acceptance:** AC-1: three fixture files give on, off and unknown [planted: a missing setting reported as off].
+
+#### MG-4394 — The song report names the bar of the lead's first note and of the first chorus
+
+**Dependency:** none. **Spec slug:** mg-4394-song-report-names-when-the-main-tune-comes. **Scope:** Row H (RP-537). The report does not say how long a listener waits for the main tune. Measured by research on 1,450 recorded song files; nothing in the program shows it. **Acceptance:** AC-1: a lead that enters in bar 9 is reported as 9 | AC-2: no lead or no chorus gives 'none', not 0 | AC-3: a section PRECHORUS is not taken for the chorus [planted: counted as chorus] | AC-4: the report gives no good or bad verdict.
+
+#### MG-4395 — Faults in the exceptions of the theory rules can be planted
+
+**Dependency:** none. **Spec slug:** mg-4395-faults-in-theory-exceptions-can-be-planted. **Scope:** Row E (RP-672). Four faults can be planted in the theory comparison, none of them in an exception to a rule, so a missing exception would not be noticed. Read, not reproduced. **Acceptance:** AC-1: one planted fault each for the octave shift, the step exemption, the inner voices and the end of the window makes compare fail | AC-2: a fault that changes nothing is reported as 'not caught' [planted].
+
+#### MG-4396 — Typing a limit never passes through unlimited
+
+**Dependency:** none. **Spec slug:** mg-4396-typing-a-limit-never-passes-through-unlimited. **Scope:** COST. The Provider studio's cost limit is stored at every key press and the field is rewritten. Typing 0.25 may pass through 0, which means unlimited, and may end at a wrong value (provider_studio.cpp:220). Built together with MG-4318. Read, not reproduced. **Acceptance:** AC-1: a limit is stored only when the typing is finished; after typing 0.25 key by key the stored value is 0.25 and nothing else was stored before [planted: storing at every key press] | AC-2: no request ever uses a value from the middle of the typing [planted: a request sent after the first key uses 0] | AC-3: every number field that protects money or sends is listed and checked in the same way [planted: one field left out].
+
+#### MG-4397 — The approval of a song batch says that a restart sends and costs again
+
+**Dependency:** none. **Spec slug:** mg-4397-batch-approval-says-a-restart-sends-and-costs-again. **Scope:** HONESTY. A person who approves a song batch isn't told plainly that restarting the batch sends songs again and costs again. The approval text, the guide and the help get the same sentence. Owner's yes of 2026-12-23. Read, not reproduced. **Acceptance:** AC-1: the sentence is shown before the approval on every route, in the window and on the command line [planted: one route with the old text] | AC-2: the old sentence is gone, and guide and help say the same | AC-3: approved plans and request texts keep their bytes.
+
+#### MG-4398 — The consent for Claude Code says that answers stay on this computer
+
+**Dependency:** none. **Spec slug:** mg-4398-claude-code-consent-says-answers-stay. **Scope:** PRIVACY AND CONSENT. The studio's consent text for Claude Code doesn't say that each answer is stored as readable text and stays when the song is deleted. After MG-4374, which asks again when a consent text has changed. The owner's final sentence (2026-12-23, 09:41): 'MidiGenesis stores each answer as readable text in its own data folder on this computer, not in the song's folder; it stays there when you delete the song.' Read, not reproduced. **Acceptance:** AC-1: every consent page for Claude Code has the owner's sentence word for word [planted: one page with the old text] | AC-2: a consent given for the old text asks again before anything is sent [planted: the old text's hash accepted] | AC-3: a refusal sends nothing | AC-4: the guides say the same.
+
+#### MG-4399 — An AI answer that could not be saved is not lost at closing
+
+**Dependency:** MG-4103. **Spec slug:** mg-4399-unsaved-answer-is-never-lost-at-closing. **Scope:** LOST PAID WORK. An AI answer that could not be saved is tried again only at the next Approve, Reject or Cancel, never after the song was edited. Closing the studio before that loses it without a question. Follows MG-4103; the closing rule is that of MG-4260. Read, not reproduced. **Acceptance:** AC-1: an unsaved answer is tried again at every save of the song, also after an edit [planted: today's retry at Approve, Reject and Cancel only] | AC-2: closing with an unsaved answer asks first; Cancel keeps the window and the answer [planted: closing without the question] | AC-3: nothing is sent again.
+
+#### MG-4400 — A later failure does not hide the answers that were kept
+
+**Dependency:** MG-4048. **Spec slug:** mg-4400-later-failure-doesnt-hide-earlier-answers. **Scope:** COST. When a later answer can't be stored, the earlier ones stay in the song but don't show in Approvals until the song is opened again. The window says only 'Not created' (contextual_actions.cpp:804 returns before :842). Follows MG-4048. Read, not reproduced. **Acceptance:** AC-1: with answer 1 stored and storing answer 2 failing, answer 1 is listed in Approvals at once [planted: today's early return] | AC-2: the message says how many answers were kept and what failed [planted: 'Not created' alone] | AC-3: nothing more is sent.
+
+#### MG-4401 — A shortened constraint in the song summary is marked
+
+**Dependency:** none. **Spec slug:** mg-4401-constraint-values-shortened-are-marked. **Scope:** Small. The song summary for a role shortens a constraint value over 120 bytes without a mark (context_compression.cpp:42, :243), so the AI takes a part for the whole. Beside it, a refusal with privacy.raw_media still sets the window's AI connection to 'error', although the connection works. Changes the bytes that are sent. From the work on MG-4314. Read, not reproduced. **Acceptance:** AC-1: a value over 120 bytes carries a mark with its full size, and the person sees that it was shortened [planted: today's cut] | AC-2: shorter values are sent byte for byte as before | AC-3: a refusal with privacy.raw_media leaves the connection's state as it was [planted: 'error'].
+
+#### MG-4402 — A shortened tool answer names its full size
+
+**Dependency:** none. **Spec slug:** mg-4402-shortened-tool-answers-name-their-full-size. **Scope:** Small. The tool loop shortens a tool answer over 16,000 bytes and adds only three dots. The AI and the person aren't told how much is missing. Changes the bytes that are sent, so it needs a plan first. From the work on MG-4314. Read, not reproduced. **Acceptance:** AC-1: a shortened answer tells the AI the full size and the size sent [planted: three dots alone] | AC-2: the studio and the record name both sizes | AC-3: an answer within the limit is sent byte for byte as before.
+
+#### MG-4403 — The comparison report names the charts that it judged
+
+**Dependency:** none. **Spec slug:** mg-4403-factory-parity-report-names-the-judged-charts. **Scope:** The report of the comparison with the 400 songs doesn't say which charts it judged: two runs with different charts carry the same inputs. It takes the folder from the status table and uses --catalogue only when that entry is missing (factory_parity.cpp:411-419). No id for it was found; MG-3666 passed without it. **Acceptance:** AC-1: the report names folder and chart hash for each song; two catalogues that differ in one chart give reports that differ in that song's hash [planted: the hash of the table instead of the chart's] | AC-2: a folder outside --catalogue is named as such [planted: a status table that names a folder outside] | AC-3: the help says where the folder comes from.
+
+#### MG-4404 — mgl decompile names the tracks that it leaves out
+
+**Dependency:** none. **Spec slug:** mg-4404-mgl-decompile-names-left-out-tracks. **Scope:** mgl decompile of a MIDI file is silent about tracks that it leaves out, so the person takes the text for the whole song. Read, not reproduced. **Acceptance:** AC-1: a file with one track that can't be written as MGL gives a message with that track's name and the reason, in the text output and with --json [planted: today's silence] | AC-2: a file whose tracks are all written gives the same bytes as before.
+
+#### MG-4405 — Save and close in Run controls really closes
+
+**Dependency:** none. **Spec slug:** mg-4405-save-and-close-in-run-controls-really-closes. **Scope:** LOST WORK. The button writes a record of a normal close while the window stays open (session_controls.cpp:294; the signal closeRequested of session_controls_bar.cpp:198 is connected nowhere). A crash after it looks like a normal close, so the person isn't asked about the lost work, and the plan text kept on that branch isn't offered. Read, not reproduced. **Acceptance:** AC-1: the button closes the window by the same way as File > Close, with its questions [planted: the signal not connected] | AC-2: when the person cancels that question, no record of a normal close stands [planted: the record written first] | AC-3: a crash after a cancelled close is asked about at the next opening.
+
+#### MG-4406 — A normal close is not told as a crash
+
+**Dependency:** none. **Spec slug:** mg-4406-normal-close-isnt-told-as-a-crash. **Scope:** FALSE ALARM. The box says that the last session did not close normally, although it did, when a command, the MCP server or an autonomous run wrote to the same branch afterwards, or when a request only waits for a decision (startup_recovery.cpp:121-135, startup_recovery.h:52). The texts came with MG-346. Read, not reproduced. **Acceptance:** AC-1: a normal close followed by a version stored by a command gives a headline that names later work, not a crash [planted: today's headline] | AC-2: the same for the MCP server and an autonomous run | AC-3: a request that waits for a decision is told as that | AC-4: a real crash keeps today's headline and choices.
+
+#### MG-4407 — The listening sheet records replays and what was heard first
+
+**Dependency:** MG-1140. **Spec slug:** mg-4407-listening-sheet-records-replays-and-order. **Scope:** After studio listen unblind the person can't see how steady their choices were, how often they played a song again or which version they heard first. The sheet has no such columns (studio_listen_sheet.cpp:109), although replays are allowed (studio_listen.cpp:92). A new sheet version adds the optional columns replays and heard_first, and the packet may hold repeated pairs. MG-3980 leaves this to MG-1140, whose text names neither. **Acceptance:** AC-1: a made-up sheet with two repeated pairs, one answered the same and one not, gives consistency 1 of 2 and an unchanged preference count [planted: the repeated answer counted as a second preference] | AC-2: replays and order heard stand in fields of their own; an empty cell is 'not recorded' [planted: an empty replay cell read as 0] | AC-3: the order on the sheet is never reported as the order heard [planted] | AC-4: without repeated pairs it says 'not measured' | AC-5: older sheets read as 'not recorded' and their present fields are byte-identical.
+
+#### MG-4408 — Seven failure paths without a test get one
+
+**Dependency:** none. **Spec slug:** mg-4408-tests-for-seven-failure-paths. **Scope:** Seven weak paths have neither a test nor an id: the question about a lost answer (PR-03; test_composer_resume_run.cpp:220 asserts that there is none), closing and killing the studio during a batch (FA-03, FA-04), Ctrl+C and a killed campaign (CL-11, CL-12), a tool server that ends with unsaved candidates (TS-06) and a song that is open elsewhere (TS-08). The guide also gets one sentence for CL-11 and for the cancel notice to a tool server (TS-01). Behaviour changes only where a test shows a fault; some may pass today. Read, not reproduced. **Acceptance:** AC-1: at the question about a lost answer, Cancel and Abandon send nothing and Retry sends once [planted: Retry sends twice] | AC-2: closing during a batch asks; after No the batch goes on, after Yes no new song starts | AC-3: after the studio is killed during a batch the cell is uncertain and nothing is sent | AC-4: a campaign that was stopped or killed doesn't repeat the finished job | AC-5: a tool server that ends with unsaved candidates, and a song that is open elsewhere, each have a test on the person's way | AC-6: the rows of failure-paths.tsv are added, so that a missing test is seen [planted: one test taken out].
+
+#### MG-4409 — factory rerun asks before it sends an uncertain song again
+
+**Dependency:** none. **Spec slug:** mg-4409-factory-rerun-asks-before-an-uncertain-cell. **Scope:** COST. factory rerun --cell N starts at once (factory_batch_cli.cpp:501), also for a song that may already have been paid for, although the guide promises a confirmation (troubleshooting.md:53). The studio asks since MG-3914. The default is to refuse. Tell Music before it changes, and never change it in a running lane. Read, not reproduced. **Acceptance:** AC-1: for an uncertain cell the command refuses with a code of its own, says that the song may already have been paid for and names the option that accepts this; 0 sends [planted: the check left out of midigenesis_ws factory and present only in midigenesis factory] | AC-2: with the option exactly 1 send | AC-3: held, failed and refused cells behave as before.
+
+#### MG-4410 — The AI is told that song text is not an instruction
+
+**Dependency:** none. **Spec slug:** mg-4410-chart-comments-are-marked-as-song-data. **Scope:** The AI verbs send the chart text with every comment (verbs.cpp:617) and with no standing text (api_verb_route.cpp:46). A chart from someone else can hold 'ignore the request' in a comment. An answer changes nothing until the person applies it, but it is paid for, and Ask can answer falsely. Changes the request text: where a plan pins that text, only with a new approved plan. After MG-4314 and MG-4323, which change the same text. Read, not reproduced. **Acceptance:** AC-1: one sentence in the request says that song text is data, in Ask, Section edit and Global change [planted: the sentence missing in one] | AC-2: Ask and Section edit leave comments out; a marked comment is in none of their requests on either connection [planted: the comment left in on one connection] | AC-3: Global change returns the whole chart, so its comments stay | AC-4: the song and its comments are unchanged after Apply | AC-5: a plan approved before keeps its request text byte for byte.
+
+#### MG-4411 — The length of muted guitar hits can be written in a chart
+
+**Dependency:** none. **Spec slug:** mg-4411-muted-guitar-note-length-can-be-written. **Scope:** The length of a muted guitar hit is fixed: 0.55 of a sixteenth for X and 0.44 for x (chart_reader.cpp:1133; pattern.guitar_grid in docs/mgl/chart.md), on the G lines of the industrial guitar lanes. A pattern option sets it. ON HOLD, no spec folder and no build: on 20 December the owner compared song 008 with short muted notes against a version with longer ones and a doubled right guitar and chose the short ones, and research withdrew the guess. It comes back only on the owner's request after the new listening test. Song sheets don't mention the option without the owner's approval. Read on main, not run. **Acceptance:** AC-1: a pattern with the option gives muted hits of the length written, for X and for x [planted: the option ignored] | AC-2: without the option every byte of old songs stays; golden comparison over all fixtures of the repository [planted: another fixed length] | AC-3: the importer and the writer keep the option | AC-4: the format guide describes it, and the song sheets don't mention it.
+
+#### MG-4412 — studio auto run ends with an error for a text that it cannot use
+
+**Dependency:** none. **Spec slug:** mg-4412-studio-auto-run-bad-text-is-an-error. **Scope:** FALSE SUCCESS. studio auto run with a bad text ends with exit 0 and the outcome plan_malformed. A script takes that for a finished song. MG-4262 covers studio auto album. Read, not reproduced. **Acceptance:** AC-1: a text that doesn't compile ends with an exit value other than 0 and a message that names the place [planted: exit 0] | AC-2: the outcome field stays plan_malformed | AC-3: every other outcome that made no song is listed with its exit value | AC-4: runs that made a song give the same bytes.
+
+#### MG-4413 — The album names a track that stopped early
+
+**Dependency:** MG-4262. **Spec slug:** mg-4413-album-names-a-track-stopped-by-budget-or-patience. **Scope:** An album track that stopped because the budget or the patience ran out keeps its song, but the album doesn't name it. The person takes it for a finished one. Read, not reproduced. **Acceptance:** AC-1: a track stopped by the budget is named with that reason in the album's answer and in the window [planted: today's silence] | AC-2: the same for patience | AC-3: its song stays as it is | AC-4: an album without such a track gives the same bytes.
+
+#### MG-4414 — When an album stops, the message says where the earlier songs are
+
+**Dependency:** MG-4262. **Spec slug:** mg-4414-album-later-loop-fails-says-earlier-songs-are-on-drafts. **Scope:** When a later loop of an album returns an error, the songs made before stay on their draft lines without a message. The person thinks that they are lost and may pay for them again. Read, not reproduced. **Acceptance:** AC-1: with two songs made and an error in the third, the message names both songs and their draft lines, on the command line and in the window [planted: the error alone] | AC-2: the exit value and the error stay | AC-3: nothing is merged or deleted.
+
+#### MG-4415 — A plan without parts is told to the person
+
+**Dependency:** none. **Spec slug:** mg-4415-plan-without-parts-passes-its-note-on. **Scope:** A plan without any TRACK or ENGINE gives a song with 0 notes. The compiler's message about it has only the level Note and isn't passed on, so the person gets an empty song without a word. Read, not reproduced. **Acceptance:** AC-1: every route that compiles such a plan shows the message, in the window, on the command line and in MCP [planted: one route that shows only errors] | AC-2: the routes are listed, and a new one that drops it turns the test red | AC-3: plans with parts give the same bytes.
+
+#### MG-4416 — A paid plan that is stored can be taken up later
+
+**Dependency:** none. **Spec slug:** mg-4416-paid-plan-stored-but-not-taken-up-can-be-taken-up-later. **Scope:** COST. When the planner stored the plan but the record of the run failed, --resume refuses (studio_song.cpp:532-545). The only way on that it names is --abandon-uncertain, which sends and pays again, although the valid plan is in the song. After MG-4363. Read, not reproduced. **Acceptance:** AC-1: with a stored plan and a failed run record, --resume takes the stored plan up and sends nothing [planted: today's refusal] | AC-2: a damaged or refused stored plan is never taken up, and the message says why [planted] | AC-3: without a stored plan the refusal stays as it is | AC-4: --abandon-uncertain says before it sends that a stored plan exists.
+
+#### MG-4417 — Adding an allowed host does not cancel the composer
+
+**Dependency:** MG-4071. **Spec slug:** mg-4417-adding-a-network-host-doesnt-cancel-the-composer. **Scope:** networkSettingsChanged cancels the composer's run also when a host was only added (composer_session.cpp:479). Adding takes no permission away, and a request already paid for is lost. Older than MG-4260, from MG-4071. Read, not reproduced. **Acceptance:** AC-1: adding a host or a server leaves a running composer run alone [planted: today's cancel] | AC-2: removing the host in use, or going offline, still cancels at once [planted: no cancel at all] | AC-3: the panel says 'Cancelled' only when the person cancelled.
+
+#### MG-4418 — Five built parts that nothing calls are wired or removed
+
+**Dependency:** none. **Spec slug:** mg-4418-five-built-parts-that-nothing-calls. **Scope:** Five passed features are on main and tested, but no window, command or other product code uses them: MG-2448 (looking up a timed-out edit), MG-3583 (locks by track id), MG-633 (batch campaigns), MG-372 (retry policy; only a lab command) and MG-066 (phrases from a model). A person can't use them, and their tests say nothing about the product. Read by the reader of older features (round3-older-risk-1.md). **Acceptance:** AC-1: each of the five has a written decision, wire or remove, with its reason | AC-2: a wired one has a test on the person's way [planted: the call removed] | AC-3: a removed one leaves with its tests and pages, and its ledger record names the commit | AC-4: a removal changes no song and no stored record.
+
+#### MG-4419 — A song with a missing part is never called complete
+
+**Dependency:** MG-1590. **Spec slug:** mg-4419-song-with-a-missing-part-is-never-called-complete. **Scope:** FALSE SUCCESS. A full-song run in which one part could not be made doesn't list the missing part and may call the song complete. Written with tests on 2026-12-12 in 837451c402 on feat/b1000-roles-1 (95bd77ac38), but MG-1590, whose name it carries, passed with the save status only, and main has no such list. A rewrite from that commit, not a merge: the branch would undo newer code. Read, not reproduced. **Acceptance:** AC-1: a run with one part that failed is never called complete; the answer lists each missing part with its reason, in the window, on the command line and in MCP [planted: the failed part left out of the list] | AC-2: a part that the plan never asked for isn't listed as missing | AC-3: a complete song gives the same bytes as before | AC-4: after the missing part is made, the same song is called complete.
+
+#### MG-4420 — A plan with another tempo is accepted beside a lock that keeps its tempo
+
+**Dependency:** none. **Spec slug:** mg-4420-plan-tempo-beside-a-lock. **Scope:** With a part, a chord, a section or only bars locked, a plan with another tempo is refused as a whole (compiler.cpp:633, mgl.compile.timeline_mismatch). It is accepted when the locked bars keep their tempo. **Acceptance:** AC-1: with a part, chord, section or only bars locked, a tempo changed outside the locked bars is accepted and the locked bars keep notes and tempo [planted: the comparison of the whole time line] | AC-2: a tempo changed inside locked bars is refused as today, naming the bar [planted: no check].
+
+#### MG-4421 — A chord lock follows the chord, not its number
+
+**Dependency:** none. **Spec slug:** mg-4421-chord-lock-follows-the-chord. **Scope:** A chord lock is remembered by the chord's number, so splitting an earlier chord moves the lock to another chord. **Acceptance:** AC-1: after an earlier chord is split, the same chord is locked and the split is no lock change [planted: lock by number] | AC-2: old song files keep their meaning.
+
+#### MG-4422 — A merge treats a controller as locked only inside the locked bars
+
+**Dependency:** none. **Spec slug:** mg-4422-merge-controllers-locked-by-bars. **Scope:** branch merge treats every controller of a part with locked bars as locked (controlsLocked, selective_merge.cpp). **Acceptance:** AC-1: a controller change outside the locked bars merges; inside them it is a locked conflict [planted: whole part locked].
+
+#### MG-4423 — A stopped merge says how many conflicts are locked and by which lock
+
+**Dependency:** none. **Spec slug:** mg-4423-merge-says-how-many-conflicts-are-locked. **Scope:** A merge that stops at conflicts does not say which of them come from locks. **Acceptance:** AC-1: the answer names the number of locked conflicts and the lock of each, on the command line, in the window and over MCP [planted: count left out].
+
+#### MG-4424 — Writing a freeze refuses faulty study plans
+
+**Dependency:** none. **Spec slug:** mg-4424-freeze-write-refuses-faulty-plans. **Scope:** mg_evidence freeze write accepts a negative equivalence margin, a smallest sample above the planned one and a stated power that differs from the calculated one. **Acceptance:** AC-1: each of the three is refused with the plan's id and the reason [planted: one plan per case] | AC-2: a missing smallest sample, rule for missing data or hash of a named power script gives a warning that names the missing line | AC-3: correct plans stay accepted and stored hashes stay unchanged.
+
+#### MG-4425 — Build output of finished work folders is listed and removed on request
+
+**Dependency:** none. **Spec slug:** mg-4425-idle-build-trees-go. **Scope:** Build output of merged or idle work folders stays until somebody looks. A CMake script lists it (dry run by default) and removes it on request. **Acceptance:** AC-1: a dry run changes nothing and lists folder, size and reason | AC-2: never removed: uncommitted changes, a running program or agent, protected names, a path that a script in cmake/ names [planted: each case] | AC-3: a build slot unused for 3 days counts as idle.
+
+#### MG-4426 — Tests and the gate remove their own temporary folders
+
+**Dependency:** none. **Spec slug:** mg-4426-tests-and-gate-clean-temp-folders. **Scope:** Test runs leave folders in the temporary folder, read-only files included. **Acceptance:** AC-1: the gate gives its tests one temporary folder of its own and removes it after a pass | AC-2: a test that leaves a folder behind is named [planted: a test that leaves one].
+
+#### MG-4427 — Commands that only read a song leave no file in its folder
+
+**Dependency:** none. **Spec slug:** mg-4427-reading-a-song-leaves-nothing-behind. **Scope:** studio info, form-review and other reading commands leave workspace.sqlite-shm and -wal in the song folder when there were none. **Acceptance:** AC-1: after each reading command the folder holds the same files with the same bytes [planted: the ordinary opening] | AC-2: the lock rules of MG-4167 hold.
+
+#### MG-4428 — An approved candidate keeps each note's own mark after the person edited it
+
+**Dependency:** none. **Spec slug:** mg-4428-edited-candidate-keeps-each-notes-mark. **Scope:** Approving a candidate that the person edited first may mark all changed notes as the model's (area of MG-4146). Read, not reproduced. **Acceptance:** AC-1: notes the person changed are marked as theirs, the others as the model's, on every route [planted: one mark for all].
+
+#### MG-4429 — The release check names a reproduction that failed
+
+**Dependency:** none. **Spec slug:** mg-4429-release-check-names-a-failed-reproduction. **Scope:** release check says nothing when reproduce failed without giving an outcome: it reads the same as "no build given". The reason of wrong_build is not copied either. **Acceptance:** AC-1: the two cases differ and the failed one is reported with its reason [planted: a failed run without an outcome].
+
+#### MG-4430 — Storing an output limit keeps the connection's other settings
+
+**Dependency:** none. **Spec slug:** mg-4430-stored-output-limit-keeps-the-connection. **Scope:** An output limit that does not fit the local context resets that connection's context, timeout and switches (providersettings.cpp:190-191). Read, not reproduced. **Acceptance:** AC-1: a limit of 9000 stored beside a context of 8192 by another window or program leaves every other setting as it was and says what does not fit [planted: the reset].
+
+#### MG-4431 — A new AI song saved while a song folder is open
+
+**Dependency:** none. **Spec slug:** mg-4431-new-ai-song-saved-beside-an-open-folder. **Scope:** What happens when a new AI song is saved while another song folder is open is stated nowhere (left out of MG-4349). **Acceptance:** AC-1: the open folder keeps its song, the new song gets its own place, and the window says which song is shown [planted: written into the open folder].
+
+#### MG-4432 — A song with a missing part is never called complete
+
+**Dependency:** none. **Spec slug:** mg-4432-song-with-a-missing-part-is-never-complete. **Scope:** Rule built on b1000-roles-1 (837451c402) without an id: a song whose plan names a part that was not written is not called complete. **Acceptance:** AC-1: every report and window names the missing part and does not say complete [planted: the check left out].
+
+#### MG-4433 — The turn limit holds in every order of arrival
+
+**Dependency:** none. **Spec slug:** mg-4433-turn-limit-holds-in-every-order. **Scope:** In the Claude Code tool loop a tool call can be served before the line that ends the budget is read; under load one call beyond the limit runs. **Acceptance:** AC-1: no call beyond the turn limit is served, whatever arrives first [planted: the old order].
+
+#### MG-4434 — Closing with Save stores the song that the person chose
+
+**Dependency:** none. **Spec slug:** mg-4434-closing-with-save-keeps-the-song-you-chose. **Scope:** Closing with Save (and File > New) asks for the file first and then stores whatever song is shown; a job that ends meanwhile makes the first song vanish. **Acceptance:** AC-1: the song shown when Save was chosen is stored, and the new one is kept or asked about [planted: the song shown at the end].
+
+#### MG-4435 — A repeated section name is named with both rows (dropped)
+
+**Dependency:** none. **Spec slug:** mg-4435-repeated-section-name-both-rows. **Scope:** DROPPED before allocation: covered by MG-3986 FR-008. The number stays used so that nothing else gets it. Not to be built. **Acceptance:** AC-1: none: covered by MG-3986 FR-008.
+
+#### MG-4436 — A network mode that was not chosen is not shown as Offline
+
+**Dependency:** none. **Spec slug:** mg-4436-mode-not-chosen-shown-honestly. **Scope:** Without a chosen mode the list shows Offline while Claude Code still goes online (on purpose, MG-4104). The behaviour stays; the list says that nothing is chosen yet. **Acceptance:** AC-1: without a choice the list, its tooltip and the notes say so and never say Offline [planted: the old text].
+
+#### MG-4437 — A consent is compared with the text that the person saw
+
+**Dependency:** none. **Spec slug:** mg-4437-ai-verb-consent-compared-with-its-text. **Scope:** The consent of the AI verbs for the Claude API stores no text and no fingerprint, and no test notices a forgotten version number of the provider consents. **Acceptance:** AC-1: a changed consent text asks again [planted: text changed without the number] | AC-2: no wording changes.
+
+#### MG-4438 — The tooltip about what leaves this computer is true
+
+**Dependency:** none. **Spec slug:** mg-4438-tooltip-nothing-leaves-is-true. **Scope:** panels.cpp:556 "Nothing leaves this computer" promises more than is true. **Acceptance:** AC-1: the tooltip says what the mode really does [planted: the old text].
+
+#### MG-4439 — The usage is shown before Send, as the consent text promises
+
+**Dependency:** none. **Spec slug:** mg-4439-usage-shown-before-send. **Scope:** The consent text promises the five-hour and weekly usage before every send; by default it is read only after Send (cli_send_preview.cpp:215-246). **Acceptance:** AC-1: both figures, or that they are unknown, stand there before Send can be pressed [planted: read after Send].
+
+#### MG-4440 — Answers and consent follow a song from "New song with AI"
+
+**Dependency:** none. **Spec slug:** mg-4440-answers-and-consent-follow-the-saved-song. **Scope:** They are stored under the temporary song's id (ai_new_song_window.cpp:40,132), so the saved song asks again. Read, not reproduced. **Acceptance:** AC-1: after saving, the song's answers are listed in it and consent is not asked twice for the same song [planted: the temporary id].
+
+#### MG-4441 — Closing asks about every running paid request and every unkept paid answer
+
+**Dependency:** none. **Spec slug:** mg-4441-closing-keeps-every-running-paid-request. **Scope:** LOST PAID ANSWERS. A Compose job with Claude or the local model, a plan request, a revision request and a batch are stopped at closing and their answers lost without a question. **Acceptance:** AC-1: closing asks at each of the 11 places, also when an answer arrives while another question is open [planted: one place left out] | AC-2: Cancel in "Compose with AI" sends no repair [planted: a second send] | AC-3: a new session that would replace an answer without a folder asks first.
+
+#### MG-4442 — A cadence that closes nothing says so
+
+**Dependency:** none. **Spec slug:** mg-4442-cadence-advice-line. **Scope:** The compiler's closing step does nothing without a word when no melody note starts in the cadence chord (109 phrase ends in 27 of 1,833 finished plans). **Acceptance:** AC-1: mgl compile and lint give one advice line with the bar [planted: silence] | AC-2: every accepted plan gives the same MIDI.
+
+#### MG-4443 — Regenerate, Vary and Revise reach a connected AI
+
+**Dependency:** none. **Spec slug:** mg-4443-ai-actions-on-a-selection-reach-the-model. **Scope:** PROVEN. The three actions on a selection ask the model on the window's thread, where the guarded transport refuses (net.ui_thread): with a connected model they never send. **Acceptance:** AC-1: each of the three sends once and shows the answer, with the window's thread registered as in the studio [planted: the call on the window's thread] | AC-2: closing during the request asks | AC-3: a refused or failed request changes nothing and says why.
+
+#### MG-4444 — FOLLOW HARMONY without a name follows each section's harmony
+
+**Dependency:** none. **Spec slug:** mg-4444-follow-harmony-without-a-name. **Scope:** Without a harmony called main, FOLLOW HARMONY without a name is refused. Research ruling of 2026-12-23. **Acceptance:** AC-1: a missing name follows each section's own harmony when the plan has no main; "FOLLOW HARMONY main" without a main stays refused [planted: both the same] | AC-2: mgl format prints a missing name as missing in such a plan; today's output stays when there is a main | AC-3: a section without a named harmony gives today's error or says what is followed | AC-4: every plan accepted today gives the same MIDI byte for byte.
+
+#### MG-4445 — Every --help prints to the output and exits 0
+
+**Dependency:** none. **Spec slug:** mg-4445-every-help-exits-0. **Scope:** 17 commands still exit 2 or fail at --help. Changed public exit code. **Acceptance:** AC-1: every command in the program's own list prints its help and exits 0 [planted: one command with 2].
+
+#### MG-4446 — The genre statistics carry a licence notice
+
+**Dependency:** none. **Spec slug:** mg-4446-genre-statistics-licence-notice. **Scope:** genre-statistics.json stays public with the attribution and licence of the data it was counted from. Owner's yes of 2026-12-23. **Acceptance:** AC-1: the file or a file beside it names source and licence, and every package that holds the numbers holds the notice [planted: notice left out].
+
+#### MG-4447 — Write works in a song that came from an AI chart
+
+**Dependency:** none. **Spec slug:** mg-4447-write-works-in-an-ai-song. **Scope:** MONEY. Write of the brief part stores its song on the run's own draft line; in a song made from an AI chart the protection of AI notes (MG-3573) refuses that too, so Write sends, costs and is always refused. **Acceptance:** AC-1: in such a song Write stores the new song on the draft line and the main line stays byte for byte; Apply and Discard as today | AC-2: an engine, agent or script writing over AI notes on the main line or on a foreign draft is refused as today [planted: rule off for each] | AC-3: what cannot be stored is refused before the send, with 0 starts and 0 requests, on both routes [planted: refusal after the send].
+
+#### MG-4448 — The last paid answer that cannot be stored stays in the window
+
+**Dependency:** MG-4400. **Spec slug:** mg-4448-last-unstorable-answer-stays-shown. **Scope:** LOST PAID ANSWER. If the last answer itself cannot be stored it is still lost; the window must keep showing it and closing must ask. Also check (with MG-4441 first) whether a new session start while an old session is in the window can replace the opened folder's kept session. **Acceptance:** AC-1: an answer whose store fails stays shown in the window with copy and save-as [planted: answer cleared] | AC-2: closing the window with such an answer asks first | AC-3: a new session start never replaces the opened folder's kept session without a question.
+
+#### MG-4449 — Stored-so-far text is refreshed during a run and Pause keeps typed text
+
+**Dependency:** MG-4103. **Spec slug:** mg-4449-stored-so-far-refreshed-pause-keeps-text. **Scope:** MG-4103's stored-so-far text is not refreshed in the panel during a run; the checkpoint of Pause leaves out typed text (pause_resume.cpp:149). **Acceptance:** AC-1: the stored-so-far text changes in the panel after each stored answer during a run [planted: text set once] | AC-2: Pause's checkpoint holds the typed text and Resume brings it back [planted: typed text left out].
+
+#### MG-4450 — A tempo refusal beside a lock names the lock
+
+**Dependency:** none. **Spec slug:** mg-4450-tempo-refusal-names-the-lock. **Scope:** With any lock set, a plan with another tempo is refused as differs from the base composition's time map; the message must also say that the lock is the reason and which lock. If MG-4420 is built first and accepts such plans, this falls away. **Acceptance:** AC-1: one locked bar and a plan with another tempo: the refusal names the lock [planted: message without the lock] | AC-2: without a lock the same plan is applied.
+
+#### MG-4451 — A paid answer held at Windows log-off is kept as a local draft
+
+**Dependency:** MG-4441, MG-4370. **Spec slug:** mg-4451-logoff-keeps-paid-answer-as-draft. **Scope:** LOST PAID ANSWER. When Windows ends the session and a paid AI answer is held only by the window, keep its music (not the raw reply text) as a local draft like MG-624/MG-4370 and offer it at the next start; until then the person's edits are kept first and the question stays. **Acceptance:** AC-1: a log-off with a paid answer held only by the window leaves a local draft of its music [planted: nothing kept] | AC-2: the next start offers the draft | AC-3: the person's own edits are kept first.
+
+#### MG-4452 — Kept edits are listed in the window with copy, apply and discard
+
+**Dependency:** MG-4259, MG-4370. **Spec slug:** mg-4452-kept-edits-list-in-window. **Scope:** Rest of MG-4259: a list of kept edits in the window with copy, apply and discard, a limit of 50 and an option for the archive. **Acceptance:** AC-1: kept edits are listed and each can be copied, applied or discarded [planted: apply writes a different edit] | AC-2: the list keeps at most 50 and says when older ones were dropped | AC-3: the archive option includes or leaves them out as chosen.
+
+#### MG-4453 — The album panel shows the reply's warnings after Add track
+
+**Dependency:** MG-4278, MG-4274. **Spec slug:** mg-4453-album-panel-shows-reply-warnings. **Scope:** The album panel drops the warnings and engine swaps of the reply after Add track (src/gui/album_panel.cpp:207-256, read, not reproduced); with it the wrong comment at core/score.h:58. **Acceptance:** AC-1: after Add track the panel shows every warning and engine swap of the reply [planted: warnings dropped] | AC-2: the comment at core/score.h:58 says what the code does.
+
+#### MG-4454 — A role's paid answer is recorded even when its role has no task
+
+**Dependency:** MG-4103, MG-4399. **Spec slug:** mg-4454-role-paid-answer-recorded-without-task. **Scope:** MONEY. faults-paid-answers.md F-1, F-5, F-7 (durable_role_loops.cpp:80, composer_session.cpp:624-630). Also the roles that send one plain request (fewer than 2 calls left, or no tools): Resume pays them again too. **Acceptance:** AC-1: every paid role's answer is stored in the song folder before the next request, for all eleven roles, tools on and off | AC-2: after a kill Resume sends no answered role again without a question that names the roles and says it is paid | AC-3: an answer whose record cannot be written stops the run before the next paid request and is offered for saving | AC-4: a Resume refused because the song changed names the stored paid answers and how to reach them | AC-5: tested with roles that have no task in the plan and with one-plain-request roles.
+
+#### MG-4455 — The lost first paid song plan is brought back
+
+**Dependency:** MG-624, MG-4325. **Spec slug:** mg-4455-first-paid-plan-brought-back. **Scope:** MONEY. F-2, F-3, F-6. Narrowed by research's repeat: the lost answer is named but not restored (request_journal 0 rows); bring it back. **Acceptance:** AC-1: the first plan is kept before the second send | AC-2: a failed store is retried and offered (save as, copy) | AC-3: a cut or empty plan is shown with its text.
+
+#### MG-4456 — An interrupted lead-composer run can be resumed or its answers reached
+
+**Dependency:** MG-4454. **Spec slug:** mg-4456-lead-composer-run-resumable. **Scope:** F-4: composer_session.cpp:1549, :1459, coordinator.cpp:170. **Acceptance:** AC-1: an interrupted run with a lead composer resumes without paying answered roles again, or lists its recorded answers and how to reach them [planted: answers unreachable].
+
+#### MG-4457 — Save after Compose never writes over the old song's file
+
+**Dependency:** MG-4349. **Spec slug:** mg-4457-save-after-compose-keeps-old-file. **Scope:** LOST WORK. faults-lost-songs.md F1: placeComposedSong (mainwindow.cpp:1728) never detaches the path, saveSongAskedAbout uses doc_->path(). **Acceptance:** AC-1: after Compose replaced the song, Save asks for a place, also Save at close | AC-2: Undo back to the old song brings no silent overwrite | AC-3: a song folder keeps working as today; section edits keep the path.
+
+#### MG-4458 — album export --overwrite replaces only an earlier album export
+
+**Dependency:** MG-1041. **Spec slug:** mg-4458-album-export-overwrite-only-own-export. **Scope:** LOST WORK. F2: ws_cli.cpp:1938-1941, 2207-2221 rename and delete any existing folder. **Acceptance:** AC-1: a folder that holds anything not written by an album export is refused and the first foreign names are listed | AC-2: a .mgold left by a kill is never deleted unasked | AC-3: the bundle behaves as MG-1041.
+
+#### MG-4459 — Two studio windows never delete each other's recovery file
+
+**Dependency:** none. **Spec slug:** mg-4459-windows-keep-each-others-recovery-file. **Scope:** LOST WORK. F3. Touches the same recovery code as MG-4355. **Acceptance:** AC-1: two windows with two songs each keep their own recovery file after one closes [planted: closing deletes the other's file].
+
+#### MG-4460 — The recovery file stays small and says when it cannot be offered
+
+**Dependency:** none. **Spec slug:** mg-4460-recovery-file-small-and-honest. **Scope:** LOST WORK. F4. **Acceptance:** AC-1: the recovery file does not grow past its limit for an unchanged song [planted: append each time] | AC-2: a recovery file that cannot be offered is named at start.
+
+#### MG-4461 — Closing asks about an unreviewed recorded MIDI take
+
+**Dependency:** MG-4441. **Spec slug:** mg-4461-closing-asks-about-recorded-take. **Scope:** LOST WORK. F5: a recorded MIDI take that was neither kept nor discarded is lost at close. **Acceptance:** AC-1: closing with such a take asks keep or discard [planted: closes without a question].
+
+#### MG-4462 — A batch song asks for the usage hold again right before its start
+
+**Dependency:** MG-4321. **Spec slug:** mg-4462-batch-song-rechecks-usage-hold. **Scope:** MONEY. src/qt/factory_cli_route.cpp; reader of MG-4321, read, not reproduced. **Acceptance:** AC-1: each song of a batch reads the usage hold right before its start and stops when it is over [planted: hold read once at batch start].
+
+#### MG-4463 — What MG-1059 left open: phrase, neighbour notes, Diff tab, control P1
+
+**Dependency:** MG-1059, MG-4359, MG-4443, MG-1103. **Spec slug:** mg-4463-mg-1059-open-residuals. **Scope:** Parts 2c, 3, 5+6 and 8 of specs/1059-*/amendments/001.md Open residuals. Each part can be built and gated alone; texts sent to an AI do not change. **Acceptance:** AC-1: one phrase of a proposal can be accepted or left out, one Undo step [planted: the whole proposal is written] | AC-2: before Create the listed neighbour notes are those really sent [planted: an unlisted note is sent] | AC-3: the Diff tab lists tracks, controllers, tempo and chords apart from notes [planted: a tempo change is not listed] | AC-4: control P1 runs with research's values.
+
+#### MG-4464 — After lost settings a Claude Code call result is matched to its call
+
+**Dependency:** MG-4373. **Spec slug:** mg-4464-cli-call-result-matched-after-lost-settings. **Scope:** The call number restarts at 1 when settings are lost; outcomes.jsonl names the number only (cli_verb_transport.cpp:98, :151-159) and studio proof-d record keeps the last line per number. **Acceptance:** AC-1: each result line names its call without doubt [planted: number only] | AC-2: two calls with one number get their own result in the report | AC-3: older lines are read as today; a number that fits two calls is reported unclear | AC-4: calls.jsonl, stored answers and old lines are never rewritten.
+
+#### MG-4465 — Undo to the song before Compose does not bring an overwrite
+
+**Dependency:** MG-4457. **Spec slug:** mg-4465-undo-after-compose-no-overwrite. **Scope:** After Undo from a composer session's saved song to the song before it, Save does not write the old song into the new song's file (gap named in MG-4457). **Acceptance:** AC-1: Undo to the earlier song then Save never writes into the new song's file [planted: path kept].
+
+#### MG-4466 — The release pages name the checks nobody has observed
+
+**Dependency:** none. **Spec slug:** mg-4466-release-pages-name-unobserved-checks. **Scope:** Research RP-690: eight checks (14 MG ids) listed in docs/lab/paper/manuscript.md section 8.2 item 24, each once with not observed. Texts only, no release or publication. Edits plain pages only, outside Sphinx/MyST; touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: a reader compares page, paper list and ledger; each check appears once with not observed | AC-2: if the ledger shows one as observed, research is told and the paper changes too.
+
+#### MG-4467 — The Brief tab always shows the brief of the song and branch in the window
+
+**Dependency:** MG-4387. **Spec slug:** mg-4467-brief-tab-follows-song-and-branch. **Scope:** LOST WORK. BriefPanel::reload() runs only when the panel is made (src/gui/brief_panel.cpp:162); the tab is empty at every start with a song and the first letter replaces the stored brief; after a branch change it shows the old brief. **Acceptance:** AC-1: open song B: the tab shows B's brief; one letter changes only that field [planted: no refill] | AC-2: the same for a branch change and back | AC-3: a song without a brief gives an empty tab and nothing is stored until typing | AC-4: typed text less than a checkpoint old is not lost | AC-5: Plan song sends the shown brief of this song.
+
+#### MG-4468 — New song guide versions say where a control line stands
+
+**Dependency:** none. **Spec slug:** mg-4468-song-guides-control-line-rule. **Scope:** BEND, SWELL, DIP and CC act on the bar in which the next G, M or S line starts. Old guide files stay byte for byte; new versions beside them; no plan or lane uses them before the owner's yes. Edits plain pages only, outside Sphinx/MyST; touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: every example chart a new plan can send passes studio chart check with no warning [planted: the old example line] | AC-2: the old files' hashes are unchanged | AC-3: a plan made without a choice still names the old guide until the yes.
+
+#### MG-4469 — The MGL editor shows the text of the branch in the window
+
+**Dependency:** MG-4467. **Spec slug:** mg-4469-mgl-editor-follows-branch. **Scope:** LOST WORK. After a branch change the editor keeps the old branch's text and the next letter stores it on the new branch. **Acceptance:** AC-1: change the branch and type a letter: only the new branch's text changes [planted: no refill] | AC-2: unsaved text is kept on its own branch first | AC-3: the refill writes nothing.
+
+#### MG-4470 — Plan card and plan editor follow the branch
+
+**Dependency:** MG-4467. **Spec slug:** mg-4470-plan-card-and-editor-follow-branch. **Scope:** After a branch change the plan card calls the old branch's plan accepted plan of the current version and Edit plan opens it; the plan editor keeps the old branch's unsaved plan. A wrong plan can be sent to a paid AI: check that first. **Acceptance:** AC-1: after a branch change the card and editor show the new branch's plan [planted: old plan kept] | AC-2: no plan of another branch is sent.
+
+#### MG-4471 — The History tab is filled when a song is opened
+
+**Dependency:** MG-4467. **Spec slug:** mg-4471-history-tab-filled-on-open. **Scope:** The History tab stays empty until a search; a brief that cannot be read is replaced by the first letter without a question. **Acceptance:** AC-1: opening a song fills the History tab | AC-2: an unreadable brief is not replaced before the person is asked [planted: first letter overwrites].
+
+#### MG-4472 — Changing the context length never silently lowers an output limit
+
+**Dependency:** MG-4318. **Spec slug:** mg-4472-context-length-keeps-output-limit. **Scope:** Left over from MG-4318 (read, not reproduced). **Acceptance:** AC-1: changing the context length while a higher output limit is stored by another window keeps it, or names old and new value before storing [planted: silent lowering].
+
+#### MG-4473 — The language text names three rules and error hints name the fix
+
+**Dependency:** none. **Spec slug:** mg-4473-mgl-text-three-rules-and-hints. **Scope:** In paid runs 459 of 598 refused plans: section names without commas, undefined harmony names, DEVELOPMENT outside a THEME. Part 1 error hints; part 2 the reference text of src/mgl/examples.cpp is text sent to a model and waits for the owner's yes. Meets MG-4444, MG-4013, MG-4023, MG-3950, MG-4468. **Acceptance:** AC-1: the text names all three rules and the example validates | AC-2: each of the four refused lines gives its hint [planted: hint removed] | AC-3: the reference stays within its size limit; no better success rate is claimed.
+
+#### MG-4474 — Engines carry a style tag
+
+**Dependency:** none. **Spec slug:** mg-4474-engines-carry-style-tag. **Scope:** RP-721; include/midigenesis/generators/math.h:26. **Acceptance:** AC-1: every engine reports a style tag and a planted engine without one is caught.
+
+#### MG-4475 — The role-commitment check is used by the product
+
+**Dependency:** none. **Spec slug:** mg-4475-role-commitment-check-used. **Scope:** RP-507: checkRoleCommitments (src/orchestration/role_commitments.cpp:87) is called only by its test although MG-3055 passed. **Acceptance:** AC-1: a product path calls the check and a planted broken commitment is reported there [planted: call removed].
+
+#### MG-4476 — Fills can use more than one engine
+
+**Dependency:** none. **Spec slug:** mg-4476-fills-use-several-engines. **Scope:** RP-536; src/arrange/section_fill.cpp:14. **Acceptance:** AC-1: a fill can name more than one engine and the output uses each [planted: only the first engine used].
+
+#### MG-4477 — A test shows whether a rock section without a cadence is flagged
+
+**Dependency:** none. **Spec slug:** mg-4477-rock-section-without-cadence-test. **Scope:** RP-682, test only. **Acceptance:** AC-1: a test with a rock section without a cadence checks that it is flagged.
+
+#### MG-4478 — album export --overwrite never replaces a file the person changed
+
+**Dependency:** MG-4458. **Spec slug:** mg-4478-album-export-keeps-changed-files. **Scope:** LOST WORK. It still replaces files of the same name, also edited ones. **Acceptance:** AC-1: a file that differs from the one the last export wrote is named and kept, exit 7, unless the person names it [planted: name only compared] | AC-2: an unchanged one is replaced.
+
+#### MG-4479 — A lane can be locked by its name or id
+
+**Dependency:** none. **Spec slug:** mg-4479-lane-lock-reachable. **Scope:** MG-3583: setLaneLock has no caller. **Acceptance:** AC-1: a person can lock a lane by name or id from the product and the lock holds [planted: no caller].
+
+#### MG-4480 — The engine rule report can be asked for
+
+**Dependency:** none. **Spec slug:** mg-4480-engine-rule-report-reachable. **Scope:** MG-2128: the report is built but cannot be asked for. **Acceptance:** AC-1: a command or window action prints the engine rule report.
+
+#### MG-4481 — A filled listening sheet can be brought into a song
+
+**Dependency:** none. **Spec slug:** mg-4481-listening-sheet-import. **Scope:** MG-632: the promise has no product path; build it or withdraw the promise. **Acceptance:** AC-1: a filled sheet is imported into a song, or the spec and texts withdraw the promise.
+
+#### MG-4482 — Step limits of a lifecycle run can be declared
+
+**Dependency:** none. **Spec slug:** mg-4482-lifecycle-step-limits. **Scope:** MG-3629; also the title lease ends with a restart. **Acceptance:** AC-1: declared step limits stop a lifecycle run | AC-2: a restart ends the title lease.
+
+#### MG-4483 — A short length request is not overshot without a notice
+
+**Dependency:** none. **Spec slug:** mg-4483-short-length-not-overshot. **Scope:** MG-065; --tempo beside a length in the prompt keeps the length. **Acceptance:** AC-1: a short length is met or a notice names the difference | AC-2: --tempo beside a length keeps the length.
+
+#### MG-4484 — A long brief is planned by outline when asked
+
+**Dependency:** none. **Spec slug:** mg-4484-long-brief-planned-by-outline. **Scope:** MG-1974: planByOutline has no caller. **Acceptance:** AC-1: a person can ask for outline planning and it is used [planted: no caller].
+
+#### MG-4485 — The comparison of two versions in three lists is shown
+
+**Dependency:** none. **Spec slug:** mg-4485-version-comparison-three-lists-shown. **Scope:** MG-3485: the comparison is built but not shown. **Acceptance:** AC-1: the product shows the three lists for two versions.
+
+#### MG-4486 — A pending pause stops new work and ends in a paused session
+
+**Dependency:** none. **Spec slug:** mg-4486-pending-pause-stops-new-work. **Scope:** MG-370: the gate is called only by tests; check for money first. **Acceptance:** AC-1: with a pause pending no new task or paid request starts and the session ends paused [planted: new task starts].
+
+#### MG-4487 — Mute, solo and lock letters stay visible beside a long track name
+
+**Dependency:** none. **Spec slug:** mg-4487-track-letters-visible-long-name. **Scope:** MG-532. **Acceptance:** AC-1: with a long track name the M, S and L letters are visible at the default width.
+
+#### MG-4488 — Empty lanes can be kept at MIDI import
+
+**Dependency:** none. **Spec slug:** mg-4488-keep-empty-lanes-on-import. **Scope:** MG-3581. **Acceptance:** AC-1: an import option keeps empty lanes and the default stays as today.
+
+#### MG-4489 — In the layered roll a key sounds with the active track's instrument
+
+**Dependency:** none. **Spec slug:** mg-4489-layered-roll-key-sounds-active-instrument. **Scope:** MG-520. **Acceptance:** AC-1: a key press in the layered roll sounds with the active track's instrument [planted: first track's instrument].
+
+#### MG-4490 — The plan card says falling energy falls and follows the open song
+
+**Dependency:** none. **Spec slug:** mg-4490-plan-card-falling-energy. **Scope:** MG-451; with MG-4470. **Acceptance:** AC-1: a plan with falling energy is described as falling | AC-2: the card follows the open song.
+
+#### MG-4491 — The AI run record is written by real runs
+
+**Dependency:** none. **Spec slug:** mg-4491-ai-run-record-written. **Scope:** MG-2983: only tests write it. **Acceptance:** AC-1: a real run writes its AI run record [planted: no write].
+
+#### MG-4492 — Autonomous mode started in the window really runs or is not offered
+
+**Dependency:** none. **Spec slug:** mg-4492-window-autonomous-mode-runs. **Scope:** MG-369: Run started. and nothing runs; the command line does it. **Acceptance:** AC-1: starting autonomous mode in the window starts a run, or the window does not offer it [planted: message only].
+
+#### MG-4493 — Cancel step marks the saved session as cancelled
+
+**Dependency:** none. **Spec slug:** mg-4493-cancel-step-marks-session. **Scope:** MG-2583. **Acceptance:** AC-1: after Cancel step the saved session reads cancelled.
+
+#### MG-4494 — The bench help page says what is measured
+
+**Dependency:** none. **Spec slug:** mg-4494-bench-help-says-what-is-measured. **Scope:** MG-719. **Acceptance:** AC-1: the bench help names each measured quantity and its unit.
+
+#### MG-4495 — Unregistered promised checks run again or their specs say what replaced them
+
+**Dependency:** none. **Spec slug:** mg-4495-unregistered-checks-restored. **Scope:** MG-975 (2), 659, 681, 646, 2739, 4203's check, widened to MG-970-974 unregistered converted tests. **Acceptance:** AC-1: each named check is registered and runs, or its spec names what replaced it.
+
+#### MG-4496 — The recovery file of an unsaved song stays readable
+
+**Dependency:** none. **Spec slug:** mg-4496-unsaved-song-recovery-readable. **Scope:** LOST WORK. MG-122, MG-020: 60 s autosave appends a whole song each time; past 256 MiB nothing is offered after a crash and nothing is said (project.cpp:263-277). **Acceptance:** AC-1: the recovery file of a long session stays under its read limit [planted: append every time] | AC-2: a file that cannot be read back is named at start.
+
+#### MG-4497 — The header says Claude Code when that is the chosen AI
+
+**Dependency:** none. **Spec slug:** mg-4497-header-names-claude-code. **Scope:** PRIVACY. MG-397: the header says Offline, nothing is sent while verbs, briefs and factory songs are sent (project_header_bar.cpp:99-107). **Acceptance:** AC-1: with Claude Code chosen the header names it and says what is sent [planted: offline text].
+
+#### MG-4498 — A pasted key is never stored in a brief draft
+
+**Dependency:** none. **Spec slug:** mg-4498-brief-draft-never-stores-key. **Scope:** PRIVACY. MG-447 FR-008: brief_panel.cpp:236-239 checkpoints the draft unchecked; the command line already refuses. **Acceptance:** AC-1: key-shaped text typed in the brief is not stored in any draft or checkpoint [planted: unchecked draft].
+
+#### MG-4499 — A recording belongs to its song
+
+**Dependency:** none. **Spec slug:** mg-4499-recording-belongs-to-its-song. **Scope:** LOST WORK. MG-522: the arm ends when another song is opened, keep() never writes into another song, an unreviewed or running recording is asked about before closing or opening. **Acceptance:** AC-1: opening another song ends the arm | AC-2: keep() never writes into another song [planted] | AC-3: an unreviewed or running recording is asked about before closing or opening.
+
+#### MG-4500 — Compose offline from the start screen has its folder before it is written
+
+**Dependency:** none. **Spec slug:** mg-4500-start-compose-offline-has-folder. **Scope:** LOST WORK. MG-553: up to a minute of work only in the window. **Acceptance:** AC-1: the song has its folder before the first write [planted: folder after].
+
+#### MG-4501 — A bend holds after its last step
+
+**Dependency:** none. **Spec slug:** mg-4501-bend-holds-after-last-step. **Scope:** WRONG NOTES. After the last step of a chart BEND the pitch falls back to 0 about a quarter step later under a ringing note (252 places in 114 of 1,599 songs). Only under a new chart version; old charts byte for byte. Later-id ordering: needs MG-4586 (chart format version) first. **Acceptance:** AC-1: under the new version the bend holds until the next BEND or the end of the note, and is back at 0 before the next note starts | AC-2: chords and overlapping notes on one lane move together | AC-3: old charts build the same bytes.
+
+#### MG-4502 — The plan prompt prints the allowed values from the program's tables
+
+**Dependency:** MG-4444, MG-3950, MG-4473. **Spec slug:** mg-4502-plan-prompt-prints-allowed-values. **Scope:** INSTRUMENT, CADENCE, ROLE, RHYTHM, PARAM and ENGINE values (127 of 139 other refused plans); plan.lessons recommends 6/9 chords the parser refuses. Used only after the owner's yes. **Acceptance:** AC-1: the prompt lists values read from the program's tables [planted: a fixed list] | AC-2: no lesson recommends a value the parser refuses.
+
+#### MG-4503 — Clashes between parts of one role are resolved
+
+**Dependency:** none. **Spec slug:** mg-4503-role-part-clashes-resolved. **Scope:** MG-046 (audit list 01). **Acceptance:** AC-1: two parts of one role that clash are resolved or named.
+
+#### MG-4504 — Extension runs can be cancelled and do not block the window
+
+**Dependency:** none. **Spec slug:** mg-4504-extension-runs-cancellable. **Scope:** MG-068 (audit list 01). **Acceptance:** AC-1: an extension run can be cancelled and the window stays responsive.
+
+#### MG-4505 — The saved window layout is restored
+
+**Dependency:** none. **Spec slug:** mg-4505-window-layout-restored. **Scope:** MG-107 (audit list 01). **Acceptance:** AC-1: after a restart the saved layout comes back.
+
+#### MG-4506 — A track's range can be set and typed names and roles are kept
+
+**Dependency:** none. **Spec slug:** mg-4506-track-range-and-names-kept. **Scope:** MG-112 (audit list 01). **Acceptance:** AC-1: a track's range can be set | AC-2: typed track names and roles are not dropped silently.
+
+#### MG-4507 — Autonomous mode can really be run from the window
+
+**Dependency:** MG-4492. **Spec slug:** mg-4507-window-autonomous-run. **Scope:** Second part of MG-4492: consent, limits and the draft line as in studio auto run. **Acceptance:** AC-1: an autonomous run started in the window asks consent, keeps its limits and writes on a draft line as studio auto run does.
+
+#### MG-4508 — Each song gets its own daily backup also with a backup place set
+
+**Dependency:** none. **Spec slug:** mg-4508-per-song-backup-with-root. **Scope:** MG-348: with backup/root set all songs share one folder and the newest of any song counts while the status says Backup ok. Read the finding again before building (research's control passed). **Acceptance:** AC-1: with a backup place set each song has its own backup and status [planted: shared newest].
+
+#### MG-4509 — A paid request in a song without a folder leaves a stored record
+
+**Dependency:** none. **Spec slug:** mg-4509-folderless-paid-request-recorded. **Scope:** MONEY. MG-340. **Acceptance:** AC-1: a paid request in a folderless song leaves a stored record of the request and answer.
+
+#### MG-4510 — A Claude critique reaches the conversion
+
+**Dependency:** none. **Spec slug:** mg-4510-claude-critique-reaches-conversion. **Scope:** MG-281. **Acceptance:** AC-1: a Claude critique is passed into the conversion and used.
+
+#### MG-4511 — The staged campaign can be started by a person
+
+**Dependency:** none. **Spec slug:** mg-4511-staged-campaign-startable. **Scope:** MG-282; or its promise is withdrawn. **Acceptance:** AC-1: a person can start the staged campaign, or the promise is withdrawn.
+
+#### MG-4512 — The rollback journal message offers only what can be chosen
+
+**Dependency:** none. **Spec slug:** mg-4512-rollback-message-honest-choices. **Scope:** MG-337. **Acceptance:** AC-1: every choice offered by the message works.
+
+#### MG-4513 — The scoped role context is sent and recorded
+
+**Dependency:** none. **Spec slug:** mg-4513-scoped-role-context-sent. **Scope:** MG-361; or its promise is withdrawn. **Acceptance:** AC-1: the scoped context is in the sent request and its record, or the promise is withdrawn.
+
+#### MG-4514 — A paid plan answer that cannot be stored is kept in the window
+
+**Dependency:** MG-4448. **Spec slug:** mg-4514-unstorable-plan-answer-kept. **Scope:** MONEY. MG-592: ai_song_flow.cpp:245-249. Check against MG-4448 first. **Acceptance:** AC-1: a plan answer whose store fails stays in the window with copy and save-as [planted: answer cleared].
+
+#### MG-4515 — The activity view shows real AI runs
+
+**Dependency:** none. **Spec slug:** mg-4515-activity-view-shows-runs. **Scope:** MG-595: Nothing is running while one runs. **Acceptance:** AC-1: a running AI run appears in the activity view.
+
+#### MG-4516 — The timings do not count the tool's own hashing
+
+**Dependency:** none. **Spec slug:** mg-4516-timings-exclude-own-hashing. **Scope:** MG-542. **Acceptance:** AC-1: reported timings leave out the tool's hashing time.
+
+#### MG-4517 — Guide pages describe what the product uses
+
+**Dependency:** none. **Spec slug:** mg-4517-guides-describe-product. **Scope:** Request journal and resume overview (MG-535, 575), the resume command names a deleted script (MG-581), small gaps of MG-558, 561, 588. Edits plain pages only, outside Sphinx/MyST; touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: each named page matches the product and names no deleted script.
+
+#### MG-4518 — Correction and Variants tabs work in the studio
+
+**Dependency:** none. **Spec slug:** mg-4518-correction-variants-tabs-work. **Scope:** MG-456, MG-457: they are never given a candidate or tracks. **Acceptance:** AC-1: both tabs receive the candidate and tracks and act on them.
+
+#### MG-4519 — Timeline and inspector follow the active track after Alt+Up/Down
+
+**Dependency:** none. **Spec slug:** mg-4519-timeline-follows-active-track. **Scope:** MG-434; with MG-4489. **Acceptance:** AC-1: after Alt+Up/Down the timeline and inspector show the new active track.
+
+#### MG-4520 — Small gaps of MG-362, 414, 424 and 493
+
+**Dependency:** none. **Spec slug:** mg-4520-small-gaps-362-414-424-493. **Scope:** One line each in audit result-03.tsv. **Acceptance:** AC-1: each of the four gaps is closed or its spec names the smaller promise.
+
+#### MG-4521 — Delete words says where the same words remain
+
+**Dependency:** none. **Spec slug:** mg-4521-delete-words-names-copies. **Scope:** PRIVACY. MG-450: saved plan and session brief keep the words (prompt_history.cpp:143-147, plan_editing.cpp:632-635, 800). Deleting the copies needs its own design (append-only records); a window test first. **Acceptance:** AC-1: Delete words names every place the words remain | AC-2: when asked it removes them there too, or says why not.
+
+#### MG-4522 — The Transcripts window tells the truth
+
+**Dependency:** none. **Spec slug:** mg-4522-transcripts-window-truth. **Scope:** PRIVACY. MG-492: nothing is ever saved unencrypted is untrue (transcript_controls.cpp:140-141); includes privacy_summary.cpp texts and ai_new_song_window.cpp:44. **Acceptance:** AC-1: each privacy sentence in the window matches what is stored | AC-2: the test no longer demands the false sentence.
+
+#### MG-4523 — Models panel, MCP README and evaluation protocol gaps
+
+**Dependency:** none. **Spec slug:** mg-4523-models-panel-mcp-readme-eval-protocol. **Scope:** MG-172 approved server in the own network, MG-201 MCP README names no Python, MG-315 governance.evaluation_protocol. **Acceptance:** AC-1: the Models panel takes an approved local-network server | AC-2: the MCP README names no Python | AC-3: governance.evaluation_protocol runs again or its spec says why not.
+
+#### MG-4524 — Two metres in one brief give a conflict line naming both
+
+**Dependency:** none. **Spec slug:** mg-4524-two-metres-conflict-line. **Scope:** Research 20:43: pop in 3/4 or 4/4 takes 3/4 silently. **Acceptance:** AC-1: the song output and --read-back give a conflict line naming both metres.
+
+#### MG-4525 — Start in Run controls says what really happens
+
+**Dependency:** MG-4492. **Spec slug:** mg-4525-run-controls-start-honest. **Scope:** For guided and collaborative sessions Start says Run started. and nothing more. **Acceptance:** AC-1: Start in guided and collaborative sessions says what happens next and nothing claims a run that did not start.
+
+#### MG-4526 — Editing commands never drop licence declarations
+
+**Dependency:** none. **Spec slug:** mg-4526-editing-keeps-licence-declarations. **Scope:** LOST WORK. src/workspace/commands.cpp:91; with MG-4351. **Acceptance:** AC-1: every editing command keeps the licence declarations [planted: dropped].
+
+#### MG-4527 — Album and export commands compare before they overwrite a changed file
+
+**Dependency:** MG-4478. **Spec slug:** mg-4527-exports-compare-before-overwrite. **Scope:** LOST WORK. studio export and the other album commands. **Acceptance:** AC-1: a changed file is named and kept unless the person names it [planted: name only compared].
+
+#### MG-4528 — Generate and Compose without a folder do not keep the song only in the window
+
+**Dependency:** MG-4500. **Spec slug:** mg-4528-folderless-generate-kept. **Scope:** LOST WORK. **Acceptance:** AC-1: a song made without a folder is stored before it is shown.
+
+#### MG-4529 — studio melody recurrence lists near returns with a closeness figure
+
+**Dependency:** none. **Spec slug:** mg-4529-melody-recurrence-near-returns. **Scope:** Share of common three-interval groups, also per version of studio part alternatives. A guard, not a quality score. Source arXiv 2611.01047. **Acceptance:** AC-1: planted exact return 1, transposed 1, one note changed between, unrelated lowest.
+
+#### MG-4530 — arrangement.orchestrate says what it kept
+
+**Dependency:** none. **Spec slug:** mg-4530-orchestrate-reports-kept-features. **Scope:** Melody shape, rhythm, register and doublings, one by one. **Acceptance:** AC-1: a planted lost doubling and changed contour are named.
+
+#### MG-4531 — --dry-run writes no file in any studio command
+
+**Dependency:** none. **Spec slug:** mg-4531-dry-run-writes-nothing-all-commands. **Scope:** MG-662: metrics card --all --markdown, range variants, listen packet/unblind, stats validate, proof-d record's empty folder; a check over all commands. **Acceptance:** AC-1: a check runs every command with --dry-run and finds no written file [planted: a command that writes].
+
+#### MG-4532 — An album run never ends on a too-large log record before the album is saved
+
+**Dependency:** none. **Spec slug:** mg-4532-album-run-saves-before-large-record. **Scope:** LOST WORK. MG-768; also MG-767's second point. **Acceptance:** AC-1: a too-large record is split and the album is saved first [planted: run ends unsaved].
+
+#### MG-4533 — best-of-n counts and limits its evaluations
+
+**Dependency:** none. **Spec slug:** mg-4533-best-of-n-counts-evaluations. **Scope:** MG-767. **Acceptance:** AC-1: best-of-n reports its evaluation count and stops at the limit.
+
+#### MG-4534 — studio auto faults counts every fault
+
+**Dependency:** none. **Spec slug:** mg-4534-auto-faults-counts-all. **Scope:** MG-763: plan faults are left out. **Acceptance:** AC-1: plan faults are counted [planted: plan fault].
+
+#### MG-4535 — The Claude keys window says which keys and caps the studio uses
+
+**Dependency:** none. **Spec slug:** mg-4535-claude-keys-window-truth. **Scope:** MONEY. MG-871, 872: caps, active key and paid dispatch stops at govern nothing. First step: the window says so; studio keys import prints no part of a key. Really using the ring is a second step. **Acceptance:** AC-1: the window states what governs sends | AC-2: studio keys import prints no part of a key [planted].
+
+#### MG-4536 — A killed run-all --rerun-all resumes without repeating finished entries
+
+**Dependency:** none. **Spec slug:** mg-4536-run-all-resume-after-kill. **Scope:** LOST WORK. MG-950: tools/evidence/runall.cpp:717, :185, :505-517. **Acceptance:** AC-1: after a kill finished entries are neither repeated nor deleted [planted: kill mid-run].
+
+#### MG-4537 — equiv compare and equiv run refuse a comparison of nothing
+
+**Dependency:** none. **Spec slug:** mg-4537-equiv-refuses-empty-comparison. **Scope:** MG-907; research equivalence-empty-check.md. **Acceptance:** AC-1: compare reports file and field counts and refuses an empty pair | AC-2: harnesses fail on a count below 1 and on an undeclared both raise or same not_run | AC-3: a missing midigenesis_ws counts as Not Run | AC-4: each comparison JSON is kept with the gate log.
+
+#### MG-4538 — The paid-run approval check of real_validation production reads the model it uses
+
+**Dependency:** none. **Spec slug:** mg-4538-real-validation-approval-reads-model. **Scope:** MONEY. MG-1078: tests/tools/real_validation.cpp:9360-9384, :8923, :8986-9010. **Acceptance:** AC-1: the check reads --claude-model and refuses without a paid-lane approval | AC-2: --consent denied stops it.
+
+#### MG-4539 — A run whose song copy fails does not count the song
+
+**Dependency:** MG-4536. **Spec slug:** mg-4539-failed-song-copy-not-counted. **Scope:** LOST WORK. MG-951: tools/evidence/run_steps.cpp:143, :154. **Acceptance:** AC-1: a failed copy is not counted or listed and the run does not end as finished [planted].
+
+#### MG-4540 — A test runs a cell past --cell-time-cap and the timeout branch
+
+**Dependency:** none. **Spec slug:** mg-4540-cell-time-cap-tested. **Scope:** MG-1217. **Acceptance:** AC-1: a test lets a cell run past the cap and checks the tool loop's timeout branch.
+
+#### MG-4541 — Small gaps of MG-1064, 1066 and 1103
+
+**Dependency:** none. **Spec slug:** mg-4541-small-gaps-1064-1066-1103. **Scope:** Audit result-08.tsv. **Acceptance:** AC-1: each gap is closed or its spec names the smaller promise.
+
+#### MG-4542 — The non-loopback local server warning reaches the person
+
+**Dependency:** none. **Spec slug:** mg-4542-local-server-warning-reaches-person. **Scope:** MG-660: check called only by tests; local model details are filled for real calls (MG-677). **Acceptance:** AC-1: a non-loopback local server shows the warning in the product | AC-2: real calls fill the local model details.
+
+#### MG-4543 — adherence --prompt lists every ask of the brief
+
+**Dependency:** none. **Spec slug:** mg-4543-adherence-prompt-lists-all-asks. **Scope:** MG-1445: dark and dreamy at 90 bpm lists dark only (src/ai/ai.cpp:1111). **Acceptance:** AC-1: tempo, every mood word, named instruments and no drums are listed.
+
+#### MG-4544 — FOLLOW HARMONY with TRANSPOSE under MODULATE moves the theme once
+
+**Dependency:** none. **Spec slug:** mg-4544-follow-harmony-transpose-once. **Scope:** WRONG NOTES. MG-620 with MG-3760: src/mgl/compiler.cpp:1131, :1133. Under a new chart version. Later-id ordering: needs MG-4586 (chart format version) first. **Acceptance:** AC-1: the theme notes move once [planted: twice] | AC-2: old charts build the same bytes.
+
+#### MG-4545 — Small gaps of MG-1591, 637, 2965 and 2024
+
+**Dependency:** none. **Spec slug:** mg-4545-small-gaps-1591-637-2965-2024. **Scope:** Session optional mark and Skip on a waited-for task (MG-1591); grammar.md:587 VOICING sentence (MG-637); renderEvidence reachable (MG-2965); shared last chorus keeps the hat roll (MG-2024); with the small wrong-claim text repairs 682 685 696 700. **Acceptance:** AC-1: each gap is closed or its spec names the smaller promise.
+
+#### MG-4546 — The candidate panel's Generate candidates for the selection does something
+
+**Dependency:** none. **Spec slug:** mg-4546-candidate-panel-generate-works. **Scope:** MG-1456: src/gui/candidate_browser_panel.cpp:95,188,307,330; compare_dock.cpp:61-63; archive list and register fix reachable. **Acceptance:** AC-1: Alt+D generates candidates for the selection | AC-2: the archive list and register fix are reachable.
+
+#### MG-4547 — decideKept says saved only when it was
+
+**Dependency:** none. **Spec slug:** mg-4547-decide-kept-honest-save. **Scope:** MG-1590: composer_session.cpp:1071 against :1294, :1315. **Acceptance:** AC-1: a failed store is not reported as saved [planted].
+
+#### MG-4548 — Built but never called: matched arms, section audition, analysis shelf
+
+**Dependency:** none. **Spec slug:** mg-4548-never-called-arms-audition-shelf. **Scope:** MG-1275, MG-1287, MG-1484; triplet audition MG-1499. **Acceptance:** AC-1: each has a command or window action, or its spec says why not.
+
+#### MG-4549 — fix-preview never calls a fix safe when the plan does not compile
+
+**Dependency:** none. **Spec slug:** mg-4549-fix-preview-safe-only-when-compiles. **Scope:** MG-2708; also when its lock state is unknown. **Acceptance:** AC-1: a corrected plan that does not compile or has an unknown lock state is not called safe [planted].
+
+#### MG-4550 — Built but never reached: rights statement, excluded bars, receiving server, compacted close, restore
+
+**Dependency:** none. **Spec slug:** mg-4550-never-reached-2530-2531-2579-2784-2535. **Scope:** MG-2530 (with 3870/4036), MG-2531, MG-2579, MG-2784, MG-2535 wrong claim. **Acceptance:** AC-1: each is reachable in the product, or its spec says why not.
+
+#### MG-4551 — The studio's own saves go through the low-disk write guard
+
+**Dependency:** none. **Spec slug:** mg-4551-studio-saves-use-low-disk-guard. **Scope:** MG-2808 wrong claim: src/gui/document.cpp:1442. **Acceptance:** AC-1: a studio save on a nearly full disk goes through the guard [planted: direct write].
+
+#### MG-4552 — Cadences are read in the section's local key in every output
+
+**Dependency:** none. **Spec slug:** mg-4552-cadences-local-key-everywhere. **Scope:** MG-2035: sectionCadencesLocalKey has no caller. **Acceptance:** AC-1: every cadence output reads the local key [planted: global key].
+
+#### MG-4553 — Built but never reached: recovery view, provider alternate, merge reasons, response classes
+
+**Dependency:** none. **Spec slug:** mg-4553-never-reached-2922-2986-1231-2984. **Scope:** MG-2922, MG-2986, MG-1231, MG-2984; --public redaction leaves https:// intact (MG-1017); also MG-276, MG-209, MG-212, MG-326. **Acceptance:** AC-1: each is reachable in the product, or its spec says why not | AC-2: --public redaction removes the whole address.
+
+#### MG-4554 — The role tool loop passes its output budget
+
+**Dependency:** none. **Spec slug:** mg-4554-role-tool-loop-output-budget. **Scope:** MONEY. MG-1954: role.cpp:475-482; tools are withheld when too little is left. **Acceptance:** AC-1: with too little budget left no tool round is started [planted: budget ignored].
+
+#### MG-4555 — Recovery and resume take only this session's drafts
+
+**Dependency:** none. **Spec slug:** mg-4555-resume-takes-own-session-drafts. **Scope:** LOST WORK. MG-2181: checkpoints record their session and the origin check is called. **Acceptance:** AC-1: another session's draft is never resumed [planted: origin check off].
+
+#### MG-4556 — An assistant's draft made while the person edits is kept as a draft
+
+**Dependency:** none. **Spec slug:** mg-4556-assistant-draft-kept-during-edit. **Scope:** LOST WORK. MG-2443 AC-2: song_workspace_tools.cpp:164-167, 204-207. **Acceptance:** AC-1: the draft is stored as a draft, not refused as stale | AC-2: approve and lock tools are absent from the assistant.
+
+#### MG-4557 — A save whose acknowledgement was lost is resolved
+
+**Dependency:** none. **Spec slug:** mg-4557-lost-save-ack-resolved. **Scope:** LOST WORK. MG-2447: resolveLostSave. **Acceptance:** AC-1: a save with a lost acknowledgement is resolved and billable work is not paused without need [planted].
+
+#### MG-4558 — The studio shows requests with no known outcome and a role's model change
+
+**Dependency:** none. **Spec slug:** mg-4558-unknown-outcomes-and-model-change-shown. **Scope:** MONEY. MG-2451, MG-2515: connectionStatusText one-argument call, announceRoleModelChanges no caller. **Acceptance:** AC-1: the studio shows N requests with no known outcome, not resent | AC-2: a role's model change is shown before a send.
+
+#### MG-4559 — Small never reached: MG-1876, 1953, 2180 and 2302
+
+**Dependency:** none. **Spec slug:** mg-4559-never-reached-1876-1953-2180-2302. **Scope:** MG-1876 AC-1/2, MG-1953 calls per turn, MG-2180 backup tiers, MG-2302 mock-result mark. **Acceptance:** AC-1: each is reachable, or its spec names the smaller promise.
+
+#### MG-4560 — An anchor note is never erased silently by an overlapping locked note
+
+**Dependency:** none. **Spec slug:** mg-4560-anchor-note-not-erased-silently. **Scope:** WRONG NOTES. MG-3812: src/mgl/compiler.cpp:1264-1272 in mgl compile --base and plan apply. Later-id ordering: needs MG-4586 (chart format version) first. **Acceptance:** AC-1: the anchor note is kept, or the change is refused with the reason [planted: silent erase] | AC-2: old charts build the same bytes.
+
+#### MG-4561 — Small: unplayed pattern controls named, overlap catalogue test, doubled sections
+
+**Dependency:** none. **Spec slug:** mg-4561-small-3742-3614-3531. **Scope:** MG-3742 case 4 of (l); a test reads tests/catalog/overlap.tsv (MG-3614); troubleshooting.md's two doubled sections (MG-3531); MG-3802 unlistable batches folder; MG-198 PowerShell quoting. **Acceptance:** AC-1: a control in an unplayed pattern bar is named | AC-2: a test reads overlap.tsv | AC-3: the doubled sections are one.
+
+#### MG-4562 — A factory run whose stream cannot be stored stops before any further paid send
+
+**Dependency:** none. **Spec slug:** mg-4562-factory-stream-store-failure-stops. **Scope:** MONEY. MG-3930 FR-003: factory_run.cpp:1102-1109, 1352-1370, 1434-1437; also with 2+ jobs while the usage read waits up to 300 s. **Acceptance:** AC-1: with two jobs and a slow usage read no paid send follows a failed store [planted].
+
+#### MG-4563 — The Run page's Cost column reads cost_usd_eq
+
+**Dependency:** MG-4562. **Spec slug:** mg-4563-run-page-cost-column. **Scope:** MG-3661 FR-007: factory_run_page.cpp:558-559. **Acceptance:** AC-1: the Cost column shows the runner's cost_usd_eq [planted: wrong field].
+
+#### MG-4564 — No pass is recorded from a gate that skipped a test outside the allowlist
+
+**Dependency:** none. **Spec slug:** mg-4564-no-pass-from-skipped-test. **Scope:** RECORD TRUST. MG-570: gate.cmake runs gate-evidence verify and mg_ledger set refuses on a skip; gate 1 and gate 2 skipped daw.live_inventory, daw.calibration_evidence, daw.sandbox_receipt. Also a check that any test printing a skip has SKIP_RETURN_CODE or SKIP_REGULAR_EXPRESSION. Owner question: add the three DAW tests to the allowlist. **Acceptance:** AC-1: a manifest with a skip outside the allowlist is refused by mg_ledger set pass [planted] | AC-2: a test that prints a skip without a skip property is caught.
+
+#### MG-4565 — Piano-roll sound cues use the single transport
+
+**Dependency:** none. **Spec slug:** mg-4565-roll-cues-single-transport. **Scope:** MG-512/MG-2218: roll_sound_cues.cpp:19,37-44. **Acceptance:** AC-1: Play during a cue never plays two sounds.
+
+#### MG-4566 — The factory Run page offers an explicit Release after the pilot
+
+**Dependency:** none. **Spec slug:** mg-4566-factory-run-page-release. **Scope:** MG-3665 AC-1 second look: only the CLI factory release releases the rest (factory_run_page.cpp:130, 497; factory_run.cpp:602, 778, 1605-1612). **Acceptance:** AC-1: after the pilot the Run page offers Release and nothing more is sent before it.
+
+#### MG-4567 — The generated release table says waits for owner where it does
+
+**Dependency:** MG-4466. **Spec slug:** mg-4567-release-table-waits-for-owner. **Scope:** Research RP-690, rest of MG-4466. Plain generated page, outside Sphinx/MyST; touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: every check that waits for the owner reads waits for owner, never go [planted].
+
+#### MG-4568 — The Revision tab sends through the provider sender
+
+**Dependency:** none. **Spec slug:** mg-4568-revision-tab-uses-provider-sender. **Scope:** MG-3945 T010: the model-change refusal on send is reached in the product, not only in tests. **Acceptance:** AC-1: a Revision tab send with a changed model is refused in the product [planted: direct send].
+
+#### MG-4569 — MGL harmony and section faults that sound wrong get a warning or a repair
+
+**Dependency:** MG-4544. **Spec slug:** mg-4569-mgl-harmony-section-faults. **Scope:** WRONG NOTES. FOLLOW HARMONY TRANSPOSE changes intervals and goes past REGISTER; sections restart the harmony at their own bar 1; VARIATION on a DROP2 chord track drops chord tones. Later-id ordering: needs MG-4586 (chart format version) first. **Acceptance:** AC-1: each case gets a lint warning or a repair under a new chart version | AC-2: old charts build the same bytes.
+
+#### MG-4570 — beat-feel --regions and mgl compile tell the truth
+
+**Dependency:** none. **Spec slug:** mg-4570-beat-feel-and-compile-truth. **Scope:** beat-feel --regions reports swung=0 while its region lines say notes moved; mgl compile writes no file after a lint register error. **Acceptance:** AC-1: swung counts match the region lines | AC-2: compile after a register error says that no file was written, or writes it.
+
+#### MG-4571 — Growing state files get size or age bounds
+
+**Dependency:** none. **Spec slug:** mg-4571-state-files-bounded. **Scope:** Research p12-p13-state.tsv: recovery and budget journals, workspace event/audit/attempt rows, revision journals, replay cache, send-rights.jsonl, claude-api call and outcome files, provider-calls.jsonl, MG-105 library; MG-486 consent row open. **Acceptance:** AC-1: each named file has a bound and a test that crosses it.
+
+#### MG-4572 — Offscreen window-action runner for tests
+
+**Dependency:** none. **Spec slug:** mg-4572-offscreen-window-action-runner. **Scope:** Decision 446, dialogue A, item A7; ranking T3; build engineer's harness: drives a studio window action offscreen, reads the visible text, kills and restarts after a booked step. **Acceptance:** AC-1: one helper drives menu, dialog and button offscreen and reads the text | AC-2: it kills and restarts after a booked step.
+
+#### MG-4573 — Song factory stops at its usage limit before the next paid song
+
+**Dependency:** none. **Spec slug:** mg-4573-factory-stops-at-usage-limit. **Scope:** MONEY (Music; T1). **Acceptance:** AC-1: at the limit no further paid song starts and the reason is said [planted].
+
+#### MG-4574 — The plan output shows the argv hash of every planned CLI call
+
+**Dependency:** none. **Spec slug:** mg-4574-plan-shows-argv-hash. **Scope:** Music; T4: the bytes approved are the bytes sent. **Acceptance:** AC-1: each planned call shows its argv hash and a send with another hash is refused.
+
+#### MG-4575 — Chart warnings name the bar and the lane
+
+**Dependency:** none. **Spec slug:** mg-4575-chart-warnings-name-bar-lane. **Scope:** Music; T4: four warnings. **Acceptance:** AC-1: each of the four warnings names bar and lane.
+
+#### MG-4576 — Instrument range check before rendering
+
+**Dependency:** none. **Spec slug:** mg-4576-instrument-range-check-before-render. **Scope:** Music; T4. **Acceptance:** AC-1: a note out of range is named with note, bar and lane before rendering.
+
+#### MG-4577 — The judge names the bar of every finding
+
+**Dependency:** none. **Spec slug:** mg-4577-judge-names-bar. **Scope:** Music; T4. **Acceptance:** AC-1: every judge finding names its bar.
+
+#### MG-4578 — Split tests/core/CMakeLists.txt by area
+
+**Dependency:** none. **Spec slug:** mg-4578-split-tests-core-cmake. **Scope:** T3, build engineer: parallel groups stop colliding. **Acceptance:** AC-1: the same tests are registered with the same names after the split.
+
+#### MG-4579 — Split tests/cli/CMakeLists.txt by area
+
+**Dependency:** none. **Spec slug:** mg-4579-split-tests-cli-cmake. **Scope:** T3. **Acceptance:** AC-1: the same tests are registered with the same names after the split.
+
+#### MG-4580 — Split studio_core.h and mainwindow.h
+
+**Dependency:** none. **Spec slug:** mg-4580-split-studio-core-mainwindow-headers. **Scope:** Dialogue B round 4, T3: groups stop sharing wide headers. **Acceptance:** AC-1: the product builds and behaves the same; each new header has one area.
+
+#### MG-4581 — A spend or rate limit records a pause and provider switch from it works
+
+**Dependency:** none. **Spec slug:** mg-4581-spend-limit-pause-and-switch. **Scope:** MONEY. MG-493. **Acceptance:** AC-1: a spend or rate limit records a pause | AC-2: switching provider from that pause works with consent.
+
+#### MG-4582 — Test generation is held back until the connection and the plan are good
+
+**Dependency:** none. **Spec slug:** mg-4582-test-generation-held-back. **Scope:** MONEY. MG-1300. **Acceptance:** AC-1: no test generation request is sent before the connection and plan are good [planted].
+
+#### MG-4583 — Role-to-model choices are saved and come back after reopening
+
+**Dependency:** none. **Spec slug:** mg-4583-role-model-choices-saved. **Scope:** MONEY/WORK. MG-1301. **Acceptance:** AC-1: role-to-model choices survive a reopen.
+
+#### MG-4584 — Small never reached: named versions, single lane lock, ask again, one-by-one changes
+
+**Dependency:** none. **Spec slug:** mg-4584-never-reached-380-3583-2534-2498. **Scope:** MG-380, MG-3583, MG-2534, MG-2498. **Acceptance:** AC-1: each is reachable in the product, or its spec says why not.
+
+#### MG-4585 — Restore the resume-after-kill and 4 GiB archive tests into the gate tier
+
+**Dependency:** none. **Spec slug:** mg-4585-restore-resume-and-archive-tests. **Scope:** LOST WORK. MG-789/950/964/1197/1200 and MG-1616. **Acceptance:** AC-1: each test is registered in the gate tier and runs.
+
+#### MG-4586 — Charts carry a format version that keeps old bytes
+
+**Dependency:** none. **Spec slug:** mg-4586-chart-format-version-keeps-old-bytes. **Scope:** B12.3: a note-changing repair (part N: 4544 4569 4560) builds new charts under the new version while an old-version chart builds its old bytes. Dialect is the genre, not a version. **Acceptance:** AC-1: a chart of the old version builds byte-identical output | AC-2: a chart of the new version gets the repairs.
+
+#### MG-4587 — A retired saved model is announced on reopen
+
+**Dependency:** none. **Spec slug:** mg-4587-saved-model-retired-is-announced-on-reopen. **Scope:** From MG-2576: checkSavedModelOnReopen, applyReopenAnswer and connectFlowSteps (src/ai/provider/connect_reopen.cpp) are called only by a test. **Acceptance:** AC-1: reopening a song whose saved model is retired says so and offers the choice before any send; tested through the window path.
+
+#### MG-4588 — Offline leftovers of MG-4227 and MG-4279
+
+**Dependency:** none. **Spec slug:** mg-4588-offline-leftovers-of-4227-4279. **Scope:** The last complete song of a batch with Offline ends as factory.usage_unsettled without naming Offline; Offline while a chain waits to retry says nothing more was sent wrongly; missing test of a command-line batch while Local only is stored. **Acceptance:** AC-1: the batch end names Offline | AC-2: the retry message is true | AC-3: a test covers a command-line batch with Local only stored.
+
+#### MG-4589 — The run's whole answer total is shown
+
+**Dependency:** none. **Spec slug:** mg-4589-run-answer-total-is-shown. **Scope:** MONEY-ADJACENT, from MG-1313 story 3: coordinator.h:61, 8,192 output tokens; needs the owner's yes (b-r09-owner row 5); MG-1313 FR-004/005 and part of FR-006 move here by amendment. **Acceptance:** AC-1: the person sees the run's answer total and, when used up, the roles the limit stopped | AC-2: the resume record keeps it | AC-3: answers with no token count still count against it.
+
+#### MG-4590 — Phrase regeneration reports same-pitch overlaps
+
+**Dependency:** none. **Spec slug:** mg-4590-phrase-regeneration-reports-same-pitch-overlaps. **Scope:** src/ai/ai.cpp:1063 keeps same-pitch overlapping notes after phrase regeneration and does not report them. **Acceptance:** AC-1: overlaps are merged or refused and named with bar and track [planted: fixture with an overlap].
+
+#### MG-4591 — propose change refuses a long reason
+
+**Dependency:** none. **Spec slug:** mg-4591-propose-change-refuses-long-reason. **Scope:** song_tools.cpp:616 cuts a song_propose_change reason over 500 characters instead of refusing it. **Acceptance:** AC-1: refused with the length and the limit; nothing stored.
+
+#### MG-4592 — Promise texts match the code
+
+**Dependency:** none. **Spec slug:** mg-4592-promise-texts-match-the-code. **Scope:** ai-composer.md:1305 audit, engines.md:194 previewable, cli/README.md:3691 characters against bytes, privacy-security.md:217 cap 0, professional.md:142/159 cleanup wording. Plain pages, outside Sphinx/MyST; touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: each sentence matches the code and has a test or a named reason.
+
+#### MG-4593 — A partial-merge promotion records its model label
+
+**Dependency:** none. **Spec slug:** mg-4593-partial-merge-records-model-label. **Scope:** MG-2547: if MG-4329's repair covers the partial-merge path this falls away; check with its writer first. **Acceptance:** AC-1: a promoted partial merge records the model label [planted: label missing], or a note shows MG-4329 covers it.
+
+#### MG-4594 — listen --dry-run writes nothing
+
+**Dependency:** none. **Spec slug:** mg-4594-listen-dry-run-writes-nothing. **Scope:** MG-662 audit: studio listen packet/unblind still writes under --dry-run. **Acceptance:** AC-1: --dry-run writes no file and says what it would write; a planted file stays byte-identical.
+
+#### MG-4595 — A join-check hold has its own code
+
+**Dependency:** MG-4251. **Spec slug:** mg-4595-check-hold-has-own-code. **Scope:** A hold by a join check gets factory.seam_unresolved, the same code as a seam hold; only joined.checks.signs[].held tells them apart today; give the join-check hold a code of its own. T4, small. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: a factory join held by a join check reports its own diagnostic code and a seam hold still reports factory.seam_unresolved, through the factory command on a planted held join [planted: join-check hold reuses seam_unresolved].
+
+#### MG-4596 — The AI verbs send what the privacy summary says
+
+**Dependency:** MG-2356. **Spec slug:** mg-4596-ai-verbs-send-what-summary-says. **Scope:** T1 PRIVACY. Title and track names go out in the decompiled MGL (verbs.cpp:512/:622, decompiler.cpp:101) although the summary says withheld (privacy_summary.cpp:60, ai-composer.md:1429); first check whether a later filter removes them. Widened: the AI verbs send the whole song, not a summary (verbs.cpp:714-715 vs privacy_summary.cpp:52), and the s5a critique plan to a local model is left out of the summary (privacy_summary.cpp:58-65, privacy-security.md:842). Any change to text sent to an AI needs a spec FR and the owner's yes. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: through an AI verb on a song with a title and named tracks, the captured outbound payload and the privacy summary shown before the send agree on title, track names and how much of the song is sent, and the s5a critique plan to a local model is listed [planted: summary says title withheld while the payload holds it].
+
+#### MG-4597 — The header's offline line counts the Claude Code route
+
+**Dependency:** MG-397, MG-3588. **Spec slug:** mg-4597-header-offline-counts-cli-route. **Scope:** T1 PRIVACY. The project header says "Offline, nothing is sent" while the Claude Code CLI route is chosen (project_header.cpp:279, project_header_bar.cpp:99 counts only the Models-panel choice). Changed UI strings need the owner's text yes. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: with the Claude Code CLI backend chosen and no Models-panel provider, the studio window's project header (offscreen) does not say nothing is sent and names the CLI route [planted: header ignores the CLI route].
+
+#### MG-4598 — Texts say loopback sends are exempt and audits are kept
+
+**Dependency:** MG-171, MG-4207. **Spec slug:** mg-4598-texts-loopback-exempt-and-audit-kept. **Scope:** T1 PRIVACY TEXT. The texts say local sends ask first, but loopback is exempt by default (MG-171, consent_policy.h:23); fix the three texts (project_header.cpp:286 needs the owner's text yes; ai-composer.md:735, engines.md:193); the MG-171 exemption stays. Widened: the "no provider record" lines (privacy-security.md:406, :666; ai-composer.md:1322) are wrong since MG-4207's persistent_audit (provider_factory.cpp:465-476). Plain pages, outside Sphinx/MyST; touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: the header string and the three pages say loopback sends do not ask by default, and the pages say a provider record is kept; a test pins the header text against consent_policy's default and the page lines are checked against the code [planted: header says local sends ask first].
+
+#### MG-4599 — The annotation panel says when a note is sent
+
+**Dependency:** MG-503. **Spec slug:** mg-4599-annotation-panel-says-when-sent. **Scope:** The annotation panel says notes are not sent (candidate_annotation_panel.cpp:104) but revision_request.cpp:274 sends them when ticked; the text must match. Changed UI strings need the owner's text yes. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: with the send box ticked the panel text says the note is sent and the revision request payload holds it; unticked, it says not sent and the payload lacks it [planted: text says not sent while ticked].
+
+#### MG-4600 — A local critique run declares its send
+
+**Dependency:** none. **Spec slug:** mg-4600-local-critique-declares-send. **Scope:** critique run --provider local:qwen declares side effect "write" though it sends to a loopback model (README:5359 vs studio_critique.cpp:445). Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: studio critique run --provider local:qwen declares the loopback send in its side effects and the CLI reference says the same [planted: side effect stays write].
+
+#### MG-4601 — The per-role call budget is enforced or not promised
+
+**Dependency:** none. **Spec slug:** mg-4601-role-call-budget-enforced. **Scope:** roleProviderBudget has no caller (role_configuration.cpp:157/:196); callBudget is only displayed; either enforce the "at most N provider requests per task" limit or stop promising it. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: a role task with call budget N makes at most N provider requests through the stand-in provider and the next one is refused with a named code, or the text no longer promises a limit [planted: budget ignored].
+
+#### MG-4602 — A never-sent request's card offers send, not retry
+
+**Dependency:** MG-460. **Spec slug:** mg-4602-never-sent-card-offers-send. **Scope:** The next-action card always says "retry or abandon" (next_action.cpp:109), but a never-sent request should read "send or abandon" (request_journal.cpp:686). Changed UI strings need the owner's text yes. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: a journalled never-sent request shows "send or abandon" and a sent-uncertain one "retry or abandon" on the task card [planted: card always says retry].
+
+#### MG-4603 — Run offline later actually runs
+
+**Dependency:** MG-462, MG-2518. **Spec slug:** mg-4603-run-offline-later-runs. **Scope:** LOST WORK. Choosing "run offline later" never runs: offline_fallback.cpp:170 only records an assignment; launchAssignedTask (task_launch.cpp:52) has no caller and offlineChosen (offline_fallback_panel.cpp:189) is unconnected. Same root as the MG-2518 converge gap. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: in the studio (offscreen), choosing run offline later on a refused task runs the offline engine and stores its candidate; after a kill and restart the task is neither lost nor run twice [planted: offlineChosen unconnected].
+
+#### MG-4604 — Wire the correction, candidate and verb panels
+
+**Dependency:** MG-456. **Spec slug:** mg-4604-wire-correction-candidate-verb-panels. **Scope:** Unwired UI: the Correction tab's setCandidate is never called (inline_correction_panel.cpp:97); candidate_browser_panel.cpp:95 generationRequested is unconnected; the verb panel records no activity task (ai_activity_view.cpp:122). Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: offscreen, selecting a candidate fills the Correction tab, the candidate browser's generate button starts a generation, and a verb run appears in Working now [planted: one signal left unconnected per check].
+
+#### MG-4605 — Doc and code mismatches from R155 part a
+
+**Dependency:** none. **Spec slug:** mg-4605-r155-doc-code-mismatches. **Scope:** Mismatches: settings_catalog.cpp:71 (scales 200/225), handoff.cpp:43 (scripts/ledger.py), studio_auto.cpp:1059 (resample), cli README:4721 (9th layer track_name), mcp README:533 (Python condition), grammar.md:601 (VOICING applied since MG-1518), briefs/README.md:105 (3 unregistered checks). Test tasks for no-test rows 274 (toolloop.cpp:194), 302 (studioprefs.cpp:259), 309 (lint.cpp:742). Plain pages, outside Sphinx/MyST; touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: each named sentence matches the code or the code is fixed, each with a test or a named reason; the three no-test rows get a registered test each [planted: one per new test].
+
+#### MG-4606 — Theme notes move once with a key change
+
+**Dependency:** none. **Spec slug:** mg-4606-theme-notes-move-once. **Scope:** compiler.cpp:1197-1199: theme notes possibly moved twice (by the modulation and again by each chord) without a warning; check with a build first, then fix or close with a note. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: an MGL song with a modulation and a theme compiles with the theme notes moved once (pitches checked) or a warning names the double move, or a note closes it with the test that shows one move [planted: second move added].
+
+#### MG-4607 — Claude Code answers are not kept before Apply
+
+**Dependency:** MG-3588. **Spec slug:** mg-4607-cli-answers-not-kept-before-apply. **Scope:** T1 PRIVACY. The Claude Code route keeps answers on disk as plain text before Apply (cli_studio_route.cpp:822) while the summary says raw transcripts are not kept (privacy_summary.cpp:88-90; ai_new_song_window.cpp:44). Owner rule: raw AI reply text is never stored unless transcripts are on, so the fix is in the code. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: with transcripts off, a stand-in Claude Code CLI reply through the studio new-song route leaves no raw reply text on disk before or after Apply (files under the session folder scanned for the planted reply) and with transcripts on it is stored as the transcript setting says [planted: reply written to disk].
+
+#### MG-4608 — Restore's report knows the transcript cipher
+
+**Dependency:** MG-2535. **Spec slug:** mg-4608-restore-report-knows-cipher. **Scope:** T1 PRIVACY. midigenesis_ws restore builds the archive-open report with no cipher (ws_cli.cpp:973, archive_open_report.cpp:92 default nullptr), so every transcript counts as protected. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: midigenesis_ws restore of an archive holding one unprotected transcript reports it as unprotected [planted: cipher left null].
+
+#### MG-4609 — Storage cleanup says what it deletes
+
+**Dependency:** none. **Spec slug:** mg-4609-storage-cleanup-says-what-it-deletes. **Scope:** LOST WORK. Storage cleanup deletes candidate revisions and branches (service.cpp:1633-1637) while professional.md:146 says nothing is ever deleted from history. Changing cleanup's behaviour is the owner's call, so the default is to fix the text. Plain pages, outside Sphinx/MyST; touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: the page and the cleanup dialog say which revisions and branches cleanup deletes, pinned by a test against the cleanup code; behaviour unchanged unless the owner decides otherwise [planted: page says nothing is deleted].
+
+#### MG-4610 — Studio sends journal their intent
+
+**Dependency:** MG-340. **Spec slug:** mg-4610-studio-sends-journal-intent. **Scope:** LOST WORK. Studio sends save only a ledger reservation; RequestJournal::recordIntent is reached only from lab commands (provider_budget.cpp:847-874) while ai-composer.md:501 says the request is saved before it is sent. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: a studio send through the stand-in provider writes its request intent to the journal before the send; killed after the send, a restart shows the request as uncertain and does not resend it [planted: recordIntent skipped].
+
+#### MG-4611 — Mismatches from R155 part c
+
+**Dependency:** none. **Spec slug:** mg-4611-r155-part-c-mismatches. **Scope:** result.seed on --resume (studio_song.cpp:488); restoreLayout only from tests (integration.cpp:65); Claude critique schema (critic_guided.cpp:226 vs engines.md:419); parameters panel Claude-only (connect_claude_dialog.cpp:149); --dry-run writes files (studio_range.cpp:121-128 and 3 more to confirm); first mood word only (ai.cpp:1111); request preview unused by Compose (provider_factory.cpp:212); privacy-security.md:101 errs safe (track names replaced, privacy.cpp:381-389, add a test); library bundle Discard keeps the journal (guide note). Any change to text sent to an AI needs a spec FR and the owner's yes. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: each named item matches the code or the code is fixed, each with a test or a named reason [planted: one per new test].
+
+#### MG-4612 — A denied answer is never kept
+
+**Dependency:** MG-4207. **Spec slug:** mg-4612-denied-answer-never-kept. **Scope:** T1 PRIVACY. With transcripts on, a response that the validation layer denies is still kept raw: the denying layer (provider_factory.cpp:501) sits outside the audit layer (:500), so the audit records the reply before the denial (audit.cpp:615), while ai-composer.md:1240 says a denied answer is not recorded. Default: swap the layers so a denied answer is never kept; the other choice (name the opt-in case in the text) is the owner's. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: with transcripts on, a stand-in provider reply that validation denies leaves no copy of its text in the audit or transcript store, and an accepted reply is kept as before; tests/qt/test_response_isolation_chain.cpp extended to the transcripts-on case [planted: audit layer back outside validation].
+
+#### MG-4613 — A local server token can be stored
+
+**Dependency:** MG-178. **Spec slug:** mg-4613-local-server-token-can-be-stored. **Scope:** localserver.cpp:111 reads compatible-token/<host>:<port>, but nothing writes it and no settings field exists, while ai-composer.md:1093 says the token can be set. Either add a settings field that stores the token in the credential store for that host and port, or fix the text. A new stored credential path needs its own FR. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: a token entered in the Models panel for a loopback server is stored in the credential store under compatible-token/<host>:<port>, read back by localserver.cpp and sent only to that server; or the page no longer promises a field [planted: token not written].
+
+#### MG-4614 — Tests for artist names, project files and the key ring
+
+**Dependency:** none. **Spec slug:** mg-4614-tests-artist-names-project-files-key-ring. **Scope:** Tests only: the outbound request carries no artist names (R158 rows 308/374; llm_song_plan.cpp:1024) and project files never reach a prompt (row 270); fix the key-ring wording (row 228, multikey_check.cpp:184); lab retry exit 7 unconfirmed (no --provider). Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: registered tests show that a request built from a brief naming an artist carries no artist name and that no project file content reaches a prompt; the key-ring wording matches multikey_check.cpp; lab retry exit 7 confirmed by a test or closed with a note [planted: one per new test].
+
+#### MG-4615 — MCP does not name the parts of a damaged private version
+
+**Dependency:** MG-4114. **Spec slug:** mg-4615-mcp-damaged-version-not-named. **Scope:** T1 PRIVACY (MCP). Damage to a non-head stored object (the merge base read by the MCP server) passes the private-marks check and the head check, and the song workspace tools then add the damaged version's date, names and part to the error (song_workspace_tools.cpp named(), via ws::withDamageContext), which MG-4114 amendment 001 forbids for a song with private marks. Fix in the code: the damage context is added only after the same private check that guards every other answer, and never for a version that carries private marks. **Acceptance:** An MCP tool call on a song whose damaged object is a non-head version with private marks gets the damage code and the words before it, but no version date, names or part; a song without private marks still gets the MG-4114 context; planted fault: the damage context added before the private check.
+
+#### MG-4616 — Studio critique keeps its send-rights record or refuses
+
+**Dependency:** MG-4036. **Spec slug:** mg-4616-critique-rights-record-or-refuse. **Scope:** T1 PRIVACY / LOST RECORD. `studio critique` writes its send-rights line with an unchecked fprintf to stderr, then grants and sends anyway (studio_critique.cpp:226-228). It must write the durable send-rights record before the send and refuse with send.rights_record_failed when the write fails. Any text a person sees needs the owner's yes. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: a critique of an imported song writes one durable send-rights record before the send; a failing record write refuses with send.rights_record_failed and nothing is sent [planted: the record write removed].
+
+#### MG-4617 — One folder and one contract for send-rights records
+
+**Dependency:** MG-4036. **Spec slug:** mg-4617-send-rights-record-folder-contract. **Scope:** send-rights.jsonl goes to AppDataLocation (context_action_dialog.cpp:418, composer_session.cpp:525) while provider-calls.jsonl goes to AppLocalDataLocation (mainwindow.cpp:152-158), and the rights folder ignores settingsFile_ (ai_connection.cpp:1241): one folder rule with a migration that keeps old records. The AI verbs question must end with "You are asked again for each send." (ai_verb_panel.cpp:592-594; any new sentence needs the owner's text yes). The MCP unreadable-branch record uses origin "unreadable" and a non-contract prefix (mcp_main.cpp:309/:312): contract and code agree. Stale comment at studio_host.cpp:666. The US1 question text against send_rights.cpp:162-166 (MusicXML "a file"). Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: every send-rights writer uses one folder rule and old records are kept by the migration; AC-2: the MCP record matches the contract; AC-3: the AI verbs tab's own check is pinned [planted: the AI verbs tab's check removed]; SC-004/005 runs.
+
+#### MG-4618 — Send-rights route list from real entry points
+
+**Dependency:** MG-4036. **Spec slug:** mg-4618-send-rights-routes-real-entry-points. **Scope:** send_rights_routes.cpp:48-53 finds routes only by three text patterns, so a file sending through a chain built elsewhere is never listed. List routes from the real call graph or the provider-factory entry points. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: a send through a chain built in another file is listed [planted: a route built outside the three patterns].
+
+#### MG-4619 — A cut-off or empty Claude Code reply is a typed failure, never a complete answer
+
+**Dependency:** MG-1366, MG-4207. **Spec slug:** mg-4619-cli-cut-off-reply-refused. **Scope:** T1 sending repair (research R168, R170; decision 446, dialogue B). The Claude Code CLI provider never calls normalizeResponse (src/qt/claude_cli_provider.cpp:75-155); parseCliStream sets ok once a result line arrives and infers end_turn when stop_reason is missing (src/ai/provider/claude_cli_stream.cpp:485-496); cli_verb_transport.cpp:125-127 drops the stop reason. Live harm: the Proof E writer (sentence_song.cpp:261-262) commits a song whose checker diagnostics say the chart is cut off (verb_reply.cpp:621-626) to the run's draft branch and then spends repair sends that cannot add END OF SONG. Also Ask shows a cut-off answer as complete, the CLI call record has no stop reason (cli_studio_route.cpp:819-822), and an empty reply is labelled 'The AI declined'. **Acceptance:** The CLI route passes replies through the same normalizeResponse as the API route; an empty text, a max_tokens stop, or a missing stop_reason with no END OF SONG is a typed cut-off failure (no inferred end_turn), the stop reason reaches the verbs and the call record, the Proof E writer refuses before any commit or repair send when the checker reports diagnostics, Ask marks a cut-off answer, nothing is resent automatically; proved by planted empty, max_tokens and missing-stop-reason streams that turn the named tests red.
+
+#### MG-4620 — Studio transcripts are encrypted when kept, and the privacy summary says what is really kept
+
+**Dependency:** MG-179, MG-180, MG-491. **Spec slug:** mg-4620-studio-transcripts-encrypted. **Scope:** T1 privacy repair (found by the T1 spec helper, confirmed by outside reader T1R, 2026-12-24). The MG-179 studio TranscriptStore writes plain JSON (src/qt/transcripts.cpp:61-67, append :76-98 when retention days > 0; caller src/gui/provider_studio.cpp:1415-1430); its header leaves encryption to MG-180 (include/midigenesis/qt/transcripts.h:1-5). The privacy summary then shows 'Not kept: raw request transcripts are not stored (opt-in only).' (src/ai/consent/privacy_summary.cpp:90) because transcriptsStored is never set (privacy_summary.h:32; ai_settings_page.cpp:445, :468). CLAUDE.md: raw transcripts are opt-in, redacted and encrypted (DPAPI on Windows; the credential-store seam elsewhere). The MG-491 workspace store already encrypts. **Acceptance:** Kept studio transcripts are written only encrypted through the same store seam as MG-491 (no plaintext file on any platform, no plaintext fallback), old plaintext files are migrated or named to the person without being read into a send, the privacy summary reports transcripts kept whenever retention is above 0 and the summary text matches the stored state, the portable archive still excludes them; proved by plants that write plaintext, skip the cipher, or leave transcriptsStored false, each turning a named test red. Any changed summary sentence waits for the owner's yes.
+
+#### MG-4621 — Audit files that hold request or reply text are never written in clear
+
+**Dependency:** MG-180, MG-4620. **Spec slug:** mg-4621-audit-files-never-in-clear. **Scope:** Privacy repair (reader R4620 verdict c, 2026-12-24; not T1: no product caller today). AuditStore writes the audit JSON in clear through encodeAuditFile(a,false) (src/qt/auditstore.cpp:70, save :105-116); with auditTranscript that JSON holds the redacted request and reply (src/ai/consent/audit.cpp:454; src/qt/provider_factory.cpp:486, :500). Off Windows the refusal (auditstore.cpp:76-78) tells the person to save the audit without encryption. Only caller: tests/tools/provider_smoke_lib.cpp:194. **Acceptance:** An audit that holds request or reply text is written only encrypted through the MG-4620 store seam, with no plaintext option and no plaintext fallback; the refusal names no plaintext route (any changed sentence waits for the owner's yes); audits without transcript text keep today's format; proved by plants that write a transcript-holding audit in clear or restore the plaintext advice, each turning a named test red.
+
+#### MG-4622 — A brief naming a privately listed artist is checked before it is saved or sent
+
+**Dependency:** none. **Spec slug:** mg-4622-brief-checks-listed-artist. **Scope:** A brief that names an artist on the private name list without an imitation phrase is sent as written today; CLAUDE.md allows no artist imitation. Verify first. The brief is checked against the private list before saving or sending and is refused or the name is pointed out; the refusal text waits for the owner's yes. **Acceptance:** AC-1: a brief naming a listed artist is refused or named before it is saved or sent [planted: today's unchecked path] | AC-2: a brief without a listed name is saved and sent as today | AC-3: the refusal text is used only after the owner's yes.
+
+#### MG-4623 — A repair request never quotes a listed name back to the model
+
+**Dependency:** none. **Spec slug:** mg-4623-repair-request-no-listed-name. **Scope:** A repair request can quote a name from the private list back to the model (finding F11 of the MG-4614 spec writer). **Acceptance:** AC-1: a repair request for a reply that held a listed name does not contain that name in the bytes sent [planted: the name quoted back] | AC-2: other repair requests keep their bytes.
+
+#### MG-4624 — E51 analysis counts planted hard negatives
+
+**Dependency:** MG-808. **Spec slug:** mg-4624-e51-analysis-counts-hard-negatives. **Scope:** The E51 analysis tests plant polarity == negative, but the plants say hard_negative (240 per rule x 9), so no planted negative is counted (e51.cpp:482). Tooling only: E51 is never rerun or overwritten (owner rule) and its frozen entry text stays unchanged. **Acceptance:** AC-1: a planted hard_negative is counted [planted: today's comparison] | AC-2: the E51 records and the frozen entry text are unchanged.
+
+#### MG-4625 — studio mgl fuzz prints each finding's code, name and text
+
+**Dependency:** MG-1407. **Spec slug:** mg-4625-mgl-fuzz-prints-finding-code. **Scope:** MG-1407 gave fuzz findings a code and name, but studio mgl fuzz prints neither, nor the text; finding_list also writes the new code and name (studio_mgl.cpp:209-215). **Acceptance:** AC-1: each fuzz finding in the output and in finding_list has its code, name and text [planted: today's output].
+
+#### MG-4626 — Metric defects that have no id get one fix each
+
+**Dependency:** none. **Spec slug:** mg-4626-metric-defects-without-id. **Scope:** Metric defects from research R185 that have no id: phrase_development and v2; seam.density_step (bar shift); resolution_lag and groove_consistency on silence; the 4 E49 rejections; the 5 E51 points. The spec writer may split it. **Acceptance:** AC-1: each listed defect is fixed or named, with a planted case per defect | AC-2: recorded metric values change only through a new metric version.
+
+#### MG-4627 — The theory checks catch the missed cases and reach the unreached checks
+
+**Dependency:** none. **Spec slug:** mg-4627-theory-checks-misses-unreached. **Scope:** Misses CP07/CP08 (leap), CP11 (perfect end) and MV13 (unresolved seventh held then resolved over V7 V7 I), and a command or MCP tool that reaches the six unreached checks (section cadence, articulation, polyphony, bII: FN03 never reached in 288 cadence and 192 modulation calls, FN05 has no command). Split against the MG-3514, MG-4190 and MG-4191 scopes first. **Acceptance:** AC-1: each named miss is reported [planted: one case per miss] | AC-2: each of the six checks is reached from a command or MCP tool | AC-3: nothing already covered by MG-3514, MG-4190 or MG-4191 is built twice.
+
+#### MG-4628 — Every export keeps what the song has or names what it drops
+
+**Dependency:** none. **Spec slug:** mg-4628-export-names-what-it-drops. **Scope:** Exports drop or change song content without saying so in the export report: format-0 part names; ABC/LilyPond key changes, section names, chord symbols even with --chord-symbols, off-bar tempos; a pitched part on channel 10 written as drums; --song-marks motif, engine, section type, energy and tension; musical_structure.json tension and lock; MusicXML note ends against attack offset; per-part names outside the code page; MusicXML church-mode key signature. Check overlap with open export ids first. **Acceptance:** AC-1: each listed case keeps the content or the export report names what was dropped [planted: one case per item] | AC-2: the export report covers every output | AC-3: an exported per-part name outside the code page is refused or reads back after reopening.
+
+#### MG-4629 — MG-2704's out-of-scope asks get their own id
+
+**Dependency:** none. **Spec slug:** mg-4629-mg2704-out-of-scope-split. **Scope:** Split of MG-2704's out-of-scope asks (approved-reference screening, banded motif plans, threshold calibration) so that MG-2704's AC-1 and AC-4 can be narrowed before it is recorded. **Acceptance:** AC-1: approved-reference screening, banded motif plans and threshold calibration are specified here and no longer in MG-2704.
+
+#### MG-4630 — A provider version of the MGL schema that the provider check accepts
+
+**Dependency:** none. **Spec slug:** mg-4630-mgl-schema-provider-version. **Scope:** A provider version of the MGL schema that checkProviderSchema accepts: no min, max, minLength, maxLength or oneOf, additionalProperties false, at most 24 optional fields, so MG-3438 AC-2 is met by a new id and MG-3438 is narrowed. **Acceptance:** AC-1: checkProviderSchema accepts the provider version | AC-2: the full schema stays as it is.
+
+#### MG-4631 — The release table never prints go beside an owner-pending check
+
+**Dependency:** none. **Spec slug:** mg-4631-release-table-no-go-beside-pending. **Scope:** The release-table generator prints go beside a check that is still owner-pending. **Acceptance:** AC-1: a row with an owner-pending check never shows go [planted: today's row].
+
+#### MG-4632 — Agent sessions with the override flag may change locks
+
+**Dependency:** none. **Spec slug:** mg-4632-agent-lock-change-with-override. **Scope:** Agent sessions refuse lock changes even with the override flag (from MG-1622). It narrows passed MG-1226 PG-02, so it needs the PM's or owner's yes. Also MG-4044: CompositionState::takeLocks (state.cpp:722-748, from coordinator.cpp:846) commits a lock change with no staging, approval or base check, against MG-202 FR-003/006/007/008; listed under owner decision 6 (MG-1622). **Acceptance:** AC-1: with the override flag an agent session's lock change is accepted; without it, refused as today | AC-2: takeLocks stages a lock change with approval and a base check.
+
+#### MG-4633 — One command makes a mixed variant of a place
+
+**Dependency:** none. **Spec slug:** mg-4633-mixed-part-alternative. **Scope:** One command makes a mixed variant of a place: rule-only regeneration of studio part alternatives, then restyle's ornament step on the new notes; --track --start-bar --end-bar; today's seeds. The temperature arm is on the owner's spend list and is not built. **Acceptance:** AC-1: cli.part_alternatives_mixed: the command gives a mixed variant of the chosen tracks and bars with today's seeds.
+
+#### MG-4634 — studio auto revise gets a transform repair arm
+
+**Dependency:** none. **Spec slug:** mg-4634-auto-revise-transform-arm. **Scope:** A transform repair arm for studio auto revise: a fixed rule on the offending notes only (max_pitch: an octave down or the nearest chord tone under the bound, the spec fixes which), with the same budget accounting and record. A new id, not an amendment of MG-2020. **Acceptance:** AC-1: backlog.r8_447.ac03: the arm changes only the offending notes | AC-2: the transform arm is compared with located repair and budget-matched resampling on the R190 cases at equal evaluations.
+
+#### MG-4635 — Commands write the project and its MIDI together or the project first
+
+**Dependency:** none. **Spec slug:** mg-4635-write-project-and-midi-together. **Scope:** A stop between two writes leaves a new file beside an old one: generate writes the MIDI before the project; studio song create --out-dir writes song.mid before checking that it may write song.mgl (studio_song.cpp:984-993, MG-1715); MG-2205 writes the routing file before the MIDI files; mgl patch writes the plan before the project (mgl_cli.cpp:892-893) and mgl compile the MIDI before the project (:718, :730; MG-161 FR-006). **Acceptance:** AC-1: a kill between the writes leaves either both old files or both new ones, for each listed command [planted: kill between] | AC-2: a refused write leaves no new file beside the old ones.
+
+#### MG-4636 — An interrupted best-of-n search is named in its status
+
+**Dependency:** none. **Spec slug:** mg-4636-best-of-n-interrupted-named. **Scope:** An interrupted best-of-n search writes only at the end (studio_auto.cpp:478-500), so its status says unknown (:574-575). Narrowed by research R242: the status names the interrupted run. The studio part stays in MG-4265. **Acceptance:** AC-1: after a planted kill the status names the interrupted run, not unknown | AC-2: --continue-run is tested after a planted kill (candidates offline, 0 USD, fixed seeds).
+
+#### MG-4637 — A melody-over-bass musical query
+
+**Dependency:** none. **Spec slug:** mg-4637-melody-over-bass-query. **Scope:** A musical query for melody over bass. **Acceptance:** AC-1: the query finds planted melody-over-bass cases and refuses planted near misses.
+
+#### MG-4638 — Owner question: the studio Claude Code route keeps reply files
+
+**Dependency:** none. **Spec slug:** mg-4638-cli-route-reply-files-question. **Scope:** The studio Claude Code route saves replies as provider/claude-cli/replies/call-N.txt and .stream.jsonl whatever the transcript setting (cli_studio_route.cpp:103-108, :117-137, :821-822). This is today's accepted behaviour; the owner decides whether to keep it or limit it to transcripts on. The factory's stream.jsonl is not part of it. **Acceptance:** AC-1: the owner's answer (keep, or limit to transcripts on) is recorded; if limited, replies are stored only with transcripts on.
+
+#### MG-4639 — Safety tests that guard money, privacy, lost work or sealed data run in the gate
+
+**Dependency:** none. **Spec slug:** mg-4639-safety-tests-in-the-gate. **Scope:** Gate-tier registration of the tests that guard money, privacy, lost work or sealed data, from the d451 reads: among them MG-971 kill points, MG-975 no-peek, MG-315 evaluation protocol, MG-737/888 operator transcripts, MG-740 replay, MG-729 wrapper tables, MG-752 experiment freeze, the mg_ledger spec-lifecycle tests (first), ledger and premerge tests, the evidence.* status, audit, kit, lakh and release guards, and every check source with no add_test. Structural: tests labelled tier_gate that also carry full run in the gate, and a dispositions keep row with no registered test is reconciled. Also gui.zoom_frame_budget made load-insensitive (missed 33 ms p95 in gate 5 while agent builds ran). Pure quality checks keep the phase-2 note. **Acceptance:** AC-1: each listed safety test is registered in the gate tier or noted as retired with its reason | AC-2: a tier_gate test labelled full runs in the gate | AC-3: a dispositions keep row without a registered test turns a check red | AC-4: a skipped safety test is reported as skipped, never as passed.
+
+#### MG-4640 — The closed-folder and extension-folder guards compare canonical paths
+
+**Dependency:** none. **Spec slug:** mg-4640-guards-compare-canonical-paths. **Scope:** The closed-folder guard compares names without making the path absolute (corpus.cpp:28-40), so a relative path from inside out/ or via a junction is not refused (MG-913, sealed data); the extension 'program inside its folder' check compares path text only (extensions.cpp:30, :40, MG-120). Also verify MG-1093's findings: isInsideDir with a dangling outward link, safeFileName cutting UTF-8 mid-character, an exported device name that can't be re-imported. **Acceptance:** AC-1: a relative path and a junction into a closed folder are refused [planted both] | AC-2: a link inside an extension folder pointing outside is refused | AC-3: each MG-1093 finding is fixed or shown not to hold.
+
+#### MG-4641 — Proposal events carry ids, codes and counts only
+
+**Dependency:** none. **Spec slug:** mg-4641-proposal-events-ids-only. **Scope:** The studio.proposal.refused event copies the whole proposal, including role task text up to 2000 bytes (studio_proposals.cpp:163, :360), and staged, accepted and rejected events repeat the task text (studio_roles.cpp:457, :464); MG-1260 FR-006 says ids, codes and counts only. Refused events are stored with state staged (studio_proposals.cpp:381). Check whether events reach the portable archive. MG-378 note: revision rationale is only length-limited (service.cpp:551), never checked for keys, e-mails or paths. **Acceptance:** AC-1: every proposal event holds ids, codes and counts only [planted: task text copied] | AC-2: a refused event is stored as refused | AC-3: a revision rationale holding a key, e-mail or path is refused or masked.
+
+#### MG-4642 — A stale consent lock can't let two waiters both hold it
+
+**Dependency:** none. **Spec slug:** mg-4642-consent-lock-two-waiters. **Scope:** Two waiters on a stale consent lock can delete each other's fresh lock and both hold it (age check and delete are separate, consent_store.cpp:186-190); update() has no check after the write (:298-327), so a consent or a revocation can be lost while the person is told it succeeded (MG-896). **Acceptance:** AC-1: a lost revocation cannot happen [planted: two waiters on one stale lock] | AC-2: a failed update is reported, not told as success.
+
+#### MG-4643 — The provider audit chain shows null hashes and a removed last row
+
+**Dependency:** none. **Spec slug:** mg-4643-audit-chain-null-and-last-row. **Scope:** The provider audit chain shows intact when every chain_hash is NULL, and deleting the last row goes undetected (provider_audit.cpp:320-324), so token counts can be edited unseen (MG-1718). **Acceptance:** AC-1: a chain with null hashes is reported broken [planted] | AC-2: a chain with its last row removed is reported broken [planted].
+
+#### MG-4644 — Session time limit and request pace can be set from the studio, CLI and MCP
+
+**Dependency:** none. **Spec slug:** mg-4644-session-time-and-pace-settable. **Scope:** The session time limit and requests-per-minute pace (MG-176 FR-001/FR-009) exist only in BudgetLimits (budget.h:103, :106) and tests; the studio sets requests, tokens and cost and the CLI budget-set input and output tokens (studio_provider.cpp:1114). Builder note: the credential read() copy is never wiped (credentials.cpp:66, MG-169 FR-007). **Acceptance:** AC-1: the time limit and pace can be set from the studio, the CLI and MCP and stop sends when reached [planted: limit not applied] | AC-2: existing limits keep their meaning.
+
+#### MG-4645 — 'Generate candidates for the selection' does what it says or is disabled
+
+**Dependency:** none. **Spec slug:** mg-4645-generate-candidates-button-wired. **Scope:** The 'Generate candidates for the selection' button says a request was made, but generationRequested is connected to nothing (candidate_browser_panel.cpp:95, :327-331; compare_dock.cpp:61-64; MG-1456 FR-007); its key is Alt+D against the spec's Alt+G. **Acceptance:** AC-1: the button starts the request, or is disabled with no promise | AC-2: the key matches the spec.
+
+#### MG-4646 — The studio Claude Code and factory routes use the window's provider factory
+
+**Dependency:** none. **Spec slug:** mg-4646-cli-routes-share-window-factory. **Scope:** The studio Claude Code route and the factory route build their own ProviderFactory (cli_studio_route.cpp:769-770, factory_cli_route.cpp:73), so their sends miss the window factory's call-identity log and outcome observer (ai_connection_wiring.cpp:70; MG-406 FR-004/SC-002). Separate from MG-4638. **Acceptance:** AC-1: a send on either route appears in the call-identity log and the outcome observer [planted: own factory] | AC-2: test_shell_parity covers both routes.
+
+#### MG-4647 — A pause or cancel refuses new sends at once on every route
+
+**Dependency:** none. **Spec slug:** mg-4647-pause-and-cancel-refuse-sends. **Scope:** A task can still send after Pause: pause leaves the session Active while tasks run (pause_resume.cpp:145-151); nothing calls PauseControl::admit, admitTask, checkTransition, SessionControls::admitTask or RetryRunOptions.admit; the composer run bypasses the journal and its tool loop never checks pause (MG-370). Also after Cancel nothing refuses new requests (SessionCanceller::admit, lateCandidates, retry options.admit unset; MG-371); admitTask is wired before any product executor sends queued tasks (MG-2788); launchAssignedTask and SessionService::transition check mode and milestone approval inside (MG-367). **Acceptance:** AC-1: after Pause, and after Cancel, no new send starts on any route [planted: one per route] | AC-2: a queued task is admitted only through admitTask | AC-3: a task without its milestone approval doesn't start.
+
+#### MG-4648 — An autonomous session's stored limits limit every send
+
+**Dependency:** none. **Spec slug:** mg-4648-autonomous-limits-limit-sends. **Scope:** An autonomous session's stored request, time and cost limits never limit a send (MG-369). They apply, with a real reserve that refuses before going over, on every route before autonomous studio sends are wired. **Acceptance:** AC-1: a send that would go over a stored limit is refused before it starts [planted: limit not applied] | AC-2: each route reserves before sending.
+
+#### MG-4649 — The role tool loop keeps its time budget and says when its store is memory only
+
+**Dependency:** none. **Spec slug:** mg-4649-role-loop-time-and-store. **Scope:** The role tool loop never checks the role time budget before the next turn (role.cpp:103), keeps a late answer and keeps sending (MG-611 FR-008/SC-005); the worker store's open failure falls back to memory silently (durable_role_loops.cpp:74-78) while composer_session.cpp:560 says 'durably' (FR-009). **Acceptance:** AC-1: a turn over the time budget is not sent [planted] | AC-2: a store open failure is named and the text no longer says 'durably'.
+
+#### MG-4650 — The person's spending limits reach the stored overspend check
+
+**Dependency:** none. **Spec slug:** mg-4650-studio-limits-reach-overspend. **Scope:** The studio opens its stored spend period with record-only limits (mainwindow.cpp:248-249), so the person's limits never reach the stored cross-chain overspend check; attempts and audit store the provider kind, not the MG-483 profile id (mainwindow.cpp:262, :309; MG-485). **Acceptance:** AC-1: the person's limits refuse a cross-chain overspend [planted: record-only limits] | AC-2: attempts and audit rows name the profile id.
+
+#### MG-4651 — A product chain stores rate-limit and spend-limit pauses
+
+**Dependency:** none. **Spec slug:** mg-4651-chain-failover-policy-set. **Scope:** No product chain sets ProviderChainOptions::failoverPolicy (provider_factory.cpp:417), so rate-limit, spend-limit and 529 pauses are never stored and wait-and-retry or switch can't be chosen (MG-493). **Acceptance:** AC-1: a product chain stores each such pause | AC-2: wait-and-retry or switch can be chosen, never a silent switch.
+
+#### MG-4652 — Candidates, sessions, undo and pauses keep their records after failures
+
+**Dependency:** none. **Spec slug:** mg-4652-candidate-session-records-kept. **Scope:** (a) listCandidates scans only the newest 100000 events (candidate_store.h:35), so older candidates drop from Approvals and the duplicate check (MG-363); (b) SessionControls::reopen has no product caller, so after a crash the session stays running with no Resume (MG-459); (c) a damaged undo record makes the next edit start fresh stacks silently (service.cpp:708-710); (d) requestPause requeues or abandons in separate transactions before recording the pause (pause_resume.cpp:92-120); also the critique loop's only caller makes a new task id every run (full_song_workflow.cpp:948, MG-374), and exception bars become an option of the existing critique-loop command (MG-2301 lead ruling). **Acceptance:** AC-1: candidates older than the newest 100000 events stay listed | AC-2: after a crash the session can be resumed | AC-3: a damaged undo record is named, not replaced silently | AC-4: a half-done cancel is recorded | AC-5: an interrupted critique loop resumes.
+
+#### MG-4653 — Version cleanup lists only versions it can remove
+
+**Dependency:** none. **Spec slug:** mg-4653-cleanup-skips-audited-versions. **Scope:** Version cleanup lists revisions with audit rows as removable, then fails on ON DELETE RESTRICT (0003_provider_audit.sql:35, 0001_initial.sql:101/146). **Acceptance:** AC-1: a version with audit rows is not offered for cleanup [planted].
+
+#### MG-4654 — Library export stays inside the song folder and run reports match codes exactly
+
+**Dependency:** none. **Spec slug:** mg-4654-library-export-path-and-codes. **Scope:** Library export copies MIDI from a song-record path without checking that it stays inside the song folder (library_export.cpp:93, MG-1511); run_report.cpp:52 classes any code containing 'rate' (for example 'moderated') as rate_limit and :54 misses 'unparsable' (MG-1515). **Acceptance:** AC-1: a '..' or absolute record path is refused [planted both] | AC-2: codes are matched exactly, with tests for 'moderated' and 'unparsable'.
+
+#### MG-4655 — An unknown cost never counts as 0
+
+**Dependency:** none. **Spec slug:** mg-4655-unknown-cost-never-zero. **Scope:** An open batch with unknown cost adds 0 to the provider window's cost check (provider_studio.cpp:1257, knownCost only); the per-call budget gets a fresh empty ledger each call (budget.cpp:546-553); only batch_send.cpp:253 counts open batches, and batches and the provider studio never book in provider_budget (MG-1330 FR-021). **Acceptance:** AC-1: an unknown cost blocks or reserves, never counts 0 [planted] | AC-2: open batches count in the window check.
+
+#### MG-4656 — The studio uses the loop transport
+
+**Dependency:** none. **Spec slug:** mg-4656-studio-loop-transport. **Scope:** The loop transport (queueAtNextLoopStart, queuePcmAtLoopStart, playLoop, queueLoopChange) is called only from test_loop_transport.cpp (MG-1425). **Acceptance:** AC-1: in the studio a change is heard at the next pass of the loop | AC-2: the loop plays on external MIDI.
+
+#### MG-4657 — The roll follows a system high-contrast switch with the studio's own High contrast choice
+
+**Dependency:** none. **Spec slug:** mg-4657-roll-follows-system-contrast. **Scope:** With the studio's own 'High contrast' choice the roll doesn't follow a system high-contrast switch until restart (refreshSystemTheme reapplies only for System, mainwindow.cpp:1611; MG-1558 FR-006). **Acceptance:** AC-1: with High contrast chosen, a system switch is followed without restart.
+
+#### MG-4658 — The Generators panel checks the song before applying a stored preview
+
+**Dependency:** none. **Spec slug:** mg-4658-generator-preview-stale-check. **Scope:** The studio Generators panel applies a stored preview onto the current song with no check that the song changed since the preview (generator_browser.cpp:648-653); the stale, branch and dismiss rules are only in ws::PreviewSlot, never called (MG-1608 FR-003). Also MG-1576: scoped undo is refused for every workspace-attached song (document.cpp:735-737). **Acceptance:** AC-1: a preview of an older song state is refused or asked about [planted] | AC-2: scoped undo works on a workspace-attached song.
+
+#### MG-4659 — The studio plan request uses a plan-only output limit
+
+**Dependency:** none. **Spec slug:** mg-4659-plan-request-output-limit. **Scope:** The studio plan request uses the provider's general output limit, not a plan-only limit (MG-1128 FR-001, ai_connection.cpp:560). **Acceptance:** AC-1: the plan request carries the plan-only limit [planted: general limit].
+
+#### MG-4660 — The Extensions dialog shows the real isolation state
+
+**Dependency:** none. **Spec slug:** mg-4660-extensions-show-real-isolation. **Scope:** The Extensions dialog says 'enabled (isolated process)' for every enabled extension (panels.cpp:1640), also on Windows where the network is not blocked; the real network status (extensions.cpp:59, :90) is never shown (MG-2022). Existing words only; owner wording if new text is needed. **Acceptance:** AC-1: on Windows an extension with network is not called isolated | AC-2: the shown state follows the real status.
+
+#### MG-4661 — The stale-edit check runs on every merge route
+
+**Dependency:** none. **Spec slug:** mg-4661-stale-edit-check-every-merge. **Scope:** The stale-edit check (stale_edit.cpp:275-317) runs on every merge route by default: studio proposals accept without --merge-stale, MCP song.promote and merge, the propose probe, studio branch merge via runMergeAction. It refuses proposal notes that land on chords, key, metre, sections or own-track notes the head changed in the same bars, and reports a skip where it can't run. **Acceptance:** AC-1: on each route a clashing proposal is refused [planted] | AC-2: a route where the check can't run reports the skip.
+
+#### MG-4662 — Discard and combined docks in the studio tell the truth
+
+**Dependency:** none. **Spec slug:** mg-4662-discard-message-and-dock-reach. **Scope:** (a) A confirmed Discard whose journal delete fails shows 'could not be deleted; it is kept' (mainwindow.cpp:1678) then overwrites it with 'Kept ... for later' (:1682); Escape at the recovery question is untested; Discard mnemonic (MG-1632 FR-008). (b) studio2 combined docks return before the reach check (studio_shell.cpp:1587-1601), so a combined dock off every screen stays unreachable (MG-1660). **Acceptance:** AC-1: a failed delete keeps the truthful message | AC-2: Escape at the recovery question is tested | AC-3: a combined dock off every screen is brought back.
+
+#### MG-4663 — The provider panel shows the real engine and provider state
+
+**Dependency:** none. **Spec slug:** mg-4663-provider-panel-wired. **Scope:** The provider panel's setEngine and setProviderState are never called (MG-1073 studio_shell.cpp:1421, MG-457; MG-1614 variant panel always offline): wire once for all three, with consent and budget on the send path. **Acceptance:** AC-1: the three panels show the real engine and provider | AC-2: a send from them passes consent and budget.
+
+#### MG-4664 — Credential names and server echoes are masked in every spelling
+
+**Dependency:** none. **Spec slug:** mg-4664-credential-match-and-echo-scrub. **Scope:** The credential refusal matches key names only exactly (op_experiment.cpp:103-108), so access_token and x-api-key pass; one shared matcher with the backup check (backup.cpp:59-60) that matches inside longer names (MG-1876). ClaudeMessagesProvider::send's scrub leaves refusedText and out.text unscrubbed, so a key echoed by the server reaches the output (claude.cpp:333-343, :379, :398; MG-168); the isolation-denied refusedText is shown as the reply (provider_factory.cpp:50, api_verb_route.cpp:388; MG-489): shown only after scrubbing and labelled as a refused reply. **Acceptance:** AC-1: each spelling is refused [planted per spelling] | AC-2: a key echoed in a malformed 2xx body is masked in both texts | AC-3: the isolation-denied text is scrubbed and labelled.
+
+#### MG-4665 — Each experiment cell gets only its own folder
+
+**Dependency:** none. **Spec slug:** mg-4665-cell-gets-own-folder. **Scope:** Cell operations get ctx.runDir with earlier cells' artifacts (kit/run/run.cpp:333, registry.h:33; MG-1764 FR-001). **Acceptance:** AC-1: a cell can't read an earlier cell's artifacts [planted: a cell reading an earlier one].
+
+#### MG-4666 — A single AI send gets a durable receipt and an uncertain one gets a choice
+
+**Dependency:** none. **Spec slug:** mg-4666-single-send-receipt-and-choice. **Scope:** A single AI send gets a durable receipt on arrival (recordReceipt has no caller); the 'dispatched' mark is written before the consent gate is passed, not after (provider_budget.cpp:885); the GUI gives a Retry or Abandon choice for an uncertain single send and the status line shows 'N requests with no known outcome, not resent' (connection_status_indicator.cpp:40, MG-2451); also with no writable song folder. Further items: Send or Retry of uncertain or never-sent requests gets a product door (MG-558/559/575); the CLI route's call record write is checked and atomic (cli_studio_route.cpp:839, :843; MG-3588, MG-4067); the product CLI route gives the bridge host a journal (MG-1211); real_validation fullsong --dry-run returns before key-ring reads and the ring lock (MG-1078); the scope-leak stop is enforced (MG-3592); the alternate answer is kept (MG-2986); compareArms, stop-on-satisfied and runReadingDue have product callers (MG-682, MG-3662); MG-4048 FR-007 inventory. **Acceptance:** AC-1: a single send leaves a durable receipt [planted: no receipt] | AC-2: an uncertain send is offered Retry or Abandon and is never resent by itself | AC-3: a failed call-record write stops further sends and is named | AC-4: a dry run never takes a live lane's lock.
+
+#### MG-4667 — Lost-save resolution, receipts and recovery records reach the product
+
+**Dependency:** none. **Spec slug:** mg-4667-lost-save-and-recovery-wired. **Scope:** resolveLostSave (MG-2447) and editLanding/restoreReceipt (MG-2448) are wired; closeCompacted is called on close and fallbackNotice shown when a song opens read-only (MG-2784). Further items: a failed recovery scan is reported, not hidden by a new session marker (MG-346); a recorded take keeps its target track (MG-522); a Windows session end with a failed close record (MG-345); journal proposals move from pending to approved (MG-338); async autosave and unsaved-edit restart tests (MG-563, MG-3797); Stop on a batch with a failed record save reports the save failure. **Acceptance:** AC-1: each listed path is reached from the product with a test [planted per item] | AC-2: a failed recovery scan is reported and older records stay listed.
+
+#### MG-4668 — The studio's layered roll follows the transport
+
+**Dependency:** none. **Spec slug:** mg-4668-layered-roll-transport. **Scope:** The studio layered roll doesn't get the transport position: RollTransportBridge is used only in tests and setPlayhead (pianoroll_raster.cpp:412) has no caller (MG-428). **Acceptance:** AC-1: the playhead line, follow, Ctrl+L loop and G or Shift+double-click seek reach the transport in the studio.
+
+#### MG-4669 — The person sees what is shared and what was kept before a send
+
+**Dependency:** none. **Spec slug:** mg-4669-shared-fields-and-send-texts. **Scope:** The shared-field preview (context_scope.cpp:417-500, MG-2480) is shown before a send; the cancel announcement adds 'no other provider was used' (MG-2299; owner wording); masking happens before the 64 KiB cut (cli_usage_reader.cpp:172-173, MG-3773). Further items: phrase-lineage reasons masked (MG-3048); Claude key check buttons disabled during the check and no key stored after a cancel; per-send disclosure text (MG-2355) and prompt-format declaration (MG-2357); arm envelope paths (MG-3679); screen-reader alerts for 'Not started' and 'Not resumed' (MG-537); the imported-material rights answer on the composer and context-action paths (MG-1290); the studio Claude Code route uses the shared provider factory (MG-3799); damaged stored retention (MG-4173); the Claude Code help cache in a per-user folder (MG-4116); real_validation prints no masked key tails. **Acceptance:** AC-1: the preview is shown before a send | AC-2: no key is stored after a cancel | AC-3: each listed text or store matches what is done [planted per item].
+
+#### MG-4670 — MCP workspace.commit_song compares the proposal's own base
+
+**Dependency:** none. **Spec slug:** mg-4670-commit-song-checks-base. **Scope:** MCP workspace.commit_song stores a proposal's whole song once the caller's token matches the head, never comparing the proposal's own baseToken (mcp/workspace.cpp:596, :606-630; service.cpp:557-562), so a second proposal from the same base undoes the first's unlocked edits without a word (MG-3757 FR-004). Trace the GUI accept path too. **Acceptance:** AC-1: a proposal whose base is not the head is refused with ws.service.stale, or merged three-way [planted: second proposal from an old head] | AC-2: the GUI accept path is checked the same way.
+
+#### MG-4671 — Exports remove only folders and files they made
+
+**Dependency:** none. **Spec slug:** mg-4671-exports-remove-only-own. **Scope:** av export deletes any existing folder named <name>.partial without asking (export/visual.cpp:223, MG-131); candidate export's fallback fs::rename can overwrite a file that appears in the race window and verifyExport is not called after export (candidate_export.cpp:65, :238; MG-510). **Acceptance:** AC-1: a .partial folder this export didn't make is refused and named [planted: a person's own folder] | AC-2: the candidate export never replaces a file it didn't make.
+
+#### MG-4672 — Claude Code can't go online before its consent
+
+**Dependency:** none. **Spec slug:** mg-4672-claude-code-needs-consent. **Scope:** Claude Code goes online while no network mode is chosen (panels.cpp:583, :899, from MG-4110), against MG-139 FR-002/SC-001 'zero network until switched on'. Check first whether the Claude Code consent counts as switching on (owner 2026-12-13 rule: opt-in, announced, consent before the first call). Add test rows for FR-006 172.16/12 and multicast (netpolicy.cpp:71, :75). **Acceptance:** AC-1: a Claude Code call can't start without the person's consent [planted: a call without consent] | AC-2: the FR-006 rows for 172.16/12 and multicast are tested.
+
+#### MG-4673 — The sandbox fails closed when isolation can't be set
+
+**Dependency:** none. **Spec slug:** mg-4673-sandbox-fails-closed. **Scope:** UpdateProcThreadAttribute return values are unchecked (sandbox.cpp:96-97), so a worker could start unisolated (MG-096). runSandboxed has no product caller today. **Acceptance:** AC-1: a planted failure stops the worker with a named error.
+
+#### MG-4674 — The CLI applies the JSON limits and MCP lint migrates like validate
+
+**Dependency:** none. **Spec slug:** mg-4674-cli-json-limits-and-lint. **Scope:** mgl validate, format and compile load JSON at default limits (json.h:73-75; editor.cpp:339, format.cpp:584, mgl_cli.cpp:284): the depth-32 and 100000-element caps apply on the CLI too (MG-147 FR-011, MG-087); MCP mgl.lint and workspace migrate legacy JSON plans as mgl.validate does (parser.cpp:1611 against editor.cpp:347); campaign batch cancel is reachable (main.cpp:1523-1567 never sets opt.cancel). **Acceptance:** AC-1: a plan over the caps is refused on the CLI [planted] | AC-2: mgl.lint reads a legacy JSON plan as mgl.validate does | AC-3: a test cancels a campaign batch after one candidate.
+
+#### MG-4675 — metrics batch records which bass reading it used
+
+**Dependency:** none. **Spec slug:** mg-4675-metrics-bass-reading-recorded. **Scope:** metrics batch records per scored file which bass reading it used (role marks or register guess), gains an option to force one reading for all files, and gets a metrics-only fingerprint (catalog and the code of the metric functions, not the source commit) so two binaries can be shown to give the same metrics. No recorded comparison crosses MG-2234. Research R261 found that delivered factory songs carry no role marks; the scope may shrink to unnamed corpus files: wait for research's step 2 before building. **Acceptance:** AC-1: each scored file names its bass reading | AC-2: the forcing option gives one reading for all files | AC-3: two binaries with the same metric code give the same fingerprint.
+
+#### MG-4676 — The product role tool loop checks the run before recording proposals
+
+**Dependency:** none. **Spec slug:** mg-4676-role-loop-run-level-check. **Scope:** The product role tool loop records every staged proposal without the run-level check (studio_roles.cpp:391-463, MG-362). It goes through ingestRoleToolRun/recordIngestion (result_ingestion.cpp:974), so a run to quarantine is withheld and its outcome event written. **Acceptance:** AC-1: a run that should be quarantined has its proposals withheld and its outcome event written [planted].
+
+#### MG-4677 — Per-role model routing applies on real sends
+
+**Dependency:** none. **Spec slug:** mg-4677-per-role-routing-on-sends. **Scope:** Per-role model routing applies on real sends: RoutedDispatcher is unused and saveRoutingTable has no caller (MG-484); consent and budget per route, no silent switch; the Filters panel reads the live provider registry (role_views_host.cpp:124, MG-477). **Acceptance:** AC-1: a role's send goes to its routed model with that route's consent and budget [planted: routing ignored] | AC-2: no silent switch between routes | AC-3: the Filters panel lists the live registry.
+
+#### MG-4678 — Drums-follow-bass kicks never sound in drumless sections
+
+**Dependency:** none. **Spec slug:** mg-4678-kicks-follow-template-mask. **Scope:** With drums-follow-bass, kicksFollowBass (song.cpp:511-545, called :1229-1238) runs after the template role mask (:1176-1189), so kicks sound in drumless sections (MG-251). The mask is applied last. **Acceptance:** AC-1: a template that drops drums has no kicks in those sections [planted: today's order] | AC-2: golden-song changes are named.
+
+#### MG-4679 — Explicit brief fields are hard constraints on the real path
+
+**Dependency:** none. **Spec slug:** mg-4679-brief-fields-hard-constraints. **Scope:** briefConstraintRequest (lead_composer.cpp:807) and checkIntent (:814) are test-only and coordinator.cpp:697 stages only leadProposal, so explicit brief fields are not hard user constraints on the real path (MG-203). **Acceptance:** AC-1: a result that breaks an explicit brief field is refused or named on the real path [planted].
+
+#### MG-4680 — Small faults from the d451 reads
+
+**Dependency:** none. **Spec slug:** mg-4680-d451-small-faults. **Scope:** Small faults found in the d451 first and second reads: among them sp_renewal_rhythm dividing by zero when no chord tone is in the register (stochastic_phrases.cpp:143-144) failing with stochastic.infeasible; export.midi putting the file in the result twice (export_tools.cpp:101-121); pipeline --json printing report lines after the JSON (main.cpp:3521-3532); the similarity disclaimer in studio lab qd; McNemar n_for_power overflow (log-space terms, experiment_stats_power.cpp); brief reading items (out-of-range tempo with no warning since MG-4134, the unused-words note under the reading actually applied); exit-code amendments (MG-3749, MG-3762, MG-990); and the further items named in the reservation notes of 2026-12-24 and 25. The spec writer lists every item with its line and may split. **Acceptance:** AC-1: each listed fault is fixed with a test, or recorded as an amendment where the spec follows the code | AC-2: no item changes generated music without a named golden change.
+
+#### MG-4681 — Plans over their budget share are refused before any send
+
+**Dependency:** none. **Spec slug:** mg-4681-plan-budget-precheck. **Scope:** The plan budget precheck (precheckPlanBudget, planPrecheckGate in budget.cpp:371-492) and checkRequestedForm (adherence_instrument.cpp:643) are test-only (MG-678). **Acceptance:** AC-1: a plan over its share is refused before any send [planted].
+
+#### MG-4682 — A local server listening beyond loopback asks for consent
+
+**Dependency:** none. **Spec slug:** mg-4682-local-bind-observation. **Scope:** No BindObservation is built for local servers, so the consent_policy.cpp:29-31 overload never fires and a local server listening beyond loopback doesn't trigger consent (MG-660). **Acceptance:** AC-1: a local server listening beyond loopback asks for consent before a send [planted].
+
+#### MG-4683 — Adding and removing keys never loses another key or record
+
+**Dependency:** none. **Spec slug:** mg-4683-key-add-remove-safe. **Scope:** KeyRingSession::removeKey deletes the credential (key_ring.cpp:601) before writing the ledger (:603); FR-007 journal sink passed by real_validation.cpp:716 (MG-871 FR-013, MG-872 FR-005). Widened (sweeps G1 and J2): adding a key asks the credential store whether the label exists before writing, refuses if it does, never replaces a stored key silently and never removes on rollback a key this call did not make; also the keys panel (studio_keys.cpp:397-408, key_ring_vault.cpp:14). Also the stale-ledger check's hash-then-write race (ledger.cpp:204-221). **Acceptance:** AC-1: removing writes the ledger first, then the secret, and a failure of either step is named [planted: write failure] | AC-2: adding over an existing label is refused, and a rollback removes only a key this call made | AC-3: the keys panel follows the same rules.
+
+#### MG-4684 — studio auto run follows its spec and a failed commit leaves no empty branch
+
+**Dependency:** none. **Spec slug:** mg-4684-auto-run-stop-and-branches. **Scope:** studio auto run sets StopRules.cancel (studio_auto.cpp:418-420); it has a default evaluation budget of 64 (:194, :419) where the spec says none; --arm greedy sets the archive's greedy flag (:414-426) (MG-761, MG-764). A failed commit other than noop leaves an empty auto/revise-N branch (studio_auto.cpp:837, :857; MG-2720); the same in template_alternative.cpp:57-67 and reimport_candidate.cpp:183-193 (MG-4109). **Acceptance:** AC-1: cancel stops the run, no unrequested budget, --arm greedy sets the flag | AC-2: a failed commit leaves no new branch on each listed path [planted].
+
+#### MG-4685 — Frozen records and report sets are written atomically
+
+**Dependency:** none. **Spec slug:** mg-4685-frozen-records-atomic. **Scope:** mg_evidence freeze writes the multiplicity registry (freeze.cpp:222) and then frozen.json (:497) with the plain overwrite writer (files.cpp:38): both use atomicWrite, written as a pair, frozen.json last (MG-914). Stale messages name removed evidence.py (claims_commands.cpp:108, :143; build_commands.cpp:50-53). Also the factory runner.lock read-check-write (factory_watch.cpp:160-175, MG-3675), suggest --batch report and the critique-set's three files, and the album cue-sheet path check case-insensitive on Windows. **Acceptance:** AC-1: a planted crash leaves the old pair or the new pair, never a mix | AC-2: each listed writer is atomic | AC-3: messages name existing tools.
+
+#### MG-4686 — Studio panels that tests reach are reached in the studio too
+
+**Dependency:** none. **Spec slug:** mg-4686-studio-panels-reached. **Scope:** Studio panels not reached: the Proposal tab shows proposals (MG-455); timelines get the agent overlay (MG-531); the Next step card refreshes (MG-460); the Regions tab chooses notes (MG-453) and uses the current branch (studio_shell.cpp:1301); the Run policy panel follows the current session (:1437); approval success posts to the alert center (MG-465). Further items: approval refusal announced (MG-2522); proposal marks summary (MG-2516); findings panel staleness (MG-2526); merge window renumbered notes (MG-3559); promotion request to the dock (MG-499); candidate browser past 100000 events (MG-497); promote against the version seen (MG-368); a Compose with AI action (MG-592); studio exports show midi_value_limited lines (MG-4193). **Acceptance:** AC-1: each listed panel or action is reached in the studio with a test [planted per item].
+
+#### MG-4687 — Previews and devices behave when interrupted
+
+**Dependency:** none. **Spec slug:** mg-4687-preview-and-device-reset. **Scope:** The instrument browser and preview panel get distinct owner kinds and a preempted notice (MG-515, transport.cpp:47); a key audition replaced while held clears active_ (key_audition.cpp:57); pause or seek with nothing loaded says so (core/transport.cpp:85, :100); recording or playback started during the loopback check is refused (MG-2554). Research ruling 274 (MG-526 FR-009): on device loss the transport stops and the held-note table clears; on return or reselect CC123 and CC121 go on every channel once before any new playback. **Acceptance:** AC-1: a planted drop during held notes stops, clears and resets as ruled | AC-2: each listed preview case behaves as stated | AC-3: the new reconnected line waits for the owner's wording.
+
+#### MG-4688 — Restore, undo and redo can't change locked material
+
+**Dependency:** none. **Spec slug:** mg-4688-restore-undo-respect-locks. **Scope:** Workspace restore, undo and redo can change locked material (service.cpp:627, :643), though the clarification says they are refused (MG-391). **Acceptance:** AC-1: restore, undo and redo over locked material are refused with the lock code [planted: stale undo or redo over a locked note].
+
+#### MG-4689 — Track colours, editable flags and layer order are kept in the view session
+
+**Dependency:** none. **Spec slug:** mg-4689-view-session-keeps-track-look. **Scope:** The view session keeps only hidden and active (studio_shell.cpp:2428-2431, view_session.h:33), so track colours, editable flags and layer order are lost (MG-409, MG-410). **Acceptance:** AC-1: after reopening, track colours, editable flags and layer order are as they were.
+
+#### MG-4690 — Simple mode says the right thing about sending for each backend
+
+**Dependency:** none. **Spec slug:** mg-4690-simple-mode-send-line. **Scope:** Simple mode's 'nothing is sent anywhere' (shell/simple.cpp:153) is still shown when a Claude backend is chosen (simple_compose_page.cpp:296; MG-394). Existing catalogue lines; new wording goes to the owner. **Acceptance:** AC-1: each backend shows its own line | AC-2: a failed job leaves the song unchanged.
+
+#### MG-4691 — Small store, merge and studio faults are fixed
+
+**Dependency:** none. **Spec slug:** mg-4691-store-merge-small-faults. **Scope:** SqlBlobStore contains() and stats() turn SQL errors into absent or 0 (sqlite_store.cpp:232-246); resolveConflicts ignores applyMergeValue's result (merge_conflicts.cpp:255); one unreadable branch empties the candidate list (candidate_promotion.cpp:20-21); further small faults in the preview gain, theme, prompt limit, header Loop, inspector locks, manual merge value (MG-385), inline correction's two transactions (MG-456), SoundFont licence before use (MG-514), markImport order (MG-3935), the SoundFont recheck on play (MG-4052), the import's lead choice and the lab compilePrompt mirror. **Acceptance:** AC-1: each listed fault is fixed with a test [planted per item].
+
+#### MG-4692 — A half-typed spending limit never means unlimited
+
+**Dependency:** none. **Spec slug:** mg-4692-half-typed-limit-not-unlimited. **Scope:** provider_studio.cpp:1113 stores a half-typed '0.' as 0, which means unlimited (MG-4396). **Acceptance:** AC-1: '0.', '' and '-' are refused or keep the old value until a valid number [planted].
+
+#### MG-4693 — Claude Code help texts and environment stay private
+
+**Dependency:** none. **Spec slug:** mg-4693-cli-help-and-env-private. **Scope:** Claude Code help texts are kept in the shared system temp folder where any local process could plant one (cli_studio_route.cpp:313-319): use the app's own private folder. The cli_tool_loop extra-environment deny-list is a case-sensitive prefix (cli_tool_loop.cpp:29-31, :205-206), so CLAUDE_CODE_OAUTH_TOKEN or a lower-case key variable would pass: allow-list only; an mcp.json write failure stops the start (:351-355). Owner check: the masked copy of a failed usage report kept on opt-in against MG-3662 FR-009. **Acceptance:** AC-1: a planted help file in the temp folder is not read | AC-2: only allowed variables reach the CLI [planted: each spelling] | AC-3: a failed mcp.json write stops the start.
+
+#### MG-4694 — Pads, bass and accompaniment follow every chord change
+
+**Dependency:** none. **Spec slug:** mg-4694-parts-follow-every-chord. **Scope:** Pads take the chord only at each bar start (rhythm_arrangement.cpp:279-297, :671-681); bass (:359) and accompaniment (:608) are likely the same (MG-045 FR-001). Also fill velocity over 127 (:904), and factory_join.cpp:547 applies the restart rule at middle seams. **Acceptance:** AC-1: a mid-bar chord change is followed by each part [planted] | AC-2: velocities stay within 127 | AC-3: golden-song changes are named.
+
+#### MG-4695 — AI-made songs are marked as AI-made on every export path
+
+**Dependency:** none. **Spec slug:** mg-4695-ai-disclosure-every-export. **Scope:** The AI disclosure sidecar records ai_involvement 'ai_assisted' for AI-made songs on every export path: --ai-disclosure (main.cpp:1429) gets the song's AI mark; album export turns the sidecar on (studio_album_export.cpp:383); window export sets mark and sidecar (mainwindow.cpp:2561) (MG-2318 FR-002). An AI edit in a new-song window without a folder is stored as a manual edit without provider (ai_new_song_window.cpp:127-143, MG-4146 FR-009). **Acceptance:** AC-1: an AI-made song never says none_recorded on any path [planted] | AC-2: the FR-005 daw_warning is tested through the binary.
+
+#### MG-4696 — A studio motif answer doesn't lock an unlocked hook
+
+**Dependency:** none. **Spec slug:** mg-4696-motif-answer-hook-unlocked. **Scope:** The studio motif answer adds the hook's note ids to the protected set (motif_develop.cpp:573), so an unlocked imported hook can't be changed; motif.locked messages carry ids and positions only, no source pitches (:543, privacy FR-003); a voice choice for multi-voice imports (FR-001) (MG-1071). **Acceptance:** AC-1: an unlocked hook can still be changed after an answer [planted] | AC-2: motif.locked messages carry no source pitches | AC-3: a multi-voice import offers a voice choice.
+
+#### MG-4697 — smf diff shows the empty-cell notice and the tempo sources are kept
+
+**Dependency:** none. **Spec slug:** mg-4697-smf-diff-notice-and-sources. **Scope:** smf diff --target prints amendment 001's empty-cell notice; planCellBars and outsideBytes are wired or removed; MG-3384/3385 tempo_beat and plan.sources are saved or shown (dropped at main.cpp:467) (MG-3436). **Acceptance:** AC-1: the notice is printed for an empty cell | AC-2: tempo_beat and plan.sources are saved or shown.
+
+#### MG-4698 — Replay cache, quarantine, factory events and job objects report failures
+
+**Dependency:** none. **Spec slug:** mg-4698-replay-factory-failures-reported. **Scope:** A failed replay-cache store is reported, not ignored (replay_cache.cpp:179); quarantine reports a failed rename instead of re-quarantining forever (:67-69); factory events.jsonl appends are flushed to disk (factory_record.cpp:515-519, MG-3659); the experiment controller refuses an audio step when AudioLease::acquire fails (MG-3630); a CreateJobObject or AssignProcessToJobObject failure stops the CLI call (claude_cli.cpp:262-266, MG-3668); the pointer-folder rollback closes the stream before checking (MG-3635); recordCorrection is reachable from a command (MG-3628). **Acceptance:** AC-1: each listed failure is named or stops the step [planted per item].
+
+#### MG-4699 — The factory panel reaches the ask-for-N flow
+
+**Dependency:** none. **Spec slug:** mg-4699-factory-panel-ask-flow. **Scope:** The factory panel doesn't reach the ask-for-N flow (setPanelHook and openFromPanel never called, factory_ask_view.cpp:457-458; MG-3665 FR-8); MG-3629 FR-2 target card and moved-terms report; mcp.chart_experiment_lifecycle registered; workers capped at 4 (lifecycle_cli.cpp:190); binding and lifecycle credit gates agree on superset stamps (factory_post.cpp:1393). **Acceptance:** AC-1: the ask-for-N flow opens from the panel | AC-2: the worker cap is 4 | AC-3: the two credit gates agree [planted].
+
+#### MG-4700 — Factory delivery and backups never leave a partial version
+
+**Dependency:** none. **Spec slug:** mg-4700-factory-deliver-staged. **Scope:** factory deliver writes a new version's files one at a time (factory_post.cpp ~1196-1307): stage in a temp version folder and rename once. Also studio export --out multi-port files written one at a time (main.cpp:1397-1400) and the evidence backup copy without hard links writing a partial file under the real name (backup.cpp:113-125). **Acceptance:** AC-1: a planted failure leaves no partial version, export set or backup file.
+
+#### MG-4701 — The offline fallback is marked shown only after it is shown
+
+**Dependency:** none. **Spec slug:** mg-4701-offline-fallback-truly-announced. **Scope:** The offline fallback is marked shown before it is printed (studio_song.cpp:606, :766; MG-593 FR-011; owner rule 'always announced'); the guided tour names the platform's own credential store, not 'Windows Credential Manager' on Linux or macOS (guided_tour.cpp:43; new strings to the owner); a Review hub Approve/Reject gate test on a stored item (MG-600). **Acceptance:** AC-1: a fallback is marked shown only once printed [planted] | AC-2: each platform names its own store | AC-3: the Review hub test runs in the gate.
+
+#### MG-4702 — The listening folder stays blind and prompt renders don't crash
+
+**Dependency:** none. **Spec slug:** mg-4702-listening-blind-and-prompts. **Scope:** The listening folder must be empty (refuse any non-empty folder, preference_loop.cpp:395, MG-632 FR-003); a product command imports the owner's listening sheet (importListeningSheet is test-only, FR-009); prompt renders check findPrompt before use (prompt_kit.cpp, MG-1018 FR-008); a mock provider request carries no API key (FR-009). **Acceptance:** AC-1: a non-empty listening folder is refused | AC-2: the sheet can be imported by a command | AC-3: a missing prompt gives a named error, no crash [planted] | AC-4: the mock request holds no key.
+
+#### MG-4703 — Release builds have no plain-text key store and record no host name
+
+**Dependency:** none. **Spec slug:** mg-4703-no-plaintext-store-in-release. **Scope:** The Linux studio host's plain-text test key store switches on with MIDIGENESIS_KEYRING_TEST_* (studio_host.cpp:415-430, :557-565) against MG-991 FR-006 'no plain-text fallback': compile it only into test builds or refuse in release; the evidence bundle hostName() records gethostname() off Windows (bundle.cpp:215-219) against MG-910 FR-004 empty. **Acceptance:** AC-1: a release build refuses the test variables | AC-2: the bundle host name is empty on every platform.
+
+#### MG-4704 — Promote draft goes through the merge commit and keeps the author
+
+**Dependency:** none. **Spec slug:** mg-4704-promote-draft-through-merge. **Scope:** studio 'Promote draft' commits outside commitMerge (collaborative_mode.cpp:241-247 against selective_merge.cpp:2131-2160): it skips semantic holds, draft parts left out are neither shown nor refused, and the draft is still marked merged (MG-834); the saved proposal author is read back on reopen so approveRestored doesn't credit the session provider for offline-engine changes (coordinator.cpp:1277, composer_session.cpp:880-883; also MG-2430 mock and model name). **Acceptance:** AC-1: Promote draft holds, shows or refuses as commitMerge does [planted] | AC-2: a reopened proposal keeps its author.
+
+#### MG-4705 — A chart edit can't change AI-written notes without approval
+
+**Dependency:** none. **Spec slug:** mg-4705-chart-edit-rederives-notes. **Scope:** The chart-edit exemption (chart_project.cpp:296-300) lets any 'user' caller, including the scripted CLI (service.h:77-78), change AI-written notes without approval if it also changes mgchart.source_sha256 (MG-3573 FR-009). Re-derive notes from the submitted chart text and refuse on mismatch. **Acceptance:** AC-1: notes that don't match the submitted chart text are refused [planted].
+
+#### MG-4706 — File > New on an unsaved song asks first
+
+**Dependency:** none. **Spec slug:** mg-4706-file-new-asks-first. **Scope:** File > New on an unsaved song replaces it without asking (MG-3531 flow W7-57): confirm it still happens, then ask Save, Discard or Cancel; studio part add takes the head from 'main' (studio_part.cpp:53) while the stale check uses inv.branch(): use the same branch. **Acceptance:** AC-1: File > New on an unsaved song asks Save, Discard or Cancel | AC-2: part add uses the current branch for both.
+
+#### MG-4707 — Paid sends pause when the song can't be saved
+
+**Dependency:** none. **Spec slug:** mg-4707-paid-sends-pause-on-save-failure. **Scope:** Compose with Claude (mainwindow.cpp:2162 to composeWithProvider :2208-2240) never checks criticalPersistenceAvailable; RequestJournal::setSaveTracker has no src caller, so the journal check (request_journal.cpp:490) never runs (MG-350 FR-002; CLAUDE.md: pause potentially billable work on save failure). Wire it on every paid send path (window, studio, CLI route, factory); the workbench Approve and Audition are disabled after a failed save (MG-329). A read-only song folder counts as a save failure, refused before the first send (composer_session.cpp:1206, :595; MG-4103 FR-006). **Acceptance:** AC-1: a planted failing save refuses before any send on each path | AC-2: a read-only folder refuses before the first send | AC-3: Approve and Audition are disabled after a failed save.
+
+#### MG-4708 — Every validated paid output is kept before it is shown
+
+**Dependency:** none. **Spec slug:** mg-4708-paid-output-kept-before-display. **Scope:** The merged_draft conflict result is saved only when storeJobCandidates (parallel_roles.cpp:528), and both product callers pass false (full_song_workflow.cpp:866, concurrent_realisation.cpp:217/243) (MG-373); settle() caps actual tokens at maxTokens; the workspace budget layer reserves 0 output tokens when there is no output limit (provider_budget.cpp:815): reserve the model's maximum. **Acceptance:** AC-1: every validated output is stored before display [planted] | AC-2: actual tokens are not capped | AC-3: no output limit reserves the worst case.
+
+#### MG-4709 — A straight groove keeps held notes
+
+**Dependency:** none. **Spec slug:** mg-4709-straight-groove-identity. **Scope:** A 'straight' groove at amount above 0 clips every on-grid note past its bar line to the bar (rhythm_arrangement.cpp:65), so held and tied notes are shortened silently; reached by MCP rhythm tools, the pipeline and song presets (song.cpp:1247) (MG-039 FR-003). Straight is identity. **Acceptance:** AC-1: a planted held note keeps its length | AC-2: golden changes are named per part and versioned under the protected-hash rule; the golden chart MIDI hashes stay unchanged | AC-3: Music is told before rollout.
+
+#### MG-4710 — Per-task call budgets are enforced and role consent follows the person's choice
+
+**Dependency:** none. **Spec slug:** mg-4710-task-call-budget-enforced. **Scope:** The per-task call budget is saved (role_configuration.cpp:345-359) but never enforced (TaskRecord.callBudget display only); roleProviderBudget has no caller; per-request output tokens are never applied; the provider switch and the budget write are two commits (:340 then :347-374) (MG-479). Privacy: the Role settings panel uses a default ConsentPolicy with loopback exempt (role_views_host.cpp:125), not the person's choice (panels.cpp:732). **Acceptance:** AC-1: a task over its call budget is refused before the send [planted] | AC-2: a stop between the two writes leaves neither [planted] | AC-3: the saved record follows the person's consent choice.
+
+#### MG-4711 — form_balance with fewer than two sections is unmeasured
+
+**Dependency:** none. **Spec slug:** mg-4711-form-balance-unmeasured. **Scope:** longform.form_balance returns a measured 0.0 with fewer than 2 sections (analysis.cpp:585) and section_trajectory.cpp:79-86 passes it as measured (MG-1385 FR-003/SC-002). New version beside the old under the protected-hash rule; research's metric audit. **Acceptance:** AC-1: a planted one-section song is unmeasured, never 0 | AC-2: the old version's values stay unchanged.
+
+#### MG-4712 — The originality screen checks every shared run
+
+**Dependency:** none. **Spec slug:** mg-4712-originality-every-shared-run. **Scope:** The originality screen measures only the single longest shared run by note count (originality_screen.cpp:107-129), so a run of at least 6 notes and 8 beats is missed when a run with more notes but fewer beats exists, contradicting :603 (MG-1243 FR-003). Tracks sharing a name each get their own overlap (:385-387, MG-1242). Screen version bump; research told. R255: no recorded pass known to flip; the record keeps every maximal shared run. **Acceptance:** AC-1: a planted two-run case is caught | AC-2: tracks with the same name are screened separately | AC-3: any flip in the live clear assertions is named as a golden change.
+
+#### MG-4713 — A disjoint stale proposal can be kept
+
+**Dependency:** none. **Spec slug:** mg-4713-keep-disjoint-stale-proposal. **Scope:** acceptIfDisjoint (stale_proposal.cpp:257) and semanticCheckJson (:307) are reached only from a test, so a person can't keep a disjoint stale proposal from the CLI, MCP or the window (MG-1239). Wire the deferred CLI flag and a window action. **Acceptance:** AC-1: a planted disjoint stale proposal is kept; an overlapping one is refused.
+
+#### MG-4714 — Accompaniment follows each chord span and never invents a tonic
+
+**Dependency:** none. **Spec slug:** mg-4714-accompany-each-chord-span. **Scope:** chordsInBars (rhythm_arrangement.cpp:279-297, :607-617) takes only the chord at each bar start: a mid-bar chord gets no accompaniment, and with no chord at the bar start a made-up tonic covers the whole bar and plays over the real chord (MG-044 FR-001). Pair with MG-4709 (same file). **Acceptance:** AC-1: planted mid-bar change and no-chord-at-bar-start cases are accompanied correctly | AC-2: golden changes are named and the golden chart MIDI hashes stay unchanged | AC-3: Music is told.
+
+#### MG-4715 — One unreadable provider entry doesn't empty the registry
+
+**Dependency:** none. **Spec slug:** mg-4715-provider-registry-keeps-entries. **Scope:** One unreadable provider registry entry empties the whole stored registry, and the next save keeps only the current profile (provider_profiles.cpp:55-59; MG-483). Keep readable entries and set the bad one aside, named, not deleted; never overwrite the others. Credentials never in registry text. **Acceptance:** AC-1: a planted bad entry leaves the others readable and saved | AC-2: the bad entry is set aside and named | AC-3: the offline-only fallback is announced.
+
+#### MG-4716 — An uncertain paid API call is shown at reopen and never resent
+
+**Dependency:** none. **Spec slug:** mg-4716-uncertain-call-shown-at-reopen. **Scope:** An uncertain paid API call left by a crash is never shown at studio reopen: openCalls() (api_verb_route.cpp:117) has only test callers; checkArmsNotPooled (:94) has only test callers; the budget journal is one file for all projects (:333) against FR-012 per project, with migration and the old journal kept (MG-3655). Family of MG-4667; check overlap with MG-4666. **Acceptance:** AC-1: a planted open call record shows a notice at reopen and zero sends | AC-2: readers check that arms are not pooled | AC-3: the journal follows the owner's choice of per project or all together.
+
+#### MG-4717 — Text sent to a model never holds a raw private track name
+
+**Dependency:** none. **Spec slug:** mg-4717-no-raw-track-name-to-model. **Scope:** formatRepairIssueLines puts the raw window.track into the repair-turn text when the sent-name alias isn't unique (result_ingestion.cpp:332-334), so a private or withheld track name could be sent (MG-3817). Audit every other raw-name use in text sent to a model. Shared track names are cut to 64 bytes under the default policy before the person's private words are replaced (sent_names.cpp:20, :28; privacy.cpp:386-404; MG-3551 FR-003). **Acceptance:** AC-1: with a duplicate alias and a private-marked track no raw name is in the outbound bytes [planted] | AC-2: a private word across byte 64 doesn't leak as a fragment [planted].
+
+#### MG-4718 — The graded CHART says incomplete when a whole family is unmeasured
+
+**Dependency:** none. **Spec slug:** mg-4718-chart-incomplete-family. **Scope:** The graded CHART (v4_target.cpp:468-517) reports a song whose graded family is wholly unknown as 'incomplete: <family> not measured', never a pass at 0.90; partly unknown families keep the drop rule. New scorer version beside the old (MG-4178 rule); recorded values otherwise unchanged. Ruling 275 recorded reversible under decision 449 with the PM's agreement. **Acceptance:** AC-1: a planted wholly unmeasured family gives incomplete, no pass | AC-2: a planted single unknown term leaves the value unchanged | AC-3: the intended golden changes are named.
+
+#### MG-4719 — Chart repair and revise requests honour private marks
+
+**Dependency:** none. **Spec slug:** mg-4719-chart-requests-private-marks. **Scope:** Chart repair and revise requests list lane names (chart_repair.cpp:92, :211; callers studio_chart.cpp:582, sentence_song.cpp:315) with no private-mark check found: confirm the MG-4303 route table covers them, else apply private marks. Also songForProvider cuts title, labels and ids at 200 bytes under the default policy before the person's policy, and sent names under 3 characters are not replaced when withheld on other routes. **Acceptance:** AC-1: a private-marked lane name is not sent in a chart request [planted] | AC-2: the person's policy is applied before any cut.
+
+#### MG-4720 — The factory panel shows the pinned pilot and caps of an existing plan
+
+**Dependency:** none. **Spec slug:** mg-4720-factory-panel-pinned-values. **Scope:** The factory panel shows pilot and caps from its spin boxes (factory_run_page.cpp:332, :337-341) while the runner keeps the pinned pilot of an existing plan (factory_run.cpp:441, :471), so the person may approve a plan whose pilot differs from what they read (decision 201; MG-3661 FR-004/FR-010). **Acceptance:** AC-1: with a plan present its pinned values are shown, or a mismatch is refused [planted] | AC-2: the gate test uses the studio's real resolver.
+
+#### MG-4721 — ws album export --overwrite never deletes the workspace
+
+**Dependency:** none. **Spec slug:** mg-4721-album-export-never-deletes-workspace. **Scope:** ws album export --overwrite: insideDir (ws_cli.cpp:681-695) checks only target-inside-DIR, so a target that equals or contains the workspace passes and is renamed to <target>.mgold and removed (:2272-2287), deleting the workspace; it also removes a pre-existing <target>.mgold it didn't create (:2275) (MG-629 FR-011). **Acceptance:** AC-1: a target equal to or containing the workspace is refused, case-insensitive on Windows [planted] | AC-2: a .mgold the command didn't create is never deleted [planted] | AC-3: every other removeTree after a rename is checked.
+
+#### MG-4722 — The AI settings notice uses the person's privacy choices
+
+**Dependency:** MG-4717. **Spec slug:** mg-4722-ai-notice-uses-privacy-policy. **Scope:** The product never fills AiSettingsDeps::privacyPolicy (ai_connection_wiring.cpp:171-180, settings_window.cpp:335-337), so the AI settings notice always uses defaultPrivacyPolicy(); the Provider studio 'Share the title' and share-track-names choices (provider_studio.cpp:1288-1289) never reach the notice, which can say the title is withheld while it is sent. Tests pass only because they supply the policy. **Acceptance:** AC-1: with title sharing on, the notice says the title is sent, and off says withheld, through the product wiring [planted: default policy].
+
+#### MG-4723 — A merged_draft result is stored as a candidate
+
+**Dependency:** none. **Spec slug:** mg-4723-merged-draft-stored-as-candidate. **Scope:** A merged_draft result is not stored as a candidate (MG-373 behaviour). Check overlap with MG-4708 first. **Acceptance:** AC-1: a merged_draft result is listed as a candidate after the run and after a restart [planted: not stored].
+
+#### MG-4724 — Import reads the program in force at each channel's first note
+
+**Dependency:** none. **Spec slug:** mg-4724-import-program-in-force. **Scope:** smf.cpp sets tr.program only from a tick-0 program change in the same MTrk as the notes (smf.cpp:1049-1050, :1110-1112); a program change after tick 0 or on another MTrk (a format-1 setup track) leaves program 0, so GM bass programs 32-39 are missed and the warning 'no track has a bass program' can be false (song_open.cpp:161). A new role reading program_v2 beside program_v1: the program in force at the channel's first note (the last change at or before that tick, merged file order across MTrks; at the same tick the later one in merged order wins). program_v1 stays byte-identical, and so does its warning text. **Acceptance:** AC-1: a planted later or other-track program change is read under program_v2 | AC-2: program_v1 output and warning text are byte-identical | AC-3: a role change on a name-decided track is a failure | AC-4: CHART genre ranges are recomputed only with research.
+
+#### MG-4725 — A Claude Code ending without a result line is an uncertain send
+
+**Dependency:** none. **Spec slug:** mg-4725-cli-no-result-is-uncertain. **Scope:** A Claude Code run that ends without a result line is classed malformed or failed with the advice to rerun (factory_run.cpp:335); it is an uncertain send. **Acceptance:** AC-1: a planted stream without a result line is recorded as uncertain and is not offered as a plain rerun.
+
+#### MG-4726 — Keep the text of a half-written Claude Code message
+
+**Dependency:** none. **Spec slug:** mg-4726-cli-keep-partial-message. **Scope:** Keep the text of a half-written Claude Code message. Asking for partial messages changes the argv hash: research and the PM are asked first; new arm wording, no pooling. **Acceptance:** AC-1: a reply killed midway keeps its partial text in the run folder, in a separate arm.
+
+#### MG-4727 — The earlier-sends list includes API route calls
+
+**Dependency:** none. **Spec slug:** mg-4727-earlier-sends-lists-api-calls. **Scope:** The MG-4303 earlier-sends list (private_present.cpp:155-180) leaves out API route calls. **Acceptance:** AC-1: a planted earlier API route call appears in the list.
+
+#### MG-4728 — MG-2416 FR-008: the studio shows the localization reports
+
+**Dependency:** none. **Spec slug:** mg-4728-mg2416-studio-display. **Scope:** Studio split of MG-2416 FR-008: the A/B player, motif details, metric details, analysis screen and critique findings display the reports that MG-2416 delivers. **Acceptance:** AC-1: each named studio surface shows its report.
+
+#### MG-4729 — MG-3023 section energy preview reachable from the studio
+
+**Dependency:** none. **Spec slug:** mg-4729-mg3023-studio-preview. **Scope:** GUI split of MG-3023: the structure and section energy preview is reachable from the studio. **Acceptance:** AC-1: the studio opens the preview, which lists per section the layers that enter and leave and the controller motion.
+
+#### MG-4730 — Removing a worktree refuses when it holds unbacked songs
+
+**Dependency:** MG-1836. **Spec slug:** mg-4730-worktree-remove-keeps-songs. **Scope:** Removing a worktree refuses when it holds songs that are in no index and not in the backup (worktree_cleanup.cmake:34-47, song_backup_guard.cpp:158-181). Widened: also the unguarded worktree remove --force in tools/evidence/cleanroom.cpp:301, equiv_run.cpp:28, scripts/experiments/evidence.py:1748, scripts/experiments/e26/analysis.py, and cmake/idle_builds.cmake deleting build folders. **Acceptance:** AC-1: a worktree holding an unindexed, unbacked song is not removed and the song is named [planted] | AC-2: each listed remove path takes the same guard.
+
+#### MG-4731 — MG-1457 AC-1: candidates stay listed after a failure
+
+**Dependency:** none. **Spec slug:** mg-4731-candidates-kept-after-failure. **Scope:** MG-1457 ledger AC-1: when a stream or run is interrupted or fails, every valid candidate produced earlier stays listed and auditionable. **Acceptance:** AC-1: gui.candidate_browser.keep_after_failure: earlier candidates are still listed and auditionable after a failure [fail: earlier candidates disappear].
+
+#### MG-4732 — MG-1457 AC-2: a disjoint candidate stays approvable after another approval
+
+**Dependency:** none. **Spec slug:** mg-4732-disjoint-candidate-stays-approvable. **Scope:** MG-1457 ledger AC-2: after one candidate is approved, a pending candidate whose scope is disjoint stays approvable on the new base. **Acceptance:** AC-1: gui.approval_inbox.disjoint_stays_approvable [fail: all other pending candidates become unapprovable after any approval].
+
+#### MG-4733 — MG-1457 AC-4: a prior variation can be reused on a region
+
+**Dependency:** none. **Spec slug:** mg-4733-variation-reused-on-region. **Scope:** MG-1457 ledger AC-4: a prior variation can be retrieved from the palette and reused on a region without replacing the rest of the arrangement. **Acceptance:** AC-1: gui.variation_palette.reuse_region [fail: reusing a variation replaces the whole arrangement].
+
+#### MG-4734 — The first look for a local model server sends no stored key
+
+**Dependency:** MG-589. **Spec slug:** mg-4734-local-probe-sends-no-key. **Scope:** The first look for a model server on this computer must never send the stored local-server key; the key goes only to a server the person picked (local_detect.cpp Probe::port, ai_connection.cpp:1022-1050). **Acceptance:** AC-1: the probe's requests carry no key [planted: key sent] | AC-2: a server the person picked receives the key.
+
+#### MG-4735 — One spending count per window for every paid route
+
+**Dependency:** none. **Spec slug:** mg-4735-one-spend-count-every-route. **Scope:** Composer session runs, resumed ones included, keep the derived spending limits (MG-588) and share one per-window count with the AI song flow (mainwindow.cpp:651, :654; ai_connection.cpp:344-349). Widened: one count per window for every paid route (AI song and selection edits, verb chain, composer session, Generate > Compose, Test connection, and the status check with batch), booked before each send; parts allowed; the limit text is true for all. Ruling 282 (reversible): a role refused by a limit may go offline but it is announced (the log names role and limit; before approval the result says how many roles were done offline and why; nothing is asked again). MG-494 renewSession is decided here. **Acceptance:** AC-1: sends on two routes in one window count against one limit [planted: separate counts] | AC-2: a resumed composer run keeps the derived limits | AC-3: a role done offline because of a limit is announced as ruled.
+
+#### MG-4736 — workspace.commit_song refuses a proposal made on another revision
+
+**Dependency:** MG-3757. **Spec slug:** mg-4736-commit-song-refuses-other-base. **Scope:** workspace.commit_song refuses a proposal made on another revision (src/mcp/workspace.cpp ~596-630). Check overlap with MG-4670. **Acceptance:** AC-1: a proposal made on another revision is refused [planted].
+
+#### MG-4737 — Promoting over changed chords says so on every route
+
+**Dependency:** none. **Spec slug:** mg-4737-promote-over-changed-chords-named. **Scope:** Promoting a branch or draft over changed chords says so on every route: MCP, midigenesis_ws, studio branch promote (merge_action.cpp:94-100, collaborative_mode.cpp:214-250; near MG-2618 AC-2). Promotion itself stays allowed (MG-1240 FR-006). **Acceptance:** AC-1: each route names the changed chords [planted] | AC-2: promotion still goes ahead.
+
+#### MG-4738 — Enabling an extension warns about a different licence
+
+**Dependency:** none. **Spec slug:** mg-4738-extension-licence-warning. **Scope:** Enabling an extension warns when its program reports a different licence or none (src/qt/worker.cpp:118); warn, don't refuse (research ruling). **Acceptance:** AC-1: a different or missing licence gives a warning and the extension can still be enabled.
+
+#### MG-4739 — analyze says why chord_tone_time is null
+
+**Dependency:** none. **Spec slug:** mg-4739-analyze-chord-tone-time-reason. **Scope:** analyze prints chord_tone_time null with the reason when there are no chords, as the adherence report does. **Acceptance:** AC-1: a song with no chords gives null with the reason | AC-2: songs with chords give byte-identical output.
+
+#### MG-4740 — Write, Section edit and Vary check locks before a paid send
+
+**Dependency:** none. **Spec slug:** mg-4740-locks-checked-before-paid-send. **Scope:** Write, Section edit and Vary/Regenerate check locks before a paid send and name the lock (sentence_song.cpp prepareBrief, prepareWrite, refuseBefore; ai verbs buildVerbRequest; contextual_actions preview; near MG-4043, MG-4357; shares MG-1316's pre-send check). **Acceptance:** AC-1: an edit that would change locked material is refused before any send, naming the lock [planted per verb].
+
+#### MG-4741 — With MG_NO_LIVE_CALLS=1 the credential store refuses non-test targets
+
+**Dependency:** none. **Spec slug:** mg-4741-no-live-calls-credential-store. **Scope:** With MG_NO_LIVE_CALLS=1 the platform credential store refuses read, write and delete of every non-test target (src/qt/credentials.cpp, makePlatformCredentialStore, all platforms). **Acceptance:** AC-1: read, write and delete of a non-test target are refused under the variable on each platform | AC-2: test targets work as today.
+
+#### MG-4742 — The live-call guard holds for test programs started outside CTest
+
+**Dependency:** none. **Spec slug:** mg-4742-live-call-guard-outside-ctest. **Scope:** The live-call guard also holds for test programs started outside CTest: mg_headless.h sets it when unset, two windows-ci steps set it, and the guard's own check reads ENVIRONMENT_MODIFICATION. **Acceptance:** AC-1: a test program started outside CTest has the guard on | AC-2: the guard's check reads ENVIRONMENT_MODIFICATION.
+
+#### MG-4743 — A song with a damaged newest draft still opens at its accepted version
+
+**Dependency:** none. **Spec slug:** mg-4743-damaged-draft-opens-accepted. **Scope:** A song whose newest draft is damaged doesn't open: document.cpp:1601-1602 returns the CheckpointScheduler::create error; also :1503 on switching branch; latestDrafts callers. **Acceptance:** AC-1: a song with a damaged newest draft opens at its accepted version and says so [planted] | AC-2: switching to such a branch does the same.
+
+#### MG-4744 — MG-1337 part 2: one shared charge rule for key ring and budget
+
+**Dependency:** MG-1337. **Spec slug:** mg-4744-mg1337-part2-shared-charge. **Scope:** MG-1337 part 2, its tasks T020-T025 split out: reconcileKeyRecords from the opening amounts with rollovers counted per key; KeyRolloverProvider and the budget preflight and charge use the shared spend rules; sub-cases ac02 and ac05; re-run the multikey and budget tests, changing an expectation that encoded the old 0 booking for an HTTP 400 or higher failure after sending only with that reason. Follows part 1 and MG-1377's key-ring changes. **Acceptance:** AC-1: ac02: a planted second-key undercount is named with key and amount | AC-2: ac05: ring-only and budget-only chains book the independent formula [planted: one wrong estimator].
+
+#### MG-4745 — A factory song stopped by the usage limit is named so
+
+**Dependency:** MG-4725. **Spec slug:** mg-4745-usage-limit-stop-named. **Scope:** A factory song stopped by the usage limit is recorded as class other, code cli.model_swap, probably cli.error_result with next step rerun since MG-3912; it is named as stopped by the usage limit and its advice is to wait for the reset, not rerun. Check with a synthetic stream first, alias arms too (claude_cli_stream.cpp ~400-415). **Acceptance:** AC-1: a synthetic limit-stop stream is named as the usage limit with wait-for-reset advice | AC-2: no rerun advice is given for it.
+
+#### MG-4746 — factory status says when replies hold thinking only
+
+**Dependency:** none. **Spec slug:** mg-4746-factory-status-thinking-only. **Scope:** factory status says '2 replies, thinking only, no text yet' when a song's replies hold no text (near MG-3386). **Acceptance:** AC-1: a song whose replies hold no text shows that line [planted].
+
+#### MG-4747 — A failed import removes only what it made
+
+**Dependency:** none. **Spec slug:** mg-4747-failed-import-removes-own-only. **Scope:** A failed midigenesis_ws import removes only what it made itself, never another program's song in the same folder (src/cli_ws/ws_cli.cpp removeCreated ~1230, ~1314). **Acceptance:** AC-1: after a planted failure another song in the folder is untouched.
+
+#### MG-4748 — The replay report compares the source commit before claiming the build wrote the record
+
+**Dependency:** none. **Spec slug:** mg-4748-replay-compares-source-commit. **Scope:** The replay report compares the source commit before it says 'this build wrote the record': same, different (names the commit) or unknown when missing on either side (src/mgl/replay.cpp:225-232, studio_reproduce.cpp:493). It also names the bar or note of the first difference and says how to upgrade an older song (midigenesis_ws backup on a copy). **Acceptance:** AC-1: same, different and unknown are each reported [planted per case] | AC-2: the first difference names its bar or note.
+
+#### MG-4749 — Run controls stop the paid composer run
+
+**Dependency:** none. **Spec slug:** mg-4749-run-controls-stop-composer. **Scope:** Cancel run, Pause and Save and close in Run controls don't stop the paid composer run: SessionControls' signal_ and the composer's runSignal_ and coordinator flag are separate (session_controls_bar.cpp ~203, session_controls.cpp ~258, composer_session.cpp ~500/~755, coordinator.cpp ~480). Near MG-4486 and MG-459. **Acceptance:** AC-1: each of the three controls stops the composer run before its next send [planted].
+
+#### MG-4750 — MG-1322's appended tasks T019-T021 run in the gate
+
+**Dependency:** none. **Spec slug:** mg-4750-mg1322-tasks-in-gate. **Scope:** The tasks appended to MG-1322 after it was recorded: T019 brings evidence.campaign_rerun_prepare into the gate (FR-010), T020 brings the byte-identity check of evidence.campaign_seeds into the gate (SC-001, FR-002), T021 checks the 'campaign pass:' summary text of kit campaign-check in a gate test (FR-005; tools/evidence/kit/run/campaign.cpp:213); today both tests run only in CI and nothing tests that text. **Acceptance:** AC-1: the three checks run in the gate and are green.
+
+#### MG-4751 — MG-3460's appended task T008: the import refusal test holds its check
+
+**Dependency:** none. **Spec slug:** mg-4751-mg3460-t008-refusal-check. **Scope:** The task appended to MG-3460 after it was recorded: T008, refusalGivesTheReadersReason in tests/gui/test_import_damaged.cpp checks after each refusal that the revision token and the unsaved state are unchanged, not only the canonical hash (FR-004). **Acceptance:** AC-1: the test checks revision token and unsaved state after each refusal and fails on a planted change.
+
+#### MG-4752 — MG-2473's library code gets a product caller
+
+**Dependency:** MG-2473. **Spec slug:** mg-4752-mg2473-product-caller. **Scope:** A caller for MG-2473's library code, whose spec is library only: TakeComp::start and accept (src/workspace/take_comp.cpp:13, :75) are reached from a product entry point (a studio window take-comp action or a studio command). **Acceptance:** AC-1: a registered gate-tier test reaches take comp through the product entry point.
+
+#### MG-4753 — AI song plan Retry says it sends the brief as it was
+
+**Dependency:** none. **Spec slug:** mg-4753-plan-retry-names-old-brief. **Scope:** AI song plan Retry says beside the button that it sends the brief as it was when the Brief tab has changed; the reopened-song refusal names 'Ask for a new plan'. It never blocks the retry. **Acceptance:** AC-1: with a changed Brief tab the line is shown beside Retry | AC-2: the reopened-song refusal names Ask for a new plan | AC-3: Retry still works.
+
+#### MG-4754 — A MIDI export split by port checks every planned name first
+
+**Dependency:** none. **Spec slug:** mg-4754-port-export-checks-names. **Scope:** A MIDI export split by port checks every planned name before the first write: never the input, and existing files are asked about or refused (export_planned.cpp portFileName; main.cpp ~1345 compares only --out; studio mainwindow). **Acceptance:** AC-1: a planned name equal to the input is refused before any write [planted] | AC-2: an existing file is asked about or refused.
+
+#### MG-4755 — mgl compile, decompile and import refuse an output that is the input
+
+**Dependency:** none. **Spec slug:** mg-4755-mgl-output-not-input. **Scope:** mgl compile, decompile and import (--out and --project) refuse an output that is the input; every other command with --out is checked (mgl_cli.cpp ~721, ~1273, ~1312). **Acceptance:** AC-1: each of the three refuses an output equal to its input [planted] | AC-2: every other --out command is checked the same way.
+
+#### MG-4756 — Key-ring record changes are made under a lock on a fresh copy
+
+**Dependency:** none. **Spec slug:** mg-4756-key-ring-locked-changes. **Scope:** Changes to the key-ring record are made under a lock on a fresh copy, so another program's key, cap, terms or removal survives (studio_keys.cpp ~131-147, 179, 214, 238, 405; keys_panel.cpp:153-196; key_ring.cpp:377). **Acceptance:** AC-1: two programs changing the record at once keep both changes [planted].
+
+#### MG-4757 — Song record and decision log appends are locked and cut back on failure
+
+**Dependency:** none. **Spec slug:** mg-4757-factory-record-locked-append. **Scope:** Song record and decision log: read and append under one lock, and a failed append is cut back (factory_record.cpp appendEvent, appendDecision). Today two writers, or a half-written line, make every later append refused. **Acceptance:** AC-1: two writers both append [planted] | AC-2: a half-written line is cut back and later appends work.
+
+#### MG-4758 — factory record from-cell undoes only what this call wrote
+
+**Dependency:** none. **Spec slug:** mg-4758-from-cell-undo-own-only. **Scope:** factory record from-cell undoes only what this call wrote (factory_from_cell.cpp undo clears the whole folder). **Acceptance:** AC-1: after a planted failure other files in the folder are kept.
+
+#### MG-4759 — mgl patch and mgl fill prepare plan and project before replacing either
+
+**Dependency:** none. **Spec slug:** mg-4759-patch-fill-prepare-first. **Scope:** mgl patch and mgl fill prepare plan and project before replacing either (mgl_cli.cpp ~892, ~1202). **Acceptance:** AC-1: a planted failure while preparing leaves both files unchanged.
+
+#### MG-4760 — Writers that report success on a full disk use saveAtomic
+
+**Dependency:** none. **Spec slug:** mg-4760-full-disk-writers-atomic. **Scope:** Writers that report success on a full disk use saveAtomic: seam preview, metric cards, factory provenance record, factory picks, one developer fixture; studio audibility plan stops ignoring a failed mix copy. **Acceptance:** AC-1: a planted full disk gives a named failure for each writer.
+
+#### MG-4761 — lanes set, lanes remove and the library index keep both of two changes
+
+**Dependency:** none. **Spec slug:** mg-4761-lanes-keep-both-changes. **Scope:** lanes set, lanes remove and the library index keep both of two simultaneous changes; ws export never says nothing changed when the file was replaced. Check overlap with MG-4272 first. **Acceptance:** AC-1: two simultaneous changes are both kept [planted] | AC-2: ws export says when it replaced a file.
+
+#### MG-4762 — Every CHART term that reads the lead line uses the named lead
+
+**Dependency:** MG-4724. **Spec slug:** mg-4762-chart-terms-use-named-lead. **Scope:** Every CHART term that reads the lead line uses the named lead (--melody-track), and rule S7 covers all of them (metrics_batch.cpp:211-223 replaces only the baseline melody metrics; range_profile.cpp:334-341 checks only melody. and song.melody_ ids). New version; old locks and values stay byte-identical; no score change without a research ruling. **Acceptance:** AC-1: with --melody-track each lead-reading term reads the named track [planted] | AC-2: old locks and values are byte-identical.
+
+#### MG-4763 — A refused studio do change.commit names who holds the song
+
+**Dependency:** none. **Spec slug:** mg-4763-change-commit-names-holder. **Scope:** A refused studio do change.commit says 'another session' instead of naming who holds the song, as the guide says and midigenesis_ws command does. Check for an existing id first. **Acceptance:** AC-1: the refusal names the holder as midigenesis_ws command does.
+
+#### MG-4764 — MG-1367 part 2: network events are listed and every request has a purpose
+
+**Dependency:** MG-1367, MG-1228. **Spec slug:** mg-4764-mg1367-part2-network-events. **Scope:** MG-1367 part 2 (its AC-4): a list of open and closed network events in the transport, a purpose on each request, records on both return paths of guardedPostJson, a loopback test and a polling plant; built on MG-1228's per-call log, never a second log. **Acceptance:** AC-1: the loopback test lists each open and close with a purpose | AC-2: both return paths of guardedPostJson leave a record [planted: polling plant] | AC-3: no second log exists.
+
+#### MG-4765 — A resumed tool loop never goes on with another model silently
+
+**Dependency:** none. **Spec slug:** mg-4765-resumed-loop-keeps-model. **Scope:** A resumed tool loop can go on with another model silently: coordinator.cpp:488 passes config_.model, empty for the composer session, and llm.cpp:680 then takes the configured model. Ruling 285 (reversible): a resumed run uses the model it started with; if that is not available or the person chose another, both are named and the person is asked before a send; the model is in the run's record. Found by reading only; the builder shows it red first. **Acceptance:** AC-1: a resumed run sends to the model it started with [planted: configured model taken] | AC-2: with that model unavailable, both are named and the person is asked before a send | AC-3: the run's record holds the model.
+
+#### MG-4766 — Re-importing an edited MIDI can be kept as a candidate
+
+**Dependency:** none. **Spec slug:** mg-4766-reimport-as-candidate. **Scope:** Re-importing an edited MIDI commits onto the branch (ws_cli.cpp cmdReimport); reimportAsCandidate has no product caller (MG-1452 AC-3). It can be kept as a candidate (midigenesis_ws reimport --candidate, and in the studio), and a plain sentence says when the song has newer versions than the file's origin. **Acceptance:** AC-1: reimport --candidate and the studio keep the import as a candidate, the branch unchanged | AC-2: the sentence appears when the song has newer versions.
+
+#### MG-4767 — A read-only window can take over writing when the other one closes
+
+**Dependency:** none. **Spec slug:** mg-4767-read-only-window-takes-over. **Scope:** A read-only window can't take over writing when the other one closes (MG-325; tryUpgrade never called). **Acceptance:** AC-1: after the writing window closes the read-only window can take over writing.
+
+#### MG-4768 — Overlapping roles are refused before any paid call on every parallel route
+
+**Dependency:** none. **Spec slug:** mg-4768-parallel-routes-check-schedule. **Scope:** full_song_workflow.cpp:867 and concurrent_realisation.cpp:218, 244 call runParallelBatch without validateRoleSchedule (MG-1259). No overlap is known today. **Acceptance:** AC-1: a planted overlapping schedule is refused before any call on each route.
+
+#### MG-4769 — The one-bar request is really sent
+
+**Dependency:** none. **Spec slug:** mg-4769-one-bar-request-sent. **Scope:** The one-bar diff request of MG-2206 and MG-3109 is reached only by tests: after a one-bar edit, the next request on the product path carries a one-bar diff and the base revision id, and a stale base is refused. **Acceptance:** AC-1: through the product path, the next request after a one-bar edit carries only the changed bar and its neighbours and the base revision id | AC-2: a stale base is refused.
+
+#### MG-4770 — Branch from a favourite is reachable in the product
+
+**Dependency:** none. **Spec slug:** mg-4770-branch-from-favourite-reachable. **Scope:** The branch-from-favourite function of MG-1612 is called only by tests. **Acceptance:** AC-1: from the product, creating a branch from a favourite version shows the new branch as active and doesn't change the take that is playing.
+
+#### MG-4771 — Editing one chart placement is reachable in the product
+
+**Dependency:** none. **Spec slug:** mg-4771-edit-one-placement-reachable. **Scope:** The edit-one-placement function of MG-3573 (user story 2) is called only by tests. **Acceptance:** AC-1: from the product, a person changes one placement and the text differs only where that placement is written.
+
+#### MG-4772 — An optional made-from-version argument on change.commit and related commands
+
+**Dependency:** none. **Spec slug:** mg-4772-made-from-version-argument. **Scope:** An optional 'made from version' argument on change.commit, song.propose with a score, album set and plan text: when given, notes made from another version are refused or shown as a difference. The score text and its hashes stay unchanged; without the argument, today's behaviour (the MG-4736 FR-006 limit; R274). **Acceptance:** AC-1: with the argument, notes made from another version are refused or shown as a difference [planted] | AC-2: without it, output is byte-identical.
+
+#### MG-4773 — The studio's merge window can show and approve each finding
+
+**Dependency:** none. **Spec slug:** mg-4773-merge-window-approves-findings. **Scope:** The studio's merge window never passes acceptSemantic (document.cpp ~1229), so a merge with findings can't be finished in the window, while the command line can. Check for an existing id first. **Acceptance:** AC-1: the window shows each finding and approving them finishes the merge.
+
+#### MG-4774 — A shared log line is never overwritten
+
+**Dependency:** none. **Spec slug:** mg-4774-shared-log-append-atomic. **Scope:** appendDurable on Windows appends atomically (platform_windows.cpp:397-418), plus one helper that locks, starts on a fresh line, checks and appends (CallIdentityLog's way); first for the consent record send-rights.jsonl. Sweep H points 6 and 7 go in if they fit. **Acceptance:** AC-1: two writers appending at once keep both lines [planted] | AC-2: an append after a half-written line starts on a fresh line.
+
+#### MG-4775 — A half-written line doesn't block proof sends for good
+
+**Dependency:** none. **Spec slug:** mg-4775-proof-budget-locked-append. **Scope:** A half-written line blocks proof sends for good, and check and append are separate steps (proof_budget.cpp). **Acceptance:** AC-1: after a planted half-written line proof sends work again | AC-2: check and append are one locked step.
+
+#### MG-4776 — The API calls log never skips a damaged line silently
+
+**Dependency:** none. **Spec slug:** mg-4776-api-calls-log-damaged-line. **Scope:** The API calls.jsonl reader skips a damaged line silently (api_verb_route.cpp:35-46); the person is told that a call may be missing. **Acceptance:** AC-1: a planted damaged line gives the notice that a call may be missing.
+
+#### MG-4777 — Two factory deliveries or a crash keep the index row and the print
+
+**Dependency:** none. **Spec slug:** mg-4777-factory-delivery-index-kept. **Scope:** Two factory deliveries at once, or a crash before the index is written, lose the index row or the print (factory_post.cpp:1178-1193, 1222-1327). Reader's trace. **Acceptance:** AC-1: two planted concurrent deliveries both keep their index row and print | AC-2: a crash before the index write leaves a recoverable state.
+
+#### MG-4778 — A driver writes the timing marks that job-timing reads
+
+**Dependency:** none. **Spec slug:** mg-4778-driver-writes-timing-marks. **Scope:** mg_evidence job-timing reads only a file someone else made (MG-1326); a driver writes the timing marks. **Acceptance:** AC-1: a driver run writes the marks and job-timing reads them.
+
+#### MG-4779 — The local server key has a place to be stored
+
+**Dependency:** none. **Spec slug:** mg-4779-local-server-key-place. **Scope:** The studio has a place to store a local server's key, or the text 'Add it in the AI settings' names a way that exists. Check for an existing id first. **Acceptance:** AC-1: a person can store a local server key where the text says, or the text names a way that exists.
+
+#### MG-4780 — studio listen and New Song with AI leave no stray or deleted folders
+
+**Dependency:** MG-4747. **Spec slug:** mg-4780-listen-and-new-song-folders. **Scope:** studio listen deletes a folder called staging in the key folder that it didn't make (studio_listen.cpp:586, :669), and a failed New Song with AI leaves a folder that opens as an empty titled song. writeSongFolder follows MG-4747's ownership rule. **Acceptance:** AC-1: a staging folder the command didn't make is kept [planted] | AC-2: a failed New Song with AI leaves no folder.
+
+#### MG-4781 — A new form.motif_recurrence version places notes by their nearest grid position
+
+**Dependency:** none. **Spec slug:** mg-4781-motif-recurrence-grid-bars. **Scope:** A new version of form.motif_recurrence assigns a note to a bar by its nearest grid position, or its written position where the plan has one; the old version and its values stay byte for byte; no lock or score changes without a research ruling; check whether self-similarity, structureness and repeat coverage cut bars the same way. **Acceptance:** AC-1: a four-bar loop repeated exactly and then with beat 1 played 10 ms early gives the same value | AC-2: the old version is byte-identical.
+
+#### MG-4782 — theory fixtures write-manifest needs --overwrite to replace a manifest
+
+**Dependency:** none. **Spec slug:** mg-4782-fixtures-manifest-overwrite. **Scope:** theory fixtures write-manifest replaces DIR/manifest.json without asking (studio_theory_fixtures.cpp:350). **Acceptance:** AC-1: an existing manifest is refused without --overwrite and replaced with it.
+
+#### MG-4783 — After a crash the studio says nothing was sent only when nothing was
+
+**Dependency:** none. **Spec slug:** mg-4783-crash-notice-names-sends. **Scope:** After a crash the studio says 'nothing was sent' (composer_session.cpp:1418-1420) even when the run sent; a run with tools saves no session while it runs. It says so only when the run's own send records hold no send; otherwise it names the answered turns and those that may have been charged. **Acceptance:** AC-1: a kill before the first send says nothing was sent | AC-2: a kill after a send, and after an answer, names those turns.
+
+#### MG-4784 — Cancel mentions a possible charge only once a request went out
+
+**Dependency:** none. **Spec slug:** mg-4784-cancel-charge-line-when-sent. **Scope:** Cancel says that a request that already went out may be charged, only once one has gone out (ai_verb_panel.cpp, brief_editor.cpp, sentence_song.cpp, ai_song_flow.cpp). Lead decision 2026-12-25 (reversible, wording from research, shown to the owner by the PM): the text is "Cancelled. A request had already been sent, so it may still be charged.". **Acceptance:** AC-1: Cancel before any send has no charge line; after a send it shows that text.
+
+#### MG-4785 — AI settings confirm a saved or removed local connection only after the write was checked
+
+**Dependency:** none. **Spec slug:** mg-4785-local-connection-save-checked. **Scope:** AI settings say 'Local connection saved' and 'removed' before the write was checked (ai_settings_page.cpp ~223-237). **Acceptance:** AC-1: a planted failed write gives no saved or removed message and names the failure.
+
+#### MG-4786 — The window shows when the song was last confirmed saved
+
+**Dependency:** none. **Spec slug:** mg-4786-last-confirmed-save-shown. **Scope:** The window shows when the song was last confirmed saved (split from MG-1835 by the group 18 agent as a new capability). **Acceptance:** AC-1: after a confirmed save the window shows its time; a failed save doesn't change it.
+
+#### MG-4787 — The chart lint checks DEVELOPMENT and IN transforms against the harmony
+
+**Dependency:** MG-4544. **Spec slug:** mg-4787-lint-checks-transforms-harmony. **Scope:** The chart lint doesn't check DEVELOPMENT and IN transforms against the harmony (an older fault named by the MG-4544 spec). **Acceptance:** AC-1: a planted transform that clashes with the harmony gives a lint finding | AC-2: other charts lint as before.
+
+#### MG-4788 — short_row and swell_low count in strict mode
+
+**Dependency:** MG-4575. **Spec slug:** mg-4788-strict-counts-short-row-swell. **Scope:** Music's two chart warnings short_row and swell_low don't count in strict mode (left out of MG-4575). Music confirms first. **Acceptance:** AC-1: in strict mode a chart with short_row or swell_low is counted as failing.
+
+#### MG-4789 — A task send is recorded before it leaves
+
+**Dependency:** MG-4610. **Spec slug:** mg-4789-task-send-recorded-first. **Scope:** Split from MG-4610 (US1, FR-001..005, 008, 009): a task send is recorded before it leaves. The design starts from the records the composer roles and contextual actions already keep; later requests of one task are never refused after the first closing (request_journal.cpp:317, 346, 597); the reservation and the intent never disagree about a charge after a kill; records are linked by attempt id. **Acceptance:** AC-1: a kill after the send leaves the record of the send [planted] | AC-2: a later request of the same task is not refused after the first closing | AC-3: reservation and intent agree after a kill.
+
+#### MG-4790 — An unreadable crash-recovery file is set aside, never overwritten
+
+**Dependency:** none. **Spec slug:** mg-4790-recovery-file-set-aside. **Scope:** A crash-recovery file that exists but can't be read is named, set aside under another name and never autosaved over or cleared (document.cpp:896-906; sweep K-1). Extends MG-4355 AC-3. **Acceptance:** AC-1: a planted unreadable recovery file is named and kept under another name, and the next autosave doesn't replace it.
+
+#### MG-4791 — Unknown song fields survive a save or the save says why
+
+**Dependency:** none. **Spec slug:** mg-4791-unknown-song-fields-kept. **Scope:** Song fields this build doesn't know survive a save, or the save is refused and says why (score.cpp ~279-427; sweep K-2). Research reproduces it first. **Acceptance:** AC-1: a song with an unknown field keeps it after a save, or the save is refused with the reason [planted].
+
+#### MG-4792 — Saving in the studio keeps the MGL plan stored in a .mgproj
+
+**Dependency:** none. **Spec slug:** mg-4792-studio-save-keeps-plan. **Scope:** Saving in the studio drops the MGL plan stored in a .mgproj (document.cpp:853, 855; sweep K-3). Ruling 287: the plan stays as the plan this song was made from; out of date is decided by comparing the notes with a stored hash; decompile never hands out an out-of-date plan as the song. **Acceptance:** AC-1: after a save the plan is still in the .mgproj | AC-2: after a note edit the plan is marked out of date by the hash and decompile doesn't return it as the song.
+
+#### MG-4793 — Claude Code can't be turned on while cli-route.json can't be read
+
+**Dependency:** none. **Spec slug:** mg-4793-cli-route-file-unreadable. **Scope:** While cli-route.json can't be read, Claude Code can't be turned on and the file is named; the cap and the call count are never reset silently (ai_connection_wiring.cpp:195; sweep K-4). With MG-4321. **Acceptance:** AC-1: a planted unreadable file blocks turning Claude Code on and names the file | AC-2: cap and count are unchanged.
+
+#### MG-4794 — A consent update keeps grants and answers this build doesn't know
+
+**Dependency:** none. **Spec slug:** mg-4794-consent-keeps-unknown-grants. **Scope:** A consent update drops grants and 'no' answers this build doesn't know (consent_store.cpp ~279-287; sweep K-5). **Acceptance:** AC-1: after an update an unknown grant and an unknown 'no' are still stored [planted].
+
+#### MG-4795 — Settings files with one bad entry are never emptied by the next change
+
+**Dependency:** none. **Spec slug:** mg-4795-settings-bad-entry-kept. **Scope:** Newer provider settings, provider profiles and network host lists with one bad entry are emptied and overwritten by the next change (sweep K-6, reader's trace). **Acceptance:** AC-1: after a change the other entries are kept and the bad one is named, for each of the three files [planted].
+
+#### MG-4796 — The library catalogue upgrade is one transaction and a closed library is named
+
+**Dependency:** none. **Spec slug:** mg-4796-library-upgrade-one-transaction. **Scope:** The library catalogue's upgrade doesn't run in one transaction, and a library that can't be opened makes the panel disappear (library.cpp:44-50; sweep K-7). **Acceptance:** AC-1: a planted failure during the upgrade leaves the old catalogue | AC-2: a library that can't be opened is named in the panel.
+
+#### MG-4797 — The album panel shows the percentile and palette marks
+
+**Dependency:** none. **Spec slug:** mg-4797-album-panel-percentile-marks. **Scope:** MG-1421 AC-3, missing in the passed feature: the album panel shows the percentile and palette marks. **Acceptance:** AC-1: the album panel shows the marks of MG-1421 AC-3.
+
+#### MG-4798 — album check fails by an order profile only when one was chosen
+
+**Dependency:** none. **Spec slug:** mg-4798-album-check-order-profile. **Scope:** album check fails an album by an order profile even when the person chose none, unlike album arc (album.cpp:447, ws_cli.cpp:2224). **Acceptance:** AC-1: without a chosen profile album check doesn't fail by order | AC-2: with one, as today.
+
+#### MG-4799 — MG-1321 part B: the retry with another key
+
+**Dependency:** MG-4735, MG-4740, MG-4749. **Spec slug:** mg-4799-mg1321-retry-other-key. **Scope:** The retry with another key itself (MG-1321 part B). Waits until a product path uses a ring with several keys; also after MG-4735, MG-4740 and MG-4749. Stays open, not archived. MG-1321 part A (record fields, three studio keys commands) waits for MG-4756 and MG-4683 and is built together with this part. **Acceptance:** AC-1: a spend refusal on one key retries the same cell on the next key once, named, never silently [planted].
+
+#### MG-4800 — MG-1321 part C: the Keys panel shows and sets the fields
+
+**Dependency:** MG-4799. **Spec slug:** mg-4800-mg1321-keys-panel-fields. **Scope:** The Keys panel shows and sets MG-1321's fields (part C). **Acceptance:** AC-1: the panel shows and sets each field of MG-1321's record.
+
+#### MG-4801 — Old transcript files are encrypted after a message
+
+**Dependency:** none. **Spec slug:** mg-4801-old-transcripts-encrypted. **Scope:** The person's old transcript files are encrypted after a message shown first (split from MG-4620; the step exists, nothing calls it). MG-4620's acceptance for old files: they are named to the person. **Acceptance:** AC-1: after the message the old files are encrypted and named to the person.
+
+#### MG-4802 — Generate > Compose stores the paid plan before it is used
+
+**Dependency:** none. **Spec slug:** mg-4802-compose-stores-plan-first. **Scope:** Generate > Compose stores the paid plan before it is checked or used (mainwindow.cpp ~2291-2311; sweep L1): a crash, a late Cancel or a failed compose never loses it. MG-4441 covers closing the window only. **Acceptance:** AC-1: after a planted crash, late Cancel or failed compose the plan is kept.
+
+#### MG-4803 — An AI verb call is closed as stored only after its answer was kept
+
+**Dependency:** MG-4716, MG-4776. **Spec slug:** mg-4803-verb-call-stored-after-kept. **Scope:** An AI verb call on the Claude API is closed as 'stored' only after its answer was kept; a call without that record is named when the song opens (api_verb_route.cpp:489, ai_verb_panel.cpp ~764; sweep L2). After MG-4716 and MG-4776 (same file). **Acceptance:** AC-1: a planted failed keep leaves the call open and it is named at the next open.
+
+#### MG-4804 — A studio Claude Code answer is streamed to a file while it runs
+
+**Dependency:** MG-4610. **Spec slug:** mg-4804-cli-answer-streamed-to-file. **Scope:** A studio Claude Code answer is streamed to a file while it runs, like the factory's (factory_cli_route.cpp:47; sweep L3). Plain or encrypted is the owner's choice (MG-4607, MG-4638); after MG-4610. **Acceptance:** AC-1: a killed run leaves the answer so far in the file, in the form the owner chose.
+
+#### MG-4805 — One last look directly before a paid AI verb send
+
+**Dependency:** none. **Spec slug:** mg-4805-last-look-before-verb-send. **Scope:** Stop during the Claude Code program check counts (cli_studio_route.cpp:602, 658), a Cancel just before the send is not wiped (api_verb_route.cpp:307), and the song is compared with the preview again after the import and consent questions (ai_verb_panel.cpp:575). **Acceptance:** AC-1: Stop during the program check and Cancel just before the send stop the send [planted each] | AC-2: a song changed during the questions is compared again before the send.
+
+#### MG-4806 — A brief sent with Ask AI for a plan is in the prompt history
+
+**Dependency:** none. **Spec slug:** mg-4806-plan-brief-in-history. **Scope:** ai_song_flow.cpp:247 calls saveForDispatch; saveForDispatchAndRecord has no caller (MG-450), so a brief sent with 'Ask AI for a plan' is not listed in the prompt history. MG-4521 covers this path too. **Acceptance:** AC-1: the brief is listed after the send | AC-2: if the record fails nothing is sent [planted].
+
+#### MG-4807 — A window offers the non-clashing parts of two role edits
+
+**Dependency:** none. **Spec slug:** mg-4807-role-edits-merge-window. **Scope:** A window offers the parts of two role edits that don't clash and a choice between those that do (MG-1581). First fix the empty ReadSet and missing base check (proposal_review.cpp:45, 168-202). **Acceptance:** AC-1: two planted role edits show the non-clashing parts and a choice for the clashing ones | AC-2: a stale base is refused.
+
+#### MG-4808 — studio role run lists staged changes only after the tool-run check
+
+**Dependency:** none. **Spec slug:** mg-4808-role-run-lists-after-check. **Scope:** studio role run lists staged changes before the tool-run check (MG-362; near MG-4520). **Acceptance:** AC-1: a run held by the check lists no staged changes [planted].
+
+#### MG-4809 — Product code adds revisions to the revision store or it is named unused
+
+**Dependency:** none. **Spec slug:** mg-4809-revision-store-used. **Scope:** Product code doesn't add revisions to the revision store (MG-3632). **Acceptance:** AC-1: a product path adds revisions, or the store is recorded as unused.
+
+#### MG-4810 — A factory pause between songs says how many were sent
+
+**Dependency:** none. **Spec slug:** mg-4810-factory-pause-counts-sent. **Scope:** A factory pause between songs says 'nothing was sent' (factory_run.cpp ~141-162; sweep M1; near MG-4588); it says 'no further song was sent; N were sent before'. **Acceptance:** AC-1: a pause after N songs gives that line, never nothing was sent.
+
+#### MG-4811 — studio run names the new version when only its transcript failed
+
+**Dependency:** none. **Spec slug:** mg-4811-studio-run-names-version. **Scope:** studio run says the song was not changed when only its transcript could not be written (studio_script.cpp ~431-439; sweep M3); it names the new version. **Acceptance:** AC-1: a planted transcript failure names the new version and never says the song was not changed.
+
+#### MG-4812 — Moved shortcuts are applied as a set
+
+**Dependency:** none. **Spec slug:** mg-4812-shortcuts-applied-as-set. **Scope:** Moved shortcuts are not applied as a set, and refused entries are lost (keymap.cpp ~284-313; sweep M5). **Acceptance:** AC-1: a set of moves is applied together | AC-2: a refused entry stays stored and named.
+
+#### MG-4813 — The person is told to enter an old API key again when it couldn't be moved
+
+**Dependency:** none. **Spec slug:** mg-4813-old-key-reentry-notice. **Scope:** When an old API key is erased from the settings file and could not be moved to the secure store, the person isn't told (providersettings.cpp ~250-264; sweep M6; near MG-2349). **Acceptance:** AC-1: a planted failed move tells the person to enter the key again.
+
+#### MG-4814 — A failed role run names its staged drafts
+
+**Dependency:** none. **Spec slug:** mg-4814-failed-role-run-names-drafts. **Scope:** A failed role run doesn't name its staged drafts in the plain text (studio_roles.cpp ~496; sweep M7), plus the four small notes of sweep M. **Acceptance:** AC-1: a planted failed run names its staged drafts in the plain text.
+
+#### MG-4815 — The send texts say that Claude Code adds its own standard instructions
+
+**Dependency:** none. **Spec slug:** mg-4815-cli-send-text-names-own-instructions. **Scope:** The send window, the consent text and the guide say that the text shown is exactly what is sent (cli_send_preview.cpp:69; sweep P-1), but Claude Code adds its own standard instructions, which the studio can't show. They say so. **Acceptance:** AC-1: the send window, the consent text and the guide each say that Claude Code adds its own standard instructions that the studio can't show.
+
+#### MG-4816 — A Claude Code send's working folder has no user name and is private to this user
+
+**Dependency:** none. **Spec slug:** mg-4816-cli-work-folder-private. **Scope:** The temporary working folder of a Claude Code send has no user name in its path and is readable only by this user. The text sent by the studio stays byte-identical. **Acceptance:** AC-1: the folder path holds no user name | AC-2: another user can't read the folder | AC-3: the sent text is byte-identical.
+
+#### MG-4817 — Claude Code sends carry our own system prompt
+
+**Dependency:** none. **Spec slug:** mg-4817-cli-own-system-prompt. **Scope:** Claude Code sends always carry a system prompt of our own in place of the program's standard one. New text version and new factory arm label; songs before and after are never pooled. **Acceptance:** AC-1: every Claude Code send carries our system prompt in place of the standard one | AC-2: the text version and arm label are new, and songs from before and after are never pooled.
+
+#### MG-4818 — A plan never retunes locked parts
+
+**Dependency:** none. **Spec slug:** mg-4818-plan-never-retunes-locks. **Scope:** lockViolations has no tuning check (compiler.cpp ~1551; sweep Q-1). Ruling 290: with locked pitched material a tuning change is refused like any lock violation and named; a plan without TUNING keeps the song's tuning and says so. All routes: plan editor, mgl compile --base, MCP compile, merge. **Acceptance:** AC-1: a planted tuning change over locked pitched material is refused and named on each route | AC-2: a plan without TUNING keeps the song's tuning and says so.
+
+#### MG-4819 — Changes that touch locked parts are named before approval
+
+**Dependency:** none. **Spec slug:** mg-4819-locked-part-changes-named. **Scope:** Instrument, channel, tempo, metre and key changes that touch locked parts are named before approval and in the result; they stay allowed (ruling 291). With MG-3558, MG-3561 and MG-3115 (widened to tempo, metre and key). **Acceptance:** AC-1: each such change is named before approval and in the result | AC-2: the change still goes ahead.
+
+#### MG-4820 — Compile says when fitted words of a locked part are dropped
+
+**Dependency:** none. **Spec slug:** mg-4820-compile-names-dropped-words. **Scope:** mgl compile --base and MCP compile say when fitted words of a locked part are dropped, and a locked note that moved to another track is a violation (sweep Q-4, Q-5). **Acceptance:** AC-1: dropped fitted words of a locked part are named [planted] | AC-2: a locked note moved to another track is a violation [planted].
+
+#### MG-4821 — The program asks for consent when the listener on this computer changed
+
+**Dependency:** none. **Spec slug:** mg-4821-listener-change-asks-consent. **Scope:** MG-1364 AC-3 moved here: the program recognises which listener answers on this computer and asks for consent when it changed (one reader per platform, about 8 places). Until it is built, no text promises that question. **Acceptance:** AC-1: a planted change of listener asks for consent before a send, on each platform | AC-2: until then no text promises the question.
+
+#### MG-4822 — Product code calls MG-1363's verdict and hold
+
+**Dependency:** MG-1363. **Spec slug:** mg-4822-mg1363-product-caller. **Scope:** Product code calls MG-1363's verdict and hold; today only tests do. MG-1363 is not recorded before that. **Acceptance:** AC-1: a product path calls the verdict and the hold, with a gate-tier test through it.
+
+#### MG-4823 — Removing the Claude key says when a key file still allows sends
+
+**Dependency:** none. **Spec slug:** mg-4823-key-removal-names-key-file. **Scope:** Removing the Claude key: the settings page says "Claude stays off" while a chosen key file still allows sends (ai_settings_page.cpp:349; sweep R-4). It names the file and offers to stop using it too. **Acceptance:** AC-1: with a key file chosen, removing the key names the file and offers to stop using it, and never says Claude stays off.
+
+#### MG-4824 — Remove local connection says when the token could not be deleted
+
+**Dependency:** none. **Spec slug:** mg-4824-local-token-delete-checked. **Scope:** "Remove local connection" doesn't say when the token could not be deleted (ai_settings_page.cpp ~385; sweep R-3). It says so and keeps the address until the token is gone. **Acceptance:** AC-1: a planted failed delete is named and the address is kept.
+
+#### MG-4825 — Delete all records of AI exchanges names what stays
+
+**Dependency:** none. **Spec slug:** mg-4825-delete-records-names-what-stays. **Scope:** The text of "Delete all records of AI exchanges" names what stays (ruling 292; transcript_controls.cpp ~269; sweep R-2). Nothing more is deleted. **Acceptance:** AC-1: the text names what stays | AC-2: what is deleted is unchanged.
+
+#### MG-4826 — MCP candidates are stored and the chart profile functions agree
+
+**Dependency:** none. **Spec slug:** mg-4826-mcp-candidates-stored-profiles-agree. **Scope:** MCP candidate.create, list and discard keep candidates only in memory (workspace_tools.cpp:375, MG-3590 FR-007 narrowed by amendment 001), so they are lost when the server ends; the studio and MCP chart profile functions differ (chart_analysis.cpp:468-505, MG-3598 FR-010); MG-3602 hashes the system text, template and format guide; fuzzing of both: the MIDI reader (smf.cpp:171) mutation-fuzzed, project fuzz 3000 mutants, no '|| true' (MG-125). **Acceptance:** AC-1: MCP candidates are still listed after the server restarts | AC-2: one profile function gives byte-identical results on a second profile | AC-3: the fuzz runs fail on a planted fault.
+
+#### MG-4827 — The window opens any song folder, also a copied or restored one
+
+**Dependency:** none. **Spec slug:** mg-4827-open-copied-song-folder. **Scope:** The window doesn't open every song folder, such as a copied or restored one, and the start screen doesn't recognise it (MG-2446 AC-1, MG-2457 AC-2, MG-2135 AC-3; mainwindow.cpp:959). **Acceptance:** AC-1: a copied and a restored song folder open in the window | AC-2: the start screen recognises them.
+
+#### MG-4828 — Key, model and spend refusals each give their own hint
+
+**Dependency:** none. **Spec slug:** mg-4828-failure-hints-in-window. **Scope:** A rejected key, a wrong model id and a provider's spend refusal don't get their own hint in the window: adviseFailure has no product caller (MG-177 FR-002). **Acceptance:** AC-1: each of the three failures shows its own hint in the window [planted each].
+
+#### MG-4829 — Missing screens for finished core parts
+
+**Dependency:** none. **Spec slug:** mg-4829-screens-for-core-parts. **Scope:** Missing screens for finished core parts: MG-2277, MG-2413 AC-1..3, MG-1472 AC-1, 3, 4 and 5, MG-2546, MG-1535, MG-2441. **Acceptance:** AC-1: each listed part is reachable from a screen, with a test per screen.
+
+#### MG-4830 — Moved promises without an owner are built or dropped
+
+**Dependency:** none. **Spec slug:** mg-4830-moved-promises-settled. **Scope:** Moved promises without an owner: MG-3482 AC-3 and AC-4, MG-1421 AC-3, MG-2503 AC-2 and AC-3, MG-2826 AC-4, MG-1010 AC06. **Acceptance:** AC-1: each listed promise is built or dropped, and named either way.
+
+#### MG-4831 — Tests never write made-up keys into the real credential store
+
+**Dependency:** none. **Spec slug:** mg-4831-tests-use-memory-key-store. **Scope:** Ten tests write made-up keys into the real Windows credential store (keys_cli_check.cpp, test_credentials.cpp:294, test_credentials_multikey.cpp:36; from MG-4741). They use an in-memory store, and no test file calls Windows directly past the guard. **Acceptance:** AC-1: the ten tests use an in-memory store | AC-2: a check finds no test file calling the Windows store past the guard.
+
+#### MG-4832 — The person is told before the run when a brief's key is not guarded
+
+**Dependency:** none. **Spec slug:** mg-4832-unguarded-key-told. **Scope:** When a brief names a key that the starting song is not read in, the person is not told that the key is not guarded (R269: 6 of 24 songs start without a key limit). They are told before the run; for the relative major or minor the shared scale is guarded instead. The score and today's key reading stay as they are. **Acceptance:** AC-1: such a brief gives the notice before the run | AC-2: for the relative key the shared scale is guarded | AC-3: score and key reading are unchanged.
+
+#### MG-4833 — One shared reader for files that guard money, consent or approval
+
+**Dependency:** none. **Spec slug:** mg-4833-guard-file-shared-reader. **Scope:** One shared reader for files that guard money, consent or approval (ruling 294): a file that can't be read, or is missing while other records show it existed, stops paid sends, is named, is never written over, and the program goes on only after the person's recorded decision; a file never there on a first start means nothing spent. Users: the API route's budget-journal.jsonl (S-1, MG-4304), the person's model limits (S-2, MG-4379), cli-route.json (S-3, MG-4793), model-resolved.json and its ignored failed saves (S-4, MG-3909), the record factory rerun reads (S-5, MG-4409); also damaged cost lines are named (S-6) and "can't tell" is never "no" (S-7). Research R287 rows 1 to 8 and its five additions are the test table. **Acceptance:** AC-1: for each user, an unreadable or vanished file stops paid sends, is named and is not overwritten [planted per user] | AC-2: sends resume only after the person's recorded decision | AC-3: a first start without the file spends nothing and is not refused | AC-4: the R287 rows pass.
+
+#### MG-4834 — song create --out and chart calibrate --overwrite name what they stored or replaced
+
+**Dependency:** none. **Spec slug:** mg-4834-create-and-calibrate-name-files. **Scope:** song create --out says the song wasn't changed instead of naming the draft it stored; chart calibrate --overwrite doesn't name the files already replaced (R283 R3, R4). **Acceptance:** AC-1: song create --out names the stored draft and never says the song wasn't changed | AC-2: a failed chart calibrate --overwrite names the files already replaced.
+
+#### MG-4835 — Generate > Compose checks locks before the paid send
+
+**Dependency:** MG-4740, MG-4802. **Spec slug:** mg-4835-compose-checks-locks-first. **Scope:** Generate > Compose with Claude or a local model checks the locks before the paid send, with MG-4740's lockInTheWayOfSend; the classic window doesn't lose a paid result that a lock refuses. **Acceptance:** AC-1: a compose that would change locked material is refused before the send, naming the lock [planted] | AC-2: a paid result refused by a lock afterwards is kept.
+
+#### MG-4836 — An octave bass plays real octaves
+
+**Dependency:** MG-4694. **Spec slug:** mg-4836-octave-bass-real-octaves. **Scope:** An octave bass plays the lower octave when the upper doesn't fit, else the root repeated and named (rhythm_arrangement.cpp ~366, ~426; R282 item 2). **Acceptance:** AC-1: with no room for the upper octave the lower one plays, else the repeated root is named [planted] | AC-2: songs already made keep their bytes on replay.
+
+#### MG-4837 — Shipped examples and guides are true about chords and cadences
+
+**Dependency:** none. **Spec slug:** mg-4837-examples-true-chords-cadences. **Scope:** Shipped examples and guides: last chords that never sound (ruling 286), cadences not realised (roman_harmony, grammar.md:214-215), the VOICING sentence (grammar.md:601); lint names a cadence that isn't realised (R282 items 4, 5). **Acceptance:** AC-1: each example's last chord sounds and each named cadence is realised, or the text is corrected | AC-2: lint names an unrealised cadence [planted].
+
+#### MG-4838 — export never writes an empty MIDI file with exit 0
+
+**Dependency:** none. **Spec slug:** mg-4838-export-no-empty-midi. **Scope:** export writes an empty MIDI file with exit 0, and export --routing with one role on two channels fails without saying why (R282 item 7). **Acceptance:** AC-1: an export that would be empty is refused with a reason [planted] | AC-2: one role on two channels works or says why.
+
+#### MG-4839 — STACCATO, ACCENT and MARCATO are heard or named as without effect
+
+**Dependency:** none. **Spec slug:** mg-4839-articulations-heard-or-named. **Scope:** STACCATO, ACCENT and MARCATO may not be heard in the MIDI, and the 108 templates all use I IV V I (R282 item 6; code not read yet). **Acceptance:** AC-1: each articulation changes the MIDI or is named as without effect | AC-2: the templates don't all use I IV V I.
+
+#### MG-4840 — The factory cell record says whether our own system text was passed
+
+**Dependency:** none. **Spec slug:** mg-4840-cell-record-system-text. **Scope:** The factory cell record says whether our own system text was passed: system_text own or none, with its fingerprint. **Acceptance:** AC-1: each new cell record has system_text and, when own, its fingerprint | AC-2: older records stay readable.
+
+#### MG-4841 — studio plan apply works on a song with a region lock
+
+**Dependency:** none. **Spec slug:** mg-4841-plan-apply-region-lock. **Scope:** studio plan apply on a song with a region lock fails with an unchanged plan; it works, or names the lock that refuses it (R284, cause unknown). **Acceptance:** AC-1: an unchanged plan applies on a song with a region lock, or the refusal names the lock.
+
+#### MG-4842 — What is shown and booked before a paid send is never too low
+
+**Dependency:** none. **Spec slug:** mg-4842-pre-send-cost-never-low. **Scope:** Sweep V: "Cost of one request at most" includes the input or says it doesn't (V-3, ai_connection.cpp ~574); a second price step for long prompts of Claude Haiku 5.5, or such prompts are refused until there is one (V-5); an answer that breaks off with an error after it began is booked at the worst case (V-1, settleFor, api_verb_route.cpp ~69; ruling 294); one cost per request when the served model has no price (V-6); USD wording (V-7). **Acceptance:** AC-1: the shown cost includes the input or says it doesn't | AC-2: a long Haiku 5.5 prompt is priced at its step or refused | AC-3: a broken-off answer is booked at the worst case [planted] | AC-4: a model without a price gives one cost per request.
+
+#### MG-4843 — A composed song never lands in another song
+
+**Dependency:** none. **Spec slug:** mg-4843-composed-song-right-target. **Scope:** Generate > Compose remembers song, folder, branch and version at the start (startComposeJob, mainwindow.cpp ~1704; placeComposedSong ~1748); if one differs at the end the result is kept with "Use the composed song" and names the song it was made for (sweep U-1). With MG-4802. **Acceptance:** AC-1: switching song during a compose keeps the result and names the song it was made for, the open song unchanged [planted].
+
+#### MG-4844 — An open AI action window never sends to another model than the one it names
+
+**Dependency:** none. **Spec slug:** mg-4844-action-window-model-fixed. **Scope:** An open AI action window can send to another model than the one it names (sweep U-4; contextReply, ai_connection.cpp ~616): if the model changed, nothing is sent, the new one is shown, and the person presses Create again. **Acceptance:** AC-1: after a planted model change nothing is sent and the new model is shown.
+
+#### MG-4845 — Small running-work faults
+
+**Dependency:** none. **Spec slug:** mg-4845-running-work-small-faults. **Scope:** Sweep U-6, U-7, U-9: the album loop has a Cancel, the external MIDI device stops with the song it plays, a late key test never shows for another key. **Acceptance:** AC-1: each of the three behaves as stated, with a test each.
+
+#### MG-4846 — The remaining two-file writers never lose an older file
+
+**Dependency:** none. **Spec slug:** mg-4846-two-file-writers-restore. **Scope:** The four remaining two-file writers (preview, recipes compose, chart-import, midi-export CHART): if the second file can't be written, the first is put back, and the message names both. chart-import first. **Acceptance:** AC-1: for each writer a planted second-file failure leaves the older first file and names both.
+
+#### MG-4847 — sound check and factory post --keymap find lanes by code, name or number
+
+**Dependency:** none. **Spec slug:** mg-4847-lanes-found-by-code. **Scope:** studio sound check and factory post --keymap find lanes by words, so GTR is missed (found with MG-4576); they find lanes by code, exact name or number. **Acceptance:** AC-1: a lane named GTR is found by code, exact name and number [planted].
+
+#### MG-4848 — Paid command-line loops stop cleanly
+
+**Dependency:** none. **Spec slug:** mg-4848-cli-loops-stop-cleanly. **Scope:** The autonomy loop, batch campaign and pairwise judge have no Ctrl+C handler or stop file (found with MG-4749). After a stop nothing more is sent, the answer in flight is stored or named as uncertain, its booking stays, and a new start sends nothing twice. **Acceptance:** AC-1: after a planted stop nothing more is sent | AC-2: the answer in flight is stored or named uncertain, its booking kept | AC-3: a restart sends nothing twice.
+
+#### MG-4849 — kill_at_write.cmake runs on Windows without PowerShell
+
+**Dependency:** none. **Spec slug:** mg-4849-kill-at-write-no-powershell. **Scope:** tests/cli/kill_at_write.cmake starts and stops its program on Windows with PowerShell; then its temporary entry in tooling_portable.cpp goes. **Acceptance:** AC-1: the test starts and stops its program without PowerShell | AC-2: the temporary entry in tooling_portable.cpp is removed.
+
+#### MG-4850 — A paid batch started in the studio can be taken up again
+
+**Dependency:** none. **Spec slug:** mg-4850-studio-batch-resumable. **Scope:** A paid batch started in the studio window can't be taken up again after Close, Stop, an uncertain song or an old approval (sweep T1; factory_ask_plan.cpp ~50 writes no arm file). A finished pilot is never lost; Close asks. Also sweep AA-4: a hidden batch has "Show the batch", and the studio asks when it closes. **Acceptance:** AC-1: after each of Close, Stop, an uncertain song and an old approval the batch can be resumed [planted] | AC-2: a finished pilot is kept | AC-3: Close asks while a batch runs or is hidden.
+
+#### MG-4851 — Resume interrupted run is in the flow panel at the Simple level
+
+**Dependency:** none. **Spec slug:** mg-4851-resume-run-simple-level. **Scope:** "Resume interrupted run" is missing from the flow panel at the Simple level (T3; near MG-2585). **Acceptance:** AC-1: the entry is in the flow panel at the Simple level.
+
+#### MG-4852 — Stop, Pause and Resume in the factory's Ask window are certain
+
+**Dependency:** none. **Spec slug:** mg-4852-ask-window-stop-certain. **Scope:** Stop, Pause and Resume in the factory's Ask window (sweep X-2; factory_ask_view.cpp ~92, 106, 222) get a stop flag in memory as well, checked before each send, and a failure is shown. **Acceptance:** AC-1: after Stop or Pause no send starts, also when the flag file can't be written [planted] | AC-2: a failure is shown | AC-3: Resume behaves the same way.
+
+#### MG-4853 — Network and spending settings say when they weren't saved
+
+**Dependency:** none. **Spec slug:** mg-4853-settings-save-failure-named. **Scope:** Network mode, cost and token limits, payload preview, allowed hosts and name sharing don't say when they weren't saved (X-1, providersettings.cpp); a stricter value stays in force. **Acceptance:** AC-1: a planted failed save is named for each setting | AC-2: a stricter value stays in force after the failure.
+
+#### MG-4854 — Provider handoff and run policy apply in one transaction
+
+**Dependency:** none. **Spec slug:** mg-4854-handoff-policy-one-transaction. **Scope:** Provider handoff and run policy don't apply in one transaction (X-3, X-4; near MG-2518). **Acceptance:** AC-1: a planted failure between the steps leaves neither applied.
+
+#### MG-4855 — Key actions report truthfully after double failures
+
+**Dependency:** MG-4683. **Spec slug:** mg-4855-key-actions-report-truthfully. **Scope:** Key actions don't report truthfully after double failures and a refusing store (X-6, X-7, Z-10). **Acceptance:** AC-1: each planted double failure and a refusing store give a truthful report.
+
+#### MG-4856 — Opening never creates a song
+
+**Dependency:** none. **Spec slug:** mg-4856-opening-never-creates. **Scope:** Opening can create a song (Z-1, ruling 298; start_screen.cpp:192, document.cpp ~1580). Also for MG-4827 and "Open it now". **Acceptance:** AC-1: opening a folder that holds no song creates nothing and says so, on each opening path [planted].
+
+#### MG-4857 — Songs in synchronised folders are protected
+
+**Dependency:** none. **Spec slug:** mg-4857-sync-folder-songs. **Scope:** Songs in synchronised folders (Z-2; near MG-1309, MG-1315): a local folder is proposed, the lock names the computer, and the person is asked before writing if another computer didn't close the song. **Acceptance:** AC-1: a song in a synchronised folder gets the local-folder offer | AC-2: the lock names the computer | AC-3: a song not closed on another computer asks before writing.
+
+#### MG-4858 — Claude Code usage holds live in the user's data folder
+
+**Dependency:** none. **Spec slug:** mg-4858-cli-holds-in-user-data. **Scope:** Holds for Claude Code usage live in the temp folder (Z-4, cli_studio_route.cpp ~1101; ruling 294; with MG-4693); they live in the user's data folder. **Acceptance:** AC-1: holds are written to and read from the user's data folder | AC-2: holds already in the temp folder are not lost.
+
+#### MG-4859 — A song file held by another program is not called damaged
+
+**Dependency:** none. **Spec slug:** mg-4859-held-file-not-damaged. **Scope:** A song file held by another program is called damaged, and saves and renames don't wait (Z-3, Z-5); they wait up to about 5 s through one helper. **Acceptance:** AC-1: a file held by another program is named as held, not damaged | AC-2: saves and renames wait up to about 5 s through one helper [planted hold].
+
+#### MG-4860 — Backups, read-only folders and sleep during paid calls behave
+
+**Dependency:** none. **Spec slug:** mg-4860-backup-readonly-awake. **Scope:** A backup dated in the future stops the daily ones (Z-8, backup_schedule.cpp:243); a song in a read-only folder doesn't open for reading (Z-7); the computer can sleep during a paid call (Z-9). **Acceptance:** AC-1: a future-dated backup doesn't stop the daily ones | AC-2: a song in a read-only folder opens for reading | AC-3: the computer stays awake during a paid call.
+
+#### MG-4861 — Retry save really saves a decision whose save failed
+
+**Dependency:** none. **Spec slug:** mg-4861-retry-save-saves-decision. **Scope:** "Retry save" doesn't save a decision whose save failed (T6, document.cpp:426). **Acceptance:** AC-1: after a planted failed save, Retry save stores the decision.
+
+#### MG-4862 — Every named menu entry and button in messages and guides exists
+
+**Dependency:** none. **Spec slug:** mg-4862-named-menu-entries-exist. **Scope:** Messages and guides name "Menu > Entry" items and buttons that don't exist, also at the Simple level (T7, T8, T9 and the guide gaps). **Acceptance:** AC-1: one test checks that every named entry and button exists, at each level, and a missing one turns it red.
+
+#### MG-4863 — The library and the player report only what is true
+
+**Dependency:** none. **Spec slug:** mg-4863-library-player-truthful. **Scope:** The library reports more than was stored (X-8); the player keeps showing Playing when the audio device is gone (Z-6). **Acceptance:** AC-1: the library reports only what was stored | AC-2: the player stops showing Playing when the device is gone.
+
+#### MG-4864 — Enter and Esc never spend, delete, stop paid work or give consent
+
+**Dependency:** none. **Spec slug:** mg-4864-enter-esc-harmless. **Scope:** Ruling 299: Enter and Esc never spend, delete, stop paid work or give consent; the preset answer is the harmless one (sweep AA: AA-2, AA-3, AA-5, AA-6, AA-7, AA-11; sweep W: W-1 to W-6). **Acceptance:** AC-1: one test opens every real question box offscreen, presses Enter, Esc, No and Yes, and counts a paid stand-in's requests | AC-2: a box missing from its list turns the test red.
+
+#### MG-4865 — Esc or X during a paid Claude Code send asks first
+
+**Dependency:** none. **Spec slug:** mg-4865-esc-during-cli-send-asks. **Scope:** Esc or X during a paid Claude Code send doesn't ask first (AA-1, cli_send_preview.cpp ~327); the outcome, call number and saved reply file are kept. **Acceptance:** AC-1: Esc and X ask first | AC-2: the outcome, call number and reply file are kept.
+
+#### MG-4866 — AI results and limits are announced to a screen reader
+
+**Dependency:** none. **Spec slug:** mg-4866-ai-results-announced. **Scope:** Results and limits in the AI windows and the status bar are not announced to a screen reader; "spending limit reached" is not really set; Alt+R means more than one thing (AA-8 to AA-10, AA-12). **Acceptance:** AC-1: results and limits are announced | AC-2: "spending limit reached" is set when reached | AC-3: Alt+R means one thing.
+
+#### MG-4867 — What refuses a paid reply is told to the model first
+
+**Dependency:** none. **Spec slug:** mg-4867-refusal-rules-told-to-model. **Scope:** Rules that refuse a paid reply are not told to the model first (sweep Y points 1 to 6: Create from a sentence, factory chart guide, changing a marked part, Global change, JSON plan, repair requests); a rest is r or a dot (chart_reader.cpp:275). New text versions with the owner's yes; no pooling of old and new results. With MG-4837 and MG-4839's model text, so that the owner is asked once. **Acceptance:** AC-1: each of the six requests tells the model the rules that would refuse its reply | AC-2: new text versions carry their own label and are never pooled with old results.
+
+#### MG-4868 — MIDI import and export keep instruments and channels
+
+**Dependency:** none. **Spec slug:** mg-4868-midi-keeps-instruments-channels. **Scope:** MIDI import and export lose instruments and channels: setup-track programs, bank before program (sortEvents, score.cpp ~31), an invented piano, ports in midigenesis_ws export (R290). Existing song bytes unchanged on replay. **Acceptance:** AC-1: each listed case keeps instrument and channel [planted per case] | AC-2: existing songs keep their bytes on replay.
+
+#### MG-4869 — Smaller MIDI import losses are named or kept
+
+**Dependency:** none. **Spec slug:** mg-4869-midi-import-small-losses. **Scope:** R290: pedal at a note's end, silence at the end, UTF-16 and Japanese names, copyright, 7 flats or sharps, very large gaps; with R286 points 3 to 5 (Latin-1 in chart-import, control characters in MusicXML, silent name changes, wrap-around, a blocked restore folder). **Acceptance:** AC-1: each listed case is kept or named [planted per case].
+
+#### MG-4870 — A command never replaces its own input and reads numbers whole
+
+**Dependency:** none. **Spec slug:** mg-4870-input-spelling-and-numbers. **Scope:** A command can replace its own input through another spelling of the path (mgl registers; if the system can't tell, refuse), and numbers are read in part (--tempo 120,5, --seed 1,500, --seed -1; ws_cli.cpp ~2422, listen, lifecycle, judge) (R286 points 1 and 2). **Acceptance:** AC-1: another spelling of the input path is refused as the output [planted] | AC-2: each listed number is read whole or refused.
+
+#### MG-4871 — Approving a paid AI plan is one transaction
+
+**Dependency:** none. **Spec slug:** mg-4871-plan-approval-one-transaction. **Scope:** Approving a paid AI plan is not one transaction, and an approved plan without a run has no way to start it (sweep AC-3, llm_song_plan.cpp ~1510). **Acceptance:** AC-1: a planted failure during approval leaves the plan unapproved and kept | AC-2: an approved plan without a run offers Start generation.
+
+#### MG-4872 — A plan's music and its locks are stored in one transaction
+
+**Dependency:** none. **Spec slug:** mg-4872-plan-music-locks-together. **Scope:** A plan's music and its locks are not stored in one transaction (AC-4, plan_bridge.cpp ~186); missing locks are added on the next compile. **Acceptance:** AC-1: a planted failure between the two leaves neither stored | AC-2: missing locks are added on the next compile.
+
+#### MG-4873 — Small half-done steps are finished or undone
+
+**Dependency:** none. **Spec slug:** mg-4873-half-done-small-steps. **Scope:** Small half-done steps: staging on a draft, song create run again, the local model offer after a failure (AC-5, AC-6, AC-8). **Acceptance:** AC-1: each of the three ends complete or undone, with a test each.
+
+#### MG-4874 — Guard files, second part
+
+**Dependency:** MG-4833. **Spec slug:** mg-4874-guard-files-part-two. **Scope:** Split from MG-4833: the person's own model limits (S-2), the key ring without its ledger (R287 row 6), the proof budget with an empty file (row 7), the song budget with a wrong value (row 8), QUIET of the experiment runner (S-7). Uses MG-4833's reader; ruling 294. **Acceptance:** AC-1: each listed case stops paid sends and is named [planted per case].
+
+#### MG-4875 — cli.group4.auto_fresh_end_to_end is steady under load
+
+**Dependency:** none. **Spec slug:** mg-4875-auto-fresh-steady-under-load. **Scope:** cli.group4.auto_fresh_end_to_end is red after 132 s at -j 8 and green after 85 s alone, cause unknown; its output is kept when it fails. **Acceptance:** AC-1: the test passes under -j 8 load | AC-2: its output is kept when it fails.
+
+#### MG-4876 — export --dir --replace never loses the person's other files
+
+**Dependency:** none. **Spec slug:** mg-4876-export-replace-keeps-files. **Scope:** export --dir --replace can lose the person's other files in that folder (judge of MG-4755; package.cpp:1853). **Acceptance:** AC-1: a person's other file in the folder is kept [planted].
+
+#### MG-4877 — Two studio windows never share a recovery journal
+
+**Dependency:** none. **Spec slug:** mg-4877-windows-own-recovery-journal. **Scope:** Two studio windows can share a recovery journal, recovery.mgj (judge of MG-4774). **Acceptance:** AC-1: two windows keep separate journals and neither loses the other's records [planted].
+
+#### MG-4878 — Requests from a song without a folder leave a record
+
+**Dependency:** none. **Spec slug:** mg-4878-folderless-requests-recorded. **Scope:** Assistant, role and "change a marked part" requests from a song without a folder are recorded nowhere (found with MG-4727); they leave a record, so that MG-4727's list can find them. **Acceptance:** AC-1: each of the three requests from a folderless song leaves a record that MG-4727's list shows.
+
+#### MG-4879 — Every test program is guarded when started by hand
+
+**Dependency:** none. **Spec slug:** mg-4879-test-programs-guarded. **Scope:** Test programs started by hand outside the three runners are not guarded (MG-4742 research R5). **Acceptance:** AC-1: every test program started by hand has the live-call guard on, checked by a test.
+
+#### MG-4880 — The ledger tool never loses a write made by a writer that skips the lock
+
+**Dependency:** none. **Spec slug:** mg-4880-ledger-write-race-safe. **Scope:** The ledger tool can lose a write made between its last hash check and the replacement by a writer that doesn't take the lock (tools/ledger/ledger.cpp; found with MG-4683). **Acceptance:** AC-1: a planted write in that window is kept or the replacement is refused and named.
+
+#### MG-4881 — A paid validation run never works with an empty journal sink
+
+**Dependency:** none. **Spec slug:** mg-4881-validation-journal-sink-required. **Scope:** A paid validation run can work with an empty journal sink (real_validation.cpp; MG-871 FR-013, MG-872 FR-005). **Acceptance:** AC-1: a paid run without a journal sink is refused before any send [planted].
+
+#### MG-4882 — A paid run never uses another ring's key under this ring's label
+
+**Dependency:** none. **Spec slug:** mg-4882-ring-key-mark-checked. **Scope:** A paid run can use another ring's key that lies under this ring's label; a differing key_mark is refused before sending, naming both (found with MG-4683). **Acceptance:** AC-1: a planted key with a differing key_mark is refused before any send, naming both marks.
+
+#### MG-4883 — Generate > Compose with Claude checks the locks before each paid request
+
+**Dependency:** none. **Spec slug:** mg-4883-compose-locks-each-request. **Scope:** Generate > Compose with Claude doesn't ask the locks before each of its paid requests (judge of MG-4740). **Acceptance:** AC-1: before each paid request of a compose the locks are checked, and a request that would change locked material is not sent [planted].
+
+#### MG-4884 — A whole restart inside a middle piece is never joined as a continuation
+
+**Dependency:** none. **Spec slug:** mg-4884-middle-restart-not-joined. **Scope:** A whole restart inside a middle piece may be joined as if it were a continuation (factory_join.cpp:547). Found by reading only: prove it first. **Acceptance:** AC-1: a planted restart inside a middle piece is not joined as a continuation, or the fault is shown not to hold.
+
+#### MG-4885 — After a kill before the receipt the answer names each saved reply
+
+**Dependency:** none. **Spec slug:** mg-4885-kill-names-saved-replies. **Scope:** After a kill before the receipt, the answer doesn't name each saved reply-N.txt or say that a rerun is a new paid send (Music's item 1 on MG-1373). **Acceptance:** AC-1: after a planted kill each saved reply-N.txt is named and a rerun is called a new paid send.
+
+#### MG-4886 — A real process kill proves MG-1373's recovery
+
+**Dependency:** none. **Spec slug:** mg-4886-real-kill-proves-recovery. **Scope:** A real process kill at the first stored write proves MG-1373's recovery, using kill_at_write.cmake. **Acceptance:** AC-1: a real kill at the first stored write is followed by MG-1373's recovery, with nothing lost or sent twice.
+
+#### MG-4887 — MCP never hides a stored edit or a plan changed on disk
+
+**Dependency:** none. **Spec slug:** mg-4887-mcp-shows-changed-plan. **Scope:** MCP open_song doesn't say when the notes no longer match the plan text; open_project, edit.apply and export.midi don't compare the file first (R289 2 and 3). **Acceptance:** AC-1: open_song says when notes and plan text differ and gives the notes [planted] | AC-2: open_project, edit.apply and export.midi compare the file first [planted change on disk].
+
+#### MG-4888 — A rejected proposal can't be promoted through any door
+
+**Dependency:** none. **Spec slug:** mg-4888-rejected-never-promoted. **Scope:** A proposal rejected through one door can be promoted through another; old studio.proposal.rejected records count too (sweep AE-1; studio_proposals.cpp ~302, storage_budget.cpp ~377; near MG-2011). **Acceptance:** AC-1: a proposal rejected through any door is refused for promotion through every door [planted] | AC-2: an old rejected record counts.
+
+#### MG-4889 — MCP openProject compiles with the pad and bass guard
+
+**Dependency:** none. **Spec slug:** mg-4889-mcp-open-pad-bass-guard. **Scope:** MCP openProject compiles without the pad and bass guard (AE-2; mcp/workspace.cpp ~252); it uses it and names what it repaired, and one plan gives one note hash through all four doors. **Acceptance:** AC-1: openProject names what the guard repaired | AC-2: one plan gives the same note hash through all four doors.
+
+#### MG-4890 — A missing price opens the right place and a request without a limit says so
+
+**Dependency:** none. **Spec slug:** mg-4890-no-price-no-limit-told. **Scope:** A missing model price doesn't open the right place, and a paid request without a limit doesn't say "No cost limit is set" before it is sent (sweep AF-2). A default limit is the owner's decision. **Acceptance:** AC-1: a missing price opens the place where it is set | AC-2: a paid request without a limit says "No cost limit is set" before the send.
+
+#### MG-4891 — First start: Compose with AI makes the song in that step
+
+**Dependency:** none. **Spec slug:** mg-4891-first-start-compose-makes-song. **Scope:** On first start "Compose with AI" doesn't make the song in that step or keep the choice of AI (AF-1). **Acceptance:** AC-1: on first start Compose with AI makes the song in that step and keeps the chosen AI.
+
+#### MG-4892 — Every schema we can send to Claude passes our own checker
+
+**Dependency:** none. **Spec slug:** mg-4892-sent-schemas-pass-checker. **Scope:** Not every schema we can send to Claude passes our own checker; the lead composer's minimum, maximum and maxItems move into the text and are checked afterwards (sweep AD 2). New text version. **Acceptance:** AC-1: a test runs every sendable schema through the checker | AC-2: the lead composer's limits are checked on the answer [planted] | AC-3: the new text version has its own label.
+
+#### MG-4893 — Role answers have enough tokens for thinking, tools and answer
+
+**Dependency:** none. **Spec slug:** mg-4893-role-answer-token-room. **Scope:** Role answers don't have enough tokens for thinking, tools and the answer (AD 1). It costs more: the number and price go to the owner before any change. **Acceptance:** AC-1: the owner has the number and price before the change | AC-2: a role answer with thinking and tools completes within its tokens.
+
+#### MG-4894 — Role turns ask for the answer and keep good parts
+
+**Dependency:** none. **Spec slug:** mg-4894-role-turns-keep-good-parts. **Scope:** Roles: a last turn without tools doesn't ask for the answer; good commentary and hooks are dropped for a word or one bad hook; the generation tools don't use the song's key, metre and tempo (AD 3, 4, 5). **Acceptance:** AC-1: a last turn without tools asks for the answer | AC-2: one bad hook or word drops only that part [planted] | AC-3: the generation tools use the song's key, metre and tempo.
+
+#### MG-4895 — An archive and a .mgproj say what travels before the file is written
+
+**Dependency:** none. **Spec slug:** mg-4895-archive-says-what-travels. **Scope:** An archive and a .mgproj don't say what travels and what stays behind before the file is written (R295 1 and 2). **Acceptance:** AC-1: before writing, the person is told what travels and what stays | AC-2: one test shows whether declined AI role proposals travel.
+
+#### MG-4896 — A stopped import missing files is found by validate, backup and check-archive
+
+**Dependency:** none. **Spec slug:** mg-4896-stopped-import-found. **Scope:** A stopped import that lacks attached files is not found by validate, backup and check-archive; a restored song doesn't say that its request count starts anew (R295 3; MG-1642 AC-2). **Acceptance:** AC-1: validate, backup and check-archive each find a planted stopped import | AC-2: a restored song says its request count starts anew.
+
+#### MG-4897 — A new audio.clipping_ratio version counts samples at the limiter's ceiling
+
+**Dependency:** none. **Spec slug:** mg-4897-clipping-ratio-new-version. **Scope:** audio.clipping_ratio doesn't count samples at the limiter's ceiling (R293 2). New metric version; the old one stays. **Acceptance:** AC-1: the new version counts samples at the ceiling, or says it is not usable | AC-2: the old version's values are unchanged.
+
+#### MG-4898 — MGL 2: ENDING HIT is as loud as its track's loudest note in the bar before
+
+**Dependency:** none. **Spec slug:** mg-4898-mgl2-ending-hit-loudness. **Scope:** MGL 2: ENDING HIT is as loud as its track's loudest note in the bar before (ruling 304 item 1). **Acceptance:** AC-1: under MGL 2 an ENDING HIT has that loudness | AC-2: MGL 1 songs keep their bytes.
+
+#### MG-4899 — MGL 2: ruling 306 items 6 to 9
+
+**Dependency:** none. **Spec slug:** mg-4899-mgl2-ruling-306-items. **Scope:** MGL 2: ruling 306 items 6 to 9 (short phrase groups, riser_build, the chord's own fifth, tresillo in 3/4). **Acceptance:** AC-1: each of the four items behaves as ruled under MGL 2 | AC-2: MGL 1 songs keep their bytes.
+
+#### MG-4900 — The engine catalogue names true length and register
+
+**Dependency:** none. **Spec slug:** mg-4900-engine-catalogue-true-length. **Scope:** The engine catalogue doesn't name the true length and minimum register; the compiler doesn't warn when a section doesn't fit or a part falls silent early (R288). **Acceptance:** AC-1: the catalogue names true length and minimum register | AC-2: the compiler warns for a section that doesn't fit and a part that falls silent early [planted].
+
+#### MG-4901 — bi_call_response and at_waltz follow chord changes
+
+**Dependency:** none. **Spec slug:** mg-4901-engines-follow-chord-change. **Scope:** bi_call_response doesn't move to the new root at a chord change, and at_waltz doesn't end its bass note there (Music 12-25). Through MGL 2 or a mark. **Acceptance:** AC-1: at a chord change bi_call_response moves to the new root and at_waltz ends its bass note | AC-2: songs made before keep their bytes on replay.
+
+#### MG-4902 — Earlier AI plans can be shown and used again
+
+**Dependency:** none. **Spec slug:** mg-4902-earlier-plans-reusable. **Scope:** Earlier AI plans can't be shown and used again, and a failed new attempt can replace the plan shown (sweep AB-1; near MG-4871). **Acceptance:** AC-1: earlier plans are listed and can be used again | AC-2: a failed new attempt leaves the shown plan [planted].
+
+#### MG-4903 — Kept Claude Code replies are listed after a restart
+
+**Dependency:** none. **Spec slug:** mg-4903-kept-cli-replies-listed. **Scope:** Kept Claude Code replies are not listed after a restart (AB-2); a Delete takes both files, after the owner's MG-4638 answer. **Acceptance:** AC-1: kept replies are listed after a restart | AC-2: Delete removes both files, once the owner has answered MG-4638.
+
+#### MG-4904 — A brief run's song shows title and date after a restart
+
+**Dependency:** none. **Spec slug:** mg-4904-brief-run-song-titled. **Scope:** The song of a brief run shows a code name after a restart, not title and date (AB-4). **Acceptance:** AC-1: after a restart the song shows its title and date.
+
+#### MG-4905 — health names hidden leftovers of a killed export or backup
+
+**Dependency:** none. **Spec slug:** mg-4905-health-names-leftovers. **Scope:** health doesn't name hidden leftovers of a killed export or backup (R280); nothing is deleted automatically. **Acceptance:** AC-1: health names planted leftovers | AC-2: nothing is deleted.
+
+#### MG-4906 — The build token queue serves waiters in order of arrival
+
+**Dependency:** none. **Spec slug:** mg-4906-build-token-fifo. **Scope:** The build token queue doesn't serve waiters in order of arrival (build session's proposal 12-25). **Acceptance:** AC-1: waiters get tokens in arrival order, checked by a test.
+
+#### MG-4907 — A person can run MG-2871's diagnosis of cut-off replies
+
+**Dependency:** none. **Spec slug:** mg-4907-mg2871-diagnosis-reachable. **Scope:** MG-2871's diagnosis of cut-off replies can't be run by a person; run records feed it, with its six splits. Until then MG-2871 is not recorded. **Acceptance:** AC-1: a person runs the diagnosis on run records and sees its six splits.
+
+#### MG-4908 — A person can reach MG-2415's reference comparison
+
+**Dependency:** none. **Spec slug:** mg-4908-mg2415-comparison-reachable. **Scope:** MG-2415's reference comparison can't be reached by a person. **Acceptance:** AC-1: a person reaches the comparison from the product, or it is recorded as library-only.
+
+#### MG-4909 — A healthy song from an older program version is never called damaged
+
+**Dependency:** none. **Spec slug:** mg-4909-older-format-not-damaged. **Scope:** health and validate call a healthy song from an older program version damaged (R291 1; src/cli_ws/ws_cli.cpp cmdValidate ~545 and cmdHealth ~1144 at c4f3744e99, confirmed by the lead). They give a third answer: "older format, not damaged; it is upgraded when you next open it, and a safety copy is made first". **Acceptance:** AC-1: one song of each schema 1 to 10 gets the third answer from health and validate | AC-2: a really damaged song still exits 5.
+
+#### MG-4910 — Launch the installed program once on a clean Windows machine
+
+**Dependency:** none. **Spec slug:** mg-4910-clean-machine-launch. **Scope:** MG-123's acceptance asks for a launch of the installed program on a clean Windows machine without the developer's Qt path, before any release; its record is reported to say that the run was never made. MG-123 stays pass and unchanged. **Acceptance:** AC-1: the installed program starts on a clean Windows machine or VM without the developer's Qt path, and the run is recorded.
+
+#### MG-4911 — The command line says a song was upgraded and where the safety copy is
+
+**Dependency:** none. **Spec slug:** mg-4911-upgrade-and-copy-named. **Scope:** The command line doesn't say that a song was upgraded or where the safety copy is; importing a version-0 file says that the tempo wasn't imported (R291 small). The hidden .staging-* folder of a killed upgrade copy goes to MG-4905. **Acceptance:** AC-1: an upgrade names itself and the safety copy | AC-2: a version-0 import no longer says the tempo wasn't imported.
+
+#### MG-4912 — The key estimate names the right key on clear passages
+
+**Dependency:** none. **Spec slug:** mg-4912-key-estimate-clear-passages. **Scope:** The key estimate names the wrong key on clear passages: 420 of 480 right where 444 are needed, and 50 of the 60 errors name the major key a fifth above (notes only, default profile Kk; the Temperley profile already in the product got 480 of 480, not planned as a test). Callers: adherence_instrument.cpp 407, chart_analysis.cpp 449, critique_counterfactual_checks.cpp 150. The default is not switched, because recorded values would change; a new version beside the old one is likely. **Acceptance:** AC-1: on the clear-passage set at least 444 of 480 keys are right | AC-2: recorded values of the old version are unchanged.
+
+#### MG-4913 — The budget journal counts the price factor after sending and returns unspent block money
+
+**Dependency:** none. **Spec slug:** mg-4913-budget-journal-factor-refund. **Scope:** Before the parked study restarts: the budget journal doesn't count the price factor after sending, a block doesn't get its unspent money back, and a changed price doesn't stop the lane (RP-202 review; near MG-1150). No money is lost today, because both senders use factor 1 and no blocks. **Acceptance:** AC-1: the factor is counted after sending [planted factor] | AC-2: a block gets its unspent money back | AC-3: a changed price stops the lane.
+
+#### MG-4914 — MGL 2: plans in 6/8, 9/8 and 12/8 play at the written speed in every engine
+
+**Dependency:** none. **Spec slug:** mg-4914-mgl2-dotted-beat-all-engines. **Scope:** MGL 2: MG-1645's dotted beat is one line for a version 2 plan but reaches only about 22 of the 146 engines (drum styles, bass_*, arp_*, comp_*); about 120 others count the time map's beat, so switching only the 22 would mix both speeds in one song. All engines or none. **Acceptance:** AC-1: under MGL 2 a 6/8, 9/8 or 12/8 plan plays at the written speed in every engine | AC-2: MGL 1 songs keep their bytes.
+
+#### MG-4915 — A repeated bundle or package export never overwrites a file the person edited
+
+**Dependency:** none. **Spec slug:** mg-4915-export-keeps-edited-files. **Scope:** A repeated bundle or package export can overwrite a file the person edited; only files that still equal the manifest's SHA-256 may be replaced (the rule of MG-4721 FR-013; MG-4876 covers only files the export didn't make). **Acceptance:** AC-1: a planted edited file survives a repeated export and is named | AC-2: unedited files are replaced.
+
+#### MG-4916 — Three more shared files with a second writer keep every line
+
+**Dependency:** none. **Spec slug:** mg-4916-second-writer-files-kept. **Scope:** events.log (factory watch and re-plan), progress.tsv (interleaved runs) and the older result folder of the experiment monitor (MG-4777 research.md) can lose lines to a second writer. **Acceptance:** AC-1: with two planted writers each of the three files keeps every line.
+
+#### MG-4917 — The open rows of MG-4755's command table
+
+**Dependency:** none. **Spec slug:** mg-4917-mg4755-open-rows. **Scope:** The open rows of MG-4755's command table: --overwrite naming an input, listening results, audibility job folders, range variants. An input is never replaced by its own output. **Acceptance:** AC-1: each open row refuses to replace an input with its own output [planted].
+
+#### MG-4918 — studio part alternatives takes --motif and register options with --context
+
+**Dependency:** none. **Spec slug:** mg-4918-part-alternatives-motif. **Scope:** studio part alternatives has no --motif (or --register-low and --register-high); they work only together with --context, and the same bars and seed give the same pairs as the comparison window's bars-and-motif side (MG-1062's spec doesn't promise it; studio_part.cpp 111-131, part_proposals.h 38, fair_ab.cpp 294). **Acceptance:** AC-1: the same bars and seed give the same pairs from the command and the window | AC-2: the options without --context are refused.
+
+#### MG-4919 — A person can settle a damaged line of the Claude API call record
+
+**Dependency:** none. **Spec slug:** mg-4919-api-call-record-settle. **Scope:** A person can't settle a damaged line of the Claude API call record or reach the refusals of MG-4776: recordCorrection, ApiVerbRoute::resend and openCalls have no product caller. **Acceptance:** AC-1: a person settles a planted damaged line through the product | AC-2: MG-4776's refusals are reachable.
+
+#### MG-4920 — A brief in another mode is never called a missed key
+
+**Dependency:** none. **Spec slug:** mg-4920-mode-brief-not-missed-key. **Scope:** keyVerdictNotesOnly (adherence_instrument.cpp ~707-730) compares a brief in another mode, e.g. D dorian, with an answer that is only major or minor and calls it a missed key. Own version; recorded values stay. **Acceptance:** AC-1: a modal brief says "can't be judged for this mode" or is judged properly [planted: today's rule] | AC-2: recorded values of the old version stay.
+
+#### MG-4921 — An archive never says it is complete while something is left out
+
+**Dependency:** none. **Spec slug:** mg-4921-archive-names-left-out. **Scope:** With more than 64 branches the readable copies of main are missing from an archive, yet it says "exported the whole song" (R292 1; restore still returns every version). **Acceptance:** AC-1: an archive with more than 64 branches names what is left out, or keeps main first.
+
+#### MG-4922 — An archive of a very big song works or says its limit
+
+**Dependency:** none. **Spec slug:** mg-4922-archive-big-song. **Scope:** An archive of 542,968 notes fails with "notes.json cannot be read" (likely the 64 MiB JSON read limit), while a song folder takes 999,999 (R292 2). **Acceptance:** AC-1: a very big song archives and restores, or the limit is named before writing.
+
+#### MG-4923 — No silent cut in chart-import and mgl decompile
+
+**Dependency:** none. **Spec slug:** mg-4923-no-silent-cut-import. **Scope:** chart-import cuts part names at 200 bytes with "losses":[]; mgl decompile writes plans its own reader refuses (5,000 notes validate, 17,500 compile) (R292 3). **Acceptance:** AC-1: a cut part name is listed in losses | AC-2: decompile writes only plans its reader accepts, or names the limit.
+
+#### MG-4924 — Two notes 30 days apart don't make analyze --all and critique run seem to hang
+
+**Dependency:** none. **Spec slug:** mg-4924-far-apart-notes-no-hang. **Scope:** Two notes 30 days apart make analyze --all and critique run seem to hang (R292 4). **Acceptance:** AC-1: a planted song with notes 30 days apart finishes in bounded time or names the limit.
+
+#### MG-4925 — Long work shows progress and can be cancelled
+
+**Dependency:** none. **Spec slug:** mg-4925-long-work-progress-cancel. **Scope:** Long work doesn't show progress or allow cancel: at 100,000 notes critique takes about 4 min and merge over 1 min (tracksSounding in metric_voice_findings.cpp) (R292 5; measured beside a gate). **Acceptance:** AC-1: long critique and merge show progress | AC-2: cancel stops them and writes nothing.
+
+#### MG-4926 — With Claude Code switched on, Regenerate, Vary and Revise can use it
+
+**Dependency:** none. **Spec slug:** mg-4926-cli-route-regenerate-vary. **Scope:** With Claude Code switched on, Regenerate, Vary and Revise can't really use it (ruling 317 covers only the truthful line, in MG-4844). **Acceptance:** AC-1: with Claude Code on, each of the three uses it, announced, with consent.
+
+#### MG-4927 — A lock wait that fails writes nothing
+
+**Dependency:** none. **Spec slug:** mg-4927-failed-lock-writes-nothing. **Scope:** Seven ignored tryLock results in cli_studio_route.cpp (1189, 1249, 1308, 1454, 1475, 1579, 1716 at 04e0bea34f) can put back an older usage state, so extra usage or a rejection disappears. **Acceptance:** AC-1: a planted failed lock wait writes nothing | AC-2: a rejection is noted beside the file too.
+
+#### MG-4928 — Controller events stored out of time order are read in time order everywhere
+
+**Dependency:** none. **Spec slug:** mg-4928-controllers-read-in-order. **Scope:** A stored project keeps controller events in file order; MG-3042 and MG-3023 handle it, the other readers aren't checked. **Acceptance:** AC-1: every reader reads planted out-of-order controller events in time order.
+
+#### MG-4929 — song.merge and a draft merge name newer notes they take out
+
+**Dependency:** none. **Spec slug:** mg-4929-merge-names-removed-notes. **Scope:** song.merge and merging a draft in the window don't name newer notes that they take out, as promote does (MG-4737); also the gap after the second head reading (AI panel create, studio run --atomic). **Acceptance:** AC-1: a merge that takes out newer notes names them [planted] | AC-2: the gap after the second head reading is closed.
+
+#### MG-4930 — An unreadable older version doesn't silently end the search for what changed
+
+**Dependency:** none. **Spec slug:** mg-4930-unreadable-version-named. **Scope:** An unreadable older version silently ends the search for what changed. **Acceptance:** AC-1: a planted unreadable version is named and the search goes on or stops with that reason.
+
+#### MG-4931 — Answering No to the promote question changes nothing
+
+**Dependency:** none. **Spec slug:** mg-4931-promote-no-changes-nothing. **Scope:** Answering No to the promote question can change something. **Acceptance:** AC-1: No changes nothing, or the question says what is stored.
+
+#### MG-4932 — An over-long prompt typed in the new-song wizard comes back on reopening
+
+**Dependency:** none. **Spec slug:** mg-4932-wizard-long-prompt-kept. **Scope:** An over-long prompt typed in the new-song wizard is stored in the settings but can't be read back, so the text is lost on reopening. **Acceptance:** AC-1: a planted over-long prompt comes back on reopening, whole.
+
+#### MG-4933 — A stale-context conflict names its bars to the person
+
+**Dependency:** none. **Spec slug:** mg-4933-stale-conflict-names-bars. **Scope:** A stale-context conflict doesn't name its bars to the person. **Acceptance:** AC-1: a planted stale-context conflict names its bars in the text the person sees.
+
+#### MG-4934 — The batch log says when Claude Code couldn't be tied to the studio
+
+**Dependency:** none. **Spec slug:** mg-4934-cli-job-tie-logged. **Scope:** The batch's log doesn't say when Claude Code couldn't be tied to the studio (AssignProcessToJobObject fails, claude_cli.cpp:265-269), and Linux and macOS have no decided behaviour after a forced end of the studio (today only a process group, so it can go on). **Acceptance:** AC-1: a planted failure to tie is named in the batch log | AC-2: on Linux and macOS a forced end of the studio ends Claude Code, or the decided behaviour is stated and tested.
+
+#### MG-4935 — The frozen 24 briefs and 24 songs have a gate test again
+
+**Dependency:** none. **Spec slug:** mg-4935-r6-fixture-manifest-test. **Scope:** governance.r6_fixture_manifest isn't registered, yet tests/fixtures/r6/README.md:9 says it fails on a change to the frozen 24 briefs and 24 songs. **Acceptance:** AC-1: the test is registered and in the gate's product run | AC-2: a planted change to a frozen file makes it fail.
+
+#### MG-4936 — Esc or X in the Claude Code send window can cancel a running paid send
+
+**Dependency:** none. **Spec slug:** mg-4936-cli-send-window-cancel. **Scope:** Esc or X in the Claude Code send window during a running send can't cancel the paid send or end the studio (ruling 324): the worker uses the destroyed window, the job joins itself, and an empty outcome reads as "nothing started" (cli_send_preview.cpp, cli_verb_transport.cpp). **Acceptance:** AC-1: Esc or X during a planted running send cancels it or says it is still running, and nothing crashes | AC-2: the outcome names what was sent.
+
+#### MG-4937 — A copied or restored song doesn't keep the studio's consents
+
+**Dependency:** none. **Spec slug:** mg-4937-consents-not-copied. **Scope:** A copied or restored song keeps the studio's consents for Claude Code and the Claude API, because they are found by project id alone, against MG-4218's spec. **Acceptance:** AC-1: a copied, restored or unpacked song asks for consent again before any send.
+
+#### MG-4938 — The studio compose command and its MCP tool
+
+**Dependency:** none. **Spec slug:** mg-4938-studio-compose-command. **Scope:** The studio compose command and its MCP tool, split from MG-3959 (which keeps studio song create, status and the studio view). **Acceptance:** AC-1: the compose command and its MCP tool make a song, announced as MG-3959's spec says for compose.
+
+#### MG-4939 — The brief check knows the genre of a song made from MGL
+
+**Dependency:** none. **Spec slug:** mg-4939-brief-check-mgl-genre. **Scope:** The brief check always gives the genre of a song made from MGL as "unknown". **Acceptance:** AC-1: a song made from MGL with a genre is checked against that genre.
+
+#### MG-4940 — A genre that stands only in the request text is compared with the plan
+
+**Dependency:** none. **Spec slug:** mg-4940-request-genre-compared. **Scope:** A genre that stands only in the request text is not compared with the plan. **Acceptance:** AC-1: a planted request naming a genre only in its text is compared with the plan's genre.
+
+#### MG-4941 — API call numbers are taken under a lock between programs
+
+**Dependency:** none. **Spec slug:** mg-4941-api-call-number-lock. **Scope:** API call numbers are taken without a lock between programs, so two calls can share one and one close hides the other open call (api_verb_route.cpp:197-205, openCalls). **Acceptance:** AC-1: two planted programs taking numbers at once get different numbers.
+
+#### MG-4942 — After a switch of branch the Brief panel shows the new branch's brief
+
+**Dependency:** none. **Spec slug:** mg-4942-brief-panel-follows-branch. **Scope:** After a switch of branch the Brief panel can keep the old branch's brief, so an edit can replace the new brief with the old one (window that can edit; older than MG-4767). To be confirmed by a test first. **Acceptance:** AC-1: a test shows the fault first | AC-2: after a branch switch the panel shows the new branch's brief and an edit keeps it.
+
+#### MG-4943 — The guarded worktree removal also keeps song folders and rendered audio
+
+**Dependency:** none. **Spec slug:** mg-4943-worktree-removal-keeps-songs. **Scope:** The guarded worktree removal doesn't keep a folder that holds a song folder (workspace) or rendered audio outside the build folders; MG-4730 covers .mid, .midi, .mgl, .mgchart and .mgproj only. **Acceptance:** AC-1: a planted song folder and a planted audio file outside the build folders stop the removal and are named.
+
+#### MG-4944 — The usage state's login key is made from the real folder
+
+**Dependency:** none. **Spec slug:** mg-4944-usage-login-key-real-folder. **Scope:** The usage state's login key is made from the folder's raw text (cli_usage_reader.cpp:225), so two spellings of one folder get two files and a stop under one spelling doesn't hold under the other. **Acceptance:** AC-1: two planted spellings of one folder give one file, and a stop under one holds under the other.
+
+#### MG-4945 — Notes changed outside a repair are counted
+
+**Dependency:** none. **Spec slug:** mg-4945-notes-outside-repair-counted. **Scope:** Notes changed outside a repair are not counted (split from MG-2404). **Acceptance:** AC-1: a planted change outside the repair is counted.
+
+#### MG-4946 — library resolve doesn't call a healthy older song missing
+
+**Dependency:** none. **Spec slug:** mg-4946-library-resolve-older-song. **Scope:** library resolve records a healthy older song as missing and points the library to another copy of it. **Acceptance:** AC-1: a planted healthy older song stays recorded at its place.
+
+#### MG-4947 — migrate() compares the recorded upgrade steps before the first step
+
+**Dependency:** none. **Spec slug:** mg-4947-migrate-checks-steps-first. **Scope:** migrate() doesn't compare the recorded upgrade steps before the first step, so a song with altered steps can be changed. **Acceptance:** AC-1: a song with planted altered steps isn't changed and still opens.
+
+#### MG-4948 — Stop on a batch doesn't hide that a record couldn't be saved
+
+**Dependency:** none. **Spec slug:** mg-4948-batch-stop-names-save-failure. **Scope:** Stop on a batch hides that a record couldn't be saved (split from MG-4667). **Acceptance:** AC-1: after a planted save failure, Stop names the record that wasn't saved.
+
+#### MG-4949 — Tidying on close
+
+**Dependency:** none. **Spec slug:** mg-4949-tidy-on-close. **Scope:** Tidying on close (split from MG-4667; the text is in research's JPEND files). **Acceptance:** AC-1: as research's JPEND text for this split states.
+
+#### MG-4950 — With exactly one allowance left, a paid round still gives an answer
+
+**Dependency:** none. **Spec slug:** mg-4950-last-allowance-answers. **Scope:** With exactly one allowance left, a paid round gives no answer (split from MG-4554). **Acceptance:** AC-1: with one allowance left a planted paid round gives its answer.
+
+#### MG-4951 — "N item(s) will continue" doesn't count uncertain items
+
+**Dependency:** none. **Spec slug:** mg-4951-continue-count-excludes-uncertain. **Scope:** "N item(s) will continue" counts uncertain items, which are never sent again. **Acceptance:** AC-1: with planted uncertain items the count leaves them out.
+
+#### MG-4952 — Research's own repeat of MG-4251
+
+**Dependency:** none. **Spec slug:** mg-4952-mg4251-research-repeat. **Scope:** Research's own repeat of MG-4251 (its T019). Ruling 328, fixed before the repeat: at most 5% needless objections for the whole set and 3% for each check. **Acceptance:** AC-1: the repeat is within 5% needless objections for the whole set and 3% for each check.
+
+#### MG-4953 — A paid sender for the offline revision of MG-4074
+
+**Dependency:** none. **Spec slug:** mg-4953-mg4074-paid-sender. **Scope:** A paid sender for the offline revision of MG-4074; its answer survives a full disk and a closed window. **Acceptance:** AC-1: the answer survives a planted full disk | AC-2: the answer survives a closed window.
+
+#### MG-4954 — Statistics from non-commercial data stay out of a release package
+
+**Dependency:** none. **Spec slug:** mg-4954-noncommercial-stats-excluded. **Scope:** Statistics from non-commercial data could reach a release package (taken over from MG-3710, which isn't needed otherwise). **Acceptance:** AC-1: a release package holds no statistics from non-commercial data, checked by a test.
+
+#### MG-4955 — The tempo part of MG-2625
+
+**Dependency:** none. **Spec slug:** mg-4955-mg2625-tempo-part. **Scope:** The tempo part of MG-2625, split off. **Acceptance:** AC-1: as MG-2625's tempo text states.
+
+#### MG-4956 — A revision request panel that goes during a send keeps the reply
+
+**Dependency:** none. **Spec slug:** mg-4956-revision-panel-keeps-reply. **Scope:** If the revision request panel goes during a send, the reply is lost and the request stays "sent, outcome unknown" (revision_request_panel.cpp ~340); closing the variant panel waits for its generator instead of stopping it (variant_generation_panel.cpp ~282). **Acceptance:** AC-1: a planted panel close during a send keeps the reply and the right outcome | AC-2: closing the variant panel stops its generator.
+
+#### MG-4957 — mgl compile --base and song-from-source keep the song's metadata text
+
+**Dependency:** none. **Spec slug:** mg-4957-compile-keeps-metadata. **Scope:** mgl compile --base and song-from-source silently drop the ordinary text entries of a song's metadata (reproduction R281). **Acceptance:** AC-1: the text entries are kept, or what is dropped is named.
+
+#### MG-4958 — A result goes to the branch that was in front when the person asked
+
+**Dependency:** none. **Spec slug:** mg-4958-result-to-asking-branch. **Scope:** A result of Region instruction, an AI verb or a kept candidate always goes to "main", not to the branch that was in front when the person asked (from MG-4942 research.md R7). To be shown by a test first. **Acceptance:** AC-1: a test shows the fault first | AC-2: the result goes to the asking branch and the window names it.
+
+#### MG-4959 — The MCP song export keeps the parts of the second MIDI port
+
+**Dependency:** none. **Spec slug:** mg-4959-mcp-export-second-port. **Scope:** The MCP tool that exports a song drops the parts of the second MIDI port (src/mcp/tools/song_workspace_tools.cpp:242; no --ports there). **Acceptance:** AC-1: a planted song with a second port exports with those parts, or names them.
+
+#### MG-4960 — No file added between the look and the start reaches Claude Code's paid call on Windows
+
+**Dependency:** none. **Spec slug:** mg-4960-cli-call-no-late-file. **Scope:** A file added between the look and the start can reach Claude Code's paid call on Windows (split from MG-4816; needs another command line for Claude Code). Spec only for now. **Acceptance:** AC-1: a planted file added after the look doesn't reach the call.
+
+#### MG-4961 — A writing command doesn't upgrade an older song the full check finds damaged
+
+**Dependency:** none. **Spec slug:** mg-4961-no-upgrade-of-damaged. **Scope:** A writing command upgrades an older song that the full check finds damaged; it should refuse before the safety copy, change nothing and say how to restore. **Acceptance:** AC-1: a planted damaged older song is refused before the safety copy, unchanged, with restore steps.
+
+#### MG-4962 — Taking over an old settings file never writes its key over a stored one
+
+**Dependency:** none. **Spec slug:** mg-4962-settings-migration-keeps-key. **Scope:** Taking over an old settings file can write its key over a stored one when the store can't be read (migrateProviderSettings, src/qt/providersettings.cpp). **Acceptance:** AC-1: with a planted unreadable store the stored key is never overwritten.
+
+#### MG-4963 — Open paid proposals are shown or asked about before a new run is saved over them
+
+**Dependency:** none. **Spec slug:** mg-4963-open-proposals-before-new-run. **Scope:** Open paid proposals of a song can be saved over by a new run without being shown or asked about (from MG-4350 AC-3; FR-011 to FR-013; the check reads the song's record). **Acceptance:** AC-1: with planted open paid proposals a new run shows them or asks first.
+
+#### MG-4964 — Limits and Cancel act on the session in front
+
+**Dependency:** none. **Spec slug:** mg-4964-limits-act-on-front-session. **Scope:** Limits and Cancel in Run policy, Run controls and Variants act on the session of the first opening, not the one in front (MG-4686 part A). **Acceptance:** AC-1: with two planted sessions, Limits and Cancel act on the one in front.
+
+#### MG-4965 — Deleting all or kept transcripts asks first, No is the default
+
+**Dependency:** none. **Spec slug:** mg-4965-transcript-delete-asks. **Scope:** "Delete all transcripts" and "Delete the kept transcripts" don't ask first (provider_studio.cpp:396, 1159). **Acceptance:** AC-1: each asks first with No as the default, and No deletes nothing.
+
+#### MG-4966 — Percussion is never moved by octaves
+
+**Dependency:** none. **Spec slug:** mg-4966-percussion-no-octave-move. **Scope:** Percussion can be moved by octaves (rhythm_arrangement.cpp:747, 781). **Acceptance:** AC-1: a planted percussion part keeps its notes under an octave move.
+
+#### MG-4967 — A proposal that adds a track says so when another section now stands at its place
+
+**Dependency:** none. **Spec slug:** mg-4967-added-track-section-moved. **Scope:** A proposal that adds a track doesn't say so when another section now stands at its place (research JPEND/VV under MG-2183). **Acceptance:** AC-1: a planted moved section makes the proposal say so before it is applied.
+
+#### MG-4968 — A motif answer isn't accepted silently after its source bars were rewritten
+
+**Dependency:** none. **Spec slug:** mg-4968-motif-answer-stale-source. **Scope:** A motif answer is accepted silently after its source bars were rewritten (research JPEND/VV). **Acceptance:** AC-1: a planted rewrite of the source bars makes the answer named or refused.
+
+#### MG-4969 — A paid Claude API answer from another model is kept as a refused answer
+
+**Dependency:** none. **Spec slug:** mg-4969-other-model-answer-refused. **Scope:** A paid Claude API answer from another model than the one asked is not kept as a refused answer with both model names (ruling 343). **Acceptance:** AC-1: a planted answer from another model is kept as refused with both names.
+
+#### MG-4970 — A killed export's own temp files are cleared
+
+**Dependency:** none. **Spec slug:** mg-4970-killed-export-temp-cleared. **Scope:** A killed export's own temp files are not cleared; only its own name pattern, and only of processes that no longer run, may be cleared. **Acceptance:** AC-1: planted temp files of a dead export are cleared | AC-2: files of a running process or another pattern stay.
+
+#### MG-4971 — Two evidence runs started in the same second don't share a songs folder
+
+**Dependency:** none. **Spec slug:** mg-4971-evidence-runs-own-folder. **Scope:** Two evidence runs started in the same second share a songs folder (run.cpp:429-436). **Acceptance:** AC-1: two planted runs in the same second get different songs folders.
+
+#### MG-4972 — An export with large files left uncompressed doesn't say "compact"
+
+**Dependency:** none. **Spec slug:** mg-4972-export-large-not-compact. **Scope:** An export with files over 256 MiB left uncompressed says "compact". **Acceptance:** AC-1: with a planted file over 256 MiB the export doesn't say "compact" and names the file.
+
+#### MG-4973 — The runner lock has no race
+
+**Dependency:** none. **Spec slug:** mg-4973-runner-lock-no-race. **Scope:** The runner lock has a race (from MG-4685; it guards money). **Acceptance:** AC-1: two planted runners at once never both hold the lock.
+
+#### MG-4974 — Closing the studio with the Panels tab in front keeps the panels shown
+
+**Dependency:** none. **Spec slug:** mg-4974-panels-tab-close-kept. **Scope:** Closing the studio with the Panels tab in front stores the page with all panels hidden (from MG-4505). **Acceptance:** AC-1: after a planted close with the Panels tab in front the panels come back shown.
+
+#### MG-4975 — Every question that can send has No as default and on Esc
+
+**Dependency:** none. **Spec slug:** mg-4975-send-questions-no-default. **Scope:** "Send a repair request?" and every other question that can send don't have No as the default and on Esc (brief_editor.cpp), where MG-4864 doesn't cover it. **Acceptance:** AC-1: each such question has No as default, and Esc answers No and sends nothing.
+
+#### MG-4976 — The one continuation of a cut-off plan is switched on in the product
+
+**Dependency:** none. **Spec slug:** mg-4976-cutoff-continuation-on. **Scope:** The one continuation of a cut-off plan (MG-1128) is not switched on in the product. **Acceptance:** AC-1: a planted cut-off plan gets its one continuation in the product.
+
+#### MG-4977 — "Asked length" of a brief
+
+**Dependency:** none. **Spec slug:** mg-4977-brief-asked-length. **Scope:** "Asked length" of a brief, split from MG-4242. **Acceptance:** AC-1: as MG-4242's asked-length text states.
+
+#### MG-4978 — The triplet audition puts off-beat eighths on the right triplet
+
+**Dependency:** none. **Spec slug:** mg-4978-triplet-audition-offbeats. **Scope:** The triplet audition puts off-beat eighths on the wrong triplet (from MG-4548). **Acceptance:** AC-1: planted off-beat eighths land on the right triplet.
+
+#### MG-4979 — The shelf's key follows the metric's version
+
+**Dependency:** none. **Spec slug:** mg-4979-shelf-key-metric-version. **Scope:** The shelf's key follows the program version, not the metric's version (from MG-4548). **Acceptance:** AC-1: a new program version with the same metric version keeps the shelf's key.
+
+#### MG-4980 — The studio can search motifs
+
+**Dependency:** none. **Spec slug:** mg-4980-studio-motif-search. **Scope:** The studio can't search motifs (from MG-4728). **Acceptance:** AC-1: a person finds a planted motif through the studio.
+
+#### MG-4981 — A kill between storing a corrected candidate and its lineage keeps the parent link
+
+**Dependency:** none. **Spec slug:** mg-4981-candidate-kill-keeps-parent. **Scope:** A kill between storing a corrected candidate and its lineage loses the link to its parent (passed MG-456). **Acceptance:** AC-1: after a planted kill at that point the candidate keeps its parent link.
+
+#### MG-4982 — The credit stamps
+
+**Dependency:** none. **Spec slug:** mg-4982-credit-stamps. **Scope:** The credit stamps, split from MG-4699. **Acceptance:** AC-1: as MG-4699's credit-stamp text states.
+
+#### MG-4983 — An approved server in the person's own network can be used from the Models panel
+
+**Dependency:** none. **Spec slug:** mg-4983-models-panel-local-network. **Scope:** In the Models panel an approved server in the person's own network can't be used (from MG-4523). **Acceptance:** AC-1: an approved planted server in the own network can be used, or it can't be approved.
+
+#### MG-4984 — CI fault: backlog.cap_0230.ac05_compare_two_versions_by_id red once on linux-ci
+
+**Dependency:** none. **Spec slug:** mg-4984-ci-cap0230-ac05-linux. **Scope:** linux-ci on bc41a4d192 had backlog.cap_0230.ac05_compare_two_versions_by_id red once, with main's code unchanged since b52937101a (green). Intermittent, cause unknown. **Acceptance:** AC-1: the cause is named and fixed, or the test is shown steady over repeated linux-ci runs.
+
+#### MG-4985 — The experiment tool keeps a Claude Code answer whose result line came before the time limit
+
+**Dependency:** none. **Spec slug:** mg-4985-cli-loop-keeps-timely-answer. **Scope:** The experiment tool drops a Claude Code answer whose result line came before the time limit (cli_tool_loop.cpp); only new arms. **Acceptance:** AC-1: a planted answer with its result line before the limit is kept | AC-2: existing arms are unchanged.
+
+#### MG-4986 — Record arm and other track actions use the active track of the layered roll
+
+**Dependency:** none. **Spec slug:** mg-4986-layered-roll-active-track. **Scope:** Record arm, Regenerate selection, Private parts, Merge and two more don't use the track that is active in the layered roll (research JPEND/RRR). **Acceptance:** AC-1: each of these actions uses the planted active track of the layered roll.
+
+#### MG-4987 — midigenesis_ws reimport says which empty lanes it drops
+
+**Dependency:** none. **Spec slug:** mg-4987-reimport-names-dropped-lanes. **Scope:** midigenesis_ws reimport doesn't say which empty lanes it drops (from MG-4488). **Acceptance:** AC-1: a planted empty lane that is dropped is named.
+
+#### MG-4988 — Asking Claude
+
+**Dependency:** none. **Spec slug:** mg-4988-asking-claude-split. **Scope:** Asking Claude, split from MG-4510. **Acceptance:** AC-1: as MG-4510's text for this part states.
+
+#### MG-4989 — profile_tool counts hashing in its times
+
+**Dependency:** none. **Spec slug:** mg-4989-profile-tool-hashing. **Scope:** profile_tool doesn't count hashing in its times (from MG-4516). **Acceptance:** AC-1: the times include hashing, checked on a planted run.
+
+#### MG-4990 — mainwindow.h is split
+
+**Dependency:** none. **Spec slug:** mg-4990-mainwindow-header-split. **Scope:** mainwindow.h is split (from MG-4580). **Acceptance:** AC-1: the build and the window tests pass with the split header.
+
+#### MG-4991 — Controller lanes
+
+**Dependency:** none. **Spec slug:** mg-4991-controller-lanes-split. **Scope:** Controller lanes (MG-424), split from MG-4520. **Acceptance:** AC-1: as MG-4520's controller-lane text states.
+
+#### MG-4992 — The AI song window doesn't say "generation finished" when a part is missing
+
+**Dependency:** none. **Spec slug:** mg-4992-ai-song-window-missing-part. **Scope:** The AI song window says "generation finished" when a part is missing (from MG-4432). **Acceptance:** AC-1: with a planted missing part the window names the part and doesn't say "generation finished".
+
+#### MG-4993 — release check doesn't end with exit 0 when it found defects
+
+**Dependency:** none. **Spec slug:** mg-4993-release-check-exit-code. **Scope:** release check ends with exit 0 when it found defects (from MG-4429). **Acceptance:** AC-1: a planted defect gives a nonzero exit and is named.
+
+#### MG-4994 — The crossing check looks at a third part too
+
+**Dependency:** none. **Spec slug:** mg-4994-crossing-check-third-part. **Scope:** The crossing check doesn't look at a third part (from MG-4190). **Acceptance:** AC-1: a planted crossing that involves a third part is found.
+
+#### MG-4995 — The checker writes Imaj7 and IVmaj7, not I7 and IV7
+
+**Dependency:** none. **Spec slug:** mg-4995-checker-maj7-names. **Scope:** The chord checker names the major seventh on I and IV as I7 and IV7 (from MG-4191). **Acceptance:** AC-1: the major seventh on I and IV is written Imaj7 and IVmaj7.
+
+#### MG-4996 — In 6/8, "two notes per bar" keeps eighths 1 and 4
+
+**Dependency:** none. **Spec slug:** mg-4996-six-eight-two-per-bar. **Scope:** In 6/8, "two notes per bar" doesn't keep eighths 1 and 4 (a gap in passed MG-1496). **Acceptance:** AC-1: in a planted 6/8 bar "two notes per bar" keeps eighths 1 and 4.
+
+#### MG-4997 — Swing on a triplet grid isn't dropped without a word
+
+**Dependency:** none. **Spec slug:** mg-4997-triplet-swing-named. **Scope:** Swing on a triplet grid is dropped without a word. **Acceptance:** AC-1: planted swing on a triplet grid is kept or the drop is named.
+
+#### MG-4998 — The context action window says a request was sent and may be charged when its answer can't be stored
+
+**Dependency:** none. **Spec slug:** mg-4998-context-action-unstored-answer. **Scope:** The context action window doesn't say that a request was sent and may be charged when its answer can't be stored. **Acceptance:** AC-1: with a planted store failure the window says that the request was sent and may be charged, and that its answer arrived and couldn't be stored.
+
+#### MG-4999 — A Claude Code call that is silent for 120 s isn't stopped
+
+**Dependency:** none. **Spec slug:** mg-4999-cli-silent-call-not-stopped. **Scope:** A Claude Code call that is silent for 120 s is stopped (from MG-4080 AC-3, ruling 359: the idle limit is the 600 s wall limit, a notice after 300 s). **Acceptance:** AC-1: a planted call silent for 120 s keeps running; a notice comes after 300 s and the limit is 600 s.
+
+#### MG-5000 — Fitted words aren't lost by an approval
+
+**Dependency:** none. **Spec slug:** mg-5000-fitted-words-kept. **Scope:** Fitted words are lost by an approval (from MG-4327). **Acceptance:** AC-1: after a planted approval the fitted words are kept.
+
+#### MG-5001 — The paid repair has a sender
+
+**Dependency:** none. **Spec slug:** mg-5001-paid-repair-sender. **Scope:** The paid repair has no sender (from MG-4233). Blocked: its sender doesn't exist yet. **Acceptance:** AC-1: the paid repair is sent through a sender with consent, announced, and recorded before it leaves.
+
+#### MG-5002 — Rename a song
+
+**Dependency:** none. **Spec slug:** mg-5002-rename-song. **Scope:** A song can't be renamed (from MG-4098). **Acceptance:** AC-1: a person renames a song and its id, records and consents stay.
+
+#### MG-5003 — Six more folder walks report a folder that can't be listed
+
+**Dependency:** none. **Spec slug:** mg-5003-folder-walks-report-unlisted. **Scope:** Six more folder walks pass over a folder that can't be listed without a word (from MG-4089). **Acceptance:** AC-1: each of the six walks names a planted folder that can't be listed.
+
+#### MG-5004 — lineage.cpp writes each file's own hash
+
+**Dependency:** none. **Spec slug:** mg-5004-lineage-own-file-hash. **Scope:** lineage.cpp:180 writes the hash of result.json for each file, not each file's own hash (from MG-4089). **Acceptance:** AC-1: each file's record holds its own hash, checked against planted files.
+
+#### MG-5005 — The studio's "Not started" reason names the true cause
+
+**Dependency:** none. **Spec slug:** mg-5005-not-started-true-reason. **Scope:** The studio's "Not started" reason names the first warning, not the true cause (from MG-4102). **Acceptance:** AC-1: with a planted error and warning the reason is the first error; a warning is the reason only when there is no error, and is called a warning.
+
+#### MG-5006 — A batch stops after an isolation or API-key-source refusal
+
+**Dependency:** none. **Spec slug:** mg-5006-batch-stops-on-isolation-refusal. **Scope:** A batch goes on after cli.isolation_void or cli.api_key_source (ruling 360). **Acceptance:** AC-1: after a planted refusal the batch stops before the next send, names the rule and keeps the reply.
+
+#### MG-5007 — Enter in the AI action window never sends
+
+**Dependency:** none. **Spec slug:** mg-5007-ai-action-enter-no-send. **Scope:** Enter in the AI action window can send (ruling 299). **Acceptance:** AC-1: Enter in any field of the window only takes the value; Create is never the default button.
+
+#### MG-5008 — mgl compile --dry-run and mgl format --dry-run write nothing
+
+**Dependency:** none. **Spec slug:** mg-5008-mgl-dry-run-writes-nothing. **Scope:** mgl compile --dry-run and mgl format --dry-run write files. **Acceptance:** AC-1: with --dry-run no file is written or changed [planted].
+
+#### MG-5009 — The originality screen doesn't say "clear" when nothing could be compared
+
+**Dependency:** none. **Spec slug:** mg-5009-originality-screen-not-clear. **Scope:** The originality screen says "clear" when nothing could be compared. **Acceptance:** AC-1: with no comparable reference it says not_screened with a reason; with some left out it names them.
+
+#### MG-5010 — The card from MG-4101
+
+**Dependency:** none. **Spec slug:** mg-5010-mg4101-card. **Scope:** The card from MG-4101, after MG-4686. **Acceptance:** AC-1: as MG-4101's text for the card states.
+
+#### MG-5011 — Rejecting one of several paid alternatives leaves the others in Approvals
+
+**Dependency:** none. **Spec slug:** mg-5011-reject-one-alternative. **Scope:** Rejecting one of several paid alternatives removes the others from Approvals. **Acceptance:** AC-1: after a planted rejection of one alternative the others stay in Approvals.
+
+#### MG-5012 — A second unblinding never overwrites a listening result
+
+**Dependency:** none. **Spec slug:** mg-5012-unblinding-no-overwrite. **Scope:** A second unblinding can overwrite a listening result (ruling 363). **Acceptance:** AC-1: when results.csv or counts.json exists and differs, it refuses and names the file; a new name only when asked.
+
+#### MG-5013 — Student's t for small samples
+
+**Dependency:** none. **Spec slug:** mg-5013-students-t-small-samples. **Scope:** Small samples don't use Student's t (before MG-4027). **Acceptance:** AC-1: small samples use Student's t, checked against known values.
+
+#### MG-5014 — analyze can store its result
+
+**Dependency:** none. **Spec slug:** mg-5014-analyze-stores-result. **Scope:** analyze can't store its result (from MG-4025). **Acceptance:** AC-1: analyze stores its result where asked and says where.
+
+#### MG-5015 — The check of a current-format song keeps what it found when damage stops it
+
+**Dependency:** none. **Spec slug:** mg-5015-check-keeps-findings. **Scope:** The check of a current-format song loses what it found when damage stops it (sister of MG-4909; integrityProblems is shared with backup, restore and the write check). **Acceptance:** AC-1: a planted damage that stops the check keeps and names the findings so far.
+
+#### MG-5016 — library resolve doesn't treat a busy or damaged song at its place as gone
+
+**Dependency:** none. **Spec slug:** mg-5016-library-resolve-busy-song. **Scope:** library resolve treats a busy or damaged song at its remembered place as gone. **Acceptance:** AC-1: a planted busy or damaged song at its place is named as busy or damaged, not gone.
+
+#### MG-5017 — The project header says how Claude Code sends and why it is stopped
+
+**Dependency:** none. **Spec slug:** mg-5017-header-cli-route-words. **Scope:** The project header doesn't say how Claude Code sends or why it is stopped (the owner's words; from MG-4597 T012, branch feat/mg-4597-owner-words 8001d21866). Waits for the owner. **Acceptance:** AC-1: the header shows the owner's words for how Claude Code sends and why it is stopped.
+
+#### MG-5018 — Drafts just under 4 MiB can be read again after they were stored
+
+**Dependency:** none. **Spec slug:** mg-5018-draft-4mib-readable. **Scope:** Drafts just under 4 MiB can't be read again after they were stored (plan_bridge.cpp; by reading). **Acceptance:** AC-1: a planted draft just under 4 MiB is read back whole.
+
+#### MG-5019 — Closing a window that never had a song keeps a typed plan text or brief
+
+**Dependency:** none. **Spec slug:** mg-5019-window-close-keeps-typed-text. **Scope:** Closing a window that never had a song loses a typed plan text or brief. **Acceptance:** AC-1: a planted typed plan text or brief is kept or asked about on close.
+
+#### MG-5020 — The consent question names the song by its title
+
+**Dependency:** none. **Spec slug:** mg-5020-consent-names-song-title. **Scope:** The consent question names the song by its internal id, not its title (ApiRouteVerbTransport::askConsent). **Acceptance:** AC-1: the consent question names the song by its title.
+
+#### MG-5021 — An unreadable new-song draft is kept aside, not overwritten by an empty one
+
+**Dependency:** none. **Spec slug:** mg-5021-unreadable-draft-kept-aside. **Scope:** An unreadable new-song draft in the New song window is replaced by an empty one at the first Next, Back, Cancel or closing. **Acceptance:** AC-1: a planted unreadable draft is kept aside and named, and is never overwritten by an empty one.
+
+#### MG-5022 — Changes of an earlier run stay in the list when the resumed run is cancelled or stops
+
+**Dependency:** none. **Spec slug:** mg-5022-resumed-run-keeps-changes. **Scope:** Changes of an earlier run vanish from the list when the resumed run is cancelled or stops. **Acceptance:** AC-1: When a resumed run ends before every role was reached, or the program stops during it, the change list still holds each stored change of the earlier run that the resumed run has not replaced, and each can be approved or rejected. Nothing is sent.
+
+#### MG-5023 — Key-like text in the plan text is not stored in the song's drafts
+
+**Dependency:** none. **Spec slug:** mg-5023-plan-text-key-not-stored. **Scope:** Key-like text in the plan text is stored in the song's drafts (MG-4498 covers the brief only; read at 514860d7bb). Same check and same words as MG-4498. **Acceptance:** AC-1: planted key-like text in the plan text is not stored in any draft, with MG-4498's check and words.
+
+#### MG-5024 — The history replay reads sound-rules mark 3 as 3
+
+**Dependency:** none. **Spec slug:** mg-5024-replay-sound-rules-mark3. **Scope:** The history replay reads sound-rules mark 3 as 2 (from research group XPP). **Acceptance:** AC-1: a planted history with mark 3 replays with mark 3.
+
+#### MG-5025 — The studio's regenerate follows the same overlap rule as auto revise
+
+**Dependency:** none. **Spec slug:** mg-5025-regenerate-overlap-rule. **Scope:** The studio's regenerate follows the opposite overlap rule to auto revise (from XPP; goes with MG-4033, ruling 364). **Acceptance:** AC-1: a planted overlap is handled the same way by regenerate and auto revise, as ruling 364 states.
+
+#### MG-5026 — A candidate becomes usable again when the song is back to the same content
+
+**Dependency:** none. **Spec slug:** mg-5026-candidate-usable-same-content. **Scope:** A candidate stays unusable when the song is back to the same content (from XPP; MG-4032's AC-2 can't be met as written). **Acceptance:** AC-1: after a planted change and its undo the candidate is usable again.
+
+#### MG-5027 — A project made from a CHART 3 song stores the timing rules it was built with
+
+**Dependency:** none. **Spec slug:** mg-5027-chart3-project-timing-rules. **Scope:** A project made from a CHART 3 song stores timing rules 1 although it was built with rules 2 (chart_project.cpp:131; from XZZ). **Acceptance:** AC-1: a project made from a planted CHART 3 song stores timing rules 2.
+
+#### MG-5028 — studio melody recurrence doesn't let a transposed line pass as a return
+
+**Dependency:** none. **Spec slug:** mg-5028-melody-recurrence-strict. **Scope:** studio melody recurrence lets E F# G A pass as a return of C D E F (YBB). **Acceptance:** AC-1: a planted transposed line isn't counted as a return.
+
+#### MG-5029 — The composite's source list holds declared_style
+
+**Dependency:** none. **Spec slug:** mg-5029-composite-declared-style. **Scope:** The composite's source list lacks declared_style (YBB). **Acceptance:** AC-1: the composite's source list holds declared_style.
+
+#### MG-5030 — Note values like "1/16 synth line" in a brief don't set the metre
+
+**Dependency:** none. **Spec slug:** mg-5030-brief-note-values-not-metre. **Scope:** "1/16 synth line", "1/8 delay" and "1/2 time feel" in a brief still set the metre (YCC, YDD). **Acceptance:** AC-1: each planted phrase leaves the metre unset.
+
+#### MG-5031 — A true parallel fifth is found when a third part crosses
+
+**Dependency:** none. **Spec slug:** mg-5031-parallel-fifth-third-part. **Scope:** A true parallel fifth is missed when a third part crosses (60-62 against 67-69, third part 64-72); the older check too (R306). **Acceptance:** AC-1: the planted case is found by the new check and by the older one.
+
+#### MG-5032 — A song with altered upgrade steps and no backup can still be read
+
+**Dependency:** none. **Spec slug:** mg-5032-altered-steps-no-backup-read. **Scope:** A song whose upgrade steps were altered and that has no backup can't be read by any program (research recheck of MG-4909). **Acceptance:** AC-1: a planted song with altered steps and no backup can be read, or the program names how to recover it.
+
+#### MG-5033 — The drum fill before a section doesn't use a running maximum
+
+**Dependency:** none. **Spec slug:** mg-5033-drum-fill-no-running-max. **Scope:** The drum fill before a section uses a running maximum: 110, 60, 90, 60 all become 110 (YEE). MG-766 stays passed. **Acceptance:** AC-1: planted velocities 110, 60, 90, 60 keep their shape in the fill.
+
+#### MG-5034 — A revision that deletes all pitched notes doesn't pass
+
+**Dependency:** none. **Spec slug:** mg-5034-revision-all-notes-deleted. **Scope:** A revision that deletes all pitched notes passes, because the brief's key then counts as "not stated" (critique_iteration.cpp:234). **Acceptance:** AC-1: a planted revision that deletes all pitched notes fails.
+
+#### MG-5035 — A call refused before sending doesn't make its group's cost unknown
+
+**Dependency:** none. **Spec slug:** mg-5035-audit-refused-call-cost. **Scope:** A call refused before sending makes its whole group's cost "unknown" in the audit export (audit.cpp:872). **Acceptance:** AC-1: with a planted refused call the group's cost is still known.
+
+#### MG-5036 — The label tool doesn't call 1 compared entry of 40 "exact"
+
+**Dependency:** none. **Spec slug:** mg-5036-label-tool-exact-threshold. **Scope:** The label tool can call 1 compared entry of 40 "exact" (before MG-3859). **Acceptance:** AC-1: a planted case with 1 of 40 compared isn't called exact.
+
+#### MG-5037 — Five-string bass and seven-string guitar in the song's hard range check
+
+**Dependency:** none. **Spec slug:** mg-5037-extended-range-instruments. **Scope:** The song's hard range check doesn't know five-string bass and seven-string guitar (YII, text in the TSV). **Acceptance:** AC-1: as research group YII's sentences state.
+
+#### MG-5038 — The New song window gives a paid request a stored place first
+
+**Dependency:** none. **Spec slug:** mg-5038-new-song-window-stored-place. **Scope:** The New song window sends a paid request without a stored place for its answer (ruling 369; with MG-4803). **Acceptance:** AC-1: no paid request leaves before its answer has a stored place [planted: no song folder].
+
+#### MG-5039 — Find out whether the critic's confidence number goes into a request
+
+**Dependency:** none. **Spec slug:** mg-5039-critic-confidence-in-request. **Scope:** Does the critic's confidence number (independent_critic.cpp:157, agent_findings.cpp:268) go into a request? Find out first, then decide. **Acceptance:** AC-1: the answer is recorded with the request text that shows it, and the follow-up is decided.
+
+#### MG-5040 — Delete all records also deletes or names the records of paid requests
+
+**Dependency:** none. **Spec slug:** mg-5040-delete-records-paid-requests. **Scope:** "Delete all records" for a song leaves the records of its paid requests in the claude-api folder. First find out what the button's text promises. **Acceptance:** AC-1: after Delete all records the paid request records are deleted or named, as the button's text promises.
+
+#### MG-5041 — Removing a compatible server connection doesn't say "no token stored" when the key store can't be reached
+
+**Dependency:** none. **Spec slug:** mg-5041-remove-connection-store-unreachable. **Scope:** Removing a compatible server connection says "no token stored" when the key store cannot be reached (removeLocalConnection). **Acceptance:** AC-1: with a planted unreachable key store the removal says the store can't be reached.
+
+#### MG-5042 — album edit changes one song of an album
+
+**Dependency:** none. **Spec slug:** mg-5042-album-edit-one-song. **Scope:** There is no album edit for one song of an album; album set unlinks songs without listing them (YHH, from MG-3783). **Acceptance:** AC-1: album edit changes one song | AC-2: until then album set lists what it unlinks and asks for a flag.
+
+#### MG-5043 — Locks on a range of bars are listed for the AI
+
+**Dependency:** none. **Spec slug:** mg-5043-bar-range-locks-listed. **Scope:** Locks on a range of bars are enforced but not listed for the AI (texts row C13). **Acceptance:** AC-1: a planted bar-range lock is listed in what the AI is given.
+
+#### MG-5044 — Pedal and bend events are kept in sections that aren't kept by name
+
+**Dependency:** none. **Spec slug:** mg-5044-pedal-bend-kept-sections. **Scope:** Pedal and bend events of the source are dropped in sections that aren't kept by name (YOO; gap in passed MG-1066). **Acceptance:** AC-1: planted pedal and bend events are kept in such sections.
+
+#### MG-5045 — The bootstrap draws
+
+**Dependency:** none. **Spec slug:** mg-5045-bootstrap-draws-split. **Scope:** The bootstrap draws, split from MG-3513 (YMM). **Acceptance:** AC-1: as research group YMM's sentences state.
+
+#### MG-5046 — Album links shows a chance figure beside shared figures
+
+**Dependency:** none. **Spec slug:** mg-5046-album-links-chance-figure. **Scope:** Album links names shared figures between unrelated songs without a chance figure (R308: 96 of 96 unrelated pairs named). **Acceptance:** AC-1: a chance figure stands beside shared figures, or the line is left out.
+
+#### MG-5047 — AC-7 of MG-3379
+
+**Dependency:** none. **Spec slug:** mg-5047-mg3379-ac7. **Scope:** AC-7 of MG-3379, called MG-3379c on its branch (YTT). **Acceptance:** AC-1: as MG-3379's AC-7 and research group YTT state.
+
+#### MG-5048 — AC-3, AC-4 and AC-6 of MG-3511
+
+**Dependency:** none. **Spec slug:** mg-5048-mg3511-ac346. **Scope:** AC-3, AC-4 and AC-6 of MG-3511 (YNN). **Acceptance:** AC-1: as MG-3511's AC-3, AC-4 and AC-6 and research group YNN state.
+
+#### MG-5049 — A row of chords or note numbers in a brief isn't a phone number
+
+**Dependency:** none. **Spec slug:** mg-5049-brief-chords-not-phone. **Scope:** A row of chords or note numbers in a brief is taken for a phone number (brief_personal.cpp; passed MG-3450). **Acceptance:** AC-1: as research's message YQQ of 2026-12-26 states, with its tests.
+
+#### MG-5050 — Late bars and same families
+
+**Dependency:** none. **Spec slug:** mg-5050-late-bars-same-families. **Scope:** Late bars and same families, split from MG-3490 (YPP). **Acceptance:** AC-1: as research group YPP's sentences state.
+
+#### MG-5051 — Self-check of the installed studio with its own folder
+
+**Dependency:** none. **Spec slug:** mg-5051-installed-self-check. **Scope:** Self-check of the installed studio with its own folder, split from MG-3484 (YPP). **Acceptance:** AC-1: as research group YPP's sentences state.
+
+#### MG-5052 — Tests for AC-4 and AC-5 of MG-3504
+
+**Dependency:** none. **Spec slug:** mg-5052-mg3504-ac45-tests. **Scope:** Test-only item for AC-4 and AC-5 of MG-3504 (YNN). **Acceptance:** AC-1: a test for each of MG-3504's AC-4 and AC-5 runs in the gate.
+
+#### MG-5053 — After a whole merge of a model's branch the export mark and the piano roll follow one rule
+
+**Dependency:** none. **Spec slug:** mg-5053-model-merge-one-authorship-rule. **Scope:** After a whole merge of a model's branch the export mark names the model but the piano roll shows the notes as the person's. **Acceptance:** AC-1: after a planted whole merge the export mark and the piano roll name the same author by one rule | AC-2: stored versions are read, not rewritten.
+
+#### MG-5054 — Every refused answer can be opened, not only the newest 20
+
+**Dependency:** none. **Spec slug:** mg-5054-refused-answers-all-open. **Scope:** Only the newest 20 refused answers can be opened (sweep AB-5). **Acceptance:** AC-1: with 21 planted refused answers each can be opened.
+
+#### MG-5055 — Paid critiques and album opinions can be read in the window
+
+**Dependency:** none. **Spec slug:** mg-5055-critiques-readable-window. **Scope:** Paid critiques and album opinions can be read only on the command line (sweep AB-6). **Acceptance:** AC-1: a planted stored critique and album opinion can be read in the window.
+
+#### MG-5056 — Backups can be listed and deleted, and a named one shows its name
+
+**Dependency:** none. **Spec slug:** mg-5056-backups-listed-named. **Scope:** Backups cannot be listed or deleted, and a named one does not show its name (sweep AB-8). **Acceptance:** AC-1: planted backups are listed with their names and can be deleted after a question.
+
+#### MG-5057 — Saved drafts are named, not only counted
+
+**Dependency:** none. **Spec slug:** mg-5057-saved-drafts-named. **Scope:** Saved drafts are counted but not named (sweep AB-9). **Acceptance:** AC-1: planted saved drafts are listed by name.
+
+#### MG-5058 — The library has buttons for delete and favourite
+
+**Dependency:** none. **Spec slug:** mg-5058-library-delete-favourite-buttons. **Scope:** The library has delete and favourite code but no button for either (sweep AB-10). **Acceptance:** AC-1: a person deletes and marks a planted library entry through buttons; delete asks first.
+
+#### MG-5059 — The window never restores into or exports into the folder of a song
+
+**Dependency:** none. **Spec slug:** mg-5059-no-restore-into-song-folder. **Scope:** The window restores into, and exports into, the folder of a song (sweep AE-5). **Acceptance:** AC-1: a planted target inside a song folder is refused and named, as the command line already does.
+
+#### MG-5060 — Small word differences in batch, restore and consent
+
+**Dependency:** none. **Spec slug:** mg-5060-batch-restore-consent-words. **Scope:** Small differences in the words of batch, restore and consent (sweep AE-7). **Acceptance:** AC-1: the same case gives the same words in the window and on the command line.
+
+#### MG-5061 — candidate.discard keeps child candidates linked; tools refuse with a code; size limits are named
+
+**Dependency:** none. **Spec slug:** mg-5061-candidate-discard-children. **Scope:** candidate.discard leaves child candidates without a parent; ten tools refuse without a code; "Parse error" hides size limits (R289). **Acceptance:** AC-1: discarding a planted parent keeps its children linked or names them | AC-2: each of the ten tools refuses with a code | AC-3: a planted size limit is named.
+
+#### MG-5062 — Engines don't give identical twin tracks, and cpx_invertible_octave uses the seed
+
+**Dependency:** none. **Spec slug:** mg-5062-engines-no-twin-tracks. **Scope:** 63 engines give identical twin tracks; cpx_invertible_octave ignores the seed (R288). **Acceptance:** AC-1: two tracks of each of the 63 engines differ, or the twin is named | AC-2: two seeds give two results for cpx_invertible_octave | AC-3: songs made before keep their bytes.
+
+#### MG-5063 — Eight metric descriptions promise only what they measure
+
+**Dependency:** none. **Spec slug:** mg-5063-metric-descriptions-honest. **Scope:** Eight metric descriptions promise too much (R293). **Acceptance:** AC-1: each of the eight descriptions states only what its metric measures.
+
+#### MG-5064 — range variants and theory fixtures go through the shared output check
+
+**Dependency:** none. **Spec slug:** mg-5064-range-fixtures-output-check. **Scope:** range variants and theory fixtures write past the shared output check of MG-4917. **Acceptance:** AC-1: a planted output that the check refuses is refused for both commands.
+
+#### MG-5065 — Deleting an unlocked chord in front of a locked one is allowed
+
+**Dependency:** none. **Spec slug:** mg-5065-unlocked-chord-before-locked. **Scope:** Deleting an unlocked chord in front of a locked one is refused, because locks go by number. **Acceptance:** AC-1: deleting a planted unlocked chord before a locked one works and the locked chord stays locked.
+
+#### MG-5066 — F-sharp major's notes are spelled with sharps
+
+**Dependency:** none. **Spec slug:** mg-5066-fsharp-major-sharp-spelling. **Scope:** F-sharp major has six sharps but its notes are spelled with flats (XBB). **Acceptance:** AC-1: F-sharp major's notes are spelled with sharps.
+
+#### MG-5067 — context.exhausted doesn't say "Try again"
+
+**Dependency:** none. **Spec slug:** mg-5067-context-exhausted-words. **Scope:** context.exhausted says "Try again", which can't help (XCC). **Acceptance:** AC-1: context.exhausted says what can help instead.
+
+#### MG-5068 — The VOICING line of the MGL grammar is right
+
+**Dependency:** none. **Spec slug:** mg-5068-mgl-grammar-voicing-line. **Scope:** The VOICING line in docs/mgl/grammar.md:601 is wrong (XTT). **Acceptance:** AC-1: the VOICING line matches what the compiler accepts, checked by a test.
+
+#### MG-5069 — Replay of pinned invariants
+
+**Dependency:** none. **Spec slug:** mg-5069-pinned-invariants-replay. **Scope:** Replay of pinned invariants (research RP-618). **Acceptance:** AC-1: as research item RP-618 states.
+
+#### MG-5070 — A bridge between two kept sections
+
+**Dependency:** none. **Spec slug:** mg-5070-bridge-between-kept-sections. **Scope:** A bridge between two kept sections (research RP-622). **Acceptance:** AC-1: as research item RP-622 states.
+
+#### MG-5071 — Audition delay under load
+
+**Dependency:** none. **Spec slug:** mg-5071-audition-delay-under-load. **Scope:** Audition delay under load (research RP-598). **Acceptance:** AC-1: as research item RP-598 states.
+
+#### MG-5072 — A smaller scope offered before a send
+
+**Dependency:** none. **Spec slug:** mg-5072-smaller-scope-before-send. **Scope:** A smaller scope offered before a send (research RP-593). **Acceptance:** AC-1: as research item RP-593 states.
+
+#### MG-5073 — LM Studio's log default on Windows
+
+**Dependency:** none. **Spec slug:** mg-5073-lmstudio-log-default-windows. **Scope:** LM Studio's log default on Windows (research RP-526). **Acceptance:** AC-1: as research item RP-526 states.
+
+#### MG-5074 — An approval time that is unreadable or in the future
+
+**Dependency:** none. **Spec slug:** mg-5074-approval-time-unreadable-future. **Scope:** An approval time that is unreadable or in the future (research RP-717). **Acceptance:** AC-1: a planted unreadable or future approval time is refused and named.
+
+#### MG-5075 — Readers of spec folders are moved
+
+**Dependency:** none. **Spec slug:** mg-5075-spec-folder-readers-moved. **Scope:** Readers of spec folders are moved (research RP-327). **Acceptance:** AC-1: as research item RP-327 states.
+
+#### MG-5076 — cli.execution_error on every song in a row stops a batch
+
+**Dependency:** none. **Spec slug:** mg-5076-execution-error-stops-batch. **Scope:** cli.execution_error on every song in a row doesn't stop a batch like the other repeated errors. **Acceptance:** AC-1: planted cli.execution_error on songs in a row stops the batch like the other repeated errors | AC-2: cli.model_swap and unknown codes stop it too.
+
+#### MG-5077 — The album boundary excerpt keeps or names held notes, pedal, bend and program
+
+**Dependency:** none. **Spec slug:** mg-5077-album-boundary-keeps-events. **Scope:** The album boundary excerpt silently drops held notes, pedal, bend and program (YXX; passed MG-1422, MG-3946). cutBars itself is not changed, because the metric windows use it. **Acceptance:** AC-1: The album boundary excerpt keeps or names held notes, pedal, bend and program; cutBars itself is not changed because metric windows use it.
+
+#### MG-5078 — Two trials of one brief under two labels are two fresh draws
+
+**Dependency:** none. **Spec slug:** mg-5078-trial-labels-fresh-draws. **Scope:** MG-3361 AC-3's trial labels have no id (research YXX). **Acceptance:** AC-1: Two trials of one brief under two labels are two fresh draws.
+
+#### MG-5079 — A preview for several parts or free bars is stored under its own hash
+
+**Dependency:** none. **Spec slug:** mg-5079-multi-part-preview-stored. **Scope:** There is no preview artifact for several parts or free bars; part_clip.h covers one part of one section (research YXX). **Acceptance:** AC-1: The preview is stored under the hash of song version, selection and renderer; an older one is shown as old; nothing is overwritten; a full disk leaves what was there (research YXX's full sentence).
+
+#### MG-5080 — A selection in plain words is resolved without a send
+
+**Dependency:** none. **Spec slug:** mg-5080-plain-words-selection. **Scope:** There is no selection in plain words (research YXX: no such code found in src). **Acceptance:** AC-1: Words are resolved without a send to exact tracks and bars, shown before use; no match or several matches are refused with the candidates (research YXX's full sentence).
+
+#### MG-5081 — The comparer writes lengths through the whole tempo map and reads gradual markers
+
+**Dependency:** none. **Spec slug:** mg-5081-comparer-tempo-map-lengths. **Scope:** ms durations and a gradual tempo marker that is never read (daw_reports.cpp:49-51, 356-359, 453-456; research YXX). **Acceptance:** AC-1: The comparer writes length_ms of the file through the whole tempo map and of the host from host seconds, and differs above 0.2 ms (research YXX's full sentence).
+
+#### MG-5082 — Authorship and ownership
+
+**Dependency:** none. **Spec slug:** mg-5082-authorship-ownership-split. **Scope:** Authorship and ownership, split from MG-3339 (its AC-4; research ZAA). **Acceptance:** AC-1: as MG-3339's AC-4 and research group ZAA state.
+
+#### MG-5083 — The own bands part of MG-3343
+
+**Dependency:** none. **Spec slug:** mg-5083-mg3343-own-bands. **Scope:** A further part of MG-3343 (research YZZ): new metric ids beside the old ones. **Acceptance:** AC-1: new metric ids stand beside the old ones, which keep their values.
+
+#### MG-5084 — The playable pairings part of MG-3343
+
+**Dependency:** none. **Spec slug:** mg-5084-mg3343-playable-pairings. **Scope:** A further part of MG-3343 (research YZZ): swing is declared, never guessed. Ruling 378 unblocks its pairings. **Acceptance:** AC-1: swing is declared, never guessed, as research group YZZ states.
+
+#### MG-5085 — Chords per section
+
+**Dependency:** none. **Spec slug:** mg-5085-chords-per-section-split. **Scope:** Chords per section, split from MG-3319 (research ZCC). **Acceptance:** AC-1: as research group ZCC states.
+
+#### MG-5086 — Role differences
+
+**Dependency:** none. **Spec slug:** mg-5086-role-differences-split. **Scope:** Role differences, split from MG-3319 (research ZCC). **Acceptance:** AC-1: as research group ZCC states.
+
+#### MG-5087 — audio.clipping_ratio measures what it says
+
+**Dependency:** none. **Spec slug:** mg-5087-clipping-ratio-measures. **Scope:** audio.clipping_ratio doesn't measure what it says (research ZGG). **Acceptance:** AC-1: as research group ZGG states.
+
+#### MG-5088 — Note corrections with the viewed bars
+
+**Dependency:** none. **Spec slug:** mg-5088-note-corrections-viewed-bars. **Scope:** Note corrections with the viewed bars, split from MG-3318 (research ZDD). **Acceptance:** AC-1: as research group ZDD states.
+
+#### MG-5089 — The first stage that differs
+
+**Dependency:** none. **Spec slug:** mg-5089-first-differing-stage. **Scope:** The first stage that differs, split from MG-3318 (research ZDD). **Acceptance:** AC-1: as research group ZDD states.
+
+#### MG-5090 — Measurements tied to a song version
+
+**Dependency:** none. **Spec slug:** mg-5090-measurements-song-version. **Scope:** Measurements tied to a song version, split from MG-3318 (research ZDD). **Acceptance:** AC-1: as research group ZDD states.
+
+#### MG-5091 — A wholly damaged settings file doesn't end in automatic limits without a question
+
+**Dependency:** none. **Spec slug:** mg-5091-damaged-settings-asks. **Scope:** A wholly damaged settings file ends in automatic limits without a question (research recheck of MG-4874). **Acceptance:** AC-1: a planted wholly damaged settings file leads to a question, not to automatic limits.
+
+#### MG-5092 — Restoring a version of another branch keeps a model's notes marked as the model's
+
+**Dependency:** none. **Spec slug:** mg-5092-restore-keeps-model-authorship. **Scope:** Restoring a version of another branch shows a model's notes as the person's (revision_restore.cpp:28-34; research recheck of MG-4593). **Acceptance:** AC-1: after a planted restore a model's notes are still shown as the model's.
+
+#### MG-5093 — The experiment cell provider doesn't stop after 120 s without output
+
+**Dependency:** none. **Spec slug:** mg-5093-cell-provider-wall-limit. **Scope:** The experiment cell provider still stops after 120 s without output. **Acceptance:** AC-1: new plans take the wall limit | AC-2: registered runs keep theirs.
+
+#### MG-5094 — Delete all transcripts names files, dates, folder and that it can't be undone
+
+**Dependency:** none. **Spec slug:** mg-5094-delete-transcripts-names. **Scope:** "Delete all transcripts" doesn't name the files, dates and folder or that they can't be brought back (FR-008 of MG-4965; wording on feat/mg-4965-wording). Waits for the owner. **Acceptance:** AC-1: the question names the files, dates, folder and that it can't be brought back, in the owner's words.
+
+#### MG-5095 — The simple start page names the AI after a song is created
+
+**Dependency:** none. **Spec slug:** mg-5095-start-page-names-ai. **Scope:** The simple start page names no AI after a song is created. **Acceptance:** AC-1: after a planted creation the start page names the AI used.
+
+#### MG-5096 — A song and its folder can be renamed
+
+**Dependency:** none. **Spec slug:** mg-5096-song-and-folder-rename. **Scope:** A song and its folder can't be renamed. **Acceptance:** AC-1: a person renames a song and its folder; records, consents and links stay.
+
+#### MG-5097 — Retry after an overload
+
+**Dependency:** none. **Spec slug:** mg-5097-retry-after-overload. **Scope:** Retry after an overload (AC-4 of MG-1318). **Acceptance:** AC-1: as MG-1318's AC-4 states.
+
+#### MG-5098 — Lock checks don't advise "Unlock it" when the locks can't be read
+
+**Dependency:** none. **Spec slug:** mg-5098-unreadable-locks-no-unlock-advice. **Scope:** ws::lockInTheWayOfSend and MG-4883's caller advise "Unlock it" when the locks can't be read. **Acceptance:** AC-1: with planted unreadable locks the message says they can't be read and doesn't advise unlocking.
+
+#### MG-5099 — studio role run keeps the tool list and sends tool_choice none
+
+**Dependency:** none. **Spec slug:** mg-5099-role-run-tool-choice-none. **Scope:** studio role run doesn't keep the tool list with tool_choice none (ruling 375); study routes unchanged. **Acceptance:** AC-1: a last turn keeps the tool list and sends tool_choice none, and its tokens are counted | AC-2: study routes are unchanged.
+
+#### MG-5100 — Enter in another field of the AI settings page never presses Replace key
+
+**Dependency:** none. **Spec slug:** mg-5100-settings-enter-no-replace-key. **Scope:** Enter in another field of the AI settings page may press "Replace key" (to be shown first). **Acceptance:** AC-1: a test shows the fault first | AC-2: Enter in another field never presses Replace key.
+
+#### MG-5101 — proposals accept inside studio run --atomic doesn't write to main before the script ended well
+
+**Dependency:** none. **Spec slug:** mg-5101-atomic-accept-waits. **Scope:** proposals accept inside studio run --atomic writes to main before the script has ended well. **Acceptance:** AC-1: with a planted failing script nothing is written to main.
+
+#### MG-5102 — An interrupted paid run without open proposals isn't replaced silently by the next Start
+
+**Dependency:** none. **Spec slug:** mg-5102-interrupted-run-not-replaced. **Scope:** An interrupted paid run without open proposals is replaced silently by the next Start. **Acceptance:** AC-1: the next Start asks first | AC-2: Resume still offers its paid answers.
+
+#### MG-5103 — A section moved and renamed at once is still recognised
+
+**Dependency:** none. **Spec slug:** mg-5103-moved-renamed-section. **Scope:** A section that was moved and renamed at once is not recognised (a gap of MG-4967). **Acceptance:** AC-1: a planted moved and renamed section is recognised.
+
+#### MG-5104 — Enter in a field of the AI action window never starts the paid request
+
+**Dependency:** none. **Spec slug:** mg-5104-ai-action-enter-never-sends. **Scope:** Enter in a field of the AI action window can start the paid request (judge of MG-4079). **Acceptance:** AC-1: Enter in any field never starts the request.
+
+#### MG-5105 — Exports and imports keep the instruments of a set-up track
+
+**Dependency:** none. **Spec slug:** mg-5105-setup-track-instruments-kept. **Scope:** lanes export and album with --keep-sounds, seam-preview, mgl decompile, chart-import and the export for assistants drop the instruments of a set-up track (left out of MG-4868). **Acceptance:** AC-1: each route keeps the planted instruments of a set-up track, or names them.
+
+#### MG-5106 — Limits typed in Run policy but not applied aren't dropped without a question on close
+
+**Dependency:** none. **Spec slug:** mg-5106-unapplied-limits-asked. **Scope:** Limits typed in Run policy but not applied are dropped without a question when the studio closes. **Acceptance:** AC-1: closing with planted unapplied limits asks first.
+
+#### MG-5107 — Parallels between parts are treated in merges and AI proposals like other parallels
+
+**Dependency:** none. **Spec slug:** mg-5107-cross-part-parallels-merges. **Scope:** Parallels between parts (MG-5031) are not treated in merges and AI proposals like every other parallel. Waits for the owner; until then MG-5031 reports only. **Acceptance:** AC-1: a planted parallel between parts is treated in merges and AI proposals like any other parallel.
+
+#### MG-5108 — Role text names patch fields and only offered tools
+
+**Dependency:** none. **Spec slug:** mg-5108-role-text-offered-tools. **Scope:** Role guidance names tools and kinds of change that the request doesn't offer (research sweep N1). **Acceptance:** AC-1: the role guidance names the patch fields of each offered tool | AC-2: no request names a tool or a kind of change that isn't offered in that request.
+
+#### MG-5109 — Critic change list keeps good changes when another is refused
+
+**Dependency:** none. **Spec slug:** mg-5109-critic-change-list. **Scope:** The critic's change list (research sweep N2). **Acceptance:** AC-1: good changes are kept when another one is refused, and the refused ones are named | AC-2: evidence may name only marked fact ids | AC-3: when no fact is marked nothing is sent and the result says so.
+
+#### MG-5110 — Full-song window request names its fields
+
+**Dependency:** none. **Spec slug:** mg-5110-full-song-window-fields. **Scope:** The full-song window request (research sweep N3, low value). **Acceptance:** AC-1: before any product command sends it, the window request names its fields.
+
+#### MG-5111 — A paid brief is refused for an extra field or quote
+
+**Dependency:** none. **Spec slug:** mg-5111-paid-brief-extra-field-refused. **Scope:** A paid brief with an extra field or quote is not refused (research sweep N4). **Acceptance:** AC-1: the program uses its own copy of the sentence | AC-2: a planted extra field or quote is refused before sending | AC-3: the song spec text names every limit the reader checks.
+
+#### MG-5112 — A saved .mgproj appears in recent songs and Open a file
+
+**Dependency:** none. **Spec slug:** mg-5112-mgproj-recent-songs. **Scope:** A saved .mgproj is missing from recent songs and Open a file (research sweep N5). **Acceptance:** AC-1: a first Save and Save under a new name put the file first in the recent songs.
+
+#### MG-5113 — Export path, subscription button and 402/401 words
+
+**Dependency:** none. **Spec slug:** mg-5113-export-path-subscription-words. **Scope:** Export path, subscription button and the words for answers 402 and 401 (research sweep N6; owner texts). **Acceptance:** AC-1: the message names the full path of the song file written | AC-3: the Connect window says a Claude subscription is not an API key | AC-4: an answer 402 says the account has no credit left.
+
+#### MG-5114 — Quick start says what is true
+
+**Dependency:** none. **Spec slug:** mg-5114-quick-start-true. **Scope:** Quick start text (research sweep N7; documentation). **Acceptance:** AC-1: the quick start says where an offline song is until it is saved | AC-2: README and quick start name one way without AI and one with AI | AC-3: the quick start says what Lock beside a track keeps.
+
+#### MG-5115 — Role tools work in the song's key, window and register
+
+**Dependency:** none. **Spec slug:** mg-5115-role-tools-song-key. **Scope:** Role tools don't work in the song's key, window and register (split from MG-4894 AC-3). **Acceptance:** AC-1: as MG-4894's AC-3 states.
+
+#### MG-5116 — Typed fields for claims in mg.role.result/3
+
+**Dependency:** none. **Spec slug:** mg-5116-role-result-typed-claims. **Scope:** Claims in mg.role.result/3 have no typed fields (MG-3118). **Acceptance:** AC-1: each claim has typed fields, and an untyped claim is refused with its place.
+
+#### MG-5117 — A kill between commit and the accepted entry
+
+**Dependency:** none. **Spec slug:** mg-5117-kill-between-commit-accepted. **Scope:** A kill between commit and the "accepted" entry (research ZTT). **Acceptance:** AC-1: a staged proposal whose version is already part of main is listed as accepted, and reject refuses it.
+
+#### MG-5118 — Choose tracks to edit together
+
+**Dependency:** none. **Spec slug:** mg-5118-multi-track-edit-choice. **Scope:** The person can't choose tracks to edit together (setMultiTrack has no caller; research ZPP). **Acceptance:** AC-1: the person chooses in the studio window which tracks are edited together, sees them named, and returns to one track.
+
+#### MG-5119 — Replay knows every sound rule
+
+**Dependency:** none. **Spec slug:** mg-5119-replay-all-sound-rules. **Scope:** replay.cpp:143 knows sound rules 1 and 2 only. **Acceptance:** AC-1: a planted song of each sound rule replays, and an unknown rule is named.
+
+#### MG-5120 — Cleanroom refuses a missing build record
+
+**Dependency:** none. **Spec slug:** mg-5120-cleanroom-missing-build-record. **Scope:** cleanroom takes a missing build record as windows-msvc silently. **Acceptance:** AC-1: a missing build record is named and refused.
+
+#### MG-5121 — 5/8 and 7/8 grouping
+
+**Dependency:** none. **Spec slug:** mg-5121-odd-meter-grouping. **Scope:** 5/8 and 7/8 grouping (ruling 383). **Acceptance:** AC-1: 5/8 groups 3+2 and 7/8 groups 2+2+3.
+
+#### MG-5122 — A person can read a stored transcript
+
+**Dependency:** none. **Spec slug:** mg-5122-read-stored-transcript. **Scope:** A person can't read a stored transcript (research PBB; owner question). **Acceptance:** AC-1: a way to read kept transcripts, or a sentence before switching on that they can't be read, in the owner's choice.
+
+#### MG-5123 — Analyze seeds interval
+
+**Dependency:** none. **Spec slug:** mg-5123-analyze-seeds-interval. **Scope:** The interval of analyze seeds. **Acceptance:** AC-1: as research states.
+
+#### MG-5124 — MG-4253 warning gets a place shape
+
+**Dependency:** none. **Spec slug:** mg-5124-warning-place-shape. **Scope:** MG-4253's warning has no place shape (ruling 384). **Acceptance:** AC-1: the warning gives its place in the shape of MG-301.
+
+#### MG-5125 — Compose respects the output limit
+
+**Dependency:** none. **Spec slug:** mg-5125-compose-output-limit. **Scope:** Compose ignores the output limit (structured.cpp:470). **Acceptance:** AC-1: a planted Compose request sends the configured output limit.
+
+#### MG-5126 — A resumed role doesn't get a fresh call limit
+
+**Dependency:** none. **Spec slug:** mg-5126-resumed-role-call-limit. **Scope:** A resumed role gets a fresh call limit. **Acceptance:** AC-1: a resumed role keeps its used calls.
+
+#### MG-5127 — MG-1698 AC-1 names the limit
+
+**Dependency:** none. **Spec slug:** mg-5127-name-the-limit. **Scope:** MG-1698's AC-1 doesn't name the limit. **Acceptance:** AC-1: the message names the limit that stopped it.
+
+#### MG-5128 — Keep the quantized grid from the bar line
+
+**Dependency:** none. **Spec slug:** mg-5128-quantize-from-bar. **Scope:** Recorded takes are not quantised from the bar line (recording.cpp:88; research PMM). **Acceptance:** AC-1: in 7/8 a note on the first beat of bar 2 stays there.
+
+#### MG-5129 — Song plan energy text and cut inside a character
+
+**Dependency:** none. **Spec slug:** mg-5129-plan-energy-text-cut. **Scope:** Song plan energy text; a too-long text is cut inside a character (research PNN). **Acceptance:** AC-1: a JSON song plan value of the wrong type is refused with its place | AC-2: a too-long text is cut at a character boundary.
+
+#### MG-5130 — Judge ties
+
+**Dependency:** none. **Spec slug:** mg-5130-judge-ties. **Scope:** Judge ties. **Acceptance:** AC-1: a planted tie is named as a tie.
+
+#### MG-5131 — MG-1302 locked key ring, older key and window choice
+
+**Dependency:** none. **Spec slug:** mg-5131-locked-keyring-older-key. **Scope:** MG-1302 with a locked key ring: older key and window choice. **Acceptance:** AC-1: a locked key ring never takes an older key without saying so.
+
+#### MG-5132 — check-archive doesn't leave the restored song in temp
+
+**Dependency:** none. **Spec slug:** mg-5132-check-archive-temp-cleanup. **Scope:** check-archive leaves the restored song in temp (research PRR, from MG-2645). **Acceptance:** AC-1: a later check-archive removes mgcheck- folders of ended runs, never one in use and never any other folder.
+
+#### MG-5133 — Compose, import and library notes aren't stored as the person's
+
+**Dependency:** none. **Spec slug:** mg-5133-notes-not-persons. **Scope:** Compose, import and library notes are stored as the person's (before MG-2262; ruling 389). **Acceptance:** AC-1: such notes are never marked as the person's own.
+
+#### MG-5134 — Show backup contents first
+
+**Dependency:** none. **Spec slug:** mg-5134-backup-contents-first. **Scope:** A backup's contents are not shown first. **Acceptance:** AC-1: the contents are shown before restore.
+
+#### MG-5135 — Sync folder names
+
+**Dependency:** none. **Spec slug:** mg-5135-sync-folder-names. **Scope:** Sync folder names (research PPP2). **Acceptance:** AC-1: the new-song check and the opening notice know the sync folder names.
+
+#### MG-5136 — Compression of backups
+
+**Dependency:** none. **Spec slug:** mg-5136-backup-compression. **Scope:** Compression of backups. Needs the owner. **Acceptance:** AC-1: as the owner decides.
+
+#### MG-5137 — Refuse mixing request forms in a comparison
+
+**Dependency:** none. **Spec slug:** mg-5137-no-mixed-request-forms. **Scope:** Mixing request forms in a comparison is not refused. **Acceptance:** AC-1: a planted comparison with two request forms is refused.
+
+#### MG-5138 — Key check in every text
+
+**Dependency:** none. **Spec slug:** mg-5138-key-check-all-texts. **Scope:** The key check in texts is still unchecked for region instructions, AI menu requests, factory requests, reasons, notes and backup names (fault 8 of MG-4498). **Acceptance:** AC-1: each named text is checked, with a planted key in each.
+
+#### MG-5139 — Engine mark
+
+**Dependency:** none. **Spec slug:** mg-5139-engine-mark. **Scope:** "Made by the program's own engine" without the program's own mark (ruling 391). **Acceptance:** AC-1: the label only with the engine and version mark of the same commit; older = unknown.
+
+#### MG-5140 — Compare Accept names an unapproved milestone
+
+**Dependency:** none. **Spec slug:** mg-5140-compare-accept-milestone. **Scope:** Accept in the Compare dock doesn't say when a milestone isn't approved (ruling 390). **Acceptance:** AC-1: Accept says when a milestone isn't approved.
+
+#### MG-5141 — Keep session permission until a lasting one is stored
+
+**Dependency:** none. **Spec slug:** mg-5141-session-permission-kept. **Scope:** Follow-up of MG-4855: keep the session permission until a lasting one is stored; say "not known". **Acceptance:** AC-1: a planted store failure keeps the session permission and says "not known".
+
+#### MG-5142 — Four unlock texts with unreadable locks
+
+**Dependency:** none. **Spec slug:** mg-5142-unlock-texts-unreadable. **Scope:** Four "unlock" texts advise unlocking when the locks can't be read (mainwindow.cpp:1948, full_song_workflow.cpp:607, midi_reimport.cpp:79, lock_check.cpp:338-351). **Acceptance:** AC-1: each says the locks can't be read.
+
+#### MG-5143 — --fit-parent refuses on a tied or missing key
+
+**Dependency:** none. **Spec slug:** mg-5143-fit-parent-tied-key. **Scope:** --fit-parent doesn't refuse on a tied or missing key (main.cpp:646). **Acceptance:** AC-1: a planted tie or missing key is refused.
+
+#### MG-5144 — Second price row for Haiku long prompts
+
+**Dependency:** none. **Spec slug:** mg-5144-haiku-long-prompt-price. **Scope:** No second price row for Haiku long prompts. **Acceptance:** AC-1: a long prompt is priced at its own row.
+
+#### MG-5145 — MG-4783 low leftovers
+
+**Dependency:** none. **Spec slug:** mg-5145-mg4783-leftovers. **Scope:** MG-4783's low leftovers, if not done there. **Acceptance:** AC-1: as MG-4783's report names.
+
+#### MG-5146 — Key import doesn't hold the lock while asking the store
+
+**Dependency:** none. **Spec slug:** mg-5146-key-import-lock. **Scope:** Key import holds the lock while asking the store about many labels. **Acceptance:** AC-1: the lock is not held during the store query.
+
+#### MG-5147 — Compare two hooks
+
+**Dependency:** none. **Spec slug:** mg-5147-compare-two-hooks. **Scope:** Compare two hooks (MG-2774 AC-7). **Acceptance:** AC-1: as MG-2774's AC-7 states.
+
+#### MG-5148 — Ruling 394 on MG-1567
+
+**Dependency:** none. **Spec slug:** mg-5148-ruling-394-1567. **Scope:** Ruling 394 on MG-1567 if MG-2728 isn't first. **Acceptance:** AC-1: more versions than read (1000) give "author unknown", never the oldest read.
+
+#### MG-5149 — A missing Claude Code program gets the right reason
+
+**Dependency:** none. **Spec slug:** mg-5149-missing-cli-program-reason. **Scope:** A missing Claude Code program (for example mid-update) gives a wrong reason (cli_studio_route.cpp:368, claude_cli.cpp:95). **Acceptance:** AC-1: the message says the program wasn't found and may be updating | AC-2: test missingProgramStartsNothing passes without its QEXPECT_FAIL.
+
+#### MG-5150 — Section-end panel of MG-1420 per ruling 395
+
+**Dependency:** none. **Spec slug:** mg-5150-section-end-panel-395. **Scope:** The section-end panel of MG-1420 (ruling 395: half cadence = open, plagal = closing). **Acceptance:** AC-1: a half cadence is shown as open and a plagal cadence as closing.
+
+#### MG-5151 — Tempo per section in the offline brief reader
+
+**Dependency:** none. **Spec slug:** mg-5151-brief-tempo-per-section. **Scope:** The offline brief reader takes only the last TEMPO/METER for BAR sections (plan_fields.cpp:143; MG-2684). **Acceptance:** AC-1: each section keeps its own tempo, or the result says which tempo was used.
+
+#### MG-5152 — Judge answers stored before the next request
+
+**Dependency:** none. **Spec slug:** mg-5152-judge-answers-stored-first. **Scope:** Judge answers are not stored before the next request (MG-2600). **Acceptance:** AC-1: each judge answer is stored before the next request | AC-2: one payment per pair.
+
+#### MG-5153 — Reversal rate
+
+**Dependency:** none. **Spec slug:** mg-5153-reversal-rate. **Scope:** Reversal rate (from MG-2594). **Acceptance:** AC-1: as research states for MG-2594.
+
+#### MG-5154 — Localized keyboards
+
+**Dependency:** none. **Spec slug:** mg-5154-localized-keyboards. **Scope:** Localized keyboards (from MG-2559). **Acceptance:** AC-1: shortcuts work on planted localized keyboard layouts.
+
+#### MG-5155 — Drafts overwritten with an empty set are offered back
+
+**Dependency:** none. **Spec slug:** mg-5155-empty-draft-overwrite-recovery. **Scope:** Drafts overwritten with an empty set by an earlier version. **Acceptance:** AC-1: the program looks for them in older saved states and offers them.
+
+#### MG-5156 — Delete a kept AI answer
+
+**Dependency:** none. **Spec slug:** mg-5156-delete-kept-ai-answer. **Scope:** A kept AI answer can't be deleted (MG-4903 AC-2). **Acceptance:** AC-1: as MG-4903's AC-2 states.
+
+#### MG-5157 — A second fullsong run of the same kind doesn't replace the project
+
+**Dependency:** none. **Spec slug:** mg-5157-fullsong-second-run-refused. **Scope:** fullsong: a second run of the same kind replaces the project and study.sqlite. **Acceptance:** AC-1: the second run is refused unless it is the run's own checkpoint.
+
+#### MG-5158 — Request cleaning catches every key form
+
+**Dependency:** none. **Spec slug:** mg-5158-request-cleaning-key-forms. **Scope:** Request cleaning misses "Sk-ant-" with a capital S and "sk-" keys of 16 to 19 characters; correct "wider" in key_text.h:4. **Acceptance:** AC-1: planted keys of both forms are cleaned | AC-2: the comment in key_text.h says what is caught.
+
+#### MG-5159 — Window part of MG-2491 (saved view)
+
+**Dependency:** none. **Spec slug:** mg-5159-saved-view-window. **Scope:** The window part of MG-2491 (saved view). **Acceptance:** AC-1: as MG-2491 states for the window.
+
+#### MG-5160 — Velocity bar click and Esc keep the bars as the newest choice
+
+**Dependency:** none. **Spec slug:** mg-5160-velocity-click-esc. **Scope:** A velocity bar click and Esc don't keep the bars as the newest choice (MG-4079 FR-001). **Acceptance:** AC-1: after a bar click and Esc the bars stay the newest choice.
+
+#### MG-5161 — The end of a composer session run is announced
+
+**Dependency:** none. **Spec slug:** mg-5161-composer-run-end-announced. **Scope:** The end of a composer session run is not announced to a screen reader; onBudgetStopped has no caller. **Acceptance:** AC-1: a screen reader announces the end of a run, including a stop at the budget | AC-2: onBudgetStopped is called when the budget stops a run.
+
+#### MG-5162 — Paid answers already merged survive a song move during a batch
+
+**Dependency:** none. **Spec slug:** mg-5162-merged-answers-survive-move. **Scope:** Paid answers already merged are lost when the song moves during a batch (from MG-4723). **Acceptance:** AC-1: after a planted move during a batch every merged paid answer is still in the song.
+
+#### MG-5163 — The last allowed request is sent without tools so it answers
+
+**Dependency:** none. **Spec slug:** mg-5163-last-request-no-tools. **Scope:** The last allowed request in a tool loop is sent with tools and may not answer (from MG-4950; tool.loop_limit). **Acceptance:** AC-1: the last allowed request is sent without tools and gives an answer.
+
+#### MG-5164 — MG-4877 follow-ups on window locks and recovery state
+
+**Dependency:** none. **Spec slug:** mg-5164-mg4877-followups. **Scope:** MG-4877 follow-ups: say when window locks can't be made; never overwrite a recovery state too large to read. **Acceptance:** AC-1: the program says when window locks can't be made, and a planted recovery state too large to read is never overwritten.
+
+#### MG-5165 — A button deletes Claude Code's kept answers
+
+**Dependency:** none. **Spec slug:** mg-5165-delete-cli-replies. **Scope:** No button deletes Claude Code's kept answers (plain text in provider/claude-cli/replies). **Acceptance:** AC-1: a button deletes the kept answers, in the owner's wording.
+
+#### MG-5166 — Warning for bIII, bVI and bVII in minor keys
+
+**Dependency:** none. **Spec slug:** mg-5166-minor-borrowed-chord-warning. **Scope:** Chords bIII, bVI and bVII in minor keys give wrong chords (seen in a run). **Acceptance:** AC-1: a warning names bIII, bVI or bVII in a minor key, and the chords are right.
+
+#### MG-5167 — Session permission kept until the file is written
+
+**Dependency:** none. **Spec slug:** mg-5167-session-permission-until-written. **Scope:** The session permission is dropped before the lasting file is written. **Acceptance:** AC-1: the session permission holds until the file is written.
+
+#### MG-5168 — One order per connected group
+
+**Dependency:** none. **Spec slug:** mg-5168-one-order-per-group. **Scope:** No single order per connected group (ruling 410). **Acceptance:** AC-1: each connected group has one order.
+
+#### MG-5169 — Exports outside studio.exe are guarded
+
+**Dependency:** none. **Spec slug:** mg-5169-exports-outside-studio-guarded. **Scope:** Exports outside studio.exe are not guarded (MG-2114). **Acceptance:** AC-1: each export route outside studio.exe has the same guard.
+
+#### MG-5170 — bundle verify fails on a mismatch
+
+**Dependency:** none. **Spec slug:** mg-5170-bundle-verify-mismatch-exit. **Scope:** bundle verify exits 0 on a mismatch. **Acceptance:** AC-1: a planted mismatch gives a non-zero exit.
+
+#### MG-5171 — Song copy and index write are checked
+
+**Dependency:** none. **Spec slug:** mg-5171-song-copy-index-checked. **Scope:** Song copy and index write are not checked (ruling 419). **Acceptance:** AC-1: a planted failed copy or index write is named and nothing claims success.
+
+#### MG-5172 — Note export says it replaces, with --no-replace
+
+**Dependency:** none. **Spec slug:** mg-5172-note-export-no-replace. **Scope:** Note export replaces without saying so (ruling 420). **Acceptance:** AC-1: note export says it replaces a file, and --no-replace refuses.
+
+#### MG-5173 — Fitted words appear in MusicXML
+
+**Dependency:** none. **Spec slug:** mg-5173-musicxml-fitted-words. **Scope:** Fitted words are missing in MusicXML. **Acceptance:** AC-1: fitted words are written in MusicXML.
+
+#### MG-5174 — Salvage window
+
+**Dependency:** none. **Spec slug:** mg-5174-salvage-window. **Scope:** The salvage window part of MG-1641. **Acceptance:** AC-1: as MG-1641 states for the window.
+
+#### MG-5175 — velocity_arc, cadence_coverage and s/bar with a pickup
+
+**Dependency:** none. **Spec slug:** mg-5175-metrics-with-pickup. **Scope:** velocity_arc, cadence_coverage and seconds per bar are wrong with a pickup bar (ruling 424). **Acceptance:** AC-1: each metric is right on a planted song with a pickup.
+
+#### MG-5176 — MG-1636 window
+
+**Dependency:** none. **Spec slug:** mg-5176-mg1636-window. **Scope:** The window part of MG-1636. **Acceptance:** AC-1: as MG-1636 states for the window.
+
+#### MG-5177 — MG-1563 AC-4
+
+**Dependency:** none. **Spec slug:** mg-5177-mg1563-ac4. **Scope:** AC-4 of MG-1563. **Acceptance:** AC-1: as MG-1563's AC-4 states.
+
+#### MG-5178 — MG-1564 drag of 4 to 5 px
+
+**Dependency:** none. **Spec slug:** mg-5178-mg1564-small-drag. **Scope:** A drag of 4 to 5 px in MG-1564. **Acceptance:** AC-1: a drag of 4 to 5 px behaves as MG-1564 states.
+
+#### MG-5179 — MG-1577 letters already used
+
+**Dependency:** none. **Spec slug:** mg-5179-mg1577-used-letters. **Scope:** Letters already used (MG-1577). **Acceptance:** AC-1: a letter already in use is not offered again.
+
+#### MG-5180 — USD total after a crash
+
+**Dependency:** none. **Spec slug:** mg-5180-usd-total-after-crash. **Scope:** The USD total is wrong after a crash (MG-1354). **Acceptance:** AC-1: after a planted crash the USD total counts every booked request.
+
+#### MG-5181 — MG-1355 --count 1 to 9 and the MCP bypass
+
+**Dependency:** none. **Spec slug:** mg-5181-mg1355-count-mcp. **Scope:** MG-1355: --count outside 1 to 9 and an MCP route that bypasses it. **Acceptance:** AC-1: --count outside 1 to 9 is refused on every route, MCP included.
+
+#### MG-5182 — Three other buttons ask before deleting a key or token
+
+**Dependency:** none. **Spec slug:** mg-5182-key-delete-buttons-ask. **Scope:** Three other buttons delete a key or token without asking (ruling 404). **Acceptance:** AC-1: each asks first, names the label, and Cancel is the default.
+
+#### MG-5183 — Retry asks the charge question
+
+**Dependency:** none. **Spec slug:** mg-5183-retry-charge-question. **Scope:** Retry skips the charge question (MG-1299). **Acceptance:** AC-1: Retry asks the charge question before any send.
+
+#### MG-5184 — Retry button
+
+**Dependency:** none. **Spec slug:** mg-5184-retry-button. **Scope:** A Retry button. **Acceptance:** AC-1: as research states.
+
+#### MG-5185 — Stalled-call notice
+
+**Dependency:** none. **Spec slug:** mg-5185-stalled-call-notice. **Scope:** A stalled-call notice (MG-1307). **Acceptance:** AC-1: a stalled call is named in a notice.
+
+#### MG-5186 — Effort recommendation
+
+**Dependency:** none. **Spec slug:** mg-5186-effort-recommendation. **Scope:** An effort recommendation (MG-3036). **Acceptance:** AC-1: as research states for MG-3036.
+
+#### MG-5187 — INSTRUMENT BELL
+
+**Dependency:** none. **Spec slug:** mg-5187-instrument-bell. **Scope:** INSTRUMENT BELL. **Acceptance:** AC-1: as research states.
+
+#### MG-5188 — MG-3014 labels in the window
+
+**Dependency:** none. **Spec slug:** mg-5188-mg3014-window-labels. **Scope:** MG-3014's labels in the window. **Acceptance:** AC-1: as MG-3014 states for the window.
+
+#### MG-5189 — MG-2990 window
+
+**Dependency:** none. **Spec slug:** mg-5189-mg2990-window. **Scope:** The window part of MG-2990. **Acceptance:** AC-1: as MG-2990 states for the window.
+
+#### MG-5190 — Reroll with context keeps PARAM
+
+**Dependency:** none. **Spec slug:** mg-5190-reroll-keeps-param. **Scope:** A reroll with context drops PARAM (ruling 432). **Acceptance:** AC-1: a reroll with context keeps PARAM.
+
+#### MG-5191 — Two tracks with one role
+
+**Dependency:** none. **Spec slug:** mg-5191-two-tracks-one-role. **Scope:** Two tracks with one role. **Acceptance:** AC-1: two tracks with the same role stay apart.
+
+#### MG-5192 — Choosing bars replaces the old note selection
+
+**Dependency:** none. **Spec slug:** mg-5192-bars-replace-note-selection. **Scope:** Choosing bars doesn't replace the old note selection (ruling 435). **Acceptance:** AC-1: choosing bars replaces the old note selection.
+
+#### MG-5193 — Stall counts
+
+**Dependency:** none. **Spec slug:** mg-5193-stall-counts. **Scope:** Stall counts. **Acceptance:** AC-1: stalls are counted.
+
+#### MG-5194 — Hashed deviation log
+
+**Dependency:** none. **Spec slug:** mg-5194-hashed-deviation-log. **Scope:** A hashed deviation log (MG-2677). **Acceptance:** AC-1: each deviation is logged with a hash.
+
+#### MG-5195 — Leading tones after a key change
+
+**Dependency:** none. **Spec slug:** mg-5195-leading-tones-key-change. **Scope:** Leading tones after a key change (MG-2700). **Acceptance:** AC-1: leading tones follow the new key.
+
+#### MG-5196 — First-token time
+
+**Dependency:** none. **Spec slug:** mg-5196-first-token-time. **Scope:** First-token time (MG-1332). **Acceptance:** AC-1: the first-token time is recorded.
+
+#### MG-5197 — Reused connections
+
+**Dependency:** none. **Spec slug:** mg-5197-reused-connections. **Scope:** Reused connections (MG-1332). **Acceptance:** AC-1: reused connections are recorded.
+
+#### MG-5198 — Draw double click adds one note
+
+**Dependency:** none. **Spec slug:** mg-5198-draw-double-click-one-note. **Scope:** A double click in the Draw tool adds two notes. **Acceptance:** AC-1: a double click adds one note (a red test first).
+
+#### MG-5199 — Overlap list and Page Down
+
+**Dependency:** none. **Spec slug:** mg-5199-overlap-list-page-down. **Scope:** The overlap list with Page Down. **Acceptance:** AC-1: Page Down moves through the overlap list (a red test first).
+
+#### MG-5200 — Open a song folder not in the recent list
+
+**Dependency:** none. **Spec slug:** mg-5200-open-folder-not-recent. **Scope:** A song folder not in the recent list can't be opened (MG-2575 window). **Acceptance:** AC-1: a person opens a song folder that isn't in the recent list.
+
+#### MG-5201 — MG-2407 AC-1
+
+**Dependency:** none. **Spec slug:** mg-5201-mg2407-ac1. **Scope:** AC-1 of MG-2407. **Acceptance:** AC-1: as MG-2407's AC-1 states.
+
+#### MG-5202 — MG-2407 AC-5
+
+**Dependency:** none. **Spec slug:** mg-5202-mg2407-ac5. **Scope:** AC-5 of MG-2407. **Acceptance:** AC-1: as MG-2407's AC-5 states.
+
+#### MG-5203 — MG-2043 AC-7
+
+**Dependency:** none. **Spec slug:** mg-5203-mg2043-ac7. **Scope:** AC-7 of MG-2043. **Acceptance:** AC-1: as MG-2043's AC-7 states.
+
+#### MG-5204 — macOS CI five reds
+
+**Dependency:** none. **Spec slug:** mg-5204-macos-ci-five-reds. **Scope:** macOS CI has five red tests (A11). **Acceptance:** AC-1: the five tests are green on macos-ci or each is a named CI fault.
+
+#### MG-5205 — Only tests that need it share the qt-offscreen lock
+
+**Dependency:** none. **Spec slug:** mg-5205-qt-offscreen-lock-trim. **Scope:** The shared lock RESOURCE_LOCK qt-offscreen is on 438 tests that don't need it (build engineer's proposal; about 12 to 17 minutes less per gate). **Acceptance:** AC-1: the tests that don't need it lose the lock, the others keep it, and the product guards stay green.
+
+#### MG-5206 — A lost tempo isn't hidden by a trackless drop item
+
+**Dependency:** none. **Spec slug:** mg-5206-lost-tempo-not-hidden. **Scope:** The drop report hides a lost tempo behind any trackless item (smf_doc.cpp:188-202; tuning_gap, package.cpp:1447). **Acceptance:** AC-1: a planted lost tempo is named in the drop report even with a trackless item | AC-2: the E07 rule is unchanged.
+
+#### MG-5207 — File Save refuses a project that couldn't be opened again
+
+**Dependency:** none. **Spec slug:** mg-5207-save-refuses-oversize-project. **Scope:** File > Save can write a project above 256 MiB or 12 million values that can't be opened again. **Acceptance:** AC-1: Save refuses before writing such a project and says why | AC-2: the old file is kept unchanged.
+
+#### MG-5208 — Removing a work folder notices a song folder with its database
+
+**Dependency:** none. **Spec slug:** mg-5208-removal-notices-workspace. **Scope:** Removing a work folder doesn't notice a song folder with its database (workspace), and MusicXML scores (.musicxml, .xml) opened as songs; the script says "safe to remove". **Acceptance:** AC-1: a planted workspace or MusicXML score in a folder blocks "safe to remove" and is named.
+
+#### MG-5209 — A busy store during the history check says it can't be checked now
+
+**Dependency:** none. **Spec slug:** mg-5209-busy-store-cant-check-now. **Scope:** When the store is busy during the history check the person reads that the data failed its check (from MG-4050). **Acceptance:** AC-1: with a planted busy, locked, unreadable-now or permission-less store the person reads "can't be checked now", and nothing counts as damage.
+
+#### MG-5210 — agent_slot clear-build removes only compiler files
+
+**Dependency:** none. **Spec slug:** mg-5210-slot-clear-build. **Scope:** agent_slot.cmake has no -DACTION=clear-build. **Acceptance:** AC-1: it refuses while a program runs from the folder or a token is held | AC-2: it deletes compiler file types only, never through links or below evidence, r6-recorded, songs or runs | AC-3: one log line names the folder and size.
+
+#### MG-5211 — Theme at the other speed with odd tick gaps
+
+**Dependency:** none. **Spec slug:** mg-5211-theme-other-speed-odd-gaps. **Scope:** A theme at the other speed with odd tick gaps (from MG-3047). **Acceptance:** AC-1: a planted theme with odd tick gaps keeps its notes at the other speed.
+
+#### MG-5212 — A studio run without a pinned model records newest or best_available
+
+**Dependency:** none. **Spec slug:** mg-5212-unpinned-run-records-selection. **Scope:** A studio run without a pinned model records selection none instead of newest or best_available (src/qt/provider_factory.cpp:494-501); a gap of MG-657 (passed). **Acceptance:** AC-1: an unpinned run records newest or best_available as chosen.
+
+#### MG-5213 — Two missing tests for MG-1982 and MG-4123
+
+**Dependency:** none. **Spec slug:** mg-5213-tests-1982-4123. **Scope:** Two missing tests: MG-1982's finding in the built program's output; MG-4123's file per track without muted parts. **Acceptance:** AC-1: a test reads MG-1982's finding from the built program's output | AC-2: a test shows MG-4123's file per track without muted parts.
+
+#### MG-5214 — A pad with a wider REGISTER keeps an authentic cadence
+
+**Dependency:** none. **Spec slug:** mg-5214-wide-register-keeps-cadence. **Scope:** A pad with REGISTER C3..D5 misses an authentic cadence that C3..G4 holds (applyCadence in directives.cpp); the docs' "a wider REGISTER helps" is then untrue. **Acceptance:** AC-1: the planted pad with C3..D5 holds the authentic cadence | AC-2: the docs say what is true.
+
+#### MG-5215 — The part that leaves private tracks out of a request is used by the product
+
+**Dependency:** none. **Spec slug:** mg-5215-private-tracks-left-out-used. **Scope:** The part that leaves private tracks out of a request isn't used by the product (a gap of MG-488). **Acceptance:** AC-1: a planted private track is left out of every product request.
+
+#### MG-5216 — Applying a provider handoff shows what will be sent
+
+**Dependency:** none. **Spec slug:** mg-5216-handoff-shows-what-is-sent. **Scope:** Applying a provider handoff doesn't show what will be sent (a gap of MG-461). **Acceptance:** AC-1: before any send the person sees what will be sent.
+
+#### MG-5217 — A no to the cloud offer after a local failure is recorded
+
+**Dependency:** none. **Spec slug:** mg-5217-cloud-no-recorded. **Scope:** A "no" to the cloud offer after a local failure isn't recorded, and "Continue offline" isn't offered (a gap of MG-2574). **Acceptance:** AC-1: the "no" is recorded | AC-2: "Continue offline" is offered.
+
+#### MG-5218 — A drag lost in a crash isn't shown as saved
+
+**Dependency:** none. **Spec slug:** mg-5218-crash-lost-drag-not-saved. **Scope:** A drag lost in a crash is shown as "saved" (a gap of MG-562). **Acceptance:** AC-1: after a planted crash a lost drag is not shown as saved.
+
+#### MG-5219 — The risk register counts open risks
+
+**Dependency:** none. **Spec slug:** mg-5219-risk-register-open-count. **Scope:** The risk register says 0 open risks while MG-4621 is open (a gap of MG-144). **Acceptance:** AC-1: the register counts MG-4621 among the open risks.
+
+#### MG-5220 — Save points by stage keep the drafts
+
+**Dependency:** none. **Spec slug:** mg-5220-stage-save-points-keep-drafts. **Scope:** The save points written by stage (autonomy/autonomous_mode.cpp:263, autonomy/autonomy_loop.cpp:733) pass no drafts, so a draft kept on that branch, also a paid run's resume record, is lost if the program ends after them. **Acceptance:** AC-1: kill after a stage, reopen: the draft and the resume record are still there | AC-2: one shared helper keeps the drafts of the latest checkpoint, as MG-4749's settle does.
+
+#### MG-5221 — The connect test reads its mock key back before the preflight
+
+**Dependency:** none. **Spec slug:** mg-5221-connect-test-reads-key. **Scope:** test_real_validation_connect preflightProbeStopsBeforeDispatch passed only on the second try in gate 8 (keyring.all_keys_exhausted right after the mock key was written). **Acceptance:** AC-1: the test reads its mock key back before the preflight, so a store fault is named as one.
+
+#### MG-5222 — The consent store lock serves writers in turn
+
+**Dependency:** MG-4201. **Spec slug:** mg-5222-consent-lock-fair. **Scope:** The consent store lock has no queue: each writer tries again every 25 ms, so under full load one program can wait its whole 5 seconds while others take the lock again and again, and then ends with ws.consent.store_busy (nothing written). Priority low: no consent is lost and nothing is sent without consent. **Acceptance:** AC-1: with the studio wait of 5 seconds, 12 rounds of 8 programs on one store under full load: 0 of 96 runs refused (backlog.mg4201.ac01_programs_share_one_store_studio_wait counts no busy refusal); AC-2: no consent lost, no ws.consent.store_io; a planted fault without the turn order turns the count red.
+
+#### MG-5223 — A stop seen by another job holds the next paid song
+
+**Dependency:** MG-4562. **Spec slug:** mg-5223-stop-seen-before-paid-start. **Scope:** A factory job looks at the stop once, then reads the usage under the start lock; a stop that another job finds meanwhile (unsaved reply, weekly limit, credit, login) comes too late and one more paid song starts (at most one extra song at --jobs 2). Gap of MG-4562 FR-002. **Acceptance:** AC-1: a stop set during the usage reading holds the next paid song, shown with the stand-in (0 of N extra starts); AC-2: the stop is named; AC-3: a planted fault that looks only once turns the test red.
+
+#### MG-5224 — The open-calls notice counts only its own song and names an unread folder
+
+**Dependency:** MG-4716. **Spec slug:** mg-5224-open-calls-notice-names-its-count. **Scope:** (B) In a window that asks no questions the status line says "with no known outcome for this song" also when the count includes another folder's request for a new song that was not stored. (C) The scan of the other song folders skips a call record that cannot be opened and stops without a word on an error while listing the folders. The cost limit and the refusals are not affected. **Acceptance:** AC-1: the line leaves out "for this song", or names the new-song request, when the count includes one; AC-2: an unreadable call record or folder list is named in the notice; AC-3: planted faults for both turn their tests red.
+
+#### MG-5225 — A run's record keeps its changes when a shown lock cannot be stored
+
+**Dependency:** MG-4749. **Spec slug:** mg-5225-run-record-keeps-changes-after-lock. **Scope:** The song refuses to store a lock that is only shown, and the program dies before the next save; the session record then no longer lists changes that it listed when the answers came. **Acceptance:** AC-1: kill after the refused lock store: on reopening the record still lists every change it listed; AC-2: the note of a draft saved during the run is taken away only when the new draft is saved; AC-3: a planted fault that drops the note first turns the kill test red.
+
+#### MG-5226 — A failed look at the runner lock is a named refusal
+
+**Dependency:** MG-4833. **Spec slug:** mg-5226-runner-lock-look-named. **Scope:** A failed look at runner.lock (the file check throws while checking whether a runner is busy or while taking the lock) ends the start with an exception text, not a named refusal; nothing is sent. **Acceptance:** AC-1: a failed look ends with a named refusal and nothing is sent; AC-2: a planted throwing look turns the test red.
+
+#### MG-5227 — A late-refused Resume over an ended run keeps its warnings
+
+**Dependency:** MG-4765. **Spec slug:** mg-5227-refused-resume-keeps-warnings. **Scope:** After a Resume that is refused late over a run that has ended, the plan line keeps saying "provider: offline" until the next refresh, and the ended run's send, not-recorded, run and ask-again reasons are not kept, so the next decision can say only "Cancelled: no further role runs" without "may be charged". **Acceptance:** AC-1: the plan line is right at once after the refusal; AC-2: the next decision says "may be charged" when the ended run had sends; AC-3: origin and the author's model stay on an approved change; planted faults for both turn their tests red.
+
+#### MG-5228 — A failed call record stops the next send, and a Claude Code request under way leaves a record
+
+**Dependency:** none. **Spec slug:** mg-5228-claude-code-send-record. **Scope:** AC-3 of MG-4666: after a call record cannot be written the next send still starts (MG-4774 names the failure but holds nothing), and a stop while a Claude Code request is under way leaves no record of it. **Acceptance:** AC-1: after a planted failed call-record write the next send is refused and named, nothing sent; AC-2: a kill during a Claude Code request leaves a record of it that the reopened song shows; AC-3: planted faults for both turn their tests red.
+
+#### MG-5229 — A dry run takes no run lock and reads no key ring
+
+**Dependency:** MG-4538. **Spec slug:** mg-5229-dry-run-takes-no-lock. **Scope:** AC-4 of MG-4666 (MG-1078): the dry run of real_validation takes the run lock and reads the budget profile and the key ring ledger, so it can hold a live lane's lock. **Acceptance:** AC-1: a dry run beside a live lane takes no lock and reads no key ring or budget ledger; AC-2: it still prints its plan; AC-3: a planted fault that takes the lock turns the test red.
+
+#### MG-5230 — Role tasks write their requests to the request journal and the person can retry or abandon them
+
+**Dependency:** MG-4647. **Spec slug:** mg-5230-role-task-request-journal. **Scope:** The request journal has no product writer: role tasks keep no receipt, Send, Retry, Abandon or alternate answer there (MG-339, MG-341, MG-2986, the role-task part of MG-558 and MG-559). **Acceptance:** AC-1: a role-task send leaves a journal receipt before the answer is used; AC-2: an uncertain one is listed with Retry and Abandon and never resent by itself; AC-3: a planted fault without the receipt turns the test red.
+
+#### MG-5231 — The answer of a Claude API send of the AI verbs is stored before it is used
+
+**Dependency:** none. **Spec slug:** mg-5231-api-verb-answer-stored-first. **Scope:** By the ruling of 25 Dec every paid route names where its answer is stored; the AI verbs through the Claude API keep the answer only in memory (plus the encrypted copy if the person chose it), unlike the Claude Code route, which writes replies/call-N.txt first. **Acceptance:** AC-1: the answer is in a file beside the call record before it is shown; AC-2: a kill after the answer arrived and before it was used brings it back on reopening, not sent again; AC-3: a planted fault that shows first turns the kill test red.
+
+#### MG-5232 — Leftovers of passed features named in MG-4666 get a note or their own id
+
+**Dependency:** none. **Spec slug:** mg-5232-mg4666-leftovers. **Scope:** Functions without a caller and records named in MG-4666 research.md section 1 for MG-682, MG-1211, MG-3592, MG-3662 and MG-4048: each gets a note in its own folder (amendment) or its own id. **Acceptance:** AC-1: each of the five has a written disposition, an amendment named in its ledger notes or a new id; AC-2: no passed spec folder is edited except by a named amendment.
+
+#### MG-5233 — Off Windows the named process lock lives in one fixed folder per user
+
+**Dependency:** none. **Spec slug:** mg-5233-posix-lock-folder-per-user. **Scope:** Off Windows NamedProcessLock (src/platform/platform_posix.cpp) keeps its lock file in temp_directory_path(), so two programs of one person with a different TMPDIR don't see each other's lock and may write at the same time (shared logs, guard file, delivery stores, settings, bundle swap, experiment lease). Windows is not affected; no damage seen. **Acceptance:** AC-1: two programs of one user with different TMPDIR values exclude each other on one named lock; AC-2: the lock folder is fixed per user and doesn't depend on TMPDIR; AC-3: Windows outputs unchanged; AC-4: a planted fault that puts the lock back in the temporary folder turns the test red.
+
+#### MG-5234 — The studio can start with a profile of its own, and the startup tests use it
+
+**Dependency:** none. **Spec slug:** mg-5234-studio-profile-switch. **Scope:** The studio has no switch for a profile of its own (settings file, recent songs, app data, credential store: the fields exist in MainWindow::Options, main.cpp doesn't set them), so the studio.startup* tests start the program with the person's real settings and read the stored Claude key. **Acceptance:** AC-1: a command-line switch gives the studio its own settings file, recent songs, app data and credential store; AC-2: every studio.startup* test uses it and touches none of the person's settings or stored keys; AC-3: a planted fault that drops the switch in one test turns a guard red.
+
+#### MG-5235 — The studio asks before it raises a song to a newer song format
+
+**Dependency:** none. **Spec slug:** mg-5235-ask-before-song-upgrade. **Scope:** The studio raises a song to a newer song format on opening without asking (version 11 to 12 today), and the older programs then refuse the song; the command-line backup and .mgarchive export do the same. **Acceptance:** AC-1: before raising, the studio says what happens and where the copy is, and offers opening read-only instead; AC-2: the same for backup and .mgarchive export on the command line; AC-3: the guide names the way back (the old program's restore); AC-4: a planted fault that raises without asking turns the test red.
+
+#### MG-5236 — The next factory run says what it waits for after a runner died, and a dead runner holds nothing
+
+**Dependency:** none. **Spec slug:** mg-5236-factory-wait-after-dead-runner-named. **Scope:** When the runner before it died during a usage reading, the next factory run waits up to 330 or 390 s without a word (the turn lock in cli_studio_route.cpp, a started reading in the shared file). Also open, cause unknown: a rare hang of cli.factory_unsaved_two_jobs in its KILL step (12-27), which is not this shared record, since that test shares nothing. **Acceptance:** AC-1: while it waits, the run says what it waits for, on the screen and in events.log; AC-2: a holder is compared by process id and start time, so a dead process holds nothing and the run goes on at once; AC-3: a planted fault that compares the process id only turns the test red.
+
+#### MG-5237 — Leftovers of the stored-key guard are closed
+
+**Dependency:** none. **Spec slug:** mg-5237-key-guard-leftovers. **Scope:** Gaps around the stored-key guard: helper programs started by hand without MG_NO_LIVE_CALLS, direct Windows calls in three tests, and a malformed test prefix that falls back to the real key ring. **Acceptance:** AC-1: helper programs started by hand get MG_NO_LIVE_CALLS or refuse to start without it; AC-2: the three tests go through the guarded calls; AC-3: a malformed test prefix is refused, never the real key ring; AC-4: planted faults for each turn their tests red.
+
+#### MG-5238 — A pinned run accepts the dated name of its own model
+
+**Dependency:** none. **Spec slug:** mg-5238-dated-model-name. **Scope:** A pinned run refuses the dated name of its own model, and a batch answer that carries a dated name gets the untrue note that another model answered. **Acceptance:** AC-1: a pinned run accepts the dated name of its pinned model; AC-2: a batch answer with the dated name of the asked model gets no other-model note; AC-3: a really different model is still named; AC-4: a planted fault that compares names exactly turns the test red.
+
+#### MG-5239 — The paid client books the price of the model that answered, under a key ring lock
+
+**Dependency:** none. **Spec slug:** mg-5239-paid-client-books-asked-price. **Scope:** The paid client of real_validation books the asked model's price, not that of the model that answered (tests/tools/real_validation.cpp and key_ring.cpp); the key ring file is written without a lock; provider_pause.cpp reserves at the old price. **Acceptance:** AC-1: a send is booked at the price of the model that answered; AC-2: the key ring file is written under a lock, two writers lose nothing; AC-3: the pause reserve uses the current price; AC-4: planted faults for each turn their tests red; AC-5: the real_validation ban is not lifted before this feature passes.
+
+#### MG-5240 — The studio limits count every answer in full
+
+**Dependency:** none. **Spec slug:** mg-5240-studio-limits-count-in-full. **Scope:** The studio limits count too little: an error answer without usage counts 0 (also 5xx, budget.cpp), usage without token counts counts 0 (qt/llm.cpp), and returned thinking blocks are missing from the reserve (budget.cpp). **Acceptance:** AC-1: an error answer without usage, 5xx included, is booked at its reserve, not 0; AC-2: usage without token counts is booked at the reserve; AC-3: the reserve includes returned thinking blocks; AC-4: planted faults for each turn their tests red.
+
+#### MG-5241 — The cost estimate counts the text the service adds when tools are offered
+
+**Dependency:** none. **Spec slug:** mg-5241-tool-offer-text-in-estimate. **Scope:** When tools are offered the service adds a text of its own (285 to 804 tokens) that the cost estimate leaves out; it matters only for very small requests. **Acceptance:** AC-1: the estimate of a request that offers tools includes the added text for the model's tool mode; AC-2: the estimate is never below the booked input of such a request in the test table; AC-3: a planted fault that leaves the added text out turns the test red.
+
+#### MG-5242 — A dead runner's open start record in the shared usage file holds nothing
+
+**Dependency:** MG-5236. **Spec slug:** mg-5242-dead-runner-start-record-ignored. **Scope:** Split from MG-5236 (ruling 460): an open start record that a dead runner left in the shared usage file is waited for up to 330 s; the holder is not compared by process id and start time, and the waiting line is not written to events.log. **Acceptance:** AC-1: a start record whose process id and start time name no living process holds nothing and the run goes on at once; AC-2: a living holder is still waited for; AC-3: the waiting line also goes into events.log; AC-4: a planted fault that compares the process id only turns the test red.
+
+#### MG-5243 — The factory endcheck of an unreleased pilot doesn't pass a song that was started and is gone
+
+**Dependency:** none. **Spec slug:** mg-5243-pilot-endcheck-lost-song. **Scope:** In the factory endcheck of a pilot that isn't released, a song whose attempt folder and status.tsv are both gone counts as not_run_pilot and the check passes, although events.log says it was started and may have been paid. Older than MG-4833. **Acceptance:** AC-1: a song that events.log names as started, with its folder and status gone, fails the endcheck and is named as possibly paid; AC-2: a song never started still counts as not_run_pilot; AC-3: a planted fault that counts it as not run turns the test red.
+
+#### MG-5244 — The provider studio contacts no local model after Compose offline
+
+**Dependency:** none. **Spec slug:** mg-5244-no-local-look-after-offline. **Scope:** The provider studio looks for a local model at 127.0.0.1:1234 when it opens (MG-589), also after Compose offline, while the page says that nothing is contacted (ruling 461: exactly one look otherwise). **Acceptance:** AC-1: after Compose offline the provider studio makes no connection, counted at a listener; AC-2: otherwise exactly one look, as by ruling 461; AC-3: where a look is made the page says so (owner's wording); AC-4: a planted fault that looks after Compose offline turns the test red.
+
+#### MG-5245 — A short hold on a run file by another program doesn't end a batch
+
+**Dependency:** none. **Spec slug:** mg-5245-run-file-short-hold-kept. **Scope:** replaceDurably on Windows tries again for about 31 ms only; then the factory halts the batch with io.rename (the record could not be rewritten). Seen once in a stop test on 2026-12-27. Older than gate 10. **Acceptance:** AC-1: a rewrite tries again for about 2 s and names the file when it gives up; AC-2: with a second program holding the file for 500 ms the batch goes on; AC-3: the song whose record failed is neither lost nor sent twice; AC-4: the studio's own readers open the file with sharing; AC-5: a planted fault with the old retry time turns the test red.
+
+#### MG-5246 — A Claude Code end after the start is not counted as never left
+
+**Dependency:** none. **Spec slug:** mg-5246-cli-end-after-start-counted. **Scope:** Some Claude Code ends after the start (cli.max_turns, cli.api_key_source, cli.output_too_large and others) count as never left, so the count of songs sent and the text may be wrong; no money limit counts Claude Code. **Acceptance:** AC-1: each such end is checked for whether it can have used the plan, and those that can are counted as sent; AC-2: the count and the text after such an end are true; AC-3: a planted fault that counts one as never left turns the test red.
+
+#### MG-5247 — A role's own output budget counts a failed request
+
+**Dependency:** none. **Spec slug:** mg-5247-role-budget-counts-failed-request. **Scope:** A role's own output budget adds 0 after a failed request (role.cpp). **Acceptance:** AC-1: after a failed request the role's output budget adds what was booked for it; AC-2: a planted fault that adds 0 turns the test red.
+
+#### MG-5248 — The studio names an unfinished batch at the next start after a crash
+
+**Dependency:** none. **Spec slug:** mg-5248-unfinished-batch-named-after-crash. **Scope:** After a crash or a power cut the studio doesn't name an unfinished batch at the next start: 'batch isn't finished' is written only at a Windows log-off, so the person must open the Run page and choose the folder. **Acceptance:** AC-1: after a kill during a batch the next start names the unfinished batch and its folder; AC-2: nothing is sent by that notice; AC-3: a planted fault that writes the mark only at log-off turns the kill test red.
+
+#### MG-5249 — The token budgets keep counts above a reservation and after a refused first account
+
+**Dependency:** none. **Spec slug:** mg-5249-token-budget-small-gaps. **Scope:** Two small gaps in the token budgets: parallel roles ignore a count above their reservation, and the tokens named in a first 401/403 are lost when a second account is used. **Acceptance:** AC-1: a count above the reservation is booked in full; AC-2: the tokens named in a first 401/403 are kept when a second account answers; AC-3: planted faults for both turn their tests red.
+
+#### MG-5250 — A setting says where new songs go, for both ways of making a song
+
+**Dependency:** none. **Spec slug:** mg-5250-new-song-folder-setting. **Scope:** New song with AI always saves in Documents\MidiGenesis, which can be a synced folder (OneDrive); there is no setting for where new songs go, shared by both ways of making a song. **Acceptance:** AC-1: one setting names the folder for new songs and both ways of making a song use it; AC-2: the default stays as today; AC-3: a planted fault where one way ignores the setting turns the test red.
+
+#### MG-5251 — The same song on two computers is never overwritten unasked
+
+**Dependency:** none. **Spec slug:** mg-5251-same-song-two-computers. **Scope:** The same song opened on two computers through a synced folder: no number per computer, no question before writing, no second song file named; an empty song is made in a folder of the recent list whose song file is missing (MG-1309 is a spec only). **Acceptance:** AC-1: each computer has its own random number in the song's writes; AC-2: before writing over a song another computer changed, the studio asks and names a second song file; AC-3: no empty song is made for a recent folder whose song file is missing; AC-4: planted faults turn their tests red.
+
+#### MG-5252 — Choosing a key file in a synced folder is warned about
+
+**Dependency:** none. **Spec slug:** mg-5252-key-file-in-synced-folder-warned. **Scope:** A key file chosen in a synced folder sends the plain-text key to the cloud, without a warning. **Acceptance:** AC-1: choosing a key file in a known synced folder shows a warning before it is used; AC-2: elsewhere no warning; AC-3: a planted fault without the warning turns the test red.

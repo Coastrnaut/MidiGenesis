@@ -8,8 +8,10 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/theory/register_window.h"
 #include "midigenesis/workspace/service.h"
 
@@ -26,6 +28,7 @@ struct StagedRegisterFix {
     std::string branch;   // the proposal's draft branch
     ws::RevisionId revision;      // the compiled proposal
     ws::RevisionId baseRevision;  // the head it was staged from (unchanged)
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: in the proposal
     std::string text() const;
 };
 

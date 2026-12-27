@@ -1,6 +1,6 @@
 // MG-459: session controls bar (offscreen) over a real SQLite project file. Start is unavailable with its reason until
 // the plan is approved; start, pause (pausing while a task runs), resume and cancel (with confirmation; declining
-// changes nothing) go through the durable services; save & close pauses new work and saves a close checkpoint; after
+// changes nothing) go through the durable services; save & close pauses new work and asks the host to close; after
 // closing and reopening in a new store instance the bar shows the interrupted/uncertain tasks, nothing was sent
 // (request journal unchanged; no provider exists) and nothing may start until Resume; counts are actual numbers in text,
 // never a percentage; names, descriptions and tab order. Automated offscreen checks only.
@@ -93,7 +93,7 @@ private slots:
             QSignalSpy closeSpy(&bar, &SessionControlsBar::closeRequested);
             QVERIFY(bar.saveAndClose());
             QCOMPARE(closeSpy.count(), 1);
-            QVERIFY(bar.statusText().contains("Saved (close checkpoint)"));
+            QVERIFY(bar.statusText().contains("Saved. The studio closes now."));
             QVERIFY(bar.statusText().contains("1 task(s) were still running"));
             QVERIFY(p.song->latestCheckpoint("main").value().has_value());
         }

@@ -11,6 +11,7 @@
 //   retried by the timer (a new completed edit, retry() or flush() tries again). Workspace refusals (stale, locked,
 //   read-only, not permitted, invalid) discard the pending copy and return to the stored head; they are not storage
 //   failures. Time is supplied by the caller in milliseconds (simulated in tests).
+// - MG-4265: an edit made while a store is in flight is never dropped with it (finishAsync).
 // - MG-563: a stale refusal after a save that was reported as failed but stored anyway (uncertain outcome) confirms that
 //   save when the stored head holds exactly the pending music (saved, no new version; specs/563-.../contracts).
 // Not thread-safe: use it on the thread that owns the bridge's store. Part of mg_core: no Qt, no network.
@@ -44,6 +45,7 @@ inline constexpr std::int64_t kMaxAutosaveDebounceMs = 2000;
 inline constexpr std::int64_t kDefaultAutosaveMaxDelayMs = 2000;
 inline constexpr std::int64_t kMaxAutosaveMaxDelayMs = 10000;
 inline constexpr std::size_t kMaxAutosaveLabelBytes = 2000;  // service reason limit
+inline constexpr std::size_t kMaxTakenBackNames = 300;       // MG-3934: characters of names in one notice
 
 struct AutosaveOptions {
     std::int64_t debounceMs = kDefaultAutosaveDebounceMs;  // 0..2000; 0 = store at once
@@ -65,7 +67,15 @@ struct FlushResult {
     // MG-563: Committed without a new version because an earlier save reported as failed had in fact stored exactly the
     // pending music (commit is then empty; the tracker names the stored head).
     bool confirmed = false;
+
+    // MG-3934: Refused only: the labels of the edits that were taken back, oldest first (the store in flight, then those that waited).
+    std::vector<std::string> takenBack;
 };
+
+// MG-3934 (contract: specs/3934-mg-3934-folder-refused-edit-told/contracts/taken-back.md): why the workspace refused, in words.
+std::string refusalReason(const Error& error);
+// "Taken back: Move note; Change chord. Reason: the song was changed elsewhere."; empty when nothing was taken back.
+std::string takenBackText(const FlushResult& result);
 
 // True for workspace refusals that no retry can fix (research R4); false for storage failures.
 bool isRefusal(const Error& error);
@@ -77,6 +87,7 @@ struct AsyncStoreJob {
     std::string branch;              // branch id of the bridge
     std::string baseToken;           // head the first step was edited from
     std::vector<GestureStep> steps;  // oldest first; songs shared with the UI (read-only on both sides)
+    ListeningAids listeningAids = ListeningAids::Strict;  // MG-3938: as the bridge that took the edits
 };
 // What the writer thread stored: the commits and the new head with its undo state (adopted by the UI bridge).
 struct StoredEdit {
@@ -116,22 +127,50 @@ public:
     // Deadline of the pending copy; empty when nothing is pending or after a storage failure (until re-armed).
     std::optional<std::int64_t> deadline() const;
     FlushResult tick(std::int64_t nowMs);  // stores only when the deadline passed
-    FlushResult flush();                   // stores any pending copy now (before undo, approval, export, close)
+    // Stores any pending copy now (before undo, approval, export, close). MG-563, MG-4265: when the store is stale because
+    // an earlier save of the first steps arrived although it was reported as failed, those count as saved and are not
+    // written again; the rest is stored on top when nothing else follows them.
+    FlushResult flush();
     FlushResult retry();                   // explicit retry after a storage failure (same as flush)
 
     // ---- MG-547 asynchronous store ----
     void setAsyncStore(bool on) { async_ = on; }  // completed() then never stores synchronously
+    // MG-4132 FR-007: while on, a refusal (flush() or finishAsync()) keeps every refused step pending and shown, in
+    // order, marks the tracker failed (sticky, no timer retry) and does not re-read the head. The studio turns it on only
+    // for the store that runs before an action (StudioDocument::storePendingEdits), so the action stops and the edit
+    // stays in the window. Off (default): a refusal discards the steps as before, unless they were kept before (refused in
+    // this mode, or their save failed in either mode): kept steps, and later ones made on top of them, stay until they
+    // are stored or the person takes them out.
+    void setKeepOnRefusal(bool on) { keepOnRefusal_ = on; }
+    bool keepOnRefusal() const { return keepOnRefusal_; }
+    // MG-4132: the same for ws.service.stale only (another writer stored a version). The studio turns it on for the save that
+    // Undo starts while nothing is kept; takeBackLast() then takes the last edit out.
+    void setKeepWhenStale(bool on) { keepWhenStale_ = on; }
+    // The person's Undo of the newest kept step, after its save was refused: that step goes and is named in `takenBack`, the
+    // earlier ones stay kept on their version. When none is left, the stored head is shown and the failure is cleared.
+    // Outcome Refused with the refusal; Nothing when no refused step waits. Writes nothing.
+    FlushResult takeBackLast();
+    // Pending steps whose save failed (always kept) or was refused in keep mode. No later refusal discards them.
+    bool kept() const { return kept_; }
+    bool keptAfterRefusal() const { return kept_ && reported_ && isRefusal(*reported_); }  // the last save was refused
+    void releaseKept() { kept_ = false; }  // the person takes them out: the next refusal discards them
     bool asyncStore() const { return async_; }
     // The due pending copy (deadline passed, or `force` for an explicit flush/retry) as a job, when no store is in
     // flight; the tracker moves to Saving. nullopt when nothing is due.
     std::optional<AsyncStoreJob> takeDue(std::int64_t nowMs, bool force = false);
     // The writer's answer for `ticket` (an unknown ticket returns Nothing and changes nothing). Same outcome rules as
     // flush(): committed -> head adopted, tracker committed (then pending again when newer edits wait); refusal -> the
-    // in-flight copy and any edit built on it are dropped, head shown; storage failure -> sticky, copy kept pending.
+    // in-flight copy is dropped, head shown, its edits named in `takenBack`; storage failure -> sticky, copy kept pending.
+    // MG-3934, MG-4265: edits completed meanwhile stay pending and shown after a refusal and after ws.bridge.noop. They are
+    // stored next (deadline kept), or, after ws.service.stale, held on the version they were made on (no deadline, tracker
+    // failed, bridge not refreshed). A stale answer for edits that are stored already confirms them (see flush()).
     FlushResult finishAsync(std::uint64_t ticket, Result<StoredEdit> result);
 
     std::uint64_t writesAttempted() const { return writes_; }  // commit attempts (oracle: no write per preview)
     std::string pendingLabel() const;                          // pending steps' labels, combined and bounded (display)
+    // MG-4370: for the file that keeps the unsaved edits.
+    std::vector<std::string> pendingLabels() const;            // every edit not stored yet, oldest first
+    std::optional<Error> keptReason() const { return kept_ ? reported_ : std::nullopt; }  // why the last save did not store them
 
 private:
     EditAutosave(DocumentBridge& bridge, SaveTracker& tracker, AutosaveOptions options)
@@ -151,8 +190,24 @@ private:
     std::int64_t firstMs_ = 0, lastMs_ = 0;
     bool armed_ = false;
     bool async_ = false;
+    bool keepOnRefusal_ = false;     // MG-4132
+    bool keepWhenStale_ = false;     // MG-4132
+    bool kept_ = false;              // MG-4132: see kept()
+    std::optional<Error> reported_;  // MG-4132: the failure this object reported to the tracker, until stored or dropped
     std::uint64_t writes_ = 0;
     void settle(std::shared_ptr<const Composition> stored);
+    bool keeps(const Error& refusal) const;      // MG-4132: this refusal leaves the steps pending
+    void report(const Error& error);             // a failed or refused save whose steps stay pending, from now on kept
+    void markStored();                           // every step of the last save is stored
+    void settleFailure();                        // nothing waits for the last save any more: its "Save failed" goes too
+    void drop();                                 // the pending steps go without a save, and with them the failure reported for them
+    struct Arrived {            // MG-4265
+        std::size_t steps = 0;  // how many of the steps are stored already
+        bool atHead = false;    // the last of them is the branch head
+        std::optional<Snapshot> head;
+    };
+    Arrived arrivedSteps(const std::vector<GestureStep>& steps) const;
+    bool confirmArrived(std::vector<GestureStep>& steps, bool newerWaiting);
 };
 
 enum class BadgeState { Clean, Pending, Saving, Saved, Failed };

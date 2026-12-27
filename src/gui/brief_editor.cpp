@@ -1,9 +1,14 @@
 // MG-3603 (proof E, the window): see brief_editor.h.
 #include "brief_editor.h"
+#include "accessible_alerts.h"
+#include "private_line.h"
 
 #include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QCoreApplication>
+#include <QDesktopServices>
+#include <QDir>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QFuture>
 #include <QGroupBox>
@@ -15,6 +20,7 @@
 #include <QPointer>
 #include <QPushButton>
 #include <QThread>
+#include <QUrl>
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
 
@@ -22,9 +28,12 @@
 #include <cmath>
 #include <set>
 
+#include "ai_answer_box.h"
+#include "midigenesis/ai/model_names.h"
 #include "midigenesis/shell/fallback_notice.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/workspace/envelope.h"
+#include "window_thread.h"
 
 namespace mg::gui {
 
@@ -364,17 +373,24 @@ ProofEPanel::ProofEPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(
     outbound_->setReadOnly(true);
     outbound_->setTabChangesFocus(true);
     root->addWidget(outbound_);
+    copyNotice_ = new CopyNotice(song_, this);  // MG-4260
+    copyNotice_->setObjectName("proofECopyNotice");
+    root->addWidget(copyNotice_);
     cost_ = markLabel(this);
     root->addWidget(cost_);
+    root->addWidget(new PrivateLine(song_->privateMarksSource(), this));  // MG-4341
     auto* srow = new QHBoxLayout();
     send_ = new QPushButton(tr("Send &once"), this);
     send_->setObjectName("proofESend");
+    send_->setAutoDefault(false);  // MG-4864: Enter elsewhere in the New song window never sends
     send_->setAccessibleName(tr("Send the text shown above, once"));
     stop_ = new QPushButton(tr("Stop the send"), this);
+    stop_->setAutoDefault(false);
     stop_->setObjectName("proofEStop");
     stop_->setAccessibleName(tr("Stop the running send; nothing is resent"));
     srow->addWidget(send_);
     closeSend_ = new QPushButton(tr("Close the open send"), this);
+    closeSend_->setAutoDefault(false);
     closeSend_->setObjectName("proofECloseSend");
     closeSend_->setAccessibleName(tr("Close a send with no known outcome; it is never resent"));
     srow->addWidget(stop_);
@@ -391,13 +407,27 @@ ProofEPanel::ProofEPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(
     apply_->setObjectName("proofEApply");
     apply_->setAccessibleName(tr("Apply the song to the main line"));
     cancel_ = new QPushButton(tr("Discard the result"), this);
+    cancel_->setAutoDefault(false);
     cancel_->setObjectName("proofECancel");
     cancel_->setAccessibleName(tr("Discard the result; the main line is unchanged"));
     arow->addWidget(apply_);
     arow->addWidget(cancel_);
     root->addLayout(arow);
+    openReplyFolder_ = new QPushButton(tr("Open the folder of the saved reply"), this);  // MG-4046
+    openReplyFolder_->setObjectName("proofEReplyFolder");
+    openReplyFolder_->setAccessibleName(openReplyFolder_->text());
+    openReplyFolder_->hide();
+    root->addWidget(openReplyFolder_);
+    answers_ = new QVBoxLayout();  // MG-4260
+    root->addLayout(answers_);
+    connect(openReplyFolder_, &QPushButton::clicked, this, [this] { openReplyFolder(); });
     status_ = markLabel(this);
     root->addWidget(status_);
+    modelNote_ = markLabel(this);
+    modelNote_->setObjectName("proofEModelNote");
+    modelNote_->setTextFormat(Qt::PlainText);
+    modelNote_->hide();
+    root->addWidget(modelNote_);
 
     connect(brief_, &QPushButton::clicked, this, [this] { (void)localBrief(); });
     connect(aiBrief_, &QPushButton::clicked, this, [this] { (void)prepareAiBrief(); });
@@ -412,6 +442,8 @@ ProofEPanel::ProofEPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(
 }
 
 ProofEPanel::~ProofEPanel() {
+    *closing_ = true;
+    *stopNow_ = true;
     if (sending_ && runTransport_) runTransport_->cancel();
 }
 
@@ -426,9 +458,17 @@ std::shared_ptr<VerbTransport> ProofEPanel::backend() const { return pinned_ ? t
 void ProofEPanel::setSentence(const QString& sentence) { sentence_->setPlainText(sentence); }
 QString ProofEPanel::outboundText() const { return outbound_->toPlainText(); }
 QString ProofEPanel::resultText() const { return result_->toPlainText(); }
-QString ProofEPanel::statusText() const { return status_->text(); }
+namespace {
+const QChar kMayWrapHere(0x200B);  // no width; a label breaks a line only at a blank or here
+}
+QString ProofEPanel::statusText() const { return status_->text().remove(kMayWrapHere); }
+QString ProofEPanel::modelNote() const { return modelNote_->text(); }
 QString ProofEPanel::routeText() const { return route_->text(); }
-void ProofEPanel::setStatus(const QString& s) { status_->setText(s); }
+void ProofEPanel::setStatus(const QString& s) {
+    QString shown = s;  // MG-4046: a path without a blank would make the panel as wide as the path
+    for (const QChar c : {QChar('\\'), QChar('/')}) shown.replace(c, QString(c) + kMayWrapHere);
+    status_->setText(shown);
+}
 
 void ProofEPanel::updateButtons() {
     const auto t = backend();
@@ -456,6 +496,7 @@ void ProofEPanel::clearPreview() {
     pending_.reset();
     pendingBrief_.reset();
     outbound_->clear();
+    copyNotice_->forget();
     cost_->clear();
 }
 
@@ -473,20 +514,46 @@ bool ProofEPanel::localBrief() {
     return true;
 }
 
+bool ProofEPanel::runStaysOpen() const {
+    const auto t = backend();
+    return t && run_ && run_->outcome == "open" && run_->backend == t->label().toStdString() && runTransport_ == t;
+}
+
 bool ProofEPanel::ensureRun() {
     const auto t = backend();
     if (!t) return false;
+    if (runStaysOpen()) return true;
     const std::string label = t->label().toStdString();
-    if (run_ && run_->outcome == "open" && run_->backend == label && runTransport_ == t) return true;
     auto r = se::startRun(*song_, label, t->isMock(), ws::Actor::user());
     if (!r.ok()) {
         setStatus(tr("Could not start the run (%1): %2").arg(q(r.error().code), q(r.error().message)));
         return false;
     }
+    (void)songGone();  // MG-4260 FR-031: Apply is for the new run from now on
     run_ = std::make_shared<se::Run>(r.value());
     runTransport_ = t;
     offline_.reset();
     return true;
+}
+
+// MG-4740: the person's newest edits, a new lock among them, are in the song before its locks are read.
+bool ProofEPanel::storedForSend() {
+    const QString why = beforeWrite_ ? beforeWrite_() : QString();
+    if (!why.isEmpty()) setStatus(tr("%1 Nothing was sent.").arg(why));
+    return why.isEmpty();
+}
+
+Status ProofEPanel::lockBeforeSend(const se::Run& run) const {
+    QString why = beforeWrite_ ? beforeWrite_() : QString();
+    if (why.isEmpty()) return se::lockBeforeSend(*song_, run);
+    if (why.endsWith(QLatin1Char('.'))) why.chop(1);
+    return Status::fail("proof_e.not_stored", why.toStdString());
+}
+
+bool ProofEPanel::lockedNow() {
+    const Status st = se::lockBeforeSend(*song_, *run_);
+    if (!st.ok()) setStatus(tr("Nothing was sent (%1): %2.").arg(q(st.error().code), q(st.error().message)));
+    return !st.ok();
 }
 
 bool ProofEPanel::prepareAiBrief() {
@@ -495,10 +562,11 @@ bool ProofEPanel::prepareAiBrief() {
         setStatus(tr("No AI connected: the AI brief needs one. Brief reads the sentence here with no send."));
         return false;
     }
-    if (!ensureRun()) return false;
     std::string sentence = sentence_->toPlainText().toStdString();
-    std::string sanitised;
-    switch (reviewPersonal(sentence, &sanitised)) {  // MG-3450: before the preview, never after
+    std::string sanitised, keptSha;
+    // MG-4260 (reader AA 8): the question comes before a new run starts, so that its Cancel or Edit leaves the earlier
+    // song's Apply in place.
+    switch (reviewPersonal(sentence, &sanitised, &keptSha)) {  // MG-3450: before the preview, never after
         case PersonalOutcome::Stop: return false;
         case PersonalOutcome::Sanitised:
             sentence = sanitised;
@@ -506,6 +574,8 @@ bool ProofEPanel::prepareAiBrief() {
             break;
         case PersonalOutcome::Go: break;
     }
+    if (!storedForSend() || !ensureRun()) return false;
+    carryKept(keptSha);
     auto p = se::prepareBrief(*song_, *run_, sentence);
     if (!p.ok()) {
         setStatus(tr("AI brief refused (%1): %2").arg(q(p.error().code), q(p.error().message)));
@@ -515,6 +585,7 @@ bool ProofEPanel::prepareAiBrief() {
     pendingBrief_.reset();
     pendingSentence_ = sentence;
     outbound_->setPlainText(q(p.value().text));
+    copyNotice_->tell(runTransport_.get());
     cost_->setText(q(p.value().cost));
     setStatus(tr("Nothing is sent yet. Read the text above, then Send once.") + personalNote(p.value().personal));
     updateButtons();
@@ -547,6 +618,7 @@ bool ProofEPanel::write() {
         auto head = song_->snapshot("main");
         offline_ = Offline{std::move(c), b, head.ok() ? head.value().token.str() : std::string()};
         run_.reset();
+        (void)songGone();  // MG-4260 FR-031: Apply is for the offline song from now on
         clearPreview();
         QStringList lines;
         lines << tr("OFFLINE: written by the local engines (preset %1), not by an AI. Nothing was sent.").arg(q(plan.value().request.preset));
@@ -557,13 +629,14 @@ bool ProofEPanel::write() {
         for (const auto& r : report.padBassRepairs) lines << q(gen::padBassRepairText(r));
         result_->setPlainText(lines.join('\n'));
         setStatus(tr("No AI connected, so Write used the local engines offline (announced; 0 calls). Apply keeps it, Discard drops it."));
+        announce(this, AlertLevel::Polite, statusText());  // MG-4866: so it is
         updateButtons();
         return true;
     }
-    if (!ensureRun()) return false;
     br::Brief wb = b;
-    std::string sanitised;
-    switch (reviewPersonal(wb.sentence, &sanitised)) {  // MG-3450: the writer request carries the sentence too
+    std::string sanitised, keptSha;
+    // MG-4260 (reader AA 8): before a new run starts, so that Cancel here leaves the earlier song's Apply in place.
+    switch (reviewPersonal(wb.sentence, &sanitised, &keptSha)) {  // MG-3450: the writer request carries the sentence too
         case PersonalOutcome::Stop: return false;
         case PersonalOutcome::Sanitised:
             wb.sentence = sanitised;
@@ -571,6 +644,8 @@ bool ProofEPanel::write() {
             break;
         case PersonalOutcome::Go: break;
     }
+    if (!storedForSend() || !ensureRun()) return false;
+    carryKept(keptSha);
     auto p = se::prepareWrite(*song_, *run_, wb);
     if (!p.ok()) {
         setStatus(tr("Write refused (%1): %2").arg(q(p.error().code), q(p.error().message)));
@@ -580,6 +655,7 @@ bool ProofEPanel::write() {
     pendingBrief_ = wb;
     pendingSentence_ = wb.sentence;
     outbound_->setPlainText(q(p.value().text));
+    copyNotice_->tell(runTransport_.get());
     cost_->setText(q(p.value().cost));
     setStatus(tr("Nothing is sent yet. Read the writer request above, then Send once.") + personalNote(p.value().personal));
     updateButtons();
@@ -589,11 +665,18 @@ bool ProofEPanel::write() {
 // MG-3450: the personal details of the sentence, shown to the person with a suggestion each, before any preview. The
 // person's Keep covers this exact sentence for the rest of the run; Sanitise replaces only the flagged words; Edit and
 // Cancel prepare nothing. The status line holds counts and the choice, never the words.
-ProofEPanel::PersonalOutcome ProofEPanel::reviewPersonal(const std::string& sentence, std::string* sanitised) {
+void ProofEPanel::carryKept(const std::string& keptSha) {
+    if (keptSha.empty() || !run_) return;
+    if (std::find(run_->personalKept.begin(), run_->personalKept.end(), keptSha) == run_->personalKept.end()) run_->personalKept.push_back(keptSha);
+}
+
+ProofEPanel::PersonalOutcome ProofEPanel::reviewPersonal(const std::string& sentence, std::string* sanitised, std::string* keptSha) {
     namespace pd = ai::personal;
     const pd::Review review = pd::scan(sentence);
     if (!review.flagged()) return PersonalOutcome::Go;
-    if (run_ && std::find(run_->personalKept.begin(), run_->personalKept.end(), review.sentenceSha256) != run_->personalKept.end())
+    // MG-3450: a Keep covers the sentence for the rest of its run; a run that ensureRun() is about to replace covers nothing.
+    se::Run* const current = runStaysOpen() ? run_.get() : nullptr;
+    if (current && std::find(current->personalKept.begin(), current->personalKept.end(), review.sentenceSha256) != current->personalKept.end())
         return PersonalOutcome::Go;
     const QString question = q(pd::questionText(review));
     pd::Choice choice = pd::Choice::Cancel;
@@ -614,7 +697,8 @@ ProofEPanel::PersonalOutcome ProofEPanel::reviewPersonal(const std::string& sent
     }
     switch (choice) {
         case pd::Choice::Keep:
-            if (run_) run_->personalKept.push_back(review.sentenceSha256);
+            if (current) current->personalKept.push_back(review.sentenceSha256);
+            if (keptSha) *keptSha = review.sentenceSha256;  // for the run that starts after the question (carryKept)
             return PersonalOutcome::Go;
         case pd::Choice::Sanitise:
             *sanitised = pd::sanitise(sentence, review);
@@ -641,14 +725,29 @@ QString ProofEPanel::personalNote(const ai::personal::Review& review) const {
 se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
     QPointer<ProofEPanel> self(this);
     auto t = runTransport_;
-    const std::string projectId = song_->info().id.str();
-    return [self, t, sentence, projectId](const std::string& request) -> cp::Dispatch {
+    const std::string projectId = song_->info().id.str(), title = song_->info().title;
+    const bool stored = songStored_;  // ruling 450
+    return [self, t, sentence, projectId, title, stored, closing = closing_, run = run_, marks = song_->privateMarksSource()](const std::string& request) -> cp::Dispatch {
         if (!t || !self) return {cp::DispatchStatus::Cancelled, {}};
         ai::verbs::VerbRequest req;
         req.verb = ai::verbs::Verb::Create;
         req.sentence = sentence;
         req.text = request;
+        req.content = ai::SongContent::askedIn(marks);  // MG-4338
+        // MG-4740: the locks once more, after the backend's own questions and waits. The panel waits below with a live window.
+        const auto refused = std::make_shared<Status>(okStatus());
+        req.lastCheck = [self, closing, run, refused, stop = self->stopNow_] {
+            const auto stopped = [&] { return Status::fail(ai::verbs::kStoppedBeforeSendCode, "stopped before the request left; nothing was sent"); };
+            if (*stop) return stopped();  // MG-4805: a Stop that the route's reset would wipe
+            *refused = inWindowThread<Status>(closing, [self, run] {
+                return self ? self->lockBeforeSend(*run) : Status::fail("proof_e.closed", "the window was closed");
+            }, Status::fail("proof_e.closed", "the window was closed"));
+            return refused->ok() && *stop ? stopped() : *refused;
+        };
         t->setProject(projectId, QString());
+        t->setSongStored(stored);  // ruling 450
+        t->setSongTitle(title);
+        t->setAskingWindow(self->window());
         QFuture<VerbSendResult> future = QtConcurrent::run([t, req] { return t->send(req); });
         bool cancelled = false;
         while (!future.isFinished()) {
@@ -660,14 +759,61 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
             QThread::msleep(10);
         }
         const VerbSendResult r = future.result();
-        if (r.cancelled || cancelled) return {cp::DispatchStatus::Cancelled, {}};
+        if (!r.ok && !refused->ok()) {
+            cp::Dispatch d{cp::DispatchStatus::NotSent, refused->error().message};
+            d.code = refused->error().code;
+            return d;
+        }
+        const bool arrived = !r.reply.empty() || !r.replyFile.empty() || r.unusedReply;
+        if (self && arrived) self->replies_.push_back({q(r.replyFile), r.replyFileComplete, r.reply, r.callRecordId, r.unusedReply && r.replyFile.empty()});  // MG-4046
+        if (self && !r.repeatsNote.empty()) self->repeatsNotes_ << q(r.repeatsNote);  // MG-4369 FR-007: said, never hidden
+        if (self) self->callNote_ = q(r.callNote);  // MG-4865: the call number of a stopped send
+        // MG-4260 FR-032 (reader HH 1): a setting that stopped the send (Offline, Local only, a removed host) is named
+        if (r.cancelled || cancelled || r.failureCode == ai::verbs::kStoppedBeforeSendCode) {
+            const bool bySetting = r.failureCode == "route.api.stopped_by_settings" || r.failureCode == "route.cli.stopped_by_settings";
+            if (self) self->personStopped_ = !bySetting;
+            if (!bySetting && !r.requestLeft && !r.ok && !arrived) {  // MG-4805: nothing had left, so nothing is counted or left open
+                cp::Dispatch d{cp::DispatchStatus::NotSent, "you stopped it before it left"};
+                d.code = ai::verbs::kStoppedBeforeSendCode;
+                return d;
+            }
+            cp::Dispatch d{cp::DispatchStatus::Cancelled, bySetting ? r.failureText : std::string()};
+            d.requestLeft = !bySetting && (r.requestLeft || r.ok);  // MG-4784: a stop by a setting has its own words
+            return d;
+        }
         if (!r.ok) return {cp::DispatchStatus::Failed, r.failureText};
-        return {cp::DispatchStatus::Ok, r.reply};
+        if (r.modelServed && self) {  // MG-1329 FR-012: the paid answer is used; the person sees who wrote it
+            self->modelNote_->setText(q(ai::otherModelText(*r.modelServed, r.modelAsked)));
+            self->modelNote_->show();
+        }
+        cp::Dispatch d{cp::DispatchStatus::Ok, r.reply};
+        d.stopReported = !r.stopReasonInferred;  // MG-4619 FR-008
+        return d;
     };
 }
 
 bool ProofEPanel::confirmSend() {
     if (!pending_ || !run_ || sending_) return false;
+    if (!copyNotice_->stillTrue(runTransport_.get())) {  // MG-4260
+        setStatus(tr("Nothing was sent: whether the open song keeps a copy has changed since this preview. Read the lines above Send again, then press Send."));
+        announce(this, AlertLevel::Assertive, statusText());  // MG-4866
+        return false;
+    }
+    const auto refused = [this] {  // MG-4740; MG-4866 FR-003: the pressed Send says why it did nothing
+        if (storedForSend() && !lockedNow()) return false;
+        announce(this, AlertLevel::Assertive, statusText());
+        return true;
+    };
+    if (refused()) return false;  // before the question about an earlier reply, which stays
+    std::vector<AiAnswerBox*> lost = answerBoxes_;  // MG-4260: the paid replies that only this window holds
+    if (briefBox_ && pending_->step == "brief") lost.push_back(briefBox_);
+    for (AiAnswerBox* box : lost)
+        if (box && !box->mayDrop(AiAnswerBox::Leave::Cancel)) {
+            setStatus(tr("Nothing was sent. The earlier reply is kept above."));
+            announce(this, AlertLevel::Assertive, statusText());  // MG-4866
+            return false;
+        }
+    if (refused()) return false;
     // M2: the send holds its own references (run, song, transport); `this` is checked after every wait.
     QPointer<ProofEPanel> self(this);
     const std::shared_ptr<se::Run> run = run_;
@@ -677,7 +823,21 @@ bool ProofEPanel::confirmSend() {
     const std::string sentence = pendingSentence_;
     const se::Transport dispatch = dispatcher(sentence);
     clearPreview();
+    replies_.clear();
+    repeatsNotes_.clear();
+    callNote_.clear();
+    dropBoxes();
+    if (send.step == "brief") {
+        delete briefBox_;
+        briefBox_ = nullptr;
+    }
+    replyFolder_.clear();
+    openReplyFolder_->hide();
+    stopped_ = personStopped_ = false;
+    stopNow_ = std::make_shared<std::atomic<bool>>(false);
     sending_ = true;
+    modelNote_->clear();
+    modelNote_->hide();
     updateButtons();
     setStatus(tr("Sending once to %1...").arg(q(run->backend)));
     bool ok = false;
@@ -686,50 +846,144 @@ bool ProofEPanel::confirmSend() {
         if (!self) return false;
         if (b.ok()) {
             editor_->setBrief(b.value());
+            if (!replies_.empty() && !replies_.back().text.empty()) briefBox_ = addBox(replies_.back(), QStringLiteral("proofEBriefAnswerBox"));
             setStatus(tr("AI brief received and checked against the profile. Edit any field, then Write."));
             ok = true;
         } else {
-            setStatus(tr("The AI brief did not arrive (%1): %2. It is not resent.").arg(q(b.error().code), q(b.error().message)));
+            const QString what = replies_.empty() ? tr("The AI brief did not arrive (%1): %2. It is not resent.") : tr("The AI brief was not used (%1): %2. It is not resent.");
+            noteUnusedReplies(what.arg(q(b.error().code), q(b.error().message)));
         }
     } else if (approved) {
         auto flow = orch::CandidateFlow::open(*song, run->branch);
         if (!flow.ok()) {
             sending_ = false;
             setStatus(tr("Write refused (%1): %2").arg(q(flow.error().code), q(flow.error().message)));
+            announce(this, AlertLevel::Assertive, statusText());  // MG-4866
             updateButtons();
+            emit sendEnded();
             return false;
         }
         auto confirm = [self, run](const std::string& request) {
-            if (!self) return false;
+            if (!self || self->stopped_) return false;
             const QString text = q(request);
-            if (self->repairConfirm_) return self->repairConfirm_(text) && !self.isNull();
+            const auto stored = [&self] { return !self.isNull() && self->storedForSend(); };  // MG-4740: a lock set meanwhile
+            if (self->repairConfirm_) return self->repairConfirm_(text) && stored();
             // No parent: the panel may go away while the question is open; the answer then counts as declined.
             QMessageBox box(QMessageBox::Question, QObject::tr("Send a repair request?"),
                             QObject::tr("Chart check found errors. Send this repair request once to %1 (%2 bytes)? Nothing is sent if you decline.")
                                 .arg(q(run->backend))
                                 .arg(request.size()),
                             QMessageBox::Yes | QMessageBox::No);
+            box.setDefaultButton(QMessageBox::No);  // MG-4864: Enter and Escape send nothing
+            box.setEscapeButton(QMessageBox::No);
             box.setWindowModality(Qt::ApplicationModal);
+            box.setInformativeText(self->copyNotice_->textFor(self->runTransport_.get()));  // MG-4260
             box.setDetailedText(text);
             const bool yes = box.exec() == QMessageBox::Yes;
-            return yes && !self.isNull();
+            return yes && stored();
         };
         auto rec = se::sendWrite(*song, flow.value(), *run, send, *approved, run->backend, dispatch, dispatch, confirm);
         if (!self) return false;
+        if (briefBox_ && run->briefStored) briefBox_->setApplied(true);  // MG-4260: the song's record holds the brief
         if (rec.ok()) {
             showResult();
             ok = run->outcome == "kept";
         } else {
-            setStatus(tr("Write did not complete (%1): %2. Nothing is kept or resent.").arg(q(rec.error().code), q(rec.error().message)));
+            noteUnusedReplies(tr("Write did not complete (%1): %2. The song is unchanged; nothing is resent.").arg(q(rec.error().code), q(rec.error().message)));
         }
     }
+    // MG-4369 FR-007: Claude Code repeated a request of this send by itself (brief, Write or repair): the status says so
+    if (!repeatsNotes_.isEmpty()) setStatus(statusText() + QLatin1Char(' ') + repeatsNotes_.join(QLatin1Char(' ')));
     sending_ = false;
     updateButtons();
+    announce(this, ok || personStopped_ ? AlertLevel::Polite : AlertLevel::Assertive, statusText());  // MG-4866: once, at the end of the send
+    emit sendEnded();
     return ok;
+}
+
+// ---- MG-4260: the replies of the run ----
+
+void ProofEPanel::setReplyQuestionRunner(std::function<bool(const QString&)> runner) {
+    replyQuestion_ = std::move(runner);
+    for (AiAnswerBox* box : findChildren<AiAnswerBox*>()) box->setQuestionRunner(replyQuestion_);
+}
+
+AiAnswerBox* ProofEPanel::addBox(const SavedReply& reply, const QString& name) {
+    auto* box = new AiAnswerBox(this);
+    box->setObjectName(name);
+    answers_->addWidget(box);
+    box->setQuestionRunner(replyQuestion_);
+    box->setSongInMemory(songInMemory_);
+    const bool whole = reply.complete && QFileInfo(reply.file).isFile();
+    box->setAnswer({reply.text, reply.callId, runTransport_ && !runTransport_->isMock(), whole ? reply.file : QString()});
+    box->setVisible(!whole);  // the status names the file; the box asks when it is gone
+    connect(box, &AiAnswerBox::said, this, [this](const QString& t) { setStatus(t); });
+    return box;
+}
+
+// The song of the first reply is on the draft line, and so is the song that the last repair made of it.
+void ProofEPanel::addBoxes() {
+    const bool drafted = !songInMemory_ && run_ && run_->songOnDraft, kept = run_ && run_->outcome == "kept";
+    for (std::size_t i = 0; i < replies_.size(); ++i) {
+        if (replies_[i].text.empty()) {
+            answerBoxes_.push_back(nullptr);
+            continue;
+        }
+        auto* box = addBox(replies_[i], QStringLiteral("proofEAnswerBox%1").arg(i + 1));
+        const bool holds = i == 0 || (kept && i + 1 == replies_.size());
+        if (drafted && holds) box->setDraftLine(q(run_->branch));
+        if (kept && holds) box->setApplied(true);  // the kept song is safe once the song itself is (setSongInMemory)
+        else if (box->routeFile().isEmpty()) box->setUnused();
+        answerBoxes_.push_back(box);
+    }
+}
+
+// MG-4260 FR-031: the song of these answers can't be applied any more, so what they hold beside it is unsaved again. Returns
+// where the last of them is, "" when there is none.
+QString ProofEPanel::songGone() {
+    QString where;
+    for (AiAnswerBox* box : answerBoxes_)
+        if (box && box->applied()) {
+            box->setApplied(false);
+            if (box->routeFile().isEmpty()) box->setUnused();
+            where = box->whereText();
+        }
+    return where;
+}
+
+void ProofEPanel::dropBoxes() {
+    for (AiAnswerBox* box : answerBoxes_) delete box;
+    answerBoxes_.clear();
+}
+
+QString ProofEPanel::draftText() const {
+    if (songInMemory_ || !run_ || !run_->songOnDraft) return {};
+    return tr("The AI's song is stored on the draft line %1 of the open song. A portable archive of the song holds it too.").arg(q(run_->branch));
+}
+
+void ProofEPanel::resultStored(bool briefToo) {
+    std::vector<AiAnswerBox*> open;
+    for (AiAnswerBox* box : answerBoxes_) {
+        if (box && box->applied()) delete box;
+        else if (box) open.push_back(box);
+    }
+    answerBoxes_ = std::move(open);
+    if (!briefBox_ || !briefBox_->applied()) return;
+    if (!briefToo) return briefBox_->setApplied(false);
+    delete briefBox_;
+    briefBox_ = nullptr;
+}
+
+void ProofEPanel::resultNotStored(const QString& reason) { notStored_ = reason; }
+
+void ProofEPanel::settingsChanged(const QString& note) {
+    if (sending_ && !stopped_ && runTransport_ && runTransport_->replaced()) setStatus(note);
 }
 
 void ProofEPanel::cancelSend() {
     if (!sending_ || !runTransport_) return;
+    *stopNow_ = true;
+    stopped_ = true;  // a reply that arrived all the same starts no repair
     runTransport_->cancel();
     setStatus(tr("Stopping the send; nothing will be written or resent."));
 }
@@ -739,7 +993,9 @@ bool ProofEPanel::closeOpenSends() {
     auto open = se::openSongSends(*song_);
     if (!open.ok() || open.value().empty()) return false;
     std::set<std::string> done;  // one close per run closes all its open attempts
+    bool requestLeft = false;    // MG-4784
     for (const auto& s : open.value()) {
+        requestLeft = requestLeft || s.requestLeft;
         if (!done.insert(s.branch + "|" + s.run).second) continue;
         auto c = se::closeSend(*song_, s, ws::Actor::user());
         if (!c.ok()) {
@@ -748,7 +1004,8 @@ bool ProofEPanel::closeOpenSends() {
             return false;
         }
     }
-    setStatus(tr("Closed %1 send(s) with no known outcome (uncertain_closed). Nothing was resent; a new run can start.").arg(done.size()));
+    setStatus(tr("Closed %1 send(s) with no known outcome (uncertain_closed).").arg(done.size()) + QLatin1Char(' ') +
+              (requestLeft ? q(ai::verbs::kMayBeCharged) + QLatin1Char(' ') : QString()) + tr("Nothing was resent; a new run can start."));
     updateButtons();
     return true;
 }
@@ -764,7 +1021,12 @@ void ProofEPanel::showResult() {
     const Json& counts = r.check["counts"];
     if (counts.isObject())
         lines << tr("Chart check of the written chart: %1 errors, %2 warnings.").arg(counts["error"].asInt()).arg(counts["warning"].asInt());
+    if (!r.chart.empty())  // MG-4253: the filled drum rows of the chart that Apply keeps
+        for (const auto& row : chart::filledRowWarnings(chart::readChart(r.chart, r.dialect))) lines << tr("Warning: %1").arg(q(row));
     if (!r.repair.isNull()) lines << tr("Repair: %1.").arg(q(r.repair["outcome"].asString()));
+    const QString charged = r.repairMayBeCharged && callNote_.isEmpty() ? q(ai::verbs::cancelledAfterSend()) : QString();  // MG-4784
+    if (!charged.isEmpty()) lines << charged;
+    if (!r.lockInTheWay.empty()) lines << tr("The repair request was not sent: %1.").arg(q(r.lockInTheWay));  // MG-4740
     if (r.outcome == "kept") {
         int mismatches = 0;
         for (const auto& row : r.comparison.asArray()) {
@@ -773,21 +1035,73 @@ void ProofEPanel::showResult() {
             lines << tr("%1: brief %2, song %3 - %4").arg(q(row["field"].asString()), q(row["brief"].asString()), q(row["song"].asString()), q(st));
         }
         lines << tr("Brief comparison: %1 mismatches. Apply commits this chart to the main line as you.").arg(mismatches);
-        setStatus(tr("The song is ready. Apply keeps it on the main line; Discard leaves the main line unchanged."));
+        addBoxes();
+        if (replies_.size() > 1) lines << tr("The AI answered %1 times; each answer is below or in its file.").arg(replies_.size());
+        setStatus((tr("The song is ready. Apply keeps it on the main line; Discard leaves the main line unchanged.") + QLatin1Char(' ') + draftText()).trimmed());
+    } else if (!draftText().isEmpty()) {
+        lines << tr("The song cannot be applied (%1); Apply stays off while chart check has errors.").arg(q(r.code)) << draftText();
+        noteUnusedReplies(tr("The song cannot be applied (%1). It is not resent; Write again for a new run.").arg(q(r.code)) + QLatin1Char(' ') + draftText() +
+                              (r.lockInTheWay.empty() ? QString() : QLatin1Char(' ') + tr("The repair request was not sent: %1.").arg(q(r.lockInTheWay))) +
+                              (charged.isEmpty() ? QString() : QLatin1Char(' ') + charged),
+                          lines);
+        return;
     } else {
         lines << tr("Nothing was kept (%1); Apply stays off while chart check has errors.").arg(q(r.code));
-        setStatus(tr("Nothing was kept (%1). It is not resent; Write again for a new run.").arg(q(r.code)));
+        noteUnusedReplies(tr("Nothing was kept (%1). It is not resent; Write again for a new run.").arg(q(r.code)) +
+                              (charged.isEmpty() ? QString() : QLatin1Char(' ') + charged),
+                          lines);
+        return;
     }
     result_->setPlainText(lines.join('\n'));
 }
 
+// MG-4046: the reason, and where the last reply of the send is. The result text gets `lines` and, for a send that brought more
+// than one reply, one line for each. A path is shown only while its file is there.
+void ProofEPanel::noteUnusedReplies(const QString& reason, QStringList lines) {
+    QString last;
+    addBoxes();
+    for (std::size_t i = 0; i < replies_.size(); ++i) {
+        const QFileInfo file(replies_[i].file);
+        const bool there = !replies_[i].file.isEmpty() && file.isFile();
+        if (there) replyFolder_ = file.absolutePath();
+        const QString path = QDir::toNativeSeparators(replies_[i].file);
+        const QString unsaved = replies_[i].text.empty() || replies_[i].notSaved ? tr("The reply could not be saved.") : QString();
+        last = !there                 ? (unsaved + QLatin1Char(' ') + (answerBoxes_[i] ? answerBoxes_[i]->whereText() : QString())).trimmed()
+               : replies_[i].complete ? tr("The reply is saved in %1.").arg(path)
+                                      : tr("The reply is saved in %1, with file paths, addresses and keys removed.").arg(path);
+        if (replies_.size() > 1) lines << tr("Reply %1: %2").arg(i + 1).arg(last);
+    }
+    if (!lines.isEmpty()) result_->setPlainText(lines.join('\n'));
+    openReplyFolder_->setVisible(!replyFolder_.isEmpty());
+    QStringList said;
+    QString why = reason;
+    if (!callNote_.isEmpty()) why.remove(QLatin1Char(' ') + q(ai::verbs::kMayBeCharged));  // MG-4784: the call's note says it already
+    for (const QString& s : {callNote_, why, last})  // MG-4865: the call comes before any word about not sending again
+        if (!s.isEmpty()) said << s;
+    setStatus(said.join(QLatin1Char(' ')));
+}
+
+void ProofEPanel::openReplyFolder() {
+    if (replyFolder_.isEmpty()) return;
+    const bool opened = QDir(replyFolder_).exists() &&
+                        (openFolder_ ? openFolder_(replyFolder_) : QDesktopServices::openUrl(QUrl::fromLocalFile(replyFolder_)));
+    if (!opened) setStatus(tr("The folder %1 could not be opened.").arg(QDir::toNativeSeparators(replyFolder_)));
+}
+
 bool ProofEPanel::apply() {
     if (sending_) return false;
+    if (!offline_ && !run_) return false;
+    if (const QString why = beforeWrite_ ? beforeWrite_() : QString(); !why.isEmpty()) {
+        setStatus(tr("%1 Nothing was changed; the song made stays for Apply.").arg(why));
+        announce(this, AlertLevel::Assertive, statusText());  // MG-4866
+        return false;
+    }
     if (offline_) {
         const br::Brief now = editor_->brief();
         auto head = song_->snapshot("main");
         if (!head.ok() || head.value().token.str() != offline_->mainToken || br::briefHash(now) != br::briefHash(offline_->brief)) {
             setStatus(tr("Apply refused (candidate.stale): the main line or the brief changed after this song was made. Write again."));
+            announce(this, AlertLevel::Assertive, statusText());  // MG-4866
             offline_.reset();
             updateButtons();
             return false;
@@ -795,6 +1109,7 @@ bool ProofEPanel::apply() {
         auto env = ws::envelopeFromScore(offline_->song);
         if (!env.ok()) {
             setStatus(tr("Apply refused (%1): %2").arg(q(env.error().code), q(env.error().message)));
+            announce(this, AlertLevel::Assertive, statusText());  // MG-4866
             return false;
         }
         ws::ChangeRequest req;
@@ -807,10 +1122,15 @@ bool ProofEPanel::apply() {
         auto c = song_->commit(req, ws::Actor::user());
         if (!c.ok()) {
             setStatus(tr("Apply refused (%1): %2").arg(q(c.error().code), q(c.error().message)));
+            announce(this, AlertLevel::Assertive, statusText());  // MG-4866
             return false;
         }
         offline_.reset();
-        setStatus(tr("Applied the offline song as version %1.").arg(q(c.value().revision.str())));
+        notStored_.clear();
+        emit applied(q(now.sentence), true);
+        setStatus(notStored_.isEmpty() ? tr("Applied the offline song as version %1.").arg(q(c.value().revision.str()))
+                                       : tr("The new song was not stored: %1").arg(notStored_));
+        if (!notStored_.isEmpty()) announce(this, AlertLevel::Assertive, statusText());  // MG-4866
         updateButtons();
         emit songChanged();
         return true;
@@ -818,13 +1138,29 @@ bool ProofEPanel::apply() {
     if (!run_) return false;
     auto a = se::applyKept(*song_, *run_, editor_->brief(), ws::Actor::user());
     if (!a.ok()) {
-        setStatus(tr("Apply refused (%1): %2. The main line is unchanged.").arg(q(a.error().code), q(a.error().message)));
-        if (a.error().code == "candidate.stale") se::cancelRun(*run_);
+        const bool stale = a.error().code == "candidate.stale";
+        if (stale) se::cancelRun(*run_);
+        // MG-4260 FR-031 (reader AA 8): every refused Apply (stale, a lock, the disk) makes the rest of the answer unsaved
+        // again, so closing asks; the song itself stays on the draft line.
+        const QString where = songGone();
+        setStatus((tr("Apply refused (%1): %2. The main line is unchanged.").arg(q(a.error().code), q(a.error().message)) + QLatin1Char(' ') + where).trimmed());
+        announce(this, AlertLevel::Assertive, statusText());  // MG-4866
         updateButtons();
         return false;
     }
     run_->outcome = "applied";
-    setStatus(tr("Applied as version %1 on the main line, with the brief and the run recorded.").arg(q(a.value().revision.str())));
+    // MG-4260 FR-009 (reader HH 2): after a refused Apply (songGone), one that works stores the song of these answers again
+    for (std::size_t i = 0; i < answerBoxes_.size(); ++i)
+        if (answerBoxes_[i] && (i == 0 || i + 1 == answerBoxes_.size())) answerBoxes_[i]->setApplied(true);
+    notStored_.clear();
+    emit applied(q(run_->brief->sentence), false);
+    if (notStored_.isEmpty()) {
+        resultStored(true);
+        setStatus(tr("Applied as version %1 on the main line, with the brief and the run recorded.").arg(q(a.value().revision.str())));
+    } else {  // MG-4260: as after Create, the replies are unsaved again
+        setStatus(tr("The new song was not stored: %1").arg(notStored_) + QLatin1Char(' ') + songGone());
+        announce(this, AlertLevel::Assertive, statusText());  // MG-4866
+    }
     updateButtons();
     emit songChanged();
     return true;
@@ -832,10 +1168,23 @@ bool ProofEPanel::apply() {
 
 void ProofEPanel::cancelResult() {
     if (sending_) return;
-    if (offline_) offline_.reset();
-    else if (run_) se::cancelRun(*run_);
+    const bool offline = offline_.has_value();
+    if (offline) {
+        offline_.reset();
+    } else if (run_) {
+        for (AiAnswerBox* box : answerBoxes_)  // MG-4260
+            if (box && !box->mayDrop(AiAnswerBox::Leave::Cancel)) {
+                setStatus(tr("Nothing was discarded: the answer is still here."));
+                return;
+            }
+        dropBoxes();
+        se::cancelRun(*run_);
+    }
     result_->clear();
-    setStatus(tr("Discarded. The main line is unchanged; the draft branch keeps the send records."));
+    const QString draft = offline ? QString() : draftText();
+    setStatus(offline           ? tr("Discarded. The main line is unchanged.")
+              : draft.isEmpty() ? tr("Discarded. The main line is unchanged; the draft branch keeps the send records.")
+                                : tr("Discarded. The main line is unchanged.") + QLatin1Char(' ') + draft);
     updateButtons();
 }
 

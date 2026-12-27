@@ -14,11 +14,14 @@
 // resolved address checked before any connection, redirects refused, one request, no retry, no other provider. Nothing
 // else in this host uses the network. No GUI.
 #include "studio_host.h"
+#include "write_guard.h"
 
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
+#include <iostream>
 #include <iterator>
+#include <memory>
 #include <optional>
 #include <random>
 #include <cstdlib>
@@ -37,9 +40,13 @@
 #include <Security/Security.h>
 #endif
 
+#include <QSettings>
+
+#include "midigenesis/ai/credential_guard.h"
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/fs.h"
 #ifndef _WIN32
 #include <dlfcn.h>
@@ -166,13 +173,14 @@ Result<studio::ProjectAccess> openStudioProject(const std::string& dir, bool wri
     if (!opened.ok()) return opened.error();
     if (opened->readOnly)
         return R::fail("ws.cli.in_use", "the workspace is open in another session; nothing was written. Close it there and run the command again");
+    if (const auto& copy = opened->store->migrationBackup()) std::cerr << songUpgradeLine(copy->manifest, copy->directory) << "\n";  // MG-5235
     auto hold = std::make_shared<WriteHold>();
     hold->opened = std::move(opened).take();
     hold->guard = std::make_unique<HealthGuardedStore>(*hold->opened.store, [dir] { return freeBytesAt(dir); }, kDefaultMinFreeBytes);
-    auto problems = hold->opened.store->integrityProblems();
-    const IntegrityState integrity =
-        !problems.ok() ? IntegrityState::Unknown : problems->empty() ? IntegrityState::Ok : IntegrityState::Problems;
-    if (auto refusal = hold->guard->recheck(integrity); !refusal.ok()) return refusal.error();
+    // MG-4113: the write check reads the current versions only (its cost does not grow with the history); the whole
+    // history is checked by `midigenesis_ws health`, backups and the studio's opening (MG-4049). MG-4050: the commit
+    // record of each current version is part of it, and a refusal has the words of every other writing command.
+    if (auto refusal = recheckForStudioWrite(*hold->guard, *hold->opened.store); !refusal.ok()) return refusal.error();
     // Non-owning store pointer: the hold owns guard, store and lock.
     access.store = std::shared_ptr<WorkspaceStore>(hold, hold->guard.get());
     access.hold = hold;
@@ -181,7 +189,6 @@ Result<studio::ProjectAccess> openStudioProject(const std::string& dir, bool wri
 
 // ---------------- MG-872 key ring ----------------
 [[maybe_unused]] constexpr const char* kRingPrefix = "MidiGenesis/claude-api-key/ring/";
-constexpr const char* kTestPrefixStart = "MidiGenesis/test/";
 
 // MG-991: through the platform seam (MG-986); empty when unset, as before. Values are UTF-8 on both platforms, which
 // pathFromUtf8 below expects (the old Windows read returned the ANSI code page).
@@ -191,7 +198,7 @@ std::string envText(const char* name) { return mg::platform::getEnv(name).value_
 // production ring prefix or another program's credentials).
 [[maybe_unused]] std::string testPrefix() {
     const std::string p = envText("MIDIGENESIS_KEYRING_TEST_PREFIX");
-    if (p.size() > std::string_view(kTestPrefixStart).size() && p.rfind(kTestPrefixStart, 0) == 0 && p.back() == '/') return p;
+    if (ai::isTestCredentialTarget(p) && p.back() == '/') return p;
     return {};
 }
 
@@ -509,7 +516,10 @@ Result<studio::KeyRingAccess> openKeyRing() {
 #ifdef _WIN32
     studio::KeyRingAccess a;
     const std::string test = testPrefix();
-    a.vault = std::make_shared<Win32KeyVault>(test.empty() ? std::string(kRingPrefix) : test);
+    // MG-4741: with MG_NO_LIVE_CALLS=1 only a test prefix reaches the Credential Manager, and without one there is no
+    // default record: the command asks for --ledger.
+    const std::string prefix = test.empty() ? std::string(kRingPrefix) : test;
+    a.vault = ai::guardedKeyVault(std::make_shared<Win32KeyVault>(prefix), prefix);
     // The studio's ledger (QStandardPaths::AppLocalDataLocation of organisation MidiGenesis, application MidiGenesis
     // Studio). With a valid test prefix, MIDIGENESIS_KEYRING_TEST_LEDGER replaces it so tests never read the person's.
     const std::string testLedger = test.empty() ? std::string() : envText("MIDIGENESIS_KEYRING_TEST_LEDGER");
@@ -519,7 +529,7 @@ Result<studio::KeyRingAccess> openKeyRing() {
         a.defaultLedger.clear();  // a test run without a test ledger must pass --ledger
     } else {
         const std::string base = envText("LOCALAPPDATA");
-        if (!base.empty()) a.defaultLedger = pathToUtf8(pathFromUtf8(base) / "MidiGenesis" / "MidiGenesis Studio" / "keyring-ledger.json");
+        if (!base.empty() && ai::defaultKeyRingRecordAllowed(prefix)) a.defaultLedger = pathToUtf8(pathFromUtf8(base) / "MidiGenesis" / "MidiGenesis Studio" / "keyring-ledger.json");
     }
     a.readClipboard = readClipboardText;
     return a;
@@ -540,10 +550,10 @@ Result<studio::KeyRingAccess> openKeyRing() {
         a.defaultLedger = testLedger;
         return a;
     }
-    a.vault = std::make_shared<MacKeyVault>(std::string(kRingPrefix));
+    a.vault = ai::guardedKeyVault(std::make_shared<MacKeyVault>(std::string(kRingPrefix)), std::string(kRingPrefix));  // MG-4741
     {
         const std::string home = envText("HOME");
-        if (!home.empty())
+        if (!home.empty() && ai::defaultKeyRingRecordAllowed(kRingPrefix))
             a.defaultLedger = pathToUtf8(pathFromUtf8(home) / "Library" / "Application Support" / "MidiGenesis" / "MidiGenesis Studio" /
                                          "keyring-ledger.json");
     }
@@ -605,7 +615,11 @@ Result<studio::ListenRenderer> openListenFluidSynth(const studio::ListenRenderer
     lib->module = h;
     exporter::bindFluidApi(lib->api, [h](const char* name) { return dlsym(h, name); });
 #endif
-    if (!lib->api.missing().empty()) return refuse("the library does not export the FluidSynth entry points");
+    if (const auto missing = lib->api.missing(); !missing.empty()) {  // named as the Studio's loader names them (MG-4125)
+        std::string list;
+        for (const auto& m : missing) list += (list.empty() ? "" : ", ") + m;
+        return refuse("the library does not export the FluidSynth entry points: " + list);
+    }
     const char* v = lib->api.versionStr();
     if (exporter::fluidMajorVersion(v ? v : "") < exporter::kMinFluidMajor) return refuse("FluidSynth 2.0 or newer is required");
     const std::shared_ptr<const exporter::FluidApi> api(lib, &lib->api);
@@ -633,6 +647,14 @@ Result<studio::ListenRenderer> openListenFluidSynth(const studio::ListenRenderer
     return out;
 }
 
+// MG-4227: the settings of the studio window (its organization and program name, src/gui/main.cpp), only read here for the
+// stored network mode. MIDIGENESIS_STUDIO_SETTINGS names another settings file (a test, or a studio started with its own).
+std::unique_ptr<QSettings> openStudioSettings() {
+    const QString file = qEnvironmentVariable("MIDIGENESIS_STUDIO_SETTINGS");
+    if (!file.isEmpty()) return std::make_unique<QSettings>(file, QSettings::IniFormat);
+    return std::make_unique<QSettings>(QStringLiteral("MidiGenesis"), QStringLiteral("MidiGenesis Studio"));
+}
+
 // MG-1196 T011: one request to the loopback OpenAI-compatible server (LM Studio) for `studio critique s5a`, built as the
 // full-song runner builds its local provider (src/qt providersettings localConfigFrom, local-only network mode, base URL
 // <origin>/v1). The command has already checked the recorded consent and that the endpoint names a loopback host; the
@@ -646,6 +668,10 @@ studio::LocalModelOutcome callLocalModel(const studio::LocalModelCall& c) {
         out.reply = R::fail(code, message + (out.requestSent ? "; the request had been sent" : "; nothing was sent"));
         return out;
     };
+    // MG-4036 send-rights: material: the command's request carries the song's material (studio critique run and s5a set
+    // it); an imported song the person has not confirmed is refused here, before any network object exists.
+    if (auto rights = ai::sendrights::checkRequest(c.request.material); !rights.ok())
+        return fail("studio.consent.send_rights_unconfirmed", rights.error().message);
     qt::ProviderSettings ps;
     ps.provider = qt::ProviderChoice::LocalCompatible;
     ps.localModel = QString::fromStdString(c.request.model);
@@ -656,6 +682,9 @@ studio::LocalModelOutcome callLocalModel(const studio::LocalModelCall& c) {
     qt::NetworkSettings net;
     net.mode = qt::NetworkMode::LocalOnly;  // loopback only: no local-network profiles, no allowlisted remote host
     qt::ProviderChainOptions o;
+    // MG-4227: Offline stored in the studio, or settings that cannot be read, refuse the request, also while it runs. Any
+    // other stored mode, or none, leaves this loopback-only request as it is (MG-589).
+    o.liveNetwork = qt::offlineStopsSource(openStudioSettings, net);
     o.entry = qt::ProviderEntryPoint::StudioCliCritic;
     o.retryOwner = qt::RetryOwner::DurablePolicy;  // exactly one call per send, no automatic retry of any kind
     // The consent was checked by the command against the studio window's recorded grant before this call.
@@ -671,9 +700,8 @@ studio::LocalModelOutcome callLocalModel(const studio::LocalModelCall& c) {
                            j.value()["messages"].asArray()[0]["content"].asString() != c.request.system ||
                            j.value()["messages"].asArray()[1]["content"].asString() != c.request.turns.front().text;
     };
-    // The default privacy layer cuts a turn at 20000 characters, which would drop the end of a long plan and the facts
-    // behind it. The cap here is the longest text this command builds: the plan limit plus the facts limit, as the consent
-    // text says; the redaction of names, paths and e-mail addresses stays on.
+    // The privacy layer refuses a longer text (MG-4314). The limit here is the longest text this command builds: the plan
+    // limit plus the facts limit, as the consent text says; the redaction of names, paths and e-mail addresses stays on.
     ai::PrivacyPolicy privacy = qt::defaultPrivacyPolicy();
     privacy.maxTurnChars = orch::kS5aUserTextBound;
     o.privacy = privacy;
@@ -682,9 +710,16 @@ studio::LocalModelOutcome callLocalModel(const studio::LocalModelCall& c) {
     const auto r = chain.value()->send(c.request);
     if (!r.ok) {
         const std::string code = r.failure.code;
+        if (ai::isPrivateRefusal(code)) {  // MG-4338: a whole sentence for the person
+            out.reply = Error{code, r.failure.message};
+            return out;
+        }
         const std::string why = code + ": " + r.failure.message;
         if (code == "net.local_only" || code == "net.resolved_private" || code == "net.redirect")
             return fail("studio.provider.not_loopback", "the local server was refused (" + why + ")");
+        if (code == "net.offline")  // MG-4227: nothing was sent (a request that had left is net.uncertain_delivery)
+            return fail("studio.provider.offline", "networking is Offline in the studio, or the studio's settings cannot be read; choose "
+                                                  "Local only or Approved remote in its Models panel first (" + why + ")");
         if (r.failure.kind == ai::FailureKind::Timeout) return fail("studio.provider.timeout", "the local server did not answer in time (" + why + ")");
         return fail("studio.provider.failed", "the local server request failed (" + why + ")");
     }

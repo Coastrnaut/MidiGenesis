@@ -164,7 +164,10 @@ std::vector<double> logValues(const std::vector<std::int64_t>& v) {
     return out;
 }
 
-const std::vector<TrainingSequence>& markovCorpus() {
+}  // namespace
+
+// MG-2288: the baseline corpus of the markov_order1/2 strategies, now public; the data is unchanged.
+const std::vector<TrainingSequence>& markovBaselineCorpus() {
     // Original exercises written for this project (provenance: original).
     static const std::vector<TrainingSequence> c = {
         {{62, 64, 65, 67, 69, 67, 65, 64, 62}, "original"}, {{69, 67, 65, 64, 65, 67, 69, 70, 69}, "original"},
@@ -172,6 +175,8 @@ const std::vector<TrainingSequence>& markovCorpus() {
         {{62, 62, 64, 65, 64, 62, 69, 67, 65, 64, 62}, "original"}};
     return c;
 }
+
+namespace {
 
 StrategyInfo S(std::string id, std::string name, std::string category, Roles roles, std::string description, std::string provenance,
                std::vector<ParamSpec> params = {}) {
@@ -343,7 +348,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
                  "Samples interval transitions from an order-" + std::to_string(order) + " Markov table trained on the project's original exercises.",
                  "Markov chain composition (Hiller & Isaacson tradition); trained only on original project fixtures"),
             [order](const StrategyInput& in, RandomStream& rng) -> R {
-                auto m = trainMarkov(markovCorpus(), order);
+                auto m = trainMarkov(markovBaselineCorpus(), order);
                 if (!m) return m.error();
                 int n = static_cast<int>((t1(in) - t0(in)) / (beatOf(in) / 2));
                 auto pitches = sampleMarkov(m.value(), tonicIn(in), n, in.low, in.high, rng);
@@ -1006,6 +1011,24 @@ std::optional<bool> measureSeedSensitivity(const GeneratorRegistry& reg, const s
     return catalogFingerprint(a.value()) != catalogFingerprint(b.value());
 }
 
+namespace {
+// MG-1557: the pitches of all notes in (start, pitch) order; timing, length and velocity are left out.
+std::vector<int> pitchSequence(std::vector<Note> notes) {
+    std::stable_sort(notes.begin(), notes.end(), [](const Note& x, const Note& y) { return x.start != y.start ? x.start < y.start : x.pitch < y.pitch; });
+    std::vector<int> out;
+    out.reserve(notes.size());
+    for (const Note& n : notes) out.push_back(n.pitch);
+    return out;
+}
+}  // namespace
+
+std::optional<bool> measurePitchSensitivity(const GeneratorRegistry& reg, const std::string& id, const StrategyInput& input) {
+    auto a = reg.run(id, input, RandomStream(1));
+    auto b = reg.run(id, input, RandomStream(2));
+    if (!a || !b) return std::nullopt;
+    return pitchSequence(a.value()) != pitchSequence(b.value());
+}
+
 // MG-1543: the seed note of an engine (display text; no engine is changed).
 bool isPitchedEngine(const StrategyInfo& s) {
     return std::any_of(s.roles.begin(), s.roles.end(), [](TrackRole r) { return r != TrackRole::Drums && r != TrackRole::Percussion; });
@@ -1014,9 +1037,15 @@ bool isPitchedEngine(const StrategyInfo& s) {
 std::string seedIndependenceNote(const GeneratorRegistry& reg, const StrategyInfo& s) {
     if (s.seedPolicy == SeedPolicy::Independent) return "seed-independent (declared): " + s.seedPolicyReason;
     const std::string limited = s.seedPolicy == SeedPolicy::Limited ? "; declared seed-limited: " + s.seedPolicyReason : std::string();
-    const auto measured = measureSeedSensitivity(reg, s.id, catalogFixtureInput(s));
-    if (!measured) return "seed effect unknown (the engine refuses the catalogue fixture)" + limited;
-    if (!*measured) return "seed-independent (measured: seeds 1 and 2 give the same notes on the catalogue fixture)" + limited;
+    // One pair of runs serves both measurements (MG-1262 whole notes, MG-1557 pitch sequence).
+    const StrategyInput input = catalogFixtureInput(s);
+    auto a = reg.run(s.id, input, RandomStream(1));
+    auto b = reg.run(s.id, input, RandomStream(2));
+    if (!a || !b) return "seed effect unknown (the engine refuses the catalogue fixture)" + limited;
+    if (catalogFingerprint(a.value()) == catalogFingerprint(b.value()))
+        return "seed-independent (measured: seeds 1 and 2 give the same notes on the catalogue fixture)" + limited;
+    if (pitchSequence(a.value()) == pitchSequence(b.value()))  // MG-1557
+        return "seed leaves the pitches unchanged (measured: seeds 1 and 2 give the same pitch sequence on the catalogue fixture)" + limited;
     return s.seedPolicy == SeedPolicy::Limited ? "seed-limited (declared): " + s.seedPolicyReason : std::string();
 }
 

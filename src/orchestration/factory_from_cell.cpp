@@ -11,6 +11,7 @@
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/factory_brief.h"
+#include "midigenesis/orchestration/factory_cells.h"
 #include "midigenesis/orchestration/factory_prompt.h"
 #include "midigenesis/orchestration/factory_record.h"
 
@@ -101,13 +102,16 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
     if (!attBytes.ok()) return R(attBytes.error());
     auto attParsed = Json::parse(attBytes.value());
     if (!attParsed) return R::fail("cli.parse", pathToUtf8(attDir / "record.json") + ": " + attParsed.error().message);
-    const Json& a = attParsed.value();
+    const Json a = ai::factory::withAcceptedJoin(attDir, attParsed.value());  // MG-3912: a join that a person accepted
     const Json& sid = a["send_identity"]["cell"];
     const Json& stream = sid["stream"];
+    if (a["joined"].isObject() && !a["joined"]["resolved"].asBool(false))  // MG-3912: with its own code, before the state rule
+        return R::fail("factory.joined_unresolved", "the replies of cell " + std::to_string(in.cell) + " could not be joined; read the seam with factory accept-join; nothing was written");
     std::vector<std::string> why;
-    if (a["state"].asString() != "replied") why.push_back("state " + a["state"].asString());
-    if (a["class"].asString() != "ok") why.push_back("class " + a["class"].asString());
-    if (a["bench"]["state"].asString() != "done") why.push_back("bench.state " + a["bench"]["state"].asString());
+    const std::string unfinished = ai::factory::unfinishedAnswer(a);  // MG-4119: "" also for a second try that a person accepted
+    if (!unfinished.empty()) why.push_back(unfinished);
+    // the bench part keeps the state of the moment of the answer: an accepted second try was held then
+    if (a["bench"]["state"].asString() != "done" && !(unfinished.empty() && a["class"].asString() == "safety_retried")) why.push_back("bench.state " + a["bench"]["state"].asString());
     if (!a["bench"]["reached_model"].asBool(false)) why.push_back("the model was not reached");
     if (!a["mock"].isBool() || a["mock"].asBool(true)) why.push_back("a mock attempt");
     if (sid["void"].asBool(false) || nonEmpty(stream["void_rule"])) why.push_back("void (" + stream["void_rule"].dump() + ")");
@@ -137,9 +141,12 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
     }
     const std::string planSystem = row->contains("system_sha256") ? (*row)["system_sha256"].asString() : std::string(kAbsent);
     if (systemSha != planSystem) return refused("system.txt does not match the plan's system_sha256");
-    auto reply = readText(attDir / "reply.txt");
-    if (!reply.ok()) return R(reply.error());
-    if (sha256Hex(reply.value()) != a["reply_sha256"].asString()) return refused("reply.txt does not hash to the attempt's reply_sha256");
+    auto reply = ai::factory::songText(attDir, a);  // MG-3912: the text the runner chose, never a part of the song
+    if (!reply.ok()) {
+        const Error& e = reply.error();
+        return e.code == "factory.reply_mismatch" ? refused(e.message) : R::fail(e.code, e.message + "; nothing was written");
+    }
+    const ai::factory::SongText& chosen = reply.value();
 
     // ---- the pool brief and the re-assembled prompt (FR-005) ----
     const fs::path poolPath = in.poolPath.empty() ? run.parent_path() / "pool.json" : pathFromUtf8(in.poolPath);
@@ -147,6 +154,14 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
     if (!pool.ok()) return R::fail("factory.from_cell_pool", "the pool cannot be read: " + pool.error().message + "; nothing was written");
     if (pool.value()["schema"].asString() != kPoolSchema)
         return R::fail("factory.from_cell_pool", pathToUtf8(poolPath) + " is not a mg.factory.pool/1 pool; nothing was written");
+    const std::string planList = arm["sent_briefs"].asString();
+    if (!planList.empty()) {  // MG-4228 FR-014: the request holds only the stored text, so it doesn't prove the pool; the plan's hash does
+        auto bytes = readText(poolPath);
+        if (!bytes.ok()) return R(bytes.error());
+        if (const std::string have = sha256Hex(bytes.value()), want = pin["pool_sha256"].asString(); have != want)
+            return R::fail("factory.from_cell_pool", "cell " + std::to_string(in.cell) + ": the pool " + pathToUtf8(poolPath) + " has sha256 " + have + ", not the plan's " + want +
+                                                         "; name the pool that the plan was made with (--pool FILE); nothing was written");
+    }
     const Json* bj = nullptr;
     for (const auto& b : pool.value()["briefs"].asArray())
         if (b["number"].asInt() == in.cell) bj = &b;
@@ -164,12 +179,43 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
     }
     if (arm.contains("sheet_sha256") && sheetHash(sheet.value()) != arm["sheet_sha256"].asString())
         return R::fail("factory.from_cell_prompt", "sheet " + sheetName + " does not hash to the arm's sheet_sha256; nothing was written");
-    auto prompt = assemblePrompt(sheet.value(), brief.value());
+    // MG-4228: a plan with stored briefs sent this cell's stored text, never the pool's; it is proved by the plan's hash of the list.
+    const std::string cellName = "cell " + std::to_string(in.cell);
+    const auto badBrief = [](const std::string& m) { return R::fail("factory.from_cell_brief", m + "; nothing was written"); };
+    std::optional<StoredBrief> stored;
+    if (planList.empty() && !in.sentBriefsPath.empty())
+        return badBrief("--sent-briefs names a list, but the plan of " + cellName + " has no stored briefs; leave the option out");
+    if (!planList.empty()) {
+        const fs::path list = in.sentBriefsPath.empty() ? run.parent_path() / "sent-briefs.json" : pathFromUtf8(in.sentBriefsPath);
+        auto bytes = readText(list);
+        if (!bytes.ok())
+            return badBrief(cellName + " was sent with a stored brief of the plan, but the plan's list was not found (" + bytes.error().message +
+                            "); name it with --sent-briefs FILE");
+        if (const std::string have = sha256Hex(bytes.value()); have != planList)
+            return badBrief(cellName + ": the list of stored briefs " + pathToUtf8(list) + " has sha256 " + have + ", not the plan's " + planList);
+        auto briefs = readStoredBriefs(list, in.cell);
+        if (!briefs.ok()) return badBrief(cellName + ": " + briefs.error().message);
+        const auto own = briefs.value().find(in.cell);
+        if (own == briefs.value().end()) return badBrief("the plan's list of stored briefs has no entry for " + cellName + ": use the run folder and the list as they were planned");
+        stored = own->second;
+    }
+    Result<AssembledPrompt> prompt = Result<AssembledPrompt>::fail("factory.from_cell_prompt", "");
+    if (stored) {  // the same assembly as in the plan (readArmCells)
+        ContinuityBrief sent;
+        sent.text = stored->text;
+        sent.sent = true;
+        sent.recordedSha256 = stored->sha256;
+        sent.twist = stored->twist;
+        prompt = assembleContinuity(sheet.value(), brief.value(), sent);
+    } else {
+        prompt = assemblePrompt(sheet.value(), brief.value());
+    }
     if (!prompt.ok()) return R::fail("factory.from_cell_prompt", prompt.error().message + "; nothing was written");
     const Json& m = prompt.value().manifest;
     const std::string mSystem = prompt.value().system.empty() ? std::string(kAbsent) : m["system"]["sha256"].asString();
     std::vector<std::string> bad;
-    if (m["user"]["sha256"].asString() != (*row)["request_sha256"].asString()) bad.push_back("user");
+    if (m["user"]["sha256"].asString() != (*row)["request_sha256"].asString() || (stored && stored->promptSha256 != (*row)["request_sha256"].asString()))
+        bad.push_back("user");
     if (mSystem != planSystem) bad.push_back("system");
     if (m["brief_sha256"].asString() != brief.value().sha256) bad.push_back("brief");
     if (!bad.empty()) {
@@ -241,7 +287,7 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
     h["mock"] = false;
     h["build"] = build;
     Json b = Json::object();
-    b["sha256"] = brief.value().sha256;
+    b["sha256"] = stored ? stored->sha256 : brief.value().sha256;
     b["seed"] = std::to_string(brief.value().seed);
     h["brief"] = b;
     Json p = Json::object();
@@ -279,6 +325,34 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
         fl.push(f);
     }
     fc["fallbacks"] = fl;
+    if (stored) {  // MG-4228; a record without this block has the pool's brief
+        Json sb = Json::object();
+        sb["source"] = "plan";
+        sb["file"] = "brief.txt";
+        sb["sent_briefs_sha256"] = planList;
+        sb["pool_brief_sha256"] = brief.value().sha256;
+        if (stored->twist != 0) sb["twist"] = static_cast<std::int64_t>(stored->twist);
+        fc["brief"] = sb;
+    }
+    if (chosen.severalReplies) {  // MG-3912: `factory post` reads the mark here; other songs have no new field
+        Json t = Json::object();
+        t["file"] = chosen.file;
+        t["sha256"] = chosen.sha256;
+        t["last_reply_sha256"] = chosen.lastReplySha256;
+        t["rule"] = chosen.rule.empty() ? Json() : Json(chosen.rule);
+        t["pieces"] = a["continuation"]["pieces"].isInt() ? a["continuation"]["pieces"] : a["turns"];
+        t["num_turns"] = a["continuation"]["num_turns"];
+        if (a["joined"]["accepted_by"].isString()) t["accepted_by"] = a["joined"]["accepted_by"];
+        if (!chosen.warnings.empty()) {
+            Json w = Json::array();
+            for (const auto& x : chosen.warnings) w.push(x);
+            t["warnings"] = w;
+        }
+        res.warnings = chosen.warnings;
+        fc["text"] = t;
+        fc["joined_reply"] = true;
+    }
+    if (const Json mark = ai::factory::safetyMark(a); !mark.isNull()) fc["safety_stop"] = mark;  // MG-4119
     h["from_cell"] = fc;
     if (auto st = validateHeader(h); !st) return R(st.error());
 
@@ -310,6 +384,10 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
         if (auto st = copy(cellDir / "system.txt", "system.txt"); !st.ok()) return undo(st.error());
         sendFiles.push_back("system.txt");
     }
+    if (stored) {
+        if (auto st = platform::saveAtomic(song / "brief.txt", stored->text); !st.ok()) return undo(st.error());
+        sendFiles.push_back("brief.txt");
+    }
     EventInput send;
     send.kind = "send";
     send.authorKind = "tool";
@@ -323,19 +401,23 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
     send.data["system_sha256"] = planSystem;
     send.utc = sendUtc;
     if (auto e = appendEvent(pathToUtf8(song), send); !e.ok()) return undo(e.error());
-    if (auto st = copy(attDir / "reply.txt", "reply.txt"); !st.ok()) return undo(st.error());
+    if (auto st = platform::saveAtomic(song / "reply.txt", chosen.text); !st.ok()) return undo(st.error());
+    std::vector<std::string> replyFiles{"reply.txt"};
+    if (chosen.sha256 != chosen.lastReplySha256) {  // the raw last reply, kept beside the whole song when it is readable
+        if (copy(attDir / "reply.txt", "reply-last.txt").ok()) replyFiles.push_back("reply-last.txt");
+    }
     Json headerOnDisk = h;
     {
         auto hd = readJsonFile(song / kRecordFile);
         if (!hd.ok()) return undo(hd.error());
         headerOnDisk = hd.value();
     }
-    auto d = resultFromAttempt(headerOnDisk, a, {{"reply.txt", a["reply_sha256"].asString()}}, sha256Hex(attBytes.value()));
+    auto d = resultFromAttempt(headerOnDisk, a, {{"reply.txt", chosen.sha256}}, sha256Hex(attBytes.value()));
     if (!d.ok()) return undo(d.error());
     EventInput result = send;
     result.kind = "result";
     result.reason = "runner_attempt_" + std::to_string(k);
-    result.files = {"reply.txt"};
+    result.files = replyFiles;
     result.data = d.value();
     result.utc = replyUtc;
     if (auto e = appendEvent(pathToUtf8(song), result); !e.ok()) return undo(e.error());

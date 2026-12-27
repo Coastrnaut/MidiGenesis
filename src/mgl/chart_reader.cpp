@@ -197,6 +197,13 @@ std::string Diagnostic::text() const {
     return "line " + std::to_string(span.line) + ": " + message + "   [" + excerpt + "]";
 }
 
+std::vector<std::string> filledRowWarnings(const ChartDocument& doc) {
+    std::vector<std::string> out;
+    for (const auto& p : doc.problems)
+        if (p.code == "chart.count.bar_steps" && p.severity == Severity::Warning) out.push_back(p.code + ": " + p.text());
+    return out;
+}
+
 bool DeclaredChord::tone(int pitch) const {
     const int pc = ((pitch % 12) + 12) % 12;
     return pc == bass || std::find(pitchClasses.begin(), pitchClasses.end(), pc) != pitchClasses.end();
@@ -418,12 +425,13 @@ Place place(std::string_view text, int bars, double size) {
 
 class Reader {
 public:
-    Reader(ChartDocument& doc) : d_(doc), info_(dialectInfo(doc.dialect)) {}
+    Reader(ChartDocument& doc, const ReadOptions& options) : d_(doc), info_(dialectInfo(doc.dialect)), options_(options) {}
     void read();
 
 private:
     ChartDocument& d_;
     const DialectInfo& info_;
+    const ReadOptions options_;
     int pat_ = -1;
     int sec_ = -1;
     // MG-3620 step 2 (owner decision 126): CHART 3 reads one grammar for both dialects and keeps @ across M lines.
@@ -450,6 +458,38 @@ private:
         g.phase = Phase::Read;
         classifyDiagnostic(g);
         d_.problems.push_back(std::move(g));
+    }
+    // The bars a drum row of `steps` steps reaches: the missing steps of its last bar are rests. MG-4253: a row longer than
+    // one bar that stops inside a bar is named in a warning; before, it was an error (ReadOptions::wholeDrumRows).
+    int drumRowBars(int n, const Pattern& p, int steps) {
+        constexpr double kSame = .01;  // of a sixteenth
+        const double length = steps * p.unit;  // in sixteenths, as p.size()
+        const bool whole = length <= p.size() || py::mod(length, p.size()) <= kSame;
+        if (whole || options_.wholeDrumRows) {
+            if (!whole) say(n, "drum row has " + std::to_string(steps) + " steps, not whole bars of " + py::formatG(p.size() / p.unit));
+            const auto full = static_cast<std::int64_t>(std::trunc(length));
+            return static_cast<int>(std::max<std::int64_t>(1, -py::floorDivInt(-full, p.size())));
+        }
+        d_.newDrumRule = true;
+        FilledRow row;
+        row.line = n;
+        row.steps = steps;
+        row.pattern = p.name;
+        row.barSteps = p.size() / p.unit;
+        if (std::abs(row.barSteps - std::round(row.barSteps)) <= .05) row.barSteps = std::round(row.barSteps);  // unit=1.3333, 0.333
+        const int fullBars = static_cast<int>(steps / row.barSteps);
+        const double over = steps - fullBars * row.barSteps;
+        if (over * p.unit <= kSame) return fullBars;
+        row.bars = fullBars + 1;
+        if ((row.barSteps - over) * p.unit <= kSame) return row.bars;
+        row.oneOver = std::abs(over - 1) * p.unit <= kSame;
+        const double rests = row.bars * row.barSteps - steps;  // not whole when a bar has no whole number of steps
+        const std::string count = rests != std::round(rests) ? "rests" : rests == 1 ? "1 rest" : py::formatG(rests) + " rests";
+        say(n, "the drum row stops inside a bar: " + std::to_string(steps) + " steps, bars here have " + py::formatG(row.barSteps) +
+                   (row.oneOver ? ", 1 step over (maybe a miscount)" : "") + "; filled with " + count + " to " + std::to_string(row.bars) +
+                   " bars");
+        d_.filledRows.push_back(row);
+        return row.bars;
     }
     Span spanOf(int n) const { return statementSpan(d_, n); }
     bool isKind(std::string_view x) const { return !info_.kindOf(x).empty(); }
@@ -552,6 +592,13 @@ void Reader::line(int n, const std::string& ln) {
     // and anywhere else, as they always were).
     if (v3() && d_.patterns.empty() && d_.sections.empty() && (word == "LANE" || word == "PPQ" || word == "MAP")) {
         importLine(n, word, rest);
+        return;
+    }
+    // MG-4221: of two drum hits that meet at one place the louder stays. A header line like CHART, in every version; an
+    // unknown line anywhere else, as it always was.
+    if (word == "HITS" && options_.hitsLine && d_.patterns.empty() && d_.sections.empty()) {
+        if (rest != "louder") bad("unknown option '" + rest + "' on the HITS line (known: louder)");
+        d_.hitsLouder = true;
         return;
     }
     static const std::vector<std::string> headInd = {"SONG", "TEMPO", "METRE", "SEED", "KEY", "PART", "SOUND", "LAYER", "PAT", "SECTION"};
@@ -809,7 +856,10 @@ void Reader::doSound(int n, const std::string& r) {  // preview sounds only: che
         if (v < 0 || v > 127) bad("values go from 0 to 127");
     if (program) d_.soundPrograms[w[0]] = {static_cast<int>(values.front()), n};  // MG-3747
     // MG-3695: a clean SOUND line writes nothing into the MIDI; CHART 3 says so (earlier versions unchanged).
-    if (v3()) say(n, "warning: SOUND writes nothing into the MIDI (a preview setting only)");
+    // MG-4283: a program number is written by an export with --sound-programs; volume, pan and the sends never are.
+    if (v3())
+        say(n, program ? "warning: SOUND writes nothing into the MIDI unless you export with --sound-programs (a LANE program still comes first)"
+                       : "warning: SOUND writes nothing into the MIDI (a preview setting only)");
 }
 
 void Reader::doPart(int n, const std::string& r) {
@@ -1089,10 +1139,7 @@ void Reader::patternLine(int n, const std::string& word, const std::string& rest
             const int v = drumLoud(g[i]);
             if (v >= 0) put(p, static_cast<double>(i), 0.5, {*dp}, v, "main", "", n);
         }
-        if (py::mod(len * p.unit, p.size()) > .01 && len * p.unit > p.size())
-            say(n, "drum row has " + std::to_string(g.size()) + " steps, not whole bars of " + py::formatG(p.size() / p.unit));
-        const std::int64_t whole = static_cast<std::int64_t>(std::trunc(len * p.unit));
-        p.bars = std::max(p.bars, p.bar + static_cast<int>(std::max<std::int64_t>(1, -py::floorDivInt(-whole, p.size()))));
+        p.bars = std::max(p.bars, p.bar + drumRowBars(n, p, static_cast<int>(g.size())));
     } else {
         bad("unknown pattern line '" + word + "'");
     }
@@ -1316,7 +1363,7 @@ void Reader::sectionLine(int n, const std::string& word, const std::string& rest
         const auto w = py::split(rest);
         if (w.empty()) bad("nothing to play");
         if (w[0] == "mute") {
-            Mute m{pl.a, pl.b, pl.s, pl.end, {}};
+            Mute m{pl.a, pl.b, pl.s, pl.end, {}, n};
             for (std::size_t i = 1; i < w.size(); ++i) m.who.push_back(d_.aliasOf(w[i]).value_or(w[i]));  // alias.get(x, x)
             for (const auto& x : m.who)
                 if (!isKind(x) && x != "ALL" && x != "ring") bad("unknown lane " + x);
@@ -1415,12 +1462,12 @@ Span statementSpan(const ChartDocument& doc, int line) {
     return s;
 }
 
-ChartDocument readChart(std::string_view text, Dialect dialect) {
+ChartDocument readChart(std::string_view text, Dialect dialect, const ReadOptions& options) {
     ChartDocument doc;
     doc.dialect = dialect;
     doc.lines = py::splitlines(py::decodeText(text));
     gPlusNumbers = false;
-    Reader(doc).read();
+    Reader(doc, options).read();
     gPlusNumbers = false;
     for (auto& p : doc.patterns)
         for (std::size_t i = 0; i < p.events.size(); ++i) p.events[i].id = p.name + "#" + std::to_string(i + 1);

@@ -17,26 +17,6 @@ std::string upperName(const std::string& s) {
     return u;
 }
 
-// Does the located fact `f` sit where the statement says (named section, or a section whose bars hold the bar span)?
-bool factAtLocator(const CritiqueFact& f, const CritiqueStatement& st, const CritiqueFactSet& set) {
-    if (!st.locator.section.empty()) return upperName(st.locator.section) == upperName(f.section);
-    if (!st.locator.bars) return false;
-    for (const auto& s : set.sections)
-        if (upperName(s.name) == upperName(f.section)) return s.startBar <= st.locator.bars->first && st.locator.bars->second <= s.endBar;
-    return false;
-}
-
-// Plan D2: for a located statement, the located fact of its metric at the named place goes first, so the MG-741
-// matcher (which takes the first located fact of the metric) compares the statement with the fact it refers to.
-CritiqueFactSet orderedFor(const CritiqueStatement& st, const CritiqueFactSet& set) {
-    CritiqueFactSet out = set;
-    if (st.metric.empty() || (st.locator.section.empty() && !st.locator.bars)) return out;
-    std::stable_partition(out.facts.begin(), out.facts.end(), [&](const CritiqueFact& f) {
-        return f.kind == "located" && f.metric == st.metric && factAtLocator(f, st, set);
-    });
-    return out;
-}
-
 }  // namespace
 
 CritiqueCheck checkCritique(const std::string& text, const CritiqueFactSet& facts, const CritiqueSplitOptions& options) {
@@ -45,10 +25,7 @@ CritiqueCheck checkCritique(const std::string& text, const CritiqueFactSet& fact
     if (opt.extraSectionNames.empty())
         for (const auto& s : facts.sections) opt.extraSectionNames.push_back(s.name);
     c.statements = splitCritique(text, opt);
-    for (const auto& st : c.statements) {
-        auto m = matchCritique({st}, orderedFor(st, facts));
-        c.matches.push_back(m.empty() ? CritiqueMatch{} : m.front());
-    }
+    c.matches = matchCritique(c.statements, facts);
     for (const auto& m : c.matches) {
         if (m.label == "supported") ++c.counts.supported;
         else if (m.label == "contradicted") ++c.counts.contradicted;
@@ -90,6 +67,7 @@ Json critiqueCountsJson(const CritiqueCounts& counts) {
 Json critiqueCheckJson(const CritiqueCheck& check, const std::string& text) {
     Json o = Json::object();
     o["schema"] = kCritiqueCheckSchema;
+    o["checker_version"] = kCritiqueCheckerVersion;  // MG-4291
     o["outcome"] = check.outcome;
     o["counts"] = critiqueCountsJson(check.counts);
     auto st = Json::parse(critiqueStatementsJson(check.statements));
@@ -126,6 +104,9 @@ CritiqueFactSet critiqueFactsFromScore(const Composition& score, const CriticRep
         f.kind = "located";
         f.metric = fd.metric;
         f.value = fd.value;
+        f.track = fd.track;
+        f.firstBar = fd.bar;
+        f.lastBar = fd.bar + std::max(1, fd.bars) - 1;
         for (const auto& s : set.sections)
             if (s.startBar <= fd.bar && fd.bar <= s.endBar) {
                 f.section = s.name;
@@ -145,6 +126,11 @@ Json critiqueFactSetJson(const CritiqueFactSet& facts) {
         o["metric"] = f.metric;
         o["value"] = f.value;
         if (!f.section.empty()) o["section"] = f.section;
+        if (f.firstBar > 0) {
+            o["first_bar"] = f.firstBar;
+            o["last_bar"] = f.lastBar;
+        }
+        if (!f.track.empty()) o["track"] = f.track;
         if (!f.direction.empty()) {
             o["direction"] = f.direction;
             o["median"] = f.median;

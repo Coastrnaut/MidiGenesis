@@ -17,7 +17,7 @@
 
 - [X] T006 tests/cli/mgl_plan_level_roundtrip.cmake (`mgl.decompile.plan_level_roundtrip`): round trip, names, one-note change, `--notes` (SC-001, SC-002)
 - [X] T007 Describe it in docs/lab/reference/mgl/README.md
-- [ ] T008 Run the test and the recorded project hashes (run deferred to the final test run) (FR-005)
+- [X] T008 Run the test and the recorded project hashes (run deferred to the final test run) (FR-005) (met: mgl.decompile.plan_level_roundtrip, and with recorded hashes core.r6_studio_branch_stock_hashes (song states) and regression.x1_census (MIDI files) passed in the gate on 2545c2dbc6, judged by the independent reader 2026-12-23)
 
 ## Dependencies
 

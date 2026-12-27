@@ -5,9 +5,11 @@
 #include <QSettings>
 #include <QUrl>
 
+#include "midigenesis/ai/keyfile.h"
 #include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/qt/provider_profiles.h"
 #include "midigenesis/qt/providersettings.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::qt {
 
@@ -52,6 +54,9 @@ mg::ai::ModelsPageResponse HttpClaudeModelsPort::fetchPage(const std::string& ke
     hr.url = base + "/v1/models?" + QString::fromStdString(mg::ai::modelsPageQuery(afterId));
     hr.method = "GET";
     hr.network = connectCheckNetwork(cfg_.baseUrl);
+    hr.liveNetwork = cfg_.liveNetwork ? cfg_.liveNetwork
+                     : endpointIsLoopback(cfg_.baseUrl) ? NetworkSettingsSource{}
+                                                       : offlineStopsSource(QString(), hr.network);  // MG-4227
     hr.timeoutMs = cfg_.timeoutMs > 0 ? std::min(cfg_.timeoutMs, kConnectModelsTimeoutMs) : kConnectModelsTimeoutMs;
     hr.maxResponseBytes = kConnectModelsMaxBytes;
     hr.resolver = cfg_.resolver;
@@ -93,6 +98,8 @@ ProviderSettings withModel(ProviderSettings p, const mg::ai::ListedClaudeModel& 
     p.provider = ProviderChoice::Claude;
     p.claudeModel = QString::fromStdString(m.id);
     p.claudeEndpoint.clear();  // the official origin
+    // MG-4281: the key just entered is the person's choice, also where a key file is loaded.
+    if (!p.keyFilePath.isEmpty() || !p.selectedAccount.isEmpty()) p.selectedAccount = QString::fromLatin1(mg::ai::kCredentialManagerAccount);
     return p;
 }
 
@@ -105,7 +112,7 @@ StudioConnectCommitPort::StudioConnectCommitPort(std::shared_ptr<CredentialStore
 StudioConnectCommitPort::~StudioConnectCommitPort() = default;
 
 std::unique_ptr<QSettings> StudioConnectCommitPort::open() const {
-    return std::unique_ptr<QSettings>(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+    return qt::openUserSettings(settingsFile_);
 }
 
 Status StudioConnectCommitPort::storeKey(const std::string& key) {
@@ -123,13 +130,10 @@ Status StudioConnectCommitPort::storeKey(const std::string& key) {
         auto s = open();
         for (const auto& k : s->allKeys())
             if (isConnectSettingsKey(k)) previousSettings_[k] = s->value(k);
+        previousRecord_ = storedRecord(*s);
     }
-    const QString secret = QString::fromStdString(key);
-    auto w = store_->write(target_, secret);
-    if (!w.ok()) {
-        // The store's own error text never carries the secret (MG-169), but redact defensively.
-        return Status::fail(w.error().code, redactSecrets(QString::fromStdString(w.error().message), {secret}).toStdString());
-    }
+    auto w = writeClaudeKey(*store_, target_, QString::fromStdString(key));
+    if (!w.ok()) return Status::fail(w.error().code, w.error().message);
     keyWritten_ = true;
     return okStatus();
 }
@@ -208,11 +212,12 @@ void StudioConnectCommitPort::rollback() {
         for (const auto& k : s->allKeys())
             if (isConnectSettingsKey(k) && !previousSettings_.count(k)) s->remove(k);
         for (const auto& [k, v] : previousSettings_) s->setValue(k, v);
+        setStoredRecord(*s, previousRecord_);  // MG-4379: a mode the connection had set first is "never chosen" again
         s->sync();
     }
     settingsWritten_ = false;
     if (keyWritten_ && store_) {
-        if (previousKey_) (void)store_->write(target_, *previousKey_);
+        if (previousKey_) (void)store_->write(target_, *previousKey_);  // MG-4060: puts the previous value back, no new key
         else (void)store_->remove(target_);
     }
     keyWritten_ = false;

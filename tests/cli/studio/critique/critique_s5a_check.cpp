@@ -207,7 +207,8 @@ int modeS5a(const fs::path& dir, const fs::path& scratch) {
     // Record the studio window's grant for the loopback server and model (what its consent dialog stores).
     ws::ConsentStoreFile cs(store);
     // A grant given under the earlier text (a short summary of the song) does not cover the whole plan: asked for again.
-    EXPECT(cs.recordProvider("openai-compatible@127.0.0.1:1234", "http://127.0.0.1:1234", model, "studio", ws::utcNow()).ok(), "record old grant");
+    EXPECT(cs.recordProvider("openai-compatible@127.0.0.1:1234", "http://127.0.0.1:1234", model, "studio", ws::utcNow(), "recorded", {}, 2).ok(),
+           "record old grant");
     {
         const std::string o = outDir();
         auto r = runStudio({"studio", "critique", "s5a", "--song", song, "--out", o}, host);
@@ -251,6 +252,28 @@ int modeS5a(const fs::path& dir, const fs::path& scratch) {
     {
         auto r = runStudio({"studio", "critique", "s5a", "--song", mg::pathToUtf8(scratch / "broken.mgl"), "--out", outDir()}, host);
         EXPECT(r.code == 7 && r.errCode() == "studio.critique.no_facts", "no facts refused " + describe(r));
+    }
+    // MG-4314: a plan over 48000 bytes is refused, never cut: no call, nothing written. At the limit it is accepted.
+    {
+        std::string longPlan = readFile(songPath);
+        if (longPlan.empty() || longPlan.back() != '\n') longPlan += '\n';
+        while (longPlan.size() + 60 < mg::orch::kS5aPlanBound) longPlan += "// a remark of the person who wrote this song\n";
+        const std::size_t left = mg::orch::kS5aPlanBound - longPlan.size();
+        longPlan += "//" + std::string(left - 3, 'x') + "\n";
+        EXPECT(longPlan.size() == mg::orch::kS5aPlanBound, "the longest plan");
+        writeFile(scratch / "longest.mgl", longPlan);
+        const std::string o1 = outDir();
+        auto fits = runStudio({"studio", "critique", "s5a", "--song", mg::pathToUtf8(scratch / "longest.mgl"), "--out", o1, "--dry-run"}, host);
+        EXPECT(fits.code == 0, "exactly 48000 bytes are accepted " + describe(fits));
+        writeFile(scratch / "toolong.mgl", longPlan + "\n");
+        const std::string o2 = outDir();
+        auto r = runStudio({"studio", "critique", "s5a", "--song", mg::pathToUtf8(scratch / "toolong.mgl"), "--out", o2}, host);
+        EXPECT(r.code == 7 && r.errCode() == "studio.critique.plan_too_long", "plan too long refused " + describe(r));
+        const std::string why = r.env["error"]["message"].asString();
+        EXPECT(why.find("48001 bytes") != std::string::npos && why.find("48000") != std::string::npos && why.find("nothing was sent") != std::string::npos,
+               "the refusal names both sizes: " + why);
+        EXPECT(fs::is_empty(o2), "plan too long writes nothing");
+        EXPECT(sd->calls.empty(), "plan too long: no call");
     }
     // A host without network code refuses (the released midigenesis_ws and the core host).
     {

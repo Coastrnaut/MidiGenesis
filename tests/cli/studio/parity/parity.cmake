@@ -49,3 +49,8 @@ add_test(NAME cli.r6_studio_repeat_identity COMMAND mg_core_tests r6_cli_parity_
          "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_repeat_identity" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_repeat_identity_transcript.txt")
 set_tests_properties(cli.r6_studio_repeat_identity PROPERTIES PASS_REGULAR_EXPRESSION "r6_cli_parity_check: OK repeat" TIMEOUT 900
     ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+
+# MG-4341: an assistant's session can't remove a private mark, so these tests run as a person's session wherever they are started.
+foreach(_test cli.r6_parity_golden backlog.r8_420.ac03 cli.r6_parity_execute cli.r6_studio_repeat_identity)
+    set_property(TEST ${_test} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_AGENT_SESSION=0" "CLAUDECODE=0" "CODEX_SANDBOX=0")
+endforeach()

@@ -5,6 +5,7 @@
 #   PART=unblind    b5 tests 13, 24, 25, 27, packet id, --of-record, strict sheet refusals (T028)
 #   PART=check      mg_evidence listening-check: clean pass and planted defects (T032; -DEVID=mg_evidence)
 # Inputs: -DWS=midigenesis_ws -DCORE=midigenesis_studio_core -DMAKE=mg_core_tests -DFAKE=<fake FluidSynth or empty>
+#         -DFAKE_NO_PRESSURE=<the variant without the pressure calls, MG-4125, or empty>
 #         -DWORK=<scratch folder> -DPART=
 cmake_minimum_required(VERSION 3.25)
 
@@ -332,6 +333,16 @@ if(PART STREQUAL "packet")
                --packet "${WORK}/p6" --key-dir "${WORK}/k6" ${COMMON})
         refuse("core host, FluidSynth configured" "${CORE}" 7 listen.renderer_unavailable listen packet --config "${D}/fs.json"
                --packet "${WORK}/p7" --key-dir "${WORK}/k7" ${COMMON})
+        # MG-4125 FR-003: a library without the two pressure calls is refused, naming both.
+        if(FAKE_NO_PRESSURE)
+            file(SHA256 "${FAKE_NO_PRESSURE}" _np_sha)
+            config("${D}/fs_nopressure.json" "{\"name\": \"fluidsynth\", \"fluidsynth_library\": \"${FAKE_NO_PRESSURE}\", \"fluidsynth_sha256\": \"${_np_sha}\", \"soundfont\": \"t.sf2\", \"approval_manifest\": \"approvals.json\"}")
+            studio("${WS}" _onp _rcnp listen packet --config "${D}/fs_nopressure.json" --packet "${WORK}/p7b" --key-dir "${WORK}/k7b" ${COMMON})
+            if(NOT _rcnp EQUAL 7 OR NOT _onp MATCHES "listen\\.renderer_unavailable" OR NOT _onp MATCHES "fluid_synth_channel_pressure"
+               OR NOT _onp MATCHES "fluid_synth_key_pressure")
+                fail("library without the pressure calls: exit ${_rcnp}: ${_onp}")
+            endif()
+        endif()
         studio("${WS}" _o8 _rc8 listen packet --config "${D}/fs.json" --packet "${WORK}/p8" --key-dir "${WORK}/k8" ${COMMON})
         string(JSON _rn ERROR_VARIABLE _e8 GET "${_o8}" result renderer)
         if(NOT _rc8 EQUAL 0 OR _rn STREQUAL "midigenesis-osc-v1")

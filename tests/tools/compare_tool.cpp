@@ -205,13 +205,15 @@ MG_TEST_MAIN_ARGS(compare_tool, int argc, char** argv) {
         };
         int regenerated = 0, mismatches = 0, recordedCells = 0;
         const auto& ps = set.value().prompts;
+        auto config = rep.value().config;
+        config.themeBelowEntryEnergy = true;  // the committed report was made before MG-3844
         const std::size_t picks[] = {0, ps.size() / 2, ps.size() - 1};
         for (std::size_t pi : picks) {
             if (rep.value().config.maxPrompts > 0 && pi >= static_cast<std::size_t>(rep.value().config.maxPrompts)) continue;
             for (const auto& arm : mg::bench::offlineArms()) {
                 const auto seed = rep.value().config.seeds.front();
                 mg::bench::Cell fresh;
-                (void)mg::bench::generateArm(arm, ps[pi], seed, rep.value().config, &fresh);
+                (void)mg::bench::generateArm(arm, ps[pi], seed, config, &fresh);
                 for (const auto& c : rep.value().cells)
                     if (c.arm == arm && c.promptId == ps[pi].id && c.seed == seed) {
                         ++regenerated;

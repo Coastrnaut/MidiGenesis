@@ -49,6 +49,9 @@ struct CandidateExportResult {
     std::vector<ExportedFile> files;   // every file written, manifest last
     ws::RevisionId revision;
     std::string contentHash;
+    // MG-4292: each muted part written into the MIDI file (exporter::mutedPartLines, no option hint); shown by the panel,
+    // never written into the manifest. Empty for a WAV-only export.
+    std::vector<std::string> mutedParts;
 };
 
 // Errors: cand.export.request (no formats, empty base name, no expected hash), cand.export.folder (missing or not a

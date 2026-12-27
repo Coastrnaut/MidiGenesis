@@ -16,11 +16,13 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <tuple>
 #include <string>
 #include <vector>
 
 #include "studio_core.h"
 
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/analysis/groove_baseline.h"
@@ -38,9 +40,12 @@
 #include "midigenesis/export/lane_export.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/occurrences.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/midi/plan_marks.h"
 #include "midigenesis/midi/song_marks.h"
 #include "midigenesis/workspace/ai_provenance.h"
+#include "midigenesis/orchestration/candidate_flow.h"
 #include "midigenesis/workspace/album_store.h"
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/commands.h"
@@ -85,6 +90,8 @@ Result<ws::Snapshot> addressed(Invocation& inv) {
     auto snap = rev.isString() ? inv.service.snapshotAt(rev.asString()) : inv.service.snapshot(inv.branch());
     if (!snap.ok() && snap.error().code.rfind("ws.id.", 0) == 0)  // a malformed id is a usage error, not I/O
         return Result<ws::Snapshot>::fail("studio.usage.revision", "--revision is not a revision id: " + snap.error().message);
+    if (snap.ok())  // MG-4340: an older version or a draft goes out with the present marks
+        snap->envelope.score = ws::withPresentPrivateMarks(std::move(snap->envelope.score), inv.service.presentPrivateMarks().marks);
     return snap;
 }
 
@@ -277,7 +284,7 @@ Result<Json> cmdExport(Invocation& inv) {
     versionOf["id"] = snap->revision.id.str();
     versionOf["token"] = snap->token.str();
     // PG-01: a song with no model-written version is never marked (the result says why).
-    std::optional<exporter::AiProvenanceMark> aiMark = aiRequested ? ws::aiProvenanceMark(inv.service, snap.value()) : std::nullopt;
+    std::optional<exporter::AiProvenanceMark> aiMark = aiRequested ? ws::aiProvenanceMark(inv.service, snap.value(), orch::approvalAuthorLookup(inv.service)) : std::nullopt;
     if (aiMark) aiMark->licence = licence;  // MG-2120: the mark names the licence when both are written
     const std::string manifestName = std::string(kSongStem) + "." + format + ".manifest.json";
     const ManifestPlace place = manifestPlace(inv, dir.value(), manifestName);
@@ -297,7 +304,10 @@ Result<Json> cmdExport(Invocation& inv) {
         if (format == "mid") {
             midi::SmfExportReport changes;
             auto file = midi::compositionToSmf(score, midi::SmfExportVersion::V3, &changes);  // the studio's song MIDI (production song file)
-            if (songMarks) midi::addSongMarks(score, file);
+            if (songMarks) {
+                midi::addSongMarks(score, file);
+                midi::addPlanMarks(score, file);  // MG-3923: the sections (energy, tension) and the motifs too (MG-2723 marks)
+            }
             report = exporter::makeExportDropReport(nullptr, {{"song.mid", changes}});
             if (aiMark) exporter::addToSmf(*aiMark, file);
             exporter::addLicenceToSmf(licence, file);  // MG-2120: before the mark
@@ -378,6 +388,7 @@ Result<Json> cmdExport(Invocation& inv) {
             opt.licence = licence;  // MG-2120
             opt.excludeMuted = excludeMuted;
             opt.songMarks = songMarks;
+            opt.planMarks = songMarks;  // MG-3923: full_composition.mid carries the plan as well
             if (exportReport) opt.revision = versionOf;
             // MG-1041: --overwrite is the person's explicit replace choice (checkTargets already refused without it).
             opt.replace = inv.params["overwrite"].asBool();
@@ -398,13 +409,14 @@ Result<Json> cmdExport(Invocation& inv) {
         if (fs::exists(dir.value() / pathFromUtf8(folder), ec))  // --overwrite is no way out: the folder may hold a DAW's own files
             return Result<Json>::fail("studio.output.exists", "the output '" + folder + "' already exists; it was not changed and is never replaced, so choose another folder");
         if (auto s = checkTargets(inv, dir.value(), {manifestName}); !s.ok()) return Result<Json>(s.error());
-        exporter::ProductionOptions opt;
-        opt.name = folder;
+        exporter::ProductionOptions opt = exporter::defaultProductionOptions(folder, score.timeMap.ppq());  // MG-1786: the window's default
         opt.excludeMuted = excludeMuted;
         opt.programChanges = !given("no_program_changes");
-        auto map = exporter::builtinArticulationMap(articulations.empty() ? "none" : articulations, score.timeMap.ppq());
-        if (!map.ok()) return Result<Json>::fail("studio.usage.production_option", map.error().message);
-        opt.articulation = map.value();
+        if (!articulations.empty()) {
+            auto map = exporter::builtinArticulationMap(articulations, score.timeMap.ppq());
+            if (!map.ok()) return Result<Json>::fail("studio.usage.production_option", map.error().message);
+            opt.articulation = map.value();
+        }
         if (clipsGiven) {
             auto clips = exporter::parseClips(str(inv.params, "clips"), score);
             if (!clips.ok() && clips.error().code == "production.clip_text")
@@ -422,6 +434,8 @@ Result<Json> cmdExport(Invocation& inv) {
             auto p = exporter::exportProductionMidi(score, pathToUtf8(dir.value()), opt);
             if (!p.ok()) return Result<Json>::fail("studio.export.production", "[" + p.error().code + "] " + p.error().message);
             for (const auto& n : p->midiReport.describe()) bundleNotes.push(n);
+            for (const auto& n : p->midiReport.limitLines()) bundleNotes.push(n);  // MG-4193
+            for (const auto& n : p->midiReport.lyricLines()) bundleNotes.push(n);  // MG-4123
             if (excludeMuted) {
                 exporter::ExportDropReport muted;
                 exporter::reportMutedTracks(muted, whole, folder);
@@ -503,6 +517,11 @@ Result<Json> cmdExport(Invocation& inv) {
         j["notices"] = n;
     }
     if (bundleNotes.size() > 0) j["notes"] = bundleNotes;  // only when there is something to say
+    if (format == "mid" || format == "musicxml" || format == "package" || format == "production") {  // MG-4292: each muted part
+        Json muted = Json::array();
+        for (const auto& line : exporter::mutedPartLines(whole, excludeMuted, true, format == "musicxml" ? "the score" : "the MIDI files")) muted.push(line);
+        if (muted.size() > 0) j["muted_parts"] = muted;
+    }
     return j;
 }
 
@@ -539,6 +558,7 @@ struct Analysed {
     ws::Snapshot snap;
     Json source;
     std::optional<analysis::SeedVariance> seeds;
+    Json engineSwaps = Json::array();  // MG-4278: with --seeds, for each listed seed
 };
 
 // The addressed revision, its source identity and (with --seeds) the seed variance of its attached plan.
@@ -546,7 +566,7 @@ Result<Analysed> analysed(Invocation& inv) {
     using R = Result<Analysed>;
     auto snap = addressed(inv);
     if (!snap.ok()) return R(snap.error());
-    Analysed a{std::move(snap).take(), Json::object(), std::nullopt};
+    Analysed a{std::move(snap).take(), Json::object(), std::nullopt, Json::array()};
     a.source["revision"] = revisionJson(a.snap);
     const std::string mglPath = str(inv.params, "mgl");
     if (!mglPath.empty()) {
@@ -582,6 +602,10 @@ Result<Analysed> analysed(Invocation& inv) {
                     if (d.severity == mgl::Severity::Error && m.empty()) m = d.code + ": " + d.message;
                 return Result<analysis::SeedRealisation>::fail("studio.validation.compile", "seed " + std::to_string(o.seed) + ": " + m);
             }
+            Json swaps = Json::object();
+            swaps["seed"] = Json(o.seed);
+            gen::addEngineSwaps(swaps, mgl::engineSwaps(compiled));
+            a.engineSwaps.push(swaps);
             const Composition& c = *compiled.composition;
             return analysis::SeedRealisation{c, ws::contentHash(ws::BlobKind::Score, toJson(c).dump())};
         };
@@ -612,6 +636,44 @@ Json compositeJson(const Composition& score, const analysis::CompositeChoice& ch
     return c;
 }
 
+// MG-2996: the written event of every note of the analysed song, from an mg.export.occurrences/1 sidecar of the same
+// MIDI file (--input). Notes are joined by lane (track name), onset and pitch to the sidecar's midi_id. Every refusal is
+// studio.usage.trace and nothing is analysed.
+Result<std::map<StableId, std::string>> traceRoots(Invocation& inv, const Composition& score) {
+    using R = Result<std::map<StableId, std::string>>;
+    const auto refuse = [](const std::string& m) { return R::fail("studio.usage.trace", m); };
+    if (!inv.params["all"].asBool()) return refuse("--trace needs --all");
+    const std::string input = inv.inputPath;  // the --input file the song was read from (empty with --project)
+    if (input.empty()) return refuse("--trace reads the MIDI file given with --input");
+    auto midi = readText(input, 64u * 1024u * 1024u);
+    auto side = readText(inv.params["trace"].asString(), 64u * 1024u * 1024u);
+    if (!midi.ok() || !side.ok()) return refuse("cannot read the MIDI file or the trace");
+    auto sidecar = Json::parse(side.value());
+    if (!sidecar.ok()) return refuse("the trace is not JSON");
+    auto roots = chart::rootEventsByMidiId(sidecar.value());
+    if (!roots.ok()) return refuse(roots.error().message);
+    if (sidecar.value()["midi_sha256"].asString() != sha256Hex(midi.value()))
+        return refuse("the trace belongs to another MIDI file (midi_sha256 differs)");
+    const std::vector<std::uint8_t> bytes(midi.value().begin(), midi.value().end());
+    auto pos = chart::positionNotes(bytes);
+    if (!pos.ok()) return refuse(pos.error().message);
+    const auto& [notes, smfPpq] = pos.value();
+    std::map<std::tuple<std::string, Tick, int>, std::vector<std::string>> idAt;  // (lane, onset, pitch) -> midi ids
+    for (const auto& n : notes)
+        idAt[{n.lane, static_cast<Tick>(n.onset * score.timeMap.ppq() / std::max(1, smfPpq)), n.pitch}].push_back(n.midiId);
+    std::map<StableId, std::string> out;
+    for (const auto& t : score.tracks)
+        for (const auto& n : t.notes) {
+            auto it = idAt.find({t.name, n.start, n.pitch});
+            if (it == idAt.end() || it->second.empty())
+                return refuse("note " + std::to_string(n.id) + " of track '" + t.name + "' has no row in the trace");
+            const auto root = roots.value().find(it->second.back());
+            out[n.id] = root == roots.value().end() ? std::string() : root->second;
+            it->second.pop_back();
+        }
+    return out;
+}
+
 Result<Json> cmdAnalyze(Invocation& inv) {
     // MG-895: --weights only with --composite, and only a known profile; refused before anything is read or scored.
     const bool composite = inv.params["composite"].asBool();
@@ -621,10 +683,18 @@ Result<Json> cmdAnalyze(Invocation& inv) {
         return Result<Json>::fail("studio.usage.weights", "--weights names the composite's profile; give it with --composite");
     if (weights && !analysis::weightProfileFor(*weights))
         return Result<Json>::fail("studio.usage.weights", "unknown weight profile '" + *weights + "'; nothing was scored");
+    if (inv.params["trace"].isString() && !inv.params["all"].asBool())  // MG-2996: refused before anything is read
+        return Result<Json>::fail("studio.usage.trace", "--trace needs --all");
     auto a = analysed(inv);
     if (!a.ok()) return Result<Json>(a.error());
     const Composition& score = a->snap.envelope.score;
     const bool all = inv.params["all"].asBool();
+    std::optional<std::map<StableId, std::string>> traced;  // MG-2996
+    if (inv.params["trace"].isString()) {
+        auto roots = traceRoots(inv, score);
+        if (!roots.ok()) return Result<Json>(roots.error());
+        traced = std::move(roots).take();
+    }
     analysis::RegistryReport report = analysis::registryReport(score);  // the one registry-wide engine (MG-667)
     if (!all) {
         // Baseline scope: the metric ids of the legacy default analyze set, same entries and order as the registry.
@@ -649,9 +719,11 @@ Result<Json> cmdAnalyze(Invocation& inv) {
     j["report"] = analysis::registryReportToJson(report);
     j["unknown_count"] = Json(static_cast<std::uint64_t>(unknown));
     if (a->seeds) j["seeds"] = analysis::seedVarianceToJson(*a->seeds);
+    if (a->seeds) j["engine_swaps_by_seed"] = a->engineSwaps;
     if (all) j["seams"] = analyzeSeamsBlock(score);  // MG-891: the legacy seam report of the analysed song
     if (all) {
-        j["lead_repetition"] = analysis::leadRepetitionJson(analysis::leadRepetition(score));  // MG-1264
+        j["lead_repetition"] = analysis::leadRepetitionJson(traced ? analysis::leadRepetition(score, *traced)  // MG-2996
+                                                                   : analysis::leadRepetition(score));    // MG-1264
         j["theme_check"] = analysis::themeCheckJson(analysis::themeCheck(score));              // MG-1270
         j["groove_baseline"] = analysis::grooveBaselineJson(analysis::grooveBaseline(score));  // MG-1233
     }
@@ -755,6 +827,7 @@ Result<Json> cmdMetrics(Invocation& inv) {
         Json s = analysis::seedVarianceToJson(*a->seeds);
         j["seeds"] = s["seeds"];
         j["realisations"] = s["realisations"];
+        j["engine_swaps_by_seed"] = a->engineSwaps;
     }
     if (roundtrip) {
         auto block = smfRoundtripBlock(a->snap.envelope.score);
@@ -976,12 +1049,17 @@ Result<Json> cmdAlbumAddTrack(Invocation& inv) {
     }
     auto added = albums.addTrack(baseToken(inv, head.value()), t, env, reasonOr(inv, "add track " + t.id + " from " + read->fileName), person());
     if (!added.ok()) return Result<Json>(added.error());
+    for (std::string& w : ws::songWarnings(read.value())) inv.warnings.push_back(std::move(w));  // MG-4262
     Json j = Json::object();
     j["outcome"] = "added";
+    gen::addEngineSwapList(j, read->engineSwaps);  // without the number: E31 and E32 record this answer
     j["album"] = albumRevisionJson(added->album);
     j["branch"] = added->branch.name;
     j["branch_id"] = added->branch.id.str();
     j["song_revision"] = added->song.revision.str();
+    // MG-4154: planned values beside the song's values and the version they were read from.
+    for (const auto& tr : added->album.album.tracks)
+        if (tr.id == t.id) j["plan"] = album::planEntryToJson(album::planEntry(tr));
     return j;
 }
 
@@ -1148,6 +1226,11 @@ Result<Json> cmdAlbumExport(Invocation& inv) {
     j["manifest"] = m.value();
     j["engine_version"] = std::string(ws::kEngineVersion);
     j["written"] = !inv.dryRun;
+    Json muted = Json::array();  // MG-4292: each muted part of each track's song, after the manifest (never in it)
+    for (std::size_t i = 0; i < al.tracks.size() && i < inputs->size(); ++i)
+        if (inputs.value()[i].score)
+            for (const auto& line : exporter::mutedPartLines(*inputs.value()[i].score, false, false)) muted.push(al.tracks[i].id + ": " + line);
+    if (muted.size() > 0) j["muted_parts"] = muted;
     return j;
 }
 
@@ -1347,7 +1430,7 @@ CatalogInfo exportCatalog() {
         "chord_symbols": {"type": "boolean", "description": "musicxml and package: write the song's chords above the first part that is not drums (off by default)"},
         "articulations": {"type": "string", "enum": ["none", "keyswitch-basic", "cc-basic"], "description": "production only: the articulation map (default none)"},
         "exclude_muted": {"type": "boolean", "description": "mid, musicxml, package and production: leave muted tracks out (off by default)"},
-        "song_marks": {"type": "boolean", "description": "mid and package: write the chords and the role of each part as text events that a later import reads back (off by default)"},
+        "song_marks": {"type": "boolean", "description": "mid and package: write the chords, the role of each part, the sections (energy and tension) and the motifs as text events that a later import reads back (off by default)"},
         "export_report": {"type": "boolean", "description": "mid and musicxml: also write song.<format>.export_report.json, which lists what the file says differently and names the version (mid: also the take, the sha256 of song.mid, checked by studio export verify); package: name the version in export_report.json"},
         "no_program_changes": {"type": "boolean", "description": "production only: no program changes and no bank selects; the sounds are chosen in the DAW"},
         "clips": {"type": "string", "description": "production only: also write sections as clips, one MIDI file per track: all, or a comma-separated list of section names and NAME=FIRST-LAST bars"},
@@ -1405,6 +1488,7 @@ const char* kAnalyzeParams = R"js({"type": "object", "additionalProperties": fal
                   "description": "re-realise the attached plan with these seeds (1..100 unique, comma-separated)"},
         "mgl": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "an MGL plan outside any workspace (opens like --input)"},
         "composite": {"type": "boolean", "description": "add the MG-086 composite, as legacy midigenesis analyze (explained estimate, not a judgement of quality)"},
+        "trace": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "MG-2996, with --all and --input FILE.mid: the mg.export.occurrences/1 sidecar of that file; bar copies that are later passes of one written pattern are marked copies and break the looping run; each lead gains traced, marked_bar_copies, distinct_bars and loop_filled when flagged"},
         "weights": {"type": "string", "minLength": 1, "maxLength": 64, "description": "the composite's weight profile (only with --composite; default: the song's preset profile, else the announced default)"}@REALISE@}})js";
 
 // MG-891: realisation options of analyze and snapshot (MGL plan inputs only; the mode reaches the realisation only).
@@ -1428,6 +1512,7 @@ CatalogInfo analyzeCatalog() {
             "description": "mg.registry_report.v1; value and raw are null for unknown metrics (never 0)"},
         "unknown_count": {"type": "integer", "minimum": 0},
         "seeds": {"type": "object", "description": "mg.analyze_seeds.v1 over the listed seeds"},
+        "engine_swaps_by_seed": {"type": "array", "items": {"type": "object"}, "description": "--seeds only, one entry for each listed seed: the number of parts of a section that another engine than the asked one played, or none (engine_swap_count, also 0), and the list when there are any (engine_swaps)"},
         "seams": {"type": "object", "description": "--all only: the per-boundary seam report (mg.seam_report/2) of the analysed song, as midigenesis analyze --all prints it"},
         "lead_repetition": {"type": "object", "description": "--all only: mg.lead_repetition/1, exact bar repetition per lead with the advisory finding melody.looping"},
         "theme_check": {"type": "object", "description": "--all only: mg.theme_check/1, whether the notes tagged with a theme play its intervals, per section"},
@@ -1469,6 +1554,7 @@ CatalogInfo metricsCatalog() {
         "source": {"type": "object"}, "registry_size": {"type": "integer", "minimum": 0}, "known": {"type": "integer", "minimum": 0},
         "values": {"type": "object", "description": "metric id -> number, or null when unknown (never 0)"},
         "unknown": {"type": "array", "items": {"type": "string"}}, "statistic": {"type": "string"},
+        "engine_swaps_by_seed": {"type": "array", "items": {"type": "object"}, "description": "--seeds only, one entry for each listed seed: the number of parts of a section that another engine than the asked one played, or none (engine_swap_count, also 0), and the list when there are any (engine_swaps)"},
         "smf_roundtrip": {"type": "object", "required": ["schema", "interpretation", "smf_bytes", "smf_sha256", "changed_count", "rows", "table"],
             "description": "with --smf-roundtrip (MG-1871): every registered metric of the song and of its re-read MIDI file",
             "properties": {"schema": {"type": "string", "enum": ["mg.studio.smf_roundtrip_metrics/1"]},
@@ -1521,8 +1607,12 @@ void addAlbumExportCommands(Registry& r) {
         verify.songOptional = true;
         r.add(std::move(verify));
     }
-    r.add(row("analyze", "registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite); diagnostic, not quality",
-              nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdAnalyze, analyzeCatalog()));
+    {
+        CommandRow analyze = row("analyze", "registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite; --trace FILE with --all: marked repeats from an occurrence sidecar); diagnostic, not quality",
+                                 nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdAnalyze, analyzeCatalog());
+        analyze.valueOptions = {"trace"};  // MG-2996: here --trace takes the sidecar file (elsewhere it is a flag)
+        r.add(std::move(analyze));
+    }
     r.add(row("metrics", "metric id -> value (null when unknown) of one revision (--seeds LIST: means); diagnostic, not quality", nullptr,
               false, {0, 1, 2, 3, 4, 5, 7}, cmdMetrics, metricsCatalog()));
 
@@ -1558,9 +1648,12 @@ void addAlbumExportCommands(Registry& r) {
                   "slot": {"type": "string", "enum": ["opener", "up", "down", "closer", "unassigned"]},
                   "album_base": {"type": "string", "minLength": 1, "maxLength": 128, "description": "album token the change is prepared against, default the head"},
                   "reason": {"type": "string", "minLength": 1, "maxLength": 2000}}})js",
-                           R"js({"type": "object", "required": ["outcome", "album", "branch", "branch_id", "song_revision"], "properties": {
-                  "outcome": {"type": "string", "enum": ["added"]}, "album": @ALBUM@, "branch": {"type": "string"},
-                  "branch_id": {"type": "string"}, "song_revision": {"type": "string"}}})js",
+                           R"js({"type": "object", "required": ["outcome", "album", "branch", "branch_id", "song_revision", "plan"], "properties": {
+                  "outcome": {"type": "string", "enum": ["added"]},
+                  "engine_swaps": {"type": "array", "items": {"type": "object"}, "description": "when another engine wrote a part of the song, or a part is silent: track, section, asked, played, silent, code, reason, message"},
+                  "album": @ALBUM@, "branch": {"type": "string"},
+                  "branch_id": {"type": "string"}, "song_revision": {"type": "string"},
+                  "plan": {"type": "object", "description": "the track's planned key, tempo and energy (kept as planned), the song's own values, the song version they were read from and which of key and tempo differ"}}})js",
                            "write",
                            {{{"studio", "album", "add-track", "--project", "{project}", "--mgl", "{song}", "--id", "one", "--json"}, 7,
                              "without an album the track is refused with ws.album.none"},

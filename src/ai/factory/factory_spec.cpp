@@ -1,6 +1,7 @@
 // MG-3656: the factory arm, the pool, the cell request and the scripted mock route (see midigenesis/ai/factory.h).
 #include <algorithm>
 #include <chrono>
+#include <iterator>
 #include <map>
 #include <set>
 #include <sstream>
@@ -40,7 +41,7 @@ Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir) {
     if (!j.isObject() || j["schema"].asString() != kArmSchema) return fail(std::string("expected schema ") + kArmSchema);
     std::string unknown;
     if (!allowedKeys(j, {"schema", "route", "sheet", "model", "effort", "max_tokens", "pause_limit", "cli_version", "mock", "wall_limit_s", "sheet_sha256",
-                         "sent_briefs", "sent_briefs_sha256"}, unknown))
+                         "sent_briefs", "sent_briefs_sha256", "allow_continuation", "join_checks", "usage_points_per_song"}, unknown))
         return fail("unknown field " + unknown);
     Arm a;
     a.route = j["route"].asString();
@@ -73,6 +74,11 @@ Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir) {
             return fail("pause_limit is 1..95");
         a.pauseLimit = j["pause_limit"].asDouble();
     }
+    if (j.contains("usage_points_per_song")) {  // MG-4573: the planned use of one song, before the run folder has its own
+        if (!j["usage_points_per_song"].isNumber() || !(j["usage_points_per_song"].asDouble() >= 0.1) || j["usage_points_per_song"].asDouble() > 100)
+            return fail("usage_points_per_song is a number 0.1..100 (the usage points one song takes); leave it out for no planned estimate");
+        a.usagePointsPerSong = j["usage_points_per_song"].asDouble();
+    }
     if (j.contains("wall_limit_s")) {  // MG-3668
         if (!j["wall_limit_s"].isInt() || j["wall_limit_s"].asInt() < 60 || j["wall_limit_s"].asInt() > 14400)
             return fail("wall_limit_s is 60..14400 seconds");
@@ -80,8 +86,31 @@ Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir) {
     }
     a.cliVersion = j["cli_version"].asString();
     if (a.route == "cli" && a.cliVersion.empty()) return fail("a cli arm names its cli_version");
+    if (j.contains("allow_continuation")) {  // MG-3912: one way to say yes, so a plan never has two hashes
+        if (a.route != "cli" || !j["allow_continuation"].asBool(false))
+            return fail("allow_continuation is true and only for a cli arm; leave it out to hold a continued song");
+        a.allowContinuation = true;
+    }
+    if (j.contains("join_checks")) {  // MG-4251: one written form for one meaning, as above
+        const std::string rule = "join_checks is a list of the checks that hold a joined song, each once and in this order: part_length, unplaced_part, "
+                                 "drum_rows, empty_bar, line_twice; leave it out when no check holds";
+        if (!a.allowContinuation) return fail("join_checks needs \"allow_continuation\": true: without it no song is joined from continued replies");
+        if (!j["join_checks"].isArray() || j["join_checks"].asArray().empty()) return fail(rule);
+        std::size_t from = 0;
+        for (const auto& name : j["join_checks"].asArray()) {
+            while (from < std::size(kJoinChecks) && name.asString() != kJoinChecks[from]) ++from;
+            if (from == std::size(kJoinChecks)) return fail(rule + " (\"" + name.asString() + "\" is unknown, comes twice or is out of order)");
+            a.joinChecks.push_back(kJoinChecks[from++]);
+        }
+    }
     Json pinned = j;
     pinned["wall_limit_s"] = Json(a.wallLimitS);  // always in the label (MG-3668)
+    // MG-3909: a cli arm naming a Claude Code alias pins it as model_alias, so the plan the person approves and the label
+    // say "alias: opus"; a fixed id gains nothing (its pinned arm, label and plan are byte-identical).
+    if (a.route == "cli" && (a.model == "opus" || a.model == "sonnet" || a.model == "haiku")) {
+        a.modelAlias = a.model;
+        pinned["model_alias"] = Json(a.modelAlias);
+    }
     if (a.route == "mock") {
         a.mockPath = j["mock"].asString();
         if (a.mockPath.empty()) return fail("a mock arm names its mock script");
@@ -111,6 +140,13 @@ Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir) {
     return a;
 }
 
+std::string continuationWarning(const Arm& arm) {
+    if (arm.route != "cli" || arm.effort != "max" || arm.allowContinuation) return {};
+    return "effort max without \"allow_continuation\": a song whose first reply reaches the output limit is ended there and held "
+           "(factory.cli_continued), often without any chart text; to let Claude Code go on, add \"allow_continuation\": true to the "
+           "arm file and plan again (each extra reply can cost up to max_tokens again)";
+}
+
 Result<Arm> readArm(const std::filesystem::path& file) {
     auto text = readFile(file);
     if (!text.ok()) return Result<Arm>(text.error());
@@ -126,7 +162,9 @@ Result<std::vector<Cell>> parsePool(const Json& j) {
         return R::fail("factory.pool_schema", "unknown pool schema \"" + (j.isObject() ? j["schema"].asString() : std::string()) +
                                                   "\"; the factory reads mg.factory.cells/1 or an MG-3653 mg.factory.pool/1");
     std::string unknown;
-    if (!allowedKeys(j, {"schema", "cells"}, unknown)) return fail("unknown field " + unknown);
+    if (!allowedKeys(j, {"schema", "cells", "plan_version"}, unknown)) return fail("unknown field " + unknown);
+    if (j.contains("plan_version") && (!j["plan_version"].isInt() || j["plan_version"].asInt() < 1 || j["plan_version"].asInt() > kPlanVersionArgv))
+        return fail("plan_version is 1 or 2 (MG-4574: 2 hashes the planned command lines)");
     if (!j["cells"].isArray() || j["cells"].size() == 0 || j["cells"].size() > 9999) return fail("1..9999 cells");
     std::vector<Cell> out;
     std::set<std::int64_t> numbers;

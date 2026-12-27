@@ -3,6 +3,7 @@
 // real model): it stops a reply at its token allowance (4 characters per token), as a real model stops at max_tokens.
 // Fails when the long brief yields a truncated plan.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -54,6 +55,7 @@ public:
             text = missingDetail ? std::string("I cannot.") : "```mgl\n" + harmonyLine(i) + "\n```";
         } else if (turn.find("Now write only the outline") != std::string::npos) {
             text = "```mgl\n" + outlinePlan() + "```";
+            if (variation) text.replace(text.find("ROLE BASS }"), 11, "ROLE BASS; VARIATION 0.3 }");
         } else {
             text = "```mgl\n" + fullPlan() + "```";
         }
@@ -72,6 +74,7 @@ public:
     }
     int calls = 0;
     bool missingDetail = false;
+    bool variation = false;
 };
 
 }  // namespace
@@ -161,6 +164,27 @@ MG_TEST_MAIN(long_plan_outline_check) {
         few.maxHarmonies = 4;
         const auto out = planByOutline(base, model, "m", few);
         LP_CHECK(!out.ok && out.reason == kOutlineStopTooManyHarmonies && model.calls == 1);
+    }
+    // MG-4149: the finished plan is checked for the person's name list; without the list the same plan passes (above).
+    {
+        PlantedPlanner model;
+        OutlinePlanOptions listed = options;
+        listed.artistDenyList = {"Long"};  // the title of the planted plan stands in for a listed name
+        const auto out = planByOutline(base, model, "m", listed);
+        LP_CHECK(!out.ok && out.reason == kOutlineStopPlanRefused);
+        bool named = false;
+        for (const auto& r : out.check.reasons) named = named || r.code == "plan.artist_reference";
+        LP_CHECK(named);
+    }
+    // MG-3950: the assembled plan is checked as an answer to the prompt version that was sent: VARIATION is a finding for version 2 only.
+    for (const int version : {kPlanPromptVersionKit, kPlanPromptVersionKitDirections}) {
+        PlantedPlanner model;
+        model.variation = true;
+        OutlinePlanOptions o = options;
+        o.prompt.version = version;
+        const auto out = planByOutline(base, model, "m", o);
+        const auto named = std::count_if(out.check.advisories.begin(), out.check.advisories.end(), [](const PlanReason& r) { return r.code == "plan.kit.unrealised"; });
+        LP_CHECK(out.ok && named == (version == kPlanPromptVersionKit ? 1 : 0));
     }
     // The catalogue holds both prompt texts.
     LP_CHECK(renderPromptById("plan.outline", 1, {}).ok());

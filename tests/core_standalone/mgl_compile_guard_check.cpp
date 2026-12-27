@@ -55,6 +55,26 @@ MG_TEST_MAIN(mgl_compile_guard_check) {
     GC_CHECK(compileGuard({PlanState::Detached, true, true, false, true}).outcome == CompileGuardOutcome::Refused);
     GC_CHECK(compileGuardOutcomeName(CompileGuardOutcome::NeedsConfirmation) == "needs_confirmation");
 
+    // MG-4123 FR-007: words fitted to the melody are lost by any compile, so every plan state asks, names them and says
+    // where they stay. Planted: a guard that does not look at the words lets the attached plan through.
+    const std::string words = "Lead: \"'la-la\"";
+    const auto attached = compileGuard({PlanState::Attached, true, true, true, false, words});
+    GC_CHECK(attached.outcome == CompileGuardOutcome::NeedsConfirmation && attached.code == "mgl.panel.confirm_replace");
+    GC_CHECK(attached.message == "Compiling drops the words fitted to the melody (Lead: \"'la-la\"). The current version stays in the history with "
+                                 "these words (Undo returns to it). Press Apply again to compile.");
+    const auto both = compileGuard({PlanState::Detached, true, true, true, false, words});
+    GC_CHECK(both.outcome == CompileGuardOutcome::NeedsConfirmation);
+    GC_CHECK(both.message == "Compiling replaces the notes you edited by hand since the plan was last compiled, and drops the words fitted to the "
+                             "melody (Lead: \"'la-la\"). The current version stays in the history with these words (Undo returns to it). Press Apply "
+                             "again to compile.");
+    GC_CHECK(compileGuard({PlanState::Attached, true, true, true, true, words}).outcome == CompileGuardOutcome::Allowed);
+    GC_CHECK(compileGuard({PlanState::Attached, true, false, true, true, words}).outcome == CompileGuardOutcome::Refused);
+    GC_CHECK(compileGuard({PlanState::Attached, true, true, false, true, words}).outcome == CompileGuardOutcome::Refused);
+    // Without words the texts are the ones of before.
+    GC_CHECK(compileGuard({PlanState::Detached, true, true, true, false}).message ==
+             "Compiling replaces the notes you edited by hand since the plan was last compiled. The current version stays in the history (Undo returns "
+             "to it). Press Apply again to compile.");
+
     // Keys: each input changes the key.
     std::set<std::string> keys{confirmationKey("rev-a", "tok-1", 1), confirmationKey("rev-b", "tok-1", 1), confirmationKey("rev-a", "tok-2", 1),
                                confirmationKey("rev-a", "tok-1", 2)};

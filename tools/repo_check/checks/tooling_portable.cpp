@@ -53,14 +53,21 @@ const std::vector<AllowEntry>& realAllowlist() {
         {"cmake/msvc_env.cmake", {"shell-command"}, Kind::Permanent, "",
          "local Ninja builds: loads the MSVC x64 developer environment from vcvars64.bat, which only cmd can run; "
          "Windows-only by nature (the product is native Windows MSVC)"},
-        {"tests/evidence/kit/records.cmake", {"shell-command"}, Kind::Permanent, "",
-         "MG-1506 link cases: a Windows folder junction (cmd /c mklink /J) is the only folder link that needs no special "
-         "right; CMake's file(CREATE_LINK SYMBOLIC) needs Developer Mode or elevation there. Inside if(WIN32); other "
-         "platforms use file(CREATE_LINK)"},
-        {"tests/evidence/run_preflight/run_preflight.cmake", {"shell-command"}, Kind::Permanent, "",
-         "run-preflight L2 sealed-path case: the same Windows folder junction (cmd /c mklink /J) as the MG-1506 link "
-         "cases, so the sealed check is tested through a link without Developer Mode or elevation. Inside if(WIN32); "
-         "other platforms use file(CREATE_LINK)"},
+        {"tests/evidence/folder_link.cmake", {"shell-command"}, Kind::Permanent, "",
+         "the one folder link of the evidence tests (MG-1506 link cases, the run-preflight sealed-path case, MG-1324): a "
+         "Windows folder junction (cmd /c mklink /J) needs no special right; CMake's file(CREATE_LINK SYMBOLIC) needs "
+         "Developer Mode or elevation there. Inside if(CMAKE_HOST_WIN32); other platforms use file(CREATE_LINK)"},
+        {"tests/evidence/record_scan/not_clean.cmake", {"shell-command"}, Kind::Permanent, "",
+         "MG-1324 record-scan case that only Windows has: a file that another program holds without sharing (a PowerShell "
+         "script, because CMake cannot hold a file open). Inside if(WIN32)"},
+        {"tests/repo_check/song_backup/unindexed_songs.cmake", {"shell-command"}, Kind::Permanent, "",
+         "MG-4730 case git-list: a stand-in for mg_repo_check that keeps a copy of the list it is given. The cleanup starts "
+         "the check as one program without arguments of its own, and the only such file that a CMake script can write on "
+         "Windows is a one-line .cmd that starts cmake -P. Inside if(CMAKE_HOST_WIN32); other hosts write a /bin/sh file"},
+        {"tests/cli/kill_at_write.cmake", {"shell-command"}, Kind::Temporary, "MG-4849",
+         "fix/mac-tests-0a: the kill-at-write launcher on Windows is a PowerShell script (launch.ps1) that ends the program "
+         "at once when the watcher asks; other hosts use the /bin/sh launcher. Temporary until MG-4849 replaces it with a "
+         "launcher without PowerShell"},
     };
     return list;
 }
@@ -865,8 +872,9 @@ void selfTest(Cases& c, const Context&) {
         }
         // The cap is a ratchet: raising it is a deliberate, reviewed change. MG-868 SC-002 held the tree to 5; chore C6
         // (lead brief 2026-12-06: a kill-on-close job object in C++) adds tools/job_run/main.cpp, which has no portable
-        // equivalent, so the cap is 6 (lead decision, reversible).
-        c.expect("allowlist-well-formed", ok && permanent <= 6, "allowlist entries must be whole guarded files with reasons (<= 6 permanent)");
+        // equivalent, so the cap was 6. MG-4730 (lead decision 2026-12-26, reversible): 7, for the one-line .cmd stand-in of
+        // unindexed_songs.cmake; a CMake script can write no other program file on Windows.
+        c.expect("allowlist-well-formed", ok && permanent <= 7, "allowlist entries must be whole guarded files with reasons (<= 7 permanent)");
     }
     // End to end through the real run function on a scratch tree (file reading and the walk without a list).
     {

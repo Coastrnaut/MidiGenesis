@@ -164,6 +164,7 @@ struct Mute {
     int a = 0, b = 0, st = 0;
     double en = 999.0;
     std::vector<std::string> who;
+    int line = 0;  // MG-4575
 };
 
 struct TempoChange {
@@ -240,6 +241,17 @@ struct MapEvent {
     int line = 0;
 };
 
+// MG-4253: a drum row longer than one bar that stopped inside a bar and was read as if rests ('.') followed to the end of
+// that bar. Steps are the pattern's own (its unit). The same facts are in the row's chart.count.bar_steps warning.
+struct FilledRow {
+    int line = 0;
+    int steps = 0;        // steps found
+    double barSteps = 0;  // steps of one bar
+    int bars = 0;         // bars after filling
+    bool oneOver = false; // exactly one step more than whole bars: perhaps a miscount
+    std::string pattern;  // the pattern that has the row
+};
+
 struct ChartDocument {
     Dialect dialect = Dialect::Industrial;
     int version = 1;  // MG-3599: 2 when a `CHART 2` line comes before the first PAT or SECTION; MG-3620: 3 for `CHART 3`
@@ -249,6 +261,7 @@ struct ChartDocument {
     Metre metre;
     std::int64_t seed = 1;
     double swing = 50.0;                   // funk header swing
+    bool hitsLouder = false;               // MG-4221: a `HITS louder` line: of drum hits that meet at one place the louder stays
     std::optional<std::vector<int>> scale;  // sorted pitch classes
     std::optional<KeySignature> declaredKey;  // first KEY pitch plus a matching built-in scale, if recognized
     std::vector<std::pair<std::string, std::string>> alias;  // PART name -> lane, insertion order
@@ -265,15 +278,29 @@ struct ChartDocument {
     std::vector<Pattern> patterns;  // definition order, unique names
     std::vector<Section> sections;
     std::vector<Diagnostic> problems;  // the builder's problem lines, in its order
+    std::vector<FilledRow> filledRows;  // MG-4253, in line order; empty with ReadOptions::wholeDrumRows
+    bool newDrumRule = false;  // MG-4253: a drum row was accepted that ReadOptions::wholeDrumRows refuses
     bool finished = false;             // END OF SONG seen
     std::string fatal;  // non-empty: the builder itself would have stopped here (an exception it does not catch)
     const Pattern* pattern(std::string_view name) const;
     std::optional<std::string> aliasOf(std::string_view name) const;
 };
 
+struct ReadOptions {
+    // MG-4253: read as before that feature: a drum row longer than one bar must have whole bars, else it is an error
+    // (chart.count.bar_steps). For joining replies, where such a row may be lost text, and for proving older records again.
+    bool wholeDrumRows = false;
+    // MG-4221: read the header line `HITS louder`. False reads it as before that feature, an unknown line (an error), for
+    // proving older records again.
+    bool hitsLine = true;
+};
+
 // Reads MG Chart text (any bytes; invalid UTF-8 replaced as Python's errors="replace"). Never fails: problems are in
 // ChartDocument::problems with the builder's wording.
-ChartDocument readChart(std::string_view text, Dialect dialect);
+ChartDocument readChart(std::string_view text, Dialect dialect, const ReadOptions& options = {});
+// MG-4253: "chart.count.bar_steps: line N: TEXT" for each drum row that was filled with rests, in line order. For every place
+// that writes or shows a song of the chart and doesn't list all its findings; empty when no row was filled.
+std::vector<std::string> filledRowWarnings(const ChartDocument& doc);
 // The column span of the statement on line `line` (from 1): the code part of the line, comment cut and stripped.
 // Every statement keeps its line, so this gives occurrences, sections, controls, layers and events their spans.
 Span statementSpan(const ChartDocument& doc, int line);
@@ -301,6 +328,14 @@ struct NoteTrace {
     int child = -1;          // ordinal among the parent's children in the section (-1 for written notes)
 };
 
+// MG-4221: where a built note is written, before the lane's random shift and loudness spread.
+struct HitPlace {
+    int tick = -1;       // after swing and late=, rounded down, at least 0 (a TAKE note: its start); -1 when unknown
+    int loud = 0;        // the written loudness, after vel= and fade=
+    int line = 0;        // the chart line of its row or N line, or of the TAKE
+    double written = 0;  // the tick of its written step, before swing and late=
+};
+
 struct BuiltNote {  // one sounding note after looseness: what the builder's Part.note stored
     int start = 0;
     int length = 0;   // ticks (before the same-pitch overlap trim of the writer)
@@ -310,6 +345,15 @@ struct BuiltNote {  // one sounding note after looseness: what the builder's Par
     std::string useId;    // the occurrence ("" for derived)
     NoteTrace trace;      // MG-3595
     bool literal = false;
+    HitPlace hit{};       // MG-4221
+};
+// MG-4221: drum hits of one lane and pitch that meet at one place, where a louder one is not in the MIDI.
+struct LouderHitLost {
+    std::string lane;
+    int pitch = 0;
+    std::vector<HitPlace> lost;  // the hits louder than the one that stays, in placing order
+    HitPlace stays;              // the loudest that sounds
+    bool take = false;           // it is a TAKE note
 };
 struct BuiltEvent {  // a controller or bend message of a lane, in the builder's order
     int tick = 0;
@@ -332,6 +376,25 @@ struct BuiltMeta {
     int kind = 0;  // 0x51 tempo, 0x58 metre, 0x59 signature, 1 mode text, 6 marker
     std::vector<std::uint8_t> data;
 };
+// MG-4575: what the expansion saw and chartWarnings (chart_places.h) puts into words. Never in doc.problems, so neither the chart
+// check nor a stored record nor --strict-warnings reads it.
+struct BendFall {  // a bend whose lane falls back to 0 while a note under it rings on
+    std::string lane, pattern;
+    int line = 0;          // the BEND line
+    double tick = 0;       // the end of the ramp, in the song
+    int controlBar = 0;    // the bar of the BEND inside its pattern, from 0
+    double from = 0;       // the end of the ramp in sixteenths from the pattern's start
+    double rings = 0;      // where the note ends, or the lane's next note begins, counted the same way
+    double value = 0;      // half steps held at the ramp's end
+    int pitch = 0;
+};
+struct MuteTook {  // one mute line in one playing of its section, and the lanes it silences without naming them
+    int section = 0;  // index of the section
+    int line = 0;
+    double tick = 0;  // the written step of the first such note
+    std::vector<std::string> who;                     // the words of the line
+    std::vector<std::pair<std::string, int>> lanes;   // lane and its notes (each of a chord), in track order
+};
 struct SectionRow {
     std::string name;
     int bars = 0;
@@ -347,6 +410,11 @@ struct BuiltSong {
     bool written = false;  // false: nothing to write (no notes at all), as the builder's NOTHING WRITTEN
     std::string timingRules = kTimingRules;  // the rules that built it (FR-010)
     int ppq = 480;  // MG-3714: the SMF division (the chart's PPQ line)
+    std::vector<LouderHitLost> takeWins;  // MG-4221: with `HITS louder`, louder hits that gave way to a TAKE note
+    // MG-4575: the ticks at which each pattern begins to play (every pass of every use), and the finds above
+    std::map<std::string, std::vector<double>> plays;
+    std::vector<BendFall> bendFalls;
+    std::vector<MuteTook> muteTook;
 };
 
 struct ExpandOptions {
@@ -359,8 +427,11 @@ struct ExpandOptions {
     bool writtenGrid = false;
     // MG-3747: write each lane's SOUND program (LANE program first, then the lane's own SOUND line, then SOUND KIT for the
     // dialect's drum lanes) as the tick-0 program change, and drop the CHART 3 "SOUND writes nothing" warning of each
-    // line applied. Off by default: only the chart exports (midi-export, chart.export_midi) switch it on.
+    // line applied (MG-4283: the warning of a line not used says that another line gives the program). Off by default: only
+    // the chart exports (midi-export, chart.export_midi) switch it on.
     bool soundPrograms = false;
+    bool wholeDrumRows = false;  // MG-4253: ReadOptions::wholeDrumRows, for compileChart's reading
+    bool hitsLine = true;        // MG-4221: ReadOptions::hitsLine, for compileChart's reading
 };
 
 // Expands a read document with the builder's exact rules. Song-level remarks of the build (unused patterns, bars
@@ -370,7 +441,12 @@ Result<BuiltSong> expandChart(ChartDocument& doc, const ExpandOptions& options =
 
 // The builder's Standard MIDI file bytes (kit.Song.save): format 1, PPQ 480, conductor track then one track per lane.
 std::vector<int> wirePitchOrder(const BuiltLane& lane);
+// MG-4576: the notes of a lane that the writer puts into the MIDI, by pitch and then time.
+std::vector<const BuiltNote*> soundingNotes(const BuiltLane& lane);
 std::vector<std::uint8_t> writeSmf(const BuiltSong& song);
+// MG-4221: every place where a softer drum hit is in the MIDI and a louder one of the same drum is not, by lane and time. The
+// writer starts each hit at its shifted time and cuts it at the next of its pitch, so of two hits at one place the later stays.
+std::vector<LouderHitLost> louderHitsLost(const BuiltSong& song, Dialect dialect);
 
 // MG-3571: the same song as the one editable score (mg::Composition): one track per lane (empty lanes kept), notes
 // after the writer's same-pitch trim, controllers and bends, sections from the markers, tempo and metre map. Notes

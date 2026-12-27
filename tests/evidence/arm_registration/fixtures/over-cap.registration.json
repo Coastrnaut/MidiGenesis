@@ -1,0 +1,19 @@
+{
+ "arm": "claude-direct-mgl",
+ "briefs": [
+  "P001",
+  "P002",
+  "P003",
+  "P004",
+  "P005",
+  "P006"
+ ],
+ "cap_usd": 11.0,
+ "effort": "high",
+ "k": 10,
+ "model": "claude-opus-5-5",
+ "note": "planted registration for the MG-1340 check; not a real run",
+ "registered_worst_usd": 11.2188,
+ "repairs": 0,
+ "schema": "mg.evidence.arm_registration/1"
+}

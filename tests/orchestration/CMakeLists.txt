@@ -64,6 +64,14 @@ mg_apply_flags(pause_resume_check)
 add_test(NAME core.pause_resume COMMAND mg_core_tests pause_resume_check)
 set_tests_properties(core.pause_resume PROPERTIES PASS_REGULAR_EXPRESSION "pause_resume_check: OK")
 
+# MG-2788 (extends MG-370) backlog.r8_515.ac01: resume never resends a single provider request (unknown, incomplete, in
+# flight at a stop) through PauseControl and SessionControls; a planted re-send is caught. Mock sender, no provider, no key.
+mg_test_program(mg_core_tests mg2788_resume_no_resend_check core_standalone/mg2788_resume_no_resend_check.cpp)
+target_link_libraries(mg2788_resume_no_resend_check PRIVATE mg_core)
+mg_apply_flags(mg2788_resume_no_resend_check)
+add_test(NAME backlog.r8_515.ac01 COMMAND mg_core_tests mg2788_resume_no_resend_check)
+set_tests_properties(backlog.r8_515.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2788_resume_no_resend_check: OK" TIMEOUT 300)
+
 # MG-371: Qt-free cancellation check (every preset incl. core-only).
 mg_test_program(mg_core_tests cancellation_check core_standalone/cancellation_check.cpp)
 target_link_libraries(cancellation_check PRIVATE mg_core)
@@ -77,6 +85,24 @@ target_link_libraries(guided_mode_check PRIVATE mg_core)
 mg_apply_flags(guided_mode_check)
 add_test(NAME core.guided_mode COMMAND mg_core_tests guided_mode_check)
 set_tests_properties(core.guided_mode PROPERTIES PASS_REGULAR_EXPRESSION "guided_mode_check: OK")
+# MG-2468 (specs/2468-mg-2468-extends-mg-367-guided-mode): the person's edit of a waiting candidate (AC-1), plan
+# revisions need a new approval (AC-3), guided ingestion never touches main (AC-4) and the mode-by-move matrix.
+add_test(NAME backlog.r8_195.ac03 COMMAND mg_core_tests guided_mode_check ac03)
+set_tests_properties(backlog.r8_195.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "guided_mode_check ac03: OK")
+mg_test_program(mg_core_tests guided_edit_check core_standalone/guided_edit_check.cpp)
+target_link_libraries(guided_edit_check PRIVATE mg_core)
+mg_apply_flags(guided_edit_check)
+add_test(NAME core.guided_edit COMMAND mg_core_tests guided_edit_check)
+set_tests_properties(core.guided_edit PROPERTIES PASS_REGULAR_EXPRESSION "guided_edit_check: OK")
+add_test(NAME backlog.r8_195.ac01 COMMAND mg_core_tests guided_edit_check ac01)
+set_tests_properties(backlog.r8_195.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "guided_edit_check ac01: OK")
+add_test(NAME backlog.r8_195.ac04 COMMAND mg_core_tests guided_edit_check ac04)
+set_tests_properties(backlog.r8_195.ac04 PROPERTIES PASS_REGULAR_EXPRESSION "guided_edit_check ac04: OK")
+mg_test_program(mg_core_tests mode_matrix_check core_standalone/mode_matrix_check.cpp)
+target_link_libraries(mode_matrix_check PRIVATE mg_core)
+mg_apply_flags(mode_matrix_check)
+add_test(NAME core.mode_transition_matrix COMMAND mg_core_tests mode_matrix_check)
+set_tests_properties(core.mode_transition_matrix PROPERTIES PASS_REGULAR_EXPRESSION "mode_matrix_check: OK")
 
 # MG-590: Qt-free AI connection status state machine (every preset incl. core-only).
 mg_test_program(mg_core_tests connection_status_check core_standalone/connection_status_check.cpp)
@@ -144,6 +170,12 @@ add_test(NAME core.provider_budget_crash COMMAND mg_core_tests budget_limits_che
 # MG-1079b: the budget profile reader (17 malformed classes) and owner-only share openings, key-ring hard stop override.
 add_test(NAME core.budget_profile_parse COMMAND mg_core_tests budget_limits_check profile_parse)
 add_test(NAME core.budget_share_open COMMAND mg_core_tests budget_limits_check share_open)
+# MG-1363 (CAP-0077) ac02: a 429 under the no-resend arm policy with the hold option: kept, waited out, never resent or rolled.
+# MG-4822: a wait that is too long is refused at once and not forgotten (the same case of the same program).
+add_test(NAME backlog.mg_4822.ac02_long_wait_refused COMMAND mg_core_tests budget_limits_check rate_limit_arm_wait)
+set_tests_properties(backlog.mg_4822.ac02_long_wait_refused PROPERTIES PASS_REGULAR_EXPRESSION "budget_limits_check: OK" TIMEOUT 300)
+add_test(NAME backlog.cap_0077.ac02_rate_limit_arm_wait COMMAND mg_core_tests budget_limits_check rate_limit_arm_wait)
+set_tests_properties(backlog.cap_0077.ac02_rate_limit_arm_wait PROPERTIES PASS_REGULAR_EXPRESSION "budget_limits_check: OK" TIMEOUT 300)
 set_tests_properties(core.budget_deadline core.provider_budget_concurrency core.provider_budget_crash
                      core.budget_profile_parse core.budget_share_open PROPERTIES
                      PASS_REGULAR_EXPRESSION "budget_limits_check: OK")

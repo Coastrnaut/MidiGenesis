@@ -1,0 +1,449 @@
+// MG-4833 (ruling 294): the files of a run folder that guard money or an approval are never guessed. A cost cap that does not read, an
+// attempt whose record is lost, and a pilot release that names nobody stop the run before its next send. See midigenesis/ai/factory.h.
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <map>
+#include <mutex>
+#include <set>
+#include <sstream>
+#include <thread>
+#include <utility>
+
+#include "midigenesis/ai/factory.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/guard_file.h"
+
+namespace fs = std::filesystem;
+
+namespace mg::ai::factory {
+
+std::string outcomeProblem(const Json& r) {
+    if (!r.isObject()) return "it is damaged";
+    const std::string schema = r["schema"].asString();
+    if (schema != kAttemptSchema) return schema.rfind("mg.factory.attempt/", 0) == 0 ? "a newer version of MidiGenesis wrote it" : "it is damaged";
+    if (!r["state"].isString() || r["state"].asString().empty()) return "it does not say how the song ended";
+    if (r.contains("code") && !r["code"].isNull() && !r["code"].isString()) return "the reason why the song ended does not read";
+    return "";
+}
+
+std::string recordProblem(const Json& r) {
+    if (const std::string ended = outcomeProblem(r); !ended.empty()) return ended;
+    // No cost at all is a route that gives none: it counts at the worst case. A cost that does not read is a lost amount.
+    if (r.contains("cost_usd_eq") && !r["cost_usd_eq"].isNull()) {
+        const Json& cost = r["cost_usd_eq"];
+        if (!cost.isNumber() || !std::isfinite(cost.asDouble()) || cost.asDouble() < 0) return "its cost does not read";
+    }
+    if (!r.contains("limit") || r["limit"].isNull()) return "";
+    const Json& limit = r["limit"];
+    if (!limit.isObject() || !limit["kind"].isString()) return "it does not say which limit was reached";
+    if (limit["kind"].asString() != "session" || limit["resets_at"].isNull()) return "";  // no time was named: nothing to wait for
+    if (!limit["resets_at"].isInt() || limit["resets_at"].asInt() <= 0 || !r["ended_at"].isInt() || r["ended_at"].asInt() <= 0)
+        return "the time at which the session limit resets does not read";
+    return "";
+}
+
+// A folder of an attempt is made just before its song is sent; one that can't be looked for counts as there.
+static bool attemptFolderThere(const fs::path& cells) {
+    std::error_code ec;
+    if (!fs::exists(cells, ec)) return static_cast<bool>(ec);
+    for (fs::directory_iterator song(cells, ec), end; !ec && song != end; song.increment(ec)) {
+        std::error_code in;
+        if (!song->is_directory(in)) continue;
+        for (fs::directory_iterator a(song->path(), in), none; !in && a != none; a.increment(in))
+            if (pathToUtf8(a->path().filename()).rfind("attempt-", 0) == 0) return true;
+        if (in) return true;
+    }
+    return static_cast<bool>(ec);
+}
+
+std::string lookFirstText(fs::path folder) {
+    return "look in " + pathToUtf8(folder.make_preferred()) + " first: if its answer came, it is in reply.txt there";
+}
+
+std::string planLostText(const fs::path& runDir) {
+    const fs::path file = runDir / "run.json";
+    std::error_code ec;
+    const bool there = fs::exists(file, ec) || ec;
+    bool used = there;
+    for (const char* sign : {"events.log", "runner.epoch"}) used = used || fs::exists(runDir / sign, ec) || ec;
+    used = used || attemptFolderThere(runDir / "cells");
+    if (!used) return "use a new folder or the run's own folder";
+    fs::path native = file;
+    return "the plan " + pathToUtf8(native.make_preferred()) + (there ? " can't be read" : " is missing") +
+           ", but songs of this batch may have been sent. Put back a copy of the file, or check the account and make a new plan in a new folder only "
+           "for the songs you still need; nothing was sent";
+}
+
+namespace {
+
+constexpr std::size_t kMaxRecordBytes = std::size_t{64} << 20;
+
+std::string shown(fs::path p) { return pathToUtf8(p.make_preferred()); }
+
+std::string recordTextProblem(const std::string& text) {
+    const auto j = Json::parse(text);
+    return j.ok() ? recordProblem(j.value()) : "it is damaged";
+}
+
+// The number in "cells/<number>" and "attempt-<number>"; 0 for another name.
+int numberOf(const std::string& name) {
+    if (name.empty() || name.size() > 9 || !std::all_of(name.begin(), name.end(), [](unsigned char c) { return c >= '0' && c <= '9'; })) return 0;
+    return std::stoi(name);
+}
+int attemptOf(const fs::path& folder) {
+    const std::string name = pathToUtf8(folder.filename());
+    return name.rfind("attempt-", 0) == 0 ? numberOf(name.substr(8)) : 0;
+}
+fs::path cellFolder(const fs::path& runDir, int cell) {
+    char name[16];
+    std::snprintf(name, sizeof name, "%03d", cell);
+    return runDir / "cells" / name;
+}
+
+// What events.log says about sent songs. The runner writes one "start" line for each attempt, before it sends.
+struct StartLog {
+    std::set<std::pair<int, int>> named;   // song and attempt in any line that still names both
+    std::set<std::pair<int, int>> starts;  // of these, the ones in a start line
+    std::map<int, int> damagedOf;          // damaged start lines that still name their song
+    int damaged = 0;                       // damaged lines that may be the start line of any song
+    bool unreadable = false;               // the log, or an earlier one, is gone or can't be read
+};
+
+bool isEventTime(const std::string& s) {  // 2026-12-25T21:44:35Z
+    static const std::string shape = "0000-00-00T00:00:00Z";
+    if (s.size() != shape.size()) return false;
+    for (std::size_t i = 0; i < s.size(); ++i)
+        if (shape[i] == '0' ? s[i] < '0' || s[i] > '9' : s[i] != shape[i]) return false;
+    return true;
+}
+
+void readEvent(const std::string& line, StartLog& out) {
+    constexpr std::size_t kTime = 20;
+    for (std::size_t at = 1; at + kTime < line.size(); ++at)  // the next event was written behind a cut-off line
+        if (line[at + kTime] == '\t' && isEventTime(line.substr(at, kTime))) {
+            readEvent(line.substr(0, at), out);
+            readEvent(line.substr(at), out);
+            return;
+        }
+    if (line.empty()) return;
+    std::vector<std::string> f(1);
+    for (const char c : line) {
+        if (c == '\t') f.emplace_back();
+        else f.back() += c;
+    }
+    const auto ended = [&](std::size_t i) { return f.size() > i + 1; };  // the field has its tab, so it is whole
+    const std::string kind = f.size() > 1 ? f[1] : std::string();
+    const bool word = !kind.empty() && std::all_of(kind.begin(), kind.end(), [](char c) { return (c >= 'a' && c <= 'z') || c == '_'; });
+    const int cell = ended(2) ? numberOf(f[2]) : 0, attempt = ended(3) ? numberOf(f[3]) : 0;
+    // Ruling 349: this log was begun after an earlier one was lost, or a person went on without knowing which songs were sent.
+    if (ended(3) && f[2] == "0" && attempt == 1 && (kind == "log_lost" || kind == "record_lost_accepted")) {
+        out.unreadable = true;
+        return;
+    }
+    if (ended(1) && word && cell > 0 && attempt > 0) {
+        out.named.emplace(cell, attempt);
+        if (kind == "start") out.starts.emplace(cell, attempt);
+        return;
+    }
+    if (ended(1) && word && kind != "start") return;  // another event
+    if (cell > 0) {
+        ++out.damagedOf[cell];
+        return;
+    }
+    // A clean beginning whose event can no longer become "start" is no start line; any other damage may be one.
+    const bool clean = std::all_of(line.begin(), line.end(), [](char c) { return c == '\t' || (c >= ' ' && c <= '~'); });
+    if (clean && f.size() == 2 && isEventTime(f[0]) && std::string("start").rfind(kind, 0) != 0) return;
+    ++out.damaged;
+}
+
+// Every song of a run asks for the log, so the last one read is kept until the file changes.
+StartLog startLog(const fs::path& runDir) {
+    static std::mutex m;
+    static fs::path lastFile;
+    static std::uintmax_t lastSize = 0;
+    static fs::file_time_type lastTime;
+    static StartLog last;
+    const fs::path file = runDir / "events.log";
+    std::error_code sizeError, timeError;
+    const auto size = fs::file_size(file, sizeError);
+    const auto time = fs::last_write_time(file, timeError);
+    std::lock_guard<std::mutex> lock(m);
+    if (!sizeError && !timeError && file == lastFile && size == lastSize && time == lastTime) return last;
+    const guard::Look log = guard::look(file, kMaxRecordBytes);
+    StartLog now;
+    now.unreadable = !log.usable() || startedLogGone(runDir);
+    std::istringstream lines(log.text);
+    for (std::string line; std::getline(lines, line);) readEvent(line, now);
+    if (log.usable() && !sizeError && !timeError && log.text.size() == size) lastFile = file, lastSize = size, lastTime = time, last = now;
+    return now;
+}
+
+bool notThere(const std::error_code& ec) { return ec == std::errc::no_such_file_or_directory; }
+
+// `listed` becomes false when the folder is there but can't be read, so that its attempts are not known.
+std::set<std::pair<int, int>> attemptFolders(const fs::path& runDir, int cell, bool* listed = nullptr) {
+    std::set<std::pair<int, int>> out;
+    std::error_code ec;
+    for (fs::directory_iterator it(cellFolder(runDir, cell), ec), end; !ec && it != end; it.increment(ec))
+        if (const int attempt = attemptOf(it->path()); attempt > 0) out.emplace(cell, attempt);
+    if (listed) *listed = !ec || notThere(ec);
+    return out;
+}
+
+struct Started {
+    std::set<std::pair<int, int>> attempts;  // that events.log shows
+    bool anySong = false;                    // a song was started and nothing says which one
+    std::size_t unnamed = 0;                 // start lines that name no song and that no known attempt explains
+};
+
+Started startedAttempts(const fs::path& runDir) {
+    const StartLog log = startLog(runDir);
+    Started out{log.named, log.unreadable};
+    std::size_t starts = log.starts.size() + static_cast<std::size_t>(log.damaged);
+    // Each start line belongs to one attempt. A damaged one is explained when that attempt has a folder or another line.
+    for (const auto& [cell, damaged] : log.damagedOf) {
+        std::set<std::pair<int, int>> known = attemptFolders(runDir, cell);
+        std::size_t mine = static_cast<std::size_t>(damaged);
+        for (const auto& s : log.named)
+            if (s.first == cell) known.insert(s);
+        for (const auto& s : log.starts) mine += s.first == cell ? 1 : 0;
+        for (int next = 1; known.size() < mine; ++next)
+            if (known.emplace(cell, next).second) out.attempts.emplace(cell, next);
+        starts += static_cast<std::size_t>(damaged);
+    }
+    if (log.damaged > 0) {
+        std::set<std::pair<int, int>> known = out.attempts;
+        std::error_code ec;
+        for (fs::directory_iterator it(runDir / "cells", ec), end; !ec && it != end && known.size() < starts; it.increment(ec))
+            if (const int cell = numberOf(pathToUtf8(it->path().filename())); cell > 0) known.merge(attemptFolders(runDir, cell));
+        if (known.size() < starts) out.anySong = true, out.unnamed = starts - known.size();
+    }
+    return out;
+}
+
+int lastOf(const fs::path& runDir, int cell, const Started& started) {
+    bool listed = true;
+    const auto folders = attemptFolders(runDir, cell, &listed);
+    int last = listed ? 0 : 1;  // its attempts can't be seen: never a song that was not sent
+    for (const auto& a : folders) last = std::max(last, a.second);
+    for (const auto& a : started.attempts)
+        if (a.first == cell) last = std::max(last, a.second);
+    return last;
+}
+
+std::vector<std::pair<int, int>> withoutFolder(const fs::path& runDir, const Started& started) {
+    std::vector<std::pair<int, int>> out;
+    for (const auto& [cell, attempt] : started.attempts) {
+        std::error_code ec;
+        if (!fs::exists(cellFolder(runDir, cell) / ("attempt-" + std::to_string(attempt)), ec) && !ec) out.emplace_back(cell, attempt);
+    }
+    return out;
+}
+
+}  // namespace
+
+bool startedLogGone(const fs::path& runDir) {
+    std::error_code ec;
+    if (fs::status(runDir / "events.log", ec).type() != fs::file_type::not_found) return false;
+    if (fs::exists(runDir / "runner.epoch", ec) || ec) return true;
+    for (fs::directory_iterator it(runDir / "cells", ec), end; !ec && it != end; it.increment(ec))
+        if (const int cell = numberOf(pathToUtf8(it->path().filename())); cell > 0 && !attemptFolders(runDir, cell).empty()) return true;
+    return false;
+}
+
+bool startsUnknown(const fs::path& runDir) { return startedAttempts(runDir).anySong; }
+
+std::vector<std::pair<int, int>> startedWithoutFolder(const fs::path& runDir) {
+    const Started started = startedAttempts(runDir);
+    const auto missing = withoutFolder(runDir, started);
+    std::set<std::pair<int, int>> out(missing.begin(), missing.end());
+    // In a folder that can't be read, each attempt that the log names is there unseen, and at least one.
+    const auto unseen = [&](int cell) {
+        bool any = false;
+        for (const auto& a : started.attempts)
+            if (cell == 0 || a.first == cell) out.insert(a), any = true;
+        if (!any) out.emplace(cell, 1);
+    };
+    std::error_code ec;
+    for (fs::directory_iterator it(runDir / "cells", ec), end; !ec && it != end; it.increment(ec)) {
+        const int cell = numberOf(pathToUtf8(it->path().filename()));
+        bool listed = true;
+        if (cell > 0) (void)attemptFolders(runDir, cell, &listed);
+        if (!listed) unseen(cell);
+    }
+    if (ec && !notThere(ec)) unseen(0);
+    if (started.anySong) {
+        std::size_t open = 0;
+        const auto pin = Json::parse(guard::look(runDir / "run.json", kMaxRecordBytes).text);
+        if (pin.ok())
+            for (const auto& c : pin.value()["cells"].asArray())
+                if (const int cell = static_cast<int>(c["number"].asInt()); cell > 0 && lastOf(runDir, cell, started) == 0) out.emplace(cell, 1), ++open;
+        for (; open < started.unnamed; ++open) out.emplace(0, static_cast<int>(open) + 2);  // start lines beyond these songs
+    }
+    return {out.begin(), out.end()};
+}
+
+int lastStartedAttempt(const fs::path& runDir, int cell) { return lastStartedAttempts(runDir, {cell}).front(); }
+
+std::vector<int> lastStartedAttempts(const fs::path& runDir, const std::vector<int>& cells) {
+    const Started started = startedAttempts(runDir);
+    std::vector<int> out;
+    for (const int cell : cells) out.push_back(std::max(lastOf(runDir, cell, started), started.anySong ? 1 : 0));
+    return out;
+}
+
+Result<PlannedCaps> plannedCaps(const fs::path& runDir, const Json& plan) {
+    using R = Result<PlannedCaps>;
+    PlannedCaps out;
+    const std::string wayOut = ". Put back a copy of the file, or set the cap again with `factory plan` and --cap-usd-eq N --cell-worst-usd-eq N, "
+                               "then approve the plan again; nothing was sent";
+    if (!plan.contains("caps")) {
+        const guard::Look consent = guard::look(runDir / "consent.json", kMaxRecordBytes);
+        const auto c = consent.state == guard::State::Readable ? Json::parse(consent.text) : Result<Json>::fail("", "");
+        if (c.ok() && c.value().contains("caps"))
+            return R::fail("factory.cap_unreadable", "the plan " + shown(runDir / "run.json") +
+                                                         " holds no cost cap, although the approval beside it names one" + wayOut);
+        return out;
+    }
+    const Json& caps = plan["caps"];
+    const auto amount = [&](const char* key) {
+        const double v = caps[key].isNumber() ? caps[key].asDouble() : 0.0;
+        return std::isfinite(v) && v > 0 && v <= 100000 ? v : 0.0;  // the range of usdCaps
+    };
+    out.capUsdEq = amount("usd_eq");
+    out.cellWorstUsdEq = amount("cell_worst_usd_eq");
+    if (out.capUsdEq <= 0 || out.cellWorstUsdEq <= 0 || out.cellWorstUsdEq > out.capUsdEq)
+        return R::fail("factory.cap_unreadable", "the cost cap in the plan " + shown(runDir / "run.json") + " can't be read (it says " + caps.dump() + ")" + wayOut);
+    return out;
+}
+
+namespace {
+// What one look finds.
+std::vector<LostRecord> lostNow(const fs::path& runDir) {
+    std::vector<LostRecord> out;
+    std::error_code ec;
+    const fs::path cells = runDir / "cells";
+    const auto folderLost = [&](int cell, const fs::path& folder) {
+        out.push_back(LostRecord{cell, 0, folder, "the folder " + shown(folder) + " can't be read"});
+    };
+    const auto folders = [&](const fs::path& in, int cell) {
+        std::vector<fs::path> found;
+        for (fs::directory_iterator it(in, ec), end; !ec && it != end; it.increment(ec)) found.push_back(it->path());
+        if (ec) folderLost(cell, in);
+        ec.clear();
+        std::sort(found.begin(), found.end());
+        return found;
+    };
+    const auto recordLost = [&](int cell, int attempt, const guard::Look& look) {
+        const fs::path file = cellFolder(runDir, cell) / ("attempt-" + std::to_string(attempt)) / "record.json";
+        out.push_back(LostRecord{cell, attempt, file, guard::sentence(look, file, "the record")});
+    };
+    guard::Look gone;
+    gone.state = guard::State::Gone;
+    // Without the log, or with a start line that names no song, nobody knows whether a song without a folder was sent.
+    const Started started = startedAttempts(runDir);
+    if (started.anySong) {
+        guard::Look log = guard::look(runDir / "events.log", kMaxRecordBytes, [&] { return startedLogGone(runDir); });
+        if (log.usable()) log.state = guard::State::Unreadable, log.reason = started.unnamed > 0 ? "it is damaged" : "an earlier one is lost";
+        out.push_back(LostRecord{0, 1, runDir / "events.log", guard::sentence(log, runDir / "events.log", "the list of the started songs")});
+    }
+    for (const auto& [cell, attempt] : withoutFolder(runDir, started)) recordLost(cell, attempt, gone);
+    if (!fs::exists(cells, ec) && !ec) return out;
+    for (const fs::path& c : folders(cells, 0)) {
+        const int cell = numberOf(pathToUtf8(c.filename()));
+        if (cell == 0 || !fs::is_directory(c, ec)) continue;
+        for (const fs::path& a : folders(c, cell)) {
+            const int attempt = attemptOf(a);
+            if (attempt == 0 || !fs::is_directory(a, ec)) continue;
+            const fs::path file = a / "record.json";
+            // The attempt's folder is made with its record, just before the send: a folder without one means that something was sent.
+            const guard::Look look = guard::look(file, kMaxRecordBytes, [] { return true; }, recordTextProblem);
+            if (!look.usable()) out.push_back(LostRecord{cell, attempt, file, guard::sentence(look, file, "the record")});
+        }
+    }
+    return out;
+}
+}  // namespace
+
+std::vector<LostRecord> lostRecords(const fs::path& runDir) {
+    std::vector<LostRecord> lost = lostNow(runDir);
+    // A runner at work makes a song's folder, its record and the start line one after the other and replaces the record at the end. One
+    // look can meet that. Only what every look misses is lost: 5 looks more, 20 ms apart, beside a runner's lock, else one.
+    for (int i = 0; !lost.empty() && i < 5; ++i) {
+        std::error_code ec;
+        const bool runner = fs::exists(runDir / "runner.lock", ec) || ec;
+        if (i > 0 && !runner) break;
+        if (runner) std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        const std::vector<LostRecord> again = lostNow(runDir);
+        const auto found = [&](const LostRecord& l) {
+            return std::none_of(again.begin(), again.end(), [&](const LostRecord& a) { return a.cell == l.cell && a.attempt == l.attempt; });
+        };
+        lost.erase(std::remove_if(lost.begin(), lost.end(), found), lost.end());
+    }
+    return lost;
+}
+
+std::vector<LostRecord> undecidedRecords(const fs::path& runDir, const std::string& planSha256) {
+    std::vector<LostRecord> lost = lostRecords(runDir);
+    if (lost.empty()) return lost;
+    Json accepted;
+    if (const guard::Look c = guard::look(runDir / "consent.json", kMaxRecordBytes); c.state == guard::State::Readable)
+        if (const auto j = Json::parse(c.text); j.ok() && j.value()["plan_sha256"].asString() == planSha256) accepted = j.value()[kLostRecordsKey];
+    if (!accepted.isArray()) return lost;
+    lost.erase(std::remove_if(lost.begin(), lost.end(),
+                              [&](const LostRecord& l) {
+                                  return std::any_of(accepted.asArray().begin(), accepted.asArray().end(), [&](const Json& a) {
+                                      return a["cell"].asInt(-1) == l.cell && a["attempt"].asInt(-1) == l.attempt;
+                                  });
+                              }),
+               lost.end());
+    return lost;
+}
+
+Status checkRecords(const fs::path& runDir, const std::string& planSha256) {
+    if (const auto lost = undecidedRecords(runDir, planSha256); !lost.empty()) {
+        const LostRecord& l = lost.front();
+        const bool list = l.cell == 0 && l.attempt == 1;  // events.log
+        return Status::fail("factory.record_unreadable",
+                            (l.cell > 0 ? "cell " + std::to_string(l.cell) + ": " : std::string()) + l.sentence +
+                                (list ? ", so it is not known which songs were sent" : ", so its cost, a limit it met or a safety stop is not known") +
+                                ". Put back a copy of the file, or check the account and approve the plan again with `factory consent --run DIR "
+                                "--plan-sha256 SHA` to go on without it (in the studio, press Make the plan and then Approve this plan on the "
+                                "batch page): a cost that can't be read then counts at the planned worst case, and " +
+                                (list ? "a song without a folder is not sent again in this plan; make a new plan for the songs you still need"
+                                 : l.attempt > 0
+                                     ? "this song is not sent again in this plan; " + lookFirstText(l.file.parent_path()) + ". If not, check the account for this song, then make a new plan for it if you still need it"
+                                     : "this song is not sent again in this plan; make a new plan for it if you still need it") +
+                                "; nothing was sent");
+    }
+    return okStatus();
+}
+
+Json lostRecordsAccepted(const fs::path& runDir) {
+    JsonArray out;
+    for (const LostRecord& l : lostRecords(runDir))
+        out.push_back(Json(JsonObject{{"cell", Json(l.cell)}, {"attempt", Json(l.attempt)}, {"why", Json(l.sentence)}}));
+    return Json(std::move(out));
+}
+
+Result<std::string> releasedBy(const fs::path& runDir) {
+    const fs::path file = runDir / "release.json";
+    std::string author;
+    const guard::Look look = guard::look(file, kMaxRecordBytes, {}, [&](const std::string& text) -> std::string {
+        const auto j = Json::parse(text);
+        if (!j.ok() || !j.value().isObject()) return "it is damaged";
+        if (j.value()["author"].isString()) author = j.value()["author"].asString();
+        if (author.empty()) return "it does not say who released the batch";
+        if (!j.value()["released_at"].isInt() || j.value()["released_at"].asInt() <= 0) return "it does not say when the batch was released";
+        return "";
+    });
+    if (!look.usable())
+        return Result<std::string>::fail("factory.release_unreadable", guard::sentence(look, file, "the pilot's release") +
+                                                                           ", so the rest of the batch is not released. Read the pilot songs and release it again with "
+                                                                           "`factory release --run DIR --author NAME`; the old file is kept under another name; nothing was sent");
+    return look.state == guard::State::Readable ? author : std::string();
+}
+
+}  // namespace mg::ai::factory

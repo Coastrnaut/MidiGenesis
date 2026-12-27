@@ -4,6 +4,7 @@
 
 #include <QUrl>
 
+#include "midigenesis/ai/credential_guard.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/lmstudio_log.h"
@@ -15,7 +16,7 @@ QString keyStateText(KeyState s) {
     switch (s) {
         case KeyState::None: return QStringLiteral("No Claude key is stored. Claude stays off until you add one.");
         case KeyState::Stored: return QStringLiteral("A Claude key is stored in Windows Credential Manager. It is never shown.");
-        case KeyState::Invalid: return QStringLiteral("The stored Claude key is not in a valid format. Replace or remove it.");
+        case KeyState::Invalid: return QStringLiteral("The stored value is not a usable Claude key and is never sent. Replace or remove it.");
     }
     return {};
 }
@@ -24,40 +25,37 @@ AiAccountService::AiAccountService(std::shared_ptr<CredentialStore> store, QStri
     : store_(store ? std::move(store) : makePlatformCredentialStore()), target_(std::move(target)) {}
 
 KeyState AiAccountService::keyState() const {
-    const auto v = store_->read(target_);
-    if (!v || v->isEmpty()) return KeyState::None;
-    return validateApiKey(*v).ok() ? KeyState::Stored : KeyState::Invalid;
+    const auto v = readClaudeKey(*store_, target_);
+    if (v.ok()) return KeyState::Stored;
+    return v.error().code == "cred.none" ? KeyState::None : KeyState::Invalid;
 }
 
 QString AiAccountService::backendName() const { return store_->backendName(); }
 
 Result<bool> AiAccountService::replaceKey(const QString& key) {
-    auto v = validateApiKey(key);
-    if (!v.ok()) return Result<bool>::fail(v.error().code, v.error().message);
-    mg::ai::registerSessionSecret(v.value().toStdString());
-    auto w = store_->write(target_, v.value());
-    if (!w.ok())
-        return Result<bool>::fail("cred.write", redactSecrets(QString::fromStdString(w.error().message), {v.value()}).toStdString());
-    return true;
+    return writeClaudeKey(*store_, target_, key);
 }
 
 KeyTestResult AiAccountService::testKey(const KeyTester& tester) const {
-    const auto v = store_->read(target_);
-    if (!v || v->isEmpty()) return {false, QStringLiteral("key.missing"), QStringLiteral("No Claude key is stored; add one first.")};
-    if (!validateApiKey(*v).ok())
-        return {false, QStringLiteral("key.invalid_format"), QStringLiteral("The stored key is not in a valid format; replace it.")};
+    const auto v = readClaudeKey(*store_, target_);
+    if (!v.ok() && v.error().code == "cred.none")
+        return {false, QStringLiteral("key.missing"), QStringLiteral("No Claude key is stored; add one first.")};
+    if (!v.ok())
+        return {false, QStringLiteral("key.invalid_format"),
+                QStringLiteral("The stored key is not usable (%1); nothing was sent. Replace or remove it.").arg(QString::fromStdString(v.error().message))};
     if (!tester)
         return {false, QStringLiteral("key.no_tester"),
                 QStringLiteral("The key check with Claude is not available in this build; the key is stored but untested.")};
-    KeyTestResult r = tester(*v);
-    r.message = redactSecrets(r.message, {*v});
-    r.code = redactSecrets(r.code, {*v});
+    KeyTestResult r = tester(v.value());
+    r.message = redactSecrets(r.message, {v.value()});
+    r.code = redactSecrets(r.code, {v.value()});
     return r;
 }
 
 Result<bool> AiAccountService::removeKey() {
     const bool had = store_->read(target_).has_value();
     auto r = store_->remove(target_);
+    if (!r.ok() && r.error().code == mg::ai::kCredentialRefusedCode) return r;  // MG-4741: a refused read looked like "no key"
     if (store_->read(target_).has_value())
         return Result<bool>::fail("cred.remove_failed", "the stored key is still present after the delete; remove it in Windows Credential Manager");
     if (!r.ok() && had) return Result<bool>::fail("cred.remove_failed", r.error().message);
@@ -88,7 +86,9 @@ Result<ProviderSettings> AiAccountService::updateLocalConnection(ProviderSetting
     if (!id.ok()) return Result<ProviderSettings>::fail(id.error().code, id.error().message);
     LocalModelSettings local = s.local;
     local.contextTokens = contextTokens;
-    auto lv = validateLocalModelSettings(local, s.limits.maxOutputTokens);
+    if (url != s.localEndpoint.trimmed()) local.supportsGrammar = false;  // MG-1254: stated about the old server
+    // MG-4430: a stored context length that a later output limit does not fit does not stop the save of another field.
+    auto lv = contextTokens == s.local.contextTokens ? Result<LocalModelSettings>(local) : validateLocalModelSettings(local, s.limits.maxOutputTokens);
     if (!lv.ok()) return Result<ProviderSettings>::fail(lv.error().code, lv.error().message);
     s.localEndpoint = url;
     s.localModel = id.value();

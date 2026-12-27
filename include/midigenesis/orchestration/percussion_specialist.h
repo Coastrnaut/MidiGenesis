@@ -35,6 +35,18 @@ struct PercFinding {
     std::vector<int> keys;
     Tick tick = 0;
     std::string explanation;
+    bool inFill = false;  // MG-2373: set only when PercOptions::markFillIntents; the bar is a fill bar of the track
+};
+
+// MG-2373 (contract specs/2373-mg-2373-extends-mg-209-percussion-specialist/contracts/fill-intent.md): a section-end fill
+// reported as intended, apart from the playability findings (never a finding, never changes `playable`).
+struct PercFillIntent {
+    std::string track;
+    int bar = 1;               // 1-based last bar of the section
+    std::string section;       // section label
+    std::string reason;        // "toms" (a tom hit in the bar, checked first) or "density" (>= kFillFactor x the other bars)
+    int hits = 0;              // hits in the bar
+    double othersMean = 0;     // mean hits of the section's other bars, 2 decimals (0 for a one-bar section)
 };
 
 struct PercBar {
@@ -48,6 +60,8 @@ struct PercBar {
 struct PercOptions {
     std::string track;  // "" = every drum track
     std::size_t maxFindings = 500;
+    // MG-2373: list fill intents and mark findings in fill bars; off = the MG-209 review and document, byte for byte.
+    bool markFillIntents = false;
 };
 
 struct PercReview {
@@ -59,6 +73,8 @@ struct PercReview {
     Provenance provenance;
     std::string error;  // orch.perc.no_drums
     bool truncated = false;
+    std::vector<PercFillIntent> fillIntents;  // MG-2373: ordered by bar, then track; only when marked
+    bool fillIntentsMarked = false;           // MG-2373: the document adds fill_intents and in_fill only when true
 };
 
 PercReview analysePercussion(const Snapshot& snapshot, const PercOptions& options = {}, const RoleContext& ctx = {});

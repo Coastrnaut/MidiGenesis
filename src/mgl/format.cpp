@@ -1,6 +1,7 @@
 // MGL canonical formatter and version migration (MG-156). Contract: specs/156-mg-156-canonical-formatter/contracts/
 // formatter.md. The printer walks the AST in a fixed order; every printed construct is re-read by the MG-149 parser
 // into the same AST (verified by tests over all fixtures and generated plans).
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/mgl/format.h"
 
 #include <algorithm>
@@ -52,6 +53,7 @@ public:
             if (t.at) s += " AT " + position(*t.at);
             line(s);
         }
+        if (d.cueSeconds) line("CUE " + number(*d.cueSeconds, "/cue_seconds") + " SECONDS");  // MG-2339
         for (std::size_t i = 0; i < d.meters.size(); ++i) {
             const MeterStmt& m = d.meters[i];
             std::string s = meterText(m.numerator, m.denominator, "/meters/" + std::to_string(i));
@@ -268,7 +270,7 @@ private:
         if (t.follow) {
             if (t.follow->kind == FollowKind::Harmony)
                 items.push_back("FOLLOW HARMONY " + nameOnly(t.follow->target, p + "/follow/target") +
-                                (t.follow->mode ? (*t.follow->mode == FollowMode::Transpose ? " TRANSPOSE" : " SNAP") : ""));
+                                (t.follow->mode ? (*t.follow->mode == FollowMode::Transpose ? " TRANSPOSE" : *t.follow->mode == FollowMode::Relative ? " RELATIVE" : " SNAP") : ""));
             else items.push_back("FOLLOW TRACK " + t.follow->target);
         }
         if (t.registerLow && t.registerHigh) items.push_back("REGISTER " + *t.registerLow + ".." + *t.registerHigh);
@@ -297,7 +299,12 @@ private:
             const std::string op = p + "/overrides/" + std::to_string(k);
             std::vector<std::string> ov;
             if (o.engine) ov.push_back("ENGINE " + nameOnly(*o.engine, op + "/engine"));
-            if (o.theme) ov.push_back("THEME " + *o.theme);  // MG-617; MG-880: a keyword is a valid theme name (parser name rule)
+            if (o.theme) {  // MG-617; MG-880: a keyword is a valid theme name (parser name rule)
+                std::string s = "THEME " + *o.theme;
+                for (std::size_t q = 0; q < o.themeTransforms.size(); ++q)  // MG-2370: phrase-item form
+                    s += " " + transform(o.themeTransforms[q], op + "/theme_transforms/" + std::to_string(q));
+                ov.push_back(s);
+            }
             for (const AnchorStmt& n : o.anchors)  // MG-3812
                 ov.push_back("ANCHOR " + n.pitch + " AT " + position(n.at) + " LENGTH " + n.length.toString() +
                              (n.velocity ? " VELOCITY " + std::to_string(*n.velocity) : ""));
@@ -485,7 +492,7 @@ static FormatResult formatTextImpl(const Document& doc) {
     Printer printer(sink);
     std::string text = printer.document(doc);
     FormatResult r;
-    if (!sink.hasErrors()) r.text = std::move(text);
+    if (!sink.hasErrors()) r.text = doc.privateText ? withPrivateLine(std::move(text)) : std::move(text);  // MG-4340
     r.diagnostics = sink.take();
     return r;
 }
@@ -595,7 +602,8 @@ static FormatResult formatSourceImpl(std::string_view source, OutputForm form, c
         ParseResult parsed = parseText(source, limits);
         out.diagnostics = parsed.diagnostics;
         if (!parsed.ok()) return out;
-        const std::size_t comments = lex(source, limits.lex).comments;
+        std::size_t comments = lex(source, limits.lex).comments;
+        if (parsed.document->privateText && comments > 0) --comments;  // MG-4340: this remark stays
         if (comments > 0)
             out.diagnostics.push_back(note("mgl.fmt.comments_dropped",
                                            std::to_string(comments) + (comments == 1 ? " comment was" : " comments were") +
@@ -604,6 +612,10 @@ static FormatResult formatSourceImpl(std::string_view source, OutputForm form, c
         doc = std::move(parsed.document);
     }
     if (form == OutputForm::Json) {
+        if (doc->privateText) {  // MG-4340
+            out.diagnostics.push_back(error("private.no_json", "this plan comes from a song with private parts, and the JSON form can't say so", "", "write the plan as MGL text"));
+            return out;
+        }
         out.text = dumpCanonical(*doc);
         return out;
     }

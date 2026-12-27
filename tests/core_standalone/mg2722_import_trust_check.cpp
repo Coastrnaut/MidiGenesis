@@ -138,6 +138,10 @@ int ac05() {
     const auto untrusted = withCode(e.rep, "import.key_untrusted");
     CHECK(untrusted.size() == 1 && untrusted[0].value == "42" && untrusted[0].tick == 0 && untrusted[0].track == -1);
     CHECK(noteCount(e.c) == 21);
+    // Second positive (SC-001): the same tune cut to the minimum of 16 notes; 7 of 16 onsets are in C major (43%).
+    const auto e16 = import(file(true, {}, tune(kEMajor, 16)));
+    const auto untrusted16 = withCode(e16.rep, "import.key_untrusted");
+    CHECK(e16.ok && untrusted16.size() == 1 && untrusted16[0].value == "43");
     // Negatives: a C major tune; the same E major tune with MidiGenesis's own mg:key text; 15 notes; no signature at all.
     const auto c = import(file(true, {}, tune(kCMajor, 21)));
     CHECK(c.ok && withCode(c.rep, "import.key_untrusted").empty());
@@ -171,6 +175,12 @@ int ac05() {
     CHECK(dups[1].tick == 960 && dups[1].value == "62");
     CHECK(noteCount(d.c) == 7);  // every note is still imported
     CHECK(withCode(d.rep, "import.unmatched_note_off").empty() && withCode(d.rep, "import.dangling_note_on").empty());
+    // A file with only the non-duplicates (SC-001): one pitch on two channels, and struck again after its note-off.
+    const std::vector<midi::RawEvent> clean = {
+        channel(0, 0x90, 60, 90), channel(0, 0x91, 60, 90), channel(480, 0x80, 60, 0), channel(480, 0x81, 60, 0),
+        channel(500, 0x90, 60, 90), channel(960, 0x80, 60, 0)};
+    const auto noDup = import(file(false, {}, clean));
+    CHECK(noDup.ok && withCode(noDup.rep, "import.duplicate_note").empty() && noteCount(noDup.c) == 3);
     // A clean tune has no duplicate warning.
     CHECK(withCode(c.rep, "import.duplicate_note").empty());
 

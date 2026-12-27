@@ -49,6 +49,8 @@ public:
     using Listener = std::function<void()>;
     // Coalesces by key; Error notices become sticky. Returns the notice id.
     std::uint64_t post(Notice n);
+    // MG-3935: the same place in the list for a corrected text: like post(), but not counted as a repetition.
+    std::uint64_t replace(Notice n);
     bool resolve(std::string_view key);    // marks the unresolved notice with `key` resolved; false when none
     bool dismiss(std::uint64_t id);        // the person's dismissal: resolved (kept in history)
     std::optional<Notice> banner() const;  // most severe unresolved notice >= Warning; newest wins ties
@@ -80,6 +82,18 @@ std::string jobSummaryText(const JobCounts& c);
 Notice saveFailedNotice(std::optional<std::uint64_t> safeRevision, std::string message);
 // One notice per finished job (key "job:<id>"): done -> Success; failed / timeout -> Error (sticky); cancelled -> Info.
 Notice jobNotice(int id, std::string name, std::string state, std::string message);
+// MG-3935: a composed song that was not put in place (the job's key, Warning): takes the place of "<name>: done".
+Notice composedSongKeptNotice(int id, std::string name, std::string reason);
+// MG-4802: an answer of the paid Compose whose song is not in place. `saved`: as a file. `makesSong`: it is a valid plan.
+inline constexpr const char* kPlanKeptKey = "compose:plan_kept";
+enum class PlanPlace {
+    OnDisk,
+    EarlierInWindow,  // this one is on disk; an earlier one is only in the window
+    NotSaved,         // only in the window: its file could not be written
+    Refused,          // only in the window: a safety check refused it (MG-4612)
+};
+std::string planPlaceText(PlanPlace place);
+Notice planKeptNotice(bool atStart, PlanPlace place, bool makesSong);
 // A status-bar message as a coalesced Info notice (key "status:<text>").
 Notice statusNotice(std::string text);
 

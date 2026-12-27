@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdlib>
 #include <set>
 #include <tuple>
 
@@ -165,6 +166,65 @@ Composition maskMotifOccurrences(const Composition& song, const std::vector<Albu
     return out;
 }
 
+namespace {
+
+// MG-4196: the bent prime-form uses among the fragmented occurrences of `motif` (contract data-model.md). For each
+// alignment of the fragment's first note with a motif note, the motif must lie in the occurrence's voice line with its
+// rhythm (onsets and lengths relative to its first note), at least half of its notes at the transposition and every
+// other note within kDupBentSemitones. The first alignment that holds removes those notes from `song`.
+void maskBentUses(Composition& song, const std::vector<AlbumMotifOccurrence>& occurrences, const AlbumMotifInput& motif,
+                  const std::string& songId, std::vector<MaskedSpan>* masked) {
+    const std::vector<Note>& m = motif.notes;
+    if (m.empty()) return;
+    for (const auto& o : occurrences) {
+        if (o.type != "fragmented" || o.form != MotifForm::Prime) continue;
+        if (o.trackIndex < 0 || o.trackIndex >= static_cast<int>(song.tracks.size())) continue;
+        Track& dst = song.tracks[static_cast<std::size_t>(o.trackIndex)];
+        std::vector<Note> line;
+        for (const auto& l : voiceLines(dst))
+            if (l.label == o.voice) line = l.notes;
+        if (line.empty()) continue;
+        const auto noteAt = [&](Tick t) -> const Note* {
+            auto it = std::lower_bound(line.begin(), line.end(), t, [](const Note& n, Tick x) { return n.start < x; });
+            return it != line.end() && it->start == t ? &*it : nullptr;
+        };
+        for (std::size_t k = 0; k < m.size(); ++k) {
+            const Tick s = o.startTick - (m[k].start - m[0].start);
+            std::vector<const Note*> found;
+            std::size_t exact = 0;
+            bool holds = s >= 0;
+            for (std::size_t i = 0; holds && i < m.size(); ++i) {
+                const Note* n = noteAt(s + (m[i].start - m[0].start));
+                const int d = n ? n->pitch - (m[i].pitch + o.semitones) : 0;
+                holds = n && n->duration == m[i].duration && std::abs(d) <= kDupBentSemitones;
+                if (holds) {
+                    found.push_back(n);
+                    exact += d == 0;
+                }
+            }
+            if (!holds || 2 * exact < m.size()) continue;
+            std::size_t removed = 0;
+            Tick last = s;
+            for (const Note* n : found) {
+                last = std::max(last, n->start);
+                auto it = std::find_if(dst.notes.begin(), dst.notes.end(),
+                                       [&](const Note& x) { return x.start == n->start && x.pitch == n->pitch; });
+                if (it != dst.notes.end()) {
+                    dst.notes.erase(it);
+                    ++removed;
+                }
+            }
+            MaskedSpan span{songId, motif.name, o.track, o.voice, song.timeMap.tickToBar(s).bar + 1, song.timeMap.tickToBar(last).bar + 1,
+                            removed};
+            span.kind = "bent";
+            if (masked) masked->push_back(std::move(span));
+            break;
+        }
+    }
+}
+
+}  // namespace
+
 Result<AlbumDupReport> albumDuplicates(const std::vector<AlbumSongInput>& songs,
                                        const std::vector<AlbumMotifInput>& bibleMotifs) {
     AlbumDupReport rep;
@@ -190,6 +250,8 @@ Result<AlbumDupReport> albumDuplicates(const std::vector<AlbumSongInput>& songs,
             for (std::size_t i = 0; i < m.cells.size() && i < songs.size(); ++i) {
                 if (!songs[i].song || !m.cells[i].measured) continue;
                 masked[i] = maskMotifOccurrences(masked[i], m.cells[i].occurrences, songs[i].id, m.name, &rep.masked);
+                for (const auto& bm : bibleMotifs)  // MG-4196: then the bent prime-form uses of the same motif
+                    if (bm.name == m.name) maskBentUses(masked[i], m.cells[i].occurrences, bm, songs[i].id, &rep.masked);
             }
         }
     }
@@ -275,11 +337,18 @@ Result<AlbumDupReport> albumDuplicates(const std::vector<AlbumSongInput>& songs,
             p.screenAB = ab.value();
             p.screenBA = ba.value();
             p.verdict = p.flags.empty() ? "clear" : "flagged";
+            // MG-4196: a pair resembling only in contour is worth a look; its verdict stays as stored before.
+            if (!p.flags.empty() &&
+                std::all_of(p.flags.begin(), p.flags.end(), [](const DupFlag& f) { return f.repr == SimRepr::Contour; }))
+                p.level = "worth_a_look";
             rep.pairs.push_back(std::move(p));
         }
     rep.verdict = std::any_of(rep.pairs.begin(), rep.pairs.end(), [](const DupPair& p) { return !p.flags.empty(); })
                       ? "flagged"
                       : "clear";
+    if (rep.verdict == "flagged" &&
+        std::all_of(rep.pairs.begin(), rep.pairs.end(), [](const DupPair& p) { return p.flags.empty() || !p.level.empty(); }))
+        rep.level = "worth_a_look";
     return rep;
 }
 
@@ -287,12 +356,22 @@ Json albumDuplicatesJson(const AlbumDupReport& rep) {
     Json j = Json::object();
     j["schema"] = kAlbumDupSchema;
     j["verdict"] = rep.verdict;
+    // MG-4196: the new keys only when they apply, so every other report keeps its bytes.
+    const bool bent = std::any_of(rep.masked.begin(), rep.masked.end(), [](const MaskedSpan& m) { return m.kind == "bent"; });
+    const bool levels = !rep.level.empty() ||
+                        std::any_of(rep.pairs.begin(), rep.pairs.end(), [](const DupPair& p) { return !p.level.empty(); });
+    if (!rep.level.empty()) j["level"] = rep.level;
     Json d = Json::object();
     d["library"] = "shared detector library";
     d["representations_version"] = kSimilarityReprVersion;
     d["guard_version"] = kAlbumDupVersion;
     d["voices"] = "all";
     d["mask"] = "whole uses (every type except fragmented) of each declared bible motif, located by mg.album.motif_map/1";
+    if (bent)
+        d["mask"] = "whole uses (every type except fragmented) of each declared bible motif, located by mg.album.motif_map/1, and "
+                    "bent prime-form uses (fragmented, every note in the motif's rhythm, at least half at the transposition, the "
+                    "rest within 2 semitones)";
+    if (bent || levels) d["hints_version"] = kAlbumDupHintsVersion;
     d["spans"] = "one pitched track inside one declared section, else inside consecutive 8-bar spans";
     j["detector"] = std::move(d);
     Json ths = Json::array();
@@ -330,6 +409,7 @@ Json albumDuplicatesJson(const AlbumDupReport& rep) {
         e["bar"] = m.bar;
         e["bar_last"] = m.barLast;
         e["notes"] = static_cast<std::int64_t>(m.notes);
+        if (m.kind == "bent") e["kind"] = m.kind;  // MG-4196
         masked.push(std::move(e));
     }
     j["masked"] = std::move(masked);
@@ -359,6 +439,7 @@ Json albumDuplicatesJson(const AlbumDupReport& rep) {
         e["a"] = p.a;
         e["b"] = p.b;
         e["verdict"] = p.verdict;
+        if (!p.level.empty()) e["level"] = p.level;  // MG-4196
         Json w = Json::array();
         for (const auto& c : p.whole) w.push(reprComparisonJson(c));
         e["whole"] = std::move(w);

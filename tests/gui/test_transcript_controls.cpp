@@ -120,7 +120,8 @@ private slots:
             QVERIFY2(info.contains(QString::fromLatin1(needle)), needle);
         // Accessibility: every interactive control has an object name, accessible name and keyboard focus.
         for (const char* objectName : {"transcriptKeepCheck", "transcriptRetentionSpin", "transcriptApplyButton", "transcriptTable",
-                                       "transcriptDeleteButton", "transcriptDeleteAllButton", "transcriptPurgeButton"}) {
+                                       "transcriptDeleteButton", "transcriptDeleteAllButton", "transcriptPurgeButton",
+                                       "transcriptDeleteRecordsButton"}) {
             auto* w = dlg.findChild<QWidget*>(QString::fromLatin1(objectName));
             QVERIFY2(w, objectName);
             QVERIFY2(!w->accessibleName().isEmpty(), objectName);
@@ -129,15 +130,15 @@ private slots:
         // Keyboard: the tab chain from the checkbox reaches the retention, apply, table and the delete buttons in order.
         QWidget* w = keep;
         QStringList chain;
-        for (int i = 0; i < 6; ++i) {
+        for (int i = 0; i < 7; ++i) {
             w = w->nextInFocusChain();
             // Skip non-focusable widgets and internal children (e.g. the spin box's line edit).
             while (w && (!(w->focusPolicy() & Qt::TabFocus) || !w->objectName().startsWith(QStringLiteral("transcript"))))
                 w = w->nextInFocusChain();
             chain << w->objectName();
         }
-        QCOMPARE(chain.mid(0, 6), (QStringList{"transcriptRetentionSpin", "transcriptApplyButton", "transcriptTable", "transcriptDeleteButton",
-                                               "transcriptDeleteAllButton", "transcriptPurgeButton"}));
+        QCOMPARE(chain.mid(0, 7), (QStringList{"transcriptRetentionSpin", "transcriptApplyButton", "transcriptTable", "transcriptDeleteButton",
+                                               "transcriptDeleteAllButton", "transcriptPurgeButton", "transcriptDeleteRecordsButton"}));
         keep->setChecked(true);
         spin->setValue(14);
         apply->click();

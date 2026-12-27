@@ -36,6 +36,7 @@
 #include "midigenesis/mgl/register_plan.h"
 #include "midigenesis/mgl/replay.h"
 #include "midigenesis/mgl/semantic.h"
+#include "midigenesis/mgl/warning_place.h"
 #include "midigenesis/orchestration/candidate_flow.h"
 #include "midigenesis/orchestration/chart_patch.h"
 #include "midigenesis/workspace/chart_project.h"
@@ -80,23 +81,31 @@ const char* kDiagnosticsSchema = R"({"type":"array","maxItems":101,"items":{"typ
           "start":{"type":"integer","minimum":0},"end":{"type":"integer","minimum":0},"replacement":{"type":"string"},
           "pointer":{"type":"string"},"value":{"type":"string"}}}}}}}}}})";
 
+// MG-4024: with the optional object "place" (bar and tick, or the reason why there is none).
+Json diagnosticsSchema() {
+    Json s = Json::parse(kDiagnosticsSchema).value();
+    s["items"]["properties"]["place"] = Json::parse(mgl::placeSchema()).value();
+    return s;
+}
+
 Json validateOutputSchema() {
     Json s = Json::parse(R"({"type":"object","additionalProperties":false,"required":["ok","diagnostics"],"properties":{
         "ok":{"type":"boolean","description":"true when the plan has no error diagnostics"}}})").value();
     s["properties"]["flags"] = Json::parse(mgl::songFlagsSchema()).value();  // MG-1982
-    s["properties"]["diagnostics"] = Json::parse(kDiagnosticsSchema).value();
+    s["properties"]["diagnostics"] = diagnosticsSchema();
     return s;
 }
 
 Json formatOutputSchema() {
     Json s = Json::parse(R"({"type":"object","additionalProperties":false,"required":["ok","diagnostics"],"properties":{
         "ok":{"type":"boolean"},"text":{"type":"string","description":"canonical form, present when ok"}}})").value();
-    s["properties"]["diagnostics"] = Json::parse(kDiagnosticsSchema).value();
+    s["properties"]["diagnostics"] = diagnosticsSchema();
     return s;
 }
 
 Json diagnosticsJson(std::vector<mgl::Diagnostic> ds) {
     mgl::boundDiagnostics(ds, kMaxDiagnostics);
+    if (std::any_of(ds.begin(), ds.end(), [](const mgl::Diagnostic& d) { return d.place && d.place->complete(); })) mgl::placeClosingLine(ds);
     JsonArray a;
     for (const auto& d : ds) {
         Json e = Json::object();
@@ -108,6 +117,7 @@ Json diagnosticsJson(std::vector<mgl::Diagnostic> ds) {
         e["column"] = Json(d.location.column);
         if (!d.hint.empty()) e["hint"] = Json(d.hint);  // MG-831 (RP-178 F4-06): the CLI's fix hint
         if (!d.fixes.empty()) e["fixes"] = mgl::fixesToJson(d);  // MG-750: additive, the shared serialiser
+        if (d.place && d.place->complete()) e["place"] = mgl::placeJson(*d.place);      // MG-4024: the plan checks fill it
         a.push_back(std::move(e));
     }
     return Json(std::move(a));
@@ -138,10 +148,12 @@ Json lintOutputSchema() {
             "rule":{"type":"string"},"severity":{"type":"string","enum":["error","warning","note"]},
             "line":{"type":"integer","minimum":0},"column":{"type":"integer","minimum":0},"path":{"type":"string"},
             "message":{"type":"string"},"hint":{"type":"string"},"track":{"type":"string"},"section":{"type":"string"},
-            "theme":{"type":"string"}}}},
+            "theme":{"type":"string"},
+            "cause":{"type":"string","description":"only with rule lint.engine.precondition: why the engine cannot play this cell"}}}},
         "rulesSkipped":{"type":"array","maxItems":16,"items":{"type":"object","additionalProperties":false,
             "required":["rule","reason"],"properties":{"rule":{"type":"string"},"reason":{"type":"string"}}}}}})").value();
     s["properties"]["flags"] = Json::parse(mgl::songFlagsSchema()).value();
+    s["properties"]["findings"]["items"]["properties"]["place"] = Json::parse(mgl::placeSchema()).value();  // MG-4024
     return s;
 }
 
@@ -153,6 +165,7 @@ ToolOutcome runLint(const Json& args, ToolContext&) {
     if (!parsed.ok()) {  // nothing to lint: report the parse diagnostics as findings
         std::vector<mgl::Diagnostic> ds = parsed.diagnostics;
         mgl::boundDiagnostics(ds, kMaxDiagnostics);
+        mgl::PlanPlaces(nullptr, source).apply(ds);  // MG-4024: the bar is not known, the plan has errors
         JsonArray fs;
         std::int64_t errors = 0, warnings = 0;
         for (const auto& d : ds) {
@@ -167,6 +180,7 @@ ToolOutcome runLint(const Json& args, ToolContext&) {
             e["track"] = Json(std::string());
             e["section"] = Json(std::string());
             e["theme"] = Json(std::string());
+            if (d.place && d.place->complete()) e["place"] = mgl::placeJson(*d.place);
             errors += d.severity == mgl::Severity::Error;
             warnings += d.severity == mgl::Severity::Warning;
             fs.push_back(std::move(e));
@@ -181,48 +195,58 @@ ToolOutcome runLint(const Json& args, ToolContext&) {
     }
     mgl::LintOptions lintOptions;
     lintOptions.engineCells = true;  // MG-3793: every refusing engine cell, with track, section and the engine's limits
-    const auto report = mgl::lintPlan(*parsed.document, lintOptions);
+    auto report = mgl::lintPlan(*parsed.document, lintOptions);
+    mgl::PlanPlaces(&*parsed.document, source).apply(report.findings);  // MG-4024
     const Json j = mgl::lintReportJson(report);
-    // MG-1258: the engine stage of validation (engine preconditions, patch overlaps) as error findings, run only when
-    // the generator-free stages pass within the limits, so a plan the strict compile refuses never lints ok.
-    std::vector<mgl::Diagnostic> engine;
-    std::vector<mgl::SongFlag> flags;  // MG-1982: of the song that stage compiled
-    if (const auto preview = mgl::previewCompile(*parsed.document); preview.ok && preview.estimate.withinLimits) {
-        auto stage = mgl::runEngineStage(*parsed.document);
-        engine = std::move(stage.errors);
-        flags = std::move(stage.flags);
+    // MG-4121 (re-check of MG-1710): the one plan check of mgl.validate (loading, the generator-free stages and, when they
+    // pass within the limits, the MG-1258 engine stage) runs once on the same source, and each of its errors becomes an
+    // error finding with validate's code, line and hint, after lint's own findings and once per code, line and column.
+    // So a plan that mgl.validate refuses never lints ok. It replaces the separate engine run here (one strict compile).
+    const auto check = mgl::checkPlan(source);
+    const std::vector<mgl::SongFlag>& flags = check.flags;  // MG-1982: of the song that stage compiled
+    // MG-3793: the engine-stage errors stay as MG-1258 defined them (the first refusing cell, now from the plan check);
+    // the lint's lint.engine.precondition findings add every refusing cell with its track, section and the engine's limits.
+    std::vector<const mgl::Diagnostic*> added;
+    for (const auto& d : check.diagnostics) {
+        if (d.severity != mgl::Severity::Error) continue;
+        bool known = false;
+        for (const auto& f : report.findings)
+            known = known || (f.rule == d.code && f.location.line == d.location.line && f.location.column == d.location.column);
+        for (const auto* a : added)
+            known = known || (a->code == d.code && a->location.line == d.location.line && a->location.column == d.location.column);
+        if (!known) added.push_back(&d);
     }
-    // MG-3793: the engine-stage errors stay as MG-1258 defined them (the first refusing cell); the lint's
-    // lint.engine.precondition findings add every refusing cell with its track, section and the engine's limits.
-    mgl::boundDiagnostics(engine, kMaxDiagnostics);
     Json findings = j["findings"];
-    for (const auto& d : engine) {
+    for (const auto* d : added) {
+        // The list keeps its schema bound (kMaxLintFindings and lint's own "rest dropped" note); `errors` counts them all.
+        if (findings.asArray().size() >= mgl::kMaxLintFindings + 1) break;
         Json e = Json::object();
-        e["rule"] = Json(d.code);
-        e["severity"] = Json(mgl::severityName(d.severity));
-        e["line"] = Json(d.location.line);
-        e["column"] = Json(d.location.column);
-        e["path"] = Json(d.path);
-        e["message"] = Json(d.message);
-        e["hint"] = Json(d.hint);
+        e["rule"] = Json(d->code);
+        e["severity"] = Json(mgl::severityName(d->severity));
+        e["line"] = Json(d->location.line);
+        e["column"] = Json(d->location.column);
+        e["path"] = Json(d->path);
+        e["message"] = Json(d->message);
+        e["hint"] = Json(d->hint);
         e["track"] = Json(std::string());
         e["section"] = Json(std::string());
         e["theme"] = Json(std::string());
+        if (d->place && d->place->complete()) e["place"] = mgl::placeJson(*d->place);
         findings.push(std::move(e));
     }
-    const auto engineErrors = static_cast<std::int64_t>(engine.size());
-    o.structured["ok"] = Json(j["ok"].asBool(false) && engineErrors == 0);
+    const auto checkErrors = static_cast<std::int64_t>(added.size());
+    o.structured["ok"] = Json(j["ok"].asBool(false) && checkErrors == 0);
     o.structured["parseOk"] = Json(true);
-    o.structured["errors"] = Json(j["errors"].asInt() + engineErrors);
+    o.structured["errors"] = Json(j["errors"].asInt() + checkErrors);
     o.structured["warnings"] = j["warnings"];
     o.structured["findings"] = findings;
     o.structured["rulesSkipped"] = j["rulesSkipped"];
     if (!flags.empty()) o.structured["flags"] = mgl::songFlagsJson(flags);
     std::string text;
     for (const auto& f : report.findings) text += mgl::formatLintFinding(f) + "\n";
-    for (const auto& d : engine) text += "error " + d.code + ": " + d.message + "\n";
+    for (const auto* d : added) text += "error " + d->code + ": " + d->message + "\n";
     for (const auto& f : flags) text += "flag " + f.code + ": " + f.message + "\n";
-    text += "lint errors=" + std::to_string(report.errors() + engine.size()) + " warnings=" + std::to_string(report.warnings());
+    text += "lint errors=" + std::to_string(report.errors() + added.size()) + " warnings=" + std::to_string(report.warnings());
     o.text = text;
     return o;
 }
@@ -308,6 +332,10 @@ ToolOutcome runFormat(const Json& args, ToolContext&) {
     o.structured = Json::object();
     o.structured["ok"] = Json(r.ok());
     if (r.ok()) o.structured["text"] = Json(*r.text);
+    if (!r.diagnostics.empty()) {  // MG-4024
+        const auto parsed = mgl::parseAny(source);
+        mgl::PlanPlaces(parsed.ok() ? &*parsed.document : nullptr, source).apply(r.diagnostics);
+    }
     o.structured["diagnostics"] = diagnosticsJson(r.diagnostics);
     if (r.ok()) o.text = *r.text;
     return o;
@@ -522,7 +550,7 @@ ToolOutcome runChartIdentity(const Json& args, ToolContext&) {
     const char* keys[2] = {"parent", "candidate"};
     for (int i = 0; i < 2; ++i) {
         const std::string text = args[keys[i]].asString();
-        auto smf = chart::identityMidiOfChart(text, *dialect);
+        auto smf = chart::identityMidiOfChart(text, *dialect, &in[i].warnings);
         if (!smf.ok()) return errorOutcome(smf.error().code + ": " + smf.error().message, std::string("/") + keys[i]);
         in[i].kind = "chart";
         in[i].sourceSha256 = sha256Hex(text);
@@ -943,7 +971,7 @@ void registerMglTools(ToolRegistry& r) {
         R"({"type":"object","description":"mg.edit.trace/1: each directive's added, removed, changed, reverted and trimmed note occurrences with their scope index, MG-3595 trace key and events MIDI ids."})").value();
     writer.sideEffect = SideEffect::ReadOnly;
     writer.handler = [](const Json& args, ToolContext&) {
-        auto result = chart::writeChart(args);
+        auto result = chart::writeChartEdit(args);  // MG-4141: the no-op rule and register_overlaps, as the CLI
         if (!result) return errorOutcome(result.error().code + ": " + result.error().message, "/");
         ToolOutcome out;
         out.structured = std::move(result).take();
@@ -997,7 +1025,7 @@ void registerMglTools(ToolRegistry& r) {
     morph.outputSchema["properties"]["omissions"] = Json::parse(
         R"({"type":"array","maxItems":4096,"items":{"type":"object"}})").value();
     morph.handler = [](const Json& args, ToolContext&) {
-        auto result = chart::morphChart(args);
+        auto result = chart::morphChartEdit(args);  // MG-4141
         if (!result) return errorOutcome(result.error().code + ": " + result.error().message, "/");
         ToolOutcome out;
         out.structured = std::move(result).take();
@@ -1072,7 +1100,8 @@ void registerMglTools(ToolRegistry& r) {
         Json warnings = Json::array();
         for (const auto& problem : result.value().doc.problems) {
             if (problem.severity == chart::Severity::Error) return support::fail("chart.export.invalid", problem.text(), "/source");
-            if (warnings.size() < 256) warnings.push(Json(support::clip(problem.text())));
+            const bool filled = problem.code == "chart.count.bar_steps";  // MG-4253: named with its code, as midi-export does
+            if (warnings.size() < 256) warnings.push(Json(support::clip((filled ? problem.code + ": " : std::string()) + problem.text())));
         }
         const auto& smf = result.value().smf;
         if (smf.empty()) return support::fail("chart.export.empty", "chart contains no sounding notes", "/source");
@@ -1156,7 +1185,8 @@ void registerMglTools(ToolRegistry& r) {
                      "expansion's note ids, with each touched note's trace (source event, placement, repeat, derived parent) "
                      "and fan-out; the delta is proved to reproduce the score. Other edits (tempo, metre, sections, lanes, key, "
                      "chords) are refused with the first mismatch named; nothing is flattened. The same result as `studio chart "
-                     "from-score`; reads no files and changes nothing.";
+                     "from-score`; reads no files and changes nothing. Returns the person's stored chart text with its title and "
+                     "comments.";
     fs.inputSchema = chartFromScoreInputSchema();
     fs.outputSchema = chartFromScoreOutputSchema();
     fs.capabilities = {"mgl.read"};

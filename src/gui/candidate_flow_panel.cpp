@@ -1,5 +1,6 @@
 // MG-3590 studio candidate list over CandidateFlow.
 #include "candidate_flow_panel.h"
+#include "candidate_edit_window.h"
 
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -15,6 +16,7 @@ namespace mg::gui {
 namespace {
 QString q(const std::string& s) { return QString::fromStdString(s); }
 constexpr int kIdRole = Qt::UserRole + 1;
+constexpr int kDamagedRole = Qt::UserRole + 2;  // MG-4186: the row is a damaged kept record
 
 QString trackName(const Composition& c, StableId noteId) {
     for (const auto& t : c.tracks)
@@ -53,7 +55,9 @@ CandidateFlowPanel::CandidateFlowPanel(ws::WorkspaceService& song, std::string b
     confirm_->setAccessibleName(tr("Confirm applying the shown candidate"));
     discard_->setAccessibleName(tr("Discard the selected candidate"));
     undo_->setAccessibleName(tr("Undo the selected applied candidate"));
-    for (auto* b : {apply_, confirm_, discard_, undo_}) row->addWidget(b);
+    edit_ = new QPushButton(tr("Edit as ch&ild..."), this);  // MG-4145; I: E is the Edit menu's letter, which the window takes back
+    edit_->setAccessibleName(tr("Edit the selected candidate as a child in a window of its own"));
+    for (auto* b : {apply_, confirm_, discard_, undo_, edit_}) row->addWidget(b);
     confirm_->setEnabled(false);
     root->addLayout(row);
     status_ = new QLabel(this);
@@ -64,10 +68,12 @@ CandidateFlowPanel::CandidateFlowPanel(ws::WorkspaceService& song, std::string b
     connect(confirm_, &QPushButton::clicked, this, [this] { (void)confirmApply(); });
     connect(discard_, &QPushButton::clicked, this, [this] { (void)discardSelected(); });
     connect(undo_, &QPushButton::clicked, this, [this] { (void)undoSelected(); });
+    connect(edit_, &QPushButton::clicked, this, [this] { (void)editSelectedAsChild(); });
     connect(table_, &QTableWidget::itemSelectionChanged, this, [this] {
         pending_.clear();
         preview_->clear();
         confirm_->setEnabled(false);
+        followSelection();
     });
     (void)refresh();
 }
@@ -100,11 +106,98 @@ void CandidateFlowPanel::refill() {
         for (int k = 0; k < cells.size(); ++k) {
             auto* item = new QTableWidgetItem(cells[k]);
             item->setData(kIdRole, q(c.record.id));
+            if (!c.record.details.parentIds.empty()) {  // MG-4145: a child names its parent
+                const int parentNumber = flow_->keptNumber(c.record.details.parentIds.front());
+                item->setToolTip(parentNumber > 0 ? tr("child of kept candidate %1").arg(parentNumber)
+                                                  : tr("child of %1").arg(q(c.record.details.parentIds.front().substr(0, 12))));
+            }
             table_->setItem(r, k, item);
         }
         if (q(c.record.id) == keep) table_->selectRow(r);
     }
-    status_->setText(all.empty() ? tr("No candidates are kept for this branch.") : tr("%n candidate(s) kept.", nullptr, static_cast<int>(all.size())));
+    // MG-4186: each damaged kept record as its own row after the readable ones, in number order; it cannot be used.
+    for (const auto& d : flow_->damaged()) {
+        const int r = table_->rowCount();
+        table_->insertRow(r);
+        const QStringList cells{tr("kept candidate %1").arg(d.number), QStringLiteral("-"), QStringLiteral("-"), q(d.code), tr("damaged")};
+        for (int k = 0; k < cells.size(); ++k) {
+            auto* item = new QTableWidgetItem(cells[k]);
+            item->setData(kIdRole, q(d.id));
+            item->setData(kDamagedRole, true);
+            item->setToolTip(damageText(d));
+            table_->setItem(r, k, item);
+        }
+    }
+    QString text = all.empty() ? tr("No candidates are kept for this branch.") : tr("%n candidate(s) kept.", nullptr, static_cast<int>(all.size()));
+    if (!flow_->damaged().empty())
+        text += QLatin1Char(' ') + tr("%n kept candidate(s) cannot be read; they stay stored and cannot be applied.", nullptr,
+                                      static_cast<int>(flow_->damaged().size()));
+    status_->setText(text);
+    followSelection();
+}
+
+int CandidateFlowPanel::damagedCount() const { return flow_ ? static_cast<int>(flow_->damaged().size()) : 0; }
+
+QString CandidateFlowPanel::damageText(const orch::DamagedCandidate& d) const {
+    return tr("Kept candidate %1 cannot be read (%2): %3.").arg(d.number).arg(q(d.code), q(d.reason));
+}
+
+const orch::DamagedCandidate* CandidateFlowPanel::selectedDamaged() const {
+    if (!flow_ || !table_->selectionModel()) return nullptr;
+    const auto rows = table_->selectionModel()->selectedRows();
+    if (rows.isEmpty()) return nullptr;
+    auto* it = table_->item(rows.front().row(), 0);
+    if (!it || !it->data(kDamagedRole).toBool()) return nullptr;
+    for (const auto& d : flow_->damaged())
+        if (q(d.id) == it->data(kIdRole).toString()) return &d;
+    return nullptr;
+}
+
+void CandidateFlowPanel::followSelection() {
+    const auto* d = selectedDamaged();
+    for (auto* b : {apply_, discard_, undo_}) b->setEnabled(!d);
+    if (d) {
+        confirm_->setEnabled(false);
+        status_->setText(damageText(*d));
+    }
+    const QString refusal = editRefusal();  // MG-4145
+    edit_->setEnabled(refusal.isEmpty());
+    edit_->setToolTip(refusal.isEmpty() ? tr("Open the candidate's notes in a window and keep your edit as its child") : refusal);
+}
+
+QString CandidateFlowPanel::editRefusal() const {
+    if (const auto* d = selectedDamaged()) return damageText(*d);
+    const auto* c = selected();
+    if (!c) return tr("Select a kept candidate first.");
+    if (c->legacy) return tr("This is an older candidate record; it is listed only.");
+    if (song_->readOnly()) return tr("The song is open read-only; nothing can be kept.");
+    if (!flow_->resultOf(c->record.id)) return tr("The candidate's notes cannot be read.");
+    return {};
+}
+
+bool CandidateFlowPanel::editSelectedAsChild() {
+    if (const QString refusal = editRefusal(); !refusal.isEmpty()) {
+        status_->setText(refusal);
+        return false;
+    }
+    const auto* c = selected();
+    if (editWindow_) {
+        if (editWindow_->parentId() == c->record.id) {
+            editWindow_->show();
+            editWindow_->raise();
+            editWindow_->activateWindow();
+            return true;
+        }
+        const int open = flow_->keptNumber(editWindow_->parentId());
+        status_->setText(tr("The edit window of kept candidate %1 is open; keep or close it first.").arg(open));
+        return false;
+    }
+    auto* w = new CandidateEditWindow(*flow_, c->record.id, flow_->keptNumber(c->record.id), this);
+    w->setAttribute(Qt::WA_DeleteOnClose);
+    connect(w, &CandidateEditWindow::childKept, this, [this](const QString&) { (void)refresh(); });
+    editWindow_ = w;
+    w->show();
+    return true;
 }
 
 int CandidateFlowPanel::rowCount() const { return table_->rowCount(); }
@@ -133,6 +226,10 @@ const orch::FlowCandidate* CandidateFlowPanel::selected() const {
 }
 
 bool CandidateFlowPanel::requestApply() {
+    if (const auto* d = selectedDamaged()) {  // MG-4186
+        status_->setText(damageText(*d));
+        return false;
+    }
     const auto* c = selected();
     if (!c) {
         status_->setText(tr("Select a candidate first."));
@@ -150,6 +247,8 @@ bool CandidateFlowPanel::requestApply() {
     QStringList lines;
     lines << tr("Apply candidate %1 (%2, %3):").arg(q(c->record.id.substr(0, 12)), q(orch::candidateSourceName(c->source)), q(c->record.details.tool));
     for (const auto& [track, counts] : perTrack) lines << tr("%1: %2 notes added, %3 removed").arg(track).arg(counts.first).arg(counts.second);
+    // MG-4133: a candidate may change controllers, bends or other parts and no note; say what it changes
+    if (base && result) lines << tr("Changes: %1").arg(q(edit::songChangeText(edit::songChanges(*base, *result))));
     if (!c->note.empty()) lines << q(c->note);
     lines << tr("Nothing changes until you confirm.");
     preview_->setText(lines.join("\n"));
@@ -158,8 +257,18 @@ bool CandidateFlowPanel::requestApply() {
     return true;
 }
 
+// MG-4132: an edit made just before the click is stored first, so Apply and Undo judge the song with it; a later change
+// is then refused with its reason instead of being written over and discarded by the autosave.
+bool CandidateFlowPanel::editsStored() {
+    const QString why = beforeWrite_ ? beforeWrite_() : QString();
+    if (why.isEmpty()) return true;
+    status_->setText(tr("%1 Nothing was changed.").arg(why));
+    return false;
+}
+
 bool CandidateFlowPanel::confirmApply() {
     if (pending_.isEmpty()) return false;
+    if (!editsStored()) return false;
     const std::string id = pending_.toStdString();
     pending_.clear();
     confirm_->setEnabled(false);
@@ -170,6 +279,10 @@ bool CandidateFlowPanel::confirmApply() {
 }
 
 bool CandidateFlowPanel::discardSelected() {
+    if (const auto* d = selectedDamaged()) {  // MG-4186
+        status_->setText(damageText(*d));
+        return false;
+    }
     const auto* c = selected();
     if (!c) return false;
     const auto st = flow_->discard(c->record.id);
@@ -180,7 +293,9 @@ bool CandidateFlowPanel::discardSelected() {
 bool CandidateFlowPanel::undoSelected() {
     const auto* c = selected();
     if (!c) return false;
-    auto r = flow_->undo(c->record.id, ws::Actor::user());
+    const std::string id = c->record.id;  // storing the edits may refresh the list
+    if (!editsStored()) return false;
+    auto r = flow_->undo(id, ws::Actor::user());
     report(r.ok() ? okStatus() : Status(r.error()), tr("Apply undone; the song is back to the version before it."));
     if (r.ok()) emit songChanged();
     return r.ok();

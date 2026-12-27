@@ -636,7 +636,8 @@ int identicalRanges() {
     PH_CHECK(two.ok());
     mgl::ValueRangeOptions one;
     one.maxValues = 1;
-    PH_CHECK(mgl::identicalOutputRanges(*two.document, one).valuesLeft == 1);
+    // ENERGY, TENSION and (MG-4184) the BASS REGISTER are three numbers, so two are left over.
+    PH_CHECK(mgl::identicalOutputRanges(*two.document, one).valuesLeft == 2);
     return 0;
 }
 

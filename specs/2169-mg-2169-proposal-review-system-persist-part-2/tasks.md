@@ -36,7 +36,7 @@
 - [X] T007 Update the comments on recorded codes in src/cli/studio/studio_proposal_records.h and the generated reference
   tests/resources/generated/reference/cli/command-catalog.md
 - [X] T008 Compile the touched targets, warnings as errors
-- [ ] T009 Run the new tests (run deferred to the final test run)
+- [X] T009 Run the new tests (run deferred to the final test run) (met: backlog.cap_0534.ac02_stale_candidate_check and backlog.cap_0534.ac02_stale_proposal_merged_when_asked passed in the gate on 2545c2dbc6, judged by the independent reader 2026-12-23)
 
 ## Dependencies
 

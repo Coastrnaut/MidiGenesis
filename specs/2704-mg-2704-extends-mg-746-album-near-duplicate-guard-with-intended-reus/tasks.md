@@ -61,3 +61,8 @@ T010 and T011 touch different files and can be written together once T009 is don
 ## Implementation strategy
 
 MVP = US1 (probes) behind `--controls`; then baseline, palette, mask; then tests and goldens.
+
+## Phase 9: Convergence
+
+- [x] T014 Make the "unrelated copy masked away" planted fault of SC-003 a named plant patch (planted-2704-unrelated-masked.patch, the copy declared as a motif) that `core.album_dup_controls` rejects through its `unrelated_copy == caught` check, and correct the check program's header, which names that plant as an in-test case it does not hold, per SC-003 (partial)
+- [x] T015 Express the in-test data plants of SC-003 (identity probe, flagged pair in the baseline, mask removing an extra note) also as code plant patches that turn `core.album_dup_controls` red, per SC-003 and group brief rule 4 (partial)

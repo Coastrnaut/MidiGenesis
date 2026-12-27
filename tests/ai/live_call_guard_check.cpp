@@ -71,8 +71,11 @@ void markerCase() {
 }
 
 void usageArgsCase() {
-    const std::vector<std::string> normal = {"-p", "/usage", "--setting-sources", "project,local", "--tools", ""};
+    const std::vector<std::string> normal = {"-p", "/usage"};
     EXPECT(!checkUsageReportArgs(normal));
+    // MG-3908: the old form (isolation flags after /usage) made Claude Code send "/usage" to the model; it is refused.
+    const auto old = checkUsageReportArgs({"-p", "/usage", "--setting-sources", "project,local", "--tools", ""});
+    EXPECT(old && old->code == "cli.usage.bad_argument");
     EXPECT(!checkUsageReportArgs({"fake_claude_cli", "-p", "/usage"}));
     // The incident: Git Bash turned /usage into a path before Claude Code saw it.
     const auto path = checkUsageReportArgs({"-p", "C:/Program Files/Git/usage"});

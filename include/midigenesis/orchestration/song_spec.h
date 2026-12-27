@@ -59,13 +59,16 @@ std::string specEngineLimits(const SongSpec& spec);
 // The rules that a plan can break, in the order of the 7 plan rules of the prompt plan.from_spec.system.
 const std::vector<std::string>& planSpecRules();
 // Empty: the plan is what the spec asks for. A plan that validation refuses has findings plan.spec.invalid.
-std::vector<SpecFinding> checkPlanAgainstSpec(const SongSpec& spec, std::string_view plan);
+// `promptVersion` is the version of plan.from_spec.system that asked for the plan: 1 forbids FOLLOW, VARIATION, DEVELOPMENT and
+// ENERGY ... TO; 2 (MG-3950) only FOLLOW TRACK and FOLLOW on a track with an ENGINE.
+std::vector<SpecFinding> checkPlanAgainstSpec(const SongSpec& spec, std::string_view plan, int promptVersion = 1);
 
 struct PromptTexts {
     std::string system, user;
 };
 PromptTexts songSpecPrompt(std::string_view brief);
-PromptTexts planFromSpecPrompt(const SongSpec& spec);
+inline constexpr int kPlanFromSpecVersionLast = 2;
+PromptTexts planFromSpecPrompt(const SongSpec& spec, int promptVersion = 1);
 // The repair turn for the findings of a spec (toPlan false) or of a plan.
 std::string specRepairPrompt(const std::vector<SpecFinding>& findings, bool toPlan);
 

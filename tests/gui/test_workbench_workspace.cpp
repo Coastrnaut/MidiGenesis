@@ -3,12 +3,15 @@
 // hash == preview hash, one version), a hand edit after the comparison makes approval stale, and candidate audition
 // plays the stored candidate. Legacy behaviour is covered by the unchanged test_composer_workbench.
 #include "mg_test_main.h"
+#include <QLabel>
 #include <QPlainTextEdit>
 #include <QTemporaryDir>
 #include <QtTest>
 
 #include "composer_workbench.h"
 #include "document.h"
+#include "midigenesis/generators/lyric_fit.h"
+#include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 #include "midigenesis/orchestration/candidate_rejection.h"
@@ -38,6 +41,7 @@ class TestWorkbenchWorkspace : public QObject {
 private slots:
     void approveInstallsExactlyThePreview();
     void staleAfterHandEdit();
+    void loadPlanNamesTheDroppedWords();  // MG-4123
     void rejectKeepsTheStoredCandidate();  // MG-568 follow-up (KJ-F3/F4)
 };
 
@@ -121,6 +125,32 @@ void TestWorkbenchWorkspace::rejectKeepsTheStoredCandidate() {
     QVERIFY(disp.ok());
     QVERIFY(disp->rejected);
     QVERIFY(w.statusText().contains(QStringLiteral("Rejected")));
+}
+
+// MG-4123 FR-007: Load MGL plan has no question before it, so its message names the fitted words that the compile dropped
+// and says that the version before keeps them. Planted: the status without the sentence.
+void TestWorkbenchWorkspace::loadPlanNamesTheDroppedWords() {
+    QTemporaryDir dir;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path()).ok());
+    ComposerWorkbench w(&doc, nullptr);
+    QVERIFY(w.loadPlanText(QString::fromUtf8(kPlan), 5));
+    QVERIFY2(!w.statusText().contains("words"), qPrintable(w.statusText()));
+    const StableId lead = doc.comp().tracks.front().id;
+    const QString name = QString::fromStdString(doc.comp().tracks.front().name);
+    QVERIFY(doc.apply("Fit words", [lead](Composition& c) {
+        auto f = gen::fitLyricToTrack(c, lead, "'la-la 'day");
+        return f.ok() ? okStatus() : Status(f.error());
+    }));
+    QVERIFY(w.loadPlanText(QString::fromUtf8(kPlan), 6));
+    QVERIFY2(w.statusText().contains("The words fitted to the melody were dropped (" + name + ": \"'la-la 'day\"); the version before this one keeps them."),
+             qPrintable(w.statusText()));
+    auto* label = w.findChild<QLabel*>("wbStatus");
+    QVERIFY(label != nullptr);
+    QCOMPARE(label->textFormat(), Qt::PlainText);
+    QVERIFY(!midi::lyricEntryOf(doc.comp(), lead).has_value());
+    doc.undo();
+    QVERIFY(midi::lyricEntryOf(doc.comp(), lead).has_value());
 }
 
 MG_QTEST_MAIN(test_workbench_workspace, TestWorkbenchWorkspace)

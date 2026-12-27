@@ -152,6 +152,7 @@ inline ai::StructuredResponse scriptedAnswer() {
 
 inline ai::StructuredRequest roleRequest() {
     ai::StructuredRequest r;
+    r.content = mg::ai::SongContent::noSong();
     r.model = kModel;
     r.system = "You are the bass specialist.";
     r.turns = {{"user", "Tighten the bass line of the verse.", {}, {}}};

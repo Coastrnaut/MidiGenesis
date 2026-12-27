@@ -33,7 +33,7 @@ its existing deferred configure pass.
   (`MG_GATE_HISTORY_*`) or full (`MG_GATE_FULL_GOVERNANCE`, `MG_GATE_FULL_DOCS`). There are no prefixes for them, so a
   new name such as `governance.r6_bundle_new_check` matches nothing even though listed names start the same way. The
   configure step refuses a governance or docs test on no list (`tiers: <name>: a governance or docs test on no list
-  ...`). A new check therefore cannot drop out of the gate silently: its author picks the list. build.tiers plants
+  ...`). A new check therefore cannot drop out of the gate silently: its author picks the list. build.tiers_t7_t13 plants
   such names (T12, T13) and expects the refusal.
 - Lookup order: the gate lists, then history, then full. Plain names and plain prefixes only, no patterns.
 
@@ -148,7 +148,7 @@ release candidate.
   test-product (`ctest --preset windows-msvc-product`). Older manifests are checked as before. A test-product step
   narrowed with `-R` or `-E` (for example through GATE_TEST_REGEX) is refused: a fast-gate record needs the whole
   product suite. The self-test plants that case ("fast gate narrowed").
-- `tests/cmake/tiers_test.cmake` (build.tiers): the planted projects use listed governance and docs names and check
+- `tests/cmake/tiers_test.cmake` (build.tiers_labels, _t1_t6, _t7_t13 and _real, four parts side by side): the planted projects use listed governance and docs names and check
   the history and full labels; T12 and T13 plant unlisted names and expect the configure refusal.
 - Tests that pin the default steps: `tests/r6/gate_workflow` (default-step-commands.txt, resume_test.cmake, the
   fixture README) and `tests/governance/portability/cmake_scripts_portable_test.cmake`.

@@ -203,7 +203,7 @@ def pair_run(old, dev_bin, root, missing=MISSING, records=None, narrow=None, mut
                     old.BRIEFS, old.USE_TRANSFORMS, old.LEVELS = defaults
             out.append((res, s, rec, tree(s.out_dir), tmp if keep else None))
         finally:
-            if not keep:
+            if not keep or side == "old":  # the caller of keep=True looks at the new side only (MG-4426)
                 cleanup_temp(tmp)
     return out[0], out[1]
 

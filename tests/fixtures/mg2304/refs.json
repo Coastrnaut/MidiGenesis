@@ -1,0 +1,6 @@
+{
+ "schema": "midigenesis.screen_references/1",
+ "sources": [
+  {"label": "line", "provenance": "original", "file": "ref-line.mgl"}
+ ]
+}

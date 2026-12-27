@@ -4,7 +4,7 @@
 //   r6_studio_critique_check cli <midigenesis_ws|none> <work dir> <transcript>    cli.r6_studio_critique
 //   r6_studio_critique_check local <scratch dir>                                  core.studio_critique_local_qwen (MG-1459)
 // Mode local drives `critique run --provider local:qwen` through a stand-in for the host's loopback call (no socket; its
-// reply is never a model result) with a scratch consent store.
+// reply is never a model result) with a scratch consent store. MG-4291: the marks on that model's comment.
 // Prints "r6_studio_critique_check: OK <mode>" on success; mode cli prints "skip: ..." first when midigenesis_ws is absent.
 #include "mg_test_main.h"
 
@@ -529,6 +529,42 @@ int modeLocal(const fs::path& dir) {
                pv["sent"].asBool() && pv["endpoint"].asString() == "http://127.0.0.1:1234" && pv["model"].asString() == model && pv["calls"].asInt() == 1,
            "success: provenance local, sent, 0 USD " + pv.dump());
     EXPECT(events() == 1, "success: one critique recorded");
+
+    // MG-4291: a comment that repeats the findings carries no mark; a value said for a bar where it was not measured does.
+    // The song has no sections, so only the bars of the findings can tell the two apart.
+    const auto claim = [](const Json& f, std::int64_t by) {
+        const std::int64_t first = f["bar"].asInt() + by, last = first + f["bars"].asInt() - 1;
+        char value[32];
+        std::snprintf(value, sizeof value, "%.3f", f["value"].asDouble());
+        return f["metric"].asString() + " is " + value + " in bars " + std::to_string(first) + "-" + std::to_string(last) + ".";
+    };
+    const auto comment = [&](const std::string& text) {
+        Json b = Json::object();
+        b["commentary"] = text;
+        standIn->replies.push_back({st::LocalModelReply{b.dump(), false}, true, false, "ef"});
+        return runStudio(base, host);
+    };
+    const Json findings = res["report"]["findings"];
+    std::string faithful;
+    std::int64_t claims = 0;
+    for (const Json& f : findings.asArray())
+        if (faithful.size() + claim(f, 0).size() < 480) {
+            faithful += (faithful.empty() ? "" : " ") + claim(f, 0);
+            ++claims;
+        }
+    EXPECT(claims >= 3, "the song has findings to comment on");
+    RunOut good = comment(faithful);
+    EXPECT(good.code == 0 && good.result()["commentary_check"]["supported"].asInt() == claims && good.result()["commentary_check"]["contradicted"].asInt() == 0,
+           "true comment: every statement supported " + good.result()["commentary_check"].dump());
+    EXPECT(good.result()["report"]["commentary_check"]["marked"].asString() == faithful, "true comment: no mark");
+    const std::string moved = claim(findings.asArray().front(), 100);
+    RunOut wrong = comment(faithful + " " + moved);
+    EXPECT(wrong.result()["report"]["commentary_check"]["marked"].asString() == faithful + " " + moved + " [contradicted: locator]",
+           "moved statement: the only mark " + wrong.result()["report"]["commentary_check"]["marked"].asString());
+    // The stored critique shows the same marks and names the checker that made them.
+    RunOut shown = runStudio({"studio", "critique", "show", wrong.result()["id"].asString(), "--project", "p"}, host);
+    EXPECT(shown.code == 0 && shown.result()["report"].dump() == wrong.result()["report"].dump() && shown.result()["report"]["checker_version"].asInt() == 2,
+           "the stored critique keeps its marks and names checker version 2 " + describe(shown));
 
     mg::platform::setEnv(ws::kConsentStoreEnv, "");
     if (g_failures) return 1;

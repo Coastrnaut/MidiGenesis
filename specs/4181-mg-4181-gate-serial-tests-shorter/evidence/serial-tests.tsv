@@ -1,0 +1,71 @@
+test	gate_s	quiet_s	registered	lock	reason	decision
+cli.experiment_atomic_bundles	166.4	84.0	tests/cli/CMakeLists.txt:248	experiment_review_scratch	the product's 90 s limit for each choice left a choice unscored beside other tests (2026-12-17)	serial
+cli.morph_score_deep	138.0	72.8	tests/cli/CMakeLists.txt:243		asserts that up to 200 settings are scored within the default 300 s	serial
+core.experiment_receipts	93.1	46.0	tests/cli/CMakeLists.txt:159	experiment_review_scratch	hashes differed beside other tests; cause was a 60 s search budget, fixed in 72a288fd49; keeps the experiment_review_scratch lock	parallel
+evidence.r7_run_entry	65.0	32.8	tests/evidence/CMakeLists.txt:236		git status of the source tree; no longer read since 3d549f6a99	parallel
+cli.r6_bench_smoke	46.7	26.7	tests/cli/CMakeLists.txt:1535		benchmark; its printed times are its output	serial
+evidence.r6_fz01_freeze_tools	43.8	16.3	tests/evidence/CMakeLists.txt:140		reads the source tree status, but accepts either outcome	parallel
+test_crash_during_approval	43.4	18.2	tests/qt/CMakeLists.txt:12		none written; own temporary folder, own helper processes, no time judged	parallel
+usability.task_success_smoke	31.4	15.4	tests/usability.cmake:24		a 10 s wait was missed beside other tests (2026-12-10); most journeys have such waits	serial
+backlog.cap_0009.ac01_measure_commit_undo_million_notes	25.4	15.7	tests/core/CMakeLists.txt:2314		measures commit and undo time with a million notes	serial
+ux.usability_baseline	24.1	11.9	cmake/MidiGenesisRepoToolCheck.cmake:50	qt-offscreen	measures the usability baseline times	serial
+evidence.r7_endpoint_poller	20.4	5.3	tests/evidence/CMakeLists.txt:169		samples connections on a timer; missed one beside other tests (MG-1198 proof)	serial
+test_crash_during_manual_edit	17.4	8.1	tests/qt/CMakeLists.txt:12		none written; own temporary folder, own helper processes, no time judged	parallel
+gui.zoom_frame_budget	16.0	8.6	tests/performance.cmake:95		judges frame times	serial
+test_sandbox	14.4	6.8	tests/qt/CMakeLists.txt:12		judges wall-time limits of workers	serial
+test_fault_edit_race	13.9	6.5	tests/qt/CMakeLists.txt:12		none written; own temporary folder, own helper processes, no time judged	parallel
+backlog.r8_172.ac01	13.8	0.0	tests/qt/CMakeLists.txt:219		none written; own temporary folder, own helper processes, no time judged	parallel
+test_fault_disk_access	13.3	5.2	tests/qt/CMakeLists.txt:12		none written; own temporary folder, own helper processes, no time judged	parallel
+perf.ceiling	12.1	6.1	tests/regression/CMakeLists.txt:47		measures or judges time	serial
+test_responsive_layout_200	10.3	5.0	tests/shell.cmake:167		the 150% size hung for 300 s beside other tests (2026-12-10); cause not known	serial
+test_responsive_layout	9.7	4.6	tests/qt/CMakeLists.txt:12		the 150% size hung for 300 s beside other tests (2026-12-10); cause not known	serial
+test_responsive_layout_150	9.2	4.8	tests/shell.cmake:167		the 150% size hung for 300 s beside other tests (2026-12-10); cause not known	serial
+backlog.cap_0315.ac02_input_to_frame_latency	8.5	8.3	tests/performance.cmake:117		measures or judges time	serial
+test_workspace_powerloss	8.3	3.1	tests/qt/CMakeLists.txt:12		none written; own temporary folder, own helper processes, no time judged	parallel
+perf.startup_resume_smoke	7.8	4.8	tests/performance.cmake:151		measures or judges time	serial
+core.r8_reliability_crash_loop	7.2	6.2	tests/cmake/MidiGenesisParamTests.cmake:45		none written in detail; starts and kills processes at random moments	serial
+perf.studio_baseline_smoke	6.6	4.2	tests/performance.cmake:58		measures or judges time	serial
+perf.memory_budget_smoke	6.6	4.4	tests/performance.cmake:165		measures or judges time	serial
+perf.interaction_latency_smoke	5.6	4.8	tests/performance.cmake:104		measures or judges time	serial
+backlog.cap_0315.ac01_edit_latency_three_numbers	4.3	2.3	tests/cli/CMakeLists.txt:1544		measures or judges time	serial
+perf.workspace_scale_smoke	4.2	3.2	tests/performance.cmake:138		measures or judges time	serial
+test_real_validation_budget	4.2	1.8	tests/qt/CMakeLists.txt:12		asserts under 5 ms for each reservation check	serial
+test_crash_after_candidate	4.2	2.6	tests/qt/CMakeLists.txt:12		none written; own temporary folder, own helper processes, no time judged	parallel
+test_crash_after_dispatch	3.0	0.6	tests/qt/CMakeLists.txt:12		none written; own temporary folder, own helper processes, no time judged	parallel
+test_workspace_persistence_e2e	3.0	1.8	tests/qt/CMakeLists.txt:12		none written; own temporary folder, own helper processes, no time judged	parallel
+test_real_validation_leaks	2.8	1.4	tests/qt/CMakeLists.txt:12		asserts under 2 s for a 1 MB message	serial
+test_crash_before_dispatch	2.6	0.7	tests/qt/CMakeLists.txt:12		none written; own temporary folder, own helper processes, no time judged	parallel
+test_workspace_migration	2.5	1.4	tests/qt/CMakeLists.txt:12		none written; own temporary folder, own helper processes, no time judged	parallel
+backlog.cap_0010.ac02_stress_scene_p95	2.5	1.6	tests/core/CMakeLists.txt:2326		measures or judges time	serial
+perf.frame_budget_smoke	2.4	2.2	tests/performance.cmake:83		measures or judges time	serial
+test_workspace_journal	2.2	1.3	tests/qt/CMakeLists.txt:12		asserts that a request takes under 50 ms	serial
+test_workspace_backup	1.8	0.5	tests/qt/CMakeLists.txt:12		asserts a backup within 10 s	serial
+backlog.cap_0010.ac03_forced_raster_click_identity	1.7	1.0	tests/core/CMakeLists.txt:2328		measures or judges time	serial
+backlog.r8_173.ac01	1.6	0.0	tests/qt/CMakeLists.txt:226		none written; own temporary folder, own helper processes, no time judged	parallel
+core.jobs_standalone	1.6	1.4	tests/workspace/CMakeLists.txt:136		fails when refusing a job takes 50 ms or more	serial
+core.workspace_writer_standalone	1.5	1.4	tests/workspace/CMakeLists.txt:127		fails when a submission takes 20 ms or more	serial
+backlog.cap_0315.ac06_render_tail_and_preemption	1.3	0.6	tests/cli/CMakeLists.txt:1551		measures or judges time	serial
+test_refused_plan_archive	0.9	0.3	tests/qt/CMakeLists.txt:12		none written; left as it is, under 1 s	serial
+core.large_song_path	0.8	0.5	tests/performance.cmake:32		none written; large song beside performance tests; small	serial
+test_workspace_archive	0.8	0.4	tests/qt/CMakeLists.txt:12		none written; left as it is, under 1 s	serial
+test_workspace_restore	0.8	0.6	tests/qt/CMakeLists.txt:12		none written; left as it is, under 1 s	serial
+test_history_integration	0.8	0.4	tests/qt/CMakeLists.txt:12		none written; left as it is, under 1 s	serial
+test_workspace_disk_faults	0.7	0.5	tests/qt/CMakeLists.txt:12		none written; left as it is, under 1 s	serial
+test_older_song_open	0.6	0.3	tests/qt/CMakeLists.txt:12		none written; left as it is, under 1 s	serial
+backlog.cap_0061.ac01_revoke_soundfont_approval_content_ch	0.5	0.1	tests/fluidsynth/CMakeLists.txt:53		same program as test_fluidsynth_loader	serial
+test_fault_archive_portability	0.5	0.2	tests/qt/CMakeLists.txt:12		none written; left as it is, under 1 s	serial
+test_workspace_portable_transcripts	0.5	0.3	tests/qt/CMakeLists.txt:12		none written; left as it is, under 1 s	serial
+test_history_portability	0.5	0.3	tests/qt/CMakeLists.txt:12		none written; left as it is, under 1 s	serial
+test_fluidsynth_loader	0.4	0.2	tests/qt/CMakeLists.txt:12		times library loads; failed beside other tests (2026-12-05)	serial
+backlog.cap_0022.ac01_import_archive_locked_transcript	0.4	0.2	tests/qt/CMakeLists.txt:120		none written; left as it is, under 1 s	serial
+test_workspace_archive_import	0.4	0.2	tests/qt/CMakeLists.txt:12		none written; left as it is, under 1 s	serial
+test_fault_consent_race	0.4	0.1	tests/qt/CMakeLists.txt:12		none written; left as it is, under 1 s	serial
+core.r6_critique_match	0.4	0.2	tests/core/CMakeLists.txt:1947		600 statements within 1 s; missed beside other tests in CI	serial
+backlog.cap_0329.ac02_open_portable_archive_second_machine	0.4	0.2	tests/workspace_saving.cmake:229		none written; left as it is, under 1 s	serial
+backlog.cap_0315.ac07_edit_export_latency_per_fixture	0.3	0.1	tests/cli/CMakeLists.txt:1556		measures or judges time	serial
+backlog.cap_0329.ac01_open_older_project_later_build	0.3	0.1	tests/workspace_saving.cmake:228		none written; left as it is, under 1 s	serial
+core.r8_reliability_process_tree	0.3	0.2	tests/cmake/MidiGenesisParamTests.cmake:45		none written in detail; watches a process tree; small	serial
+backlog.cap_0543.ac05_no_ack_before_flush	0.3	0.1	tests/workspace_saving.cmake:219		none written; left as it is, under 1 s	serial
+backlog.r8_289.ac01	0.3	0.0	tests/privacy_provider_r7.cmake:70		none written; left as it is, under 1 s	serial
+qt.fluidsynth.non_ascii_soundfont_path	0.1	0.0	tests/fluidsynth/CMakeLists.txt:58		same program as test_fluidsynth_loader	serial
+fullsong.fsc_qualify_local	0.1	0.0	tests/qt/CMakeLists.txt:543		can use the one local model server	serial

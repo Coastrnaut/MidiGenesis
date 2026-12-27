@@ -14,8 +14,11 @@
 #include "midigenesis/arrange/harmony_lane.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/validate.h"
 #include "midigenesis/core/text.h"
 #include "midigenesis/evolution/mutation_catalog.h"
+#include "midigenesis/export/audio.h"
+#include "midigenesis/export/musicxml_import.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_open.h"
@@ -631,6 +634,242 @@ int releaseNamed() {
     for (const std::string& w : read->warnings) CHECK(w.find("release") == std::string::npos);
     return 0;
 }
+
+// MG-4264: the tracks that the header does not name. A file of `tracks`; its header names `named` of them.
+Bytes shortHeader(std::vector<RawTrack> tracks, int named) {
+    SmfFile f;
+    f.division = static_cast<int>(kQuarter);
+    f.tracks = std::move(tracks);
+    Bytes b = writeSmf(f);
+    b[10] = static_cast<std::uint8_t>(named >> 8);
+    b[11] = static_cast<std::uint8_t>(named & 0xFF);
+    return b;
+}
+// The song of cli.small_messages: a track with tempo, metre and key, a line, a track KEYS and one without a name.
+Bytes leftOutSong(int named) {
+    RawTrack plan;
+    plan.events = {text(0x51, {'\x07', '\xA1', '\x20'}), text(0x58, {'\x04', '\x02', '\x18', '\x08'}), text(0x59, {'\0', '\0'})};
+    return shortHeader({plan, line("LEAD", 0, {72, 74, 76, 77}, 80), line("KEYS", 1, {60, 62, 64, 65}, 0), line("", 2, {48, 48, 43, 43}, 33)}, named);
+}
+int leftOut() {
+    auto whole = readSmf(leftOutSong(4)), two = readSmf(leftOutSong(2));
+    CHECK(whole && whole->tracksLeftOut == 0 && whole->leftOut.empty() && leftOutTracksText(whole.value()).empty());
+    CHECK(two && two->tracksLeftOut == 2);
+    CHECK(leftOutTracksText(two.value()) == "the file has 2 more tracks than its header names, not imported: \"KEYS\" (track 3), track 4");
+    CHECK(noteText(openSong(leftOutSong(2))->report, kTracksLeftOut) == leftOutTracksText(two.value()) + "; midigenesis_ws import --lenient reads all tracks");
+
+    // Damage: a wrong byte after the name, a file that ends in the track, a track of which only the head is there.
+    const RawTrack first = line("A", 0, {60});
+    const auto textOf = [](const Bytes& b) {
+        auto f = readSmf(b);
+        return f ? leftOutTracksText(f.value()) : f.error().message;
+    };
+    Bytes b = shortHeader({first, line("B", 1, {62}), line("C", 2, {64})}, 1);
+    const std::vector<std::size_t> headers = trackHeaders(b);
+    CHECK(headers.size() == 3);
+    const std::string both = "the file has 2 more tracks than its header names, not imported: \"B\" (track 2), ";
+    Bytes broken = b;
+    broken[headers[1] + 8 + 5 + 1] = 0xF5;  // the event after the name
+    CHECK(textOf(broken) == both + "\"C\" (track 3)");
+    broken = b;
+    broken.resize(b.size() - 6);
+    CHECK(textOf(broken) == both + "\"C\" (track 3)");
+    broken.resize(headers[2] + 8);
+    CHECK(textOf(broken) == both + "track 3");
+
+    // A name in the letters of an older program, one with a line break, one that is too long.
+    CHECK(textOf(shortHeader({first, line("Bl\xE4ser", 1, {62})}, 1)).find("\"Bl\xC3\xA4ser\" (track 2)") != std::string::npos);
+    CHECK(textOf(shortHeader({first, line("two\nlines", 1, {62})}, 1)).find("\"two lines\" (track 2)") != std::string::npos);
+    CHECK(textOf(shortHeader({first, line(std::string(1000, 'x'), 1, {62})}, 1)).find("\"" + std::string(128, 'x') + "\" (track 2)") != std::string::npos);
+
+    // 300 tracks: 256 are named.
+    std::vector<RawTrack> many(301, first);
+    auto f = readSmf(shortHeader(many, 1));
+    CHECK(f && f->tracksLeftOut == 300 && f->leftOut.size() == 256 && f->leftOut.back().number == 257);
+    const std::string all = leftOutTracksText(f.value());
+    CHECK(all.size() > 12 && all.substr(all.size() - 12) == " and 44 more");
+    return 0;
+}
+// MG-1606: a format 0 file of one track "Song": channel 1 piano (instrument 1), channel 2 bass (instrument 34), channel 10
+// drums, one note a bar for 16 bars. `later` (0-based program, -1 none) is a program change of channel 1 at bar 9;
+// `early` (-1 none) one at tick 100, before the first note of channel 1 at tick 480.
+Bytes format0Song(int later, int early, int format = 0) {
+    RawTrack t;
+    t.events.push_back(text(0x03, "Song"));
+    t.events.push_back(channel(0, 0xC0, {0}));
+    t.events.push_back(channel(0, 0xC1, {33}));
+    if (early >= 0) t.events.push_back(channel(100, 0xC0, {static_cast<std::uint8_t>(early)}));
+    if (later >= 0) t.events.push_back(channel(8 * 4 * kQuarter, 0xC0, {static_cast<std::uint8_t>(later)}));
+    for (int bar = 0; bar < 16; ++bar) {
+        const Tick at = bar * 4 * kQuarter;
+        addNote(t, 0, at + kQuarter, 2 * kQuarter, 60 + bar % 5);
+        addNote(t, 1, at, 4 * kQuarter - 10, 36 + bar % 3);
+        addNote(t, 9, at, kQuarter / 2, 36);
+    }
+    std::stable_sort(t.events.begin(), t.events.end(), [](const RawEvent& a, const RawEvent& b) { return a.tick < b.tick; });
+    SmfFile f;
+    f.format = format;
+    f.division = static_cast<int>(kQuarter);
+    if (format != 0) f.tracks.push_back({});
+    f.tracks.push_back(std::move(t));
+    return writeSmf(f);
+}
+int changes(const ImportReport& r) {
+    return static_cast<int>(std::count_if(r.warnings.begin(), r.warnings.end(), [](const ImportWarning& w) { return w.code == kChannelInstrumentChange; }));
+}
+int format0Split() {
+    const Bytes plain = format0Song(-1, -1);
+    const Opened r = open(plain);
+    // One part per channel, named after the file track, with the role of its channel and first instrument.
+    CHECK(r.song.tracks.size() == 3);
+    const std::vector<std::pair<std::string, TrackRole>> want = {{"Song ch1", TrackRole::Piano}, {"Song ch2", TrackRole::Bass}, {"Song ch10", TrackRole::Drums}};
+    for (std::size_t i = 0; i < want.size(); ++i) {
+        CHECK(r.song.tracks[i].name == want[i].first);
+        CHECK(r.song.tracks[i].role == want[i].second);
+        CHECK(r.song.tracks[i].sourceChannel == (i == 0 ? 0 : i == 1 ? 1 : 9));
+    }
+    // Every written note is in exactly one part, unchanged.
+    auto smf = readSmf(plain);
+    CHECK(smf && smf->format == 0 && smf->tracks.size() == 1);
+    int written = 0;
+    for (const RawEvent& e : smf->tracks[0].events) {
+        if ((e.status & 0xF0) != 0x90 || e.data[1] == 0) continue;
+        ++written;
+        Tick end = -1;
+        for (const RawEvent& o : smf->tracks[0].events)
+            if (o.tick > e.tick && (o.status & 0xF0) == 0x80 && (o.status & 0x0F) == (e.status & 0x0F) && o.data[0] == e.data[0]) { end = o.tick; break; }
+        int found = 0;
+        for (const Track& t : r.song.tracks)
+            for (const Note& n : t.notes)
+                if (t.sourceChannel == (e.status & 0x0F) && n.start == e.tick && n.pitch == e.data[0] && n.start + n.duration == end) ++found;
+        CHECK(found == 1);
+    }
+    std::size_t notes = 0;
+    for (const Track& t : r.song.tracks) notes += t.notes.size();
+    CHECK(written == 48 && notes == 48);
+    CHECK(changes(r.report) == 0);
+
+    // A change of channel 1 at bar 9, after its first note: one warning with its place, and the part keeps every note.
+    const Opened changed = open(format0Song(48, -1));
+    CHECK(changes(changed.report) == 1);
+    for (const ImportWarning& w : changed.report.warnings)
+        if (w.code == kChannelInstrumentChange) {
+            CHECK(w.track == 0 && w.tick == 8 * 4 * kQuarter && w.value == "instrument 1 -> 49");
+            CHECK(w.message == "channel 1 changes instrument; its notes stay in one part");
+            CHECK(describeImportWarning(w) == "import.channel_instrument_change at track 1 tick 15360: value instrument 1 -> 49; channel 1 changes instrument; its notes stay in one part");
+        }
+    CHECK(changed.song.tracks.size() == 3 && changed.song.tracks[0].notes.size() == 16 && changed.song.tracks[0].program == 0);
+    // The song is the one of before: the change stays a control of the part, and nothing new is stored.
+    const auto pc = std::find_if(changed.song.tracks[0].controls.begin(), changed.song.tracks[0].controls.end(),
+                                 [](const ControlEvent& c) { return c.type == ControlType::ProgramChange; });
+    CHECK(pc != changed.song.tracks[0].controls.end() && pc->tick == 8 * 4 * kQuarter && pc->a == 48);
+    CHECK(projectText(changed.song).find("instrument_change") == std::string::npos);
+    ImportReport plainReader;
+    auto changedSmf = readSmf(format0Song(48, -1));
+    CHECK(changedSmf);
+    auto byReader = smfToComposition(changedSmf.value(), plainReader);
+    CHECK(byReader && byReader.value().tracks.size() == changed.song.tracks.size());
+    // The opened song has the reader's notes and controls part for part (names and roles are the opener's own).
+    for (std::size_t i = 0; i < changed.song.tracks.size(); ++i) {
+        const Track &a = byReader.value().tracks[i], &b = changed.song.tracks[i];
+        CHECK(a.notes.size() == b.notes.size() && a.controls.size() == b.controls.size() && a.program == b.program);
+        for (std::size_t k = 0; k < a.notes.size(); ++k)
+            CHECK(a.notes[k].start == b.notes[k].start && a.notes[k].duration == b.notes[k].duration && a.notes[k].pitch == b.notes[k].pitch &&
+                  a.notes[k].velocity == b.notes[k].velocity);
+    }
+
+    // A change before the first note sets the instrument; a change back to the instrument it has is no change.
+    CHECK(changes(open(format0Song(-1, 5)).report) == 0);
+    CHECK(changes(open(format0Song(5, 5)).report) == 0);
+    CHECK(changes(open(format0Song(7, 5)).report) == 1);
+    // A format 1 file whose track changes instrument mid-song: the same warning.
+    const Opened one = open(format0Song(48, -1, 1));
+    CHECK(changes(one.report) == 1);
+    for (const ImportWarning& w : one.report.warnings)
+        if (w.code == kChannelInstrumentChange) CHECK(w.track == 1);
+
+    // Two changes on one channel give two warnings; a drum kit change on channel 10 is told the same way; a channel with
+    // only controllers has no first note and gives none.
+    RawTrack t;
+    t.events.push_back(text(0x03, "Many"));
+    t.events.push_back(channel(0, 0xC0, {0}));
+    for (const int bar : {4, 8}) t.events.push_back(channel(bar * 4 * kQuarter, 0xC0, {static_cast<std::uint8_t>(bar * 2)}));
+    t.events.push_back(channel(8 * 4 * kQuarter, 0xC9, {25}));
+    t.events.push_back(channel(0, 0xB3, {7, 100}));
+    t.events.push_back(channel(2 * 4 * kQuarter, 0xC3, {40}));
+    for (int bar = 0; bar < 12; ++bar) {
+        addNote(t, 0, bar * 4 * kQuarter + kQuarter, kQuarter, 60);
+        addNote(t, 9, bar * 4 * kQuarter, kQuarter / 2, 36);
+    }
+    std::stable_sort(t.events.begin(), t.events.end(), [](const RawEvent& a, const RawEvent& b) { return a.tick < b.tick; });
+    SmfFile many;
+    many.format = 0;
+    many.division = static_cast<int>(kQuarter);
+    many.tracks.push_back(std::move(t));
+    const Opened edges = open(writeSmf(many));
+    std::vector<std::string> told;
+    for (const ImportWarning& w : edges.report.warnings)
+        if (w.code == kChannelInstrumentChange) told.push_back(w.message + " | " + std::to_string(w.tick) + " | " + w.value);
+    CHECK(told.size() == 3);
+    CHECK(told[0] == "channel 1 changes instrument; its notes stay in one part | 7680 | instrument 1 -> 9");
+    CHECK(told[1] == "channel 1 changes instrument; its notes stay in one part | 15360 | instrument 9 -> 17");
+    CHECK(told[2] == "channel 10 changes instrument; its notes stay in one part | 15360 | instrument 1 -> 26");
+
+    // The import of the workspace gives one line with its place, not a summed count.
+    const mgtest::ScopedTempDir dir("mg-song-format0-");
+    CHECK(dir.ok());
+    const std::string path = pathToUtf8(dir.path() / "format0.mid");
+    CHECK(writeFileAtomic(path, format0Song(48, -1)));
+    const auto read = ws::readLegacy(path, ws::LegacyFormat::Midi);
+    CHECK(read);
+    int lines = 0;
+    for (const std::string& w : read->warnings) {
+        CHECK(w.find("channel_instrument_change x") == std::string::npos);
+        if (w.rfind("import.channel_instrument_change at track 1 tick 15360: ", 0) == 0) ++lines;
+    }
+    CHECK(lines == 1);
+    return 0;
+}
+// MG-1607 US5: a limit error gives the value and the limit with units (render length, event count, MusicXML bars). The
+// project-file case (256 MiB) is not run and is reviewed in the diff.
+int limitValues() {
+    Composition c;
+    Track t;
+    t.id = c.allocateId();
+    t.name = "Keys";
+    for (int i = 0; i < 16; ++i) {
+        Note n;
+        n.id = c.allocateId();
+        n.start = i * 480;
+        n.duration = 240;
+        n.pitch = 60;
+        t.notes.push_back(n);
+    }
+    c.tracks.push_back(t);
+    audio::RenderOptions ro;
+    ro.maxSeconds = 1;
+    auto frames = audio::renderFrames(c, ro);
+    CHECK(!frames.ok() && frames.error().code == "audio.too_long");
+    std::printf("render: %s\n", frames.error().message.c_str());
+    CHECK(frames.error().message.rfind("render lasts ", 0) == 0 && frames.error().message.find(" seconds, limit 1 seconds") != std::string::npos);
+    ValidationOptions vo;
+    vo.maxEvents = 2;
+    bool named = false;
+    for (const auto& d : validateComposition(c, vo))
+        if (d.code == "score.too_many_events") {
+            std::printf("validate: %s\n", d.message.c_str());
+            named = d.message.find(" 2 events") != std::string::npos && d.message.find("event count ") == 0 && d.message.find("limit") != std::string::npos;
+        }
+    CHECK(named);
+    std::string xml = "<?xml version=\"1.0\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name>A</part-name></score-part></part-list><part id=\"P1\">";
+    for (int m = 1; m <= 10001; ++m) xml += "<measure number=\"" + std::to_string(m) + "\"></measure>";
+    xml += "</part></score-partwise>";
+    auto score = exporter::readMusicXml(xml);
+    CHECK(!score.ok() && score.error().code == "musicxml.too_large");
+    std::printf("musicxml: %s\n", score.error().message.c_str());
+    CHECK(score.error().message.find("10000 bars, limit 10000 bars") != std::string::npos);
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(song_open_check, int argc, char** argv) {
@@ -643,6 +882,18 @@ MG_TEST_MAIN_ARGS(song_open_check, int argc, char** argv) {
     else if (name == "estimate") failed = estimate();
     else if (name == "refusals") failed = refusals();
     else if (name == "release") failed = releaseNamed();
+    else if (name == "left_out") failed = leftOut();
+    else if (name == "format0_split") failed = format0Split();
+    else if (name == "limit_values") failed = limitValues();
+    else if (name == "write_format0" && argc > 3)  // for cli.import_part_g16: the file, and "change" for a mid-song instrument change
+        failed = writeFileAtomic(argv[2], format0Song(std::string(argv[3]) == "change" ? 48 : -1, -1)) ? 0 : 1;
+    else if (name == "write_left_out" && argc > 3)  // for cli.small_messages: the file and how many tracks its header names
+        failed = writeFileAtomic(argv[2], leftOutSong(std::string(argv[3]) == "2" ? 2 : 4)) ? 0 : 1;
+    else if (name == "write_zip" && argc > 3) {  // MG-1607 for cli.g16_import_zip: a zip local header, or an empty archive of 22 bytes
+        std::vector<std::uint8_t> z = std::string(argv[3]) == "empty" ? std::vector<std::uint8_t>{'P', 'K', 5, 6} : std::vector<std::uint8_t>{'P', 'K', 3, 4, 20, 0};
+        z.resize(std::string(argv[3]) == "empty" ? 22 : 64, 0);
+        failed = writeFileAtomic(argv[2], z) ? 0 : 1;
+    }
     else if (name == "write_low_keys" && argc > 2) failed = writeFileAtomic(argv[2], lowKeys()) ? 0 : 1;  // for cli.open_notes
     else std::fprintf(stderr, "unknown case '%s'\n", name.c_str());
     if (failed == 0) std::printf("song_open_check: %s OK\n", name.c_str());

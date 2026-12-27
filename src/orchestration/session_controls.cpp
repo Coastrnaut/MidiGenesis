@@ -111,7 +111,8 @@ Result<SessionControlState> SessionControls::state(const ws::SessionId& session)
     s.session = session;
     s.mode = v.record.mode;
     s.status = v.record.status;
-    for (const auto& t : v.tasks) ++s.counts[static_cast<std::size_t>(t.state)];
+    for (const auto& t : v.tasks)
+        if (!isAnswerTask(t.key)) ++s.counts[static_cast<std::size_t>(t.state)];  // MG-4749: places for answers, never finished
     PauseControl pc(*song_, *sessions_, *journal_, *ids_, clock_);
     auto ps = pc.state(session);
     if (!ps.ok()) return ps.error();
@@ -215,6 +216,28 @@ Result<SessionControlState> SessionControls::start(const ws::SessionId& session,
     return state(session);
 }
 
+Result<SessionControlState> SessionControls::noteRun(const ws::SessionId& session, const TaskActor& actor) {
+    if (actor.kind != TaskActorKind::User) return fail("orch.controls.not_permitted", "only the person controls the run");
+    auto st = state(session);
+    if (!st.ok()) return st.error();
+    if (song_->readOnly()) return fail("ws.service.read_only", "the project is open read-only");
+    if (st.value().status != ws::SessionStatus::Active || st.value().phase != PausePhase::Running || st.value().started) return st;
+    Json j = Json::object();
+    j["schema"] = kRunStartedSchema;
+    j["reason"] = "going";
+    j["mode"] = std::string(ws::sessionModeName(st.value().mode));
+    {  // the song file takes one transaction at a time: this one ends before the state is read
+        auto tx = song_->store().write();
+        if (!tx.ok()) return tx.error();
+        auto eid = ids_->next<ws::IdKind::Event>();
+        if (!eid.ok()) return eid.error();
+        if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kRunStartedEvent, session.str(), j.dump(), now()}); !s.ok())
+            return s.error();
+        if (auto s = tx.value()->commit(); !s.ok()) return s.error();
+    }
+    return state(session);
+}
+
 Result<SessionControlState> SessionControls::pause(const ws::SessionId& session, const TaskActor& actor, std::string reason) {
     if (actor.kind != TaskActorKind::User) return fail("orch.controls.not_permitted", "only the person pauses the run");
     auto st = state(session);
@@ -271,6 +294,12 @@ Result<CloseReport> SessionControls::saveAndClose(const ws::SessionId& session, 
     auto st = state(session);
     if (!st.ok()) return st.error();
     if (auto s = requireAvailable(st.value(), SessionControl::SaveClose); !s.ok()) return s.error();
+    auto opened = sessions_->load(session);
+    if (!opened.ok()) return opened.error();
+    const std::string branch = opened.value().record.branch.str();
+    // MG-4405: typed text that the newest checkpoint keeps; pausing writes a checkpoint without it.
+    const auto kept = song_->latestCheckpoint(branch);
+    if (!kept.ok()) return kept.error();
     // Nothing new starts after closing: an active run is paused first (MG-370); running tasks finish or are recovered as
     // interrupted / uncertain on reopen.
     if (st.value().status == ws::SessionStatus::Active && st.value().phase == PausePhase::Running && !closedStatus(st.value().status)) {
@@ -290,8 +319,14 @@ Result<CloseReport> SessionControls::saveAndClose(const ws::SessionId& session, 
     auto after = state(session);
     if (!after.ok()) return after.error();
     report.pendingDecisions = after.value().pendingDecisions;
-    auto branch = view.value().record.branch.str();
-    auto cp = song_->checkpoint(branch, ws::CheckpointReason::Close, std::nullopt, ws::Actor::user());
+    // MG-4405: the program still runs, so this isn't the record of a normal close; the studio's window writes that when it closes.
+    std::optional<std::string> typed;
+    if (kept.value() && kept.value()->draft) {
+        const auto head = song_->snapshot(branch);
+        if (!head.ok()) return head.error();
+        if (kept.value()->record.revision == head.value().revision.id) typed = kept.value()->draft;
+    }
+    auto cp = song_->checkpoint(branch, ws::CheckpointReason::Stage, typed, ws::Actor::user());
     if (!cp.ok()) return cp.error();
     report.checkpoint = cp.value().id;
     Json j = Json::object();

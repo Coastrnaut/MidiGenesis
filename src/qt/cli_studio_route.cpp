@@ -5,21 +5,44 @@
 #include "midigenesis/ai/live_call_guard.h"
 
 #include <QCryptographicHash>
+#include <atomic>
+#include <QCoreApplication>
+#include "midigenesis/core/platform.h"
+#include "stop_key_child.h"
+#include "usage_lock.h"
+
+#include <algorithm>
+#include <utility>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
-#include <QLockFile>
+#include <QThread>
+#include <QElapsedTimer>
 #include <QProcess>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QTimeZone>
 
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+
 #include "midigenesis/ai/cli_usage_reader.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/guard_file.h"
+#include "midigenesis/core/platform.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/proof_budget.h"
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/core/record_append.h"
 #include "midigenesis/qt/claude_cli.h"
+#include "midigenesis/qt/netpolicy.h"
+#include "midigenesis/qt/offline_watch.h"
 #include "midigenesis/qt/payload.h"
 #include "midigenesis/qt/provider_factory.h"
 
@@ -80,7 +103,54 @@ bool appendLine(const QString& file, const std::string& line) {
     return ok;
 }
 
+// MG-4774: for the call and refusal records of a song and the usage log: locked, and never glued to a cut-off line. The log of
+// usage starts keeps appendLine: it is written while the login's usage lock is held, which must not wait for another lock.
+bool appendSharedLine(const QString& file, const std::string& line, std::chrono::milliseconds wait = std::chrono::seconds(10)) {
+    QDir().mkpath(QFileInfo(file).absolutePath());
+    RecordAppendOptions options;
+    options.lockWait = wait;
+    return appendRecordLine(toPath(file), line, options).ok();
+}
+constexpr std::chrono::seconds kUsageLogWait{2};  // for the lines that are written without the login's usage lock
+
+// MG-4067: a started send that returned no usable reply keeps what arrived in the data folder, under the song's id (local, never
+// in the song or the portable archive): a complete reply left unused by Cancel goes into the call's reply file, and the raw stream into
+// the call's stream file. The call record names how the reply was kept and the stream file. Nothing is sent again.
+void keepCliReplyAndStream(CliSendOutcome& out, const ClaudeCodeCliProvider* cli, const Json& cell, const QString& folder) {
+    JsonObject rec = out.callRecord.asObject();
+    if (cell.isObject() && cell.contains("reply_kept")) rec["reply_kept"] = cell["reply_kept"];
+    if (cli && !out.response.ok) {
+        if (!cli->lastKeptReply().empty() && out.replyPath.isEmpty())
+            out.replyPath = keepNewCallFile(folder, out.callNumber, QStringLiteral(".txt"), cli->lastKeptReply());
+        if (!cli->lastRawStream().empty())
+            out.streamPath = keepNewCallFile(folder, out.callNumber, QStringLiteral(".stream.jsonl"), cli->lastRawStream());
+    }
+    // MG-4373: the names of the files really written, which need not be call-N.
+    if (!out.replyPath.isEmpty()) rec["reply_path"] = ("replies/" + QFileInfo(out.replyPath).fileName()).toStdString();
+    if (!out.streamPath.isEmpty()) rec["stream_path"] = ("replies/" + QFileInfo(out.streamPath).fileName()).toStdString();
+    out.callRecord = Json(std::move(rec));
+}
+
 }  // namespace
+
+QString keepNewCallFile(const QString& folder, std::int64_t callNumber, const QString& ending, const std::string& bytes) {
+    const QDir dir(QDir(folder).filePath(QStringLiteral("replies")));
+    QDir().mkpath(dir.path());
+    const QByteArray b = QByteArray::fromStdString(bytes);
+    for (int n = 1;; ++n) {
+        const QString name = n == 1 ? QStringLiteral("call-%1").arg(callNumber) : QStringLiteral("call-%1-%2").arg(callNumber).arg(n);
+        QFile f(dir.filePath(name + ending));
+        if (!f.open(QIODevice::WriteOnly | QIODevice::NewOnly)) {  // one step: creates the file, or fails when there is one
+            if (QFileInfo::exists(f.fileName())) continue;
+            return {};  // the folder cannot be written
+        }
+        const bool whole = f.write(b) == b.size() && f.flush();
+        f.close();
+        if (whole && f.error() == QFileDevice::NoError) return f.fileName();
+        f.remove();  // this call's own incomplete file
+        return {};
+    }
+}
 
 CliStudioRoute::CliStudioRoute(QString settingsFile, QString dataDir)
     : settingsFile_(std::move(settingsFile)), dataDir_(std::move(dataDir)) {
@@ -91,20 +161,81 @@ CliStudioRoute::~CliStudioRoute() = default;
 std::int64_t CliStudioRoute::now() const { return clock_ ? clock_() : QDateTime::currentSecsSinceEpoch(); }
 
 QString CliStudioRoute::proofBudgetFile() const { return QDir(dataDir_).filePath(QStringLiteral("proof-budget.jsonl")); }
+QString CliStudioRoute::proofCountFile() const {
+    return settingsFile_.isEmpty() ? QString() : QFileInfo(settingsFile_).dir().filePath(QStringLiteral("proof-budget-count.jsonl"));
+}
 
 QString CliStudioRoute::providerFolder(const QString& projectDir) {
     return QDir(projectDir).filePath(QStringLiteral("provider/claude-cli"));
 }
 
-Status CliStudioRoute::load() {
-    QFile f(settingsFile_);
-    if (!f.exists()) return Unit{};
-    if (!f.open(QIODevice::ReadOnly)) return Error{"cli.settings.unreadable", "the Claude Code route settings cannot be read"};
-    auto j = Json::parse(f.readAll().toStdString());
-    if (!j || !j.value().isObject() || j.value()["schema"].asString() != "mg.studio_cli_route/1")
-        return Error{"cli.settings.unreadable", "the Claude Code route settings do not read"};
+namespace {
+constexpr const char* kRouteSchema = "mg.studio_cli_route/";  // then the version
+
+// MG-4793: a value of another type is not read as its default: a lost call cap or call count costs money, a lost "withdrawn" a consent.
+// Returns the first key whose value this version does not know, or "".
+std::string unknownRouteValue(const Json& o) {
+    auto is = [&o](const char* key, bool (Json::*type)() const) { return !o.contains(key) || (o[key].*type)(); };
+    for (const char* key : {"program_path", "model", "effort", "proof_run"})
+        if (!is(key, &Json::isString)) return key;
+    if (!is("chosen", &Json::isBool)) return "chosen";
+    if (!is("pause_limit_percent", &Json::isNumber)) return "pause_limit_percent";
+    if (!is("size_limit_bytes", &Json::isNumber)) return "size_limit_bytes";
+    if (!is("personal_call_cap", &Json::isNumber) && !o["personal_call_cap"].isNull()) return "personal_call_cap";
+    if (!is("personal_calls_started", &Json::isInt) || o["personal_calls_started"].asInt(0) < 0) return "personal_calls_started";
+    if (!parseProofRun(o["proof_run"].asString())) return "proof_run";
+    if (!is("consents", &Json::isObject)) return "consents";
+    if (!is("settings_log", &Json::isArray)) return "settings_log";
+    if (o.contains("consents"))
+        for (const auto& [pid, c] : o["consents"].asObject())
+            if (!c.isObject() || (c.contains("withdrawn") && !c["withdrawn"].isBool())) return "consents";
+    return {};
+}
+
+// What is wrong in plain words, or "". A key that guards money or says whether the person chose Claude Code must be there: every
+// version so far writes them all ("no cap" is null), so a missing one was lost and is not guessed.
+std::string wrongRouteValue(const Json& o) {
+    for (const char* key : {"chosen", "pause_limit_percent", "personal_call_cap", "personal_calls_started", "proof_run"})
+        if (!o.contains(key)) return std::string("the value of ") + key + " is missing";
+    const std::string key = unknownRouteValue(o);
+    return key.empty() ? key : "this version does not know the value of " + key;
+}
+}  // namespace
+
+std::optional<Error> CliStudioRoute::readStored(Stored& out) const {
+    out.missing = settingsFile_.isEmpty();  // the command line: this route keeps nothing
+    if (out.missing) return std::nullopt;
+    // MG-4833 (ruling 294): a file that is gone although it was used is no first start.
+    const std::filesystem::path file = toPath(settingsFile_);
+    guard::Look look = guard::look(file, std::size_t{16} << 20, [this] { return usedBefore(); });
+    out.missing = look.state == guard::State::Never;
+    if (out.missing) return std::nullopt;
+    seen_ = true;
+    auto stays = [&](const std::string& wayOut) {
+        return Error{"cli.settings.unreadable", "Claude Code stays off: " + guard::sentence(look, file, "its settings file") + ". " + wayOut +
+                                                    " To start with new settings, press Start with new settings in AI settings > Claude Code: your "
+                                                    "call cap is then gone and the call count starts again. Another MidiGenesis window "
+                                                    "that is still open can bring its higher count back."};
+    };
+    auto unreadable = [&](const std::string& why, const char* wayOut = "Put back a copy of the file if you have one.") {
+        look.state = guard::State::Unreadable;
+        look.reason = why;
+        return stays(std::string("The file was not changed. ") + wayOut);
+    };
+    if (look.state == guard::State::Gone) return stays("Put it back if you have a copy.");
+    if (!look.usable() && look.reason == "it can't be opened")
+        return unreadable(look.reason, "Close other programs that may be using it and try again.");
+    if (!look.usable()) return unreadable(look.reason);
+    auto j = Json::parse(look.text);
+    if (!j || !j.value().isObject()) return unreadable("it is damaged");
     const Json& o = j.value();
-    CliRouteState s;
+    const std::string schema = o["schema"].asString(), known = std::string(kRouteSchema) + "1";
+    if (schema.rfind(kRouteSchema, 0) == 0 && schema != known)
+        return unreadable("a newer version of MidiGenesis wrote it", "Use the newer version, or put back a copy from this version.");
+    if (schema != known) return unreadable("it is damaged");
+    out.saysOff = o["chosen"].isBool() && !o["chosen"].asBool(true);  // of this version only: what "off" means in a newer one is not known
+    if (const std::string wrong = wrongRouteValue(o); !wrong.empty()) return unreadable(wrong);
+    CliRouteState& s = out.state;
     s.chosen = o["chosen"].asBool(false);
     s.programPath = QString::fromStdString(o["program_path"].asString());
     s.settings.model = o["model"].asString("");
@@ -118,35 +249,152 @@ Status CliStudioRoute::load() {
     if (o["consents"].isObject())
         for (const auto& [pid, c] : o["consents"].asObject())
             s.consents[pid] = CliConsentEntry{c["cli_version"].asString(), c["model"].asString(), c["accepted_at"].asString(),
-                                              c["wording_sha256"].asString(), c["withdrawn"].asBool(false)};
+                                              c["wording_sha256"].asString(), c["withdrawn"].asBool(true)};  // MG-4793: only a stored "not withdrawn" counts
     if (o["settings_log"].isArray())
-        for (const auto& l : o["settings_log"].asArray()) settingsLog_ << QString::fromStdString(l.asString());
-    if (auto v = validateCliRouteSettings(s.settings); !v) return v.error();
-    state_ = std::move(s);
+        for (const auto& l : o["settings_log"].asArray()) out.log << QString::fromStdString(l.asString());
+    if (auto v = validateCliRouteSettings(s.settings); !v) return unreadable(v.error().message);
+    return std::nullopt;
+}
+
+bool CliStudioRoute::usedBefore() const {
+    if (seen_) return true;
+    std::error_code decided;
+    if (std::filesystem::exists(guard::decisionsFile(toPath(settingsFile_)), decided) || decided) return true;
+    const QDir data(dataDir_);
+    for (const QString& f : {usageLogFile(), proofBudgetFile()})
+        if (QFileInfo(f).size() > 0) return true;
+    // The studio's own call records: <data folder>/projects/<song>/provider/claude-cli/calls.jsonl.
+    const QFileInfo projects(data.filePath(QStringLiteral("projects")));
+    if (!projects.exists()) return false;
+    std::error_code ec;
+    std::filesystem::directory_iterator it(toPath(projects.filePath()), ec), end;
+    for (; !ec && it != end; it.increment(ec)) {
+        std::error_code sizeError;
+        if (std::filesystem::file_size(it->path() / "provider" / "claude-cli" / "calls.jsonl", sizeError) > 0 && !sizeError) return true;
+        if (sizeError && sizeError != std::errc::no_such_file_or_directory && sizeError != std::errc::not_a_directory) return true;
+    }
+    return bool(ec);  // the folder cannot be listed: it is not known, so not "never"
+}
+
+Status CliStudioRoute::startNewSettings() {
+    const std::filesystem::path file = toPath(settingsFile_);
+    // One decision at a time: a second program looks again and finds the new file.
+    std::error_code ec;
+    std::filesystem::path canon = std::filesystem::weakly_canonical(file, ec);
+    if (ec) canon = file;
+    platform::NamedProcessLock lock("mgnewsettings-" + sha256Hex(pathToUtf8(canon)).substr(0, 32));
+    if (!lock.acquire(true))
+        return Error{"cli.settings.write", "Another program may be starting new Claude Code settings. Nothing was changed; try again."};
+    Stored stored;
+    const auto e = readStored(stored);
+    if (!e) {
+        const bool wasProblem = problem_.has_value();
+        if (auto r = load(); !r) return r;
+        if (!wasProblem) return Unit{};
+        return Error{"cli.settings.read_again", "Claude Code's settings can be read again and are shown now. Nothing was changed."};
+    }
+    const guard::Look look = guard::look(file, std::size_t{16} << 20, [] { return true; });
+    // The lines about a chosen proof run stay: they show that a proof budget record was made (MG-4775 asks for them).
+    QStringList proofLines;
+    for (const auto& raw : QString::fromStdString(look.text).split(QLatin1Char('\n'))) {
+        const QString line = raw.trimmed();
+        if (line.contains(QStringLiteral(" proof run ")) && line.startsWith(QLatin1Char('"'))) proofLines << line.section(QLatin1Char('"'), 1, 1);
+    }
+    const bool there = look.state != guard::State::Gone;
+    if (auto r = guard::recordDecision(file, "start_new_settings", Json(JsonObject{{"file_was", there ? "unreadable" : "missing"}}), now()); !r) return r;
+    std::string kept;
+    if (there) {
+        auto aside = guard::keepAside(file);
+        if (!aside) return aside.error();
+        kept = pathToUtf8(aside.value().filename());
+    }
+    {
+        const std::lock_guard stateLock(stateMutex_);
+        problem_.reset();
+        problemSaysOff_ = false;
+        shownIsOld_ = false;
+        state_ = CliRouteState{};
+        if (proofLines.isEmpty()) proofLines = settingsLog_.filter(QStringLiteral(" proof run "));  // as this window read them before
+        settingsLog_ = proofLines + QStringList{QStringLiteral("%1 new settings started by the person; %2")
+                            .arg(QString::fromStdString(isoTime(now())),
+                                 there ? QStringLiteral("the old file is kept as %1").arg(QString::fromStdString(kept)) : QStringLiteral("the old file was missing"))};
+    }
+    if (auto s = write(state_, settingsLog_); !s) {
+        (void)load();  // no file now: the route stays off and says so
+        return s;
+    }
     return Unit{};
 }
 
+Status CliStudioRoute::load() {
+    Stored stored;
+    auto e = readStored(stored);
+    const std::lock_guard lock(stateMutex_);
+    if (e) {
+        problem_ = std::move(e);
+        problemSaysOff_ = stored.saysOff;
+        shownIsOld_ = true;
+        state_.chosen = false;
+        return *problem_;
+    }
+    if (!problem_ && stored.missing) return Unit{};
+    problem_.reset();
+    // MG-4793: a count never goes down, also when an older copy of the file was put back while this window is open.
+    if (!stored.missing) stored.state.personalCallsStarted = std::max(stored.state.personalCallsStarted, state_.personalCallsStarted);
+    state_ = std::move(stored.state);
+    settingsLog_ = stored.log;
+    return Unit{};
+}
+
+std::optional<Error> CliStudioRoute::storedNow(Stored& out) const {
+    if (auto e = readStored(out)) return e;
+    const std::lock_guard lock(stateMutex_);
+    if (!out.missing) {
+        out.state.personalCallsStarted = std::max(out.state.personalCallsStarted, state_.personalCallsStarted);
+        return std::nullopt;
+    }
+    if (problem_) return problem_;
+    out.state = state_;
+    out.log = settingsLog_;
+    return std::nullopt;
+}
+
 Status CliStudioRoute::save() const {
+    // MG-4793: a file that cannot be read is never written over. Asked again here for a file that changed after the last look.
+    Stored now, mine;
+    auto e = readStored(now);
+    {
+        const std::lock_guard lock(stateMutex_);
+        if (problem_) return *problem_;
+        mine.state = state_;
+        mine.log = settingsLog_;
+    }
+    if (e) return *e;
+    mine.state.personalCallsStarted = std::max(mine.state.personalCallsStarted, now.state.personalCallsStarted);
+    return write(mine.state, mine.log);
+}
+
+Status CliStudioRoute::write(const CliRouteState& state, const QStringList& settingsLog) const {
     JsonObject consents;
-    for (const auto& [pid, c] : state_.consents)
+    for (const auto& [pid, c] : state.consents)
         consents[pid] = Json(JsonObject{{"cli_version", c.cliVersion},
                                         {"model", c.model},
                                         {"accepted_at", c.acceptedAt},
                                         {"wording_sha256", c.wordingSha256},
                                         {"withdrawn", c.withdrawn}});
     JsonArray log;
-    for (const auto& l : settingsLog_) log.push_back(Json(l.toStdString()));
-    const auto& st = state_.settings;
+    for (const auto& l : settingsLog) log.push_back(Json(l.toStdString()));
+    const auto& st = state.settings;
     const Json o(JsonObject{{"schema", "mg.studio_cli_route/1"},
-                            {"chosen", state_.chosen},
-                            {"program_path", state_.programPath.toStdString()},
+                            {"chosen", state.chosen},
+                            {"program_path", state.programPath.toStdString()},
                             {"model", st.model},
                             {"effort", st.effort},
                             {"pause_limit_percent", st.pauseLimitPercent},
                             {"personal_call_cap", st.personalCallCap ? Json(*st.personalCallCap) : Json(nullptr)},
                             {"proof_run", proofRunName(st.proofRun)},
                             {"size_limit_bytes", st.sizeLimitBytes},
-                            {"personal_calls_started", state_.personalCallsStarted},
+                            {"personal_calls_started", state.personalCallsStarted},
                             {"consents", Json(std::move(consents))},
                             {"settings_log", Json(std::move(log))}});
     QDir().mkpath(QFileInfo(settingsFile_).absolutePath());
@@ -154,40 +402,127 @@ Status CliStudioRoute::save() const {
     if (!f.open(QIODevice::WriteOnly)) return Error{"cli.settings.write", "the Claude Code route settings cannot be saved"};
     f.write(QByteArray::fromStdString(o.dump(2) + "\n"));
     if (!f.commit()) return Error{"cli.settings.write", "the Claude Code route settings cannot be saved"};
+    seen_ = true;
     return Unit{};
 }
 
 Status CliStudioRoute::choose(bool on) {
-    state_.chosen = on;
-    settingsLog_ << QStringLiteral("%1 backend %2 by the person")
-                        .arg(QString::fromStdString(isoTime(now())), on ? QStringLiteral("chosen") : QStringLiteral("turned off"));
+    if (auto r = load(); !r) return r;  // MG-4793: the file counts, as it is now; while it can't be read the route is off
+    {
+        const std::lock_guard lock(stateMutex_);
+        shownIsOld_ = false;  // the settings page shows the stored values after this
+        state_.chosen = on;
+        settingsLog_ << QStringLiteral("%1 backend %2 by the person")
+                            .arg(QString::fromStdString(isoTime(now())), on ? QStringLiteral("chosen") : QStringLiteral("turned off"));
+    }
     return save();
 }
 
 Status CliStudioRoute::setSettings(const CliRouteSettings& s) {
+    if (auto r = load(); !r) return r;
+    if (std::exchange(shownIsOld_, false))  // MG-4793: `s` was made from values the person saw while the file could not be read
+        return Error{"cli.settings.read_again", "Claude Code's settings can be read again and are shown now. Nothing was changed; check them and press Apply again."};
     if (auto v = validateCliRouteSettings(s); !v) return v.error();
+    QStringList changes;
     if (s.personalCallCap != state_.settings.personalCallCap)
-        settingsLog_ << QStringLiteral("%1 personal call cap %2 -> %3")
+        changes << QStringLiteral("%1 personal call cap %2 -> %3")
                             .arg(QString::fromStdString(isoTime(now())),
                                  state_.settings.personalCallCap ? QString::number(*state_.settings.personalCallCap) : QStringLiteral("none"),
                                  s.personalCallCap ? QString::number(*s.personalCallCap) : QStringLiteral("none"));
     if (s.proofRun != ProofRun::None && s.proofRun != state_.settings.proofRun) {
-        // Choosing a proof run creates the record once; afterwards a missing record refuses cli.proof.budget_unknown.
-        if (auto i = initProofBudget(toPath(proofBudgetFile())); !i) return i.error();
-        settingsLog_ << QStringLiteral("%1 proof run %2").arg(QString::fromStdString(isoTime(now())),
+        // Choosing a proof run creates the record once; afterwards a missing record refuses cli.proof.budget_unknown, here
+        // too (MG-4775). The settings log tells of a record that was made before the count file existed.
+        const bool madeBefore = [this] {
+            const std::lock_guard lock(stateMutex_);
+            return !settingsLog_.filter(QStringLiteral(" proof run ")).isEmpty();
+        }();
+        if (auto i = initProofBudget(toPath(proofBudgetFile()), toPath(proofCountFile()), madeBefore); !i)
+            return i.error().code == "proof.budget_unreadable" ? Error{"cli.proof.budget_unknown", i.error().message + "; the settings are unchanged"} : i.error();
+        changes << QStringLiteral("%1 proof run %2").arg(QString::fromStdString(isoTime(now())),
                                                               QString::fromStdString(proofRunName(s.proofRun)));
     }
-    state_.settings = s;
+    {
+        const std::lock_guard lock(stateMutex_);
+        state_.settings = s;
+        settingsLog_ << changes;
+    }
     return save();
 }
 
 void CliStudioRoute::setProgram(std::optional<CliProgram> p) {
-    program_ = std::move(p);
-    if (program_ && !program_->fake && program_->program != state_.programPath) {
-        state_.programPath = program_->program;
+    program_ = std::move(p);  // MG-4116: nothing is started here; prepare and send ask the program (confirmProgram)
+    if (program_ && !program_->fake && program_->program != state_.programPath && load().ok()) {  // MG-4793: the newest file, not an old copy
+        {
+            const std::lock_guard lock(stateMutex_);
+            state_.programPath = program_->program;
+        }
         (void)save();
     }
 }
+
+namespace {
+
+// Starts the program for one short question about itself (`--version` or `--help`: no prompt, nothing sent to a model) and
+// waits for its end. The answer, or empty with `problem` saying why there is none.
+std::string askProgram(const CliProgram& prog, const char* question, int limitMs, std::string& problem) {
+    if (platform::StopKey::endNow()) {
+        problem = "was not asked, because you ended the run";
+        return {};
+    }
+    QProcess p;
+    p.setProgram(prog.program);
+    p.setArguments(QStringList(prog.prefixArgs) << QString::fromLatin1(question));
+    // MG-4369: the same child environment as a send (CLAUDE_CODE_MAX_RETRIES=0 included), the test seam's extraEnv on top;
+    // credential names never pass.
+    const EnvMap parent = prog.environmentSource ? prog.environmentSource() : processEnvironmentMap();
+    QProcessEnvironment env;
+    for (const auto& [k, v] : buildCliEnvironment(parent, prog.extraEnv, 0))
+        env.insert(QString::fromStdString(k), QString::fromStdString(v));
+    p.setProcessEnvironment(env);
+    ChildTree tree(p);  // MG-4848: the first Ctrl+C lets the answer come, the second one ends the program with all it started
+    p.start();
+    tree.started();
+    const auto ended = [&p, limitMs] {
+        QElapsedTimer asked;
+        asked.start();
+        while (!p.waitForFinished(100) && p.state() != QProcess::NotRunning)
+            if (asked.elapsed() >= limitMs || platform::StopKey::endNow()) return false;
+        return true;
+    };
+    if (!p.waitForStarted(10000)) {
+        problem = "did not start";
+    } else if (!ended()) {
+        problem = platform::StopKey::endNow() ? std::string("was ended with the run") : "did not end within " + std::to_string(limitMs / 1000) + " s";
+    } else if (p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
+        problem = "ended with code " + std::to_string(p.exitCode());
+    } else {
+        const std::string answer = p.readAllStandardOutput().left(1 << 20).toStdString();
+        if (answer.find_first_not_of(" \t\r\n") != std::string::npos) return answer;
+        problem = "printed nothing";
+        return {};
+    }
+    tree.end();
+    p.kill();  // the program started here only
+    p.waitForFinished(2000);
+    return {};
+}
+
+// Claude Code answers "2.1.332 (Claude Code)"; the arm and the records name the version token only. Empty: no answer.
+std::string askVersion(const CliProgram& prog, std::string& problem) {
+    const std::string text = askProgram(prog, "--version", prog.questionMs, problem);
+    return ai::cliVersionToken(QString::fromStdString(text).trimmed().split(QLatin1Char('\n')).value(0).toStdString());
+}
+
+// A script that starts another file (npm installs `claude.cmd`, or a script beginning with "#!"): an update leaves the
+// script itself as it was, so only its version tells that the program changed.
+bool startsAnotherFile(const QString& program) {
+    const QString end = QFileInfo(program).suffix().toLower();
+    if (end == QLatin1String("cmd") || end == QLatin1String("bat") || end == QLatin1String("ps1")) return true;
+    QFile f(program);
+    return f.open(QIODevice::ReadOnly) && f.read(2) == "#!";
+}
+
+}  // namespace
 
 std::optional<CliProgram> CliStudioRoute::findProgram(const QString& givenPath) {
     QString path = givenPath.trimmed();
@@ -196,62 +531,105 @@ std::optional<CliProgram> CliStudioRoute::findProgram(const QString& givenPath) 
     // MG-3774: the version probe starts the program too; with MG_NO_LIVE_CALLS=1 only a planted stand-in may start
     // (the refusal line is written to standard error).
     if (cliLiveCallRefusal(path)) return std::nullopt;
-    QProcess p;
-    p.setProgram(path);
-    p.setArguments({QStringLiteral("--version")});
-    p.start();
-    if (!p.waitForStarted(10000) || !p.waitForFinished(20000) || p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
-        p.kill();
-        p.waitForFinished(2000);
-        return std::nullopt;
-    }
-    // Claude Code answers "2.1.332 (Claude Code)"; the arm and the records name the version token only.
-    const std::string version =
-        ai::cliVersionToken(QString::fromUtf8(p.readAllStandardOutput()).trimmed().split(QLatin1Char('\n')).value(0).toStdString());
-    if (version.empty()) return std::nullopt;
     CliProgram prog;
     prog.program = QFileInfo(path).absoluteFilePath();
-    prog.cliVersion = version;
+    std::string problem;
+    prog.cliVersion = askVersion(prog, problem);
+    if (prog.cliVersion.empty()) return std::nullopt;
     (void)probeHelp(prog);  // MG-3915: effort support only; an unreadable help leaves it off (the factory then refuses)
     return prog;
 }
+
+namespace {
+
+// MG-4116: the stored help of this program file: <store>/<sha256 of the file>-<sha256 of the version text>.txt.
+QString storedHelpPath(const CliProgram& prog) {
+    if (prog.fake && prog.helpStoreDir.isEmpty()) return {};  // the stand-in uses a store only when a test names one
+    if (prog.support.programSha256.empty()) return {};
+    const QString dir = prog.helpStoreDir.isEmpty()
+                            ? QDir(QStandardPaths::writableLocation(QStandardPaths::TempLocation)).filePath(QStringLiteral("midigenesis-claude-help"))
+                            : prog.helpStoreDir;
+    const QByteArray version = QCryptographicHash::hash(QByteArray::fromStdString(prog.cliVersion), QCryptographicHash::Sha256).toHex();
+    return QDir(dir).filePath(QString::fromStdString(prog.support.programSha256) + QLatin1Char('-') + QString::fromLatin1(version) + QStringLiteral(".txt"));
+}
+
+}  // namespace
 
 bool CliStudioRoute::probeHelp(CliProgram& prog) {
     prog.helpRead = false;
     prog.support.effort = false;
     prog.support.effortLevels.clear();
+    prog.support.helpRead = false;
+    prog.support.missingRequired.clear();
+    prog.support.helpProblem.clear();
+    prog.support.programSha256 = cliBinarySha256(prog.program);  // taken before the help is read: a later change is seen
+    prog.helpProbed = true;
     if (prog.program.isEmpty() || cliLiveCallRefusal(prog.program)) return false;
-    QProcess p;
-    p.setProgram(prog.program);
-    p.setArguments(QStringList(prog.prefixArgs) << QStringLiteral("--help"));
-    if (!prog.extraEnv.empty()) {  // the fake's replay settings (test seam); credential names never pass
-        QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-        for (const auto& [k, v] : prog.extraEnv)
-            if (!ai::isCredentialVariable(k)) env.insert(QString::fromStdString(k), QString::fromStdString(v));
-        p.setProcessEnvironment(env);
+    // MG-4116 (lead ruling 2026-12-23): an unreadable help is read once more; if it still cannot be read, the help stored
+    // from the last full read of this program file confirms the flags. With neither, the paths refuse naming each needed
+    // flag (cliFlagsRefusal); an unreadable help alone refuses nothing here.
+    std::string problem;
+    std::string help = askProgram(prog, "--help", prog.questionMs, problem);
+    if (help.empty()) help = askProgram(prog, "--help", prog.questionMs, problem);
+    const QString stored = storedHelpPath(prog);
+    if (!help.empty()) {
+        if (!stored.isEmpty() && QDir().mkpath(QFileInfo(stored).absolutePath())) {
+            QSaveFile out(stored);
+            if (out.open(QIODevice::WriteOnly)) {
+                out.write(QByteArray::fromStdString(help));
+                (void)out.commit();  // a help that cannot be stored is still used now
+            }
+        }
+    } else if (!stored.isEmpty()) {
+        QFile in(stored);
+        if (in.open(QIODevice::ReadOnly)) help = in.read(1 << 20).toStdString();
+        if (help.find_first_not_of(" \t\r\n") == std::string::npos) help.clear();
     }
-    p.start();
-    if (!p.waitForStarted(10000) || !p.waitForFinished(20000) || p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
-        p.kill();
-        p.waitForFinished(2000);
+    if (help.empty()) {
+        prog.support.helpProblem = problem;
         return false;
     }
-    const std::string help = p.readAllStandardOutput().left(1 << 20).toStdString();
-    if (help.find_first_not_of(" \t\r\n") == std::string::npos) return false;
     const ai::CliFlagReport report = ai::checkCliHelp(help, prog.fake);
     prog.helpRead = true;
+    prog.support.helpRead = true;
+    prog.support.missingRequired = report.missingRequired;
     prog.support.effort = report.mayPass("--effort");
     if (prog.support.effort) prog.support.effortLevels = ai::cliEffortLevels(help);
     return true;
 }
 
+std::optional<Error> CliStudioRoute::confirmProgram(CliProgram& prog, bool usesTools) {
+    if (auto live = cliLiveCallRefusal(prog.program)) return live;
+    const std::string file = cliBinarySha256(prog.program);  // cached by path, size and time: a file as it was is not read again
+    if (file.empty()) return Error{"cli.binary_unreadable", "the Claude Code program file could not be read; nothing was started"};
+    bool changed = prog.helpProbed && prog.support.programSha256 != file;
+    if (changed || (prog.helpProbed && startsAnotherFile(prog.program))) {
+        std::string problem;
+        const std::string version = askVersion(prog, problem);
+        if (platform::StopKey::endNow()) return Error{"cli.ended_now", kCliEndedBeforeStart};  // MG-4848: not the program's fault
+        if (version.empty())
+            return Error{"cli.version_unreadable", "Claude Code was updated or replaced and its --version gave no answer (" + problem +
+                                                       "); nothing was sent"};
+        if (!ai::sameCliVersion(version, prog.cliVersion)) {
+            prog.cliVersion = version;
+            changed = true;
+        }
+    }
+    if (!prog.helpProbed || changed || !prog.support.helpRead) (void)probeHelp(prog);
+    if (platform::StopKey::endNow()) return Error{"cli.ended_now", kCliEndedBeforeStart};
+    if (auto f = ai::cliFlagsRefusal(prog.support, usesTools)) return Error{f->code, f->message};
+    return std::nullopt;
+}
+
 bool CliStudioRoute::ensureProgram() {
     if (!state_.chosen) return false;
+    if (!program_ && networkHold()) return false;  // MG-4104, MG-4279: looking for the program starts it (--version, --help)
     if (!program_) setProgram(findProgram(state_.programPath));
     return program_.has_value();
 }
 
 QString CliStudioRoute::announcement() const {
+    if (problem_) return QString::fromStdString(problem_->message);  // MG-4793
     if (!state_.chosen) return {};
     if (!program_) return QString::fromUtf8(kCliNotConnectedText);
     return QStringLiteral("%1 %2").arg(QString::fromUtf8(kCliRouteLabel), QString::fromStdString(program_->cliVersion)).trimmed();
@@ -264,34 +642,101 @@ QString CliStudioRoute::consentWording(const QString& cliVersion, const QString&
                "computer. Before every send you see that text, your five-hour and weekly usage and the calls left. The usage "
                "guard pauses at your five-hour limit (95% unless you set it lower) and stops at 100% of the week. Nothing is "
                "sent without your Send, nothing is resent, and no other AI is used in its place. MidiGenesis never reads "
-               "Claude Code's sign-in.")
-        .arg(cliVersion, model);
+               "Claude Code's sign-in. %3")
+        .arg(cliVersion, model, QString::fromUtf8(kAnswersKeptText));
 }
+
+namespace {
+std::string consentFingerprint(const std::string& cliVersion, const std::string& model) {
+    return sha256(CliStudioRoute::consentWording(QString::fromStdString(cliVersion), QString::fromStdString(model)).toStdString());
+}
+// MG-4374: a stored consent counts only for the text that the studio shows today. The version and model of the entry are part of
+// that text, and are compared with those of the program elsewhere.
+bool consentFitsText(const CliConsentEntry& c) {
+    return c.wordingSha256 == consentFingerprint(c.cliVersion, c.model);
+}
+}  // namespace
 
 bool CliStudioRoute::hasConsent(const std::string& projectId) const {
     auto it = state_.consents.find(projectId);
-    if (it == state_.consents.end() || it->second.withdrawn || !program_) return false;
+    if (it == state_.consents.end() || it->second.withdrawn || !consentFitsText(it->second) || !program_) return false;
     return ai::sameCliVersion(it->second.cliVersion, program_->cliVersion) && it->second.model == state_.settings.model;
 }
 
 Status CliStudioRoute::recordConsent(const std::string& projectId) {
     if (!program_) return Error{"cli.not_connected", kCliNotConnectedText};
-    const QString wording = consentWording(QString::fromStdString(program_->cliVersion), QString::fromStdString(state_.settings.model));
-    state_.consents[projectId] = CliConsentEntry{program_->cliVersion, state_.settings.model, isoTime(now()),
-                                                 sha256(wording.toStdString()), false};
+    if (auto r = load(); !r) return r;
+    {
+        const std::lock_guard lock(stateMutex_);
+        state_.consents[projectId] = CliConsentEntry{program_->cliVersion, state_.settings.model, isoTime(now()),
+                                                     consentFingerprint(program_->cliVersion, state_.settings.model), false};
+    }
     return save();
 }
 
 Status CliStudioRoute::withdrawAllConsent() {
-    for (auto& [pid, c] : state_.consents) c.withdrawn = true;
-    settingsLog_ << QStringLiteral("%1 consent withdrawn for every project").arg(QString::fromStdString(isoTime(now())));
+    if (auto r = load(); !r) return r;  // MG-4793: the route is off, so no consent is used
+    {
+        const std::lock_guard lock(stateMutex_);
+        for (auto& [pid, c] : state_.consents) c.withdrawn = true;
+        settingsLog_ << QStringLiteral("%1 consent withdrawn for every project").arg(QString::fromStdString(isoTime(now())));
+    }
     return save();
 }
 
+namespace {
+
+// MG-4279: the code of a mode that keeps Claude Code from running, and how a stop by it is told.
+const char* holdCode(NetworkHold by) { return by.reason == NetworkHold::LocalOnly ? "net.local_only" : "net.offline"; }
+std::string holdChosen(NetworkHold by) {
+    if (by.reason == NetworkHold::ModeLost) return networkModeLostText().toStdString();  // MG-4379
+    return by.reason == NetworkHold::LocalOnly ? "the network mode Local only was chosen (Claude Code sends to Anthropic)"
+                                               : "networking was turned off (or its settings could no longer be read)";
+}
+
+}  // namespace
+
+std::optional<Error> offlineRefusal(const NetworkCheck& check) {
+    const NetworkHold by = check ? check() : NetworkHold();
+    if (!by) return std::nullopt;
+    if (by.reason == NetworkHold::ModeLost)
+        return Error{holdCode(by), networkModeLostText().toStdString() + "; Claude Code was not started and nothing was sent"};
+    const std::string why = by.reason == NetworkHold::LocalOnly
+                                ? "the network mode is Local only and Claude Code sends to Anthropic"
+                                : "networking is off (offline mode)";
+    return Error{holdCode(by), why + ", so Claude Code was not started and nothing was sent; to use it choose "
+                                     "Approved remote in Models > Network mode"};  // MG-4110: host and LAN edits store no mode
+}
+
+NetworkHold networkHoldFrom(QSettings& s) {
+    if (networkModeLost(s)) return NetworkHold::ModeLost;
+    if (!networkModeStored(s)) return NetworkHold::None;
+    switch (loadNetworkSettings(s).mode) {
+        case NetworkMode::ApprovedRemote: return NetworkHold::None;
+        case NetworkMode::LocalOnly: return NetworkHold::LocalOnly;
+        case NetworkMode::Offline: break;
+    }
+    return NetworkHold::Offline;
+}
+
+ProviderFailure offlineStopped(bool started, NetworkHold by) {
+    return makeFailure(FailureKind::Offline, holdCode(by),
+                       started ? holdChosen(by) + " while Claude Code ran, so the program was stopped before its whole answer came; the "
+                                                  "request had been given to it, so it may be charged; what arrived is kept and nothing is resent"
+                               : holdChosen(by) + " before Claude Code started; nothing was sent");
+}
+
 Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, const QString& projectDir, const std::string& verb,
-                                               const std::string& system, const std::string& user) const {
+                                               const std::string& system, const std::string& user, const SongContent& content) {
+    if (auto no = privateRefusal(content)) return *no;  // MG-4338: before everything, so also before the preview
+    if (auto no = privateTextRefusal({system, user})) return *no;
+    if (auto off = offlineRefusal(offline_)) return *off;  // MG-4104: before the preview
+    if (auto r = load(); !r) return r.error();  // MG-4793: the settings as the file has them now, repaired or changed
     if (!state_.chosen) return Error{"route.not_chosen", "Claude Code is not the chosen AI; nothing was prepared"};
     if (!program_) return Error{"cli.not_connected", kCliNotConnectedText};
+    // MG-4116: before the preview (so before consent), a needed flag the help does not confirm refuses the send. A program
+    // updated since the last look is asked again here, so the preview and the consent name the version that will run.
+    if (auto f = confirmProgram(*program_, false)) return *f;
     // No model id is built into the product (the CLI needs a full id, never an alias): the person enters it once.
     if (state_.settings.model.empty())
         return Error{"cli.model_missing", "enter the Claude Code model id (a full id starting with claude-) in AI settings > Claude Code; nothing was prepared"};
@@ -299,6 +744,7 @@ Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, con
     p.projectId = projectId;
     p.projectDir = projectDir;
     p.verb = verb;
+    p.content = content;
     const auto rawBytes = static_cast<std::int64_t>(system.size() + user.size());
     if (rawBytes > state_.settings.sizeLimitBytes)
         return Error{"cli.request_too_large", "the request has " + std::to_string(rawBytes) + " bytes, over the limit of " +
@@ -320,29 +766,34 @@ Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, con
     p.cliVersion = program_->cliVersion;
     p.proofRun = state_.settings.proofRun;
     std::vector<ProofBudgetRow> rows;
-    if (p.proofRun != ProofRun::None)
-        if (auto r = readProofBudget(toPath(proofBudgetFile()), false); r) rows = std::move(r).take();
+    if (p.proofRun != ProofRun::None) {
+        if (auto r = readProofBudget(toPath(proofBudgetFile()), false, toPath(proofCountFile())); r) rows = std::move(r).take();
+        else p.proofRecordProblem = r.error().message;
+    }
     p.callsLeft = callsLeft(state_.settings, state_.personalCallsStarted, rows);
+    if (!p.proofRecordProblem.empty()) p.callsLeft.proof.reset();  // MG-4775: not known, so no number is promised
+    p.networkModeChosen = !modeChosen_ || modeChosen_();  // MG-4110
     return p;
 }
 
-SendFacts CliStudioRoute::facts(const CliSendPreview& p, const std::optional<UsageReading>& reading,
+SendFacts CliStudioRoute::facts(const CliRouteState& state, const CliSendPreview& p, const std::optional<UsageReading>& reading,
                                 const std::vector<std::string>& args, const std::vector<std::string>& apiKeyNames) const {
     SendFacts f;
-    auto it = state_.consents.find(p.projectId);
-    if (it != state_.consents.end())
+    auto it = state.consents.find(p.projectId);
+    if (it != state.consents.end() && consentFitsText(it->second))
         f.consent = CliConsentRecord{true, it->second.withdrawn, it->second.cliVersion, it->second.model};
     f.cliVersion = program_ ? program_->cliVersion : std::string{};
     f.apiKeyVariables = apiKeyNames;
     f.args = args;
     f.userTextBytes = p.bytes;
-    f.settings = state_.settings;
+    f.settings = state.settings;
     f.reading = reading;
     f.lastSendStartedAt = lastSendStartedAt_;
-    if (state_.settings.proofRun != ProofRun::None) {
-        if (auto r = readProofBudget(toPath(proofBudgetFile()), false); r) f.proofRows = std::move(r).take();
+    if (state.settings.proofRun != ProofRun::None) {
+        if (auto r = readProofBudget(toPath(proofBudgetFile()), false, toPath(proofCountFile())); r) f.proofRows = std::move(r).take();
+        else f.proofRecordProblem = r.error().message;
     }
-    f.personalCallsStarted = state_.personalCallsStarted;
+    f.personalCallsStarted = state.personalCallsStarted;
     f.now = now();
     f.sessionStopped = sessionStopped_;
     return f;
@@ -358,7 +809,7 @@ void CliStudioRoute::logRefusal(const CliSendPreview& p, const GuardDecision& d,
     if (p.projectDir.isEmpty()) return;
     JsonArray vars;
     for (const auto& n : names) vars.push_back(Json(n));
-    appendLine(QDir(providerFolder(p.projectDir)).filePath(QStringLiteral("refusals.jsonl")),
+    appendSharedLine(QDir(providerFolder(p.projectDir)).filePath(QStringLiteral("refusals.jsonl")),
                Json(JsonObject{{"schema", "mg.studio_cli_refusal/1"},
                                {"at", isoTime(now())},
                                {"code", d.code},
@@ -386,13 +837,39 @@ GuardDecision CliStudioRoute::check(const CliSendPreview& p, const std::optional
         d.message = kCliNotConnectedText;
         return d;
     }
+    // MG-3929 amendment 001: the login's stored extra-usage hold counts whatever the source of the figures.
+    if (auto hold = storedUsageHold()) {
+        GuardDecision d;
+        d.code = hold->code;
+        d.message = hold->message;
+        d.setsSessionStop = hold->code == "cli.usage.extra_usage";
+        return d;
+    }
+    Stored stored;
+    if (const auto e = storedNow(stored)) {  // MG-4793
+        GuardDecision d;
+        d.code = e->code;
+        d.message = e->message;
+        return d;
+    }
     const EnvMap parent = program_->environmentSource ? program_->environmentSource() : processEnvironmentMap();
-    return decideSend(facts(p, reading, {}, apiKeyVariables(parent, program_->extraEnv)));
+    return decideSend(facts(stored.state, p, reading, {}, apiKeyVariables(parent, program_->extraEnv)));
 }
 
 void CliStudioRoute::cancel() {
     std::lock_guard lock(m_);
+    stopAsked_ = true;
     if (current_) current_->cancel();
+}
+
+void CliStudioRoute::stopForOffline(NetworkHold by) {
+    std::lock_guard lock(m_);
+    auto* chain = dynamic_cast<ProviderChain*>(current_.get());
+    auto* cli = chain ? dynamic_cast<ClaudeCodeCliProvider*>(&chain->adapter()) : nullptr;
+    if (!cli || !by) return;
+    auto none = NetworkHold::None;
+    (void)stoppedBy_.compare_exchange_strong(none, by.reason);  // the first stop names the mode
+    cli->stopForOffline();
 }
 
 CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional<UsageReading>& reading) {
@@ -403,28 +880,87 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         return out;
     }
     struct Done {
-        std::atomic<bool>& f;
-        ~Done() { f = false; }
-    } done{sending_};
-    if (!state_.chosen || !program_) {
-        out.decision.code = state_.chosen ? "cli.not_connected" : "route.not_chosen";
-        out.decision.message = state_.chosen ? kCliNotConnectedText : "Claude Code is not the chosen AI; nothing was started";
+        std::atomic<bool>&stop, &f;
+        ~Done() { stop = false, f = false; }
+    } done{stopAsked_, sending_};
+    const auto stopped = [&] {  // MG-4805: also a Stop while the program was asked about itself
+        if (!stopAsked_) return false;
+        out.decision = GuardDecision{};
+        out.decision.code = kCliStoppedBeforeStart;
+        out.decision.message = "you stopped it before Claude Code started; nothing was sent";
+        return true;
+    };
+    if (const auto no = privateRefusal(p.content)) {  // MG-4338: a mark set after the preview counts
+        out.decision.code = no->code;
+        out.decision.message = no->message;
         return out;
     }
-    const CliProgram prog = *program_;
+    if (auto off = offlineRefusal(offline_)) {  // MG-4104: a preview made before Offline was chosen starts nothing
+        out.decision.code = off->code;
+        out.decision.message = off->message;
+        return out;
+    }
+    Stored stored;  // MG-4793: the settings as the file has them now, not as this window read them; read once more before the start
+    if (const auto e = storedNow(stored)) {
+        out.decision.code = e->code;
+        out.decision.message = e->message + " Nothing was started.";
+        return out;
+    }
+    const CliRouteSettings settings = stored.state.settings;
+    if (!stored.state.chosen || !program_) {
+        out.decision.code = stored.state.chosen ? "cli.not_connected" : "route.not_chosen";
+        out.decision.message = stored.state.chosen ? kCliNotConnectedText : "Claude Code is not the chosen AI; nothing was started";
+        return out;
+    }
+    CliProgram prog = *program_;  // a copy: send runs beside the window, which reads program_
     auto envNames = [&prog] {
         const EnvMap parent = prog.environmentSource ? prog.environmentSource() : processEnvironmentMap();
         return apiKeyVariables(parent, prog.extraEnv);
     };
+    if (auto hold = storedUsageHold()) {  // MG-3929 amendment 001: typed figures never get past it
+        out.decision.code = hold->code;
+        out.decision.message = hold->message;
+        out.decision.setsSessionStop = hold->code == "cli.usage.extra_usage";
+        applyDecision(out.decision);
+        logRefusal(p, out.decision, "", envNames());
+        return out;
+    }
+    // MG-4116: again at Send. The check belongs to the program file: one updated after the preview is asked again, and a new
+    // version is never sent to on a preview and a consent that name the old one.
+    auto unconfirmed = confirmProgram(prog, false);
+    if (!unconfirmed && !ai::sameCliVersion(prog.cliVersion, p.cliVersion))
+        unconfirmed = Error{"cli.version_changed", "Claude Code is now version " + prog.cliVersion + " but the preview shows version " +
+                                                       p.cliVersion + "; nothing was sent. Prepare the send again to see it with the new version"};
+    if (unconfirmed) {
+        out.decision.code = unconfirmed->code;
+        out.decision.message = unconfirmed->message;
+        logRefusal(p, out.decision, {}, envNames());
+        return out;
+    }
+    if (stopped()) return out;
     // 1. At Send.
     {
         const auto names = envNames();
-        out.decision = decideSend(facts(p, reading, {}, names));
+        out.decision = decideSend(facts(stored.state, p, reading, {}, names));
         if (!out.decision.allow) {
             applyDecision(out.decision);
             logRefusal(p, out.decision, {}, names);
             return out;
         }
+    }
+
+    // MG-4793: the file may name another model by now; the person agreed to the one in the preview.
+    auto anotherModel = [&p](const std::string& model) {
+        GuardDecision d;
+        if (model == p.model) return d;
+        d.code = "cli.preview_mismatch";
+        d.message = "the Claude Code model in the settings is not the one the preview showed; nothing was started. Prepare the send again";
+        return d;
+    };
+    if (auto d = anotherModel(settings.model); !d.code.empty()) {
+        out.decision = d;
+        logRefusal(p, d, {}, envNames());
+        return out;
     }
 
     bool started = false;
@@ -454,8 +990,31 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         return makeFailure(FailureKind::PolicyRefused, d.code, d.message);
     };
     cfg.run.beforeStart = [&](const std::vector<std::string>& args, const std::string& auth) -> ProviderFailure {
+        // MG-4805: the last look, before the call is counted: the song and the person's Cancel; Stop is asked once more below. It
+        // waits for the window, where settings can change meanwhile, so Offline, the guard and the counter are read after it.
+        if (const Status look = p.lastCheck ? p.lastCheck() : okStatus(); !look.ok()) {
+            out.decision = GuardDecision{};
+            out.decision.code = look.error().code;
+            out.decision.message = look.error().message;
+            return makeFailure(FailureKind::PolicyRefused, look.error().code, look.error().message);
+        }
+        if (auto off = offlineRefusal(offline_)) {  // MG-4227: Offline chosen since Send was pressed; nothing starts or counts
+            GuardDecision d;
+            d.code = off->code;
+            d.message = off->message;
+            out.decision = d;
+            return makeFailure(FailureKind::PolicyRefused, d.code, d.message);
+        }
+        Stored latest;
+        if (const auto e = storedNow(latest)) {  // MG-4793: the call could not be counted
+            GuardDecision u;
+            u.code = e->code;
+            u.message = e->message + " Nothing was started.";
+            out.decision = u;
+            return makeFailure(FailureKind::PolicyRefused, u.code, u.message);
+        }
         const auto names = envNames();
-        GuardDecision d = decideSend(facts(p, reading, args, names));
+        GuardDecision d = decideSend(facts(latest.state, p, reading, args, names));
         if (!d.allow) {
             applyDecision(d);
             logRefusal(p, d, auth, names);
@@ -463,20 +1022,34 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
             return makeFailure(FailureKind::PolicyRefused, d.code, d.message);
         }
         applyDecision(d);
+        if (auto other = anotherModel(latest.state.settings.model); !other.code.empty()) {
+            out.decision = other;
+            logRefusal(p, other, auth, names);
+            return makeFailure(FailureKind::PolicyRefused, other.code, other.message);
+        }
+        if (stopped()) return makeFailure(FailureKind::PolicyRefused, out.decision.code, out.decision.message);
         const std::int64_t t = now();
-        const std::int64_t call = state_.personalCallsStarted + 1;
-        if (state_.settings.proofRun != ProofRun::None && !prog.fake) {
-            if (auto w = appendProofBudgetRow(toPath(proofBudgetFile()), ProofBudgetRow{state_.settings.proofRun, p.projectId, call, t}); !w) {
+        const std::int64_t call = latest.state.personalCallsStarted + 1;
+        if (latest.state.settings.proofRun != ProofRun::None && !prog.fake) {
+            if (auto w = appendProofBudgetRow(toPath(proofBudgetFile()), ProofBudgetRow{latest.state.settings.proofRun, p.projectId, call, t},
+                                                  toPath(proofCountFile())); !w) {
                 GuardDecision u;
-                u.code = "cli.proof.budget_unknown";
-                u.message = "the proof budget record could not be written; nothing was started";
+                // MG-4775: checked again under the record's lock; another window may have taken the last send since.
+                const bool spent = w.error().code == "proof.budget_spent";
+                u.code = spent ? "cli.proof.budget_spent" : "cli.proof.budget_unknown";
+                u.message = w.error().message;
+                if (u.message.find("nothing was started") == std::string::npos) u.message += "; nothing was started";
                 out.decision = u;
                 logRefusal(p, u, auth, names);
                 return makeFailure(FailureKind::PolicyRefused, u.code, u.message);
             }
         }
-        state_.personalCallsStarted = call;
-        if (auto s = save(); !s) {
+        latest.state.personalCallsStarted = call;
+        {
+            const std::lock_guard lock(stateMutex_);
+            state_.personalCallsStarted = call;
+        }
+        if (auto s = write(latest.state, latest.log); !s) {
             // The counter could not be saved: still counted in memory; the attempt goes ahead only when the record of
             // a proof run was written (above). Outside a proof run the personal cap is refused rather than lost.
             GuardDecision u;
@@ -495,19 +1068,21 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         ++programStarts_;
         return ProviderFailure{};
     };
-    cfg.model = QString::fromStdString(state_.settings.model);
+    cfg.model = QString::fromStdString(settings.model);
     cfg.maxTokens = prog.maxOutputTokens;
-    cfg.effort = QString::fromStdString(state_.settings.effort);
+    cfg.effort = QString::fromStdString(settings.effort);
     cfg.support = prog.support;
     const std::string pid = p.projectId;
     cfg.consent = [this, pid] { return hasConsent(pid); };
     cfg.fake = prog.fake;
+    cfg.keepOtherModel = true;  // MG-1329 FR-012
     cfg.cliVersion = prog.cliVersion;
 
+    // MG-4036 send-rights: checked-by src/gui/cli_verb_transport.cpp: the verb transport asks per send (MG-3449) before this route.
     ProviderChainOptions o;
     o.entry = ProviderEntryPoint::StudioClaudeCli;
     o.claudeCli = cfg;
-    o.privacy = routePolicy(state_.settings.sizeLimitBytes);
+    o.privacy = routePolicy(settings.sizeLimitBytes);
     ProviderFactory factory;
     auto chain = factory.build(std::move(o));
     if (!chain) {
@@ -520,19 +1095,30 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     {
         std::lock_guard lock(m_);
         current_ = live;
+        stoppedBy_ = NetworkHold::None;
     }
     StructuredRequest req;
-    req.model = state_.settings.model;
+    req.model = settings.model;
     req.system = p.system;
     req.turns = {ChatTurn{"user", p.user, {}, {}}};
     req.maxTokens = prog.maxOutputTokens;
-    out.response = live->send(req);
+    req.content = p.content;
+    {
+        // MG-4227: another window may store Offline, or the settings may become unreadable, while Claude Code runs; nobody
+        // tells this window, so the check is read about every 250 ms.
+        OfflineWatch watch(offline_, [this](NetworkHold by) { stopForOffline(by); });
+        out.response = live->send(req);
+    }
     {
         std::lock_guard lock(m_);
         current_.reset();
     }
+    // An answer that arrived whole is paid for and stays the result; only a send that Offline really stopped reports it.
+    if (const NetworkHold by = stoppedBy_.load(); by && !out.response.ok && out.response.failure.code == "cli.cancelled")
+        out.response.failure = offlineStopped(started, by);
     out.started = started;
     if (!started) {
+        if (out.decision.allow && stopped()) return out;  // MG-4805: stopped after the look, while the provider still prepared the start
         if (out.decision.allow) {  // refused inside the provider (consent, preflight, flags) before the start
             out.decision.allow = false;
             out.decision.code = out.response.failure.code;
@@ -542,34 +1128,43 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         return out;
     }
     Json cell;
-    if (auto* cli = dynamic_cast<ClaudeCodeCliProvider*>(&live->adapter())) cell = cli->lastCellRecord();
+    if (auto* cli = dynamic_cast<ClaudeCodeCliProvider*>(&live->adapter())) {
+        cell = cli->lastCellRecord();
+        out.keptReply = cli->lastKeptReply();
+        out.stoppedWithReply = !out.keptReply.empty();
+        if (out.response.ok && cli->lastStreamModel() != p.model) out.servedModel = cli->lastStreamModel();
+    }
     const std::string replySha = out.response.text.empty() ? std::string{} : sha256(out.response.text);
     const QString folder = providerFolder(p.projectDir);
-    if (!p.projectDir.isEmpty()) {
-        if (!out.response.text.empty()) {
-            out.replyPath = QDir(folder).filePath(QStringLiteral("replies/call-%1.txt").arg(out.callNumber));
-            QDir().mkpath(QFileInfo(out.replyPath).absolutePath());
-            QSaveFile rf(out.replyPath);
-            if (rf.open(QIODevice::WriteOnly)) {
-                rf.write(QByteArray::fromStdString(out.response.text));
-                if (!rf.commit()) out.replyPath.clear();
-            } else {
-                out.replyPath.clear();
-            }
-        }
-    }
+    if (!p.projectDir.isEmpty() && !out.response.text.empty())
+        out.replyPath = keepNewCallFile(folder, out.callNumber, QStringLiteral(".txt"), out.response.text);
     UsageReading r = reading ? *reading : UsageReading{};
-    out.callRecord = studioCliCallRecord(p, out.callNumber, r, cell, replySha, out.response.ok ? std::string{} : out.response.failure.code,
-                                         state_.settings.effort, startedAt);
+    // MG-4619 FR-006: a reply cut at a limit is recorded as cut off (the verb route refuses it); the stop reason goes beside it.
+    const bool cutReply = out.response.ok && (out.response.stopReason == mg::ai::StopReason::MaxTokens || out.response.stopReason == mg::ai::StopReason::ContextWindowExceeded);
+    const std::string failureCode = cutReply ? std::string("route.cli.reply_cut_off") : out.response.ok ? std::string{} : out.response.failure.code;
+    out.callRecord = studioCliCallRecord(p, out.callNumber, r, cell, replySha, failureCode,
+                                         settings.effort, startedAt);
     // Fields known only here: the full flag list (system prompt as a hash) and the auth mode of this start.
     JsonObject rec = out.callRecord.asObject();
     rec["flags"] = Json(recordFlags(sentArgs));
     rec["auth_mode"] = authMode;
+    if (out.servedModel) {  // MG-1329: only when another model, or none, was reported
+        rec["model_served"] = *out.servedModel;
+        rec["model_pinned"] = p.model;
+    }
     // The bytes the invoker actually wrote (system prompt argument + blank line + standard input), hashed where they are
     // written, so a record shows when they ever differ from the preview (MG-3592 SC-003; a mismatch is refused).
     rec["sent_sha256"] = transmittedSha;  // the bytes the invoker wrote (stdin plus the --system-prompt value)
     out.callRecord = Json(std::move(rec));
-    if (!p.projectDir.isEmpty()) appendLine(QDir(folder).filePath(QStringLiteral("calls.jsonl")), out.callRecord.dump());
+    if (!p.projectDir.isEmpty()) keepCliReplyAndStream(out, dynamic_cast<ClaudeCodeCliProvider*>(&live->adapter()), cell, folder);  // MG-4067
+    // MG-4774 FR-013: the send has run, so a record that can't be written is told, and the reply is kept.
+    if (!p.projectDir.isEmpty())
+        out.callRecordLost = !appendSharedLine(QDir(folder).filePath(QStringLiteral("calls.jsonl")), out.callRecord.dump());
+    // MG-3929 amendment 001 (FR-014a): every studio reply that started, finished or stopped, gives its rate-limit events
+    // to the login's shared reading; extra usage there holds the next send. Only after the reply and its record are
+    // saved, so waiting for the share lock never delays or endangers a paid answer.
+    if (auto* cli = dynamic_cast<ClaudeCodeCliProvider*>(&live->adapter()); cli && !cli->lastRawStream().empty())
+        (void)shareReplyReading(cli->lastRawStream());
     return out;
 }
 
@@ -577,12 +1172,13 @@ Json studioCliCallRecord(const CliSendPreview& p, std::int64_t callNumber, const
                          const std::string& replySha256, const std::string& failureCode, const std::string& effort,
                          std::int64_t startedAt) {
     Json usage(JsonObject{{"five_hour_percent", reading.fiveHourReported ? Json(reading.fiveHourPercent) : Json()},
-                          {"weekly_percent", reading.weeklyPercent},
+                          {"weekly_percent", reading.weeklyReported ? Json(reading.weeklyPercent) : Json()},
                           {"read_at", isoTime(reading.readAt)},
                           {"age_seconds", startedAt - reading.readAt},
                           {"source", reading.source}});
     if (!reading.fiveHourReported) usage["five_hour_reported"] = Json(false);  // MG-3769: a weekly-only report
-    return Json(JsonObject{
+    if (!reading.weeklyReported) usage["weekly_reported"] = Json(false);       // MG-3910
+    Json rec(JsonObject{
         {"schema", "mg.studio_cli_call/1"},
         {"call_number", callNumber},
         {"project_id", p.projectId},
@@ -600,33 +1196,742 @@ Json studioCliCallRecord(const CliSendPreview& p, std::int64_t callNumber, const
         {"started_at", isoTime(startedAt)},
         {"run_end", cell["run_end"].asString()},
         {"failure_code", failureCode},
+        {"stop_reason", cell["stream"]["stop_reason"].asString()},  // MG-4619: "" when Claude Code reported none
+        {"stop_reason_inferred", cell["stream"]["stop_reason_inferred"].asBool(false)},
         {"mock", cell["mock"].asBool(false)},
         {"argv_sha256", cell["argv_sha256"].asString()},
         {"binary_sha256", cell["binary_sha256"].asString()},
         {"stdout_sha256", cell["stdout_sha256"].asString()},
     });
+    // MG-4369: Claude Code's own repeats (absent when the call was not measured) and what a network fault had brought back
+    if (cell["repeats"].isObject()) rec["repeats"] = cell["repeats"];
+    if (cell["stream"]["network"].isObject()) rec["network"] = cell["stream"]["network"];
+    return rec;
 }
 
 QString CliStudioRoute::usageLogFile() const { return QDir(dataDir_).filePath(QStringLiteral("usage-log.jsonl")); }
 
-Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> delivered) {
+namespace {
+// MG-3929: the shared reading file and its text; missing or unreadable is "none". On Windows the file is opened with
+// FILE_SHARE_DELETE (QFile opens without it), so a reader holding it never makes the writer's replacement fail.
+std::optional<std::string> readSmallFile(const QString& path) {
+#ifdef _WIN32
+    const HANDLE h = CreateFileW(reinterpret_cast<const wchar_t*>(QDir::toNativeSeparators(path).utf16()), GENERIC_READ,
+                                 FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
+                                 FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE) return std::nullopt;
+    std::string out(64 * 1024, '\0');
+    DWORD got = 0;
+    const BOOL ok = ReadFile(h, out.data(), static_cast<DWORD>(out.size()), &got, nullptr);
+    CloseHandle(h);
+    if (!ok) return std::nullopt;
+    out.resize(got);
+    return out;
+#else
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) return std::nullopt;
+    const QByteArray b = f.read(64 * 1024);
+    return b.toStdString();
+#endif
+}
+// The marker beside the shared file: while it exists the file's reading is not used (a write could not replace it, so
+// it may hold an older reading); its counters, start record and folder stop still count. MG-4108: it has no age limit;
+// the next write that replaces the file (every read first writes its start record) removes it, and a lane that cannot
+// write the start record starts nothing, so the marker never lets a read start without a record.
+QString invalidMarker(const QString& path) { return path + QStringLiteral(".invalid"); }
+bool sharedTrusted(const QString& path) { return !QFileInfo::exists(invalidMarker(path)); }
+// MG-4198/MG-4108 (reader's check of 2026-12-22): a folder stop or extra usage that the state file could not take is
+// written beside it, in its own small file ("<at> <lane>"), and every lane of the login reads it with the state. The stop
+// file is removed only when a person clears the stop; the extra-usage file counts for kUsageExtraUsageHoldSeconds.
+QString stopMark(const QString& path) { return path + QStringLiteral(".stop"); }
+QString extraUsageMark(const QString& path) { return path + QStringLiteral(".extra-usage"); }
+std::optional<mg::ai::SharedUsage::Stop> readMark(const QString& file);
+// `holdSeconds` > 0: a mark older than that (by its own time, against `at`) or one that cannot be read is replaced by a
+// fresh one (MG-4198, reader's check of 2026-12-22: an expired extra-usage mark held no lane and was never renewed). A
+// mark still in force stays (the first one counts). false: the fresh mark could not be written.
+bool writeMark(const QString& file, std::int64_t at, std::int64_t lane, std::int64_t holdSeconds = 0) {
+    if (QFileInfo(file).isFile()) {
+        if (holdSeconds <= 0) return true;  // the first one stays
+        const auto old = readMark(file);
+        if (old && old->at > 0 && at - old->at <= holdSeconds) return true;
+    }
+    QSaveFile f(file);
+    const QByteArray b = QByteArray::number(static_cast<qlonglong>(at)) + ' ' + QByteArray::number(static_cast<qlonglong>(lane)) + '\n';
+    return f.open(QIODevice::WriteOnly) && f.write(b) == b.size() && f.commit();
+}
+std::optional<mg::ai::SharedUsage::Stop> readMark(const QString& file) {
+    if (!QFileInfo(file).isFile()) return std::nullopt;
+    mg::ai::SharedUsage::Stop s;
+    QFile f(file);
+    if (f.open(QIODevice::ReadOnly)) {
+        const QList<QByteArray> w = f.readAll().simplified().split(' ');
+        s.at = w.value(0).toLongLong();
+        s.lane = w.value(1).toLongLong();
+    }
+    return s;  // a mark that cannot be read still counts (time 0)
+}
+// The marks beside the state file, applied to what the state says (nothing when there are none).
+void applyMarks(std::optional<mg::ai::SharedUsage>& s, const QString& path, std::int64_t now) {
+    const auto stop = readMark(stopMark(path));
+    auto extra = readMark(extraUsageMark(path));
+    if (extra && extra->at > 0 && now - extra->at > mg::ai::kUsageExtraUsageHoldSeconds) extra.reset();
+    if (!stop && !extra) return;
+    if (!s) s = mg::ai::SharedUsage{};
+    if (stop && !s->modelReplyStop) s->modelReplyStop = *stop;
+    if (extra && s->extraUsageAt == 0) {
+        s->extraUsageAt = extra->at > 0 ? extra->at : now;
+        if (extra->at <= 0)
+            s->extraUsageNote = "a note that this login is using extra usage stands in " + extraUsageMark(path).toStdString() +
+                                ", but its time cannot be read, so it counts for as long as the file is there; a person can look at "
+                                "the file and remove it once the login no longer uses extra usage";
+    }
+}
+// The login's shared file as it is now (nullopt: none, damaged, another schema or login).
+std::optional<mg::ai::SharedUsage> readShared(const QString& path, const std::string& key, std::int64_t at, int holdSeconds) {
+    std::optional<mg::ai::SharedUsage> s;
+    if (auto t = readSmallFile(path)) s = mg::ai::parseSharedUsage(*t, key, at, holdSeconds);
+    if (s && !sharedTrusted(path)) s->reading.reset();
+    return s;
+}
+// MG-4198: what a state file is for this login. Unreadable: it exists but cannot be opened, is damaged, has another
+// schema or names no login; such a file is read again for up to 2 s (a replacement may be under way) before it counts.
+enum class StateKind { Missing, Own, OtherLogin, Unreadable };
+StateKind classifyState(const QString& path, const std::string& key, std::string* why) {
+    QElapsedTimer t;
+    t.start();
+    for (;;) {
+        if (!QFileInfo::exists(path)) return StateKind::Missing;
+        const auto text = readSmallFile(path);
+        if (text) {
+            auto j = Json::parse(*text);
+            const bool schemaOk = j.ok() && j.value().isObject() &&
+                                  (j.value()["schema"].asString() == mg::ai::kUsageSharedSchema ||
+                                   j.value()["schema"].asString() == mg::ai::kUsageSharedSchemaV2);
+            const std::string login = schemaOk ? j.value()["login_sha256"].asString() : std::string();
+            if (schemaOk && login == key &&
+                mg::ai::parseSharedUsage(*text, key, static_cast<std::int64_t>(QDateTime::currentSecsSinceEpoch()), 0))
+                return StateKind::Own;
+            if (schemaOk && !login.empty() && login != key) {
+                *why = "another login is named in it";
+                return StateKind::OtherLogin;
+            }
+            *why = !j.ok() || !j.value().isObject() ? "it is damaged" : !schemaOk ? "it has another schema" : "no login is named in it";
+        } else {
+            *why = "it cannot be opened";
+        }
+        if (t.elapsed() >= 2000) return StateKind::Unreadable;
+        QThread::msleep(50);
+    }
+}
+// MG-4198 (reader's check of 2026-12-22): the login's file as it is now, where "none" means the file is really missing. A
+// file that exists but cannot be read as this login's record (locked, damaged, half written) after the 2 s of retries is
+// unknown: the caller starts nothing and writes nothing, so a failure count or a folder stop in it is never lost.
+struct SharedRead {
+    std::optional<mg::ai::SharedUsage> state;
+    bool unknown = false;
+    std::string why;
+};
+SharedRead readSharedKnown(const QString& path, const std::string& key, std::int64_t at, int holdSeconds) {
+    SharedRead r;
+    r.state = readShared(path, key, at, holdSeconds);
+    if (r.state || !QFileInfo::exists(path)) return r;
+    switch (classifyState(path, key, &r.why)) {
+        case StateKind::Missing: return r;
+        case StateKind::Own:
+            if ((r.state = readShared(path, key, at, holdSeconds))) return r;
+            r.why = "it changed while it was being read";
+            break;
+        default: break;
+    }
+    r.unknown = true;
+    return r;
+}
+std::string unreadableStateText(const QString& path, const std::string& why) {
+    return "the usage state file " + path.toStdString() + " cannot be read as this login's usage state (" + why +
+           "), so no usage read was started and nothing is sent. A person can check the file and then repair or remove "
+           "it; the program never changes it";
+}
+// Replaces the shared file in one step (a reader never sees half a file), retrying for at most 2 s while another
+// process holds it (the caller holds the write lock). Empty on success, else the last error. markOnFailure (a write of
+// a reading): when every try fails the marker is written, so no lane uses the older reading the file still holds. The
+// file itself is never removed (MG-4108: it holds the failure count and the folder stop).
+std::string writeShared(const QString& path, const std::string& text, bool markOnFailure, const std::string& key) {
+    // MG-4198: a login's state file that exists but cannot be read as its record is never replaced (FR-005).
+    std::string why;
+    if (const StateKind k = classifyState(path, key, &why); k == StateKind::Unreadable || k == StateKind::OtherLogin)
+        return "the usage state file cannot be read as this login's (" + why + "), so it was left as it is";
+    QString error;
+    QElapsedTimer t;
+    t.start();
+    for (;;) {
+        QSaveFile f(path);
+        if (f.open(QIODevice::WriteOnly) && f.write(text.data(), static_cast<qint64>(text.size())) == static_cast<qint64>(text.size()) &&
+            f.commit()) {
+            QFile::remove(invalidMarker(path));
+            return std::string();
+        }
+        error = f.errorString();
+        if (t.elapsed() >= 2000) break;
+        QThread::msleep(20);
+    }
+    if (markOnFailure) {
+        QFile m(invalidMarker(path));
+        if (m.open(QIODevice::WriteOnly)) m.write(QDateTime::currentDateTimeUtc().toString(Qt::ISODate).toUtf8());
+    }
+    return (error.isEmpty() ? QStringLiteral("the shared file could not be replaced") : error).toStdString();
+}
+}  // namespace
+
+std::optional<Error> CliStudioRoute::storedUsageHold() const {
+    if (!usageSharing()) return std::nullopt;
+    const QString own = usageStatePath();
+    const std::string key = usageLoginKeyNow();
+    std::optional<ai::SharedUsage> s;
+    // MG-4198 FR-003, FR-004: without a state file of its own the login goes by what the previous program noted for it. Only
+    // looked at here; the next usage read takes the file over.
+    if (!QFileInfo::exists(own)) {
+        const QString old = QDir(usageShareFolder()).filePath(QString::fromLatin1(ai::kUsageSharedFileNameV3));
+        std::string why;
+        StateKind kind = classifyState(old, key, &why);
+        if (kind == StateKind::Own && !(s = readShared(old, key, now(), holdSeconds_))) {
+            kind = StateKind::Unreadable;
+            why = "it changed while it was being read";
+        }
+        if (kind == StateKind::Unreadable)
+            return Error{ai::kUsageStateUnreadableCode,
+                         unreadableStateText(old, why + "; it is the previous program's usage state, and this login has no state file of its own yet")};
+    }
+    // Read after the previous file, so a takeover by another lane meanwhile is seen. Unknown is never "no hold" (FR-005).
+    SharedRead known = readSharedKnown(own, key, now(), holdSeconds_);
+    if (known.unknown) return Error{ai::kUsageStateUnreadableCode, unreadableStateText(own, known.why)};
+    if (known.state) s = std::move(known.state);
+    applyMarks(s, own, now());  // MG-4198 FR-010: a note beside the state file holds these sends too
+    if (!s || s->extraUsageAt <= 0) return std::nullopt;
+    if (!s->extraUsageNote.empty())
+        return Error{"cli.usage.extra_usage", "further sends could cost money: " + s->extraUsageNote +
+                                                  ". Figures typed in do not end the hold; nothing was started"};
+    return Error{"cli.usage.extra_usage",
+                 "Claude Code reported at " + ai::usageTimeText(s->extraUsageAt) +
+                     " that this login is using extra usage, so further sends could cost money; Claude Code sends of this "
+                     "login are held until " + ai::usageTimeText(s->extraUsageAt + ai::kUsageExtraUsageHoldSeconds) +
+                     " (24 hours after it was reported). Figures typed in do not end the hold; nothing was started"};
+}
+
+QString CliStudioRoute::usageShareFolder() const {
+    if (!shareDir_.isEmpty()) return shareDir_;
+    // Test seams for the planted stand-in only: MG_TEST_USAGE_SHARE_DIR (lock and shared reading) and
+    // MG_TEST_USAGE_LOCK_DIR (lock only, no sharing). The real program refuses to read while either is set.
+    if (!(program_ && program_->fake)) return QDir::tempPath();
+    const QString env = qEnvironmentVariable("MG_TEST_USAGE_SHARE_DIR");
+    if (!env.isEmpty()) return env;
+    const QString lockOnly = qEnvironmentVariable("MG_TEST_USAGE_LOCK_DIR");
+    return lockOnly.isEmpty() ? QDir::tempPath() : lockOnly;
+}
+
+// MG-3929: the real program always shares; a planted stand-in shares only when a test names the folder, so planted
+// runs never see each other's readings.
+bool CliStudioRoute::usageSharing() const {
+    return !(program_ && program_->fake) || !shareDir_.isEmpty() || !qEnvironmentVariable("MG_TEST_USAGE_SHARE_DIR").isEmpty();
+}
+
+// MG-3929: the test folders never apply to the real program; it refuses to read (so a run sends nothing) while either
+// is set, so a test seam can never move the real program off the machine-wide lock.
+std::optional<Error> CliStudioRoute::testFolderRefusal() const {
+    if (!program_ || program_->fake) return std::nullopt;
+    for (const char* name : {"MG_TEST_USAGE_LOCK_DIR", "MG_TEST_USAGE_SHARE_DIR"})
+        if (!qEnvironmentVariable(name).isEmpty())
+            return Error{"cli.usage.test_folder_set", std::string(name) + " is set; it is for tests with the planted stand-in only, "
+                                                      "so the real Claude Code usage read was not started and nothing is sent"};
+    return std::nullopt;
+}
+
+std::string CliStudioRoute::usageLoginKeyNow() const {
+    // MG-4108: with no program (the clearing command) the key is the one a program with no extra settings would get.
+    const EnvMap parent = program_ && program_->environmentSource ? program_->environmentSource() : processEnvironmentMap();
+    const EnvMap env = buildCliEnvironment(parent, program_ ? program_->extraEnv : EnvMap{}, 0);
+    const auto it = env.find("CLAUDE_CONFIG_DIR");
+    return ai::usageLoginKey(it == env.end() ? std::string() : it->second);
+}
+
+// MG-4198: the login's own state file in the share folder.
+QString CliStudioRoute::usageStatePath() const {
+    return QDir(usageShareFolder()).filePath(QString::fromStdString(ai::usageStateFileName(usageLoginKeyNow())));
+}
+
+// MG-4198: the login's own state file must be readable, or missing; with none, the MG-4108 file is taken over (once, under
+// the write lock) when it names this login, ignored when it names another, and a reason to start nothing when it cannot
+// be read or names no login. The v3 file is never written, renamed or removed. nullopt: go on.
+std::optional<Error> CliStudioRoute::prepareUsageState() {
+    const QString folder = usageShareFolder();
+    const std::string key = usageLoginKeyNow();
+    const QString own = usageStatePath();
+    std::string why;
+    switch (classifyState(own, key, &why)) {
+        case StateKind::Own: return std::nullopt;
+        case StateKind::Missing: break;
+        default: return Error{ai::kUsageStateUnreadableCode, unreadableStateText(own, why)};
+    }
+    const QString old = QDir(folder).filePath(QString::fromLatin1(ai::kUsageSharedFileNameV3));
+    switch (classifyState(old, key, &why)) {
+        case StateKind::Missing:
+        case StateKind::OtherLogin: return std::nullopt;
+        case StateKind::Unreadable:
+            return Error{ai::kUsageStateUnreadableCode,
+                         unreadableStateText(old, why + "; it is the previous program's usage state, and this login has no state file of its own yet")};
+        case StateKind::Own: break;
+    }
+    UsageLock write(QDir(folder).filePath(QStringLiteral("midigenesis-claude-usage-shared.lock")));
+    (void)write.tryLock(10 * 1000);
+    if (QFileInfo::exists(own)) {  // another lane took it over meanwhile
+        if (classifyState(own, key, &why) == StateKind::Own) return std::nullopt;
+        return Error{ai::kUsageStateUnreadableCode, unreadableStateText(own, why)};
+    }
+    const auto text = readSmallFile(old);
+    if (!text || !ai::parseSharedUsage(*text, key, now(), holdSeconds_))
+        return Error{ai::kUsageStateUnreadableCode, unreadableStateText(old, "it changed while it was being taken over")};
+    if (const std::string e = writeShared(own, *text, false, key); !e.empty())
+        return Error{ai::kUsageStateUnreadableCode, "the usage state of this login could not be taken over from " + old.toStdString() +
+                                                        " into " + own.toStdString() + " (" + e +
+                                                        "), so no usage read was started and nothing is sent"};
+    if (!sharedTrusted(old)) {  // the old file's reading was not to be used; neither is its copy's
+        QFile m(invalidMarker(own));
+        if (m.open(QIODevice::WriteOnly)) m.write(QDateTime::currentDateTimeUtc().toString(Qt::ISODate).toUtf8());
+    }
+    logReadStart(readShared(own, key, now(), holdSeconds_), std::string("state taken over from ") + ai::kUsageSharedFileNameV3);
+    return std::nullopt;
+}
+
+int CliStudioRoute::nextLaneId() {
+    static std::atomic<int> n{0};
+    return ++n;
+}
+
+// MG-3929: one line per usage read started, in the share folder beside the turn lock: the process, the route (lane),
+// the time in ms and what it saw (no reading, the failed-read number, what this run is charged up to, no hold). It
+// holds no report text, figure or account data; it is restarted once it passes 1 MiB.
+void CliStudioRoute::logReadStart(const std::optional<ai::SharedUsage>& seen, const std::string& reason) {
+    const QString path = QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage-starts.jsonl"));
+    if (QFileInfo(path).size() > (1 << 20)) QFile::remove(path);
+    Json e(JsonObject{{"schema", Json(std::string("mg.cli_usage_read_start/1"))},
+                      {"at_ms", Json(static_cast<std::int64_t>(QDateTime::currentMSecsSinceEpoch()))},
+                      {"clock", Json(now())},
+                      {"pid", Json(static_cast<std::int64_t>(QCoreApplication::applicationPid()))},
+                      {"login", Json(usageLoginKeyNow().substr(0, 16))},  // MG-4198: the hash only
+                      {"lane", Json(static_cast<std::int64_t>(laneId_))},
+                      {"reason", Json(reason)},
+                      {"n", Json(seen && seen->openStart ? seen->openStart->n : std::int64_t{0})},
+                      {"failed_reads", Json(seen ? seen->failedReads : std::int64_t{0})},
+                      {"counted", Json(chargedFailures_)}});
+    (void)appendLine(path, e.dump());
+}
+
+void CliStudioRoute::beginUsageRun() {
+    chargedFailures_ = 0;
+    if (!usageSharing()) return;
+    (void)prepareUsageState();  // MG-4198: a takeover first, so the login's counts carry over (readUsage refuses otherwise)
+    const QString path = usageStatePath();
+    if (auto s = readShared(path, usageLoginKeyNow(), now(), holdSeconds_)) chargedFailures_ = s->failedReads;
+}
+
+// MG-4108 FR-012: removes only the folder stop of this login, under the write lock; the counters stay. Starts and sends
+// nothing. Ok(true) when a stop was removed, Ok(false) when none was set.
+Result<bool> CliStudioRoute::clearSuspectedStop() {
+    if (auto refused = prepareUsageState()) return *refused;  // MG-4198 FR-007: nothing is cleared in an unreadable file
+    const QString path = usageStatePath();
+    const std::string key = usageLoginKeyNow();
+    UsageLock write(QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage-shared.lock")));
+    (void)write.tryLock(10 * 1000);
+    // The file can have become unreadable since the first look, with a stop in it: then nothing is cleared, here or beside it.
+    const SharedRead known = readSharedKnown(path, key, now(), holdSeconds_);
+    if (known.unknown) return Error{ai::kUsageStateUnreadableCode, unreadableStateText(path, known.why) + "; no stop was cleared"};
+    auto cur = known.state;
+    const bool marked = QFileInfo::exists(stopMark(path));
+    if (marked && !QFile::remove(stopMark(path)))
+        return Error{ai::kUsageStartUnwritableCode, "the folder stop could not be removed: " + stopMark(path).toStdString()};
+    if (marked) logReadStart(cur, "folder stop beside the state file cleared by a person");
+    if (!cur || !cur->modelReplyStop) return marked;
+    cur->modelReplyStop.reset();
+    if (const std::string e = writeShared(path, ai::sharedUsageText(*cur, key), false, key); !e.empty())
+        return Error{ai::kUsageStartUnwritableCode, "the folder stop could not be removed from " + path.toStdString() + " (" + e + ")"};
+    logReadStart(cur, "folder stop cleared by a person (" + ai::usageFailuresText(*cur) + " stay counted)");
+    return true;
+}
+
+// MG-3929: a write of the shared file that failed after its retries: one usage-log line with the error (no figure).
+void CliStudioRoute::logShareWriteFailure(const std::string& error, std::int64_t at) {
+    Json e(JsonObject{{"schema", Json(std::string("mg.cli_usage_share_write_failed/1"))}, {"at", Json(at)},
+                      {"error", Json(error)}, {"shared_file_trusted", Json(sharedTrusted(usageStatePath()))}});
+    // Some callers hold the login's usage lock, so this line never waits: when the log is in use, it is added without the lock, on a fresh line.
+    if (!appendSharedLine(usageLogFile(), e.dump(), std::chrono::milliseconds(0)))
+        (void)platform::appendDurable(toPath(usageLogFile()), "\n" + e.dump() + "\n");
+}
+
+std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string& rawStream) {
+    if (!usageSharing()) return std::nullopt;
+    const auto got = ai::readingFromStream(rawStream);
+    if (!got) return std::nullopt;  // no parseable rate-limit event changes nothing
+    // MG-3929 FR-009/FR-014: an unknown status gives no reading and drops the shared one (a normal read follows);
+    // extra usage (isUsingOverage) is written to the shared file and holds every run of the login.
+    if (!got->reading && !got->unknownStatus && !got->usingOverage && !got->fiveHourRejected) return std::nullopt;
+    // MG-4198 (reader's check of 2026-12-22): extra usage that the state file cannot take now is written beside it, so
+    // every lane of the login is held; this lane is held by its own reply in any case.
+    const auto extraUsageBeside = [&]() -> std::optional<UsageReading> {
+        if (!got->usingOverage) return std::nullopt;
+        const std::int64_t when = got->eventAt > 0 ? got->eventAt : now();
+        if (!writeMark(extraUsageMark(usageStatePath()), when, laneId_, ai::kUsageExtraUsageHoldSeconds))
+            logShareWriteFailure("extra usage could not be written beside the usage state file either: " +
+                                     extraUsageMark(usageStatePath()).toStdString(), now());
+        UsageReading x = got->reading.value_or(UsageReading{});
+        x.usingOverage = true;
+        if (x.readAt <= 0) x.readAt = when;
+        if (x.source.empty()) x.source = ai::kUsageStreamSource;
+        if (!got->reading) x.fiveHourReported = x.weeklyReported = false;
+        return x;
+    };
+    if (auto refused = prepareUsageState()) {  // MG-4198 FR-009: never written into an unreadable state file
+        logShareWriteFailure(refused->message, now());
+        return extraUsageBeside();
+    }
     const std::int64_t at = now();
+    const std::string key = usageLoginKeyNow();
+    // Only the short write lock, never the readers' turn (a usage read can hold that for minutes).
+    const QString path = usageStatePath();
+    ai::SharedUsage merged;
+    std::string writeError;
+    {
+        UsageLock write(QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage-shared.lock")));
+        (void)write.tryLock(10 * 1000);
+        const SharedRead known = readSharedKnown(path, key, at, holdSeconds_);
+        if (known.unknown) {  // MG-4198: locked or damaged right now; the state is left as it is
+            logShareWriteFailure("the usage state file could not be read for a reply's reading (" + known.why + ")", at);
+            return extraUsageBeside();
+        }
+        std::optional<ai::SharedUsage> old = known.state;
+        applyMarks(old, path, at);  // a note beside the file binds this lane too, whatever its own reply says
+        if (got->reading) {
+            merged = ai::mergeSharedReading(old, *got->reading, got->status);
+        } else {
+            merged = old.value_or(ai::SharedUsage{});
+            if (got->unknownStatus) {
+                merged.reading.reset();
+                merged.status.clear();
+            }
+        }
+        if (got->usingOverage && (merged.extraUsageAt == 0 || !merged.extraUsageNote.empty())) {
+            merged.extraUsageAt = got->eventAt > 0 ? got->eventAt : at;  // the reply's own time, not that of an unreadable note
+            merged.extraUsageNote.clear();
+        }
+        // A five-hour rejection in this reply holds the login's shared reading too (the pause until the reset).
+        if (got->fiveHourRejected) {
+            if (!merged.reading) {
+                UsageReading f;
+                f.readAt = got->eventAt > 0 ? got->eventAt : at;
+                f.source = ai::kUsageStreamSource;
+                f.fiveHourReported = f.weeklyReported = false;  // MG-3910 FR-015: the reply named the limit, no figure
+                merged.reading = f;
+            }
+            merged.reading->fiveHourRejected = true;
+            merged.reading->resetsAt = got->fiveHourResetsAt;
+        }
+        writeError = writeShared(path, ai::sharedUsageText(merged, key), true, key);
+    }
+    if (!writeError.empty()) {
+        // Not shared: this lane may still settle on its own reply's figure; the other lanes read afresh.
+        logShareWriteFailure(writeError, at);
+        if (got->reading) merged.reading = *got->reading;
+        if (got->usingOverage) (void)extraUsageBeside();  // the other lanes are held too
+    }
+    if (merged.extraUsageAt > 0) {  // never overruled by a percentage
+        UsageReading x = merged.reading.value_or(UsageReading{});
+        x.usingOverage = true;
+        x.extraUsageNote = merged.extraUsageNote;
+        if (x.readAt <= 0) x.readAt = merged.extraUsageAt;
+        if (x.source.empty()) x.source = ai::kUsageStreamSource;
+        if (!merged.reading) x.fiveHourReported = x.weeklyReported = false;
+        merged.reading = x;
+    }
+    if (!merged.reading) return std::nullopt;
+    UsageReading r = *merged.reading;  // the newest by source time (this reply's, or a newer one another run wrote)
+    r.shared = !got->reading || r.source != got->reading->source || r.readAt != got->reading->readAt ||
+               r.weeklyPercent != got->reading->weeklyPercent || r.weeklyReported != got->reading->weeklyReported;
+    Json e = usageLogEntry(Result<UsageReading>(r), at, std::nullopt, {}, std::string(), std::nullopt);
+    e["source"] = Json(r.source);
+    e["source_read_at"] = Json(r.readAt);
+    e["source_documented"] = Json(false);
+    e["shared"] = Json(r.shared);
+    e["from_reply"] = Json(true);
+    if (r.usingOverage) e["extra_usage"] = Json(true);  // FR-014
+    if (!appendSharedLine(usageLogFile(), e.dump(), kUsageLogWait)) return std::nullopt;
+    return r;
+}
+
+Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> delivered, const std::atomic<bool>* stop) {
+    // MG-4439: a person ended this reading. MG-4848: the first Ctrl+C ends a wait, the second one also a question under way.
+    const auto stopped = [stop] { return (stop && stop->load()) || platform::StopKey::endNow(); };
+    const auto stoppedWait = [&stopped] { return stopped() || platform::StopKey::asked(); };
+    const Error stoppedWaiting{"cli.usage.read_stopped", "you stopped the usage reading before Claude Code was started for it"};
+    // MG-4439: the send window and a song batch can ask the same route; what a reading keeps in it is not shared between threads.
+    std::unique_lock oneRead(usageReads_, std::defer_lock);
+    while (!oneRead.try_lock_for(std::chrono::milliseconds(kOfflineWatchMs))) {
+        std::optional<Error> end = offlineRefusal(offline_);
+        if (!end && stoppedWait()) end = stoppedWaiting;
+        if (!end) continue;
+        (void)appendSharedLine(usageLogFile(), usageLogEntry(Result<UsageReading>(*end), now(), delivered, {}, std::string(), std::nullopt).dump(), kUsageLogWait);
+        return *end;
+    }
+    std::int64_t at = now();
     std::vector<std::string> names;
     std::string rawFile;
     std::optional<int> exitCode;  // MG-3908: logged on the read's line
     lastUsageRawFile_.clear();
+    nextUsageReadDue_ = 0;
     Result<UsageReading> r = Error{"cli.usage.reader_failed", "Claude Code was not found"};
-    if (program_) {
+    std::optional<UsageReading> sharedUse;  // MG-3929
+    bool folderStopSeen = false;            // MG-4108: paused by the folder stop, not by a read of this lane
+    NetworkHold offlineStop;                // MG-4227: the mode that ended a reading that had started
+    bool personStop = false;                // MG-4439: a person ended a reading that had started
+    // MG-3908 FR-003: with no program a set API-key variable is still named, so the line says api_key_set, not subscription.
+    if (!program_) names = apiKeyVariables(noProgramEnv_ ? noProgramEnv_() : processEnvironmentMap(), EnvMap{});
+    if (auto off = offlineRefusal(offline_)) {
+        r = *off;  // MG-4104: reading the usage starts Claude Code (`-p /usage`); while Offline nothing is started
+    } else if (program_) {
         const EnvMap parent = program_->environmentSource ? program_->environmentSource() : processEnvironmentMap();
         names = apiKeyVariables(parent, program_->extraEnv);
-        if (!names.empty()) {
+        if (selfStop_) {  // MG-4108: this run stopped itself (its folder stop could not be written)
+            r = *selfStop_;
+            folderStopSeen = true;
+        } else if (!names.empty()) {
             r = Error{"cli.usage.api_key_set", "an API-key variable is set, so Claude Code would not use the subscription; nothing was started"};
+        } else if (auto refused = testFolderRefusal()) {
+            r = *refused;
         } else {
             // MG-3773: reads on one machine take turns, so two runs asking at once do not clash; a holder that ended
-            // frees the lock (stale time 0: only a dead holder's lock is taken over). Past 120 s it reads anyway.
-            QLockFile turn(QDir(QDir::tempPath()).filePath(QStringLiteral("midigenesis-claude-usage.lock")));
-            turn.setStaleLockTime(0);
-            (void)turn.tryLock(120 * 1000);
+            // frees the lock (stale time 0: only a dead holder's lock is taken over).
+            // MG-3929: while a run waits (at most the read limit plus the failure hold plus 30 s, kUsageLockWaitSeconds
+            // at the defaults) it looks at the login's
+            // shared file every 250 ms and takes a valid reading (at most 300 s from its source time) the moment another
+            // run writes it. A failure recorded by a read of this login holds every run from reading for the hold
+            // (60 s); each run returns one recorded failure once (one of its tries) and then waits for the hold to end.
+            // A run reads only while it holds the turn, and never after its wait ran out.
+            const std::string key = usageLoginKeyNow();
+            const QString sharePath = usageStatePath();
+            const bool sharing = usageSharing();
+            std::optional<ai::SharedUsage> shared;
+            // MG-4108: the read limit of this route (the time a start record may stay open) in seconds.
+            const std::int64_t readLimit = static_cast<std::int64_t>(usageTimeoutMs_) / 1000;
+            const QString writeLockPath = QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage-shared.lock"));
+            std::optional<Error> stopNow;  // MG-4108: a pause decided on the way (folder stop, folder limit, unwritable record)
+            // MG-4108 (reader's check of 2026-12-22): a folder stop that the state file cannot take is written beside it,
+            // where every lane of the login reads it; only if that fails too does this run stop alone (and say so).
+            // `failures`: the number of failed reads in a row (AC-5).
+            const auto stopElsewhere = [&](const std::string& e, const std::string& failures) -> std::string {
+                const QString mark = stopMark(sharePath);
+                if (writeMark(mark, now(), laneId_))
+                    return "the folder stop could not be written into " + sharePath.toStdString() + " (" + e + "), so it was written into " +
+                           mark.toStdString() + ", which every run of this login reads: every usage read of this login is stopped "
+                           "until a person clears it (" + failures + "). A person can check usage-log.jsonl for the possible "
+                           "send, then run "
+                           "`midigenesis_ws factory usage --clear-suspected`";
+                const std::string why = "this run has stopped its usage reads, but the stop could not be written into " +
+                                        sharePath.toStdString() + " (" + e + ") or into " + mark.toStdString() +
+                                        ", so other runs of this login in the folder may go on reading until a person acts (" + failures +
+                                        "). "
+                                        "A person can stop the other runs, make the file and its folder writable, check "
+                                        "usage-log.jsonl for the possible send and start this run again";
+                selfStop_ = Error{ai::kUsageModelReplySuspectedCode,
+                                  "an earlier usage read of this run answered with text that looks like a model reply; " + why};
+                return why;
+            };
+            enum class Next { Use, Failed, Read, Wait, Pause };
+            // MG-4108 FR-004: a start record with no end after the read limit + 30 s is one failure, counted once by the
+            // lane that finds it, under the write lock (empty on success, else the write error).
+            const auto countDead = [&]() -> std::string {
+                UsageLock write(writeLockPath);
+                (void)write.tryLock(10 * 1000);
+                auto cur = readShared(sharePath, key, now(), holdSeconds_);
+                if (!cur || !cur->openStart ||
+                    ai::decideUsageStep(cur, cur->failedReads, now(), readLimit) != ai::UsageStep::CountDead)
+                    return std::string();  // another lane counted it, or its lane ended
+                const ai::SharedUsage::Start dead = *cur->openStart;
+                ai::SharedUsage m = *cur;
+                m.openStart.reset();
+                ai::recordFailedUsageRead(m, dead.at + readLimit,
+                                          "usage read " + std::to_string(dead.n) + " (lane " + std::to_string(dead.lane) + ", process " +
+                                              std::to_string(dead.pid) + ") started at " + ai::usageTimeText(dead.at) +
+                                              " had no end after the read limit");
+                const std::string e = writeShared(sharePath, ai::sharedUsageText(m, key), false, key);
+                if (e.empty()) logReadStart(m, "start record " + std::to_string(dead.n) + " counted as a failure (no end after the read limit)");
+                return e;
+            };
+            // MG-4108 (research check of 9cf024f13f): times further ahead than this clock were set to it when read; write
+            // the file back once under the write lock, so a shortened due time really runs out, and log it.
+            const auto writeBackClamped = [&]() {
+                UsageLock write(writeLockPath);
+                (void)write.tryLock(10 * 1000);
+                auto cur = readShared(sharePath, key, now(), holdSeconds_);
+                if (!cur || cur->clamped.empty()) return;
+                std::string names;
+                for (const auto& n : cur->clamped) names += (names.empty() ? "" : ", ") + n;
+                if (const std::string e = writeShared(sharePath, ai::sharedUsageText(*cur, key), false, key); e.empty())
+                    logReadStart(cur, "times ahead of this clock set to now and written back: " + names);
+                else
+                    logShareWriteFailure(e, now());
+            };
+            const auto look = [&]() {
+                for (int recount = 0;; ++recount) {
+                    // MG-4198: the login's own state (taken over from the MG-4108 file if needed); a file that cannot be
+                    // read is never taken for "no stop".
+                    if (sharing) {
+                        if (auto refused = prepareUsageState()) {
+                            stopNow = *refused;
+                            return Next::Pause;
+                        }
+                    }
+                    at = now();
+                    shared.reset();
+                    if (sharing) {
+                        SharedRead now_ = readSharedKnown(sharePath, key, at, holdSeconds_);
+                        if (now_.unknown) {
+                            stopNow = Error{ai::kUsageStateUnreadableCode, unreadableStateText(sharePath, now_.why)};
+                            return Next::Pause;
+                        }
+                        shared = now_.state;
+                        applyMarks(shared, sharePath, at);
+                    }
+                    if (shared && !shared->clamped.empty()) writeBackClamped();
+                    if (chargedFailures_ < 0) chargedFailures_ = shared ? shared->failedReads : 0;  // this run's start
+                    // MG-3929 FR-002 (lead, 2026-12-22): a shared reading not newer than this route's last studio send
+                    // counts as none, so a normal read follows (holds, limits and stops as they are). Only send() sets
+                    // the time, so the factory command line, which never sends through this route, is unchanged.
+                    if (shared && shared->reading && lastSendStartedAt_ && shared->reading->readAt <= *lastSendStartedAt_)  // amendment 001 FR-002a
+                        shared->reading.reset();
+                    // Every failed read since this run's start (or its last reading, or the login's last good read) costs
+                    // it one try, whether or not it looked during that failure's hold (MG-3929).
+                    switch (ai::decideUsageStep(shared, chargedFailures_, at, readLimit)) {
+                        case ai::UsageStep::Use: return Next::Use;
+                        case ai::UsageStep::Charge: return Next::Failed;
+                        case ai::UsageStep::Wait: return Next::Wait;  // a read is running, or the 60 s hold
+                        case ai::UsageStep::Read: return Next::Read;
+                        case ai::UsageStep::Stopped:
+                            stopNow = Error{ai::kUsageModelReplySuspectedCode, ai::usageFolderStopText(*shared)};
+                            return Next::Pause;
+                        case ai::UsageStep::FolderLimit:
+                            stopNow = Error{ai::kUsageFolderLimitCode, ai::usageFolderLimitText(*shared, at)};
+                            nextUsageReadDue_ = shared->nextReadDue;
+                            return Next::Pause;
+                        case ai::UsageStep::CountDead:
+                            if (const std::string e = countDead(); !e.empty() || recount > 3) {
+                                stopNow = Error{ai::kUsageStartUnwritableCode,
+                                                "a usage read of this login started and never ended, and that could not be recorded in " +
+                                                    sharePath.toStdString() + " (" + (e.empty() ? std::string("it kept changing") : e) +
+                                                    "); nothing was started. A person can make the folder writable, or enter a reading with "
+                                                    "`midigenesis_ws factory usage --run DIR --five-hour P --weekly P`"};
+                                return Next::Pause;
+                            }
+                            break;  // counted: decide again
+                    }
+                }
+            };
+            const QString turnPath = QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage.lock"));
+            UsageLock turn(turnPath);
+            bool waitSaid = false;  // MG-5236
+            const qint64 waitMs = static_cast<qint64>(usageTimeoutMs_) + (static_cast<qint64>(holdSeconds_) + 30) * 1000;
+            QElapsedTimer waited;
+            waited.start();
+            Next next = Next::Wait;
+            for (;;) {
+                if (auto offNow = offlineRefusal(offline_)) {  // MG-4227: Offline ends the wait for a turn; nothing starts
+                    stopNow = *offNow;
+                    next = Next::Pause;
+                    break;
+                }
+                if (stopped() || (waited.elapsed() >= 250 && stoppedWait())) {  // MG-4848: a reading that needn't wait is taken
+                    stopNow = stoppedWaiting;
+                    next = Next::Pause;
+                    break;
+                }
+                next = look();
+                if (next == Next::Read) {
+                    if (turn.tryLock(250)) {
+                        next = look();  // the last holder may have written just before it let go
+                        if (next != Next::Wait) break;
+                        turn.unlock();
+                    }
+                } else if (next == Next::Wait) {
+                    QThread::msleep(250);
+                } else {
+                    break;
+                }
+                // MG-5236: Read, the turn is taken; or a reading that another run started and has not ended. Not the hold after a failed one.
+                if (!waitSaid && usageWaitNote_ && waited.elapsed() >= 5000) {
+                    const bool taken = QFileInfo::exists(turnPath);  // no file: a folder that can't be written, or a reading whose end isn't in the record
+                    if ((next == Next::Read && taken) || (shared && shared->openStart)) {
+                        waitSaid = true;
+                        usageWaitNote_("Waiting for another Claude Code usage reading on this computer to end. No further song is sent meanwhile." +
+                                       (taken ? " Lock file: " + QDir::toNativeSeparators(turnPath).toStdString() : std::string()));
+                    }
+                }
+                if (waited.elapsed() >= waitMs) {
+                    next = Next::Wait;
+                    break;
+                }
+            }
+            // MG-4108 FR-003: before the read its start record is written into the shared file (under the write lock,
+            // from the file as it is now); a lane that cannot write it starts nothing.
+            if (next == Next::Read && sharing) {
+                UsageLock write(writeLockPath);
+                (void)write.tryLock(10 * 1000);
+                SharedRead now_ = readSharedKnown(sharePath, key, now(), holdSeconds_);
+                ai::SharedUsage m = now_.state.value_or(ai::SharedUsage{});
+                m.startSeq += 1;
+                m.openStart = ai::SharedUsage::Start{m.startSeq, now(), laneId_, static_cast<std::int64_t>(QCoreApplication::applicationPid())};
+                if (now_.unknown) {
+                    stopNow = Error{ai::kUsageStateUnreadableCode, unreadableStateText(sharePath, now_.why)};
+                    next = Next::Pause;
+                } else if (const std::string e = writeShared(sharePath, ai::sharedUsageText(m, key), false, key); !e.empty()) {
+                    stopNow = Error{ai::kUsageStartUnwritableCode,
+                                    "the start record of a usage read could not be written into " + sharePath.toStdString() + " (" + e +
+                                        "), so no usage read was started (" + ai::usageFailuresText(m) +
+                                        "). A person can make the shared file and its folder writable, or enter a reading with "
+                                        "`midigenesis_ws factory usage --run DIR --five-hour P --weekly P`"};
+                    next = Next::Pause;
+                } else {
+                    shared = m;
+                }
+            }
+            if (next == Next::Use) {
+                // MG-3929 FR-014: extra usage recorded for this login stops every run; no percentage overrules it.
+                UsageReading u = shared->reading.value_or(UsageReading{});
+                if (shared->extraUsageAt > 0) {
+                    u.usingOverage = true;
+                    u.extraUsageNote = shared->extraUsageNote;
+                    if (!shared->reading) {
+                        u.readAt = shared->extraUsageAt;
+                        u.source = ai::kUsageStreamSource;
+                        u.fiveHourReported = u.weeklyReported = false;
+                        u.shared = true;
+                    }
+                }
+                sharedUse = u;
+                r = *sharedUse;
+                chargedFailures_ = shared->failedReads;  // a reading: later failures count from here
+            } else if (next == Next::Pause) {
+                r = *stopNow;
+                if (stopNow->code == ai::kUsageModelReplySuspectedCode) folderStopSeen = true;
+            } else if (next == Next::Failed) {
+                chargedFailures_ = std::max(chargedFailures_, shared->failedReadsAtSuccess) + 1;
+                r = Error{"cli.usage.reader_failed",
+                          "a usage read of this login failed (" + std::to_string(shared->failedReads - chargedFailures_ + 1) +
+                              " not yet counted by this run" +
+                              (shared->failedAt > 0 ? ", " + std::to_string(at - shared->failedAt) + " s ago: " + shared->failureReason
+                                                    : std::string()) +
+                              "), so this run counts it as one of its tries and starts no read; " + ai::usageFailuresText(*shared)};
+            } else if (next == Next::Wait) {
+                r = Error{"cli.usage.reader_failed", "waited " + std::to_string(waited.elapsed() / 1000) +
+                                                         " s for another usage read of this login; no read was started" +
+                                                         (shared ? "; " + ai::usageFailuresText(*shared) : std::string())};
+            } else {
+            if (sharing) logReadStart(shared, "no valid shared reading, every failure counted, no hold, no folder limit");
             // MG-3774 AC-3: the full argument list (prefix arguments included) holds -p once, followed by exactly
             // /usage; it is given to the program as a list (QProcess: no shell, no command string built here).
             std::vector<std::string> argv;
@@ -635,9 +1940,31 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             const std::optional<Error> badArg = checkUsageReportArgs(argv);
             // MG-3774 AC-1: with MG_NO_LIVE_CALLS=1 only a planted stand-in may start.
             const std::optional<Error> live = badArg ? std::nullopt : cliLiveCallRefusal(program_->program);
+            // MG-4227: the last look before the program starts (the start record was waited for).
+            std::optional<Error> offlineNow = offlineRefusal(offline_);
+            if (!offlineNow && stopped()) offlineNow = stoppedWaiting;
             QProcess p;
+            ChildTree tree(p);  // MG-4848
             bool started = false;
-            if (!badArg && !live) {
+            // MG-4227: waits for the report; Offline (also stored by another window) ends the wait. True: the program ended.
+            const auto reportCame = [&] {
+                QElapsedTimer running;
+                running.start();
+                while (p.state() != QProcess::NotRunning) {
+                    const qint64 left = usageTimeoutMs_ - running.elapsed();
+                    if (left <= 0) return false;
+                    if (p.waitForFinished(static_cast<int>(std::min<qint64>(left, kOfflineWatchMs)))) break;
+                    // waitForFinished(0): a report that came while the check was read is kept.
+                    const NetworkHold by = p.state() != QProcess::NotRunning ? networkHold() : NetworkHold();
+                    if ((by || stopped()) && !p.waitForFinished(0)) {
+                        offlineStop = by;
+                        personStop = !by;
+                        return false;
+                    }
+                }
+                return true;
+            };
+            if (!badArg && !live && !offlineNow) {
                 QProcessEnvironment env;
                 for (const auto& [k, v] : buildCliEnvironment(parent, program_->extraEnv, 0))
                     env.insert(QString::fromStdString(k), QString::fromStdString(v));
@@ -647,6 +1974,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 p.setProgram(program_->program);
                 p.setArguments(args);
                 p.start();
+                tree.started();
                 started = p.waitForStarted(10000);
                 if (started) p.closeWriteChannel();
             }
@@ -654,12 +1982,20 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 r = *badArg;
             } else if (live) {
                 r = *live;
+            } else if (offlineNow) {
+                r = *offlineNow;
             } else if (!started) {
                 r = Error{"cli.usage.reader_failed", "Claude Code could not be started"};
-            } else if (!p.waitForFinished(usageTimeoutMs_)) {
+            } else if (!reportCame()) {
+                tree.end();
                 p.kill();  // never left running (FR-011)
                 p.waitForFinished(5000);
-                r = Error{"cli.usage.reader_failed",
+                if (offlineStop) r = Error{holdCode(offlineStop), holdChosen(offlineStop) + " while Claude Code read the usage, so the program was "
+                                                                  "stopped; that reading may be charged, although a usage report normally is "
+                                                                  "not; nothing is read again"};
+                else if (personStop) r = Error{"cli.usage.read_stopped", "you stopped the usage reading; it may be charged, although a usage "
+                                                                        "report normally is not"};
+                else r = Error{"cli.usage.reader_failed",
                           "Claude Code's usage report gave no answer within " + std::to_string(usageTimeoutMs_ / 1000) + " seconds"};
             } else if (p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
                 r = Error{"cli.usage.reader_failed", "the usage command failed (exit " + std::to_string(p.exitCode()) + ")"};
@@ -680,10 +2016,101 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             }
             // MG-3908: the exit code of a run that ended normally (a time-out kill or no start leaves it null).
             if (started && p.state() == QProcess::NotRunning && p.exitStatus() == QProcess::NormalExit) exitCode = p.exitCode();
+            // MG-3929: only a real read writes the shared file: a reading (newest by source time wins), or a report
+            // without figures (its time and reason, never a figure).
+            UsageLock write(writeLockPath);
+            if (sharing) (void)write.tryLock(10 * 1000);
+            // MG-4108: the read's end closes its start record (if the write is lost, the open record later counts as a
+            // failure, and no lane uses a reading older than it).
+            // MG-4108 (research check of 9cf024f13f): the file as it is now (now(), never the time the read began: a read
+            // may take minutes, and a note written meanwhile must not look "in the future" and be dropped).
+            SharedRead end = sharing ? readSharedKnown(sharePath, key, now(), holdSeconds_) : SharedRead{};
+            // A stop or extra usage written beside the file while this read ran binds this lane too (and goes into the file).
+            if (sharing && !end.unknown) applyMarks(end.state, sharePath, now());
+            if (!sharing) {
+            } else if (end.unknown) {
+                // MG-4198: the state cannot be read now, so this read is neither used nor counted, and the file is left
+                // as it is (its failure count and folder stop may be in it). A suspected model reply still stops the folder.
+                logShareWriteFailure("the usage state file could not be read at the end of a usage read (" + end.why + ")", at);
+                const bool suspected = started && !r.ok() && r.error().code == ai::kUsageModelReplySuspectedCode;
+                r = Error{suspected ? ai::kUsageModelReplySuspectedCode : ai::kUsageStateUnreadableCode,
+                          (suspected ? r.error().message + "; " : std::string()) + unreadableStateText(sharePath, end.why) +
+                              "; the usage read that had started was not used or counted" +
+                              (suspected ? "; " + stopElsewhere("it could not be read", ai::usageFailuresText(shared.value_or(ai::SharedUsage{})) +
+                                                                                            ", before this read")
+                                         : std::string())};
+            } else if (r.ok()) {
+                const std::optional<ai::SharedUsage> cur = end.state;
+                ai::SharedUsage m = ai::mergeSharedReading(cur, r.value(), std::string());
+                m.failedAt = 0;
+                m.failureReason.clear();
+                m.failedReadsAtSuccess = m.failedReads;  // a good read: every run counts later failures from here
+                m.nextReadDue = 0;                       // and the folder limit starts again from zero (FR-002)
+                m.openStart.reset();
+                chargedFailures_ = m.failedReads;
+                if (const std::string e = writeShared(sharePath, ai::sharedUsageText(m, key), true, key); !e.empty()) logShareWriteFailure(e, at);
+                // A newer reading written by another lane during this read (a rejection, say) and extra usage recorded
+                // meanwhile bind this lane too: it sends only on what the file now says.
+                const bool ownRejected = r.value().weeklyRejected || r.value().fiveHourRejected;
+                if (m.reading && (m.reading->readAt > r.value().readAt ||
+                                  (!ownRejected && (m.reading->weeklyRejected || m.reading->fiveHourRejected)))) {
+                    UsageReading newer = *m.reading;
+                    newer.shared = true;
+                    r = newer;
+                }
+                if (m.extraUsageAt > 0) {
+                    UsageReading u = r.value();
+                    u.usingOverage = true;
+                    u.extraUsageNote = m.extraUsageNote;
+                    r = u;
+                }
+            } else {
+                // Every failed read that started (no answer in time, an exit code, no figures, a suspected model
+                // reply) holds the login; it is this run's own try, so it is not returned to this run a second time.
+                // MG-4108: from the eighth in a row no read starts for 30 minutes; a suspected model reply stops the
+                // whole folder until a person clears it. A read that never started, or that Offline (MG-4227) or a person (MG-4439)
+                // stopped (no failure of the login), only closes its record.
+                ai::SharedUsage m = end.state.value_or(ai::SharedUsage{});
+                m.openStart.reset();
+                const bool failedRead = started && !offlineStop && !personStop;
+                if (failedRead) {
+                    ai::recordFailedUsageRead(m, now(), r.error().message);
+                    chargedFailures_ = m.failedReads;  // this run's own try
+                    if (r.error().code == ai::kUsageModelReplySuspectedCode && !m.modelReplyStop)
+                        m.modelReplyStop = ai::SharedUsage::Stop{now(), laneId_};
+                }
+                const std::string e = writeShared(sharePath, ai::sharedUsageText(m, key), false, key);
+                if (!e.empty()) logShareWriteFailure(e, at);
+                if (failedRead && m.modelReplyStop && !e.empty()) {
+                    r = Error{r.error().code, r.error().message + "; " + stopElsewhere(e, ai::usageFailuresText(m))};
+                } else if (failedRead) {
+                    if (m.modelReplyStop)
+                        r = Error{r.error().code, r.error().message + "; " + ai::usageFolderStopText(m)};
+                    else if (ai::usageFailuresInRow(m) >= ai::kUsageFolderLimitFailures) {
+                        r = Error{r.error().code, r.error().message + "; " + ai::usageFolderLimitText(m, now())};
+                        nextUsageReadDue_ = m.nextReadDue;
+                    }
+                    else
+                        r = Error{r.error().code, r.error().message + "; " + ai::usageFailuresText(m)};
+                }
+            }
+            }
         }
     }
     lastUsageRawFile_ = rawFile;
-    if (!appendLine(usageLogFile(), usageLogEntry(r, at, delivered, names, rawFile, exitCode).dump())) {
+    Json entry = usageLogEntry(r, at, delivered, names, rawFile, exitCode);
+    if (offlineStop || personStop) entry["possible_send"] = Json(true);  // MG-4227: it had started, so the person counts it
+    if (folderStopSeen) {  // MG-4108: no read started, so no possible send of this lane (the stop's own read counted it)
+        entry["possible_send"] = Json(false);
+        entry["folder_stop"] = Json(true);
+    }
+    if (sharedUse) {  // MG-3929: a shared use is its own line, with the source and its read time
+        entry["shared"] = Json(true);
+        entry["source"] = Json(sharedUse->source);
+        entry["source_read_at"] = Json(sharedUse->readAt);
+        if (sharedUse->source == ai::kUsageStreamSource) entry["source_documented"] = Json(false);
+    }
+    if (!appendSharedLine(usageLogFile(), entry.dump(), kUsageLogWait)) {
         return Error{"cli.usage.log_unwritable", "the usage reading could not be recorded; sends pause until it can be"};
     }
     return r;

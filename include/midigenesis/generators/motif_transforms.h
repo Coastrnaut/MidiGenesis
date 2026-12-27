@@ -61,6 +61,16 @@ Result<Figure> progressiveRhythm(const Figure& f, double endFactor);  // [0.5, 2
 // Dynamics transform (locked notes keep their velocity).
 Result<Figure> reinterpretMeter(const Figure& f, const std::vector<int>& groups, Tick unit);  // groups 1..8 units, unit >= 30
 
+// MG-2384 (extends MG-223): masking, inversion and retrograde. Library functions only: not listed in transformCatalog()
+// and not registered as strategies, so the catalogue and its fixtures are unchanged.
+// keep has one flag per note (true keeps); dropped notes are removed and the span is kept. motif.bad_param for a wrong
+// size, motif.invalid when nothing is kept, motif.locked when a locked note would be dropped.
+Result<Figure> maskFigure(const Figure& f, const std::vector<bool>& keep);
+// Each unlocked degree d becomes 2 * axisDegree - d (axisDegree in -64..64, else motif.bad_param); locked notes keep it.
+Result<Figure> invertFigure(const Figure& f, int axisDegree);
+// Time reversal inside the span: onset' = span - onset - duration, notes re-sorted; motif.locked when a locked note moves.
+Result<Figure> retrogradeFigure(const Figure& f);
+
 const std::vector<TransformInfo>& transformCatalog();
 
 // Appends the twelve MG-223 catalog strategies (motif_*). Called at the end of registerBuiltinStrategies.

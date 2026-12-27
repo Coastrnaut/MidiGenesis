@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cstdio>
 
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/orchestration/agent_handoff.h"
 #include "midigenesis/orchestration/agent_viz.h"
 #include "midigenesis/orchestration/provenance_badges.h"
@@ -30,7 +31,37 @@ std::string regionText(const TaskRegion& r) {
 
 std::string plural(std::size_t n, const char* one) { return std::to_string(n) + " " + one + (n == 1 ? "" : "s"); }
 
+std::string kindAndModel(const ai::ProviderProfile& p) {
+    return std::string(p.kind == ai::ProviderKind::Claude ? "Claude API" : "OpenAI-compatible server") + ", model " + p.model;
+}
+
+// The first `limit` characters (whole UTF-8 sequences), then "..." when something was cut.
+std::string cutCharacters(const std::string& s, std::size_t limit) {
+    std::size_t seen = 0;
+    for (std::size_t i = 0; i < s.size(); ++i)
+        if ((static_cast<unsigned char>(s[i]) & 0xC0) != 0x80 && ++seen > limit) return s.substr(0, i) + "...";
+    return s;
+}
+
+void nameProvider(TaskCard& c, const ai::ProviderProfileRegistry& profiles) {
+    if (c.providerProfile == kOfflineProfile) return;
+    const ai::ProviderProfile* p = profiles.find(c.providerProfile);
+    c.profileConfigured = p != nullptr;
+    if (!p) {
+        c.providerText = "profile " + c.providerProfile + " is not configured on this computer";
+        return;
+    }
+    c.profileName = profileDisplayName(*p);
+    const std::string about = kindAndModel(*p);
+    c.providerText = (*c.profileName == about ? about : *c.profileName + " (" + about + ")") + ", profile " + c.providerProfile;
+}
+
 }  // namespace
+
+std::string profileDisplayName(const ai::ProviderProfile& p) {
+    if (p.label.empty() || ai::redactText(p.label, ai::PrivacyPolicy{}) != p.label) return kindAndModel(p);
+    return cutCharacters(p.label, 60);
+}
 
 std::string TaskBudgetView::text() const {
     std::string s = "calls " + std::to_string(attempts) + " of " + std::to_string(callBudget) + " allowed";
@@ -89,7 +120,8 @@ std::string TaskCard::text() const {
     return s;
 }
 
-TaskCard buildTaskCard(const SessionTaskView& t, const std::vector<TaskAttemptView>& attempts, const std::vector<StoredCandidate>& candidates) {
+TaskCard buildTaskCard(const SessionTaskView& t, const std::vector<TaskAttemptView>& attempts, const std::vector<StoredCandidate>& candidates,
+                       const ai::ProviderProfileRegistry* profiles) {
     TaskCard c;
     c.task = t.record.id;
     c.key = t.key;
@@ -103,6 +135,7 @@ TaskCard buildTaskCard(const SessionTaskView& t, const std::vector<TaskAttemptVi
     c.tracks = t.assignment.scope.tracks;
     c.providerProfile = t.assignment.role.empty() ? t.record.providerProfile : t.assignment.providerProfile;
     c.providerText = c.providerProfile == kOfflineProfile ? "offline (native algorithms)" : "provider profile " + c.providerProfile;
+    if (profiles) nameProvider(c, *profiles);  // MG-2523
     c.state = t.state;
     c.dispatchIntent = t.dispatchIntent;
     c.transitions = t.transitionCount();
@@ -179,7 +212,7 @@ std::string TaskCardSet::text() const {
     return s;
 }
 
-Result<TaskCardSet> roleTaskCardsFor(ws::WorkspaceService& service, const ws::SessionId& session) {
+Result<TaskCardSet> roleTaskCardsFor(ws::WorkspaceService& service, const ws::SessionId& session, const ai::ProviderProfileRegistry* profiles) {
     TaskCardSet set;
     set.session = session;
     SessionView view;
@@ -216,7 +249,7 @@ Result<TaskCardSet> roleTaskCardsFor(ws::WorkspaceService& service, const ws::Se
         if (!cands.ok()) return cands.error();
         const auto it = attemptsByTask.find(t.record.id.str());
         static const std::vector<TaskAttemptView> none;
-        TaskCard card = buildTaskCard(t, it == attemptsByTask.end() ? none : it->second, cands.value());
+        TaskCard card = buildTaskCard(t, it == attemptsByTask.end() ? none : it->second, cands.value(), profiles);
         if (auto cur = currencyOf.find(t.record.id.str()); cur != currencyOf.end()) card.budget.currency = cur->second;
         set.cards.push_back(std::move(card));
     }

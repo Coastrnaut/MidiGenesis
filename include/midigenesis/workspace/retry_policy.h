@@ -130,7 +130,9 @@ struct RetryRun {
     std::optional<mg::ai::StructuredResponse> response;  // success only; the caller records the receipt
     std::optional<AttemptId> succeeded;
     int requestsSent = 0;  // provider.send calls
-    std::optional<Error> stoppedBy;  // a granted retry was not dispatched: admission refused or cancellation requested
+    // A granted retry was not dispatched: admission refused or cancellation requested. MG-4314: or the first request's text is
+    // too long (privacy.text_too_long): then nothing was recorded, reserved or sent.
+    std::optional<Error> stoppedBy;
 };
 
 struct RetryRunOptions {

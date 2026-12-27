@@ -16,9 +16,12 @@ class QComboBox;
 class QDoubleSpinBox;
 class QLabel;
 class QLineEdit;
+class QPushButton;
 class QSpinBox;
 
 namespace mg::gui {
+
+class NetworkModeButton;
 
 class CliRouteSettingsPanel : public QWidget {
     Q_OBJECT
@@ -32,6 +35,7 @@ public:
     QString findProgram();
     QString applySettings();  // the fields -> the route (validated)
     QString withdrawConsent();
+    QString startNewSettings();  // MG-4833: the first press says what is lost, the second one does it
     QString statusText() const;
     QString announcementText() const;
     QCheckBox* chosenBox() const { return chosen_; }
@@ -41,10 +45,11 @@ signals:
 
 private:
     void refresh();
-    QString show(const QString& text);
+    QString show(const QString& text, bool askedNew = false);
 
     std::shared_ptr<qt::CliStudioRoute> route_;
-    Finder finder_;
+    Finder finder_;            // called on another thread (MG-4116)
+    bool finding_ = false;
     QCheckBox* chosen_ = nullptr;
     QLineEdit* program_ = nullptr;
     QLineEdit* model_ = nullptr;
@@ -55,6 +60,9 @@ private:
     QComboBox* proof_ = nullptr;
     QLabel* announcement_ = nullptr;
     QLabel* status_ = nullptr;
+    QPushButton* startNew_ = nullptr;  // MG-4833: shown while the settings file cannot be read or is gone
+    bool askedNew_ = false;
+    NetworkModeButton* openNetworkMode_ = nullptr;  // MG-4279: under a "Local only" refusal
 };
 
 }  // namespace mg::gui

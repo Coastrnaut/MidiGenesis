@@ -153,6 +153,8 @@ int ac07(const Exporter& ex) {
     CHECK(c[0]["app_version"].asString() == "0.9.0-test");
     CHECK(c[0]["selection"].asString() == "pinned" && c[0]["pin_held"].asBool(false));
     CHECK(c[1]["pin_held"].isBool() && !c[1]["pin_held"].asBool(true));
+    CHECK(c[0]["pin_status"].asString() == "held" && c[1]["pin_status"].asString() == "not held");  // MG-1331
+    CHECK(c[3]["pin_held"].asBool(false) && c[3]["pin_status"].asString() == "not proven");  // an older record: read as written
     CHECK(names(c[0]["unavailable"]).empty());
     CHECK((names(c[2]["unavailable"]) == std::vector<std::string>{"effort_sent"}));
     CHECK(c[3]["capability_fingerprint"].asString() == "unknown");  // planted malformed value not copied

@@ -17,12 +17,13 @@
 
 #include "../support/mock_http_server.h"
 #include "midigenesis/ai/live_call_guard.h"
-#include "midigenesis/core/platform.h"
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/grammar_decoding.h"
 #include "midigenesis/ai/resilience.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/localserver.h"
+#include "midigenesis/qt/transport_counters.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -107,10 +108,12 @@ private slots:
     void configRangesAreValidated();
     void contextLimitRefusedBeforeSending();
     void unsupportedToolsAndSchemaRefused();
+    void grammarSentOnlyWhenSupported();
     void structuredOutputAndToolsAreSent();
     void timeoutAboveMaximumRefusedAtSend();
     void remotePolicyRefusalsMakeNoConnection();
     void loopbackPostNeverUsesAProxy();
+    void lanServerNeverUsesAProxy();  // MG-4072 AC-1
     void transportReportsWhatWasSent();
     void nonChatModelsAreLabeled();
     void reasoningContentIsNeverParsed();
@@ -478,6 +481,25 @@ void TestLocalCompatible::unsupportedToolsAndSchemaRefused() {
     QCOMPARE(srv.connections, 0);
 }
 
+// MG-1254: the body holds "grammar" only when one is attached; a server not stated to take one is not contacted with it.
+void TestLocalCompatible::grammarSentOnlyWhenSupported() {
+    MockHttpServer srv;
+    srv.body = kLocalOk;
+    auto c = localFor(srv);
+    c.maxTokens = 800;
+    c.contextTokens = 0;  // no configured context limit: the grammar text is long
+    auto r = req("short", 100);
+    r.grammar = mg::ai::mglDecodingGrammar(mg::ai::kGrammarFormatGbnf);
+    QCOMPARE(OpenAiCompatibleProvider(c).send(r).failure.kind, FailureKind::Unsupported);
+    QTest::qWait(50);
+    QCOMPARE(srv.connections, 0);
+    c.supportsGrammar = true;
+    QVERIFY(OpenAiCompatibleProvider(c).send(r).ok);
+    QCOMPARE(QJsonDocument::fromJson(srv.lastBody()).object()["grammar"].toString().toStdString(), r.grammar->text);
+    QVERIFY(OpenAiCompatibleProvider(c).send(req("short", 100)).ok);
+    QVERIFY(!QJsonDocument::fromJson(srv.lastBody()).object().contains("grammar"));
+}
+
 void TestLocalCompatible::structuredOutputAndToolsAreSent() {
     MockHttpServer srv;
     srv.body = kLocalOk;
@@ -500,9 +522,76 @@ void TestLocalCompatible::timeoutAboveMaximumRefusedAtSend() {
     QCOMPARE(srv.connections, 0);
 }
 
+// MG-4072 AC-1: the transport's one proxy choice (requestGoesDirect, read by guardedPostJson for every POST and stream) is
+// direct for an approved LAN server, as for this computer, and keeps the proxy for an approved remote host (MG-1365 ruling).
+// The LAN server is never contacted in a test: a direct connection would leave this machine. The transport's own choice for it is
+// read from its result (skipsProxy), which the manager's proxy is set from; the loopback POST shows it carried out.
+void TestLocalCompatible::lanServerNeverUsesAProxy() {
+    NetworkSettings loc;
+    loc.mode = NetworkMode::LocalOnly;
+    loc.localProfiles.push_back({QStringLiteral("192.168.1.20"), 1234, QStringLiteral("LM Studio on the studio PC")});
+    const auto lan = evaluateEndpoint(QStringLiteral("http://192.168.1.20:1234/v1/chat/completions"), loc);
+    QCOMPARE(lan.code, QString("net.ok_local_profile"));
+    QVERIFY2(requestGoesDirect(lan), "a chat request to an approved LAN server would go through this computer's proxy");
+    const auto self = evaluateEndpoint(QStringLiteral("http://127.0.0.1:1234/v1/chat/completions"), loc);
+    QVERIFY(requestGoesDirect(self));
+    NetworkSettings rem;
+    rem.mode = NetworkMode::ApprovedRemote;
+    rem.allowlist = {{QStringLiteral("llm.example.org"), 443, QStringLiteral("test"), false}};
+    rem.localProfiles = loc.localProfiles;
+    const auto remote = evaluateEndpoint(QStringLiteral("https://llm.example.org/v1/chat/completions"), rem);
+    QCOMPARE(remote.code, QString("net.ok_allowlisted"));
+    QVERIFY2(!requestGoesDirect(remote), "an approved remote host lost this computer's proxy settings (MG-1365: no reversal)");
+    QVERIFY(requestGoesDirect(evaluateEndpoint(QStringLiteral("http://192.168.1.20:1234/v1/models"), rem)));  // also in Approved remote
+    PolicyDecision refused = lan;
+    refused.allowed = false;
+    QVERIFY(!requestGoesDirect(refused));
+
+    // The transport itself, with a stand-in proxy set for the program: the LAN request is admitted with no proxy and then refused by
+    // MG_NO_LIVE_CALLS before any network object, so nothing leaves this machine and the proxy sees no connection.
+    QVERIFY2(mg::ai::noLiveCalls(), "this test runs only with MG_NO_LIVE_CALLS=1 (CTest sets it)");
+    MockHttpServer proxy, srv;
+    srv.body = kLocalOk;
+    struct ProxyGuard {
+        QNetworkProxy before = QNetworkProxy::applicationProxy();
+        ~ProxyGuard() { QNetworkProxy::setApplicationProxy(before); }
+    } guard;
+    QNetworkProxy::setApplicationProxy(QNetworkProxy(QNetworkProxy::HttpProxy, QStringLiteral("127.0.0.1"), proxy.port()));
+    std::atomic<bool> cancel{false};
+    GuardedHttpRequest r;
+    r.network = loc;
+    r.body = "{}";
+    r.timeoutMs = 5000;
+    r.url = QStringLiteral("http://192.168.1.20:1234/v1/chat/completions");
+    const auto objects = transportCounters().networkObjects;
+    const auto toLan = guardedPostJson(r, cancel);
+    QCOMPARE(toLan.decision.code, QString("provider.live_refused"));
+    QVERIFY2(toLan.skipsProxy, "the transport would send an approved LAN request through this computer's proxy");
+    QVERIFY(!requestLeft(toLan));
+    QCOMPARE(transportCounters().networkObjects, objects);
+    // The same choice, carried out: this computer is reached although the proxy is set.
+    r.url = QStringLiteral("http://127.0.0.1:%1/v1/chat/completions").arg(srv.port());
+    const auto toSelf = guardedPostJson(r, cancel);
+    QVERIFY(toSelf.decision.allowed && toSelf.skipsProxy);
+    QCOMPARE(toSelf.status, 200);
+    QCOMPARE(srv.requests.size(), 1);
+    QCOMPARE(proxy.connections, 0);
+    // An approved remote host keeps the proxy of this computer.
+    r.network = rem;
+    r.url = QStringLiteral("https://llm.example.org/v1/chat/completions");
+    const auto toRemote = guardedPostJson(r, cancel);
+    QCOMPARE(toRemote.decision.code, QString("provider.live_refused"));
+    QVERIFY(!toRemote.skipsProxy);
+    QCOMPARE(proxy.connections, 0);
+}
+
 // MG-1196: with an application proxy set, a POST to this computer still goes to the server itself. The second half is the
 // control: an approved remote host keeps using the proxy (the stand-in proxy answers 502, so nothing leaves the machine).
+// Fail closed: MG_NO_LIVE_CALLS stays on for the whole test, so the transport lets the remote request start only when the
+// proxy it will really use is the planted one; a request that skips the proxy is refused before anything is sent. As a
+// second barrier the host is a reserved name (.invalid, RFC 6761) with a documentation address (RFC 5737): neither exists.
 void TestLocalCompatible::loopbackPostNeverUsesAProxy() {
+    QVERIFY2(mg::ai::noLiveCalls(), "this test runs only with MG_NO_LIVE_CALLS=1 (CTest sets it)");
     MockHttpServer srv;
     srv.body = kLocalOk;
     MockHttpServer proxy;
@@ -512,7 +601,10 @@ void TestLocalCompatible::loopbackPostNeverUsesAProxy() {
         QNetworkProxy before = QNetworkProxy::applicationProxy();
         ~ProxyGuard() { QNetworkProxy::setApplicationProxy(before); }
     } guard;
-    QNetworkProxy::setApplicationProxy(QNetworkProxy(QNetworkProxy::HttpProxy, QStringLiteral("127.0.0.1"), proxy.port()));
+    const auto useProxyPort = [](quint16 port) {
+        QNetworkProxy::setApplicationProxy(QNetworkProxy(QNetworkProxy::HttpProxy, QStringLiteral("127.0.0.1"), port));
+    };
+    useProxyPort(proxy.port());
     const auto r = OpenAiCompatibleProvider(localFor(srv)).send(req());
     QVERIFY2(r.ok, r.failure.message.c_str());
     QCOMPARE(srv.requests.size(), 1);
@@ -520,26 +612,33 @@ void TestLocalCompatible::loopbackPostNeverUsesAProxy() {
 
     std::atomic<bool> cancel{false};
     GuardedHttpRequest remote;
-    remote.url = QStringLiteral("https://llm.example.org/v1/chat/completions");
+    remote.url = QStringLiteral("https://llm.invalid/v1/chat/completions");
     remote.network.mode = NetworkMode::ApprovedRemote;
-    remote.network.allowlist = {{QStringLiteral("llm.example.org"), 443, QStringLiteral("test"), false}};
-    remote.resolver = [](const QString&) { return QList<QHostAddress>{QHostAddress(QStringLiteral("93.184.216.34"))}; };
+    remote.network.allowlist = {{QStringLiteral("llm.invalid"), 443, QStringLiteral("test"), false}};
+    remote.resolver = [](const QString&) { return QList<QHostAddress>{QHostAddress(QStringLiteral("192.0.2.1"))}; };
     remote.timeoutMs = 5000;
     remote.body = "{}";
-    // MG-3774: the remote request only reaches the planted proxy above (it answers 502 to the CONNECT), never a model.
-    // The live-call guard does not look through proxies, so this one request runs with the switch off in this process.
-    struct LiveSwitchOff {
-        std::optional<std::string> before = mg::platform::getEnv(mg::ai::kNoLiveCallsVariable);
-        LiveSwitchOff() { mg::platform::unsetEnv(mg::ai::kNoLiveCallsVariable); }
-        ~LiveSwitchOff() {
-            if (before) mg::platform::setEnv(mg::ai::kNoLiveCallsVariable, *before);
-        }
-    } liveSwitchOff;
     const auto viaProxy = guardedPostJson(remote, cancel);
-    QVERIFY(viaProxy.decision.allowed);
+    QVERIFY2(viaProxy.decision.allowed, qPrintable("the approved remote host skipped this computer's proxy: " + viaProxy.decision.code));
     QVERIFY(viaProxy.networkError);
     QVERIFY(proxy.connections >= 1);
-    QVERIFY(proxy.lastRequest.startsWith("CONNECT llm.example.org:443"));
+    QVERIFY(proxy.lastRequest.startsWith("CONNECT llm.invalid:443"));
+
+    // The barrier itself: without a proxy, or with one that is not a planted stand-in, the same request never starts.
+    const int before = proxy.connections;
+    QNetworkProxy::setApplicationProxy(QNetworkProxy(QNetworkProxy::NoProxy));
+    const auto direct = guardedPostJson(remote, cancel);
+    QCOMPARE(direct.decision.code, QString("provider.live_refused"));
+    QVERIFY(!requestLeft(direct));
+    QTcpServer unknown;  // a loopback listener nobody registered as a stand-in
+    QVERIFY(unknown.listen(QHostAddress::LocalHost, 0));
+    useProxyPort(unknown.serverPort());
+    const auto elsewhere = guardedPostJson(remote, cancel);
+    QCOMPARE(elsewhere.decision.code, QString("provider.live_refused"));
+    QVERIFY(!requestLeft(elsewhere));
+    QTest::qWait(50);
+    QVERIFY(!unknown.hasPendingConnections());
+    QCOMPARE(proxy.connections, before);
 }
 
 // MG-1196: the transport says whether the request left the program: yes for an answer of any kind, a redirect included;

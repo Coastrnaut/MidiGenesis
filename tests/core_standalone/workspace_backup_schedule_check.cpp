@@ -323,6 +323,28 @@ int checkRemovalFailureKeepsBackup() {
     return 0;
 }
 
+// MG-4379: while the person's backup settings cannot be read, backups are made and none is deleted.
+int checkDeleteNothing() {
+    Fixture f;
+    CHECK(f.init("nothing"));
+    BackupPolicy p = f.policy(1);
+    p.deleteNothing = true;
+    auto sched = BackupScheduler::create(*f.live, f.opener(), p);
+    CHECK(sched.ok());
+    for (int day = 0; day < 3; ++day) CHECK(sched->tick(UtcTime{kStart + day * kDay}).ok());
+    CHECK(f.scheduledCount() == 3);
+    CHECK(sched->status().deletesNothing && sched->status().prunedLastRun.empty());
+    const std::string said = describeBackupStatus(sched->status(), UtcTime{kStart});
+    CHECK(said.find("no backup is deleted") != std::string::npos && noPath(said));
+    CHECK(sched->setPolicy(f.policy(1)).ok());  // the settings are known again: the number to keep counts
+    CHECK(sched->tick(UtcTime{kStart + 3 * kDay}).ok());
+    CHECK(f.scheduledCount() == 1 && !sched->status().deletesNothing);
+    CHECK(describeBackupStatus(sched->status(), UtcTime{kStart}).find("no backup is deleted") == std::string::npos);
+    std::error_code ec;
+    fs::remove_all(f.root, ec);
+    return 0;
+}
+
 int checkFailureVisibleAndQuota() {
     Fixture f;
     CHECK(f.init("fail"));
@@ -375,6 +397,7 @@ MG_TEST_MAIN(workspace_backup_schedule_core_check) {
     if (checkSchedulerOverDays()) return 1;
     if (checkUniqueHistoryKept()) return 1;
     if (checkRemovalFailureKeepsBackup()) return 1;
+    if (checkDeleteNothing()) return 1;
     if (checkFailureVisibleAndQuota()) return 1;
     std::puts("workspace_backup_schedule_check: OK");
     return 0;

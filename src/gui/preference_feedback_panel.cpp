@@ -148,7 +148,10 @@ bool PreferenceFeedbackPanel::reset() {
         status_->setText(tr("Select a candidate first."));
         return false;
     }
-    const QString question = tr("Reset your %1 recorded choice(s) for this task?\n\n%2").arg(choices_->count()).arg(q(orch::kPreferenceResetNotice));
+    // MG-4175: the question counts real choices and names the damaged entries the reset also retires.
+    const QString damaged = damagedCount_ > 0 ? tr(" and %1 stored choice(s) that could not be read").arg(damagedCount_) : QString();
+    const QString question =
+        tr("Reset your %1 recorded choice(s)%2 for this task?\n\n%3").arg(realChoices_).arg(damaged).arg(q(orch::kPreferenceResetNotice));
     if (!confirm_ || !confirm_(question)) {
         status_->setText(tr("Nothing was reset."));
         return false;
@@ -158,13 +161,17 @@ bool PreferenceFeedbackPanel::reset() {
         status_->setText(tr("Not reset: %1").arg(q(r.error().message)));
         return false;
     }
-    status_->setText(tr("%1 choice(s) no longer used. Every candidate and the music are unchanged.").arg(r.value().retired));
+    const QString retiredDamaged =
+        r.value().retiredDamaged > 0 ? tr(" and %1 stored choice(s) that could not be read").arg(r.value().retiredDamaged) : QString();  // MG-4175
+    status_->setText(tr("%1 choice(s)%2 no longer used. Every candidate and the music are unchanged.").arg(r.value().retired).arg(retiredDamaged));
     refresh();
     return true;
 }
 
 void PreferenceFeedbackPanel::refresh() {
     choices_->clear();
+    realChoices_ = 0;
+    damagedCount_ = 0;
     auto act = orch::activePreferences(*song_, task_);
     if (!act.ok()) {
         choices_->addItem(tr("Choices could not be read: %1").arg(q(act.error().message)));
@@ -180,6 +187,14 @@ void PreferenceFeedbackPanel::refresh() {
                                                                                .arg(name(c.preferred()), name(c.preferred() == c.first ? c.second : c.first));
         if (!c.reason.empty()) line += " - " + q(c.reason);
         choices_->addItem(line);
+        ++realChoices_;
+    }
+    // MG-4175: one last line names the stored choices that could not be read; it is not a choice.
+    if (auto dmg = orch::damagedPreferences(*song_, task_); dmg.ok() && !dmg.value().empty()) {
+        QStringList ids;
+        for (const auto& d : dmg.value()) ids << q(d.id);
+        damagedCount_ = static_cast<int>(dmg.value().size());
+        choices_->addItem(tr("Left out: %1 stored choice(s) of this task could not be read (%2).").arg(damagedCount_).arg(ids.join(", ")));
     }
     auto sum = orch::preferenceSummary(*song_, task_);
     summary_->setText(sum.ok() ? q(sum.value().text) : tr("Summary unavailable: %1").arg(q(sum.error().message)));

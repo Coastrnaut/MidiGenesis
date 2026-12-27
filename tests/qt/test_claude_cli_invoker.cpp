@@ -13,6 +13,7 @@
 
 #include "claude_cli_test_util.h"
 #include "midigenesis/ai/claude_cli.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/qt/claude_cli.h"
 
 using namespace mg;
@@ -40,6 +41,7 @@ CliInvocation basicInvocation() {
     inv.model = "claude-opus-5-5";
     inv.systemPrompt = "You are a test system prompt.";
     inv.allowedTools = {"mcp__mgcell__score_summary", "mcp__mgcell__harmony_progression"};
+    inv.support.helpNotAsked = true;  // MG-4116: the command line alone is under test
     return inv;
 }
 
@@ -127,6 +129,7 @@ private slots:
         };
         c.extraEnv["GITHUB_API_KEY"] = "x-extra";            // a caller cannot add one either
         c.extraEnv["CLAUDE_CODE_DISABLE_CLAUDE_MDS"] = "0";  // nor override an isolation variable
+        c.extraEnv["CLAUDE_CODE_MAX_RETRIES"] = "5";          // MG-4369: nor the number of Claude Code's own repeats
         c.maxOutputTokens = 4096;
         const CliRunResult r = runClaudeCli(c, basicInvocation(), "p");
         QVERIFY2(r.failure.kind == FailureKind::None, r.failure.code.c_str());
@@ -136,6 +139,7 @@ private slots:
         QVERIFY(!readAll(rec).contains("x-planted") && !readAll(rec).contains("x-extra"));
         for (const auto& [k, v] : cliIsolationVariables()) QCOMPARE(QString::fromStdString(env[k].asString()), QString::fromStdString(v));
         QCOMPARE(QString::fromStdString(env["CLAUDE_CODE_MAX_OUTPUT_TOKENS"].asString()), QString("4096"));
+        QCOMPARE(QString::fromStdString(env["CLAUDE_CODE_MAX_RETRIES"].asString()), QString("0"));  // MG-4369: every send of every route
         bool path = false;
         for (const auto& [k, v] : env.asObject()) path = path || QString::fromStdString(k).compare("PATH", Qt::CaseInsensitive) == 0;
         QVERIFY(path);
@@ -170,6 +174,41 @@ private slots:
         QCOMPARE(r.transcriptSha256, r.stdoutSha256);
         ClaudeCliConfig none = fakeConfig(tmp.filePath("r2.json"), "success.jsonl");
         QVERIFY(runClaudeCli(none, basicInvocation(), "p").transcriptPath.isEmpty());
+    }
+
+    // MG-3930: the file grows while the run goes on; a failed start of the file is made good at the end.
+    void transcriptWrittenWhileItArrives() {
+        QTemporaryDir tmp;
+        ClaudeCliConfig c = fakeConfig(tmp.filePath("r.json"), "factory_continued_thinking.jsonl");
+        c.transcriptDir = tmp.filePath("out");
+        c.transcriptName = "s.jsonl";
+        const QString file = tmp.filePath("out/s.jsonl");
+        QList<int> numbers;
+        QByteArray seen;
+        c.onContinuation = [&](int n) {
+            numbers << n;
+            seen = readAll(file);
+        };
+        const CliRunResult r = runClaudeCli(c, basicInvocation(), "p");
+        const QByteArray whole = readAll(fixture("factory_continued_thinking.jsonl"));
+        QCOMPARE(numbers, QList<int>{1});
+        QVERIFY2(seen.contains("isSynthetic") && whole.startsWith(seen), "the line is in the file when it is read");
+        QCOMPARE(readAll(file), whole);
+        QCOMPARE(r.transcriptPath, file);
+    }
+    void transcriptFailures() {
+        QTemporaryDir tmp;
+        const QString file = tmp.filePath("out/s.jsonl");
+        ClaudeCliConfig c = fakeConfig(tmp.filePath("r.json"), "factory_continued_thinking.jsonl");
+        c.transcriptDir = tmp.filePath("out");
+        c.transcriptName = "s.jsonl";
+        QVERIFY(QDir().mkpath(file));  // a folder of that name
+        const CliRunResult lost = runClaudeCli(c, basicInvocation(), "p");
+        QVERIFY2(lost.transcriptPath.isEmpty() && !lost.out.empty(), "not stored, but the output is complete");
+        c.onContinuation = [&](int) { QDir().rmdir(file); };
+        const CliRunResult later = runClaudeCli(c, basicInvocation(), "p");
+        QCOMPARE(later.transcriptPath, file);
+        QCOMPARE(readAll(file), readAll(fixture("factory_continued_thinking.jsonl")));
     }
 
     // ---- US2 ----
@@ -213,6 +252,26 @@ private slots:
         // spec 1206 US2-3: stopped within 1 s of the cancel (measured from the cancel, not from the child's start)
         const auto afterCancelMs = std::chrono::duration_cast<std::chrono::milliseconds>(returnedAt - cancelledAt).count();
         QVERIFY2(afterCancelMs < 1000, QByteArray::number(qint64(afterCancelMs)).constData());
+    }
+    // MG-4936: a Stop after the call was counted, while the program starts: it is ended without the text. Planted fault: the look
+    // before the text is written is gone.
+    void cancelDuringTheStartWritesNothing() {
+        QTemporaryDir tmp;
+        const QString rec = tmp.filePath("r.json");
+        ClaudeCliConfig c = fakeConfig(rec, "two_lines.jsonl", "silent_hang");
+        std::atomic<bool> cancel{false};
+        int counted = 0;
+        c.beforeStart = [&](const std::vector<std::string>&, const std::string&) {
+            ++counted;
+            cancel = true;
+            return ProviderFailure{};
+        };
+        const CliRunResult r = runClaudeCli(c, basicInvocation(), "the paid prompt", &cancel);
+        QCOMPARE(counted, 1);
+        QVERIFY(r.started && r.end == CliRunEnd::Cancelled && r.out.empty());
+        QCOMPARE(QString::fromStdString(r.failure.code), QString("cli.cancelled"));
+        QCOMPARE(QString::fromStdString(r.failure.message), QString("the CLI run was cancelled before the text was handed over"));
+        QVERIFY(!QFile::exists(rec) || readJson(rec)["stdin_bytes"].asInt() == 0);  // the stand-in may be ended before it writes its record
     }
     void slowWithinLimitsCompletes() {
         QTemporaryDir tmp;
@@ -280,7 +339,7 @@ private slots:
         QVERIFY(!has(none.args->args, "--max-turns") && !has(none.args->args, "--effort"));
         QCOMPARE(QString::fromStdString(none.args->maxTurnsControl), QString("not_controlled_by_cli"));
         QCOMPARE(QString::fromStdString(none.args->effortControl), QString("not_controlled_by_cli"));
-        inv.support = {true, true};
+        inv.support.maxTurns = inv.support.effort = true;
         CliArgsResult both = buildCliArgs(inv);
         QVERIFY(has(both.args->args, "--max-turns") && has(both.args->args, "--effort"));
         const auto mt = std::find(both.args->args.begin(), both.args->args.end(), "--max-turns");
@@ -295,6 +354,35 @@ private slots:
         rep.rows = {{"--max-turns", CliFlagClass::Optional, false, ""}, {"--effort", CliFlagClass::Optional, true, ""}};
         const CliOptionalSupport s = cliOptionalSupport(rep);
         QVERIFY(!s.maxTurns && s.effort);
+    }
+    // MG-4848: the person ends the run just as Claude Code ends by itself, with exit code 0. Only a whole answer is a result.
+    void endedAsItEnds_data() {
+        QTest::addColumn<QString>("answer");
+        QTest::addColumn<bool>("whole");
+        QTest::newRow("no result line") << "net_break_no_result.jsonl" << false;
+        QTest::newRow("a whole answer") << "success.jsonl" << true;
+    }
+    void endedAsItEnds() {
+        QFETCH(QString, answer);
+        QFETCH(bool, whole);
+        QTemporaryDir tmp;
+        const QString go = tmp.filePath("go");
+        std::atomic<bool> stop{false};
+        platform::StopKey key(stop, "", "");
+        ClaudeCliConfig cfg = fakeConfig(tmp.filePath("r.json"), qPrintable(answer));
+        cfg.extraEnv["FAKE_CLAUDE_WAIT_FOR"] = go.toStdString();
+        cfg.noOutputMs = 200;
+        cfg.onNoOutput = [&](bool spoke) {
+            if (spoke) return platform::StopKey::pressed(platform::StopKey::Press::End);
+            QFile f(go);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.close();
+            std::this_thread::sleep_for(std::chrono::seconds(3));  // meanwhile the fake answers and ends
+        };
+        const CliRunResult r = runClaudeCli(cfg, basicInvocation(), "x");
+        QVERIFY(platform::StopKey::endNow());
+        QCOMPARE(QString::fromStdString(cliRunEndName(r.end)), whole ? QString("exited") : QString("cancelled"));
+        QCOMPARE(QString::fromStdString(r.failure.code), whole ? QString() : QString("cli.ended_now"));
     }
     void credentialNameRule() {
         for (const char* n : {"ANTHROPIC_API_KEY", "anthropic_base_url", "AWS_PROFILE", "OPENAI_API_KEY", "GITHUB_TOKEN_SECRET",

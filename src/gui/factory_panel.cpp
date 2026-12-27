@@ -25,9 +25,11 @@
 
 #include "midigenesis/ai/brief.h"
 #include "midigenesis/mgl/chart.h"
+#include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/orchestration/factory_notes.h"
 #include "midigenesis/orchestration/factory_prompt.h"
 #include "midigenesis/orchestration/factory_record.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 
@@ -40,7 +42,7 @@ QString qs(const std::string& s) { return QString::fromStdString(s); }
 std::string ss(const QString& s) { return s.toStdString(); }
 
 std::unique_ptr<QSettings> openSettings(const QString& file) {
-    return std::unique_ptr<QSettings>(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+    return qt::openUserSettings(file);
 }
 
 QTableWidget* makeTable(QWidget* parent, const QString& objectName, const QString& accessible, const QStringList& headers) {
@@ -475,7 +477,12 @@ void FactoryPanel::refreshSongs() {
     for (const auto& s : songs_) {
         const int row = songTable_->rowCount();
         songTable_->insertRow(row);
-        const QString check = s.problems.empty() ? tr("clean") : qs(s.problems.front().code) + (s.problems.size() > 1 ? tr(" (+%1)").arg(s.problems.size() - 1) : QString());
+        QString check = s.problems.empty() ? tr("clean") : qs(s.problems.front().code) + (s.problems.size() > 1 ? tr(" (+%1)").arg(s.problems.size() - 1) : QString());
+        if (s.severalReplies) check += tr("; from several replies");  // MG-3912 FR-031: the words of the index note
+        if (s.filledRows.size() == 1) check += tr("; 1 drum row filled with rests");  // MG-4253
+        else if (!s.filledRows.empty()) check += tr("; %1 drum rows filled with rests").arg(s.filledRows.size());
+        if (s.ignoredMarks.size() == 1) check += tr("; 1 kind of mark with no effect");  // MG-4188
+        else if (!s.ignoredMarks.empty()) check += tr("; %1 kinds of marks with no effect").arg(s.ignoredMarks.size());
         setRow(songTable_, row, {qs(s.rel), qs(s.title), qs(s.state), QString::number(s.events), check});
         if (s.rel == keepRel) select = row;
     }
@@ -527,7 +534,21 @@ void FactoryPanel::songSelected() {
     }
     const std::string dir = (std::filesystem::path(ss(runDir_->text())) / s.rel).lexically_normal().string();
     auto n = factory::renderNotes(dir);
-    notes_->setPlainText(n ? qs(n.value()) : qs(n.error().code + ": " + n.error().message));
+    QString text = n ? qs(n.value()) : qs(n.error().code + ": " + n.error().message);
+    for (const auto& r : s.filledRows)  // MG-4253: the notes list the remarks of the scores; a ready song or a rebuild shows them here
+        if (!text.contains(qs(r))) text += QLatin1Char('\n') + qs(r);
+    // MG-4188: marks and options of the chart that had no effect. The notes text names them by code alone and is compared with
+    // the stored notes file, so the sentence is put in here, where a person reads it.
+    for (const auto& r : s.ignoredMarks) {
+        const QString line = QStringLiteral("\n  - ") + qs(r) + QLatin1Char('\n'), said = markSentence(r);
+        if (text.contains(line)) text.replace(line, QStringLiteral("\n  - ") + said + QLatin1Char('\n'));
+        else text += QLatin1Char('\n') + said;
+    }
+    notes_->setPlainText(text);
+}
+
+QString FactoryPanel::markSentence(const std::string& remark) {
+    return tr("Mark with no effect: %1. %2").arg(qs(remark), qs(chart::unplayedControlSentence(remark.substr(0, remark.find(": ")))));
 }
 
 QString FactoryPanel::notesText() const { return notes_->toPlainText(); }
@@ -616,7 +637,10 @@ bool FactoryPanel::rebuildMidi() {
     if (!r) return refuse(r.error().code, r.error().message);
     rebuildReason_->clear();
     refreshSongs();
-    post(tr("Rebuild: %1 %2, sha256 %3.").arg(qs(in.midi), r.value().changed ? tr("changed") : tr("unchanged"), qs(r.value().after)));
+    QString done = tr("Rebuild: %1 %2, sha256 %3.").arg(qs(in.midi), r.value().changed ? tr("changed") : tr("unchanged"), qs(r.value().after));
+    for (const auto& row : r.value().filledRows) done += tr(" Warning: %1.").arg(qs(row));  // MG-4253: the notes field keeps them
+    for (const auto& u : r.value().unplayed) done += QLatin1Char(' ') + markSentence(u);  // MG-4188
+    post(done);
     return true;
 }
 

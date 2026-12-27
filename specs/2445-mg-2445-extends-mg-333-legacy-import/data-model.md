@@ -1,8 +1,11 @@
 # Data Model: MG-2445
 
-No stored data changes. Diagnostic `ws.import.too_large` with one of two sentences:
+No stored data changes. One error value is added.
 
-| Limit | Value | Sentence |
-|-------|-------|----------|
-| Project file | 256 MiB (`kMaxProjectFileBytes`) | The project file is larger than 256 MiB, the most a project file may hold; nothing was imported. |
-| Stored song | 64 MiB (`kMaxBlobBytes`) | The song is larger than 64 MiB once stored, the most one song may hold; nothing was imported. |
+| Entity | Fields | Rules |
+|---|---|---|
+| Too-large refusal | code `ws.import.too_large`; message (one sentence) | message names the limit in MiB (256 or 64) and says "nothing was imported"; holds no path |
+| Project file limit | `kMaxProjectFileBytes` = 256 MiB | inclusive; unchanged |
+| Per-song limit | `kMaxBlobBytes` = 64 MiB | applies to the stored score text of every format; unchanged |
+
+State: the import either finishes (MG-333 behaviour) or is refused before the target is created; there is no partial state.

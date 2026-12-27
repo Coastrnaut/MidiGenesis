@@ -434,6 +434,15 @@ const std::vector<GenreProfile>& genreProfiles() {
     return all;
 }
 
+const std::vector<std::string>& genreProfileIds() {
+    static const std::vector<std::string> ids = [] {
+        std::vector<std::string> out;
+        for (const auto& g : genreProfiles()) out.push_back(g.preset.id);
+        return out;
+    }();
+    return ids;
+}
+
 Result<GenreProfile> findGenreProfile(const std::string& id) {
     for (const auto& g : genreProfiles())
         if (g.preset.id == id) return g;

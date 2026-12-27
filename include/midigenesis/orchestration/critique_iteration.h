@@ -26,6 +26,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/independent_critic.h"
+#include "midigenesis/orchestration/key_recheck_rule.h"  // MG-4237
 #include "midigenesis/orchestration/revision_specialist.h"
 #include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/state.h"
@@ -41,6 +42,7 @@ struct IterationOptions {
     CriticOptions critic;               // MG-216 options used every round
     RevisionRequest revision;           // MG-217 request; candidatesPerFinding 1..8
     ai::ModelProvider* provider = nullptr;  // null = offline; used only for the critic's optional commentary
+    ai::PrivateMarksSource privateMarks;    // MG-4338: of the snapshot's song; without it no request passes the shared chain
     std::string model;
     int maxProviderCalls = 2;           // 0..8 for the whole iteration
     std::int64_t maxOutputTokens = 2048;  // 0..16384 for the whole iteration
@@ -53,6 +55,9 @@ struct IterationOptions {
     double newFindingSeverity = -1.0;   // -1 off, 0..1: a new finding at or above this severity rejects the round
     bool keepObligations = false;       // findings resolved by accepted rounds may not come back
     bool recordPareto = false;          // record whether the used candidate is non-dominated among the round's candidates
+    // MG-4237: the key rule of the brief re-check (default estimate_v1, the MG-674/MG-1054 rule; new callers name
+    // scale_share_v2).
+    KeyRecheckRule keyRecheck = KeyRecheckRule::EstimateV1;
 };
 std::optional<std::string> validateIterationOptions(const IterationOptions& options);
 
@@ -76,6 +81,7 @@ struct IterationRound {
     double deviationBefore = 0, deviationAfter = 0;
     std::map<std::string, double> objectiveBefore, objectiveAfter;
     int notesAdded = 0, notesRemoved = 0, notesModified = 0;
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: in this round's new notes; written to JSON only when there are any
     mgl::Transaction transaction;
     bool accepted = false;
     std::string reason;
@@ -152,20 +158,29 @@ std::optional<int> minimalCandidateRound(const IterationResult& result);
 inline constexpr const char* kRecheckBrokenCode = "orch.recheck.broken";
 struct BriefFieldStatus {
     std::string field;   // tempo | metre | key | length | sections
-    std::string status;  // kept | broken | unsatisfied_before | fixed | not_stated
+    std::string status;  // kept | broken | unsatisfied_before | fixed | not_stated | kept_estimate_flipped (MG-4237, key only)
     std::string requested, before, after;  // the instrument's texts
 };
 struct RecheckResult {
     std::vector<BriefFieldStatus> fields;  // fixed order tempo, metre, key, length, sections
     std::vector<std::string> broken;       // same order
+    // MG-4237: set only when the estimate left the asked key under ScaleShareV2 (data-model.md KeyCheck); null otherwise.
+    Json keyCheck;
+    std::vector<std::string> warnings;     // MG-4237: one line when a flipped estimate was kept
+    // MG-4237, never serialised: under EstimateV1, when the key field broke only because the estimate left the asked
+    // key and scale_share_v2 would keep it, one line for the person naming --key-recheck scale-share-v2; "" otherwise.
+    std::string hint;
     bool refused() const { return !broken.empty(); }
     std::string message() const;           // "the revision breaks satisfied brief constraint(s): tempo, key; nothing was committed"
-    Json toJson() const;                   // {fields:[{field,status,requested,before,after}], broken:[...], refused}
+    // {fields:[{field,status,requested,before,after}], broken:[...], refused}; MG-4237 adds key_check and warnings only when set.
+    Json toJson() const;
 };
 // Errors: adherence.bad_request (the instrument refuses the brief's sections).
-Result<RecheckResult> recheckBriefConstraints(const analysis::AdherenceTargets& brief, const Composition& before, const Composition& after);
+Result<RecheckResult> recheckBriefConstraints(const analysis::AdherenceTargets& brief, const Composition& before, const Composition& after,
+                                              KeyRecheckRule rule = KeyRecheckRule::EstimateV1);
 // The gate: ok, or kRecheckBrokenCode with message() when the revision breaks a satisfied field.
-Status recheckGate(const analysis::AdherenceTargets& brief, const Composition& before, const Composition& after);
+Status recheckGate(const analysis::AdherenceTargets& brief, const Composition& before, const Composition& after,
+                   KeyRecheckRule rule = KeyRecheckRule::EstimateV1);
 
 IterationResult iterateCritique(const Snapshot& snapshot, const IterationOptions& options = {}, const std::atomic<bool>* cancel = nullptr);
 

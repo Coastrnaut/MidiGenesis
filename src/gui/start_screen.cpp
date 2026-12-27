@@ -295,11 +295,12 @@ bool StartScreenDialog::openSelectedRecent() {
     const QString loc = it->data(kLocationRole).toString();
     Status st = okStatus();
     if (QFileInfo(loc).isDir())
-        st = w_->document()->attachWorkspace(loc, QString::fromStdString(shell::recentName(loc.toStdString())));
+        st = w_->openSongWorkspace(loc, QString::fromStdString(shell::recentName(loc.toStdString())));  // MG-4049: the shared way
     else
         st = w_->openProject(loc);
     if (!st.ok()) {
-        showAnnouncement(tr("The song could not be opened: %1").arg(QString::fromStdString(st.error().message)));
+        const QString why = QString::fromStdString(st.error().message);
+        showAnnouncement(st.error().code == "doc.open.cancelled" ? why : tr("The song could not be opened: %1").arg(why));  // MG-4349
         return false;
     }
     accept();

@@ -1,6 +1,7 @@
 // MG-223 motivic transformation library (see motif_transforms.h). Original implementation.
 #include "midigenesis/generators/motif_transforms.h"
 
+#include <tuple>
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -264,6 +265,39 @@ RF reinterpretMeter(const Figure& f, const std::vector<int>& groups, Tick unit) 
     Figure out = f;
     for (auto& n : out.notes) if (!n.locked) n.velocity = starts.count(n.onset) ? 105 : 75;
     return out;
+}
+
+// ---------------- MG-2384: masking, inversion, retrograde ----------------
+RF maskFigure(const Figure& f, const std::vector<bool>& keep) {
+    if (auto st = validate(f); !st) return st.error();
+    if (keep.size() != f.notes.size()) return badParam("mask needs one flag per note");
+    Figure out;
+    out.span = f.span;
+    for (std::size_t i = 0; i < f.notes.size(); ++i)
+        if (keep[i]) out.notes.push_back(f.notes[i]);
+    if (out.notes.empty()) return RF::fail("motif.invalid", "the mask drops every note");
+    return guarded({&f}, out);
+}
+
+RF invertFigure(const Figure& f, int axisDegree) {
+    if (auto st = validate(f); !st) return st.error();
+    if (axisDegree < -64 || axisDegree > 64) return badParam("inversion axis outside -64..64");
+    Figure out = f;
+    for (auto& n : out.notes)
+        if (!n.locked) n.degree = 2 * axisDegree - n.degree;
+    return out;
+}
+
+RF retrogradeFigure(const Figure& f) {
+    if (auto st = validate(f); !st) return st.error();
+    Figure out = f;
+    for (auto& n : out.notes) n.onset = f.span - n.onset - n.duration;
+    // A valid figure has no two notes at one onset (validate: non-overlapping), so the onset alone decides; the rest of
+    // the note breaks a tie anyway, and the sort is stable, so the order never depends on the library.
+    std::stable_sort(out.notes.begin(), out.notes.end(), [](const FigureNote& a, const FigureNote& b) {
+        return std::tie(a.onset, a.degree, a.duration, a.velocity, a.locked) < std::tie(b.onset, b.degree, b.duration, b.velocity, b.locked);
+    });
+    return guarded({&f}, out);
 }
 
 const std::vector<TransformInfo>& transformCatalog() {

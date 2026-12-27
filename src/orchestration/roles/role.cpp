@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/orchestration/role_tool_session.h"
 
 namespace mg::orch {
@@ -36,7 +37,7 @@ std::string failureCode(const ai::ProviderFailure& f, ai::StopReason stop) {
     if (stop == ai::StopReason::ContextWindowExceeded || f.code == "context.exhausted") return kFallbackContextExhausted;
     if (stop == ai::StopReason::Refusal) return kFallbackRefusal;
     if (f.kind == ai::FailureKind::Cancelled) return kFallbackCancelled;
-    if (f.code.rfind("budget.", 0) == 0) return kFallbackBudget;
+    if (f.code.rfind("budget.", 0) == 0 && f.code != ai::kRateLimitWaitCode) return kFallbackBudget;
     return kFallbackProviderFailure;
 }
 
@@ -53,6 +54,9 @@ public:
     ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
+    std::optional<ai::ProviderFailure> refusalBeforeSend(const ai::StructuredRequest& req) const override {  // MG-4314
+        return inner_.refusalBeforeSend(req);
+    }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         ai::StructuredResponse refused;
         refused.ok = false;
@@ -96,6 +100,7 @@ public:
             lastStopRaw_ = stopRawOf(resp);
         }
         if (resp.ok && ms > maxMillis_) lateMillis_ = std::max(lateMillis_, ms);  // MG-832: kept, marked late
+        lastExchange_ = resp.recordedExchange;  // MG-4207: the loop's answer is its last call's
         return resp;
     }
     int sent() const { return sent_; }
@@ -105,8 +110,10 @@ public:
     int truncated() const { return truncated_; }
     ai::StopReason lastStop() const { return lastStop_; }
     const std::string& lastStopRaw() const { return lastStopRaw_; }
+    std::optional<std::int64_t> lastExchange() const { return lastExchange_; }
 
 private:
+    std::optional<std::int64_t> lastExchange_;
     ai::ModelProvider& inner_;
     int maxCalls_;
     std::int64_t maxTokens_, maxMillis_;
@@ -122,11 +129,22 @@ private:
     std::string lastStopRaw_;
 };
 
+// MG-4379, MG-4735: a limit that stopped the request is named in the run log with its value and place, not only by its code.
+std::string limitText(const ai::ProviderFailure& f) {
+    return f.kind == ai::FailureKind::LimitExceeded && (f.code.rfind("budget.", 0) == 0 || f.code == "consent.max_requests") && ai::failedBeforeSending(f) ? f.message : std::string();
+}
+std::string limitReason(const ai::ProviderFailure& f) {
+    const std::string text = limitText(f);
+    return text.empty() ? text : ": " + text;
+}
+
 // MG-832: a request stopped after it was sent has an unknown outcome; it may be charged and is never resent.
 std::string providerFailureReason(const ai::ProviderFailure& f) {
     if (f.kind == ai::FailureKind::Cancelled && !ai::failedBeforeSending(f))
         return "cancelled in flight: outcome unknown (may be charged); not resent";
-    return "provider failed: " + ai::failureKindName(f.kind) + (f.code.empty() ? "" : " (" + f.code + ")");
+    return "provider failed: " + ai::failureKindName(f.kind) + (f.code.empty() ? "" : " (" + f.code + ")") +
+           (f.code == "net.uncertain_delivery" ? "; outcome unknown (may be charged); not resent" : "") +  // MG-4227
+           limitReason(f);
 }
 
 }  // namespace
@@ -284,6 +302,11 @@ const RoleProfile* findRoleProfile(std::string_view id) {
     return nullptr;
 }
 
+bool roleMayPropose(std::string_view id) {
+    const RoleProfile* p = findRoleProfile(id);
+    return !p || p->proposesChanges;
+}
+
 std::string provenanceSourceName(ProvenanceSource s) {
     switch (s) {
         case ProvenanceSource::Offline: return "offline";
@@ -324,6 +347,7 @@ Json provenanceToJson(const Provenance& p) {
         j["tool_loop"] = true;
         j["tool_calls"] = p.toolCalls;
         if (p.callsPerTurn != 8) j["calls_per_turn"] = p.callsPerTurn;  // MG-1953 (absent at the default 8)
+        if (p.toolsWithheld) j["tools_withheld"] = true;  // MG-4554 (absent when every request offered the tools)
     }
     Json u = Json::object();
     u["reported"] = p.usage.reported;
@@ -419,12 +443,20 @@ Result<Json> parseAnswerText(const std::string& text) {
     if (!parsed.ok()) return Result<Json>::fail("orch.role.answer", "answer is not JSON");
     return parsed.value();
 }
+
+// MG-4765: an answer that an earlier part of the run stored keeps the name of the model that gave it.
+void answeredEarlier(Provenance& prov, const std::optional<ai::AnsweredBy>& by) {
+    if (!by) return;
+    prov.model = by->model;
+    prov.provider = prov.providerProfile = by->provider;
+}
 }  // namespace
 
 ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest req, const ProviderBudget& budget, Provenance& prov,
                            RoleToolSession* tools) {
     ProviderAnswer out;
     // MG-1141: every failure carries one fallback reason code on the provenance; a used answer clears it.
+    prov.failure.reset();
     auto failWith = [&](std::string reason, const char* code = kFallbackInvalidAnswer) {
         out.ok = false;
         out.failure = std::move(reason);
@@ -461,12 +493,19 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             LoopBudgetGuard guard(provider, turns, tokens, budget, *tools);
             ai::ToolLoopOptions opts;
             opts.maxIterations = turns;
+            opts.runCallLimit = budget.runCallLimit;  // MG-4765
+            opts.newCallLimit = budget.newCallLimit;
             opts.maxToolCallsPerTurn = tools->policy().callsPerTurn();  // MG-1953
+            // MG-4554: the loop knows the tokens it may still use and needs one turn allowance for a tool round; below that
+            // the request goes without tools (MG-1954). A reply without usage keeps the tools: the guard counts it whole.
+            opts.outputBudgetTokens = tokens;
+            opts.minToolCallTokens = req.maxTokens;
+            opts.withholdOnUnreportedUsage = false;
             prov.callsPerTurn = opts.maxToolCallsPerTurn;
             const ai::ToolLoopResult r = tools->run(guard, req, offered, opts);
             // MG-611 follow-up: turns replayed from a durable loop's records were sent (and paid) by an earlier run of
             // this session; they count against the session's call and token budgets exactly as when they were sent.
-            prov.calls += guard.sent() + r.replayedTurns;
+            prov.calls += guard.sent() + r.replayedTurns + r.earlierCalls;
             if (guard.usage().reported || (r.replayedTurns > 0 && r.usage.reported)) {
                 const bool replayUsage = r.replayedTurns > 0 && r.usage.reported;
                 const ai::TokenUsage& u = replayUsage ? r.usage : guard.usage();  // the loop's sum covers sent + replayed turns
@@ -477,18 +516,24 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
                 prov.usage.cacheReadInputTokens += u.cacheReadInputTokens;
             }
             prov.toolCalls += r.toolCallsExecuted;
+            prov.exchange = guard.lastExchange();  // MG-4207
             tools->addToolCalls(r.toolCallsExecuted);
             if (guard.lateMillis() > 0) prov.lateMillis = guard.lateMillis();  // MG-832
             prov.truncatedResponses += guard.truncated();  // MG-1141
+            if (r.toolsWithheld) prov.toolsWithheld = true;  // MG-4554
+            if (!r.ok) prov.failure = r.failure;
             if (guard.sent() > 0) prov.stopReasonRaw = guard.lastStopRaw();
             if (!r.ok && r.failure.kind == ai::FailureKind::Cancelled && !ai::failedBeforeSending(r.failure))
                 return failWith(providerFailureReason(r.failure), kFallbackCancelled);
+            if (!r.ok && r.failure.code == "tool.budget_exhausted")  // MG-4554: the loop's own refusal reads as the guard's
+                return failWith("tool loop failed: budget.tokens after " + std::to_string(guard.sent()) + " call(s)", kFallbackBudget);
             if (!r.ok) {
                 // MG-1141: a tool.truncated loop failure is classified by the last turn's stop reason.
                 const std::string code = failureCode(r.failure, guard.sent() > 0 ? guard.lastStop() : ai::StopReason::None);
                 const std::string reason = "tool loop failed: " + (r.failure.code.empty() ? ai::failureKindName(r.failure.kind) : r.failure.code) + " after " +
-                                std::to_string(guard.sent()) + " call(s)";
+                                std::to_string(guard.sent()) + " call(s)" + limitReason(r.failure);
                 failWith(reason);
+                prov.limitText = limitText(r.failure);
                 prov.fallbackCode = code;
                 return out;
             }
@@ -498,6 +543,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             out.data = data.value();
             if (!out.data.isObject()) return failWith("answer is not a JSON object");
             prov.source = (provider.isMock() || guard.mockSeen()) ? ProvenanceSource::Mock : ProvenanceSource::Model;
+            answeredEarlier(prov, r.answeredBy);
             prov.fallbackCode.clear();
             out.ok = true;
             return out;
@@ -509,9 +555,11 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
     prov.provider = provider.name();
     prov.model = req.model;
     const std::int64_t t0 = clockMs(budget);
-    const ai::StructuredResponse resp = provider.send(req);
+    const ai::StructuredResponse resp = budget.sendSingle ? budget.sendSingle(provider, req, budget) : provider.send(req);
     const std::int64_t elapsed = clockMs(budget) - t0;
-    ++prov.calls;
+    if (resp.ok || resp.failure.code != ai::kPrivacyTextTooLong) ++prov.calls;  // MG-4314: a refused text is no call
+    prov.calls += resp.earlierCalls;  // MG-4765
+    prov.exchange = resp.recordedExchange;  // MG-4207
     // MG-1141: count an answer stopped at the output limit (with or without text) and keep the last raw stop reason.
     if (!(resp.failure.kind != ai::FailureKind::None && ai::failedBeforeSending(resp.failure))) {
         if (resp.stopReason == ai::StopReason::MaxTokens) ++prov.truncatedResponses;
@@ -525,9 +573,11 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
         prov.usage.cacheReadInputTokens += resp.usage.cacheReadInputTokens;
     }
     if (!resp.ok) {
+        prov.failure = resp.failure;
         const std::string code = resp.failure.kind == ai::FailureKind::Cancelled ? std::string(kFallbackCancelled)
                                                                                 : failureCode(resp.failure, resp.stopReason);
         failWith(providerFailureReason(resp.failure));
+        prov.limitText = limitText(resp.failure);
         prov.fallbackCode = code;
         return out;
     }
@@ -549,6 +599,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
     }
     if (!out.data.isObject()) return failWith("answer is not a JSON object");
     if (!resp.model.empty()) prov.model = resp.model;
+    answeredEarlier(prov, resp.answeredBy);
     prov.source = (provider.isMock() || resp.isMock) ? ProvenanceSource::Mock : ProvenanceSource::Model;
     prov.fallbackCode.clear();
     out.ok = true;

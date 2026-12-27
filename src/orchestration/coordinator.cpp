@@ -8,18 +8,22 @@
 #include <optional>
 #include <utility>
 
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/bass_specialist.h"
 #include "midigenesis/orchestration/counterpoint_specialist.h"
+#include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/orchestration/expression_specialist.h"
 #include "midigenesis/orchestration/genre_specialist.h"
 #include "midigenesis/orchestration/harmony_specialist.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/orchestrator.h"
 #include "midigenesis/orchestration/percussion_specialist.h"
 #include "midigenesis/orchestration/revision_specialist.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/orchestration/rhythm_specialist.h"
+#include "midigenesis/orchestration/session_locks.h"
 #include "midigenesis/orchestration/theorist.h"
 #include "midigenesis/orchestration/transition_specialist.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -94,6 +98,13 @@ RoleContext offline(const RoleContext& ctx) {
     RoleContext c = ctx;
     c.provider = nullptr;
     return c;
+}
+
+// MG-4765 (ruling 412): without this answer a resumed run stops at the role: a limit, no answer in time, a server fault, a stopped request, or
+// records that can't be used. Not after "Abandon", and not when the model answered something that can't be used.
+bool leavesRoleOpen(const ai::ProviderFailure& f) {
+    if (f.code == "toolloop.abandoned") return false;
+    return f.code == "tool.budget_exhausted" || f.kind == ai::FailureKind::Cancelled || ai::noAnswerFromModel(f);
 }
 
 // Budget left for a second provider-using sub-review of the same role: calls, and output tokens of the session (MG-2975).
@@ -334,6 +345,8 @@ ProposalAuthor ProposalAuthor::fromProvenance(const Provenance& p) {
     a.provider = p.provider;
     a.model = p.model;
     a.mock = p.source == ProvenanceSource::Mock;
+    a.providerProfile = p.providerProfile;
+    a.exchange = p.exchange;  // MG-4207
     return a;
 }
 
@@ -343,7 +356,7 @@ std::optional<ws::ProviderRef> approvalProviderRef(const ProposalAuthor& author,
         case ProposalAuthorKind::OfflineEngine: return ws::ProviderRef{kOfflineEngineProfile, kOfflineEngineModel};
         case ProposalAuthorKind::Provider: break;
     }
-    return ws::makeProviderRef(sessionProfile, author.model.empty() ? sessionModel : std::string_view(author.model));
+    return ws::makeProviderRef(author.providerProfile.empty() ? sessionProfile : std::string_view(author.providerProfile), author.model.empty() ? sessionModel : std::string_view(author.model));
 }
 
 std::string proposalStatusName(ProposalStatus s) {
@@ -457,6 +470,10 @@ struct Coordinator::StepOutput {
     std::optional<CriticReport> critic;
 };
 
+Coordinator::~Coordinator() = default;
+
+std::optional<ai::ProviderFailure> Coordinator::noAnswer() const { return stopReason_; }
+
 Coordinator::Coordinator(CompositionState& state, SessionConfig config) : state_(state), config_(std::move(config)) {
     if (auto bad = validateSessionConfig(config_)) {
         error_ = "orch.coord.bad_config: " + *bad;
@@ -474,6 +491,8 @@ Coordinator::Coordinator(CompositionState& state, SessionConfig config) : state_
 }
 
 bool Coordinator::cancelled(const std::string& role, SessionStage stage) {
+    // MG-4749: not before the review, which sends nothing and lists what was answered.
+    if (role != kReviewerRole && !cancelRequested_.load() && config_.mayGoOn && !config_.mayGoOn()) cancelRequested_ = true;
     if (!cancelRequested_.load()) return false;
     log_.add(role, sessionStageName(stage), "cancel", "cancelled by the user before " + role);
     return true;
@@ -488,14 +507,27 @@ RoleContext Coordinator::contextFor(const std::string& role, bool allowProvider)
     const auto& b = config_.budget;
     const int calls = std::min({b.providerCallsPerRole, b.providerCallsPerSession - usage_.providerCalls, std::max(1, fairCallShare())});
     const std::int64_t tokens = b.outputTokensPerSession - usage_.outputTokens;
-    if (calls <= 0 || tokens <= 0) {
+    const bool earlier = config_.resumed || config_.looksOnly;  // MG-4765: answers of an earlier part may be stored
+    if ((calls <= 0 || tokens <= 0) && !(earlier && (config_.recorder || (config_.tools && config_.tools->runner)))) {
         logProviderSpent(role, *coordinatorStage(role));
         return ctx;
     }
     ctx.provider = config_.provider;
-    ctx.budget.maxCalls = calls;
-    ctx.budget.maxOutputTokens = static_cast<int>(std::min<std::int64_t>(ctx.budget.maxOutputTokens, tokens));
-    ctx.budget.maxLoopOutputTokens = tokens;  // MG-2975: what a second review of the same role may still use
+    ctx.budget.maxCalls = std::max(1, calls);
+    if (config_.resumed) ctx.budget.runCallLimit = tokens > 0 ? b.providerCallsPerSession : 0;
+    const int most = ctx.budget.maxOutputTokens;
+    ctx.budget.maxOutputTokens = tokens > 0 ? static_cast<int>(std::min<std::int64_t>(most, tokens)) : most;
+    if (earlier && config_.storedRequest && tokens < most)  // the stored answer fits only the request as it was
+        if (const auto was = config_.storedRequest(role, most, 1); was && was->maxTokens > tokens) {
+            ctx.budget.maxOutputTokens = was->maxTokens;
+            if (config_.resumed) ctx.budget.runCallLimit = 0;
+        }
+    ctx.budget.maxLoopOutputTokens = std::max<std::int64_t>(0, tokens);  // MG-2975: what a second review of the same role may still use
+    const ToolLoopRunner& recorder = config_.recorder || !config_.tools ? config_.recorder : config_.tools->runner;
+    if (recorder)  // MG-4749: a run that can be resumed never pays twice for a single request
+        ctx.budget.sendSingle = [run = recorder, mayGoOn = config_.mayGoOn, role](ai::ModelProvider& p, const ai::StructuredRequest& req, const ProviderBudget& allowed) {
+            return sendRecorded(run, role, p, req, mayGoOn, allowed.runCallLimit, allowed.newCallLimit);
+        };
     return ctx;
 }
 
@@ -532,16 +564,21 @@ void Coordinator::attachTools(const std::string& role, SessionStage stage, const
     }
     const auto& b = config_.budget;
     // A tool loop gets at least kMinRoleToolTurns when they are left, otherwise the role's fair share of what remains.
-    const int calls = std::min({std::max(b.providerCallsPerRole, policy->turns()), b.providerCallsPerSession - usage_.providerCalls,
-                                std::max(kMinRoleToolTurns, fairCallShare())});
+    int calls = std::min({std::max(b.providerCallsPerRole, policy->turns()), b.providerCallsPerSession - usage_.providerCalls,
+                          std::max(kMinRoleToolTurns, fairCallShare())});
+    if (calls < kMinRoleToolTurns && (config_.resumed || config_.looksOnly) && policy->runner) {  // MG-4765: asked with tools before, or not at all
+        const auto was = config_.storedRequest ? config_.storedRequest(role, ctx.budget.maxOutputTokens, 1) : std::nullopt;
+        if (was ? was->withTools : calls <= 0) calls = kMinRoleToolTurns;  // the run's limit still holds
+    }
     if (calls < kMinRoleToolTurns) {
         log_.add(role, sessionStageName(stage), "tools", "single request: fewer than 2 provider calls left in the session budget");
         return;
     }
     ctx.budget.maxCalls = calls;
-    ctx.budget.maxLoopOutputTokens = b.outputTokensPerSession - usage_.outputTokens;
+    ctx.budget.maxLoopOutputTokens = std::max<std::int64_t>(0, b.outputTokensPerSession - usage_.outputTokens);
     ctx.tools = std::make_shared<RoleToolSession>(role, snap, policy);
     ctx.tools->setCancelCheck([this] { return cancelRequested(); });
+    ctx.tools->setMayTakeTurn(config_.mayGoOn);  // MG-4749
     log_.add(role, sessionStageName(stage), "tools",
              "tool loop offered: up to " + std::to_string(calls) + " provider call(s); turns recorded " + policy->loopLabel +
                  (policy->callsPerTurn() != kDefaultToolCallsPerTurn ? "; calls per turn " + std::to_string(policy->callsPerTurn()) : std::string()));
@@ -559,6 +596,8 @@ RoleOutcome roleOutcomeOf(const Provenance& p, const std::string& stage) {
     o.fallback = p.source == ProvenanceSource::Offline && (p.calls > 0 || !p.fallbackReason.empty());
     if (o.fallback) o.fallbackReasonCode = p.fallbackCode.empty() ? std::string(kFallbackInvalidAnswer) : p.fallbackCode;
     o.fallbackReason = p.fallbackReason;
+    if (o.fallback) o.limitText = p.limitText;
+    o.toolsWithheld = p.toolsWithheld;  // MG-4554
     return o;
 }
 
@@ -575,6 +614,7 @@ Json roleOutcomeToJson(const RoleOutcome& o) {
     j["fallback"] = o.fallback;
     j["fallback_reason_code"] = o.fallbackReasonCode;
     j["fallback_reason"] = RunLog::sanitize(o.fallbackReason);
+    if (o.toolsWithheld) j["tools_withheld"] = true;  // MG-4554 (absent otherwise, so earlier records are unchanged)
     return j;
 }
 
@@ -597,6 +637,8 @@ void Coordinator::account(const std::string& role, SessionStage stage, const std
         if (o.fallback)
             log_.add(o.role, o.stage, "fallback",
                      o.fallbackReasonCode + ": " + o.fallbackReason + "; stop_reason " + (o.stopReasonRaw.empty() ? "none" : o.stopReasonRaw));
+        if (o.toolsWithheld)  // MG-4554
+            log_.add(o.role, o.stage, "tools", "tools withheld: less than one turn of output tokens was left, so the request went without tools");
         outcomes_.push_back(std::move(o));
     }
     usage_.providerCalls += calls;
@@ -629,9 +671,14 @@ void Coordinator::collect(const std::string& role, SessionStage stage, StepOutpu
     log_.add(role, st, "finding", std::to_string(taken) + " finding(s)" + (cs.empty() ? "" : ": " + joinLimited(cs, 6)));
     if (dropped) log_.add(role, st, "budget", "findings budget reached; " + std::to_string(dropped) + " finding(s) dropped");
     if (out.critic) critique_ = std::move(out.critic);
-    for (std::size_t i = 0; i < out.proposals.size(); ++i)
+    std::string limit;  // MG-4735: goes with each offline change, so that it is stored with it while the run goes on
+    for (const auto& p : out.provenance)
+        if (const auto o = roleOutcomeOf(p, st); !o.limitText.empty()) limit = o.limitText;
+    for (std::size_t i = 0; i < out.proposals.size(); ++i) {
         queue(role, stage, std::move(out.proposals[i].first), std::move(out.proposals[i].second),
               i < out.authors.size() ? out.authors[i] : ProposalAuthor{});
+        if (queued_.back().author.kind == ProposalAuthorKind::OfflineEngine) queued_.back().limitText = limit;
+    }
 }
 
 std::string Coordinator::queue(const std::string& role, SessionStage stage, ChangeRequest req, std::string summary, ProposalAuthor author) {
@@ -680,6 +727,43 @@ std::string Coordinator::submit(const std::string& role, ChangeRequest request, 
     return queue(role, stage.value_or(SessionStage::Proposal), std::move(request), std::move(summary), author.value_or(ProposalAuthor::person()));
 }
 
+// The second review of the same role gets what the first one left. MG-4765: in a resumed run an answer that the song holds for it is used,
+// however little is left; the request is asked for as it was, and the recording runner sends nothing new beyond the limits.
+RoleContext Coordinator::secondReview(const std::string& role, const RoleContext& ctx, const Provenance& first) const {
+    RoleContext c = remainder(ctx, first);
+    if (!ctx.provider || !(config_.resumed || config_.looksOnly)) return c;
+    if (config_.resumed && first.failure && leavesRoleOpen(*first.failure)) {  // the run stops at this role
+        c.provider = nullptr;
+        return c;
+    }
+    const int most = ctx.budget.maxOutputTokens;
+    const auto was = config_.storedRequest ? config_.storedRequest(role, most, 2) : std::nullopt;
+    if (!was) return c;
+    c.provider = ctx.provider;
+    c.budget.newCallLimit = c.budget.maxCalls;
+    c.budget.maxCalls = std::max(c.budget.maxCalls, was->withTools ? kMinRoleToolTurns : 1);
+    if (!was->withTools)  // it went without tools because the first review, which had them, left one call
+        if (const auto before = config_.storedRequest(role, most, 1); before && before->withTools) c.tools.reset();
+    const std::int64_t left = ctx.budget.maxLoopOutputTokens - first.usage.outputTokens;  // of the run's output tokens
+    if (left < most) {
+        c.budget.maxLoopOutputTokens = std::max<std::int64_t>(0, left);
+        c.budget.maxOutputTokens = was->maxTokens > 0 ? was->maxTokens : most;
+        if (config_.resumed && c.budget.maxOutputTokens > left) c.budget.runCallLimit = 0;  // only the stored answer
+    }
+    return c;
+}
+
+// MG-4765: a second review that a resumed run can't ask the model for is not made offline without a word. run() decides: the run stops when
+// its own limit is used up; otherwise the offline part is named with this reason.
+void Coordinator::sayWhyOffline(const RoleContext& ctx, const RoleContext& second, const Provenance& first, Provenance& p) const {
+    if (!config_.resumed || !ctx.provider || second.provider || (first.failure && leavesRoleOpen(*first.failure))) return;
+    const bool tokens = ctx.budget.maxLoopOutputTokens > 0 && ctx.budget.maxLoopOutputTokens <= first.usage.outputTokens;
+    p.failure = tokens ? ai::makeFailure(ai::FailureKind::LimitExceeded, kRunLimitCode, "the run's limit of output tokens is used up; nothing was sent")
+                       : ai::makeFailure(ai::FailureKind::LimitExceeded, "tool.loop_limit", "the role's calls for this run are used up");
+    p.fallbackReason = p.failure->message;
+    p.fallbackCode = kFallbackBudget;
+}
+
 Coordinator::StepOutput Coordinator::runRole(const std::string& role, const SnapshotPtr& snap, const RoleContext& ctx) const {
     StepOutput out;
     const Snapshot& s = *snap;
@@ -696,13 +780,17 @@ Coordinator::StepOutput Coordinator::runRole(const std::string& role, const Snap
     } else if (role == kHarmonicAnalystRole) {
         const auto t = reviewHarmony(s, {}, ctx);
         for (const auto& f : t.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {}, f.explanation));
-        const auto h = reviewHarmonyPlan(s, {}, remainder(ctx, t.provenance));
+        const RoleContext then = secondReview(role, ctx, t.provenance);
+        auto h = reviewHarmonyPlan(s, {}, then);
+        sayWhyOffline(ctx, then, t.provenance, h.provenance);
         for (const auto& f : h.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {f.track}, f.explanation));
         out.provenance = {t.provenance, h.provenance};
     } else if (role == kRhythmicAnalystRole) {
         const auto r = reviewRhythm(s, {}, ctx);
         for (const auto& f : r.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {f.track}, f.explanation));
-        const auto p = analysePercussion(s, {}, remainder(ctx, r.provenance));
+        const RoleContext then = secondReview(role, ctx, r.provenance);
+        auto p = analysePercussion(s, {}, then);
+        sayWhyOffline(ctx, then, r.provenance, p.provenance);
         if (!p.error.empty()) out.notes.push_back("percussion check: " + p.error);
         for (const auto& f : p.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {f.track}, f.explanation));
         out.provenance = {r.provenance, p.provenance};
@@ -710,7 +798,9 @@ Coordinator::StepOutput Coordinator::runRole(const std::string& role, const Snap
         const auto o = analyseOrchestration(s, {}, ctx);
         if (!o.error.empty()) out.notes.push_back("orchestration check: " + o.error);
         for (const auto& f : o.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, f.tracks, f.explanation));
-        const auto b = analyseBass(s, {}, remainder(ctx, o.provenance));
+        const RoleContext then = secondReview(role, ctx, o.provenance);
+        auto b = analyseBass(s, {}, then);
+        sayWhyOffline(ctx, then, o.provenance, b.provenance);
         if (!b.error.empty()) out.notes.push_back("bass check: " + b.error);
         for (const auto& f : b.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {f.track, f.other}, f.explanation));
         out.provenance = {o.provenance, b.provenance};
@@ -830,8 +920,33 @@ void Coordinator::stageKept(SessionProposal& p) {
         return;
     }
     p.pendingId = res.pending->id;
+    p.engineSwaps = res.pending->preview.engineSwaps;
     p.status = ProposalStatus::Staged;
     log_.add(p.role, st, "staged", p.id + " staged as " + p.pendingId + " (awaiting user approval): " + joinLimited(p.footprint.describe(), 8));
+}
+
+SnapshotPtr Coordinator::followLocks(SessionStage stage) {
+    constexpr std::size_t kMaxLockedText = 240;  // a log entry holds kMaxRunLogMessageBytes
+    const auto song = config_.openSong ? config_.openSong() : nullptr;
+    if (song) {
+        const auto was = state_.current();
+        const auto taken = state_.takeLocks(*song);
+        if (!taken.ok() && taken.error.code != "orch.state.empty_change")
+            log_.add(kCoordinatorRole, sessionStageName(stage), "error", "locks not taken over: " + taken.error.code + " " + taken.error.message);
+        if (taken.ok())
+            for (auto& p : queued_) {
+                if (p.request.baseSequence != was->sequence || p.request.baseRevision != was->contentRevision) continue;
+                p.request.baseSequence = taken.snapshot->sequence;
+                p.request.baseRevision = taken.snapshot->contentRevision;
+                p.request.transaction.baseRevision = taken.snapshot->contentRevision;
+            }
+    }
+    const auto now = state_.current();
+    if (const std::string text = lockedMusicText(now->project.score, kMaxLockedText); text != lockedText_) {
+        log_.add(kCoordinatorRole, sessionStageName(stage), "locks", text.empty() ? "nothing is locked any more" : "locked from here on: " + text);
+        lockedText_ = text;
+    }
+    return now;
 }
 
 void Coordinator::review(const SnapshotPtr& snap) {
@@ -847,6 +962,22 @@ void Coordinator::review(const SnapshotPtr& snap) {
         }
         proposals_.push_back(std::move(p));
     }
+}
+
+// MG-4103: hands the proposals one answer added to the caller, which stores them before the next request is sent.
+bool Coordinator::keepAnswer(const std::string& role, SessionStage stage, std::size_t queuedBefore, const Snapshot& base) {
+    if (!config_.keepAnswer || queued_.size() <= queuedBefore) return true;
+    const std::vector<SessionProposal> answer(queued_.begin() + static_cast<std::ptrdiff_t>(queuedBefore), queued_.end());
+    if (auto why = config_.keepAnswer(role, base, answer)) {
+        error_ = "orch.coord.keep: " + *why;
+        log_.add(role, sessionStageName(stage), "error",
+                 "the answer's " + std::to_string(answer.size()) + " proposal(s) could not be stored; nothing more is sent: " + *why);
+        return false;
+    }
+    // Reader C 3: the caller stores what the session's state accepts and says the count; here only the hand-over is true.
+    log_.add(role, sessionStageName(stage), "note",
+             std::to_string(answer.size()) + " proposal(s) of the answer handed over to be stored before the next request");
+    return true;
 }
 
 SessionStatus Coordinator::finish(SessionStatus s) {
@@ -865,6 +996,20 @@ SessionStatus Coordinator::finish(SessionStatus s) {
     return s;
 }
 
+// MG-4399: answers that arrived before the stop were asked for and may be paid, so they are reviewed and listed like those of a run
+// that went to its end. An offline run makes the same changes again, so it lists nothing.
+SessionStatus Coordinator::finishCancelled() {
+    if (usage_.providerCalls > 0 && !queued_.empty()) review(followLocks(SessionStage::Review));
+    return finish(SessionStatus::Cancelled);
+}
+
+bool Coordinator::planWaits() const {
+    if (status_ != SessionStatus::AwaitingApproval) return false;
+    for (const auto& p : state_.pending())
+        if (p.id == planPending_) return p.status == PendingStatus::Pending && p.baseSequence == state_.current()->sequence;
+    return false;
+}
+
 SessionStatus Coordinator::run() {
     if (status_ == SessionStatus::Completed || status_ == SessionStatus::BudgetExhausted || status_ == SessionStatus::Cancelled ||
         status_ == SessionStatus::Failed)
@@ -872,11 +1017,11 @@ SessionStatus Coordinator::run() {
     if (!error_.empty()) return finish(SessionStatus::Failed);
     // MG-221: cancellation also ends a session that awaits the plan decision (the staged plan stays decidable)
     if (status_ == SessionStatus::AwaitingApproval && cancelled(kCoordinatorRole, SessionStage::Plan)) return finish(SessionStatus::Cancelled);
+    if (planWaits()) return status_;
     if (status_ == SessionStatus::AwaitingApproval) {
         std::optional<PendingInfo> info;
         for (const auto& p : state_.pending())
             if (p.id == planPending_) info = p;
-        if (info && info->status == PendingStatus::Pending && info->baseSequence == state_.current()->sequence) return status_;
         for (auto& p : proposals_)
             if (p.pendingId == planPending_) {
                 p.status = !info ? ProposalStatus::Withdrawn
@@ -889,12 +1034,11 @@ SessionStatus Coordinator::run() {
                      std::to_string(state_.current()->sequence));
         status_ = SessionStatus::Idle;
     }
-    const auto snap = state_.current();
     while (next_ < order_.size()) {
         const std::string role = order_[next_];
         const SessionStage stage = *coordinatorStage(role);
         if (role == kReviewerRole) break;
-        if (cancelled(role, stage)) return finish(SessionStatus::Cancelled);
+        if (cancelled(role, stage)) return finishCancelled();
         if (usage_.steps >= config_.budget.maxSteps) {
             usage_.skippedRoles.push_back(role);
             budgetHit_ = true;
@@ -902,6 +1046,7 @@ SessionStatus Coordinator::run() {
             ++next_;
             continue;
         }
+        const auto snap = followLocks(stage);
         if (stage == SessionStage::Analysis && config_.parallelWorkers > 1) {
             std::size_t end = next_;
             while (end < order_.size() && coordinatorStage(order_[end]) == SessionStage::Analysis) ++end;
@@ -936,9 +1081,50 @@ SessionStatus Coordinator::run() {
         // MG-611/MG-179: every request of the step (prompts, tool loop turns) carries the song's tracks, so the privacy
         // layer of the provider chain withholds their names (tool results included) unless the person shares them.
         std::optional<ai::SongScopedProvider> scoped;
-        if (ctx.provider) ctx.provider = &scoped.emplace(*ctx.provider, snap->project.score);
+        std::optional<LockNotedProvider> noted;
+        if (ctx.provider) {
+            ctx.provider = &scoped.emplace(*ctx.provider, snap->project.score, config_.privateMarks);
+            // MG-3947: what is locked, in front of the layer that withholds track names. Without locks no byte is added.
+            if (std::string note = lockNote(snap->project.score); !note.empty()) ctx.provider = &noted.emplace(*ctx.provider, std::move(note));
+        }
         attachTools(role, stage, snap, ctx);
         StepOutput out = runRole(role, snap, ctx);
+        bool stop = config_.mustStop && config_.mustStop();
+        std::string why;
+        if (config_.resumed && ctx.provider && !stop && !cancelRequested_.load())
+            for (auto& pv : out.provenance) {
+                if (!pv.failure) continue;
+                if (pv.failure->code == "tool.loop_limit") {  // it answered, but came to no end
+                    int used = usage_.providerCalls;
+                    for (const auto& x : out.provenance) used += x.calls;
+                    if (used >= config_.budget.providerCallsPerSession)  // because the run has no calls left
+                        pv.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, kRunLimitCode, "the run's limit leaves no request");
+                    else
+                        pv.limitText = pv.failure->message;  // its own number of turns: the offline part is named with it
+                }
+                if (!leavesRoleOpen(*pv.failure)) continue;
+                stopReason_ = pv.failure;
+                why = pv.failure->code == kRunLimitCode ? pv.failure->message : pv.fallbackReason;
+                stop = true;
+                break;
+            }
+        if (stop) {  // MG-4765: the role stays open; Resume asks it again
+            stoppedAt_ = role;
+            cancelRequested_ = true;
+            out.findings.clear();
+            out.proposals.clear();
+            out.authors.clear();
+            std::erase_if(out.provenance, [](const auto& pv) { return pv.source == ProvenanceSource::Offline && pv.calls == 0; });
+            for (auto& pv : out.provenance) pv.limitText.clear();
+            log_.add(role, sessionStageName(stage), "cancel", "stopped at " + role + ": its model was not asked or gave no answer; nothing was made offline in its place");
+            if (!why.empty()) log_.add(role, sessionStageName(stage), "note", "why it stopped: " + why);  // MG-4735: which limit and where it is set
+        }
+        // MG-4399: stopped before any answer of this role arrived: what the offline engine put in its place isn't an answer.
+        if (ctx.provider && cancelRequested_.load() &&
+            std::none_of(out.provenance.begin(), out.provenance.end(), [](const auto& pv) { return pv.source != ProvenanceSource::Offline; })) {
+            out.proposals.clear();
+            out.authors.clear();
+        }
         if (ctx.tools) {  // MG-611: proposals staged through the propose tool join the role's proposals
             auto staged = ctx.tools->takeProposals();
             // Count successful staging before review drops or combines any proposals.
@@ -964,12 +1150,24 @@ SessionStatus Coordinator::run() {
             for (auto& p : staged) {
                 out.proposals.push_back({std::move(p.request), std::move(p.summary)});
                 out.authors.push_back(model);
+                if (p.answeredBy) {  // MG-4765
+                    out.authors.back().model = p.answeredBy->model;
+                    out.authors.back().provider = out.authors.back().providerProfile = p.answeredBy->provider;
+                }
             }
         }
+        const std::size_t queuedBefore = queued_.size();
         collect(role, stage, std::move(out));
+        if (!keepAnswer(role, stage, queuedBefore, *snap)) {
+            // MG-4103 (reader K 1, 2): the answer that could not be stored (a busy song file, a changed branch) is reviewed
+            // with the others before the run ends, so it is listed for approval and the session's save stores it once the
+            // song file takes writes again; nothing more is sent.
+            review(snap);
+            return finish(SessionStatus::Failed);
+        }
         ++next_;
         if (role == kLeadComposerRole) {
-            review(snap);
+            review(followLocks(SessionStage::Review));
             for (const auto& p : proposals_)
                 if (p.role == kLeadComposerRole && p.status == ProposalStatus::Staged) planPending_ = p.pendingId;
             if (!planPending_.empty()) {
@@ -980,7 +1178,8 @@ SessionStatus Coordinator::run() {
             return run();  // no plan staged: continue on the current score
         }
     }
-    if (cancelled(kReviewerRole, SessionStage::Review)) return finish(SessionStatus::Cancelled);
+    if (cancelled(kReviewerRole, SessionStage::Review)) return finishCancelled();
+    const auto snap = followLocks(SessionStage::Review);
     usage_.startedRoles.emplace_back(kReviewerRole);
     log_.add(kReviewerRole, "review", "start", "merging " + std::to_string(queued_.size()) + " proposal(s) on sequence " + std::to_string(snap->sequence));
     review(snap);
@@ -1045,6 +1244,7 @@ std::size_t Coordinator::refresh() {
         }
         p.request = std::move(req);
         p.pendingId = res.pending->id;
+        p.engineSwaps = res.pending->preview.engineSwaps;
         p.status = ProposalStatus::Restaged;
         ++restaged;
         log_.add(p.role, st, "restaged", p.id + " superseded " + old + "; re-staged as " + p.pendingId + " on sequence " + std::to_string(cur->sequence) +
@@ -1206,6 +1406,7 @@ Json Coordinator::toJson() const {
         Json fp = Json::array();
         for (const auto& c : p.footprint.describe()) fp.push(c);
         x["footprint"] = fp;
+        gen::addEngineSwapList(x, p.engineSwaps);  // MG-4278: only with a swap, so other session records keep their bytes
         ps.push(x);
     }
     j["proposals"] = ps;

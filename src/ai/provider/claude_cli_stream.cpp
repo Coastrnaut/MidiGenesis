@@ -5,6 +5,8 @@
 #include <cctype>
 
 #include "midigenesis/ai/claude_cli.h"
+#include "midigenesis/ai/cli_usage_reader.h"
+#include "midigenesis/core/project.h"
 
 namespace mg::ai {
 
@@ -18,10 +20,53 @@ std::string lower(std::string_view s) {
     return out;
 }
 
-bool usageLimitText(std::string_view text) {
-    const std::string t = lower(text);
-    return t.find("usage limit") != std::string::npos || t.find("hit your limit") != std::string::npos ||
-           t.find("limit reached") != std::string::npos;
+bool has(const std::string& text, std::string_view words) { return text.find(words) != std::string::npos; }
+
+// a model name with "fable" in it gives fable; "" when the name has no such word.
+std::string modelFamily(std::string_view model) {
+    const std::string m = lower(model);
+    std::string word;
+    for (std::size_t i = 0; i <= m.size(); ++i) {
+        if (i < m.size() && m[i] >= 'a' && m[i] <= 'z') {
+            word += m[i];
+            continue;
+        }
+        if (!word.empty() && word != "claude") return word;
+        word.clear();
+    }
+    return {};
+}
+
+// "opus limit", "fable 5 limit reached", "fable 5.1 now requires usage credits": the limit is that model's own.
+bool limitOfFamily(const std::string& t, const std::string& family) {
+    for (std::size_t at = t.find(family); !family.empty() && at != std::string::npos; at = t.find(family, at + 1)) {
+        const std::size_t next = t.find_first_not_of(" .0123456789", at + family.size());
+        if (next == std::string::npos) return false;
+        for (const char* w : {"limit", "now uses usage credits", "now requires usage credits"})
+            if (t.compare(next, std::string_view(w).size(), w) == 0) return true;
+    }
+    return false;
+}
+
+// The words after "resets", up to the next separator; "" when there are none or they are too long to be a time.
+std::string resetWords(std::string_view text, const std::string& t) {
+    const std::size_t at = t.find("resets ");
+    if (at == std::string::npos) return {};
+    std::string_view s = text.substr(at + 7);
+    for (const char* end : {"\n", "\r", "\xC2\xB7", ")"}) s = s.substr(0, s.find(end));
+    if (lower(s.substr(0, 3)) == "on ") s.remove_prefix(3);
+    while (!s.empty() && (s.back() == ' ' || s.back() == '.')) s.remove_suffix(1);
+    return s.size() > 40 ? std::string() : std::string(s);
+}
+
+// The older form "usage limit reached|1765500000" carries the reset time in seconds.
+std::int64_t resetSeconds(const std::string& t) {
+    const std::size_t bar = t.find('|');
+    if (bar == std::string::npos) return 0;
+    std::int64_t v = 0;
+    int digits = 0;
+    for (std::size_t i = bar + 1; i < t.size() && t[i] >= '0' && t[i] <= '9' && digits < 11; ++i, ++digits) v = v * 10 + (t[i] - '0');
+    return digits == 10 ? v : 0;
 }
 
 std::vector<std::string> names(const Json& arr) {
@@ -61,6 +106,112 @@ bool isHookEvent(const std::string& type, const std::string& subtype) {
 
 }  // namespace
 
+bool cliServerThrottle(std::string_view errorText) {
+    const std::string t = lower(errorText);
+    return has(t, "not your usage limit") || has(t, "request rejected (429)");
+}
+
+bool cliLoginEnded(std::string_view errorText) {
+    const std::string t = lower(errorText);
+    for (const char* w : {"not logged in", "please run /login", "failed to authenticate", "login expired", "login reached its time limit",
+                          "authentication required", "oauth token revoked", "account is on hold", "disabled claude subscription access"})
+        if (has(t, w)) return true;
+    return false;
+}
+
+bool cliOverloaded(std::string_view errorText) {
+    const std::string t = lower(errorText);
+    return has(t, "529 overloaded") || has(t, "experiencing high load");
+}
+
+std::string cliErrorKey(std::string_view errorText) {
+    std::string kept, word;
+    bool digit = false;
+    for (const char c : lower(errorText) + " ") {
+        if (c != ' ' && c != '\n' && c != '\r' && c != '\t') {
+            word += c;
+            digit = digit || (c >= '0' && c <= '9');
+            continue;
+        }
+        if (!word.empty() && !digit) kept += word + " ";
+        word.clear();
+        digit = false;
+    }
+    return sha256Hex(kept);
+}
+
+CliLimit cliLimitFromText(std::string_view errorText, std::string_view pinnedModel) {
+    struct Words {
+        const char* words;
+        const char* kind;
+    };
+    // The order matters: a spend limit's message may also name the session limit that ran out before it.
+    static const Words kWords[] = {
+        {"spend limit", "credit"},        {"shared budget", "credit"},         {"exceeds your group", "credit"},
+        {"usage credits", "credit"},      {"credit balance", "credit"},        {"usage is paused for your organization", "credit"},
+        {"monthly usage limit", "credit"}, {"individual usage limit", "credit"}, {"session limit", "session"},
+        {"weekly limit", "weekly"},       {"usage limit", "unknown"},          {"hit your limit", "unknown"},
+        {"limit reached", "unknown"},
+    };
+    CliLimit limit;
+    const std::string t = lower(errorText);
+    // Limits on the size of one request or reply are no usage limits.
+    if (cliServerThrottle(errorText) || has(t, "output token maximum") || has(t, "context limit reached")) return limit;
+    for (const std::string& family : {std::string("opus"), std::string("sonnet"), modelFamily(pinnedModel)})
+        if (limit.kind.empty() && limitOfFamily(t, family)) {
+            limit.kind = "model";
+            limit.words = family + " limit";
+            limit.model = family;
+        }
+    for (const Words& w : kWords)
+        if (limit.kind.empty() && has(t, w.words)) {
+            limit.kind = w.kind;
+            limit.words = w.words;
+        }
+    if (const std::size_t at = t.find("hit your "); limit.kind.empty() && at != std::string::npos && t.find(" limit", at) != std::string::npos) {
+        limit.kind = "unknown";  // a limit with a name that the page did not list when this was written
+        limit.words = "hit your ... limit";
+    }
+    if (limit.kind.empty()) return limit;
+    limit.source = "text";
+    limit.resetText = resetWords(errorText, t);
+    limit.resetsAt = resetSeconds(t);
+    return limit;
+}
+
+CliLimit cliLimitFromEvent(const std::string& type, std::int64_t resetsAt, const CliLimit& words) {
+    static const std::string kWeekOf = "seven_day_";  // seven_day_opus, seven_day_sonnet: one model family
+    CliLimit limit = words;
+    limit.source = "event";
+    if (type == "five_hour") limit.kind = "session";
+    else if (type == "seven_day") limit.kind = "weekly";
+    else if (type == "overage") limit.kind = "credit";
+    else if (type == kWeekOf + "opus" || type == kWeekOf + "sonnet") limit.kind = "model";
+    else if (words.kind.empty()) limit.kind = "unknown";
+    if (limit.kind != "model") limit.model.clear();
+    else if (type.rfind(kWeekOf, 0) == 0) limit.model = type.substr(kWeekOf.size());
+    if (resetsAt > 0) limit.resetsAt = resetsAt;
+    return limit;
+}
+
+Json cliLimitJson(const CliLimit& l) {
+    return Json(JsonObject{{"kind", Json(l.kind)}, {"source", Json(l.source)}, {"words", Json(l.words)}, {"model", Json(l.model)},
+                           {"reset_text", Json(l.resetText)}, {"resets_at", l.resetsAt > 0 ? Json(l.resetsAt) : Json()}});
+}
+
+namespace {
+// 0: not a synthetic user line; 1: a synthetic user line; 2: Claude Code's retry after a safety stop (MG-4119).
+int syntheticUserKind(std::string_view line) {
+    if (line.find("\"isSynthetic\"") == std::string_view::npos) return 0;  // most lines: not parsed
+    auto ev = Json::parse(line);
+    if (!ev.ok() || !ev.value().isObject() || ev.value()["type"].asString() != "user" || !ev.value()["isSynthetic"].asBool(false)) return 0;
+    return ev.value()["refusal_retry"].asBool(false) ? 2 : 1;
+}
+}  // namespace
+
+bool cliSyntheticUserLine(std::string_view line) { return syntheticUserKind(line) == 1; }
+bool cliRefusalRetryLine(std::string_view line) { return syntheticUserKind(line) == 2; }
+
 CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& expect, bool mock) {
     CliStreamRecord rec;
     rec.mock = mock;
@@ -82,9 +233,11 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
     bool assistantBeforeInit = false;
     std::string modelSwapSeen;
     std::string lastAssistantText;
+    std::string modelText, ownText;  // MG-4047: the last text of the model, and of Claude Code itself
     std::vector<ToolCall> lastToolCalls;
     std::string lastAssistantStop;
     TokenUsage assistantSum;
+    bool ownErrorMark = false, errorStatusSeen = false;  // MG-4369: the structure of a network fault (FR-009 A)
     Json result;
     std::size_t pos = 0;
     int lineNo = 0;
@@ -122,10 +275,28 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
                 rec.mcpServers = names(ev["mcp_servers"]);
                 rec.plugins = names(ev["plugins"]);
             }
+        } else if (type == "system" && subtype == "api_retry") {  // MG-4369: Claude Code repeated the request by itself
+            CliRepeatLine r;
+            r.attempt = ev["attempt"].asInt();
+            r.error = ev["error"].asString();
+            if (ev["error_status"].isNumber()) r.status = ev["error_status"].asInt();
+            rec.repeatLines.push_back(std::move(r));
         } else if (type == "assistant") {
             if (!rec.sawInit) assistantBeforeInit = true;
             const Json& msg = ev["message"];
-            const std::string m = msg["model"].asString();
+            std::string m = msg["model"].asString();
+            const bool own = m == kCliSyntheticModel;
+            // MG-4369: Claude Code's error mark on its own message with the error class "unknown" (the class it gives when no
+            // HTTP answer came; another class, e.g. max_output_tokens, is a known ending), and any HTTP status it names
+            if (own && ev["error"].asString() == "unknown") ownErrorMark = true;
+            if (own && ev["error"].isString() && rec.otherErrorClass.empty()) {
+                const std::string cls = ev["error"].asString();
+                bool known = cls.empty() || cls == "unknown";
+                for (const char* k : {"max_output_tokens", "rate_limit", "invalid_request"}) known = known || cls == k;
+                if (!known) rec.otherErrorClass = cls;
+            }
+            if (ev["api_error_status"].isNumber()) errorStatusSeen = true;
+            if (own) m.clear();  // MG-3912: Claude Code's own message; no model served it
             if (!m.empty() && !contains(rec.servedModels, m)) rec.servedModels.push_back(m);
             if (!expect.model.empty() && !m.empty() && m != expect.model && modelSwapSeen.empty()) modelSwapSeen = m;
             std::string text;
@@ -140,10 +311,13 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
                     // thinking / redacted_thinking blocks are ignored (never returned or stored)
                 }
             }
+            if (!text.empty()) (own ? ownText : modelText) = text;
+            if (!own && !text.empty()) rec.modelTextSeen = true;
             lastAssistantText = std::move(text);
             lastToolCalls = std::move(calls);
             lastAssistantStop = msg["stop_reason"].asString();
             const TokenUsage u = usageFromSnake(msg["usage"]);
+            if (u.reported && !own) rec.modelUsageSeen = true;
             if (u.reported) {
                 assistantSum.inputTokens += u.inputTokens;
                 assistantSum.outputTokens += u.outputTokens;
@@ -152,7 +326,9 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
                 assistantSum.reported = true;
             }
         } else if (type == "user") {
-            // tool results; nothing to keep
+            if (ev["isSynthetic"].asBool(false) && ev["refusal_retry"].asBool(false)) ++rec.refusalRetries;  // MG-4119
+        } else if (type == "system" && subtype == "model_refusal_no_fallback") {  // MG-4119: Claude's safety check, last try
+            if (rec.safetyCategory.empty()) rec.safetyCategory = ev["api_refusal_category"].asString();
         } else if (type == "result") {
             if (!rec.sawResult) {
                 rec.sawResult = true;
@@ -171,6 +347,14 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
 
     // Result facts (recorded even when a rule below refuses the cell).
     if (rec.sawResult) {
+        if (result["api_error_status"].isNumber()) errorStatusSeen = true;  // MG-4369
+        if (result["is_error"].asBool() && result["stop_reason"].asString() == "refusal") {  // MG-4119
+            rec.safetyStop = true;
+            if (rec.safetyCategory.empty()) rec.safetyCategory = "unknown";
+            rec.safetyStopReason = "refusal";
+            rec.safetyTerminalReason = result["terminal_reason"].asString();
+        }
+        if (result["safety_stops"].isNumber()) rec.safetyStops = result["safety_stops"].asInt();
         rec.resultSubtype = result["subtype"].asString();
         rec.isError = result["is_error"].asBool();
         rec.numTurns = static_cast<int>(result["num_turns"].asInt());
@@ -220,6 +404,16 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
         return fail(FailureKind::PolicyRefused, "cli.api_key_source", "the CLI authenticated with an API key source, not the subscription");
     if (!expect.model.empty() && ((!rec.initModel.empty() && rec.initModel != expect.model) || !modelSwapSeen.empty()))
         return fail(FailureKind::PolicyRefused, "cli.model_swap", "the CLI served a model other than the pinned one");
+    if (expect.model.empty() && !expect.modelAlias.empty()) {  // MG-3909: an alias arm
+        const std::string family = "claude-" + expect.modelAlias + "-";
+        if (!rec.initModel.empty() && rec.initModel.rfind(family, 0) != 0)
+            return fail(FailureKind::PolicyRefused, "cli.model_swap",
+                        "the CLI resolved the alias " + expect.modelAlias + " to " + rec.initModel + ", outside its family");
+        const std::string first = rec.initModel.empty() ? (rec.servedModels.empty() ? std::string() : rec.servedModels.front()) : rec.initModel;
+        for (const auto& m : rec.servedModels)
+            if (m != first || m.rfind(family, 0) != 0)
+                return fail(FailureKind::PolicyRefused, "cli.model_swap", "the CLI served more than one model in one cell");
+    }
 
     if (!rec.sawResult)
         return fail(FailureKind::MalformedResponse, "cli.uncertain", "the CLI output ended without a result event; the outcome is unknown");
@@ -229,14 +423,60 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
         return fail(FailureKind::LimitExceeded, "cli.max_turns", "the CLI stopped at its turn limit");
     if (rec.resultSubtype == "error_max_budget_usd")
         return fail(FailureKind::LimitExceeded, "cli.max_budget", "the CLI stopped at a dollar budget");
-    if (rec.resultSubtype == "error_during_execution")
-        return fail(FailureKind::ServerError, "cli.execution_error", "the CLI reported an error during execution");
     if (rec.isError || rec.resultSubtype.rfind("error", 0) == 0) {
-        if (usageLimitText(resultText) || usageLimitText(lastAssistantText)) {
-            ProviderFailure f = makeFailure(FailureKind::SpendLimit, "cli.usage_limit", "the subscription usage limit was reached");
-            f.retryable = false;
-            resp.ok = false;
-            resp.failure = f;
+        // MG-4047: only Claude Code's own words name a limit. A result that repeats the model's text is an answer.
+        const std::string& words = resultText.empty() || resultText == modelText ? ownText : resultText;
+        rec.limit = cliLimitFromText(words, pinned);
+        const std::string t = lower(words);
+        if (!has(t, "output token maximum") && !has(t, "context limit reached"))  // a limit of one request: the event is another matter
+            if (const auto event = readingFromStream(stream); event && event->rejected)
+                rec.limit = cliLimitFromEvent(event->rejectedType, event->rejectedResetsAt, rec.limit);
+        if (!rec.limit.kind.empty()) {
+            const std::string& k = rec.limit.kind;
+            const std::string what = k == "session"  ? "the session limit of the login was reached"
+                                     : k == "weekly" ? "the weekly limit of the login was reached"
+                                     : k == "credit" ? "a spend or credit limit was reached"
+                                     : k == "model"  ? "the limit for the model family " + rec.limit.model + " was reached"
+                                                     : "the subscription usage limit was reached";
+            fail(FailureKind::SpendLimit, k == "unknown" ? "cli.usage_limit" : "cli." + k + "_limit",
+                 what + (rec.limit.resetText.empty() ? std::string() : "; Claude Code wrote: resets " + rec.limit.resetText));
+            resp.failure.retryable = false;
+            return rec;
+        }
+        if (rec.safetyStop) {  // MG-4119: after the limits, before every rule that leads to a rerun
+            fail(FailureKind::Refusal, "cli.safety_stop", kCliSafetyStopWords);
+            resp.failure.retryable = false;
+            return rec;
+        }
+        if (rec.resultSubtype == "error_during_execution")
+            return fail(FailureKind::ServerError, "cli.execution_error", "the CLI reported an error during execution");
+        if (cliServerThrottle(words)) {
+            fail(FailureKind::RateLimited, "cli.rate_limited", "the server is limiting requests for now; the login's own limit was not reached");
+            resp.failure.retryable = false;  // nothing is sent again by itself
+            return rec;
+        }
+        if (cliLoginEnded(words)) return fail(FailureKind::Authentication, "cli.login", "the login of Claude Code has ended or is refused");
+        if (cliOverloaded(words)) {
+            fail(FailureKind::Overloaded, "cli.overload", "the servers have no room for this request now");
+            resp.failure.retryable = false;
+            return rec;
+        }
+        // MG-4369 FR-009 (A): Claude Code's error mark without any HTTP status: no answer of the server came, the connection
+        // broke. Decided by structure only; the words are never read here. Whether the request was processed is unknown,
+        // so nothing marks it for a repeat.
+        if (ownErrorMark && !errorStatusSeen) {
+            rec.network = CliNetworkFault{rec.modelTextSeen ? "text" : rec.modelUsageSeen ? "usage" : "nothing", "error_mark"};
+            fail(FailureKind::Network, "cli.network", cliNetworkWords(*rec.network));
+            resp.failure.retryable = false;
+            return rec;
+        }
+        rec.errorKey = cliErrorKey(words);
+        // MG-4369 (research ruling 262): an error class we do not know, without an HTTP status, is neither a network fault
+        // nor a server error by a guess: the outcome is unknown, and nothing marks it for a repeat.
+        if (!rec.otherErrorClass.empty() && !errorStatusSeen) {
+            fail(FailureKind::MalformedResponse, "cli.uncertain",
+                 "the CLI ended with an error of a kind not known here ('" + rec.otherErrorClass + "'); the outcome is unknown");
+            resp.failure.retryable = false;
             return rec;
         }
         return fail(FailureKind::ServerError, "cli.error_result", "the CLI reported an error result");
@@ -248,16 +488,23 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
     resp.toolCalls = lastToolCalls;
     std::string stop = result["stop_reason"].asString();
     if (stop.empty()) stop = lastAssistantStop;
-    if (stop.empty()) {
-        stop = "end_turn";
-        rec.stopReasonInferred = true;
-    }
+    // MG-4619 FR-001: no stop reported stays "" (StopReason::None), marked as not reported; it is never taken for end_turn.
+    if (stop.empty()) rec.stopReasonInferred = true;
     resp.stopReasonRaw = stop;
     resp.stopReason = parseStopReason(stop);
+    // MG-4619 FR-002: no text and no tool call is an empty reply, unless the reply was cut at a limit (FR-003: the caller decides).
+    const bool cut = resp.stopReason == StopReason::MaxTokens || resp.stopReason == StopReason::ContextWindowExceeded;
+    if (!cut && resp.toolCalls.empty() && resp.text.find_first_not_of(" \t\r\n") == std::string::npos) {
+        const TokenUsage kept = resp.usage;
+        fail(FailureKind::MalformedResponse, "cli.empty_reply", "the CLI result held no text");
+        resp.failure.retryable = false;
+        resp.usage = kept;
+    }
     return rec;
 }
 
-Json streamRecordJson(const CliStreamRecord& rec) {
+namespace {
+Json streamFactsJson(const CliStreamRecord& rec) {
     auto arr = [](const std::vector<std::string>& v) {
         JsonArray a;
         for (const auto& s : v) a.push_back(Json(s));
@@ -298,6 +545,94 @@ Json streamRecordJson(const CliStreamRecord& rec) {
         {"cost_estimate_usd", rec.costEstimateUsd ? Json(*rec.costEstimateUsd) : Json()},
         {"cost_basis", "estimate_subscription"},
     });
+}
+}  // namespace
+
+Json cliSafetyStopJson(const CliStreamRecord& rec) {
+    return Json(JsonObject{{"stopped", Json(rec.safetyStop)},
+                           {"category", Json(rec.safetyCategory.empty() ? std::string(rec.safetyStop ? "unknown" : "") : rec.safetyCategory)},
+                           {"stop_reason", Json(rec.safetyStopReason)},
+                           {"terminal_reason", Json(rec.safetyTerminalReason)},
+                           {"safety_stops", rec.safetyStops ? Json(*rec.safetyStops) : Json()},
+                           {"retries", Json(static_cast<std::int64_t>(rec.refusalRetries))}});
+}
+
+Json streamRecordJson(const CliStreamRecord& rec) {
+    Json j = streamFactsJson(rec);
+    if (!rec.errorKey.empty()) j["error_key"] = Json(rec.errorKey);
+    if (!rec.limit.kind.empty()) j["limit"] = cliLimitJson(rec.limit);  // MG-4047: only then, other records keep their bytes
+    if (rec.refusalRetries > 0) j["refusal_retries"] = Json(static_cast<std::int64_t>(rec.refusalRetries));  // MG-4119
+    if (rec.safetyStop || rec.refusalRetries > 0) j["safety_stop"] = cliSafetyStopJson(rec);
+    JsonObject repeats{{"count", Json(static_cast<std::int64_t>(rec.repeatLines.size()))}};  // MG-4369: measured, so always
+    repeats["lines"] = cliRepeatsJson(rec.repeatLines, {})["lines"];
+    j["repeats"] = Json(std::move(repeats));
+    if (rec.network) j["network"] = cliNetworkJson(*rec.network);
+    return j;
+}
+
+Json cliRepeatsJson(const std::vector<CliRepeatLine>& lines, const std::vector<std::string>& notPassed) {
+    JsonArray ls;
+    for (const auto& l : lines)
+        ls.push_back(Json(JsonObject{{"attempt", Json(l.attempt)}, {"error", Json(l.error)}, {"status", l.status ? Json(*l.status) : Json()}}));
+    JsonArray np;
+    for (const auto& n : notPassed) np.push_back(Json(n));
+    return Json(JsonObject{{"limit_requested", Json(std::int64_t(0))},
+                           {"limit_confirmed", Json(false)},
+                           {"count", Json(static_cast<std::int64_t>(lines.size()))},
+                           {"lines", Json(std::move(ls))},
+                           {"not_passed", Json(std::move(np))}});
+}
+
+Json cliRepeatsPlanJson() {
+    return Json(JsonObject{{"limit_requested", Json(std::int64_t(0))}, {"limit_confirmed", Json(false)}});
+}
+
+std::vector<CliRepeatLine> cliRepeatLinesFromJson(const Json& repeats) {
+    std::vector<CliRepeatLine> out;
+    if (!repeats.isObject() || !repeats["lines"].isArray()) return out;
+    for (const auto& l : repeats["lines"].asArray()) {
+        CliRepeatLine r;
+        r.attempt = l["attempt"].asInt();
+        r.error = l["error"].asString();
+        if (l["status"].isNumber()) r.status = l["status"].asInt();
+        out.push_back(std::move(r));
+    }
+    return out;
+}
+
+std::string cliRepeatsSentence(const std::vector<CliRepeatLine>& lines) {
+    if (lines.empty()) return {};
+    std::string what;
+    for (const auto& l : lines) {
+        if (!what.empty()) what += ", ";
+        what += l.error.empty() ? std::string("unknown") : l.error;
+        if (l.status) what += " " + std::to_string(*l.status);
+    }
+    const std::size_t n = lines.size();
+    return "Claude Code repeated the request " + std::to_string(n) + (n == 1 ? " time" : " times") +
+           " by itself although no repeat was asked for (" + what + "); each repeat can use allowance.";
+}
+
+bool cliMarkNoResultBreak(CliStreamRecord& rec, int exitCode, bool endedByItself) {
+    if (!endedByItself || exitCode == 0 || !rec.sawInit || rec.sawResult || rec.response.ok) return false;
+    if (rec.response.failure.code != "cli.uncertain") return false;  // only the "ended without a result" outcome
+    if (!rec.otherErrorClass.empty()) return false;  // research ruling 262: an error class not known here stays uncertain
+    rec.network = CliNetworkFault{rec.modelTextSeen ? "text" : rec.modelUsageSeen ? "usage" : "nothing", "no_result"};
+    rec.response.failure = makeFailure(FailureKind::Network, "cli.network", cliNetworkWords(*rec.network));
+    rec.response.failure.retryable = false;
+    return true;
+}
+
+std::string cliNetworkWords(const CliNetworkFault& n) {
+    const std::string back = n.cameBack == "text"    ? "part of the reply had come back"
+                             : n.cameBack == "usage" ? "only usage figures had come back, no text"
+                                                     : "nothing had come back";
+    return "the connection to Claude broke during the send (" + back +
+           "); whether the request was processed is not known, so it is not sent again by itself";
+}
+
+Json cliNetworkJson(const CliNetworkFault& n) {
+    return Json(JsonObject{{"came_back", Json(n.cameBack)}, {"shape", Json(n.shape)}, {"processed", Json(std::string("unknown"))}});
 }
 
 }  // namespace mg::ai

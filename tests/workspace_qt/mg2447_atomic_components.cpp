@@ -433,6 +433,9 @@ struct Matrix {
 
 mg::Result<Matrix> matrix(const QString& root) {
     Matrix m;
+    // One run that is not counted: the process then knows the private marks of these scores and reads them only once (MG-4303), so
+    // every following run has the same statements and COMMIT is the last one.
+    if (auto first = runOnce(freshPath(root, QStringLiteral("first")), 0, StatementPhase::Before); !first.ok()) return first.error();
     auto clean = runOnce(freshPath(root, QStringLiteral("clean")), 0, StatementPhase::Before, &m.sql);
     if (!clean.ok()) return clean.error();
     m.clean = clean.value();

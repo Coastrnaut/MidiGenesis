@@ -135,6 +135,7 @@ private slots:
     void roleNeedsAtSections();
     void retrieval();
     void minimization();
+    void shortenedConstraintSaysSo();
     void focusAndEmpty();
     void badOptions();
     void defaultsFitLongComposition();
@@ -406,6 +407,32 @@ void TestOrchContext::minimization() {
     QCOMPARE(values["leak"], std::string("[redacted]"));
     QCOMPARE(values["path"], std::string("[redacted]"));
     QVERIFY(values["long"].size() <= orch::kMaxConstraintValueInContext);
+}
+
+// MG-4314: a constraint value over 120 bytes is cut, and the summary says so beside it with the full size. A value of exactly
+// 120 bytes and a replaced one carry no such mark.
+void TestOrchContext::shortenedConstraintSaysSo() {
+    const std::string sharp = "\xE2\x99\xAF";  // three bytes
+    std::vector<orch::IntentConstraint> cs = {{"exact", orch::ConstraintKind::Mood, std::string(120, 'a'), false, "user", ""},
+                                              {"over", orch::ConstraintKind::Mood, std::string(121, 'a'), false, "user", ""},
+                                              {"letter", orch::ConstraintKind::Mood, std::string(118, 'a') + sharp, false, "user", ""},
+                                              {"leak", orch::ConstraintKind::Other, "use key sk-abcdefghijklmnopqrst here " + std::string(200, 'a'), false, "user", ""}};
+    auto st = stateOf(projectFrom(kShort), cs);
+    orch::ContextOptions o;
+    o.role = "lead_composer";  // needs constraint values
+    o.maxBytes = 65536;
+    const auto c = orch::compressContext(*st->current(), o);
+    QVERIFY2(c.ok(), c.error.c_str());
+    std::map<std::string, Json> by;
+    for (const auto& x : c.context["constraints"].asArray()) by[x["id"].asString()] = x;
+    QCOMPARE(by["exact"]["value"].asString(), std::string(120, 'a'));
+    QVERIFY(!by["exact"].contains("shortened_from_bytes"));
+    QCOMPARE(by["over"]["value"].asString(), std::string(120, 'a'));
+    QCOMPARE(by["over"]["shortened_from_bytes"].asInt(), std::int64_t(121));
+    QCOMPARE(by["letter"]["value"].asString(), std::string(118, 'a'));  // no half letter
+    QCOMPARE(by["letter"]["shortened_from_bytes"].asInt(), std::int64_t(121));
+    QCOMPARE(by["leak"]["value"].asString(), std::string("[redacted]"));
+    QVERIFY(!by["leak"].contains("shortened_from_bytes"));
 }
 
 void TestOrchContext::focusAndEmpty() {

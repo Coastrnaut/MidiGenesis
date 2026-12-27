@@ -25,6 +25,7 @@ struct ZipReadError {
 };
 struct ZipArchive {
     ZipEntries entries;           // central-directory order (a repeated name appears twice, as namelist() shows it)
+    std::vector<std::pair<std::size_t, std::size_t>> spans;  // MG-1324: (offset, size) of every entry's bytes and both its names
     std::vector<bool> crcOk;      // per entry; zipfile raises "Bad CRC-32 for file 'x'" only when it is read
     const std::string* find(const std::string& name, bool* crc = nullptr) const;  // the last entry of that name
 };

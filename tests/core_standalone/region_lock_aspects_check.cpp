@@ -1,8 +1,9 @@
 // MG-1559 (backlog.cap_0192.ac06_time_and_edit_locks): time locks and edit locks on piano roll regions.
 // Every edit goes through the piano roll's Qt-free edit path (roll::applyEdit) and is judged by the shared lock check
 // (orch::lockViolations, the rule of every versioned path and of the Song Workspace Service); refusals are worded by
-// describeLockViolations. Time lock: moves (inside, out of and into the range), resizes, additions and deletions are
-// refused, velocity and pitch changes accepted. Edit lock: the reverse (moves and resizes accepted, also out of and into
+// describeLockViolations. The edit path asks that check itself (pianoroll.region_locked) and leaves the song alone.
+// Time lock: moves (inside, out of and into the range), resizes, additions and deletions are refused, velocity and
+// pitch changes accepted. Edit lock: the reverse (moves and resizes accepted, also out of and into
 // the range; velocity, pitch, articulation, additions and deletions refused). Each refusal names the lock id, its kind
 // and its reason. Full locks keep their stored form (no "aspect" key) and wording; bad kinds are refused.
 #include "mg_test_main.h"
@@ -73,12 +74,15 @@ roll::EditScope scopeOf(StableId track) {
     return s;
 }
 
-// Applies `e` in the roll's edit path; returns the shared check's refusal text ("" = accepted).
+// Applies `e` in the roll's edit path; returns its refusal, which names the locks ("" = accepted, also by the shared check).
 std::string judge(const Fixture& f, roll::NoteEdit e, StableId track) {
     const roll::EditScope s = scopeOf(track);
     e.scopeToken = s.token();
     Composition after = f.song;
-    if (auto st = roll::applyEdit(after, e, s); !st.ok()) return "EDIT FAILED: " + st.error().code;
+    if (auto st = roll::applyEdit(after, e, s); !st.ok()) {
+        if (toJson(after).dump() != toJson(f.song).dump()) return "EDIT FAILED: refused, but the song changed";
+        return st.error().code == "pianoroll.region_locked" ? st.error().message : "EDIT FAILED: " + st.error().code;
+    }
     const auto v = orch::lockViolations(f.song, after);
     return v.empty() ? std::string() : describeLockViolations(f.song, v);
 }

@@ -8,6 +8,7 @@
 
 #include "midigenesis/core/validate.h"
 #include "midigenesis/orchestration/lock_check.h"
+#include "midigenesis/workspace/document_bridge.h"  // MG-4053: envelopeWithScore
 
 namespace mg::ws {
 namespace {
@@ -247,15 +248,9 @@ Result<RevisionEnvelope> applyManualEdit(const RevisionEnvelope& base, Compositi
     if (auto v = orch::lockViolations(base.score, edited); !v.empty())
         return failR<RevisionEnvelope>("ws.envelope.locked", "the edit changes locked material: " + v.front());
     if (auto st = orch::checkHeardAsBefore(base.score, edited); !st.ok()) return failR<RevisionEnvelope>("ws.envelope.locked", st.error().message);  // MG-3561
-    RevisionEnvelope e = base;
-    e.locks = orch::lockSummaryOf(edited);
-    e.score = std::move(edited);
-    if (e.planState == PlanState::Attached) {
-        e.planState = PlanState::Detached;
-        e.detachReason = std::move(reason);
-    }
-    if (auto v = validateEnvelope(e); !v.ok()) return v.error();
-    return e;
+    // MG-4053: the same plan rule as an edit in the studio (the same music stays attached; changed music detaches the plan
+    // and removes the score's plan text; a detached version keeps its first reason and loses any text left).
+    return envelopeWithScore(base, std::move(edited), std::move(reason));
 }
 
 Result<RevisionEnvelope> attachPlan(const RevisionEnvelope& base, const mgl::Project& compiled) {

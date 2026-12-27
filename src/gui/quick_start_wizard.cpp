@@ -298,13 +298,16 @@ bool QuickStartWizard::createSong() {
         return false;
     }
     const QString dir = qs(check.path);
-    if (!QDir().mkpath(dir)) {
-        status_->setText(tr("The song folder cannot be created there (permissions or disk). Nothing was created; your draft is kept."));
-        keepDraft();
-        return false;
-    }
+    // MG-4349: attachWorkspace asks about an unsaved song first and makes the folder only then, so Cancel leaves no folder.
     if (auto st = doc_->attachWorkspace(dir, d.title.empty() ? QString::fromLatin1(composer::kUntitledFolder) : qs(d.title)); !st.ok()) {
-        status_->setText(tr("The song workspace could not be created (%1). Your draft is kept; nothing was started.").arg(qs(st.error().message)));
+        const std::string& code = st.error().code;
+        const QString why = qs(st.error().message);
+        if (code == "ws.lock.dir")
+            status_->setText(tr("The song folder cannot be created there (permissions or disk). Nothing was created; your draft is kept."));
+        else if (code == "doc.open.cancelled" || code == "doc.open.not_saved")
+            status_->setText(tr("%1 No song folder was made; your draft is kept.").arg(why));
+        else
+            status_->setText(tr("The song workspace could not be created (%1). Your draft is kept; nothing was started.").arg(why));
         keepDraft();
         return false;
     }

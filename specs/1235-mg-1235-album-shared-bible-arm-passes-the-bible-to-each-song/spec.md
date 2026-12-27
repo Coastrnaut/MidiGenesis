@@ -38,6 +38,10 @@ Resolved autonomously with reversible documented defaults (owner standing rule: 
   provider's answer is the song's MGL plan; a song whose answer is empty uses the brief's plan for that song.
 - Q: What is out of scope? → A: Applying the bible's motifs and palette to the music, and changing the recorded E31
   tool steps; both are follow-ups. Arm A (the album loop) is unchanged.
+- Q: Where is the arm connected? → A: In the experiment command `studio auto album`, as `--arm shared-bible` or
+  `--arm independent`; without `--arm` (or with `--arm loop`) the command runs the album loop exactly as before. The arm
+  is an experiment arm, so it is not offered in the studio window. It writes nothing to the project and uses no real
+  provider: the songs come from the album brief's own plans. (Connect work, 2026-12-12.)
 - Q: What is the planted brief? → A: Two short in-repo MGL plans written for the test (no copied music): song one in
   E minor at 150 BPM, song two in F# major at 64 BPM, with a bible of keys {C major, A minor} and tempo band 90..120.
   Both bible keys sit at the same circle-of-fifths position (C major and its relative A minor), so the tie rule picks
@@ -96,6 +100,12 @@ differ from arm C's for both songs; arm C's songs equal the brief's songs realis
   invented or skipped silently.
 - **FR-008**: The module stays free of Qt and network code; the evidence uses a mock provider (0 real sends).
 
+- **FR-009**: `studio auto album` MUST accept `--arm loop|shared-bible|independent` (default `loop`, with today's output).
+  The two other arms MUST return `mg.album_bible_arm/1`, MUST NOT change the project, MUST take the bible and the plans
+  from the album brief, and MUST refuse the options that only the loop uses (`--scripts`, `--budget`, `--stop`,
+  `--passes`, `--album-patience`, `--guard`) and every provider but `offline`.
+- **FR-010**: A bible that changes nothing in a song MUST show as an empty `applied` list, so equal songs are explained.
+
 ### Key Entities
 
 - **Bible arm options**: songs (id, plan text), optional bible, seed, model label.
@@ -110,8 +120,11 @@ differ from arm C's for both songs; arm C's songs equal the brief's songs realis
 - **SC-002**: 2 of 2 arm-B request records and provider requests name the bible id; 0 of 2 arm-C ones do (AC-2).
 - **SC-003**: With a bible containing the songs' keys and tempos, 2 of 2 hashes are equal between arms (no false effect).
 
+- **SC-004**: On the command line the two arms give different song hashes for a brief whose songs lie outside the bible,
+  0 changes to the project, and the same result when run again.
+
 ## Assumptions
 
-- E31's recorded arm B/C steps (`album create`, `album add-track`) are not changed by this feature; a follow-up wires
-  the arm into them. Historical E31 records keep `b_c_by_construction`.
+- E31's recorded arm B/C steps (`album create`, `album add-track`) and its frozen scripts are not changed. A new experiment
+  can call the two arms; that needs research's protocol first. Historical E31 records keep `b_c_by_construction`.
 - Motif and palette application is a follow-up; the request still carries them.

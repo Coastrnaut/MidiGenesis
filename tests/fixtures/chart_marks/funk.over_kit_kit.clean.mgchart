@@ -1,0 +1,14 @@
+SONG "t"
+TEMPO 100
+METRE 4/4
+SWING 50
+KEY C D E F G A B
+PAT beat KIT
+kick x... .... x... ....
+snare .... x... .... x...
+PAT fill KIT
+snare .... .... xxxx xxxx
+SECTION "A" bars=2
+1-2 beat
+2 fill over
+END OF SONG

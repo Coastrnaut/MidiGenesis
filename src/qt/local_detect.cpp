@@ -106,7 +106,7 @@ QString detectStateText(DetectState s) {
         case DetectState::ConsentRequired: return QStringLiteral("Allow servers on this computer in the AI settings first; nothing was contacted.");
         case DetectState::Cancelled: return QStringLiteral("Local model detection was cancelled.");
         case DetectState::NoServer: return QStringLiteral("No local model server was found on this computer. Start LM Studio's server or continue offline.");
-        case DetectState::TokenRequired: return QStringLiteral("The local server requires a token. Add it in the AI settings.");
+        case DetectState::TokenRequired: return QStringLiteral("The local server requires a token.");
         case DetectState::Malformed: return QStringLiteral("A program answered on the local port, but not as an LM Studio compatible server.");
         case DetectState::NoChatModel: return QStringLiteral("The local server has no chat model loaded. Load one in LM Studio and detect again.");
         case DetectState::SeveralModels:
@@ -308,7 +308,7 @@ struct Probe {
         const QString origin = QStringLiteral("http://%1:%2").arg(QLatin1String(kDetectHost)).arg(p);
         const QString base = detectBaseUrl(p);
         std::optional<QString> token;
-        if (o.tokenFor) {
+        if (o.tokenFor && !o.pickedServer.isEmpty() && o.pickedServer == base) {  // MG-4734: never in a first look
             if (auto src = o.tokenFor(base)) {
                 if (auto t = src(); t && !t->trimmed().isEmpty()) token = t->trimmed();
             }
@@ -329,6 +329,7 @@ struct Probe {
             if (res.status == 401 || res.status == 403) {
                 r.detail = redactSecrets(QStringLiteral("the server at %1 answered %2").arg(origin).arg(res.status),
                                          token ? QStringList{*token} : QStringList{});
+                r.keyNeeded.push_back(base);
                 return PortOutcome::Token;
             }
             if (res.status >= 200 && res.status < 300 && !res.tooLarge) {
@@ -367,6 +368,11 @@ LocalDetectResult detectLocalModels(const LocalDetectOptions& o, const std::atom
     if (cancel.load()) return done(DetectState::Cancelled);
 
     std::vector<int> ports = o.ports.empty() ? detectPorts(o.configuredEndpoint) : o.ports;
+    if (!o.pickedServer.isEmpty()) {  // MG-4734: the picked server only, and only in the form a first look reports
+        const int p = QUrl(o.pickedServer).port(-1);
+        if (p <= 0 || p > 65535 || o.pickedServer != detectBaseUrl(p)) return done(DetectState::NotAllowed);
+        ports = {p};
+    }
     std::vector<int> unique;
     for (int p : ports)
         if (p > 0 && p <= 65535 && std::find(unique.begin(), unique.end(), p) == unique.end()) unique.push_back(p);
@@ -406,6 +412,7 @@ LocalDetectResult detectLocalModels(const LocalDetectOptions& o, const std::atom
 ProviderSettings applyLocalOffer(ProviderSettings base, const LocalModelOffer& offer) {
     base.provider = ProviderChoice::LocalCompatible;
     base.localModel = offer.model.id;
+    if (base.localEndpoint.trimmed() != offer.model.baseUrl) base.local.supportsGrammar = false;  // MG-1254: stated about the old server
     base.localEndpoint = offer.model.baseUrl;
     base.limits.maxOutputTokens = offer.params.maxOutputTokens;
     base.local.contextTokens = offer.params.contextTokens;

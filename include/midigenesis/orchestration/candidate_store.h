@@ -21,6 +21,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/orchestration/result_ingestion.h"
+#include "midigenesis/orchestration/task_lifecycle.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/service.h"
 
@@ -33,12 +34,21 @@ inline constexpr const char* kCandidateBranchStem = "candidate/";
 inline constexpr std::size_t kMaxCandidateModelBytes = 128;
 inline constexpr std::size_t kMaxCandidateEventsScanned = 100000;
 
+// MG-2518: the handoff the person approved that this result was launched under (ids and hashes only; never the old route).
+struct HandoffStamp {
+    std::string approval;                // "ha_" + 16 lowercase hex
+    std::uint32_t assignmentVersion = 0;  // >= 1: the task's assignment version the result was launched on
+    std::string scopeSha256;             // 64 lowercase hex: SHA-256 of the approved scope's canonical JSON
+    bool operator==(const HandoffStamp&) const = default;
+};
+
 struct CandidateProvenance {
     std::string role;                        // 1..32
     std::string providerProfile = "offline";  // 1..64, "offline" or an opaque profile id (never a credential)
     std::string model;                       // label, <= 128 bytes: the model that was asked for
     bool mock = false;
     std::string servedModel;                 // MG-3798: the model that answered, only when it differs from `model`
+    std::optional<HandoffStamp> handoff;     // MG-2518: only for a result launched after an approved handoff
     bool operator==(const CandidateProvenance&) const = default;
 };
 
@@ -69,6 +79,9 @@ struct CandidateRecord {
     // MG-382: the branch the candidate was prepared for (JSON member "branch", written only when set so records stored
     // before keep their exact bytes and hashes). Approval on another branch is refused (ws.bridge.branch).
     std::optional<ws::BranchId> branch;
+    // MG-2468: the person's edit of a waiting candidate names the record hash of the role's own candidate it was edited
+    // from (JSON member "edited_from", written only when set so every other record keeps its exact bytes and hashes).
+    std::optional<std::string> editedFrom;
     bool operator==(const CandidateRecord&) const = default;
 };
 Json candidateRecordToJson(const CandidateRecord& r);
@@ -102,6 +115,17 @@ Result<StoredCandidate> storeIngestedCandidate(ws::WorkspaceService& service, ws
 Result<StoredCandidate> storeStagedCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const ws::TaskId& task,
                                              const CandidateProvenance& provenance, const ws::Snapshot& base,
                                              const StagedCandidateCheck& verified, ws::UtcTime at, const CandidateStoreOptions& options = {});
+// MG-2468 (contracts/edited-candidate.md in specs/2468-mg-2468-extends-mg-367-guided-mode): the person's edit of a
+// stored candidate whose task waits for approval. `edited` is the whole edited song. The edit is checked like a role
+// result (checkNotePatch over the whole song) after the lock check, saved as one person version on the original's own
+// draft branch (never main or the target branch) and stored as a new record that copies the original's task, role,
+// mock flag, base revision and token and names it in `editedFrom`. An edit of an edit names the same original. An edit
+// equal to the original returns the original (created = false). Errors: orch.guided.not_permitted (agent or system),
+// cand.edit.not_waiting (task not waiting approval, or the original rejected), cand.edit.lock, cand.edit.invalid,
+// cand.base, ws.service.read_only, cand.*, ws.service.*, ws.store.*, ws.blob.*. A discard is the person's MG-509
+// rejectCandidate on the edited record (candidate_rejection.h); it moves no task and writes no decision.
+Result<StoredCandidate> storeEditedCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const TaskActor& actor,
+                                             std::string_view originalRecordHash, const Composition& edited, ws::UtcTime at);
 // The task's candidates in storage order (oldest first), records hash-verified.
 Result<std::vector<StoredCandidate>> listCandidates(ws::WorkspaceService& service, const ws::TaskId& task);
 // Record, patch (blob hash and result hash) and candidate version, all verified. Errors: cand.integrity, cand.record,

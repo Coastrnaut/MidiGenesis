@@ -4,16 +4,23 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDoubleSpinBox>
+#include <QEventLoop>
 #include <QFileInfo>
 #include <QFormLayout>
+#include <QFuture>
+#include <QFutureWatcher>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QPointer>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QVBoxLayout>
+#include <QtConcurrent/QtConcurrentRun>
 #include <algorithm>
+
+#include "network_mode_link.h"
 
 namespace mg::gui {
 
@@ -95,8 +102,16 @@ CliRouteSettingsPanel::CliRouteSettingsPanel(std::shared_ptr<qt::CliStudioRoute>
     status_->setWordWrap(true);
     status_->setFocusPolicy(Qt::TabFocus);
     form->addRow(status_);
+    startNew_ = new QPushButton(box);
+    startNew_->setObjectName(QStringLiteral("cliRouteStartNew"));
+    form->addRow(startNew_);
+    connect(startNew_, &QPushButton::clicked, this, [this] { (void)startNewSettings(); });
+    openNetworkMode_ = new NetworkModeButton(box);
+    openNetworkMode_->setObjectName(QStringLiteral("cliRouteOpenNetworkMode"));
+    form->addRow(openNetworkMode_);
 
     connect(chosen_, &QCheckBox::toggled, this, [this](bool on) { (void)setChosen(on); });
+    for (auto* b : box->findChildren<QPushButton*>()) b->setAutoDefault(false);  // MG-5007: Enter connects and withdraws nothing
     connect(find, &QPushButton::clicked, this, [this] { (void)findProgram(); });
     connect(apply, &QPushButton::clicked, this, [this] { (void)applySettings(); });
     connect(withdraw, &QPushButton::clicked, this, [this] { (void)withdrawConsent(); });
@@ -114,12 +129,19 @@ void CliRouteSettingsPanel::refresh() {
     size_->setValue(static_cast<int>(st.settings.sizeLimitBytes));
     proof_->setCurrentIndex(std::max(0, proof_->findData(QString::fromStdString(mg::ai::proofRunName(st.settings.proofRun)))));
     program_->setText(route_->program() ? route_->program()->program : st.programPath);
-    announcement_->setText(st.chosen ? tr("Connected AI: %1").arg(route_->announcement())
+    // MG-4793: an unreadable settings file is named here as long as the status line below does not say it already.
+    const QString problem = route_->settingsProblem() ? QString::fromStdString(route_->settingsProblem()->message) : QString();
+    if (!problem.isEmpty() && !status_->text().contains(problem)) announcement_->setText(problem);
+    else announcement_->setText(st.chosen ? tr("Connected AI: %1").arg(route_->announcement())
                                      : tr("Claude Code is not used. Turn it on above to choose it."));
+    startNew_->setVisible(!problem.isEmpty());
+    startNew_->setText(askedNew_ ? tr("Yes, start with new settings") : tr("Start with new settings"));
 }
 
-QString CliRouteSettingsPanel::show(const QString& text) {
+QString CliRouteSettingsPanel::show(const QString& text, bool askedNew) {
+    askedNew_ = askedNew;
     status_->setText(text);
+    openNetworkMode_->follow(text);
     refresh();
     emit routeChanged();
     return text;
@@ -127,13 +149,45 @@ QString CliRouteSettingsPanel::show(const QString& text) {
 
 QString CliRouteSettingsPanel::setChosen(bool on) {
     if (auto s = route_->choose(on); !s) return show(QString::fromStdString(s.error().code + ": " + s.error().message));
-    if (on && !route_->program()) (void)findProgram();
+    if (on && !route_->program()) {
+        const QPointer<CliRouteSettingsPanel> self(this);
+        (void)findProgram();
+        if (!self) return {};  // MG-4116: closed while it searched
+    }
     return show(on ? tr("Claude Code (subscription) chosen. Every send is previewed and needs your Send.")
                    : tr("Claude Code turned off. Nothing is sent through it."));
 }
 
 QString CliRouteSettingsPanel::findProgram() {
-    auto prog = finder_(program_->text());
+    // MG-4104: finding Claude Code starts it (--version, --help); while Offline nothing is started and the program found
+    // before is kept.
+    if (auto off = qt::offlineRefusal(route_->offlineCheck())) return show(QString::fromStdString(off->code + ": " + off->message));
+    // MG-4116: the program is asked for its version and its help, and a slow one may take up to 80 s. That wait runs beside the
+    // window, which goes on working; this panel is off meanwhile, so nothing here changes under the search.
+    if (finding_) return status_->text();
+    finding_ = true;
+    status_->setText(tr("Looking for Claude Code..."));
+    const QPointer<CliRouteSettingsPanel> self(this);
+    const QPointer<QWidget> focused(focusWidget());
+    setEnabled(false);
+    QFuture<std::optional<qt::CliProgram>> search = QtConcurrent::run([finder = finder_, given = program_->text()] { return finder(given); });
+    {
+        // Not a dialog, so not exec() (the inventory's source scan counts that as one): Find Claude Code in Settings > AI > Claude Code
+        // waits here for the search. It cannot reopen anything: this panel is off meanwhile and finding_ refuses a second
+        // search, and it opens no window; the rest of the studio keeps working (MG-4116).
+        QEventLoop wait;
+        QFutureWatcher<std::optional<qt::CliProgram>> watcher;
+        connect(&watcher, &QFutureWatcherBase::finished, &wait, &QEventLoop::quit);
+        watcher.setFuture(search);
+        if (!search.isFinished()) wait.exec(QEventLoop::AllEvents);  // AllEvents is exec()'s default
+    }
+    if (!self) return {};  // the panel was closed while it waited
+    finding_ = false;
+    setEnabled(true);
+    if (focused) focused->setFocus();
+    if (!search.isFinished()) return status_->text();  // the program is ending
+    auto prog = search.result();
+    // The person may have chosen Offline or turned Claude Code off while it searched; the found program is only kept, not used.
     route_->setProgram(prog);
     if (!prog) return show(QString::fromUtf8(qt::kCliNotConnectedText));
     return show(tr("Found Claude Code %1.").arg(QString::fromStdString(prog->cliVersion)));
@@ -149,6 +203,15 @@ QString CliRouteSettingsPanel::applySettings() {
     s.proofRun = mg::ai::parseProofRun(proof_->currentData().toString().toStdString()).value_or(mg::ai::ProofRun::None);
     if (auto r = route_->setSettings(s); !r) return show(QString::fromStdString(r.error().code + ": " + r.error().message));
     return show(tr("Claude Code settings saved."));
+}
+
+QString CliRouteSettingsPanel::startNewSettings() {
+    if (route_->settingsProblem() && !askedNew_)
+        return show(tr("Your call cap and the consents are then gone and the call count starts again. Another MidiGenesis window that is still "
+                       "open can bring its higher count back. A file that can't be read is kept under another name. Press the button again to do it."),
+                    true);
+    if (auto r = route_->startNewSettings(); !r) return show(QString::fromStdString(r.error().code + ": " + r.error().message));
+    return show(tr("New Claude Code settings saved. Claude Code is off; turn it on above to use it."));
 }
 
 QString CliRouteSettingsPanel::withdrawConsent() {

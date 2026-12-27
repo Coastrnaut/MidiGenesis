@@ -1,0 +1,6 @@
+MGL 1
+KEY C_MAJOR
+TEMPO 100
+SECTION A 4 BARS
+HARMONY main { C | F | G | C }
+TRACK LEAD { ENGINE contour_arch; ROLE LEAD }

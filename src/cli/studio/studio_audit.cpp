@@ -45,8 +45,6 @@ Result<ai::SessionAudit> readAuditFile(const std::string& path) {
     return a;
 }
 
-namespace {
-
 Result<ai::PriceTable> readPrices(const Json& p) {
     using R = Result<ai::PriceTable>;
     ai::PriceTable t;
@@ -69,6 +67,8 @@ Result<ai::PriceTable> readPrices(const Json& p) {
     }
     return t;
 }
+
+namespace {
 
 // MG-3080: the person's reservation ceilings per call seq. Unknown seq, repeated seq, a negative or non-number ceiling,
 // or more than 4096 entries: studio.usage.reservations.
@@ -121,6 +121,23 @@ Result<Json> cmdAuditExport(Invocation& inv) {
     return j;
 }
 
+// MG-2357: two recorded runs side by side, only under one task contract. Reads two files, writes and sends nothing.
+Result<Json> cmdAuditCompare(Invocation& inv) {
+    const Json& args = inv.params["args"];
+    if (!args.isArray() || args.size() != 2 || !args.asArray()[0].isString() || !args.asArray()[1].isString() ||
+        args.asArray()[0].asString().empty() || args.asArray()[1].asString().empty())
+        return Result<Json>::fail("studio.usage.audit", "name two audit files: studio audit compare <audit A> <audit B>");
+    auto a = readAuditFile(args.asArray()[0].asString());
+    if (!a.ok()) return Result<Json>(a.error());
+    auto b = readAuditFile(args.asArray()[1].asString());
+    if (!b.ok()) return Result<Json>(b.error());
+    const ai::AuditComparison c = ai::compareAudits(a.value(), b.value());
+    if (c.mock) inv.warnings.push_back("a run used a mock or replay provider: this says nothing about a real model");
+    Json j = ai::auditComparisonJson(c);
+    j["outcome"] = c.comparable ? "comparable" : "not_comparable";
+    return j;
+}
+
 }  // namespace
 
 namespace {
@@ -168,6 +185,8 @@ CatalogInfo auditExportCatalog() {
             "properties": {"seq": {"type": "integer"}, "provider": {"type": "string"},
             "class": {"type": "string", "enum": ["mock", "replay", "local", "cloud", "offline"]}, "model": {"type": "string"},
             "pinned_model": {"type": "string"}, "model_reported": {"type": "boolean"},
+            "pin_status": {"type": "string", "enum": ["held", "not held", "not reported", "not proven"],
+                "description": "MG-1331: only for a pinned call. held: the answer named exactly the pinned model; not held: another model was asked for or answered; not reported: no answer named a model; not proven: an older record that claims held although its answer named no model"},
             "runtime": {"type": "string"}, "weight_format": {"type": "string"}, "quantisation": {"type": "string"},
             "stop_reason": {"type": "string"}, "stop_reason_raw": {"type": "string"}, "failure_code": {"type": "string"},
             "failure_kind": {"type": "string"}, "tokens": {"type": "object"},
@@ -194,6 +213,36 @@ CatalogInfo auditExportCatalog() {
     return c;
 }
 
+CatalogInfo auditCompareCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
+        "args": {"type": "array", "maxItems": 2, "items": {"type": "string", "minLength": 1, "maxLength": 4096},
+                 "description": "the two audit files (positional words): raw session audit JSON or MGAUDIT1 plain files"}}})json");
+    c.output = schemaOf(R"json({"type": "object", "required": ["outcome", "comparable", "reasons", "runs", "mock"], "properties": {
+        "outcome": {"type": "string", "enum": ["comparable", "not_comparable"]},
+        "comparable": {"type": "boolean", "description": "MG-2357: true only when both runs had the same prompt format, system prompt, brief, tools, output schema and budget caps"},
+        "reasons": {"type": "array", "description": "every task-contract field that differs or is unknown", "items": {"type": "string",
+            "enum": ["prompt_format", "system_hash", "brief_hash", "tool_schema_hash", "output_schema_hash", "budget", "setup_unknown", "contract_changed"]}},
+        "mock": {"type": "boolean", "description": "a run used a mock or replay provider; it says nothing about a real model"},
+        "runs": {"type": "array", "description": "the recorded facts of both runs in the order given, no ranking; empty when not comparable",
+            "items": {"type": "object", "description": "one run; also effort, temperature, latency_ms_total and accepted_score_hash (null when none or unknown)",
+            "required": ["provider", "provider_class", "mock", "model_requested", "models_served", "max_output_tokens", "calls", "failures", "usage",
+                         "usage_unreported_calls", "outcome"],
+            "properties": {"provider": {"type": "string"}, "provider_class": {"type": "string"}, "mock": {"type": "boolean"},
+                "model_requested": {"type": "string"}, "models_served": {"type": "array", "items": {"type": "string"}},
+                "max_output_tokens": {"type": "integer"}, "calls": {"type": "integer", "minimum": 0}, "failures": {"type": "integer", "minimum": 0},
+                "usage": {"type": "object"}, "usage_unreported_calls": {"type": "integer", "minimum": 0},
+                "outcome": {"type": "string", "description": "accepted, answered, no_calls or the last call's failure code"}}}}}})json");
+    c.outcomes = {"comparable", "not_comparable"};
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "audit", "compare", "{outdir}/no-such-a.json", "{outdir}/no-such-b.json", "--json"}, 3,
+                   "an audit file that does not exist is refused with studio.io.audit"},
+                  {{"studio", "audit", "compare", "{outdir}/no-such-a.json", "--json"}, 2,
+                   "one audit file is not a comparison: refused with studio.usage.audit"}};
+    return c;
+}
+
 }  // namespace
 
 void addAuditCommands(Registry& r) {
@@ -206,6 +255,15 @@ void addAuditCommands(Registry& r) {
     row.catalog = auditExportCatalog();
     row.songOptional = true;
     r.add(std::move(row));
+    CommandRow compare{"audit compare",
+                       "two session audits side by side, only when both runs had the same prompt, tools and budget (no song needed)",
+                       nullptr,
+                       false,
+                       {0, 1, 2, 3, 4},
+                       cmdAuditCompare};
+    compare.catalog = auditCompareCatalog();
+    compare.songOptional = true;
+    r.add(std::move(compare));
 }
 
 }  // namespace mg::studio

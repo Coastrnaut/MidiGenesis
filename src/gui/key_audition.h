@@ -7,6 +7,7 @@
 // KeyAuditionStrip is a vertical keyboard strip that maps y to pitch exactly like the roll beside it: the legacy
 // PianoRollWidget rows (top pitch, row height) or an MG-407 layered-roll viewport.
 #include <QObject>
+#include <QPointer>
 #include <QString>
 #include <QWidget>
 #include <functional>
@@ -65,6 +66,8 @@ class KeyAuditionStrip : public QWidget {
     Q_OBJECT
 public:
     explicit KeyAuditionStrip(KeyAuditioner* auditioner, QWidget* parent = nullptr);
+    // MG-3309: destroyed while a key it pressed still sounds, the audition stops (reason "destroyed").
+    ~KeyAuditionStrip() override;
     // Legacy piano roll rows: pitch = topPitch - floor(y / rowHeight).
     void setRowMapping(int topPitch, int rowHeight);
     // MG-407 layered roll: pitch = viewport.pitchAtY(y).
@@ -93,7 +96,7 @@ protected:
 
 private:
     void updateAccessible();
-    KeyAuditioner* auditioner_;
+    QPointer<KeyAuditioner> auditioner_;  // MG-3309: may go first when the window closes
     int topPitch_ = 108, rowHeight_ = 8;
     std::optional<roll::Viewport> viewport_;
     int focused_ = 60;

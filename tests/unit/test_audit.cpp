@@ -7,6 +7,7 @@
 #include <regex>
 
 #include "midigenesis/ai/audit.h"
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/core/project.h"
 
 using namespace mg;
@@ -60,6 +61,58 @@ PrivacyPolicy policy() {
     p.personalTerms = {"Alexandra"};
     return p;
 }
+// MG-4171: a tool call whose input holds a path and a personal name in a nested string and in an array.
+const char* kPlantedPath = "C:/" "Users/x/b.mid";
+ToolCall plantedCall() {
+    return {"call_1", "set_tempo",
+            Json::parse(std::string(R"({"bpm":96,"keep":true,"none":null,"note":{"who":"for Alexandra"},"files":[")") + kPlantedPath +
+                        R"(",3]})")
+                .value()};
+}
+StructuredResponse withCalls(std::vector<ToolCall> calls, const std::string& text = R"({"title":"t"})") {
+    StructuredResponse s = ok(text);
+    s.toolCalls = std::move(calls);
+    return s;
+}
+// MG-4171 FR-001: the names under which the send path (MG-660) takes the whole value out, also in the spellings that only
+// its rule for tool inputs knows (accessToken). Every value is invented and looks like an ordinary word to the text scan.
+const char* const kCredentialNames[] = {"password",      "passwd",      "secret",     "api_key",      "apiKey",        "API-KEY",
+                                        "x-api-key",     "accessToken", "access_token", "refresh_token", "auth_token", "api_token",
+                                        "id_token",      "bearer_token", "session_token", "client_secret", "authorization"};
+const std::string kInvented = "quiet-otter";
+ToolCall credentialCall() {
+    Json input = Json::object();
+    int i = 0;
+    for (const char* name : kCredentialNames) input[name] = Json(kInvented + "-" + std::to_string(++i));
+    Json login = Json::object();
+    login["password"] = Json(kInvented + "-nested");
+    login["passwd"] = Json(471147);  // not a string: taken out as well
+    login["secret"] = Json(JsonArray{Json(kInvented + "-list")});
+    login["api_key"] = Json();  // no value: stays null
+    input["logins"] = Json(JsonArray{login});
+    input["token"] = Json("w1-7");  // a revision token of the product, no credential
+    input["bpm"] = Json(96);
+    return {"call_1", "set_tempo", input};
+}
+bool holdsNoInvented(const std::string& s) { return s.find(kInvented) == std::string::npos && s.find("471147") == std::string::npos; }
+// The next request of a session: the answer goes back with the result of its call, or with the next words of the person.
+StructuredRequest followUp(const StructuredResponse& answer, const std::string& result = "done") {
+    StructuredRequest r = req();
+    ChatTurn assistant;
+    assistant.role = "assistant";
+    assistant.text = answer.text;
+    assistant.toolCalls = answer.toolCalls;
+    ChatTurn user;
+    user.role = "user";
+    if (answer.toolCalls.empty())
+        user.text = result;
+    else
+        user.toolResults = {{"call_1", result, false}};
+    r.turns.push_back(assistant);
+    r.turns.push_back(user);
+    return r;
+}
+bool holdsNoPlanted(const std::string& s) { return s.find("Alexandra") == std::string::npos && s.find("Users") == std::string::npos; }
 }  // namespace
 
 class TestAudit : public QObject {
@@ -76,6 +129,11 @@ private slots:
     void recordCapAndTruncatedReplay();
     void acceptedHashAndNondeterminismNote();
     void replayReportsRedactionAlteredAnswers();
+    void toolCallsAreRedactedLikeText();
+    void flagCoversWhatAReplayServes();
+    void nothingKeptWithoutTranscript();
+    void credentialNamesAreRedactedInToolCalls();
+    void divergenceAfterRedactionNamesTheRedaction();
 };
 
 void TestAudit::replayReportsRedactionAlteredAnswers() {
@@ -261,6 +319,190 @@ void TestAudit::acceptedHashAndNondeterminismNote() {
     const auto j = auditToJson(audit);
     QVERIFY(j["nondeterminism"].asString().find("nondeterministic") != std::string::npos);
     QCOMPARE(j["nondeterminism"].asString(), std::string(kNondeterminismNote));
+}
+
+// MG-4171 US1: tool calls in a kept transcript are redacted like the text; name, id, keys and non-strings stay.
+void TestAudit::toolCallsAreRedactedLikeText() {
+    const ToolCall clean{"call_2", "set_tempo", Json::parse(R"({"bpm":120,"mood":"calm"})").value()};
+    ScriptedModelProvider inner("scripted", caps(), {withCalls({plantedCall()}), ok(), withCalls({clean})});
+    SessionAudit audit;
+    RecordingProvider rec(inner, audit, true, policy());
+    QVERIFY(rec.send(req()).ok);
+    // a request that sends back an earlier tool call and an error result naming a path
+    StructuredRequest back = req();
+    ChatTurn assistant;
+    assistant.role = "assistant";
+    assistant.toolCalls = {plantedCall()};
+    ChatTurn user;
+    user.role = "user";
+    user.toolResults = {{"call_1", std::string("could not open ") + kPlantedPath, true}};
+    back.turns.push_back(assistant);
+    back.turns.push_back(user);
+    QVERIFY(rec.send(back).ok);
+    QVERIFY(rec.send(req()).ok);
+
+    const auto& t0 = *audit.records[0].transcript;
+    QCOMPARE(t0.toolCalls.size(), std::size_t(1));
+    QCOMPARE(t0.toolCalls[0].id, std::string("call_1"));
+    QCOMPARE(t0.toolCalls[0].name, std::string("set_tempo"));
+    const Json& in = t0.toolCalls[0].input;
+    QVERIFY(holdsNoPlanted(in.dump()));
+    QCOMPARE(in["bpm"].asInt(), std::int64_t(96));
+    QVERIFY(in["keep"].asBool() && in["none"].isNull());
+    QVERIFY(in["note"]["who"].asString().find("[personal]") != std::string::npos);
+    QCOMPARE(in["files"].asArray().size(), std::size_t(2));
+    QVERIFY(in["files"].asArray()[0].asString().find("[path]") != std::string::npos);
+    QCOMPARE(in["files"].asArray()[1].asInt(), std::int64_t(3));
+
+    const auto& t1 = *audit.records[1].transcript;
+    QVERIFY(holdsNoPlanted(t1.request));
+    QVERIFY(t1.request.find("  tool_call set_tempo call_1: ") != std::string::npos);
+    QVERIFY(t1.request.find("  tool_result call_1 (error): could not open [path]") != std::string::npos);
+    // hashes stay over what was sent (FR-005), in the record's own fingerprint version (MG-4170)
+    QCOMPARE(audit.records[1].requestHashVersion, kRequestHashVersion);
+    QCOMPARE(audit.records[1].requestHash, requestHash(back, audit.records[1].requestHashVersion));
+
+    const auto& t2 = *audit.records[2].transcript;
+    QCOMPARE(t2.toolCalls.size(), std::size_t(1));
+    QCOMPARE(t2.toolCalls[0].input.dump(), clean.input.dump());  // nothing to redact: kept exactly
+    QVERIFY(holdsNoPlanted(auditToJson(audit).dump()));
+}
+
+// MG-4171 US2: the flag is set when redaction changed what a replay serves back (answer text or a tool call input).
+void TestAudit::flagCoversWhatAReplayServes() {
+    ScriptedModelProvider inner("scripted", caps(),
+                                {ok(R"(plan by Alexandra)"), withCalls({plantedCall()}), ok(), ok()});
+    SessionAudit audit;
+    RecordingProvider rec(inner, audit, true, policy());
+    QVERIFY(rec.send(req()).ok);                         // answer text only
+    QVERIFY(rec.send(req()).ok);                         // tool call input only
+    QVERIFY(rec.send(req("for Alexandra")).ok);          // request only
+    QVERIFY(rec.send(req()).ok);                         // nothing
+    QVERIFY(audit.records[0].transcript->redactionAltered);
+    QVERIFY(audit.records[1].transcript->redactionAltered);
+    QVERIFY(!audit.records[2].transcript->redactionAltered);
+    QVERIFY(audit.records[2].transcript->request.find("[personal]") != std::string::npos);
+    QVERIFY(!audit.records[3].transcript->redactionAltered);
+
+    // a replay of the tool-call-only exchange serves the redacted input and says it may differ
+    ScriptedModelProvider inner2("scripted", caps(), {withCalls({plantedCall()})});
+    SessionAudit one;
+    RecordingProvider rec2(inner2, one, true, policy());
+    QVERIFY(rec2.send(req()).ok);
+    ReplayProvider replay(one);
+    QVERIFY(!replay.redactionAltered());
+    const auto r = replay.send(req());
+    QVERIFY(r.ok);
+    QCOMPARE(r.toolCalls.size(), std::size_t(1));
+    QVERIFY(holdsNoPlanted(r.toolCalls[0].input.dump()));
+    QVERIFY(replay.redactionAltered());
+}
+
+// MG-4171 US3: with the transcript off nothing of the exchange is kept, tool calls included.
+void TestAudit::nothingKeptWithoutTranscript() {
+    ScriptedModelProvider inner("scripted", caps(), {withCalls({plantedCall()}, "answer for Alexandra")});
+    SessionAudit audit;
+    RecordingProvider rec(inner, audit, false, policy());
+    StructuredRequest r = req(std::string("for Alexandra from ") + kPlantedPath);
+    ChatTurn assistant;
+    assistant.role = "assistant";
+    assistant.toolCalls = {plantedCall()};
+    ChatTurn user;
+    user.role = "user";
+    user.toolResults = {{"call_1", kPlantedPath, false}};
+    r.turns.push_back(assistant);
+    r.turns.push_back(user);
+    QVERIFY(rec.send(r).ok);
+    QVERIFY(!audit.transcriptIncluded);
+    QVERIFY(!audit.records[0].transcript.has_value());
+    const auto j = auditToJson(audit).dump();
+    QVERIFY(holdsNoPlanted(j));
+    QVERIFY(j.find("answer for") == std::string::npos);
+}
+
+// MG-4171 FR-001, FR-003: a value under a credential name is taken out of a kept tool call by the send path's own rule.
+// Planted fault: each string value is checked without its name, so {"password": "..."} stays in clear and the flag false.
+void TestAudit::credentialNamesAreRedactedInToolCalls() {
+    ToolCall gone{"call_2", "set_tempo", Json::object()};
+    gone.input["password"] = Json("[secret]");  // already taken out: nothing changes
+    const auto answer = withCalls({credentialCall()});
+    ScriptedModelProvider inner("scripted", caps(), {answer, ok(), withCalls({gone})});
+    SessionAudit audit;
+    RecordingProvider rec(inner, audit, true, policy());
+    QVERIFY(rec.send(req()).ok);
+    const StructuredRequest back = followUp(answer);
+    QVERIFY(rec.send(back).ok);
+    QVERIFY(rec.send(req()).ok);
+
+    // the kept tool call
+    const auto& t0 = *audit.records[0].transcript;
+    QCOMPARE(t0.toolCalls.size(), std::size_t(1));
+    const Json& in = t0.toolCalls[0].input;
+    QVERIFY2(holdsNoInvented(in.dump()), in.dump().c_str());
+    for (const char* name : kCredentialNames) QVERIFY2(in[name].isString() && in[name].asString() == "[secret]", name);
+    const Json& login = in["logins"].asArray()[0];
+    for (const char* name : {"password", "passwd", "secret"})
+        QVERIFY2(login[name].isString() && login[name].asString() == "[secret]", name);
+    QVERIFY(login.contains("api_key") && login["api_key"].isNull());
+    QCOMPARE(in["token"].asString(), std::string("w1-7"));
+    QCOMPARE(in["bpm"].asInt(), std::int64_t(96));
+    QVERIFY(t0.redactionAltered);  // the flag: only the tool call was changed here
+
+    // the kept request line, equal to what the send path makes of the same call
+    const auto& t1 = *audit.records[1].transcript;
+    QVERIFY2(holdsNoInvented(t1.request), t1.request.c_str());
+    const std::string sent = sanitizeRequest(back, policy()).turns[1].toolCalls[0].input.dump();
+    QCOMPARE(in.dump(), sent);
+    QVERIFY(t1.request.find("  tool_call set_tempo call_1: " + sent + "\n") != std::string::npos);
+
+    QVERIFY(!audit.records[2].transcript->redactionAltered);
+    QVERIFY(holdsNoInvented(auditToJson(audit).dump()));
+}
+
+// MG-4170 FR-008: after a redacted answer the replay sends the replaced text back, so it stops at the next record; the
+// message names the redaction, not a tool with new ids. Planted fault: the message that always blames the tool.
+void TestAudit::divergenceAfterRedactionNamesTheRedaction() {
+    const std::string kRedacted = "was redacted when this session was recorded";
+    const std::vector<StructuredResponse> answers = {withCalls({plantedCall()}), withCalls({credentialCall()}), ok("plan by Alexandra")};
+    for (const auto& answer : answers) {
+        ScriptedModelProvider inner("scripted", caps(), {answer, ok()});
+        SessionAudit audit;
+        RecordingProvider rec(inner, audit, true, policy());
+        QVERIFY(rec.send(req()).ok);
+        QVERIFY(rec.send(followUp(answer)).ok);
+        ReplayProvider replay(audit);
+        const auto served = replay.send(req());
+        QVERIFY(served.ok && replay.redactionAltered());
+        const auto stopped = replay.send(followUp(served));  // the same tool result as recorded
+        const std::string& why = stopped.failure.message;
+        QCOMPARE(stopped.failure.code, std::string("replay.diverged"));
+        QVERIFY2(why.find("record 2") != std::string::npos, why.c_str());
+        QVERIFY2(why.find(kRedacted) != std::string::npos && why.find("even if the song is unchanged") != std::string::npos, why.c_str());
+        QVERIFY2(why.find("new id or revision") == std::string::npos, why.c_str());
+        // a recording from before fingerprint version 2 is still replayed as it was
+        if (!answer.toolCalls.empty()) {
+            SessionAudit old = audit;
+            for (auto& r : old.records) {
+                r.requestHash = r.requestHashV1;
+                r.requestHashVersion = 1;
+                r.requestHashV1.clear();
+            }
+            ReplayProvider before(old);
+            const auto first = before.send(req());
+            QVERIFY(first.ok && before.send(followUp(first)).ok && before.served() == 2);
+        }
+    }
+    // without a redacted answer the other causes keep their messages
+    const auto clean = withCalls({ToolCall{"call_1", "set_tempo", Json::parse(R"({"bpm":120})").value()}});
+    ScriptedModelProvider inner("scripted", caps(), {clean, ok()});
+    SessionAudit audit;
+    RecordingProvider rec(inner, audit, true, policy());
+    QVERIFY(rec.send(req()).ok);
+    QVERIFY(rec.send(followUp(clean, "revision 1")).ok);
+    ReplayProvider replay(audit);
+    const auto stopped = replay.send(followUp(replay.send(req()), "revision 2"));
+    QVERIFY(stopped.failure.message.find("new id or revision") != std::string::npos);
+    QVERIFY(stopped.failure.message.find("redacted") == std::string::npos);
 }
 
 MG_QTEST_GUILESS_MAIN(test_audit, TestAudit)

@@ -33,8 +33,10 @@ struct AcceptanceSelection {
     bool sections = false;         // also take section changes starting in the bars
 };
 
-enum class DependencyKind { Conflict, MovedOutside, ChordDependency, Nothing, HeldNote };
-std::string_view dependencyKindName(DependencyKind k);  // conflict | moved_outside | chord_dependency | nothing | held_note
+// MG-3359: Overlap (two parts of a combined acceptance take the same bars of the same track, or both take chords or both
+// sections in a shared bar), appended last.
+enum class DependencyKind { Conflict, MovedOutside, ChordDependency, Nothing, HeldNote, Overlap };
+std::string_view dependencyKindName(DependencyKind k);  // conflict | moved_outside | chord_dependency | nothing | held_note | overlap
 
 struct DependencyProblem {
     DependencyKind kind = DependencyKind::Conflict;
@@ -84,5 +86,37 @@ Result<ws::CommitResult> acceptSelection(ws::DocumentBridge& person, const Selec
 // ws.store.* errors (read-only, locks). Contract: specs/2882-mg-2882-additions-mg-508-pcps/contracts/propose-selection.md.
 Result<ws::SavedCandidate> proposeSelection(ws::WorkspaceService& service, const SelectivePreview& preview, std::string agentRole,
                                             std::string reason, std::optional<ws::ProviderRef> provider = std::nullopt);
+
+// MG-3359: parts of several candidates accepted together (for example the verse of one and the chorus of another).
+// Contract: specs/3359-mg-3359-full-review-capability-mg-1060/contracts/combined-acceptance.md.
+struct AcceptancePart {
+    std::string candidate, candidateHash;  // candidate version id and the content hash the person saw
+    AcceptanceSelection selection;
+};
+inline constexpr std::size_t kMaxCombinedParts = 8;
+
+struct CombinedPreview {
+    std::string target;                       // branch name
+    std::vector<SelectivePreview> parts;      // each part previewed alone against the same target head (MG-508)
+    std::vector<DependencyProblem> problems;  // overlaps between parts and conflicts of the fold, each naming its parts
+    ws::RevisionEnvelope proposed;            // the parts applied to the target head in the given order
+    std::string currentToken;                 // the target head every part was previewed against
+    ws::BranchId targetId;
+    std::string previewHash;                  // envelope content hash of `proposed`
+    ws::VersionDiff diff;                     // target head -> proposed
+    bool safe() const;                        // no problem here and every part safe
+    std::string summary() const;
+};
+
+// Reads only. One part gives exactly that part's preview result and hash. Errors: cand.combined.parts (0 or more than
+// kMaxCombinedParts parts), previewSelection errors of any part, ws.service.stale (the head moved between parts), ws.merge.*
+// of the fold except conflicts (reported as problems).
+Result<CombinedPreview> previewCombined(ws::WorkspaceService& service, std::string_view target, const std::vector<AcceptancePart>& parts);
+// The person's acceptance of exactly the previewed result: one version (kind approval, one parent; no candidate is a merge
+// parent or changed) and one approve decision naming every candidate, its content hash, its part and the preview hash, in
+// one transaction. Refused: cand.partial.unsafe, cand.partial.preview (confirmedHash or the result differs from the preview),
+// cand.combined.too_long, ws.bridge.branch, ws.service.{stale,locked,read_only}.
+Result<ws::CommitResult> acceptCombined(ws::DocumentBridge& person, const CombinedPreview& preview, std::string_view confirmedHash,
+                                        std::string label);
 
 }  // namespace mg::orch

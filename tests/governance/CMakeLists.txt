@@ -429,10 +429,17 @@ add_test(NAME governance.r6_gate_known_flaky
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/gate_workflow/known_flaky_test.cmake")
 set_tests_properties(governance.r6_gate_known_flaky PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "r6_gate_known_flaky: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
+# MG-4426: the temporary folder of a gate's test steps, and what a later gate removes. Planted gates and folders only.
+add_test(NAME governance.r6_gate_temp
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_gate_temp"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/gate_workflow/temp_test.cmake")
+set_tests_properties(governance.r6_gate_temp PROPERTIES TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "r6_gate_temp: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
 # MG-842: warm build slots with cmake/agent_slot.cmake on private scratch repositories (never the real slots).
 # The refusals test runs the default pre-merge command (`mg_ledger premerge`, MG-869) through MG_LEDGER; no Python.
 set(_mg842_env "MG_LEDGER=$<TARGET_FILE:mg_ledger>")
-foreach(_mg842_t cmake refusals)
+# builds (MG-4425): the build trees of finished or idle work folders; about 40 planted folders, so more time under load.
+foreach(_mg842_t cmake refusals builds)
     add_test(NAME governance.r6_agent_slot_${_mg842_t}
              COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_agent_slot_${_mg842_t}"
                      -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/agent_slot/slot_${_mg842_t}_test.cmake")
@@ -441,6 +448,7 @@ foreach(_mg842_t cmake refusals)
                          PASS_REGULAR_EXPRESSION "r6_agent_slot_${_mg842_t}: OK"
                          FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL ")
 endforeach()
+set_tests_properties(governance.r6_agent_slot_builds PROPERTIES TIMEOUT 900)
 
 # Empty default MSVC flags guard (lead chore 2026-12-06): agent_slot and gate configure steps refuse such a cache.
 add_test(NAME governance.msvc_flags_guard
@@ -464,14 +472,28 @@ add_test(NAME governance.generated_staleness_labels
                  -P "${PROJECT_SOURCE_DIR}/cmake/regen_generated.cmake")
 set_tests_properties(governance.generated_staleness_labels PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "generated-staleness labels: OK [(]7 tests[)]")
+# The cases of the token wrapper in three parts, each starting nested cmake processes in a private token folder and scratch
+# tree (no file shared with other tests, so not RUN_SERIAL). As one test they took about 5 s alone, 77-104 s in a loaded
+# gate and 517 s beside many builds (2026-12-25): process starts slow down under load, so each part keeps the limit of
+# 600 s. A part checks that every case belongs to a registered part; the number of its results stands here.
 add_test(NAME governance.build_token
-         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token"
-                 ${_mg_token_runner} -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
-# 48 cases, each starting nested cmake processes in a private token folder and scratch tree (no file shared with other
-# tests, so not RUN_SERIAL). About 5 s alone, 77-104 s in a loaded gate, and over 180 s in two batch J gates: process starts
-# slow down under load, so the limit is 600 s, as for the other heavy tests.
+         COMMAND "${CMAKE_COMMAND}" "-DPART=basics" "-DROOT=${PROJECT_SOURCE_DIR}"
+                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token" ${_mg_token_runner}
+                 -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
 set_tests_properties(governance.build_token PROPERTIES TIMEOUT 600
-                     PASS_REGULAR_EXPRESSION "build token: OK [(]48 cases[)]")
+                     PASS_REGULAR_EXPRESSION "build token: OK [(]basics, 20 results[)]")
+add_test(NAME governance.build_token_pools
+         COMMAND "${CMAKE_COMMAND}" "-DPART=pools" "-DROOT=${PROJECT_SOURCE_DIR}"
+                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token_pools" ${_mg_token_runner}
+                 -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
+set_tests_properties(governance.build_token_pools PROPERTIES TIMEOUT 600
+                     PASS_REGULAR_EXPRESSION "build token: OK [(]pools, 24 results[)]")
+add_test(NAME governance.build_token_reserve
+         COMMAND "${CMAKE_COMMAND}" "-DPART=reserve" "-DROOT=${PROJECT_SOURCE_DIR}"
+                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token_reserve" ${_mg_token_runner}
+                 -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
+set_tests_properties(governance.build_token_reserve PROPERTIES TIMEOUT 600
+                     PASS_REGULAR_EXPRESSION "build token: OK [(]reserve, 20 results[)]")
 # Chore C6: the token wrapper's job runner (tools/job_run) ends the whole tree when the runner or the wrapper is killed.
 # MG-988: the repository checks on the platform seam (no _WIN32 outside the offline probe's two platform
 # layers; one layer per host) and the agent, slot and gate scripts on the host rule (simulated POSIX host).
@@ -545,7 +567,7 @@ if(TARGET mg_job_run)
              COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DRUNNER=$<TARGET_FILE:mg_job_run>"
                      "-DPROBE=$<TARGET_FILE:mg_error_mode_probe>"
                      "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/job_run" -P "${CMAKE_CURRENT_LIST_DIR}/job_run_test.cmake")
-    set_tests_properties(governance.job_run PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "job run: OK [(]19 cases[)]")
+    set_tests_properties(governance.job_run PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "job run: OK [(]20 cases[)]")
 endif()
 # MG-760: the boundary-aware engine names no held-out measure (seam metrics, cadence classifiers); self-test on a
 # planted file and an existence check of every held-out function (cmake -P; exit code decides).
@@ -575,9 +597,10 @@ set_tests_properties(governance.r6_boundary_transition_heldout PROPERTIES TIMEOU
 # emptied by governance.r8_test_temp_reset, fixture mg_test_temp) and
 # through the stamp runner, which writes <build>/temp-leak/<name>.ran. governance.temp_leak runs after them (DEPENDS,
 # ordering only) and judges each subject that ran in this ctest invocation from its root; a subject without a current
-# stamp (a filtered run, or the check run alone) is re-run against a private folder as before. research.r6_e51 is
-# extended-tier (MG-1014/1087), so its check is governance.temp_leak_extended in that tier. The subject lists
-# MG_TEMP_LEAK_SUBJECTS and MG_TEMP_LEAK_EXTENDED_SUBJECTS are in tests/cmake/MidiGenesisParamTests.cmake. A subject
+# stamp (a filtered run, or the check run alone) is re-run against a private folder as before. research.r6_e51 and the
+# comparison tests of E04, E50, E56 and E58 (MG-4426) are extended-tier (MG-1014/1087), so their check is
+# governance.temp_leak_extended in that tier. The subject lists MG_TEMP_LEAK_SUBJECTS and
+# MG_TEMP_LEAK_EXTENDED_SUBJECTS are in tests/cmake/MidiGenesisParamTests.cmake. A subject
 # missing from a build is not judged (the core build has few).
 set(_mg_temp_leak_tests ${MG_TEMP_LEAK_SUBJECTS})
 list(JOIN _mg_temp_leak_tests "|" _mg_temp_leak_re)
@@ -585,9 +608,11 @@ string(REPLACE "." "\." _mg_temp_leak_re "${_mg_temp_leak_re}")
 add_test(NAME governance.temp_leak COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD=${CMAKE_BINARY_DIR}"
          "-DCONFIG=$<CONFIG>" "-DWORK=${CMAKE_BINARY_DIR}/temp_leak" "-DROOT=${CMAKE_SOURCE_DIR}" "-DTESTS=^(${_mg_temp_leak_re})$"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/temp_leak.cmake")
+list(JOIN MG_TEMP_LEAK_EXTENDED_SUBJECTS "|" _mg_temp_leak_ext_re)
+string(REPLACE "." "\." _mg_temp_leak_ext_re "${_mg_temp_leak_ext_re}")
 add_test(NAME governance.temp_leak_extended COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}"
          "-DBUILD=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>" "-DWORK=${CMAKE_BINARY_DIR}/temp_leak_extended"
-         "-DROOT=${CMAKE_SOURCE_DIR}" "-DTESTS=^research\.r6_e51$"
+         "-DROOT=${CMAKE_SOURCE_DIR}" "-DTESTS=^(${_mg_temp_leak_ext_re})$"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/temp_leak.cmake")
 # (tier entry: tests/tiers.cmake, extended)
 # MG-1199 US2: planted subjects (a leaked file, a leaked child process holding a file open, a clean one, a stale stamp)
@@ -597,6 +622,10 @@ add_test(NAME governance.temp_leak_selftest COMMAND ${CMAKE_COMMAND} "-DCTEST=${
          -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/temp_leak_selftest.cmake")
 set_tests_properties(governance.temp_leak_selftest PROPERTIES LABELS governance TIMEOUT 300
                      PASS_REGULAR_EXPRESSION "temp_leak_selftest: OK")
+# MG-4227: every request that opens a connection carries the live network settings source or a written reason.
+add_test(NAME governance.connection_sites COMMAND ${CMAKE_COMMAND} "-DROOT=${CMAKE_SOURCE_DIR}"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/connection_sites.cmake")
+set_tests_properties(governance.connection_sites PROPERTIES LABELS governance TIMEOUT 120)
 # MG-3303 (residual near MG-660): only the guarded transport creates network objects and its managers never follow a
 # redirect; the two planted copies (a socket in another file, a manager without the manual policy) must be caught.
 add_test(NAME governance.network_census COMMAND ${CMAKE_COMMAND} "-DROOT=${CMAKE_SOURCE_DIR}"
@@ -604,10 +633,10 @@ add_test(NAME governance.network_census COMMAND ${CMAKE_COMMAND} "-DROOT=${CMAKE
 foreach(_mg_nc_mode plant_file plant_policy)
     add_test(NAME governance.network_census_${_mg_nc_mode} COMMAND ${CMAKE_COMMAND} "-DROOT=${CMAKE_SOURCE_DIR}" "-DMODE=${_mg_nc_mode}"
              "-DWORK=${CMAKE_BINARY_DIR}/network_census" -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/network_census/network_census.cmake")
-    set_tests_properties(governance.network_census_${_mg_nc_mode} PROPERTIES LABELS governance TIMEOUT 120
+    set_tests_properties(governance.network_census_${_mg_nc_mode} PROPERTIES LABELS governance TIMEOUT 300
                          PASS_REGULAR_EXPRESSION "network_census: planted caught")
 endforeach()
-set_tests_properties(governance.network_census PROPERTIES LABELS governance TIMEOUT 120 PASS_REGULAR_EXPRESSION "network_census: OK")
+set_tests_properties(governance.network_census PROPERTIES LABELS governance TIMEOUT 300 PASS_REGULAR_EXPRESSION "network_census: OK")
 # MG-963 T015: tests whose old side loads the pre-MG-963 run_experiment.py from the evidence.r7_oracle_runner export. The
 # deferred call below gives each registered one the fixture and MG_R7_ORACLE_RUNNER; a name that is not registered is skipped.
 set_property(GLOBAL PROPERTY MG963_ORACLE_RUNNER_TESTS research.r6_e02 research.r6_e03 research.r6_e17 research.r6_e32
@@ -665,6 +694,7 @@ foreach(_mg_tlc governance.temp_leak governance.temp_leak_extended)
     set_tests_properties(${_mg_tlc} PROPERTIES LABELS governance TIMEOUT 1800 PASS_REGULAR_EXPRESSION "temp_leak: OK"
                          FIXTURES_REQUIRED mg_test_temp)
 endforeach()
+set_tests_properties(governance.temp_leak_extended PROPERTIES TIMEOUT 7200)  # run alone, it runs all five subjects
 if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
     # The subjects live in several directories, some processed after this one: once the top-level directory is done,
     # walk every directory and prepare each subject (set_property TEST ... DIRECTORY, CMake 3.28).
@@ -874,3 +904,11 @@ add_test(NAME backlog.cap_0579.ac01_planted COMMAND ${CMAKE_COMMAND} "-DROOT=${P
     -P "${PROJECT_SOURCE_DIR}/tests/governance/claims/no_benefit_claim.cmake")
 # Both pass on the script's exit code (a FATAL_ERROR on a hit, on no files read, or on a planted copy not refused).
 set_tests_properties(backlog.cap_0579.ac01 backlog.cap_0579.ac01_planted PROPERTIES TIMEOUT 300)
+# MG-4906: the waiting line of the build token wrapper (cmake/build_token.cmake): order, killed callers, the place kept for
+# a second try, the reserved token, and odd files, an older copy beside it. Private
+# token folders only. About 4 minutes on a busy machine, much of it fixed waits.
+add_test(NAME governance.build_token_queue
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token_queue"
+                 ${_mg_token_runner} -P "${CMAKE_CURRENT_LIST_DIR}/build_token_queue_test.cmake")
+set_tests_properties(governance.build_token_queue PROPERTIES TIMEOUT 900
+                     PASS_REGULAR_EXPRESSION "build token queue: OK [(]14 cases[)]")

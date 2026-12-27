@@ -16,18 +16,23 @@
 #include "pyrandom.h"
 #include "report.h"
 
+#include "midigenesis/core/platform.h"
+
 #include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <functional>
+#include <mutex>
 #include <optional>
 #include <regex>
 #include <set>
 #include <stdexcept>
 #include <thread>
 #include <tuple>
+#include <utility>
 
 namespace {
 
@@ -49,6 +54,11 @@ struct Ctx {
     std::map<std::string, Lines> frags;        // table id -> LF lines
     std::map<std::string, std::string> nums;   // E-NN/field -> value
     std::atomic<int> serial{0};
+    // DRF-012: CPU seconds of the finished mg_evidence children (each its job's total), and whether one was unknown.
+    std::mutex cpuMutex;
+    double childCpu = 0.0;
+    bool childCpuUnknown = false;
+    double drf012Limit = 60.0;  // test-only --drf012-limit S lowers it (governance.r6_drift_planted_slow)
 };
 
 void crash(const Ctx& c, const std::string& what) { c.rep->check(false, "DRF-024", "crash: " + what); }
@@ -471,6 +481,11 @@ hb::EvidenceRun check(Ctx& c, const Lines& lines) {
     const fs::path ms = c.tmp / "check" / ("m" + std::to_string(c.serial++) + ".md");
     mgh::writeBytes(ms, joinLines(lines));
     auto r = cli(c, {"--manuscript", ms.string(), "--tables", c.tables.string()});
+    {
+        std::lock_guard<std::mutex> lock(c.cpuMutex);
+        if (r.r.cpuSeconds < 0) c.childCpuUnknown = true;
+        else c.childCpu += r.r.cpuSeconds;
+    }
     std::error_code ec;
     fs::remove(ms, ec);
     if (r.code() != 0 || !r.hasDoc) throw std::runtime_error("drift check failed: " + r.brief());
@@ -584,9 +599,31 @@ void casePlanted(Ctx& c) {
     // the test-only generator first: the study's positions are CPython's draws
     const bool gen = hb::pyrandomSelfCheck(rep, "DRF-SC") && hb::pyrandomFloatSelfCheck(rep, "DRF-013");
     if (!gen) return;
+    // DRF-012 counts CPU time, not wall time, so a loaded machine does not fail it: this process's own CPU
+    // (mg::platform::processCpuTimes) plus the CPU of every mg_evidence child the study started. When either is
+    // unknown it falls back to wall time and says so.
+    auto ownCpu = [] {
+        const auto t = mg::platform::processCpuTimes();
+        return std::make_pair(t.userSeconds + t.kernelSeconds, t.source.find("failed") == std::string::npos);
+    };
+    const auto cpu0 = ownCpu();
+    {
+        std::lock_guard<std::mutex> lock(c.cpuMutex);
+        c.childCpu = 0.0;
+        c.childCpuUnknown = false;
+    }
     const auto t0 = std::chrono::steady_clock::now();
     const JsonValue r = study(c);
-    const double spent = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    const double wall = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    const auto cpu1 = ownCpu();
+    bool cpuKnown = cpu0.second && cpu1.second;
+    double spent = cpu1.first - cpu0.first;
+    {
+        std::lock_guard<std::mutex> lock(c.cpuMutex);
+        cpuKnown = cpuKnown && !c.childCpuUnknown;
+        spent += c.childCpu;
+    }
+    if (!cpuKnown) spent = wall;
     for (const auto& [cls, x] : r.find("edits")->members)
         rep.check(hb::text(x.find("detected")) == std::to_string(kPositions) && hb::text(x.find("misplaced")) == "0",
                   "DRF-008", cls + ": " + mgh::canonical(x));
@@ -597,9 +634,10 @@ void casePlanted(Ctx& c) {
     std::error_code ec;
     rep.check(fs::is_regular_file(c.golden, ec) && lf(hb::readText(c.golden)) == text, "DRF-011",
               "report differs from report-golden.json:\n" + text);
-    char buf[32];
-    std::snprintf(buf, sizeof buf, "%.1f", spent);
-    rep.check(spent < 60, "DRF-012", std::string("study took ") + buf + " s");
+    char buf[96];
+    std::snprintf(buf, sizeof buf, "%.1f s of %s (limit %g s; wall %.1f s)", spent,
+                  cpuKnown ? "CPU" : "wall time, CPU time unknown", c.drf012Limit, wall);
+    rep.check(spent < c.drf012Limit, "DRF-012", std::string("study took ") + buf);
 }
 
 // ---- unmarked (12 sites) ---------------------------------------------------------------------------------------
@@ -683,6 +721,7 @@ MG_TEST_MAIN_ARGS(r6_drift, int argc, char** argv) {
     Ctx c;
     c.rep = &rep;
     c.bins = hb::parseBins(argc, argv);
+    if (const auto limit = hb::option(argc, argv, "--drf012-limit")) c.drf012Limit = std::atof(limit->c_str());
     mgtest::ScopedTempDir dir("r6-drift-");
     c.tmp = dir.path();
     if (!c.bins.error.empty() || !dir.ok()) {

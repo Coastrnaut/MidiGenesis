@@ -87,7 +87,8 @@ void registerCritiqueCheckTools(ToolRegistry& r) {
                 "facts":{"type":"array","maxItems":4096,"items":{"type":"object","additionalProperties":false,"required":["id","kind","metric"],"properties":{
                   "id":{"type":"string","maxLength":64},"kind":{"type":"string","maxLength":32},"metric":{"type":"string","maxLength":128},
                   "value":{"type":"number"},"median":{"type":"number"},"section":{"type":"string","maxLength":64},
-                  "direction":{"type":"string","maxLength":32},"units":{"type":"string","maxLength":64},"explanation":{"type":"string","maxLength":1024}}}},
+                  "direction":{"type":"string","maxLength":32},"units":{"type":"string","maxLength":64},"explanation":{"type":"string","maxLength":1024},
+                  "track":{"type":"string","maxLength":128,"description":"the track's name as text the critique is compared with; no track is looked up"},"first_bar":{"type":"integer","minimum":1,"maximum":100000},"last_bar":{"type":"integer","minimum":1,"maximum":100000}}}},
                 "sections":{"type":"array","maxItems":512,"items":{"type":"object","additionalProperties":false,"required":["id","start_bar","end_bar"],"properties":{
                   "id":{"type":"string","maxLength":64},"name":{"type":"string","maxLength":128},"kind":{"type":"string","maxLength":64},
                   "label":{"type":"string","maxLength":128},"start_bar":{"type":"integer","minimum":0},"end_bar":{"type":"integer","minimum":0}}}}}},
@@ -97,7 +98,7 @@ void registerCritiqueCheckTools(ToolRegistry& r) {
               "project_id":{"type":"string","minLength":1,"maxLength":128,"description":"opened project whose score gives the facts"},
               "candidate_id":{"type":"string","minLength":1,"maxLength":128,"description":"candidate of that project instead of its current version"}}})J"),
             parse(R"J({"type":"object","required":["schema","outcome","counts","statements","matches","marked","facts_source","basis"],"properties":{
-              "schema":{"type":"string"},"outcome":{"type":"string","enum":["all_supported","unsupported_present"]},
+              "schema":{"type":"string"},"checker_version":{"type":"integer"},"outcome":{"type":"string","enum":["all_supported","unsupported_present"]},
               "counts":{"type":"object","required":["supported","contradicted","unsupported","not_checkable","total"],"properties":{
                 "supported":{"type":"integer"},"contradicted":{"type":"integer"},"unsupported":{"type":"integer"},"not_checkable":{"type":"integer"},"total":{"type":"integer"}}},
               "statements":{"type":"array","items":{"type":"object"}},"matches":{"type":"array","items":{"type":"object"}},

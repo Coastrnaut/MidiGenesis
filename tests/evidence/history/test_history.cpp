@@ -2,7 +2,13 @@
 // (specs/2082-mg-2082-evidence-checks-mg-evidence-system-create). The store is written with the product's own
 // RevisionStore (MG-3632) in the work folder, then tampered with byte edits; nothing outside the work folder is read.
 //
-//   test_history <tamper|prov> <work folder>      exit 0 when every check holds
+// MG-4168 (specs/4168-mg-4168-history-verify-title-sees-newest), mode `title`: with --title the check also covers every
+// revision the title's own files name (pointers/<title>.json revision and prior, trusted/<title>.json revision); a
+// named revision that is unreadable, of another title or not stored fails the check, and prov refuses it. Planted
+// fault "the present filter": the same store without the title files (today's rule, records whose own title is T)
+// says verified in every case. The title files are written in RevisionStore's pointer layout (pointerJson).
+//
+//   test_history <tamper|prov|title> <work folder>      exit 0 when every check holds
 #include "canonjson.h"
 #include "cli.h"
 #include "files.h"
@@ -10,7 +16,9 @@
 #include "midigenesis/workspace/experiment_io.h"
 #include "midigenesis/workspace/revision_store.h"
 
+#include <functional>
 #include <iostream>
+#include <map>
 #include <set>
 #include <string>
 #include <system_error>
@@ -213,6 +221,139 @@ void prov(const fs::path& work) {
     check(r.exit == 5 && r.code == "evidence.validation.history", "an empty title is refused");
 }
 
+// ---- MG-4168 ----
+
+void writeTitleFile(const fs::path& store, const std::string& folder, const std::string& revision,
+                    const std::string& prior) {
+    Json j = Json::object();
+    j["schema"] = Json("mg.revision.pointer/1");
+    j["title"] = Json("001");
+    j["revision"] = Json(revision);
+    j["prior"] = Json(prior);
+    j["generation"] = Json(1);
+    j["verified"] = Json(true);
+    j["available"] = Json(true);
+    std::error_code ec;
+    fs::create_directories(store / folder, ec);
+    check(writeBytes(store / folder / "001.json", dumps(j, Form::Pretty)), "write " + folder + "/001.json");
+}
+
+std::map<std::string, std::string> snapshot(const fs::path& store) {
+    std::map<std::string, std::string> out;
+    std::error_code ec;
+    for (const auto& e : fs::recursive_directory_iterator(store, ec))
+        if (e.is_regular_file(ec)) out[pathToUtf8(e.path().lexically_relative(store))] = readBytes(e.path()).value_or("");
+    return out;
+}
+
+// Today's rule: the same verify with the title files moved aside, so only the records' own titles choose the rows.
+Run presentFilter(const Planted& p) {
+    std::error_code ec;
+    const fs::path aside = p.store.parent_path() / "aside";
+    fs::remove_all(aside, ec);
+    fs::create_directories(aside, ec);
+    for (const char* d : {"pointers", "trusted"})
+        if (fs::exists(p.store / d, ec)) fs::rename(p.store / d, aside / d, ec);
+    Run r = verify(p, "001");
+    for (const char* d : {"pointers", "trusted"})
+        if (fs::exists(aside / d, ec)) fs::rename(aside / d, p.store / d, ec);
+    return r;
+}
+
+std::string detailOf(const Run& r, const std::string& id, const std::string& code) {
+    const Json* row = rowOf(r, id);
+    if (!row) return "";
+    for (const auto& pr : (*row)["problems"].asArray())
+        if (pr["code"].asString() == code) return pr["detail"].asString();
+    return "";
+}
+
+void title(const fs::path& work) {
+    const Planted p = plant(work);
+    writeTitleFile(p.store, "pointers", p.final_, p.step);
+    writeTitleFile(p.store, "trusted", p.original, "");
+
+    // AC-3: an intact title gives today's bytes, verify and prov
+    Run now = verify(p, "001");
+    Run old = presentFilter(p);
+    check(now.exit == 0 && now.result["counts"]["revisions"].asInt() == 3, "the intact title verifies with 3 rows");
+    check(now.text == old.text, "an intact title's verify output is byte-identical to today's rule");
+    const auto provNow = cli({"history", "prov", "--store", pathToUtf8(p.store), "--title", "001"});
+    check(provNow.exit == 0, "an intact title exports");
+    {
+        std::error_code ec;
+        const fs::path aside = work / "aside2";
+        fs::create_directories(aside, ec);
+        fs::rename(p.store / "pointers", aside / "pointers", ec);
+        fs::rename(p.store / "trusted", aside / "trusted", ec);
+        const auto provOld = cli({"history", "prov", "--store", pathToUtf8(p.store), "--title", "001"});
+        fs::rename(aside / "pointers", p.store / "pointers", ec);
+        fs::rename(aside / "trusted", p.store / "trusted", ec);
+        check(provNow.text == provOld.text, "an intact title's prov output is byte-identical to today's rule");
+    }
+
+    struct Case {
+        std::string name, row, code, source;
+        std::function<void()> plantIt, undo;
+    };
+    const std::string missing(64, 'f');
+    const std::string finalBytes = readBytes(revFile(p, p.final_)).value_or("");
+    const std::string pointerBytes = readBytes(p.store / "pointers" / "001.json").value_or("");
+    const auto restore = [&] {
+        check(writeBytes(revFile(p, p.final_), finalBytes), "restore the final revision");
+        check(writeBytes(p.store / "pointers" / "001.json", pointerBytes), "restore the pointer");
+        writeTitleFile(p.store, "trusted", p.original, "");
+    };
+    std::vector<Case> cases = {
+        {"(a) the newest revision is unreadable", p.final_, "anchor", "named by pointers/001.json revision",
+         [&] { check(writeBytes(revFile(p, p.final_), "not json"), "break the final revision"); }, restore},
+        {"(b) the newest revision holds another title", p.other, "title_mismatch",
+         "holds title 002; named by pointers/001.json revision",
+         [&] { writeTitleFile(p.store, "pointers", p.other, p.final_); }, restore},
+        {"(c) the newest revision is not stored", missing, "anchor_missing", "named by pointers/001.json revision",
+         [&] { writeTitleFile(p.store, "pointers", missing, p.final_); }, restore},
+        {"(d) the prior is not stored", missing, "anchor_missing", "named by pointers/001.json prior",
+         [&] { writeTitleFile(p.store, "pointers", p.final_, missing); }, restore},
+        {"(e) the pointer file is not JSON", "pointers/001.json", "anchor_unreadable", "the title file is not a JSON object",
+         [&] { check(writeBytes(p.store / "pointers" / "001.json", "{"), "break the pointer file"); }, restore},
+        {"(g) the trusted original is not stored", missing, "anchor_missing", "named by trusted/001.json revision",
+         [&] { writeTitleFile(p.store, "trusted", missing, ""); }, restore},
+    };
+    int caught = 0;
+    for (auto& c : cases) {
+        c.plantIt();
+        const auto before = snapshot(p.store);
+        Run r = verify(p, "001");
+        check(r.exit == 5 && r.result["outcome"].asString() == "failed", c.name + ": verify fails (exit 5)");
+        check(hasCode(r, c.row, c.code), c.name + ": the row " + c.row + " carries " + c.code);
+        check(detailOf(r, c.row, c.code) == c.source, c.name + ": the detail is '" + c.source + "' (got '" +
+                                                           detailOf(r, c.row, c.code) + "')");
+        if (c.code == "anchor") check(hasCode(r, c.row, "unreadable"), c.name + ": the record's own problem comes too");
+        const fs::path out = work / "prov-case.json";
+        Run pr = cli({"history", "prov", "--store", pathToUtf8(p.store), "--title", "001", "--out", pathToUtf8(out)});
+        std::error_code ec;
+        check(pr.exit == 5 && pr.code == "evidence.validation.history" && !fs::exists(out, ec),
+              c.name + ": prov refuses and writes no file");
+        check(snapshot(p.store) == before, c.name + ": the store is unchanged (read-only)");
+        Run o = presentFilter(p);
+        if (o.exit == 0 && o.result["outcome"].asString() == "verified") ++caught;
+        else check(false, c.name + ": control: today's rule would say verified");
+        std::cout << c.name << ": failed as expected\n";
+        c.undo();
+    }
+    check(caught == static_cast<int>(cases.size()), "the present filter says verified in every case");
+    if (caught == static_cast<int>(cases.size())) std::cout << "planted fault (the present filter): caught\n";
+    check(verify(p, "001").exit == 0, "the restored store verifies again");
+
+    // FR-008: unsafe titles are usage errors for verify and prov
+    for (const std::string t : {"", "../001", "a/b", "a\\b", "a:b", ".", ".."}) {
+        Run v = cli({"history", "verify", "--store", pathToUtf8(p.store), "--title", t});
+        Run pv = cli({"history", "prov", "--store", pathToUtf8(p.store), "--title", t});
+        check(v.exit == 2 && v.code == "evidence.usage.argument", "verify refuses the title '" + t + "'");
+        check(pv.exit == 2 && pv.code == "evidence.usage.argument", "prov refuses the title '" + t + "'");
+    }
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -224,6 +365,7 @@ int main(int argc, char** argv) {
     fs::create_directories(work, ec);
     if (name == "tamper") tamper(work);
     else if (name == "prov") prov(work);
+    else if (name == "title") title(work);
     else return 2;
     if (failures == 0) std::cout << "history " << name << ": OK\n";
     return failures == 0 ? 0 : 1;

@@ -61,7 +61,9 @@ the fake's recorded argument list and the cell record.
 1. **Given** an arm that names an effort, **When** the CLI's help does not list `--effort`, does not list the level,
    prints nothing or fails, **Then** `factory run`, `factory rerun` and `factory interleave` refuse with
    `factory.cli_effort_unavailable` and a reason, before consent is checked and before any send.
-2. **Given** an arm without effort, **When** the help cannot be read, **Then** the run is not refused.
+2. **Given** an interleave of a run whose effort is listed and a run whose effort is not, **When** it starts, **Then** it
+   refuses before its first position, and no cell of either run is sent (re-check 2026-12-22, G1).
+3. **Given** an arm without effort, **When** the help cannot be read, **Then** the run is not refused.
 
 ### User Story 3 - No other path carries the effort (Priority: P2)
 
@@ -89,7 +91,8 @@ the fake's recorded argument list and the cell record.
   the route still does not take max-turns support from the listing.
 - **FR-003**: The factory (run, rerun, interleave) refuses with `factory.cli_effort_unavailable`, before consent and any
   send, when the arm names an effort and the listing could not be read, does not offer `--effort`, or does not list the
-  level. The message names the reason and says nothing was sent.
+  level. The message names the reason and says nothing was sent. An interleave checks the arm of every run that still
+  has a cell to send before its first position, so a refusal of one run means no cell of any run was sent.
 - **FR-004**: When the arm's effort is offered, each send passes `--effort <level>` exactly once.
 - **FR-005**: Each cell record holds effort_control ("passed", "not_controlled_by_cli" or "not_requested") and the new
   field effort: the level passed, or empty when none was passed.
@@ -107,7 +110,8 @@ the fake's recorded argument list and the cell record.
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: For high, xhigh and max, 100% of fake cells carry exactly one `--effort <level>` and the matching record.
-- **SC-002**: Each of the 5 planted listings refuses with zero sends.
+- **SC-002**: Each of the 4 planted listings (no `--effort`, no level, empty, failing; tested as 5 listing and level pairs)
+  refuses with zero sends, through run, rerun and interleave, and before consent.
 - **SC-003**: The test `cli.factory_cli_effort` passes, with the full argument lists printed in its log.
 - **SC-004**: The existing factory and CLI tests still pass with unchanged request hashes.
 

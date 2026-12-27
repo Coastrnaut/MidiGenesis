@@ -1,0 +1,2 @@
+{"command":"private add","params":{"kind":"track","tracks":"1"}}
+{"command":"private remove","params":{"mark":"pm1","confirm_visible_to_ai":true}}

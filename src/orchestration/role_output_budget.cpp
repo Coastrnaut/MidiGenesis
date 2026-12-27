@@ -128,6 +128,7 @@ int RoleOutputBudgetProvider::sent() const {
 }
 
 ai::StructuredResponse RoleOutputBudgetProvider::send(const ai::StructuredRequest& req) {
+    if (auto refusal = inner_.refusalBeforeSend(req)) return ai::failedResponse(*this, std::move(*refusal));  // MG-4314: nothing reserved
     std::string code, message;
     {
         std::lock_guard<std::mutex> lock(mutex_);

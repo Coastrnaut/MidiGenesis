@@ -253,7 +253,7 @@ private slots:
         QVERIFY(panel.summaryText().contains("regen.locked") && panel.summaryText().contains("verse"));
         QCOMPARE(json(doc.comp()), json(locked));
         // No drum part: the controls are off and say why.
-        doc.setComposition(song(false), "no drums");
+        QVERIFY(doc.loadSong(song(false), "no drums").ok());  // another song: the lock of the last one does not hold for it
         QVERIFY(!c.preview->isEnabled() && !c.part->isEnabled());
         QVERIFY(c.preview->toolTip().contains("no drum part"));
         QCOMPARE(c.preview->accessibleDescription(), c.preview->toolTip());

@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/parser.h"
@@ -236,6 +237,19 @@ void TestMglEditorSupport::detectsLocks() {
     c.chords[0].locked = false;
     c.sections.push_back(Section{});
     c.sections[0].locked = true;
+    QVERIFY(mgl::compositionHasLocks(c));
+    c.sections[0].locked = false;
+    QVERIFY(!mgl::compositionHasLocks(c));
+    // MG-3933: a region lock counts, and so does a record of region locks that cannot be read
+    RegionLock region;
+    region.id = "rl1";
+    region.end = 1920;
+    region.reason = "approved riff";
+    QVERIFY(setRegionLocks(c, {region}).ok());
+    QVERIFY(mgl::compositionHasLocks(c));
+    QVERIFY(setRegionLocks(c, {}).ok());
+    QVERIFY(!mgl::compositionHasLocks(c));
+    c.metadata[kRegionLocksKey] = "not a list";
     QVERIFY(mgl::compositionHasLocks(c));
 }
 

@@ -1,0 +1,25 @@
+# Outside converge: MG-4127 (coming back from a finding keeps the selected notes)
+Date: 2026-12-24. Commit: fc642405e1 (gate 2, MG-1807 run 20261224T082002Z). Batch: batch-02 (outside reader, decision 446, dialogue A, A3; group-brief 5b).
+Outcome: gaps (3)
+The studio path (Enter on a finding, then Alt+Left) is built and every behaviour test of the feature passed in gate 2, including the two edge-case tests that were open before. Missing: no gate test counts the undo steps (only the song and canRedo are compared), and none checks that the remembered notes are never stored.
+
+Entry points: Enter or double-click on a row of the Finding audition panel (src/gui/finding_audition_panel.cpp:49 itemActivated -> openSelected :126-142 emits openRequested) -> src/gui/studio_shell.cpp:1089 connect -> StudioShell::showPlace :2528. View > Go > Previous view, Alt+Left (studio_shell.cpp:1821-1824 actionViewBack -> stepView(true) :2490); Next view, Alt+Right (:1825-1828).
+
+| Item | (a) Caller from a product entry point | (b) Gate test (labels, result) | (c) Promise texts, checked by | Gap |
+|---|---|---|---|---|
+| FR-001 opening a finding remembers the selected notes, replacing earlier ones, also when none | Enter on a finding -> showPlace studio_shell.cpp:2532 (`keptNotes = selectedIds()`), :2533 `visit(here, true)` -> src/shell/view_history.cpp:6-9 (same place takes the notes when notesChosen) | backlog.mg_4127.ac01_return_keeps_notes (tier_gate, Passed); core.view_history (tier_gate, Passed): replacement with nothing, tests/core_standalone/view_history_check.cpp:61-70 | "Finding at bar %1." (studio_shell.cpp:2549); not checked by a test | none |
+| FR-002 back selects the remembered notes that still exist and are editable | Alt+Left -> stepView studio_shell.cpp:2516-2519 -> LayeredRollWidget::adoptSelection src/gui/pianoroll_raster.cpp:1511-1513 (selectIds over the scene, missing ids skipped) | ac01_return_keeps_notes, ac02_deleted_note_left_out (tier_gate, Passed): tests/gui/test_finding_audition.cpp:271 `agree(want)`, deletion at :221-227 | "Previous view." (studio_shell.cpp:2525); checked by test_view_history (tier_gate, Passed), tests/gui/test_view_history.cpp:106 | none |
+| FR-003 a new choice is kept, notes brought back by an earlier step are not a new choice | stepView studio_shell.cpp:2496 keptHere, :2508 held, :2518 chosenElse | ac02_deleted_note_left_out (ChosenElse, test_finding_audition.cpp:256-261), us1_ac3_new_choice_kept (ChosenKept, :262-266, assert :271), edge3_two_findings_two_returns (:228-248) (all tier_gate, Passed) | none beyond "Previous view." | none |
+| FR-004 a dropped selection is announced | trackActivated / showPlace setActiveTrack -> LayeredRollWidget::setEditScope pianoroll_raster.cpp:853-877 (`dropped` -> statusText_, emit selectionChanged) | ac03_roll_and_inspector_agree (tier_gate, Passed): test_finding_audition.cpp:217 roll, shared selection and inspector all empty | roll status = selectionText() (pianoroll_raster.cpp:875); not checked by a test | none |
+| FR-005 restoring changes no song, undo or redo | stepView calls no document function (studio_shell.cpp:2490-2526) | ac01, ac02 (tier_gate, Passed): test_finding_audition.cpp:274 song JSON, :275 canRedo | none | undo depth not compared (only canRedo) |
+| FR-006 view history is view state only, never stored, never part of the song | keptNotes lives only in ViewPlace (include/midigenesis/shell/view_history.h:24); ViewSession JSON has no notes (src/shell/view_session.cpp:34-43) | ac01 (Passed) checks the song is unchanged (:274); no test checks the stored view session | none | "never stored" checked by reading only |
+| FR-007 only the view recorded when a finding is opened remembers notes | rest timer visits without notes studio_shell.cpp:365 -> view_history.cpp:6-9 | core.view_history (tier_gate, Passed): view_history_check.cpp:56 rested place has no notes, :59-60 | none | none |
+| FR-008 a restored selection is announced like the person's own | adoptSelection pianoroll_raster.cpp:1513 -> handle() emits selectionChanged | ac03_roll_and_inspector_agree, ac01 (Passed): test_finding_audition.cpp:271 roll, shared selection and inspector equal | none | none |
+| SC-001 2 of 2 selected again; 1 of 1 after a deletion | as FR-002 | ac01 (:271, want = 2 notes), ac02 (:227 one removed) (Passed) | as FR-002 | none |
+| SC-002 roll and shared selection equal while the finding is shown | as FR-004 | ac03_roll_and_inspector_agree (Passed), :215-217 | none | none |
+| SC-003 the planted build (scope change alone) is caught | as FR-002 | ac01_return_keeps_notes (Passed) asserts the two notes after Alt+Left (:271), which the scope-only build cannot meet; plant runs recorded earlier in spec6-logs/studio-faults-2/sf2-plant1.log | none | none |
+| SC-004 0 song changes, 0 undo steps | as FR-005 | ac01, ac02 (Passed): :274-275 | none | undo steps not counted |
+
+## Gaps
+- FR-005 / SC-004: no gate test compares the undo steps before and after; only the song JSON and canRedo are checked (T020).
+- FR-006: "never stored" is met by reading only; no gate test checks the saved view session names no notes (T021).

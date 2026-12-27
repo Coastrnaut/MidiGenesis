@@ -22,7 +22,7 @@ Setup and shared ground: nothing to do, the feature uses what exists.
 
 - [x] T004 Compile
 - [x] T008 Row for `studio part alternatives` in `docs/cli/README.md`
-- [ ] T005 Run the tests. Run deferred to the final test run.
+- [X] T005 Run the tests. Run deferred to the final test run. (met: core.part_proposals passed in the gate on 2545c2dbc6, judged by the independent reader 2026-12-23)
 
 ## Order
 

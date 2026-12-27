@@ -13,10 +13,12 @@
 #include <vector>
 
 #include "midigenesis/ai/factory.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/factory_brief.h"
 #include "midigenesis/orchestration/factory_cells.h"
+#include "midigenesis/orchestration/factory_from_cell.h"
 #include "midigenesis/orchestration/factory_prompt.h"
 
 namespace {
@@ -198,6 +200,47 @@ MG_TEST_MAIN(factory_sent_brief_check) {
                              return std::string(std::istreambuf_iterator<char>(i), {});
                          }()).value();
         check(pin["cells"].size() == 3 && pin["cells"].asArray().front()["request_sha256"].asString() == entries[0].prompt, "run.json pins the recorded prompt hashes");
+    }
+
+    // --- MG-4228: the finished cell of such a run becomes a song record with the brief that was sent, also for the out-of-range row
+    {
+        const fs::path run = root / "run", at = run / "cells" / "002" / "attempt-1", list = root / "arm1" / "sent.json";
+        const auto read = [](const fs::path& p) {
+            std::ifstream i(p, std::ios::binary);
+            return std::string(std::istreambuf_iterator<char>(i), {});
+        };
+        Json pin = Json::parse(read(run / "run.json")).value();  // the run's own plan; only the route is planted
+        check(pin["arm"]["sent_briefs"].asString() == sha256Hex(read(list)), "run.json keeps the hash of the list");
+        pin["arm"]["route"] = Json("cli");
+        pin["arm"]["effort"] = Json("high");
+        writeFile(run / "run.json", pin.dump());
+        const std::string reply = "SONG \"x\"\nEND OF SONG\n", h64(64, 'b');
+        writeFile(at / "reply.txt", reply);
+        writeFile(at / "record.json",
+                  R"({"schema":"mg.factory.attempt/1","purpose":"dev","mock":false,"cell":2,"attempt":1,"state":"replied","class":"ok","reply_sha256":")" + sha256Hex(reply) +
+                      R"(","consent_receipt_id":"consent:)" + h64 + R"(","model_served":"m","route_actual":"cli","run_id":"run-20261220T010203Z-0123456789ab","build":{"version":"9.9.9","commit":"1111111111111111111111111111111111111111","binary_sha256":")" +
+                      h64 + R"(","gated":true,"gate_ref":"dev"},"started_at_utc":"2026-12-20T03:00:00Z","ended_at_utc":"2026-12-20T03:02:05Z","bench":{"state":"done","reached_model":true},"send_identity":{"cell":{"cli_version":"0.0.0","argv_sha256":")" +
+                      h64 + R"(","auth_mode":"subscription","isolation":{"flags":["--x"]},"stream":{"plugins":[]}}}})");
+        mg::factory::FromCellInput in;
+        in.runDir = mg::pathToUtf8(run);
+        in.cell = 2;
+        in.songDir = mg::pathToUtf8(root / "song2");
+        in.sentBriefsPath = mg::pathToUtf8(list);
+        writeFile(root / "arm1" / "briefs" / "1.txt", "another song's brief, changed later");
+        const auto filed = mg::factory::recordFromCell(in);
+        check(filed.ok(), "the out-of-range cell is filed, although another cell's brief was changed: " + (filed.ok() ? std::string() : filed.error().message));
+        if (filed.ok()) {
+            const Json& h = filed.value().header;
+            check(h["brief"]["sha256"].asString() == entries[1].sha256 && h["from_cell"]["brief"]["source"].asString() == "plan" &&
+                      h["from_cell"]["brief"]["pool_brief_sha256"].asString() == pool.briefs[1].sha256 && !h["from_cell"]["brief"].contains("twist"),
+                  "the header names the stored brief, the plan and the pool's brief: " + h.dump());
+            check(sha256Hex(read(root / "song2" / "brief.txt")) == entries[1].sha256, "brief.txt holds the bytes that were sent");
+        }
+        const auto one = mg::factory::readStoredBriefs(list, 1), two = mg::factory::readStoredBriefs(list, 2), all = mg::factory::readStoredBriefs(list);
+        check(two.ok() && two.value().size() == 3 && !two.value().at(2).text.empty() && two.value().at(1).text.empty(), "only the wanted brief file is read");
+        check(!one.ok() && one.error().message.find(entries[0].sha256) != std::string::npos &&
+                  one.error().message.find(sha256Hex("another song's brief, changed later")) != std::string::npos && !all.ok(),
+              "a changed brief is refused with both hashes");
     }
 
     // --- without a carrier the out-of-range row is refused

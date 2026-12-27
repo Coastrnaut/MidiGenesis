@@ -16,10 +16,12 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/orchestration/factory_parity.h"
 #include "midigenesis/orchestration/factory_post.h"
 #include "midigenesis/orchestration/factory_reprove.h"
 #include "midigenesis/orchestration/factory_provenance.h"
+#include "midigenesis/orchestration/factory_takes.h"
 #include "midigenesis/core/platform.h"
 
 #ifdef _WIN32
@@ -89,6 +91,8 @@ int usageFactory() {
                  "      (MG-3666 parity proof: re-judge a delivered catalogue against its status table, and count a batch run\n"
                  "       against an expected record; no model call; exit 0 clean, 5 a difference or missing song)\n"
                  "  midigenesis factory state DIR [--json]   (ready, held or delivered; exit 0 ready or delivered, 5 held or a record problem)\n"
+                 "  midigenesis factory takes DIR [--json]   (MG-3031: each attempt's take or its no-output reason, attempt folders\n"
+                 "      only; exit 0 clean, 5 a take missing, changed or unreadable)\n"
                  "  midigenesis factory reprove --plan PLAN.json --out DIR [--json]   (MG-3680: re-run the post-step on archived replies and\n"
                  "      re-build title steps, no model call; DIR/reprove.json; exit 0 all reproved, 5 any quarantined)\n"
                  "  midigenesis factory provenance check RECORD --chart F [--midi F] [--parent-record F] [--json]\n"
@@ -161,10 +165,16 @@ int cmdPost(int argc, char** argv) {
     auto r = fp::postReply(o);
     if (!r.ok()) return fail(r.error());
     const auto& rec = r.value().record;
+    for (const auto& w : r.value().warnings) std::cerr << "warning: " << w << "\n";  // MG-3912
     if (p.flags.count("json")) std::cout << rec.dump(1) << "\n";
-    else
+    else {
         std::cout << "factory post " << rec["number"].asString() << " attempt " << r.value().attempt << " " << rec["state"].asString()
                   << (r.value().ready ? "" : " " + codes(rec["reasons"])) << "\n";
+        if (rec["remarks"].isArray())  // MG-4204, MG-4253: a remark holds nothing; MG-4188: a mark with no effect is a note
+            for (const auto& m : rec["remarks"].asArray())
+                std::cout << (chart::isUnplayedControlCode(m["code"].asString()) ? "note " : "remark ") << m["code"].asString() << ": "
+                          << m["message"].asString() << "\n";
+    }
     return r.value().ready ? 0 : 5;
 }
 
@@ -201,9 +211,17 @@ int cmdDeliver(int argc, char** argv) {
         Json out = r.value().record;
         out["state"] = r.value().state;
         out["path"] = r.value().folder;
+        if (!r.value().putBack.empty()) {  // MG-4777
+            Json back = Json::array();
+            for (const auto& x : r.value().putBack) back.push(Json(x));
+            out["put_back"] = back;
+        }
         std::cout << out.dump(1) << "\n";
     } else {
         std::cout << "factory deliver " << r.value().state << " " << r.value().folder << "\n";
+        std::string back;
+        for (const auto& x : r.value().putBack) back += (back.empty() ? "" : ", ") + x;
+        if (!back.empty()) std::cout << "put back what was missing: " << back << "\n";
     }
     return 0;
 }
@@ -279,6 +297,37 @@ int cmdState(int argc, char** argv) {
         return 5;
     }
     return c["state"].asString() == "held" ? 5 : 0;
+}
+
+// MG-3031: factory takes DIR [--json].
+int cmdTakes(int argc, char** argv) {
+    const auto p = parse(argc, argv, 3, {}, {}, {"json"});
+    if (!p.error.empty()) return usageError(p.error);
+    if (p.positional.size() != 1) return usageError("factory takes takes one song folder");
+    auto r = fp::takeHistory(p.positional[0]);
+    if (!r.ok()) return fail(r.error());
+    const fp::TakeHistory& h = r.value();
+    if (p.flags.count("json")) {
+        std::cout << h.toJson(pathToUtf8(pathFromUtf8(p.positional[0]).filename())).dump(1) << "\n";
+    } else {
+        for (const auto& t : h.attempts) {
+            std::string details;
+            for (const auto& d : t.details) details += " " + d;
+            if (t.path) std::cout << "attempt " << t.attempt << " take " << *t.path << " " << *t.sha256 << details << "\n";
+            else std::cout << "attempt " << t.attempt << " no take " << *t.reason << details << "\n";
+        }
+        std::cout << "factory takes " << h.attempts.size() << " attempts, " << (h.clean ? "clean" : "not clean")
+                  << " (attempt folders only; the event log is checked by factory state)\n";
+    }
+    if (!h.clean) {
+        for (const auto& t : h.attempts)
+            if (t.reason && *t.reason != fp::kTakeNotPosted && *t.reason != fp::kTakeNotBuilt) {
+                std::cerr << "error: [" << *t.reason << "] attempt " << t.attempt << " has no usable take\n";
+                break;
+            }
+        return 5;
+    }
+    return 0;
 }
 
 // MG-3680: factory reprove --plan FILE --out DIR [--json].
@@ -500,6 +549,7 @@ int runFactoryPostCommand(int argc, char** argv) {
     const std::string sub = argv[2];
     if (sub == "post") return cmdPost(argc, argv);
     if (sub == "state") return cmdState(argc, argv);
+    if (sub == "takes") return cmdTakes(argc, argv);
     if (sub == "deliver") return cmdDeliver(argc, argv);
     if (sub == "binding-check") return cmdBindingCheck(argc, argv);
     if (sub == "parity") return cmdParity(argc, argv);

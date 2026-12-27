@@ -118,6 +118,8 @@ struct KeyChange {
 };
 
 inline constexpr int kSchemaVersion = 1;
+// MG-4303: the version of a stored song with private marks. In memory a song always has kSchemaVersion.
+inline constexpr int kPrivateMarksSchemaVersion = 2;
 
 struct Composition {
     int schemaVersion = kSchemaVersion;

@@ -52,9 +52,16 @@ PromptHistoryPanel::PromptHistoryPanel(StudioDocument* doc, BriefPanel* target, 
     confirm_ = [this] {
         return QMessageBox::question(this, tr("Delete this request?"),
                                      tr("The words of this request will be erased from the song's history. The song is not "
-                                        "changed. Continue?")) == QMessageBox::Yes;
+                                        "changed. Continue?"), QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;  // MG-4864
     };
     refresh();
+}
+
+void PromptHistoryPanel::showEvent(QShowEvent* e) {
+    QWidget::showEvent(e);
+    const qint64 seq = selectedSeq();
+    refresh();
+    (void)selectSeq(seq);
 }
 
 void PromptHistoryPanel::refresh() {

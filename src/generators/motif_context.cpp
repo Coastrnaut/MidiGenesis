@@ -142,6 +142,7 @@ Result<MotifApplication> applyMotifAndRegister(std::vector<Note>& fresh, const s
                                        std::to_string(last.pitch) + " inside register " + registerText(lo, hi) +
                                        "; nothing was changed");
                 last.pitch = target;
+                ++app.retargeted;
             }
         }
     }

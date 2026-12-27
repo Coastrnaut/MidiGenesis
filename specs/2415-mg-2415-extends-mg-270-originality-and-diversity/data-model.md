@@ -1,0 +1,3 @@
+# Data Model: MG-2415
+
+ReferenceComparison (member of BatchDiversityReport): duplicateRate (references, given order, threshold as the batch; known with >= 2 fingerprinted references), meanNearestDistance and minNearestDistance (known with >= 2), batchMeanPairDistance (unordered pairs; known with >= 1 pair), referenceMeanPairDistance (known with >= 1 pair), betweenMeanDistance (batch x reference; known with >= 1 of each), duplicateRateDelta, meanNearestDelta, meanPairDelta (batch minus reference; known only when both sides are known). Each value has its own known flag; unknown values stay 0 and must not be read.

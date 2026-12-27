@@ -67,6 +67,7 @@ struct ArrangementCell {
     std::size_t section = 0;
     std::string engine;
     std::string theme;  // MG-617: theme or phrase tiled in this cell when engine is empty (override THEME, else track THEME)
+    std::vector<MotifTransform> themeTransforms;  // MG-2370: the override THEME's transforms, applied before tiling
     std::optional<double> density;
     std::map<std::string, double> params;
     std::optional<double> variation;
@@ -109,6 +110,10 @@ std::pair<int, int> trackRange(const TrackStmt& t);
 
 // Arrangement rules (mgl.arr.* plus engine/parameter rules for overrides); called by validateSemantics.
 std::vector<Diagnostic> checkArrangement(const Document& doc, const gen::GeneratorRegistry& registry);
+
+// MG-1972: warnings mgl.sem.register_engine_fit. It runs engines to find out, so only the plan check (checkPlan) calls it: the
+// preview promises to run none, and an engine that a caller of the compiler added hears only of the parts it really plays.
+std::vector<Diagnostic> checkRegisterFit(const Document& doc, const gen::GeneratorRegistry& registry);
 
 // Compiles a semantically valid document; diagnostics are returned (and no arrangement) when it cannot.
 ArrangementResult compileArrangement(const Document& doc, const MusicalTimeline& timeline);

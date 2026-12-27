@@ -8,7 +8,7 @@
 #     tests/fixtures/x1_census/briefs.json, whose sha256 must equal the artifact-manifest.json pin before any command),
 # and recorded only booleans (same bytes in a second process). This test runs the same 132 commands once and compares
 # each input hash (fixture file bytes; brief prose string) and each SMF output hash with the committed table
-# tests/fixtures/x1_census/hashes_v2.tsv. A changed input, a changed MIDI byte, a missing or an extra row fails it.
+# tests/fixtures/x1_census/hashes_v3.tsv (hashes_v1.tsv and hashes_v2.tsv keep the earlier outputs). A changed input, a changed MIDI byte, a missing or an extra row fails it.
 # The table pins the outputs of the build it was written from (see its header), not the paper's pin 6e97dd06.
 #
 # Usage:

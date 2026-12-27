@@ -2,6 +2,11 @@
 // semantic validation and bounded repair. No Qt, no network.
 #include "midigenesis/ai/structured.h"
 
+#include "midigenesis/ai/audit.h"
+#include "midigenesis/ai/budget.h"  // MG-4051: failedBeforeSending
+#include "midigenesis/ai/privacy.h"
+#include "midigenesis/generators/math.h"  // MG-4802: every engine of the registry
+
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -328,6 +333,17 @@ Result<Json> parseStructuredReply(const std::string& text, bool constrained, con
     return j.value();
 }
 
+namespace {
+void applySchema(StructuredRequest& req, const Json& schema, bool constrained) {
+    if (constrained) {
+        req.outputSchema = schema;
+        return;
+    }
+    req.outputSchema.reset();
+    req.system += std::string(req.system.empty() ? "" : "\n\n") + "Reply with ONE JSON value only, no prose, that matches this JSON Schema: " + schema.dump();
+}
+}  // namespace
+
 StructuredResult requestStructured(ModelProvider& provider, StructuredRequest req, const Json& schema, const SemanticValidator& semantic,
                                    const StructuredOptions& opts, const RepairHint& repairHint) {
     StructuredResult out;
@@ -342,11 +358,8 @@ StructuredResult requestStructured(ModelProvider& provider, StructuredRequest re
             out.failures.push_back("structured.schema_unsupported: " + clipUtf8(all, 400));
             return out;
         }
-        req.outputSchema = schema;
-    } else {
-        req.outputSchema.reset();
-        req.system += std::string(req.system.empty() ? "" : "\n\n") + "Reply with ONE JSON value only, no prose, that matches this JSON Schema: " + schema.dump();
     }
+    applySchema(req, schema, out.constrained);
     SchemaLimits lim;
     lim.maxDepth = opts.maxDepth;
     lim.maxNodes = opts.maxNodes;
@@ -354,6 +367,7 @@ StructuredResult requestStructured(ModelProvider& provider, StructuredRequest re
         out.attempts = attempt;
         StructuredResponse r = provider.send(req);
         out.last = r;
+        const bool mayAskAgain = !opts.received || opts.received(r);  // MG-4802
         auto stop = [&](FailureKind k, const std::string& code, const std::string& msg) {
             out.failure = makeFailure(k, code, msg);
             out.failures.push_back(code + ": " + msg);
@@ -393,7 +407,7 @@ StructuredResult requestStructured(ModelProvider& provider, StructuredRequest re
         reason = clipUtf8(reason, 400);
         out.failures.push_back(reason);
         out.failure = makeFailure(FailureKind::MalformedResponse, codeOf(reason), reason);
-        if (attempt == maxAttempts) break;
+        if (attempt == maxAttempts || !mayAskAgain) break;
         // Bounded repair: the rejected reply (excerpt) and the reason; the conversation ends with a user turn.
         req.turns.push_back({"assistant", r.text.empty() ? std::string("(empty reply)") : clipUtf8(r.text, opts.repairExcerptChars)});
         req.turns.push_back({"user", "Your previous reply was rejected (" + reason + ")." + (hint.empty() ? std::string() : " " + hint) +
@@ -451,13 +465,26 @@ Json planOutputSchema(const std::string& prompt) {
                {"title", "genre", "tempo", "key", "sections", "tracks"});
 }
 
-Result<SongPlan> requestPlanStructured(ModelProvider& provider, const std::string& prompt, const StructuredOptions& opts, StructuredResult* report) {
+namespace {
+StructuredRequest basePlanRequest(const std::string& prompt, int cap) {
     StructuredRequest req;
-    const EngineCatalog catalog = planEngineCatalog(prompt);
     req.system = planSystemPrompt(prompt);
     req.turns = {{"user", prompt}};
-    const int cap = provider.capabilities().maxOutputTokens;
     req.maxTokens = cap > 0 ? std::min(cap, 4096) : 4096;
+    return req;
+}
+}  // namespace
+
+StructuredRequest structuredPlanRequest(const std::string& prompt, int providerMaxOutputTokens, bool constrained) {
+    StructuredRequest req = basePlanRequest(prompt, providerMaxOutputTokens);
+    applySchema(req, planOutputSchema(prompt), constrained);
+    return req;
+}
+
+Result<SongPlan> requestPlanStructured(ModelProvider& provider, const std::string& prompt, const StructuredOptions& opts, StructuredResult* report) {
+    const EngineCatalog catalog = planEngineCatalog(prompt);
+    StructuredRequest req = basePlanRequest(prompt, provider.capabilities().maxOutputTokens);
+    req.content = opts.content;  // MG-4338
     SemanticValidator semantic = [](const Json& j) -> std::optional<std::string> {
         auto p = planFromJson(j);  // ranges, presets, engines, instruments, bar and track limits
         if (!p) return p.error().code + ": " + p.error().message;
@@ -474,6 +501,19 @@ Result<SongPlan> requestPlanStructured(ModelProvider& provider, const std::strin
     return p;
 }
 
+Result<SongPlan> planFromKeptText(const std::string& text) {
+    auto parsed = parseStructuredReply(text, false);
+    if (!parsed) return parsed.error();
+    // The brief is not stored with the text, and a request offers only some engines per role, by its brief: every engine counts.
+    Json schema = planOutputSchema();
+    JsonArray engines;
+    for (const auto& e : gen::GeneratorRegistry::builtin().list()) engines.push_back(Json(e.id));
+    schema["properties"]["tracks"]["items"]["properties"]["engine"]["enum"] = Json(std::move(engines));
+    const Json v = normaliseEnumCase(parsed.value(), schema);
+    if (const auto bad = validateJsonSchema(v, schema)) return Result<SongPlan>::fail("structured.schema", (bad->path.empty() ? std::string("/") : bad->path) + ": " + bad->message);
+    return planFromJson(v);
+}
+
 Result<SongPlan> planWithStructuredFallback(ModelProvider* provider, const std::string& prompt, std::uint64_t seed, FallbackReport* report,
                                             const StructuredOptions& opts) {
     FallbackReport local;
@@ -483,20 +523,30 @@ Result<SongPlan> planWithStructuredFallback(ModelProvider* provider, const std::
         auto p = requestPlanStructured(*provider, prompt, opts, &sr);
         rep.retries.attempts = sr.attempts;
         rep.retries.failures = sr.failures;
+        // MG-4051: only a provider failure ends the attempts, so only the last one can have been refused before it left
+        // the computer (a local budget, policy, consent or credential refusal); it is not counted as sent.
+        rep.retries.sent = sr.attempts - (sr.attempts > 0 && sr.failure.kind != FailureKind::None && failedBeforeSending(sr.failure) ? 1 : 0);
         if (p) {
             rep.usedProvider = true;
             rep.note = "structured plan from " + p.value().provenance + " after " + std::to_string(sr.attempts) + " attempt(s)";
             return p;
         }
+        if (isPrivateRefusal(sr.failure.code)) return Result<SongPlan>::fail(sr.failure.code, sr.failure.message);  // MG-4338: nothing in its place
         if (sr.failure.kind == FailureKind::Cancelled) {  // MG-175: a cancelled request is not replaced by anything
             rep.note = "cancelled";
             return p;
         }
-        rep.note = "provider plan rejected (" + p.error().code + "); algorithmic fallback";
+        // MG-4051: the note names the failure, how many requests were sent and that none was sent again.
+        // MG-4314: a text that is too long: the note says what to do.
+        // MG-4969: another model answered: the note names both.
+        const bool said = sr.failure.code == kPrivacyTextTooLong || sr.failure.code == kPinMismatchCode || sr.failure.code == kPinNotReportedCode;
+        rep.note = "provider plan rejected (" + p.error().code + ", " + failureKindName(sr.failure.kind) +
+                   (said ? ": " + sr.failure.message : std::string()) + ") after " + std::to_string(rep.retries.sent) +
+                   " request(s); algorithmic fallback; nothing was sent again";
     } else {
         rep.note = "no provider configured; algorithmic planner";
     }
-    return planFromConstraints(compilePrompt(prompt), seed);  // offline only: never another remote provider
+    return planFromConstraints(compileNewPrompt(prompt), seed);  // offline only: never another remote provider; MG-3948: a new request
 }
 
 }  // namespace mg::ai

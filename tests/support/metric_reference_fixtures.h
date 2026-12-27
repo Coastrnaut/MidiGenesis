@@ -96,6 +96,9 @@ inline Composition fxReferenceTrance() {
     req.tempo = 128;
     req.key = KeySignature{2, "minor"};
     req.seed = 2026;
+    // MG-3844: the frozen metric baselines (baseline_v1/v2 and the platform runtime pins) record this song with the theme
+    // stated in its quiet breakdown, so the fixture keeps the earlier theme route.
+    req.themeBelowEntryEnergy = true;
     return gen::composeSong(req).value();
 }
 

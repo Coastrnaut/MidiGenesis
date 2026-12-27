@@ -19,6 +19,7 @@
 #include <QVBoxLayout>
 
 #include "accessible_naming.h"
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/orchestration/candidate_branch.h"
 #include "midigenesis/orchestration/candidate_export.h"
 #include "midigenesis/orchestration/candidate_rejection.h"
@@ -139,10 +140,10 @@ CandidateDecisionsPanel::CandidateDecisionsPanel(ws::WorkspaceService& song, QWi
     accept_ = new QPushButton(tr("Accept part (Alt+A)"), this);
     accept_->setObjectName("candidateDecisionsAccept");
     accept_->setAccessibleName(tr("Accept exactly the previewed part into the active branch"));
-    reject_ = new QPushButton(tr("Reject (Alt+J)"), this);
+    reject_ = new QPushButton(tr("Reject (Alt+R)"), this);
     reject_->setObjectName("candidateDecisionsReject");
     reject_->setAccessibleName(tr("Reject the selected candidate; its music is kept and the rejection can be withdrawn"));
-    restore_ = new QPushButton(tr("Restore (Alt+R)"), this);
+    restore_ = new QPushButton(tr("Restore (Alt+Z)"), this);
     restore_->setObjectName("candidateDecisionsRestore");
     restore_->setAccessibleName(tr("Withdraw the rejection of the selected candidate"));
     export_ = new QPushButton(tr("Export (Alt+X)"), this);
@@ -170,13 +171,14 @@ CandidateDecisionsPanel::CandidateDecisionsPanel(ws::WorkspaceService& song, QWi
     const std::pair<QPushButton*, QKeySequence> keys[] = {{keep_, QKeySequence(Qt::ALT | Qt::Key_K)},
                                                           {previewButton_, QKeySequence(Qt::ALT | Qt::Key_P)},
                                                           {accept_, QKeySequence(Qt::ALT | Qt::Key_A)},
-                                                          {reject_, QKeySequence(Qt::ALT | Qt::Key_J)},
-                                                          {restore_, QKeySequence(Qt::ALT | Qt::Key_R)},
+                                                          {reject_, QKeySequence(Qt::ALT | Qt::Key_R)},
+                                                          {restore_, QKeySequence(Qt::ALT | Qt::Key_Z)},
                                                           {export_, QKeySequence(Qt::ALT | Qt::Key_X)},
                                                           {refresh_, QKeySequence(Qt::ALT | Qt::Key_U)}};
     for (const auto& [b, k] : keys) {
         auto* sc = new QShortcut(k, this);
         sc->setContext(Qt::WidgetWithChildrenShortcut);
+        sc->setAutoRepeat(false);  // MG-4864: a held key decides about one item, not about one after another
         connect(sc, &QShortcut::activated, b, [b] { if (b->isEnabled()) b->click(); });
         b->setAccessibleDescription(tr("Shortcut %1").arg(k.toString(QKeySequence::NativeText)));
     }
@@ -318,10 +320,13 @@ bool CandidateDecisionsPanel::exportSelected() {
     }
     QStringList names;
     for (const auto& f : r->files) names << q(f.name);
-    detail_->setPlainText(tr("Exported candidate %1 (content %2) as: %3.\nThe manifest ties the files to this exact version; the song is "
-                             "unchanged and no existing file was overwritten.")
-                              .arg(q(r->revision.str()), q(r->contentHash), names.join(", ")));
-    status_->setText(tr("Exported %1 file(s).").arg(names.size()));
+    QString text = tr("Exported candidate %1 (content %2) as: %3.\nThe manifest ties the files to this exact version; the song is "
+                      "unchanged and no existing file was overwritten.")
+                       .arg(q(r->revision.str()), q(r->contentHash), names.join(", "));
+    for (const auto& line : r->mutedParts) text += QStringLiteral("\n") + q(line);  // MG-4292: each muted part that plays in the file
+    detail_->setPlainText(text);
+    const std::string note = privateFileNote(song_->presentPrivateMarks().marks);  // MG-4340
+    status_->setText(tr("Exported %1 file(s).").arg(names.size()) + (note.empty() ? QString() : QStringLiteral(" ") + q(note)));
     suggestExportName();
     return true;
 }
@@ -355,7 +360,7 @@ void CandidateDecisionsPanel::showOptions(const ws::RevisionId& candidate) {
     auto o = orch::rejectionOptions(*song_, candidate);
     if (!o.ok()) return;
     QString text = detail_->toPlainText();
-    text += tr("\nOptions: %1").arg(o->canReinstate ? tr("restore (Alt+R) withdraws the rejection") : tr("the candidate is open"));
+    text += tr("\nOptions: %1").arg(o->canReinstate ? tr("restore (Alt+Z) withdraws the rejection") : tr("the candidate is open"));
     text += o->materialRetained ? tr("; its music is kept") : tr("; its music is no longer stored");
     if (o->cleanupEligible && o->cleanupPreview)
         text += tr(".\nIt can be removed with History cleanup (explicit, confirmed): %1 version(s), %2 bytes, confirmation code %3.")
@@ -462,6 +467,12 @@ bool CandidateDecisionsPanel::previewSelected() {
 bool CandidateDecisionsPanel::acceptPreviewed() {
     ws::DocumentBridge* person = bridge_ ? bridge_() : nullptr;
     if (!preview_ || !person) return false;
+    // MG-4132 FR-007: an edit made just before is stored first; the preview was made on the stored song, so a stored
+    // edit makes the accept refused as stale (preview again) instead of the edit being stored over the accepted part.
+    if (const QString why = beforeWrite_ ? beforeWrite_() : QString(); !why.isEmpty()) {
+        status_->setText(tr("%1 Nothing was accepted.").arg(why));
+        return false;
+    }
     auto r = orch::acceptSelection(*person, *preview_, preview_->previewHash, "accept part of candidate");
     if (!r.ok()) {
         status_->setText(tr("Not accepted (%1): %2").arg(q(r.error().code), q(r.error().message)));

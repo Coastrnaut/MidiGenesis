@@ -1,0 +1,8 @@
+# Contract: findings fix status
+
+    Bass, bar 6 (recorded at revision 1a2b3c4d): fact present
+    Bass, bar 6 (recorded at revision 1a2b3c4d): fact removed at revision 9f8e7d6c: cited note 12 no longer present
+    Bass, bars 6-7 (recorded at revision 1a2b3c4d): fact partly removed at revision 9f8e7d6c: cited notes 12, 14 no longer present (1 of 3 still present)
+    Lead, bar 3 (recorded at revision 1a2b3c4d): cannot tell: no cited notes
+
+Errors pass through from the workspace service; nothing is stored.

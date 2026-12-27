@@ -4,6 +4,7 @@
 #include <cctype>
 
 #include "midigenesis/ai/claude_cli.h"
+#include "midigenesis/core/project.h"
 
 namespace mg::ai {
 
@@ -40,8 +41,13 @@ CliArgsResult refuse(FailureKind kind, std::string code, std::string message) {
 
 }  // namespace
 
+bool isCliModelAlias(std::string_view model) { return model == "opus" || model == "sonnet" || model == "haiku"; }
+
 CliOptionalSupport cliOptionalSupport(const CliFlagReport& report) {
-    return CliOptionalSupport{report.mayPass("--max-turns"), report.mayPass("--effort"), {}};
+    CliOptionalSupport s{report.mayPass("--max-turns"), report.mayPass("--effort"), {}};
+    s.helpRead = true;  // MG-4116
+    s.missingRequired = report.missingRequired;
+    return s;
 }
 
 std::vector<std::string> cliEffortLevels(std::string_view helpText) {
@@ -112,12 +118,22 @@ const std::string& cliSettingsJson() {
     return text;
 }
 
+std::string cliArgvSha256(const std::vector<std::string>& args) {
+    std::string joined;
+    for (std::size_t i = 0; i < args.size(); ++i) {
+        if (i) joined.push_back('\0');
+        joined += args[i];
+    }
+    return sha256Hex(joined);
+}
+
 CliArgsResult buildCliArgs(const CliInvocation& inv) {
     auto hasBare = [](std::string_view v) { return v.find("--bare") != std::string_view::npos; };
     bool bare = hasBare(inv.model) || hasBare(inv.systemPrompt) || hasBare(inv.effort) || hasBare(inv.mcpConfigPath);
     for (const auto& t : inv.allowedTools) bare = bare || hasBare(t);
     if (bare) return refuse(FailureKind::PolicyRefused, "cli.bare_refused", "--bare is never passed to Claude Code; nothing was started");
-    if (inv.model.rfind("claude-", 0) != 0 || inv.model.size() <= 7 || !namePart(inv.model))
+    const bool alias = inv.allowModelAlias && isCliModelAlias(inv.model);  // MG-3909: the factory route only
+    if (!alias && (inv.model.rfind("claude-", 0) != 0 || inv.model.size() <= 7 || !namePart(inv.model)))
         return refuse(FailureKind::InvalidRequest, "cli.model_invalid", "the CLI backend needs a full model id starting with claude- (no alias)");
     if (!inv.effort.empty() && inv.effort != "low" && inv.effort != "medium" && inv.effort != "high" && inv.effort != "xhigh" &&
         inv.effort != "max")
@@ -128,6 +144,28 @@ CliArgsResult buildCliArgs(const CliInvocation& inv) {
     for (const auto& t : inv.allowedTools)
         if (!validToolName(t)) return refuse(FailureKind::InvalidRequest, "cli.tool_name_invalid", "an allowed tool name is not mcp__<server>__<tool>");
     if (inv.maxTurns < 0) return refuse(FailureKind::InvalidRequest, "cli.max_turns_invalid", "the turn cap cannot be negative");
+    // MG-4116 FR-008: the last check. With a help report, a required flag this line passes that the help does not list
+    // refuses the call (tool flags only when passed; --system-prompt only when there is one). Without a report the call is
+    // refused, naming the flags, unless the caller says openly that it asked for none (mg_real_run without --cli-help).
+    if (!inv.support.helpRead && !inv.support.helpNotAsked) {
+        CliArgsResult r;
+        r.failure = *cliFlagsRefusal(inv.support, !inv.allowedTools.empty() || !inv.mcpConfigPath.empty());
+        return r;
+    }
+    if (inv.support.helpRead) {
+        CliOptionalSupport s = inv.support;
+        auto& m = s.missingRequired;
+        m.erase(std::remove_if(m.begin(), m.end(), [&](const std::string& f) {
+                    return (f == "--mcp-config" && inv.mcpConfigPath.empty()) || (f == "--allowedTools" && inv.allowedTools.empty()) ||
+                           (f == "--system-prompt" && inv.systemPrompt.empty());
+                }),
+                m.end());
+        if (auto f = cliFlagsRefusal(s, true)) {
+            CliArgsResult r;
+            r.failure = *f;
+            return r;
+        }
+    }
 
     CliArgs a;
     auto& v = a.args;
@@ -202,11 +240,30 @@ const EnvMap& cliIsolationVariables() {
     return vars;
 }
 
+const EnvMap& cliRepeatVariables() {
+    static const EnvMap vars = {{kCliMaxRetriesVariable, "0"}};  // MG-4369: no repeat by Claude Code itself
+    return vars;
+}
+
+std::vector<std::string> cliRepeatVariablesNotPassed(const EnvMap& parent, const EnvMap& extra) {
+    std::vector<std::string> out;
+    for (const auto& [name, value] : cliRepeatVariables()) {
+        (void)value;
+        bool held = false;
+        for (const EnvMap* m : {&parent, &extra})
+            for (const auto& [k, v] : *m)
+                if (upper(k) == name) held = true;
+        if (held) out.push_back(name);
+    }
+    return out;
+}
+
 EnvMap buildCliEnvironment(const EnvMap& parent, const EnvMap& extra, int maxOutputTokens) {
     static const char* const allow[] = {"PATH", "PATHEXT", "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "TEMP", "TMP", "TMPDIR",
                                         "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "HOME", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA",
                                         "PROGRAMFILES", "USERNAME", "USER", "LOGNAME", "LANG", "LC_ALL", "LC_CTYPE", "XDG_CONFIG_HOME",
-                                        "XDG_DATA_HOME", "XDG_RUNTIME_DIR", "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE", "OS"};
+                                        "XDG_DATA_HOME", "XDG_RUNTIME_DIR", "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE", "OS",
+                                        "CLAUDE_CONFIG_DIR"};  // MG-3911: which login the CLI uses (path only)
     auto allowed = [](const std::string& u) {
         return std::any_of(std::begin(allow), std::end(allow), [&](const char* a) { return u == a; });
     };
@@ -216,11 +273,14 @@ EnvMap buildCliEnvironment(const EnvMap& parent, const EnvMap& extra, int maxOut
         if (u == "CLAUDE_CODE_EFFORT_LEVEL") return true;
         for (const auto& [k, v] : cliIsolationVariables())
             if (u == k) return true;
+        for (const auto& [k, v] : cliRepeatVariables())  // MG-4369: always 0, set below
+            if (u == k) return true;
         return false;
     };
     EnvMap out;
     for (const auto& [k, v] : parent) {
         const std::string u = upper(k);
+        if (u == "CLAUDE_CONFIG_DIR" && v.empty()) continue;  // names no folder: the same as not set
         if (allowed(u) && !isCredentialVariable(k)) out[k] = v;
     }
     for (const auto& [k, v] : extra) {
@@ -229,6 +289,7 @@ EnvMap buildCliEnvironment(const EnvMap& parent, const EnvMap& extra, int maxOut
         out[k] = v;
     }
     for (const auto& [k, v] : cliIsolationVariables()) out[k] = v;
+    for (const auto& [k, v] : cliRepeatVariables()) out[k] = v;
     if (maxOutputTokens > 0) out["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] = std::to_string(maxOutputTokens);
     return out;
 }

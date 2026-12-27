@@ -217,7 +217,8 @@ Result<ProfileReference> referenceFields(const Json& j) {
     for (const char* k : {"id", "kind", "origin", "model"})
         if (!j[k].isString()) return err("profile.json", std::string("missing or non-text field '") + k + "'");
     auto kind = kindFromName(j["kind"].asString());
-    if (!kind) return err("profile.kind", "unknown provider kind '" + j["kind"].asString() + "'");
+    // MG-4128: the stored text is never repeated (it can hold anything, a key included).
+    if (!kind) return err("profile.kind", "unknown provider kind (a provider profile is offline, local-compatible or claude)");
     ProfileReference r{j["id"].asString(), *kind, j["origin"].asString(), j["model"].asString()};
     if (auto v = validateProfileReference(r); !v) return v.error();
     return r;

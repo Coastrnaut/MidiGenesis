@@ -1,13 +1,13 @@
 {
   "batch": "R8-G12",
   "mg": "MG-1053",
-  "note": "Round 8 group G12: new check only (no Python or script replaced), so no old/new parity cases",
+  "note": "Round 8 group G12: new check only (no Python or script replaced), so no old/new parity cases. The live count governance.r8_docs_count_live (MG-1126) is retired since cf1b87619f; the spec-absence fixture runs docs-count in a disposable repository",
   "checks": [
     {
       "check": "docs-count",
       "tests": [
-        "governance.r8_docs_count_live",
-        "governance.r8_docs_count_selftest"
+        "governance.r8_docs_count_selftest",
+        "governance.r8_docs_spec_absence_fixture"
       ],
       "replaces": [],
       "cases": []

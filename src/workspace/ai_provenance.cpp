@@ -7,7 +7,21 @@
 
 namespace mg::ws {
 
-std::optional<exporter::AiProvenanceMark> aiProvenanceMark(WorkspaceService& service, const Snapshot& snap) {
+std::string modelLabel(std::string_view raw) {  // MG-4146
+    std::string out;
+    for (const char c : raw.substr(0, 128)) {
+        const auto u = static_cast<unsigned char>(c);
+        out.push_back(u <= 0x20 || u >= 0x7f || c == '@' || c == '\\' ? '-' : c);
+    }
+    if (out.empty() || !validateProviderRef(ProviderRef{"label", out}).ok()) return kUnknownModel;
+    return out;
+}
+
+namespace {
+std::string shownModel(const std::string& model) { return model.empty() || model == kUnknownModel ? "unknown model" : model; }
+}  // namespace
+
+std::optional<exporter::AiProvenanceMark> aiProvenanceMark(WorkspaceService& service, const Snapshot& snap, const ApprovalAuthorLookup& lookup) {
     std::set<std::string> visited, models, roles;
     std::vector<std::string> todo{snap.revision.id.str()};
     bool modelWritten = false;
@@ -21,8 +35,13 @@ std::optional<exporter::AiProvenanceMark> aiProvenanceMark(WorkspaceService& ser
         const bool agent = m.authorType == ActorKind::Agent;
         if (agent || m.provider) {
             modelWritten = true;
-            models.insert(m.provider && !m.provider->model.empty() ? m.provider->model : "unknown model");
+            models.insert(shownModel(m.provider ? m.provider->model : std::string()));
             if (agent && !m.role.empty()) roles.insert(m.role);
+        } else if (lookup && m.authorType == ActorKind::User) {  // MG-4146 (AC-5): an approval stored before, read only
+            if (const auto a = lookup(m); a && a->author == StoredAuthor::Model) {
+                modelWritten = true;
+                models.insert(shownModel(a->model));
+            }
         }
         if (m.baseRevision) todo.push_back(m.baseRevision->str());
         for (const auto& p : m.mergeParents) todo.push_back(p.str());

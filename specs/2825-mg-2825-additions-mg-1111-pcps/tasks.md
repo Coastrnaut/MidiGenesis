@@ -27,7 +27,7 @@ None.
 ## Phase 5: Polish
 
 - [X] T005 Describe the new checks in the head of `tests/cli/studio/auto_album/auto_album_saves_album.cmake`
-- [ ] T006 Run `cli.auto_album_saves_album` (left to the final test run) (FR-006)
+- [X] T006 Run `cli.auto_album_saves_album` (left to the final test run) (FR-006) (met: it passed in the gate on 2545c2dbc6, judged by the independent reader 2026-12-23)
 
 ## Dependencies
 

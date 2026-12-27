@@ -12,4 +12,9 @@ namespace mg::ai {
 // case-insensitive whole words); the value and the index after it, or nothing.
 std::optional<std::pair<double, std::size_t>> readNumberWords(std::string_view text, std::size_t i);
 
+// MG-4134 (request reading 3): the spoken tempo form "one forty" (a ones word one..nine, a space or a hyphen, then a number
+// from ten to ninety-nine in words) as ones x 100 + the rest = 140; every other form as readNumberWords. The caller checks
+// that a tempo unit follows. "a hundred [and] N" is 100 + N (and "a hundred" 100).
+std::optional<std::pair<double, std::size_t>> readSpokenTempoWords(std::string_view text, std::size_t i);
+
 }  // namespace mg::ai

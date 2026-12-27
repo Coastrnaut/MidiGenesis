@@ -3,6 +3,9 @@
 #include "midigenesis/workspace/stale_edit.h"
 
 #include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <set>
 #include <tuple>
@@ -59,20 +62,102 @@ std::string withoutNotes(Composition c) {
 }
 
 // describeFindings() in the words of the studio: 'chords bars 3; sections bars 5; track "Lead" bars 2'.
-std::string describeForPerson(const std::vector<ContextFinding>& findings, const Composition& base) {
+// `tempoLeftOut`: the comparison did not count the tempo (MG-4156), so a meter finding is the metre alone.
+std::string describeForPerson(const std::vector<ContextFinding>& findings, const Composition& base, bool tempoLeftOut = false) {
     std::string out;
     for (const auto& f : findings) {
         if (!out.empty()) out += "; ";
         const Track* t = f.tracks.empty() ? nullptr : trackOf(base, f.tracks.front());
         if (t) out += "track \"" + t->name + "\"";
         else if (f.kind == ContextKind::Form) out += "sections";
-        else if (f.kind == ContextKind::Meter) out += "meter or tempo";  // one kind holds both
+        else if (f.kind == ContextKind::Meter) out += tempoLeftOut ? "meter" : "meter or tempo";  // one kind holds both
         else out += contextKindName(f.kind);
         out += " bars ";
         const auto ranges = barRanges(f.bars);
         for (std::size_t i = 0; i < ranges.size(); ++i) out += (i ? ", " : "") + ranges[i];
     }
     return out;
+}
+
+// MG-4156: every tempo change of two versions is the same: they play at the same tempo everywhere.
+bool sameTempoList(const Composition& a, const Composition& b) {
+    const auto &x = a.timeMap.tempos(), &y = b.timeMap.tempos();
+    return a.timeMap.ppq() == b.timeMap.ppq() &&
+           std::equal(x.begin(), x.end(), y.begin(), y.end(),
+                      [](const TempoChange& p, const TempoChange& q) { return p.tick == q.tick && p.microsPerQuarter == q.microsPerQuarter; });
+}
+// The tempo as MG-3563 compares it: the list and whether a tempo was declared.
+bool sameTempo(const Composition& a, const Composition& b) { return a.tempoDeclared == b.tempoDeclared && sameTempoList(a, b); }
+// MG-4156: `song` with the tempo of `from` and its own metre. Notes are kept in ticks and the bars come from the metre only, so
+// comparing against this copy leaves out the tempo and nothing else.
+Composition withTempoOf(const Composition& song, const Composition& from) {
+    Composition out = song;
+    TimeMap map(song.timeMap.ppq());
+    map.setMeters(song.timeMap.meters());
+    map.setTempos(from.timeMap.tempos());
+    out.timeMap = std::move(map);
+    out.tempoDeclared = from.tempoDeclared;
+    return out;
+}
+// "100 bpm", "92.5 bpm", "92.25 bpm": a tempo with the fewest decimals (up to 6) that give back exactly the stored tempo when typed in (TempoChange::microsFromBpm), so two different tempos never read
+// the same and the person can set the one shown (reader's finding 2026-12-22: 92.25 was shown as 92.3).
+std::string bpmText(std::uint32_t micros, int maxDecimals = 6) {
+    const double bpm = 60'000'000.0 / static_cast<double>(micros);
+    char buf[48];
+    for (int decimals = 0; decimals <= maxDecimals; ++decimals) {
+        std::snprintf(buf, sizeof buf, "%.*f", decimals, bpm);
+        if (TempoChange::microsFromBpm(std::strtod(buf, nullptr)) == micros) break;
+    }
+    return std::string(buf) + " bpm";
+}
+// "bar 5", "bar 5 beat 3", "bar 5 beat 3 tick 60": a place of the song, in the bars of `bars`.
+std::string placeText(const TimeMap& bars, Tick tick) {
+    const MusicalPosition p = bars.positionAt(tick);
+    std::string out = "bar " + std::to_string(p.bar + 1);
+    if (p.beat > 0 || p.tick > 0) out += " beat " + std::to_string(p.beat + 1);
+    if (p.tick > 0) out += " tick " + std::to_string(p.tick);
+    return out;
+}
+constexpr std::size_t kTempoChangesShown = 8;  // later changes written out per version; a slow-down can hold one per bar
+std::vector<TempoChange> laterTempos(const Composition& c) {
+    std::vector<TempoChange> later;
+    for (const TempoChange& t : c.timeMap.tempos())
+        if (t.tick > 0) later.push_back(t);
+    return later;
+}
+// "100 bpm", "100 bpm with 92.5 bpm from bar 3", "100 bpm with 92.5 bpm from bar 3, 90 bpm from bar 5 and 4 more changes": the tempo
+// at the start of the song and where it changes, so the person can set it (reader II, 2026-12-23: only the number of later changes
+// was shown, and two different lists read the same).
+std::string tempoText(const Composition& c, const TimeMap& bars) {
+    std::string out = bpmText(c.timeMap.microsAt(0));
+    const auto later = laterTempos(c);
+    const std::size_t shown = std::min(later.size(), kTempoChangesShown), more = later.size() - shown;
+    for (std::size_t i = 0; i < shown; ++i) {
+        const bool last = i + 1 == shown && more == 0;
+        out += i == 0 ? " with " : last ? " and " : ", ";
+        out += bpmText(later[i].microsPerQuarter) + " from " + placeText(bars, later[i].tick);
+    }
+    if (more > 0) out += " and " + std::to_string(more) + (more == 1 ? " more change" : " more changes");
+    return out;
+}
+// Under 8 bpm 6 decimals no longer tell two stored tempos apart (a step of a microsecond is less than 0.000001 bpm).
+bool hasSlowTempo(const Composition& c) {
+    const auto& tempos = c.timeMap.tempos();
+    return std::any_of(tempos.begin(), tempos.end(), [](const TempoChange& t) { return t.microsPerQuarter > 60'000'000 / 8; });
+}
+// "; they first differ at bar 20: the song 90 bpm, the proposal no change" when a list is too long to be written out or holds a
+// tempo under 8 bpm, which the list may show like another one (here it has the decimals it takes); else "".
+std::string firstTempoDifference(const Composition& song, const Composition& proposal) {
+    const bool allShown = std::max(laterTempos(song).size(), laterTempos(proposal).size()) <= kTempoChangesShown;
+    if (allShown && !hasSlowTempo(song) && !hasSlowTempo(proposal)) return {};
+    std::map<Tick, std::pair<std::uint32_t, std::uint32_t>> places;  // 0: no change there
+    for (const TempoChange& t : song.timeMap.tempos()) places[t.tick].first = t.microsPerQuarter;
+    for (const TempoChange& t : proposal.timeMap.tempos()) places[t.tick].second = t.microsPerQuarter;
+    const auto text = [](std::uint32_t micros) { return micros ? bpmText(micros, 12) : std::string("no change"); };
+    for (const auto& [tick, at] : places)
+        if (at.first != at.second)
+            return "; they first differ at " + placeText(song.timeMap, tick) + ": the song " + text(at.first) + ", the proposal " + text(at.second);
+    return {};
 }
 
 }  // namespace
@@ -209,14 +294,25 @@ Status checkStaleCandidate(const Composition& base, const Composition& candidate
         for (const auto& t : base.tracks) read.scopeTracks.push_back(t.id);
     }
     std::sort(read.scopeTracks.begin(), read.scopeTracks.end());
-    if (const auto changed = contextFindings(base, head, read); !changed.empty())
-        return Error{"ws.proposal.context_stale", "the proposal was made around material that changed: " + describeForPerson(changed, base)};
+    // MG-4156: a tempo change of the song moves no note, so the head is compared with the common version's tempo.
+    if (const auto changed = contextFindings(base, withTempoOf(head, base), read); !changed.empty())
+        return Error{"ws.proposal.context_stale", "the proposal was made around material that changed: " + describeForPerson(changed, base, true)};
     for (const auto& added : candidate.tracks) {
         if (trackOf(base, added.id)) continue;
         for (const auto& t : head.tracks)
             if (t.role == added.role && !trackOf(base, t.id))
                 return Error{"ws.proposal.context_stale", "the song now has another new track for the part of " + added.name + ": " + t.name};
     }
+    // MG-4156: both changed the tempo, to different lists: the person chooses which one counts. The merge window has no tempo choice, so
+    // the message names the two ways that exist. Both start with accepting on the newest version, which keeps the song's tempo (a tempo
+    // both changed is left out there) and asks nothing more; the proposal's tempo is then an ordinary edit. Setting it first and
+    // accepting again was refused once more unless every later change was set to the tick (reader II, 2026-12-23). A proposal that only
+    // declares the tempo it was made on has not changed it.
+    if (!sameTempoList(candidate, base) && !sameTempo(head, base) && !sameTempoList(candidate, head))
+        return Error{"ws.merge.conflicts", "the song and the proposal both changed the tempo (the song " + tempoText(head, head.timeMap) +
+                                               ", the proposal " + tempoText(candidate, head.timeMap) + firstTempoDifference(head, candidate) +
+                                               "); to keep the song's tempo, accept the proposal on the newest version of the song; to take the "
+                                               "proposal's, accept it the same way and then change the song's tempo to it"};
     if (const auto f = newClash(base, candidate, head, merged)) {
         std::string names;
         for (const auto& n : f->trackNames) names += (names.empty() ? "" : ", ") + n;

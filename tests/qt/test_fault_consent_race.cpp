@@ -73,6 +73,7 @@ std::string digestOf(const std::string& s) {
 
 StructuredRequest roleRequest(const std::string& prompt) {
     StructuredRequest r;
+    r.content = mg::ai::SongContent::noSong();
     r.model = kModel;
     r.system = "You are the bass specialist.";
     r.turns = {{"user", prompt, {}, {}}};

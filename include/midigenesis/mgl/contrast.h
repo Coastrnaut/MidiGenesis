@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/diagnostic.h"
 
@@ -39,6 +40,7 @@ struct ContrastReport {
     std::uint64_t seed = 1;
     std::vector<ContrastPair> pairs;  // neighbouring sections in order
     std::vector<Diagnostic> diagnostics;  // the compile's, when it failed
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: the measured notes that another engine wrote
     bool ok = false;
 };
 

@@ -1,11 +1,14 @@
 // MG-2072 (AC-4) engines.drum_feel: each drum gets its own shift and loudness by its place in the bar, the same in every bar, from
-// the seed. The planted part that moves all drums alike must be rejected. Made-up notes; offline.
+// the seed. The planted part that moves all drums alike must be rejected. No Groove MIDI data is in the feel. Made-up notes; offline.
+//   drum_feel_check SOURCE_ROOT
 #include "mg_test_main.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <fstream>
+#include <iterator>
 #include <random>
 #include <string>
 #include <vector>
@@ -173,9 +176,66 @@ int checkCloseHits() {
     return 0;
 }
 
+// What makes a drum feel source more than a few values set by hand: a header it does not need, a file it reads, a data set it
+// names, or more numbers in lists than the table by hand has. Empty when there is nothing of the kind.
+std::string foreignDataIn(const std::string& source) {
+    const std::vector<std::string> allowed{"<algorithm>", "<cmath>", "<cstdint>", "<map>", "<string>", "<vector>",
+                                           "\"midigenesis/core/random.h\"", "\"midigenesis/core/score.h\"", "\"midigenesis/core/time.h\"",
+                                           "\"midigenesis/generators/drum_feel.h\""};
+    const std::string word = "#include ";
+    for (std::size_t at = source.find(word); at != std::string::npos; at = source.find(word, at + 1)) {
+        std::string header = source.substr(at + word.size(), source.find('\n', at) - at - word.size());
+        while (!header.empty() && (header.back() == '\r' || header.back() == ' ')) header.pop_back();
+        if (std::find(allowed.begin(), allowed.end(), header) == allowed.end()) return "header " + header;
+    }
+    std::string lower = source;
+    for (char& c : lower)
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    for (const char* name : {"groove", "gmd", "data set", "dataset", "resources/", "fstream", "fopen", "#embed"})
+        if (lower.find(name) != std::string::npos) return std::string("word ") + name;
+    // The table by hand: six drums with three values and four places with two.
+    const std::size_t byHand = 6 * 3 + 4 * 2;
+    std::size_t numbers = 0;
+    for (std::size_t open = source.find('{'); open != std::string::npos; open = source.find('{', open + 1)) {
+        const std::size_t end = source.find_first_not_of("0123456789.,+- \t\r\n", open + 1);
+        if (end == std::string::npos || source[end] != '}' || end == open + 1) continue;  // no list of plain numbers
+        numbers += 1 + static_cast<std::size_t>(std::count(source.begin() + static_cast<std::ptrdiff_t>(open),
+                                                           source.begin() + static_cast<std::ptrdiff_t>(end), ','));
+    }
+    if (numbers > byHand) return std::to_string(numbers) + " numbers in lists";
+    return "";
+}
+
+std::string textOf(const std::string& path) {
+    std::ifstream file(path, std::ios::binary);
+    return std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
+}
+
+// No Groove MIDI data is copied or shipped in the feel: its two files hold only the values set by hand, which checkOwnValues pins one
+// by one, and say so. This reads the text of the files; it cannot tell where a person took a single number from.
+int checkNoGrooveData(const std::string& root) {
+    const std::string code = textOf(root + "/src/generators/textures/drum_feel.cpp");
+    const std::string header = textOf(root + "/include/midigenesis/generators/drum_feel.h");
+    DF_CHECK(code.find("applyDrumFeel(") != std::string::npos && header.find("applyDrumFeel(") != std::string::npos);
+    for (const std::string& text : {code, header}) {
+        const std::string found = foreignDataIn(text);
+        if (!found.empty()) std::printf("drum_feel_check: found %s\n", found.c_str());
+        DF_CHECK(found.empty());
+    }
+    DF_CHECK(std::string(gen::kDrumFeelValuesLabel) == "convention, not measured");
+
+    // Planted: each way to bring the data in must be found.
+    DF_CHECK(foreignDataIn(code + "#include <fstream>\n") == "header <fstream>");
+    DF_CHECK(foreignDataIn(code + "const char* kFrom = \"analysis/statistics/Groove-drum-reference-v1.json\";\n") == "word groove");
+    DF_CHECK(foreignDataIn(code + "const double kShifts[] = {1.5, -2.25};\n") == "28 numbers in lists");
+    return 0;
+}
+
 }  // namespace
 
-MG_TEST_MAIN(drum_feel_check) {
+MG_TEST_MAIN_ARGS(drum_feel_check, int argc, char** argv) {
+    DF_CHECK(argc == 2);
+    if (checkNoGrooveData(argv[1])) return 1;
     if (checkOwnValues() || checkProportion() || checkEndOfBar() || checkChangingMetre() || checkCloseHits()) return 1;
     const TimeMap time;  // 4/4, 480 ticks per quarter
     const Tick largest = gen::drumFeelMaxShift(time);

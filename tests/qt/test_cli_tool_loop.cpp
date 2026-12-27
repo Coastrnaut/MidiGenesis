@@ -5,8 +5,12 @@
 #include "mg_test_main.h"
 #include <QDir>
 #include <QFileInfo>
+#include <QScopeGuard>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <algorithm>
+#include <chrono>
+#include <thread>
 #include <QFile>
 #include <QtTest>
 
@@ -69,10 +73,35 @@ CliRunnerOptions runnerOptions(const char* scriptName) {
     o.bridgeProgram = MG_QT_TESTS_EXE;
     o.bridgeArgs = {"cli_bridge_server"};
     o.wallClockMs = 120000;
+    o.listsMaxTurns = o.listsResume = true;  // MG-4116: as if the help listed both; the tests below take them away
     o.extraEnv["MG_FAKE_CLAUDE_SCRIPT"] = fixture(scriptName).toStdString();
     o.extraEnv["ANTHROPIC_API_KEY"] = "planted-not-a-key";  // must never reach the child
     o.extraArgs = {"--bare"};                                // must never reach the child
     return o;
+}
+
+// MG-4433: a runner that is busy for 2.5 s after every look at the bridge, so a program that ends meanwhile has surely ended
+// before the runner looks again (the order is forced, not left to load).
+class SlowPumpInvoker : public CliInvoker {
+public:
+    CliRun run(const CliInvocation& inv, const std::function<void()>& pump) override {
+        runs.push_back(inner.run(inv, [&pump] {
+            pump();
+            std::this_thread::sleep_for(std::chrono::milliseconds(2500));
+        }));
+        return runs.back();
+    }
+    ProcessCliInvoker inner;
+    std::vector<CliRun> runs;
+};
+
+// A session script of the test's own, written into `dir` (synthetic).
+std::string writeScript(const QTemporaryDir& dir, const char* name, const char* json) {
+    const QString path = dir.filePath(QString::fromLatin1(name));
+    QFile f(path);
+    if (!f.open(QIODevice::WriteOnly)) return {};
+    f.write(json);
+    return path.toStdString();
 }
 
 // The same session through the API loop: one tool_use answer per scripted turn, then end_turn.
@@ -207,6 +236,147 @@ private slots:
         QVERIFY(std::find(resumeArgs.begin(), resumeArgs.end(), "--resume") != resumeArgs.end());
         QVERIFY(std::find(resumeArgs.begin(), resumeArgs.end(), "--mcp-config") == resumeArgs.end());
     }
+    // MG-4116: a program whose help does not confirm --max-turns never gets it. The budget still holds: the runner ends the
+    // process after the last turn's tool results, and the loop reads the same as with the flag.
+    void turnBudgetHoldsWithoutMaxTurns() {
+        const Json s = script("long.json");
+        for (const int budget : {1, 3}) {
+            ToolLoopOptions opts;
+            opts.maxIterations = budget;
+            CliRunnerOptions ro = runnerOptions("long.json");
+            ro.listsMaxTurns = false;
+            RecordingInvoker inv;
+            const auto out = runCliToolLoop(startRequest(), cellTools(), opts, ro, inv);
+            QCOMPARE(inv.invocations.size(), std::size_t{1});
+            const auto& args = inv.invocations[0].args;
+            QVERIFY(std::find(args.begin(), args.end(), "--max-turns") == args.end());
+            QVERIFY(inv.runs[0].endedByCaller);
+            sameLoopFields(viaApi(s, opts), out.result);
+            QCOMPARE(out.result.failure.code, std::string("tool.loop_limit"));
+            QCOMPARE(out.record["stop"].asString(), std::string("limit_reached"));
+            QCOMPARE(out.record["max_turns_control"].asString(), std::string("enforced_by_parent"));
+        }
+        // A session that ends within its budget is not cut short.
+        CliRunnerOptions ro = runnerOptions("three_turn.json");
+        ro.listsMaxTurns = false;
+        RecordingInvoker inv;
+        const auto whole = runCliToolLoop(startRequest(), cellTools(), {}, ro, inv);
+        QVERIFY2(whole.result.ok, whole.result.failure.message.c_str());
+        QVERIFY(!inv.runs[0].endedByCaller);
+        sameLoopFields(viaApi(script("three_turn.json"), {}), whole.result);
+        const auto passed = runCliToolLoop(startRequest(), cellTools(), {}, runnerOptions("three_turn.json"), inv);
+        QCOMPARE(passed.record["max_turns_control"].asString(), std::string("passed"));
+        QCOMPARE(passed.record["calls_held"].asInt(-1), std::int64_t{0});  // MG-4433: Claude Code keeps the limit, nothing is held
+    }
+    // MG-4433: the stand-in sends every tool call before the stream lines that come before it (MG_FAKE_CLAUDE_CALL_FIRST),
+    // every time. The runner holds each call until the stream has shown it, so no tool runs past the limit, in any order.
+    void turnLimitHoldsWhenTheCallComesFirst() {
+        const Json s = script("long.json");
+        for (const int budget : {1, 3}) {
+            ToolLoopOptions opts;
+            opts.maxIterations = budget;
+            CliRunnerOptions ro = runnerOptions("long.json");
+            ro.listsMaxTurns = false;
+            ro.extraEnv["MG_FAKE_CLAUDE_CALL_FIRST"] = "3000";
+            RecordingInvoker inv;
+            const auto out = runCliToolLoop(startRequest(), cellTools(), opts, ro, inv);
+            QVERIFY(inv.runs[0].endedByCaller);
+            sameLoopFields(viaApi(s, opts), out.result);
+            QCOMPARE(out.result.toolCallsExecuted, budget);
+            QCOMPARE(out.result.failure.code, std::string("tool.loop_limit"));
+            QCOMPARE(out.record["stop"].asString(), std::string("limit_reached"));
+            QCOMPARE(out.record["max_turns_control"].asString(), std::string("enforced_by_parent"));
+            QVERIFY(out.record["calls_held"].asInt(0) > 0);  // the bad order really happened
+        }
+        // Within its budget (turn 2 has two calls): every call runs once, in order, and the session ends normally.
+        CliRunnerOptions ro = runnerOptions("three_turn.json");
+        ro.listsMaxTurns = false;
+        ro.extraEnv["MG_FAKE_CLAUDE_CALL_FIRST"] = "3000";
+        RecordingInvoker inv;
+        const auto whole = runCliToolLoop(startRequest(), cellTools(), {}, ro, inv);
+        QVERIFY2(whole.result.ok, whole.result.failure.message.c_str());
+        QVERIFY(!inv.runs[0].endedByCaller);
+        sameLoopFields(viaApi(script("three_turn.json"), {}), whole.result);
+        QVERIFY(whole.record["calls_held"].asInt(0) > 0);
+        // A refused tool waits for its line too, and stops the loop like the API loop.
+        CliRunnerOptions ru = runnerOptions("unknown_tool.json");
+        ru.listsMaxTurns = false;
+        ru.extraEnv["MG_FAKE_CLAUDE_CALL_FIRST"] = "3000";
+        RecordingInvoker invU;
+        const auto refused = runCliToolLoop(startRequest(), cellTools(), {}, ru, invU);
+        QCOMPARE(refused.result.failure.code, std::string("tool.unknown"));
+        QCOMPARE(viaApi(script("unknown_tool.json"), {}).failure.code, std::string("tool.unknown"));
+        QCOMPARE(refused.result.toolCallsExecuted, 0);
+        QVERIFY(refused.record["calls_held"].asInt(0) > 0);
+    }
+    // MG-4433 (reader SS, fault 2): a tool use of Claude Code's own that never reaches the bridge (here a denied Bash) must
+    // not let a later call through: with a budget of 2 the call of turn 3 arrives before the line that ends turn 2, and it
+    // never runs. Only turn 2's call runs.
+    void toolUseWithoutBridgeCallLetsNoLaterCallThrough() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const std::string path = writeScript(dir, "denied.json",
+            R"({"session":"s-denied","turns":[{"calls":[{"name":"Bash","input":{"command":"dir"},"bridge":false}]},)"
+            R"({"calls":[{"name":"read_track","input":{"track":"bass"}}]},{"calls":[{"name":"read_track","input":{"track":"drums"}}]}],"final":"{}"})");
+        QVERIFY(!path.empty());
+        ToolLoopOptions opts;
+        opts.maxIterations = 2;
+        CliRunnerOptions ro = runnerOptions("long.json");
+        ro.extraEnv["MG_FAKE_CLAUDE_SCRIPT"] = path;
+        ro.listsMaxTurns = false;
+        ro.extraEnv["MG_FAKE_CLAUDE_CALL_FIRST"] = "3000";
+        RecordingInvoker inv;
+        const auto out = runCliToolLoop(startRequest(), cellTools(), opts, ro, inv);
+        QVERIFY(inv.runs[0].endedByCaller);
+        QCOMPARE(out.result.toolCallsExecuted, 1);
+        QCOMPARE(out.record["stop"].asString(), std::string("limit_reached"));
+        QVERIFY(out.record["calls_held"].asInt(0) > 0);
+    }
+    // MG-4433 (reader SS, fault 1): a held call never runs after the program has ended. The program writes the line that
+    // shows its call and ends at once, while the call waits; the runner looks again only after it has surely ended.
+    void heldCallNeverRunsAfterTheProgramEnded() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const std::string path = writeScript(dir, "gone.json",
+            R"({"session":"s-gone","exit_after_call":true,"turns":[{"calls":[{"name":"read_track","input":{"track":"bass"}}]}],"final":"{}"})");
+        QVERIFY(!path.empty());
+        CliRunnerOptions ro = runnerOptions("long.json");
+        ro.extraEnv["MG_FAKE_CLAUDE_SCRIPT"] = path;
+        ro.listsMaxTurns = false;
+        // Longer than the runner's pause of 2.5 s, so it looks at least once while the call waits and holds it.
+        ro.extraEnv["MG_FAKE_CLAUDE_CALL_FIRST"] = "4000";
+        SlowPumpInvoker inv;
+        const auto out = runCliToolLoop(startRequest(), cellTools(), {}, ro, inv);
+        QVERIFY(!inv.runs[0].endedByCaller);
+        QCOMPARE(out.result.toolCallsExecuted, 0);
+        QVERIFY(out.record["calls_held"].asInt(0) > 0);
+    }
+    // MG-4116: the final turn needs --resume. Not confirmed: refused by name, nothing more starts. Confirmed: its line carries
+    // the isolation flags, and --max-turns only when that is confirmed too.
+    void finalTurnNeedsAConfirmedResume() {
+        ToolLoopOptions opts;
+        opts.maxIterations = 3;
+        opts.finalTurnWithoutTools = true;
+        CliRunnerOptions ro = runnerOptions("long.json");
+        ro.listsMaxTurns = ro.listsResume = false;
+        ro.extraArgs = {"--strict-mcp-config", "--bare"};
+        RecordingInvoker inv;
+        const auto refused = runCliToolLoop(startRequest(), cellTools(), opts, ro, inv);
+        QVERIFY(!refused.result.ok);
+        QCOMPARE(refused.result.failure.code, std::string("cli.flags_missing"));
+        QVERIFY(refused.result.failure.message.find("--resume") != std::string::npos);
+        QCOMPARE(refused.record["final_turn"].asString(), std::string("not_sent"));
+        QCOMPARE(inv.invocations.size(), std::size_t{1});
+        ro.listsResume = true;
+        RecordingInvoker inv2;
+        const auto answered = runCliToolLoop(startRequest(), cellTools(), opts, ro, inv2);
+        QVERIFY2(answered.result.ok, answered.result.failure.message.c_str());
+        QCOMPARE(inv2.invocations.size(), std::size_t{2});
+        const auto& args = inv2.invocations[1].args;
+        QVERIFY(std::find(args.begin(), args.end(), "--strict-mcp-config") != args.end());
+        QVERIFY(std::find(args.begin(), args.end(), "--bare") == args.end());
+        QVERIFY(std::find(args.begin(), args.end(), "--max-turns") == args.end());
+    }
     // US3 scenario 2 / FR-005.
     void modelSwapRefused() {
         RecordingInvoker inv;
@@ -273,7 +443,96 @@ private slots:
         QVERIFY(!QFileInfo::exists(tmp.filePath("started.txt")));
         // The planted fake (the test runner carries the marker) still runs: runnerOptions uses it everywhere above.
     }
+    // MG-4742: a run by hand without the variable refuses the same program. The file here is no program at all, so it could
+    // not start even if the check were gone; the planted fake still runs.
+    void onlyStandInsStartWithoutTheVariable() {
+        QTemporaryDir tmp;
+        const QString program = tmp.filePath("claude-planted.exe");
+        QFile f(program);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("not a program");
+        f.close();
+        CliRunnerOptions planted = runnerOptions("three_turn.json");
+        planted.program = program.toStdString();
+        planted.programArgs.clear();
+        const auto restore = qScopeGuard([] { qputenv("MG_NO_LIVE_CALLS", "1"); });
+        qunsetenv("MG_NO_LIVE_CALLS");
+        ProcessCliInvoker byHand;
+        const auto refused = runCliToolLoop(startRequest(), cellTools(), {}, planted, byHand);
+        QCOMPARE(refused.result.failure.code, std::string("provider.live_refused"));
+        QVERIFY(refused.result.failure.message.find("stand-in") != std::string::npos);
+        const auto fake = runCliToolLoop(startRequest(), cellTools(), {}, runnerOptions("three_turn.json"), byHand);
+        QVERIFY2(fake.result.ok, fake.result.failure.message.c_str());
+        // Where a real program was asked for (mg_real_run without --mock yes) the rule lets it go on to the start ...
+        ProcessCliInvoker consented(CliPrograms::RealAllowed);
+        QCOMPARE(runCliToolLoop(startRequest(), cellTools(), {}, planted, consented).result.failure.code, std::string("cli.start_failed"));
+        // ... and the variable still stops it.
+        qputenv("MG_NO_LIVE_CALLS", "1");
+        QCOMPARE(runCliToolLoop(startRequest(), cellTools(), {}, planted, consented).result.failure.code, std::string("provider.live_refused"));
+    }
+    // MG-4742: a folder with the program's name in the working folder must not hide an unmarked program of that name in PATH.
+    // The program is a copy of a harmless system tool that prints the computer's name or nothing.
+    void aFolderWithTheProgramsNameHidesNothing() {
+        QTemporaryDir work, bin;
+#ifdef _WIN32
+        const QString tool = qEnvironmentVariable("SystemRoot") + "/System32/hostname.exe", suffix = ".exe";
+#else
+        const QString tool = QStandardPaths::findExecutable("true"), suffix;
+#endif
+        QVERIFY(QFile::copy(tool, bin.filePath("mg4742probe" + suffix)));
+        QVERIFY(QDir(work.path()).mkdir("mg4742probe"));
+        const QByteArray path = qgetenv("PATH");
+        const QString folder = QDir::currentPath();
+        const auto restore = qScopeGuard([&] {
+            qputenv("PATH", path);
+            QDir::setCurrent(folder);
+            qputenv("MG_NO_LIVE_CALLS", "1");
+        });
+        qputenv("PATH", QDir::toNativeSeparators(bin.path()).toLocal8Bit() + QDir::listSeparator().toLatin1() + path);
+        QVERIFY(QDir::setCurrent(work.path()));
+        CliInvocation inv;
+        inv.program = "mg4742probe";
+        inv.workingDir = work.path().toStdString();
+        inv.env = allowListedEnvironment();
+        inv.wallClockMs = 20000;
+        for (const bool guard : {true, false}) {
+            if (guard) qputenv("MG_NO_LIVE_CALLS", "1");
+            else qunsetenv("MG_NO_LIVE_CALLS");
+            const CliRun run = ProcessCliInvoker().run(inv, {});
+            QVERIFY2(!run.started, guard ? "started with the variable at 1" : "started without the variable");
+            QCOMPARE(run.refusal, std::string("provider.live_refused"));
+        }
+        // Only the folder, no such program: nothing starts and nothing is refused.
+        inv.program = "mg4742absent";
+        QVERIFY(QDir(work.path()).mkdir("mg4742absent"));
+        const CliRun none = ProcessCliInvoker().run(inv, {});
+        QVERIFY(!none.started && none.refusal.empty());
+    }
     // FR-001: the orch::ToolLoopRunner seam; the provider is never called.
+    // MG-4369: the tool loop's environment gets the number of Claude Code's own repeats from the same function as every other
+    // route, not from a copy of a list: 0 also when the caller's variables say 5.
+    void toolLoopEnvironmentAsksForNoRepeats() {
+        const auto env = allowListedEnvironment({{"CLAUDE_CODE_MAX_RETRIES", "5"}});
+        QVERIFY(env.count("CLAUDE_CODE_MAX_RETRIES") == 1);
+        QCOMPARE(QString::fromStdString(env.at("CLAUDE_CODE_MAX_RETRIES")), QString("0"));
+        QVERIFY(allowListedEnvironment().count("CLAUDE_CODE_MAX_RETRIES") == 1);
+    }
+    // MG-4369 T041: the loop counts Claude Code's own repeat lines into its record, by error and status; none gives 0
+    void toolLoopCountsRepeats() {
+        RecordingInvoker inv;
+        const auto out = runCliToolLoop(startRequest(), cellTools(), {}, runnerOptions("repeats.json"), inv);
+        QVERIFY2(out.result.ok, out.result.failure.message.c_str());
+        const Json& r = out.record["repeats"];
+        QCOMPARE(r["count"].asInt(-1), std::int64_t{2});
+        QCOMPARE(r["lines"].asArray().size(), std::size_t{2});
+        QCOMPARE(r["lines"].asArray()[0]["error"].asString(), std::string("unknown"));
+        QVERIFY(r["lines"].asArray()[0]["status"].isNull());
+        QCOMPARE(r["lines"].asArray()[1]["status"].asInt(), std::int64_t{429});
+        QCOMPARE(r["limit_requested"].asInt(-1), std::int64_t{0});
+        RecordingInvoker inv2;
+        QCOMPARE(runCliToolLoop(startRequest(), cellTools(), {}, runnerOptions("three_turn.json"), inv2).record["repeats"]["count"].asInt(-1),
+                 std::int64_t{0});
+    }
     void runnerSeamAdapter() {
         auto inv = std::make_shared<RecordingInvoker>();
         Json seen;

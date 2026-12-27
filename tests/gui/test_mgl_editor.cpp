@@ -22,8 +22,11 @@
 #include <QScrollArea>
 #include <QtTest>
 
+#include <algorithm>
+
 #include "mainwindow.h"
 #include "mgl_editor.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
@@ -97,6 +100,7 @@ private slots:
     void applyUndoRedoExact();
     void refusalsChangeNothing();
     void lockedTrackIsNeverChanged();
+    void regionLockStopsThePlan();  // MG-3933
     void highlightingAndCompletion();
     void accessibleNamesAndDock();
     void jsonAndCommentOnlyPlans();
@@ -331,6 +335,107 @@ void TestMglEditor::lockedTrackIsNeverChanged() {
     QCOMPARE(keepAfter->notes.size(), keepBefore->notes.size());
     for (std::size_t i = 0; i < keepAfter->notes.size(); ++i) QVERIFY(keepAfter->notes[i] == keepBefore->notes[i]);
     doc.undo();
+    QCOMPARE(dump(doc.comp()), locked);
+}
+
+// MG-3933: the only lock of the song is a region lock on bars 5 to 8 of the bass. A plan with other notes there is refused in
+// the preview, one that changes the pad only is applied. The same in a classic song and in a song folder.
+void TestMglEditor::regionLockStopsThePlan() {
+    const auto plan = [](const char* bass, const char* pad) {
+        return QString("MGL 1\nCOMPOSITION \"Region study\"\nPPQ 480\nTEMPO 100\nMETER 4/4\nKEY C_MAJOR\nSECTION A 8 BARS\n"
+                       "HARMONY main { C | F | G | C | Am | F | G | C }\n"
+                       "TRACK BASS { ENGINE bass_octave; ROLE bass; FOLLOW HARMONY main; REGISTER %1 }\n"
+                       "TRACK PAD { ENGINE pad_voice_led; ROLE pad; FOLLOW HARMONY main; REGISTER %2 }\n")
+            .arg(bass, pad);
+    };
+    const QString first = plan("C2..C3", "C4..C5"), otherBass = plan("C3..C4", "C4..C5"), otherPad = plan("C2..C3", "C5..C6");
+    const auto lockedNotes = [](const Composition& c) {
+        std::vector<Note> out;
+        for (const auto& t : c.tracks)
+            for (const auto& n : t.notes)
+                if (t.name == "BASS" && n.start >= 4 * 1920) out.push_back(n);
+        return out;
+    };
+    QTemporaryDir dir;
+    StudioDocument classic, folder;
+    QVERIFY(folder.attachWorkspace(dir.path(), "Region study").ok());
+    for (StudioDocument* doc : {&classic, &folder}) {
+        MglEditorPanel p(doc);
+        p.setPlanText(first);
+        QVERIFY(p.previewPlan());
+        QVERIFY2(p.applyPlan(), qPrintable(p.statusText()));
+        QString why;
+        QVERIFY2(doc->apply("Lock bars 5 to 8", [](Composition& c) {
+            RegionLock l;
+            l.id = "rl1";
+            l.start = 4 * 1920;
+            l.end = 8 * 1920;
+            l.reason = "approved riff";
+            for (const auto& t : c.tracks)
+                if (t.name == "BASS") l.tracks = {t.id};
+            return setRegionLocks(c, {l});
+        }, &why), qPrintable(why));
+        const std::string locked = dump(doc->comp());
+        const QString version = doc->revisionToken();
+        const auto riff = lockedNotes(doc->comp());
+        const auto locks = regionLocksOf(doc->comp()).value();
+        QVERIFY(!riff.empty());
+
+        p.setPlanText(otherBass);
+        QVERIFY(!p.previewPlan());
+        QVERIFY(!p.applyButton()->isEnabled());
+        QVERIFY(!p.previewView()->toPlainText().isEmpty());
+        const auto it = std::find_if(p.diagnostics().begin(), p.diagnostics().end(), [](const auto& d) { return d.code == "locks.refused"; });
+        QVERIFY(it != p.diagnostics().end());
+        for (const char* part : {"rl1", "bars 5-8", "approved riff"}) QVERIFY2(it->message.find(part) != std::string::npos, it->message.c_str());
+        QVERIFY(!p.applyPlan());
+        QVERIFY(hasCode(p, "locks.refused"));
+        QCOMPARE(dump(doc->comp()), locked);
+        QCOMPARE(doc->revisionToken(), version);
+
+        p.setPlanText(otherPad);
+        QVERIFY2(p.previewPlan(), qPrintable(p.statusText()));
+        QVERIFY(p.applyButton()->isEnabled());
+        // One Apply in both: a song folder asks for a second one after notes were edited by hand (MG-464), and a lock edits none.
+        QVERIFY2(p.applyPlan(), qPrintable(p.statusText()));
+        QVERIFY(dump(doc->comp()) != locked);
+        QVERIFY(lockedNotes(doc->comp()) == riff);
+        QVERIFY(regionLocksOf(doc->comp()).value() == locks);
+        doc->undo();
+        QCOMPARE(dump(doc->comp()), locked);
+    }
+
+    // Apply checks the song it is about to make: with another seed than that of the preview the melody has other notes.
+    // (The bass engines play the same notes with every seed.)
+    const QString melody = QString(first).replace("ENGINE bass_octave; ROLE bass; FOLLOW HARMONY main; REGISTER C2..C3",
+                                                  "ENGINE contour_arch; ROLE lead; FOLLOW HARMONY main; REGISTER C4..C5");
+    QVERIFY(melody != first);
+    StudioDocument doc;
+    MglEditorPanel p(&doc);
+    p.setPlanText(melody);
+    p.setSeed(1);
+    QVERIFY(p.previewPlan());
+    QVERIFY(p.applyPlan());
+    int other = 0;
+    const auto riff = lockedNotes(compiled(melody.toStdString(), 1));
+    for (int seed = 2; seed < 40 && other == 0; ++seed) {
+        const auto notes = lockedNotes(compiled(melody.toStdString(), static_cast<std::uint64_t>(seed)));
+        if (notes.size() != riff.size() || !std::equal(notes.begin(), notes.end(), riff.begin(), [](const Note& a, const Note& b) { return a.pitch == b.pitch; })) other = seed;
+    }
+    QVERIFY(other != 0);
+    QVERIFY(doc.apply("Lock bars 5 to 8", [](Composition& c) {
+        RegionLock l;
+        l.id = "rl1";
+        l.start = 4 * 1920;
+        l.end = 8 * 1920;
+        l.reason = "approved riff";
+        return setRegionLocks(c, {l});
+    }));
+    QVERIFY2(p.previewPlan(), qPrintable(p.statusText()));
+    const std::string locked = dump(doc.comp());
+    p.setSeed(other);
+    QVERIFY(!p.applyPlan());
+    QVERIFY(hasCode(p, "locks.refused"));
     QCOMPARE(dump(doc.comp()), locked);
 }
 

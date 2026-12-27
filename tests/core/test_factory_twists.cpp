@@ -45,8 +45,17 @@ PromptSheet twisted() {
     return s;
 }
 
-std::vector<FactoryBrief> briefs() {
+// The briefs as a pool from before MG-4204 stores them: a compound metre without `tempo_text` gives the old text for ever (MG-4204
+// FR-005), so the pinned prints below stay as they are. `compound` counts the briefs that a new pool words in another way.
+std::vector<FactoryBrief> briefs(int& compound) {
     auto p = makePool("industrial_metal", 8, 3667).value();
+    compound = 0;
+    for (FactoryBrief& b : p.briefs)
+        if (b.tempoText != 1) {
+            ++compound;
+            b.tempoText = 1;
+            b.sha256 = briefHash(b);
+        }
     return p.briefs;
 }
 
@@ -72,8 +81,10 @@ int run(bool print) {
     // Built-in sheets carry no variant fields (SC-003).
     for (const auto& b : builtinSheets()) CHECK(!sheetToJson(b).contains("variants") && !sheetToJson(b).contains("assign"));
 
-    const auto bs = briefs();
+    int compound = 0;
+    const auto bs = briefs(compound);
     CHECK(bs.size() == 8);
+    CHECK(compound > 0);  // the pool has a compound metre, so the prints also hold the old tempo line
     const char* want[8] = {"a", "b", "c", "none", "a", "b", "c", "none"};
     int twists = 0;
     for (std::size_t i = 0; i < bs.size(); ++i) {

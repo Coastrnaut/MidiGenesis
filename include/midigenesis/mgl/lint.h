@@ -7,8 +7,10 @@
 // plan only: it never changes it, stores nothing and runs no compile (engines are probed with the catalogue fixture input
 // to measure their register minimum and how many notes they keep sounding). Part of mg_core: no Qt, no I/O, no network.
 #include <cstddef>
+#include <map>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -44,6 +46,8 @@ struct LintFinding {
     std::string hint;                     // concrete fix
     std::string track, section, theme;    // subjects (empty when not applicable)
     bool tooLow = false;                  // lint.range.role_gate: the part goes below the lower end of the range
+    std::string cause;                    // MG-1976: lint.engine.precondition only: section_length | chords | other
+    std::optional<WarningPlace> place;    // MG-4024: see diagnostic.h
     bool operator==(const LintFinding&) const = default;
 };
 
@@ -62,6 +66,7 @@ struct LintOptions {
     // lint.engine.precondition. Compiles the plan once (seed 1, engine fallback on) when the generator-free stages pass
     // within the compile limits; nothing of that compile is kept. Off by default: only the CLI `mgl validate --lint` and
     // MCP `mgl.lint` ask for it. The rule is listed in rulesRun only when it reports (lintRules() is unchanged).
+    // MG-4837: the same compile also gives a warning lint.harmony.cadence_not_realised for each CADENCE no track realises.
     bool engineCells = false;
 };
 
@@ -71,7 +76,7 @@ LintReport lintPlan(const Document& doc, const LintOptions& options = {});
 
 // "<line>:<col>: warning lint.theme.bar_sum: message (fix: hint)".
 std::string formatLintFinding(const LintFinding& f);
-// {"ok","errors","warnings","findings":[{rule,severity,line,column,path,message,hint,track,section,theme}],
+// {"ok","errors","warnings","findings":[{rule,severity,line,column,path,message,hint,track,section,theme[,place]}],
 //  "rulesRun":[...],"rulesSkipped":[{rule,reason}]}
 Json lintReportJson(const LintReport& r);
 
@@ -85,5 +90,28 @@ struct EngineProbe {
     double meanPolyphony = 0.0;       // sounding notes on average over the probe span (total note time / span)
 };
 EngineProbe probeEngine(const std::string& engine, TrackRole role, int low, int high, const gen::GeneratorRegistry& registry);
+
+// MG-1972 (contract specs/1972-mg-1972-mgl-plan-and-diagnostics-system-guard-part-2-of--part-6/contracts): whether an
+// engine plays a REGISTER and, when it refuses it, the first engine of the role that does: gen::fallbackChain(role),
+// then the registry's engines of that role in catalogue order, the requested engine and duplicates skipped. `fit` is
+// set only when the engine refuses and a candidate's own probe is feasible. Probes are kept in `cache`, keyed by
+// (engine, role, low, high), so one validation probes each cell once.
+using ProbeCache = std::map<std::tuple<std::string, int, int, int>, EngineProbe>;
+struct RegisterFit {
+    std::string engine;
+    TrackRole role = TrackRole::Lead;
+    int low = 0, high = 0;
+    bool known = false;               // the engine is registered and the probe said something about the register
+    bool feasible = true;
+    std::optional<int> minimumSpan;   // when infeasible: the narrowest span it accepts from `low`
+    std::optional<std::string> fit;   // when infeasible: an engine of the role that plays low..high
+};
+RegisterFit registerFit(const std::string& engine, TrackRole role, int low, int high, const gen::GeneratorRegistry& registry, ProbeCache& cache);
+// "; or use <fit>, which works in <lo>..<hi>" or "; no built-in engine of role <role> works in <lo>..<hi>".
+std::string registerFitSentence(const RegisterFit& f);
+// The mgl.sem.register_engine_fit message: "engine <e> cannot play track '<t>' in REGISTER <lo>..<hi> (<n> semitones);
+// it needs at least <m> semitones, e.g. <lo>..<lo+m>" followed by registerFitSentence.
+std::string registerFitMessage(const std::string& track, const RegisterFit& f);
+inline constexpr const char* kRegisterEngineFitCode = "mgl.sem.register_engine_fit";
 
 }  // namespace mg::mgl

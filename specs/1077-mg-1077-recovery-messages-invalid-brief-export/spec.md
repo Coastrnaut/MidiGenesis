@@ -32,6 +32,15 @@ Autonomous run: each answer is the recommended reversible default (no blocking q
 - Q: How is "exactly one attempt" observed? → A: Each export route goes through one counted entry point per command;
   the test reads the count, and a failure never schedules another call (no timer, no retry loop).
 
+### Session 2026-12-23
+
+Repairs of the independent checklist reader (reader ae11, 2026-12-23; decision 446, A3), no questions asked.
+
+- Q: What is the visible cause for an unknown export code? → A: Exactly "The export did not finish."; the reason goes only
+  to the detail (tooltip, accessible description, log). (User Story 3, contracts/recovery-catalogue.md)
+- Q: How is the detail of FR-005 checked? → A: User Story 2 scenario 5: for any refusal the status line's tooltip and
+  accessible description and the application log hold the code and the full path, and the visible text holds neither.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are people whose song brief is refused or whose export fails, and who need to know what went wrong, that
@@ -82,6 +91,8 @@ revision are unchanged; the destination holds no partial output; exactly one exp
    new folder and the staging folder is gone.
 4. **Given** any export failure, **Then** the export ran exactly once; it is never retried or resent without a new
    command from the person.
+5. **Given** any refusal, **Then** the status line's tooltip and accessible description and the application log hold the
+   code and the full path, and the visible text holds neither.
 
 ---
 
@@ -89,7 +100,8 @@ revision are unchanged; the destination holds no partial output; exactly one exp
 
 The cause and action wording lives in one catalogue keyed by the refusal code, so the same failure reads the same on
 the Compose page, in the wizard, in the File export actions and in the export assistant. An unknown code still gets a
-generic cause ("The export did not finish: <short reason>") and action, never a raw internal code alone.
+generic cause (exactly "The export did not finish.") and action, never a raw internal code alone; the reason goes only to
+the detail (tooltip, accessible description, log).
 
 **Why this priority**: consistency and testability of every message.
 

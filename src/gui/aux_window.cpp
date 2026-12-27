@@ -16,6 +16,7 @@
 #include "pianoroll_raster.h"
 #include "shell_presentation.h"
 #include "studio_shell.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 
@@ -116,7 +117,7 @@ void AuxWindow::refresh() {
 }
 
 std::unique_ptr<QSettings> AuxWindow::settings() const {
-    return std::unique_ptr<QSettings>(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+    return qt::openUserSettings(settingsFile_);
 }
 
 void AuxWindow::saveGeometryPref() {

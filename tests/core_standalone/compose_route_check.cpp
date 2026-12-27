@@ -98,6 +98,35 @@ int checkWorkflowRequest() {
     return 0;
 }
 
+// The song of the journey tests (tests/journeys: compose --seed 7 --rounds 0) by both theme rules. By the rule before MG-3844
+// it is the song that the journeys had until then, note for note; the default leaves out six notes of the quiet breakdown.
+int checkJourneySong() {
+    struct Want { bool earlier; std::size_t lead; const char* hash; };
+    for (const Want& w : {Want{true, 948, "58b4b84fb023b5a4a5c1d107883630efa80ff05a293913b376e16aed0e3d1ac3"},
+                          Want{false, 942, "621b47bea0c49d90181c835ab2e05764823417e3505885529076ca9ebfc32b92"}}) {
+        ws::MemoryWorkspaceStore store;
+        auto svc = ws::WorkspaceService::create(store, "song").take();
+        orch::FullSongOptions o;
+        o.workers = 1;
+        o.critiqueRounds = 0;
+        o.request = orch::referenceStudyRequest();
+        o.request->seed = 7;
+        o.request->title = "Progressive trance song";
+        o.request->themeBelowEntryEnergy = w.earlier;
+        auto r = orch::runFullSongWorkflow(svc, o);
+        CHECK(r.ok());
+        const auto draft = svc.snapshot(r->finalBranch);
+        CHECK(draft.ok());
+        std::printf("journey song, %s theme rule: %s\n", w.earlier ? "earlier" : "present", draft->revision.envelopeHash.c_str());
+        std::size_t lead = 0;
+        for (const auto& t : draft->envelope.score.tracks)
+            if (t.role == TrackRole::Lead) lead = t.notes.size();
+        CHECK(lead == w.lead);
+        CHECK(draft->revision.envelopeHash == w.hash);
+    }
+    return 0;
+}
+
 int checkMcpTool() {
     {
         Harness denied(false);
@@ -151,6 +180,7 @@ int checkMcpTool() {
 
 MG_TEST_MAIN(compose_route_check) {
     if (int rc = checkWorkflowRequest()) return rc;
+    if (int rc = checkJourneySong()) return rc;
     if (int rc = checkMcpTool()) return rc;
     std::printf("compose_route_check: OK\n");
     return 0;

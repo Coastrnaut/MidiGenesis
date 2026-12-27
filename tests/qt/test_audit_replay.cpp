@@ -73,6 +73,7 @@ private slots:
     void divergentReplayStops();
     void encryptedFileIsUnreadableAndRoundTrips();
     void plainFileHoldsNoSecretsAndDetectsTampering();
+    void savedFileHoldsNoCredentialOfAToolCall();
     void storeRetentionAndDeletion();
 };
 
@@ -179,6 +180,62 @@ void TestAuditReplay::plainFileHoldsNoSecretsAndDetectsTampering() {
     QVERIFY(tampered != bytes.value());
     QCOMPARE(decodeAuditFile(tampered).error().code, std::string("audit.integrity"));
     QCOMPARE(decodeAuditFile("garbage").error().code, std::string("audit.format"));
+}
+
+// MG-4171 FR-001: the file on disk is read back byte for byte; a value that a model wrote under a credential name in a tool
+// call is in none of it. Planted fault: the kept tool call is redacted without looking at the names. Invented values.
+void TestAuditReplay::savedFileHoldsNoCredentialOfAToolCall() {
+    StructuredResponse answer;
+    answer.ok = true;
+    answer.model = "test-model";
+    answer.stopReason = StopReason::ToolUse;
+    Json login = Json::object();
+    login["password"] = Json("quiet-otter-1");
+    login["accessToken"] = Json("quiet-otter-2");
+    login["bars"] = Json(8);
+    Json input = Json::object();
+    input["login"] = login;
+    answer.toolCalls = {ToolCall{"call_1", "sign_in", input}};
+    StructuredResponse done = answer;
+    done.toolCalls.clear();
+    done.text = "the bass walks";
+    done.stopReason = StopReason::EndTurn;
+    ScriptedModelProvider inner("scripted", localCompatibleCapabilities(false), {answer, done});
+    SessionAudit audit;
+    audit.sessionId = "credential";
+    RecordingProvider rec(inner, audit, true, policy());
+    StructuredRequest request;
+    request.model = "test-model";
+    request.turns = {{"user", "write a bass"}};
+    request.maxTokens = 64;
+    QVERIFY(rec.send(request).ok);
+    ChatTurn assistant;
+    assistant.role = "assistant";
+    assistant.toolCalls = answer.toolCalls;
+    ChatTurn result;
+    result.role = "user";
+    result.toolResults = {{"call_1", "signed in", false}};
+    request.turns.push_back(assistant);
+    request.turns.push_back(result);
+    QVERIFY(rec.send(request).ok);
+
+    QTemporaryDir dir;
+    AuditStore store(dir.path(), 30);
+    const auto saved = store.save(audit, false);
+    QVERIFY2(saved.ok(), saved.ok() ? "" : saved.error().message.c_str());
+    QVERIFY(saved.value());
+    QFile file(dir.filePath("credential.mgaudit"));
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const QByteArray bytes = file.readAll();
+    QVERIFY(bytes.contains("tool_call sign_in call_1: ") && bytes.contains("the bass walks"));  // this session's text is in it
+    QVERIFY2(!bytes.contains("quiet-otter"), "a value under a credential name is in the file");
+    const auto back = store.load("credential");
+    QVERIFY(back.ok());
+    const auto& kept = *back.value().records[0].transcript;
+    QVERIFY(kept.redactionAltered);
+    QCOMPARE(kept.toolCalls[0].input["login"]["password"].asString(), std::string("[secret]"));
+    QCOMPARE(kept.toolCalls[0].input["login"]["accessToken"].asString(), std::string("[secret]"));
+    QCOMPARE(kept.toolCalls[0].input["login"]["bars"].asInt(), std::int64_t(8));
 }
 
 void TestAuditReplay::storeRetentionAndDeletion() {

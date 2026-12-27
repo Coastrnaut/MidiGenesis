@@ -58,6 +58,28 @@
         }
       ]
     },
+    "analyze seeds-compare": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_analyze_seeds.cpp",
+          "calls": [
+            "analysis::seedComparison("
+          ]
+        }
+      ]
+    },
+    "analyze leaps": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_analyze_leaps.cpp",
+          "calls": [
+            "analysis::leapResponses("
+          ]
+        }
+      ]
+    },
     "analyze form-score": {
       "kind": "cli_only",
       "cli": [
@@ -65,6 +87,28 @@
           "file": "src/cli/studio/studio_analyze_form_score.cpp",
           "calls": [
             "analysis::formSegment"
+          ]
+        }
+      ]
+    },
+    "analyze form-review": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_analyze_form_review.cpp",
+          "calls": [
+            "orch::analyseForm("
+          ]
+        }
+      ]
+    },
+    "audit compare": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_audit.cpp",
+          "calls": [
+            "ai::compareAudits("
           ]
         }
       ]
@@ -340,6 +384,35 @@
         }
       ]
     },
+    "consent rights": {
+      "kind": "seam",
+      "seam": "ws::recordRightsAnswer + ws::findRightsAnswer (src/workspace/consent_store.cpp): the answer about imported material in the one per-user consent store; the studio window reaches it through the Qt ConsentStore facade (src/qt/consent.cpp)",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_provider.cpp",
+          "calls": [
+            "ws::recordRightsAnswer(",
+            "ws::findRightsAnswer("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/studio_shell.cpp",
+          "calls": [
+            "consentStore().recordRightsAnswer("
+          ]
+        },
+        {
+          "file": "src/qt/consent.cpp",
+          "calls": [
+            "mg::ws::recordRightsAnswer(",
+            "mg::ws::findRightsAnswer("
+          ]
+        }
+      ],
+      "golden": true
+    },
     "consent record": {
       "kind": "seam",
       "seam": "ws::recordSongConsent + ws::findSongConsent + ConsentStoreFile provider grants (src/workspace/consent_store.cpp): the one per-user consent store; the studio window reaches it through the Qt ConsentStore facade (src/qt/consent.cpp)",
@@ -354,9 +427,9 @@
       ],
       "gui": [
         {
-          "file": "src/gui/ai_connection.cpp",
+          "file": "src/qt/claude_connect_service.cpp",
           "calls": [
-            "consentStore().grant("
+            "consent_->grant("
           ]
         },
         {
@@ -398,6 +471,61 @@
           "file": "src/cli/studio/studio_provider.cpp",
           "calls": [
             "ws::ProviderBudgetLedger"
+          ]
+        }
+      ]
+    },
+    "budget breaker-reset": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_provider.cpp",
+          "calls": [
+            "ledger.resetBreaker("
+          ]
+        }
+      ]
+    },
+    "budget uncertainty": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_provider.cpp",
+          "calls": [
+            "ledger.uncertaintyView("
+          ]
+        }
+      ]
+    },
+    "budget verify": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_provider.cpp",
+          "calls": [
+            "ledger.verifyUncertain("
+          ]
+        }
+      ]
+    },
+    "handoff show": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_provider.cpp",
+          "calls": [
+            "orch::handoffApprovals("
+          ]
+        }
+      ]
+    },
+    "harmony": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_harmony.cpp",
+          "calls": [
+            "analysis::harmonyReport("
           ]
         }
       ]
@@ -960,6 +1088,39 @@
         }
       ]
     },
+    "album bible-check": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_bible_check.cpp",
+          "calls": [
+            "album::checkBible("
+          ]
+        }
+      ]
+    },
+    "album boundaries": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_boundaries.cpp",
+          "calls": [
+            "analysis::boundaryReport("
+          ]
+        }
+      ]
+    },
+    "album seam-window": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_seam_window.cpp",
+          "calls": [
+            "analysis::onsetWindowReading("
+          ]
+        }
+      ]
+    },
     "album cue-sheet": {
       "kind": "cli_only",
       "cli": [
@@ -1196,7 +1357,9 @@
         {
           "file": "src/cli/studio/studio_branch.cpp",
           "calls": [
-            "diffVersions("
+            "diffVersions(",
+            "resolveVersionRef(",
+            "barMatches("
           ]
         }
       ]
@@ -1317,6 +1480,31 @@
           ]
         }
       ]
+    },
+    "storage cleanup": {
+      "kind": "seam",
+      "seam": "ws::cleanupCandidates + ws::previewCleanup (src/workspace/storage_budget.cpp), WorkspaceService::cleanupCandidates",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_storage.cpp",
+          "calls": [
+            "ws::cleanupCandidates(",
+            "ws::previewCleanup(",
+            "inv.service.cleanupCandidates("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/storage_dialog.cpp",
+          "calls": [
+            "ws::cleanupCandidates(",
+            "ws::previewCleanup(",
+            "svc->cleanupCandidates("
+          ]
+        }
+      ],
+      "golden": true
     },
     "history search": {
       "kind": "seam",
@@ -1452,6 +1640,119 @@
       ],
       "golden": true
     },
+    "lyric fit": {
+      "kind": "seam",
+      "seam": "gen::fitLyricToTrack on the head song, committed as one manual-edit envelope (ws::envelopeWithScore): the CLI in studio_lyric.cpp, the studio window through StudioDocument::apply and the autosave's DocumentBridge::edit (MG-4123)",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_lyric.cpp",
+          "calls": [
+            "gen::fitLyricToTrack("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/lyric_fit_dialog.cpp",
+          "calls": [
+            "gen::fitLyricToTrack("
+          ]
+        }
+      ],
+      "golden": true
+    },
+    "private list": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_private.cpp",
+          "calls": [
+            "ai::privateSendLine("
+          ]
+        }
+      ]
+    },
+    "private add": {
+      "kind": "seam",
+      "seam": "WorkspaceService::changePrivateMarks with one PrivateMarksChange (add): the CLI in studio_private.cpp, Edit > Private parts through StudioDocument::changePrivateMarks (MG-4341)",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_private.cpp",
+          "calls": [
+            "inv.service.changePrivateMarks("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/private_marks_panel.cpp",
+          "calls": [
+            "doc_->changePrivateMarks("
+          ]
+        },
+        {
+          "file": "src/gui/document.cpp",
+          "calls": [
+            "ws_->service->changePrivateMarks("
+          ]
+        }
+      ],
+      "golden": true
+    },
+    "private remove": {
+      "kind": "seam",
+      "seam": "WorkspaceService::changePrivateMarks with one PrivateMarksChange (remove): the CLI in studio_private.cpp, Edit > Private parts through StudioDocument::changePrivateMarks (MG-4341)",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_private.cpp",
+          "calls": [
+            "inv.service.changePrivateMarks("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/private_marks_panel.cpp",
+          "calls": [
+            "doc_->changePrivateMarks("
+          ]
+        },
+        {
+          "file": "src/gui/document.cpp",
+          "calls": [
+            "ws_->service->changePrivateMarks("
+          ]
+        }
+      ],
+      "golden": true
+    },
+    "private settle": {
+      "kind": "seam",
+      "seam": "WorkspaceService::changePrivateMarks with one PrivateMarksChange (settle): the CLI in studio_private.cpp, Edit > Private parts through StudioDocument::changePrivateMarks (MG-4341)",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_private.cpp",
+          "calls": [
+            "inv.service.changePrivateMarks("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/private_marks_panel.cpp",
+          "calls": [
+            "doc_->changePrivateMarks("
+          ]
+        },
+        {
+          "file": "src/gui/document.cpp",
+          "calls": [
+            "ws_->service->changePrivateMarks("
+          ]
+        }
+      ],
+      "golden": true
+    },
     "part add": {
       "kind": "cli_only",
       "cli": [
@@ -1470,6 +1771,17 @@
           "file": "src/cli/studio/studio_part.cpp",
           "calls": [
             "arrange::composeAlternatives("
+          ]
+        }
+      ]
+    },
+    "motif answer": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_motif.cpp",
+          "calls": [
+            "gen::motif::answerProposal("
           ]
         }
       ]
@@ -1534,6 +1846,17 @@
           "file": "src/cli/studio/studio_reproduce.cpp",
           "calls": [
             "ws::revisionProvenance("
+          ]
+        }
+      ]
+    },
+    "lab propose-fuzz": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/mcp/studio/studio_lab_propose_fuzz.cpp",
+          "calls": [
+            "session->run("
           ]
         }
       ]
@@ -2587,7 +2910,7 @@
           ]
         }
       ],
-      "reason": "the GUI writes production MIDI (exporter::exportProductionMidi); the CLI export has no production-MIDI format",
+      "reason": "the GUI writes production MIDI through its own call (exporter::exportProductionMidi); the headless route is `studio export --format production` (MG-2246), whose files equal the window's for the same revision and name (MG-1786, backlog.cap_0299.ac02_cli_production_midi_equals_studio), but the map's `export` seam is the bundle export, so the pair stays divergent",
       "audit_reason": "MG-1860: the audit counts the headless `studio export` command, which does the same user task (writing the song as files); the studio's export window reaches its own export code, so the parity map keeps it divergent"
     },
     "action:actionExtensions": {
@@ -2816,6 +3139,22 @@
       "kind": "seam",
       "command": "edit hook"
     },
+    "action:actionFitLyric": {
+      "kind": "seam",
+      "command": "lyric fit"
+    },
+    "action:actionPrivateParts": {
+      "kind": "seam",
+      "command": "private add"
+    },
+    "action:actionKeptPlans": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "action:actionUseComposedSong": {
+      "kind": "exempt",
+      "class": "storage"
+    },
     "action:actionPadBassGuard": {
       "kind": "exempt",
       "class": "settings"
@@ -2829,8 +3168,8 @@
       "class": "playback"
     },
     "action:actionStorageCleanup": {
-      "kind": "exempt",
-      "class": "storage"
+      "kind": "seam",
+      "command": "storage cleanup"
     },
     "action:actionSwitchBranch": {
       "kind": "seam",
@@ -2955,6 +3294,10 @@
       "kind": "exempt",
       "class": "settings"
     },
+    "dialog:LyricFitDialog": {
+      "kind": "seam",
+      "command": "lyric fit"
+    },
     "dialog:MergeDialog": {
       "kind": "seam",
       "command": "branch merge"
@@ -2976,6 +3319,14 @@
       ],
       "reason": "the CLI sends one request through the workspace budget ledger (reserve, send, settle); the GUI sends through the planner and role dispatch paths; the only shared point is the provider interface",
       "audit_reason": "MG-1860: the audit counts `studio provider send`, which shows and sends the same outbound request headless; the studio's inspector window reaches its own send code, so the parity map keeps it divergent"
+    },
+    "dialog:KeptPlansWindow": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "dialog:PrivateMarksDialog": {
+      "kind": "seam",
+      "command": "private add"
     },
     "dialog:ProviderHandoffDialog": {
       "kind": "divergent",
@@ -3068,7 +3419,7 @@
           ]
         }
       ],
-      "reason": "the GUI writes production MIDI (exporter::exportProductionMidi); the CLI export has no production-MIDI format",
+      "reason": "the GUI writes production MIDI through its own call (exporter::exportProductionMidi); the headless route is `studio export --format production` (MG-2246), whose files equal the window's for the same revision and name (MG-1786, backlog.cap_0299.ac02_cli_production_midi_equals_studio), but the map's `export` seam is the bundle export, so the pair stays divergent",
       "audit_reason": "MG-1860: the audit counts the headless `studio export` command, which does the same user task (writing the song as files); the studio's export window reaches its own export code, so the parity map keeps it divergent"
     },
     "dialog:QFileDialog:Export production bundle into": {
@@ -3130,6 +3481,10 @@
       "kind": "exempt",
       "class": "storage"
     },
+    "dialog:QFileDialog:Save the AI's answer": {
+      "kind": "exempt",
+      "class": "storage"
+    },
     "dialog:QFileDialog:SoundFont": {
       "kind": "exempt",
       "class": "playback"
@@ -3181,10 +3536,6 @@
       "command": "edit tuning"
     },
     "dialog:QMessageBox": {
-      "kind": "exempt",
-      "class": "confirmation"
-    },
-    "dialog:QMessageBox:A factory run is going": {
       "kind": "exempt",
       "class": "confirmation"
     },
@@ -3280,6 +3631,10 @@
       "reason": "the GUI resends a revision request after the person confirms (orch::beginRevisionDispatch); the CLI never resends",
       "audit_reason": "MG-1860: the audit counts `studio provider send`, which sends a request again only on an explicit call; the studio's message box reaches its own send code, so the parity map keeps it divergent"
     },
+    "dialog:QMessageBox:Settings file damaged": {
+      "kind": "exempt",
+      "class": "settings"
+    },
     "dialog:QMessageBox:Start a new composer session": {
       "kind": "exempt",
       "class": "confirmation"
@@ -3306,13 +3661,17 @@
       "kind": "exempt",
       "class": "other_route"
     },
+    "dialog:ResumeChoiceDialog": {
+      "kind": "exempt",
+      "class": "confirmation"
+    },
     "dialog:SettingsWindow": {
       "kind": "exempt",
       "class": "settings"
     },
     "dialog:StorageDialog": {
-      "kind": "exempt",
-      "class": "storage"
+      "kind": "seam",
+      "command": "storage cleanup"
     },
     "dialog:TakeReviewDialog": {
       "kind": "exempt",

@@ -13,6 +13,7 @@
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
+#include "midigenesis/core/project.h"
 
 namespace fs = std::filesystem;
 
@@ -87,8 +88,14 @@ std::int64_t lastProgress(const fs::path& run, const std::vector<CellState>& cel
     return last;
 }
 
+Status busyWith(const std::optional<Json>& lock) {
+    if (!lock) return Status::fail("factory.runner_busy", "runner.lock cannot be read; check that no runner is alive, then remove it");
+    return Status::fail("factory.runner_busy", "runner " + std::to_string((*lock)["pid"].asInt()) + " on " + (*lock)["host"].asString() +
+                                                   " holds this run; nothing was sent");
+}
+
 bool needsPerson(const std::string& state) {
-    return state == "held" || state == "uncertain" || state == "refused" || state == "failed";
+    return state == "held" || state == "uncertain" || state == "refused" || state == "failed" || state == "incomplete";  // MG-3386
 }
 
 }  // namespace
@@ -122,11 +129,7 @@ Result<Json> takeRunnerLock(const fs::path& runDir, std::int64_t now, const Live
     std::int64_t epoch = 0;
     if (fs::exists(p)) {
         auto old = loadJson(p);
-        if (!old)
-            return Result<Json>::fail("factory.runner_busy", "runner.lock cannot be read; check that no runner is alive, then remove it");
-        if (holderAlive(*old, now, live))
-            return Result<Json>::fail("factory.runner_busy", "runner " + std::to_string((*old)["pid"].asInt()) + " on " +
-                                                                 (*old)["host"].asString() + " holds this run; nothing was sent");
+        if (!old || holderAlive(*old, now, live)) return Result<Json>(busyWith(old).error());
         const bool fresh = now - (*old)["heartbeat_at"].asInt(0) <= kTakeoverSeconds;
         epoch = (*old)["epoch"].asInt(0);
         takeover = Json(JsonObject{{"old_pid", (*old)["pid"]}, {"old_host", (*old)["host"]}, {"old_epoch", Json(epoch)},
@@ -174,11 +177,46 @@ void releaseRunnerLock(const fs::path& runDir, const std::string& owner) {
         fs::remove(runDir / "runner.lock", ec);
 }
 
+Status runnerBusy(const fs::path& runDir, std::int64_t now, const Liveness& live) {
+    std::lock_guard<std::mutex> lock(fileMutex());
+    if (!fs::exists(runDir / "runner.lock")) return okStatus();
+    const auto l = loadJson(runDir / "runner.lock");
+    return l && !holderAlive(*l, now, live) ? okStatus() : busyWith(l);
+}
+
 std::optional<bool> runnerAlive(const fs::path& runDir, std::int64_t now, const Liveness& live) {
     if (!fs::exists(runDir / "runner.lock")) return std::nullopt;
     auto l = loadJson(runDir / "runner.lock");
     if (!l) return true;  // unreadable: treated as held, never silently freed
     return holderAlive(*l, now, live);
+}
+
+std::string replyReceiptMismatch(const fs::path& runDir, int cell, int attempt, const Json& record) {
+    const fs::path dir = attemptDir(runDir, cell, attempt);
+    auto receipt = loadJson(dir / kReplyReceiptFile);
+    if (!receipt || !receipt->isObject() || (*receipt)["schema"].asString() != kReplyReceiptSchema) return "receipt_unreadable";
+    const Json& rc = *receipt;
+    // The run: absent equals absent; a folder with a run id file must match it too.
+    if (rc.contains("run_id") != record.contains("run_id") || rc["run_id"].asString() != record["run_id"].asString()) return "run_id";
+    if (auto id = loadJson(runDir / kRunIdFile); id && rc["run_id"].asString() != (*id)["run_id"].asString()) return "run_id";
+    if (!rc["cell"].isInt() || rc["cell"].asInt() != cell) return "cell";
+    if (!rc["attempt"].isInt() || rc["attempt"].asInt() != attempt) return "attempt";
+    if (!rc["request_sha256"].isString() || rc["request_sha256"].asString() != record["request_sha256"].asString()) return "request_hash";
+    const auto sumOf = [&dir](const char* file) -> std::string {
+        std::error_code none;
+        if (!fs::exists(dir / file, none)) return std::string();
+        auto bytes = platform::readLimited(dir / file, std::size_t{64} << 20);
+        return bytes.ok() ? sha256Hex(bytes.value()) : std::string();
+    };
+    const std::string reply = sumOf("reply.txt");
+    if (reply.empty() || reply != rc["reply_sha256"].asString()) return "reply_hash";
+    if (rc.contains("joined_sha256")) {
+        const std::string joined = sumOf("joined.txt");
+        if (joined.empty() || joined != rc["joined_sha256"].asString()) return "joined_hash";
+    }
+    if (rc["route_actual"].asString() != record["route_actual"].asString() || rc["mock"].asBool(false) != record["mock"].asBool(false))
+        return "route";
+    return std::string();
 }
 
 std::vector<int> recoverSending(const fs::path& runDir, std::int64_t now) {
@@ -196,21 +234,51 @@ std::vector<int> recoverSending(const fs::path& runDir, std::int64_t now) {
                             {"code", Json("factory.runner_gone")}, {"recovered_at", Json(now)}, {"recovered_at_utc", Json(iso(now))},
                             {"runner_pid", Json(static_cast<std::int64_t>(platform::currentProcessId()))},
                             {"epoch", Json(lockNow ? (*lockNow)["epoch"].asInt(0) : 0)},
-                            {"next_action", Json("the runner ended before an outcome; check the account, then factory rerun --cell " +
+                            {"next_action", Json("the runner ended before an outcome, so this song may have been charged; check the account, then factory rerun --cell " +
                                                  std::to_string(c.number))}});
+        // MG-1373 FR-005: the record's budget was never settled, so the spend stays counted at the worst case.
+        rec["spend"] = Json("unknown_at_bound");
+        // MG-1373: a reply saved before the runner ended is kept when its receipt checks out; it is never resent.
+        std::string event = "uncertain";
+        if (fs::exists(dir / kReplyReceiptFile)) {
+            const std::string refused = replyReceiptMismatch(runDir, c.number, c.attempt, *r);
+            if (refused.empty()) {
+                auto receipt = loadJson(dir / kReplyReceiptFile);
+                rec["state"] = Json((*receipt)["state"].asString() == "held" ? "held" : "replied");
+                rec["class"] = Json("ok");
+                rec["code"] = Json("factory.recovered_from_disk");
+                rec["reply_sha256"] = (*receipt)["reply_sha256"];
+                rec["next_action"] = Json("the reply was saved before the runner ended; it was checked and kept (not resent)");
+                event = "recovered";
+            } else {
+                rec["receipt_refused"] = Json(refused);
+            }
+        }
         if (saveJson(dir / "recovery.json", rec).ok()) {
             marked.push_back(c.number);
-            appendEvent(runDir, now, "uncertain", c.number, c.attempt, "uncertain", "factory.runner_gone");
+            appendEvent(runDir, now, event, c.number, c.attempt, rec["state"].asString(), rec["code"].asString());
         }
     }
     return marked;
 }
 
-void appendEvent(const fs::path& runDir, std::int64_t now, const std::string& kind, int cell, int attempt,
+Json resetWaiting(const fs::path& runDir, std::int64_t now, const Liveness& live) {
+    auto st = loadJson(runDir / "status.json");
+    if (!st || (*st)["state"].asString() != "paused" || !st->contains("waiting")) return Json();
+    if (!runnerAlive(runDir, now, live).value_or(false)) return Json();
+    return (*st)["waiting"];
+}
+
+bool appendEvent(const fs::path& runDir, std::int64_t now, const std::string& kind, int cell, int attempt,
                  const std::string& state, const std::string& code) {
+    // Ruling 349: a new log never hides that the earlier one is lost. A run's first line comes just after runner.epoch.
+    if (kind != "runner_start" && kind != "log_lost" && startedLogGone(runDir) && !appendEvent(runDir, now, "log_lost", 0, 1, "unknown", "an earlier events.log is lost"))
+        return false;
     std::lock_guard<std::mutex> lock(fileMutex());
     std::ofstream out(runDir / "events.log", std::ios::binary | std::ios::app);
     out << iso(now) << '\t' << kind << '\t' << cell << '\t' << attempt << '\t' << clean(state) << '\t' << clean(code) << '\n';
+    out.flush();
+    return static_cast<bool>(out);  // false: the entry is not there (MG-4200)
 }
 
 Status writeStatusTsv(const fs::path& runDir, bool runnerLive) {
@@ -239,7 +307,10 @@ Result<Completion> completion(const fs::path& runDir) {
     Completion c;
     c.cells = static_cast<int>(cells.value().size());
     for (const auto& s : cells.value())
-        if (s.state == "replied") ++c.delivered;
+        if (s.state == "replied") {
+            ++c.delivered;
+            if (s.joinNotAccepted) ++c.joinedNotAccepted;
+        }
     c.percent = c.cells == 0 ? 0.0 : 100.0 * c.delivered / c.cells;
     const Json st = loadJson(runDir / "status.json").value_or(Json::object());
     c.attended = st["attended"].isNull() ? true : st["attended"].asBool(true);
@@ -252,6 +323,9 @@ std::string completionLine(const Completion& c) {
     std::ostringstream o;
     o << "completion: delivered " << c.delivered << " of " << c.cells << " (" << static_cast<int>(c.percent) << "%); target "
       << c.target << "% " << (c.attended ? "attended" : "unattended") << ": " << (c.met ? "met" : "below");
+    if (c.joinedNotAccepted > 0)  // MG-4250 FR-014: no person has accepted these joins yet
+        o << "; " << c.joinedNotAccepted << " of them " << (c.joinedNotAccepted == 1 ? "was" : "were")
+          << " joined from several replies and not yet accepted by a person";
     return o.str();
 }
 
@@ -285,7 +359,10 @@ Result<WatchResult> watchOnce(const fs::path& runDir, std::int64_t now, std::int
         w.offset = offset;
     }
     const std::string state = loadJson(runDir / "status.json").value_or(Json::object())["state"].asString("planned");
-    if (state == "done") {
+    if (const Json wait = resetWaiting(runDir, now, live); !wait.isNull()) {  // MG-3910: paused, but the runner goes on
+        o << "waiting for the usage reset since " << wait["since_utc"].asString() << "; next usage reading "
+          << wait["next_poll_at_utc"].asString() << ", at the latest until " << wait["until_utc"].asString() << "\n";
+    } else if (state == "done") {
         w.ended = true;
         w.exitCode = 0;
     } else if (state == "stopped") {
@@ -362,11 +439,15 @@ Result<Json> attention(const fs::path& runDir, std::int64_t now, std::int64_t st
         const std::int64_t readAt = u ? (*u)["read_at"].asInt(0) : 0;
         const std::int64_t seen = u ? (*u)["sends_seen"].asInt(-1) : -1;
         const bool after = seen >= 0 ? seen == startedSends(runDir) : readAt > lastSend;  // FR-010: by send count when known
-        if (!u || now - readAt > 600 || !after)
+        if ((!u || now - readAt > 600 || !after) && resetWaiting(runDir, now, live).isNull())  // MG-3910: the wait reads itself
             add("usage", 0, "no fresh usage reading (each CLI send needs one)", "factory usage " + dir + " --five-hour P --weekly P");
     }
     const int pilot = static_cast<int>((*pin)["pilot"].asInt(0));
-    if (pilot > 0 && !fs::exists(runDir / "release.json")) {
+    for (const LostRecord& l : undecidedRecords(runDir, planSha256(*pin)))  // MG-4833
+        add("record", l.cell, l.sentence, "put back a copy of the file, or read the plan and factory consent " + dir + " --plan-sha256 " + planSha256(*pin));
+    const auto released = pilot > 0 ? releasedBy(runDir) : Result<std::string>(std::string());
+    if (!released.ok()) add("release", 0, released.error().message, "read the pilot, then factory release " + dir + " --author NAME");
+    if (pilot > 0 && released.ok() && released.value().empty()) {
         bool pilotDone = true;
         for (std::size_t i = 0; i < cells.value().size() && static_cast<int>(i) < pilot; ++i)
             if (cells.value()[i].attempt == 0) pilotDone = false;

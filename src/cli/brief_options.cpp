@@ -61,11 +61,11 @@ BriefOptions readBriefOptions(const std::map<std::string, std::string>& options)
 
     // Every field of a brief by name: a field added to SongBrief does not compile here until it has an option. The text
     // of the brief is --prompt, which has its own reader.
-    auto& [prompt, genre, mood, tempo, meter, duration, instruments, constraints, layers, tuning, lyrics] = out.brief;
+    auto& [prompt, genre, mood, tempo, meter, duration, instruments, constraints, layers, tuning, lyrics, reading] = out.brief;
     prompt.clear();
-    // A brief knows the ten historical presets only; any other profile stays in the stored request, and `generate` checks it.
-    for (const auto& p : gen::genrePresets())
-        if (value("preset") == p.id) genre = p.id;
+    // MG-4135: a brief knows every style of the program's list; `generate` still checks the preset itself.
+    for (const auto& id : gen::genreProfileIds())
+        if (value("preset") == id) genre = id;
     mood = value("mood");
     if (const auto v = value("tempo")) tempo = parseNumber(*v);
     if (const auto v = value("meter"))
@@ -93,6 +93,7 @@ BriefOptions readBriefOptions(const std::map<std::string, std::string>& options)
     }
     tuning = value("tuning");
     lyrics = value("lyrics");  // MG-1613: changes the lead notes (applyBriefOptions)
+    reading.reset();  // MG-3948: the options carry no text to read (the text is --prompt, a new request)
 
     if (const auto st = composer::validateBrief(out.brief); !st.ok()) return refuse(kExitValidation, st.error().message);
     if (const auto name = composer::briefArtistReference(out.brief))
@@ -141,6 +142,45 @@ Result<std::optional<std::string>> briefGenre(const std::string& path) {
     for (const auto& g : gen::genreProfiles())
         if (g.preset.id == lower(genre) || lower(g.preset.name) == lower(genre)) return std::optional<std::string>(g.preset.id);
     return std::optional<std::string>(genre);
+}
+
+// MG-1966: see brief_options.h.
+Result<mgl::BriefValues> briefValues(const std::string& path) {
+    using R = Result<mgl::BriefValues>;
+    auto genre = briefGenre(path);
+    if (!genre) return genre.error();
+    mgl::BriefValues out;
+    out.genre = genre.value();
+    auto bytes = midi::readFileBytes(path);
+    if (!bytes) return bytes.error();
+    const std::string text(bytes.value().begin(), bytes.value().end());
+    auto json = Json::parse(text);
+    if (!json || !json.value().isObject()) return R::fail("cli.brief", "the brief file is not a JSON object");
+    if (json.value()["hints"].isObject()) {
+        const Json& h = json.value()["hints"];
+        if (h["key"].isString()) out.key = mgl::keySpecFromText(h["key"].asString());
+        return out;
+    }
+    auto brief = composer::parseBrief(text);
+    if (!brief) return brief.error();
+    if (brief.value().tempo) out.tempo = *brief.value().tempo;
+    if (brief.value().meter) out.metre = std::pair<int, int>{brief.value().meter->numerator, brief.value().meter->denominator};
+    const auto keys = ai::statedKeysInPrompt(brief.value().prompt);
+    if (!keys.empty()) out.key = mgl::keySpecFromText(ai::describeKey(keys.front().key));
+    return out;
+}
+
+Result<std::optional<double>> briefDurationSeconds(const std::string& path) {
+    using R = Result<std::optional<double>>;
+    auto bytes = midi::readFileBytes(path);
+    if (!bytes) return bytes.error();
+    const std::string text(bytes.value().begin(), bytes.value().end());
+    auto json = Json::parse(text);
+    if (!json || !json.value().isObject()) return R::fail("cli.brief", "the brief file is not a JSON object");
+    if (json.value()["hints"].isObject()) return std::optional<double>{};
+    auto brief = composer::parseBrief(text);
+    if (!brief) return brief.error();
+    return brief.value().durationSeconds;
 }
 
 }  // namespace mg::cli

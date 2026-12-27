@@ -14,6 +14,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/mgl/chart.h"
+#include "midigenesis/orchestration/factory_prompt.h"
 
 namespace mg::orch::factory {
 
@@ -47,6 +48,9 @@ struct PostOptions {
     // with an unknown note, sound is pending (never pass); requireSound then holds it (factory.sound_pending).
     std::string keymap;
     bool requireSound = false;
+    // MG-4847: name the rule that finds a track's lane in the key map (sound.lane_rules). Off in a re-proof of a record that has no
+    // such mark, so that the mark itself is no difference.
+    bool laneRulesMark = true;
     // MG-3688: take the key map from the pinned genre table for this dialect's genre (not with keymap). The record carries
     // selection {genre, table_version, dialect, weights, weights_version, judge_profile, keymap, keymap_sha256}; a genre
     // without a pinned key map (funk) is refused (factory.genre_no_keymap), never posted with another genre's map.
@@ -54,6 +58,23 @@ struct PostOptions {
     // MG-3680: set by a re-proof to the archived record's joined_reply (the runner's attempt record beside the reply is
     // not part of the archive); unset: read from the record beside the reply, as MG-3681 does.
     std::optional<bool> joinedReply;
+    // MG-4204: the tempo and metre asked for, set by a re-proof from the archived record's remark (felt 0: the archive knew
+    // of none). Unset: read from the request (the pin named "prompt", else request.txt beside the reply or, for a reply in
+    // an attempt-N folder, one folder up). A compound song that starts at the felt number gets the remark
+    // factory.tempo.felt in the record's optional list `remarks`; a remark never holds a song and changes no note.
+    std::optional<mg::factory::AskedTempo> asked;
+    // MG-4253: read drum rows as before that feature (chart::ReadOptions::wholeDrumRows): a row that stops inside a bar
+    // holds the song. Set by a re-proof of a record made with that reading. A joined reply is always read so.
+    bool wholeDrumRows = false;
+    // MG-4187: check without its notes (chart::CheckOptions::marks), as the check rules /3 to /9 did. Set by a re-proof of a
+    // record made under those rules, so the record is re-proved by its own rules.
+    bool checkMarks = true;
+    // MG-4221: check and read as before it (chart::CheckOptions::hits, chart::ReadOptions::hitsLine), as the check rules /3 to
+    // /15 did. Set by a re-proof of a record made under those rules.
+    bool checkHits = true;
+    // MG-4577: write the places of the judge's findings and their mark (judge::kPlacesRules). Off in a re-proof of a record that
+    // has no mark, so a song from before that feature shows no difference.
+    bool judgePlaces = true;
     // MG-3689: an mg.edit.trace/1 file (MG-3649) for this chart; another schema is factory.post_trace. For a version 2
     // record the chart event carries trace {state none|pending|recorded, sha256}; version 1 events are unchanged.
     std::string trace;
@@ -62,6 +83,7 @@ struct PostResult {
     int attempt = 0;
     bool ready = false;
     Json record;  // mg.factory.post/1
+    std::vector<std::string> warnings;  // MG-3912: seams inside a line or at a line end that no person has accepted
 };
 // MG-3680: the post-step computation in memory. From the reply bytes, the options' inputs (pins, catalogues, parent chart,
 // binding, coverage receipt; read and hashed here) and the attempt numbers, it gives the mg.factory.post/1 record and the
@@ -108,6 +130,7 @@ struct DeliverResult {
     std::string state;   // delivered | unchanged
     std::string folder;  // the album folder
     Json record;         // mg.factory.delivery/1 (the existing one when unchanged)
+    std::vector<std::string> putBack;  // MG-4777, unchanged only: "print", "index row", "delivered event" that were missing
 };
 // Errors: factory.deliver.held, factory.record_mismatch, factory.event_chain_broken, factory.folder_foreign,
 // factory.prints.duplicate, factory.index.bad, factory.io, factory.holdout_path, factory.usage, factory.busy.

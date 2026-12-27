@@ -73,6 +73,7 @@ struct ComposeRequest {
     std::map<TrackRole, std::map<std::string, double>> roleParams;
     std::uint64_t seed = 1;
     bool humanize = true;
+    std::string velocityArc;  // MG-2116: "" or "phrase" = the four-bar arc (today); "section" = each section softest in its first bar
     // MG-1063 (F18-a): opt-in coordinated route: Drums generated before Bass, each section's bass guided by that
     // section's actual kick (bi_kick_guided/1), bass timing humanization off. false = the exact existing route.
     bool coordinatedKickBass = false;
@@ -127,6 +128,11 @@ struct ComposeRequest {
     // retried on the previous note while it is not longer than the section's median note). The song records
     // metadata melody_endings=boundary; one report note per changed section.
     bool boundaryMelody = false;
+    // MG-3844: false (default for a request built in code, so a new song) = the theme track holds no note in a theme
+    // section whose energy is below the track's minimum energy (one report note per such section). true = the earlier
+    // route, where the theme recurrence also sounded there. New songs only: a stored request records false as
+    // "themeEntryEnergy": true, and a stored request without that key (written before MG-3844) reads back as true.
+    bool themeBelowEntryEnergy = false;
 };
 
 // MG-1544: what the pad and bass guard did in one section (every route that runs the guard reports these).
@@ -161,9 +167,12 @@ std::optional<bool> newSongGuard(const Composition* song, const std::optional<bo
 
 struct ComposeReport {
     std::vector<std::string> notes;          // human-readable decisions
-    std::map<std::string, std::string> engines;  // track name -> strategy id (the requested engine)
+    // Track name -> the engine that played (MG-4274): the requested one, or, when another one wrote a section, every engine that wrote
+    // the track in the order of the sections, joined with ", " (empty: the track is silent). The song's own metadata
+    // engine.<track> keeps the requested engine.
+    std::map<std::string, std::string> engines;
     // MG-636: sections written by a fallback engine (or left silent) because the requested engine failed there.
-    struct Fallback { std::string track, section; EngineFallback detail; };
+    struct Fallback { std::string track, section; EngineFallback detail; int startBar = 0, bars = 0; };  // startBar from 0
     std::vector<Fallback> fallbacks;
     std::map<std::string, int> rangeMoves;  // MG-1068: track name -> notes moved into the declared range (roleSpecs only)
     // MG-1544: one entry per section whose pad or bass line the guard repaired (guardPadBass only).

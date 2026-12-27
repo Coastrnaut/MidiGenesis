@@ -26,6 +26,12 @@ ac05.
 - Q: When does a finding count as present after a round for obligations and new findings? → A: When the after report
   holds a finding with the same metric, track, first bar and bar count; severity is not compared for obligations.
 
+### Session 2026-12-23
+
+Answers are the independent reader's repair sentences (reader ae11, 2026-12-23).
+
+- Q: How is FR-007 stated without prescribing the code? → A: A planted before and after report can be decided without running a loop, with the same policies and obligations, and gives the same decision and reason as the loop.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A round may not rewrite music far from its finding, and the smallest good result can be kept (Priority: P1)
@@ -126,8 +132,8 @@ candidates compared.
   options and seed with different commentary give identical decisions.
 - **FR-006**: An opt-in Pareto record gives each round `pareto_non_dominated` (the used candidate is not dominated on its
   common objectives, lower is better, by any other candidate of the round) and `pareto_compared` (number of candidates).
-- **FR-007**: The round decision is exposed as one pure function of (before report, after report, policies, obligations)
-  so planted pairs can be decided without a loop.
+- **FR-007**: A planted before and after report can be decided without running a loop, with the same policies and
+  obligations, and gives the same decision and reason as the loop.
 - **FR-009**: Rejection reasons apply in the order: patch not applied, brief re-check, collateral bound, new finding,
   prior obligation, MG-219 load and margin rule; policy fields appear in JSON only when their policy is on.
 - **FR-008**: Defaults keep MG-219 behaviour and its JSON byte-identical; options are validated (bound -1 = off or 0..10000,

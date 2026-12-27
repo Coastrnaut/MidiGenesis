@@ -136,6 +136,17 @@ MG_TEST_MAIN(mg2277_notation_correction) {
               s.timeMap.barToTick(s.sections[0].startBar + s.sections[0].bars) == imported.timeMap.barToTick(6));
         CHECK(s.keyChanges[0].bar == 3);
     }
+    // 2b. Meter correction 3/4 -> 6/8 (spec scenario 2): same bar length, so every bar number stays and every tick stays.
+    {
+        Composition s = imported;
+        const auto o = correctNotation(s, {std::nullopt, NotationMeter{6, 8}});
+        CHECK(o.applied && o.changed && o.code.empty());
+        CHECK(s.timeMap.meterAtBar(0).numerator == 6 && s.timeMap.meterAtBar(0).denominator == 8);
+        CHECK(noteRows(s) == notes0 && tempoRows(s) == tempos0 && s.chords == imported.chords);
+        CHECK(s.timeMap.meters().size() == 2 && s.timeMap.meters()[1].bar == 4 && s.timeMap.barToTick(4) == 5760);
+        CHECK(s.keyChanges == imported.keyChanges && s.sections == imported.sections);
+        CHECK(!o.changes.empty() && o.changes.front() == "opening meter set to 6/8" && o.changes.back() == "chord labels are kept as imported");
+    }
     // 3. 3/4 -> 5/4 would move the later meter change (tick 5760 is not a 5/4 bar start): refused, song unchanged.
     {
         Composition s = imported;

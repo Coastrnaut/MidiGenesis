@@ -65,10 +65,32 @@ std::string romanFor(const ModeKey& k, int root, const std::string& quality) {
     return it == t.end() ? std::string() : it->second;
 }
 
+// MG-4191: the table above plus the four diatonic sevenths it leaves out (vi7, I7, IV7 in major; i7 in minor). It names
+// the labeller's output and chord-symbol chord-map spans; the tie-break and the cadence vocabulary keep the table above,
+// so no cadence outcome, label root or quality changes.
+std::string romanForWide(const ModeKey& k, int root, const std::string& quality) {
+    std::string r = romanFor(k, root, quality);
+    if (!r.empty()) return r;
+    static const std::map<std::pair<int, std::string>, std::string> major = {
+        {{9, "min7"}, "vi7"}, {{0, "maj7"}, "I7"}, {{5, "maj7"}, "IV7"}};
+    static const std::map<std::pair<int, std::string>, std::string> minor = {{{0, "min7"}, "i7"}};
+    const auto& t = k.minor ? minor : major;
+    const auto it = t.find({pc(root - k.tonic), quality});
+    return it == t.end() ? std::string() : it->second;
+}
+
 bool inVocabulary(const ModeKey& k, const std::string& roman) {
     static const std::set<std::string> major = {"I", "ii", "iii", "IV", "V", "vi", "viio", "V7", "ii7", "viio7", "viih7"};
     static const std::set<std::string> minor = {"i", "iio", "III", "iv", "V", "VI", "viio", "V7", "iih7", "viio7"};
     return (k.minor ? minor : major).count(roman) > 0;
+}
+
+// MG-4191: the name of a chord the wide table names but the cadence vocabulary does not contain, else empty; the
+// detail of an unknown_chord entry.
+std::string outsideName(const ModeKey& k, const std::string& roman) {
+    if (roman.empty() || inVocabulary(k, roman)) return {};
+    if (k.minor ? roman == "i7" : (roman == "vi7" || roman == "I7" || roman == "IV7")) return roman;
+    return {};
 }
 
 // ---------------------------------------------------------------- voices and note readings
@@ -574,7 +596,7 @@ std::string declaredRoman(const ModeKey& k, const MergedSpan& s) {
     for (int p : s.pcs) rel.insert(pc(p - s.root));
     for (const auto& q : qualities()) {
         std::set<int> t(q.iv.begin(), q.iv.end());
-        if (t == rel) return romanFor(k, s.root, q.name);
+        if (t == rel) return romanForWide(k, s.root, q.name);  // MG-4191
     }
     return {};
 }
@@ -705,7 +727,7 @@ SpanLabel labelSpan(const Composition& c, Tick start, Tick end, const KeySignatu
         std::vector<const Cand*> pool;
         if (mk)
             for (const auto* cd : tied)
-                if (!romanFor(*mk, cd->root, cd->quality).empty()) pool.push_back(cd);
+                if (!romanFor(*mk, cd->root, cd->quality).empty()) pool.push_back(cd);  // MG-4191: the present table
         if (pool.size() == 1) {
             win = pool.front();
         } else {
@@ -726,7 +748,7 @@ SpanLabel labelSpan(const Composition& c, Tick start, Tick end, const KeySignatu
     l.root = win->root;
     l.quality = win->quality;
     l.pitchClasses = win->pcs;
-    const std::string roman = mk ? romanFor(*mk, win->root, win->quality) : std::string();
+    const std::string roman = mk ? romanForWide(*mk, win->root, win->quality) : std::string();  // MG-4191
     if (roman.empty()) {
         l.status = SpanLabel::Status::Unknown;
         l.roman = "unknown";
@@ -846,7 +868,9 @@ CadenceModeReport chordMapOn(const Composition& input, const Composition& c, con
         const std::string penRoman = pen ? declaredRoman(*mk, *pen) : std::string();
         const std::string finRoman = fin ? declaredRoman(*mk, *fin) : std::string();
         if (!pen || !fin || !inVocabulary(*mk, penRoman) || !inVocabulary(*mk, finRoman)) {
-            addNa(r, tf, "unknown_chord");
+            std::string named = outsideName(*mk, penRoman);  // MG-4191: the penultimate first
+            if (named.empty()) named = outsideName(*mk, finRoman);
+            addNa(r, tf, "unknown_chord", named);
             continue;
         }
         SpanView pv{penRoman, pen->root, pen->pcs, std::nullopt};
@@ -1011,7 +1035,11 @@ CadenceModeReport realisedOn(const Composition& input, const Composition& c, con
                 break;
             }
             if (s->label.status == SpanLabel::Status::Unknown || !inVocabulary(*mk, s->label.roman)) {
-                addNa(r, tf, "unknown_chord");
+                // MG-4191: the detail names one of the four, the penultimate first, looking at both spans
+                std::string named;
+                for (const HSpan* n : {pen, fin})
+                    if (named.empty() && n->label.status == SpanLabel::Status::Labelled) named = outsideName(*mk, n->label.roman);
+                addNa(r, tf, "unknown_chord", named);
                 skip = true;
                 break;
             }

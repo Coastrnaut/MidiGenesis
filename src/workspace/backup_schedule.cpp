@@ -109,6 +109,11 @@ RotationPlan planRotation(const RotationInput& in) {
         if (counted.insert(c.directory).second) ++plan.keptUnique;
         return false;
     };
+    if (in.policy.deleteNothing) {
+        for (const auto& l : in.backups) plan.bytesAfter += bytesOf(l);
+        plan.overQuota = plan.bytesAfter > in.policy.quotaBytes;
+        return plan;
+    }
     if (in.policy.tiers.empty()) {
         const std::size_t keep = static_cast<std::size_t>(std::max(1, in.policy.keepScheduled));
         // 1. Beyond the keep count, oldest first.
@@ -176,7 +181,8 @@ std::string describeBackupStatus(const BackupStatus& s, UtcTime now) {
     if (s.invalid) out += std::to_string(s.invalid) + " unreadable backup folder(s) are kept untouched. ";
     if (s.nextDue) out += "Next scheduled backup " + shortTime(*s.nextDue) + ".";
     else out += "Scheduled backups are off.";
-    if (s.overQuota)
+    if (s.deletesNothing) out += " The backup settings cannot be read, so no backup is deleted.";
+    else if (s.overQuota)
         out += " Over the space limit: the remaining backups hold versions found nowhere else or are named, so nothing more was deleted.";
     return out;
 }
@@ -184,6 +190,7 @@ std::string describeBackupStatus(const BackupStatus& s, UtcTime now) {
 BackupScheduler::BackupScheduler(WorkspaceStore& live, StoreOpener open, BackupPolicy policy)
     : live_(&live), open_(std::move(open)), policy_(std::move(policy)) {
     status_.quotaBytes = policy_.quotaBytes;
+    status_.deletesNothing = policy_.deleteNothing;
 }
 
 Result<BackupScheduler> BackupScheduler::create(WorkspaceStore& live, StoreOpener open, BackupPolicy policy) {
@@ -196,6 +203,7 @@ Status BackupScheduler::setPolicy(BackupPolicy policy) {
     if (auto s = validateBackupPolicy(policy); !s.ok()) return s;
     policy_ = std::move(policy);
     status_.quotaBytes = policy_.quotaBytes;
+    status_.deletesNothing = policy_.deleteNothing;
     return okStatus();
 }
 

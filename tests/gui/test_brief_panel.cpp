@@ -6,17 +6,21 @@
 #include "mg_test_main.h"
 #include <QComboBox>
 #include <QDoubleSpinBox>
+#include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QTemporaryDir>
+#include <QTextCursor>
 #include <QtTest>
 
 #include "accessible_naming.h"
 #include "brief_panel.h"
 #include "document.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/generators/genre_profiles.h"
+#include "midigenesis/generators/song.h"
 #include "midigenesis/qt/transport_counters.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
 #include "midigenesis/workspace/plan_bridge.h"
@@ -168,6 +172,110 @@ private slots:
         QVERIFY(!panel.planSong());
         QCOMPARE(emitted, 0);
         QVERIFY(panel.statusText().contains("not saved"));
+    }
+
+    // MG-3948 FR-006: a newly typed text whose readings differ is marked; an opened stored brief keeps its bytes until
+    // its text is changed (compared as the widget shows it, with Windows line ends in the stored text).
+    void readingMark() {
+        StudioDocument doc;
+        {
+            BriefPanel panel(&doc);
+            QTest::keyClicks(child<QPlainTextEdit>(panel, "briefPrompt"), "jazz in C sharp minor");
+            QVERIFY(panel.brief().reading == 3);
+        }
+        {
+            BriefPanel panel(&doc);
+            QTest::keyClicks(child<QPlainTextEdit>(panel, "briefPrompt"), "jazz in D minor");
+            QVERIFY(!panel.brief().reading);  // both readings agree: no mark, the bytes of today
+        }
+        composer::SongBrief stored;
+        stored.prompt = "jazz in C sharp minor\r\nwith a long intro";
+        BriefPanel panel(&doc);
+        panel.setBrief(stored);
+        QVERIFY(!panel.brief().reading);  // opened, not changed: still the earlier reading
+        auto* prompt = child<QPlainTextEdit>(panel, "briefPrompt");
+        prompt->moveCursor(QTextCursor::End);
+        QTest::keyClicks(prompt, " and an outro");
+        QVERIFY(panel.brief().reading == 3);  // changed: read as a new request
+        composer::SongBrief marked = stored;
+        marked.reading = 2;  // the mark of MG-3948 stays as it was stored
+        panel.setBrief(marked);
+        QVERIFY(panel.brief().reading == 2);  // a marked brief keeps its mark
+    }
+
+    // MG-4136, the reader's finding of 22 December: a brief saved with the length field set is marked when its text states a
+    // length; reopened and with the field cleared, the plan takes the text's length instead of ignoring it without a word.
+    void lengthFieldMark() {
+        StudioDocument doc;
+        composer::SongBrief saved;
+        {
+            BriefPanel panel(&doc);
+            QTest::keyClicks(child<QPlainTextEdit>(panel, "briefPrompt"), "a calm piano piece, 32 bars");
+            child<QDoubleSpinBox>(panel, "briefSeconds")->setValue(60);
+            saved = panel.brief();
+        }
+        QVERIFY(saved.reading == 3);
+        QVERIFY(saved.durationSeconds && *saved.durationSeconds == 60);
+        BriefPanel reopened(&doc);
+        reopened.setBrief(saved);
+        child<QDoubleSpinBox>(reopened, "briefSeconds")->setValue(0);
+        const composer::SongBrief cleared = reopened.brief();
+        QVERIFY(cleared.reading == 3);
+        QVERIFY(!cleared.durationSeconds);
+        int bars = 0;
+        for (const auto& s : composer::planDraftFromBrief(cleared).sections) bars += s.bars;
+        QCOMPARE(bars, 32);
+    }
+
+    // MG-4134, MG-4136 (the second reader's finding of 22 December): the studio window shows the notes of the text, the
+    // default length kept and a refused part, without counting them as issues.
+    void textNotesShown() {
+        StudioDocument doc;
+        {
+            BriefPanel panel(&doc);
+            QTest::keyClicks(child<QPlainTextEdit>(panel, "briefPrompt"), "Intro: 8 bars, verse: 16 bars");
+            const QString shown = child<QLabel>(panel, "briefIssues")->text();
+            QVERIFY2(shown.contains(QStringLiteral("Note: the plan keeps the default length, as the text gives no length for the whole song: "
+                                                   "\"8 bars\" (a part of the song), \"16 bars\" (a part of the song)")),
+                     qPrintable(shown));
+            QCOMPARE(panel.issueCount(), 0);
+        }
+        BriefPanel panel(&doc);
+        QTest::keyClicks(child<QPlainTextEdit>(panel, "briefPrompt"), "lo-fi beat without drums, not 140 bpm, 90 bpm");
+        const QString shown = child<QLabel>(panel, "briefIssues")->text();
+        QVERIFY2(shown.contains(QStringLiteral("Note: \"without drums\" is not understood")), qPrintable(shown));
+        QVERIFY2(shown.contains(QStringLiteral("Note: \"not 140 bpm\" is refused, so it is not the tempo")), qPrintable(shown));
+        QCOMPARE(panel.issueCount(), 0);
+    }
+
+    // MG-4135 US1/US3: the brief's genre list is "Not set" and then every style of the program's list, in its order; a
+    // chosen style that was refused before ("rock") is the brief's genre and has no issue. The planted list (today's ten
+    // presets) does not match.
+    void genreList() {
+        StudioDocument doc;
+        BriefPanel panel(&doc);
+        auto* genre = child<QComboBox>(panel, "briefGenre");
+        const auto sameAs = [&](const std::vector<std::string>& ids) {
+            if (genre->count() != static_cast<int>(ids.size()) + 1 || !genre->itemData(0).toString().isEmpty()) return false;
+            for (std::size_t i = 0; i < ids.size(); ++i)
+                if (genre->itemData(static_cast<int>(i) + 1).toString().toStdString() != ids[i]) return false;
+            return true;
+        };
+        QVERIFY(sameAs(gen::genreProfileIds()));
+        QCOMPARE(genre->count(), 60);
+        std::vector<std::string> ten;
+        for (const auto& p : gen::genrePresets()) ten.push_back(p.id);
+        QVERIFY(!sameAs(ten));  // the planted fault: today's list of ten
+        genre->setCurrentIndex(genre->findData(QStringLiteral("rock")));
+        QCOMPARE(genre->currentText(), QStringLiteral("Rock"));
+        const auto b = panel.brief();
+        QVERIFY(b.genre && *b.genre == "rock");
+        QVERIFY(composer::briefIssues(b).empty());
+        composer::SongBrief stored;
+        stored.prompt = "a short song";
+        stored.genre = "rock";
+        panel.setBrief(stored);
+        QCOMPARE(genre->currentData().toString(), QStringLiteral("rock"));
     }
 
     void reopenRestores() {

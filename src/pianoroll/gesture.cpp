@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <limits>
+#include <tuple>
 
 namespace mg::roll {
 
@@ -234,15 +235,13 @@ void RollGesture::move(const Scene& scene, const Viewport& vp, std::int64_t x, s
     const NoteItem* anchor = snapping() ? scene.findNote(pressNote_) : nullptr;
     if (pressKind_ == EditKind::Move) {
         // MG-421: with the constraint held only the axis with the larger pixel displacement changes (ties: time).
-        if (constrain_) {
-            if (std::abs(x - pressX_) >= std::abs(y - pressY_)) {
-                dp = 0;
-                preview_.axis = Axis::Time;
-            } else {
-                dt = 0;
-                preview_.axis = Axis::Pitch;
-            }
-        }
+        // MG-1564: with the first-axis lock the axis is decided once and stays.
+        const std::int64_t across = std::abs(x - pressX_), up = std::abs(y - pressY_);
+        const Axis larger = across >= up ? Axis::Time : Axis::Pitch;
+        if (firstAxisLock_ && firstAxis_ == Axis::None && std::max(across, up) >= kAxisPx) firstAxis_ = larger;
+        preview_.axis = firstAxisLock_ ? firstAxis_ : constrain_ ? larger : Axis::None;
+        if (preview_.axis == Axis::Time) dp = 0;
+        if (preview_.axis == Axis::Pitch) dt = 0;
         if (anchor && preview_.axis != Axis::Pitch) dt = snapTick(anchor->start + dt, snap_.division, *snapMap_) - anchor->start;
         preview_.deltaTick = std::clamp<Tick>(dt, -minStart, kMaxTick - maxEnd);
         preview_.deltaPitch = std::clamp(dp, kMinPitch - minPitch, kMaxPitch - maxPitch);
@@ -335,6 +334,7 @@ void RollGesture::reset() {
     pressNote_ = 0;
     preSelection_.clear();
     constrain_ = false;
+    firstAxis_ = Axis::None;
 }
 
 bool RollGesture::cancel() {
@@ -422,6 +422,10 @@ GestureResult RollGesture::stepCursor(const Scene& scene, CursorStep step, bool 
     if (!n) return {};
     const std::vector<NoteTarget> before = selection_;
     const NoteTarget t{n->noteId, n->trackId};
+    if (n->locked) {  // MG-1564: a stop to read; it is never selected, so no edit key can reach it
+        if (!extend) selection_.clear();
+        return changed(selection_ != before);
+    }
     selection_ = extend ? combineSelection(selection_, {t}, SelectMode::Add) : std::vector<NoteTarget>{t};
     return changed(selection_ != before);
 }
@@ -446,12 +450,14 @@ GestureResult RollGesture::extendCursorTo(const Scene& scene, bool first) {
     cancel();
     const std::vector<NoteTarget> order = scopeOrder(scene, scope_, rows_);
     if (order.empty()) return {};
-    std::size_t at = first ? order.size() - 1 : 0;  // no cursor: the whole order
-    for (std::size_t i = 0; i < order.size(); ++i)
-        if (order[i].noteId == cursor_) at = i;
+    // From the cursor's note, which may be a locked one (MG-1564); without a cursor the whole order.
+    const NoteItem* c = cursor_ ? scene.findNote(cursor_) : nullptr;
+    const auto key = [](const NoteItem& n) { return std::make_tuple(n.start, n.pitch, n.noteId); };
     std::vector<NoteTarget> picked;
-    if (first) picked.assign(order.begin(), order.begin() + std::ptrdiff_t(at) + 1);
-    else picked.assign(order.begin() + std::ptrdiff_t(at), order.end());
+    for (const NoteTarget& t : order) {
+        const NoteItem* n = scene.findNote(t.noteId);
+        if (!c || (first ? key(*n) <= key(*c) : key(*n) >= key(*c))) picked.push_back(t);
+    }
     std::sort(picked.begin(), picked.end(), [](const NoteTarget& a, const NoteTarget& b) { return a.noteId < b.noteId; });
     cursor_ = first ? order.front().noteId : order.back().noteId;
     const std::vector<NoteTarget> before = selection_;

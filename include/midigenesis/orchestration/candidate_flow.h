@@ -8,6 +8,7 @@
 // mg_core: no Qt, no network, no provider calls. Contract: specs/3590-mg-3590-candidate-store-wiring/contracts/candidate-flow.md.
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -15,6 +16,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/generators/candidate_record.h"
+#include "midigenesis/workspace/approval_author.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/service.h"
 
@@ -34,6 +36,13 @@ std::optional<CandidateSource> candidateSourceFromName(std::string_view name);
 enum class CandidateState { Open, Reserved, Approved, Orphan, Legacy };
 const char* candidateStateName(CandidateState s);  // open | reserved | approved | orphan | legacy
 
+// MG-4428: a person's edit of a model's candidate: whose candidate it was, and the notes of the child (ascending) that the
+// person wrote or changed, in this edit or in an earlier one.
+struct CandidateEdit {
+    std::string model;  // by ws::modelLabel
+    std::vector<StableId> personNotes;
+};
+
 // One saved candidate: the MG-3578 record (approval included) plus where it came from and what it was made on.
 struct FlowCandidate {
     edit::CandidateRecord record;  // record.id is the candidate id (the record hash); legacy: the MG-363 record hash
@@ -46,6 +55,7 @@ struct FlowCandidate {
     CandidateState state = CandidateState::Open;
     bool legacy = false;
     std::string blobHash;        // the saved record blob
+    std::optional<CandidateEdit> edit;  // MG-4428: optional field editedBy; records without it read as before
 };
 
 // mg.candidate/2 bytes: the record fields, source, branch, base revision, time, protected notes, note, and the exact base
@@ -56,6 +66,25 @@ struct ParsedFlowCandidate {
     Composition base, result;
 };
 Result<ParsedFlowCandidate> flowCandidateFromJson(const Json& j);  // candidate.record
+
+// MG-4186: a kept record of the branch that cannot be read or restored. It stays stored as it is; it is not usable (apply
+// and discard refuse it as candidate.unknown). number = its 1-based place among the branch's kept records in keeping order.
+// code: the store's code (fetch), candidate.record (not a readable record), candidate.altered (names another id or no longer
+// matches its scores) or the restore's own code. reason: fixed words, never the record's bytes.
+struct DamagedCandidate {
+    int number = 0;
+    std::string id;
+    std::string code;
+    std::string reason;
+};
+
+// MG-3012: the proposal screen's question before Apply. When not applicable, `code` is the code Apply would refuse with
+// (the first failing check, in Apply's order) and `reason` its plain words; both are empty when applicable.
+struct ApplyAnswer {
+    bool applicable = false;
+    std::string code;
+    std::string reason;
+};
 
 class CandidateFlow {
 public:
@@ -71,7 +100,8 @@ public:
     // candidate.duplicate, candidate.parameters, ws.store.*.
     Result<std::string> keep(const edit::ScopedProposal& proposal, edit::CandidateDetails details, CandidateSource source,
                              std::string note = {});
-    // A child of a kept candidate (an edit of it): as edit::CandidateStore::edit, saved like keep().
+    // A child of a kept candidate (the person's edit of it): as edit::CandidateStore::edit, saved like keep(). MG-4428: when
+    // the parent is a model's work, or an edit of one, the child records the model and the person's notes.
     Result<std::string> keepEdit(const std::string& parentId, const Composition& result, edit::CandidateDetails details,
                                  CandidateSource source, std::string note = {});
     // Oldest first, legacy (mg.candidate/1) records after the others.
@@ -84,20 +114,36 @@ public:
     // candidate.orphan, and those of reserve (candidate.unknown, candidate.altered, candidate.applied, candidate.reserved,
     // candidate.sibling_approved, candidate.stale); a failed commit releases the reservation and returns its error.
     Result<ws::CommitResult> apply(const std::string& id, const ws::Actor& person, const std::string& label);
+    // MG-3012: whether `actor` can apply candidate `id` now, without applying it: Apply's checks in Apply's order
+    // (candidate.person_only, re-read, candidate.unknown, candidate.legacy, candidate.orphan, the chart patch rechecks,
+    // then the store's checks against the head). Nothing is stored or held. An error only when the store cannot be read.
+    Result<ApplyAnswer> applyCheck(const std::string& id, const ws::Actor& actor);
     // candidate.unknown, candidate.approved, candidate.legacy.
     Status discard(const std::string& id);
     // Restores the exact base as a new version and clears the approval: candidate.person_only, candidate.unknown,
     // candidate.stale (not applied, or the song is not at its result), candidate.orphan.
     Result<ws::CommitResult> undo(const std::string& id, const ws::Actor& person);
-    // Re-reads the saved candidates (another window may have applied one).
+    // Re-reads the saved candidates (another window may have applied one). MG-4186: a kept record that cannot be read or
+    // restored is set aside in damaged() and the reading goes on; only a failure of the store as a whole fails it.
     Status reload();
+    // MG-4186: the damaged kept records of the last reading, in number order.
+    const std::vector<DamagedCandidate>& damaged() const { return damaged_; }
+    // MG-4186: the kept record's number (see DamagedCandidate), 0 when the id was not kept on this branch.
+    int keptNumber(const std::string& id) const;
+
+    // MG-4428: the edit recorded with a kept candidate of the branch, also a discarded one (its versions stay in the
+    // history); nullptr when there is none or the record is damaged.
+    const CandidateEdit* editOf(const std::string& id) const;
 
     const edit::CandidateStore& store() const { return store_; }
 
 private:
     CandidateFlow(ws::WorkspaceService& service, std::string branch, ws::IdGenerator& ids, Clock clock)
         : service_(&service), branch_(std::move(branch)), ids_(&ids), clock_(std::move(clock)) {}
-    Result<std::string> save(const std::string& id, CandidateSource source, std::string note);
+    Result<std::string> save(const std::string& id, CandidateSource source, std::string note, std::optional<CandidateEdit> edit = {});
+    // MG-3012: Apply's flow-level checks in order (person_only, re-read, unknown, legacy, orphan, chart patch rechecks),
+    // shared by apply() and applyCheck(). The outer error is a store failure; the inner one is the refusal.
+    Result<std::optional<Error>> flowRefusal(const std::string& id, const ws::Actor& actor);
     Status appendEvent(ws::StoreTransaction& tx, const char* kind, const std::string& id, const std::string& extra);
     Result<ws::EventRecord> makeEvent(const char* kind, const std::string& id, const std::string& extra);
     std::optional<std::string> revisionOfToken(const std::string& token);
@@ -109,9 +155,24 @@ private:
     edit::CandidateStore store_;
     std::vector<FlowCandidate> entries_;  // in keep order, mirrors store_ (approval state follows it)
     std::vector<FlowCandidate> legacy_;
+    std::vector<DamagedCandidate> damaged_;    // MG-4186
+    std::map<std::string, int> keptNumbers_;   // MG-4186: id -> number
+    std::map<std::string, CandidateEdit> edits_;  // MG-4428: id -> edit, discarded candidates included
 };
 
 // The label written with an applied candidate's version: "<label> [candidate <id>]" (FR-014 reads it back).
 std::string candidateChangeLabel(const std::string& label, const std::string& id);
+
+// MG-4146: the model label of a candidate that is a model's work (its parameters name a provider, or its source is
+// ai_verb), reduced by ws::modelLabel (ws::kUnknownModel when none is named); nullopt for the person's or an offline
+// engine's work. Apply stores it as the approval's provider {"candidate.<source>", label}. MG-4428: for a person's edit of
+// a model's candidate the recorded model; Apply stores {"candidate.edited", label}.
+std::optional<std::string> candidateModel(const FlowCandidate& c);
+// MG-4146 (AC-5): the lookup for approvals stored before the model was named: an approval without a provider whose reason
+// ends "[candidate <id>]" is the model's work when the candidate kept on its branch is (candidateModel), the person's when
+// it is not, and of unknown author when the candidate or the branch's candidates cannot be read. MG-4428: for an edited
+// candidate the model's, with the person's notes named; unknown when its record cannot be read. Reads only; opens each
+// branch's candidates once, when first asked. `service` must outlive the lookup.
+ws::ApprovalAuthorLookup approvalAuthorLookup(ws::WorkspaceService& service);
 
 }  // namespace mg::orch

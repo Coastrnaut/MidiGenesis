@@ -18,7 +18,3 @@
 
 ## Dependencies
 T001 before T002 and T004; T003 independent; T006 after T001-T004; T007 after T006.
-
-## Phase 3: Convergence
-
-- [X] T009 Add a part to `tests/core_standalone/recipe_description_check.cpp` that plants a recipe with an empty description on the pop preset and expects exactly `recipe.description_no_difference` (no copy finding), written and compiled, not run, per amendment 001 edge case (partial)

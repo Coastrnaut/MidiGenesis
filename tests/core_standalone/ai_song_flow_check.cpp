@@ -116,6 +116,20 @@ MG_TEST_MAIN(ai_song_flow_check) {
     auto unl = generationPlanText("not mgl at all", d);
     AF_CHECK(!unl.ok() && unl.error().code == "composer.flow.mgl");
 
+    // ---- MG-4043: the plan that is tried before one is paid for ----
+    const std::size_t before = eventCount(store);
+    SongBrief slow = b;
+    slow.tempo = 73;
+    const std::string standIn = standInPlanText(planDraftFromBrief(slow));
+    auto standInDoc = mgl::loadPlanSource(standIn).document;
+    AF_CHECK(standInDoc && standInDoc->tempos.front().bpm == 73.0 && standInDoc->meters.front().numerator == 4);
+    AF_CHECK(!standInDoc->tracks.empty() && !standInDoc->sections.empty());
+    AF_CHECK(standIn == standInPlanText(planDraftFromBrief(slow)));
+    orch::PlanDraft impossible = planDraftFromBrief(slow);
+    impossible.brief.tempoBpm = -1;
+    AF_CHECK(standInPlanText(impossible).empty());
+    AF_CHECK(eventCount(store) == before);
+
     std::printf("ai_song_flow_check: step derivation (6 states) and generation plan text (4 cases) passed; scripted mocks only; network requests: 0\n");
     std::printf("ai_song_flow_check: OK\n");
     return 0;

@@ -56,6 +56,7 @@ public:
 
 inline ai::BatchItem item(const std::string& name, const std::string& text) {
     ai::BatchItem i;
+    i.request.content = ai::SongContent::noSong();
     i.name = name;
     i.request.model = "m";
     i.request.system = "Stable instructions.";

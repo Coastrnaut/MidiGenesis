@@ -155,7 +155,18 @@ struct BridgeHostServer::Impl {
     QByteArray buffer;
     bool closed = false;
     int extra = 0;
+    std::function<bool(const Json&)> hold;  // MG-4433
+    bool firstHeld = false;                  // the line first in the buffer has been held (counted once)
+    int held = 0;
     explicit Impl(BridgeHost& h) : host(h) {}
+    bool holds(const QByteArray& line) {
+        if (!hold || static_cast<std::size_t>(line.size()) > kBridgeLineBound) return false;
+        const auto parsed = Json::parse(line.toStdString());
+        if (!parsed.ok() || !hold(parsed.value())) return false;
+        if (!firstHeld) ++held;
+        firstHeld = true;
+        return true;
+    }
     void answer(const QByteArray& line) {
         Json reply;
         if (static_cast<std::size_t>(line.size()) > kBridgeLineBound) {
@@ -177,11 +188,19 @@ BridgeHostServer::~BridgeHostServer() {
 }
 
 bool BridgeHostServer::listen() {
+#ifdef Q_OS_WIN
     impl_->name = std::string(kBridgeServerName) + "-" + QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();
+#else
+    // A local socket path may hold at most 103 characters on macOS (104 with the end byte): below the test program's own
+    // temporary folder (MG-4426) the full 36-character id made it about 117, so 16 hex characters of the id are used there.
+    impl_->name = std::string(kBridgeServerName) + "-" + QUuid::createUuid().toString(QUuid::Id128).left(16).toStdString();
+#endif
     impl_->server.setSocketOptions(QLocalServer::UserAccessOption);
     return impl_->server.listen(QString::fromStdString(impl_->name));
 }
 const std::string& BridgeHostServer::name() const { return impl_->name; }
+void BridgeHostServer::setHold(std::function<bool(const Json&)> hold) { impl_->hold = std::move(hold); }
+int BridgeHostServer::callsHeld() const { return impl_->held; }
 bool BridgeHostServer::connected() const { return impl_->socket && !impl_->closed; }
 int BridgeHostServer::extraConnectionsRefused() const { return impl_->extra; }
 
@@ -208,7 +227,9 @@ bool BridgeHostServer::poll(int ms) {
             int nl;
             while ((nl = d.buffer.indexOf('\n')) >= 0) {
                 const QByteArray line = d.buffer.left(nl);
+                if (d.holds(line)) break;  // MG-4433: stays first in the buffer, unanswered, until the hold lets it go
                 d.buffer.remove(0, nl + 1);
+                d.firstHeld = false;
                 d.answer(line);
             }
             if (static_cast<std::size_t>(d.buffer.size()) > kBridgeLineBound) {

@@ -5,7 +5,8 @@
 // lists every problem, the consent statement and what changes and what stays (only this role; default, other roles and
 // existing tasks unchanged). Save (Alt+S) asks for consent first when the consent rule requires it (declining stores
 // nothing). Apply to a session (Alt+A) reassigns that role's unfinished tasks through the person-only reassignment after
-// showing exactly which tasks change (the MG-461 handoff: consent and session budget rechecked). Nothing is sent. Not docked yet.
+// showing exactly which tasks change (the MG-461 handoff: consent and session budget rechecked). Nothing is sent.
+// Shown in the Roles dock (Role settings tab).
 #include <QString>
 #include <QStringList>
 #include <QWidget>

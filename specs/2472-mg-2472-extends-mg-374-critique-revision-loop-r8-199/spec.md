@@ -17,6 +17,13 @@ split (see Assumptions). Tests backlog.r8_199.ac01, ac02, ac07, ac10, ac11.
   as a proposal; nothing is staged or applied by the review.
 - Q: Where is the review reachable? → A: As Qt-free library calls only; CLI and MCP surfacing is in the proposed split.
 
+### Session 2026-12-23
+
+Answers are the independent reader's repair sentences (reader ae11, 2026-12-23).
+
+- Q: Does the false-edit result name the key it used? → A: Yes: the result names the key it was judged against (FR-006).
+- Q: What happens to a third constraint of the same kind after a conflict? → A: A later one of the same kind replaces the last soft one and conflicts with the hard one (FR-002).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A diagnosis says what context it lacks (Priority: P1)
@@ -114,13 +121,15 @@ as intentional.
   the song's last bar without sections, that no chord overlaps.
 - **FR-002**: Constraint resolution keeps input order; for each kind other than Other, a later constraint replaces an
   earlier soft one of the same kind (superseded, with the replacing id); an earlier hard one is never replaced: the pair
-  is listed as a conflict and both stay chosen.
+  is listed as a conflict and both stay chosen. After a conflict, a later one of the same kind replaces the last soft
+  one and conflicts with the hard one.
 - **FR-003**: Rejected history lists every round with kept false: round, finding id, patch hash, reason.
 - **FR-004**: Reopen takes a round and patch bytes; it refuses an unknown round, a kept round, or bytes whose content hash
   (kind patch) differs from the round's patch hash; otherwise it returns the loaded transaction without applying it.
 - **FR-005**: Round statuses give `kept` or `unheard` per round id; JSON save and load of the records keeps them.
 - **FR-006**: False chromatic edits per round: notes of pitched tracks out of the song's key that are intentional (listed
-  ids, or any out-of-key note when chromaticism is `passing`) and are removed or changed in pitch, start or duration.
+  ids, or any out-of-key note when chromaticism is `passing`) and are removed or changed in pitch, start or duration;
+  the result names the key it was judged against.
 - **FR-007**: Read-only, offline, deterministic, Qt-free; MG-374 records, events and loop behaviour unchanged; no metric
   change.
 

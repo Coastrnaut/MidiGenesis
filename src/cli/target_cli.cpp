@@ -66,6 +66,7 @@ Loaded load(const std::string& path, const std::optional<mg::chart::Dialect>& di
     }
     l.ok = true;
     l.song = std::move(song).take();
+    for (const auto& row : l.song.warnings) std::cerr << "warning " << path << ": " << row << "\n";  // MG-4253
     return l;
 }
 

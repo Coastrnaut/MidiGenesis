@@ -28,6 +28,9 @@ struct NoteEvent {
     bool exact = true;                              // false when b's tick did not scale exactly to a's PPQ (rounded down)
     std::optional<NoteValues> a, b;
 };
+// Bar, beat (both from 1) and offset (ticks after the beat) of `tick` in the metre map of `d` at its PPQ; 4/4 before the
+// first time signature, and a time signature inside a bar starts the next bar (MG-3334; public for MG-3335).
+void placeTick(const Doc& d, std::int64_t tick, int& bar, int& beat, std::int64_t& offset);
 // Ordered by tick, track, pitch, id.
 std::vector<NoteEvent> noteEvents(const Doc& a, const Doc& b);
 Json noteEventsJson(const std::vector<NoteEvent>& events);

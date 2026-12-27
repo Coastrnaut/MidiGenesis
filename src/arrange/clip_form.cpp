@@ -7,6 +7,8 @@
 #include <set>
 #include <utility>
 
+#include "midigenesis/core/provenance_rights.h"
+
 namespace mg::arrange {
 namespace {
 
@@ -87,6 +89,7 @@ Result<ClipArrangement> arrangeClips(const Composition& head, const std::vector<
     int bar = 0;
     for (const auto& slot : form) {
         const ClipSource& c = *byId.at(slot.clip);
+        keepImportOrigin(a.song, c.song);  // MG-4036
         if (!letters.count(c.id)) {
             letters[c.id] = static_cast<char>('A' + static_cast<int>(letters.size() % 26));
             a.clips.push_back(c.id);

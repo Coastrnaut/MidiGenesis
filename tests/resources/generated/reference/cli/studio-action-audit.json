@@ -276,6 +276,14 @@
       "value": "extensions run inside the studio host only"
     },
     {
+      "coverage": "studio",
+      "id": "action:actionFitLyric",
+      "kind": "action",
+      "name": "Fit words to melody",
+      "task": "song",
+      "value": "lyric fit"
+    },
+    {
       "coverage": "none",
       "id": "action:actionFocusEditor",
       "kind": "action",
@@ -346,6 +354,14 @@
       "name": "Import MIDI",
       "task": "song",
       "value": "studio commands open a song with --project DIR or --input FILE"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionKeptPlans",
+      "kind": "action",
+      "name": "Kept AI plans",
+      "task": "song",
+      "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
     },
     {
       "coverage": "none",
@@ -498,6 +514,14 @@
       "name": "Previous panel",
       "task": "navigate",
       "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "studio",
+      "id": "action:actionPrivateParts",
+      "kind": "action",
+      "name": "Private parts",
+      "task": "song",
+      "value": "private add"
     },
     {
       "coverage": "studio",
@@ -684,12 +708,12 @@
       "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
     },
     {
-      "coverage": "none",
+      "coverage": "studio",
       "id": "action:actionStorageCleanup",
       "kind": "action",
       "name": "Storage and clean-up",
       "task": "settings",
-      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+      "value": "storage cleanup"
     },
     {
       "coverage": "studio",
@@ -762,6 +786,14 @@
       "name": "Undo",
       "task": "edit",
       "value": "revision restore"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionUseComposedSong",
+      "kind": "action",
+      "name": "Use the composed song",
+      "task": "song",
+      "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
     },
     {
       "coverage": "none",
@@ -861,6 +893,14 @@
     },
     {
       "coverage": "none",
+      "id": "dialog:KeptPlansWindow",
+      "kind": "dialog",
+      "name": "Kept AI plans",
+      "task": "song",
+      "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
+    },
+    {
+      "coverage": "none",
       "id": "dialog:KeyboardReferenceDialog",
       "kind": "dialog",
       "name": "Keyboard reference",
@@ -874,6 +914,14 @@
       "name": "Keyboard shortcuts",
       "task": "settings",
       "value": "studio setting; headless commands take their options per call"
+    },
+    {
+      "coverage": "studio",
+      "id": "dialog:LyricFitDialog",
+      "kind": "dialog",
+      "name": "Fit words to melody",
+      "task": "song",
+      "value": "lyric fit"
     },
     {
       "coverage": "studio",
@@ -898,6 +946,14 @@
       "name": "Payload inspector",
       "task": "ai_setup",
       "value": "provider send"
+    },
+    {
+      "coverage": "studio",
+      "id": "dialog:PrivateMarksDialog",
+      "kind": "dialog",
+      "name": "Private parts",
+      "task": "song",
+      "value": "private add"
     },
     {
       "coverage": "studio",
@@ -1085,6 +1141,14 @@
     },
     {
       "coverage": "none",
+      "id": "dialog:QFileDialog:Save the AI's answer",
+      "kind": "dialog",
+      "name": "Save the AI's answer",
+      "task": "create",
+      "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
+    },
+    {
+      "coverage": "none",
       "id": "dialog:QFileDialog:SoundFont",
       "kind": "dialog",
       "name": "SoundFont",
@@ -1169,14 +1233,6 @@
       "kind": "dialog",
       "name": "Confirmations (general)",
       "task": "edit",
-      "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
-    },
-    {
-      "coverage": "none",
-      "id": "dialog:QMessageBox:A factory run is going",
-      "kind": "dialog",
-      "name": "A factory run is going",
-      "task": "create",
       "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
     },
     {
@@ -1325,6 +1381,14 @@
     },
     {
       "coverage": "none",
+      "id": "dialog:QMessageBox:Settings file damaged",
+      "kind": "dialog",
+      "name": "Settings file damaged",
+      "task": "song",
+      "value": "studio setting; headless commands take their options per call"
+    },
+    {
+      "coverage": "none",
       "id": "dialog:QMessageBox:Start a new composer session",
       "kind": "dialog",
       "name": "Start a new composer session",
@@ -1357,6 +1421,14 @@
     },
     {
       "coverage": "none",
+      "id": "dialog:ResumeChoiceDialog",
+      "kind": "dialog",
+      "name": "Resume this run?",
+      "task": "create",
+      "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
+    },
+    {
+      "coverage": "none",
       "id": "dialog:SettingsWindow",
       "kind": "dialog",
       "name": "Settings window",
@@ -1364,12 +1436,12 @@
       "value": "studio setting; headless commands take their options per call"
     },
     {
-      "coverage": "none",
+      "coverage": "studio",
       "id": "dialog:StorageDialog",
       "kind": "dialog",
       "name": "Storage and clean-up",
       "task": "settings",
-      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+      "value": "storage cleanup"
     },
     {
       "coverage": "none",
@@ -1564,6 +1636,12 @@
       "value": "export"
     },
     {
+      "command": "export-guided",
+      "coverage": "studio",
+      "program": "midigenesis",
+      "value": "export"
+    },
+    {
       "command": "factory binding-check",
       "coverage": "legacy",
       "program": "midigenesis",
@@ -1607,6 +1685,12 @@
     },
     {
       "command": "factory state",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "factory takes",
       "coverage": "legacy",
       "program": "midigenesis",
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
@@ -1864,6 +1948,12 @@
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
+      "command": "part-clip",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
       "command": "pipeline",
       "coverage": "studio",
       "program": "midigenesis",
@@ -2026,6 +2116,24 @@
       "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
     },
     {
+      "command": "candidate edit",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
+      "command": "candidate export",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
+      "command": "candidates",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
       "command": "check-archive",
       "coverage": "legacy",
       "program": "midigenesis_ws",
@@ -2135,6 +2243,12 @@
     },
     {
       "command": "restore",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
+      "command": "take-history",
       "coverage": "legacy",
       "program": "midigenesis_ws",
       "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
@@ -2672,6 +2786,12 @@
     {
       "coverage": "mcp",
       "matched": "score.*",
+      "tool": "score.form",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "score.*",
       "tool": "score.harmony",
       "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
     },
@@ -2768,24 +2888,24 @@
         "studio": 17
       },
       "ia": {
-        "none": 107,
-        "studio": 48
+        "none": 110,
+        "studio": 54
       },
       "legacy": {
-        "legacy": 101,
+        "legacy": 107,
         "planned": 5,
-        "studio": 20
+        "studio": 21
       },
       "mcp": {
-        "mcp": 79,
+        "mcp": 80,
         "planned": 3,
         "studio": 20
       }
     },
     "experiments": 18,
-    "ia": 155,
-    "legacy": 126,
-    "mcp": 102,
+    "ia": 164,
+    "legacy": 133,
+    "mcp": 103,
     "unmapped": 0,
     "violations": 0
   }

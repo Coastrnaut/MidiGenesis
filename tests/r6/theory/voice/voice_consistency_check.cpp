@@ -4,7 +4,7 @@
 //   <songs dir> <baseline file> --write-baseline  writes the six voice.* values of every song (raw and normalized
 //                                                with 17 significant digits, known/unknown, reason) from the code as it
 //                                                is (run once before any source change; committed).
-// Check: per song and rate metric, unknown iff observations 0, else double(findings) / double(observations) == raw
+// Check: per song and rate metric, unknown iff observations 0, else double(findings + counted places, MG-4190) / double(observations) == raw
 // exactly; no metric finding carries a vl.* rule id and every one has scope "metric"; every finding's witness is
 // re-derived from the song at its tick (which must be an onset); coverage floor; the six values equal the baseline;
 // perturbations (remove a finding, add an observation, relabel a finding, shift a finding by one tick) are detected;
@@ -77,6 +77,13 @@ int compareCounts(const std::string& song, const theory::MetricReport& r,
             if (std::find(rules.begin(), rules.end(), f.ruleId) != rules.end()) {
                 ++n;
                 if (f.metric != metric) { ++bad; if (print) fail(song + ": finding " + f.ruleId + " names metric " + f.metric); }
+            }
+        // MG-4190: a counted place (crossed parts, a repeated leading tone) is counted by the version-1 formula but
+        // not reported; (findings + counted) / observations == raw.
+        for (const auto& cp : r.counted)
+            if (std::find(rules.begin(), rules.end(), cp.finding.ruleId) != rules.end()) {
+                ++n;
+                if (cp.finding.metric != metric) { ++bad; if (print) fail(song + ": counted " + cp.finding.ruleId + " names metric " + cp.finding.metric); }
             }
         auto obsIt = r.observations.find(metric);
         const std::size_t obs = obsIt == r.observations.end() ? 0 : obsIt->second;

@@ -27,8 +27,10 @@ std::string fromLatin1(const std::string& raw) {
     return out;
 }
 
-// Bar, beat (both from 1) and offset of `tick` in the metre map of `d` at its PPQ.
-void place(const Doc& d, std::int64_t tick, int& bar, int& beat, std::int64_t& offset) {
+}  // namespace
+
+// Bar, beat (both from 1) and offset of `tick` in the metre map of `d` at its PPQ (public since MG-3335).
+void placeTick(const Doc& d, std::int64_t tick, int& bar, int& beat, std::int64_t& offset) {
     const std::int64_t ppq = d.ppq > 0 ? d.ppq : 480;
     auto metres = metreMap(d);
     std::vector<std::array<std::int64_t, 3>> m;
@@ -51,6 +53,8 @@ void place(const Doc& d, std::int64_t tick, int& bar, int& beat, std::int64_t& o
         barsBefore += (m[i + 1][0] - start + barTicks - 1) / barTicks;  // a change inside a bar starts the next bar
     }
 }
+
+namespace {
 
 struct Key {
     std::string track;
@@ -93,7 +97,7 @@ std::vector<NoteEvent> noteEvents(const Doc& a, const Doc& b) {
         e.exact = pb ? pb->exact : true;
         if (pa) e.a = NoteValues{pa->duration, pa->velocity};
         if (pb) e.b = NoteValues{pb->duration, pb->velocity};
-        place(a, k.onset, e.bar, e.beat, e.offset);
+        placeTick(a, k.onset, e.bar, e.beat, e.offset);
         out.push_back(std::move(e));
     };
     static const std::vector<Played> none;

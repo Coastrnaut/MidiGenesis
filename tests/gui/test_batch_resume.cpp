@@ -176,7 +176,7 @@ private slots:
             QCOMPARE(second.openCost(), counted);
             // 1 request used, 1 open: with a limit of 2 neither a batch nor a normal request goes out.
             QVERIFY(second.studio->setBudget(2, 0, 0));
-            QVERIFY2(second.press("studioBatchOffer").contains("requests cap"), qPrintable(second.note()));
+            QVERIFY2(second.press("studioBatchOffer").contains("your request limit"), qPrintable(second.note()));
             QCOMPARE(second.studio->checkStatus(), ProviderStudio::Outcome::Failed);
             QCOMPARE(server.requests.size(), 0);
             // Another address: neither is contacted.

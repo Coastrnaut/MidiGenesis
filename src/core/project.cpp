@@ -10,6 +10,7 @@
 #include <filesystem>
 #include <fstream>
 #include <sstream>
+#include <string_view>
 
 namespace mg {
 
@@ -151,8 +152,14 @@ Result<std::string> readText(const std::string& path, std::size_t maxBytes) {
 }
 
 // ---------------- project ----------------
+Composition withoutStoredOnly(Composition c) {
+    c.metadata.erase(kStoredVersionsOnlyKey);
+    return c;
+}
+
 namespace {
 std::string projectTextWith(const Composition& c, const std::string& mglPlan) {
+    if (c.metadata.count(kStoredVersionsOnlyKey)) return projectTextWith(withoutStoredOnly(c), mglPlan);  // MG-4263
     std::string body = toJson(c).dump(1);
     Json wrapper = Json::object();
     wrapper["format"] = "midigenesis.project";
@@ -235,6 +242,7 @@ void UndoHistory::push(const Composition& c, std::string label) {
 void UndoHistory::dropOldest() {
     bytes_ -= states_.front().bytes;
     states_.erase(states_.begin());
+    ++dropped_;  // MG-4465
     if (cursor_ > 0) --cursor_;
 }
 void UndoHistory::enforceCap() {
@@ -283,23 +291,36 @@ Result<Composition> RecoveryJournal::recoverLatest() const {
     auto text = readText(path_);
     if (!text) return text.error();
     const std::string& s = text.value();
-    std::size_t pos = 0;
-    std::string lastGood;
-    while (pos < s.size()) {
-        auto nl = s.find('\n', pos);
-        if (nl == std::string::npos) break;
-        std::istringstream hdr(s.substr(pos, nl - pos));
-        std::string magic, hash;
-        std::size_t len = 0;
-        hdr >> magic >> len >> hash;
-        if (magic != "MGJ1" || nl + 1 + len > s.size()) break;  // torn tail
-        std::string body = s.substr(nl + 1, len);
-        if (sha256Hex(body) != hash) break;
-        lastGood = body;
-        pos = nl + 1 + len + 1;
+    // MG-3913: a damaged or torn record does not end the search. MG-4202: length and sha256 alone decide whether a record
+    // counts, whatever follows its body, and after it the search goes on right behind the body, because the next header may
+    // start there when only the line break was lost. The last record that counts wins.
+    // What bounds the work: a header must have its line break before the next "MGJ1 " text, and a body, which append()
+    // writes as one line, must end within its line. So each line is hashed for one header at most.
+    static constexpr std::string_view kMagic = "MGJ1 ";
+    const std::string_view all(s);
+    std::string_view lastGood;
+    std::size_t pos = all.find(kMagic);
+    while (pos != std::string_view::npos) {
+        std::size_t next = all.find(kMagic, pos + kMagic.size());
+        const std::string_view piece = all.substr(pos, next == std::string_view::npos ? next : next - pos);
+        if (const auto headerEnd = piece.find('\n'); headerEnd != std::string_view::npos) {
+            std::istringstream header{std::string(piece.substr(kMagic.size(), headerEnd - kMagic.size()))};
+            std::size_t length = 0;
+            std::string hash;
+            if ((header >> length >> hash) && length > 0) {
+                const std::string_view rest = all.substr(pos + headerEnd + 1);
+                const std::string_view line = rest.substr(0, rest.find('\n'));
+                if (length <= line.size() && sha256Hex(std::string(line.substr(0, length))) == hash) {
+                    lastGood = line.substr(0, length);
+                    const std::size_t behind = pos + headerEnd + 1 + length;
+                    if (next < behind) next = all.find(kMagic, behind);  // that header text was part of the body
+                }
+            }
+        }
+        pos = next;
     }
     if (lastGood.empty()) return Result<Composition>::fail("journal.empty", "no complete snapshot in recovery journal");
-    auto j = Json::parse(lastGood);
+    auto j = Json::parse(std::string(lastGood));
     if (!j) return j.error();
     return compositionFromJson(j.value());
 }

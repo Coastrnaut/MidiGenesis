@@ -17,6 +17,10 @@ inline constexpr const char* kFlagNoNotes = "song.no_notes";
 inline constexpr const char* kFlagEmptySection = "song.empty_section";
 inline constexpr const char* kFlagOnePitchClass = "song.one_pitch_class";
 inline constexpr const char* kFlagDrumOnBass = "song.pitched_drum_on_bass";
+// MG-1966: a hint, changes no count: an aligned span of 8 full bars (bars 1-8, 9-16, ... of the bar map, a pickup bar
+// excluded) in which no note of any track starts. Held notes do not count.
+inline constexpr const char* kFlagSilentSpan = "song.silent_span";
+inline constexpr int kSilentSpanBars = 8;
 inline constexpr std::size_t kMaxFlagsPerCode = 32;
 
 struct SongFlag {

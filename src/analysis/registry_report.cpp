@@ -16,6 +16,51 @@ Json numberOrNull(const std::optional<double>& v) {
     return v && std::isfinite(*v) ? Json(*v) : Json();
 }
 
+// The registry values of each realisation per metric (nullopt when unknown), registry order.
+std::vector<std::vector<std::optional<double>>> valuesPerMetric(const std::vector<RegistryReport>& reports) {
+    const auto& reg = metricRegistry();
+    std::vector<std::vector<std::optional<double>>> out(reg.size());
+    for (std::size_t m = 0; m < reg.size(); ++m) {
+        out[m].reserve(reports.size());
+        for (const auto& rep : reports) {
+            if (m < rep.values.size() && rep.values[m].id == reg[m].id && !rep.values[m].unknown)
+                out[m].emplace_back(rep.values[m].value);
+            else
+                out[m].emplace_back(std::nullopt);
+        }
+    }
+    return out;
+}
+
+std::vector<double> knownOf(const std::vector<std::optional<double>>& v) {
+    std::vector<double> out;
+    for (const auto& x : v)
+        if (x && std::isfinite(*x)) out.push_back(*x);
+    return out;
+}
+
+Json sideJson(const SeedMetricStats& s) {
+    Json e = Json::object();
+    e["known"] = Json(static_cast<std::uint64_t>(s.known));
+    e["unknown"] = Json(static_cast<std::uint64_t>(s.unknown));
+    e["mean"] = numberOrNull(s.mean);
+    e["sd"] = numberOrNull(s.sd);
+    e["ci_low"] = numberOrNull(s.ciLow);
+    e["ci_high"] = numberOrNull(s.ciHigh);
+    return e;
+}
+
+Json realisationsJson(const std::vector<std::uint64_t>& seeds, const std::vector<std::string>& hashes) {
+    Json reals = Json::array();
+    for (std::size_t i = 0; i < seeds.size(); ++i) {
+        Json r = Json::object();
+        r["seed"] = Json(seeds[i]);
+        r["score_hash"] = i < hashes.size() ? hashes[i] : std::string();
+        reals.push(std::move(r));
+    }
+    return reals;
+}
+
 }  // namespace
 
 RegistryReport registryReport(const Composition& c) {
@@ -131,6 +176,152 @@ Result<SeedVariance> seedVariance(const SeedRealise& realise, int n, const Boots
         out.metrics.push_back(std::move(s));
     }
     return out;
+}
+
+Result<SeedComparison> seedComparison(const SeedRealise& a, const SeedRealise& b, int n, const BootstrapSettings& settings) {
+    if (n < 1 || n > kMaxSeedVarianceN)
+        return Result<SeedComparison>::fail("analysis.seeds.n", "the number of seeds must be from 1 to " + std::to_string(kMaxSeedVarianceN) +
+                                                                    " (got " + std::to_string(n) + ")");
+    if (!a || !b) return Result<SeedComparison>::fail("analysis.seeds.realise", "no realisation function was given");
+    SeedComparison out;
+    out.bootstrap = settings;
+    out.registrySize = metricCount();
+    std::vector<RegistryReport> repA, repB;
+    repA.reserve(static_cast<std::size_t>(n));
+    repB.reserve(static_cast<std::size_t>(n));
+    for (int i = 1; i <= n; ++i) {
+        const auto seed = static_cast<std::uint64_t>(i);
+        auto ra = a(seed);
+        if (!ra.ok()) return Result<SeedComparison>(ra.error());
+        auto rb = b(seed);
+        if (!rb.ok()) return Result<SeedComparison>(rb.error());
+        out.seeds.push_back(seed);
+        out.hashesA.push_back(ra->scoreHash);
+        out.hashesB.push_back(rb->scoreHash);
+        repA.push_back(registryReport(ra->score));
+        repB.push_back(registryReport(rb->score));
+    }
+    const auto valsA = valuesPerMetric(repA);
+    const auto valsB = valuesPerMetric(repB);
+    const auto& reg = metricRegistry();
+    out.rows.reserve(reg.size());
+    for (std::size_t m = 0; m < reg.size(); ++m) {
+        SeedComparisonRow row = compareSeedValues(valsA[m], valsB[m], settings);
+        row.id = reg[m].id;
+        row.family = reg[m].family;
+        row.kind = kindName(reg[m].kind);
+        for (auto* s : {&row.a, &row.b}) {
+            s->id = row.id;
+            s->family = row.family;
+            s->kind = row.kind;
+        }
+        out.rows.push_back(std::move(row));
+    }
+    return out;
+}
+
+SeedComparisonRow compareSeedValues(const std::vector<std::optional<double>>& a, const std::vector<std::optional<double>>& b,
+                                    const BootstrapSettings& settings) {
+    SeedComparisonRow row;
+    row.a = summarizeSeedValues(a, settings);
+    row.b = summarizeSeedValues(b, settings);
+    if (row.a.mean && row.b.mean) row.difference = *row.b.mean - *row.a.mean;
+    const auto ka = knownOf(a);
+    const auto kb = knownOf(b);
+    if (ka.size() < 2 || kb.size() < 2) return row;
+    // One stream per metric; each resample draws |A| from A, then |B| from B (independent resampling).
+    RandomStream rng(settings.seed);
+    const int lastA = static_cast<int>(ka.size()) - 1, lastB = static_cast<int>(kb.size()) - 1;
+    std::vector<double> diffs;
+    diffs.reserve(static_cast<std::size_t>(std::max(settings.resamples, 0)));
+    for (int k = 0; k < settings.resamples; ++k) {
+        double ta = 0.0, tb = 0.0;
+        for (std::size_t i = 0; i < ka.size(); ++i) ta += ka[static_cast<std::size_t>(rng.range(0, lastA))];
+        for (std::size_t i = 0; i < kb.size(); ++i) tb += kb[static_cast<std::size_t>(rng.range(0, lastB))];
+        diffs.push_back(tb / static_cast<double>(kb.size()) - ta / static_cast<double>(ka.size()));
+    }
+    if (diffs.empty()) {
+        row.differenceLow = row.differenceHigh = row.difference;
+    } else {
+        const double tail = (1.0 - settings.level) / 2.0;
+        row.differenceLow = stats::quantile7(diffs, tail);
+        row.differenceHigh = stats::quantile7(diffs, 1.0 - tail);
+    }
+    return row;
+}
+
+ComparisonSample singleSampleStatement(std::size_t columns) {
+    ComparisonSample s;
+    s.perSide.assign(columns, 1);
+    s.note = "one sample per side: no seed spread or interval; use studio analyze seeds-compare for seed-aware comparison";
+    return s;
+}
+
+Json comparisonSampleToJson(const ComparisonSample& s) {
+    Json j = Json::object();
+    Json per = Json::array();
+    for (int n : s.perSide) per.push(Json(n));
+    j["per_side"] = std::move(per);
+    j["seed_spread"] = s.seedSpread;
+    j["interval"] = s.interval;
+    j["note"] = s.note;
+    return j;
+}
+
+Json seedComparisonToJson(const SeedComparison& c) {
+    Json j = Json::object();
+    j["schema"] = kSeedComparisonSchema;
+    j["interpretation"] = kMetricInterpretation;
+    Json specA = Json::object();
+    specA["file"] = c.fileA;
+    specA["sha256"] = c.shaA;
+    j["spec"] = std::move(specA);
+    Json specB = Json::object();
+    specB["file"] = c.fileB;
+    specB["sha256"] = c.shaB;
+    j["against"] = std::move(specB);
+    Json seeds = Json::array();
+    for (auto s : c.seeds) seeds.push(Json(s));
+    j["seeds"] = std::move(seeds);
+    Json reals = Json::object();
+    reals["spec"] = realisationsJson(c.seeds, c.hashesA);
+    reals["against"] = realisationsJson(c.seeds, c.hashesB);
+    j["realisations"] = std::move(reals);
+    Json b = Json::object();
+    b["seed"] = Json(c.bootstrap.seed);
+    b["resamples"] = Json(c.bootstrap.resamples);
+    b["level"] = Json(c.bootstrap.level);
+    b["quantile"] = "type7";
+    b["statistic"] = "mean; difference of means (against - spec), independent resampling";
+    j["bootstrap"] = std::move(b);
+    j["registry_size"] = Json(static_cast<std::uint64_t>(c.registrySize));
+    j["metric_count"] = Json(static_cast<std::uint64_t>(c.rows.size()));
+    ComparisonSample sample;
+    const int n = static_cast<int>(c.seeds.size());
+    sample.perSide = {n, n};
+    sample.seedSpread = n >= 2;
+    sample.interval = n >= 2;
+    sample.note = n >= 2 ? std::to_string(n) + " seeds per side: seed spread (SD) and bootstrap intervals where a side has two or more known values"
+                         : "one seed per side: no seed spread or interval";
+    j["sample"] = comparisonSampleToJson(sample);
+    Json ms = Json::array();
+    for (const auto& r : c.rows) {
+        Json e = Json::object();
+        e["id"] = r.id;
+        e["family"] = r.family;
+        e["kind"] = r.kind;
+        const MetricSpec* spec = findMetricSpec(r.id);
+        e["evidence_status"] = evidenceStatusName(spec ? spec->card.status : EvidenceStatus::Unchecked);
+        e["spec"] = sideJson(r.a);
+        e["against"] = sideJson(r.b);
+        e["difference"] = numberOrNull(r.difference);
+        e["difference_low"] = numberOrNull(r.differenceLow);
+        e["difference_high"] = numberOrNull(r.differenceHigh);
+        e["unknown_any"] = r.a.known == 0 || r.b.known == 0;
+        ms.push(std::move(e));
+    }
+    j["metrics"] = std::move(ms);
+    return j;
 }
 
 Json seedVarianceToJson(const SeedVariance& v) {

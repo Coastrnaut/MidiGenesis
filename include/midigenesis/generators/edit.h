@@ -134,6 +134,7 @@ struct RegenReport {
     int motifOctaveShift = 0;
     int registerFolded = 0;
     int leftOutRegister = 0;        // fresh notes left out by the motif span or the register
+    int finalBeatRetargeted = 0;    // last fresh notes moved to a chord tone in the final beat (FR-005)
     // MG-3560 listening (zero unless requested).
     int listenMoved = 0, listenLeftOut = 0;      // fresh notes moved off a clash / left out (no pitch fits)
     int songMotifPlaced = 0, songMotifLeftOut = 0;  // section starts opened with the song's motif / where no shift fits

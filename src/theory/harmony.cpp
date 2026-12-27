@@ -99,8 +99,10 @@ Result<Chord> romanToChord(const std::string& text, const KeySignature& key) {
 Cadence classifyCadence(const std::string& pen, const std::string& fin) {
     auto a = parseRoman(pen), b = parseRoman(fin);
     if (!a || !b) return Cadence::None;
-    const auto& x = a.value();
-    const auto& y = b.value();
+    return classifyCadence(a.value(), b.value());
+}
+
+Cadence classifyCadence(const RomanChord& x, const RomanChord& y) {
     bool xDominant = !x.secondaryOf && x.accidental == 0 && (x.degree == 5 || (x.degree == 7 && (x.quality == "dim" || x.quality == "dim7" || x.quality == "m7b5")));
     bool yTonic = !y.secondaryOf && y.accidental == 0 && y.degree == 1;
     if (xDominant && yTonic) return Cadence::Authentic;
@@ -108,6 +110,29 @@ Cadence classifyCadence(const std::string& pen, const std::string& fin) {
     if (xDominant && x.degree == 5 && !y.secondaryOf && y.accidental == 0 && y.degree == 6) return Cadence::Deceptive;
     if (!y.secondaryOf && y.accidental == 0 && y.degree == 5 && !(x.degree == 5 && !x.secondaryOf)) return Cadence::Half;
     return Cadence::None;
+}
+
+std::optional<RomanChord> romanOfChord(const Chord& chord, const KeySignature& key) {
+    const bool minor = isMinorKey(key.scale);
+    std::vector<int> scale = minor ? kNatMinor : kMajor;
+    if (!minor && key.scale != "major" && key.scale != "ionian") {
+        auto s = findScale(key.scale);
+        if (s && s.value().heptatonic()) scale = s.value().intervals;
+    }
+    const int rel = ((chord.root - key.tonic) % 12 + 12) % 12;
+    const std::string& q = chord.quality.symbol;
+    RomanChord r;
+    r.quality = q;
+    if (minor && rel == 11 && (q == "dim" || q == "dim7" || q == "m7b5")) {
+        r.degree = 7;
+        return r;
+    }
+    for (std::size_t d = 0; d < scale.size(); ++d)
+        if (scale[d] == rel) {
+            r.degree = static_cast<int>(d) + 1;
+            return r;
+        }
+    return std::nullopt;
 }
 
 std::string cadenceName(Cadence c) {

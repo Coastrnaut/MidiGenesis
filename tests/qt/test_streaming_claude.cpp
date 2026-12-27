@@ -75,7 +75,81 @@ private slots:
     void cutOffStreamKeepsWorstCaseInTheWorkspaceBudget();
     void errorAfterMessageStartIsChargedAndNotResent();
     void streamedStopReasonsAreNormalized();
+    // MG-4260 FR-007 (lead, 2026-12-23): with streaming off, an answer that breaks off, stalls, is too large or can't be
+    // read is handed over as far as it came (refusedText), marked as not complete, and never used.
+    void unstreamedBrokenAnswerIsHandedOver();
+    void unstreamedTimeoutKeepsWhatCame();
+    void unstreamedUnreadableAnswerIsHandedOver();
+    void unstreamedTooLargeAnswerIsHandedOverAsFarAsRead();
 };
+
+namespace {
+const QByteArray kHalfMessage = R"({"id":"msg_h","type":"message","role":"assistant","content":[{"type":"text","text":"MG4260-HALF and then)";
+ClaudeConfig unstreamed(const MockHttpServer& s) {
+    auto c = cfgFor(s);
+    c.stream = false;
+    return c;
+}
+}  // namespace
+
+// [planted: refusedText only from the stream accumulator (src/qt/claude.cpp) -> empty]
+void TestStreamingClaude::unstreamedBrokenAnswerIsHandedOver() {
+    MockHttpServer srv;
+    srv.chunks = {kHalfMessage};  // a declared length that never comes: the connection breaks in the middle
+    srv.extraHeaders = "Content-Length: 4096\r\n";
+    srv.chunkIntervalMs = 5;
+    ClaudeMessagesProvider p(unstreamed(srv));
+    const auto r = p.send(req());
+    QVERIFY(!r.ok);
+    QVERIFY(r.text.empty());
+    QCOMPARE(r.refusedText, std::string(kHalfMessage.constData()));
+    QVERIFY2(r.failure.message.find("not complete") != std::string::npos || r.failure.message.find("could not be read") != std::string::npos,
+             r.failure.message.c_str());
+}
+
+// [planted: guardedPostJson aborts without keepArrived -> the bytes that came are dropped]
+void TestStreamingClaude::unstreamedTimeoutKeepsWhatCame() {
+    MockHttpServer srv;
+    srv.chunks = {kHalfMessage};
+    srv.extraHeaders = "Content-Length: 4096\r\n";
+    srv.chunkIntervalMs = 5;
+    srv.holdOpenAfterChunks = true;  // then silence until the deadline
+    auto c = unstreamed(srv);
+    c.timeoutMs = 800;
+    ClaudeMessagesProvider p(c);
+    const auto r = p.send(req());
+    QVERIFY(!r.ok);
+    QCOMPARE(r.failure.code, std::string("provider.timeout"));
+    QVERIFY(r.text.empty());
+    QCOMPARE(r.refusedText, std::string(kHalfMessage.constData()));
+    QVERIFY2(r.failure.message.find("as far as it came") != std::string::npos, r.failure.message.c_str());
+}
+
+// [planted: no refusedText for response.malformed (src/qt/claude.cpp)]
+void TestStreamingClaude::unstreamedUnreadableAnswerIsHandedOver() {
+    MockHttpServer srv;
+    srv.body = kHalfMessage;  // whole as sent, but not JSON
+    ClaudeMessagesProvider p(unstreamed(srv));
+    const auto r = p.send(req());
+    QVERIFY(!r.ok);
+    QCOMPARE(r.failure.code, std::string("response.malformed"));
+    QVERIFY(r.text.empty());
+    QCOMPARE(r.refusedText, std::string(kHalfMessage.constData()));
+    QVERIFY2(r.failure.message.find("could not be read") != std::string::npos, r.failure.message.c_str());
+}
+
+// [planted: the body cleared when it is too large (src/qt/llm.cpp) -> nothing shown]
+void TestStreamingClaude::unstreamedTooLargeAnswerIsHandedOverAsFarAsRead() {
+    MockHttpServer srv;
+    srv.body = kHalfMessage + QByteArray(5 * 1024 * 1024, 'x');  // over the 4 MiB bound
+    ClaudeMessagesProvider p(unstreamed(srv));
+    const auto r = p.send(req());
+    QVERIFY(!r.ok);
+    QVERIFY(r.text.empty());
+    QVERIFY(!r.refusedText.empty() && r.refusedText.size() <= std::size_t(4 * 1024 * 1024));
+    QVERIFY(r.refusedText.rfind(kHalfMessage.constData(), 0) == 0);  // it starts with what came first
+    QVERIFY2(r.failure.message.find("the rest was not read") != std::string::npos, r.failure.message.c_str());
+}
 
 void TestStreamingClaude::fragmentedStreamIsAssembled() {
     MockHttpServer srv;
@@ -116,6 +190,7 @@ void TestStreamingClaude::idleTimeoutDiscardsPartialOutput() {
     QCOMPARE(r.failure.code, std::string("provider.stream_idle"));
     QVERIFY(r.text.empty());
     QCOMPARE(preview, QString("partial"));  // it was only ever a preview
+    QCOMPARE(r.refusedText, std::string("partial"));  // MG-4260 FR-033: shown to the person, never used
     QVERIFY2(t.elapsed() < 3000, qPrintable(QString::number(t.elapsed())));
 }
 
@@ -137,6 +212,7 @@ void TestStreamingClaude::cancellationMidStream() {
     QVERIFY(!r.ok);
     QCOMPARE(r.failure.kind, FailureKind::Cancelled);
     QVERIFY(r.text.empty());
+    QVERIFY(r.refusedText.rfind("xxx", 0) == 0);
     QVERIFY2(t.elapsed() < 1500, qPrintable(QString::number(t.elapsed())));
     QVERIFY(srv.chunksWritten < 100);
 }
@@ -168,6 +244,7 @@ void TestStreamingClaude::errorEventInStream() {
     QCOMPARE(r.failure.kind, FailureKind::Overloaded);
     QVERIFY(r.failure.retryable);
     QVERIFY(r.text.empty());
+    QCOMPARE(r.refusedText, std::string("Hel"));
 }
 
 void TestStreamingClaude::earlyCloseIsIncomplete() {
@@ -179,6 +256,7 @@ void TestStreamingClaude::earlyCloseIsIncomplete() {
     QVERIFY(!r.ok);
     QCOMPARE(r.failure.code, std::string("stream.incomplete"));
     QVERIFY(r.text.empty());
+    QCOMPARE(r.refusedText, std::string("cut off"));
 }
 
 void TestStreamingClaude::httpErrorBeforeStreaming() {
@@ -311,6 +389,7 @@ void TestStreamingClaude::streamedStopReasonsAreNormalized() {
         QVERIFY(!r.ok);
         QCOMPARE(r.failure.kind, FailureKind::ContextExhausted);
         QVERIFY(r.text.empty());
+        QCOMPARE(r.refusedText, std::string("partial"));
     }
     {
         MockHttpServer srv;

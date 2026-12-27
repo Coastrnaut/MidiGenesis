@@ -22,10 +22,13 @@
 
 #include "editors.h"
 #include "midigenesis/export/fluidsynth.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/harmony.h"
+#include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/qt/transport.h"
 #include "midigenesis/orchestration/candidate_rejection.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -92,6 +95,7 @@ ComposerWorkbench::ComposerWorkbench(StudioDocument* doc, qt::TransportService* 
     status_->setObjectName("wbStatus");
     status_->setAccessibleName(tr("Workbench status"));
     status_->setWordWrap(true);
+    status_->setTextFormat(Qt::PlainText);  // MG-4123: it can quote the person's own words
     root->addWidget(status_);
 
     // ---- Plan tab
@@ -245,7 +249,15 @@ bool ComposerWorkbench::loadPlanText(const QString& text, std::uint64_t seed) {
         refuse("workbench.bad_plan", tr("The plan was not loaded; see the diagnostics."));
         return false;
     }
+    const std::string droppedWords = midi::droppedWordsText(midi::fittedWordsText(doc_->comp()));  // MG-4123
     const Composition next = *r.composition;
+    // MG-3933: a plan that would change locked bars is refused here, with the lock named, before anything changes
+    if (const auto kept = orch::checkLocksBeforeSaving(doc_->comp(), next, orch::ControllerSource::PlanOnly); !kept.ok()) {
+        lines << qs(kept.error().code + ": " + kept.error().message);
+        diagnostics_->setPlainText(lines.join('\n'));
+        refuse("workbench.bad_plan", qs(kept.error().message));
+        return false;
+    }
     QString err;
     if (doc_->attached()) {  // MG-328: an explicit compile version with the plan attached in the workspace
         if (!doc_->commitPlan(text, seed, base, tr("Load MGL plan"), &err)) {
@@ -266,7 +278,9 @@ bool ComposerWorkbench::loadPlanText(const QString& text, std::uint64_t seed) {
     opsView_->clear();
     lastError_.clear();
     QString loaded = tr("Plan loaded (one undo step).");
+    if (!droppedWords.empty()) loaded += QLatin1Char(' ') + qs(droppedWords);
     if (const std::string shared = exporter::channelConflictText(doc_->comp()); !shared.empty()) loaded += QLatin1Char(' ') + qs(shared);  // MG-3546 amendment 001
+    if (!r.engineSwaps.empty()) loaded += QLatin1Char(' ') + qs(gen::engineSwapNotice(r.engineSwaps));  // MG-4278: which engine played
     setStatus(loaded);
     refreshButtons();
     return true;
@@ -289,12 +303,16 @@ void ComposerWorkbench::refreshPlan() {
             setStatus(tr("The plan is detached (%1), so there are no proposals to make; the song keeps your edits. Load the plan "
                          "again to compile it as a new version and work from it.")
                           .arg(ps.detachReason));
+            detachedShown_ = true;
         } else {
             setStatus(tr("No plan is stored with this piece; load a plan to get proposals."));
         }
         return;
     }
     planView_->setPlainText(qs(doc_->comp().metadata.at(wb::kPlanMetadataKey)));
+    if (detachedShown_) {  // MG-4053: Undo (or another step) brought the attached plan back; the old status no longer holds
+        setStatus(tr("The plan is attached again; proposals can be made from it."));
+    }
     const auto& plan = st.project->plan;
     const auto& c = doc_->comp();
     auto* secs = new QTreeWidgetItem(outline_, {tr("Sections")});
@@ -357,6 +375,7 @@ bool ComposerWorkbench::generateProposals() {
     if (proposals_.empty()) {
         if (const auto ps = doc_->planStatus(); ps.state == "detached") {  // MG-328: say why there is no plan to work from
             refuse("workbench.plan_detached", tr("the plan is detached (%1); compile or re-attach it first").arg(ps.detachReason));
+            detachedShown_ = true;
             return false;
         }
         refuse("workbench.no_proposals", qs(set.note));
@@ -403,6 +422,11 @@ bool ComposerWorkbench::compareSelected() {
         refuse("workbench.no_selection", tr("Select a proposal first."));
         return false;
     }
+    // MG-3933: the candidate starts from the stored song, so an edit of a moment ago, such as a lock, is stored first (MG-4132).
+    if (const QString why = doc_->storePendingEdits(); !why.isEmpty()) {
+        refuse(QStringLiteral("workbench.not_stored"), why);
+        return false;
+    }
     const auto& proposal = proposals_[static_cast<std::size_t>(selected_)];
     wsPreview_.reset();
     if (auto* svc = doc_->workspaceService()) {
@@ -414,6 +438,13 @@ bool ComposerWorkbench::compareSelected() {
             preview_ = wsPreview_->preview;
         } else {
             preview_ = wb::preview(doc_->comp(), proposal);  // shows the refusal diagnostics
+            if (preview_->ok) {  // MG-3933: refused only for the song folder: approval needs the stored candidate, so say why there is none
+                preview_->ok = false;
+                mgl::Diagnostic why;
+                why.code = r.error().code;
+                why.message = r.error().message;
+                preview_->diagnostics.assign(1, why);
+            }
         }
     } else {
         preview_ = wb::preview(doc_->comp(), proposal);
@@ -448,6 +479,7 @@ void ComposerWorkbench::showPreview() {
     const auto& d = pv.diff;
     s << tr("candidate revision: %1").arg(qs(pv.afterRevision));
     for (const auto& n : pv.diagnostics) s << tr("note: %1").arg(qs(n.message));
+    for (const auto& swap : pv.engineSwaps) s << tr("engine: %1").arg(qs(gen::engineSwapText(swap)));  // MG-4278
     s << tr("notes: %1 added, %2 removed, %3 modified")
              .arg(static_cast<qulonglong>(d.notesAdded.size()))
              .arg(static_cast<qulonglong>(d.notesRemoved.size()))
@@ -715,7 +747,10 @@ void ComposerWorkbench::refuse(const QString& code, const QString& message) {
     setStatus(QString("%1: %2").arg(code, message));
 }
 
-void ComposerWorkbench::setStatus(const QString& s) { status_->setText(s); }
+void ComposerWorkbench::setStatus(const QString& s) {
+    status_->setText(s);
+    detachedShown_ = false;  // MG-4053: set again by the callers that say the plan is detached
+}
 
 void ComposerWorkbench::dropCandidateAudio() {
     if (transport_) transport_->renderCache()->invalidatePrefix("candidate:");

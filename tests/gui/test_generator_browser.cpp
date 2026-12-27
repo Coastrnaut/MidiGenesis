@@ -225,11 +225,11 @@ void TestGeneratorBrowser::keyboardPreviewCompareApplyUndo() {
     QVERIFY(doc.canUndo());
     doc.undo();
     QCOMPARE(dump(doc.comp()), original);
-    // Reset parameters (Alt+R) restores declared defaults.
+    // Reset parameters (Alt+Z) restores declared defaults.
     auto* density = p.findChild<QDoubleSpinBox*>("generatorParam_density");
     QVERIFY(density);
     density->setValue(density->minimum());
-    QTest::keyClick(&p, Qt::Key_R, Qt::AltModifier);
+    QTest::keyClick(&p, Qt::Key_Z, Qt::AltModifier);
     gen::ParamSpec spec{};
     const auto archInfo = gen::GeneratorRegistry::builtin().info("contour_arch").value();
     for (const auto& ps : archInfo.params) if (ps.name == "density") spec = ps;
@@ -263,6 +263,19 @@ void TestGeneratorBrowser::lockedTargetRefusedAndExport() {
     QVERIFY(headless.ok());
     const auto expect = midi::writeSmf(midi::compositionToSmf(gen::previewComposition(headless.value(), doc.comp())));
     QCOMPARE(bytes, QByteArray(reinterpret_cast<const char*>(expect.data()), static_cast<qsizetype>(expect.size())));
+    QVERIFY2(!p.statusText().contains("export_report:"), qPrintable(p.statusText()));  // a key a MIDI file can name: nothing to report
+    {   // MG-4193: a key a MIDI file cannot name (D dorian) is named in the window's message, as the command line does.
+        // Planted: planted-4193-more-writers-silent.patch.
+        Composition modal = fixture();
+        modal.key = KeySignature{2, "dorian"};
+        StudioDocument modalDoc;
+        modalDoc.setComposition(modal, "fixture");
+        GeneratorBrowserPanel q(&modalDoc, d.filePath("settings2.ini"));
+        QVERIFY(q.selectStrategy("bass_root_fifth"));
+        QVERIFY(q.previewNow());
+        QVERIFY(q.exportPreview(d.filePath("modal.mid"), &err));
+        QVERIFY2(q.statusText().contains("export_report: modal.mid items=1") && q.statusText().contains("midi_key_approximated: "), qPrintable(q.statusText()));
+    }
     // A percussion preview cannot be applied to a pitched track: typed refusal, document unchanged.
     QVERIFY(p.selectStrategy("drums_rock"));
     p.setTargetTrack(doc.comp().tracks[0].id);
@@ -347,7 +360,7 @@ void TestGeneratorBrowser::accessibleNamesAndDock() {
     // MAC-TEST-022: the description uses native key text, which on macOS is the symbol form (for example ⌥P).
     const std::pair<const char*, Qt::Key> buttonKeys[] = {{"generatorPreview", Qt::Key_P}, {"generatorKeepA", Qt::Key_K},
                                                           {"generatorKeepB", Qt::Key_B},   {"generatorApply", Qt::Key_A},
-                                                          {"generatorExport", Qt::Key_X},  {"generatorResetParams", Qt::Key_R}};
+                                                          {"generatorExport", Qt::Key_X},  {"generatorResetParams", Qt::Key_Z}};
     for (const auto& [name, key] : buttonKeys) {
         auto* b = p.findChild<QAbstractButton*>(name);
         QVERIFY2(b && b->accessibleDescription().contains(QKeySequence(Qt::ALT | key).toString(QKeySequence::NativeText)), name);

@@ -58,6 +58,14 @@ ToolOutcome notConfirmed() {
                 "Nothing was rendered.");
 }
 
+// MG-4292: each muted part written into the returned file, or nothing when no part is muted (no option hint: these
+// tools have no exclude_muted).
+void addMutedParts(Json& r, const Composition& c, const std::string& where) {
+    JsonArray m;
+    for (const auto& line : exporter::mutedPartLines(c, false, false, where)) m.emplace_back(line);
+    if (!m.empty()) r["muted_parts"] = Json(std::move(m));
+}
+
 Json provenance(const Target& t) {
     Json p = Json::object();
     p["revision"] = Json(t.revision);
@@ -114,6 +122,7 @@ ToolOutcome exportMidi(const Json& args, ToolContext& ctx) {
     r["export_report"] = exporter::midiExportReportJson(midiReport);
     r["channel_plan"] = exporter::plannedExportReportJson(planned.value());
     r["files"] = std::move(files);
+    addMutedParts(r, c, "the MIDI files");
     r["provenance"] = provenance(t.value());
     return ok(std::move(r));
 }
@@ -195,6 +204,7 @@ ToolOutcome exportMusicXml(const Json& args, ToolContext& ctx) {
     for (std::size_t i = 0; i < notation.size() && i < 100; ++i) mistakes.emplace_back(clip(notation[i].text(), 256));
     if (notation.size() > 100) mistakes.emplace_back(std::to_string(notation.size() - 100) + " more");
     if (!mistakes.empty()) r["notation"] = Json(std::move(mistakes));
+    addMutedParts(r, t.value().project->score, "the score");
     r["provenance"] = provenance(t.value());
     return ok(std::move(r));
 }
@@ -312,10 +322,10 @@ void registerExportTools(ToolRegistry& r) {
     keepRoutes["type"] = Json("boolean");
     keepRoutes["description"] = Json("replay each imported lane's source port and channel (default: on when a lane has one)");
     addTool(r, "export.midi", "Export a Standard MIDI File",
-            "Returns the Standard MIDI File of an opened project or candidate as base64 content in the result (at most 180000 bytes) "
+            "Returns the Standard MIDI File of an opened project or candidate as base64 content in the result (at most about 98,000 bytes) "
             "with its SHA-256. Every lane gets a port and channel from the channel plan (channel_plan); with ports above 1 a song "
-            "that needs more than 16 channels is returned as one file per port (files). Nothing is written to disk; saving a file "
-            "stays a user action in the studio. Requires the export permission the user grants when starting the server.",
+            "that needs more than 16 channels is returned as one file per port (files). Nothing is written to disk; the file is "
+            "only in the answer. Requires the export permission the user grants when starting the server.",
             objectSchema({{"session_id", sid}, {"project_id", pid}, {"candidate_id", cid}, {"ports", ports}, {"keep_source_routes", keepRoutes}},
                          {"session_id", "project_id"}),
             std::move(midiOut), caps, SideEffect::Export, exportMidi);

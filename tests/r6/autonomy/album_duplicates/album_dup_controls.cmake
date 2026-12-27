@@ -5,7 +5,8 @@ cmake_minimum_required(VERSION 3.25)
 #  - with --controls: `controls` schema mg.album.duplicates.controls/1, 6 probes (2 songs x transpose, time_scale,
 #    mode_change), miss rates for the three kinds, 1 palette row, 2 mask rows, the unrelated-copy control; outcome and
 #    report equal to the run without the flag; rerun byte-identical;
-#  - read-only: the album head token and order are the same before and after --controls;
+#  - read-only (FR-008): the album head token and order, and every file of the project (songs, album, workspace
+#    revisions), are the same before and after --controls;
 #  - source check: the new controls files name no near-literal mechanism outside comments.
 # Inputs: -DWS= -DFIXTURES= (tests/fixtures) -DHERE= (tests/r6/autonomy/album_duplicates) -DROOT= -DWORK=
 
@@ -80,6 +81,19 @@ string(JSON _order1 ERROR_VARIABLE _e GET "${d1}" result order)
 string(JSON _outcome ERROR_VARIABLE _e GET "${d1}" result outcome)
 string(JSON _report1 ERROR_VARIABLE _e GET "${d1}" result report)
 
+# Every file of the project (songs, album, workspace revisions) with its hash, to compare after the --controls runs.
+function(project_state out)
+    file(GLOB_RECURSE _files LIST_DIRECTORIES false RELATIVE "${_p}" "${_p}/*")
+    list(SORT _files)
+    set(_s "")
+    foreach(_f IN LISTS _files)
+        file(SHA256 "${_p}/${_f}" _h)
+        string(APPEND _s "${_f} ${_h}\n")
+    endforeach()
+    set(${out} "${_s}" PARENT_SCOPE)
+endfunction()
+project_state(_state1)
+
 # ---- with --controls ----
 run(c1 rc studio album duplicates --project "${_p}" --controls --json)
 if(NOT rc EQUAL 0)
@@ -124,6 +138,10 @@ if(NOT c1 STREQUAL c2)
 endif()
 
 # ---- read-only ----
+project_state(_state2)
+if(NOT _state1 STREQUAL _state2)
+    fail("the project's files (songs, album, workspace revisions) changed after --controls")
+endif()
 run(d3 rc studio album duplicates --project "${_p}" --json)
 string(JSON _head3 ERROR_VARIABLE _e GET "${d3}" result album token)
 string(JSON _order3 ERROR_VARIABLE _e GET "${d3}" result order)

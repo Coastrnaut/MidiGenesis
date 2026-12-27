@@ -26,13 +26,20 @@ Autonomous run: each answer is the recommended option, recorded as a reversible 
 - Q: What does one stage line look like? → A: `<stage>: model <id or unknown>, <n> tokens` (or `tokens not reported`), with the
   stage names `no_answer_truncation`, `repair`, `model_accepted_plan`, `offline_fallback`, `stored_result`.
 
+### Session 2026-12-23
+
+Answers are the independent reader's repair sentences (reader ae11, 2026-12-23).
+
+- Q: Which replies can have the cause "music that does not validate"? → A: A complete reply only. A clipped reply also says whether the model spent its room on reasoning; a complete reply whose music does not validate says that (US1).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each role reply gets one plain diagnosis (Priority: P1)
 
 A person (or a researcher reading a run record) wants to know, for each role, what the model actually delivered: the whole
 answer, part of it, nothing, or no usable candidate, and what was cut off (the plan, a tool call of a role, or a role's
-answer). A clipped reply also says why: the model spent its room on reasoning, or it wrote music that does not validate.
+answer). A clipped reply also says whether the model spent its room on reasoning; a complete reply whose music does not validate
+says that.
 
 **Why this priority**: today a truncated answer and an invalid answer look the same, so people retry the wrong thing.
 

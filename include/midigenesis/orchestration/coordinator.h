@@ -15,7 +15,9 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <map>
+#include <memory>
 #include <optional>
 #include <set>
 #include <string>
@@ -62,6 +64,14 @@ struct SessionBudget {
     int findingsPerSession = 256;              // 1..1024
 };
 
+struct SessionProposal;
+struct Snapshot;
+// MG-4103: called on the run's thread after a role without tools has added proposals and before the next role runs, with
+// the role, the snapshot the run works on and the proposals of that answer. A returned reason ends the run as failed
+// (orch.coord.keep) before any further request; nullopt = kept, the run continues.
+using KeepAnswerHook =
+    std::function<std::optional<std::string>(const std::string& role, const Snapshot& base, const std::vector<SessionProposal>& answer)>;
+
 struct SessionConfig {
     std::vector<std::string> roles;           // empty = defaultSessionRoles() (lead_composer first with a brief)
     std::optional<CompositionBrief> brief;    // requires lead_composer
@@ -70,6 +80,7 @@ struct SessionConfig {
     std::uint64_t seed = 1;
     ai::ModelProvider* provider = nullptr;    // null = offline
     std::string model;
+    ai::PrivateMarksSource privateMarks;      // MG-4338: of the song the run works on; without it no request passes the shared chain
     double criticThreshold = 0.15;            // MG-216 flag threshold, (0, 1]
     // MG-611: tool use of provider roles (null = none). A role it allows, with a provider whose capabilities report
     // tool use, consults the provider through a bounded tool loop (up to the policy's turns, within the session call
@@ -78,6 +89,23 @@ struct SessionConfig {
     // MG-1593: one run-log note naming the run's tool arm (empty = no note), so tool-use and tools-off runs are labelled
     // apart and never pooled.
     std::string armNote;
+    // MG-4044: the open song beside the session (none = none to follow, or null for now). Asked on the run's thread before
+    // each role and before the review; the session's score then takes over its locks. Never asks a model.
+    std::function<std::shared_ptr<const Composition>()> openSong;
+    KeepAnswerHook keepAnswer;  // MG-4103 (empty = proposals are kept only by the caller at the end of the run)
+    // MG-4749: asked on the run's thread before each role and each new tool turn; it may wait while the run is paused.
+    // False: the run ends as cancelled and nothing more starts. Empty = no question.
+    std::function<bool()> mayGoOn;
+    // MG-4749: records each single request and its answer (sendRecorded); empty = the runner of `tools`, if it has one.
+    ToolLoopRunner recorder;
+    // MG-4765 (ruling 348): a resumed run. When the model gives no answer (ai::noAnswerFromModel), nothing more is sent, the role is not
+    // made offline in its place, and the run ends as cancelled. `mustStop` (optional) names another reason, asked after each role.
+    bool resumed = false;
+    std::function<bool()> mustStop;
+    // MG-4765 (ruling 412): how a role was asked in an earlier part of the run. Used when less of the run's limit is left than then, so that its
+    // stored answer still fits; the limit stops new requests only.
+    std::function<std::optional<StoredRequest>(const std::string& role, int maxTokens, int review)> storedRequest;
+    bool looksOnly = false;  // rolesAskedAgain: nothing is sent, so the run's limit stops nothing
 };
 // Empty when valid, else the reason (error code orch.coord.bad_config).
 std::optional<std::string> validateSessionConfig(const SessionConfig& config);
@@ -114,6 +142,10 @@ struct ProposalAuthor {
     std::string provider;  // provider name (provider kind only)
     std::string model;     // model label reported by the role step ("" = not reported)
     bool mock = false;     // a scripted mock provider (protocol test, not a real model)
+    std::string providerProfile;  // MG-4765: the kind of provider of an answer from an earlier part of the run ("" = the session's)
+    // MG-4207: the song record row of the exchange this proposal's content came from (provider kind only; nullopt when
+    // not known). Not in the JSON record.
+    std::optional<std::int64_t> exchange;
     std::string label() const;  // "offline engine" | "person" | "<provider> <model or unreported>"
     Json toJson() const;
     static ProposalAuthor person();
@@ -140,6 +172,8 @@ struct SessionProposal {
     std::string pendingId;  // MG-202 pending id when staged
     ProposalStatus status = ProposalStatus::NotStaged;
     ProposalAuthor author;  // MG-834
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: of the staged notes, set with pendingId; beside `summary`, not in it
+    std::string limitText;  // MG-4735: an offline engine made it because this limit stopped the role's request ("" = no)
 };
 // Deterministic merge (FR-004): stable order by (stage, order); invalid -> Invalid; overlapping an earlier Kept
 // footprint -> Conflict ("conflicts with <id> on <cells>; first wins"); else Kept. Proposals already decided
@@ -178,6 +212,8 @@ struct RoleOutcome {
     bool fallback = false;
     std::string fallbackReasonCode;
     std::string fallbackReason;
+    std::string limitText;       // MG-4735: set when a spending limit stopped the role's request (not in the JSON)
+    bool toolsWithheld = false;  // MG-4554: a tool-loop request went without tools (JSON "tools_withheld" only when true)
 };
 RoleOutcome roleOutcomeOf(const Provenance& p, const std::string& stage);
 Json roleOutcomeToJson(const RoleOutcome& o);
@@ -209,6 +245,7 @@ std::vector<std::string> roleDispatchProblems(const Json& roleDispatch);
 class Coordinator {
 public:
     Coordinator(CompositionState& state, SessionConfig config);
+    ~Coordinator();
     Coordinator(const Coordinator&) = delete;
     Coordinator& operator=(const Coordinator&) = delete;
 
@@ -224,8 +261,12 @@ public:
                        std::optional<ProposalAuthor> author = std::nullopt);
     void cancel() { cancelRequested_.store(true); }  // thread-safe
     bool cancelRequested() const { return cancelRequested_.load(); }
+    // MG-4765: why the model of a resumed run gave no answer; read it when the run has ended.
+    std::optional<ai::ProviderFailure> noAnswer() const;
+    const std::string& stoppedAt() const { return stoppedAt_; }  // the role at which it ended for that reason
 
     SessionStatus status() const { return status_; }
+    bool planWaits() const;  // MG-4749: the person has not decided the plan yet, and it can still be applied
     const std::string& error() const { return error_; }
     const std::vector<SessionFinding>& findings() const { return findings_; }
     const std::vector<SessionProposal>& proposals() const { return proposals_; }
@@ -247,6 +288,8 @@ public:
 
 private:
     struct StepOutput;
+    std::string stoppedAt_;
+    std::optional<ai::ProviderFailure> stopReason_;
     bool cancelled(const std::string& role, SessionStage stage);
     RoleContext contextFor(const std::string& role, bool allowProvider);
     // Fair share of the session's remaining provider calls for the role at next_: the remaining calls divided by the
@@ -258,9 +301,16 @@ private:
     void collect(const std::string& role, SessionStage stage, StepOutput&& out);
     std::string queue(const std::string& role, SessionStage stage, ChangeRequest req, std::string summary, ProposalAuthor author);
     StepOutput runRole(const std::string& role, const SnapshotPtr& snap, const RoleContext& ctx) const;
+    RoleContext secondReview(const std::string& role, const RoleContext& ctx, const Provenance& first) const;
+    void sayWhyOffline(const RoleContext& ctx, const RoleContext& second, const Provenance& first, Provenance& p) const;
+    // MG-4044: takes over the locks of the open song and names in the log what is locked when that changed. Proposals that wait
+    // for the review move to the new version, where the lock rule judges them. Returns the version to work on.
+    SnapshotPtr followLocks(SessionStage stage);
     void review(const SnapshotPtr& snap);
     void stageKept(SessionProposal& p);
     SessionStatus finish(SessionStatus s);
+    SessionStatus finishCancelled();  // MG-4399: lists what arrived first
+    bool keepAnswer(const std::string& role, SessionStage stage, std::size_t queuedBefore, const Snapshot& base);  // MG-4103
 
     CompositionState& state_;
     SessionConfig config_;
@@ -280,6 +330,7 @@ private:
     SessionUsage usage_;
     std::vector<RoleOutcome> outcomes_;  // MG-1141
     std::size_t submitted_ = 0;
+    std::string lockedText_;  // MG-4044: what the log said last about locks
 };
 
 }  // namespace mg::orch

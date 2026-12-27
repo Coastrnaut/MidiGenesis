@@ -42,6 +42,13 @@ Result<Scale> findScale(const std::string& name) {
     return Result<Scale>::fail("theory.unknown_scale", "unknown scale '" + name + "'");
 }
 
+bool minorThirdOnly(const std::string& scale) {
+    const auto found = findScale(scale);
+    if (!found) return false;
+    const auto& in = found.value().intervals;
+    return std::find(in.begin(), in.end(), 3) != in.end() && std::find(in.begin(), in.end(), 4) == in.end();
+}
+
 Result<Scale> makeUserScale(const std::string& name, std::vector<int> iv) {
     if (name.empty()) return Result<Scale>::fail("theory.bad_scale", "user scale needs a name");
     if (iv.empty() || iv.front() != 0) return Result<Scale>::fail("theory.bad_scale", "user scale must start at 0");

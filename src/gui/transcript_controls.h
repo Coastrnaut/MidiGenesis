@@ -26,6 +26,8 @@ public:
 
     // Replaces the confirmation prompt (default: a modal question whose default button is "No").
     void setConfirmer(Confirmer c) { confirm_ = std::move(c); }
+    // MG-4776: runs after "Delete all records" deleted them, for what is kept about the song outside its folder.
+    void setRecordsDeleted(std::function<void()> then) { recordsDeleted_ = std::move(then); }
     void setClock(std::function<mg::ws::UtcTime()> clock) { clock_ = std::move(clock); }
     // Read-only projects (second instance): state is shown, changes are disabled with the reason.
     void setReadOnly(bool readOnly, const QString& reason);
@@ -36,16 +38,24 @@ public:
     void deleteSelected();
     void deleteAll();
     void deleteExpired();
+    void deleteRecords();  // MG-4207: every record of an AI exchange, and every transcript with it
 
     QString infoText() const;
     QString statusText() const;
     int rowCount() const;
+    // MG-4207: whether this computer can encrypt transcripts (default true); and why an empty list is empty ("" when the
+    // list has rows): transcripts off, this computer cannot encrypt, or none kept yet (expired or deleted).
+    void setEncryptionAvailable(bool available);
+    QString emptyReasonText() const;
+    // MG-4207: what is kept without text, also when transcripts are off, and how many records there are now.
+    QString recordsText() const;
 
 private:
     void setStatus(const QString& text);
     void updateEnabled();
     mg::ws::TranscriptPort& port_;
     Confirmer confirm_;
+    std::function<void()> recordsDeleted_;
     std::function<mg::ws::UtcTime()> clock_;
     bool readOnly_ = false;
     QCheckBox* keep_ = nullptr;
@@ -55,8 +65,13 @@ private:
     QPushButton* deleteOne_ = nullptr;
     QPushButton* deleteAll_ = nullptr;
     QPushButton* purge_ = nullptr;
+    QPushButton* deleteRecords_ = nullptr;  // MG-4207
+    QLabel* records_ = nullptr;             // MG-4207: transcriptRecordsLabel
+    std::size_t recordCount_ = 0;
     QLabel* info_ = nullptr;
     QLabel* status_ = nullptr;
+    QLabel* empty_ = nullptr;  // MG-4207: transcriptEmptyLabel
+    bool canEncrypt_ = true;
 };
 
 }  // namespace mg::gui

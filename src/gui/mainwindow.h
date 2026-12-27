@@ -1,5 +1,6 @@
 #pragma once
 // MidiGenesis Studio shell (MG-107) with session resilience (MG-122) and accessibility options (MG-119).
+#include <QDateTime>
 #include <QStringList>
 #include <QMainWindow>
 #include <QPointer>
@@ -39,6 +40,7 @@
 #include "provider_studio.h"
 #include "track_mixer.h"
 #include "key_audition.h"
+#include "kept_plans.h"
 #include "midi_devices_dialog.h"
 #include "midi_recorder.h"
 #include "take_review_dialog.h"
@@ -53,6 +55,12 @@
 
 class QLabel;
 class QTimer;
+class QProgressDialog;
+class QElapsedTimer;
+
+namespace mg::qt {
+struct SettingsDamage;
+}
 
 namespace mg::gui {
 
@@ -68,6 +76,7 @@ class MainWindow : public QMainWindow {
 public:
     struct Options {
         QString settingsFile;   // empty = default QSettings location
+        std::function<void(const QString&)> settingsDamageTeller;  // MG-4379: empty = a message box (launch only)
         QString journalPath;    // empty = AppLocalData/recovery.mgj
         QString libraryPath;    // empty = AppLocalData/library.sqlite
         QString extensionDir;   // empty = <app>/extensions
@@ -83,12 +92,13 @@ public:
 
         int autosaveDebounceMs = 500;  // MG-342: completed edits in a workspace are stored after this pause (0..2000)
         int checkpointIntervalMs = 10000;
-        bool workspaceRecoveryPrompt = false;  // MG-346: ask Recover / Open read-only / Export (launch() sets it; tests: Recover)  // MG-343: dirty drafts and session data are checkpointed this often (2000..60000)
+        bool workspaceRecoveryPrompt = false;  // MG-346: ask Recover / Open read-only / Export (launch() sets it; tests: Recover); MG-5235: and before an older song is upgraded (else it isn't opened)  // MG-343: dirty drafts and session data are checkpointed this often (2000..60000)
         // MG-393 migration flag (autocreator.md section 7): "classic" (default, empty) keeps the classic studio;
         // "studio2" builds the Studio 2.0 shell (workspace tabs and pages) around the same document, docks and actions.
         // MG-406: the application picks the shell with shell::chooseShell (Studio 2.0 unless --shell=classic); a window
         // built in code without this option stays classic, so classic tests keep testing the classic studio.
         QString shell;
+        std::optional<QDateTime> startedAt;  // the start time in the window's budget period; empty = now (tests: two windows at one time)
     };
     explicit MainWindow(QWidget* parent = nullptr);
     explicit MainWindow(const Options& opt, QWidget* parent = nullptr);
@@ -99,6 +109,10 @@ public:
     static std::unique_ptr<MainWindow> launch(const Options& opt, bool smokeTest);
 
     StudioDocument* document() { return doc_; }
+    // MG-3913: one classic autosave step (the timer calls it): writes the recovery journal when the song is dirty; a
+    // failure shows one status message per failure streak and keeps autosaveStatusLabel at "Autosave failed" until the
+    // next good write. Returns the autosave's status (ok when nothing was due).
+    Status runAutosave();
     TimelineWidget* timeline() { return timeline_; }
     PianoRollWidget* pianoRoll() { return roll_; }
     ChordEditor* chordEditor() { return chords_; }
@@ -113,6 +127,7 @@ public:
     GeneratorBrowserPanel* generatorBrowser() { return generators_; }  // MG-256 "Generators" dock
 
     ComposerSessionPanel* composerSession() { return session_; }  // MG-221 "Composer session" dock
+    bool closesWhenRunEnds() const { return closesWhenRunEnds_; }  // the window waits for an AI run to end, then closes
     // MG-512: the studio's single transport (song, instrument preview and candidate audition share it).
     qt::TransportService* transport() { return transport_; }
     qt::PreviewPlayer* player() { return transport_->player(); }
@@ -136,17 +151,22 @@ public:
     ProviderStudio* providerStudio() { return providerStudio_; }  // MG-292 "Provider studio" dock
     // MG-482: the single provider factory every model request of this window goes through (tests install mocks here).
     qt::ProviderFactory& providerFactory() { return *providerFactory_; }
-    // MG-833 (RP-178 F5-04/F5-05): the spend safety of a studio AI chain. Sets the Provider Studio limits (the stricter of
-    // each with `derived`; no automatic retry) and prices, and, with a song workspace attached, binds the chain's
+    // MG-833 (RP-178 F5-04/F5-05): the spend safety of a studio AI chain. Sets the person's limits (the stricter of the Provider
+    // Studio and the parameters page, MG-4735; no automatic retry) and prices, and, with a song workspace attached, binds the chain's
     // persistent_budget layer to this window's record-only budget period in the song's provider ledger (every request
     // recorded before sending, settled after; shown in the Cost and tokens panel). Call after o.claude/o.local are set.
-    void applySpendSafety(qt::ProviderChainOptions& o, const std::string& role, std::optional<mg::ai::BudgetLimits> derived = std::nullopt) const;
+    void applySpendSafety(qt::ProviderChainOptions& o, const std::string& role) const;
+    // MG-4207: binds the song's provider audit (one row per exchange) and keeps each exchange's redacted, encrypted
+    // transcript when the song's transcripts are on. Called by applySpendSafety; nothing for a read-only or legacy song.
+    void applySessionRecord(qt::ProviderChainOptions& o, const std::string& role) const;
     // Changes whenever applySpendSafety would build a different chain (limits, prices, attached workspace).
     QString spendSafetyKey() const;
-    // RP-179 C12-R1: the Provider studio prices and the recorded approval to send to a billable model without a price, for
-    // chains built off the GUI thread without the full spend safety (the menu compose jobs).
-    void applyStudioPricing(qt::ProviderChainOptions& o) const;
     const QString& spendPeriod() const { return spendPeriod_; }
+    // MG-4735: what all pages of this window used together since it opened, per way. Every request is held in it before it is
+    // sent. Never reset.
+    const std::shared_ptr<mg::ai::SpendCount>& spendCount(mg::ai::ProviderKind way) const {
+        return way == mg::ai::ProviderKind::Claude ? claudeSpend_ : localSpend_;
+    }
     // MG-484: per-role provider routing (offline / provider profile per role, per-task overrides), loaded from the
     // per-user settings at startup. Editing UI and coordinator dispatch arrive with the task DAG (MG-357+, MG-485+).
     const orch::RoutingTable& routingTable() const { return routing_; }
@@ -163,6 +183,15 @@ public:
     StudioShell* studioShell() { return shell_; }
     // MG-601: the per-user settings file of this window (empty = the default QSettings location).
     QString settingsFile() const { return opt_.settingsFile; }
+    // MG-4716: shows the open (uncertain) Claude API calls of the song with this project id in one box, after the song has
+    // opened; reads only, sends and writes nothing. Returns the number of open calls; openApiCallCount() keeps the last one
+    // for MG-4666's indicator.
+    std::size_t showOpenApiCalls(const std::string& projectId);
+    std::size_t openApiCallCount() const { return openApiCalls_; }
+    // MG-4716: the project id the AI panel sends with: the workspace's id, "studio-song" when no workspace is attached.
+    std::string verbApiProjectId() const;
+    static std::string verbApiProjectIdFor(const std::string& workspaceId);  // "studio-song" when empty
+    const std::string& lastOpenApiCallsProject() const { return lastOpenApiCallsProject_; }  // the key the last check read
     // MG-592: "Compose with AI" (the AI song creation flow) in the studio2 shell; false in the classic shell.
     bool composeWithAi();
     QString shellName() const { return shell_ ? QStringLiteral("studio2") : QStringLiteral("classic"); }
@@ -184,6 +213,7 @@ public:
 
     void saveLayout();
     bool restoreLayout();
+    void tellSettingsDamage(const qt::SettingsDamage& damage);  // MG-4379: a notice and the status bar
     // Deletes the dock-area tab bars the main window's layout has retired (see mainwindow.cpp); called after the
     // window is built and after every restoreState().
     void dropRetiredDockTabBars();
@@ -213,6 +243,7 @@ public:
     }
     // Unattached song: 0 save, 1 discard, 2 cancel. Song workspace whose final save failed (RP-178 F2-01): 0 retry save,
     // 1 close anyway and lose the unsaved changes, 2 cancel, 3 save a recovery copy first (then asked again).
+    void setSessionEndWaitForTest(int ms) { sessionEndWaitMs_ = ms; }  // MG-4850: the minute after which closing asks again
     void setCloseDecider(std::function<int()> f) { closeDecider_ = std::move(f); }
     // MG-1672: File > New on an unsaved song outside a song workspace asks first: 0 save, 1 discard, 2 cancel (any other
     // value = cancel). Default: the message box newSongUnsavedBox (Save default, Escape = Cancel).
@@ -222,7 +253,8 @@ public:
     void setRecoveryFolderChooser(std::function<QString()> f) { recoveryFolderChooser_ = std::move(f); }
     // Edit > Save Recovery Copy...: writes the music shown now (unsaved changes included) to a new project file in a
     // chosen folder outside the song workspace. False when nothing was written (cancelled or failed).
-    bool saveRecoveryCopyInteractive(QString* written = nullptr);
+    // MG-4370: with `keptEditId`, the music of those edits instead of the music shown.
+    bool saveRecoveryCopyInteractive(QString* written = nullptr, const QString& keptEditId = {});
     // MG-539 test seam: replaces only the "Save project" file dialog of File > Save and of the close prompt (an empty
     // answer is a cancelled dialog). The save command itself is unchanged.
     void setSavePathProvider(std::function<QString()> f) { savePathProvider_ = std::move(f); }
@@ -233,7 +265,8 @@ public:
     // MG-1075: File > Import MIDI. Reads a standard MIDI file into the song as one undoable change (MG-1657: title from the
     // name inside the file, else from the file name). Asks first when an unsaved legacy song would be replaced (Save /
     // Discard / Cancel). Refusals, in words with the file name only: import.cancelled (no file chosen or the question
-    // cancelled), import.not_midi, import.empty, import.over_limit (with the actual value and the limit, MG-1601).
+    // cancelled), import.not_midi (no MIDI signature), import.refused (the MIDI reader's code and text, MG-3460), import.empty,
+    // import.over_limit (with the actual value and the limit, MG-1601).
     // A song text (.txt, MG-3545) is read by importSongText.
     // `preview` (MG-2995): shows the parts with their roles first; the person may name the lead track, or cancel.
     Status importMidiFile(const QString& path, midi::OpenOptions options = {}, bool preview = false);
@@ -279,8 +312,14 @@ public:
     QString exportArchive(const QString& target);
     // MG-354: checks the archive completely and imports it into the new folder `target`; one plain sentence (no paths).
     QString importArchive(const QString& archive, const QString& target);
+    // MG-4128: when the open song's recorded provider is not set up here (or its record cannot be read), says so in a
+    // notice and the status line; otherwise clears that notice. Contacts nothing and changes no setting.
+    void announceSongProvider();
     bool checkRecovery();
     Status openProject(const QString& path);
+    // MG-4049: opens the song folder `dir` the one way (progress, damage notice, restored drafts, autosave, backups);
+    // doc.open.busy while another open runs.
+    Status openSongWorkspace(const QString& dir, const QString& title);
     QString statusText() const;
 
     // File actions without dialogs (the menu actions call these after asking for a location).
@@ -304,6 +343,7 @@ public:
     // the named relative file (empty = off).
     int exportAttempts() const { return exportAttempts_; }
     void setNextExportFailAfterFile(const QString& relative) { nextExportFail_ = relative.toStdString(); }
+    Status newSongCommand();  // RP-178 F7-03: File > New; new.cancelled when the person kept the song
     Status openLibraryEntry(const QString& path);  // .mgproj project or an exported bundle's composition.json
 
     // Generation actions (job-backed)
@@ -344,8 +384,14 @@ public:
 
     // MG-492: the open workspace's transcript port (writer-queue path); null while no workspace project is open.
     void setTranscriptPort(std::shared_ptr<mg::ws::TranscriptPort> port) { transcriptPort_ = std::move(port); }
-    // Tools > Transcripts: the controls dialog for the open workspace, or a status message when there is none.
+    // Tools > Transcripts: the controls dialog for the open song (read-only for a song opened read-only here; MG-4207),
+    // or a status message when no song workspace is open.
     void openTranscriptControls();
+    // MG-4207: removes the open song's expired transcripts now (also at song open and hourly, workspaceTranscriptExpiryTimer)
+    // and says how many on the status line; returns the count. Nothing when no writable song is open.
+    int expireWorkspaceTranscripts();
+    // MG-4207: the last status-line message about what was or was not kept with the song (tests).
+    QString sessionRecordNote() const { return sessionRecordNote_; }
 
     // MG-397: provider-backed compose jobs (Claude, local model) that are queued or running now (actual job states).
     int providerJobsActive() const;
@@ -362,12 +408,22 @@ public:
     using FallbackLines = std::shared_ptr<std::vector<std::string>>;
     using PadBassRepairs = std::shared_ptr<std::vector<gen::PadBassRepair>>;  // MG-1544, filled the same way
     int startComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks = {},
-                        PadBassRepairs repairs = {});
+                        PadBassRepairs repairs = {}, std::vector<KeptPlan> plans = {});  // MG-4802: `plans`: the kept plan it is made from
     // MG-1544: what the pad and bass guard repaired in the last composed song, one line each.
     QStringList padBassRepairs() const { return padBassRepairs_; }
+    // MG-3935: the last composed song that the song folder refused or could not store. It is kept in memory until it is used,
+    // another song is composed or the window closes. Using it composes nothing and sends nothing. Error: compose.none_kept.
+    // MG-4843: also one that was made for another song, branch or version than the one open when it was ready.
+    Status useComposedSong();
+    // MG-4802: the answers of the paid Compose. showKeptPlans opens their window; composeFromKeptPlan makes the song and sends nothing.
+    KeptPlansWindow* showKeptPlans();
+    int composeFromKeptPlan(const KeptPlan& kept, const ai::SongPlan& plan);
+    std::optional<int> keptSongJob() const { return keptSong_ ? std::optional<int>(keptSong_->job) : std::nullopt; }
+    QString keptSongReason() const { return keptReason_; }  // why it is not in place, for the Compose page
 
 signals:
     void providerJobsChanged();  // MG-397: a provider-backed job was started or finished
+    void keptSongChanged();      // MG-3935
 
 protected:
     void closeEvent(QCloseEvent* e) override;
@@ -377,6 +433,13 @@ protected:
 private:
     // MG-3545, File > Open and File > Import MIDI. False when the person cancels; Save and Discard go on.
     Status askAboutUnsavedSong(const QString& title);
+    // MG-4340: a file over a song with private parts: private as a whole (`song` gets the mark), or import.cancelled.
+    Status askAboutPrivateParts(const QString& title, const QString& name, Composition& song);
+    QString privateFileLine() const;  // " <the file holds private parts>", or empty
+    // MG-4349: Save, Discard or Cancel before another song replaces an unsaved one that is in no song folder. Ok: go on.
+    // doc.open.cancelled, doc.open.not_saved: the song stays; the message says so in one sentence, also on the status bar.
+    Status askBeforeOtherSong(const QString& title, bool undoBringsItBack);
+    QString untouchedNewSong_;  // MG-4349: token of the empty song that File > New put in place of a saved one; nothing to ask about
     static QString songTextLines(const std::vector<songtext::LineNote>& notes, int most);
     void showSongTextReport(const QString& name, const QString& lines, int leftOut);
 
@@ -388,16 +451,50 @@ private:
     void postMemoryNotice(const QString& text);
     QStringList memoryNotices_;
     QStringList fallbackNotices_;
+    // MG-4051: a Compose plan that failed on a provider and fell back offline posts one notice; returns the status suffix.
+    QString announcePlanFallback(const Composition& song);
+    // MG-4049: a song opened read-only because its file is damaged: the status bar and one notice name it and the ways on.
+    void announceSongDamage();
+    void announceExportFailure();  // MG-4350
+    bool mayLoseSessionAnswer();   // MG-4399
+    bool mayStopSessionRequest();
+    bool askToStopRequests();      // MG-4443: that question alone; true: stop them and close
+    struct StudioBatch;            // MG-4850: a batch window or a Run page that is making songs
+    bool mayStopBatch();           // MG-4850: a batch of songs that is being made; false: not closed (yet)
+    std::vector<StudioBatch> batchesGoing();
+    bool closesWhenBatchEnds_ = false;
+    bool closesAfterBatch_ = false;  // this close is that one: no person pressed anything
+    void holdBatchesAtSessionEnd();
+    int sessionEndWaitMs_ = 60000;
+    QPointer<QObject> sessionEndWatch_;
+    std::vector<std::pair<QString, bool>> heldAtSessionEnd_;  // MG-4850: folders kept for the next start; true: of the Run page
+    bool sessionEnds_ = false;
+    bool closesWhenRunEnds_ = false;  // MG-4399: the person stopped the run in order to close
+    bool closesWhenSendEnds_ = false;  // MG-4936: the same for a Claude Code send in its own window
+    void announceOpenRefused(const QString& status);  // MG-4049
+    bool songCheckWait(std::unique_ptr<QProgressDialog>& progress, const QElapsedTimer& clock,
+                       const std::function<void()>& show, bool cancellable);  // MG-4049
+    bool openingSong_ = false;  // MG-4049: an openSongWorkspace() runs
+    std::size_t openApiCalls_ = 0;  // MG-4716
+    QString openCallsStatus_;       // T075: the open-calls text added to the status line in a window that asks no questions
+    std::string lastOpenApiCallsProject_;  // MG-4716
     QString lastGenerationFailure_;
     QString lastHistoryNotice_;
+    std::set<std::string> programMarks_;  // MG-4340: the marks that the program set itself, as last seen
+    void sayNewPrivatePlaces();           // after an edit that copied private music: names the new private places
     std::size_t renderRefused_ = 0;
     // MG-171/MG-486: the user's affirmative answer for this exact destination and model (existing grant, or the consent
     // prompt). The only place this window writes consent grants; never called on reopen or resume.
-    bool ensureConsent(const qt::ConsentRequest& request);
+    bool ensureConsent(const qt::ConsentRequest& request, bool needed = true);  // MG-1291: also asks on another recipient
     // MG-486: the consent request for the Models panel's local endpoint and model (destination and model as sent).
     qt::ConsentRequest localConsentRequest(const qt::LlmEndpointConfig& cfg) const;
     Options opt_;
     std::shared_ptr<mg::ws::TranscriptPort> transcriptPort_;  // MG-492
+    void noteSessionRecord(const QString& text);  // MG-4207: status line (GUI thread)
+    void linkAcceptedScore();                     // MG-4207: on an approved composer-session AI change
+    QString sessionRecordNote_;
+    QTimer* workspaceTranscriptExpiryTimer_ = nullptr;
+    mutable bool readOnlyRecordNoted_ = false;
     StudioDocument* doc_;
     TimelineWidget* timeline_;
     PianoRollWidget* roll_;
@@ -415,6 +512,8 @@ private:
     LibraryPanel* libraryPanel_ = nullptr;
     MglEditorPanel* mgl_ = nullptr;
     QTimer* autosave_;
+    QLabel* autosaveLabel_ = nullptr;  // MG-3913: "Autosave failed" during a failure streak, empty otherwise
+    bool autosaveFailing_ = false;     // MG-3913: inside a failure streak
     QLabel* saveBadge_ = nullptr;  // MG-342: save status (pending / saving / saved version N / failed)
     QLabel* branchBadge_ = nullptr;  // MG-382: active branch as text (attached workspaces only)
     QAction* retrySave_ = nullptr;      // MG-342: explicit retry after a storage failure
@@ -423,6 +522,12 @@ private:
     QTimer* backupTimer_ = nullptr;        // MG-348: scheduled backup check every 60 s while a workspace is attached
     void updateBackupStatus();
     void startBackups();
+    // MG-4350: the MG-346 recovery question, installed once so that every door asks it.
+    void installRecoveryQuestion();
+    void installUpgradeQuestion();  // MG-5235: asked before a song file of an older version is upgraded
+    // MG-4350: plan text, composer session, autosave, recovery summary, storage warning, save badge and backups after an attach.
+    void afterSongAttached();
+    void offerKeptEdits();  // MG-4370: the last of these steps: edits that an earlier session could not save
     qt::TransportService* transport_ = nullptr;
     InstrumentPreviewPanel* instrumentPreview_ = nullptr;
     InstrumentBrowserPanel* instrumentBrowser_ = nullptr;  // MG-515
@@ -472,15 +577,59 @@ private:
     std::function<int()> closeDecider_;
     std::function<int()> newSongDecider_;  // MG-1672
     std::function<QString()> recoveryFolderChooser_;  // RP-178 F2-01
+    bool closed_ = false;                              // MG-4379: the window has begun its last write and shows nothing more
+    bool closing_ = false;                             // MG-3934: the close sequence is storing what waits
     QString closeFailureReason_;                       // RP-178 F2-01: why the last save on close failed
     QString closeRecoveryCopy_;                        // RP-178 F2-01: recovery copy written during this close, if any
     int askCloseAfterFailedSave();
-    void newSongCommand();                             // RP-178 F7-03
+    // MG-3935: every command that puts another song in place goes through here, so none reports success too early.
+    // When the song is not replaced, the status bar says why, and the caller gets the reason.
+    Status replaceSong(const Composition& song, const QString& command, std::shared_ptr<const midi::ImportReport> report = {});
+    QString notReplacedText(const Error& why) const;
+    // MG-4843: what was open when a Compose started. Its song is put in place only while all four are the same.
+    struct ComposePlace {
+        int song = 0;
+        QString folder, branch, version;  // the song folder, the branch id and the exact version, after waiting edits were stored
+        QString title, branchName;        // for the text
+        QString project;                  // the project file, "" for a song folder; only for the text
+    };
+    ComposePlace composePlace() const;
+    QString otherPlaceText(const ComposePlace& was) const;  // why the song is not put in place; empty when nothing changed
+    struct ComposedSong {
+        int job = 0;
+        QString name;  // of the job
+        Composition song;
+        QStringList fallbacks, repairs;  // lines of the text of success
+        QString planFallback;            // MG-4051: that the AI plan failed and the song was made offline, or empty
+        std::vector<KeptPlan> plans;     // MG-4802: the kept answers of its job
+        ComposePlace madeFor;            // MG-4843
+    };
+    // ---- MG-4802 ----
+    QString plansFolder() const { return keptPlansFolder(opt_.libraryPath); }
+    std::vector<KeptPlan> allKeptPlans() const;                   // the files and what only the window holds, newest first
+    void plansUsed(const std::vector<KeptPlan>& plans);           // their song is in place
+    void tellKeptPlans(const std::vector<KeptPlan>& plans, bool atStart);
+    bool mayLosePlans();                                          // closing: asks about each answer that has no file
+    std::vector<KeptPlan> unsavedPlans_;                          // not on disk: denied, or the write failed
+    std::vector<KeptPlan> plansGivenUp_;                          // the ones that the last closing question let go
+    QPointer<KeptPlansWindow> keptPlansWindow_;
+    Status placeComposedSong(ComposedSong made);
+    void keepComposedSong(ComposedSong made, const QString& why);
+    void showComposedSongAction();  // on only while a song is kept
+    std::optional<ComposedSong> keptSong_;
+    QString keptReason_;
     std::function<QString()> savePathProvider_;  // MG-539
     std::function<QString()> exportFolderProvider_;  // MG-1074
     std::function<QString()> importPathProvider_;  // MG-1075
     bool importPreviewShown_ = false;  // MG-2995
     QString askSavePath();
+    // MG-4434: the one way an unsaved song outside a song folder is saved, for Save, closing, File > New and the question
+    // before another song. The file is chosen first; when the song shown is no longer the one of the token `asked`, nothing is
+    // written (save.song_changed). The status bar says how it went.
+    Status saveSongAskedAbout(const QString& asked);
+    // Asks (0 Save, 1 Discard, else Cancel) and asks again when the song changed meanwhile: that answer was about another song.
+    int askAboutShownSong(const std::function<int()>& question, QString& asked);
+    QString notSavedText(const Error& why, const QString& then) const;  // "Not saved: <why>. <then>"
     qt::ExtensionHost extHost_;
     std::optional<edit::SelectionProposal> selectionProposal_;  // MG-3575
     QString selectionProposalLabel_;
@@ -490,11 +639,19 @@ private:
     ExtensionsDialog* extDialog_ = nullptr;
     std::unique_ptr<qt::ConsentStore> consent_;
     std::shared_ptr<qt::ProviderFactory> providerFactory_ = std::make_shared<qt::ProviderFactory>();  // MG-482
-    QString spendPeriod_;  // MG-833: "studio <UTC start time>Z", one budget period per window
+    QString spendPeriod_;  // MG-833: "studio <UTC start time>Z <12 random hex digits>", one budget period per window
     orch::RoutingTable routing_;  // MG-484
     ConsentPrompter consentPrompter_;
     std::shared_ptr<std::atomic<int>> consentEpoch_ = std::make_shared<std::atomic<int>>(0);
     std::shared_ptr<std::atomic<int>> providerRequests_ = std::make_shared<std::atomic<int>>(0);
+    // MG-4280: Generate > Compose asks for one plan at a time per way; a second job waits for its turn.
+    std::shared_ptr<std::timed_mutex> composeClaudeTurn_ = std::make_shared<std::timed_mutex>();
+    std::shared_ptr<std::timed_mutex> composeLocalTurn_ = std::make_shared<std::timed_mutex>();
+    std::shared_ptr<mg::ai::SpendCount> claudeSpend_ = std::make_shared<mg::ai::SpendCount>();
+    std::shared_ptr<mg::ai::SpendCount> localSpend_ = std::make_shared<mg::ai::SpendCount>();
+    // MG-4287: the part of applySpendSafety that books a request: in the window's count (MG-4735) and in the open song's cost
+    // record (nothing without a song workspace). Alone for the panels that read the limits themselves.
+    void enterInSongRecord(qt::ProviderChainOptions& o, const std::string& role) const;
     void indexInLibrary(const QString& path, const QString& status);
     // MG-397: startComposeJob for a provider-backed job; the id is tracked for the header's provider job count.
     int startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks = {},

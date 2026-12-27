@@ -28,6 +28,13 @@ if(Python3_EXECUTABLE)
                      -P "${CMAKE_CURRENT_LIST_DIR}/equiv/refuses.cmake")
     set_tests_properties(evidence.r7_equiv_refuses_registered PROPERTIES LABELS evidence TIMEOUT 600
                          PASS_REGULAR_EXPRESSION "r7_equiv_refuses_registered: OK")
+    # MG-4730: a worktree of the evidence tools stays when a song would be lost with it. mg_repo_check answers that.
+    add_test(NAME evidence.temporary_worktree_songs
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DPYTHON=${Python3_EXECUTABLE}"
+                     "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/temporary_worktree_songs"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/worktree_songs/worktree_songs.cmake")
+    set_tests_properties(evidence.temporary_worktree_songs PROPERTIES LABELS evidence RUN_SERIAL TRUE TIMEOUT 600
+                         PASS_REGULAR_EXPRESSION "temporary_worktree_songs: OK")
     # MG-3810: `equiv run` and a prereg run refuse sealed entries before anything starts. Planted roots, stand-in
     # programs; the exit code of the script is the verdict.
     add_test(NAME evidence.sealed_equiv_run_refused
@@ -143,9 +150,9 @@ if(Python3_EXECUTABLE)
                      "-DSRC=${CMAKE_CURRENT_LIST_DIR}/runner" "-DREPO=${PROJECT_SOURCE_DIR}" "-DPYTHON=${Python3_EXECUTABLE}"
                      "-DGIT=${GIT_EXECUTABLE}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r6_fz01_freeze_tools"
                      -P "${CMAKE_CURRENT_LIST_DIR}/freeze_tools/freeze_tools.cmake")
-    # MG-1198 review: kept RUN_SERIAL. Its check-only verdict reads git status of the source tree, and the tests that may
-    # write into the source tree cannot be named as one lock.
-    set_tests_properties(evidence.r6_fz01_freeze_tools PROPERTIES LABELS evidence TIMEOUT 900 RUN_SERIAL TRUE
+    # MG-4181: not RUN_SERIAL. Its check-only verdict reads git status of the source tree, but the check accepts either
+    # outcome, so a file of another test cannot fail it; everything else is in its own work folder.
+    set_tests_properties(evidence.r6_fz01_freeze_tools PROPERTIES LABELS evidence TIMEOUT 900
                          PASS_REGULAR_EXPRESSION "fz01_freeze_tools: OK")
     # MG-769 amendment 001 (research certificate B): `mg_evidence freeze-env` on a planted root under TEMP.
     add_test(NAME evidence.r6_freeze_env
@@ -161,6 +168,18 @@ if(GIT_EXECUTABLE)
                      "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_sha256_lane_files" -P "${CMAKE_CURRENT_LIST_DIR}/hash/hash.cmake")
     set_tests_properties(evidence.r7_sha256_lane_files PROPERTIES LABELS evidence TIMEOUT 300
                          PASS_REGULAR_EXPRESSION "r7_sha256_lane_files: OK")
+    # MG-1329 (CAP-0043 AC-3, AC-4): `mg_evidence secret-sweep` on planted repositories: its count against git's own list
+    # of names, a key in a binary-named file, skips that make the result incomplete, and no path that names a holdout.
+    foreach(_mg1329_case count one_command)
+        set(_mg1329_name backlog.cap_0043.ac03_run_final_secret_sweep_file_count)
+        if(_mg1329_case STREQUAL one_command)
+            set(_mg1329_name backlog.cap_0043.ac04_run_final_secret_sweep_one_command)
+        endif()
+        add_test(NAME ${_mg1329_name}
+                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DGIT=${GIT_EXECUTABLE}" "-DCASE=${_mg1329_case}"
+                         "-DWORK=${CMAKE_BINARY_DIR}/evidence/secret_sweep_${_mg1329_case}" -P "${CMAKE_CURRENT_LIST_DIR}/secret_sweep/secret_sweep.cmake")
+        set_tests_properties(${_mg1329_name} PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "secret_sweep: OK ${_mg1329_case}")
+    endforeach()
 endif()
 # MG-1198 (FR-009): RUN_SERIAL kept. The self-test shares no file, port or key (its children listen on ephemeral
 # loopback ports and it reads the connection tables only for its own child process ids), but it samples those tables
@@ -238,9 +257,9 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AN
                      --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
                      --standin "$<TARGET_FILE:mg_evidence_standin_cli>"
                      --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${GIT_EXECUTABLE}")
-    # MG-1198 review: kept RUN_SERIAL (1b7dc3fdc). E90's clean-tree check reads git status of the source tree, and the
-    # tests that may write into the source tree cannot be named as one lock.
-    set_tests_properties(evidence.r7_run_entry PROPERTIES LABELS evidence TIMEOUT 1800 RUN_SERIAL TRUE
+    # MG-4181: not RUN_SERIAL. Since 3d549f6a99 git status is read only in a planted folder that is its own repository,
+    # never in the source tree (the cause of the failure behind 1b7dc3fdc).
+    set_tests_properties(evidence.r7_run_entry PROPERTIES LABELS evidence TIMEOUT 1800
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
                          FIXTURES_REQUIRED r7_oracle_runner PASS_REGULAR_EXPRESSION "r7_run_entry: OK")
     add_test(NAME evidence.r7_run_rendering
@@ -741,7 +760,9 @@ mg_apply_flags(mg_evidence_history_test)
 add_test(NAME backlog.cap_0484a.ac01_revision_history_tamper_evident
          COMMAND mg_evidence_history_test tamper "${CMAKE_BINARY_DIR}/evidence/history_tamper")
 add_test(NAME evidence.history_prov COMMAND mg_evidence_history_test prov "${CMAKE_BINARY_DIR}/evidence/history_prov")
-set_tests_properties(backlog.cap_0484a.ac01_revision_history_tamper_evident evidence.history_prov
+# MG-4168: --title also checks the revisions the title's pointer and trusted files name (planted: the present filter).
+add_test(NAME evidence.history_title COMMAND mg_evidence_history_test title "${CMAKE_BINARY_DIR}/evidence/history_title")
+set_tests_properties(backlog.cap_0484a.ac01_revision_history_tamper_evident evidence.history_prov evidence.history_title
                      PROPERTIES LABELS evidence TIMEOUT 300)
 
 # MG-1807: copy-only backup into a private checkout, with stand-in keys, tokens, a large file and sealed, key and .git
@@ -774,3 +795,126 @@ foreach(_mg_sc dryrun pair nolock refusal repair records safety)
                      -P "${CMAKE_CURRENT_LIST_DIR}/kit/scoped.cmake")
     set_tests_properties(evidence.r8_kit_scoped_${_mg_sc} PROPERTIES LABELS evidence TIMEOUT 600)
 endforeach()
+# MG-1352 (CAP-0066): a content refusal is counted only from the provider's stop reason; HTTP failures and timeouts are
+# provider failures; one outcome per song; a dispatch after a refusal is refused. Planted wire logs only.
+add_test(NAME backlog.cap_0066.ac01_classify_content_refusal_api_stop_re
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0066_refusal"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/refusal_classes/refusal_classes.cmake")
+set_tests_properties(backlog.cap_0066.ac01_classify_content_refusal_api_stop_re PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "refusal classes: OK")
+# MG-1340 (CAP-0054): a paid one-shot arm's dry run is checked against its registration (arm, model, k plans per brief,
+# seeds, no repair turn, a real no-send dry run, worst and cap in micro-dollars) before any send. Planted pairs only.
+add_test(NAME backlog.cap_0054.ac01_check_paid_arm_d_registration
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/arm_registration"
+                 "-DTOOLSRC=${PROJECT_SOURCE_DIR}/tools/evidence" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0054_arm_d"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/arm_registration/check.cmake")
+set_tests_properties(backlog.cap_0054.ac01_check_paid_arm_d_registration PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "arm registration: OK")
+# MG-1322 (CAP-0036): a mock campaign interrupted and resumed with kit run --resume --rerun-interrupted, checked with
+# kit campaign-check (one result per cell, no finished cell run again, no cap passed, a planted full restart caught).
+foreach(mode_test IN ITEMS "resume;ac01_resume_without_replay" "caps;ac02_campaign_caps" "restart;ac03_planted_full_restart")
+    list(GET mode_test 0 mode)
+    list(GET mode_test 1 name)
+    add_test(NAME backlog.cap_0036.${name}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/campaign"
+                     "-DKIT=${CMAKE_CURRENT_LIST_DIR}/kit" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0036_${mode}" "-DMODE=${mode}"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/campaign/campaign.cmake")
+    set_tests_properties(backlog.cap_0036.${name} PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "campaign: OK")
+endforeach()
+# MG-1322: after a resume every cell has its own seed's output; a rerun cell whose preparation failed is not started.
+# Exit status only.
+foreach(mode_test IN ITEMS "seeds;campaign_seeds" "prepare;campaign_rerun_prepare")
+    list(GET mode_test 0 mode)
+    list(GET mode_test 1 name)
+    add_test(NAME evidence.${name}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/campaign"
+                     "-DKIT=${CMAKE_CURRENT_LIST_DIR}/kit" "-DWORK=${CMAKE_BINARY_DIR}/evidence/campaign_${mode}" "-DMODE=${mode}"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/campaign/campaign.cmake")
+    set_tests_properties(evidence.${name} PROPERTIES LABELS evidence TIMEOUT 300)
+endforeach()
+
+# MG-1324 (CAP-0038): record-scan finds keys, request ids, absolute paths and personal strings before a record leaves the
+# private repository, naming only file, line and kind.
+add_test(NAME backlog.cap_0038.ac01_scan_record_before_leaving_private_r
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0038_scan"
+                 "-DSRC=${CMAKE_CURRENT_LIST_DIR}/record_scan" -P "${CMAKE_CURRENT_LIST_DIR}/record_scan/record_scan.cmake")
+set_tests_properties(backlog.cap_0038.ac01_scan_record_before_leaving_private_r PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "record scan: OK")
+# MG-1324: what record-scan could not read completely is never reported as clean, and the leak forms its first version missed.
+# Exit status only.
+foreach(mode IN ITEMS unreadable personal_list utf16 compressed paths secrets names links colours length_bytes accented)
+    add_test(NAME evidence.record_scan_${mode}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DHEX2BIN=$<TARGET_FILE:mg_kit_hex2bin>"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/record_scan" "-DWORK=${CMAKE_BINARY_DIR}/evidence/record_scan_${mode}"
+                     -DMODE=${mode} -P "${CMAKE_CURRENT_LIST_DIR}/record_scan/not_clean.cmake")
+    set_tests_properties(evidence.record_scan_${mode} PROPERTIES LABELS evidence TIMEOUT 300)
+endforeach()
+set_tests_properties(evidence.record_scan_unreadable PROPERTIES SKIP_REGULAR_EXPRESSION "SKIPPED:")
+
+# MG-1354 (CAP-0068): bench-present marks endpoint model names as unverified claims and leaves replayed cells out of
+# the total, on planted bench folders.
+foreach(_mg_bp IN ITEMS "ac01;ac01_mark_compatible_endpoint_model_unver" "ac02;ac02_mark_replayed_cell_bench_record")
+    list(GET _mg_bp 0 _mg_case)
+    list(GET _mg_bp 1 _mg_name)
+    add_test(NAME backlog.cap_0068.${_mg_name}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/bench_present"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0068_${_mg_case}" "-DCASE=${_mg_case}"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/bench_present/bench_present.cmake")
+    set_tests_properties(backlog.cap_0068.${_mg_name} PROPERTIES LABELS evidence TIMEOUT 300
+                         PASS_REGULAR_EXPRESSION "bench present ${_mg_case}: OK")
+endforeach()
+
+# MG-1350 (CAP-0064): cap-prefix checks that a capped run sent the uncapped run's requests unchanged up to its cap point.
+add_test(NAME backlog.cap_0064.ac01_check_capped_run_equal_uncapped_pref
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0064_prefix"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/cap_prefix/cap_prefix.cmake")
+set_tests_properties(backlog.cap_0064.ac01_check_capped_run_equal_uncapped_pref PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "cap prefix: OK")
+
+# MG-1833 (CAP-0328 part 2): provenance-check compares a run's calls with its frozen plan and its models, effort and
+# timeout with the registration, on synthetic fixtures; any drift is not_run provenance_mismatch.
+add_test(NAME evidence.provenance_check
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/provenance"
+                 "-DWORK=${CMAKE_BINARY_DIR}/evidence/provenance_check" -P "${CMAKE_CURRENT_LIST_DIR}/provenance/provenance.cmake")
+set_tests_properties(evidence.provenance_check PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "provenance_check: OK")
+
+# MG-1326 (CAP-0040): job timing keeps queue, provider and write time apart (injected clock); job-timing check, record and
+# show refuse provider time copied from the job total (planted records only, no provider).
+add_executable(mg_evidence_job_timing_test "${CMAKE_CURRENT_LIST_DIR}/job_timing/test_job_timing.cpp")
+target_link_libraries(mg_evidence_job_timing_test PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_job_timing_test)
+add_test(NAME backlog.cap_0040.ac01_job_interval_contains_provider COMMAND mg_evidence_job_timing_test ac01)
+add_test(NAME backlog.cap_0040.ac02_provider_source_distinct_when_unavailable COMMAND mg_evidence_job_timing_test ac02)
+add_test(NAME backlog.cap_0040.ac03_refuse_wall_time_copied_into_provider
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0040"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/job_timing/check.cmake")
+set_tests_properties(backlog.cap_0040.ac01_job_interval_contains_provider
+                     backlog.cap_0040.ac02_provider_source_distinct_when_unavailable
+                     backlog.cap_0040.ac03_refuse_wall_time_copied_into_provider
+                     PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "job timing: OK")
+
+# MG-1334 (CAP-0048 AC-1): one spend stream per paid lane on planted streams, profiles and the stand-in CLI; passes on its
+# exit code.
+add_test(NAME backlog.cap_0048.ac01_run_concurrent_spend_stream_own_ledg
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSTANDIN=$<TARGET_FILE:mg_evidence_standin_cli>"
+                 "-DSRC=${CMAKE_CURRENT_LIST_DIR}/spend_stream" "-DPLANT=${CMAKE_CURRENT_LIST_DIR}/runner/plant"
+                 "-DGIT=${GIT_EXECUTABLE}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/spend_stream"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/spend_stream/spend_stream.cmake")
+set_tests_properties(backlog.cap_0048.ac01_run_concurrent_spend_stream_own_ledg PROPERTIES LABELS evidence TIMEOUT 900)
+
+# MG-1336 (CAP-0050): spend-reconcile on planted lanes against the test's own answer key; four planted reconcilers caught.
+add_executable(mg_evidence_spend_reconcile_test "${CMAKE_CURRENT_LIST_DIR}/spend_reconcile/test_spend_reconcile.cpp")
+target_link_libraries(mg_evidence_spend_reconcile_test PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_spend_reconcile_test)
+foreach(_mg_sr ac01_cache_batch_billing_vs_tariff ac02_reconcile_billed_booked_held ac03_unanswered_apart_replay_neutral
+               ac04_per_lane_sets_subtotals)
+    string(SUBSTRING "${_mg_sr}" 0 4 _mg_sr_case)
+    add_test(NAME backlog.cap_0050.${_mg_sr}
+             COMMAND mg_evidence_spend_reconcile_test ${_mg_sr_case} "${CMAKE_BINARY_DIR}/evidence/cap_0050_${_mg_sr_case}")
+    set_tests_properties(backlog.cap_0050.${_mg_sr} PROPERTIES LABELS evidence TIMEOUT 300
+                         PASS_REGULAR_EXPRESSION "spend_reconcile_test ${_mg_sr_case}: OK")
+endforeach()
+add_test(NAME evidence.spend_reconcile_cli
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/spend_reconcile"
+                 "-DWORK=${CMAKE_BINARY_DIR}/evidence/spend_reconcile_cli" -P "${CMAKE_CURRENT_LIST_DIR}/spend_reconcile/cli.cmake")
+set_tests_properties(evidence.spend_reconcile_cli PROPERTIES LABELS evidence TIMEOUT 300)

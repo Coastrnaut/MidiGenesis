@@ -5,6 +5,8 @@
 #include <cstdio>
 #include <string>
 
+#include "midigenesis/core/region_locks.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/workbench.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -43,6 +45,37 @@ MG_TEST_MAIN(composer_workbench_core_check) {
     CHECK(mg::toJson(ap.value()).dump() == mg::toJson(*chosen->candidate).dump());
     CHECK(wb::lockDigest(ap.value()) == locks);
     CHECK(wb::fingerprint(ap.value()) == chosen->afterRevision);
+    // MG-3933: a region lock on bar 2 of the bass. The plan keeps the lock, and a proposal that softens the bass is refused.
+    mg::Composition region = *loaded.composition;
+    mg::RegionLock lock;
+    lock.id = "rl1";
+    lock.start = 4 * 96;
+    lock.end = 8 * 96;
+    lock.reason = "approved riff";
+    for (const auto& t : region.tracks)
+        if (t.name == "BASS") lock.tracks = {t.id};
+    CHECK(mg::setRegionLocks(region, {lock}).ok());
+    auto again = wb::loadPlan(kPlan, 3, &region);
+    CHECK(again.ok() && mg::regionLocksOf(*again.composition).value().size() == 1);
+    CHECK(mg::orch::checkLocksBeforeSaving(region, *again.composition, mg::orch::ControllerSource::PlanOnly).ok());
+    std::string shorter = kPlan;  // a plan that ends before the locked bars
+    shorter.replace(shorter.find("2 BARS"), 6, "1 BARS");
+    shorter.replace(shorter.find("C | G | F | C; LOCK BAR 2"), 25, "C");
+    auto cut = wb::loadPlan(shorter, 3, &region);
+    CHECK(!cut.ok() || !mg::orch::checkLocksBeforeSaving(region, *cut.composition, mg::orch::ControllerSource::PlanOnly).ok());
+    wb::Proposal softer;
+    softer.id = "p1";
+    softer.transaction.baseRevision = wb::fingerprint(region);
+    mg::mgl::TxOp op;
+    op.kind = mg::mgl::TxOpKind::AdjustTrack;
+    op.track = "BASS";
+    op.velocityOffset = -8;
+    softer.transaction.ops = {op};
+    const auto refused = wb::preview(region, softer, false);
+    CHECK(!refused.ok && refused.diagnostics.size() == 1);
+    CHECK(refused.diagnostics[0].message.find("region lock rl1") != std::string::npos);
+    for (const auto& p : wb::offlineProposals(region, 1).proposals) CHECK(wb::preview(region, p, false).ok);
+
     std::printf("composer_workbench_check: OK (%zu proposals)\n", set.proposals.size());
     return 0;
 }

@@ -41,7 +41,8 @@ void registerMemoryTools(ToolRegistry& r) {
             "step), so a renamed or branched attempt maps to the same record. Returns allowed (as primary, follow_up or "
             "reopen), resume (the question is still open; completion work is not a new trial) or refused with a code: "
             "memory.repeat_closed names the prior route, memory.rotate means the one follow-up is spent, a new evidence "
-            "digest reopens a closed question. The memory root is the server's own; read only, changes nothing.",
+            "digest reopens a closed question. The memory root is the server's own; read only, changes nothing. Returns the "
+            "earlier question, observation and reason in full.",
             parse(R"J({"type":"object","additionalProperties":false,"required":["question","parent_source_sha256","parent_midi_sha256"],"properties":{
               "title":{"type":"string","maxLength":128,"description":"title id; optional, the parent digests decide"},
               "question":{"type":"string","minLength":1,"maxLength":4096,"description":"the declared question"},

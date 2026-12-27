@@ -2,8 +2,8 @@
 // MG-469 progress map panel: a track x section grid for one stored durable session. Each cell shows one status - not
 // started, queued, running, draft, approved or blocked - by symbol, word and theme token colour with the exact number
 // of tasks per status; never a percentage, bar or estimate. Selecting a cell lists its tasks (key, role, id, status,
-// reason). Reads on open, session change, song change and Refresh; writes, starts and sends nothing. Not docked yet
-// (shell integration seam, as MG-444/467/468).
+// reason). Reads on open, session change, song change and Refresh; writes, starts and sends nothing. Shown in the Roles
+// dock (Progress map tab).
 #include <QString>
 #include <QStringList>
 #include <QWidget>

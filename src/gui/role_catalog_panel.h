@@ -4,7 +4,7 @@
 // skipped, completed, contract only or unknown - shown by symbol, word and theme token colour, with exact task counts.
 // Reads the song workspace (attached mode) on open, source change, song change and Refresh; never polls, writes, starts
 // or sends anything. Without a workspace it shows capabilities and says that work is recorded only in a song workspace.
-// Not docked yet (the shell integration owner hosts it, as with the MG-444 overlay panel).
+// Shown in the Roles dock (Catalog tab).
 #include <QString>
 #include <QStringList>
 #include <QWidget>

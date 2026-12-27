@@ -18,6 +18,10 @@ ArchiveTranscriptPolicy archiveTranscriptPolicy(const BackupManifest& manifest) 
     return ArchiveTranscriptPolicy::Excluded;
 }
 
+bool exchangeRecordsLeftOut(const BackupManifest& manifest) {
+    return std::find(manifest.excluded.begin(), manifest.excluded.end(), kExchangeRecordsExclusion) != manifest.excluded.end();
+}
+
 Result<ArchiveOpenReport> buildArchiveOpenReport(StoreReader& reader, ArchiveTranscriptPolicy policy, TranscriptCipher* cipher) {
     ArchiveOpenReport rep;
     rep.policy = policy;
@@ -90,6 +94,7 @@ std::vector<std::string> archiveOpenReportLines(const ArchiveOpenReport& r) {
         lines.push_back("transcripts unavailable: " + std::to_string(r.transcriptsUnavailable()) + " (" + reasons + ")");
     }
     lines.push_back(exchangesLine("no candidate or approval followed", r.noCandidateOrApproval));
+    if (r.exchangeRecordsLeftOut) lines.emplace_back("records of AI exchanges: left out by the archive");
     return lines;
 }
 
@@ -117,6 +122,7 @@ Json archiveOpenReportJson(const ArchiveOpenReport& r) {
     none["candidate_no_approval"] = Json(static_cast<std::uint64_t>(r.candidateNoApproval));
     none["sequence"] = seqJson(r.noCandidateOrApproval);
     j["no_candidate_or_approval"] = none;
+    if (r.exchangeRecordsLeftOut) j["exchange_records"] = Json(std::string("excluded"));
     return j;
 }
 

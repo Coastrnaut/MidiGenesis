@@ -10,12 +10,14 @@
 // Contract: specs/3589-mg-3589-studio-ai-verbs/contracts/verbs.md (+ amendments/001.md).
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <set>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/ai/private_gate.h"
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -59,6 +61,10 @@ struct VerbInput {
     std::string baseRevision;  // "rev_..." ("" for create)
     std::string baseToken;     // workspace token of `song`
     const Composition* song = nullptr;  // current notes (create: unused)
+    // MG-4740: create only: the open song that the new one would take the place of; only its locks are read. Null = no such song.
+    const Composition* replaces = nullptr;
+    // MG-4338: reads the private marks of the song that is open. Create without it holds no song; the others are refused.
+    PrivateMarksSource privateMarks;
     VerbScope scope;
     std::string critique;  // latest stored critique, "" = none
     VerbControls controls;
@@ -92,17 +98,28 @@ struct VerbRequest {
     // caller. rights: the person's Yes for this request (the panel sets it); transports refuse imported material without it.
     sendrights::Material material;
     std::optional<sendrights::Confirmation> rights;
+    SongContent content;  // MG-4338: what `text` holds of the song; transports ask privateRefusal(content) before anything else
+    std::function<Status()> lastCheck;  // MG-4740: as StructuredRequest::lastCheck; transports ask it last, after their own questions
 };
+// MG-4805: the code of a last look that found the person's Cancel or Stop.
+inline constexpr const char* kStoppedBeforeSendCode = "ai.verb.stopped";
+// MG-4784: said after a Cancel, and when a cancelled send is closed, only when its request had left.
+inline constexpr const char* kMayBeCharged = "A request had already been sent, so it may still be charged.";
+inline std::string cancelledAfterSend() { return std::string("Cancelled. ") + kMayBeCharged; }
 
 struct VerbPrepared {  // exactly one is set
     std::optional<VerbQuestion> question;
     std::optional<VerbRequest> request;
 };
 
-// Errors: ai.verb.sentence (empty or above 4000 characters), ai.verb.no_song, ai.verb.no_chart_source,
+// Errors: private.* (MG-4338, first of all), ai.verb.sentence (empty or above 4000 characters), ai.verb.no_song, ai.verb.no_chart_source,
 // ai.verb.chart_stale (lanes and bars named), ai.verb.scope (malformed selection), ai.verb.unknown_target (an occurrence
-// or lane that does not exist, or an interval covering part of a (...)xN repeat), ai.verb.context_overflow.
+// or lane that does not exist, or an interval covering part of a (...)xN repeat), ai.verb.locked (lockInTheWay below),
+// ai.verb.context_overflow.
 Result<VerbPrepared> buildVerbRequest(const VerbInput& input);
+// MG-4740: which locks of `song` refuse every answer that the verb could bring, and how to go on; empty when the request may be sent.
+// buildVerbRequest asks it, and the sender asks it again right before the send with the song as it is then. Ask: always empty.
+std::string lockInTheWay(Verb verb, const VerbScope& scope, const Composition& song);
 
 // FR-018 (tightening c): the song's events in the comparable form: every lane in order (empty lanes included) with its
 // notes as built (after swing), its controllers and bends in stored order, the tempo map in microseconds per quarter,
@@ -146,11 +163,15 @@ struct BoundaryState {
 struct VerbCheck {
     ReplyKind kind = ReplyKind::Text;
     std::string rawSha256;
-    std::vector<std::string> diagnostics;  // the chart reader's problems with line numbers
+    std::vector<std::string> diagnostics;  // what refuses the reply: the chart reader's errors with line numbers
+    // MG-4260: the reader's other findings (a drum row filled with rests, for example), warnings before notes. They never refuse;
+    // for an edit only the ones that the song did not have before.
+    std::vector<std::string> warnings;
     std::string text;                      // answer or decline text
     std::vector<BarRef> barRefs;           // ask
     std::optional<Composition> result;     // create, section_edit, global_change
     std::string resultChart;
+    bool cutOff = false;  // MG-4619: no END OF SONG line, or a fatal reading (create)
     chart::Dialect dialect = chart::Dialect::Industrial;
     edit::RegenScope scope;
     std::vector<StableId> extraProtected;
@@ -177,6 +198,10 @@ struct VerbCheck {
 // `base` is the request's song (unused for create); `createDialect` is used by create when the sentence names no genre.
 Result<VerbCheck> checkVerbReply(const VerbRequest& request, const Composition* base, std::string_view reply,
                                  chart::Dialect createDialect = chart::Dialect::Industrial);
+
+// MG-4260: a line that starts with "SONG ": the text holds the first line of a song, also when its markers are missing. A
+// single pattern is no song.
+bool holdsChartText(std::string_view text);
 
 // The dialect the sentence's genre names (industrial or funk), if any.
 std::optional<chart::Dialect> dialectNamedIn(std::string_view sentence);

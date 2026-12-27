@@ -207,6 +207,24 @@ int checkFailures() {
         CHECK(r.clean && r.edits && r.edits->outcome == FlushOutcome::Refused);  // reported, close still recorded
         CHECK(r.failures.size() == 1 && r.failures.front().code == "ws.service.locked");
     }
+    {
+        // MG-3934: a host that wants to tell the person first stops there; the next close finds nothing waiting.
+        Fixture f;
+        CHECK(f.init());
+        mg::Composition locked = f.bridge->score();
+        locked.tracks.front().notes[0].locked = true;
+        CHECK(f.bridge->edit(locked, "lock").ok());
+        mg::Composition bad = f.bridge->score();
+        bad.tracks.front().notes[0].pitch += 1;
+        f.autosave->completed(bad, "edit locked", 0);
+        const auto before = f.latest()->record.id;
+        ShutdownInputs in = f.inputs();
+        in.stopWhenTakenBack = true;
+        auto r = gracefulShutdown(in, 100);
+        CHECK(!r.clean && !r.closeCheckpoint && r.edits && r.edits->takenBack == std::vector<std::string>{"edit locked"});
+        CHECK(f.latest()->record.id == before && !f.autosave->hasPending());
+        CHECK(gracefulShutdown(in, 200).clean);
+    }
     return 0;
 }
 

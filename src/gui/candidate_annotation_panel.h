@@ -2,7 +2,8 @@
 // MG-503 candidate annotation panel: the person's own note, favourite flag and tags for one stored candidate. Save
 // stores a new version in the song workspace (never changes the music or the candidate); Clear stores an empty version
 // and says that earlier versions stay in the song's history and backups. The list below shows the task's candidates
-// with their annotation, filtered by tag or favourites only. Annotations are never sent anywhere. Not docked yet.
+// with their annotation, filtered by tag or favourites only. Annotations are never sent anywhere.
+// Shown in the Compare candidates dock (Notes tab).
 #include <QString>
 #include <QStringList>
 #include <QWidget>

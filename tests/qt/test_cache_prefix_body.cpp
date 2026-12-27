@@ -18,6 +18,7 @@
 namespace {
 mg::ai::StructuredRequest request(bool cache) {
     mg::ai::StructuredRequest r;
+    r.content = mg::ai::SongContent::noSong();
     r.model = "claude-test-model";
     r.system = "You are the arranger. Stable instructions.";
     r.turns = {{"user", "Write bar 1.", {}, {}}};

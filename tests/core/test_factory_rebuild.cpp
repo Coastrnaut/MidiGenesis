@@ -13,6 +13,7 @@
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart.h"
+#include "midigenesis/orchestration/factory_post.h"
 #include "midigenesis/orchestration/factory_prompt.h"
 #include "midigenesis/orchestration/factory_record.h"
 
@@ -135,6 +136,51 @@ int run() {
     before = snapshot(e);
     x = rebuildMidi(e.string(), input());
     CHECK(!x && x.error().code == "factory.rebuild_chart" && snapshot(e) == before);
+
+    // MG-4253: a chart with a drum row that stops inside a bar (made up, 20 of 32 steps). Planted faults: wholeDrumRows left out
+    // of rebuildMidi (the songs from several and from an unknown number of replies are rebuilt); filledRows left empty.
+    const std::string cut = "CHART 3\nSONG \"Row Test\"\nTEMPO 100\nMETRE 4/4\nKEY E F# G A B C D\nPAT beat KIT\nsnare ....X.......X......X\n"
+                            "PAT low BASS\nN 1:4:E2:100\nSECTION \"Verse\" bars=4\n1-4 low, beat\nSECTION \"Break\" bars=2\n1-2 low\n"
+                            "SECTION \"Outro\" bars=2\n1-2 beat\nEND OF SONG\n";
+    const fs::path unknown = song(root, "unknown", chartText);
+    put(unknown / "chart.txt", cut);
+    appendEvent(unknown.string(), who("hand_edit", {"chart.txt"}));
+    before = snapshot(unknown);
+    x = rebuildMidi(unknown.string(), input());
+    CHECK(songReplies(unknown.string()) == SongReplies::Unknown);
+    CHECK(!x && x.error().code == "factory.rebuild_chart" && snapshot(unknown) == before);
+    CHECK(x.error().message.find("drum row has 20 steps, not whole bars of 16") != std::string::npos &&
+          x.error().message.find("does not say how many replies") != std::string::npos);
+    put(root / "reply.txt", cut);
+    for (const bool several : {true, false}) {
+        const fs::path d = root / (several ? "several" : "one");
+        Json h = header();
+        if (several) h["from_cell"] = JsonObject{{"joined_reply", true}};
+        CHECK(writeHeader(d.string(), h));
+        mg::orch::factory::PostOptions post;
+        post.reply = (root / "reply.txt").string();
+        post.songDir = d.string();
+        post.dialect = chart::Dialect::Funk;
+        CHECK(mg::orch::factory::postReply(post));
+        RebuildInput in = input();
+        in.chart = "attempt-1/chart.mgchart";
+        in.midi = "again.mid";
+        x = rebuildMidi(d.string(), in);
+        if (several) {
+            CHECK(songReplies(d.string()) == SongReplies::Several && !x && x.error().code == "factory.rebuild_chart" && !fs::exists(d / "again.mid"));
+            CHECK(x.error().message.find("came from several replies") != std::string::npos);
+            post.kind = "hand";  // a later attempt of the same song is read as strictly
+            post.reason = "a later hand edit";
+            const auto later = mg::orch::factory::postReply(post);
+            CHECK(later && later.value().record["check"]["first_error"].asString() == "chart.count.bar_steps@7");
+            continue;
+        }
+        CHECK(songReplies(d.string()) == SongReplies::One && x && fs::exists(d / "again.mid"));
+        const std::string row = "chart.count.bar_steps: line 7: the drum row stops inside a bar: 20 steps, bars here have 16; filled with 12 rests to 2 bars; "
+                                "pattern beat, sections \"Verse\", \"Outro\"";
+        CHECK(x.value().filledRows == std::vector<std::string>{row} && x.value().event["data"]["remarks"].asArray()[0].asString() == row);
+        CHECK(get(d / "again.mid") == get(d / "attempt-1" / "song.mid") && checkRecord(d.string()).problems.empty());
+    }
 
     // Run decisions (US3).
     const fs::path run = root / "run";

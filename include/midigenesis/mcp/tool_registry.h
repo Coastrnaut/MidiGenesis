@@ -57,7 +57,9 @@ struct ToolContext {
     std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();  // MG-199: server clock at admission
     ws::WorkspaceService* songWorkspace = nullptr;  // MG-331: song workspace bound by the host (null = not available)
     std::optional<std::string> songMergeTarget;     // MG-654: branch named by the person's --grant-merge (empty = none)
+    std::function<void(const std::string& revision)> songWritten;  // MG-4036: a song tool's successful write (may be null)
     bool aiRole = false;  // MG-3579: set for AI callers (role tool loops, stdio MCP); host controls refused unless granted
+    std::optional<Error> songSavingStopped;  // MG-4384: the host's last save check failed (song.info names it)
     bool expired() const { return std::chrono::steady_clock::now() > deadline; }
 };
 
@@ -65,6 +67,9 @@ struct ToolOutcome {
     Json structured;       // result object (conforms to outputSchema unless isError); for errors {"errors":[{path,message}]}
     bool isError = false;
     std::string text;      // human-readable content block; empty = compact JSON of `structured`
+    // MG-4114: what this answer said about damage of the stored song. The caller only reads that the song isn't available;
+    // the host writes these words to the person's own log and never sends them.
+    std::string withheld{};
 };
 
 using ToolHandler = std::function<ToolOutcome(const Json& args, ToolContext& ctx)>;

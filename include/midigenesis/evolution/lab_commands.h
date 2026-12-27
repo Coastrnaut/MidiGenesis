@@ -59,7 +59,7 @@ Result<ArmOutput> runArm(const ArmRequest& request);
 Result<ArmRequest> armRequestFromManifest(const Json& manifest);
 // P-text / P-hint request exactly as `midigenesis generate --prompt --seed [--tempo] [--preset]` builds it.
 Result<Composition> generateLikeCli(const std::string& prompt, std::uint64_t seed, std::optional<double> tempo,
-                                    std::optional<std::string> preset, ai::TempoWordRoute route);
+                                    std::optional<std::string> preset, ai::TempoWordRoute route, gen::ComposeReport* made = nullptr);
 
 // Every A0 cell (status ok) of an MG-286 report re-realised for its prompt and seed: match | drift | prompt_missing.
 // Errors: lab.report (not a report with a cells array).

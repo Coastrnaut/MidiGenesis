@@ -63,6 +63,7 @@ MG_TEST_MAIN(mg2355_retention_role_check) {
     const std::string local = "Who controls what it keeps: you, through the local server's own settings; MidiGenesis does not operate it.";
     const std::string remote = "Who controls what it keeps: that server's operator, not MidiGenesis.";
     const std::string claude = "Who controls what it keeps: Anthropic, under your own agreement with it; MidiGenesis is not a party to it.";
+    const std::string noProvider = "Who controls what it keeps: nobody; nothing is sent to a provider.";  // MG-4438
     const std::string nobody = "Who controls what it keeps: nobody; nothing leaves this computer.";
 
     // US1: the local Qwen / LM Studio server on this computer.
@@ -80,7 +81,7 @@ MG_TEST_MAIN(mg2355_retention_role_check) {
     const Row rows[] = {
         {"approved remote server", input(ProviderKind::LocalCompatible, true, "studio-box.lan:1234", "qwen"), remote},
         {"Claude", input(ProviderKind::Claude, true, "", "claude-opus"), claude},
-        {"offline", input(ProviderKind::Offline, false, "", ""), nobody},
+        {"offline", input(ProviderKind::Offline, false, "", ""), noProvider},
         {"test provider", input(ProviderKind::Mock, false, "", ""), nobody},
     };
     for (const Row& r : rows) {

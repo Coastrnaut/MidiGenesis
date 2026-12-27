@@ -15,6 +15,7 @@
 #include "midigenesis/composer/album.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mgl/ast.h"
 
 namespace mg::album {
@@ -42,6 +43,7 @@ struct BibleArmSongResult {
     std::vector<std::string> applied; // subset of [key, tempo], in that order
     std::string key;                  // after the bible ("" when the plan has no KEY)
     std::vector<double> tempos;       // after the bible
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: in toJson() only when there are any
     Json toJson() const;
 };
 

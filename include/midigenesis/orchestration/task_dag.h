@@ -51,6 +51,10 @@ struct TaskRegion {
 Status validateRegion(const TaskRegion& r);  // orch.dag.region
 // [a-z0-9][a-z0-9_.:@-]{0,95}
 bool isValidPlanKey(std::string_view key);
+// MG-4749: a task that only holds the paid answers of a role that has no work in the plan. The person's approval of the plan, the
+// next task to run and the end of the session don't depend on it.
+inline constexpr std::string_view kAnswerTaskPrefix = "answers@";
+bool isAnswerTask(std::string_view key);
 
 struct PlannedTask {
     std::string key;

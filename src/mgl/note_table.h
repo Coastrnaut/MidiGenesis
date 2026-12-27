@@ -45,6 +45,9 @@ struct NoteTable {
     std::optional<std::pair<std::string, std::string>> key;  // tonic name, scale name
     std::int64_t pickup = 0;  // ticks of a short first bar
     std::vector<TableVoice> voices;
+    // MG-4064: where each header value stands, so a refusal of the plan's header checks names it. ABC: the M:, Q:, K:
+    // field (ppqPlace stays empty, the ppq is chosen by the reader); note list: "/meter", "/tempo", "/key", "/ppq".
+    SourcePlace meterPlace, tempoPlace, keyPlace, ppqPlace;
 };
 
 // Readers: false when an error was reported.

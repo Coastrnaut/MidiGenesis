@@ -29,7 +29,7 @@ class ProviderParametersPanel : public QWidget {
 public:
     ProviderParametersPanel(std::shared_ptr<qt::ProviderParameterStore> store, mg::ai::ProviderKind kind, QWidget* parent = nullptr);
     void refresh();           // reload the derived values and overrides from the store
-    bool apply();             // = Apply: the editors' values that differ from automatic become overrides
+    bool apply();             // = Apply: the values the person changed; one that differs from automatic becomes an override
     void resetToAutomatic();  // = Reset to automatic
     QString message() const;
     bool hasModel() const { return hasModel_; }
@@ -42,14 +42,14 @@ signals:
     void applied();
 
 private:
-    mg::ai::ParameterOverrides collect() const;
+    mg::ai::ParameterOverrides editors() const;  // every editor's value
     void showValues(const mg::ai::DerivedParameters& p);
     void showContextFit(const mg::ai::DerivedParameters& p);
 
     std::shared_ptr<qt::ProviderParameterStore> store_;
     mg::ai::ProviderKind kind_;
     bool hasModel_ = false;
-    mg::ai::DerivedParameters automatic_;  // derived without overrides (what "automatic" means for each editor)
+    mg::ai::ParameterOverrides shown_;  // MG-4318: the editors as last filled; one that still holds this was not changed here
     std::map<std::string, QLabel*> values_, sources_;
     QSpinBox* context_ = nullptr;
     QSpinBox* output_ = nullptr;

@@ -24,6 +24,11 @@ struct Scale {
 };
 const std::vector<Scale>& builtinScales();
 Result<Scale> findScale(const std::string& name);
+// MG-4194: the built-in scale has a minor third above its root (3 semitones) and no major third (4). The one rule of the
+// third that the MIDI file (version 3), score.musicxml and the text scores use for a scale without an exact key
+// signature: such a scale is written with its root's minor key, any other with its root's major key. False for a name
+// that is not a built-in scale.
+bool minorThirdOnly(const std::string& scale);
 Result<Scale> makeUserScale(const std::string& name, std::vector<int> intervals);
 std::vector<int> scalePitchClasses(int tonic, const Scale& s);
 bool inScale(int pitch, int tonic, const Scale& s);
@@ -73,6 +78,12 @@ Result<Chord> romanToChord(const RomanChord& r, const KeySignature& key);
 Result<Chord> romanToChord(const std::string& text, const KeySignature& key);
 enum class Cadence { None, Authentic, Plagal, Half, Deceptive };
 Cadence classifyCadence(const std::string& penultimate, const std::string& final);
+// MG-4137: the same rule on parsed numerals; the string form parses and calls this one.
+Cadence classifyCadence(const RomanChord& penultimate, const RomanChord& final);
+// MG-4137: a chord read as a degree of the key (the inverse of romanToChord): the root placed on the key's scale, chosen
+// as romanToChord chooses it; in a minor key a diminished chord on the raised leading tone is degree 7. A root off the
+// scale gives no reading.
+std::optional<RomanChord> romanOfChord(const Chord& chord, const KeySignature& key);
 std::string cadenceName(Cadence c);
 
 // ---------------- MG-024 harmonic grammar ----------------
@@ -193,6 +204,9 @@ struct ResolvedInstrument {
     RangeSource source = RangeSource::RoleDefault;
 };
 ResolvedInstrument instrumentForTrack(TrackRole role, int program);
+// MG-4139: the first catalogued instrument with this GM program in any pitched role (instruments(), then
+// gmRangeInstruments(); the drum kit is skipped); nullptr when the catalogue does not know the program.
+const InstrumentProfile* catalogueInstrumentForProgram(int program);
 std::string midiPitchName(int pitch);  // 26 -> "D1", 60 -> "C4" (sharps)
 struct InstrumentIssue { StableId noteId; std::string rule; };
 std::vector<InstrumentIssue> checkInstrument(const Track& t, const InstrumentProfile& p);

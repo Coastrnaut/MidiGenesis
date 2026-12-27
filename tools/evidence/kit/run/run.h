@@ -1,5 +1,8 @@
 // MG-1043: kit plan, kit run, kit parity, kit overhead and kit operations (contract:
-// specs/1043-mg-1043-kit-operation-registry/contracts/cli.md).
+// specs/1043-mg-1043-kit-operation-registry/contracts/cli.md). MG-1322 (contract:
+// specs/1322-mg-1322-privacy-provider-experiment-runner-mg-evidence-operator-crea/contracts/campaign.md): kit run
+// --resume --rerun-interrupted runs an interrupted cell once more in the no-send modes, and kit campaign-check checks a
+// run folder for one result per cell, no finished cell run again and no cap passed.
 #pragma once
 
 #include "../kit.h"
@@ -36,6 +39,8 @@ std::filesystem::path freshCellWorkspace(const std::filesystem::path& root, cons
 // MG-1764: the sha256 of the folder listing: one line per entry, `<path>\t<dir|bytes>\t<sha256 or ->`, paths relative to
 // `dir` with `/` separators, in byte order, each line LF-terminated.
 std::string workspaceListingSha256(const std::filesystem::path& dir);
-std::vector<Command> runCommands();  // kit plan | run | parity | overhead | operations
+// MG-1322: kit campaign-check (campaign.cpp), read-only.
+Command campaignCheckCommand();
+std::vector<Command> runCommands();  // kit plan | run | parity | overhead | operations | campaign-check
 
 }  // namespace mgevidence::kit

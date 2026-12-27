@@ -22,14 +22,17 @@
 #include <filesystem>
 #include <ctime>
 #include <fstream>
+#include <iterator>
 #include <set>
 
 #include "factory_panel.h"
 #include "factory_run_page.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/orchestration/factory_brief.h"
 #include "midigenesis/orchestration/factory_cells.h"
+#include "midigenesis/orchestration/factory_post.h"
 #include "midigenesis/orchestration/factory_prompt.h"
 #include "midigenesis/orchestration/factory_record.h"
 
@@ -41,6 +44,9 @@ namespace fs = std::filesystem;
 namespace fac = mg::ai::factory;
 
 namespace {
+
+// MG-4369: a run and its consent name the same program sum; an empty or "unknown" sum never matches (consent.stale binary).
+const std::string kTestProgramSha256(64, 'e');
 
 const std::string kHash(64, 'a');
 const std::string kHash2(64, 'b');
@@ -79,7 +85,7 @@ void put(const fs::path& p, const std::string& text) {
     std::ofstream(p, std::ios::binary) << text;
 }
 
-void song(const fs::path& d, const std::string& title, int cell, const std::string& state) {
+void song(const fs::path& d, const std::string& title, int cell, const std::string& state, bool several = false) {
     fs::create_directories(d);
     writeHeader(d.string(), header(title, cell));
     if (state.empty()) return;
@@ -90,6 +96,7 @@ void song(const fs::path& d, const std::string& title, int cell, const std::stri
     put(d / "reply.txt", reply);
     auto r = ev("result", {"reply.txt"});
     r.data = JsonObject{{"outcome", "ok"}, {"reply_sha256", sha256Hex(reply)}};
+    if (several) r.data["joined_reply"] = true;
     appendEvent(d.string(), r);
     auto z = ev("state");
     z.data = JsonObject{{"value", state}, {"reasons", state == "held" ? JsonArray{Json("length 80 s")} : JsonArray{}}};
@@ -168,9 +175,14 @@ private slots:
     void poolWithProblemsIsNotSaved();
     void promptIsTheOutboundText();
     void songsNotesDecisionsPicks();
+    void rebuildNamesFilledRows();
     void keyboardAndNames();
     void runPlanApproveStartRerun();
+    void approvalNamesRestartAndCoversReruns();
     void runRouteUnavailableAndFlags();
+    void runPageTypedFiguresHonourTheStoredHold();
+    void runPagePlanVersions();
+    void runPageUsesThePlannedDialect();
 };
 
 void TestFactoryPanel::briefsBuildCheckSave() {
@@ -341,6 +353,73 @@ void TestFactoryPanel::songsNotesDecisionsPicks() {
     QCOMPARE(d.events, 1);
     QVERIFY(d.problems.empty());
 
+    // MG-3912 FR-031: only the song from several replies says so
+    song(run / "cells" / "004", "Fourth", 4, "delivered", true);
+    panel.refreshSongs();
+    auto* rows = panel.findChild<QTableWidget*>(QStringLiteral("factorySongs"));
+    QCOMPARE(rows->rowCount(), 4);
+    QCOMPARE(rows->item(3, 4)->text(), QStringLiteral("clean; from several replies"));
+    QCOMPARE(rows->item(0, 4)->text(), QStringLiteral("clean"));
+
+    // MG-4253: drum rows that were filled with rests: counted in the song's row, each named in the notes field, also for a
+    // song that has no notes yet; the newest scores count. Planted fault: the remarks left out of the event or the row.
+    const auto scores = [&](const char* folder, JsonArray remarks) {
+        auto e = ev("step");
+        e.data = JsonObject{{"attempt", 1}, {"name", "scores"}, {"input_sha256", kHash}, {"output_sha256", kHash2}};
+        if (!remarks.empty()) e.data["remarks"] = std::move(remarks);
+        QVERIFY(appendEvent((run / "cells" / folder).string(), e).ok());
+    };
+    const std::string row9 = "chart.count.bar_steps: line 9: the drum row stops inside a bar: 36 steps, bars here have 16; filled with 12 rests to 3 bars";
+    const std::string row12 = "chart.count.bar_steps: line 12: the drum row stops inside a bar: 33 steps, bars here have 16, 1 step over (maybe a miscount); "
+                              "filled with 15 rests to 3 bars";
+    song(run / "cells" / "005", "Fifth", 5, "");
+    song(run / "cells" / "006", "Sixth", 6, "delivered");
+    song(run / "cells" / "007", "Seventh", 7, "delivered");
+    scores("005", {Json(row9)});
+    scores("006", {Json(row9), Json("another remark"), Json(row12)});
+    scores("007", {Json(row9)});
+    scores("007", {});  // a later attempt without such a row
+    panel.refreshSongs();
+    QCOMPARE(rows->rowCount(), 7);
+    QCOMPARE(rows->item(4, 4)->text(), QStringLiteral("clean; 1 drum row filled with rests"));
+    QCOMPARE(rows->item(5, 4)->text(), QStringLiteral("clean; 2 drum rows filled with rests"));
+    QCOMPARE(rows->item(6, 4)->text(), QStringLiteral("clean"));
+    rows->selectRow(4);
+    QVERIFY2(panel.notesText().contains(QStringLiteral("factory.notes_state")) && panel.notesText().contains(QString::fromStdString(row9)),
+             qPrintable(panel.notesText()));
+    rows->selectRow(5);
+    QVERIFY2(panel.notesText().contains(QString::fromStdString(row9)) && panel.notesText().contains(QString::fromStdString(row12)) &&
+                 panel.notesText().count(QStringLiteral("chart.count.bar_steps")) == 2,
+             qPrintable(panel.notesText()));
+
+    // MG-4188 FR-009: marks of the chart that had no effect: counted in the song's row beside the filled drum rows and
+    // named in the notes field. Planted fault (T011, a patch removing factory_panel.cpp's two MG-4188 blocks): both rows
+    // read as without marks and the notes field lacks the line.
+    const std::string mark7 = "chart.mark.short_ignored: 4 notes on line(s) 7";
+    const std::string carried = "chart.velocity.not_carried: 7 notes on line(s) 3, 5";
+    song(run / "cells" / "008", "Eighth", 8, "delivered");
+    song(run / "cells" / "009", "Ninth", 9, "delivered");
+    scores("008", {Json(mark7)});
+    scores("009", {Json(mark7), Json(row9), Json(carried)});
+    panel.refreshSongs();
+    QCOMPARE(rows->rowCount(), 9);
+    QCOMPARE(rows->item(7, 4)->text(), QStringLiteral("clean; 1 kind of mark with no effect"));
+    QCOMPARE(rows->item(8, 4)->text(), QStringLiteral("clean; 1 drum row filled with rests; 2 kinds of marks with no effect"));
+    rows->selectRow(7);
+    QVERIFY2(panel.notesText().contains(QStringLiteral("Mark with no effect: ") + QString::fromStdString(mark7)), qPrintable(panel.notesText()));
+    rows->selectRow(8);
+    QVERIFY2(panel.notesText().contains(QStringLiteral("Mark with no effect: ") + QString::fromStdString(mark7)) &&
+                 panel.notesText().contains(QStringLiteral("Mark with no effect: ") + QString::fromStdString(carried)) &&
+                 panel.notesText().contains(QString::fromStdString(row9)),
+             qPrintable(panel.notesText()));
+
+    // The person reads a sentence, not only a code, and each remark once. Planted: a code without its sentence.
+    for (const auto& code : mg::chart::unplayedControlCodes()) QVERIFY2(!mg::chart::unplayedControlSentence(code).empty(), code.c_str());
+    for (const char* code : {"chart.mark.short_ignored", "chart.velocity.not_carried"}) {
+        QVERIFY2(panel.notesText().contains(QString::fromStdString(mg::chart::unplayedControlSentence(code))), qPrintable(panel.notesText()));
+        QCOMPARE(panel.notesText().count(QString::fromLatin1(code)), 1);
+    }
+
     // a record that does not check clean offers only Open record folder
     put(run / "cells" / "002" / "reply.txt", "changed\n");
     panel.refreshSongs();
@@ -351,6 +430,44 @@ void TestFactoryPanel::songsNotesDecisionsPicks() {
     QVERIFY(!child<QPushButton>(&panel, "factoryAddListen")->isEnabled());
     QVERIFY(!child<QPushButton>(&panel, "factoryRebuild")->isEnabled());
     QVERIFY(panel.notesText().contains(QStringLiteral("factory.record_mismatch")));
+}
+
+// MG-4253: a rebuild of a song from one reply says in the status and in the notes field which drum row was filled, with its
+// pattern and section. Made-up chart. Planted fault: the rows left out of the panel's text.
+void TestFactoryPanel::rebuildNamesFilledRows() {
+    QTemporaryDir tmp;
+    const fs::path root = fs::path(tmp.path().toStdString());
+    song(root / "run" / "cells" / "001", "First", 1, "");
+    put(root / "reply.txt",
+        "CHART 3\nSONG \"Row Test\"\nTEMPO 100\nMETRE 4/4\nKEY E F# G A B C D\nPAT beat KIT\nsnare ....X.......X......X\n"
+        "PAT low BASS\nN 1:4:E2:100\nSECTION \"Verse\" bars=4\n1-4 low, beat\nEND OF SONG\n");
+    mg::orch::factory::PostOptions post;
+    post.reply = (root / "reply.txt").string();
+    post.songDir = (root / "run" / "cells" / "001").string();
+    post.dialect = chart::Dialect::Funk;
+    QVERIFY(mg::orch::factory::postReply(post).ok());
+    FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+    panel.show();
+    panel.setRunDir(QString::fromStdString((root / "run").string()));
+    auto* rows = panel.findChild<QTableWidget*>(QStringLiteral("factorySongs"));
+    QCOMPARE(rows->rowCount(), 1);
+    rows->selectRow(0);
+    auto* author = child<QLineEdit>(&panel, "factoryAuthor");
+    author->setText(QStringLiteral("Ann"));
+    QVERIFY(QMetaObject::invokeMethod(author, "editingFinished"));
+    auto* charts = child<QComboBox>(&panel, "factoryRebuildChart");
+    const int chartAt = charts->findText(QStringLiteral("attempt-1/chart.mgchart"));
+    QVERIFY(chartAt >= 0);
+    charts->setCurrentIndex(chartAt);
+    child<QComboBox>(&panel, "factoryRebuildMidi")->setEditText(QStringLiteral("again.mid"));
+    child<QComboBox>(&panel, "factoryRebuildDialect")->setCurrentText(QStringLiteral("funk"));
+    child<QLineEdit>(&panel, "factoryRebuildReason")->setText(QStringLiteral("made-up song"));
+    QVERIFY2(panel.rebuildMidi(), qPrintable(panel.lastStatus()));
+    const QString row = QStringLiteral("chart.count.bar_steps: line 7: the drum row stops inside a bar: 20 steps, bars here have 16; "
+                                       "filled with 12 rests to 2 bars; pattern beat, section \"Verse\"");
+    QVERIFY2(panel.lastStatus().contains(row), qPrintable(panel.lastStatus()));
+    QVERIFY2(panel.notesText().contains(row), qPrintable(panel.notesText()));
+    QCOMPARE(rows->item(0, 4)->text(), QStringLiteral("clean; 1 drum row filled with rests"));
 }
 
 void TestFactoryPanel::keyboardAndNames() {
@@ -378,6 +495,60 @@ void TestFactoryPanel::keyboardAndNames() {
     QTest::keyClick(build, Qt::Key_Space);
     QVERIFY2(panel.poolChecked(), qPrintable(panel.lastStatus()));
     QCOMPARE(panel.tabs()->count(), 4);
+}
+
+// MG-4397: the plan on the Run page says what starting again, a rerun and a new plan send and cost, and the page does it: a second
+// start sends nothing that was tried, a rerun runs under the same approval, a new plan in another folder needs its own.
+void TestFactoryPanel::approvalNamesRestartAndCoversReruns() {
+    QTemporaryDir tmp;
+    const fs::path root(tmp.path().toStdString());
+    runFixtures(root);
+    FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+    auto* page = new FactoryRunPage(&switchable, &panel);
+    page->setSynchronous(true);
+    panel.setRunPage(page);
+    panel.show();
+    const fs::path run = root / "run";
+    panel.setRunDir(QString::fromStdString(run.string()));
+    child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "arm.json").string()));
+    child<QLineEdit>(page, "factoryPoolFile")->setText(QString::fromStdString((root / "cells.json").string()));
+    const int width = page->minimumSizeHint().width();
+    QVERIFY2(page->plan(), qPrintable(page->runStateText()));
+    const QString again = QStringLiteral(
+        "If you start this batch again, only songs that were not tried yet are sent; a finished, held, refused, "
+        "failed or uncertain song is not sent again by itself. If you rerun a song, or make the batch again as a "
+        "new plan, songs are sent again and cost again; an uncertain song may already have cost once. This "
+        "approval covers reruns as long as it holds; a new plan needs its own.");
+    const QString shown = child<QLabel>(page, "factoryPlanSha")->text();
+    QVERIFY2(shown.split(QLatin1Char('\n')).count(again) == 1, qPrintable(shown));
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+    QVERIFY2(page->minimumSizeHint().width() <= width + 100, "the long text wraps and does not widen the window");
+    QVERIFY(!fs::exists(run / "consent.json"));
+
+    QVERIFY2(page->approve(), qPrintable(page->runStateText()));
+    QVERIFY2(page->start(), qPrintable(page->runStateText()));
+    const QByteArray approval = readAll(QString::fromStdString((run / "consent.json").string()));
+    QVERIFY(!approval.isEmpty());
+    QVERIFY2(page->start(), qPrintable(page->runStateText()));
+    for (int cell = 1; cell <= 3; ++cell) QVERIFY(!fs::exists(fac::attemptFolder(run, cell, 2)));
+
+    gGuarded = true;  // from here on the approval is checked, as for Claude Code
+    QVERIFY(fac::writeUsage(run, 10, 10, static_cast<std::int64_t>(std::time(nullptr))).ok());
+    page->refresh();
+    page->cells()->selectRow(1);
+    const bool rerun = page->rerunSelected();
+    const QString said = page->runStateText();
+    panel.setRunDir(QString::fromStdString((root / "run-b").string()));
+    const bool planned = page->plan(), started = page->start();
+    const QString code = page->lastCode();
+    gGuarded = false;
+    QVERIFY2(rerun, qPrintable(said));
+    QVERIFY(fs::exists(fac::attemptFolder(run, 2, 2) / "record.json"));
+    QVERIFY(!fs::exists(fac::attemptFolder(run, 1, 2)) && !fs::exists(fac::attemptFolder(run, 3, 2)));
+    QCOMPARE(readAll(QString::fromStdString((run / "consent.json").string())), approval);
+    QVERIFY(planned && !started);
+    QCOMPARE(code, QStringLiteral("consent.required"));
+    QVERIFY(!fs::exists(fac::attemptFolder(root / "run-b", 1, 1)));
 }
 
 void TestFactoryPanel::runPlanApproveStartRerun() {
@@ -443,13 +614,14 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
     QVERIFY(cells.ok() && arm.ok());
     fac::RunOptions ro;
     ro.runDir = cliRun;
+    ro.programSha256 = kTestProgramSha256;  // MG-4369
     ro.poolSchema = schema;
     ro.dialect = dialect;
     ro.dryRun = true;
     auto planned = fac::runFactory(arm.value(), cells.value(), sha, &mockOnly, ro);
     QVERIFY(planned.ok());
     QCOMPARE(QString::fromStdString(planned.value().planSha256), page->planSha());
-    QVERIFY(fac::writeConsent(cliRun, planned.value().planSha256, static_cast<std::int64_t>(std::time(nullptr))).ok());
+    QVERIFY(fac::writeConsent(cliRun, planned.value().planSha256, static_cast<std::int64_t>(std::time(nullptr)), kTestProgramSha256).ok());
     ro.dryRun = false;
     QVERIFY(fac::runFactory(arm.value(), cells.value(), sha, &mockOnly, ro).ok());
     QCOMPARE(filesUnder(cliRun), filesUnder(run));
@@ -461,7 +633,16 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
     }
 
     // No automatic resend: a replied cell cannot be rerun; the held cell is rerun only when asked, as attempt 2 of that
-    // cell alone.
+    // cell alone. MG-3914 FR-004: a held cell reruns with no question (the counting decider is never called).
+    int asked = 0;
+    bool answer = false;
+    int askedCell = 0;
+    page->setRerunAsk([&](int cell) -> bool {
+        ++asked;
+        askedCell = cell;
+        return answer;
+    });
+    QCOMPARE(states.value()[1].state, std::string("held"));
     table->selectRow(0);
     QVERIFY(!child<QPushButton>(page, "factoryRerun")->isEnabled());
     QVERIFY(!page->rerunSelected());
@@ -473,6 +654,91 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
     QCOMPARE(after.value()[0].attempt, 1);
     QCOMPARE(after.value()[2].attempt, 1);
     QVERIFY(fs::exists(fac::attemptFolder(run, 2, 1) / "record.json"));  // the earlier attempt stays
+    QCOMPARE(asked, 0);  // held: no question
+
+    // MG-3914: an uncertain cell (a send with no outcome, planted as cell 3 attempt 2) is rerun only after a yes.
+    auto plantSending = [&](int cell, int attempt) {
+        fs::create_directories(fac::attemptFolder(run, cell, attempt));
+        std::ofstream(fac::attemptFolder(run, cell, attempt) / "record.json") << R"({"schema":"mg.factory.attempt/1","state":"sending"})";
+    };
+    plantSending(3, 2);
+    page->refresh();
+    QCOMPARE(page->cells()->item(2, 3)->text(), QStringLiteral("uncertain"));
+    table->selectRow(2);
+    QVERIFY(child<QPushButton>(page, "factoryRerun")->isEnabled());
+    QVERIFY(!page->rerunSelected());  // cancelled: nothing sent, no attempt added
+    QCOMPARE(asked, 1);
+    QCOMPARE(askedCell, 3);
+    QCOMPARE(page->lastCode(), QStringLiteral("factory.rerun_cancelled"));
+    QVERIFY(!fs::exists(fac::attemptFolder(run, 3, 3)));
+    answer = true;
+    table->selectRow(2);
+    QVERIFY2(page->rerunSelected(), qPrintable(page->runStateText()));  // confirmed: exactly one new attempt
+    QCOMPARE(asked, 2);
+    QVERIFY(fs::exists(fac::attemptFolder(run, 3, 3) / "record.json"));
+    QVERIFY(!fs::exists(fac::attemptFolder(run, 3, 4)));
+    QCOMPARE(fac::cellStates(run).value()[2].attempt, 3);
+    // MG-3914 FR-002: the question's title, text and default answer (contracts/rerun-question.md).
+    {
+        auto box = FactoryRunPage::makeRerunQuestion(page, 3);
+        // The question itself is in the text on every platform; macOS shows no title on a message box (windowTitle() is
+        // empty there), so the title is compared elsewhere only.
+        QVERIFY(box->text().contains(QStringLiteral("Rerun cell 3 now?")));
+#ifndef Q_OS_MACOS
+        QCOMPARE(box->windowTitle(), QStringLiteral("Rerun an uncertain cell?"));
+#endif
+        QVERIFY(box->text().contains(QStringLiteral("Cell 3 started a send and has no outcome")));
+        QVERIFY(box->text().contains(QStringLiteral("may already have been sent and used allowance")));
+        QVERIFY(box->text().contains(QStringLiteral("check the account before you rerun")));
+        QVERIFY(box->defaultButton() == box->button(QMessageBox::No));
+        QVERIFY(box->button(QMessageBox::Yes) && box->button(QMessageBox::No));
+    }
+
+    // MG-4369 T042: a cell whose record names Claude Code's own repeats says so in plain words in the Run page's table;
+    // a cell without them (an old record, or none measured) shows its next action as before.
+    {
+        const int held = fac::cellStates(run).value()[1].attempt;
+        const fs::path recPath = fac::attemptFolder(run, 2, held) / "record.json";
+        std::string text;
+        {
+            std::ifstream in(recPath, std::ios::binary);
+            text.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+        }
+        auto rec = Json::parse(text);
+        QVERIFY(rec.ok());
+        Json changed = rec.value();
+        mg::ai::CliRepeatLine a1, a2;
+        a1.attempt = 1;
+        a1.error = "unknown";
+        a2.attempt = 2;
+        a2.error = "rate_limit";
+        a2.status = 429;
+        changed["repeats"] = mg::ai::cliRepeatsJson({a1, a2}, {});
+        std::ofstream(recPath, std::ios::binary | std::ios::trunc) << changed.dump();
+        page->refresh();
+        QVERIFY2(page->cells()->item(1, 5)->text().contains(QStringLiteral("Claude Code repeated the request 2 times")),
+                 qPrintable(page->cells()->item(1, 5)->text()));
+        QVERIFY(!page->cells()->item(0, 5)->text().contains(QStringLiteral("repeated the request")));
+        std::ofstream(recPath, std::ios::binary | std::ios::trunc) << text;  // as it was
+        page->refresh();
+        QVERIFY(!page->cells()->item(1, 5)->text().contains(QStringLiteral("repeated the request")));
+    }
+
+    // MG-3914 FR-005: while a live runner holds the lock, a cell in mid-send reads sending (class live) with Rerun off;
+    // once the runner is gone, the same cell reads uncertain.
+    const int next = fac::cellStates(run).value()[0].attempt + 1;
+    plantSending(1, next);
+    std::string owner;
+    QVERIFY(fac::takeRunnerLock(run, static_cast<std::int64_t>(std::time(nullptr)), {}, &owner).ok());
+    page->refresh();
+    QCOMPARE(page->cells()->item(0, 3)->text(), QStringLiteral("sending"));
+    QVERIFY(!page->cells()->item(0, 5)->text().contains(QStringLiteral("rerun --cell")));
+    table->selectRow(0);
+    QVERIFY(!child<QPushButton>(page, "factoryRerun")->isEnabled());
+    QVERIFY(!page->rerunSelected());
+    fac::releaseRunnerLock(run, owner);
+    page->refresh();
+    QCOMPARE(page->cells()->item(0, 3)->text(), QStringLiteral("uncertain"));
 }
 
 void TestFactoryPanel::runRouteUnavailableAndFlags() {
@@ -499,11 +765,20 @@ void TestFactoryPanel::runRouteUnavailableAndFlags() {
     QCOMPARE(page->lastCode(), QStringLiteral("factory.route_unavailable"));
     QVERIFY(!fs::exists(fac::attemptFolder(run, 1, 1)));
 
+    // MG-3912: the plan shows the warning of `factory plan` for effort max without allow_continuation, in the same words.
+    put(root / "max-arm.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"m","effort":"max","cli_version":"9.9.9"})");
+    child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "max-arm.json").string()));
+    panel.setRunDir(QString::fromStdString((root / "run-max").string()));
+    QVERIFY(page->plan());
+    const std::string words = fac::continuationWarning(fac::readArm(root / "max-arm.json").value());
+    QVERIFY(!words.empty() && child<QLabel>(page, "factoryPlanSha")->text().contains(QString::fromStdString(words)));
+
     // The flags are the CLI's files.
     child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "arm.json").string()));
     const fs::path run2 = root / "run2";
     panel.setRunDir(QString::fromStdString(run2.string()));
     QVERIFY(page->plan());
+    QVERIFY(!child<QLabel>(page, "factoryPlanSha")->text().contains(QStringLiteral("allow_continuation")));
     QVERIFY(page->pause());
     QVERIFY(fs::exists(run2 / "PAUSE"));
     QVERIFY(page->stop());
@@ -518,6 +793,12 @@ void TestFactoryPanel::runRouteUnavailableAndFlags() {
     QVERIFY(fs::exists(run2 / "usage.json"));
     const QString reading = child<QLabel>(page, "factoryReading")->text();
     QVERIFY2(reading.contains(QStringLiteral("12.5")) && reading.contains(QStringLiteral("entered")), qPrintable(reading));
+    // MG-3910 FR-015: a figure that the reading does not have is shown as unknown, never as 0 %.
+    QVERIFY(fac::writeUsage(run2, 0, 0, 1800000000, false, false).ok());
+    panel.setRunDir(QString::fromStdString(root.string()));
+    panel.setRunDir(QString::fromStdString(run2.string()));
+    const QString missing = child<QLabel>(page, "factoryReading")->text();
+    QVERIFY2(missing.contains(QStringLiteral("five-hour unknown, weekly unknown")) && !missing.contains(QStringLiteral("0.0")), qPrintable(missing));
 
     // Keyboard and names on the Run page.
     for (auto* b : page->findChildren<QPushButton*>()) {
@@ -527,4 +808,163 @@ void TestFactoryPanel::runRouteUnavailableAndFlags() {
 }
 
 MG_QTEST_MAIN(test_factory_panel, TestFactoryPanel)
+
+// MG-3929 amendment 001: on the Run page the person types the figures in, and the login's stored hold still counts:
+// while extra usage is held for the login the run stops before its first song with cli.usage.extra_usage and nothing
+// is sent. The studio wires the hold to its Claude Code route (studio_shell.cpp); here it is planted.
+void TestFactoryPanel::runPageTypedFiguresHonourTheStoredHold() {
+    QTemporaryDir tmp;
+    const fs::path root(tmp.path().toStdString());
+    runFixtures(root);
+    FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+    auto* page = new FactoryRunPage(&switchable, &panel);
+    page->setSynchronous(true);
+    int looked = 0;
+    page->setUsageShare([](const std::string&) -> std::optional<mg::ai::UsageReading> { return std::nullopt; },
+                        [&looked]() -> std::optional<mg::Error> {
+                            ++looked;
+                            return mg::Error{"cli.usage.extra_usage", "planted: extra usage is held for this login"};
+                        });
+    panel.setRunPage(page);
+    const fs::path run = root / "run";
+    panel.setRunDir(QString::fromStdString(run.string()));
+    child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "arm.json").string()));
+    child<QLineEdit>(page, "factoryPoolFile")->setText(QString::fromStdString((root / "cells.json").string()));
+    struct Unguard {
+        ~Unguard() { gGuarded = false; }
+    } unguard;
+    gGuarded = true;
+    QVERIFY2(page->plan(), qPrintable(page->runStateText()));
+    QVERIFY2(page->approve(), qPrintable(page->runStateText()));
+    QVERIFY(fac::writeUsage(run, 10, 20, static_cast<std::int64_t>(std::time(nullptr)), true, true).ok());  // typed in
+    (void)page->start();
+    QVERIFY(looked >= 1);
+    // nothing was sent; MG-4462 FR-007: the held song has a refused attempt with the hold's code
+    std::ifstream heldFile(fac::attemptFolder(run, 1, 1) / "record.json", std::ios::binary);
+    const std::string held((std::istreambuf_iterator<char>(heldFile)), std::istreambuf_iterator<char>());
+    QVERIFY2(held.find("\"state\": \"refused\"") != std::string::npos && !fs::exists(fac::attemptFolder(run, 1, 1) / "stream.jsonl"), held.c_str());
+    QVERIFY2(page->lastCode() == QStringLiteral("cli.usage.extra_usage") || page->runStateText().contains(QStringLiteral("extra usage")),
+             qPrintable(page->lastCode() + " / " + page->runStateText()));
+}
+
+// MG-4210 FR-002, on a person's way: a run planned with `factory plan --dialect funk` is started on the studio's page, which has no
+// field for a dialect. A song that is cut inside a line is joined as funk. Planted: the plan's dialect is not read.
+namespace {
+const std::string kCutSong = "SONG \"Cut\"\nTEMPO 100\nMETRE 4/4\n\nPAT bassA BASS\nM @90 A1 4 C2 4 E2 8\n\nSECTION \"A\" bars=2\n1-2 bassA\n\nEND OF SONG\n";
+class CutRoute : public fac::Route {
+public:
+    std::string name() const override { return "mock"; }
+    bool isMock() const override { return true; }
+    bool usesSubscriptionGuard() const override { return false; }
+    Json identity() const override { return Json(JsonObject{{"route", Json("planted")}}); }
+    std::unique_ptr<fac::RouteSender> makeSender() override {
+        struct Sender : fac::RouteSender {
+            fac::SendOutcome send(const mg::ai::StructuredRequest&, const fs::path&) override {
+                const std::size_t cut = kCutSong.find("C2 4") + 1;  // "C" and "2 4 E2 8"
+                fac::StreamFacts facts;
+                facts.synthetic = true;
+                facts.numTurns = 2;
+                facts.replies.resize(2);
+                facts.replies[0].id = "a";
+                facts.replies[0].text = kCutSong.substr(0, cut);
+                facts.replies[0].cutOff = true;
+                facts.replies[1].id = "b";
+                facts.replies[1].text = kCutSong.substr(cut);
+                fac::SendOutcome o;
+                o.response.ok = true;
+                o.response.isMock = true;
+                o.response.text = facts.replies[1].text;
+                o.response.stopReason = mg::ai::StopReason::EndTurn;
+                o.facts = facts;
+                return o;
+            }
+        };
+        return std::make_unique<Sender>();
+    }
+};
+}  // namespace
+// MG-4574 plan version (lead, decision 449): the Run page plans a pool naming plan_version 2 as a version-2 plan whose hash
+// covers the command lines, and a pool from before as before (the hash leaves argv out); the shown hash is that one.
+void TestFactoryPanel::runPagePlanVersions() {
+    QTemporaryDir tmp;
+    const fs::path root(tmp.path().toStdString());
+    runFixtures(root);
+    put(root / "cells2.json", R"({"schema":"mg.factory.cells/1","plan_version":2,"cells":[)"
+                              R"({"number":1,"title":"One","brief":"a fast funk song","seed":1}]})");
+    FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+    auto* page = new FactoryRunPage(&mockOnly, &panel);
+    page->setSynchronous(true);
+    panel.setRunPage(page);
+    panel.show();
+    child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "cli-arm.json").string()));
+    const auto planned = [&](const char* pool, const char* run) {
+        child<QLineEdit>(page, "factoryPoolFile")->setText(QString::fromStdString((root / pool).string()));
+        panel.setRunDir(QString::fromStdString((root / run).string()));
+        const bool ok = page->plan();
+        auto pin = Json::parse(readAll(QString::fromStdString((root / run / "run.json").string())).toStdString());
+        return std::make_pair(ok && pin.ok() ? pin.value() : Json(), page->planSha());
+    };
+    const auto withoutArgv = [](const Json& pin) {
+        Json copy = Json::parse(pin.dump()).value();
+        for (Json& row : copy.mutObject()["cells"].mutArray())
+            for (const char* k : {"argv_sha256", "argv", "argv_error"}) row.mutObject().erase(k);
+        return QString::fromStdString(sha256Hex(copy.dump()));
+    };
+    const auto [v1, sha1] = planned("cells.json", "run-v1");
+    // this host has no Claude Code program, so the row pins argv_sha256 "" with argv_error: still left out of a version-1 hash
+    QVERIFY2(v1.isObject() && !v1.contains("plan_version") && v1["cells"].asArray().front().contains("argv_sha256"),
+             qPrintable(page->runStateText()));
+    QCOMPARE(sha1, withoutArgv(v1));  // a pool from before: the hash as before MG-4574
+    QVERIFY(sha1 != QString::fromStdString(sha256Hex(v1.dump())));
+    const auto [v2, sha2] = planned("cells2.json", "run-v2");
+    QVERIFY2(v2.isObject() && v2["plan_version"].asInt() == 2, qPrintable(page->runStateText()));
+    QCOMPARE(sha2, QString::fromStdString(sha256Hex(v2.dump())));  // version 2: the hash covers the command lines
+    QVERIFY(sha2 != withoutArgv(v2));
+}
+
+void TestFactoryPanel::runPageUsesThePlannedDialect() {
+    QTemporaryDir tmp;
+    const fs::path root(tmp.path().toStdString());
+    runFixtures(root);
+    put(root / "arm.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"m","cli_version":"9.9.9","allow_continuation":true})");  // served by the planted route below
+    put(root / "cells.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a fast funk song","seed":1}]})");
+    const fac::RouteResolver routes = [](const fac::Arm&, const fs::path&) -> Result<std::unique_ptr<fac::Route>> {
+        return std::unique_ptr<fac::Route>(std::make_unique<CutRoute>());
+    };
+    for (const bool withDialect : {true, false}) {
+        const fs::path run = root / (withDialect ? "funk" : "none");
+        {  // factory plan, with and without --dialect funk
+            const auto arm = fac::readArm(root / "arm.json");
+            QVERIFY(arm.ok());
+            std::string sha, schema, poolDialect = "unknown";
+            const auto cells = mg::factory::readArmCells(arm.value(), root / "arm.json", root / "cells.json", sha, schema, poolDialect);
+            QVERIFY(cells.ok());
+            fac::RunOptions ro;
+            ro.runDir = run;
+            ro.dryRun = ro.replanCaps = true;
+            ro.poolSchema = schema;
+            ro.planDialect = withDialect ? "funk" : "";
+            QVERIFY(fac::runFactory(arm.value(), cells.value(), sha, routes, ro).ok());
+        }
+        FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+        auto* page = new FactoryRunPage(routes, &panel);
+        page->setSynchronous(true);
+        panel.setRunPage(page);
+        panel.setRunDir(QString::fromStdString(run.string()));
+        child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "arm.json").string()));
+        child<QLineEdit>(page, "factoryPoolFile")->setText(QString::fromStdString((root / "cells.json").string()));
+        QVERIFY2(page->plan(), qPrintable(page->runStateText()));
+        QVERIFY2(page->start(), qPrintable(page->runStateText()));
+        const auto states = fac::cellStates(run);
+        QVERIFY(states.ok());
+        const fs::path attempt = fac::attemptFolder(run, 1, 1);
+        const QByteArray record = readAll(QString::fromStdString((attempt / "record.json").string()));
+        QVERIFY2(states.value()[0].state == (withDialect ? "replied" : "held"), record.constData());
+        if (withDialect) QCOMPARE(readAll(QString::fromStdString((attempt / "joined.txt").string())), QByteArray::fromStdString(kCutSong));
+        else QVERIFY2(record.contains("no dialect was given"), record.constData());
+        const QByteArray label = withDialect ? "\"dialect\":\"funk\"" : "\"dialect\":\"unknown\"";
+        QVERIFY2(readAll(QString::fromStdString((run / "envelope.json").string())).replace(": ", ":").contains(label), "the summary file names the dialect");
+    }
+}
+
 #include "test_factory_panel.moc"

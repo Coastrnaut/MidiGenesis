@@ -53,6 +53,8 @@ public:
     virtual ~ToolLoopJournal() = default;
     // The saved answer for this provider call (1-based iteration), or nullopt to send.
     virtual std::optional<StructuredResponse> savedResponse(int iteration) = 0;
+    // MG-4765: a stored answer of this call is used even when nothing more may be sent (ToolLoopOptions::outputBudgetTokens).
+    virtual bool holdsAnswer(int iteration) const { (void)iteration; return false; }
     // Called immediately before the provider is called; a failure means nothing is sent.
     virtual std::optional<ProviderFailure> beforeSend(int iteration, const StructuredRequest& req) = 0;
     // Called with every provider answer (success or failure) before any tool of that answer runs.
@@ -63,8 +65,21 @@ public:
     virtual std::optional<ProviderFailure> afterTool(int iteration, const ToolCall& call, const ToolOutcome& outcome) = 0;
 };
 
+// MG-1371: the counts a budget notice states on a follow-up request of a tool conversation. callsLeft counts the
+// request that carries it, within maxIterations (the MG-1101 final turn is not counted); tokensLeft is unset without an
+// output budget and -1 when an earlier reply did not report usage.
+struct BudgetNoticeCounts {
+    int callsLeft = 0;
+    int callLimit = 0;
+    std::optional<long long> tokensLeft;
+};
+
 struct ToolLoopOptions {
     int maxIterations = 8;           // provider calls per loop (1..32)
+    // MG-4765: how many requests the whole run may send (0: none any more). A recording runner counts in the records what was sent. Empty: no limit.
+    std::optional<int> runCallLimit;
+    // MG-4765: how many new requests this loop may still send, because its role sent others before it. Stored answers are used all the same. Empty: no limit.
+    std::optional<int> newCallLimit;
     int maxToolCallsPerTurn = 8;     // more calls in one assistant turn are refused
     int maxInvalidInputs = 2;        // schema-invalid inputs answered with is_error before the loop gives up
     std::size_t maxResultChars = 16000;
@@ -85,9 +100,27 @@ struct ToolLoopOptions {
     // ToolLoopResult::toolsWithheld); every request's maxTokens is capped to left.
     long long outputBudgetTokens = 0;
     long long minToolCallTokens = 0;
+    // MG-4554: when false, a reply that did not report usage no longer withholds the tools by itself; only a budget left
+    // below minToolCallTokens does (the role path, whose own guard counts such a reply as its whole allowance). Default
+    // true: MG-1954 as built for every other caller.
+    bool withholdOnUnreportedUsage = true;
     // MG-1953: when set, called after each executed call of a turn; true ends the loop after that turn's results,
     // ok and stoppedByTool, without another provider request (text stays empty; the caller owns the answer).
     std::function<bool(const ToolCall& call, const ToolOutcome& outcome)> stopAfterTool;
+    // MG-1371: when set, each follow-up request's newest user turn (after its tool results) gets the text this returns
+    // for the counts of that request; never the first request, the final turn without tools or the system prompt.
+    // Unset (the default, and every product caller today): requests are byte-identical. The wording sent to the model is
+    // the caller's; the product has none yet (it waits for the owner).
+    std::function<std::string(const BudgetNoticeCounts&)> budgetNotice;
+    // MG-1368: with prompt caching on, also mark the song context (the last turn the loop was given), so the provider
+    // keeps it for a few minutes. Off by default, and no product caller sets it: the Models panel and the privacy guide
+    // say that only the instructions and the tools are kept. Turn it on only together with wording the owner approved.
+    bool cacheSongContext = false;
+    // MG-4749: asked before each provider call that is not replayed, before the journal records it as sent; it may wait
+    // while the run is paused. False ends the loop (budget.cancelled); nothing is sent or recorded for that turn.
+    std::function<bool()> mayTakeTurn;
+    // MG-4765: called with each answer before its tools run: who gave it, when it is a stored one; nothing for one of this run.
+    std::function<void(const std::optional<AnsweredBy>&)> onAnswer;
 };
 // MG-1101: what happened at the provider-call limit.
 enum class FinalTurn { None, Answered, Invalid, Refused, NotSent };
@@ -100,6 +133,7 @@ struct ToolLoopEvent {
     bool executed = false;
     bool isError = false;
     std::string note;  // e.g. "ok", "invalid input: /x: ...", "unknown tool"
+    std::size_t shortenedFrom = 0;  // MG-4314: the answer's full bytes when it was cut to maxResultChars; 0: sent whole
 };
 
 struct ToolLoopResult {
@@ -125,6 +159,8 @@ struct ToolLoopResult {
     std::string finalTurnReason;
     bool toolsWithheld = false;  // MG-1954: at least one request went without tools because of the output budget
     bool stoppedByTool = false;  // MG-1953: ended by ToolLoopOptions::stopAfterTool
+    std::optional<AnsweredBy> answeredBy;  // MG-4765: who gave the last answer, when it is a stored one
+    int earlierCalls = 0;  // MG-4765: requests of earlier parts of the run for this loop that are not among replayedTurns
 };
 
 // Codes: tool.unsupported, tool.definition, tool.schema_unsupported, tool.unknown, tool.bad_id, tool.too_many_calls,
@@ -139,6 +175,9 @@ struct ToolLoopResult {
 ProviderFailure toolArgumentsFailure(StopReason stop, const std::string& stopRaw, const std::string& malformedCode, const std::string& malformedMessage,
                                      const std::string& tool = "", int httpStatus = 0);
 
+// MG-1319: the request a tool loop sends first: `req` with the definitions of `tools` offered, in order. runToolLoop builds
+// its request with it, so a price computed from it is the price of what is sent.
+StructuredRequest toolLoopRequest(StructuredRequest req, const std::vector<ClientTool>& tools);
 ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const std::vector<ClientTool>& tools, const ToolLoopOptions& opts = {});
 
 }  // namespace mg::ai

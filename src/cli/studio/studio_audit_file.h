@@ -6,10 +6,15 @@
 #include <string>
 
 #include "midigenesis/ai/audit.h"
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/core/result.h"
 
 namespace mg::studio {
 
 Result<ai::SessionAudit> readAuditFile(const std::string& path);
+
+// The person's prices as `params.prices`: an array of {model, input_per_mtok, output_per_mtok, cache_write_per_mtok,
+// cache_read_per_mtok}; null gives an empty table. Error: studio.usage.prices (2). Also used by `role run` (MG-1319).
+Result<ai::PriceTable> readPrices(const Json& prices);
 
 }  // namespace mg::studio

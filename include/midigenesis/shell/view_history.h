@@ -19,17 +19,27 @@ struct ViewPlace {
     std::int64_t zoomNum = 1, zoomDen = 4;
     int rowHeight = 8;
     std::int64_t scrollX = 0, scrollY = 0;
-    bool operator==(const ViewPlace&) const = default;
+    // MG-4127: the notes selected when a finding was opened from this place; empty for places the person rested on.
+    // Not part of the place's identity: two places that differ only here are the same place.
+    std::vector<StableId> keptNotes;
+    bool operator==(const ViewPlace& o) const {
+        return activeTrack == o.activeTrack && zoomNum == o.zoomNum && zoomDen == o.zoomDen && rowHeight == o.rowHeight &&
+               scrollX == o.scrollX && scrollY == o.scrollY;
+    }
 };
 
 class ViewHistory {
 public:
-    void visit(const ViewPlace& p);  // a new place after the current one; the same place changes nothing
+    // A new place after the current one. The same place takes p's keptNotes when there are any, and always when
+    // `notesChosen` (a finding opened from here: what is selected now, even nothing, replaces the earlier notes).
+    void visit(const ViewPlace& p, bool notesChosen = false);
     // The place to show next, or nullopt at the end. back() first returns to the current place when `shown` differs from
     // it (playback has scrolled the view away).
     std::optional<ViewPlace> back(const ViewPlace& shown);
     std::optional<ViewPlace> forward();
-    void settle(const ViewPlace& shown);  // the current place as the screen really shows it after a restore
+    void settle(const ViewPlace& shown);  // the current place as the screen really shows it after a restore (keptNotes kept)
+    // MG-4127: the notes remembered with the current place. A step to it selected them, so they are no new choice.
+    std::vector<StableId> keptHere() const { return places_.empty() ? std::vector<StableId>{} : places_[at_].keptNotes; }
     void clear();
     std::size_t size() const { return places_.size(); }
 

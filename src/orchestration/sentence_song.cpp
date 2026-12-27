@@ -1,11 +1,14 @@
 // MG-3602 (proof E): one sentence to a kept song (see include/midigenesis/orchestration/sentence_song.h).
 #include "midigenesis/orchestration/sentence_song.h"
 
+#include <algorithm>
 #include <atomic>
 
+#include "midigenesis/ai/verbs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/workspace/chart_project.h"
+#include "midigenesis/workspace/lock_send_check.h"
 #include "midigenesis/workspace/store.h"
 
 namespace mg::orch::sentence {
@@ -42,6 +45,27 @@ std::string costText(const Run& run, std::size_t bytes, int callsAfter) {
            std::to_string(callsAfter) + " calls; backend " + run.backend + (run.mock ? " (mock, not a real model)" : "");
 }
 
+// MG-4740: the new song takes the place of the open song (Apply) and of the run's copy of it (the draft), so a lock in either
+// refuses it. Asked before anything is paid for.
+Status lockIn(ws::WorkspaceService& service, const std::vector<std::string>& branches) {
+    for (const std::string& branch : branches) {
+        auto head = service.snapshot(branch);
+        if (!head.ok()) return head.error();
+        ws::SendReach reach;
+        reach.wholeSong = true;
+        if (const std::string why = ws::lockInTheWayOfSend(head.value().envelope.score, reach); !why.empty())
+            return Status::fail("proof_e.locked", why);
+    }
+    return okStatus();
+}
+
+Error notSent(const Error& why) { return Error{why.code, why.message + ". Nothing was sent"}; }
+
+Status refuseLocked(ws::WorkspaceService& service, const std::vector<std::string>& branches) {
+    if (const Status st = lockIn(service, branches); !st.ok()) return Status::fail(st.error().code, notSent(st.error()).message);
+    return okStatus();
+}
+
 Status refuseBefore(ws::WorkspaceService& service, const Run& run, const char* step) {
     auto open = openRunSends(service, run);
     if (!open.ok()) return open.error();
@@ -50,7 +74,7 @@ Status refuseBefore(ws::WorkspaceService& service, const Run& run, const char* s
     for (const auto& s : run.steps.asArray())
         if (s["step"].asString() == step) return Status::fail("proof_e.step_done", std::string("this run already sent its ") + step + "; start a new run");
     if (run.sends >= kMaxSends) return Status::fail("proof_e.send_limit", "this run has used its " + std::to_string(kMaxSends) + " sends");
-    return okStatus();
+    return refuseLocked(service, {"main", run.branch});
 }
 
 // One send: the sent event before it, the transport once, the outcome event after it. Returns the reply.
@@ -76,7 +100,8 @@ Result<std::string> sendOnce(ws::WorkspaceService& service, Run& run, const Prep
     sent["request_bytes"] = Json(static_cast<std::int64_t>(send.bytes));
     if (auto st = appendEvent(service, bid.value(), cp::kRepairSentEvent, sent); !st.ok()) return st.error();  // durable first
     const cp::Dispatch d = transport(send.text);
-    ++run.sends;
+    const bool sentOut = d.status != cp::DispatchStatus::NotSent;
+    if (sentOut) ++run.sends;
     Json row = Json::object();
     row["step"] = Json(send.step);
     row["attempt"] = Json(attempt);
@@ -93,6 +118,7 @@ Result<std::string> sendOnce(ws::WorkspaceService& service, Run& run, const Prep
     out["attempt"] = Json(attempt);
     out["status"] = row["status"];
     if (row.contains("reply_sha256")) out["reply_sha256"] = row["reply_sha256"];
+    if (d.status == cp::DispatchStatus::Cancelled && d.requestLeft) out["request_left"] = Json(true);  // MG-4784
     if (auto st = appendEvent(service, bid.value(), cp::kRepairOutcomeEvent, out); !st.ok()) {
         row["status"] = Json("failed");
         run.steps.push(row);
@@ -103,13 +129,22 @@ Result<std::string> sendOnce(ws::WorkspaceService& service, Run& run, const Prep
     run.steps.push(row);
     switch (d.status) {
         case cp::DispatchStatus::Ok: break;
+        case cp::DispatchStatus::NotSent:  // MG-4740: the attempt is closed; asking again starts a new run
+            run.outcome = "refused";
+            run.code = d.code;
+            return notSent(Error{d.code, d.reply});
         case cp::DispatchStatus::Uncertain:
             run.outcome = "uncertain";
             run.code = "proof_e.send_uncertain";
             return R::fail(run.code, "the " + send.step + " send has no known outcome; it is never resent, and the person closes it");
         case cp::DispatchStatus::Cancelled:
             run.outcome = "cancelled";
+            if (!d.reply.empty()) {  // MG-4260 FR-032: a setting stopped it (the words name it), not the person
+                run.code = "proof_e.send_stopped_by_settings";
+                return R::fail(run.code, "the " + send.step + " send was stopped: " + d.reply + "; it is never resent, and the person closes it");
+            }
             run.code = "proof_e.send_cancelled";
+            if (d.requestLeft) return R::fail(run.code, ai::verbs::cancelledAfterSend() + " The " + send.step + " send is never resent, and the person closes it");  // MG-4784
             return R::fail(run.code, "the " + send.step + " send was cancelled after it started; it is never resent, and the person closes it");
         case cp::DispatchStatus::Failed:
             run.outcome = "failed";
@@ -124,6 +159,18 @@ Result<std::string> sendOnce(ws::WorkspaceService& service, Run& run, const Prep
     return d.reply;
 }
 
+// The brief the run writes from (its hash only when the text does not fit an event).
+Json briefEvent(const Run& run, const std::string& profileSha) {
+    Json e = Json::object();
+    e["schema"] = Json(kRunSchema);
+    e["run"] = Json(run.id);
+    e["brief_sha256"] = Json(br::briefHash(*run.brief));
+    e["profile_sha256"] = Json(profileSha);
+    const std::string text = br::briefJson(*run.brief);
+    if (text.size() < 12 * 1024) e["brief"] = Json(text);
+    return e;
+}
+
 void endRun(ws::WorkspaceService& service, const Run& run) {
     auto bid = branchIdOf(service, run.branch);
     if (!bid.ok()) return;
@@ -135,11 +182,15 @@ void endRun(ws::WorkspaceService& service, const Run& run) {
 
 }  // namespace
 
+Status lockBeforeSend(ws::WorkspaceService& service, const Run& run) { return lockIn(service, {"main", run.branch}); }
+
 Result<Run> startRun(ws::WorkspaceService& service, std::string backend, bool mock, const ws::Actor& person) {
     if (auto open = openSongSends(service); !open.ok()) return open.error();
     else if (!open.value().empty())
         return Result<Run>::fail("proof_e.open_send", "send " + open.value().front().key + " on " + open.value().front().branch +
                                                           " has no known outcome; close it before a new run (nothing is resent)");
+    // MG-4740: a draft made now would keep the lock, also after the person has unlocked the song.
+    if (auto st = refuseLocked(service, {"main"}); !st.ok()) return st.error();
     Run run;
     run.id = newRunId();
     run.branch = "brief/" + run.id;
@@ -163,6 +214,15 @@ Result<PreparedSend> prepareBrief(ws::WorkspaceService& service, const Run& run,
     p.sha256 = sha256Hex(p.text);
     p.bytes = p.text.size();
     p.cost = costText(run, p.bytes, kMaxSends);
+    // MG-1365 FR-003: the sentence is read locally first; the interpreter text above is unchanged. A sentence the local
+    // reading cannot take (no profile, two genres) gives share 0, not a refusal.
+    PreparedSend::LocalShare share;
+    share.totalFields = static_cast<int>(br::briefFields().size());
+    share.sentenceChars = sentence.size();
+    if (auto local = br::localBrief(sentence); local.ok()) share.explicitFields = static_cast<int>(local.value().explicitFields.size());
+    if (share.totalFields > 0)
+        share.share = static_cast<double>(static_cast<long long>(1000.0 * share.explicitFields / share.totalFields + 0.5)) / 1000.0;
+    p.localShare = share;
     return p;
 }
 
@@ -173,6 +233,23 @@ Result<br::Brief> sendBrief(ws::WorkspaceService& service, Run& run, const Prepa
     const auto a = send.text.find("SENTENCE\n"), e = send.text.find("\nEND SENTENCE\n");
     if (a == std::string::npos || e == std::string::npos || e < a + 9) return R::fail("proof_e.step", "this is not a brief send");
     const std::string sentence = send.text.substr(a + 9, e - a - 9);
+    if (!send.localShare) return R::fail("proof_e.no_local_read", "the sentence was not read locally before this send; prepare it again (nothing was sent)");
+    // MG-1365 FR-003: one log line of the local reading beside the run's send records, before the send (counts only).
+    if (auto st = ai::personal::checkSend(send.personal, run.personalKept); !st.ok()) return st.error();
+    if (auto st = refuseBefore(service, run, send.step.c_str()); !st.ok()) return st.error();
+    if (backend != run.backend || sha256Hex(send.text) != send.sha256) return sendOnce(service, run, send, backend, transport, br::kMaxReplyBytes).error();
+    {
+        auto bid = branchIdOf(service, run.branch);
+        if (!bid.ok()) return bid.error();
+        Json line = Json::object();
+        line["schema"] = Json(kLocalShareSchema);
+        line["run"] = Json(run.id);
+        line["explicit_fields"] = Json(send.localShare->explicitFields);
+        line["total_fields"] = Json(send.localShare->totalFields);
+        line["sentence_chars"] = Json(static_cast<std::int64_t>(send.localShare->sentenceChars));
+        line["share"] = Json(send.localShare->share);
+        if (auto st = appendEvent(service, bid.value(), kLocalShareEvent, line, false); !st.ok()) return st.error();
+    }
     auto reply = sendOnce(service, run, send, backend, transport, br::kMaxReplyBytes);
     if (!reply.ok()) {
         endRun(service, run);
@@ -225,6 +302,8 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
     auto prof = br::findProfile(approved.profile);
     if (!prof.ok()) return prof.error();
     run.dialect = prof.value().dialect;
+    // MG-4740: before sendOnce, whose refusals end the run: after the unlock the same run goes on.
+    if (auto st = refuseLocked(service, {"main", run.branch}); !st.ok()) return st.error();
     auto reply = sendOnce(service, run, send, backend, transport, ai::verbs::kRouteLimitBytes);
     if (!reply.ok()) {
         endRun(service, run);
@@ -233,15 +312,10 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
     run.brief = approved;
     auto bid = branchIdOf(service, run.branch);
     if (!bid.ok()) return bid.error();
-    {  // the brief the run writes from, beside its sends (hash only when it does not fit an event)
-        Json e = Json::object();
-        e["schema"] = Json(kRunSchema);
-        e["run"] = Json(run.id);
-        e["brief_sha256"] = Json(br::briefHash(approved));
-        e["profile_sha256"] = Json(prof.value().sha256);
-        const std::string text = br::briefJson(approved);
-        if (text.size() < 12 * 1024) e["brief"] = Json(text);
+    {  // the brief the run writes from, beside its sends
+        const Json e = briefEvent(run, prof.value().sha256);
         if (auto st = appendEvent(service, bid.value(), kBriefEvent, e, false); !st.ok()) return st.error();
+        run.briefStored = e.contains("brief");
     }
     // The reply's chart: MG-3589 Create's reader (BEGIN CHART ... END CHART, or a whole song); a decline is no chart.
     ai::verbs::VerbRequest req;
@@ -252,6 +326,15 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
         run.outcome = "declined";
         run.code = "proof_e.no_chart";
         endRun(service, run);
+        return R::fail(run.code, "the reply holds no whole MG Chart song (a decline or a fragment); nothing is kept or resent");
+    }
+    // MG-4619 FR-007, FR-012: a song with no END OF SONG line, or whose reading stopped, is cut off: never on the draft, never repaired
+    // or resent, and no reply text is recorded (FR-013).
+    if (chk.value().cutOff) {
+        run.outcome = "cut_off";
+        run.code = "proof_e.reply_cut_off";
+        endRun(service, run);
+        // MG-4619 T3 waits for the owner's yes: until then the message is the existing no-whole-song sentence above.
         return R::fail(run.code, "the reply holds no whole MG Chart song (a decline or a fragment); nothing is kept or resent");
     }
     const std::string text = chk.value().resultChart;
@@ -277,20 +360,33 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
         endRun(service, run);
         return imp.error();
     }
+    run.songOnDraft = true;
     const auto check = chart::checkChart(text, run.dialect);
     run.check = chart::checkJson(check);
     std::string kept = text;
     if (check.errors > 0) {
         if (auto st = flow.reload(); !st.ok()) return st.error();
+        std::string lockCode = "proof_e.locked";
         cp::RepairOptions o;
         o.branch = run.branch;
         o.maxRequestBytes = 0;
         Transport counted = [&](const std::string& request) {
-            ++run.sends;
-            return repairTransport(request);
+            cp::Dispatch d = repairTransport(request);
+            if (d.status != cp::DispatchStatus::NotSent) ++run.sends;
+            else run.lockInTheWay = d.reply, lockCode = d.code;
+            if (d.status == cp::DispatchStatus::Cancelled && d.requestLeft) run.repairMayBeCharged = true;  // MG-4784
+            return d;
         };
         // Each repair send is the caller's to confirm (its own preview); the transport is the run's backend.
-        o.confirm = [&](const std::string& request) { return run.sends < kMaxSends && confirmRepair && confirmRepair(request); };
+        // MG-4740: the locks are asked before the question and again after it, right before the send.
+        const auto unlocked = [&] {
+            const Status st = lockIn(service, {"main", run.branch});  // the Write was sent, so the reason says nothing about that
+            run.lockInTheWay = st.ok() ? std::string() : st.error().message;
+            return st.ok();
+        };
+        o.confirm = [&](const std::string& request) {
+            return run.sends < kMaxSends && unlocked() && confirmRepair && confirmRepair(request) && unlocked();
+        };
         run.repair = cp::repairChart(service, flow, counted, o);
         for (const auto& a : run.repair["attempts"].asArray()) {
             const std::string st = a["status"].asString();
@@ -308,6 +404,7 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
         if (outcome != "repaired" || run.candidate.empty()) {
             run.outcome = outcome == "uncertain" || outcome == "cancelled" || outcome == "declined" ? outcome : "refused";
             run.code = "proof_e.repair_" + (outcome.empty() ? std::string("refused") : outcome);
+            if (!run.lockInTheWay.empty()) run.code = lockCode;
             Json rec = runRecord(run);
             endRun(service, run);
             return rec;  // a record, not an error: the person sees the errors that remain; nothing is kept
@@ -406,6 +503,17 @@ Result<ws::CommitResult> applyKept(ws::WorkspaceService& service, const Run& run
     return service.commit(req, caller);
 }
 
+Status recordBrief(ws::WorkspaceService& service, const Run& run) {
+    if (!run.brief) return okStatus();
+    auto prof = br::findProfile(run.brief->profile);
+    if (!prof.ok()) return prof.error();
+    auto bid = branchIdOf(service, "main");
+    if (!bid.ok()) return bid.error();
+    const Json e = briefEvent(run, prof.value().sha256);
+    if (!e.contains("brief")) return Status::fail("proof_e.brief_too_long", "the brief is too long for a record");
+    return appendEvent(service, bid.value(), kBriefEvent, e, false);
+}
+
 void cancelRun(Run& run) {
     if (run.outcome == "kept" || run.outcome == "open") run.outcome = "cancelled";
     run.chart.clear();
@@ -421,9 +529,10 @@ Result<std::vector<OpenSend>> openSongSends(ws::WorkspaceService& service) {
     std::vector<OpenSend> out;
     for (const auto& b : branches.value()) {
         if (b.name.rfind("brief/", 0) != 0) continue;
-        auto open = cp::openRepairSends(service, b.name);
+        std::vector<std::string> left;
+        auto open = cp::openRepairSends(service, b.name, &left);
         if (!open.ok()) return open.error();
-        for (const auto& k : open.value()) out.push_back(OpenSend{b.name, k.substr(0, k.rfind('/')), k});
+        for (const auto& k : open.value()) out.push_back(OpenSend{b.name, k.substr(0, k.rfind('/')), k, std::count(left.begin(), left.end(), k) > 0});
     }
     return out;
 }

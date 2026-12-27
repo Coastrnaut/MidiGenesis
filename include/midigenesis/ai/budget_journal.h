@@ -99,6 +99,8 @@ public:
                                               const std::map<std::string, std::int64_t>& openings = {},
                                               const JournalOptions& options = {});
 
+    // MG-4833: a damaged line counts with any amount it still names, once per request. When no amount can be read, every reserve* is
+    // refused with journal.amount_unknown until a person decides.
     // A request's worst case; returns the reservation id. journal.over_pot, journal.over_global, journal.overflow,
     // journal.invalid (unknown pot, negative amount), lock and io codes.
     // `potCapMicros`, when given, is the caller's current cap for this pot; the stricter of it and the header cap
@@ -120,14 +122,19 @@ public:
     // the block has less R left.
     Result<std::string> dispatchInBlock(const std::string& blockReservationId, std::int64_t worstMicros);
     // Settles a request once (uncertain keeps it in H and may be followed by one final settlement).
-    // journal.unknown_id, journal.already_settled, journal.invalid.
-    Status settle(const std::string& requestId, SettleOutcome outcome, std::int64_t costMicros = 0);
+    // journal.unknown_id, journal.already_settled, journal.invalid. MG-4833: with `request` the reservation must name that request, or
+    // it is refused (journal.unknown_id): a new journal gives the old reservation names again.
+    Status settle(const std::string& requestId, SettleOutcome outcome, std::int64_t costMicros = 0, const std::string& request = {});
     // A correction a person asked for (MG-1134 FR-024): one more `opening` line adds `micros` to the settled amount of the
     // pot, for the named request when `request` is not empty. Nothing is lowered or rewritten. journal.invalid, io codes.
     Status bookMore(const std::string& pot, std::int64_t micros, const std::string& request = {});
     // Releases a block's unspent R; returns the released micros.
     Result<std::int64_t> releaseRemainder(const std::string& blockReservationId);
     Result<JournalReadOut> readOut();
+    // MG-4716: the totals of the journal at `path` by the same replay as open() + readOut(), without taking the journal lock,
+    // writing a quarantine copy or creating the file (a corrupt line's readable worst case still counts as held).
+    // journal.not_found when the file is missing, journal.header_invalid, journal.io_open, journal.invalid, journal.overflow.
+    static Result<JournalReadOut> readTotalsNoWrite(const std::filesystem::path& path);
     // The replayed state of one block reservation: its unspent remainder, whether it was released, and its dispatched,
     // unsettled requests (the holds a restart must keep; MG-1151 resume).
     Result<BlockState> blockState(const std::string& blockReservationId);
@@ -147,7 +154,58 @@ private:
     friend struct JournalAccess;
 };
 
+// MG-4833. Pure: whether a journal with these bytes can be counted on. `problem` is "" when it can, else in plain words.
+struct JournalLook {
+    std::string problem;
+    std::int64_t bookedMicros = 0;  // spent, held and reserved, as far as it can be read
+    int damagedLines = 0;
+    int requests = 0;        // reservations with a readable amount
+    int unknownAmounts = 0;  // amounts that can't be read
+    bool counted = true;     // false: nothing in it can be read, so bookedMicros says nothing
+    bool kappaIsOne = true;  // MG-4716: only then spent + held + reserved is what the journal itself counts
+    std::map<std::string, std::string> booked;  // reservation id -> the request that it names ("" when it names none)
+    int unnamedLines = 0;                       // damaged lines that name an amount and no reservation
+};
+JournalLook lookAtJournal(std::string_view bytes);
+
 // The lock name for a journal path: `mgjournal-` + 32 hex of sha256 of the canonical, lower-cased path.
 std::string journalLockName(const std::filesystem::path& path);
+
+// MG-1336: every reservation of a journal with its state, amounts and times, read from the journal's bytes.
+// Request states: reserved (never dispatched, not settled), dispatched (held, no settlement), uncertain (held, last
+// settled uncertain), charged, rate_limited, spend_refused, not_sent (the final settlement). A block is reserved while
+// it has an unspent remainder and released once the whole remainder is released.
+enum class JournalRequestState { Reserved, Dispatched, Charged, Uncertain, RateLimited, SpendRefused, NotSent, Released };
+std::string journalRequestStateName(JournalRequestState s);
+
+struct JournalRequestDetail {
+    std::string id;       // the journal's reservation id
+    std::string request;  // the caller's name of the request (empty = unnamed)
+    std::string pot;      // the lane
+    std::string kind;     // request | block
+    std::string parent;   // the block a request was dispatched in (empty for an own request)
+    JournalRequestState state = JournalRequestState::Reserved;
+    bool dispatched = false;            // a dispatch line moved it to H (or it was dispatched inside a block)
+    std::int64_t worstMicros = 0;       // the reserved worst case (a block: its whole amount)
+    std::int64_t heldMicros = 0;        // dispatched and not finally settled
+    std::int64_t reservedMicros = 0;    // still in R (a block: its unspent remainder)
+    std::int64_t costMicros = 0;        // the charged cost (0 unless charged)
+    std::int64_t bookedMoreMicros = 0;  // person corrections naming this request's name (the total for the name)
+    std::string reservedUtc;            // the reserve line's utc (an in-block request: its dispatch line's utc)
+    std::string settledUtc;             // the last settle (or release) line's utc; "" when none
+};
+
+struct JournalDetails {
+    JournalHeader header;
+    std::vector<JournalRequestDetail> requests;       // by reservation id order
+    std::map<std::string, std::int64_t> bookedMore;  // person corrections per request name
+    int quarantined = 0;                              // lines that would be quarantined
+    bool damaged = false;                             // quarantined > 0
+};
+
+// Pure: reads the journal from `bytes` with the same rules as the journal's own replay. It takes no lock, reads and
+// writes no file (a damaged line is only counted, never copied to the quarantine file). journal.header_invalid,
+// journal.invalid (too large), journal.overflow.
+Result<JournalDetails> journalRequestDetails(std::string_view bytes);
 
 }  // namespace mg::ai

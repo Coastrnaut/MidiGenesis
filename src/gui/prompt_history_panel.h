@@ -3,7 +3,7 @@
 // brief back into a BriefPanel as an unsaved draft; nothing is started) and Delete (after confirmation: the entry's
 // words are erased from the song workspace, a dated marker stays, the song and every version are unchanged; the notice
 // says earlier backups, exports and saved drafts may still hold copies). Independent of provider transcripts. Nothing
-// here contacts a provider. Not docked yet (seam for MG-402..406).
+// here contacts a provider. Shown in the composer tabs (History).
 #include <QString>
 #include <QWidget>
 #include <functional>
@@ -36,6 +36,9 @@ public:
 
 signals:
     void reused(qint64 seq);
+
+protected:
+    void showEvent(QShowEvent* e) override;  // MG-4806: other tabs add entries
 
 private:
     qint64 selectedSeq() const;

@@ -82,7 +82,7 @@ CatalogInfo duplicatesCatalog() {
     c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "album", "order", "tracks", "report", "note"], "properties": {
         "outcome": {"type": "string", "enum": ["flagged", "clear", "too_few_songs"]},
         "album": {"type": "object"}, "order": {"type": "array", "items": {"type": "string"}},
-        "report": {"type": "object", "description": "mg.album.duplicates/1"}, "note": {"type": "string"},
+        "report": {"type": "object", "description": "mg.album.duplicates/1; a pair whose flags are all contour flags also has level worth_a_look (its verdict stays flagged), bent motif reprises are masked with kind bent, and detector.hints_version names mg-4196/1 then (MG-4196)"}, "note": {"type": "string"},
         "controls": {"type": "object", "description": "mg.album.duplicates.controls/1, only with --controls"},
         "tracks": {"type": "array", "description": "one row per album track: its branch and the song version compared (both null without a song)",
             "items": {"type": "object", "required": ["id"], "description": "also branch and song_revision, always present: strings, or null without a song",
@@ -97,7 +97,8 @@ CatalogInfo duplicatesCatalog() {
 
 void addAlbumDuplicatesCommand(Registry& r) {
     CommandRow row{"album duplicates",
-                   "near-duplicate passages between the album's songs in three representations, declared motif uses masked",
+                   "near-duplicate passages between the album's songs in three representations, declared motif uses masked (a bent reprise "
+                   "too); a pair alike only in its contour has the level `worth_a_look` beside its verdict (MG-4196)",
                    nullptr, true, {0, 1, 2, 3, 4, 5, 7}, cmdAlbumDuplicates};
     row.flags = {"controls"};  // MG-2704
     row.catalog = duplicatesCatalog();

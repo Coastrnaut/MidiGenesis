@@ -77,6 +77,7 @@ class TestFailureClassCard : public QObject {
 private slots:
     void failureClassAndAdvice();
     void adherenceCardEqualsCli();
+    void adherenceCardReadsWholeWords();  // MG-4254
 };
 
 void TestFailureClassCard::failureClassAndAdvice() {
@@ -162,6 +163,44 @@ void TestFailureClassCard::adherenceCardEqualsCli() {
 
     prompt->clear();
     QTRY_VERIFY(card->isHidden());  // empty description
+}
+
+// MG-4254 (US1 scenario 4): a description typed now is read as a new brief is planned, with whole words: "jazz in C sharp
+// minor" asks for no arpeggio part ("arp" inside "sharp" was read before), and the card still lists what the CLI's
+// `adherence --prompt` marks unmet. Made-up description, stand-in song.
+void TestFailureClassCard::adherenceCardReadsWholeWords() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    w.resize(1600, 1000);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    auto* prompt = w.findChild<QPlainTextEdit*>(QStringLiteral("simplePrompt"));
+    auto* card = w.findChild<QLabel*>(QStringLiteral("simpleAdherenceCard"));
+    QVERIFY(prompt && card);
+    const QString description = QStringLiteral("jazz in C sharp minor");
+    prompt->setPlainText(description);
+    const Composition song = cMajorSong();
+    w.document()->setComposition(song, "seed");
+    QTRY_VERIFY(!card->isHidden());
+    QVERIFY2(!card->text().contains(QStringLiteral("instrument:arpeggio")), qPrintable(card->text()));
+    const QString path = d.filePath("song.mgproj");
+    QVERIFY(saveProject(path.toStdString(), song).ok());
+    QProcess p;
+    p.start(QStringLiteral(MG_CLI_EXE), {QStringLiteral("adherence"), path, QStringLiteral("--prompt"), description});
+    QVERIFY(p.waitForFinished(120000));
+    QCOMPARE(p.exitCode(), 0);
+    const QByteArray out = p.readAllStandardOutput();
+    auto doc = Json::parse(std::string_view(out.constData(), static_cast<std::size_t>(out.size())));
+    QVERIFY(doc.ok());
+    QCOMPARE(doc.value()["prompt"]["reading"].asInt(), 3);
+    QStringList expect;
+    for (const Json& it : doc.value()["prompt"]["items"].asArray())
+        if (!it["satisfied"].asBool())
+            expect << QString::fromStdString(it["constraint"].asString() + ": asked " + valueText(it["requested"]) + ", got " +
+                                             valueText(it["actual"]) + (it["hard"].asBool() ? " (hard)" : ""));
+    QStringList lines = card->text().split(QLatin1Char('\n'));
+    lines.takeFirst();
+    QCOMPARE(lines, expect);  // the same unmet items as the CLI
 }
 
 MG_QTEST_MAIN(test_failure_class_card, TestFailureClassCard)

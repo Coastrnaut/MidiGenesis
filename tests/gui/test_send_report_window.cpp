@@ -59,8 +59,7 @@ private slots:
         m->setNetworkMode(qt::NetworkMode::LocalOnly);
         QVERIFY(m->saveApiKey("test-key-not-real-0000-send-report"));
         QCOMPARE(studio->checkStatus(), ProviderStudio::Outcome::Done);
-        QCOMPARE(label->text(), QString("Claude API: 0 texts replaced before sending; address check does not apply; 1 network request started. "
-                                        "Text cut to fit: test-model 0 of 1 request."));
+        QCOMPARE(label->text(), QString("Claude API: 0 texts replaced before sending; address check does not apply; 1 network request started."));
     }
 };
 

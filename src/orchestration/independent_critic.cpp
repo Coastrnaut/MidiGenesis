@@ -305,6 +305,7 @@ Json criticReportToJson(const CriticReport& r) {
         cc["reason"] = r.commentaryCheck.reason;
         j["commentary_check"] = cc;
     }
+    if (r.commentaryCheck.state == "checked" || !r.diffCheck.empty()) j["checker_version"] = kCritiqueCheckerVersion;  // MG-4291
     j["truncated"] = r.truncated;
     j["provenance"] = provenanceToJson(r.provenance);
     Json ms = Json::array();

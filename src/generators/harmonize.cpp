@@ -7,6 +7,7 @@
 #include <set>
 #include <string>
 
+#include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/theory/theory.h"
 
@@ -436,6 +437,7 @@ Result<Composition> accompanyPlayedPart(const Composition& played, StableId trac
     out.keyDeclared = played.keyDeclared;
     out.tempoDeclared = played.tempoDeclared;
     out.nextId = played.nextId;
+    keepImportOrigin(out, played);  // MG-4036: the played part is in it
     out.tracks.push_back(*part);
     out.chords = chords.value();
 

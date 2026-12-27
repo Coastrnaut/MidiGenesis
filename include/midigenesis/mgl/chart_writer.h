@@ -9,6 +9,15 @@ namespace mg::chart {
 // Serialize supplied section-relative events, with no strategy call or workspace write.
 Result<Json> morphChart(const Json& request);
 Result<Json> writeChart(const Json& request);
+// MG-4141: the same, for an edit (chart-write, chart-morph, MCP chart.write and chart.morph). An edit that adds and
+// removes no note returns the parent's text (source, source_sha256, receipt and trace name the parent's bytes) with
+// unchanged: true; another edit of a parent carries register_overlaps when it is not empty. replaceChart and the no-LLM
+// generator keep writeChart.
+Result<Json> morphChartEdit(const Json& request);
+Result<Json> writeChartEdit(const Json& request);
+// MG-3752: the bars (1-based, by onset) where an edit makes LANE's pitch range share a pitch with another pitched lane's
+// range in the same bar and the parent did not: [{lane, with, bars}]. Drum lanes are never compared.
+Json registerOverlaps(const std::string& before, const std::string& after, const std::string& dialectName, const std::string& lane);
 // Extract a complete lane take with a digest of the reviewed source and scope.
 Result<Json> extractChart(const Json& request);
 // MG-3644: write the full notes of whole lanes (absolute ticks) or of single sections in one operation

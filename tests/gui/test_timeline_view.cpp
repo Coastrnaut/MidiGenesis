@@ -405,7 +405,7 @@ private slots:
         QVERIFY(doc.apply("drop the last section", [](Composition& c) { c.sections.pop_back(); return okStatus(); }));
         QVERIFY(view.timeline()->isCurrentFor(doc.comp()));
         QCOMPARE(view.markers().size(), std::size_t(2));
-        doc.setComposition(Composition{}, "empty");
+        QVERIFY(doc.loadSong(Composition{}, "empty").ok());  // another song: the locked section of the last one stays behind
         QVERIFY(view.markers().empty());
         QCOMPARE(view.statusText(), QString("No sections"));
     }

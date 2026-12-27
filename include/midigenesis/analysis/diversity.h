@@ -90,6 +90,30 @@ struct BatchItemResult {
     std::string nearestReference;
     double nearestReferenceDistance = 0.0;
 };
+// MG-2415 (R8-142): the MG-270 figures over the references alone, the mean pairwise distance inside each set and
+// between them, and the differences batch minus reference. Each value has its own known flag; an unknown value stays 0
+// and is never read. References need >= 2 with a fingerprint for their duplicate rate and nearest distances; a mean
+// pairwise distance needs >= 1 pair; the between-set mean needs >= 1 fingerprinted item on each side; a difference is
+// known only when both sides are. Written after every MG-270 value; nothing else changes. Qt-free.
+struct ReferenceComparison {
+    bool duplicateRateKnown = false;
+    double duplicateRate = 0.0;            // references in given order, the batch's threshold
+    bool nearestKnown = false;
+    double meanNearestDistance = 0.0;      // each reference against the other references
+    double minNearestDistance = 0.0;
+    bool batchMeanPairKnown = false;
+    double batchMeanPairDistance = 0.0;    // unordered pairs inside the batch
+    bool referenceMeanPairKnown = false;
+    double referenceMeanPairDistance = 0.0;  // unordered pairs inside the references
+    bool betweenMeanKnown = false;
+    double betweenMeanDistance = 0.0;      // every batch item x every reference
+    bool duplicateRateDeltaKnown = false;
+    double duplicateRateDelta = 0.0;       // batch minus reference
+    bool meanNearestDeltaKnown = false;
+    double meanNearestDelta = 0.0;
+    bool meanPairDeltaKnown = false;
+    double meanPairDelta = 0.0;
+};
 struct BatchDiversityReport {
     std::vector<BatchItemResult> items;
     std::vector<std::vector<double>> similarity;  // batch x batch; -1 when unknown
@@ -103,6 +127,7 @@ struct BatchDiversityReport {
     std::size_t referencesWithFingerprint = 0;
     std::vector<std::string> coveredReferences;
     std::string disclaimer;
+    ReferenceComparison referenceComparison;  // MG-2415
 };
 // Errors: originality.unapproved_reference, originality.bad_options.
 Result<BatchDiversityReport> analyzeBatchDiversity(const std::vector<NamedComposition>& batch, const std::vector<ReferencePiece>& references,

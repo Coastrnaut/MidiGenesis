@@ -651,7 +651,12 @@ void TestStudioPages::rollRefusalInTheStatusBar() {
     QCOMPARE(refused.size(), 1);
     const QString message = refused.at(0).at(1).toString();
     QVERIFY(!message.isEmpty());
-    QCOMPARE(w.statusBar()->currentMessage(), message);
+    // MG-2161 FR-008 asks for the roll's own words in the status bar; MG-2522 FR-004 (later) announces the refusal there
+    // with a next step after those words. Both hold: the status text starts with the roll's words, unchanged.
+    const QString shown = w.statusBar()->currentMessage();
+    qInfo().noquote() << "roll:" << message << "| status bar:" << shown;
+    QVERIFY2(shown.startsWith(message), qPrintable(shown));
+    QVERIFY2(shown.contains(QStringLiteral("Choose another note with Ctrl+Right")), qPrintable(shown));
 }
 
 MG_QTEST_MAIN(test_studio_pages, TestStudioPages)

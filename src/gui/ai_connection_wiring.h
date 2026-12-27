@@ -42,11 +42,20 @@ public:
     ConnectionStatusIndicator* indicator() const { return indicator_; }
     // MG-587 seam: the Claude connection check (for example the models list with the stored key).
     void setClaudeChecker(Checker c) { claudeChecker_ = std::move(c); }
+    // MG-4286: used while no checker is set; asked on this thread for a new checker at every Retry, so that the check follows
+    // the account chosen by then.
+    void setClaudeCheckerSource(std::function<Checker()> s) { claudeCheckerSource_ = std::move(s); }
     // Test seam: replaces the local check (default: listCompatibleModels on the saved loopback endpoint).
     void setLocalChecker(Checker c) { localChecker_ = std::move(c); }
     // Applies one factory outcome (normally queued from the observer); public for tests.
     void apply(const qt::ChainOutcome& o);
+    // MG-4866: whether the cost limit of the Claude API had no room for the last request of the AI panel.
+    void panelLimitReached(bool reached);
     int checksStarted() const { return checks_; }
+    // MG-4558: reads the open song folder's requests with no known outcome (uncertain attempts of every budget period,
+    // never resent) and shows their count in the status. Run at folder open, at each connection status change and
+    // after the person settles attempts; 0 without a song folder. Reads only; sends nothing.
+    void refreshUncertainCount();
 
     // MG-591: opens (or raises) the AI settings page in a non-modal window; the page uses the window's settings file.
     AiSettingsPage* openAiSettings();
@@ -80,6 +89,7 @@ private:
     QString settingsFile_;
     QPointer<ConnectionStatusIndicator> indicator_;
     Checker claudeChecker_;
+    std::function<Checker()> claudeCheckerSource_;
     Checker localChecker_;
     int checks_ = 0;
     qt::KeyTester keyTester_;

@@ -108,6 +108,9 @@ MG_TEST_MAIN(factory_watch_check) {
         Json rec = readJson(d / "cells" / "002" / "attempt-1" / "record.json");
         rec["state"] = Json("sending");
         writeJson(d / "cells" / "002" / "attempt-1" / "record.json", rec);
+        // A runner that dies mid-send has no reply yet, so it has no reply receipt either (MG-1373 writes the receipt only
+        // after a valid reply); the completed first run left one, which recovery would rightly adopt as a saved reply.
+        fs::remove(d / "cells" / "002" / "attempt-1" / "reply-receipt.json");
         writeJson(d / "runner.lock", Json(JsonObject{{"pid", Json(999999)}, {"start_time", Json("x")}, {"host", Json("test-host")},
                                                      {"started_at", Json(t0)}, {"heartbeat_at", Json(t0)}}));
         RunOptions again;
@@ -179,6 +182,11 @@ MG_TEST_MAIN(factory_watch_check) {
         check(c.ok() && !c.value().attended && c.value().target == 80 && c.value().delivered == 4 && c.value().met &&
                   completionLine(c.value()) == "completion: delivered 4 of 5 (80%); target 80% unattended: met",
               "decision 207: unattended 4 of 5 meets 80%");
+        check(runStatus(o.runDir).value()["completion"]["joined_not_accepted"].asInt(-1) == 0, "no joined song: the field says 0 and the line is as before");
+        Completion three = c.value();
+        three.joinedNotAccepted = 3;
+        check(completionLine(three) == completionLine(c.value()) + "; 3 of them were joined from several replies and not yet accepted by a person",
+              "MG-4250 FR-014: the number of joined songs follows the line: " + completionLine(three));
         auto out = planRun(arm, pool(1), "p", root / "MidiGenesis-out" / "run1");
         check(!out.ok() && out.error().code == "factory.out_repo" && !fs::exists(root / "MidiGenesis-out"),
               "decision 208: a run folder inside MidiGenesis-out is refused and nothing is written");
@@ -194,6 +202,7 @@ MG_TEST_MAIN(factory_watch_check) {
         writeJson(d / "cells" / "001" / "attempt-1" / "record.json",
                   Json(JsonObject{{"schema", Json(kAttemptSchema)}, {"state", Json("held")}, {"code", Json("factory.seam_unresolved")},
                                   {"started_at", Json(t0)}, {"ended_at", Json(t0 + 5)}}));
+        writeFile(d / "events.log", "2027-01-15T08:00:00Z\tstart\t1\t1\tsending\t\n");  // the runner writes it before each send (MG-4833)
         writeJson(d / "status.json", Json(JsonObject{{"state", Json("running")}, {"started_at", Json(t0)}}));
         writeJson(d / "runner.lock", Json(JsonObject{{"pid", Json(999999)}, {"start_time", Json("x")}, {"host", Json("test-host")},
                                                      {"started_at", Json(t0)}, {"heartbeat_at", Json(t0)}}));

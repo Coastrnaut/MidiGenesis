@@ -203,6 +203,7 @@
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
+#include "midigenesis/ai/credential_guard.h"
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/qt/key_ring_vault.h"
 #include "midigenesis/qt/keyfile.h"
@@ -219,6 +220,7 @@
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "bridge_server.h"
+#include "claude_stand_in.h"
 #include "cli_tool_loop.h"
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/qt/claude_cli.h"
@@ -228,6 +230,20 @@
 using namespace mg;
 
 namespace {
+
+// MG-4538: the only two places this tool takes a key from. A test puts its own store here and counts what is read.
+std::shared_ptr<qt::CredentialStore> g_testCredentialStore;  // mgrv::testing::setCredentialStore; empty = the real one
+std::atomic<int> g_keyFilesOpened{0};
+bool g_realRunBarrier = false;  // mgrv::testing::setRealRunBarrier; off in the tool itself
+std::atomic<int> g_realRunsStopped{0};
+std::shared_ptr<qt::CredentialStore> credentialStore() {
+    if (g_testCredentialStore) return g_testCredentialStore;
+    return std::make_shared<qt::WindowsCredentialStore>();
+}
+auto readKeyFile(const QString& file) {
+    ++g_keyFilesOpened;
+    return qt::loadKeyFile(file);
+}
 
 // MG-1078: transport spy. Reset at the start of every command; counts chain builds, wire-guard sends, scripted mock
 // adapter sends and the Qt transport counters' deltas. A dry run must end with every count at 0.
@@ -321,13 +337,12 @@ ai::StructuredRequest minimisedRequest(const ai::StructuredRequest& in) {
 constexpr const char* kQwenModel = "qwen/qwen3.8-27b";
 constexpr const char* kLocalEndpoint = "http://127.0.0.1:1234/v1";
 constexpr const char* kPriceSource = "https://platform.claude.com/docs/en/about-claude/pricing (read 2026-12-01)";
-constexpr const char* kApproval =
-    "owner, 2026-12-01: \"Qwen + capped Claude\" (hard total Claude spend cap 10 USD), raised the same day: MG-375 \"Qwen + raise cap\", "
-    "MG-286 \"Build + Qwen + Claude\" (hard total Claude spend cap 30 USD including the earlier spend); 2026-12-02 MG-375: \"yea run it "
-    "again so it uses the tools, tell it to check its draft, offer more useful tools, compare against same effort, spend limit of "
-    "another 50\" (hard total cap 79.231769 USD = 29.231769 spent + 50); 2026-12-02 MG-607: spend cap \"$10\" for the real "
-    "provider connect check (hard total cap 71.711733 USD = 61.711733 spent + 10); 2026-12-03 MG-642 and the Round 5 prompt A/Bs: "
-    "\"i approve another 20 spend cap\", raise the total cap to 91.71 (hard total cap 91.711733 USD = 71.711733 + 20)";
+// MG-4538: the approval a result names is the record this run was started with, never a fixed text.
+std::string approvalText() {
+    const Json& auth = g_auth;
+    if (auth.isObject() && auth["verdict"].asString() == "accepted") return "approval record " + auth["authorization_id"].asString();
+    return "none: this run was started without an approval record";
+}
 using mgrv::kHardCapUsd;  // 91.711733 USD (owner, 2026-12-03), tests/tools/real_validation.h
 using mgrv::kShareResearchUsd;
 using mgrv::kShareEngineeringUsd;
@@ -606,6 +621,7 @@ struct ShareConfig {
 ShareConfig g_share;
 // MG-1079b: the budget profile of this run (--budget-profile), its share files beside the key-ring ledger.
 std::optional<ai::BudgetProfile> g_profile;
+bool g_paidClient = false;  // MG-4742: true only in the program mg_real_run (runPaidClient)
 std::string g_shareRefusal;  // MG-1079b: the budget.* code of the last resolveShare refusal (the wire probe reports it)
 QString profileShareFileFor(const QString& ledger, const std::string& profileId, const std::string& share) {
     return QDir(QFileInfo(ledger).absolutePath()).filePath(QString::fromStdString("budget-" + profileId + "-share-" + share + ".jsonl"));
@@ -1488,6 +1504,9 @@ ai::StructuredResponse responseFromJson(const Json& j) {
     return r;
 }
 
+// MG-4538: the first line of a checkpoint that a practice run (--mock yes) began. Without it a checkpoint belongs to a real run.
+constexpr const char* kPracticeEvent = "practice_run";
+
 struct Checkpoint {
     QString path;
     std::mutex m;
@@ -1504,6 +1523,10 @@ struct Checkpoint {
     std::set<std::string> loopDispatched;
     std::map<std::string, int> loopOrdinals;
     int loopsReplayed = 0, loopsUncertain = 0, loopsRefused = 0;
+    // MG-4369: the program build the CLI lane last ran with (the newest checkpoint_build line), and whether this process
+    // resumes the lane on another build; such a lane says so in its records.
+    std::string build;
+    bool resumedOnNewBuild = false;
     // MG-1134 (fullsong only; unset elsewhere): the test-only planted stop and the pause file.
     int killSend = 0, killMs = 0, sent = 0;
     QString pauseFile;
@@ -1543,7 +1566,11 @@ private:
     }
     void apply(const Json& o) {
         const std::string ev = o["event"].asString();
-        if (ev == "settings" || ev == "paused") return;  // MG-1134: no answers and no dispatches
+        if (ev == "checkpoint_build") {  // MG-4369: no answer and no dispatch; it leaves the checkpoint fresh or not
+            build = o["build_sha256"].asString();
+            return;
+        }
+        if (ev == "settings" || ev == "paused" || ev == kPracticeEvent) return;  // MG-1134: no answers and no dispatches
         fresh = false;
         if (ev == "checkpoint_backend") backend = o["backend"].asString();
         else if (ev == "loop_dispatch") loopDispatched.insert(o["key"].asString());
@@ -1758,11 +1785,40 @@ struct Args {
     }
 };
 
+// MG-4538: the file in a work folder that names its run: a practice run or a real one, and its checkpoint.
+// One name per project, so that aisong and fullsong in one folder never overwrite each other's mark.
+constexpr const char* kSongMark = "aisong.run-mark.json";
+constexpr const char* kStudyMark = "study.run-mark.json";
+// What decides which song an aisong run writes. Folders, money, time limits and the approval are left out.
+std::string songSettings(const Args& a) {
+    Json j = Json::object();
+    for (const char* k : {"backend", "brief", "brief-id", "duration", "effort", "hints", "loop-turn-budget", "max-calls", "max-tokens", "model",
+                          "plan-max-tokens", "provider", "repo", "seed", "unstated-values"})
+        j[k] = a.get(k).toStdString();
+    return j.dump();
+}
+bool writeRunMark(const QString& workDir, const char* name, const Args& a) {
+    Json j = Json::object();
+    j["schema"] = "mg.real.run_mark/1";
+    j["mock"] = a.get("mock") == "yes";
+    j["checkpoint"] = a.get("checkpoint").isEmpty() ? std::string() : QFileInfo(a.get("checkpoint")).absoluteFilePath().toStdString();
+    if (std::string_view(name) == kSongMark) j["settings"] = songSettings(a);
+    if (writeFile(QDir(workDir).filePath(name), j.dump())) return true;
+    std::fprintf(stderr, "real.record_write: %s cannot be written; nothing was sent\n", name);
+    return false;
+}
+
 std::shared_ptr<Checkpoint> makeCheckpoint(const Args& a) {
     if (a.get("checkpoint").isEmpty()) return nullptr;
     auto cp = std::make_shared<Checkpoint>();
     cp->path = a.get("checkpoint");
     QDir().mkpath(QFileInfo(cp->path).absolutePath());
+    if (a.get("mock") == "yes" && QFileInfo(cp->path).size() == 0) {  // new or empty; fullsong has its settings line by now
+        Json b = Json::object();
+        b["event"] = kPracticeEvent;
+        b["utc"] = nowUtc();
+        recordLine(cp->path, b);
+    }
     cp->load();
     // MG-1218: a checkpoint belongs to one backend (owner Q4: a backend switch is a new attempt, never a resume).
     const std::string want = a.get("backend", "api").toStdString();
@@ -1775,6 +1831,18 @@ std::shared_ptr<Checkpoint> makeCheckpoint(const Args& a) {
         cp->backend = want;
     } else if (cp->backend.empty()) {
         cp->backend = cp->fresh ? want : std::string("api");
+    }
+    if (want == "cli") {  // MG-4369: a lane resumed on another build says so; the newest build is written once
+        const std::string now = qt::cliBinarySha256(QCoreApplication::applicationFilePath());
+        cp->resumedOnNewBuild = !cp->fresh && !cp->build.empty() && cp->build != now;
+        if (cp->build != now) {
+            Json b = Json::object();
+            b["event"] = "checkpoint_build";
+            b["build_sha256"] = now;
+            b["utc"] = nowUtc();
+            recordLine(cp->path, b);
+            cp->build = now;
+        }
     }
     return cp;
 }
@@ -2108,6 +2176,45 @@ Json dryAssumptions() {
     a.push(Json("the wire guard still checks every real request's own worst case against the caps before sending"));
     return a;
 }
+// MG-1378 (AC-2): the whole-number bounds of one dry-run cell, per request number n (from 0): input firstInput + n x
+// (maxTokens + kDryTurnReturnTokens), output maxTokens, and the request's reservation in whole micro-USD rounded up (the
+// input at the higher of the input and cache-write rates, the output at the output rate; rates in whole micro-USD per million
+// tokens). No price: every reservation is null and reservation_reason says why. A reservation is what a real run would hold
+// before sending, never a charge.
+Json dryRequestBounds(std::int64_t firstInput, int requests, int maxTokens, const std::optional<Price>& price, const std::string& noPriceReason) {
+    const auto perMillion = [](double usd) { return static_cast<std::int64_t>(std::llround(usd * 1e6)); };
+    Json list = Json::array();
+    std::int64_t inputSum = 0, outputSum = 0, reservationSum = 0;
+    for (int n = 0; n < requests; ++n) {
+        const std::int64_t input = firstInput + static_cast<std::int64_t>(n) * (maxTokens + kDryTurnReturnTokens);
+        const std::int64_t output = maxTokens;
+        Json r = Json::object();
+        r["n"] = n;
+        r["input_tokens"] = input;
+        r["output_tokens"] = output;
+        if (price) {
+            const std::int64_t units = input * perMillion(std::max(price->in, price->cacheWrite)) + output * perMillion(price->out);
+            const std::int64_t reservation = (units + 999999) / 1000000;
+            r["reservation_micros"] = reservation;
+            reservationSum += reservation;
+        } else {
+            r["reservation_micros"] = Json();
+        }
+        inputSum += input;
+        outputSum += output;
+        list.push(r);
+    }
+    Json total = Json::object();
+    total["input_tokens"] = inputSum;
+    total["output_tokens"] = outputSum;
+    total["reservation_micros"] = price ? Json(reservationSum) : Json();
+    Json b = Json::object();
+    b["requests"] = list;
+    b["total"] = total;
+    b["money_label"] = "reservation";
+    if (!price) b["reservation_reason"] = noPriceReason;
+    return b;
+}
 
 // MG-1079: deadline clock and campaign end. The campaign end is the key ring's hard stop on the key-ring route (the
 // legacy mock route has none); the clock is the authorization test clock, a mock run's --now-utc, or the system clock.
@@ -2145,7 +2252,7 @@ Json dryCaps(const std::string& provider, double runWorst, bool mock, Json& reas
         return c;
     }
     if (provider != "claude") {
-        c["note"] = "local model, no price: nothing is charged";
+        c["note"] = "local model, no price: no cost is booked";
         return c;
     }
     // MG-1079 T027: every limit decision in integer micro-USD with the wire guard's codes (the run worst case rounded up).
@@ -2155,9 +2262,9 @@ Json dryCaps(const std::string& provider, double runWorst, bool mock, Json& reas
     c["cap_usd"] = g_share.cap;
     c["committed_usd"] = committed;
     c["room_usd"] = std::max(0.0, g_share.cap - committed);
-    if (!g_share.ring && !mock) reasons.push(Json("a real Claude run charges a Round 6 share: give --share research|engineering (chore C15)"));
+    if (!g_share.ring && !mock) reasons.push(Json("a real Claude run needs a Round 6 share: give --share research|engineering (chore C15)"));
     if (committedMicros > capMicros)
-        reasons.push(Json("budget.cap_below_spent: cumulative cap " + usd6(g_share.cap) + " USD is below the share's spend " + usd6(committed) + " USD"));
+        reasons.push(Json("budget.cap_below_spent: cumulative cap " + usd6(g_share.cap) + " USD is below the share's booked total " + usd6(committed) + " USD"));
     else if (committedMicros + runMicros > capMicros)
         reasons.push(Json("budget.over_share: committed " + usd6(committed) + " USD plus the run's worst case " + usd6(runWorst) +
                           " USD exceeds the cumulative cap " + usd6(g_share.cap) + " USD"));
@@ -2287,6 +2394,7 @@ struct CliBackend {
     QStringList programArgs, loopProgramArgs, bridgeArgs;  // test seams (mock only)
     std::string cliVersion, binarySha256, authMode, preflightLine, supportSource = "default";
     ai::CliOptionalSupport support;
+    bool listsResume = false;  // MG-4116: the recorded help lists --resume (a tool loop's final turn needs it)
     QString outDir;
     int attempt = 1;
     std::atomic<int> cells{0}, loops{0};
@@ -2445,6 +2553,17 @@ void appendCliCell(Json rec) {
     rec["binary_sha256"] = g_cli->binarySha256;
     rec["auth_mode"] = g_cli->authMode;
     rec["isolation"] = cliIsolationJson();
+    {  // MG-4369: Claude Code's own repeats beside isolation, when the cell was measured (absent = not measured)
+        const Json& seen = rec;
+        // a copy, taken before rec changes: a single cell's record, or a tool loop's record
+        const Json repeats = seen["cell"]["repeats"].isObject() ? seen["cell"]["repeats"] : seen["loop"]["repeats"];
+        if (repeats.isObject()) rec["repeats"] = repeats;
+        if (const std::string said = ai::cliRepeatsSentence(ai::cliRepeatLinesFromJson(repeats)); !said.empty()) {
+            std::printf("cli cell %s: %s\n", seen["key"].asString().c_str(), said.c_str());  // the lane's report, plain words
+            std::fflush(stdout);
+        }
+        if (g_cliCheckpoint && g_cliCheckpoint->resumedOnNewBuild) rec["resumed_on_new_build"] = true;
+    }
     rec["attempt"] = g_cli->attempt;
     rec["utc"] = nowUtc();
     ++g_cli->cells;
@@ -2458,6 +2577,8 @@ Json cliRunJson() {
     j["cli_version"] = g_cli->cliVersion;
     j["auth_mode"] = g_cli->authMode;
     j["isolation"] = cliIsolationJson();
+    j["repeats"] = ai::cliRepeatsPlanJson();  // MG-4369: 0 asked for, not confirmed
+    if (g_cliCheckpoint && g_cliCheckpoint->resumedOnNewBuild) j["resumed_on_new_build"] = true;
     j["cells"] = g_cli->cells.load();
     j["loops"] = g_cli->loops.load();
     j["arm"] = "cli";
@@ -2488,6 +2609,21 @@ std::optional<std::int64_t> strictInt(const Args& a, const std::string& key, std
     const qlonglong n = ok ? v.toLongLong(&ok) : 0;
     if (!ok || n < lo || n > hi) return std::nullopt;
     return n;
+}
+
+// MG-4538: the stand-ins for claude carry this mark in their program file (cli_bridge/claude_stand_in.h). The file is only
+// read, never started, to find out.
+bool isClaudeStandIn(const QString& program) {
+    QFile f(program);
+    if (!f.open(QIODevice::ReadOnly)) return false;
+    const QByteArray mark(clibridge::kClaudeStandInMark);
+    QByteArray tail;
+    while (!f.atEnd()) {
+        const QByteArray block = tail + f.read(1 << 20);
+        if (block.contains(mark)) return true;
+        tail = block.right(mark.size() - 1);
+    }
+    return false;
 }
 
 // Parses --backend and the CLI options (contract specs/1215-mg-1215-rv-backend-option/contracts/options.md) and runs
@@ -2556,6 +2692,13 @@ int parseBackend(const Args& a, const std::string& cmd) {
         std::fprintf(stderr, "real.cli_program: --cli-program must name the claude executable file; nothing was started\n");
         return 2;
     }
+    // MG-4538: a mock run needs no approval, so it may start the project's stand-ins only, never the real program.
+    if (c->mock && a.get("dry-run") != "yes" && a.get("preflight") != "yes")
+        for (const QString& p : {c->program, a.get("cli-loop-program"), a.get("cli-bridge-program")})
+            if (!p.isEmpty() && !isClaudeStandIn(p)) {
+                std::fprintf(stderr, "real.cli_program: a --mock yes run starts only the project's stand-in programs; nothing was started\n");
+                return 2;
+            }
     const std::string version = a.get("cli-version").trimmed().toStdString();
     bool versionOk = !version.empty() && version.size() <= 200;
     for (const char ch : version) versionOk = versionOk && ch >= 0x20 && ch < 0x7f;
@@ -2571,7 +2714,11 @@ int parseBackend(const Args& a, const std::string& cmd) {
     c->bridgeProgram = a.get("cli-bridge-program");
     c->bridgeArgs = split(a.get("cli-bridge-args"));
     c->cliVersion = version;
-    c->support.maxTurns = true;  // without a recorded help text: --max-turns is passed, effort is recorded not controlled
+    // MG-4116 FR-005: without a recorded help text no optional flag is passed (the parent enforces the turn cap and
+    // effort is recorded not controlled), and the flag source says no help was read.
+    c->support.maxTurns = false;
+    c->support.helpNotAsked = true;  // said openly: the flag source below names it in every record
+    c->supportSource = "no help read";
     if (a.v.count("cli-help")) {
         QFile hf(a.get("cli-help"));
         if (!hf.open(QIODevice::ReadOnly) || hf.size() > (1 << 20)) {
@@ -2588,8 +2735,10 @@ int parseBackend(const Args& a, const std::string& cmd) {
         }
         c->support = ai::cliOptionalSupport(report);
         c->supportSource = "help_file";
+        c->listsResume = ai::cliHelpListsFlag(std::string_view(help.constData(), static_cast<std::size_t>(help.size())), "--resume");
     }
     c->binarySha256 = qt::cliBinarySha256(c->program);
+    c->support.programSha256 = c->binarySha256;  // MG-4116: the recorded help counts for the program file of this run's start
     const ai::CliPreflight pf = ai::cliAuthPreflight(qt::processEnvironmentMap(), ai::EnvMap{}, version, c->binarySha256);
     if (!pf.ok) {
         std::string names;
@@ -2684,7 +2833,8 @@ public:
         rec["ok"] = r.ok;
         rec["failure_code"] = r.ok ? std::string() : r.failure.code;
         rec["started"] = r.ok || !ai::failedBeforeSending(r.failure);
-        if (auto* cli = dynamic_cast<qt::ClaudeCodeCliProvider*>(&adapter_); cli && rec["started"].asBool()) rec["cell"] = cli->lastCellRecord();
+        auto* check = dynamic_cast<ai::PrivateGateProvider*>(&adapter_);  // MG-4338: the private check sits around the adapter
+        if (auto* cli = dynamic_cast<qt::ClaudeCodeCliProvider*>(check ? &check->inner() : &adapter_); cli && rec["started"].asBool()) rec["cell"] = cli->lastCellRecord();
         rec["caps"] = cliCaps(1, capTimeout_, req.maxTokens);
         rec["cli_divergences"] = cliDivergences(false);
         appendCliCell(rec);
@@ -2820,8 +2970,11 @@ Json cliDryPlan(const std::string& model, const QString& effort, bool loops, int
         t.push(Json(QFileInfo(prog).fileName().toStdString()));
         for (const char* x : {"-p", "--output-format", "stream-json", "--verbose", "--model"}) t.push(Json(x));
         t.push(Json(model));
-        t.push(Json("--max-turns"));
-        t.push(Json(std::to_string(loopBudget)));
+        if (c.support.maxTurns) {
+            t.push(Json("--max-turns"));
+            t.push(Json(std::to_string(loopBudget)));
+        }
+        lp["max_turns_control"] = c.support.maxTurns ? "passed" : "enforced_by_parent";  // MG-4116
         t.push(Json("--system-prompt"));
         t.push(Json(kPromptPlaceholder));
         t.push(Json("--mcp-config"));
@@ -2846,6 +2999,7 @@ Json cliDryPlan(const std::string& model, const QString& effort, bool loops, int
         plan["loop"] = lp;
     }
     plan["isolation"] = cliIsolationJson();
+    plan["repeats"] = ai::cliRepeatsPlanJson();  // MG-4369: beside isolation, never in it
     plan["preflight"] = c.preflightLine;
     Json fs = Json::object();
     fs["source"] = c.supportSource;
@@ -2938,6 +3092,24 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
             return halted;
         }
     }
+    // MG-4116: the recorded help belongs to the program file of the run's start; an updated program starts nothing.
+    if (c.support.helpRead && c.loopProgram.isEmpty() && qt::cliBinarySha256(c.program) != c.support.programSha256) {
+        halted.ok = false;
+        halted.failure = ai::cliProgramChangedRefusal(true);
+        Json rec = Json::object();  // the refused loop is in the records, as a refused request is
+        rec["kind"] = "loop";
+        rec["key"] = key;
+        rec["ok"] = false;
+        rec["failure_code"] = halted.failure.code;
+        rec["started"] = false;
+        appendCliCell(rec);
+        std::lock_guard<std::mutex> lk(wire->m);
+        if (!wire->halted) {  // the run stops with this reason (exit 3); the parts before it are kept
+            wire->halted = true;
+            wire->haltReason = halted.failure.code;
+        }
+        return halted;
+    }
     std::optional<double> reading;
     if (auto stop = cliUsageGate(wire, reading)) {  // MG-1217: the weekly usage stop; nothing started
         halted.ok = false;
@@ -3016,6 +3188,8 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
     ro.mock = c.mock;
     ro.wallClockMs = std::max(1, c.timeCap.value_or(timeoutSeconds)) * 1000;  // MG-1217: the per-cell time cap
     ro.extraArgs = cliLoopExtraArgs();
+    ro.listsMaxTurns = c.support.maxTurns;  // MG-4116
+    ro.listsResume = c.listsResume;
     if (req.maxTokens > 0) ro.extraEnv["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] = std::to_string(req.maxTokens);  // MG-1217: the output cap
     for (const auto& [k, v] : ai::cliIsolationVariables()) ro.extraEnv[k] = v;
     for (const auto& [k, v] : cliMockEnv()) ro.extraEnv[k] = v;
@@ -3045,7 +3219,8 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
             };
         }
     }
-    clibridge::ProcessCliInvoker invoker;
+    // MG-4742: the one place that lets the tool loop start the real program: mg_real_run, `--backend cli` without `--mock yes`.
+    clibridge::ProcessCliInvoker invoker(g_paidClient && !c.mock ? clibridge::CliPrograms::RealAllowed : clibridge::CliPrograms::StandInsOnly);
     const auto t0 = std::chrono::steady_clock::now();
     clibridge::CliLoopOutcome out = clibridge::runCliToolLoop(req, runTools, opts, ro, invoker);
     const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
@@ -3147,6 +3322,54 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
 }
 
 // ---------------- provider chains ----------------
+// The prices of a chain: the confirmed Claude price, or 0 for the local model. A Claude model without a confirmed price
+// gives an empty table (ChainBuilder::init refuses it before any chain is built).
+ai::PriceTable driverPrices(const std::string& provider, const std::string& model) {
+    ai::PriceTable p;
+    ai::ModelPrice mp;
+    mp.model = model;
+    if (provider == "claude") {
+        const auto pr = claudePrice(model);
+        if (!pr) return p;
+        mp.inputPerMTok = pr->in;
+        mp.outputPerMTok = pr->out;
+        mp.cacheWritePerMTok = pr->cacheWrite;
+        mp.cacheReadPerMTok = pr->cacheRead;
+    } else {
+        mp.inputPerMTok = 0.0;
+        mp.outputPerMTok = 0.0;
+        mp.cacheWritePerMTok = 0.0;
+        mp.cacheReadPerMTok = 0.0;
+    }
+    (void)p.set(mp);
+    return p;
+}
+
+// ---------------- MG-1337 per-request cost records (--spend-records FILE) ----------------
+// The open record file of this run (null without the option) and the command name, the task label of a request sent
+// outside a checkpointed cell.
+std::shared_ptr<ai::SpendRecordFile> g_spendRecords;
+std::string g_spendCommand;
+// The record sink of every budget layer this run builds: task = the request's checkpoint key (its cell) or the command,
+// "/" and the role; lane = the share; key = the key-ring label the request was reserved on. A failed write names the
+// file and stops the run (no send without its record).
+ai::SpendRecorder spendRecorderFor(const std::shared_ptr<ai::SpendRecordFile>& file) {
+    auto record = ai::fileSpendRecorder(file, "run", [](const ai::SpendObservation& o) {
+        ai::SpendContext c;
+        const std::string role = o.request && !o.request->role.empty() ? o.request->role : std::string(ai::kUnlabelledCallClass);
+        c.task = (t_requestKey.empty() ? g_spendCommand : t_requestKey) + "/" + role;
+        c.lane = g_share.share;
+        c.key = o.sent ? ai::keyRingLastUsedLabel() : std::string();
+        return c;
+    });
+    const QString path = QString::fromStdWString(file->path().wstring());
+    return [record, path](const ai::SpendObservation& o) {
+        const Status s = record(o);
+        if (!s.ok()) noteRecordFailure(path, "a cost record could not be written (" + s.error().code + ")");
+        return s;
+    };
+}
+
 struct ChainBuilder {
     std::string provider;  // claude | local
     std::string model;
@@ -3201,7 +3424,7 @@ struct ChainBuilder {
                     return QString::fromStdString("sk-ant-mock-c15-" + label + std::string(24, '0'));
                 };
             } else {
-                auto vault = std::make_shared<qt::CredentialKeyVault>(std::make_shared<qt::WindowsCredentialStore>());
+                auto vault = std::make_shared<qt::CredentialKeyVault>(credentialStore());
                 g_ring->setCredentialCheck([vault](const std::string& label) { return vault->has(label); });
                 credential = qt::makeKeyRingCredentialSource(vault, g_ring);
             }
@@ -3211,7 +3434,7 @@ struct ChainBuilder {
                 error = "a real Claude run charges a Round 6 share: give --share research|engineering (chore C15); nothing was sent";
                 return false;
             }
-            auto kf = qt::loadKeyFile(keyFile);
+            auto kf = readKeyFile(keyFile);
             if (!kf) {
                 error = "key file: " + kf.error().code;
                 return false;
@@ -3249,27 +3472,15 @@ struct ChainBuilder {
         return true;
     }
 
-    ai::PriceTable prices() const {
-        ai::PriceTable p;
-        ai::ModelPrice mp;
-        mp.model = model;
-        if (provider == "claude") {
-            const auto pr = *claudePrice(model);
-            mp.inputPerMTok = pr.in;
-            mp.outputPerMTok = pr.out;
-            mp.cacheWritePerMTok = pr.cacheWrite;
-            mp.cacheReadPerMTok = pr.cacheRead;
-        } else {
-            mp.inputPerMTok = 0.0;
-            mp.outputPerMTok = 0.0;
-            mp.cacheWritePerMTok = 0.0;
-            mp.cacheReadPerMTok = 0.0;
-        }
-        (void)p.set(mp);
-        return p;
-    }
+    ai::PriceTable prices() const { return driverPrices(provider, model); }
 
     // remainingUsd: the in-memory budget layer's cost limit (second, independent enforcement of the cap).
+    // MG-4338: every request of this tool is about a song that the tool makes itself.
+    static Result<std::unique_ptr<qt::ProviderChain>> ofOwnSongs(Result<std::unique_ptr<qt::ProviderChain>> chain) {
+        if (chain.ok()) chain.value()->stateContent(ai::SongContent::noSong());
+        return chain;
+    }
+
     Result<std::unique_ptr<qt::ProviderChain>> build(double remainingUsd, ws::WorkspaceStore* store = nullptr, const std::string& budgetLabel = {},
                                                      const std::string& role = {}, bool useConsentStore = true) {
         ++g_spy.chainBuilds;
@@ -3288,7 +3499,7 @@ struct ChainBuilder {
             auto cw = wire;
             const int ts = timeoutSeconds;
             o.innerGuard = [cw, ts](ai::ModelProvider& adapter) { return makeCliGuard(adapter, cw, ts); };
-            return factory.build(std::move(o));
+            return ofOwnSongs(factory.build(std::move(o)));
         }
         o.audit = newRunAudit(o.entry);  // MG-1155 T015
         if (provider == "claude") {
@@ -3305,6 +3516,7 @@ struct ChainBuilder {
         if (provider == "claude") lim.maxCost = std::max(remainingUsd, 1e-9);
         o.budget = lim;
         o.prices = prices();
+        if (g_spendRecords) o.spendRecorder = spendRecorderFor(g_spendRecords);  // MG-1337
         o.privacy = qt::defaultPrivacyPolicy();
         if (provider == "claude" && g_share.ring) o.keyRing = g_ring;  // MG-871 layer: per-key caps and announced rollover
         auto w = wire;
@@ -3316,9 +3528,74 @@ struct ChainBuilder {
             o.persistentAudit = qt::ProviderChainOptions::PersistentAudit{std::make_shared<ws::DirectAuditPort>(*store), budgetLabel, role, profile};
             o.failoverPolicy = qt::ProviderChainOptions::FailoverPolicy{std::make_shared<ws::DirectPausePort>(*store)};
         }
-        return factory.build(std::move(o));
+        return ofOwnSongs(factory.build(std::move(o)));
     }
 };
+
+constexpr const char* kProductionClaudeModel = "claude-opus-5-5";  // --claude-model's default; the approval check asks for the same
+
+// MG-1337: opens --spend-records FILE before the first send. FILE must lie inside the --out folder and must not exist yet;
+// its first line holds the lane, the tariff and the key ring's spent and reserved amounts. 0 = go on (or no option).
+int openSpendRecords(const Args& a, const std::string& command) {
+    g_spendRecords.reset();
+    g_spendCommand = command;
+    if (!a.v.count("spend-records")) return 0;
+    if (g_cli) {  // the CLI chain has no prices and books nothing, so its file would stay empty
+        std::fprintf(stderr, "%s: cost records are not written for --backend cli (it books no cost); leave out --spend-records; nothing was sent\n",
+                     ai::kSpendRecordsCliBackendCode);
+        return 2;
+    }
+    const QString file = QDir::cleanPath(QFileInfo(a.get("spend-records")).absoluteFilePath());
+    const QString out = a.get("out").isEmpty() ? QString() : QDir::cleanPath(QFileInfo(a.get("out")).absoluteFilePath());
+#if defined(_WIN32)
+    const Qt::CaseSensitivity cs = Qt::CaseInsensitive;
+#else
+    const Qt::CaseSensitivity cs = Qt::CaseSensitive;
+#endif
+    if (out.isEmpty() || !file.startsWith(out + "/", cs)) {
+        std::fprintf(stderr, "%s: the cost record file must lie inside the run's --out folder; nothing was sent\n", ai::kSpendRecordsPathOutsideRunCode);
+        return 2;
+    }
+    if (QFileInfo::exists(file)) {
+        std::fprintf(stderr, "%s: the cost record file already exists; records are never added to an earlier run's file; nothing was sent\n",
+                     ai::kSpendRecordsExistsCode);
+        return 2;
+    }
+    // MG-4538: production has no --provider and --model; its opening line names the prices of the lane that is paid.
+    const bool production = command == "production";
+    const std::string provider = production ? "claude" : a.get("provider", "local").toStdString();
+    const std::string model = production ? a.get("claude-model", kProductionClaudeModel).toStdString()
+                                         : a.get("model", provider == "local" ? kQwenModel : "claude-opus-5-5").toStdString();
+    const auto tariff = ai::spendTariffFromPrices(driverPrices(provider, model), model);
+    ai::KeyRingLedger ledger;
+    if (g_ring) ledger = g_ring->snapshot();
+    else if (g_share.ring) {
+        auto l = ai::loadKeyRingLedger(g_share.ledgerPath.toStdString());
+        if (!l.ok()) {
+            std::fprintf(stderr, "%s: the key ring could not be read for the opening line (%s); nothing was sent\n", ai::kSpendRecordsWriteFailedCode,
+                         l.error().code.c_str());
+            return 3;
+        }
+        ledger = l.value();
+    }
+    QDir().mkpath(QFileInfo(file).absolutePath());
+    auto opened = ai::SpendRecordFile::open(std::filesystem::path(file.toStdWString()),
+                                            ai::spendOpeningFromLedger(ledger, g_share.share, tariff.ok() ? ai::spendTariffSha256(tariff.value()) : std::string()));
+    if (!opened.ok()) {
+        std::fprintf(stderr, "%s: %s; nothing was sent\n", opened.error().code.c_str(), opened.error().message.c_str());
+        return opened.error().code == ai::kSpendRecordsExistsCode ? 2 : 3;
+    }
+    g_spendRecords = opened.value();
+    return 0;
+}
+// MG-1337: at the end of a run (or its stop) FILE.summary.json; a failed summary is reported and the records stay as written.
+void closeSpendRecords() {
+    if (!g_spendRecords) return;
+    const auto file = std::move(g_spendRecords);
+    g_spendRecords.reset();
+    if (const Status s = file->writeSummary(); !s.ok())
+        std::fprintf(stderr, "%s: %s; the cost records are kept as written\n", s.error().code.c_str(), s.error().message.c_str());
+}
 
 [[noreturn]] void killSelf(const char* why) {
     std::fprintf(stdout, "real_validation: deliberate kill (%s)\n", why);
@@ -3471,7 +3748,7 @@ int cmdResume(const Args& a) {
     const auto after = qt::transportCounters();
     Json out = Json::object();
     out["command"] = "resume";
-    out["approval"] = kApproval;
+    out["approval"] = approvalText();
     out["phase"] = a.get("target").toStdString();
     out["provider"] = provider;
     out["model"] = model;
@@ -4670,6 +4947,193 @@ int cmdGenReplay(const Args& a) {
     return rec.ok() ? 0 : 5;
 }
 
+// MG-1378 (AC-2): `dry-compare --dry DIR --run DIR [--out FILE]` sets a mock aisong run's reported usage beside the
+// whole-number bounds of the dry run of the same brief (contract specs/1378-.../contracts/dry-compare.md). Reads
+// <dry>/dry-run.json, <run>/result.json and the result events of <run>/wire.jsonl; writes only --out (default: stdout).
+// No authorization, share, key, chain or provider. Exit 0 written, 2 usage, 3 real.compare_read, 7 real.compare_not_mock or
+// real.compare_mismatch (nothing written). Only reported token counts are copied: no charge of the wire log is read.
+std::optional<Json> readCompareJson(const QString& path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) return std::nullopt;
+    auto j = Json::parse(f.readAll().toStdString());
+    if (!j.ok() || !j.value().isObject()) return std::nullopt;
+    return j.value();
+}
+std::string folderName(const QString& dir) { return QFileInfo(QDir::cleanPath(dir)).fileName().toStdString(); }
+
+int cmdDryCompare(const Args& a) {
+    const QString dryDir = a.get("dry"), runDir = a.get("run"), outFile = a.get("out");
+    if (dryDir.isEmpty() || runDir.isEmpty()) {
+        std::fprintf(stderr, "real.usage: real_validation dry-compare --dry DIR --run DIR [--out FILE]\n");
+        return 2;
+    }
+    const auto dry = readCompareJson(QDir(dryDir).filePath("dry-run.json"));
+    const auto run = readCompareJson(QDir(runDir).filePath("result.json"));
+    QFile wire(QDir(runDir).filePath("wire.jsonl"));
+    if (!dry || !run || !wire.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        std::fprintf(stderr, "real.compare_read: %s cannot be read or parsed; nothing was written\n",
+                     !dry ? "dry-run.json" : !run ? "result.json" : "wire.jsonl");
+        return 3;
+    }
+    const Json& d = *dry;
+    const Json& r = *run;
+    const Json* planCell = nullptr;
+    const Json* roleCell = nullptr;
+    for (const auto& c : d["cells"].asArray()) {
+        const std::string name = c["cell"].asString();
+        if (name.size() >= 5 && name.compare(name.size() - 5, 5, "|plan") == 0) planCell = &c;
+        if (name.size() >= 6 && name.compare(name.size() - 6, 6, "|roles") == 0) roleCell = &c;
+    }
+    if (d["schema"].asString() != "mg.real.dry_run/1" || !planCell || !roleCell) {
+        std::fprintf(stderr, "real.compare_read: dry-run.json is not an aisong dry run (mg.real.dry_run/1 with a plan and a roles cell); nothing was written\n");
+        return 3;
+    }
+    if (!r["mock"].asBool(false) || !r.contains("mock_adapter_calls")) {
+        std::fprintf(stderr, "real.compare_not_mock: the run is not a mock run; only a mock run is compared; nothing was written\n");
+        return 7;
+    }
+    Json dryId = Json::object();
+    dryId["command"] = d["command"];
+    dryId["brief_hash"] = d["brief_hash"];
+    dryId["seed"] = d["seed"];
+    dryId["provider"] = d["provider"];
+    dryId["model"] = d["model"];
+    dryId["max_tokens"] = (*roleCell)["max_tokens"];
+    dryId["plan_max_tokens"] = (*planCell)["max_tokens"];
+    dryId["max_calls"] = (*roleCell)["requests"];
+    Json runId = Json::object();
+    runId["command"] = r["command"];
+    runId["brief_hash"] = r["brief"]["hash"];
+    runId["seed"] = r.contains("seed") ? r["seed"] : Json(std::int64_t(1));  // the aisong default seed is 1
+    runId["provider"] = r["provider"];
+    runId["model"] = r["model"];
+    runId["max_tokens"] = r["max_tokens"];
+    runId["plan_max_tokens"] = r["plan_max_tokens"];
+    runId["max_calls"] = r["generation"]["max_calls"];
+    std::string differ;
+    for (const auto& [k, v] : dryId.asObject())
+        if (!(v == runId[k]) || v.isNull()) differ += (differ.empty() ? "" : ", ") + k;
+    if (!differ.empty()) {
+        std::fprintf(stderr, "real.compare_mismatch: the dry run and the run differ in %s; nothing was written\n", differ.c_str());
+        return 7;
+    }
+    // The stages: request number n of a stage is bounded by its cell (input F + n x (M + kDryTurnReturnTokens), output M).
+    struct Stage {
+        const Json* cell;
+        std::string name;
+        std::int64_t first, maxTokens, requests;
+        std::int64_t count = 0, input = 0, output = 0, reported = 0, missing = 0;
+        bool within = true;
+    };
+    Stage stages[2] = {{planCell, "plan", (*planCell)["first_input_tokens"].asInt(), (*planCell)["max_tokens"].asInt(), (*planCell)["requests"].asInt()},
+                       {roleCell, "roles", (*roleCell)["first_input_tokens"].asInt(), (*roleCell)["max_tokens"].asInt(), (*roleCell)["requests"].asInt()}};
+    std::vector<std::string> roleOrder;
+    std::map<std::string, Json> byRole;
+    std::int64_t within = 0, over = 0, missing = 0, lineNumber = 0;
+    while (!wire.atEnd()) {
+        const QByteArray line = wire.readLine().trimmed();
+        ++lineNumber;
+        if (line.isEmpty()) continue;
+        auto p = Json::parse(line.toStdString());
+        if (!p.ok() || !p.value().isObject()) {  // a skipped line would move every later request number
+            std::fprintf(stderr, "real.compare_read: line %lld of wire.jsonl cannot be read or parsed; nothing was written\n",
+                         static_cast<long long>(lineNumber));
+            return 3;
+        }
+        if (p.value()["event"].asString() != "result") continue;
+        const Json& o = p.value();
+        const std::string role = o["role"].isString() && !o["role"].asString().empty() ? o["role"].asString() : std::string("unlabelled");
+        Stage& s = stages[role == "plan" ? 0 : 1];
+        const std::int64_t n = s.count++;
+        const std::int64_t boundIn = s.first + n * (s.maxTokens + kDryTurnReturnTokens), boundOut = s.maxTokens;
+        const bool reported = o["usage_reported"].asBool(false) && o["input_tokens"].isInt() && o["output_tokens"].isInt() &&
+                              o["input_tokens"].asInt() >= 0 && o["output_tokens"].asInt() >= 0;
+        Json q = Json::object();
+        q["stage"] = s.name;
+        q["n"] = n;
+        Json bound = Json::object();
+        bound["input_tokens"] = boundIn;
+        bound["output_tokens"] = boundOut;
+        q["bound"] = bound;
+        std::string mark = "missing";
+        if (reported) {
+            const std::int64_t in = o["input_tokens"].asInt(), out = o["output_tokens"].asInt();
+            q["input_tokens"] = in;
+            q["output_tokens"] = out;
+            s.input += in;
+            s.output += out;
+            ++s.reported;
+            mark = n < s.requests && in <= boundIn && out <= boundOut ? "within" : "over";
+        } else {
+            q["input_tokens"] = "missing";
+            q["output_tokens"] = "missing";
+            ++s.missing;
+            if (n >= s.requests) mark = "over";  // beyond the stage's request count, reported or not
+        }
+        q["mark"] = mark;
+        if (mark == "over") s.within = false;
+        (mark == "within" ? within : mark == "over" ? over : missing) += 1;
+        if (!byRole.count(role)) {
+            roleOrder.push_back(role);
+            byRole[role] = Json::array();
+        }
+        byRole[role].push(q);
+    }
+    Json stageList = Json::array();
+    for (const auto& s : stages) {
+        Json e = Json::object();
+        e["cell"] = (*s.cell)["cell"];
+        e["bound_total"] = (*s.cell)["bounds"].isObject() ? (*s.cell)["bounds"]["total"] : Json();
+        Json t = Json::object();
+        t["input_tokens"] = s.input;
+        t["output_tokens"] = s.output;
+        t["requests_reported"] = s.reported;
+        t["requests_missing"] = s.missing;
+        e["reported_total"] = t;
+        e["within"] = !s.within ? Json(false) : s.missing > 0 ? Json("missing") : Json(true);  // unknown while a request has no usage
+        stageList.push(e);
+    }
+    Json roles = Json::array();
+    for (const auto& name : roleOrder) {
+        Json e = Json::object();
+        e["role"] = name;
+        e["requests"] = byRole[name];
+        roles.push(e);
+    }
+    const Json& planRes = (*planCell)["bounds"]["total"]["reservation_micros"];
+    const Json& roleRes = (*roleCell)["bounds"]["total"]["reservation_micros"];
+    Json money = Json::object();
+    money["reservation_micros"] = planRes.isInt() && roleRes.isInt() ? Json(planRes.asInt() + roleRes.asInt()) : Json();
+    money["mock_micros"] = std::int64_t(0);
+    money["money_source"] = "mock";
+    Json side = Json::object();
+    side["path_name"] = folderName(dryDir);
+    side["identity"] = dryId;
+    Json runSide = Json::object();
+    runSide["path_name"] = folderName(runDir);
+    runSide["identity"] = runId;
+    Json out = Json::object();
+    out["schema"] = "mg.real.dry_compare/1";
+    out["dry"] = side;
+    out["run"] = runSide;
+    out["stages"] = stageList;
+    out["roles"] = roles;
+    out["money"] = money;
+    const std::string text = out.dump();
+    if (outFile.isEmpty()) {
+        std::printf("%s\n", text.c_str());
+    } else {
+        if (!writeFile(outFile, text)) {
+            std::fprintf(stderr, "real.compare_read: %s cannot be written\n", folderName(outFile).c_str());
+            return 3;
+        }
+        std::printf("dry-compare: %lld within, %lld over, %lld missing; nothing was sent\n", static_cast<long long>(within),
+                    static_cast<long long>(over), static_cast<long long>(missing));
+    }
+    std::fflush(stdout);
+    return 0;
+}
+
 // MG-1147 (G6): the scripted GEN mock F16 run of `fullsong --mock yes --variant tool_use --tool-subset gen-t
 // --mock-script gen_f16 | gen_f16_fail_window --mock-fail-window K` (contract mock-f16-verdict.md; MG-1133 F16 stand-in:
 // the 16 synthetic windows of orch::genF16SyntheticWindows). Exit 0 complete, 5 incomplete / gen.input_ceiling /
@@ -4726,13 +5190,15 @@ struct FullsongOptions {
     bool checkDraftMetric = true;  // MG-1144 FR-008: --check-draft-metric
     bool fsd = false;              // MG-1144 FR-010: study mode (plan_feedback or a new option given)
     std::optional<bool> repairTurnLocation;  // MG-3817: --repair-turn-location (not given = off and not recorded)
+    bool acceptOnCheck = false;    // MG-1342: --accept-on-check
 };
 const std::set<std::string>& fullsongMockScripts() {
     static const std::set<std::string> k = {"ok", "local_fail", "gen_f16", "gen_f16_fail_window", "window_ok", "window_repair", "window_tools", "window_loop",
                                             "window_uncertain", "comparison_planted",
                                             "fsd_invalid_then_valid", "fsd_25_issues", "fsd_all_invalid",  // MG-1144
                                             "fsd_check_tool",  // MG-3820
-                                            "fsd_repair_changes_note", "fsd_generator_and_tool"};  // MG-3818, MG-3819
+                                            "fsd_repair_changes_note", "fsd_generator_and_tool",  // MG-3818, MG-3819
+                                            "accept_on_check"};  // MG-1342
     return k;
 }
 std::optional<FullsongOptions> fullsongOptions(const Args& a, const std::string& provider) {
@@ -4788,7 +5254,7 @@ std::optional<FullsongOptions> fullsongOptions(const Args& a, const std::string&
         !range("max-tokens", local ? 8192 : 3000, 1, 128000, o.maxTokens) || !range("timeout", local ? 900 : 300, 1, 3600, o.timeout))
         return std::nullopt;
     for (auto [name, into] : {std::pair<const char*, bool*>{"check-draft", &o.checkDraft}, {"rich-tools", &o.richTools}, {"no-think", &o.noThink},
-                              {"mock", &o.mock}, {"dry-run", &o.dryRun}, {"comparison", &o.comparison}}) {
+                              {"mock", &o.mock}, {"dry-run", &o.dryRun}, {"comparison", &o.comparison}, {"accept-on-check", &o.acceptOnCheck}}) {
         const auto v = strictYesNo(a, name, false);
         if (!v) return std::nullopt;
         *into = *v;
@@ -4801,6 +5267,10 @@ std::optional<FullsongOptions> fullsongOptions(const Args& a, const std::string&
             if (a.v.count(gen))
                 return usage("--comparison yes cannot be used with the GEN route options (--tool-subset, --request-bytes, "
                              "--tool-result-bytes, --guard-families, --guard-families-sha256)");
+    // MG-1342: only where window_check_draft is offered and the run can stop between tool turns.
+    if (o.acceptOnCheck && (!o.richTools || o.comparison)) return usage("--accept-on-check yes needs --variant tool_use --rich-tools yes and no --comparison yes");
+    if (o.acceptOnCheck && a.v.count("tool-subset")) return usage("--accept-on-check yes cannot be used with --tool-subset");
+    if (o.acceptOnCheck && g_cli) return usage("--accept-on-check yes needs the API backend: the CLI backend runs the whole tool loop as one process");
     o.windows = a.get("windows", "all");
     if (o.windows.startsWith("keys:")) {  // known keys are checked once the song is known (fullsongCheckKeys)
         for (const auto& k : o.windows.mid(5).split(',', Qt::SkipEmptyParts)) o.keys.insert(k.toStdString());
@@ -5199,6 +5669,7 @@ std::vector<std::pair<std::string, Json>> fullsongSettings(const Args& a, const 
             {"system_suffix_sha256", Json(sha256Hex(fullsongSystemSuffix(fo)))}};
     // MG-3518: a comparison run adds its flag at the end (a run without it keeps the settings it had).
     if (fo.comparison) v.push_back({"comparison", Json("yes")});
+    if (fo.acceptOnCheck) v.push_back({"accept_on_check", Json("yes")});  // MG-1342: likewise
     if (fo.fsd) {  // MG-1144: a study-mode run adds its FS-D options at the end (a run without them keeps its settings)
         v.push_back({"issue_text_sha256", fo.issueTextPin.empty() ? Json() : Json(fo.issueTextPin)});
         v.push_back({"check_draft_metric", flag(fo.checkDraftMetric)});
@@ -5763,6 +6234,7 @@ int cmdFullSong(const Args& a) {
     const QString workDir = a.get("work", outDir);
     QDir().mkpath(workDir);
     const QString dbPath = QDir(workDir).filePath("study.sqlite");
+    if (!writeRunMark(workDir, kStudyMark, a)) return 4;
     for (const QString& f : {dbPath, dbPath + "-wal", dbPath + "-shm", dbPath + "-journal"})
         if (QFileInfo::exists(f)) QFile::remove(f);
     auto opened = ws::SqliteWorkspaceStore::open(dbPath.toStdString());
@@ -5856,6 +6328,13 @@ int cmdFullSong(const Args& a) {
         o.toolLoop.maxIterations = fo.toolTurns;  // MG-1133 FR-005; MG-1144 FR-006: the same N per P+ attempt
     o.maxOutputTokens = cb.maxTokens;
     o.inputTokenEstimate = 4000;
+    if (fo.acceptOnCheck)
+        o.acceptedDraftOf = [](const ai::ToolCall& call, const ai::ToolOutcome& result) -> std::optional<std::string> {
+            if (call.name != "window_check_draft" || !result.ok) return std::nullopt;
+            const auto said = Json::parse(result.content);
+            if (!said.ok() || !said.value()["accepted"].asBool()) return std::nullopt;
+            return call.input["draft"].asString();
+        };
     if (selection == "first-window-per-track") o.providerWindows = [](const orch::StudyWindow& w) { return w.section == 0 && w.index == 0; };
     // windows=keys:<comma-separated window keys> (a matched subset: the same windows in both variants)
     if (selection.startsWith("keys:")) {
@@ -6058,7 +6537,7 @@ int cmdFullSong(const Args& a) {
     const auto after = qt::transportCounters();
     Json out = Json::object();
     out["command"] = "fullsong";
-    out["approval"] = kApproval;
+    out["approval"] = approvalText();
     out["provider"] = provider;
     out["model"] = model;
     out["variant"] = variantName;
@@ -6101,7 +6580,8 @@ int cmdFullSong(const Args& a) {
     } else {
         orch::FullSongReport rep = r.value();
         rep.realRun = variant == orch::WorkflowVariant::Offline ? std::string("offline (no provider)")
-                                                                : std::string("performed: real provider, ") + kApproval;
+                                                                : (mock ? std::string("mock run: stand-ins answered, no provider")
+                                                                        : "performed: real provider, " + approvalText());
         Json rj = rep.toJson();
         out["report"] = rj;
     }
@@ -6154,6 +6634,7 @@ int cmdFullSong(const Args& a) {
     }
     out["form"] = formRecord(reference, windows.size());
     if (variant == orch::WorkflowVariant::ToolUse) out["tool_turns"] = fo.toolTurns;
+    if (fo.acceptOnCheck) out["accept_on_check"] = true;  // MG-1342
     if (fo.fsd) out["fsd"] = fsdRecord(fo, r.ok() ? &r.value() : nullptr);  // MG-1144 FR-010 (study mode only)
     else if (fo.richTools) out["issue_text"] = issueTextRecord();  // MG-3820: window_check_draft sends issue text too
     out["final_turn_without_tools"] = false;
@@ -6226,7 +6707,8 @@ public:
         out.isMock = true;
         out.model = r.model;
         out.requestId = "mock-" + std::to_string(s_->calls.load());
-        if (s_->script.rfind("window_", 0) == 0 || s_->script.rfind("fsd_", 0) == 0) return windowAnswer(r, std::move(out));  // MG-1127, MG-1144
+        if (s_->script.rfind("window_", 0) == 0 || s_->script.rfind("fsd_", 0) == 0 || s_->script == "accept_on_check")
+            return windowAnswer(r, std::move(out));  // MG-1127, MG-1144, MG-1342
         if (s_->script == "local_fail" && kind_ != ai::ProviderKind::Claude) {  // MG-1078 T030: the local provider fails
             out.failure = ai::makeFailure(ai::FailureKind::ServerError, "http.500", "scripted local failure (mock)", 500);
             return out;
@@ -6373,7 +6855,7 @@ private:
                         patch.add.front().pitch += patch.add.front().pitch < 127 ? 1 : -1;
                         patch.add.pop_back();
                     }
-                    if (s_->script.rfind("fsd_", 0) == 0 && (firstDraft || s_->script == "fsd_all_invalid")) {
+                    if ((s_->script.rfind("fsd_", 0) == 0 || s_->script == "accept_on_check") && (firstDraft || s_->script == "fsd_all_invalid")) {
                         const Tick at = s_->reference->timeMap.barToTick(w.fromBar - 1);
                         if (s_->script == "fsd_25_issues") {
                             for (int i = 0; i < 25; ++i) patch.add.push_back({w.track, 200, at + i, 60, 90});
@@ -6384,7 +6866,11 @@ private:
                     }
                     out.text = orch::roleResultDocument("scripted mock window", {}, patch).dump();
                     const bool checkOffered = std::any_of(r.tools.begin(), r.tools.end(), [](const auto& t) { return t.name == "window_check_draft"; });
-                    if (s_->script == "fsd_check_tool" && firstDraft && checkOffered) {
+                    // MG-1342: a rejected draft goes to the check, then an accepted one with unusual spacing, then another answer.
+                    const bool secondCheck = s_->script == "accept_on_check" && !task.contains("repair") && r.turns.size() == 3;
+                    if (secondCheck) out.text = "  " + out.text + " \n";
+                    else if (s_->script == "accept_on_check" && !firstDraft) out.text = orch::roleResultDocument("a later answer", {}, patch).dump();
+                    if (checkOffered && ((s_->script == "fsd_check_tool" && firstDraft) || (s_->script == "accept_on_check" && (firstDraft || secondCheck)))) {
                         Json input = Json::object();
                         input["draft"] = out.text;
                         out.text.clear();
@@ -6692,6 +7178,13 @@ int cmdBench(const Args& a) {
                 currentKey = key;
                 bench::Cell cell;
                 std::string mgl;
+                // MG-1354: the saved answers the checkpoint serves while this cell runs (0 without a checkpoint)
+                auto replayedNow = [&checkpoint] {
+                    if (!checkpoint) return 0;
+                    std::lock_guard<std::mutex> lock(checkpoint->m);
+                    return checkpoint->replayed;
+                };
+                const int replayedBefore = replayedNow();
                 auto comp = bench::generateRealArm(arm, prompt, seed, cfg, budget, p, &cell, &mgl);
                 // refused before sending (cap, halted run, uncertain earlier request): not a result, stop here
                 // (also a refusal by the chain's own budget layer, e.g. budget.cost: nothing of the cell was answered)
@@ -6712,13 +7205,19 @@ int cmdBench(const Args& a) {
                         copyRows.push_back(CopyRow{kept, std::to_string(pos + 1), usd6(cell.usd)});
                     }
                 }
-                recordLine(cellsPath, cellJson(cell));
+                Json row = cellJson(cell);
+                row["replayed_requests"] = static_cast<std::int64_t>(replayedNow() - replayedBefore);
+                if (g_share.mock) row["mock"] = true;  // MG-4538: a real run never counts it as done
+                recordLine(cellsPath, row);
                 done.insert(key);
                 ++ran;
                 if (a4 && arm == "claude-direct-mgl" && comp.ok()) {
                     bench::Cell c4;
                     bench::refineToA4(comp.value(), prompt, seed, cfg, cell, &c4);
-                    recordLine(cellsPath, cellJson(c4));
+                    Json row4 = cellJson(c4);
+                    row4["replayed_requests"] = std::int64_t{0};  // MG-1354: A4 sends no request
+                    if (g_share.mock) row4["mock"] = true;
+                    recordLine(cellsPath, row4);
                 }
                 std::printf("%s %s %s requests %d tokens %lld/%lld %s\n", key.c_str(), cell.status.c_str(), cell.error.c_str(), cell.requests,
                             static_cast<long long>(cell.inputTokens), static_cast<long long>(cell.outputTokens), cell.model.c_str());
@@ -6734,7 +7233,7 @@ int cmdBench(const Args& a) {
     const auto after = qt::transportCounters();
     Json out = Json::object();
     out["command"] = "bench";
-    out["approval"] = kApproval;
+    out["approval"] = approvalText();
     out["provider"] = provider;
     out["model"] = model;
     Json al = Json::array();
@@ -6842,10 +7341,14 @@ int cmdConnect(const Args& a) {
     const bool mock = a.get("mock") == "yes";
     const bool doClaude = a.get("claude", "yes") != "no";
     const bool doLocal = a.get("local", "yes") != "no";
+    if (g_share.ring && a.v.count("key-file")) {  // MG-3452: one key source only; the ring never reads a key file
+        std::fprintf(stderr, "usage: connect takes its key from the key ring with --share; drop --key-file\n");
+        return 2;
+    }
     const auto before = qt::transportCounters();
     Json out = Json::object();
     out["command"] = "connect";
-    out["approval"] = kApproval;
+    out["approval"] = approvalText();
     out["mock"] = mock;
     out["note"] = mock ? kMockNote : kRealNote;
     bool failed = false;
@@ -6854,8 +7357,43 @@ int cmdConnect(const Args& a) {
         Json c = Json::object();
         c["requests"] = 0;
         std::string key;
-        auto kf = qt::loadKeyFile(a.get("key-file"));
-        if (!kf || kf.value().accounts.empty()) {
+        if (g_share.ring) {
+            // MG-3452: the key ring route of bench and aisong (chore C15). The key file is never read; only the label,
+            // length and masked tail are recorded. Listing models books nothing to the ring or the share.
+            std::string error;
+            if (!ensureRing(error)) {
+                c["error_code"] = "keyring.unavailable";
+                c["error_message"] = error;
+                failed = true;
+            } else {
+                std::function<std::optional<QString>()> credential;
+                if (g_share.mock) {
+                    g_ring->setCredentialCheck([](const std::string&) { return true; });
+                    const std::string label = g_ring->activeLabel();
+                    if (!label.empty()) key = "sk-ant-mock-c15-" + label + std::string(24, '0');  // MOCK key, never real
+                } else {
+                    auto vault = std::make_shared<qt::CredentialKeyVault>(credentialStore());
+                    g_ring->setCredentialCheck([vault](const std::string& label) { return vault->has(label); });
+                    credential = qt::makeKeyRingCredentialSource(vault, g_ring);
+                    if (auto k = credential()) {
+                        key = k->toStdString();
+                        k->fill(QChar(u'x'));
+                    }
+                }
+                if (key.empty()) {
+                    c["error_code"] = "keyring.no_usable_key";
+                    failed = true;
+                } else {
+                    ai::registerSessionSecret(key);
+                    Json k = Json::object();
+                    k["masked"] = ai::maskApiKey(key);
+                    k["length"] = static_cast<std::int64_t>(key.size());
+                    k["label"] = g_ring->activeLabel();
+                    k["source"] = "key ring";
+                    out["key"] = k;
+                }
+            }
+        } else if (auto kf = readKeyFile(a.get("key-file")); !kf || kf.value().accounts.empty()) {
             c["error_code"] = kf ? std::string("keyfile.no_account") : kf.error().code;
             failed = true;
         } else {
@@ -6874,7 +7412,7 @@ int cmdConnect(const Args& a) {
             const QString target = QStringLiteral("MidiGenesis/test/mg-607-connect-%1-%2")
                                        .arg(QCoreApplication::applicationPid())
                                        .arg(QDateTime::currentMSecsSinceEpoch());
-            auto store = std::make_shared<qt::WindowsCredentialStore>();
+            auto store = credentialStore();
             auto consent = std::make_shared<qt::ConsentStore>(tmp.filePath("consent.ini"));  // never the studio's
             qt::StudioConnectCommitPort commit(store, consent, tmp.filePath("settings.ini"), target);
             qt::ClaudeModelsHttpConfig mc;
@@ -6935,11 +7473,12 @@ int cmdConnect(const Args& a) {
             cr["stored"] = stored;
             auto removed = store->remove(target);
             cr["deleted"] = removed.ok() && (removed.value() || !stored);
-            const bool absent = !qt::WindowsCredentialStore().read(target).has_value();
+            const bool absent = !credentialStore()->read(target).has_value();
             cr["verified_absent"] = absent;
             c["credential"] = cr;
             if (!res.connected || !absent) failed = true;
         }
+        ai::wipeString(key);
         out["claude"] = c;
     }
 
@@ -7208,6 +7747,10 @@ int cmdAiSong(const Args& a) {
         pc["first_input_tokens"] = planFirst;
         pc["max_tokens"] = planMax;
         pc["worst_usd"] = planWorst;
+        // MG-1378 (AC-2): whole-number bounds per request number beside the decimal worst case (additive; existing fields unchanged)
+        const std::optional<Price> boundPrice = provider == "claude" ? price : std::optional<Price>();
+        const std::string noPrice = provider == "claude" ? "no confirmed official price for " + model : std::string("local model, no price");
+        pc["bounds"] = dryRequestBounds(planFirst, planRequests, planMax, boundPrice, noPrice);
         cells.push(pc);
         Json rc = Json::object();
         rc["cell"] = unit + "|s" + std::to_string(opt.seed) + "|roles";
@@ -7215,6 +7758,7 @@ int cmdAiSong(const Args& a) {
         rc["first_input_tokens"] = kDryRoleFixedTokens + 400;
         rc["max_tokens"] = maxTokensOpt;
         rc["worst_usd"] = roleWorst;
+        rc["bounds"] = dryRequestBounds(kDryRoleFixedTokens + 400, calls, maxTokensOpt, boundPrice, noPrice);  // MG-1378 (AC-2)
         const int aiTimeout = a.num("timeout", provider == "local" ? 900 : 300);
         const int roleTurns = std::clamp(g_loopBudget.value_or(orch::RoleToolPolicy{}.turns()), 2, 8);
         if (g_cli) {  // MG-1216: the per-cell bounds of the CLI plan; role loops list each role's tools
@@ -7258,7 +7802,9 @@ int cmdAiSong(const Args& a) {
     }
     QDir().mkpath(outDir);
     QDir().mkpath(workDir);
-    // A fresh workspace per process (a resumed run replays the saved answers from --checkpoint into it).
+    // A fresh workspace per process (a resumed run replays the saved answers from --checkpoint into it). MG-4538: runFolderGate has
+    // refused a folder with another run's project; the mark says whose project this one is.
+    if (!writeRunMark(workDir, kSongMark, a)) return 4;
     const QString dbPath = QDir(workDir).filePath("aisong.sqlite");
     for (const QString& f : {dbPath, dbPath + "-wal", dbPath + "-shm", dbPath + "-journal"})
         if (QFileInfo::exists(f)) QFile::remove(f);
@@ -7294,7 +7840,7 @@ int cmdAiSong(const Args& a) {
         });
     Json out = Json::object();
     out["command"] = "aisong";
-    out["approval"] = kApproval;
+    out["approval"] = approvalText();
     out["mock"] = mock;
     out["note"] = mock ? kMockNote : kRealNote;
     out["provider"] = provider;
@@ -7582,6 +8128,7 @@ int cmdAiSong(const Args& a) {
     cfg.budget.providerCallsPerSession = std::clamp(a.num("max-calls", 32), 0, 32);  // the AI song flow default (MG-607 follow-up)
     StageShaper roleProvider(p, "", maxTokensOpt);  // MG-1128: role requests keep --max-tokens
     cfg.provider = &roleProvider;
+    cfg.privateMarks = song.privateMarksSource();
     cfg.model = model;
     cfg.tools = policy;
     if (auto bad = orch::validateSessionConfig(cfg)) {
@@ -8772,6 +9319,46 @@ constexpr const char* kProductionMockNote =
     "mock run (scripted Claude and Qwen adapters through the provider factory's test seam): not a real model result, never "
     "real evidence";
 
+// MG-4538: the person gives up a held request. That needs no approval, no lane and no key, and sends nothing.
+bool givesUpHeldRequest(const Args& a) { return !a.get("resolve").isEmpty() && a.get("choice") == "abandon"; }
+
+int recordHeldDecision(orch::BatchCampaign& campaign, const std::string& campaignId, const Args& a) {
+    const QString choice = a.get("choice");
+    if (choice != "abandon" && choice != "retry") return 2;
+    const auto st = campaign.resolve(campaignId, a.get("resolve").toStdString(),
+                                     choice == "retry" ? orch::CampaignChoice::Retry : orch::CampaignChoice::Abandon, ws::Actor::user(),
+                                     a.get("acknowledge-duplicate-charge") == "yes");
+    std::printf("resolve %s: %s\n", qPrintable(choice),
+                st.ok() ? "recorded" : ai::boundedRedacted(st.error().code + " " + st.error().message, ai::kRecordTextBytes).c_str());
+    return st.ok() ? 0 : 3;
+}
+
+int giveUpHeldRequest(const QString& workDir, const Args& a) {
+    const Json saved = prod::readJsonFile(QDir(workDir).filePath("production.json"));
+    const std::string campaignId = saved.isObject() ? saved["campaign"].asString() : std::string();
+    const QString dbPath = QDir(workDir).filePath("song.sqlite");
+    if (campaignId.empty() || !QFileInfo::exists(dbPath)) {
+        std::fprintf(stderr, "resolve abandon: --work holds no campaign; nothing was changed or sent\n");
+        return 3;
+    }
+    auto opened = ws::SqliteWorkspaceStore::open(dbPath.toStdString());
+    if (!opened.ok()) {
+        std::fprintf(stderr, "resolve abandon: workspace: %s\n", opened.error().code.c_str());
+        return 4;
+    }
+    const std::unique_ptr<ws::SqliteWorkspaceStore> store = std::move(opened).take();
+    ws::IdGenerator ids;
+    auto songR = ws::WorkspaceService::open(*store, ids);
+    if (!songR.ok()) {
+        std::fprintf(stderr, "resolve abandon: workspace: %s\n", songR.error().code.c_str());
+        return 4;
+    }
+    ws::WorkspaceService song = std::move(songR).take();
+    ws::DirectBudgetPort port(*store, ids);
+    orch::BatchCampaign campaign(song, port, ids);
+    return recordHeldDecision(campaign, campaignId, a);
+}
+
 int cmdProduction(const Args& a) {
     using namespace prod;
     const QString outDir = a.get("out"), workDir = a.get("work");
@@ -8792,19 +9379,15 @@ int cmdProduction(const Args& a) {
         if (!stopAt) return 2;
     }
     // MG-2519: the person's explicit choice to finish a stopped run offline (only "yes"; nothing is sent for it).
-    const QString finishOfflineArg = a.get("finish-offline");
-    if (!finishOfflineArg.isEmpty() && finishOfflineArg != "yes") {
-        std::fprintf(stderr, "usage: --finish-offline takes only yes\n");
-        return 2;
-    }
-    const bool finishOfflineChosen = finishOfflineArg == "yes";
+    const bool finishOfflineChosen = a.get("finish-offline") == "yes";
+    if (!dryRun && givesUpHeldRequest(a)) return giveUpHeldRequest(workDir, a);  // MG-4538: a used-up cap cannot block it
     QDir().mkpath(outDir);
 
     auto state = std::make_shared<State>();
     Settings& st = state->st;
     st.brief = a.get("brief", kDefaultBrief).toStdString();
     st.durationSeconds = a.dbl("duration", 200.0);
-    st.claudeModel = a.get("claude-model", "claude-opus-5-5").toStdString();
+    st.claudeModel = a.get("claude-model", kProductionClaudeModel).toStdString();
     st.qwenModel = a.get("qwen-model", kQwenModel).toStdString();
     st.seeds = std::clamp(a.num("seeds", 2), 1, 3);
     st.outDir = outDir;
@@ -8832,7 +9415,7 @@ int cmdProduction(const Args& a) {
     summary["command"] = "production";
     summary["mock"] = mock;
     summary["note"] = mock ? kProductionMockNote : kRealNote;
-    summary["approval"] = kApproval;
+    summary["approval"] = approvalText();
     summary["claude_model"] = st.claudeModel;
     summary["qwen_model"] = st.qwenModel;
     summary["cap_usd"] = cap;
@@ -8896,6 +9479,11 @@ int cmdProduction(const Args& a) {
     QDir().mkpath(workDir);
     const QString dbPath = QDir(workDir).filePath("song.sqlite");
     const bool fresh = !QFileInfo::exists(dbPath);
+    if (mock && !saved.isObject()) {  // MG-4538: marked before the campaign exists, so a stop here leaves no unmarked folder
+        Json mark = Json::object();
+        mark["mock"] = true;
+        if (!writeFile(statePath, mark.dump())) return finishSummary(4);
+    }
     auto opened = ws::SqliteWorkspaceStore::open(dbPath.toStdString());
     if (!opened.ok()) {
         summary["error"] = "workspace: " + opened.error().code;
@@ -8956,6 +9544,7 @@ int cmdProduction(const Args& a) {
         campaignId = created.value();
         workState = Json::object();
         workState["campaign"] = campaignId;
+        if (mock) workState["mock"] = true;  // MG-4538: a file without it belongs to a real run
         workState["label"] = label;
         workState["album"] = pf.album;
         workState["stop_line_usd"] = pf.stopLine;
@@ -8966,17 +9555,8 @@ int cmdProduction(const Args& a) {
     summary["campaign_id"] = campaignId;
     summary["campaign_limit_usd"] = workState["limit_usd"];
 
-    // The person's decision about a held request (never automatic).
-    if (!a.get("resolve").isEmpty()) {
-        const QString choice = a.get("choice");
-        if (choice != "abandon" && choice != "retry") return 2;
-        const auto st2 = campaign.resolve(campaignId, a.get("resolve").toStdString(),
-                                          choice == "retry" ? orch::CampaignChoice::Retry : orch::CampaignChoice::Abandon, ws::Actor::user(),
-                                          a.get("acknowledge-duplicate-charge") == "yes");
-        std::printf("resolve %s: %s\n", qPrintable(choice),
-                    st2.ok() ? "recorded" : ai::boundedRedacted(st2.error().code + " " + st2.error().message, ai::kRecordTextBytes).c_str());
-        return st2.ok() ? 0 : 3;
-    }
+    // The person's decision to send a held request again (never automatic; giving it up was handled above).
+    if (!a.get("resolve").isEmpty()) return recordHeldDecision(campaign, campaignId, a);
 
     orch::CampaignStageHandler handler;
     handler.request = [state](const orch::CampaignStepContext& c) { return buildRequest(*state, c); };
@@ -9165,7 +9745,9 @@ int cmdProduction(const Args& a) {
 
 // ---------------- Round 6 shares: argument resolution, run lock, spend-total (chore C15) ----------------
 // The studio's key-ring ledger (organisation MidiGenesis, application MidiGenesis Studio; src/cli_ws/studio_host.cpp).
+// None with MG_NO_LIVE_CALLS=1 (MG-4741).
 QString studioLedgerPath() {
+    if (!ai::defaultKeyRingRecordAllowed(qt::kKeyRingCredentialPrefix)) return {};
     const QString base = qEnvironmentVariable("LOCALAPPDATA");
     return base.isEmpty() ? QString() : QDir(base).filePath("MidiGenesis/MidiGenesis Studio/keyring-ledger.json");
 }
@@ -9202,6 +9784,88 @@ int loadBudgetProfile(const Args& a, bool quiet = false) {
     return 0;
 }
 
+// MG-4538: a practice run never opens the work folder or the checkpoint of a real run, and a real run never those of a practice
+// run; a folder or file without a practice mark counts as real. aisong rebuilds its song project at every start, so a second run
+// in the folder must be the same run: the checkpoint that the folder's mark names. Reads only. 0 = go on, 2 = refused.
+int runFolderGate(const Args& a, const QString& cmd) {
+    if (a.get("dry-run") == "yes" || a.get("preflight") == "yes") return 0;  // these open neither
+    const bool mock = a.get("mock") == "yes";
+    const QString work = a.get("work", cmd == "fullsong" ? a.get("out") : QString()), checkpoint = a.get("checkpoint");
+    auto mixed = [mock](const QString& what, bool practice) {
+        if (practice == mock) return false;
+        std::fprintf(stderr, "real.practice_mixed: %s belongs to a %s run and this is a %s run; nothing was done. Name another folder or file.\n",
+                     what.toStdString().c_str(), practice ? "practice" : "real", mock ? "practice" : "real");
+        return true;
+    };
+    auto firstLine = [](const QString& path) {
+        QFile f(path);
+        const auto j = f.open(QIODevice::ReadOnly) ? Json::parse(f.readLine().trimmed().toStdString()) : Json::parse("");
+        return j.ok() && j.value().isObject() ? j.value() : Json::object();
+    };
+    if ((cmd == "aisong" || cmd == "bench") && QFileInfo(checkpoint).size() > 0 &&  // fullsong compares all its settings
+        mixed(checkpoint, firstLine(checkpoint)["event"].asString() == kPracticeEvent))
+        return 2;
+    if (cmd == "bench") {
+        const QString cells = QDir(a.get("out")).filePath("cells.jsonl");
+        if (!a.get("out").isEmpty() && QFileInfo(cells).size() > 0 && mixed(cells, firstLine(cells)["mock"].asBool())) return 2;
+    }
+    if (work.isEmpty()) return 0;
+    const QDir folder(work);
+    if (cmd == "production") {
+        const QString state = folder.filePath("production.json");
+        if (QFileInfo::exists(state) || QFileInfo::exists(folder.filePath("song.sqlite")))
+            if (const Json saved = prod::readJsonFile(state); mixed(work, saved.isObject() && saved["mock"].asBool())) return 2;
+        return 0;
+    }
+    const QString project = cmd == "aisong" ? "aisong.sqlite" : cmd == "fullsong" ? "study.sqlite" : "";
+    if (project.isEmpty()) return 0;
+    bool used = false;
+    for (const char* tail : {"", "-wal", "-shm", "-journal"}) used = used || QFileInfo::exists(folder.filePath(project + tail));
+    if (!used) return 0;
+    const Json mark = prod::readJsonFile(folder.filePath(cmd == "aisong" ? kSongMark : kStudyMark));
+    if (mixed(work, mark.isObject() && mark["mock"].asBool())) return 2;
+    if (cmd != "aisong") return 0;
+    const QString own = mark.isObject() ? QString::fromStdString(mark["checkpoint"].asString()) : QString();
+    if (own.isEmpty() || checkpoint.isEmpty() || QFileInfo(checkpoint).size() == 0 || QFileInfo(own) != QFileInfo(checkpoint) ||
+        mark["settings"].asString() != songSettings(a)) {
+        std::fprintf(stderr, "real.work_folder_used: %s holds the song project of an earlier run, and this start does not continue that run with its "
+                             "own --checkpoint and the same song settings; nothing was done. Name a new --work folder; the same --checkpoint replays the saved answers there.\n",
+                     work.toStdString().c_str());
+        return 2;
+    }
+    return 0;
+}
+
+// MG-4538: a number that cannot be read is a usage error. It used to become the default: "--prompts 1O" meant every prompt.
+// fullsong checks its own numbers, and --seed, --cap and --allowance-usd are checked where they are read.
+bool numbersReadable(const Args& a, const QString& cmd) {
+    auto bad = [&a](const char* k, const char* want) {
+        std::fprintf(stderr, "usage: --%s takes %s (got '%s'); nothing was done\n", k, want, a.get(k).toStdString().c_str());
+        return false;
+    };
+    if (cmd != "fullsong")
+        for (const char* k : {"critique-budget", "kill-ms", "kill-send", "kill-tool", "local-timeout", "max-calls", "max-iterations", "max-tokens",
+                              "plan-max-tokens", "prompts", "repairs", "timeout", "tool-iterations"})
+            if (a.v.count(k) && !strictInt(a, k, 0, 999999999)) return bad(k, "a whole number");
+    for (const char* k : {"budget", "duration", "mock-claude-limit-usd"})
+        if (a.v.count(k)) {
+            bool ok = false;
+            const double n = a.get(k).toDouble(&ok);
+            if (!ok || !std::isfinite(n) || n < 0) return bad(k, "a number that is not negative");
+        }
+    if (a.v.count("seeds")) {  // production: how many; bench: a list
+        const bool one = cmd == "production";
+        const QStringList parts = a.get("seeds").split(',');
+        for (const QString& part : parts) {
+            const QString p = part.trimmed();
+            bool ok = !p.isEmpty() && std::all_of(p.begin(), p.end(), [](QChar c) { return c >= '0' && c <= '9'; });
+            if (ok) (void)p.toULongLong(&ok);
+            if (!ok || (one && parts.size() != 1)) return bad("seeds", one ? "one whole number" : "whole numbers with commas");
+        }
+    }
+    return true;
+}
+
 // 0 = go on; 2 = usage. Resets the per-run state (tests call run() several times in one process).
 // MG-1078: the authorization gate. A real (non-mock, non-dry-run, non-offline, non-preflight) run of a command that can
 // contact a provider needs --authorization <mg.auth/1 file> matching the command line; a mock run needs one only with
@@ -9209,18 +9873,46 @@ int loadBudgetProfile(const Args& a, bool quiet = false) {
 // before the share, the run lock or any chain. Never prints or copies the approval quote.
 int authorizationGate(Args& a, const QString& cmd) {
     g_auth = Json();
-    static const std::set<QString> kSending = {"fullsong", "bench", "aisong", "production", "resume", "resolve", "connect"};
-    if (!kSending.count(cmd)) return 0;
+    if (mgrv::contactsNobody(cmd.toStdString())) return 0;  // every other command asks, also one that is added later
+    if (mgrv::optionNamesFor(cmd.toStdString()).empty()) return 2;  // not a command
     const auto requireOpt = strictYesNo(a, "require-authorization", false);
     if (!requireOpt) return 2;
     const bool mock = a.get("mock") == "yes";
     // Usage errors come before the authorization: test seams exist only in mock mode (each command refuses them too).
     for (const char* seam : {"stop-at", "mock-script", "mock-claude-limit-usd"})
         if (!mock && !a.get(seam).isEmpty()) return 2;
+    for (const char* only : {"now-utc", "vault-prefix", "key-ring-ledger"})  // MG-4538: a real run would pass them over
+        if (!mock && a.v.count(only)) {
+            std::fprintf(stderr, "usage: --%s is for --mock yes runs only; nothing was done\n", only);
+            return 2;
+        }
     // MG-1127: a bad --dry-run value is a usage error (exit 2), never read as "not a dry run" (which needs an authorization).
     if (!strictYesNo(a, "dry-run", false)) return 2;
+    // MG-4538: provider and model as the command itself reads them. production always builds a Claude lane, from --claude-model;
+    // connect contacts Claude unless --claude no.
+    const bool production = cmd == "production", connect = cmd == "connect";
+    const QString providerArg = a.get("provider", "local");
+    if (providerArg != "claude" && providerArg != "local") {  // never counted as local
+        std::fprintf(stderr, "usage: --provider claude|local\n");
+        return 2;
+    }
+    const bool claude = production || (connect ? a.get("claude", "yes") != "no" : providerArg == "claude");
+    // resolve acts on --choice (default retry): giving up sends nothing; anything else allows the request to be sent again.
+    const bool resolve = cmd == "resolve";
+    if (resolve && a.get("choice", "retry") != "retry" && a.get("choice") != "abandon") {
+        std::fprintf(stderr, "usage: --choice retry|abandon\n");
+        return 2;
+    }
+    if (production && (a.v.count("choice") || a.v.count("resolve"))) {  // both or neither; before any lane is built
+        const QString choice = a.get("choice");
+        if (a.get("resolve").isEmpty() || (choice != "retry" && choice != "abandon")) {
+            std::fprintf(stderr, "usage: --resolve REQUEST-ID --choice retry|abandon\n");
+            return 2;
+        }
+    }
+    const bool givesUp = (production && givesUpHeldRequest(a)) || (resolve && a.get("choice") == "abandon");
     const bool dry = a.get("dry-run") == "yes" || a.get("preflight") == "yes" || a.get("variant") == "offline";
-    const bool required = mock ? *requireOpt : !dry && !(cmd == "resolve" && a.get("retry") != "yes");
+    const bool required = !givesUp && (mock ? *requireOpt : !dry);
     const QString file = a.get("authorization");
     auto refuse = [&](const std::string& code, const std::string& field, const std::string& message) {
         g_auth = Json::object();
@@ -9240,10 +9932,9 @@ int authorizationGate(Args& a, const QString& cmd) {
     };
     // US4: --consent denied (the person's answer for the cloud destination) stops a Claude run before any adapter;
     // a local run is unaffected and never falls back to the cloud.
-    const QString consent = a.get("consent", "granted");
-    if (consent != "granted" && consent != "denied") return 2;
-    if (consent == "denied" && a.get("provider", "local") == "claude")
+    if (a.get("consent") == "denied" && claude && !givesUp)
         return refuse("consent.denied", "", "cloud consent was denied; no request is sent and no other provider is used");
+    if (givesUp) return 0;  // sends nothing, so a record is neither needed nor judged: an expired one must not block it
     if (file.isEmpty()) return required ? refuse("auth.missing", "", "this run needs --authorization FILE (mg.auth/1)") : 0;
     QFile f(file);
     if (!f.open(QIODevice::ReadOnly)) return refuse("auth.malformed", "record", "the file could not be read");
@@ -9254,12 +9945,16 @@ int authorizationGate(Args& a, const QString& cmd) {
         const auto colon = m.find(':');
         return refuse(rec.error().code, colon == std::string::npos ? "" : m.substr(0, colon), "the record was refused");
     }
-    const std::string provider = a.get("provider", "local").toStdString();
     ai::AuthorizationRequest q;
-    q.provider = provider == "claude" ? "claude" : "local";
-    q.mode = provider == "claude" ? "paid" : "local_model";
-    q.model = a.get("model", provider == "claude" ? "claude-opus-5-5" : kQwenModel).toStdString();
-    q.share = provider == "claude" ? a.get("share").toStdString() : "none";
+    q.provider = claude ? "claude" : "local";
+    q.mode = claude ? "paid" : "local_model";
+    q.model = a.get("model", claude ? "claude-opus-5-5" : kQwenModel).toStdString();
+    if (production) q.model = a.get("claude-model", kProductionClaudeModel).toStdString();
+    if (connect && claude) {
+        const QString pin = a.get("pin-model").trimmed();
+        q.model = pin.isEmpty() ? std::string("newest-opus") : pin.toStdString();
+    }
+    q.share = claude ? a.get("share").toStdString() : "none";
     if (g_cli) {  // MG-1215 FR-013: a CLI run is authorized by a subscription record only (never a paid one)
         q.provider = "claude-cli";
         q.mode = "subscription";
@@ -9281,6 +9976,7 @@ int authorizationGate(Args& a, const QString& cmd) {
     g_auth["verdict"] = "accepted";
     g_auth["authorization_id"] = rec.value().authorizationId;
     g_auth["sha256"] = sha.toStdString();
+    if (production) g_auth["local_model"] = a.get("qwen-model", kQwenModel).toStdString();  // the paid record covers it too
     return 0;
 }
 
@@ -9371,7 +10067,7 @@ int resolveShare(const Args& a) {
     }
     if (ledger.isEmpty()) ledger = studioLedgerPath();
     if (ledger.isEmpty()) {
-        std::fprintf(stderr, "usage: no key-ring ledger location is known (LOCALAPPDATA is not set)\n");
+        std::fprintf(stderr, "usage: no key-ring ledger location is known (LOCALAPPDATA is not set, or MG_NO_LIVE_CALLS=1 is); give --key-ring-ledger FILE\n");
         return 2;
     }
     g_share.ring = true;
@@ -9458,7 +10154,7 @@ int cmdSpendTotal(const Args& a) {
     QString ledger = a.get("key-ring-ledger");
     if (ledger.isEmpty()) ledger = studioLedgerPath();
     if (ledger.isEmpty()) {
-        std::fprintf(stderr, "spend-total: no key-ring ledger location is known (LOCALAPPDATA is not set)\n");
+        std::fprintf(stderr, "spend-total: no key-ring ledger location is known (LOCALAPPDATA is not set, or MG_NO_LIVE_CALLS=1 is); give --key-ring-ledger FILE\n");
         return 3;
     }
     const OpeningBalance b = readOpeningBalance(balanceFileFor(ledger));
@@ -9598,7 +10294,7 @@ int cmdPreflightProbe(const Args& a) {
     bool present = false, loaded = false;
     std::string masked;
     if (ringOk) {
-        auto vault = std::make_shared<qt::CredentialKeyVault>(std::make_shared<qt::WindowsCredentialStore>(), prefix);
+        auto vault = std::make_shared<qt::CredentialKeyVault>(credentialStore(), prefix);
         g_ring->setCredentialCheck([vault](const std::string& label) { return vault->has(label); });
         const ai::KeyRingLedger l = g_ring->snapshot();
         const double used = static_cast<double>(l.combinedSpentMicros() + l.combinedReservedMicros()) / 1e6;
@@ -9664,19 +10360,48 @@ bool allRolesModelWritten(const std::vector<mg::orch::RoleOutcome>& outcomes) {
 // share resolution, preflight probe, song index, record stamping); each row lists the names that command's own code
 // reads. The rows were derived from the commands' call graphs; test_real_validation_authz checks that the union of the
 // rows covers every name the source reads.
-const std::set<std::string>& commonOptionNames() {
-    static const std::set<std::string> k = {"allowance-usd", "authorization", "backend", "budget-profile", "cap", "consent", "dry-run", "experiment", "key-ring-ledger", "mock", "model", "now-utc",
-                                            "out", "preflight", "provider", "require-authorization", "retry", "share", "songs-root", "spend-file",
-                                            "variant", "vault-prefix"};
-    return k;
+// MG-4538: the shared names, by who reads them. Each command takes only the groups it reads, so an option without effect is
+// refused. kApprovalNames: the approval check, the share and the caps, for every command that can lead to a request.
+const std::set<std::string> kApprovalNames = {"allowance-usd", "authorization", "backend", "budget-profile", "cap", "consent",
+                                              "out", "preflight", "require-authorization", "share", "spend-file",
+                                              "spend-records"};  // MG-1337: opened after the approval, before the first send
+// Only a command with stand-ins has --mock, and the options that belong to it.
+const std::set<std::string> kMockNames = {"key-ring-ledger", "mock", "now-utc", "vault-prefix"};
+const std::set<std::string> kModelNames = {"model", "provider"};
+// The commands that can write a song.
+const std::set<std::string> kSongNames = {"dry-run", "experiment", "songs-root"};
+const std::set<std::string>& sharedNamesOf(const std::string& cmd) {
+    static const std::map<std::string, std::set<std::string>> k = [] {
+        auto join = [](std::initializer_list<const std::set<std::string>*> groups) {
+            std::set<std::string> all;
+            for (const auto* g : groups) all.insert(g->begin(), g->end());
+            return all;
+        };
+        std::map<std::string, std::set<std::string>> m;
+        m["resume"] = m["resolve"] = join({&kApprovalNames, &kModelNames});
+        m["connect"] = join({&kApprovalNames, &kMockNames});
+        m["bench"] = m["aisong"] = join({&kApprovalNames, &kMockNames, &kModelNames, &kSongNames});
+        m["fullsong"] = m["bench"];
+        m["fullsong"].insert("variant");
+        m["production"] = join({&kApprovalNames, &kMockNames, &kSongNames});
+        return m;
+    }();
+    static const std::set<std::string> none;
+    const auto it = k.find(cmd);
+    return it == k.end() ? none : it->second;
+}
+// MG-4538: the commands that never contact a provider. A command that is not named here needs an approval.
+bool contactsNobody(const std::string& cmd) {
+    static const std::set<std::string> k = {"spend-total", "gen-census", "gen-replay", "fullsong-summary", "dry-compare"};
+    return k.count(cmd) != 0;
 }
 const std::set<std::string>* commandRow(const std::string& cmd) {
     static const std::map<std::string, std::set<std::string>> rows = {
         {"resume", {"db", "effort", "key-file", "kill-ms", "kill-send", "kill-tool", "max-iterations", "max-tokens", "target", "timeout"}},
         {"resolve", {"ack", "actor", "billable", "choice", "db"}},
         // MG-1127: no key-file on fullsong (FR-002); song-cap-usd (FR-004). MG-1215..1217: the CLI backend options. MG-3518: comparison.
-        // MG-1144: check-draft-metric, issue-text-sha256.
-        {"fullsong", {"attempt", "brief-file", "brief-id", "brief-sha256", "cell-time-cap", "check-draft", "check-draft-metric", "checkpoint", "comparison", "cli-bridge-args", "cli-bridge-program",
+        // MG-1144: check-draft-metric, issue-text-sha256. MG-1342: accept-on-check.
+        {"fullsong", {"accept-on-check", "attempt", "brief-file", "brief-id", "brief-sha256", "cell-time-cap", "check-draft", "check-draft-metric", "checkpoint", "comparison", "cli-bridge-args", "cli-bridge-program",
                       "cli-help", "cli-loop-program", "cli-loop-program-args", "cli-program", "cli-program-args", "cli-version", "critique", "effort",
                       "guard-families", "guard-families-sha256", "issue-text-sha256", "kill-ms", "kill-send", "loop-turn-budget", "max-tokens", "mock-fail-window", "mock-script", "no-think",
                       "pause-file", "repairs",
@@ -9690,10 +10415,11 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
         {"production", {"acknowledge-duplicate-charge", "album", "brief", "budget", "choice", "claude-model", "duration", "effort", "finish-offline", "key-file", "label",
                         "local-timeout", "local-url", "mock-claude-limit-usd", "mock-script", "qwen-model", "resolve", "seeds", "stop-at", "target",
                         "timeout", "work"}},
-        {"spend-total", {"reconcile-spend"}},
+        {"spend-total", {"key-ring-ledger", "mock", "out", "reconcile-spend", "spend-file"}},
         // MG-1145: the census's whole row (it takes none of the common names: no key, share, provider, mock or dry run).
         {"gen-census", {"guard-families", "guard-families-sha256", "model", "out", "request-bytes", "tool-result-bytes", "tool-subset", "tool-turns"}},
         {"gen-replay", {"out", "run"}},  // MG-1147: strict row like gen-census
+        {"dry-compare", {"dry", "out", "run"}},  // MG-1378: strict row, no common names (no authorization, share, key, chain or provider)
         {"fullsong-summary", {"cells", "out", "songs-root"}},  // MG-1134: strict row, no common names
     };
     const auto it = rows.find(cmd);
@@ -9701,9 +10427,10 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
 }
 const std::set<std::string>& optionNames() {
     static const std::set<std::string> k = [] {
-        std::set<std::string> all = commonOptionNames();
-        for (const char* c : {"resume", "resolve", "fullsong", "bench", "connect", "aisong", "production", "spend-total", "gen-census", "gen-replay", "fullsong-summary"})
-            all.insert(commandRow(c)->begin(), commandRow(c)->end());
+        std::set<std::string> all;
+        for (const char* c : {"resume", "resolve", "fullsong", "bench", "connect", "aisong", "production", "spend-total", "gen-census", "gen-replay", "fullsong-summary",
+                              "dry-compare"})
+            for (const auto* names : {commandRow(c), &sharedNamesOf(c)}) all.insert(names->begin(), names->end());
         return all;
     }();
     return k;
@@ -9711,10 +10438,14 @@ const std::set<std::string>& optionNames() {
 std::set<std::string> optionNamesFor(const std::string& command) {
     const std::set<std::string>* row = commandRow(command);
     if (!row) return {};
-    if (command == "gen-census" || command == "gen-replay" || command == "fullsong-summary") return *row;  // strict rows, no common names
-    std::set<std::string> k = commonOptionNames();
+    std::set<std::string> k = sharedNamesOf(command);  // none for spend-total, gen-census, gen-replay, fullsong-summary and dry-compare
     k.insert(row->begin(), row->end());
     return k;
+}
+
+int runPaidClient(const QStringList& args) {
+    g_paidClient = true;
+    return run(args);
 }
 
 int run(const QStringList& args) {
@@ -9726,6 +10457,23 @@ int run(const QStringList& args) {
     // name of another command or a repeated name is refused before anything else (exit 2), so a misspelled or misplaced
     // safety flag can never be ignored silently.
     const std::string command = args[1].toStdString();
+    // MG-3467: `mg_real_run --help` prints each command's options from the option table above (one line per command),
+    // so the CLI backend runbook's check can compare its command lines with it. It reads nothing and sends nothing.
+    if (command == "--help" && args.size() == 2) {
+        static const char* kCommands[] = {"resume", "resolve", "fullsong", "fullsong-summary", "bench", "connect", "aisong", "production", "spend-total",
+                                          "gen-census", "gen-replay", "dry-compare"};
+        std::printf("usage: mg_real_run <command> --key value ...\ncommands:");
+        for (const char* c : kCommands) std::printf(" %s", c);
+        std::printf(" tool-bridge\n");
+        for (const char* c : kCommands) {
+            std::printf("%s:", c);
+            for (const auto& o : optionNamesFor(c)) std::printf(" --%s", o.c_str());
+            std::printf("\n");
+        }
+        std::printf("tool-bridge: --pipe\n");
+        std::fflush(stdout);
+        return 0;
+    }
     // MG-1215: the tool bridge of a CLI tool loop (MG-1210), started by Claude Code from the loop's MCP configuration:
     // `mg_real_run tool-bridge --pipe NAME`. No authorization, share, key or chain; it serves only the named local pipe.
     if (command == "tool-bridge") {
@@ -9755,9 +10503,34 @@ int run(const QStringList& args) {
             std::fprintf(stderr, "real.duplicate_option: --%s is given twice; nothing was done\n", name.c_str());
             return 2;
         }
+        // MG-4538: "--target --preflight yes ..." would take the next option as the value of this one and leave it out. An option of
+        // another command counts too: "resume --target --dry-run" is no dry run.
+        if (args[i + 1].startsWith("--") && optionNames().count(args[i + 1].mid(2).toStdString())) {
+            std::fprintf(stderr, "real.missing_value: --%s has no value (the next word is the option %s); nothing was done\n", name.c_str(),
+                         args[i + 1].toStdString().c_str());
+            return 2;
+        }
         a.v[name] = args[i + 1];
     }
     const QString cmd = args[1];
+    // MG-4538: a switch that decides whether something is sent takes yes or no only, on every command and before anything reads
+    // it: "--preflight Yes" would otherwise count as "no" and start the real run.
+    for (const char* k : {"dry-run", "mock", "preflight", "require-authorization", "claude", "local", "ack", "billable", "a4",
+                          "acknowledge-duplicate-charge"})
+        if (!strictYesNo(a, k, false)) return 2;
+    static const std::set<QString> kVariants = {"plan_only", "plan_feedback", "tool_use", "offline"};
+    if (a.v.count("variant") && !kVariants.count(a.get("variant"))) {  // "Offline" is not "offline"
+        std::fprintf(stderr, "usage: --variant must be one of plan_only, plan_feedback, tool_use, offline; nothing was done\n");
+        return 2;
+    }
+    static const std::vector<std::pair<const char*, QStringList>> kWords = {
+        {"consent", {"granted", "denied"}}, {"finish-offline", {"yes"}}, {"album", {"auto", "no"}}};
+    for (const auto& [name, words] : kWords)
+        if (a.v.count(name) && !words.contains(a.get(name))) {  // also an empty value
+            std::fprintf(stderr, "usage: --%s %s; nothing was done\n", name, words.join('|').toStdString().c_str());
+            return 2;
+        }
+    if (!numbersReadable(a, cmd)) return 2;
     resetSpy();
     {
         std::lock_guard<std::mutex> rl(g_runSpend.m);
@@ -9765,13 +10538,24 @@ int run(const QStringList& args) {
     }
     if (cmd == "spend-total") return cmdSpendTotal(a);
     if (cmd == "gen-census") return cmdGenCensus(a);
+    if (cmd == "dry-compare") return cmdDryCompare(a);  // MG-1378: reads two run folders, writes only --out; nothing is sent
     if (cmd == "gen-replay") return cmdGenReplay(a);  // MG-1147: no authorization, share, key or chain  // MG-1145: no authorization, share, key or chain; writes one file
     if (cmd == "fullsong-summary") return cmdFullsongSummary(a);  // MG-1134: reads run folders, writes one file
     if (const int code = parseBackend(a, command); code != 0) return code;  // MG-1215: --backend and the CLI options
     if (const int code = paidCheckpointGate(a, cmd); code != 0) return code;
     if (cmd == "fullsong")  // MG-1134: a checkpoint of other settings is refused before the authorization and the share
         if (const int code = fullsongCheckpointGate(a); code != 0) return code;
+    if (const int code = runFolderGate(a, cmd); code != 0) return code;
     if (const int code = authorizationGate(a, cmd); code != 0) return code;
+    // MG-4538: in a test program a run without stand-ins ends here, before the share, the key ring's ledger, a key, a program or a
+    // request, whatever a check above let through. Free: what stops by itself (a dry run, fullsong offline, a preflight without a
+    // share) and resolve, which cannot send.
+    const bool stopsItself = a.get("dry-run") == "yes" || (cmd == "fullsong" && a.get("variant") == "offline") || cmd == "resolve" ||
+                             (a.get("preflight") == "yes" && a.get("share").isEmpty());
+    if (g_realRunBarrier && a.get("mock") != "yes" && !stopsItself) {
+        ++g_realRunsStopped;
+        return testing::kStoppedAtBarrier;
+    }
     if (const int code = resolveShare(a); code != 0) return code;
     RingRunLock ringLock;
     if (g_share.ring && !g_share.mock && !ringLock.acquire()) {
@@ -9782,6 +10566,7 @@ int run(const QStringList& args) {
     const bool paidRoute = (a.get("provider") == "claude" || cmd == "production") && !g_cli;
     if (paidRoute && a.get("dry-run") != "yes")  // MG-1134 FR-021
         if (const int code = spendRecordsGate(); code != 0) return code;
+    if (const int code = openSpendRecords(a, command); code != 0) return code;  // MG-1337: before the first send
     g_songs.begin(a, cmd);
     const QDateTime started = QDateTime::currentDateTimeUtc().addSecs(-1);
     int code = 2;
@@ -9793,6 +10578,7 @@ int run(const QStringList& args) {
     else if (cmd == "aisong") code = cmdAiSong(a);
     else if (cmd == "production") code = cmdProduction(a);
     else return 2;
+    closeSpendRecords();  // MG-1337
     stampRecords(a.get("out"), started);
     if (recordFailed()) {  // MG-1134 FR-020, whatever else the command reports
         std::fprintf(stderr, "real.record_write: not written: %s; no further request was sent after that; %s\n", failedRecordFiles().c_str(),
@@ -9816,6 +10602,10 @@ TransportSpyCounts transportSpy() {
 }
 namespace testing {
 void plantDryRunSend(bool on) { g_spy.plantDryRunSend = on; }
+void setCredentialStore(std::shared_ptr<mg::qt::CredentialStore> store) { g_testCredentialStore = std::move(store); }
+int keyFilesOpened() { return g_keyFilesOpened; }
+void setRealRunBarrier(bool on) { g_realRunBarrier = on; }
+int realRunsStopped() { return g_realRunsStopped; }
 void setCampaignEnd(std::optional<std::int64_t> utcMillis) { g_testCampaignEnd = utcMillis; }
 namespace {
 // MG-1079 probe adapter: a scripted Claude mock (never a transport) that answers, times out after dispatch, or throws

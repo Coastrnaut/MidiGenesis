@@ -103,16 +103,51 @@ private slots:
         doc->undo();
         QCOMPARE(exporter::midiPanOf(doc->comp().tracks[0]), -1);
         QCOMPARE(exporter::midiVolumeOf(doc->comp().tracks[0]), 100);
-        // Locked track: MIDI values refused with a reason, monitoring flags allowed.
-        auto c = doc->comp();
+    }
+
+    void lockedTrack_data() {
+        QTest::addColumn<bool>("folder");
+        QTest::newRow("classic song") << false;
+        QTest::newRow("song folder, stored after 500 ms") << true;
+    }
+
+    // MG-3938: a locked track refuses its MIDI values with a reason and can be muted and played solo, in both kinds of song.
+    void lockedTrack() {
+        QFETCH(bool, folder);
+        QTemporaryDir d;
+        auto o = opts(d);
+        if (folder) o.workspaceDir = d.filePath("mixer.mgworkspace");
+        MainWindow w(o);
+        auto* m = w.trackMixer();
+        auto* doc = w.document();
+        QCOMPARE(doc->attached(), folder);
+        Composition c = piece();
         c.tracks[0].locked = true;
-        doc->setComposition(c, "lock");
-        QString err;
-        QVERIFY(!m->setMidiVolume(ids[0], 10, &err));
-        QVERIFY(err.contains("locked"));
-        QVERIFY(m->setMute(ids[0], true));
+        QVERIFY(doc->loadSong(c, "load").ok());
         QCoreApplication::processEvents();
-        QVERIFY(m->table()->rowCount() == 3);
+        const StableId locked = doc->comp().tracks[0].id, other = doc->comp().tracks[1].id;
+        const std::string start = toJson(doc->comp()).dump();
+        QString err;
+        QVERIFY(!m->setMidiVolume(locked, 10, &err));
+        QVERIFY2(err.contains("locked"), qPrintable(err));
+        QVERIFY(!m->setMidiPan(locked, 10, &err));
+        QVERIFY2(err.contains("locked"), qPrintable(err));
+        QCOMPARE(toJson(doc->comp()).dump(), start);
+        const auto stored = [&] { return !doc->dirty() || !folder; };
+        QVERIFY2(m->setMute(locked, true, &err), qPrintable(err));
+        QVERIFY2(m->setSolo(locked, true, &err), qPrintable(err));
+        QTRY_VERIFY_WITH_TIMEOUT(stored(), 10000);
+        QVERIFY(doc->comp().tracks[0].muted && doc->comp().tracks[0].solo);
+        // Solo only another track: takes the solo of the locked track away.
+        QVERIFY2(m->setExclusiveSolo(other, &err), qPrintable(err));
+        QTRY_VERIFY_WITH_TIMEOUT(stored(), 10000);
+        QVERIFY(!doc->comp().tracks[0].solo && doc->comp().tracks[1].solo);
+        for (int i = 0; i < 3; ++i) doc->undo();
+        QCOMPARE(toJson(doc->comp()).dump(), start);
+        for (int i = 0; i < 3; ++i) doc->redo();
+        QVERIFY(doc->comp().tracks[0].muted && !doc->comp().tracks[0].solo);
+        QCoreApplication::processEvents();
+        QCOMPARE(m->table()->rowCount(), 3);
     }
 
     // MG-1659 (CAP-0237 AC-2): exclusive solo leaves only the chosen track soloed and audible, the State column says

@@ -72,8 +72,12 @@ public:
     std::string name() const override { return inner_.name(); }
     bool isMock() const override { return inner_.isMock(); }
     mg::ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
-    // Thread-safe: the check and the reservation are one step under the mutex; the inner send runs outside it.
+    // Thread-safe: the check and the reservation are one step under the mutex; the inner send runs outside it. MG-4314: a
+    // request that the privacy step would refuse (a text that is too long) is refused before the reservation.
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;
+    std::optional<mg::ai::ProviderFailure> refusalBeforeSend(const mg::ai::StructuredRequest& req) const override {  // MG-4314
+        return inner_.refusalBeforeSend(req);
+    }
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }
     // The role's grant less its reservations; 0 for an unknown or skipped role.

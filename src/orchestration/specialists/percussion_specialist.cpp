@@ -125,6 +125,7 @@ bool isGmPercussionKey(int key) { return key >= 35 && key <= 81; }
 PercReview analysePercussion(const Snapshot& snapshot, const PercOptions& options, const RoleContext& ctx) {
     PercReview rv;
     rv.provenance.role = kPercussionSpecialistRole;
+    rv.fillIntentsMarked = options.markFillIntents;  // MG-2373: also on the no-drums refusal (empty fill_intents)
     const Composition& c = snapshot.project.score;
     std::vector<const Track*> drums;
     for (const auto& t : c.tracks)
@@ -162,6 +163,33 @@ PercReview analysePercussion(const Snapshot& snapshot, const PercOptions& option
         rv.truncated = true;
     }
     rv.playable = rv.findings.empty();
+    if (options.markFillIntents) {  // MG-2373: report the fills the MG-209 rule found, apart from the findings
+        for (const Track* t : drums)
+            for (const auto& b : rv.bars) {
+                if (b.track != t->name || !b.fill) continue;
+                const Section* s = detail::sectionAtBar(c, b.bar - 1);
+                PercFillIntent fi;
+                fi.track = t->name;
+                fi.bar = b.bar;
+                fi.section = s ? s->label : std::string();
+                bool tom = false;
+                fi.hits = hitsInBar(c, *t, b.bar - 1, &tom);
+                fi.reason = tom ? "toms" : "density";
+                if (s && s->bars >= 2) {
+                    double others = 0;
+                    for (int x = s->startBar; x < s->startBar + s->bars - 1; ++x) others += hitsInBar(c, *t, x);
+                    fi.othersMean = std::round(others / (s->bars - 1) * 100.0) / 100.0;
+                }
+                rv.fillIntents.push_back(std::move(fi));
+            }
+        std::stable_sort(rv.fillIntents.begin(), rv.fillIntents.end(), [](const PercFillIntent& a, const PercFillIntent& b) {
+            if (a.bar != b.bar) return a.bar < b.bar;
+            return a.track < b.track;
+        });
+        for (auto& f : rv.findings)
+            f.inFill = std::any_of(rv.fillIntents.begin(), rv.fillIntents.end(),
+                                   [&](const PercFillIntent& fi) { return fi.track == f.track && fi.bar == f.bar; });
+    }
     int fills = 0, ends = 0;
     for (const auto& b : rv.bars)
         if (b.sectionEnd) {
@@ -221,9 +249,24 @@ Json percussionReviewToJson(const PercReview& r) {
         o["keys"] = ks;
         o["tick"] = static_cast<std::int64_t>(f.tick);
         o["explanation"] = f.explanation;
+        if (r.fillIntentsMarked) o["in_fill"] = f.inFill;  // MG-2373
         fs.push(o);
     }
     j["findings"] = fs;
+    if (r.fillIntentsMarked) {  // MG-2373
+        Json fi = Json::array();
+        for (const auto& x : r.fillIntents) {
+            Json o = Json::object();
+            o["track"] = x.track;
+            o["bar"] = x.bar;
+            o["section"] = x.section;
+            o["reason"] = x.reason;
+            o["hits"] = x.hits;
+            o["others_mean"] = x.othersMean;
+            fi.push(o);
+        }
+        j["fill_intents"] = fi;
+    }
     return j;
 }
 

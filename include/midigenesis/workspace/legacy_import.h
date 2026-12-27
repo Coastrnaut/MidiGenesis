@@ -49,6 +49,7 @@ struct LegacyRead {
     std::vector<DroppedItem> dropped;
     std::vector<std::string> warnings;
     mgl::FamilyCounts familyCounts;  // MG-897: MGL plans only (zero otherwise)
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4262: MGL plans only; `warnings` has a sentence about each
 };
 
 // Errors: ws.import.format, ws.import.read (legacy reader error passed through), ws.import.plan (MGL errors, with the
@@ -64,6 +65,10 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
                               gen::EngineMode engineMode = gen::EngineMode::Default,
                               gen::EngineFamily family = gen::EngineFamily::Declared, const midi::OpenOptions& open = {},
                               bool guardPadBass = false);
+
+// MG-4262, MG-4264: the warnings to pass on when the song joins an album: those of a compiled plan, and the tracks of a MIDI
+// file that were not read. The other import remarks also come with good files and are left to the import commands.
+std::vector<std::string> songWarnings(const LegacyRead& r);
 
 // MG-1871: the MIDI branch of readLegacy over bytes already in memory; `path` names the source (file name and title).
 // readLegacy(path, Midi) reads the file and returns exactly this.

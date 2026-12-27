@@ -1,0 +1,132 @@
+# Feature Specification: the adherence report shows whether a PICKUP sounds (MG-2724, extends MG-831)
+
+**Feature Branch**: `feat/spec-ahead-8`
+**Created**: 2026-12-22
+**Status**: Draft
+**Input**: Ledger MG-2724 (R8-451), a rule-8 addition to the passed MG-831 (one validation for CLI and MCP, and a
+sounding PICKUP). AC-1: adherence output comparing the requested pickup with the realised and the played note for any
+plan, the residual after MG-831 (test `backlog.r8_451.ac01`; drafted as "check pickup note land before downbeat @
+cli-adherence-output"). AC-2: assert that `lint.theme.bar_sum` is absent (covered, P-E-0051). AC-3: assert the hint text
+for an unknown engine (covered, P-E-0053). AC-4: hints that contain statements start with MGL; oracle: none (P-E-0095).
+
+## Context
+
+MG-831 made a PICKUP sound for the guide's pickup example and added the warning `mgl.compile.pickup_empty` when nothing
+plays in bar 0. For other plans and for delivered songs there is no report that says whether the pickup asked for in
+the plan is the one the song has, and whether its first note really sounds before the first downbeat. The adherence
+instrument (`midigenesis studio adherence`, MCP `evaluate.adherence` with a plan) already compares a song with its plan
+field by field; it has no pickup field.
+
+AC-2 is already checked on main: `core.mgl_guide_examples_lint` (tests/mgl/guide_examples_lint_check.cpp:46-57) fails
+on any finding of the guide examples other than its frozen list, and that list holds no `lint.theme.bar_sum` for the
+pickup example; the current model reference must be lint-clean.
+
+AC-3 is checked only indirectly today (the engine fix of `mgl.fix_preview` is built from the hint). This id adds a direct
+assertion of the hint text. AC-4 has no oracle in the ledger; see Assumptions.
+
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which hints count as "hints containing statements" for AC-4? → A: The hints that tell the writer which header
+  statement to write: those of `mgl.parse.missing_header` and of the version diagnostics of the header (parser.cpp:50-66).
+  Each must name the header exactly as `MGL 1`. A planted plan without a header and one with `MGL 2` make sure the
+  check is never vacuous. This is the smallest testable reading; a wider reading needs a research or owner ruling.
+- Q: Which unknown-engine hints are asserted? → A: Both forms in semantic.cpp:384-385: "did you mean bass_octave?" for a
+  near name, and "list registered strategies with `midigenesis catalog`" for an engine with no near name.
+- Q: In which unit are the pickup ticks given? → A: In the song's ticks (its PPQ), plus the requested length as the plan's
+  fraction (for example "1/4").
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - See whether the pickup sounds (Priority: P1)
+
+A musician's plan asks for PICKUP 1/4. After the song is made, the adherence report shows the requested pickup length,
+the pickup the compiled plan has, the tick of the song's first note and the tick of its first downbeat, and whether the
+first note sounds before the downbeat.
+
+**Independent Test**: `backlog.r8_451.ac01` (planted plans and songs, offline).
+
+**Acceptance Scenarios**:
+
+1. **Given** a plan with PICKUP 1/4 whose melody starts with an upbeat, and the song compiled from it, **When** the
+   adherence report is made, **Then** its pickup part gives requested 1/4 (480 ticks at 480 per quarter), realised 480,
+   first note at tick 0, downbeat at 480, and `sounds_before_downbeat` true.
+2. **Given** the same plan and a song whose first note is on the downbeat (the pickup bar silent), **Then** the part
+   gives first note at 480 and `sounds_before_downbeat` false.
+3. **Given** a plan without PICKUP, **Then** the report has no pickup part and is byte-identical to today's.
+4. **Given** a song with no notes, **Then** the part gives no first note and `sounds_before_downbeat` false.
+
+### User Story 2 - Hint tests that say what they guard (Priority: P2)
+
+**Independent Test**: `backlog.r8_451.ac02` (runs the existing `core.mgl_guide_examples_lint` check), `backlog.r8_451.ac03`,
+`backlog.r8_451.ac04`.
+
+**Acceptance Scenarios**:
+
+1. **Given** the guide's pickup example, **When** it is linted, **Then** no `lint.theme.bar_sum` is reported (existing
+   check).
+2. **Given** a plan with the engine `bass_octav`, **When** it is validated by the command line and by MCP, **Then** the
+   hint of `mgl.sem.unknown_engine` is exactly "did you mean bass_octave?" in both.
+3. **Given** a plan without a header and a plan with `MGL 2`, **When** each is validated by the command line and by MCP,
+   **Then** the hint names the header exactly as `MGL 1`.
+4. **Given** an engine name with no near registered name, **Then** the hint is "list registered strategies with
+   `midigenesis catalog`" in both outputs.
+
+### Edge Cases
+
+- A song read from a MIDI file without a pickup bar has its first downbeat at the end of its first full bar; the part
+  still reports it, and the margin shows the difference from the realised pickup.
+- A pickup at least as long as bar 1 is refused by the plan check today (`mgl.time.pickup_too_long`); the report never
+  sees it.
+- A meter change at bar 1 does not move the downbeat tick.
+- The pickup part never changes the existing pass and fail lists of the report or the baseline attainment (MG-2632).
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: For a plan with PICKUP, the adherence report MUST carry a pickup part: requested length (fraction and
+  ticks), realised pickup ticks of the compiled plan, the song's first note tick (or none), the song's first downbeat
+  tick, the margin (downbeat minus first note) and `sounds_before_downbeat`, which is true only when a first note exists
+  and its tick is less than the downbeat tick.
+- **FR-002**: The pickup part MUST be left out for plans without PICKUP, and the report for those plans MUST be
+  byte-identical to today's.
+- **FR-003**: The pickup part MUST NOT be counted in the report's failed list, its `plan_vs_brief` and `score_vs_plan`
+  parts or the baseline attainment; those keep their meaning.
+- **FR-004**: The command line and the MCP tool MUST show the same pickup part (one report builder).
+- **FR-008**: The report keeps its schema name `midigenesis.adherence_instrument/1`; the pickup part is optional and
+  added after the existing parts.
+- **FR-005**: A test MUST assert the exact hint text of `mgl.sem.unknown_engine` in both its forms (near name, no near
+  name), in the command line and MCP outputs.
+- **FR-006**: A test MUST assert that the hints of the header diagnostics (missing header, wrong version) name the header
+  exactly as `MGL 1`, in the command line and MCP outputs (smallest reading of AC-4).
+- **FR-007**: `backlog.r8_451.ac02` MUST run the existing guide example lint check; no new product behaviour.
+
+### Key Entities
+
+- **Pickup part**: requested (fraction, ticks), realised ticks, first note tick, downbeat tick, margin ticks,
+  sounds_before_downbeat.
+
+## Success Criteria *(mandatory)*
+
+- **SC-001**: For 4 planted plan and song pairs (sounding pickup, silent pickup, no PICKUP, no notes) the pickup part
+  equals the expected values exactly, and the no-PICKUP report equals today's byte for byte.
+- **SC-002**: The existing adherence checks (`core.r6_adherence_planted`, `mcp.r6_evaluate_adherence`) and the baseline
+  check pass unchanged.
+- **SC-003**: The unknown-engine hint assertion and the `MGL 1` assertion pass on main and fail on the planted faults.
+
+## Assumptions
+
+- AC-4 ("hint containing statements start with MGL; oracle: none") is read as in Clarifications; the wider reading
+  (every statement quoted in any hint is valid MGL) needs a research or owner ruling.
+- "played note" means the earliest note start over every track of the song given to the report, drum tracks included
+  (a drum pickup is a pickup); "realised" means the plan compiled with
+  seed 1, as the instrument already does.
+
+## Notes
+
+- Shared with MG-2348 (validate hints; same output, different diagnostics) and MG-668/MG-2632 (adherence report files).
+- The adherence report is not read by the CHART; no metric registry row; no CHART change; no prompt change; no GUI part.
+- Stored projects and songs are unchanged; the report is computed when asked.
+- Size about 3 h (AC-1 about 2 h, AC-3/AC-4 tests about 1 h); no split needed.

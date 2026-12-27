@@ -82,7 +82,11 @@ private slots:
 
     void fullRunWritesPerJobResultsAndCheckpoint() {
         auto dir = artifactDir("full");
-        auto rep = runCampaign(smallCampaign(), dir);
+        // Windows counts CPU time in steps of about 15.6 ms: enough generations that the run takes many of them.
+        CampaignConfig cfg = smallCampaign();
+        cfg.evolution.generations = 60;
+        cfg.evolution.stagnationLimit = 60;
+        auto rep = runCampaign(cfg, dir);
         QVERIFY2(rep.ok(), rep.ok() ? "" : rep.error().message.c_str());
         QCOMPARE(rep.value().status, std::string("complete"));
         QCOMPARE(rep.value().jobsCompleted, 4);
@@ -102,7 +106,7 @@ private slots:
         auto cp = loadCheckpoint(dir);
         QVERIFY(cp.ok());
         QCOMPARE(cp.value().completed.size(), std::size_t(4));
-        QCOMPARE(cp.value().configSha256, campaignConfigSha256(smallCampaign()));
+        QCOMPARE(cp.value().configSha256, campaignConfigSha256(cfg));
         auto cpj = readJson(pathToUtf8(std::filesystem::path(pathFromUtf8(dir)) / "checkpoint.json"));
         QCOMPARE(cpj["schema"].asString(), std::string("midigenesis.campaign-checkpoint"));
         QCOMPARE(cpj["version"].asInt(), std::int64_t(1));

@@ -84,14 +84,54 @@ struct HandoffPreview {
 Result<HandoffPreview> previewHandoff(ws::WorkspaceService& song, SessionService& sessions, const HandoffScope& scope, const HandoffTarget& target,
                                       const std::string& budgetLabel);
 
+// MG-2518: the person's approved handoff, recorded once per apply as the session event orch.handoff.applied
+// (schema mg.handoff.approval/1). Ids, versions, profile ids and hashes only: no prompt, response, credential or path.
+inline constexpr const char* kHandoffApprovalSchema = "mg.handoff.approval/1";
+inline constexpr const char* kHandoffAppliedEvent = "orch.handoff.applied";
+
+struct HandoffMovedTask {
+    ws::TaskId task;
+    std::string key;
+    std::uint32_t assignmentVersion = 0;  // the new assignment version
+    std::string fromProfile;              // audit history only; never copied into a result's provenance
+    std::string baseRevision;
+    std::string contextSha256;
+    bool operator==(const HandoffMovedTask&) const = default;
+};
+
+struct HandoffApproval {
+    std::string approval;  // "ha_" + 16 lowercase hex
+    std::string actor = "user";
+    ws::UtcTime at;
+    // The scope (hashed): session, role, keys, target, moved, budget.
+    ws::SessionId session;
+    std::string role;
+    std::vector<std::string> keys;
+    std::string targetProfile, targetModel;
+    std::vector<HandoffMovedTask> moved;  // only tasks actually switched
+    std::string budget;
+    std::string scopeSha256;  // SHA-256 (lowercase hex) of handoffScopeJson(*this).dump()
+    const HandoffMovedTask* find(const ws::TaskId& task) const;
+    bool operator==(const HandoffApproval&) const = default;
+};
+Json handoffScopeJson(const HandoffApproval& a);
+Json handoffApprovalToJson(const HandoffApproval& a);
+// Errors: orch.handoff.record (schema, fields or the scope hash do not hold).
+Result<HandoffApproval> handoffApprovalFromJson(const Json& j);
+// Read-only: the session's approvals, oldest first. Errors: orch.handoff.record, ws.store.*.
+Result<std::vector<HandoffApproval>> handoffApprovals(ws::WorkspaceStore& store, const ws::SessionId& session);
+
 struct HandoffResult {
     std::vector<AssignmentRecord> switched;
     std::vector<HandoffTaskPlan> kept;
     HandoffPreview checked;  // the recheck made at apply time
+    std::optional<HandoffApproval> approval;  // MG-2518: the recorded approval (set whenever a task moved)
 };
 // The person's decision: rechecks consent and budget now, then reassigns every switchable task. Errors:
 // orch.handoff.not_permitted, orch.handoff.consent, orch.handoff.budget, orch.handoff.nothing, ws.service.read_only, and
 // the errors of ResumeRouter::switchProvider (a task already switched stays switched; the error names the task).
+// MG-2518: after the switches (also before such an error, for the tasks already moved) one orch.handoff.applied event
+// records the approval.
 Result<HandoffResult> applyHandoff(ws::WorkspaceService& song, SessionService& sessions, const HandoffScope& scope, const HandoffTarget& target,
                                    const std::string& budgetLabel, bool consentConfirmed, const TaskActor& actor,
                                    ws::IdGenerator& ids = ws::processIdGenerator());

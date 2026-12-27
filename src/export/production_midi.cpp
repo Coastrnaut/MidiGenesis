@@ -24,6 +24,13 @@
 namespace mg::exporter {
 namespace fs = std::filesystem;
 
+ProductionOptions defaultProductionOptions(const std::string& name, int ppq) {
+    ProductionOptions opt;
+    opt.name = name;
+    if (auto none = builtinArticulationMap("none", ppq)) opt.articulation = none.value();
+    return opt;
+}
+
 namespace {
 
 Tick defaultLead(int ppq) { return std::max<Tick>(1, ppq / 16); }
@@ -493,6 +500,18 @@ midi::SmfExportReport songFileReport(const ProductionSmf& p, const ProductionOpt
         if (g.track >= 0 && place[static_cast<std::size_t>(g.track)] < 0) continue;
         if (g.track >= 0) g.track = place[static_cast<std::size_t>(g.track)];
         r.tuningGaps.push_back(std::move(g));
+    }
+    for (auto l : p.midiReport.limited) {  // MG-4193: limited values of the written tracks, numbered as written
+        const auto ti = static_cast<std::size_t>(l.track);
+        if (l.track < 0 || ti >= place.size() || place[ti] < 0) continue;
+        l.track = place[ti];
+        r.limited.push_back(std::move(l));
+    }
+    for (auto g : p.midiReport.lyricsLeftOut) {  // MG-4123: left-out syllables of the written tracks, numbered as written
+        const auto ti = static_cast<std::size_t>(g.track);
+        if (g.track < 0 || ti >= place.size() || place[ti] < 0) continue;
+        g.track = place[ti];
+        r.lyricsLeftOut.push_back(std::move(g));
     }
     return r;
 }

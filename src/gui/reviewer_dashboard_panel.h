@@ -3,7 +3,7 @@
 // counts (each the size of the list below it), review coverage per section in words, the unresolved measured findings
 // (metric, bars, track, measured and typical value, deviation, section) and the earlier findings no longer flagged,
 // and the metrics that could not be measured. Read only; Refresh (Alt+U) measures again. No score, grade or taste
-// wording. Not docked yet.
+// wording. Shown in the Roles dock (Review coverage tab).
 #include <QString>
 #include <QStringList>
 #include <QWidget>

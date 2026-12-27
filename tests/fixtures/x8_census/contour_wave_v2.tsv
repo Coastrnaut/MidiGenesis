@@ -1,0 +1,12 @@
+# X8 contour_wave census (MG-1246): checked by CTest regression.x8_contour_wave_census (tests/cmake/x8_contour_wave_census.cmake).
+# Columns: preset, seed, SMF sha256 of `midigenesis generate --preset <preset> --seed <seed> --strategy lead=contour_wave`.
+# Written 2026-12-24T01:36:08Z with midigenesis 0.1.0; reason: MG-3844: a new song's theme track rests in a theme section below the track's entry energy; each changed output loses only such theme notes, none is added
+progressive_trance	1	819755fa158f61569f8dd2c921127528ccea27c54f7c372b7fbd9e8cf4695641
+progressive_trance	2	5ddaa9463696b3c292c825f25535f5500775c77a4f362659f626381646a19e6d
+progressive_trance	3	9e61a2b7dd4bb070a5a35402ffb7fb2333acf66c9f92aa85f66c3604e942ec45
+synthwave	1	e4359c2ef3f5d8da62424b65981c8939dadc65291eef2cd651f633c6eaf00869
+synthwave	2	fa403071f691afb0f4539b34f730d7ab193b07d8b60a9baf4586b609a7b9c565
+synthwave	3	1c3e6e4ef7c6fca4941f5b7477f3df8536e7f296722b89bc88f1f81de45cc0a1
+ambient	1	b072c5094a32bf1fb546db4bd8062732a6fdcdb8ece6a29edf295390d29b66ca
+ambient	2	9fab2ed7c3495bf2988d594769492dd8ee8ead2061026caa732365073d945503
+ambient	3	b179f76c995cf7323bada43fbb50bb87ef101c3f2514992b04d6bc148497e332

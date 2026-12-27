@@ -4,9 +4,11 @@
 #include <QCheckBox>
 #include <algorithm>
 #include <QComboBox>
+#include <QDateTime>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QLineEdit>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QVBoxLayout>
@@ -16,6 +18,9 @@
 namespace mg::gui {
 
 namespace {
+// MG-1362: the current UTC calendar date (YYYY-MM-DD) for the retirement line.
+std::string todayUtc() { return QDateTime::currentDateTimeUtc().date().toString(Qt::ISODate).toStdString(); }
+
 QSpinBox* spin(QWidget* parent, const char* key, int lo, int hi, int step, const QString& accessible, const QString& suffix = {}) {
     auto* s = new QSpinBox(parent);
     s->setObjectName(QString("paramsEdit_%1").arg(key));
@@ -100,7 +105,23 @@ ProviderParametersPanel::ProviderParametersPanel(std::shared_ptr<qt::ProviderPar
         values_[row.key] = value;
         sources_[row.key] = source;
     }
+    // MG-1362: the provider's scheduled retirement of the model, read from the saved metadata (never fetched here).
+    ++r;
+    auto* retirementName = new QLabel(tr("Retirement"), this);
+    auto* retirement = new QLabel(this);
+    retirement->setObjectName("paramsRetirement");
+    retirement->setAccessibleName(tr("Retirement"));
+    retirement->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    retirement->setWordWrap(true);
+    grid->addWidget(retirementName, r, 0);
+    grid->addWidget(retirement, r, 1, 1, 3);
+    values_["retirement"] = retirement;
     lay->addLayout(grid);
+    auto* scope = new QLabel(qt::limitScopeText(), this);  // MG-4735
+    scope->setObjectName("paramsLimitScope");
+    scope->setAccessibleName(tr("What the limits count"));
+    scope->setWordWrap(true);
+    lay->addWidget(scope);
     message_ = new QLabel(this);
     message_->setObjectName("paramsMessage");
     message_->setAccessibleName(tr("Parameter message"));
@@ -124,6 +145,17 @@ ProviderParametersPanel::ProviderParametersPanel(std::shared_ptr<qt::ProviderPar
         setTabOrder(reset_, apply_);
     }
     connect(apply_, &QPushButton::clicked, this, [this] { apply(); });
+    // MG-4318: a number that is typed again, or an effort that is chosen again, counts as changed although it looks the same.
+    const auto typedAgain = [this](QSpinBox* box, auto member) {
+        connect(box->findChild<QLineEdit*>(), &QLineEdit::textEdited, this, [this, member] { (shown_.*member).reset(); });
+    };
+    using O = mg::ai::ParameterOverrides;
+    typedAgain(context_, &O::contextTokens);
+    typedAgain(output_, &O::requestOutputTokens);
+    typedAgain(timeout_, &O::timeoutSeconds);
+    typedAgain(requests_, &O::maxRequestsPerSession);
+    typedAgain(budget_, &O::sessionTokenBudget);
+    connect(effort_, &QComboBox::activated, this, [this] { shown_.effort.reset(); });
     connect(reset_, &QPushButton::clicked, this, &ProviderParametersPanel::resetToAutomatic);
     refresh();
 }
@@ -148,6 +180,14 @@ void ProviderParametersPanel::showValues(const mg::ai::DerivedParameters& p) {
             it->second->setAccessibleDescription(QString::fromStdString(row.note));
         }
     }
+    // MG-1362: a limit neither the provider nor the person stated is labelled assumed, in words (FR-001, FR-011).
+    for (const auto& limit : mg::ai::limitsView(p)) {
+        if (limit.authority != mg::ai::LimitAuthority::Unknown) continue;
+        if (auto it = sources_.find(limit.key); it != sources_.end()) {
+            it->second->setText(tr("assumed: %1").arg(it->second->text()));
+            it->second->setAccessibleDescription(tr("assumed, not stated by the provider"));
+        }
+    }
     context_->setValue(static_cast<int>(std::min<std::int64_t>(p.contextTokens.value, context_->maximum())));
     output_->setValue(p.requestOutputTokens.value);
     effort_->clear();
@@ -159,6 +199,7 @@ void ProviderParametersPanel::showValues(const mg::ai::DerivedParameters& p) {
     timeout_->setValue(p.timeoutSeconds.value);
     requests_->setValue(p.maxRequestsPerSession.value);
     budget_->setValue(static_cast<int>(std::min<std::int64_t>(p.sessionTokenBudget.value, budget_->maximum())));
+    shown_ = editors();
 }
 
 void ProviderParametersPanel::refresh() {
@@ -166,12 +207,11 @@ void ProviderParametersPanel::refresh() {
     auto m = store_ ? store_->metadata(kind_) : std::nullopt;
     hasModel_ = m.has_value();
     setEnabled(hasModel_);
+    values_["retirement"]->setText(m ? QString::fromStdString(mg::ai::retirementView(*m, todayUtc()).text) : QString());  // MG-1362
     if (!m) {
         message_->setText(tr("Connect a model first; its parameters then appear here."));
         return;
     }
-    auto automatic = mg::ai::deriveParameters(*m);
-    if (automatic.ok()) automatic_ = automatic.value();
     if (auto cur = store_->current(kind_)) {
         showValues(*cur);
         showContextFit(*cur);
@@ -191,26 +231,28 @@ void ProviderParametersPanel::setPlannedInputTokens(std::int64_t tokens) {
     refresh();
 }
 
-mg::ai::ParameterOverrides ProviderParametersPanel::collect() const {
-    // Keep the saved overrides; an editor whose value differs from automatic becomes (or stays) an override; an editor
-    // set back to its automatic value clears that override.
+mg::ai::ParameterOverrides ProviderParametersPanel::editors() const {
     mg::ai::ParameterOverrides o;
-    const auto& a = automatic_;
-    if (context_->value() != a.contextTokens.value) o.contextTokens = context_->value();
-    if (output_->value() != a.requestOutputTokens.value) o.requestOutputTokens = output_->value();
-    const std::string effort = effort_->currentData().toString().toStdString();
-    if (effort != a.effort.value) o.effort = effort;
-    if (structured_->isChecked() != a.structuredOutput.value) o.structuredOutput = structured_->isChecked();
-    if (tools_->isChecked() != a.toolUse.value) o.toolUse = tools_->isChecked();
-    if (timeout_->value() != a.timeoutSeconds.value) o.timeoutSeconds = timeout_->value();
-    if (requests_->value() != a.maxRequestsPerSession.value) o.maxRequestsPerSession = requests_->value();
-    if (budget_->value() != a.sessionTokenBudget.value) o.sessionTokenBudget = budget_->value();
+    o.contextTokens = context_->value();
+    o.requestOutputTokens = output_->value();
+    o.effort = effort_->currentData().toString().toStdString();
+    o.structuredOutput = structured_->isChecked();
+    o.toolUse = tools_->isChecked();
+    o.timeoutSeconds = timeout_->value();
+    o.maxRequestsPerSession = requests_->value();
+    o.sessionTokenBudget = budget_->value();
     return o;
 }
 
 bool ProviderParametersPanel::apply() {
     if (!hasModel_ || !store_) return false;
-    auto r = store_->applyOverrides(kind_, collect());
+    // MG-4318: only what the person changed here; the rest may have been changed elsewhere since the editors were filled.
+    using O = mg::ai::ParameterOverrides;
+    O edited = editors();
+    const auto drop = [&](auto... member) { ((edited.*member == shown_.*member ? (edited.*member).reset() : void()), ...); };
+    drop(&O::contextTokens, &O::requestOutputTokens, &O::effort, &O::structuredOutput, &O::toolUse, &O::timeoutSeconds, &O::maxRequestsPerSession,
+         &O::sessionTokenBudget);
+    auto r = store_->applyChanges(kind_, edited);
     if (!r.ok()) {
         message_->setText(tr("Not applied: %1").arg(QString::fromStdString(r.error().message)));
         if (auto cur = store_->current(kind_)) showValues(*cur);  // the editors return to the values in effect

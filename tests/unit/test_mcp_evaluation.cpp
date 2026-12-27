@@ -17,6 +17,7 @@
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/evaluation_view.h"
 #include "midigenesis/analysis/localization.h"
+#include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/ranking.h"
 #include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/mcp/music_tools.h"
@@ -100,6 +101,8 @@ private slots:
     void invalidScoreRejected();
     void noAestheticClaim();
     void laneReferenceByStableId();  // MG-3580
+    void calibrationDistribution();  // MG-2417 backlog.r8_144.ac01
+    void genreNeutralRanges();       // MG-2417 backlog.r8_144.ac03
 };
 
 void TestMcpEvaluation::toolsRegistered() {
@@ -471,6 +474,104 @@ void TestMcpEvaluation::laneReferenceByStableId() {
     // unknown references keep the old codes
     QVERIFY(f.call("evaluate.metrics", with(target(o), {{"track", Json("id:99999")}})).text.find("mcp.evaluate.unknown_track") != std::string::npos);
     QVERIFY(f.call("score.notes", with(target(o), {{"track", Json("NOBODY")}})).text.find("mcp.inspect.unknown_track") != std::string::npos);
+}
+
+// MG-2417 (PF-1..PF-3): with a style, calibration_detail gives each item the style's calibration distribution of the
+// rich set evaluate.metrics calibrates with, field by field; refused without a style; off is the default output.
+void TestMcpEvaluation::calibrationDistribution() {
+    mgtest::McpWorkspaceFixture f({{"trio.mgl", kTrio}});
+    const auto o = f.open("trio.mgl");
+    auto prof = analysis::calibrateMetrics(analysis::richCalibrationSet());
+    QVERIFY(prof.ok());
+    std::int64_t total = -1, seen = 0, sufficient = 0;
+    for (std::int64_t off = 0; total < 0 || off < total; off += 200) {
+        auto r = f.call("evaluate.metrics", with(target(o), {{"style", Json("pop_rock")}, {"calibration_detail", Json(true)},
+                                                            {"offset", Json(off)}, {"limit", Json(200)}}));
+        QVERIFY2(!r.isError, r.text.c_str());
+        total = r.structured["total"].asInt();
+        for (const auto& m : r.structured["items"].asArray()) {
+            const std::string id = m["id"].asString();
+            const Json& d = m["calibration_distribution"];
+            QVERIFY2(d.isObject(), id.c_str());
+            const auto* td = analysis::findTarget(prof.value(), "pop_rock", id);
+            const bool suff = td && td->sufficient;
+            QCOMPARE(d["sufficient"].asBool(), suff);
+            QCOMPARE(d["known"].asInt(), static_cast<std::int64_t>(td ? td->known : 0));
+            QCOMPARE(d["total"].asInt(), static_cast<std::int64_t>(td ? td->total : 0));
+            if (!suff) {
+                QVERIFY2(!d.contains("q50") && !d.contains("band_low"), d.dump().c_str());
+            } else {
+                ++sufficient;
+                QCOMPARE(d["min"].asDouble(), td->min);
+                QCOMPARE(d["q10"].asDouble(), td->q10);
+                QCOMPARE(d["q25"].asDouble(), td->q25);
+                QCOMPARE(d["q50"].asDouble(), td->q50);
+                QCOMPARE(d["q75"].asDouble(), td->q75);
+                QCOMPARE(d["q90"].asDouble(), td->q90);
+                QCOMPARE(d["max"].asDouble(), td->max);
+                QCOMPARE(d["band_low"].asDouble(), td->low);
+                QCOMPARE(d["band_high"].asDouble(), td->high);
+                QCOMPARE(d["band_degenerate"].asBool(), analysis::degenerateBand(*td));
+                if (td->heldOutCoverage) QCOMPARE(d["held_out_coverage"].asDouble(), *td->heldOutCoverage);
+                else QVERIFY2(d["held_out_coverage"].isNull(), d.dump().c_str());
+            }
+            ++seen;
+        }
+        if (r.structured["next_offset"].asInt() < 0) break;
+    }
+    QVERIFY(seen >= 100);
+    QVERIFY(sufficient > 0);
+    // Compact output carries it too.
+    auto compact = f.call("evaluate.metrics", with(target(o), {{"style", Json("pop_rock")}, {"calibration_detail", Json(true)}, {"compact", Json(true)}}));
+    QVERIFY2(!compact.isError && compact.structured["items"].asArray().at(0).contains("calibration_distribution"), compact.text.c_str());
+    // The flag needs a style.
+    auto bare = f.call("evaluate.metrics", with(target(o), {{"calibration_detail", Json(true)}}));
+    QVERIFY(bare.isError && bare.text.find("mcp.evaluate.calibration_needs_style") != std::string::npos);
+    // Off is the default output.
+    auto plain = f.call("evaluate.metrics", with(target(o), {{"style", Json("pop_rock")}}));
+    auto off = f.call("evaluate.metrics", with(target(o), {{"style", Json("pop_rock")}, {"calibration_detail", Json(false)}}));
+    QVERIFY(!plain.isError && !off.isError);
+    QCOMPARE(plain.structured.dump(), off.structured.dump());
+    QVERIFY(plain.structured.dump().find("calibration_distribution") == std::string::npos);
+}
+
+// MG-2417 (PF-6): the registry's target ranges are genre-neutral. They equal the specs, building every profile leaves
+// the registry export unchanged, evaluate.metrics gives the same advisory range with no style and with every style,
+// and the catalogue states it. No product code is involved.
+void TestMcpEvaluation::genreNeutralRanges() {
+    const std::string before = analysis::registryJson();
+    auto parsed = Json::parse(before);
+    QVERIFY(parsed.ok());
+    for (const auto& m : parsed.value()["metrics"].asArray()) {
+        const auto* spec = analysis::findMetricSpec(m["id"].asString());
+        QVERIFY2(spec, m["id"].asString().c_str());
+        QCOMPARE(m["target_range"].asArray().at(0).asDouble(), spec->targetLow);
+        QCOMPARE(m["target_range"].asArray().at(1).asDouble(), spec->targetHigh);
+    }
+    std::vector<std::string> names;
+    for (const auto* list : {&analysis::genreWeightProfiles(), &analysis::presetWeightProfiles(), &analysis::extraWeightProfiles()})
+        for (const auto& p : *list) names.push_back(p.name);
+    for (const auto& n : names) (void)analysis::weightProfileFor(n);  // an error such as range.not_gated is not the point
+    QCOMPARE(analysis::registryJson(), before);
+    mgtest::McpWorkspaceFixture f({{"trio.mgl", kTrio}});
+    const auto o = f.open("trio.mgl");
+    auto none = f.call("evaluate.metrics", with(target(o), {{"limit", Json(200)}}));
+    QVERIFY2(!none.isError, none.text.c_str());
+    std::map<std::string, std::pair<double, double>> advisory;
+    for (const auto& m : none.structured["items"].asArray())
+        advisory[m["id"].asString()] = {m["advisory_low"].asDouble(), m["advisory_high"].asDouble()};
+    QVERIFY(!advisory.empty());
+    for (const auto& style : analysis::styleNames()) {
+        auto r = f.call("evaluate.metrics", with(target(o), {{"style", Json(style)}, {"limit", Json(200)}}));
+        QVERIFY2(!r.isError, (style + ": " + r.text).c_str());
+        for (const auto& m : r.structured["items"].asArray()) {
+            const auto it = advisory.find(m["id"].asString());
+            QVERIFY2(it != advisory.end(), m["id"].asString().c_str());
+            QVERIFY2(m["advisory_low"].asDouble() == it->second.first && m["advisory_high"].asDouble() == it->second.second,
+                     (style + " " + it->first).c_str());
+        }
+    }
+    QVERIFY(analysis::registryMarkdown().find("Target ranges are advisory, genre-neutral documentation defaults") != std::string::npos);
 }
 
 MG_QTEST_MAIN(test_mcp_evaluation, TestMcpEvaluation)

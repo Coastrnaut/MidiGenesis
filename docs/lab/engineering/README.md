@@ -13,7 +13,7 @@ who use or build MidiGenesis stays in [docs/](../../README.md).
 
 | You want | Go to |
 |---|---|
-| The active plan (Round 6 and the Round 7 amendment, every MG entry with scope and acceptance) | [autocreator.md](autocreator.md) |
+| The Round 6 plan with the Round 7 amendment (every MG entry with scope and acceptance; the current state is in the ledger) | [autocreator.md](autocreator.md) |
 | The Round 7 plan (stats parity, `mg_evidence`, experiment CLI, migration, harnesses, Linux; before the MG-769 freeze) | [rounds/round7/round7-plan.md](rounds/round7/round7-plan.md) |
 | Round 6 feature entries with MG ids (generated) | [rounds/round6/round6-plan.md](rounds/round6/round6-plan.md) |
 | The research Round 6 plan, prompts and preregistration (research-owned) | [../round6/round6-plan.md](../round6/round6-plan.md), [../round6/prompts.md](../round6/prompts.md), [../round6/experiments-r6.md](../round6/experiments-r6.md) |
@@ -28,7 +28,7 @@ who use or build MidiGenesis stays in [docs/](../../README.md).
 
 | Path | What it holds |
 |---|---|
-| [autocreator.md](autocreator.md) | Active AutoCreator plan: Round 6 plus its amendments; the Round 7 entries are the "Round 7" phases of section 7. Older plans are in `rounds/archive/`. |
+| [autocreator.md](autocreator.md) | AutoCreator plan of Round 6 plus its amendments; the Round 7 entries are the "Round 7" phases of section 7. Older plans are in `rounds/archive/`. |
 | [benchmarks/](../../../tests/regression/benchmarks/) | Round 1 baseline and audit, Round 2 comparative tuning, performance baseline data. |
 | [licenses-review/](licenses-review/) | Packaging review, license review register, `distribution-claims.json` (read by the distribution check). 2026-12-12: the packaging evidence files are lost; eleven claims must be proven again before any release. |
 | [metrics-studies/](metrics-studies/) | Metric validity study (data and write-up), baseline audit, Round 2 metric families. |

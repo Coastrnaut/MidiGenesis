@@ -9,8 +9,9 @@
 //       control proves the scanner. Every scratch credential is removed afterwards.
 //   r6_studio_keys_cli_check import <midigenesis_ws> <midigenesis_studio_core> <work dir> <transcript file>
 //       cli.r6_studio_keys_import (chore C34): studio keys import --file on planted key files of fake keys under the
-//       isolated credential prefix: counts (imported, skipped duplicate, refused), refusals by line number only, masked
-//       last 4 at most, duplicates skipped (within the file and against the vault), the ring limit, --dry-run, and the
+//       isolated credential prefix: counts (imported, skipped duplicate, refused), refusals by line number only, no key
+//       character at all (MG-4535: no `masked` field; no 4-character window of a key in any output, the ledger or the log),
+//       duplicates skipped (within the file and against the vault), the ring limit, --dry-run, and the
 //       source file untouched (sha256 and modification time before and after).
 // Fake keys are generated here (never real, never in fixtures). No network. Prints "r6_studio_keys_cli_check: OK <mode>".
 #include "mg_test_main.h"
@@ -68,6 +69,16 @@ std::string hex(std::size_t n) {
 }
 
 std::string fakeKey() { return "sk-ant-test-" + hex(40); }
+// MG-4535: a fake key whose tail alternates letters and digits that no output, ledger or log text forms by chance, so a scan
+// for each 4-character window of the tail proves that no part of a key is shown.
+std::string scanKey() {
+    static std::random_device rd;
+    static const char* letters = "QXZJKVWY";
+    static const char* digits = "23456789";
+    std::string s = "sk-ant-test-";
+    for (int i = 0; i < 40; ++i) s += i % 2 == 0 ? letters[rd() % 8] : digits[rd() % 8];
+    return s;
+}
 
 std::string readFile(const fs::path& p) {
     std::ifstream in(p, std::ios::binary);
@@ -418,7 +429,7 @@ int modeCli(const std::string& ws, const std::string& core, const fs::path& tran
             ai::KeyRingSession s(l.value(), [&](const ai::KeyRingLedger& x) { return ai::saveKeyRingLedger(ledger, x); }, {}, {},
                                  [] { return std::string("2026-12-06T10:00:00.000Z"); });
             s.setCredentialCheck([](const std::string&) { return true; });
-            EXPECT(s.creditExhausted("k1").ok(), "10: scripted credit-exhausted rollover");
+            EXPECT(s.creditExhausted("k1", std::string(64, 'c'), 3702, true).ok(), "10: scripted credit-exhausted rollover");
         }
     }
     p = list();
@@ -428,10 +439,24 @@ int modeCli(const std::string& ws, const std::string& core, const fs::path& tran
             found = found || (r["reason"].asString() == "credit_exhausted" && r["from"].asString() == "k1" && r["to"].asString() == "k3" &&
                               r["at"].asString() == "2026-12-06T10:00:00.000Z" && r["spent_micros"].isObject());
         EXPECT(found, "10: the rollover log shows time, from, to, reason and spent per key");
+        // MG-1377 FR-012: the refused request is listed, with its documented fields and no request hash
+        const Json& refused = p.env["result"]["carryovers"];
+        EXPECT(refused.isArray() && refused.size() == 1, "10: one request refused for credit is listed");
+        if (refused.size() == 1) {
+            const Json& row = refused.asArray()[0];
+            EXPECT(row.asObject().size() == 10 && row["id"].asString() == "co-1" && row["from"].asString() == "k1" && row["to"].asString() == "k3" &&
+                       row["state"].asString() == "open" && approx(row["released_usd"].asDouble(), 0.003702),
+                   "10: its keys, state and released amount");
+        }
+        EXPECT(p.env.dump().find(std::string(64, 'c')) == std::string::npos, "10: no request hash in the list");
         EXPECT(p.env["result"]["active"].asString() == "k3" && (*keyOf(p.env["result"], "k1"))["exhausted"].asBool(), "10: k3 active, k1 exhausted");
     }
     p = runWs({"studio", "keys", "caps", "k1", "--clear-exhausted", "--json"});
     EXPECT(p.exit == 0 && !p.env["result"]["exhausted"].asBool(), "10: --clear-exhausted clears the mark");
+    p = runWs({"studio", "keys", "terms", "k1", "--version", "2026-11-01", "--source", "terms-page", "--json"});
+    EXPECT(p.exit == 0 && p.env["result"]["terms"]["version"].asString() == "2026-11-01" && p.env["result"]["terms"]["source"].asString() == "terms-page" &&
+               !p.env["result"]["terms"]["recorded_at"].asString().empty(),
+           "10: keys terms answers with the terms it recorded");
 
     hostDouble(g_work);
 
@@ -532,7 +557,7 @@ int modeImport(const std::string& ws, const std::string& core, const fs::path& t
         return p;
     };
     std::vector<std::string> keys;
-    for (int i = 0; i < 6; ++i) keys.push_back(fakeKey());
+    for (int i = 0; i < 6; ++i) keys.push_back(scanKey());
     const std::string marker = "zzMALFORMEDmarker" + hex(8);
     // Line numbers: 1 comment, 2 bare key, 3 blank, 4 e-mail line, 5 its key, 6 "email key", 7 duplicate of line 2,
     // 8 two non-key words (malformed), 9 too short, 10 "email,key" CRLF.
@@ -556,7 +581,8 @@ int modeImport(const std::string& ws, const std::string& core, const fs::path& t
     EXPECT((labels == std::vector<std::string>{"key-1", "key-2", "key-3", "key-4"}), "1: labels key-1..key-4 in file order");
     for (std::size_t i = 0; i < r["imported"].size() && i < 4; ++i) {
         const Json& x = r["imported"].asArray()[i];
-        EXPECT(x["masked"].asString() == "..." + keys[i].substr(keys[i].size() - 4), "1: masked shows the last 4 characters only");
+        EXPECT(!x.contains("masked") && x.asObject().size() == 3 && x.contains("line") && x.contains("label") && x.contains("cap_usd"),
+               "1 (MG-4535): an imported line is named by line, label and cap only; no masked field and no fingerprint");
         EXPECT(approx(x["cap_usd"].asDouble(), 200.0), "1: the per-key cap 200 USD");
         EXPECT(credentialExists(labels[i]), "1: the credential is in secure storage under the scratch target");
     }
@@ -616,12 +642,23 @@ int modeImport(const std::string& ws, const std::string& core, const fs::path& t
     EXPECT(mg::sha256Hex(readFile(file)) == shaBefore, "5: the key file's sha256 is unchanged");
     EXPECT(fs::last_write_time(file, ec) == mtimeBefore, "5: the key file's modification time is unchanged");
 
-    // 6. No key material anywhere but the masked last 4: every output and the ledger, 8-character windows.
+    // 6. MG-4535: no key character anywhere: every keys command's output (list too), the ledger and the log, 4-character windows
+    // of each key's tail.
+    {
+        Proc l = runWs({"studio", "keys", "list", "--json"});
+        captured += l.out + l.err;
+        EXPECT(l.exit == 0, "6: studio keys list exits 0");
+    }
+    std::string logText;
+    for (const auto& l : g_transcript) logText += l + "\n";
     const std::string ledgerText = readFile(ledger);
     int found = 0;
     for (const auto& k : keys)
-        for (std::size_t i = 0; i + 8 <= k.size(); ++i) found += (captured.find(k.substr(i, 8)) != std::string::npos) + (ledgerText.find(k.substr(i, 8)) != std::string::npos);
-    EXPECT(found == 0, "6: no planted key text in any output or the ledger");
+        for (std::size_t i = std::string("sk-ant-test-").size(); i + 4 <= k.size(); ++i) {
+            const std::string w = k.substr(i, 4);
+            found += (captured.find(w) != std::string::npos) + (ledgerText.find(w) != std::string::npos) + (logText.find(w) != std::string::npos);
+        }
+    EXPECT(found == 0, "6 (MG-4535): no 4-character window of a planted key in any output, the ledger or the log (" + std::to_string(found) + " found)");
     std::ofstream t(transcript, std::ios::binary);
     t << "# chore C34 cli.r6_studio_keys_import transcript (labels, counts and line numbers only; paths as {work})\n";
     for (const auto& l : g_transcript) t << l << "\n";
@@ -643,9 +680,13 @@ MG_TEST_MAIN_ARGS(r6_studio_keys_cli_check, int argc, char** argv) {
     g_prefix = "MidiGenesis/test/keys-" + hex(16) + "/ring/";
     setEnv("MIDIGENESIS_KEYRING_TEST_PREFIX", g_prefix);
     int rc = 2;
-    if (mode == "cli") rc = modeCli(argv[2], argv[3], mg::pathFromUtf8(argv[5]));
-    else if (mode == "redaction") rc = modeRedaction(argv[2], argv[3], mg::pathFromUtf8(argv[5]));
-    else if (mode == "import") rc = modeImport(argv[2], argv[3], mg::pathFromUtf8(argv[5]));
+    try {  // MG-4741: the made-up keys go away also when a check throws
+        if (mode == "cli") rc = modeCli(argv[2], argv[3], mg::pathFromUtf8(argv[5]));
+        else if (mode == "redaction") rc = modeRedaction(argv[2], argv[3], mg::pathFromUtf8(argv[5]));
+        else if (mode == "import") rc = modeImport(argv[2], argv[3], mg::pathFromUtf8(argv[5]));
+    } catch (const std::exception& e) {
+        EXPECT(false, e.what());
+    }
     removeScratchCredentials();
     EXPECT(scratchCredentialCount() == 0, "every scratch credential removed");
     if (rc != 0 || g_failures) {

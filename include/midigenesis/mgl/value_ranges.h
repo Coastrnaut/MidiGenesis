@@ -1,7 +1,9 @@
 #pragma once
 // MG-1982: numbers of a plan that can be changed without changing a note. For each density, variation, energy, tension and
 // engine value up to 11 values over its allowed range are put in its place and the plan is compiled; neighbours with the
-// same notes make a range. The report speaks only about the values it tried. Qt-free, offline, deterministic.
+// same notes make a range. MG-4184: a track's REGISTER is one number too, both ends moved together by every whole semitone
+// from -6 to +6 (13 values; a move past MIDI 0..127 is not compiled), and settingsNotTried() names every setting that is
+// never tried. The report speaks only about the values it tried. Qt-free, offline, deterministic.
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -33,5 +35,9 @@ struct ValueRangeReport {
 
 ValueRangeReport identicalOutputRanges(const Document& plan, const ValueRangeOptions& options = {});
 std::string formatValueRange(const ValueRange& range);
+
+// MG-4184: the grammar's TRACK items, SECTION items and IN overrides and the song settings that identicalOutputRanges never
+// tries, sorted (docs/mgl/grammar.md, keyword index). It describes the command, not a plan.
+std::vector<std::string> settingsNotTried();
 
 }  // namespace mg::mgl

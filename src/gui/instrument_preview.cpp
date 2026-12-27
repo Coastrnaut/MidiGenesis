@@ -1,6 +1,7 @@
 // MG-294 studio instrument preview panel.
 #include "instrument_preview.h"
 #include "midigenesis/core/preview_sound.h"
+#include "midigenesis/qt/usersettings.h"
 
 #include <QComboBox>
 #include <QDir>
@@ -33,7 +34,7 @@ W* named(W* w, const char* objectName, const QString& accessible) {
 }
 
 std::unique_ptr<QSettings> openSettings(const QString& file) {
-    return std::unique_ptr<QSettings>(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+    return qt::openUserSettings(file);
 }
 }  // namespace
 
@@ -170,6 +171,27 @@ void InstrumentPreviewPanel::resolve() {
     a.library = lib_->text().trimmed();
     a.soundFont = sf_->text().trimmed();
     a.source = exporter::instrumentSourceFromName(source_->currentData().toString().toStdString()).value();
+    resolveWith(a);
+}
+
+QString InstrumentPreviewPanel::fingerprintState(const qt::AudioBackendSettings& a) {
+    // Nothing external is used without a library, without a SoundFont or with the oscillator chosen: nothing to check.
+    if (a.source == exporter::InstrumentSource::Oscillator || a.library.trimmed().isEmpty() || a.soundFont.trimmed().isEmpty() ||
+        QFileInfo(a.soundFont).isRelative())
+        return {};
+    auto fp = qt::soundFontFingerprint(a.soundFont);
+    return fp ? QString::fromStdString(fp.value().sha256) : QStringLiteral("missing:") + QString::fromStdString(fp.error().code);
+}
+
+bool InstrumentPreviewPanel::ensureCurrent() {
+    if (seen_.isEmpty() || fingerprintState(lastSettings_) == seen_) return false;
+    resolveWith(lastSettings_);  // a replaced, deleted or restored file: banner and status before anything is rendered
+    return true;
+}
+
+void InstrumentPreviewPanel::resolveWith(const qt::AudioBackendSettings& a) {
+    lastSettings_ = a;
+    seen_ = fingerprintState(a);  // before resolving: a change during the resolution is seen at the next use
     res_ = qt::resolveBackend(a, manifests_);
     status_->setText(tr("Audio backend: %1").arg(res_.reason));
     refreshRights();
@@ -250,6 +272,7 @@ void InstrumentPreviewPanel::syncProgram() {
 }
 
 bool InstrumentPreviewPanel::preview() {
+    ensureCurrent();  // MG-4052: the SoundFont is checked before the preview is rendered
     const Track* t = selectedTrack();
     if (!t) { status_->setText(tr("Select a track to preview.")); return false; }
     exporter::PreviewRequest r;

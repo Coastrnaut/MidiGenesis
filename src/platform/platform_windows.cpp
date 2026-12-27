@@ -394,17 +394,13 @@ int appendFileDurably(const std::filesystem::path& path, std::string_view bytes,
     if (failAt == AppendFault::Open) return 1;
     // A durable append writes through the cache (FILE_FLAG_WRITE_THROUGH: WriteFile returns once the bytes and the
     // file size are on the device), cheaper than FlushFileBuffers on the whole file (MG-1079 amendment 003, SC-007).
-    HANDLE h = CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+    // MG-4774: append access only (no FILE_WRITE_DATA), so the file system places each write at the end the file has then.
+    // With GENERIC_WRITE and a seek, two programs could look up the same end and the second wrote over the first one's line.
+    HANDLE h = CreateFileW(path.c_str(), FILE_APPEND_DATA | SYNCHRONIZE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
                            OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL | (flush ? FILE_FLAG_WRITE_THROUGH : 0), nullptr);
     if (h == INVALID_HANDLE_VALUE) {
         lastError();
         return 1;
-    }
-    LARGE_INTEGER zero{};
-    if (!SetFilePointerEx(h, zero, nullptr, FILE_END)) {
-        lastError();
-        CloseHandle(h);
-        return 2;
     }
     if (failAt == AppendFault::DiskFull || failAt == AppendFault::Write) {
         CloseHandle(h);
@@ -505,6 +501,26 @@ Status checkedReplace(const std::filesystem::path& tmp, const std::filesystem::p
     }
     if (detail::replaceDurably(tmp, target, sys) != 0) return Status::fail("io.rename", sys);
     return okStatus();
+}
+
+Status checkReplaceable(const std::filesystem::path& target) {
+    const DWORD attributes = GetFileAttributesW(target.c_str());
+    if (attributes == INVALID_FILE_ATTRIBUTES) return okStatus();  // no such file
+    if (attributes & FILE_ATTRIBUTE_DIRECTORY) return Status::fail("io.rename", "it is a folder");
+    if (attributes & FILE_ATTRIBUTE_READONLY) return Status::fail("io.rename", "it is read-only");
+    for (DWORD delay = 1;; delay *= 2) {  // the replacing rename needs the right to delete; the waits are those of replaceDurably
+        const HANDLE h = CreateFileW(target.c_str(), DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
+                                     FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (h != INVALID_HANDLE_VALUE) {
+            CloseHandle(h);
+            return okStatus();
+        }
+        const DWORD error = GetLastError();
+        if (error == ERROR_FILE_NOT_FOUND) return okStatus();
+        if (delay > 16 || (error != ERROR_ACCESS_DENIED && error != ERROR_SHARING_VIOLATION))
+            return Status::fail("io.rename", std::system_category().message(static_cast<int>(error)));
+        Sleep(delay);
+    }
 }
 
 // ---- bounded child run (MG-1027) -----------------------------------------------------------------------------------
@@ -842,6 +858,37 @@ StopOutcome stopRecordedProcess(long long pid, const std::string& startTime) {
     }
     CloseHandle(h);
     return result;
+}
+
+// MG-4848: the console calls this in a thread of its own. After the closing of the window the program is ended as soon as this
+// returns, so it waits until the work has recorded what happened.
+static BOOL WINAPI onConsoleEvent(DWORD event) {
+    const bool closing = event == CTRL_CLOSE_EVENT || event == CTRL_LOGOFF_EVENT || event == CTRL_SHUTDOWN_EVENT;
+    StopKey::pressed(closing ? StopKey::Press::Close : event == CTRL_BREAK_EVENT ? StopKey::Press::End : StopKey::Press::Key);
+    for (int i = 0; closing && i < 80 && StopKey::endNow(); ++i) Sleep(50);
+    return TRUE;
+}
+
+void StopKey::listen(bool on) {
+    if (on) SetConsoleCtrlHandler(nullptr, FALSE);  // a caller that ignores Ctrl+C passes that on
+    SetConsoleCtrlHandler(onConsoleEvent, on ? TRUE : FALSE);
+}
+
+void StopKey::say(const char* text, std::size_t size) {
+    DWORD written = 0;
+    WriteFile(GetStdHandle(STD_ERROR_HANDLE), text, static_cast<DWORD>(size), &written, nullptr);
+}
+
+void StopKey::quitLater() {
+    std::thread([] {
+        std::this_thread::sleep_for(std::chrono::seconds(8));
+        timeIsUp();
+    }).detach();
+}
+
+void StopKey::quit() {
+    TerminateProcess(GetCurrentProcess(), 5);  // the job objects of the started programs close with it (MG-3668)
+    std::abort();                              // not reached
 }
 
 }  // namespace mg::platform

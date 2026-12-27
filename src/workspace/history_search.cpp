@@ -194,6 +194,20 @@ void decisionsInto(const std::vector<DecisionRecord>& decisions, const RevisionI
     out.erase(std::unique(out.begin(), out.end()), out.end());
 }
 
+// MG-1642: every version reachable from `start` through parent links (itself included).
+std::set<RevisionId> ancestorsOf(const RevisionGraph& graph, const RevisionId& start) {
+    std::set<RevisionId> seen;
+    std::vector<RevisionId> todo{start};
+    while (!todo.empty()) {
+        RevisionId id = std::move(todo.back());
+        todo.pop_back();
+        const RevisionRecord* node = graph.node(id);
+        if (!node || !seen.insert(id).second) continue;
+        for (const auto& p : node->parents) todo.push_back(p);
+    }
+    return seen;
+}
+
 Result<std::vector<DecisionRecord>> allDecisions(WorkspaceService& service) {
     auto rd = service.store().read();
     if (!rd.ok()) return rd.error();
@@ -219,6 +233,15 @@ HistoryEntry historyFacts(const RevisionMetadata& meta, const RevisionEnvelope* 
     const RevisionEnvelope& from = parent ? *parent : empty;
     const VersionDiff d = diffEnvelopes(from, self);
     e.summary = d.summary();
+    // MG-1643: a section reorder is one change per moved section; the notes it shifted are not listed again.
+    VersionDiff rest;
+    e.sectionMoves = detectSectionMoves(from, self, &rest);
+    if (!e.sectionMoves.empty()) {
+        std::string text;
+        for (const auto& m : e.sectionMoves) text += (text.empty() ? "" : " ") + sectionMoveText(m) + ".";
+        if (!rest.empty()) text += " " + rest.summary();
+        e.summary = std::move(text);
+    }
     const Composition* older = &from.score;
     const Composition* newer = &self.score;
     // Touched tracks: note changes on either side's track and track setting changes.
@@ -341,8 +364,30 @@ Status HistoryIndex::extend(WorkspaceService& service) {
         last_ = std::max(last_, e.sequence);
         entries_.push_back(std::move(e));
     }
+    // MG-1642: merge links of every indexed version, recomputed so a later merge also links older versions.
+    std::map<RevisionId, std::size_t> at;
+    for (std::size_t i = 0; i < entries_.size(); ++i) {
+        entries_[i].mergedVia.clear();
+        at.emplace(entries_[i].revision, i);
+    }
+    for (const auto& rec : graph.value().records()) {  // ascending sequence, so each list stays ascending
+        if (rec.parents.size() < 2) continue;
+        const std::set<RevisionId> onTarget = ancestorsOf(graph.value(), rec.parents.front());
+        std::set<RevisionId> carried;
+        for (std::size_t k = 1; k < rec.parents.size(); ++k)
+            for (const auto& v : ancestorsOf(graph.value(), rec.parents[k]))
+                if (!onTarget.count(v)) carried.insert(v);
+        for (const auto& v : carried)
+            if (auto it = at.find(v); it != at.end()) entries_[it->second].mergedVia.push_back(MergeLink{rec.sequence, rec.branch});
+    }
     branches_ = std::move(branches).take();
     return okStatus();
+}
+
+std::string branchLabel(const std::vector<BranchRecord>& branches, const BranchId& id) {
+    for (const auto& b : branches)
+        if (b.id == id) return b.archived ? b.name + " (archived)" : b.name;
+    return id.str() + " (removed)";
 }
 
 Result<HistoryPage> HistoryIndex::query(const HistoryQuery& q) const {

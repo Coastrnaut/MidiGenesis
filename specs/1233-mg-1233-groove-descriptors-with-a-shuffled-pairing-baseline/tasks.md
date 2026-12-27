@@ -34,7 +34,7 @@ Group note: MG-1264, MG-1270 and MG-1233 share the analyze command and `cli.stud
 ## Phase 5: Polish
 
 - [x] T010 Compile mg_core, the test program and the command-line programs; record it in evidence/build.txt
-- [ ] T011 Run `core.groove_baseline` and `cli.studio_analyze_reports` (run deferred to the final test run)
+- [X] T011 Run `core.groove_baseline` and `cli.studio_analyze_reports` (run deferred to the final test run) (met: both passed in the gate on 2545c2dbc6, judged by the independent reader 2026-12-23)
 
 ## Dependencies
 

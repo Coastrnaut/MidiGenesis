@@ -16,7 +16,7 @@ test token (`cmake -P cmake/build_token.cmake`), Release only, `-j 8` below norm
 
 ## Phase 1: Setup
 
-- [ ] T001 Bind MG-1140 on round8/integ's pending ledger (lead), merge the current round8 integration branch into the slot, and record the spec folder `specs/1140-mg-1140-listening-packet` against the ledger's `spec_path` (`specs/1140-mg-1140-listening-packet-b5-rev3`; lead aligns one of the two)
+- [x] T001 Bind MG-1140 on round8/integ's pending ledger (lead), merge the current round8 integration branch into the slot, and record the spec folder `specs/1140-mg-1140-listening-packet` against the ledger's `spec_path` (`specs/1140-mg-1140-listening-packet-b5-rev3`; lead aligns one of the two) (gate 4c review 2026-12-25: MG-1140 is bound in .autonomy/ledger.json on main with spec_path specs/1140-mg-1140-listening-packet, the folder that exists)
 - [X] T002 Create the test folders and CMake registration stubs in tests/analysis/listening/CMakeLists.txt, tests/export/loudness/CMakeLists.txt, tests/cli/studio/listen/CMakeLists.txt and tests/evidence/listening_check/CMakeLists.txt (labels `listen`, all tests offline, no holdout path) — OPEN: S1-S3 registrations done (tests/analysis/listening, tests/export/loudness, label listen); cli/studio/listen and evidence/listening_check land with S4/S7
 
 ## Phase 2: Slice S1 - Draw and oracle agreement (US1, P1, about 2.5 h)
@@ -113,3 +113,14 @@ hand-over check, S6 for unblinding (needed only after the owner's session).
 
 - [X] T038 Run the G7 fade-in measurement (1 kHz sine at -12 dBFS from t = 0; checks a-c with per-check numbers logged) through both render paths, the MG-284 oscillator and the MG-294 FluidSynth backend (fake library), at 44.1 and 48 kHz, once S5 wires the packet pipeline; S3 measures cutExcerpt on planted sines only per US2/AC5 and research answer 2 (partial) Done: listen.g7_render_paths (evidence/g7-render-paths.log). Both paths, 44.1 and 48 kHz: (a) first sample 0; (b) envelope monotonic, >= 0.95 by 16 ms; (c) met on the FluidSynth substitute (0.0463 vs 0.0474 at 44.1 kHz). On the oscillator, (c) as specified is not met (0.171 vs 0.159 at 44.1 kHz) because its timbre decays after the attack (envelope 1.12 of steady at 16 ms), so the steady-state reference is lower than the source itself; the fade adds no step the source lacks (c': 0.171 <= 0.178 unfaded). Open for research: accept c' for decaying timbres or name another reference. Amendment 001 (research rulings §125): (c) asserted on the FluidSynth path of record, (c') replaces (c) on the oscillator path with (c) logged as not applicable (self-decaying tone); 12/12 listen + temp_cleanup tests pass (evidence/ctest-amendment-001.log).
 - [X] T039 Carry the SMF import report's marker warnings into `section_import_warnings` when the packet reads each song (sectionAtBar has no import report input) per FR-014 (partial) renderOne counts import.marker_misaligned and import.marker_unused from the SMF import report into section_import_warnings.
+
+## Phase 11: Convergence
+
+- [ ] T040 Decide with MG-662's owner what `--dry-run` does for `studio listen packet` and `studio listen unblind` (today both write the key folder, staging, packet and results while the envelope says dry_run true; audit result-05 MG-662 row, src/cli/studio/studio_listen.cpp:587-665) and add a refusal or a plan-only path with a test, per FR-025 (no file but the named outputs) and MG-662 FR-007 (contradicts; not repaired here: the switch belongs to MG-662 and touches four other commands)
+- [x] T041 Turn listen.cli_packet and listen.loudness_bs1770 red with the code plants planted-1140-forbidden-path.patch and planted-1140-loudness-offset.patch (outside the repository), per FR-002, FR-012, SC-002, SC-006 and group brief rule 4 (missing)
+- [x] T042 Move the committed run logs of specs/1140-mg-1140-listening-packet/evidence/ out of the repository (spec folder holds the usual files and at most one converge.md, group brief rule 9), keeping their hashes in a ledger note (unrequested; lead decision, not done by the group agent)
+
+## Gate 4c review (2026-12-25)
+
+- T010 open: S1261 and the MG-1140 feature map are still not added (research-register range ends at MG-993); needs the register tool change.
+- T040 open: the --dry-run behaviour of studio listen packet/unblind is still undecided with MG-662's owner; no refusal or plan-only path exists.

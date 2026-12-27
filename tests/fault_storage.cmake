@@ -21,7 +21,8 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
         target_link_libraries(test_fault_disk_access PRIVATE advapi32)  # deny ACEs; POSIX uses mode bits (chore C47a)
     endif()
     target_compile_definitions(test_fault_disk_access PRIVATE MG_LOCK_HOLDER="$<TARGET_FILE:mg_qt_tests>" MG_LOCK_HOLDER_PROGRAM="fault_lock_holder")
-    set_tests_properties(test_fault_disk_access PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    # MG-4181: not RUN_SERIAL; own temporary folder, own helper processes (killed by handle, never by name), no time judged.
+    set_tests_properties(test_fault_disk_access PROPERTIES TIMEOUT 600)
 endif()
 
 # MG-564: corruption recovery on copies of real song files, backups and archives (every page at fixed offsets plus seeded
@@ -43,7 +44,8 @@ endif()
 if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     mg_add_qtest(mg_qt_tests test_fault_edit_race workspace_qt/test_fault_edit_race.cpp)
     target_link_libraries(test_fault_edit_race PRIVATE mg_workspace_qt)
-    set_tests_properties(test_fault_edit_race PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    # MG-4181: not RUN_SERIAL; own temporary folder, and the outcome of its thread races is judged, not their time.
+    set_tests_properties(test_fault_edit_race PROPERTIES TIMEOUT 600)
 endif()
 
 # MG-566: provider consent and privacy race (the tests/qt glob adds the target): the real local OpenAI-compatible adapter
@@ -66,3 +68,10 @@ if(TARGET test_fault_archive_portability AND TARGET mg_workspace_qt)
     target_compile_definitions(test_fault_archive_portability PRIVATE MG_PORTABLE_IMPORT="$<TARGET_FILE:mg_qt_tests>" MG_PORTABLE_IMPORT_PROGRAM="fault_portable_import")
     set_tests_properties(test_fault_archive_portability PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 endif()
+
+# MG-4833: the shared reader for files that guard money, a consent or an approval: never there, readable, unreadable or gone.
+mg_test_program(mg_core_tests guard_file_check core_standalone/guard_file_check.cpp)
+target_link_libraries(guard_file_check PRIVATE mg_core)
+mg_apply_flags(guard_file_check)
+add_test(NAME core.guard_file COMMAND mg_core_tests guard_file_check)
+set_tests_properties(core.guard_file PROPERTIES PASS_REGULAR_EXPRESSION "guard_file_check: OK" TIMEOUT 120)

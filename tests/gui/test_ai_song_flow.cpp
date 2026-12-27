@@ -11,12 +11,19 @@
 // song is opened again; the step then offers a new plan.
 #include "mg_test_main.h"
 #include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <functional>
+#include <thread>
+#include <vector>
 #include <QAccessible>
 #include <QDockWidget>
 #include <QLabel>
+#include <QLineEdit>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QTabWidget>
+#include <QTableWidget>
 #include <QTemporaryDir>
 #include <QFutureWatcher>
 #include <QtTest>
@@ -27,10 +34,16 @@
 #include "composer_session.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/ai/grammar_decoding.h"
+#include "midigenesis/composer/ai_song_flow.h"
 #include "midigenesis/composer/brief.h"
+#include "midigenesis/core/region_locks.h"
+#include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/examples.h"
+#include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
+#include "midigenesis/orchestration/plan_editing.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "plan_card_panel.h"
 #include "plan_editor_panel.h"
@@ -92,6 +105,92 @@ void settle() {
     for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
 }
 
+// ---- MG-4043: a song with locks in the open song folder ----
+Composition compiled(const std::string& mglText) { return *mgl::compile(*mgl::parseText(mglText).document).composition; }
+// The person's own song: the example with a track name, a chord and loudness values that no plan here gives.
+Composition ownSong() {
+    Composition c = compiled(exampleMgl());
+    c.tracks[0].name = "SOLO";
+    for (auto& n : c.tracks[0].notes) n.velocity = 61;
+    c.chords[1].symbol = "Bdim";
+    c.chords[1].root = 11;
+    c.chords[1].pitchClasses = {11, 2, 5};
+    return c;
+}
+void setRegions(Composition& c, bool on) {
+    RegionLock l;
+    l.id = "rl1";
+    l.start = c.timeMap.barToTick(2);
+    l.end = c.timeMap.barToTick(4);
+    l.tracks = {c.tracks[0].id};
+    l.kinds = kRegionNotes;
+    l.reason = "test";
+    QVERIFY(setRegionLocks(c, on ? std::vector<RegionLock>{l} : std::vector<RegionLock>{}).ok());
+}
+struct LockCase {
+    const char* what;
+    const char* named;
+    std::function<void(Composition&, bool)> set;
+};
+const std::vector<LockCase>& lockCases() {
+    static const std::vector<LockCase> all{
+        {"track", "SOLO", [](Composition& c, bool on) { c.tracks[0].locked = on; }},
+        {"section", "'B'", [](Composition& c, bool on) { c.sections[1].locked = on; }},
+        {"chord", "Bdim", [](Composition& c, bool on) { c.chords[1].locked = on; }},
+        {"note", "SOLO", [](Composition& c, bool on) { c.tracks[0].notes[0].locked = on; }},
+        {"region", "rl1", [](Composition& c, bool on) { setRegions(c, on); }}};
+    return all;
+}
+
+// A window over a song folder with the AI song page open. The AI is scripted; `connections` counts how often it was asked for.
+struct Page {
+    QTemporaryDir dir;
+    std::unique_ptr<MainWindow> w;
+    std::shared_ptr<ai::ScriptedModelProvider> mock;
+    AiSongFlow* flow = nullptr;
+    AiSongFlowPanel* panel = nullptr;
+    int connections = 0;
+    bool connected = true;
+
+    explicit Page(const Composition& song) {
+        w = std::make_unique<MainWindow>(opts(dir, "locks.mgworkspace"));
+        w->show();
+        if (!QTest::qWaitForWindowExposed(w.get())) qFatal("the window did not open");
+        if (const auto st = doc().loadSong(song, "load"); !st.ok()) qFatal("load: %s", st.error().message.c_str());
+        mock = mockProvider(exampleMgl());
+        flow = w->studioShell()->aiSongFlow();
+        flow->setProviderSource([this] {
+            ++connections;
+            return connected ? AiSongFlow::Connection{mock, {}, {}} : AiSongFlow::Connection{nullptr, QStringLiteral("not connected"), {}};
+        });
+        w->composeWithAi();
+        settle();
+        panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
+        setBrief("A warm evening song.");
+    }
+    StudioDocument& doc() { return *w->document(); }
+    ws::WorkspaceService& svc() { return *w->document()->workspaceService(); }
+    void setBrief(const char* prompt) {
+        composer::SongBrief b;
+        b.prompt = prompt;
+        b.tempo = 96;
+        qobject_cast<BriefPanel*>(tab(*w, "brief"))->setBrief(b);
+    }
+    bool ask() {
+        const bool sent = flow->askForPlan();
+        flow->waitForIdle();
+        settle();
+        return sent;
+    }
+    bool lock(const LockCase& c, bool on) {
+        return doc().apply("lock", [&](Composition& s) {
+            c.set(s, on);
+            return okStatus();
+        });
+    }
+    std::string song() { return toJson(doc().comp()).dump(); }
+};
+
 }  // namespace
 
 class TestAiSongFlow : public QObject {
@@ -99,8 +198,20 @@ class TestAiSongFlow : public QObject {
 private slots:
     void journey();
     void fallbackIsAnnouncedBeforeOffline();
+    void grammarOptionConstrainsOrRefuses();
     void planWithoutNotesIsExplained();
     void layersAreChosenBeforeAsking();
+    void lockedSongIsNotAsked();
+    void lockThatThePlanKeepsIsAsked();
+    void lockSetDuringTheRequest();
+    void lockSetBeforeTheRepair();
+    void cancelStopsTheRepair();
+    void cancelNamesTheCharge();
+    void lockWhileARequestWaits();
+    void editedKeyAndNameAreUsedOrRefused();
+    void retryRateLimitedPlanStep();
+    void retryIsCheckedLikeTheFirstRequest();
+    void retryWithoutGrammarOrConnection();
 };
 
 void TestAiSongFlow::journey() {
@@ -265,6 +376,91 @@ void TestAiSongFlow::journey() {
           "one approval; reopen sent nothing. Provider: scripted mock (not a real model); network requests: 0");
 }
 
+// MG-3986: a key that can't be read is refused by name and nothing is stored; "F#m" and a new section name are used in full. An
+// approved plan whose text can't be made any more says why when the song is opened again.
+void TestAiSongFlow::editedKeyAndNameAreUsedOrRefused() {
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    {
+        MainWindow w(opts(d, "edits.mgworkspace"));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        AiSongFlow* flow = w.studioShell()->aiSongFlow();
+        auto mock = mockProvider(exampleMgl());
+        flow->setProviderSource([mock] { return AiSongFlow::Connection{mock, {}, {}}; });
+        QVERIFY(w.composeWithAi());
+        settle();
+        auto* panel = qobject_cast<AiSongFlowPanel*>(tab(w, "ai_song"));
+        auto* briefTab = qobject_cast<BriefPanel*>(tab(w, "brief"));
+        QVERIFY(panel && briefTab);
+        composer::SongBrief brief;
+        brief.prompt = "A calm piece for piano and bass.";
+        briefTab->setBrief(brief);
+        QVERIFY(panel->triggerPrimary());
+        flow->waitForIdle();
+        settle();
+        QCOMPARE(flow->step(), composer::AiFlowStep::Review);
+        auto* host = qobject_cast<WorkspacePanelHost*>(tab(w, "plan_editor"));
+        auto* editor = host ? qobject_cast<PlanEditorPanel*>(host->ensurePanel()) : nullptr;
+        QVERIFY(editor);
+        auto* key = editor->findChild<QLineEdit*>("planEditorKey");
+        auto* rows = editor->findChild<QTableWidget*>("planEditorSections");
+        QVERIFY(key && rows);
+        ws::WorkspaceService* svc = w.document()->workspaceService();
+
+        const std::string attempt = flow->attempt().toStdString();
+        key->setText("H sharp-ish");
+        const std::size_t before = svc->store().read().value()->events(100000).value().size();
+        QVERIFY(!flow->approvePlan());
+        QVERIFY2(flow->statusText().contains(QStringLiteral("Not approved: the key field: \"H sharp-ish\" can't be read as a key; write it like F#m")),
+                 qPrintable(flow->statusText()));
+        QCOMPARE(svc->store().read().value()->events(100000).value().size(), before);
+        QCOMPARE(flow->step(), composer::AiFlowStep::Review);
+
+        key->setText("F#m");
+        rows->item(0, 0)->setText("Story");
+        QVERIFY2(panel->triggerPrimary(), qPrintable(flow->statusText()));
+        flow->waitForIdle();
+        settle();
+        orch::SongSessionPlanner planner(*svc);
+        const auto view = planner.attempt(attempt).take();
+        QVERIFY(view && view->adoptedPlan);
+        orch::PlanEditor plans(*svc);
+        const auto approved = plans.load(*view->adoptedPlan).take();
+        const auto text = composer::generationPlanText(view->mgl, approved.draft);
+        QVERIFY(text.ok());
+        QVERIFY2(text.value().find("KEY F#_MINOR") != std::string::npos, text.value().c_str());
+        QVERIFY2(text.value().find("SECTION Story 8 BARS { TYPE VERSE; ENERGY 0.4 }") != std::string::npos, text.value().c_str());
+
+        orch::PlanDraft unreadable = approved.draft;  // as an older version could store it
+        unreadable.brief.key = "H sharp-ish";
+        const auto refused = plans.save(*view->adoptedPlan, unreadable, approved.record.headHash, orch::TaskActor::user());
+        QVERIFY(!refused.ok());
+        QCOMPARE(QString::fromStdString(refused.error().code), QString("orch.plan.started"));  // so it is written into the store itself
+        const std::string subject = svc->info().id.str(), bytes = orch::planDraftToJson(unreadable).dump();
+        auto tx = svc->store().write().take();
+        QVERIFY(tx->writeBlobs().put(ws::BlobKind::Brief, bytes).ok());
+        Json revision = Json::object();
+        revision["schema"] = Json(orch::kPlanEventSchema);
+        revision["plan"] = Json(*view->adoptedPlan);
+        revision["hash"] = Json(orch::planDraftHash(unreadable));
+        revision["parent"] = Json(approved.record.headHash);
+        revision["name"] = Json(unreadable.name);
+        revision["actor"] = Json("user");
+        ws::IdGenerator ids;
+        QVERIFY(tx->appendEvent(ws::EventRecord{ids.next<ws::IdKind::Event>().take(), orch::kPlanRevisionEvent, subject, revision.dump(), ws::utcNow()}).ok());
+        QVERIFY(tx->commit().ok());
+    }
+    MainWindow w(opts(d, "edits.mgworkspace"));
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    QVERIFY(w.composeWithAi());
+    settle();
+    AiSongFlow* flow = w.studioShell()->aiSongFlow();
+    QVERIFY2(flow->planSectionsNote().contains(QStringLiteral("The approved plan can't be shown: the key field: \"H sharp-ish\"")), qPrintable(flow->planSectionsNote()));
+    QCOMPARE(int(flow->planSections().size()), 2);  // the sections are still listed
+}
+
 // MG-3538: the number is chosen in the AI start step or in the Brief tab, with its limits shown while nothing is sent.
 void TestAiSongFlow::layersAreChosenBeforeAsking() {
     QTemporaryDir d;
@@ -338,6 +534,61 @@ void TestAiSongFlow::fallbackIsAnnouncedBeforeOffline() {
     QCOMPARE(events(*svc, orch::kLlmPlanRequestEvent), std::size_t(0));  // the offline plan sends nothing
 }
 
+// MG-1254: with the option on, a server that takes a grammar gets it and the request record names it; any other provider
+// is refused with the reason, nothing is recorded or sent, and no other provider is tried.
+void TestAiSongFlow::grammarOptionConstrainsOrRefuses() {
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    auto w = std::make_unique<MainWindow>(opts(d, "grammar.mgworkspace"));
+    w->show();
+    QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+    ws::WorkspaceService* svc = w->document()->workspaceService();
+    AiSongFlow* flow = w->studioShell()->aiSongFlow();
+    const auto connection = [](std::shared_ptr<ai::ModelProvider> p) {
+        AiSongFlow::Connection c{std::move(p), {}, {}};
+        c.constrainToGrammar = true;
+        return c;
+    };
+    auto plain = mockProvider(exampleMgl());
+    flow->setProviderSource([plain, connection] { return connection(plain); });
+    QVERIFY(w->composeWithAi());
+    settle();
+    composer::SongBrief brief;
+    brief.prompt = "A short calm piano piece.";
+    qobject_cast<BriefPanel*>(tab(*w, "brief"))->setBrief(brief);
+    auto* panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
+    QVERIFY(!panel->triggerPrimary());
+    settle();
+    QVERIFY2(flow->fallbackReason().contains("Nothing was sent"), qPrintable(flow->fallbackReason()));
+    QCOMPARE(plain->calls(), 0);
+    QCOMPARE(events(*svc, orch::kLlmPlanRequestEvent), std::size_t(0));
+
+    auto caps = ai::localCompatibleCapabilities(false);
+    caps.grammarConstrained = true;
+    caps.grammarFormat = ai::kGrammarFormatGbnf;
+    ai::StructuredResponse reply;
+    reply.ok = true;
+    reply.text = exampleMgl();
+    reply.stopReason = ai::StopReason::EndTurn;
+    auto server = std::make_shared<ai::ScriptedModelProvider>("scripted-grammar-mock", caps, std::vector<ai::StructuredResponse>{reply});
+    flow->setProviderSource([server, connection] { return connection(server); });
+    QVERIFY2(flow->askForPlan(), qPrintable(flow->statusText()));
+    flow->waitForIdle();
+    settle();
+    QCOMPARE(server->calls(), 1);
+    QVERIFY(server->lastRequest().grammar.has_value());
+    QCOMPARE(server->lastRequest().grammar->format, std::string("gbnf"));
+    auto rd = std::move(svc->store().read()).take();
+    bool recorded = false;
+    for (const auto& e : rd->events(100000).value())
+        if (e.kind == orch::kLlmPlanRequestEvent) {
+            const Json p = Json::parse(e.payload).value();
+            recorded = p["grammarDecoding"]["constrained"].asString() == "on" &&
+                       p["grammarDecoding"]["grammar_sha256"].asString() == server->lastRequest().grammar->sha256;
+        }
+    QVERIFY(recorded);
+}
+
 void TestAiSongFlow::planWithoutNotesIsExplained() {
     QTemporaryDir d;
     QVERIFY(d.isValid());
@@ -393,6 +644,546 @@ void TestAiSongFlow::planWithoutNotesIsExplained() {
     QCOMPARE(flow->step(), composer::AiFlowStep::Review);
     QVERIFY2(!panel->statusLabel()->text().contains(advice), qPrintable(panel->statusLabel()->text()));
     QVERIFY(!panel->newPlanButton()->isVisibleTo(panel));
+}
+
+// MG-4043: a lock that no plan from the brief can keep is told before anything is asked or paid.
+void TestAiSongFlow::lockedSongIsNotAsked() {
+    for (const LockCase& c : lockCases()) {
+        Page p(ownSong());
+        QVERIFY2(p.ask(), c.what);  // a plan that is in review already
+        QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+        const QString attempt = p.flow->attempt();
+        const int calls = p.mock->calls(), connections = p.connections;
+        const auto requests = events(p.svc(), orch::kLlmPlanRequestEvent);
+        QVERIFY(calls == 1 && connections > 0 && requests == 1);
+
+        QVERIFY2(p.lock(c, true), c.what);
+        const std::string song = p.song();
+        p.setBrief("Another evening song.");
+        QVERIFY2(!p.ask(), c.what);
+        const QString text = p.flow->statusText();
+        QVERIFY2(text.startsWith("Not asked:") && text.contains(c.named) && text.contains("Nothing was sent. Unlock it"),
+                 qPrintable(QString(c.what) + ": " + text));
+        QCOMPARE(p.panel->statusLabel()->text(), text);
+        QCOMPARE(p.mock->calls(), calls);
+        QCOMPARE(p.connections, connections);  // not even the consent question; the budget is reserved behind the connection
+        QCOMPARE(events(p.svc(), orch::kLlmPlanRequestEvent), requests);
+        QCOMPARE(p.song(), song);
+        QVERIFY(!p.flow->fallbackAnnounced() && !p.panel->offlineButton()->isVisibleTo(p.panel));
+        QCOMPARE(composer::loadBriefDraft(p.svc(), "main").value()->prompt, std::string("Another evening song."));
+        QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+        QCOMPARE(p.flow->attempt(), attempt);
+        QVERIFY(p.flow->proposal().has_value());
+
+        QVERIFY2(p.lock(c, false), c.what);
+        QVERIFY2(p.ask(), qPrintable(p.flow->statusText()));
+        QCOMPARE(events(p.svc(), orch::kLlmPlanRequestEvent), requests + 1);
+        QCOMPARE(p.mock->calls(), calls + 1);
+    }
+    // Without a connection the lock is named first: asking again after connecting would be refused.
+    Page p(ownSong());
+    p.connected = false;
+    QVERIFY(p.lock(lockCases()[0], true));
+    QVERIFY(!p.ask());
+    QVERIFY2(p.flow->statusText().contains("SOLO"), qPrintable(p.flow->statusText()));
+    QVERIFY(!p.flow->fallbackAnnounced());
+    QCOMPARE(p.connections, 0);
+    // Region locks that nobody can read protect the whole song.
+    Composition unreadable = ownSong();
+    unreadable.metadata[kRegionLocksKey] = "{";
+    StudioDocument classic;
+    QVERIFY(classic.loadSong(unreadable, "load").ok());
+    ComposerSessionService session(&classic);
+    QVERIFY(session.lockInTheWayOf(QString()).contains("cannot be read"));
+    QVERIFY(session.lockInTheWayOf(QString::fromStdString(exampleMgl())).contains("cannot be read"));
+}
+
+// MG-4043: a lock that such a plan keeps does not stop the request, and the request is the same as without locks.
+void TestAiSongFlow::lockThatThePlanKeepsIsAsked() {
+    composer::SongBrief b;
+    b.prompt = "A warm evening song.";
+    b.tempo = 96;
+    const std::string standIn = composer::standInPlanText(composer::planDraftFromBrief(b));
+    QVERIFY(!standIn.empty());
+    std::vector<std::string> digests;
+    for (const bool locked : {false, true}) {
+        Page p(compiled(standIn));
+        if (locked) QVERIFY(p.lock(lockCases()[0], true));
+        QVERIFY2(p.ask(), qPrintable(p.flow->statusText()));
+        QCOMPARE(p.mock->calls(), 1);
+        digests.push_back(orch::llmPlanRequestDigest(p.mock->lastRequest()));
+    }
+    QCOMPARE(digests[0], digests[1]);
+}
+
+// MG-4043: a lock set while the plan is under way refuses the approval before anything is stored, and the plan stays.
+void TestAiSongFlow::lockSetDuringTheRequest() {
+    for (const bool offline : {false, true})
+        for (const LockCase& c : lockCases()) {
+            Page p(ownSong());
+            p.connected = !offline;
+            const bool sent = p.flow->askForPlan();
+            QCOMPARE(sent, !offline);
+            QVERIFY2(p.lock(c, true), c.what);  // the answer has not been taken yet
+            p.flow->waitForIdle();
+            settle();
+            if (offline) QVERIFY2(p.flow->continueOffline(), qPrintable(p.flow->statusText()));
+            QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+            const QString attempt = p.flow->attempt();
+            const auto roles = p.flow->chosenRoles();
+            QVERIFY(roles.size() > 1);
+            p.flow->setRoleChosen(roles.back(), false);
+            const auto chosen = p.flow->chosenRoles();
+            const std::string song = p.song();
+            const int calls = p.mock->calls(), connections = p.connections;
+            const auto stored = std::move(p.svc().store().read()).take()->events(100000).value().size();
+
+            QVERIFY2(!p.flow->approvePlan(), c.what);
+            const QString text = p.flow->statusText();
+            QVERIFY2(text.startsWith("Not approved: the plan cannot keep") && text.contains(c.named), qPrintable(QString(c.what) + ": " + text));
+            QCOMPARE(std::move(p.svc().store().read()).take()->events(100000).value().size(), stored);  // no adoption, no session
+            QVERIFY(!orch::SongSessionPlanner(p.svc()).attempt(attempt.toStdString()).value()->adoptedPlan);
+            QCOMPARE(p.mock->calls(), calls);
+            QCOMPARE(p.connections, connections);
+            QCOMPARE(p.song(), song);
+            QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+            QCOMPARE(p.flow->attempt(), attempt);
+            QCOMPARE(p.flow->chosenRoles(), chosen);
+
+            QVERIFY2(p.lock(c, false), c.what);
+            QVERIFY2(p.flow->approvePlan(), qPrintable(p.flow->statusText()));
+            p.flow->waitForIdle();
+            settle();
+            QVERIFY(orch::SongSessionPlanner(p.svc()).attempt(attempt.toStdString()).value()->adoptedPlan);
+            QCOMPARE(events(p.svc(), orch::kLlmPlanRequestEvent), std::size_t(offline ? 0 : 1));
+        }
+}
+
+// MG-4740: the first answer is not valid. A lock that the person sets while it is under way stops the second paid request, and the first
+// answer is kept. Without a lock the repair is asked for as before.
+void TestAiSongFlow::lockSetBeforeTheRepair() {
+    std::vector<LockCase> cases = lockCases();
+    cases.push_back({"none", "", nullptr});
+    for (const LockCase& c : cases) {
+        Page p(ownSong());
+        const std::string bad = "MGL 1\nthis is not a plan\n";
+        std::vector<ai::StructuredResponse> script(2);
+        script[0].text = bad;
+        script[1].text = exampleMgl();
+        for (auto& r : script) {
+            r.stopReason = ai::StopReason::EndTurn;
+            r.usage.inputTokens = 800;
+            r.usage.outputTokens = 100;
+            r.usage.reported = true;
+        }
+        p.mock = std::make_shared<ai::ScriptedModelProvider>("scripted-flow-mock", ai::localCompatibleCapabilities(false), script);
+        QVERIFY(p.flow->askForPlan());
+        if (c.set) QVERIFY2(p.lock(c, true), c.what);  // the answer has not been taken yet
+        p.flow->waitForIdle();
+        settle();
+        QCOMPARE(p.mock->calls(), c.set ? 1 : 2);
+        QCOMPARE(events(p.svc(), orch::kLlmPlanRequestEvent), std::size_t(c.set ? 1 : 2));
+        if (!c.set) {
+            QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+            continue;
+        }
+        const QString text = p.flow->statusText();
+        qInfo("%s", qPrintable(text));
+        QVERIFY2(text.startsWith("The model's plan was not valid, and it was not asked again") && text.contains(c.named) &&
+                     text.contains("Unlock it and ask again") && text.contains("Show refused plan") && !text.contains("repair turn"),
+                 qPrintable(QString(c.what) + ": " + text));
+        const auto kept = p.flow->refusedAttempt();
+        QVERIFY(p.flow->hasRefusedPlan() && kept);
+        QCOMPARE(kept->refusedMgl, bad);
+        QVERIFY(!p.flow->continueOffline());  // the built-in plan is no way round the lock
+    }
+}
+
+// MG-4441 (built by MG-4749): the person presses Cancel when the first answer has ended and is not looked at yet. That answer is not
+// valid; no repair is asked for.
+void TestAiSongFlow::cancelStopsTheRepair() {
+    Page p(ownSong());
+    std::vector<ai::StructuredResponse> script(2);
+    script[0].text = "MGL 1\nthis is not a plan\n";
+    script[1].text = exampleMgl();
+    for (auto& r : script) {
+        r.stopReason = ai::StopReason::EndTurn;
+        r.usage.inputTokens = 800;
+        r.usage.outputTokens = 100;
+        r.usage.reported = true;
+    }
+    p.mock = std::make_shared<ai::ScriptedModelProvider>("scripted-flow-mock", ai::localCompatibleCapabilities(false), script);
+    QVERIFY(p.flow->askForPlan());
+    QThread::msleep(500);  // the answer ends; no event runs, so the window has not taken it
+    p.flow->cancel();
+    p.flow->waitForIdle();
+    settle();
+    QCOMPARE(p.mock->calls(), 1);
+    const QString text = p.flow->statusText();
+    QVERIFY2(text.contains("you cancelled") && text.contains("it was not asked for again"), qPrintable(text));
+    QVERIFY2(text.startsWith("Cancelled. A request had already been sent, so it may still be charged. "), qPrintable(text));  // MG-4784: the first one
+}
+
+// MG-4784: the person cancels a plan request while it waits for its turn, or when it has left. Only then a possible charge is named,
+// before today's words. Planted fault: the words of before.
+void TestAiSongFlow::cancelNamesTheCharge() {
+    class Held : public ai::ScriptedModelProvider {
+    public:
+        explicit Held(bool left) : ScriptedModelProvider("scripted-flow-mock", ai::localCompatibleCapabilities(false), {}), left_(left) {}
+        ai::StructuredResponse send(const ai::StructuredRequest&) override {
+            held = true;
+            for (int i = 0; i < 2000 && !gone; ++i) QThread::msleep(5);
+            return ai::failedResponse(*this, left_ ? ai::makeFailure(ai::FailureKind::Cancelled, "provider.cancelled", "cancelled")
+                                                   : ai::makeFailure(ai::FailureKind::Cancelled, "budget.cancelled", "cancelled before request; nothing was sent"));
+        }
+        void cancel() override { gone = true; }
+        std::atomic<bool> held{false}, gone{false};
+
+    private:
+        bool left_;
+    };
+    const QString sentence = QStringLiteral("Cancelled. A request had already been sent, so it may still be charged. ");
+    const QString today = QStringLiteral("AI planning is not available: the plan request failed (");
+    for (const bool left : {false, true}) {
+        Page p(ownSong());
+        auto held = std::make_shared<Held>(left);
+        p.mock = held;
+        const auto end = qScopeGuard([&] { held->gone = true; });
+        QVERIFY(p.flow->askForPlan());
+        QTRY_VERIFY_WITH_TIMEOUT(held->held.load(), 20000);
+        p.flow->cancel();
+        p.flow->waitForIdle();
+        settle();
+        const QString text = p.flow->statusText();
+        QVERIFY2(text.startsWith(left ? sentence + today : today), qPrintable(text));
+        QCOMPARE(text.contains("charged"), left);
+        // The next question starts afresh: a failure that never left says nothing about a charge.
+        auto waits = std::make_shared<Held>(false);
+        p.mock = waits;
+        const auto endToo = qScopeGuard([&] { waits->gone = true; });
+        QVERIFY(p.flow->askForPlan());
+        QTRY_VERIFY_WITH_TIMEOUT(waits->held.load(), 20000);
+        p.flow->cancel();
+        p.flow->waitForIdle();
+        settle();
+        QVERIFY2(p.flow->statusText().startsWith(today), qPrintable(p.flow->statusText()));
+    }
+}
+
+// MG-4740: a request that waits for its turn or for a rate limit. The connection asks the last question when the wait is over; this
+// stand-in does the same. Refused then: nothing more is sent, and the window says why.
+void TestAiSongFlow::lockWhileARequestWaits() {
+    class Waits : public ai::ScriptedModelProvider {
+    public:
+        Waits(int at, std::vector<ai::StructuredResponse> script)
+            : ScriptedModelProvider("scripted-flow-mock", ai::localCompatibleCapabilities(false), std::move(script)), at_(at) {}
+        ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+            if (++number_ == at_) {
+                waiting = true;
+                for (int i = 0; i < 2000 && !go; ++i) QThread::msleep(5);
+            }
+            if (auto f = ai::refusedAtLast(r)) return ai::failedResponse(*this, std::move(*f));
+            return ScriptedModelProvider::send(r);
+        }
+        std::atomic<bool> waiting{false}, go{false};
+
+    private:
+        int at_, number_ = 0;
+    };
+    const std::string bad = "MGL 1\nthis is not a plan\n";
+    for (const int at : {1, 2}) {  // the first request, the repair
+        Page p(ownSong());
+        std::vector<ai::StructuredResponse> script(2);
+        script[0].text = bad;
+        script[1].text = exampleMgl();
+        for (auto& r : script) {
+            r.stopReason = ai::StopReason::EndTurn;
+            r.usage.inputTokens = 800;
+            r.usage.outputTokens = 100;
+            r.usage.reported = true;
+        }
+        auto waits = std::make_shared<Waits>(at, script);
+        p.mock = waits;
+        const auto end = qScopeGuard([&] { waits->go = true; });
+        QVERIFY(p.flow->askForPlan());
+        QTRY_VERIFY_WITH_TIMEOUT(waits->waiting.load(), 20000);
+        QVERIFY(p.lock(lockCases()[0], true));
+        waits->go = true;
+        p.flow->waitForIdle();
+        settle();
+        QCOMPARE(waits->calls(), at - 1);
+        const QString text = p.flow->statusText();
+        qInfo("%s", qPrintable(text));
+        QVERIFY2(text.contains("SOLO") && text.contains("Unlock it and ask again"), qPrintable(text));
+        QCOMPARE(text.contains("Nothing was sent"), at == 1);
+        QVERIFY(!p.flow->fallbackAnnounced() && !p.flow->continueOffline());  // the built-in plan is no way round the lock
+        if (at == 1) QVERIFY2(text.startsWith("Not asked:"), qPrintable(text));
+        if (at == 2) {  // the answer that was paid for stays, with its reasons
+            const auto kept = p.flow->refusedAttempt();
+            QVERIFY(p.flow->hasRefusedPlan() && kept);
+            QCOMPARE(kept->refusedMgl, bad);
+            QVERIFY(std::any_of(kept->reasons.begin(), kept->reasons.end(), [](const orch::PlanReason& r) { return r.code == orch::kPlanLocked; }));
+        }
+        QVERIFY(p.lock(lockCases()[0], false));
+        QVERIFY(p.flow->askForPlan());  // unlocked, the page asks again
+        p.flow->waitForIdle();
+        settle();
+        QVERIFY(waits->calls() > at - 1);
+    }
+    // The window closes while a request waits: no deadlock, nothing sent.
+    auto waits = std::make_shared<Waits>(1, std::vector<ai::StructuredResponse>(1));
+    {
+        Page p(ownSong());
+        p.mock = waits;
+        QVERIFY(p.flow->askForPlan());
+        QTRY_VERIFY_WITH_TIMEOUT(waits->waiting.load(), 20000);
+        std::thread later([waits] {
+            std::this_thread::sleep_for(std::chrono::milliseconds(300));
+            waits->go = true;
+        });
+        p.w.reset();
+        later.join();
+    }
+    QCOMPARE(waits->calls(), 0);
+}
+
+// MG-1316 (CAP-0030 AC-1): a rate-limited plan request is told in its own words with Retry this step beside Continue offline.
+// Waiting or refreshing sends nothing. The press sends the same request once (not the Brief tab's later edit), records a retry
+// attempt naming the failed one and saves no brief. After the song is opened again the retry is still offered and sends the
+// stored brief's request. A server error offers no retry.
+void TestAiSongFlow::retryRateLimitedPlanStep() {
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    ai::StructuredResponse limited;
+    limited.failure = ai::makeFailure(ai::FailureKind::RateLimited, "provider.rate_limited", "too many requests", 429, 30000);
+    ai::StructuredResponse good;
+    good.text = exampleMgl();
+    good.stopReason = ai::StopReason::EndTurn;
+    good.usage.inputTokens = 800;
+    good.usage.outputTokens = 100;
+    good.usage.reported = true;
+    auto mock = std::make_shared<ai::ScriptedModelProvider>("scripted-flow-mock", ai::localCompatibleCapabilities(false),
+                                                            std::vector<ai::StructuredResponse>{limited, limited, good});
+    const auto otherEvents = [](ws::WorkspaceService& svc) {
+        auto rd = std::move(svc.store().read()).take();
+        std::vector<std::string> out;
+        for (const auto& e : rd->events(100000).value())
+            if (e.kind.rfind("plan.llm.", 0) != 0) out.push_back(e.kind + "|" + e.payload);
+        return out;
+    };
+    std::string firstText;
+    {
+        auto w = std::make_unique<MainWindow>(opts(d, "retry.mgworkspace"));
+        w->show();
+        QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+        AiSongFlow* flow = w->studioShell()->aiSongFlow();
+        flow->setProviderSource([mock] { return AiSongFlow::Connection{mock, {}, {}}; });
+        QVERIFY(w->composeWithAi());
+        settle();
+        auto* briefTab = qobject_cast<BriefPanel*>(tab(*w, "brief"));
+        composer::SongBrief brief;
+        brief.prompt = "A bright pop song with a clean guitar.";
+        briefTab->setBrief(brief);
+        auto* panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
+        QVERIFY(!panel->retryButton()->isVisible());
+        QVERIFY(flow->askForPlan());
+        flow->waitForIdle();
+        settle();
+        QCOMPARE(mock->calls(), 1);
+        firstText = mock->lastRequest().turns.empty() ? std::string() : mock->lastRequest().turns.front().text;
+        const QString said = panel->statusLabel()->text();
+        QVERIFY2(said == QStringLiteral("The plan request was rate limited by scripted-flow-mock. Nothing is sent automatically. Retry this "
+                                        "step sends the same request once; Continue offline uses the built-in planner."),
+                 qPrintable(said));
+        QVERIFY(panel->retryButton()->isVisible());
+        QCOMPARE(panel->retryButton()->accessibleName(), QStringLiteral("Retry the rate-limited plan request"));
+        QVERIFY(panel->offlineButton()->isVisible());
+        // Waiting and refreshing send nothing.
+        QTest::qWait(50);
+        QVERIFY(flow->begin());
+        settle();
+        QCOMPARE(mock->calls(), 1);
+        // The Brief tab is edited after the failure; the retry must not read it or save a brief.
+        composer::SongBrief edited = brief;
+        edited.prompt = "An edit made after the rate limit: zebra trombone.";
+        briefTab->setBrief(edited);
+        ws::WorkspaceService& svc = *w->document()->workspaceService();
+        const auto before = otherEvents(svc);
+        panel->retryButton()->click();
+        flow->waitForIdle();
+        settle();
+        QCOMPARE(mock->calls(), 2);
+        QCOMPARE(mock->lastRequest().turns.front().text, firstText);
+        QVERIFY(mock->lastRequest().turns.front().text.find("zebra") == std::string::npos);
+        QVERIFY(otherEvents(svc) == before);  // no brief saved, nothing else written
+        orch::SongSessionPlanner planner(svc);
+        auto h = planner.history();
+        QVERIFY(h.ok() && h.value().size() == 2);
+        QCOMPARE(h.value()[1].retryOf, h.value()[0].attempt);
+        QCOMPARE(h.value()[1].provenance.requestDigests.front(), h.value()[0].provenance.requestDigests.front());
+        QVERIFY(panel->retryButton()->isVisible());  // rate limited again: offered again, not sent
+        QCOMPARE(mock->calls(), 2);
+    }
+    {
+        // Opened again: the retry is still offered; the press sends the stored brief's request once.
+        auto w = std::make_unique<MainWindow>(opts(d, "retry.mgworkspace"));
+        w->show();
+        QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+        AiSongFlow* flow = w->studioShell()->aiSongFlow();
+        flow->setProviderSource([mock] { return AiSongFlow::Connection{mock, {}, {}}; });
+        QVERIFY(w->composeWithAi());
+        settle();
+        auto* panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
+        QCOMPARE(mock->calls(), 2);
+        QVERIFY(flow->retryAvailable());
+        QVERIFY(panel->retryButton()->isVisible());
+        panel->retryButton()->click();
+        flow->waitForIdle();
+        settle();
+        QCOMPARE(mock->calls(), 3);
+        QCOMPARE(mock->lastRequest().turns.front().text, firstText);
+        QCOMPARE(flow->step(), composer::AiFlowStep::Review);
+        QVERIFY(!panel->retryButton()->isVisible());
+    }
+    {
+        // A server error offers no retry, and the slot refuses.
+        QTemporaryDir d2;
+        ai::StructuredResponse server;
+        server.failure = ai::makeFailure(ai::FailureKind::ServerError, "provider.server", "server error", 500);
+        auto bad = std::make_shared<ai::ScriptedModelProvider>("scripted-flow-mock", ai::localCompatibleCapabilities(false),
+                                                               std::vector<ai::StructuredResponse>{server, good});
+        auto w = std::make_unique<MainWindow>(opts(d2, "server.mgworkspace"));
+        w->show();
+        QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+        AiSongFlow* flow = w->studioShell()->aiSongFlow();
+        flow->setProviderSource([bad] { return AiSongFlow::Connection{bad, {}, {}}; });
+        QVERIFY(w->composeWithAi());
+        settle();
+        composer::SongBrief brief;
+        brief.prompt = "A short calm piano piece.";
+        qobject_cast<BriefPanel*>(tab(*w, "brief"))->setBrief(brief);
+        auto* panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
+        QVERIFY(flow->askForPlan());
+        flow->waitForIdle();
+        settle();
+        QCOMPARE(bad->calls(), 1);
+        QVERIFY(!panel->retryButton()->isVisible());
+        QVERIFY(panel->statusLabel()->text().contains(QStringLiteral("AI planning is not available")));
+        QVERIFY(!flow->retryPlanStep());
+        QCOMPARE(bad->calls(), 1);
+    }
+}
+
+namespace {
+// The song's whole event record, in order: requests, results, plans, briefs and revisions.
+std::vector<std::string> allEvents(Page& p) {
+    (void)p.doc().revisionToken();  // a finished edit is stored now
+    auto rd = std::move(p.svc().store().read()).take();
+    std::vector<std::string> out;
+    for (const auto& e : rd->events(100000).value()) out.push_back(e.kind + "|" + e.payload);
+    return out;
+}
+// A provider with these answers under the name of every scripted mock here (the retry goes to the same provider only).
+std::shared_ptr<ai::ScriptedModelProvider> scripted(std::vector<ai::StructuredResponse> answers, bool grammar = false) {
+    auto caps = ai::localCompatibleCapabilities(false);
+    caps.grammarConstrained = grammar;
+    if (grammar) caps.grammarFormat = std::string(ai::kGrammarFormatEbnf);
+    return std::make_shared<ai::ScriptedModelProvider>("scripted-flow-mock", caps, std::move(answers));
+}
+ai::StructuredResponse tooMany() {
+    ai::StructuredResponse r;
+    r.failure = ai::makeFailure(ai::FailureKind::RateLimited, "provider.rate_limited", "too many requests", 429, 30000);
+    return r;
+}
+ai::StructuredResponse goodPlan() {
+    ai::StructuredResponse r;
+    r.text = exampleMgl();
+    r.stopReason = ai::StopReason::EndTurn;
+    return r;
+}
+}  // namespace
+
+// MG-1316 with MG-4043: a lock set after the rate limit stops the retry as it stops a first request: nothing is sent, no
+// connection (consent, budget) is asked for, nothing is recorded and the plans in the song stay. Unlocked, one press sends once.
+void TestAiSongFlow::retryIsCheckedLikeTheFirstRequest() {
+    for (const LockCase& c : lockCases()) {
+        Page p(ownSong());
+        p.mock = scripted({goodPlan(), tooMany(), goodPlan()});
+        QVERIFY2(p.ask(), c.what);  // a stored plan
+        QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+        QVERIFY2(p.ask(), c.what);  // the next request is rate limited
+        QCOMPARE(p.mock->calls(), 2);
+        QVERIFY(p.panel->retryButton()->isVisibleTo(p.panel));
+
+        QVERIFY2(p.lock(c, true), c.what);
+        const auto before = allEvents(p);
+        const std::string song = p.song();
+        const int connections = p.connections;
+        p.panel->retryButton()->click();
+        p.flow->waitForIdle();
+        settle();
+        QVERIFY2(p.mock->calls() == 2, qPrintable(QString("%1 is locked and the retry sent a request").arg(c.what)));
+        QCOMPARE(p.connections, connections);
+        QVERIFY2(allEvents(p) == before, c.what);
+        QCOMPARE(p.song(), song);
+        const QString text = p.panel->statusLabel()->text();
+        QVERIFY2(text.startsWith("Not asked:") && text.contains(c.named) && text.contains("Nothing was sent. Unlock it"), qPrintable(text));
+        QVERIFY(!p.panel->offlineButton()->isVisibleTo(p.panel));  // the built-in plan is no way round the lock
+        QVERIFY(p.panel->retryButton()->isVisibleTo(p.panel));
+
+        QVERIFY2(p.lock(c, false), c.what);
+        p.panel->retryButton()->click();
+        p.flow->waitForIdle();
+        settle();
+        QCOMPARE(p.mock->calls(), 3);
+        QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+    }
+}
+
+// MG-1316 with MG-1254: a server that stopped taking the grammar gets no retry without it. No connection: the same. Both
+// announce the offline way, also after the song was opened again, and record nothing.
+void TestAiSongFlow::retryWithoutGrammarOrConnection() {
+    for (const bool grammar : {true, false}) {
+        Page p(ownSong());
+        auto first = scripted({tooMany()}, grammar);
+        auto later = scripted({goodPlan()});  // the same name, no grammar any more
+        std::shared_ptr<ai::ModelProvider> now = first;
+        const auto source = [&now, grammar] {
+            AiSongFlow::Connection c{now, now ? QString() : QStringLiteral("not connected"), {}};
+            c.constrainToGrammar = grammar;
+            return c;
+        };
+        p.flow->setProviderSource(source);
+        QVERIFY(p.ask());
+        QCOMPARE(first->calls(), 1);
+        QCOMPARE(first->lastRequest().grammar.has_value(), grammar);
+        p.w.reset();  // closed and opened again
+        p.w = std::make_unique<MainWindow>(opts(p.dir, "locks.mgworkspace"));
+        p.w->show();
+        QVERIFY(QTest::qWaitForWindowExposed(p.w.get()));
+        p.flow = p.w->studioShell()->aiSongFlow();
+        p.flow->setProviderSource(source);
+        QVERIFY(p.w->composeWithAi());
+        settle();
+        p.panel = qobject_cast<AiSongFlowPanel*>(tab(*p.w, "ai_song"));
+        QVERIFY(p.panel->retryButton()->isVisibleTo(p.panel));
+        now = grammar ? later : nullptr;
+        const auto before = allEvents(p);
+        p.panel->retryButton()->click();
+        p.flow->waitForIdle();
+        settle();
+        QCOMPARE(first->calls(), 1);
+        QVERIFY2(later->calls() == 0, "the retry went out without the grammar");
+        QVERIFY(allEvents(p) == before);
+        const QString said = p.panel->statusLabel()->text();
+        QVERIFY2(said.contains(grammar ? "Nothing was sent" : "not connected") && said.contains("continue offline"), qPrintable(said));
+        QVERIFY(p.panel->retryButton()->isVisibleTo(p.panel));
+        QVERIFY(p.panel->offlineButton()->isVisibleTo(p.panel));
+        p.panel->offlineButton()->click();
+        settle();
+        QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+        QCOMPARE(later->calls(), 0);
+    }
 }
 
 MG_QTEST_MAIN(test_ai_song_flow, TestAiSongFlow)

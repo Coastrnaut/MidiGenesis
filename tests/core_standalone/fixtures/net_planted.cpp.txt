@@ -1,0 +1,2 @@
+// MG-3461 planted source: raises a network code that has no recovery entry, so core.net_recovery_codes must fail on it.
+return refuse("net.planted", "planted for the check's self-test");

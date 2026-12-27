@@ -4,6 +4,9 @@
 #include "midigenesis/analysis/originality_spans.h"
 #include "midigenesis/analysis/similarity_representations.h"
 
+#include <algorithm>
+#include <cmath>
+
 namespace mg::analysis {
 
 // Measured by `mg_core_tests originality_error_rates_check measure`. Measure again after any change to a rule that
@@ -17,9 +20,24 @@ ScreenErrorCounts publishedErrorCounts(ScreenMode mode) {
     return {};
 }
 
-Json errorRatesJson(ScreenMode mode, double threshold) {
+Json wilsonIntervalJson(int count, int of) {
+    const double z = 1.959963984540054, n = static_cast<double>(of), p = static_cast<double>(count) / n, z2 = z * z, d = 1.0 + z2 / n;
+    const double centre = (p + z2 / (2.0 * n)) / d, half = z * std::sqrt(p * (1.0 - p) / n + z2 / (4.0 * n * n)) / d;
+    Json j = Json::object();
+    j["count"] = static_cast<std::int64_t>(count);
+    j["of"] = static_cast<std::int64_t>(of);
+    j["rate"] = p;
+    j["low"] = std::clamp(centre - half, 0.0, p);   // rounding must not put the low end above the rate (0 of n)
+    j["high"] = std::clamp(centre + half, p, 1.0);  // nor the high end below it (n of n)
+    j["level"] = 0.95;
+    j["rule"] = "wilson";
+    return j;
+}
+
+Json errorRatesJson(ScreenMode mode, double threshold, bool uncertainty) {
     const ScreenErrorCounts counts = publishedErrorCounts(mode);
-    const auto share = [](int count, int of) {
+    const auto share = [uncertainty](int count, int of) {
+        if (uncertainty && of > 0) return wilsonIntervalJson(count, of);  // MG-2634
         Json j = Json::object();
         j["count"] = static_cast<std::int64_t>(count);
         j["of"] = static_cast<std::int64_t>(of);

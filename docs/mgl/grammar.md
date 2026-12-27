@@ -61,6 +61,7 @@ arrange     = "ARRANGE" "ENERGY" ;                     (section ENERGY also shap
 ppq         = "PPQ" Integer ;                          (pulses per quarter note)
 pickup      = "PICKUP" duration ;                      (anacrusis before bar 1)
 tempo       = "TEMPO" number [ "BPM" ] [ "AT" position ] ;
+cue         = "CUE" number "SECONDS" ;                 (the song ends on this time; before the first SECTION)
 key         = "KEY" TONIC_MODE ;                       (D_MINOR, F#_DORIAN, Bb_MAJOR)
 scale       = "SCALE" word ;                           (the notes of the engines, such as BLUES)
 tuning      = "TUNING" word number { number } ;        (cents of each scale degree above the tonic, first 0)
@@ -70,6 +71,14 @@ meter       = "METER" N/D [ "AT" "BAR" Integer ] ;
 `TEMPO` without `AT` sets the starting tempo; `BPM` is an optional unit word. `METER` takes digits only
 (`6/8`, not `6/8.`). `SCALE` names the scale that the engines, `TRANSFORM DIATONIC` and `DEVELOPMENT` use, on the tonic of `KEY`
 (C without `KEY`). Roman numerals, `MODULATE` and the key of the song keep to `KEY`. Without `SCALE` the mode of `KEY` is the scale.
+
+`CUE n SECONDS` (MG-2339) states the length of a cue, for music that must end on a fixed time (a 30-second spot, a cue
+to picture): 0 < n <= 3600 with at most 3 decimals, at most once, before the first SECTION. The compile adds one tempo change at
+the first bar of the last section so that the last bar ends within 1 ms of the cue; bar counts, meters and every earlier tempo stay.
+With a TEMPO change inside the last section only the part before that change is rescaled. A cue that needs a tempo more than 15%
+away from the tempo there (or outside 20..400 BPM), or that comes before the last section starts, is refused with
+`mgl.cue.unreachable`, which names the tempo needed and a bar count of the last section that would fit. `midigenesis mgl inspect`
+then also lists each section's start and end in seconds and a `cue` object (`seconds`, `end_seconds`, `tempo_bpm`, `bar`).
 
 `ARRANGE ENERGY` (MG-3756) lets section `ENERGY` change the arrangement as well as the loudness. With it, each ENGINE cell of a
 section with ENERGY e: pad, strings, arpeggio, winds, brass and percussion tracks rest when e is below 0.4 (a track `PARAM
@@ -97,7 +106,7 @@ TEMPO 88.5 BPM AT BAR 5
 METER 4/4
 METER 7/8 AT BAR 5
 SECTION INTRO 4 BARS { TYPE INTRO; ENERGY 0.2 TO 0.6; TENSION 0.3; HARMONY loop }
-SECTION OUTRO 1 BAR { TYPE OUTRO; ENERGY 0.4 }
+SECTION OUTRO 1 BAR { TYPE OUTRO; ENERGY 0.4; HARMONY loop }
 HARMONY loop { F#m | E | D | C#m }
 TRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..G4 }
 PATCH TRACK PAD BAR 0 { NOTE C#4 AT BAR 0 BEAT 9/2 LENGTH 1/8 }
@@ -149,12 +158,16 @@ section; 0.5 is neutral, and a section without `TENSION` plays exactly as one wi
 - dynamics: every velocity is scaled by 1 + 0.3 d (TENSION 1: +15 %, TENSION 0: -15 %);
 - pitch content (pitched tracks, not drums): a seeded share of 0.5 x 2|d| of the notes moves by one or two semitones,
   above 0.5 to a tension tone (a scale tone outside the sounding chord and the tonic triad), below 0.5 to a stable
-  tone (a chord tone in the tonic triad). Bass notes on a chord change keep their pitch.
+  tone (a chord tone in the tonic triad). Bass notes on a chord change stay out of this step;
+- number of notes (pitched tracks): with d above 0, a share |d| of the starts whose notes last at least half a beat is
+  split in two halves; with d below 0, a share |d| of the starts off the strong beats is left out (never the first of a bar);
+- octave (pitched tracks): up to a share |d| of the notes moves up an octave (d above 0) or down an octave (d below 0) where the
+  range of the track allows it, bass notes on a chord change included.
 
 Higher TENSION therefore raises the tonal tension proxy of the section and lower TENSION lowers it. THEME,
 PHRASE and PATCH notes are written material and are not changed. The compose request projection of a plan carries
-TENSION as the section's declared tension (no `mgl.compile.request_lossy` note) and the song engine applies the same
-rule to that section's engine notes. `HARMONY` selects the named harmony the section plays
+TENSION as the section's declared tension (no `mgl.compile.request_lossy` note) and the song engine applies the first
+two points (dynamics and pitch content) to that section's engine notes. `HARMONY` selects the named harmony the section plays
 (default `main`). Each item may appear once (`mgl.parse.duplicate_item`). The example above shows every section item.
 
 ## HARMONY
@@ -170,7 +183,7 @@ hitem   = "VOICING" ( CLOSE | OPEN | DROP2 | DROP3 | SPREAD )
 ```
 
 The default harmony name is `main`. Bars are separated by `|`; several chords in one bar split it evenly.
-`[ ... ] x2` repeats a group (groups nest at most 8 deep, `mgl.parse.too_deep`). Harmony bar numbers in
+`[ ... ] x2` repeats a group (`x1` to `x64`; groups nest at most 8 deep, `mgl.parse.too_deep`). Harmony bar numbers in
 `CADENCE`, `MODULATE` and `LOCK` count the expanded progression from 1.
 
 - `VOICING` shapes the chords of `ENGINE` tracks that play chords (not leads, winds, brass, bass or drums), counted from the
@@ -186,7 +199,9 @@ The default harmony name is `main`. Bars are separated by `|`; several chords in
   leading tone or scale degree 2. Bass tracks play the chord root at the start of the cadence chord and, except for
   HALF, of the chord before it. Chord, pad and other pitched tracks put the target on top and the root at the bottom of
   the cadence chord's attack. Drums, THEME, PHRASE and PATCH notes are not changed. Validation warns
-  `mgl.compile.no_effect` only when no section playing the harmony reaches a goal bar with a pitched ENGINE track.
+  `mgl.compile.no_effect` only when no section playing the harmony reaches a goal bar with a pitched ENGINE track. A
+  track whose `REGISTER` has no room for the target misses it: `compile` and `validate --lint` then name the cadence
+  as declared but not realised (`lint.harmony.cadence_not_realised`); a wider `REGISTER` helps.
 - `MODULATE` (repeatable) changes the key from the given bar on, so later roman numerals resolve in the new key. The
   compiler also writes a song key change (MIDI key signature, MusicXML key, project key map) at the score bar where the
   key in force changes, including the return to the plan key when a progression cycles; a change at the first bar sets
@@ -200,7 +215,7 @@ SECTION A 6 BARS
 SECTION B 4 BARS { HARMONY turn }
 HARMONY main { [ C | Am ] x2 | F G | C; VOICING DROP2; CADENCE AUTHENTIC AT BAR 6; LOCK BAR 1; LOCK BARS 5..6 }
 HARMONY turn { I | vi | IV | V7; CADENCE HALF; MODULATE G_MAJOR AT BAR 3 }
-TRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..G4 }
+TRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..D5 }
 ```
 
 ## THEME
@@ -280,7 +295,7 @@ TRACK ANSWER { ROLE LEAD; THEME LINE }
 track = "TRACK" name "{" kitem { ";" kitem } [";"] "}" ;
 kitem = "ENGINE" Identifier
       | "ROLE" word
-      | "FOLLOW" ( "HARMONY" [ Identifier [ SNAP | TRANSPOSE ] ] | "TRACK" name )
+      | "FOLLOW" ( "HARMONY" [ Identifier [ SNAP | TRANSPOSE | RELATIVE ] ] | "TRACK" name )
       | "REGISTER" pitch ".." pitch
       | "THEME" name
       | "VARIATION" number
@@ -311,8 +326,10 @@ oitem = "ENGINE" Identifier | "THEME" name | "DENSITY" number | "VARIATION" numb
   smaller way, a tritone down), before `FOLLOW HARMONY`; `KEY_CHANGE KEEP` plays them as written, and `mgl validate --lint` names the
   notes that are not in the new key (`lint.theme.key_mismatch`). Engine tracks already follow the key; plans without a modulation are
   unchanged.
-- `FOLLOW HARMONY [name [SNAP|TRANSPOSE]]` on a theme track bends the theme to the chords (SNAP moves strong-beat
-  notes to chord tones, TRANSPOSE moves the theme with each chord root). `FOLLOW TRACK t`, and FOLLOW HARMONY on an
+- `FOLLOW HARMONY [name [SNAP|TRANSPOSE|RELATIVE]]` on a theme track bends the theme to the chords (SNAP moves strong-beat
+  notes to chord tones, TRANSPOSE moves the theme with each chord root; `RELATIVE` (MG-2592) reads the theme against the
+  key's tonic triad and its diatonic seventh and keeps each such note's role in the sounding chord, so C E G over A major
+  is A C# E, while other notes keep their scale steps, or chromatic semitones, from the preceding role note). `FOLLOW TRACK t`, and FOLLOW HARMONY on an
   engine track that names another harmony than its sections play or a mode, change no note and warn `mgl.compile.no_effect` (MG-1401).
 - `VARIATION v` moves about v/2 of engine notes to neighbouring chord tones; `DENSITY` (0..1) thins engine notes;
   `PARAM name = value` sets an engine parameter (repeatable, each name once).
@@ -320,6 +337,9 @@ oitem = "ENGINE" Identifier | "THEME" name | "DENSITY" number | "VARIATION" numb
   variation or parameters in one section, or silences it with `MUTE`. `ANCHOR` (repeatable, MG-3812) fixes a note of the section,
   counted from its first bar; a melody is made around the anchors instead of the engine or theme
   ([Anchor notes](README.md#anchor-notes-mg-3812)). `IN` and `PARAM` are repeatable; every other item may appear once.
+  The override `THEME name` may be followed by transform words as in a phrase item (MG-2370):
+  `IN CHORUS { THEME MAIN TRANSPOSE 5 }` plays `MAIN` five semitones up in `CHORUS` only. The motif keeps its identity, and MGL JSON writes the list as
+  `theme_transforms` (only with `theme`).
 
 ```mgl
 MGL 1
@@ -352,7 +372,9 @@ art   = NORMAL | STACCATO | LEGATO | ACCENT | TENUTO | MARCATO ;
 
 A patch writes exact events into a bar region of a track after generation; locked material is never changed.
 `CLEAR` alone clears everything in the region (`ALL`). `VELOCITY` (1..127) and `ARTICULATION` without `NOTE` apply to
-every note of the region. `CC n = v` writes controller n (0..127) with value v (0..127); `BEND` writes a pitch bend
+every unlocked note of the region. `STACCATO`, `LEGATO`, `ACCENT`, `TENUTO` and `MARCATO` are each a mark for the score and for
+instruments with key switches; it doesn't change length or velocity. For a short note write a shorter `LENGTH`, for an accent
+a higher `VELOCITY`. Compile says so in one note, `mgl.compile.mark_only`. `CC n = v` writes controller n (0..127) with value v (0..127); `BEND` writes a pitch bend
 -8192..8191. `PRESSURE` writes channel pressure, or with a pitch the poly pressure of that key (0..127). A patch needs at least one operation.
 
 ```mgl
@@ -426,7 +448,7 @@ All 53 reserved keywords, with where each is used.
 | `VOICING` | HARMONY item |
 
 Contextual words that are not reserved (identifiers, any case): the enum values listed above, the repeat count
-`x<N>`, `R` (rest), `SNAP`/`TRANSPOSE` after `FOLLOW HARMONY name`, the transform operations and `NOTES`,
+`x<N>`, `R` (rest), `SNAP`/`TRANSPOSE`/`RELATIVE` after `FOLLOW HARMONY name`, the transform operations and `NOTES`,
 `CONTROLS`, `ALL` after `CLEAR`, the statement `ARRANGE`, the SECTION item `ENDING` with `HIT` and `FADE`, and the TRACK item
 `KEY_CHANGE` with `KEEP`.
 
@@ -439,6 +461,29 @@ Parse errors carry codes such as `mgl.parse.expected`, `mgl.parse.unexpected_tok
 `mgl.parse.bad_identifier` and `mgl.parse.bad_interval`, plus the `mgl.lex.*` codes. Statement errors resynchronize
 at the next statement keyword or a later line; item errors at `;`, `}`, the next item keyword or a later line.
 After parsing, the document is re-validated against the schema and the semantic rules (`midigenesis mgl validate`).
+
+### Where a warning is in the song
+
+`mgl validate` ends each warning with its place in the song, in brackets (MG-4024). The line and column of the plan stay at the start.
+
+| Printed | Meaning |
+|---|---|
+| `(bar 5, tick 7680)` | the first bar, counted from 1, and the tick, counted from the start of the song. A pickup is bar 0 |
+| `(first at bar 5, tick 7680; 3 places)` | it holds in three places; this is the first |
+| `(whole track, from bar 5, tick 7680)` | it is about the track, which starts to play there |
+| `(song bar 7, tick 12480; the message means bar 3 of theme T)` | the message counts the bars of a theme or harmony; the place gives the bar of the song |
+| `(whole song, no bar)` | it is about the title, the tempo, the length or another property of the whole song |
+| `(never played, no bar)` | no section plays this part of the plan |
+| `(bar not known: the plan has errors)` | repair the errors first |
+| `; no MGL line: the plan is JSON` | a JSON plan has a path in place of a line |
+| `(no bar and no line: the list was cut)` | there are more messages than the list holds |
+
+With `--json`, and in the answers of the MCP tools `mgl.validate`, `mgl.lint` and `mgl.format`, the same is in the object `place`: `lane`,
+`section`, `section_bar`, `song_bar`, `tick`, `places`, `scope`, and `bar_reason` or `line_reason` when something is missing. `names` tells whose
+bars the message counts. Errors have the object too; their printed line shows a place only when the bar is known.
+
+The studio's windows and the `studio` commands of `midigenesis_ws` show the same messages without the place. To see the bar, run
+`midigenesis mgl validate` on the plan.
 
 ## Reference: MGL 1 text grammar
 
@@ -528,7 +573,7 @@ TEMPO 88.5 BPM AT BAR 5
 METER 4/4
 METER 7/8 AT BAR 5
 SECTION INTRO 4 BARS { TYPE INTRO; ENERGY 0.2 TO 0.6; TENSION 0.3; HARMONY loop }
-SECTION OUTRO 1 BAR { TYPE OUTRO; ENERGY 0.4 }
+SECTION OUTRO 1 BAR { TYPE OUTRO; ENERGY 0.4; HARMONY loop }
 HARMONY loop { F#m | E | D | C#m }
 TRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..G4 }
 PATCH TRACK PAD BAR 0 { NOTE C#4 AT BAR 0 BEAT 9/2 LENGTH 1/8 }
@@ -552,12 +597,16 @@ section; 0.5 is neutral, and a section without `TENSION` plays exactly as one wi
 - dynamics: every velocity is scaled by 1 + 0.3 d (TENSION 1: +15 %, TENSION 0: -15 %);
 - pitch content (pitched tracks, not drums): a seeded share of 0.5 x 2|d| of the notes moves by one or two semitones,
   above 0.5 to a tension tone (a scale tone outside the sounding chord and the tonic triad), below 0.5 to a stable
-  tone (a chord tone in the tonic triad). Bass notes on a chord change keep their pitch.
+  tone (a chord tone in the tonic triad). Bass notes on a chord change stay out of this step;
+- number of notes (pitched tracks): with d above 0, a share |d| of the starts whose notes last at least half a beat is
+  split in two halves; with d below 0, a share |d| of the starts off the strong beats is left out (never the first of a bar);
+- octave (pitched tracks): up to a share |d| of the notes moves up an octave (d above 0) or down an octave (d below 0) where the
+  range of the track allows it, bass notes on a chord change included.
 
 Higher TENSION therefore raises the tonal tension proxy (MG-262) of the section and lower TENSION lowers it. THEME,
 PHRASE and PATCH notes are written material and are not changed. The compose request projection of a plan carries
-TENSION as the section's declared tension (no `mgl.compile.request_lossy` note) and the song engine applies the same
-rule to that section's engine notes. `HARMONY` selects the named harmony the section plays
+TENSION as the section's declared tension (no `mgl.compile.request_lossy` note) and the song engine applies the first
+two points (dynamics and pitch content) to that section's engine notes. `HARMONY` selects the named harmony the section plays
 (default `main`). Each item may appear once (`mgl.parse.duplicate_item`). The example above shows every section item.
 
 ### HARMONY
@@ -573,10 +622,14 @@ hitem   = "VOICING" ( CLOSE | OPEN | DROP2 | DROP3 | SPREAD )
 ```
 
 The default harmony name is `main`. Bars are separated by `|`; several chords in one bar split it evenly.
-`[ ... ] x2` repeats a group (groups nest at most 8 deep, `mgl.parse.too_deep`). Harmony bar numbers in
+`[ ... ] x2` repeats a group (`x1` to `x64`; groups nest at most 8 deep, `mgl.parse.too_deep`). Harmony bar numbers in
 `CADENCE`, `MODULATE` and `LOCK` count the expanded progression from 1.
 
-- `VOICING` is recorded; validation warns `mgl.compile.no_effect` because engines voice the chords.
+- `VOICING` shapes the chords of `ENGINE` tracks that play chords (not leads, winds, brass, bass or drums), counted from the
+  close position below the highest note: `CLOSE`; `OPEN` puts the second voice from the bottom an octave up; `DROP2` and
+  `DROP3` put the second or third voice from the top an octave down (on three voices `DROP3` puts both the second and the third voice from the top an octave down, MG-2035; before, it gave the `DROP2` notes); `SPREAD` puts the
+  lowest voice an octave down. A chord without room in the track's `REGISTER` stays as the engine played it. Without a
+  chord that follows it, `VOICING` warns `mgl.compile.no_effect`.
 - `CADENCE` (repeatable) is checked against the chords at the given bar (default: the last bar) and shapes the ENGINE
   notes on the last chord of that bar every time a section plays it. The target is the tonic for AUTHENTIC, PLAGAL
   and DECEPTIVE (DECEPTIVE: the tonic of the preceding dominant, a tone of the deceptive chord) and the dominant's
@@ -585,7 +638,9 @@ The default harmony name is `main`. Bars are separated by `|`; several chords in
   leading tone or scale degree 2. Bass tracks play the chord root at the start of the cadence chord and, except for
   HALF, of the chord before it. Chord, pad and other pitched tracks put the target on top and the root at the bottom of
   the cadence chord's attack. Drums, THEME, PHRASE and PATCH notes are not changed. Validation warns
-  `mgl.compile.no_effect` only when no section playing the harmony reaches a goal bar with a pitched ENGINE track.
+  `mgl.compile.no_effect` only when no section playing the harmony reaches a goal bar with a pitched ENGINE track. A
+  track whose `REGISTER` has no room for the target misses it: `compile` and `validate --lint` then name the cadence
+  as declared but not realised (`lint.harmony.cadence_not_realised`); a wider `REGISTER` helps.
 - `MODULATE` (repeatable) changes the key from the given bar on, so later roman numerals resolve in the new key. The
   compiler also writes a song key change (MIDI key signature, MusicXML key, project key map) at the score bar where the
   key in force changes, including the return to the plan key when a progression cycles; a change at the first bar sets
@@ -599,7 +654,7 @@ SECTION A 6 BARS
 SECTION B 4 BARS { HARMONY turn }
 HARMONY main { [ C | Am ] x2 | F G | C; VOICING DROP2; CADENCE AUTHENTIC AT BAR 6; LOCK BAR 1; LOCK BARS 5..6 }
 HARMONY turn { I | vi | IV | V7; CADENCE HALF; MODULATE G_MAJOR AT BAR 3 }
-TRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..G4 }
+TRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..D5 }
 ```
 
 ### THEME
@@ -710,7 +765,9 @@ art   = NORMAL | STACCATO | LEGATO | ACCENT | TENUTO | MARCATO ;
 
 A patch writes exact events into a bar region of a track after generation; locked material is never changed.
 `CLEAR` alone clears everything in the region (`ALL`). `VELOCITY` (1..127) and `ARTICULATION` without `NOTE` apply to
-every note of the region. `CC n = v` writes controller n (0..127) with value v (0..127); `BEND` writes a pitch bend
+every unlocked note of the region. `STACCATO`, `LEGATO`, `ACCENT`, `TENUTO` and `MARCATO` are each a mark for the score and for
+instruments with key switches; it doesn't change length or velocity. For a short note write a shorter `LENGTH`, for an accent
+a higher `VELOCITY`. Compile says so in one note, `mgl.compile.mark_only`. `CC n = v` writes controller n (0..127) with value v (0..127); `BEND` writes a pitch bend
 -8192..8191. A patch needs at least one operation.
 
 ```mgl

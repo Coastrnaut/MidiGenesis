@@ -383,6 +383,7 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
     // involved here: nothing is decrypted, re-encrypted or written as plaintext.
     br.includeTranscripts = request.transcripts == ArchiveTranscripts::KeepProtected;
     br.includeLocalOnlyDrafts = request.localDrafts == ArchiveLocalDrafts::Included;  // MG-624: excluded by default
+    br.includeExchangeRecords = br.includeTranscripts || request.exchangeRecords;  // MG-4207: excluded by default
     br.now = now;
     auto backup = createBackup(live, br, open);
     if (!backup.ok()) return backup.error();

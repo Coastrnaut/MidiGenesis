@@ -10,6 +10,18 @@ mg_apply_flags(workspace_revision_graph_core_check)
 add_test(NAME core.workspace_revision_graph_standalone COMMAND mg_core_tests workspace_revision_graph_core_check)
 set_tests_properties(core.workspace_revision_graph_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_revision_graph_check: OK")
 
+# MG-2473 (extends MG-377): merge base between real rivals (ac01), an auditioned take comp as an ordinary rebuildable
+# version (ac02), and a session's plan and restart agreeing with the history (ac03). Qt-free, in-memory, no provider.
+mg_test_program(mg_core_tests revision_graph_residuals_check core_standalone/revision_graph_residuals_check.cpp)
+target_link_libraries(revision_graph_residuals_check PRIVATE mg_core)
+mg_apply_flags(revision_graph_residuals_check)
+add_test(NAME backlog.mg2473.ac01 COMMAND mg_core_tests revision_graph_residuals_check ac01)
+set_tests_properties(backlog.mg2473.ac01 PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "revision_graph_residuals_check: OK")
+add_test(NAME backlog.mg2473.ac02 COMMAND mg_core_tests revision_graph_residuals_check ac02)
+set_tests_properties(backlog.mg2473.ac02 PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "revision_graph_residuals_check: OK")
+add_test(NAME backlog.mg2473.ac03 COMMAND mg_core_tests revision_graph_residuals_check ac03)
+set_tests_properties(backlog.mg2473.ac03 PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "revision_graph_residuals_check: OK")
+
 # MG-378: revision metadata - author type, role, operation, base/result hashes, merge parents, restored target, scope,
 # rationale and optional provider labels for every version; oracle table over all operation kinds, provider label
 # validation, no transcript/key/e-mail text stored, conflicting records and derived metadata for earlier versions.

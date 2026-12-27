@@ -239,7 +239,8 @@ R cmdKeysTerms(Invocation& inv) {
     });
     if (auto s = session.recordTerms(label, inv.params["version"].asString(), inv.params["source"].asString()); !s.ok()) return s.error();
     if (inv.dryRun) inv.warnings.push_back("dry run: the ledger was not changed");
-    const ai::RingKey* k = session.snapshot().find(label);
+    const ai::KeyRingLedger saved = session.snapshot();  // kept: find() points into it
+    const ai::RingKey* k = saved.find(label);
     Json t = Json::object();
     t["version"] = k->terms->version;
     t["source"] = k->terms->source;
@@ -303,9 +304,6 @@ std::vector<ImportLine> parseImportFile(std::string& text) {
     }
     return out;
 }
-
-// Masked display: the last 4 characters at most.
-std::string maskedLast4(const std::string& key) { return key.size() >= 4 ? "..." + key.substr(key.size() - 4) : "..."; }
 
 R cmdKeysImport(Invocation& inv) {
     const std::string file = inv.params["file"].asString();
@@ -387,7 +385,6 @@ R cmdKeysImport(Invocation& inv) {
         r["line"] = l.line;
         r["label"] = label;
         r["cap_usd"] = usdJson(cap);
-        r["masked"] = maskedLast4(l.key);
         imported.push(r);
         seen.push_back(l.key);
         toStore.emplace_back(label, std::move(l.key));
@@ -512,7 +509,13 @@ void addKeysCommands(Registry& r) {
                            "terms": {"type": "object", "description": "MG-3528: the provider terms recorded for the key (version, source, recorded_at); absent when none"}}}},
                        "active": {"type": "string"}, "combined_cap_usd": {"type": "number"}, "combined_spent_usd": {"type": "number"},
                        "combined_reserved_usd": {"type": "number"}, "combined_remaining_usd": {"type": "number"},
-                       "rollovers": {"type": "array", "items": {"type": "object"}}}})J",
+                       "rollovers": {"type": "array", "items": {"type": "object"}},
+                       "carryovers": {"type": "array", "description": "MG-1377: requests a key refused for credit, one row each; absent when none",
+                           "items": {"type": "object", "required": ["id", "from", "to", "state", "refused_at", "used_at", "released_usd",
+                               "reserved_usd", "charged_usd", "outcome"], "properties": {"id": {"type": "string"}, "from": {"type": "string"},
+                               "to": {"type": "string"}, "state": {"type": "string"}, "refused_at": {"type": "string"}, "used_at": {"type": "string"},
+                               "released_usd": {"type": "number"}, "reserved_usd": {"type": "number"}, "charged_usd": {"type": "number"},
+                               "outcome": {"type": "string"}}}}}})J",
                    "read", {{{"studio", "keys", "list", "--ledger", "{outdir}/keyring-ledger.json", "--json"}, 0, "an empty ring in a new ledger"}})));
     r.add(row("keys add", "add a Claude key under a label; the key is read from --key-from stdin or clipboard, never from the command line",
               writeCodes, cmdKeysAdd,
@@ -526,12 +529,12 @@ void addKeysCommands(Registry& r) {
                      7, "a per-key cap above 200 US dollars without --owner-override is refused with keyring.cap_above_default"}})));
     r.add(row("keys import",
               "import every key of a key file (--file PATH) as its own ring entry with the per-key cap; duplicates are skipped, a malformed "
-              "line is refused by its line number; the file is only read and no key text is ever shown (masked last 4 at most)",
+              "line is refused by its line number; the file is only read and no key text is ever shown, not even a part of it (MG-4535: lines by number, label and cap)",
               writeCodes, cmdKeysImport,
               info(importParams.c_str(),
                    R"J({"type": "object", "required": ["imported", "skipped_duplicate", "refused", "counts", "active", "stored"], "properties": {
-                       "imported": {"type": "array", "items": {"type": "object", "required": ["line", "label", "cap_usd", "masked"], "properties": {
-                           "line": {"type": "integer"}, "label": {"type": "string"}, "cap_usd": {"type": "number"}, "masked": {"type": "string"}}}},
+                       "imported": {"type": "array", "items": {"type": "object", "required": ["line", "label", "cap_usd"], "additionalProperties": false, "properties": {
+                           "line": {"type": "integer"}, "label": {"type": "string"}, "cap_usd": {"type": "number"}}}},
                        "skipped_duplicate": {"type": "array", "items": {"type": "object", "required": ["line", "duplicate_of"], "properties": {
                            "line": {"type": "integer"}, "duplicate_of": {"type": "string"}}}},
                        "refused": {"type": "array", "items": {"type": "object", "required": ["line", "code"], "properties": {

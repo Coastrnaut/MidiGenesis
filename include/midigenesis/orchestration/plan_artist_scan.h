@@ -2,8 +2,8 @@
 // MG-1977 plan artist-name scan. Contract: specs/1977-mg-1977-mgl-plan-and-diagnostics-system-measure-part-2/contracts/
 // plan-artist-scan.md. Before a model-written MGL plan is accepted (and so before anything is realised from it), its text
 // is scanned for imitation phrases and for the entries of the owner's private deny list of artist, band and song names.
-// Matching ignores ASCII letter case and only counts whole words (no letter or digit just before or after); a space
-// inside an entry matches any run of spaces or tabs. The deny list is caller data: it is never stored, and a hit reports
+// Matching ignores ASCII letter case and only counts whole words (no letter or digit just before or after; MG-4149: a
+// letter with an accent, a Greek and a Cyrillic letter count as letters); a space inside an entry matches any run of spaces or tabs. The deny list is caller data: it is never stored, and a hit reports
 // only the plan's own text at the match. Part of mg_core: no Qt, no I/O.
 #include <string>
 #include <string_view>

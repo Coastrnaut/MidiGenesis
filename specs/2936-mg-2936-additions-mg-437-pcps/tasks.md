@@ -27,7 +27,7 @@
 
 - [X] T004 Correct the remark "Not docked yet" in src/gui/section_edit_panel.h (FR-005)
 - [X] T005 Compile the touched targets, warnings as errors
-- [ ] T006 Run the new tests; if one fails, correct the program (FR-005; run deferred to the final test run)
+- [X] T006 Run the new tests; if one fails, correct the program (FR-005; run deferred to the final test run) (met: backlog.mg_2936.ac01_duplicate_with_locked_drums and backlog.mg_2936.ac01_section_panel_at_1280x720 passed in the gate on 2545c2dbc6, judged by the independent reader 2026-12-23)
 
 ## Dependencies
 

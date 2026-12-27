@@ -20,6 +20,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/archive_container.h"
 #include "midigenesis/workspace/archive_import.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -154,7 +155,7 @@ bool leftovers() {
     return false;
 }
 
-int expectRefused(const std::string& label, const std::string& bytes, const char* code, const ImportLimits& limits = {}) {
+int expectRefused(const std::string& label, const std::string& bytes, const char* code, const ImportLimits& limits = {}, const char* says = "") {
     const fs::path file = g_root / "case.mgarchive";
     {
         std::ofstream out(file, std::ios::binary | std::ios::trunc);
@@ -167,6 +168,10 @@ int expectRefused(const std::string& label, const std::string& bytes, const char
     if (r.ok() || r.error().code != code) {
         std::fprintf(stderr, "case %s: expected %s, got %s (%s)\n", label.c_str(), code, r.ok() ? "ok" : r.error().code.c_str(),
                      r.ok() ? "" : r.error().message.c_str());
+        return 1;
+    }
+    if (r.error().message.find(says) == std::string::npos) {
+        std::fprintf(stderr, "case %s: the message lacks '%s': %s\n", label.c_str(), says, r.error().message.c_str());
         return 1;
     }
     if (r.error().message.find(u8(g_root)) != std::string::npos) {
@@ -242,6 +247,8 @@ int checkHostile() {
         bzip2.method = 12;
         bzip2.declaredUncompressed = 300;
         run("bzip2", validWith({bzip2}, false), "ws.archive.method");
+        // MG-4283: the message names both kinds of entries that are imported.
+        if (!rc) rc = expectRefused("bzip2 message", craft(validWith({bzip2}, false)), "ws.archive.method", {}, "only stored and DEFLATE entries are imported");
         Raw bomb{"assets/x", std::string(1024, 'z')};
         bomb.method = 8;
         bomb.declaredUncompressed = 1024ll * 1024 * 1024;
@@ -308,6 +315,27 @@ int checkHostile() {
     return rc;
 }
 
+// MG-4283: the two functions that read one entry name both kinds of entries they can read, and write nothing.
+int checkReaders() {
+    ContainerEntry entry;
+    entry.name = "assets/x";
+    entry.method = 12;  // bzip2
+    entry.compressedSize = entry.uncompressedSize = 4;
+    const fs::path target = g_root / "extracted";
+    const auto extracted = extractContainerEntry(u8(g_root / "archive"), entry, u8(target));
+    const auto read = readContainerEntry(u8(g_root / "archive"), entry, 1024);
+    int rc = 0;
+    const auto refused = [&](const char* who, bool ok, const mg::Error& e) {
+        if (!ok && e.code == "ws.archive.method" && e.message == "only stored and DEFLATE archive entries are supported") return;
+        std::fprintf(stderr, "FAIL %s of a bzip2 entry: %s %s\n", who, e.code.c_str(), e.message.c_str());
+        rc = 1;
+    };
+    refused("extractContainerEntry", extracted.ok(), extracted.ok() ? mg::Error{} : extracted.error());
+    refused("readContainerEntry", read.ok(), read.ok() ? mg::Error{} : read.error());
+    if (fs::exists(target)) rc = 1;
+    return rc;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(workspace_archive_import_core_check) {
@@ -318,6 +346,7 @@ MG_TEST_MAIN(workspace_archive_import_core_check) {
     fs::create_directories(g_root);
     int rc = checkNames();
     if (!rc) rc = checkHostile();
+    if (!rc) rc = checkReaders();
     std::error_code ec;
     fs::remove_all(outer, ec);
     if (rc) return rc;

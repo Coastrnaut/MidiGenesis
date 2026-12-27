@@ -1,6 +1,7 @@
 // Layered piano roll editor binding (MG-413): StudioDocument <-> scene/layers/scope, EditSink implementation.
 #include "pianoroll_edit.h"
 
+#include "midigenesis/orchestration/candidate_flow.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/pianoroll/expression.h"
 
@@ -364,7 +365,8 @@ void LayeredRollEditor::refresh() {
     // MG-1567: authorship from the song workspace's stored versions (read calls only); a detached song has none.
     mg::roll::NoteAuthorship who;
     if (mg::ws::WorkspaceService* svc = doc_->attached() ? doc_->workspaceService() : nullptr) {
-        auto r = authorship_.update(*svc, doc_->activeBranch().toStdString(), &song);
+        // MG-4146: approvals stored before the model was named are read from the kept candidates (read calls only).
+        auto r = authorship_.update(*svc, doc_->activeBranch().toStdString(), &song, mg::orch::approvalAuthorLookup(*svc));
         if (r.ok()) who = std::move(r).take();
     } else {
         authorship_.reset();

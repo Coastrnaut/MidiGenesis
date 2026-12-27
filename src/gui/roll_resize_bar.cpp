@@ -136,6 +136,12 @@ void RollResizeBar::addTools(QLayout* row) {
     QAction* hear = menu->addAction(tr("Hear notes while dragging them"));
     hear->setObjectName(QStringLiteral("rollHearMoves"));
     hear->setCheckable(true);
+    QAction* keepAxis = menu->addAction(tr("Keep the first drag direction"));  // MG-1564
+    keepAxis->setObjectName(QStringLiteral("rollKeepDragDirection"));
+    keepAxis->setCheckable(true);
+    QAction* voices = menu->addAction(tr("List voice-leading findings"));
+    voices->setObjectName(QStringLiteral("rollVoiceFindings"));
+    voices->setCheckable(true);
     more->setMenu(menu);
     if (!roll_) return;
     LayeredRollWidget* roll = roll_;
@@ -158,6 +164,9 @@ void RollResizeBar::addTools(QLayout* row) {
     connect(zoomBack, &QAction::triggered, roll, &LayeredRollWidget::backOneZoomStep);
     connect(earlier, &QAction::triggered, roll, &LayeredRollWidget::selectEarlier);
     connect(hear, &QAction::triggered, roll, &LayeredRollWidget::setHearMoves);
+    connect(keepAxis, &QAction::triggered, roll, &LayeredRollWidget::setKeepDragDirection);
+    connect(voices, &QAction::triggered, roll, &LayeredRollWidget::listVoiceFindings);
+    connect(roll, &LayeredRollWidget::voiceFindingsShown, voices, &QAction::setChecked);  // none found: the mark goes again
     connect(roll, &LayeredRollWidget::snapSettingsChanged, this, &RollResizeBar::refreshTools);
     connect(roll, &LayeredRollWidget::wideScopeChanged, this, &RollResizeBar::refreshTools);
     connect(roll, &LayeredRollWidget::drumFoldChanged, this, &RollResizeBar::refreshTools);

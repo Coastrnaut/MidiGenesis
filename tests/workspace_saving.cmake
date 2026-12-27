@@ -9,6 +9,13 @@ mg_apply_flags(workspace_autosave_core_check)
 add_test(NAME core.workspace_autosave_standalone COMMAND mg_core_tests workspace_autosave_core_check)
 set_tests_properties(core.workspace_autosave_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_autosave_check: OK")
 
+# MG-4265: edits made while a background save runs survive a refusal and "nothing to save"; a save that arrived is confirmed.
+mg_test_program(mg_core_tests mg4265_newer_edits_core_check core_standalone/mg4265_newer_edits_check.cpp)
+target_link_libraries(mg4265_newer_edits_core_check PRIVATE mg_core)
+mg_apply_flags(mg4265_newer_edits_core_check)
+add_test(NAME core.mg4265_newer_edits COMMAND mg_core_tests mg4265_newer_edits_core_check)
+set_tests_properties(core.mg4265_newer_edits PROPERTIES PASS_REGULAR_EXPRESSION "mg4265_newer_edits_check: OK")
+
 # MG-343: periodic checkpoint - clean never writes, dirty drafts written once per interval (simulated clock), stage /
 # close / manual at once, sticky failures that keep data dirty and pause paid work, reserved AI-outcome keys refused,
 # no versions from checkpoints while the MG-342 autosave stays event-driven.
@@ -41,6 +48,13 @@ mg_apply_flags(workspace_shutdown_core_check)
 add_test(NAME core.workspace_shutdown_standalone COMMAND mg_core_tests workspace_shutdown_core_check)
 set_tests_properties(core.workspace_shutdown_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_shutdown_check: OK")
 
+# MG-4370: the file that keeps edits the song refused or could not store, and which close is then recorded as normal.
+mg_test_program(mg_core_tests mg4370_kept_edits_core_check core_standalone/mg4370_kept_edits_check.cpp)
+target_link_libraries(mg4370_kept_edits_core_check PRIVATE mg_core)
+mg_apply_flags(mg4370_kept_edits_core_check)
+add_test(NAME core.mg4370_kept_edits COMMAND mg_core_tests mg4370_kept_edits_core_check)
+set_tests_properties(core.mg4370_kept_edits PROPERTIES PASS_REGULAR_EXPRESSION "mg4370_kept_edits_check: OK")
+
 # Integration (MG-340/341 x MG-357/359): the request journal moves orchestration tasks only through lifecycle
 # transitions, so sessions stay loadable through dispatch, receipt, failure, graceful close and crash recovery.
 mg_test_program(mg_core_tests workspace_journal_lifecycle_core_check core_standalone/workspace_journal_lifecycle_check.cpp)
@@ -67,7 +81,8 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     mg_add_qtest(mg_qt_tests test_workspace_powerloss workspace_qt/test_workspace_powerloss.cpp)
     target_link_libraries(test_workspace_powerloss PRIVATE mg_workspace_qt)
     target_compile_definitions(test_workspace_powerloss PRIVATE MG_POWERLOSS_CHILD="$<TARGET_FILE:mg_qt_tests>" MG_POWERLOSS_CHILD_PROGRAM="workspace_powerloss_child")
-    set_tests_properties(test_workspace_powerloss PROPERTIES RUN_SERIAL TRUE TIMEOUT 900)
+    # MG-4181: not RUN_SERIAL; own temporary folder, own helper processes (killed by handle, never by name), no time judged.
+    set_tests_properties(test_workspace_powerloss PROPERTIES TIMEOUT 900)
 endif()
 
 # MG-350: disk failure handling - classification, failed commits never saved (memory store), recovery copies; real
@@ -142,7 +157,7 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     mg_add_qtest(mg_qt_tests test_workspace_migration workspace_qt/test_workspace_migration.cpp)
     target_link_libraries(test_workspace_migration PRIVATE mg_workspace_qt Qt6::Sql)
     target_compile_definitions(test_workspace_migration PRIVATE MG_MIGRATION_CHILD="$<TARGET_FILE:mg_qt_tests>" MG_MIGRATION_CHILD_PROGRAM="workspace_migration_child")
-    set_tests_properties(test_workspace_migration PROPERTIES RUN_SERIAL TRUE)
+    # MG-4181: not RUN_SERIAL; own temporary folder, own helper processes (killed by handle, never by name), no time judged.
 endif()
 
 # MG-353: portable archive - container (CRC-32, round trip, format/overlap/limit refusals), mg.archive/1 manifest and
@@ -161,7 +176,9 @@ mg_apply_flags(archive_zip64_check)
 add_test(NAME core.archive_container_zip64 COMMAND mg_core_tests archive_zip64_check planted)
 set_tests_properties(core.archive_container_zip64 PROPERTIES PASS_REGULAR_EXPRESSION "archive_zip64_check: OK \\(planted\\)")
 add_test(NAME core.archive_container_zip64_large COMMAND mg_core_tests archive_zip64_check large)
-set_tests_properties(core.archive_container_zip64_large PROPERTIES TIMEOUT 1200 RUN_SERIAL TRUE
+# Runs beside other tests: its own folder and no timing claim. The lock keeps it apart from test_workspace_archive_large
+# (each writes several GiB into the temporary folder); COST starts it early.
+set_tests_properties(core.archive_container_zip64_large PROPERTIES TIMEOUT 1200 RESOURCE_LOCK archive_large_files COST 60
     PASS_REGULAR_EXPRESSION "archive_zip64_check: OK \\(large\\)")
 # MG-3851 (MG-1616 part 4): the in-house DEFLATE writer and reader - hand-written RFC 1951 vectors (stored, fixed,
 # dynamic, mixed) and writer round trips; planted damaged streams and compressed container entries.
@@ -196,13 +213,19 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     mg_add_qtest(mg_qt_tests test_workspace_archive_import workspace_qt/test_workspace_archive_import.cpp)
     target_link_libraries(test_workspace_archive_import PRIVATE mg_workspace_qt)
     set_tests_properties(test_workspace_archive_import PROPERTIES RUN_SERIAL TRUE)
-    # MG-3850: a real song workspace past 4 GiB exports and imports with the default limits (full scope, serial; skips
+    # MG-1832: the cross-machine round trip and the refused manifest without a schema version.
+    add_test(NAME workspace.archive_cross_machine_roundtrip
+             COMMAND mg_qt_tests test_workspace_archive_import crossMachineRoundtrip missingSchemaVersionRefused)
+    get_test_property(test_workspace_archive_import ENVIRONMENT _mg1832_env)
+    set_tests_properties(workspace.archive_cross_machine_roundtrip PROPERTIES ENVIRONMENT "${_mg1832_env}" RUN_SERIAL TRUE TIMEOUT 300)
+    # MG-3850: a real song workspace past 4 GiB exports and imports with the default limits (full scope; skips
     # with the free and needed space when under 14 GiB is free; removes every file it made).
     mg_add_qtest(mg_qt_tests test_workspace_archive_large workspace_qt/test_workspace_archive_large.cpp)
     target_link_libraries(test_workspace_archive_large PRIVATE mg_workspace_qt)
     # QtTest stops a test function after 300 s by default (an abort, 0xc0000409); the 4.5 GiB round trip may take longer,
     # so its watchdog matches the CTest timeout.
-    set_tests_properties(test_workspace_archive_large PROPERTIES RUN_SERIAL TRUE TIMEOUT 3600
+    # Runs beside other tests: its own folder and no timing claim; same lock as core.archive_container_zip64_large.
+    set_tests_properties(test_workspace_archive_large PROPERTIES RESOURCE_LOCK archive_large_files COST 200 TIMEOUT 3600
         ENVIRONMENT_MODIFICATION "QTEST_FUNCTION_TIMEOUT=set:3540000")
     # MG-390: portable history - export/import keeps every revision, alternative, name and removed sequence; an altered
     # manifest history is refused; older manifests verify; no transcript or key text travels.
@@ -258,7 +281,7 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     target_link_libraries(test_workspace_persistence_e2e PRIVATE mg_workspace_qt)
     target_include_directories(test_workspace_persistence_e2e PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
     target_compile_definitions(test_workspace_persistence_e2e PRIVATE MG_E2E_CHILD="$<TARGET_FILE:mg_qt_tests>" MG_E2E_CHILD_PROGRAM="workspace_e2e_child")
-    set_tests_properties(test_workspace_persistence_e2e PROPERTIES RUN_SERIAL TRUE)
+    # MG-4181: not RUN_SERIAL; own temporary folder, own helper processes (killed by handle, never by name), no time judged.
 endif()
 
 # MG-1632 (CAP-0228 AC-3): Escape keeps the recovery journal, and discarding it asks for confirmation
@@ -270,3 +293,45 @@ if(TARGET test_recovery_journal_kept)
     set_tests_properties(backlog.cap_0228.ac03_recovery_journal_kept_until_confirmed PROPERTIES
         ENVIRONMENT "${_mg1632_env}" TIMEOUT 300)
 endif()
+# MG-3913: a failed classic autosave is shown once per failure streak (tests/gui/test_autosave_failure_notice.cpp, offscreen).
+if(TARGET test_autosave_failure_notice)
+    set_tests_properties(test_autosave_failure_notice PROPERTIES TIMEOUT 300)
+endif()
+
+# MG-1642 AC-2 (backlog.cap_0230.ac02_restored_copy_labelled): a restored copy is labelled "Restored copy of backup <id>,
+# made <time>" and the original "Original"; their histories compare by version id; unrelated songs are refused. Real
+# SQLite backup and restore; read only.
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    mg_add_qtest(mg_qt_tests test_restored_copy_label workspace_qt/test_restored_copy_label.cpp)
+    target_link_libraries(test_restored_copy_label PRIVATE mg_workspace_qt Qt6::Sql)
+    set_tests_properties(test_restored_copy_label PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    add_test(NAME backlog.cap_0230.ac02_restored_copy_labelled COMMAND mg_qt_tests test_restored_copy_label)
+    set_tests_properties(backlog.cap_0230.ac02_restored_copy_labelled PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# end MG-1642 AC-2
+
+# MG-1643 AC-1 (backlog.cap_0231.ac01_recovery_listing): recovery lists the original's last verified version, a restored
+# copy beside it (backup id, openable or its error) and the versions the copy lacks; other songs are not listed and
+# nothing is written. Real SQLite backup and restore.
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    mg_add_qtest(mg_qt_tests test_recovery_listing workspace_qt/test_recovery_listing.cpp)
+    target_link_libraries(test_recovery_listing PRIVATE mg_workspace_qt Qt6::Sql)
+    set_tests_properties(test_recovery_listing PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    add_test(NAME backlog.cap_0231.ac01_recovery_listing COMMAND mg_qt_tests test_recovery_listing)
+    set_tests_properties(backlog.cap_0231.ac01_recovery_listing PROPERTIES RUN_SERIAL TRUE TIMEOUT 600 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# end MG-1643 AC-1
+
+# MG-2454 (extends MG-343; backlog.r8_181.ac01..ac03): the recovery scan reports the draft's checkpoint time apart from the
+# saved score's time with the age (ac01), each draft item with the checkpoint it came from (ac02), and the person's resume
+# writes a checkpoint carrying the drafts forward (ac03). Each mode also rejects its planted MG-343-as-passed case.
+mg_test_program(mg_core_tests checkpoint_residual_check core_standalone/checkpoint_residual_check.cpp)
+target_link_libraries(checkpoint_residual_check PRIVATE mg_core)
+mg_apply_flags(checkpoint_residual_check)
+foreach(_mg2454 ac01 ac02 ac03)
+    add_test(NAME backlog.r8_181.${_mg2454} COMMAND mg_core_tests checkpoint_residual_check ${_mg2454})
+    set_tests_properties(backlog.r8_181.${_mg2454} PROPERTIES PASS_REGULAR_EXPRESSION "checkpoint_residual_check: OK" TIMEOUT 300)
+endforeach()
+# end MG-2454

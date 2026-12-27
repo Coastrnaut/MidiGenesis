@@ -21,3 +21,11 @@ T001 to T003 in any order, then T004, T005.
 ## Implementation Strategy
 
 Proof first; delete only what the proof finds.
+
+## Phase 2: Convergence
+
+- [X] T006 Decide whether a gate guard for "no commit-map file and no reader" is wanted, or record that the one-time search proof is the accepted evidence, per SC-001 and SC-002 (partial) (lead decision 2026-12-25, reversible: no gate guard; the one-time search proof in evidence/search.md is the accepted evidence, and an outside reader repeated the word searches, not the file-name search, at 76397bbd15 on 2026-12-25 and found one harmless hit, the generated backlog title row of this feature)
+
+## Gate 4c review (2026-12-25)
+
+- T006: the decision it asks for was made later the same day by the lead (see T006).

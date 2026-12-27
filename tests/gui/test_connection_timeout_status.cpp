@@ -39,6 +39,7 @@ MainWindow::Options opts(QTemporaryDir& d) {
 }
 StructuredRequest request() {
     StructuredRequest r;
+    r.content = mg::ai::SongContent::noSong();
     r.model = "mock-model";
     r.system = "s";
     r.turns = {{"user", "u", {}, {}}};

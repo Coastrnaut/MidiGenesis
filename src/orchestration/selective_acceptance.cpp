@@ -2,6 +2,7 @@
 #include "midigenesis/orchestration/selective_acceptance.h"
 
 #include <algorithm>
+#include <limits>
 #include <map>
 #include <set>
 
@@ -43,6 +44,7 @@ std::string_view dependencyKindName(DependencyKind k) {
         case DependencyKind::ChordDependency: return "chord_dependency";
         case DependencyKind::Nothing: return "nothing";
         case DependencyKind::HeldNote: return "held_note";
+        case DependencyKind::Overlap: return "overlap";
     }
     return "conflict";
 }
@@ -242,6 +244,133 @@ Result<ws::SavedCandidate> proposeSelection(ws::WorkspaceService& service, const
         text.resize(n);
     }
     return ws::saveCandidate(service, head.value(), "partial", preview.staged.merge.proposed, agentRole, text, selection, provider);
+}
+
+// ---- MG-3359: parts of several candidates accepted together ----
+
+namespace {
+
+struct Span {
+    int from = 1, to = std::numeric_limits<int>::max();  // 1-based bars, both included
+};
+Span spanOf(const AcceptanceSelection& s) { return s.fromBar > 0 ? Span{s.fromBar, s.toBar} : Span{}; }
+
+std::string barsText(int from, int to) {
+    if (to == std::numeric_limits<int>::max()) return "bars " + std::to_string(from) + " to the end";
+    return from == to ? "bar " + std::to_string(from) : "bars " + std::to_string(from) + "-" + std::to_string(to);
+}
+
+// The overlap of two parts, or "" (spec Clarifications: a shared bar on a shared track, or both chords / both sections in a
+// shared bar; an empty track set means every track).
+std::string overlapOf(const AcceptanceSelection& a, const AcceptanceSelection& b) {
+    const Span x = spanOf(a), y = spanOf(b);
+    const int from = std::max(x.from, y.from), to = std::min(x.to, y.to);
+    if (from > to) return {};
+    std::vector<std::string> what;
+    if (a.tracks.empty() || b.tracks.empty()) {
+        const auto& named = a.tracks.empty() ? b.tracks : a.tracks;
+        if (named.empty()) {
+            what.push_back("every track");
+        } else {
+            std::string t = "tracks";
+            for (StableId id : named) t += " " + std::to_string(id);
+            what.push_back(t);
+        }
+    } else {
+        std::string t;
+        for (StableId id : a.tracks)
+            if (std::find(b.tracks.begin(), b.tracks.end(), id) != b.tracks.end()) t += " " + std::to_string(id);
+        if (!t.empty()) what.push_back("tracks" + t);
+    }
+    if (a.chords && b.chords) what.push_back("chords");
+    if (a.sections && b.sections) what.push_back("sections");
+    if (what.empty()) return {};
+    std::string out = barsText(from, to) + ":";
+    for (std::size_t i = 0; i < what.size(); ++i) out += (i ? ", " : " ") + what[i];
+    return out;
+}
+
+}  // namespace
+
+bool CombinedPreview::safe() const {
+    if (!problems.empty() || parts.empty()) return false;
+    return std::all_of(parts.begin(), parts.end(), [](const SelectivePreview& p) { return p.safe(); });
+}
+
+std::string CombinedPreview::summary() const {
+    std::string s = "Taking " + std::to_string(parts.size()) + " part(s) together into " + target + ":";
+    for (std::size_t i = 0; i < parts.size(); ++i)
+        s += " part " + std::to_string(i + 1) + " from candidate " + parts[i].staged.candidate.str() + " (" + selectionText(parts[i].selection) + ");";
+    s += " Result: " + diff.summary();
+    std::size_t open = problems.size();
+    for (const auto& p : parts) open += p.problems.size();
+    if (open == 0) return s + " Safe to accept.";
+    s += " Not safe to accept:";
+    for (std::size_t i = 0; i < parts.size(); ++i)
+        for (const auto& p : parts[i].problems)
+            s += " [part " + std::to_string(i + 1) + " " + std::string(dependencyKindName(p.kind)) + " " + p.identity + "] " + p.reason;
+    for (const auto& p : problems) s += " [" + std::string(dependencyKindName(p.kind)) + " " + p.identity + "] " + p.reason;
+    return s;
+}
+
+Result<CombinedPreview> previewCombined(ws::WorkspaceService& service, std::string_view target, const std::vector<AcceptancePart>& parts) {
+    using R = Result<CombinedPreview>;
+    if (parts.empty() || parts.size() > kMaxCombinedParts)
+        return R::fail("cand.combined.parts", "a combined acceptance takes 1 to " + std::to_string(kMaxCombinedParts) + " parts");
+    CombinedPreview out;
+    out.target = std::string(target);
+    for (const auto& p : parts) {
+        auto one = previewSelection(service, target, p.candidate, p.candidateHash, p.selection);
+        if (!one.ok()) return one.error();
+        if (!out.parts.empty() && one->staged.merge.currentToken != out.parts.front().staged.merge.currentToken)
+            return R::fail("ws.service.stale", "the branch " + out.target + " changed while the parts were previewed; preview again");
+        out.parts.push_back(std::move(one).take());
+    }
+    const ws::StagedMerge& first = out.parts.front().staged.merge;
+    out.currentToken = first.currentToken;
+    out.targetId = first.target.id;
+    for (std::size_t i = 0; i < parts.size(); ++i)
+        for (std::size_t j = i + 1; j < parts.size(); ++j)
+            if (auto shared = overlapOf(parts[i].selection, parts[j].selection); !shared.empty())
+                out.problems.push_back({DependencyKind::Overlap, "parts " + std::to_string(i + 1) + "," + std::to_string(j + 1),
+                                        "parts " + std::to_string(i + 1) + " and " + std::to_string(j + 1) + " both take " + shared +
+                                            "; choose parts that do not overlap"});
+    const ws::RevisionEnvelope& head = first.current;
+    out.proposed = first.proposed;  // one part: exactly its preview (FR-006)
+    for (std::size_t i = 1; i < out.parts.size(); ++i) {
+        auto folded = ws::mergeEnvelopes(&head, out.proposed, out.parts[i].staged.merge.proposed, ws::MergeScope{});
+        if (!folded.ok()) return folded.error();
+        for (const auto& c : folded->conflicts)
+            out.problems.push_back({DependencyKind::Conflict, "part " + std::to_string(i + 1) + " " + std::string(ws::mergeItemKindName(c.kind)) + ":" + c.identity,
+                                    "part " + std::to_string(i + 1) + " and an earlier part disagree here (" + c.reason + ")"});
+        out.proposed = std::move(folded->proposed);
+    }
+    out.previewHash = out.parts.size() == 1 ? out.parts.front().previewHash : ws::envelopeHash(out.proposed);
+    out.diff = ws::diffEnvelopes(head, out.proposed);
+    return out;
+}
+
+Result<ws::CommitResult> acceptCombined(ws::DocumentBridge& person, const CombinedPreview& preview, std::string_view confirmedHash,
+                                        std::string label) {
+    if (!preview.safe()) {
+        std::string first = preview.problems.empty() ? std::string() : preview.problems.front().reason;
+        std::size_t n = preview.problems.size();
+        for (const auto& p : preview.parts) {
+            n += p.problems.size();
+            if (first.empty() && !p.problems.empty()) first = p.problems.front().reason;
+        }
+        return Error{"cand.partial.unsafe", std::to_string(n) + " problem(s) make this combined acceptance unsafe: " + first};
+    }
+    if (confirmedHash != preview.previewHash || ws::envelopeHash(preview.proposed) != preview.previewHash)
+        return Error{"cand.partial.preview", "the result to accept is not the one that was previewed; preview again"};
+    std::vector<ws::DocumentBridge::PartRecord> records;
+    std::optional<ws::ProviderRef> provider = preview.parts.front().staged.provider;
+    for (const auto& p : preview.parts) {
+        records.push_back({p.staged.candidate, p.staged.candidateHash, selectionText(p.selection)});
+        if (p.staged.provider != provider) provider.reset();  // credited only when every part has the same model label
+    }
+    return person.acceptCombined(preview.proposed, preview.currentToken, records, std::move(label) + "; preview " + preview.previewHash,
+                                 preview.targetId, provider);
 }
 
 }  // namespace mg::orch

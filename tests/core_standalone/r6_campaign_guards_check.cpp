@@ -3,9 +3,9 @@
 // selected result is at or below the ceiling, at least one evaluation is flagged and rejected, and the guard block
 // names state, version, ceiling and its source; a second run gives the same result. Guard off: state off, nothing
 // rejected (flagged entries are `recorded`). Ceiling 0 with the guard on (preset experimental, whose seed population
-// has no zero-recurrence song, checked first; no mutation, crossover or refinement): the plain job fails with
-// campaign.job_failed
-// ("no candidate passed the guards") and the staged job ends failed with guard_rejected. Usage:
+// has no zero-recurrence song, checked first; no mutation, crossover or refinement): the plain job is recorded as
+// rejected with its codes and no song, and the campaign ends normally (MG-4180; before it the plain campaign stopped
+// with campaign.job_failed), and the staged job ends failed with guard_rejected. Usage:
 // r6_campaign_guards_check <work dir>.
 #include "mg_test_main.h"
 
@@ -42,6 +42,9 @@ gen::ComposeRequest request(const char* preset = "synthwave") {
     r.preset = preset;
     r.form = "intro:4,verse:4,outro:4";
     r.seed = 3;
+    // MG-3844: every section of this short form is below the Lead entry energy, so the new theme rule leaves no theme
+    // statement and no recurrence range; the guard check keeps the earlier theme route it was written for.
+    r.themeBelowEntryEnergy = true;
     return r;
 }
 
@@ -160,8 +163,11 @@ int plain(const fs::path& work, double ceiling) {
     zeroCfg.evolution.mutationRate = 0.0;
     zeroCfg.evolution.crossoverRate = 0.0;
     auto none = runCampaign(zeroCfg, pathToUtf8(work / "plain-zero"));
-    CHECK(!none.ok() && none.error().code == "campaign.job_failed");
-    CHECK(none.error().message.find("no candidate passed the guards") != std::string::npos);
+    // MG-4180: the job is recorded as rejected and the campaign goes on (it used to stop with campaign.job_failed).
+    CHECK(none.ok() && none.value().jobsRejected == 1 && none.value().jobsCompleted == 0);
+    CHECK(none.value().rejected.size() == 1 && none.value().rejected[0].id == "job" && !none.value().rejected[0].codes.empty());
+    CHECK(!fs::exists(work / "plain-zero" / "jobs" / "job" / "best.mid"));
+    CHECK(readJson(work / "plain-zero" / "jobs" / "job" / "result.json")["status"].asString() == "rejected");
     return 0;
 }
 

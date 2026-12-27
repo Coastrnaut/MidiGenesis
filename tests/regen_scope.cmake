@@ -12,6 +12,18 @@ target_link_libraries(regen_scope_core_check PRIVATE mg_core)
 mg_apply_flags(regen_scope_core_check)
 add_test(NAME core.regen_scope_standalone COMMAND mg_core_tests regen_scope_core_check)
 set_tests_properties(core.regen_scope_standalone PROPERTIES PASS_REGULAR_EXPRESSION "regen_scope_check: OK")
+# MG-3051 (CX012-0012): a renamed track regenerates the same notes, an explicit reseed changes them, and a planted
+# name-keyed regeneration is rejected by the same oracle.
+mg_test_program(mg_core_tests regen_isolation_check core_standalone/regen_isolation_check.cpp)
+target_link_libraries(regen_isolation_check PRIVATE mg_core)
+mg_apply_flags(regen_isolation_check)
+foreach(_mg_case rename:renamed_track_same_notes reseed:explicit_reseed_changes_notes planted:planted_name_keyed_stream_rejected)
+    string(REPLACE ":" ";" _mg_pair "${_mg_case}")
+    list(GET _mg_pair 0 _mg_mode)
+    list(GET _mg_pair 1 _mg_name)
+    add_test(NAME backlog.mg_3051.ac01_${_mg_name} COMMAND mg_core_tests regen_isolation_check ${_mg_mode})
+    set_tests_properties(backlog.mg_3051.ac01_${_mg_name} PROPERTIES PASS_REGULAR_EXPRESSION "regen_isolation_check: OK ${_mg_mode}" TIMEOUT 300)
+endforeach()
 # MG-1059 FR-014: the exported base, result and planted files read by the oracle and compared with boundary_golden.txt.
 add_test(NAME core.regen_scope_oracle COMMAND ${CMAKE_COMMAND}
     "-DTOOL=$<TARGET_FILE:mg_core_tests>" "-DSMF=$<TARGET_FILE:mg_oracle_smf>"
@@ -113,3 +125,18 @@ target_link_libraries(tempo_key_lock_warning_check PRIVATE mg_core)
 mg_apply_flags(tempo_key_lock_warning_check)
 add_test(NAME core.tempo_key_lock_warning COMMAND mg_core_tests tempo_key_lock_warning_check)
 set_tests_properties(core.tempo_key_lock_warning PROPERTIES PASS_REGULAR_EXPRESSION "tempo_key_lock_warning_check: OK")
+
+# MG-3022: report of a scoped edit (intended and actual changed notes; prior score kept on refusal; planted false reports
+# rejected by the oracle). Qt-free, in-memory; the report is returned and never stored.
+mg_test_program(mg_core_tests scoped_edit_report_check core_standalone/scoped_edit_report_check.cpp)
+target_link_libraries(scoped_edit_report_check PRIVATE mg_core)
+mg_apply_flags(scoped_edit_report_check)
+add_test(NAME backlog.mg_3022.ac01_intended_and_actual COMMAND mg_core_tests scoped_edit_report_check committed)
+set_tests_properties(backlog.mg_3022.ac01_intended_and_actual PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "scoped_edit_report_check: OK committed")
+add_test(NAME backlog.mg_3022.ac01_prior_score_kept_on_refusal COMMAND mg_core_tests scoped_edit_report_check refused)
+set_tests_properties(backlog.mg_3022.ac01_prior_score_kept_on_refusal PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "scoped_edit_report_check: OK refused")
+add_test(NAME backlog.mg_3022.ac01_planted_report_rejected COMMAND mg_core_tests scoped_edit_report_check planted)
+set_tests_properties(backlog.mg_3022.ac01_planted_report_rejected PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "scoped_edit_report_check: OK planted")

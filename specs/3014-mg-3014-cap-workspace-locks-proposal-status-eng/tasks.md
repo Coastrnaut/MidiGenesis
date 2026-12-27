@@ -1,0 +1,52 @@
+# Tasks: Proposal decision and change kind shown apart (MG-3014)
+
+**Input**: specs/3014-mg-3014-cap-workspace-locks-proposal-status-eng/ (spec.md, plan.md, research.md, data-model.md, contracts/proposal-change.md, quickstart.md)
+
+**Tests**: required by the spec (SC-001..SC-003 name them). Feature test regex: `^backlog\.mg_3014\.`
+
+**Splits**: the studio window labels are MG-3014-gui (studio window slot); no task here touches src/gui.
+
+## Phase 1: Setup
+
+- [ ] T001 Read include/midigenesis/workspace/version_diff.h, src/cli/studio/studio_proposals.cpp and src/cli/studio/studio_proposal_records.h; note that `state` is the decision and must keep its meaning (FR-001, FR-006)
+
+## Phase 2: Foundational (blocking)
+
+- [ ] T002 Create include/midigenesis/workspace/proposal_change.h per contracts/proposal-change.md: `enum class ProposalChangeKind { Notes, Sound, Both, Other, Nothing, Unknown }`, `proposalChangeKindName`, `struct ProposalChange { kind; base; notes; soundTracks (track id + sorted fields); other (sorted names); reason }`, `classifyChange(const VersionDiff&)`, `proposalChange(WorkspaceService&, base, candidate)`, `proposalChangeJson`; Qt-free, no network
+- [ ] T003 Implement src/workspace/proposal_change.cpp: sound fields exactly "channel, controls, engine, group, muted, program, solo"; `name` and `role` go to other as "track_names"; other categories "chords, constraints, locks, plan, sections, song, track_names" when non-empty; rules of data-model.md ("notes>0 and sound_tracks empty -> notes; notes==0 and sound_tracks non-empty -> sound; both non-empty -> both; both empty and other non-empty -> other; diff empty -> nothing; read failure -> unknown"); tracks ascending by id, fields ascending
+- [ ] T004 In `proposalChange`, resolve each side with `resolveVersionRef`; base = the record's base revision, else `revisionMetadata(candidate).baseRevision`; no base -> Unknown with reason "no base version"; a read error -> Unknown with reason "candidate unreadable: <code>" or "base unreadable: <code>"; never fails, stores nothing
+- [ ] T005 Re-run `cmake --preset windows-msvc-ninja` in the slot so the new source is globbed into mg_core
+
+## Phase 3: User Story 1 - decision and change kind apart (P1)
+
+**Goal**: every proposal shows its decision and its change kind as separate fields. **Independent test**: `backlog.mg_3014.ac01_decision_and_change_apart`, `backlog.mg_3014.ac02_planted_collapse_rejected`.
+
+- [ ] T006 [US1] In src/cli/studio/studio_proposals.cpp, cmdProposalsList and cmdProposalsShow add `change` = `proposalChangeJson(proposalChange(service, record.baseRevision, record.id))` to each proposal object; every existing field, the `--state` filter (applied before computing), exit codes and error codes unchanged; `reason` present only for unknown
+- [ ] T007 [P] [US1] Create tests/cli/studio/reports/proposal_change_check.cpp mode `pairs`: an in-memory workspace with planted proposals (staged+notes, staged+sound program swap, accepted+both, rejected+nothing, staged+other chord-only, staged+rename-only=other, staged+unknown with a damaged candidate, a record with no base and no first parent=unknown "no base version"); assert every (state, change.kind) pair and counts, and that the accepted proposal names its `accepted_revision` while its change still compares the candidate with its base (FR-004); print `proposal_change_check: OK pairs`
+- [ ] T008 [US1] In the same program, mode `planted`: an oracle function that takes a report and the planted truth; feed it a planted report whose decision and change are merged into one word and one that classes the program swap as notes; the oracle must reject both, and accept the real report; print `proposal_change_check: OK planted`
+- [ ] T009 [US1] Register in tests/cli/studio/reports/reports.cmake: `mg_reports_program(proposal_change_check)`, `mg_reports_test(backlog.mg_3014.ac01_decision_and_change_apart proposal_change_check pairs)`, `mg_reports_test(backlog.mg_3014.ac02_planted_collapse_rejected proposal_change_check planted)`; add MG-3014 to the file's header comment
+
+## Phase 4: User Story 2 - same answer on every surface (P2)
+
+**Goal**: `list`, `show` and the core report agree. **Independent test**: `backlog.mg_3014.ac03_surfaces_agree`.
+
+- [ ] T010 [US2] Mode `surfaces` in tests/cli/studio/reports/proposal_change_check.cpp: run `studio proposals list` and `show <id>` in process on the planted song; the `state` and `change` fields of each proposal are byte-identical between the two and equal `proposalChangeJson(proposalChange(...))`; version and event counts before and after are equal (SC-004); a record written before the feature (no `change`) keeps every old field byte-identical; print `proposal_change_check: OK surfaces`
+- [ ] T011 [US2] Register `mg_reports_test(backlog.mg_3014.ac03_surfaces_agree proposal_change_check surfaces)` in tests/cli/studio/reports/reports.cmake
+
+## Phase 5: Polish
+
+- [ ] T012 Add rows for the three new tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv if the gate's core filter drops them (kept sorted; `<name>\tsame test, same sources, runs in test-release\tyes`)
+- [ ] T013 Regenerate and check the interface index (tests/governance/interface_index/interface_index.cmake, MODE=write then MODE=check, "0 defects") in case the `studio proposals` output fields are indexed
+- [ ] T014 Build `mg_core_tests` through the build token and run `ctest -R "^backlog\.mg_3014\."` plus the studio CLI suite and `^governance\.(interface_index|r6_test_honesty)$`
+
+## Dependencies
+
+T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> (T007, T008) -> T009 -> T010 -> T011 -> T012..T014. US2 depends on US1's command change (T006).
+
+## Parallel opportunities
+
+T007 can be written while T006 is in progress (different files).
+
+## Implementation strategy
+
+MVP: Phase 1-3 (US1). Then US2 and polish. GUI labels follow in MG-3014-gui.

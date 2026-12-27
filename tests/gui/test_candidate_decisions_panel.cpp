@@ -139,7 +139,7 @@ private slots:
         QCOMPARE(static_cast<int>(s.snapshot("main")->envelope.score.tracks.front().notes.size()), 9);
     }
 
-    // MG-509: Alt+J rejects with the reason (music kept, row reads "rejected", options shown), Alt+R restores.
+    // MG-509: Alt+R rejects with the reason (music kept, row reads "rejected", options shown), Alt+Z restores (MG-4866).
     void rejectAndRestoreByKeyboard() {
         ws::MemoryWorkspaceStore store;
         auto s = ws::WorkspaceService::create(store, "reject").take();
@@ -156,7 +156,7 @@ private slots:
         QVERIFY(restore && !restore->isEnabled());
         panel.setReason("too busy");
         panel.findChild<QTreeWidget*>("candidateDecisionsList")->setFocus();
-        QTest::keyClick(QApplication::focusWidget(), Qt::Key_J, Qt::AltModifier);
+        QTest::keyClick(QApplication::focusWidget(), Qt::Key_R, Qt::AltModifier);
         QVERIFY2(panel.statusText().contains("Rejected"), qPrintable(panel.statusText()));
         QVERIFY(panel.rowTexts().front().contains("rejected"));
         QVERIFY(panel.detailText().contains("Options"));
@@ -165,7 +165,7 @@ private slots:
         QVERIFY(d.ok() && d->rejected && d->history.front().rationale == "too busy");
         QVERIFY(restore->isEnabled());
         panel.findChild<QTreeWidget*>("candidateDecisionsList")->setFocus();
-        QTest::keyClick(QApplication::focusWidget(), Qt::Key_R, Qt::AltModifier);
+        QTest::keyClick(QApplication::focusWidget(), Qt::Key_Z, Qt::AltModifier);
         QVERIFY2(panel.statusText().contains("withdrawn"), qPrintable(panel.statusText()));
         QVERIFY(panel.rowTexts().front().contains("open"));
         QVERIFY(!orch::candidateDisposition(s, c.record.candidateRevision)->rejected);

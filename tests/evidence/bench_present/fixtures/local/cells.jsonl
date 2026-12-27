@@ -1,0 +1,4 @@
+{"arm":"a","prompt":"p1","seed":1,"model":"m-x","requests":2,"usd":0}
+{"arm":"a","prompt":"p2","seed":1,"model":"qwen/qwen3.8-27b","requests":2,"usd":0}
+{"arm":"a","prompt":"p3","seed":1,"model":"m-y","requests":2,"usd":0}
+{"arm":"b","prompt":"p1","seed":1,"model":"m-x","requests":2,"usd":0}

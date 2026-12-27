@@ -9,7 +9,13 @@
 //   - an automatic switch to another provider (remote or loopback) is refused; only the person can switch, with the new
 //     provider's consent;
 //   - only a request that never left the process may be resent automatically; uncertain requests never are.
+//   - MG-1291: after the person used one recipient (provider, destination and model) in this session, nothing goes to
+//     another one before the disclosure of that recipient was shown and confirmed, also when consent for it exists;
+//   - MG-1291: when the model on this computer can not be reached, a cloud recipient the person has set up is only
+//     offered; accepting allows exactly one request of the shown scope, declining none.
 // Announcements and the stored choice hold no keys, e-mail addresses or prompt text.
+#include <atomic>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -45,10 +51,32 @@ struct ProviderTarget {
     std::string name;  // display name, e.g. "claude@api.anthropic.com" (never a key)
     ProviderKind kind = ProviderKind::Offline;
     bool remote = false;  // another computer (loopback = false)
+    std::string model{};        // MG-1291: the model the request asks for
+    std::string destination{};  // MG-1291: scheme, host and port
 };
-bool sameTarget(const ProviderTarget& a, const ProviderTarget& b);
+bool sameTarget(const ProviderTarget& a, const ProviderTarget& b);     // the same provider
+bool sameRecipient(const ProviderTarget& a, const ProviderTarget& b);  // MG-1291: the same provider, destination and model
 
-// allowed, or refused with code offer.not_accepted | offer.offline | offer.provider_mismatch | offer.consent_missing.
+// MG-1291: what the person reads before the first request to a recipient: where it goes, to which model, what for, what
+// is known about what the recipient keeps, and how sure that is.
+struct SendDisclosure {
+    std::string provider, destination, model, feature;
+    std::string retention;    // one paragraph (MG-179)
+    std::string uncertainty;  // when and where that was read, and that it was not confirmed for this model
+};
+// Built from the recipient each time; it is never kept or reused.
+SendDisclosure sendDisclosureFor(const ProviderTarget& to, std::string_view feature);
+std::vector<std::string> sendDisclosureLines(const SendDisclosure& d);
+
+// MG-1291: the cloud offered after the model on this computer could not be reached.
+struct CloudOffer {
+    ProviderTarget cloud;
+    SendDisclosure disclosure;
+    int maxOutputTokens = 0;
+};
+
+// allowed, or refused with code offer.not_accepted | offer.offline | offer.provider_mismatch | offer.consent_missing |
+// offer.disclosure_pending | offer.decision_needed.
 struct ContactDecision {
     bool allowed = false;
     std::string code;
@@ -99,6 +127,20 @@ public:
     // PersonChoice: offer.consent_missing when the new provider needs consent that is not recorded, else the target
     // becomes `to` (mode Accepted).
     Status requestSwitch(const ProviderTarget& to, SwitchOrigin origin, bool consentRecordedForNew);
+    // MG-1291: the person was shown `d` and confirmed it. Errors: offer.no_disclosure_pending (nothing to confirm),
+    // offer.disclosure_stale (it describes another recipient than the one in use now).
+    Status acknowledgeDisclosure(const SendDisclosure& d);
+    // MG-1291: called once before a request is handed to `p`. Errors, with nothing marked: offer.disclosure_pending, and
+    // for an accepted cloud offer offer.decision_needed (its one request was used), offer.feature_mismatch,
+    // offer.limit_exceeded (more output than shown).
+    Status sendStarted(const ProviderTarget& p, std::string_view feature, int maxOutputTokens);
+    // MG-1291: only after the fallback connection_failed of a model on this computer, and not again for a failure the
+    // person already declined it for. `cloud` is a recipient the person has set up. Nothing is contacted.
+    std::optional<CloudOffer> offerCloud(const ProviderTarget& cloud, std::string_view feature, int maxOutputTokens);
+    // The person's answer. Declined: the fallback stays and nothing may be sent. Accepted: a person's switch (the consent
+    // rule unchanged; offer.consent_missing keeps the offer open) that allows one request of the offered scope.
+    // Errors: offer.no_offer.
+    Status answerCloudOffer(bool accept, bool consentRecorded);
     // MG-828 (R6-252): the state to restore when the person withdraws from a connection journey.
     OfferSnapshot snapshot() const;
     // The person cancelled the journey before anything connected: mode, choice and target return to `before`, without
@@ -121,7 +163,31 @@ private:
     OfferMode mode_ = OfferMode::Offered;
     std::optional<ProviderTarget> target_;
     std::vector<FallbackAnnouncement> announcements_;
+    std::optional<ProviderTarget> shown_;    // MG-1291: the recipient the person used or confirmed last
+    std::optional<CloudOffer> offer_;        // waiting for an answer
+    std::optional<CloudOffer> once_;         // accepted: one request of this scope
+    bool onceUsed_ = false;
+    std::size_t declinedAt_ = 0;             // announcements when the person declined; 0 = never
     FallbackAnnouncement& announce(FallbackReason r);
+};
+
+// MG-1291: lets exactly one request of at most `maxOutputTokens` through to the provider, whatever becomes of it (a
+// failed or uncertain request is used up too). Every other request is refused (policy_refused, offer.decision_needed or
+// offer.limit_exceeded) and reaches nobody. Thread safe.
+class OneRequestProvider : public ModelProvider {
+public:
+    OneRequestProvider(std::shared_ptr<ModelProvider> inner, int maxOutputTokens) : inner_(std::move(inner)), maxOutputTokens_(maxOutputTokens) {}
+    std::string name() const override { return inner_->name(); }
+    bool isMock() const override { return inner_->isMock(); }
+    ProviderCapabilities capabilities() const override { return inner_->capabilities(); }
+    StructuredResponse send(const StructuredRequest& req) override;
+    void cancel() override { inner_->cancel(); }
+    void resetCancel() override { inner_->resetCancel(); }
+
+private:
+    std::shared_ptr<ModelProvider> inner_;
+    int maxOutputTokens_;
+    std::atomic<bool> used_{false};
 };
 
 }  // namespace mg::ai

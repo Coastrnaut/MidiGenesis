@@ -36,6 +36,7 @@ Json BibleArmSongResult::toJson() const {
     Json t = Json::array();
     for (double v : tempos) t.push(Json(v));
     j["tempos"] = t;
+    gen::addEngineSwapList(j, engineSwaps);
     return j;
 }
 
@@ -136,6 +137,7 @@ Result<BibleArmResult> realiseBibleArm(const BibleArmOptions& o, ai::ModelProvid
         co.seed = o.seed;
         auto compiled = mgl::compile(doc, co);
         if (!compiled.ok()) return R::fail("album.bible_arm.mgl", "track " + song.id + ": " + firstError(compiled.diagnostics));
+        r.engineSwaps = mgl::engineSwaps(compiled);
         r.songSha256 = sha256Hex(midi::writeSmf(midi::compositionToSmf(*compiled.composition)));
         out.songs.push_back(std::move(r));
     }

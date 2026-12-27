@@ -263,6 +263,11 @@ void KeyAuditionStrip::focusOutEvent(QFocusEvent* e) {
     update();
 }
 
+KeyAuditionStrip::~KeyAuditionStrip() {
+    // QWidget's own destructor hides the strip after this class is gone, so hideEvent and focusOutEvent never run here.
+    if ((keyDown_ || mouseDown_) && auditioner_) auditioner_->cancel(QStringLiteral("destroyed"));
+}
+
 void KeyAuditionStrip::hideEvent(QHideEvent* e) {
     QWidget::hideEvent(e);
     mouseDown_ = keyDown_ = false;

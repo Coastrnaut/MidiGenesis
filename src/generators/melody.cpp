@@ -792,6 +792,40 @@ std::vector<int> sampleMarkov(const MarkovModel& m, int start, int length, int l
     return out;
 }
 
+// ---------------- MG-2288 ----------------
+MarkovScore markovIntervalScore(const MarkovModel& m, const std::vector<int>& intervals, const std::set<int>& vocabulary) {
+    MarkovScore s;
+    s.intervals = intervals.size();
+    if (intervals.empty()) return s;
+    std::map<int, int> unigram;
+    for (const auto& [ctx, nexts] : m.counts)
+        for (const auto& [iv, n] : nexts) unigram[iv] += n;
+    const double v = static_cast<double>(vocabulary.size());
+    auto prob = [v](const std::map<int, int>* dist, int iv) {
+        double total = 0.0, hit = 0.0;
+        if (dist) {
+            for (const auto& [k, n] : *dist) total += n;
+            if (auto it = dist->find(iv); it != dist->end()) hit = it->second;
+        }
+        return (hit + 1.0) / (total + v);
+    };
+    double sum = 0.0;
+    std::size_t seen = 0;
+    for (std::size_t k = 0; k < intervals.size(); ++k) {
+        if (k == 0) {
+            sum += pmath::log2(prob(&unigram, intervals[0]));
+            if (unigram.count(intervals[0])) ++seen;
+            continue;
+        }
+        const auto it = m.counts.find(std::vector<int>{intervals[k - 1]});
+        sum += pmath::log2(prob(it == m.counts.end() ? nullptr : &it->second, intervals[k]));
+        if (it != m.counts.end()) ++seen;
+    }
+    s.meanLog2 = sum / static_cast<double>(intervals.size());
+    s.seenShare = static_cast<double>(seen) / static_cast<double>(intervals.size());
+    return s;
+}
+
 // ---------------- MG-049 ----------------
 Result<RecurrenceResult> recurTheme(const Motif& theme, const std::vector<Section>& sections, const std::vector<std::string>& labels,
                                     const Context& ctx, int tonicPitch, RandomStream& rng) {

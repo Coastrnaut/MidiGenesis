@@ -139,7 +139,7 @@ ToolAuditInput shippedAuditInput(mcp::ToolRegistry& storage) {
     ToolAuditInput in;
     const mcp::ToolRegistry plain = mcp::builtinRegistry();
     mcp::ToolRegistry ws = mcp::builtinRegistry();
-    mcp::registerSongWorkspaceTools(ws);
+    mcp::registerSongWorkspaceTools(ws, mcp::ProposeInput::ScoreOrCandidate);  // as midigenesis_ws_mcp offers them (MG-3953)
     mcp::ToolRegistry merge = ws;
     mcp::registerSongMergeTools(merge);
     for (const auto* t : ws.tools()) {

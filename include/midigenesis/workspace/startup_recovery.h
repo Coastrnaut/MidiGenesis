@@ -20,6 +20,7 @@
 //   never sends, resumes or deletes anything.
 // Part of mg_core: no Qt, no network.
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -38,6 +39,21 @@ std::string_view recoveryActionName(RecoveryAction a);  // recover | open_read_o
 
 inline constexpr std::size_t kRecoveryListLimit = 200;
 
+// MG-2454 (extends MG-343; contract specs/2454-mg-2454-extends-mg-343-periodic-checkpoint/contracts/recovery-times.md):
+// the recovered draft's age against the saved score, and each draft item with the checkpoint it came from.
+enum class DraftAgeClass { Newer, Older, Same };
+std::string_view draftAgeClassName(DraftAgeClass c);  // newer | older | same
+struct DraftAge {
+    DraftAgeClass cls = DraftAgeClass::Same;
+    std::int64_t seconds = 0;  // checkpoint time minus head time, whole seconds, truncated toward zero
+    UtcTime draftTime;         // the latest checkpoint's creation time
+};
+struct RestoredItem {
+    std::string key;  // draft key (never the draft text)
+    CheckpointId checkpoint;
+    UtcTime time;     // that checkpoint's creation time
+};
+
 struct RecoveryScan {
     SessionCondition condition = SessionCondition::Clean;
     std::vector<std::string> reasons;              // plain sentences, no paths
@@ -49,6 +65,12 @@ struct RecoveryScan {
     std::vector<ProposalRecord> pendingProposals;  // waiting for the person's review
     std::vector<PendingDecision> pendingDecisions; // MG-341 never_sent / unknown / response_incomplete requests
     std::vector<RecoveryAction> actions;           // recover, open_read_only, export (recover first)
+    // MG-2454: the saved score's stored time (head version), the draft's age against it (only with a checkpoint) and the
+    // draft keys of the latest checkpoint with its id and time (sorted key order, at most kRecoveryListLimit; empty
+    // without a checkpoint or when its draft is not a bundle). Keys and times only, never draft text or paths.
+    UtcTime headTime;
+    std::optional<DraftAge> draftAge;
+    std::vector<RestoredItem> restoredItems;
     bool needsAttention() const { return condition == SessionCondition::Dirty || !pendingDecisions.empty(); }
 };
 

@@ -39,6 +39,24 @@ const StructuredRequest::Grammar& mglDecodingGrammar() {
     return g;
 }
 
+const StructuredRequest::Grammar& mglDecodingGrammar(std::string_view format) {
+    if (format != kGrammarFormatGbnf) return mglDecodingGrammar();
+    static const StructuredRequest::Grammar g = [] {
+        StructuredRequest::Grammar x;
+        x.id = mgl::kMglGrammarId;
+        x.format = kGrammarFormatGbnf;
+        x.text = mgl::mglGrammarGbnf();
+        x.sha256 = sha256Hex(x.text);
+        return x;
+    }();
+    return g;
+}
+
+std::optional<std::string> grammarRefusal(const ProviderCapabilities& caps, const GrammarOption& option) {
+    if (!option.enabled || caps.grammarConstrained) return std::nullopt;
+    return std::string(kGrammarRefusal);
+}
+
 GrammarDecodingRecord applyGrammarOption(StructuredRequest& req, const ProviderCapabilities& caps, const GrammarOption& option) {
     GrammarDecodingRecord r;
     if (!option.enabled) return r;  // off: the request is not touched
@@ -47,7 +65,7 @@ GrammarDecodingRecord applyGrammarOption(StructuredRequest& req, const ProviderC
         r.announcement = kGrammarUnsupportedAnnouncement;
         return r;
     }
-    if (!req.grammar) req.grammar = mglDecodingGrammar();
+    if (!req.grammar) req.grammar = mglDecodingGrammar(caps.grammarFormat);
     r.constrained = GrammarConstrained::On;
     r.grammarId = req.grammar->id;
     r.grammarSha256 = req.grammar->sha256;

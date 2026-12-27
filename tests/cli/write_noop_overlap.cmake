@@ -1,4 +1,4 @@
-# MG-3752: an edit that changes no note leaves the parent's bytes (FINDINGS F#10 a); an edit that moves a lane into
+# MG-3752 and MG-4141: an edit that changes no note leaves the parent's bytes (FINDINGS F#10 a); an edit that moves a lane into
 # another lane's register prints a note naming the lanes and the bar (F#10 b). Planted chart only.
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${DIR}")
@@ -54,5 +54,49 @@ string(JSON first GET "${out}" register_overlaps 0 with)
 string(JSON bar GET "${out}" register_overlaps 0 bars 0)
 if(count LESS 1 OR NOT err MATCHES "with ${first} in bar ${bar}")
     message(FATAL_ERROR "register_overlaps does not match the note: ${out}")
+endif()
+
+# MG-4141 (AC-4): chart-morph. A transpose by 0, previewed, approved and written, keeps the parent's bytes; the approval
+# hash is the parent's; nothing is printed. Planted: an edit path without the no-op rule (no unchanged, new bytes).
+set(policy0 "{\"transpose\":0}")
+run(0 chart-morph "${FIXTURE}" --dialect funk --lane BASS --section 3 --policy "${policy0}")
+string(JSON approve GET "${out}" source_sha256)
+string(JSON unchanged ERROR_VARIABLE none GET "${out}" unchanged)
+if(NOT approve STREQUAL parent OR NOT unchanged STREQUAL "ON" OR NOT err STREQUAL "")
+    message(FATAL_ERROR "chart-morph preview of a no-op: expected the parent's hash and unchanged, quiet stderr: ${approve} ${err}")
+endif()
+run(0 chart-morph "${FIXTURE}" --dialect funk --lane BASS --section 3 --policy "${policy0}" --approve-sha256 "${approve}"
+    --out "${DIR}/morph0.mgchart")
+file(SHA256 "${DIR}/morph0.mgchart" written)
+if(NOT written STREQUAL parent OR NOT err STREQUAL "")
+    message(FATAL_ERROR "chart-morph no-op: the written file is not the parent (${written}) or stderr is not empty: ${err}")
+endif()
+# Its overlap note: BASS section 2 up an octave through chart-morph prints the same note as chart-write.
+set(policy12 "{\"transpose\":12}")
+run(0 chart-morph "${FIXTURE}" --dialect funk --lane BASS --section 2 --policy "${policy12}")
+if(NOT err MATCHES "note: after this edit BASS shares its register with [A-Z0-9]+ in bar [0-9]+")
+    message(FATAL_ERROR "chart-morph: expected a register note on stderr, got: ${err}")
+endif()
+string(JSON approve GET "${out}" source_sha256)
+run(0 chart-morph "${FIXTURE}" --dialect funk --lane BASS --section 2 --policy "${policy12}" --approve-sha256 "${approve}"
+    --out "${DIR}/morph-up.mgchart")
+# Register overlaps the parent already had: on that chart a velocity-only change of BASS section 2 prints no note.
+# Planted: a note that does not compare with the parent would name every shared bar again.
+run(0 chart-extract "${DIR}/morph-up.mgchart" --dialect funk --section 2 --lane BASS --boundary-policy preserve
+    --out "${DIR}/up2.json")
+file(READ "${DIR}/up2.json" req)
+string(JSON velocity GET "${req}" notes 0 velocity)
+if(velocity EQUAL 90)
+    set(velocity 91)
+else()
+    set(velocity 90)
+endif()
+string(JSON req SET "${req}" morph "{\"changes\":[{\"index\":1,\"velocity\":${velocity}}]}")
+file(WRITE "${DIR}/up2-morph.json" "${req}")
+run(0 chart-morph "${DIR}/up2-morph.json" --base "${DIR}/morph-up.mgchart")
+string(JSON overlaps ERROR_VARIABLE noOverlaps GET "${out}" register_overlaps)
+string(JSON unchanged ERROR_VARIABLE changed GET "${out}" unchanged)
+if(NOT err STREQUAL "" OR NOT noOverlaps OR NOT changed)
+    message(FATAL_ERROR "a velocity change on a lane that already shared its register: expected a real edit with no note: ${err}")
 endif()
 message(STATUS "write_noop_overlap: OK")

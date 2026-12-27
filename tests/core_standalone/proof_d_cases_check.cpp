@@ -91,6 +91,7 @@ Run runCase(pd::CapturedCase& c) {
     run.hashBefore = edit::canonicalEventHash(base);
 
     v::VerbInput in;
+    in.privateMarks = [] { return mg::PrivateMarks{}; };
     in.verb = c.verb == "create" ? v::Verb::Create : c.verb == "ask" ? v::Verb::Ask : c.verb == "section_edit" ? v::Verb::SectionEdit : v::Verb::GlobalChange;
     in.sentence = c.sentence;
     in.baseRevision = c.fixture.empty() ? std::string() : head.value().revision.id.str();

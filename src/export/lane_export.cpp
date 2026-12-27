@@ -253,16 +253,23 @@ void reportJoined(const Composition& c, const LaneTrack& lane, const Joined& j, 
 // ---------------- the instrument of a lane (MG-3541) ----------------
 // Moves keys as the lane's note map says. Two keys of one part that arrive on one key at the same moment (a layered kick) give
 // one note, as in joinNotes, and it counts as doubled.
+// The keys of one part as the lane's note map moves them: an entry with a word of this part's name comes first, so it stays.
+// MG-4140: the part's key pressure uses the same keys as its notes.
+std::map<int, int> keyMapOf(const Composition& c, const Lane& lane, std::size_t part) {
+    std::map<int, int> to;
+    for (const auto& m : lane.noteMap)
+        if (!m.word.empty() && phraseFits(m.word, partName(c.tracks[part]))) to.emplace(m.from, m.to);
+    for (const auto& m : lane.noteMap)
+        if (m.word.empty()) to.emplace(m.from, m.to);
+    return to;
+}
+
 void mapKeys(const Composition& c, const Lane& lane, int ppq, std::vector<Share>& shares, LaneTrack& report, std::vector<std::string>& lines) {
     if (lane.noteMap.empty()) return;
     report.mapped = 0;
     int cut = 0;
     for (auto& s : shares) {
-        std::map<int, int> to;  // an entry with a word of this part's name comes first, so it stays
-        for (const auto& m : lane.noteMap)
-            if (!m.word.empty() && phraseFits(m.word, partName(c.tracks[s.part]))) to.emplace(m.from, m.to);
-        for (const auto& m : lane.noteMap)
-            if (m.word.empty()) to.emplace(m.from, m.to);
+        const std::map<int, int> to = keyMapOf(c, lane, s.part);
         std::stable_sort(s.notes.begin(), s.notes.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
         struct Kept { std::size_t at; std::set<int> from; };
         std::map<int, Kept> last;  // new key -> the last note on it and the keys it stands for
@@ -399,7 +406,8 @@ std::set<int> fixedMix(const Track& t, int ppq) {
 bool isMix(const ControlEvent& e, const std::set<int>& fixed) { return e.type == ControlType::ControlChange && fixed.count(e.a) > 0; }
 
 // A track holds one course of each controller, so the first part that moves one decides; the report names the others.
-std::vector<ControlEvent> joinControls(const Composition& c, const Target& t, bool keepSounds, std::vector<std::string>& notes) {
+// MG-4140: with a note map (`map`), key pressure is written on the key the map gives the part's notes of that key.
+std::vector<ControlEvent> joinControls(const Composition& c, const Target& t, bool keepSounds, std::vector<std::string>& notes, const Lane* map) {
     std::map<std::string, std::pair<std::size_t, std::vector<ControlEvent>>> courses;  // course -> part, events
     const std::string where = "lane " + std::to_string(t.lane.number) + " " + quoted(t.lane.name) + ": ";
     std::set<std::size_t> seen;
@@ -410,8 +418,12 @@ std::vector<ControlEvent> joinControls(const Composition& c, const Target& t, bo
         std::map<std::string, std::vector<ControlEvent>> own;
         if (keepSounds && courses.empty()) own[kSoundCourse];  // the lane starts with the program of its first part, so that part decides the sound
         const std::set<int> fixed = fixedMix(c.tracks[s.part], c.timeMap.ppq());
-        for (const auto& e : c.tracks[s.part].controls)
+        const std::map<int, int> keys = map && !map->noteMap.empty() ? keyMapOf(c, *map, s.part) : std::map<int, int>{};
+        for (ControlEvent e : c.tracks[s.part].controls) {
+            if (e.type == ControlType::PolyPressure)
+                if (const auto k = keys.find(e.a); k != keys.end()) e.a = k->second;
             if (keepSounds || !isMix(e, fixed)) own[courseName(e)].push_back(e);
+        }
         for (auto& [course, events] : own) {
             const auto [it, first] = courses.emplace(course, std::pair{s.part, events});
             if (first || it->second.second == events) ++alike[course];
@@ -587,7 +599,7 @@ Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, c
                 countRange(*from, track.notes, lane);
                 switches[out.song.tracks.size()] = keySwitchNotes(c, *from, track.notes, joined.partOf, lane, out.notes);
             }
-            track.controls = joinControls(c, t, opt.keepSounds, out.notes);
+            track.controls = joinControls(c, t, opt.keepSounds, out.notes, from);
             lane.kind = std::all_of(t.shares.begin(), t.shares.end(), [](const Share& s) { return s.split; }) ? LaneKind::DrumSplit : LaneKind::Part;
             for (const auto& s : t.shares) {
                 lane.parts.push_back(s.part + 1);

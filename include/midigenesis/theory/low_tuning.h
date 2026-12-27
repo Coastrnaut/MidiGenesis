@@ -2,6 +2,7 @@
 // lowest bass note stays E1. Part of mg_core: no Qt, no network.
 #pragma once
 
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -53,5 +54,23 @@ const InstrumentProfile& roleRangeInSong(const Composition& song, TrackRole role
 
 // instrumentForTrack, but with the ranges described above.
 ResolvedInstrument instrumentInSong(const Composition& song, TrackRole role, int program);
+
+// MG-4131: the range for judging the notes of an answer. The usual range of the program and the range in this song
+// (instrumentInSong) may differ at either end; the wider end counts, so a song with a tuning never refuses a note that the same
+// song without it accepts. The name is that of the instrument in this song. nullopt: drums and programs without an entry of
+// their own, whose notes are not judged.
+struct NoteRange {
+    std::string name;
+    int low = 0, high = 127;
+};
+std::optional<NoteRange> noteRangeInSong(const Composition& song, TrackRole role, int program);
+
+// MG-4139: the instrument the hard gate's range check (version 2) judges a track by. As instrumentInSong, except that a
+// program catalogued only under another role is judged by that instrument (a cello in the bass role is a cello), with
+// source Program. Only the range check uses it: the lookup that makes or moves notes is instrumentInSong, unchanged.
+ResolvedInstrument instrumentForRangeCheck(const Composition& song, TrackRole role, int program);
+// The same lookup for a plan that is not a song yet (the MGL lint, T025): the tuning given, then the program's own entry,
+// then the program catalogued under another role, then the role default. A plan has no opened synth bass.
+ResolvedInstrument instrumentForRangeCheck(const LowTuning* tuning, TrackRole role, int program);
 
 }  // namespace mg::theory

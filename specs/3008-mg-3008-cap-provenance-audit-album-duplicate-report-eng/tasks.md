@@ -28,7 +28,7 @@ None: the command and its registered test exist.
 
 - [X] T006 [P] Describe the completeness check in `tests/r6/autonomy/album_duplicates/README.md`
 - [X] T007 Compile `midigenesis_ws` without warnings
-- [ ] T008 Run `cli.r6_album_duplicates` and the command catalogue check (left to the final test run)
+- [X] T008 Run `cli.r6_album_duplicates` and the command catalogue check (left to the final test run) (met: cli.r6_album_duplicates, governance.r6_cli_reference_complete and governance.r6_cli_reference_deterministic passed in the gate on 2545c2dbc6, judged by the independent reader 2026-12-23)
 
 ## Dependencies
 

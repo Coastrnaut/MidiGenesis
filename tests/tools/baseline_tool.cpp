@@ -123,6 +123,7 @@ Json build(const std::vector<std::string>& presets, const std::vector<std::strin
             gen::ComposeRequest r;
             r.preset = p;
             r.seed = seed;
+            r.themeBelowEntryEnergy = true;  // the frozen songs were made before MG-3844
             auto c = gen::composeSong(r);
             if (!c) { std::fprintf(stderr, "compose %s/%llu failed: %s\n", p.c_str(), static_cast<unsigned long long>(seed), c.error().message.c_str()); std::exit(2); }
             songs.push(songRecord(c.value(), p, seed, metricIds));
@@ -139,6 +140,7 @@ Json build(const std::vector<std::string>& presets, const std::vector<std::strin
     ref.tempo = 128;
     ref.key = KeySignature{2, "minor"};
     ref.seed = 2026;
+    ref.themeBelowEntryEnergy = true;
     auto rc = gen::composeSong(ref);
     if (!rc) { std::fprintf(stderr, "reference compose failed\n"); std::exit(2); }
     root["reference"] = songRecord(rc.value(), "progressive_trance", 2026, metricIds);

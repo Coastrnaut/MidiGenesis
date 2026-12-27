@@ -8,6 +8,9 @@
 
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/core/hash.h"
+#include "midigenesis/orchestration/candidate_rejection.h"
+#include "midigenesis/orchestration/lock_check.h"
+#include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
 namespace mg::orch {
@@ -18,11 +21,26 @@ using R = Result<StoredCandidate>;
 
 Error fail(std::string code, std::string message) { return Error{std::move(code), std::move(message)}; }
 
+bool lowerHex(std::string_view s, std::size_t n) {
+    if (s.size() != n) return false;
+    for (char c : s)
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return false;
+    return true;
+}
+
+// MG-2518.
+bool validHandoffStamp(const HandoffStamp& h) {
+    return h.approval.size() == 19 && h.approval.rfind("ha_", 0) == 0 && lowerHex(std::string_view(h.approval).substr(3), 16) &&
+           h.assignmentVersion >= 1 && lowerHex(h.scopeSha256, 64);
+}
+
 Status checkProvenance(const CandidateProvenance& p) {
     if (p.role.empty() || p.role.size() > 32) return Status::fail("cand.provenance", "a role label has 1..32 bytes");
     if (p.providerProfile.empty() || p.providerProfile.size() > 64)
         return Status::fail("cand.provenance", "a provider profile label has 1..64 bytes");
     if (p.model.size() > kMaxCandidateModelBytes || p.servedModel.size() > kMaxCandidateModelBytes) return Status::fail("cand.provenance", "a model label has at most 128 bytes");
+    if (p.handoff && !validHandoffStamp(*p.handoff))
+        return Status::fail("cand.provenance", "a handoff stamp names an approval 'ha_' + 16 lowercase hex, an assignment version >= 1 and a 64 lowercase hex scope hash");
     return okStatus();
 }
 
@@ -143,6 +161,13 @@ Json candidateRecordToJson(const CandidateRecord& r) {
     p["model"] = Json(r.provenance.model);
     p["mock"] = Json(r.provenance.mock);
     if (!r.provenance.servedModel.empty()) p["servedModel"] = Json(r.provenance.servedModel);  // MG-3798: earlier records keep their bytes
+    if (r.provenance.handoff) {  // MG-2518: only when set, so earlier records keep their bytes
+        Json h = Json::object();
+        h["approval"] = Json(r.provenance.handoff->approval);
+        h["assignment_version"] = Json(static_cast<std::int64_t>(r.provenance.handoff->assignmentVersion));
+        h["scope_sha256"] = Json(r.provenance.handoff->scopeSha256);
+        p["handoff"] = h;
+    }
     Json fp = Json::array();
     for (const auto& d : r.evaluation.footprint) fp.push(Json(d));
     Json metrics = Json::object();
@@ -169,6 +194,7 @@ Json candidateRecordToJson(const CandidateRecord& r) {
     j["evaluation"] = ev;
     j["createdAt"] = Json(r.createdAt.ms);
     if (r.branch) j["branch"] = Json(r.branch->str());  // MG-382: only when set, so earlier records keep their bytes
+    if (r.editedFrom) j["edited_from"] = Json(*r.editedFrom);  // MG-2468: only on the person's edit
     return j;
 }
 
@@ -188,6 +214,17 @@ Result<CandidateRecord> candidateRecordFromJson(const Json& j) {
     if (!p.isObject() || !p["role"].isString() || !p["providerProfile"].isString() || !p["model"].isString() || !p["mock"].isBool())
         return bad("provenance");
     r.provenance = CandidateProvenance{p["role"].asString(), p["providerProfile"].asString(), p["model"].asString(), p["mock"].asBool(), p["servedModel"].asString()};
+    if (p["handoff"].isObject()) {
+        const auto& h = p["handoff"];
+        if (!h["approval"].isString() || !h["assignment_version"].isNumber() || !h["scope_sha256"].isString()) return bad("provenance.handoff");
+        const auto v = h["assignment_version"].asInt();
+        if (v < 1 || v > 0xFFFFFFFFLL) return bad("provenance.handoff");
+        HandoffStamp stamp{h["approval"].asString(), static_cast<std::uint32_t>(v), h["scope_sha256"].asString()};
+        if (!validHandoffStamp(stamp)) return bad("provenance.handoff");
+        r.provenance.handoff = stamp;
+    } else if (!p["handoff"].isNull()) {
+        return bad("provenance.handoff");
+    }
     for (const char* k : {"baseToken", "candidateBranch", "candidateHash", "resultHash", "patchHash"})
         if (!j[k].isString() || j[k].asString().empty()) return bad(k);
     r.baseToken = j["baseToken"].asString();
@@ -211,6 +248,10 @@ Result<CandidateRecord> candidateRecordFromJson(const Json& j) {
         auto b = ws::BranchId::parse(j["branch"].asString());
         if (!b.ok()) return bad("branch");
         r.branch = b.value();
+    }
+    if (j.contains("edited_from")) {  // MG-2468: the person's edit names the original record
+        if (!j["edited_from"].isString() || j["edited_from"].asString().empty()) return bad("edited_from");
+        r.editedFrom = j["edited_from"].asString();
     }
     if (auto s = checkProvenance(r.provenance); !s.ok()) return bad("provenance");
     return r;
@@ -302,6 +343,76 @@ Result<StoredCandidate> storeStagedCandidate(ws::WorkspaceService& service, ws::
     rec.evaluation = evaluateCandidate(base.envelope.score, env.value().score, verified.footprint);
     rec.createdAt = at;
     return writeRecord(service, ids, std::move(rec), verified.patch);
+}
+
+Result<StoredCandidate> storeEditedCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const TaskActor& actor,
+                                             std::string_view originalRecordHash, const Composition& edited, ws::UtcTime at) {
+    if (actor.kind != TaskActorKind::User)
+        return fail("orch.guided.not_permitted", "only the person edits a candidate; " + actor.label() + " cannot");
+    if (service.readOnly()) return fail("ws.service.read_only", "the workspace is read-only; the edit is not saved");
+    auto given = loadCandidate(service, originalRecordHash);
+    if (!given.ok()) return given.error();
+    // An edit of an edit names the role's own candidate, so edited_from never chains.
+    std::string originalHash(originalRecordHash);
+    CandidateRecord original = given.value().record;
+    if (original.editedFrom) {
+        auto first = loadCandidate(service, *original.editedFrom);
+        if (!first.ok()) return first.error();
+        originalHash = *original.editedFrom;
+        original = first.value().record;
+    }
+    {
+        auto rd = service.store().read();
+        if (!rd.ok()) return rd.error();
+        auto row = rd.value()->task(original.task);
+        if (!row.ok()) return row.error();
+        if (!row.value()) return fail("cand.edit.not_waiting", "the candidate's task has no durable record");
+        auto view = loadSessionFrom(*rd.value(), row.value()->session);
+        if (!view.ok()) return view.error();
+        const SessionTaskView* tv = view.value().task(original.task);
+        if (!tv || tv->state != TaskState::WaitingApproval)
+            return fail("cand.edit.not_waiting", "the candidate's task is not waiting for the person's approval");
+    }
+    auto disposition = candidateDisposition(service, original.candidateRevision);
+    if (!disposition.ok()) return disposition.error();
+    if (disposition.value().rejected) return fail("cand.edit.not_waiting", "the candidate was rejected; it no longer waits for a decision");
+    auto base = service.snapshotAt(original.baseRevision.str());
+    if (!base.ok()) return base.error();
+    if (base.value().token.str() != original.baseToken) return fail("cand.base", "the candidate's base is not a version of this workspace");
+    const Composition& baseScore = base.value().envelope.score;
+    if (auto s = checkLocksBeforeSaving(baseScore, edited); !s.ok()) return fail("cand.edit.lock", s.error().message);
+    const NotePatch patch = patchBetween(baseScore, edited);
+    if (notePatchHash(patch) == original.resultHash) return StoredCandidate{original, originalHash, false};  // nothing changed
+    IngestResult checked = checkNotePatch(baseScore, IngestScope::song(original.provenance.role), patch);
+    if (checked.outcome != IngestOutcome::Accepted || !checked.candidate) {
+        std::string why = "the edit is not a valid change";
+        if (!checked.issues.empty()) why = checked.issues.front().code + " " + checked.issues.front().path + ": " + checked.issues.front().message;
+        return fail("cand.edit.invalid", why);
+    }
+    auto existing = findExisting(service, original.task, original.baseRevision, checked.resultHash);
+    if (!existing.ok()) return existing.error();
+    if (existing.value()) return *existing.value();  // the same edit was stored before
+    auto head = service.snapshot(original.candidateBranch);
+    if (!head.ok()) return head.error();
+    auto env = ws::candidateEnvelope(head.value().envelope, *checked.candidate, "the person's edit of the candidate of " + original.provenance.role);
+    if (!env.ok()) return env.error();
+    ws::ChangeRequest req;
+    req.branch = original.candidateBranch;  // the original's own draft branch: never main or the target branch
+    req.baseToken = head.value().token.str();
+    req.proposed = env.value();
+    req.kind = ws::ChangeKind::ManualEdit;
+    req.reason = "edit of candidate " + originalHash.substr(0, 12);
+    req.scope = "task " + original.task.str();
+    auto c = service.commit(req, ws::Actor::user());
+    if (!c.ok()) return c.error();
+    CandidateRecord rec = original;
+    rec.candidateRevision = c.value().revision;
+    rec.candidateHash = c.value().token.contentHash;
+    rec.resultHash = checked.resultHash;
+    rec.evaluation = evaluateCandidate(baseScore, *checked.candidate, checked.footprint);
+    rec.createdAt = at;
+    rec.editedFrom = originalHash;
+    return writeRecord(service, ids, std::move(rec), checked.patch);
 }
 
 Result<std::vector<StoredCandidate>> listCandidates(ws::WorkspaceService& service, const ws::TaskId& task) {

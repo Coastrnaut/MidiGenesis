@@ -21,6 +21,10 @@ is measured while an edit is saved."
 - Q: Which clip name is used when the song has no title? → A: "untitled".
 - Q: Is the part matched by name or id? → A: by track name first, else by stable id written as a number; an unmatched or ambiguous name (two parts with that name) is refused.
 
+### Session 2026-12-24
+
+- Q: Where does a person reach the export? → A: the command `midigenesis part-clip` (contracts/part-clip.md, converge T008); the studio action stays with the split.
+
 ## Scope and split
 
 The item is size L. This feature builds AC-1 and AC-2 as one offline export of one part in one section. Proposed split

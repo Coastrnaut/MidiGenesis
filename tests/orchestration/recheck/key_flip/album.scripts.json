@@ -1,0 +1,38 @@
+{
+  "schema": "mg.auto.album_scripts/1",
+  "tracks": {
+    "t2": {
+      "schema": "mg.auto.mock_script/1",
+      "id": "mg4237-album-t2",
+      "description": "MG-4237: t2's repair: the key-flip plan at 124 BPM (the seam band holds), then the located repair of flip.json at 124 BPM (max pitch 76, one G to A).",
+      "seed": 1,
+      "max_iterations": 1,
+      "limits": {
+        "requests": 10,
+        "seconds": 3600,
+        "cost_micros": 0
+      },
+      "provider_repairs": true,
+      "located": [
+        {
+          "track": "MEL",
+          "from": 1,
+          "to": 6,
+          "kind": "max_pitch",
+          "bound": 76
+        }
+      ],
+      "recurrence_ceiling": null,
+      "responses": [
+        {
+          "kind": "plan",
+          "mgl": "MGL 1\nCOMPOSITION \"Key Flip\"\nKEY C_MAJOR\nTEMPO 124\nMETER 4/4\nSECTION A 6 BARS\nTHEME T { MOTIF C5 E5 G5 A5 C5 E5 G5 A5 D5 F5 B4 R C5 E5 G5 A5 C5 E5 G5 A5 D5 F5 B4 R }\nTRACK MEL { ROLE PIANO; THEME T }\n"
+        },
+        {
+          "kind": "repair",
+          "mgl": "MGL 1\nCOMPOSITION \"Key Flip\"\nKEY C_MAJOR\nTEMPO 124\nMETER 4/4\nSECTION A 6 BARS\nTHEME T { MOTIF C4 E4 G4 A4 C4 E4 G4 A4 D4 F4 B3 R C4 E4 A4 A4 C4 E4 G4 A4 D4 F4 B3 R }\nTRACK MEL { ROLE PIANO; THEME T }\n"
+        }
+      ]
+    }
+  }
+}

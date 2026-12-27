@@ -488,6 +488,39 @@ std::string withoutVoicing(std::string text) {
     return text;
 }
 
+// MG-3950: FOLLOW HARMONY on a THEME track, VARIATION, DEVELOPMENT and ENERGY a TO b change the notes or their loudness (MG-620,
+// MG-637). The corrected texts are the MG-3829 texts with these passages replaced, so nothing else can differ
+// (core.prompt_directives_text undoes the replacements and gets the older text back).
+struct Passage {
+    const char *from, *to;
+};
+const Passage kDirectionPassages[] = {
+    // the plan rules
+    {", and do not rely on FOLLOW, VARIATION, DEVELOPMENT or ENERGY ... TO (they are recorded but not realised).",
+     ". These change the notes: FOLLOW HARMONY on a THEME track (fits the theme to the chords), VARIATION 0..1 on an ENGINE part, "
+     "DEVELOPMENT in a THEME (its repeats), ENERGY a TO b (the loudness rises or falls). FOLLOW TRACK and FOLLOW on ENGINE tracks "
+     "change nothing."},
+    // the songwriter guide
+    {"; ENERGY ... TO, VARIATION, DEVELOPMENT and FOLLOW are recorded but not generated, so do not rely on them.", "."},
+    {"does not follow chord changes, so make it", "does not follow chord changes unless its track says FOLLOW HARMONY, so make it"},
+    // the songwriting rules after the reference
+    {"does not follow the chords. Every bar", "does not follow the chords unless its track says FOLLOW HARMONY. Every bar"},
+    {", and do not rely on FOLLOW, VARIATION, DEVELOPMENT or ENERGY ... TO (recorded but not realised).", "."},
+    // the rules of the form part and of the melody part
+    {"; ENERGY ... TO, VARIATION, DEVELOPMENT and FOLLOW are recorded but not realised, so do not rely on them.",
+     "; ENERGY a TO b, VARIATION and DEVELOPMENT add growth and variety."},
+    {"does not follow chord changes, so a shorter", "does not follow chord changes unless its track says FOLLOW HARMONY, so a shorter"},
+    // the plan from a song spec
+    {"6. Do not use FOLLOW, VARIATION, DEVELOPMENT or ENERGY ... TO; contrast comes from rule 5.",
+     "6. You may use FOLLOW HARMONY on a THEME track, VARIATION on an ENGINE part, DEVELOPMENT in a THEME and ENERGY a TO b; ENERGY a TO b "
+     "starts at the energy of the spec. Do not use FOLLOW TRACK, nor FOLLOW on an ENGINE part: they change nothing."},
+};
+std::string withDirections(std::string text) {
+    for (const auto& p : kDirectionPassages)
+        if (const auto at = text.find(p.from); at != std::string::npos) text.replace(at, std::string_view(p.from).size(), p.to);
+    return text;
+}
+
 constexpr const char* kLabGuide = "docs/lab/songwriter-guide.md";
 
 // The drafts left the tree in 5e6bbe296. These are Git object names for
@@ -548,6 +581,14 @@ std::vector<PromptEntry> buildCatalogue() {
         {"songwriter.guide", 2, "songwriter guide, VOICING no longer among the statements without effect", "MG-3829", withoutVoicing(kSongwriterGuide)},
         {"songwriter.role.form_specialist", 2, "songwriter rules of the form part, VOICING no longer among the statements without effect (MG-3829)", kLabGuide,
          withoutVoicing(kRoleForm)},
+        // MG-3950: the MG-3829 texts with the directions that change the notes (plan prompt versions 8 to 10, `mgl spec --prompt-version 2`).
+        {"mgl.reference.songwriting", 3, "version 2 with the directions that change the notes", "MG-3950", withDirections(withoutVoicing(kMglReferenceSongwriting))},
+        {"plan.from_spec.system", 2, "version 1 with the directions that change the notes", "MG-3950", withDirections(kPlanFromSpecSystemV1)},
+        {"plan.system", 6, "version 4 with the directions that change the notes", "MG-3950", withDirections(withoutVoicing(kPlanSystemV2))},
+        {"plan.system", 7, "version 5 with the directions that change the notes", "MG-3950", withDirections(withoutVoicing(planSystemV3()))},
+        {"songwriter.guide", 3, "version 2 with the directions that change the notes", "MG-3950", withDirections(withoutVoicing(kSongwriterGuide))},
+        {"songwriter.role.form_specialist", 3, "version 2 with the directions that change the notes (MG-3950)", kLabGuide, withDirections(withoutVoicing(kRoleForm))},
+        {"songwriter.role.melody_specialist", 2, "version 1, a theme follows the chords when its track says so (MG-3950)", kLabGuide, withDirections(kRoleMelody)},
         {"role.commentary.system", 1, "short role commentary on findings (historical inline text)", "MG-206", kRoleCommentaryV1},
         {"role.commentary.system", 2, "short role commentary with the songwriter rules of the part", kLabGuide, kRoleCommentaryV2},
         {"songwriter.guide", 1, "songwriter guide: form, harmony, melody, arrangement, avoid list", kLabGuide, kSongwriterGuide},
@@ -744,9 +785,13 @@ const std::vector<std::string>& songwriterGuideRoles() {
     return v;
 }
 
-const PromptEntry* songwriterRoleExcerpt(std::string_view role) {
-    if (role.empty()) return nullptr;
-    return findPrompt("songwriter.role." + std::string(role));
+const PromptEntry* songwriterRoleExcerpt(std::string_view role, const std::vector<PromptEntry>& catalogue) {
+    for (const auto& sent : kSentRoleTexts) {
+        if (role != sent.role) continue;
+        for (const auto& e : catalogue)
+            if (e.id == "songwriter.role." + std::string(role) && e.version == sent.version) return &e;
+    }
+    return nullptr;
 }
 
 std::string roleCommentarySystem(std::string_view roleTitle, std::string_view guideRole) {
@@ -760,17 +805,33 @@ std::string roleCommentarySystem(std::string_view roleTitle, std::string_view gu
 }
 
 std::string composedPlanSystemPrompt(int version) {
+    // What each version puts together; an unknown version is the kit (version 2).
+    struct Parts {
+        int version, plan;
+        int guide = 0;         // songwriter.guide and mgl.reference.songwriting; 0 = without them
+        bool ranges = false;   // the lint-clean reference and the ranges block
+    };
+    static constexpr Parts kParts[] = {
+        {kPlanPromptVersionMg593, 1},
+        {kPlanPromptVersionKit, 2},
+        {kPlanPromptVersionGuide, 3, 1},
+        {kPlanPromptVersionRanges, 2, 0, true},             // MG-3793
+        {kPlanPromptVersionKitVoicing, 4},                  // MG-3829
+        {kPlanPromptVersionGuideVoicing, 5, 2},
+        {kPlanPromptVersionRangesVoicing, 4, 0, true},
+        {kPlanPromptVersionKitDirections, 6},               // MG-3950
+        {kPlanPromptVersionGuideDirections, 7, 3},
+        {kPlanPromptVersionRangesDirections, 6, 0, true},
+    };
+    Parts parts = kParts[1];
+    for (const Parts& p : kParts)
+        if (p.version == version) parts = p;
     const std::string sep = "\n\n";
-    if (version == kPlanPromptVersionGuide || version == kPlanPromptVersionGuideVoicing) {
-        const bool corrected = version == kPlanPromptVersionGuideVoicing;  // MG-3829
-        return findPrompt("plan.system", corrected ? 5 : 3)->text + sep + findPrompt("songwriter.guide", corrected ? 2 : 1)->text + sep +
-               mgl::modelReference() + sep + findPrompt("mgl.reference.songwriting", corrected ? 2 : 1)->text;
-    }
-    if (version == kPlanPromptVersionRanges || version == kPlanPromptVersionRangesVoicing)  // MG-3793, MG-3829
-        return findPrompt("plan.system", version == kPlanPromptVersionRangesVoicing ? 4 : 2)->text + sep + mgl::modelReferenceLintClean() + sep +
-               planRangesText();
-    const int v = version == kPlanPromptVersionMg593 ? 1 : version == kPlanPromptVersionKitVoicing ? 4 : 2;
-    return findPrompt("plan.system", v)->text + sep + mgl::modelReference();
+    std::string text = findPrompt("plan.system", parts.plan)->text + sep;
+    if (parts.guide) text += findPrompt("songwriter.guide", parts.guide)->text + sep;
+    text += parts.ranges ? mgl::modelReferenceLintClean() + sep + planRangesText() : mgl::modelReference();
+    if (parts.guide) text += sep + findPrompt("mgl.reference.songwriting", parts.guide)->text;
+    return text;
 }
 
 bool isStrongBeat(int beat, int beatsPerBar) { return beat == 1 || (beatsPerBar >= 4 && beat == 3); }

@@ -164,6 +164,8 @@ Command overheadCommand() {
 Command planCommand();  // plan.cpp
 Command runCommand();   // run.cpp
 
-std::vector<Command> runCommands() { return {operationsCommand(), planCommand(), runCommand(), parityCommand(), overheadCommand()}; }
+std::vector<Command> runCommands() {
+    return {operationsCommand(), planCommand(), runCommand(), parityCommand(), overheadCommand(), campaignCheckCommand()};
+}
 
 }  // namespace mgevidence::kit

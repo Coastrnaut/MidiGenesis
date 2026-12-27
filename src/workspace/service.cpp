@@ -11,7 +11,8 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/section_place.h"
-#include "midigenesis/orchestration/lock_check.h"
+#include "midigenesis/workspace/lock_rule.h"
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/revision_provenance.h"
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/storage_budget.h"
@@ -92,52 +93,6 @@ std::string eventPayload(const std::string& actorLabel, std::initializer_list<st
 }
 
 std::string eventPayload(const Actor& a, std::initializer_list<std::pair<const char*, Json>> fields) { return eventPayload(a.label(), fields); }
-
-// RP-179 C07 #6: `after` with the lock marks of `before` on the material both hold (tracks by identity key, notes by id,
-// chords by index, sections by label, the stored region locks), so orch::lockViolations(before, result) names exactly the
-// material locked in `before` whose content, not only its lock, differs in `after`.
-Composition withLockMarksOf(Composition after, const Composition& before) {
-    std::map<std::string, bool> tracks;
-    std::map<StableId, bool> notes;
-    for (std::size_t i = 0; i < before.tracks.size(); ++i) {
-        tracks[orch::trackIdentityKey(before, i)] = before.tracks[i].locked;
-        for (const auto& n : before.tracks[i].notes) notes[n.id] = n.locked;
-    }
-    std::vector<std::string> keys;
-    for (std::size_t i = 0; i < after.tracks.size(); ++i) keys.push_back(orch::trackIdentityKey(after, i));
-    for (std::size_t i = 0; i < after.tracks.size(); ++i) {
-        Track& t = after.tracks[i];
-        if (auto it = tracks.find(keys[i]); it != tracks.end()) t.locked = it->second;
-        for (auto& n : t.notes)
-            if (auto it = notes.find(n.id); it != notes.end()) n.locked = it->second;
-    }
-    for (std::size_t i = 0; i < after.chords.size() && i < before.chords.size(); ++i) after.chords[i].locked = before.chords[i].locked;
-    for (auto& sec : after.sections) {
-        // The section at the same place, otherwise the only one of that name (MG-3561: two may be called "Chorus").
-        const Section* same = nullptr;
-        std::size_t named = 0;
-        for (const auto& b : before.sections) {
-            if (b.label != sec.label) continue;
-            ++named;
-            if (!same || (b.startBar == sec.startBar && b.bars == sec.bars)) same = &b;
-        }
-        if (same && (named == 1 || (same->startBar == sec.startBar && same->bars == sec.bars))) sec.locked = same->locked;
-    }
-    if (auto it = before.metadata.find(kRegionLocksKey); it != before.metadata.end()) after.metadata[kRegionLocksKey] = it->second;
-    else after.metadata.erase(kRegionLocksKey);
-    return after;
-}
-
-// Lock-item keys ("track:X", "note:N", "chord:I", "section:L") of a summary, in orch::lockViolations notation.
-std::set<std::string> lockKeys(const orch::LockSummary& l) {
-    std::set<std::string> out;
-    for (const auto& t : l.tracks) out.insert("track:" + t);
-    for (auto n : l.notes) out.insert("note:" + std::to_string(n));
-    for (auto c : l.chords) out.insert("chord:" + std::to_string(c));
-    for (const auto& s : l.sections) out.insert("section:" + s);
-    for (const auto& r : l.regions) out.insert("region:" + r);  // MG-443
-    return out;
-}
 
 Result<RevisionId> parseRevision(std::string_view text) { return RevisionId::parse(text); }
 
@@ -395,6 +350,69 @@ struct WorkspaceService::Prepared {
     std::string draftHash;      // MG-2887: content hash of the named draft (set only with ChangeRequest::draftSource)
 };
 
+namespace {
+
+// MG-4303: the proposed score with every private mark it must keep, or nothing when it is right as it is. A role, an assistant
+// or an accepted answer of an AI may neither drop a mark nor change marked music (private.marks_changed, private.part).
+Result<std::optional<Composition>> keepMarks(StoreReader& rd, const WorkspaceId& workspace, const ChangeRequest& req, const Actor& caller,
+                                             const Composition& base, const std::vector<RevisionRecord>& parents) {
+    using R = Result<std::optional<Composition>>;
+    const Composition& proposed = req.proposed.score;
+    const bool agent = caller.kind == ActorKind::Agent;
+    bool fromAi = agent || req.kind == ChangeKind::Approval || req.provider || req.planOrigin;
+    std::vector<Composition> others;
+    for (const auto& p : parents) {
+        fromAi = fromAi || p.author.rfind("agent:", 0) == 0;
+        auto env = loadEnvelope(rd, p);
+        if (!env.ok()) return env.error();
+        if (hasPrivateMarks(env->score)) others.push_back(std::move(env->score));
+    }
+    if (!fromAi && !hasPrivateMarks(base) && others.empty()) return R(std::nullopt);
+    KeepPrivateMarks options;
+    if (fromAi) {
+        const PresentPrivateMarks present = presentPrivateMarks(rd, workspace);
+        if (present.fault) return *present.fault;
+        options.removed = present.removed;
+        options.usedNumbers = present.highestNumber;
+        PrivateMarks guarded = joinPrivateMarks(privateMarksOf(base), present.marks);
+        std::erase_if(guarded.marks, [&](const PrivateMark& m) {
+            return std::find(present.removed.begin(), present.removed.end(), m.id) != present.removed.end();
+        });
+        if (guarded.state == PrivateState::Unreadable)
+            return R::fail("private.unreadable", "the private marks of this song can't be read, so nothing from an AI is taken over");
+        if (agent) {
+            for (const auto& id : missingPrivateMarks(base, proposed))
+                if (std::find(options.removed.begin(), options.removed.end(), id) == options.removed.end())
+                    return R::fail("private.marks_changed", "this change would remove or shrink the private mark " + id);
+        }
+        if (const auto parts = changedPrivateParts(guarded, base, proposed); !parts.empty())
+            return R::fail("private.part", "this change comes from an AI and would change a private part (" + parts.front() + ")");
+        if (!hasPrivateMarks(base) && others.empty() && !hasPrivateMarks(proposed)) return R(std::nullopt);
+    }
+    options.rebuilt = req.kind == ChangeKind::MglCompile || caller.fileImport;
+    options.usedNumbers = std::max(options.usedNumbers, highestPrivateMarkNumber(privateMarksOf(base).marks));
+    for (const auto& o : others) options.usedNumbers = std::max(options.usedNumbers, highestPrivateMarkNumber(privateMarksOf(o).marks));
+    Composition out = proposed;
+    if (fromAi && !options.removed.empty()) {  // a mark that the person has removed doesn't come back with an old draft
+        auto own = privateMarksOf(out);
+        if (own.state != PrivateState::Unreadable && own.any()) {
+            std::erase_if(own.marks, [&](const PrivateMark& m) { return std::find(options.removed.begin(), options.removed.end(), m.id) != options.removed.end(); });
+            if (auto s = setPrivateMarks(out, std::move(own.marks)); !s.ok()) return s.error();
+        }
+    }
+    keepPrivateMarks(base, out, options);
+    options.rebuilt = false;
+    options.missingIsGone = true;
+    for (const auto& o : others) keepPrivateMarks(o, out, options);
+    const auto before = proposed.metadata.find(kPrivateMarksKey);
+    const auto after = std::as_const(out).metadata.find(kPrivateMarksKey);
+    const bool same = (before == proposed.metadata.end()) == (after == out.metadata.end()) && (after == out.metadata.end() || before->second == after->second);
+    if (same) return R(std::nullopt);
+    return R(std::move(out));
+}
+
+}  // namespace
+
 UtcTime WorkspaceService::now() const { return clock_ ? clock_() : utcNow(); }
 
 namespace {
@@ -525,7 +543,9 @@ Result<Snapshot> WorkspaceService::snapshotAt(std::string_view revision) {
     return Snapshot{info_.id, owner, r.value(), tokenOf(r.value()), std::move(env).take()};
 }
 
-Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, const ChangeRequest& req, const Actor& caller) {
+Result<RevisionEnvelope> WorkspaceService::envelopeAt(StoreReader& reader, const RevisionRecord& revision) { return loadEnvelope(reader, revision); }
+
+Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, const ChangeRequest& req, const Actor& caller, bool privateStep) {
     using R = Result<Prepared>;
     if (auto s = checkActor(caller); !s.ok()) return s.error();
     if (req.reason.size() > kMaxReasonBytes || req.scope.size() > kMaxScopeBytes)
@@ -556,7 +576,9 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
         return R::fail("ws.service.merge", "additional parents are only allowed for kind merge");
     }
     if (req.provider) {
-        if (req.kind != ChangeKind::AgentPatch && req.kind != ChangeKind::Approval)
+        // MG-2547: a merge that promotes a candidate keeps the candidate's label; every other merge still refuses one.
+        const bool promotion = req.kind == ChangeKind::Merge && req.decision && req.decision->kind == DecisionKind::Promote;
+        if (req.kind != ChangeKind::AgentPatch && req.kind != ChangeKind::Approval && !promotion)
             return R::fail("ws.service.provider", "provider details are recorded only for agent proposals and approvals");
         if (auto s = validateProviderRef(*req.provider); !s.ok()) return s.error();
     }
@@ -564,6 +586,11 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
         if (req.kind != ChangeKind::MglCompile)
             return R::fail("ws.service.plan_origin", "a plan origin is recorded only for kind mgl_compile");
         if (auto st = validatePlanOrigin(*req.planOrigin); !st.ok()) return st.error();
+    }
+    if (req.recall) {  // MG-3053
+        if (req.kind != ChangeKind::MglCompile)
+            return R::fail("ws.service.recall", "a compiled input and its source are recorded only for kind mgl_compile");
+        if (auto st = validateCompileRecall(*req.recall); !st.ok()) return st.error();
     }
     if (req.draftSource && req.kind != ChangeKind::Approval)  // MG-2887
         return R::fail("ws.service.draft_source", "a draft source is recorded only for approvals");
@@ -595,32 +622,26 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
 
     // Locks: only a person's explicit lock change (or undo/redo/restore of one) may change the lock summary; locked
     // material that stays locked must be unchanged.
-    // MG-829: plus the identity keys of the locked tracks, so a lock change on one of several same-named tracks is seen
-    // and the person's unlock exempts exactly that track.
-    auto before = lockKeys(base->locks);
-    auto after = lockKeys(req.proposed.locks);
-    before.merge(orch::lockedTrackKeys(base->score));
-    after.merge(orch::lockedTrackKeys(req.proposed.score));
-    // MG-3561: and the sections whose lock changed, each by its place, so one of two with the same name can be unlocked.
-    const auto sectionLocks = orch::sectionLockChanges(base->score, req.proposed.score);
-    before.insert(sectionLocks.cleared.begin(), sectionLocks.cleared.end());
-    after.insert(sectionLocks.set.begin(), sectionLocks.set.end());
-    std::vector<std::string> exempt;
+    // The rule itself is shared with classic songs (lock_rule.h, MG-3931).
+    const LockDelta locks = lockDelta(base->score, req.proposed.score);
+    const LockStep step = isRestoreKind(req.kind)                ? LockStep::GoingBack
+                          : req.kind == ChangeKind::LockChange ? LockStep::LockChange
+                          : req.kind == ChangeKind::MglCompile ? LockStep::PlanCompile
+                                                               : LockStep::Edit;
     bool lockOverrideUsed = false;
-    if (before != after) {
+    if (locks.changed()) {
         if (caller.kind != ActorKind::User)
             return R::fail("ws.service.not_permitted", "only the person can lock or unlock material");
-        if (req.kind != ChangeKind::LockChange && !isRestoreKind(req.kind))
-            return R::fail("ws.service.locked", "lock changes need kind lock_change");
         // RP-179 C07-R3: a non-interactive command line clears a lock only with the explicit override flag; its use is
         // recorded as the version's author (MG-1226: lockOverrideAuthor of the caller's real driver).
         std::vector<std::string> cleared;
-        for (const auto& k : before)
-            if (!after.count(k) && k.rfind("trackid:", 0) != 0 && k.rfind("trackname:", 0) != 0 && k.rfind("sectionat:", 0) != 0) cleared.push_back(k);
+        for (const auto& k : locks.before)
+            if (!locks.after.count(k) && k.rfind("trackid:", 0) != 0 && k.rfind("trackname:", 0) != 0 && k.rfind("sectionat:", 0) != 0) cleared.push_back(k);
         if (cleared.empty())
-            for (const auto& k : before)
-                if (!after.count(k)) cleared.push_back(k);
-        if (caller.nonInteractive && !cleared.empty()) {
+            for (const auto& k : locks.before)
+                if (!locks.after.count(k)) cleared.push_back(k);
+        const bool locksMayChange = step == LockStep::LockChange || step == LockStep::GoingBack;  // else refused below
+        if (caller.nonInteractive && !cleared.empty() && locksMayChange) {
             if (!caller.lockOverride) {
                 std::string list;
                 for (const auto& k : cleared) {
@@ -635,37 +656,12 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
             }
             lockOverrideUsed = true;
         }
-        // MG-829: a track's lock change is exempted by its identity key only; the name key "track:<name>" of the summary
-        // never exempts, so renaming a locked track (its name leaves the summary) stays a change of locked material.
-        for (const auto& k : before)
-            if (!after.count(k) && k.rfind("track:", 0) != 0) exempt.push_back(k);
     }
-    if (auto v = orch::lockViolations(base->score, req.proposed.score, exempt); !v.empty()) {
-        // MG-443: region locks are named with the person's reason. MG-655: a locked section also names the notes sounding
-        // in it that the change would add, remove, move or alter.
-        std::string msg = "change alters locked material: " + describeLockViolations(base->score, v);
-        for (const auto& [label, ids] : lockedSectionNoteChanges(base->score, req.proposed.score))
-            if (std::find(v.begin(), v.end(), "section:" + label) != v.end())
-                msg += "; section:" + label + " notes " + describeNoteIds(ids);
-        return R::fail("ws.service.locked", msg);
-    }
-    // RP-179 C07 #6: a lock_change changes lock metadata only. The material it unlocks (and any other material locked
-    // before it) keeps its content; an unlock and an edit of the unlocked material are two versions.
-    if (req.kind == ChangeKind::LockChange) {
-        if (auto v = orch::lockViolations(base->score, withLockMarksOf(req.proposed.score, base->score)); !v.empty())
-            return R::fail("ws.service.lock_change_content",
-                           "a lock_change may change only locks, but it also changes the content of " + describeLockViolations(base->score, v) +
-                               "; unlock first, then edit in a separate change; nothing was stored");
-    }
-    // MG-3561: locked bars are also heard as before. Not asked when going back (undo, redo, restore). A lock change may not let
-    // them be heard differently either, also not the bars that it unlocks.
-    if (!isRestoreKind(req.kind))
-        if (auto st = orch::checkHeardAsBefore(base->score, req.proposed.score,
-                                               req.kind == ChangeKind::MglCompile ? orch::ControllerSource::PlanOnly : orch::ControllerSource::Song); !st.ok()) {
-            if (req.kind == ChangeKind::LockChange)
-                return R::fail("ws.service.lock_change_content", "a lock_change may change only locks; unlock first, then edit in a separate change. " + st.error().message);
-            return R::fail("ws.service.locked", st.error().message);
-        }
+    // MG-3938: mute, solo and group of a locked track are the person's to change, when the studio says it is their own step.
+    const bool ownStep = caller.kind == ActorKind::User && !caller.nonInteractive &&
+                         (req.kind == ChangeKind::ManualEdit || req.kind == ChangeKind::LockChange || isRestoreKind(req.kind));
+    const ListeningAids aids = ownStep ? req.listeningAids : ListeningAids::Strict;
+    if (auto st = checkLockRule(base->score, req.proposed.score, locks, step, aids); !st.ok()) return st.error();
     // MG-655 (R6-029): declared commit scope, checked with the shared scope check (also used by the selective merge).
     if (req.declaredScope) {
         if (auto st = validateDeclaredScope(*req.declaredScope, base->score, req.proposed.score); !st.ok()) return st.error();
@@ -676,11 +672,17 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
     // MG-3573 (owner 2026-12-13 23:30): notes an AI wrote in an MG Chart are never overwritten by an engine, an agent or a
     // script unless the person accepts the change (ws.service.ai_notes_protected). Songs without chart metadata pass.
     if (auto st = chartproj::checkAiChartNotes(base->score, req.proposed.score, req.kind, caller); !st.ok()) return st.error();
+    std::vector<RevisionRecord> parents;
     for (const auto& p : req.mergeParents) {
         if (p == head->id) return R::fail("ws.service.merge", "the branch head is already the first parent");
         auto r = rd.revision(p);
         if (!r.ok()) return r.error();
         if (!r.value()) return R::fail("ws.service.merge", "merge parent " + p.str() + " does not exist");
+        // MG-2011: a promotion is refused when its candidate was rejected; read in this same save, so a rejection stored
+        // first always wins over a promotion staged before it.
+        if (req.decision && req.decision->kind == DecisionKind::Promote)
+            if (auto st = refuseRejectedCandidate(rd, p); !st.ok()) return st.error();
+        parents.push_back(*r.value());
     }
     if (req.restoreTarget) {
         auto t = rd.revision(*req.restoreTarget);
@@ -688,6 +690,17 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
         if (!t.value()) return R::fail("ws.service.revision", "no revision " + req.restoreTarget->str());
         if (t.value()->envelopeHash != encoded->envelope.hash)
             return R::fail("ws.service.restore", "the proposed content differs from the restored version");
+    }
+    // MG-4303: no change loses a private mark; only the person's own step on the marks removes one.
+    if (!privateStep) {
+        auto kept = keepMarks(rd, info_.id, req, caller, base->score, parents);
+        if (!kept.ok()) return kept.error();
+        if (kept.value()) {
+            RevisionEnvelope withMarks = req.proposed;
+            withMarks.score = std::move(*kept.value());
+            encoded = encodeEnvelope(withMarks);
+            if (!encoded.ok()) return encoded.error();
+        }
     }
     // MG-379: durable undo/redo. Undo and redo must restore exactly the current top of their stack.
     const bool undoKind = req.kind == ChangeKind::Undo || req.kind == ChangeKind::Redo;
@@ -789,7 +802,7 @@ Result<std::vector<CommitResult>> WorkspaceService::commitSequence(std::vector<C
     return out;
 }
 
-Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller) {
+Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller, bool privateStep) {
     using R = Result<CommitResult>;
     auto revId = ids_->next<IdKind::Revision>();
     auto evtId = ids_->next<IdKind::Event>();
@@ -802,7 +815,7 @@ Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const Ch
         decId = d.value();
     }
     // Compare-and-commit: the head is re-read inside the single write transaction.
-    auto p = prepare(w, request, caller);
+    auto p = prepare(w, request, caller, privateStep);
     if (!p.ok()) return p.error();
     if (p->noop && !isRestoreKind(request.kind) && request.kind != ChangeKind::Merge)
         return R::fail("ws.service.noop", "the change does not alter the version");
@@ -893,6 +906,19 @@ Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const Ch
         j["draft_source"] = o;
         payload = j.dump();
     }
+    if (request.recall) {  // MG-3053: only compiles that name their source carry it (existing payloads unchanged)
+        Json j = Json::parse(payload).value();
+        // The input can be far larger than an event payload, so it is a draft blob of the same transaction; the payload
+        // names its content hash, which every verified read checks.
+        auto put = w.writeBlobs().put(BlobKind::Draft, request.recall->input);
+        if (!put.ok()) return put.error();
+        Json o = Json::object();
+        o["input"] = put->ref.hash;
+        o["source"] = request.recall->source;
+        o["event_digest"] = canonicalEventDigest(request.proposed.score);
+        j["recall"] = o;
+        payload = j.dump();
+    }
     EventRecord ev{evtId.value(), "revision.committed", r.id.str(), std::move(payload), t};
     if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
     // MG-561: writes that belong to the same change (e.g. the approval's task move and decision record), inside the
@@ -903,7 +929,7 @@ Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const Ch
 }
 
 Result<CommitResult> WorkspaceService::restore(std::string_view branch, std::string_view baseToken, std::string_view target, ChangeKind kind,
-                                               std::string reason, const Actor& caller) {
+                                               std::string reason, const Actor& caller, ListeningAids aids) {
     using R = Result<CommitResult>;
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
     if (!isRestoreKind(kind)) return R::fail("ws.service.kind", "restore needs kind restore, undo or redo");
@@ -917,6 +943,7 @@ Result<CommitResult> WorkspaceService::restore(std::string_view branch, std::str
     req.reason = std::move(reason);
     req.scope = "restore " + t->revision.id.str();
     req.restoreTarget = t->revision.id;
+    req.listeningAids = aids;
     return commit(req, caller);
 }
 
@@ -937,6 +964,43 @@ Result<BranchRecord> WorkspaceService::branchAt(std::string name, BranchKind kin
                                                 const std::optional<NamedVersion>& version, const Actor& caller) {
     using R = Result<BranchRecord>;
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    auto tx = store_->write();
+    if (!tx.ok()) {
+        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
+        return tx.error();
+    }
+    auto& w = *tx.value();
+    auto rec = writeBranch(w, std::move(name), kind, from, version, caller);
+    if (!rec.ok()) return rec.error();
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return rec;
+}
+
+// MG-4109: a new draft branch and its first version in one transaction, so a refused or failed version leaves no branch and
+// no branch.created event behind, and no reader sees the branch without the version.
+Result<CommitResult> WorkspaceService::commitOnNewBranch(std::string name, BranchKind kind, std::string_view from, ChangeRequest request,
+                                                         const Actor& caller) {
+    using R = Result<CommitResult>;
+    if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    auto tx = store_->write();
+    if (!tx.ok()) {
+        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
+        return tx.error();
+    }
+    auto& w = *tx.value();
+    auto rec = writeBranch(w, std::move(name), kind, from, std::nullopt, caller);
+    if (!rec.ok()) return rec.error();
+    request.branch = rec->name;
+    auto c = writeCommit(w, request, caller);
+    if (!c.ok()) return c.error();  // the transaction is rolled back: neither the branch nor the version is stored
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return c;
+}
+
+// The checks and writes of one new branch inside an open write transaction (no store commit).
+Result<BranchRecord> WorkspaceService::writeBranch(StoreTransaction& w, std::string name, BranchKind kind, std::string_view from,
+                                                   const std::optional<NamedVersion>& version, const Actor& caller) {
+    using R = Result<BranchRecord>;
     if (auto s = checkActor(caller); !s.ok()) return s.error();
     if (kind == BranchKind::Main) return R::fail("ws.service.kind", "a workspace has exactly one main branch");
     if (name.empty() || name.size() > kMaxBranchNameBytes || hasControl(name))
@@ -945,12 +1009,6 @@ Result<BranchRecord> WorkspaceService::branchAt(std::string name, BranchKind kin
     auto evtId = ids_->next<IdKind::Event>();
     if (!id.ok()) return id.error();
     if (!evtId.ok()) return evtId.error();
-    auto tx = store_->write();
-    if (!tx.ok()) {
-        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
-        return tx.error();
-    }
-    auto& w = *tx.value();
     auto all = w.branches();
     if (!all.ok()) return all.error();
     const std::string key = asciiLower(name);
@@ -991,7 +1049,6 @@ Result<BranchRecord> WorkspaceService::branchAt(std::string name, BranchKind kin
                                          {"envelope_hash", Json(start.envelopeHash)}, {"source", source}}),
                    t};
     if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
-    if (auto s = w.commit(); !s.ok()) return s.error();
     return rec;
 }
 
@@ -1090,6 +1147,14 @@ Result<RevisionGraph> WorkspaceService::graph() {
     return RevisionGraph::load(*rd.value());
 }
 
+namespace {
+// MG-4050 T016 (judge): errors that say the store can't be read right now (busy, locked, a read that failed, no
+// permission), not that a record is damaged; the check passes them on as "can't be checked now".
+bool checkNotNow(const std::string& c) {
+    return c == "ws.store.busy" || c == "ws.store.io" || c == "ws.store.locked" || c == "ws.store.permission";
+}
+}  // namespace
+
 Result<GraphReport> WorkspaceService::verifyGraph(bool content) {
     std::vector<RevisionId> ids;
     Result<GraphReport> report = [&]() -> Result<GraphReport> {
@@ -1100,8 +1165,18 @@ Result<GraphReport> WorkspaceService::verifyGraph(bool content) {
         if (!rep.ok() || !content) return rep;
         if (auto g = RevisionGraph::load(reader); g.ok())
             for (const auto& r : g->records()) ids.push_back(r.id);
+        else if (checkNotNow(g.error().code))  // judge: a busy store is not damage; can't be checked now
+            return g.error();
+        else  // MG-4050 T016 (research R305): a graph that can't be loaded is never passed as sound
+            rep.value().findings.push_back(GraphFinding{"ws.graph.commit_record", info_.id.str(), ""});
         // F6-9: the workspace.created record (no hash covers it either) names an initial version and a branch that exist.
-        if (auto events = reader.eventsFor(info_.id.str()); events.ok()) {
+        auto events = reader.eventsFor(info_.id.str());
+        if (!events.ok()) {  // MG-4050 T016: an unreadable creation record is reported, not dropped
+            const std::string& c = events.error().code;
+            if (checkNotNow(c)) return events.error();  // not now
+            rep.value().findings.push_back(GraphFinding{"ws.graph.commit_record", info_.id.str(), ""});
+        }
+        if (events.ok()) {
             int created = 0;
             bool intact = true;
             for (const auto& e : events.value()) {
@@ -1132,11 +1207,16 @@ Result<GraphReport> WorkspaceService::verifyGraph(bool content) {
     // Chore F6-9 (MG-564 gap): with `content`, every version's commit record (the revision.committed event, which no
     // hash covers) is cross-checked against the version record, as revisionMetadata does for display; a changed byte in
     // a field name, in a field it checks (actor, branch, kind, revision, sequence, base revision and hashes, merge
-    // parents, target, provider) or in the undo record is reported instead of passing silently.
+    // parents, target, provider) or in the undo record is reported instead of passing silently. MG-4050 T016 (research
+    // R305): every error is reported, not only ws.service.metadata, so a version whose records can't be read or don't
+    // agree never passes as sound (a changed event id: revisionMetadata compares it with the version's id).
+    // Judge 2026-12-26: a store that is busy or can't be read right now is not damage; that error is passed on, so the
+    // check says it can't be done now instead of naming a version.
     for (const auto& id : ids) {
         auto meta = revisionMetadata(id.str());
-        if (!meta.ok() && meta.error().code == "ws.service.metadata")
-            report.value().findings.push_back(GraphFinding{"ws.graph.commit_record", id.str(), ""});
+        if (meta.ok()) continue;
+        if (checkNotNow(meta.error().code)) return meta.error();
+        report.value().findings.push_back(GraphFinding{"ws.graph.commit_record", id.str(), ""});
     }
     return report;
 }
@@ -1198,6 +1278,11 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
         }
         return m;
     }
+    // MG-4050 T016: nothing else names the record's own id. writeCommit takes both ids one right after the other from one
+    // generator whose ids only rise, also when the clock is set back, so the record's id comes after the version's and
+    // carries the same time; a minute is far more than the two calls need.
+    const Uuid& recordId = commits.front()->id.uuid();
+    if (!(r.id.uuid() < recordId) || recordId.unixMillis() - r.id.uuid().unixMillis() > 60000) return mismatch("record id differs");
     auto j = Json::parse(commits.front()->payload);
     if (!j.ok() || !j->isObject()) return mismatch("unreadable commit record");
     const Json& p = j.value();
@@ -1211,7 +1296,8 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
     static const std::set<std::string, std::less<>> kCommitKeys{
         "actor",     "branch",        "kind",          "revision", "sequence", "meta",    "author_type", "role",
         "base_revision", "base_hash", "result_hash", "merge_parents", "target", "provider", "history", "decision", "plan_origin", "build",
-        "draft_source"};  // MG-2887
+        "draft_source",   // MG-2887
+        "recall"};        // MG-3053
     for (const auto& field : p.asObject())
         if (!kCommitKeys.count(field.first)) return mismatch("unknown field in the commit record");
     for (const char* key : {"actor", "branch", "kind", "revision", "sequence"})
@@ -1230,6 +1316,18 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
             differs(build->buildType, m.build.buildType) || differs(build->engineVersion, m.build.engineVersion))
             return mismatch("build differs");
         m.build = std::move(*build);
+    }
+    if (p.contains("recall")) {  // MG-3053: the stored input must still match its hash, on a compile only
+        const Json& o = p["recall"];
+        if (!o.isObject() || o.asObject().size() != 3 || !o["input"].isString() || !o["source"].isString() ||
+            !o["event_digest"].isString() || m.operation != "mgl_compile")
+            return mismatch("invalid compile recall");
+        auto text = reader.blobs().get(o["input"].asString(), BlobKind::Draft);  // verified: a changed byte fails here
+        if (!text.ok()) return mismatch("the compiled input differs from its recorded hash");
+        RecallRecord recall{text.value(), o["input"].asString(), o["source"].asString(), o["event_digest"].asString()};
+        if (!validateCompileRecall(CompileRecall{recall.input, recall.source}).ok() || recall.eventDigest.size() != 64)
+            return mismatch("invalid compile recall");
+        m.recall = std::move(recall);
     }
     if (p.contains("history")) {
         const Json& h = p["history"];
@@ -1394,6 +1492,8 @@ Status WorkspaceService::removeVersionName(std::string_view name, const Actor& c
     return w.commit();
 }
 
+Result<std::vector<NamedVersion>> versionNamesOf(StoreReader& rd, const WorkspaceId& workspace) { return activeNames(rd, workspace); }
+
 Result<std::vector<NamedVersion>> WorkspaceService::namedVersions() {
     auto rd = store_->read();
     if (!rd.ok()) return rd.error();
@@ -1427,6 +1527,8 @@ Result<Snapshot> WorkspaceService::snapshotNamed(std::string_view name) {
 
 namespace mg::ws {
 // MG-388: candidate promotion to a named alternative (one transaction).
+// MG-2011: not guarded against rejected candidates on purpose: keeping one as a named alternative never changes main and
+// the passed MG-509 contract allows it (the rejection stays); only promotion into a branch is refused.
 Result<PromotionResult> WorkspaceService::promoteCandidate(const PromotionRequest& req, const Actor& caller) {
     using R = Result<PromotionResult>;
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
@@ -1538,7 +1640,8 @@ Result<PromotionResult> WorkspaceService::promoteCandidate(const PromotionReques
 
 namespace mg::ws {
 // MG-389: explicit, previewed cleanup of unreferenced assistant candidates (one transaction).
-Result<CleanupPlan> WorkspaceService::cleanupCandidates(const std::vector<RevisionId>& revisions, std::string_view code, const Actor& caller) {
+Result<CleanupPlan> WorkspaceService::cleanupCandidates(const std::vector<RevisionId>& revisions, std::string_view code, const Actor& caller,
+                                                        bool loseLeftOver) {
     using R = Result<CleanupPlan>;
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
     if (auto s = checkActor(caller); !s.ok()) return s.error();
@@ -1553,7 +1656,7 @@ Result<CleanupPlan> WorkspaceService::cleanupCandidates(const std::vector<Revisi
     }
     auto& w = *tx.value();
     // The plan is recomputed inside the single write transaction: what is removed is exactly what was previewed.
-    auto plan = previewCleanup(w, revisions);
+    auto plan = previewCleanup(w, revisions, loseLeftOver);
     if (!plan.ok()) return plan.error();
     if (plan->code != code)
         return R::fail("ws.cleanup.changed", "the workspace changed since the preview; preview the cleanup again");
@@ -1597,6 +1700,7 @@ Result<CleanupPlan> WorkspaceService::cleanupCandidates(const std::vector<Revisi
     p["blobs"] = blobs;
     p["freed_bytes"] = Json(static_cast<std::int64_t>(plan->freedBytes));
     p["code"] = Json(plan->code);
+    if (!plan->losses.empty()) p["left_over_drafts"] = Json(static_cast<std::int64_t>(plan->losses.size()));  // MG-4263: said yes to
     p["note"] = Json("removed at the person's request; earlier backups may still contain these candidates");
     if (auto s = w.appendEvent(EventRecord{evtId.value(), kHistoryCleanupEvent, info_.id.str(), p.dump(), now()}); !s.ok()) return s.error();
     if (auto s = w.commit(); !s.ok()) return s.error();

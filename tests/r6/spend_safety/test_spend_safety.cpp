@@ -330,6 +330,7 @@ void TestR6SpendSafety::flowChainUsesStricterLimits() {
     StudioAiConnection* conn = findStudioAiConnection(&w);
     QVERIFY(conn);
     ai::StructuredRequest req;
+    req.content = ai::SongContent::noSong();
     req.model = kModel;
     req.system = "s";
     req.turns = {{"user", "u", {}, {}}};

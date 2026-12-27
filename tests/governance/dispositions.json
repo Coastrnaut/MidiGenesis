@@ -1,6 +1,6 @@
 {
   "schema": "mg.r8.dispositions/1",
-  "note": "MG-1004 (Round 8 F03-a, R8F03): one row per registered governance.* CTest test: the invariant it protects, who consumes its result, the planted case or self-test that proves it can fail (none = a gap), and its disposition. Records only: no check is retired here (MG-1087). A change that adds, renames or removes a governance test updates its row in the same change. Checked by governance.r8_dispositions against the build's CTest json-v1 list.",
+  "note": "MG-1004 (Round 8 F03-a, R8F03): one row per registered governance.* CTest test: the invariant it protects, who consumes its result, the planted case or self-test that proves it can fail (none = a gap), and its disposition. Records only: no check is retired here (MG-1087). A change that adds, renames or removes a governance test updates its row in the same change. Not checked by anything since 2026-12-15: commit cf1b87619f retired governance.r8_dispositions, which compared this table with the registered tests, on purpose, and nothing replaced it (MG-4203). No registered test, gate step or CI step reads this file; only the unregistered tools under tools/repo_check do. Rows and registered tests differ since then; the last comparison (2026-12-22, at 9ad061f557) is in specs/4203-mg-4203-refusals-and-tables-without-a-test/converge.md, section \"Comparison of the table with the registered governance tests\". Since then rows were added for governance.dispositions_note (MG-4203), and governance.r8_docs_count_selftest and governance.r8_docs_spec_absence_fixture run again (MG-1053).",
   "rows": [
     {
       "test": "governance.accessibility_claims",
@@ -154,8 +154,41 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.build_token_queue",
+      "invariant": "MG-4906: the caller of the build token wrapper that has waited longest gets the next token; a killed caller, an unusable ticket or an unusable queue folder never blocks another caller.",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted tickets in tests/governance/build_token_queue_test.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.build_token",
-      "invariant": "governance.build_token: the machine-wide build token wrapper (cmake/build_token.cmake, owner approval C 2026-12-05). Inputs: ROOT (source dir), WORK (scratch dir), RUNNER (this build's mg_job_run; Windows). Uses its own TOKEN_DIR so it never touches the real tokens.",
+      "invariant": "governance.build_token: the machine-wide build token wrapper (cmake/build_token.cmake, owner approval C 2026-12-05). Part basics (cases 1-16): exit codes, one and two slots, batch-file refusal, gate share, missing job runner.",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted cases in tests/governance/build_token_test.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.build_token_pools",
+      "invariant": "governance.build_token_pools: the machine-wide build token wrapper (cmake/build_token.cmake, owner approval C 2026-12-05). Part pools (cases 17-34): separate build, test and quick pools, their limits under a gate, the quick time limit and the QUIET file.",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted cases in tests/governance/build_token_test.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.build_token_reserve",
+      "invariant": "governance.build_token_reserve: the machine-wide build token wrapper (cmake/build_token.cmake, owner approval C 2026-12-05). Part reserve (cases 35-54): the reserved critical-path token, full builds refused, arguments, holder record and wait record.",
       "consumers": [
         "gate",
         "ci"
@@ -265,6 +298,17 @@
       "mutation_group": "none",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.dispositions_note",
+      "invariant": "MG-4203 (FR-005, SC-003): this table says that nothing checks it since cf1b87619f, and the rows of governance.r8_dispositions and its self-test say they are not run",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted note and row copies in tests/governance/dispositions_note.cmake",
+      "disposition": "keep",
+      "reason": "keeps a statement of this table about its own check truthful (test honesty)"
     },
     {
       "test": "governance.distribution",
@@ -557,7 +601,7 @@
     },
     {
       "test": "governance.ledger_batch",
-      "invariant": "governance.ledger_batch (batch ledger edits chore): mg_ledger allocate --from-tsv writes a ledger and plan byte-identical to the same rows given to single allocate --apply calls and never writes an append manifest; mg_ledger note --from-tsv writes the ledger that repeated set ID <same state> --note calls write; amend-acceptance refuses passed, gate-recorded and unknown ids and changes only acceptance and notes; any bad row writes nothing",
+      "invariant": "governance.ledger_batch (batch ledger edits chore): mg_ledger allocate --from-tsv writes a ledger and plan byte-identical to the same rows given to single allocate --apply calls and never writes an append manifest; mg_ledger note --from-tsv writes the ledger that repeated set ID <same state> --note calls write; amend-acceptance refuses passed, gate-recorded and unknown ids and changes only acceptance and notes; respec changes only the spec_path and notes of features that have not passed and refuses a path that is not the complete spec folder of its id; any bad row writes nothing",
       "consumers": [
         "gate",
         "ci",
@@ -948,6 +992,17 @@
         "ci"
       ],
       "mutation_group": "none",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r6_agent_slot_builds",
+      "invariant": "governance.r6_agent_slot_builds (MG-4425): ACTION=builds of cmake/agent_slot.cmake lists and removes only build trees nobody needs. cmake -DROOT=<repo> -DWORK=<scratch dir> -P slot_builds_test.cmake",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted cases in tests/r6/agent_slot/slot_builds_test.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -1504,6 +1559,17 @@
         "ci"
       ],
       "mutation_group": "planted cases in tests/r6/gate_workflow/known_flaky_test.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r6_gate_temp",
+      "invariant": "MG-4426: the test steps of a gate get one temporary folder of their own, removed after a pass; a later gate removes only the folders of ended gates, and never an entry with a protected name or a work folder of Git.",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted folders in tests/r6/gate_workflow/temp_test.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -3651,26 +3717,26 @@
     },
     {
       "test": "governance.r8_dispositions",
-      "invariant": "MG-1004 (Round 8 F03-a, R8F03): the disposition table tests/governance/dispositions.json covers every registered governance.* test (the list comes from this build's CTest registry each run, MG-1005's planned json-v1 contract); R8F03-AC05 oracle isolation by a negative configure of a disposable project (tests/governa...",
+      "invariant": "Not run since 2026-12-15: MG-1004 (Round 8 F03-a, R8F03): the disposition table tests/governance/dispositions.json covers every registered governance.* test (the list comes from this build's CTest registry each run, MG-1005's planned json-v1 contract); R8F03-AC05 oracle isolation by a negative configure of a disposable project (tests/governa...",
       "consumers": [
         "gate",
         "ci",
         "label:governance"
       ],
       "mutation_group": "governance.r8_dispositions_selftest",
-      "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+      "disposition": "retire-candidate",
+      "reason": "retired on purpose on 2026-12-15 by commit cf1b87619f (historical checks); nothing replaced it; consumers are the ones it had until then (MG-4203)"
     },
     {
       "test": "governance.r8_dispositions_selftest",
-      "invariant": "MG-1004: every registered governance test has one disposition row (invariant, consumers, mutation group) (planted self-test cases of the check)",
+      "invariant": "Not run since 2026-12-15: MG-1004: every registered governance test has one disposition row (invariant, consumers, mutation group) (planted self-test cases of the check)",
       "consumers": [
         "gate",
         "ci"
       ],
       "mutation_group": "governance.r8_dispositions_selftest",
-      "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+      "disposition": "retire-candidate",
+      "reason": "retired on purpose on 2026-12-15 by commit cf1b87619f (historical checks); nothing replaced it; consumers are the ones it had until then (MG-4203)"
     },
     {
       "test": "governance.r8_docs_count_live",
@@ -3680,8 +3746,8 @@
         "ci"
       ],
       "mutation_group": "governance.r8_docs_count_selftest",
-      "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+      "disposition": "retire-candidate",
+      "reason": "not run since 2026-12-15: retired on purpose by commit cf1b87619f (historical checks), nothing replaced it; its planted cases still run in governance.r8_docs_count_selftest (MG-1053 converge T021)"
     },
     {
       "test": "governance.r8_docs_count_selftest",
@@ -4072,8 +4138,8 @@
         "ci"
       ],
       "mutation_group": "governance.r8_python_census_selftest",
-      "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+      "disposition": "retire-candidate",
+      "reason": "not run since 2026-12-15: retired on purpose by commit cf1b87619f (historical checks), nothing replaced it; its planted cases run in the gate again (MG-1083, 2026-12-24)"
     },
     {
       "test": "governance.r8_python_census_selftest",
@@ -5052,7 +5118,7 @@
     },
     {
       "test": "governance.temp_leak_extended",
-      "invariant": "MG-1199: research.r6_e51 (extended tier) leaves nothing in its temporary folder; extended-tier copy of governance.temp_leak",
+      "invariant": "MG-1199, MG-4426: research.r6_e51 and research.r7_equiv_e04, e50, e56 and e58 (extended tier) leave nothing in its temporary folder; extended-tier copy of governance.temp_leak",
       "consumers": [
         "gate",
         "ci",
@@ -5083,8 +5149,20 @@
         "label:governance"
       ],
       "mutation_group": "16 planted cases in tests/governance/repo_structure/test_audit/ (missing and duplicate pair, duplicate id, empty column, unsigned, bad disposition and sign-off, missing dispositions row, unknown tier id)",
+      "disposition": "retire-candidate",
+      "reason": "not run since 2026-12-15: retired on purpose by commit cf1b87619f (historical checks), nothing replaced it; its planted cases run in the gate again (MG-1163, 2026-12-24)"
+    },
+    {
+      "test": "governance.test_audit_planted",
+      "invariant": "MG-1163 (OD-R8-15): test-audit --write and --check give the expected exit, output and table on 16 planted censuses and tables (missing and duplicate pair, duplicate id, empty column, unsigned, bad disposition and sign-off, missing dispositions row, unknown tier id, slowest order)",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "16 planted cases in tests/governance/repo_structure/test_audit/",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; the planted part of the retired governance.test_audit_complete, registered again on 2026-12-24 (MG-1163, group 9)"
     },
     {
       "test": "governance.test_audit_selftest",

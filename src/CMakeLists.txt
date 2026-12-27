@@ -54,19 +54,19 @@ list(APPEND MG_CORE_SOURCES "${MG_WORKSPACE_SCHEMA_SOURCE}")
 # net_isolation_macos.cpp (sandbox-exec), every other target net_isolation_none.cpp.
 if(WIN32)
     set(_mg_platform_impl platform/platform_windows.cpp platform/tree_runner_windows.cpp platform/nofollow_passthrough.cpp
-        platform/net_isolation_none.cpp)
+        platform/net_isolation_none.cpp platform/file_identity_windows.cpp)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(_mg_platform_impl platform/platform_posix.cpp platform/tree_runner_posix.cpp platform/host_info_linux.cpp
-        platform/nofollow_passthrough.cpp platform/net_isolation_linux.cpp)
+        platform/nofollow_passthrough.cpp platform/net_isolation_linux.cpp platform/file_identity_posix.cpp)
 elseif(APPLE)
     set(_mg_platform_impl platform/platform_posix.cpp platform/tree_runner_posix.cpp platform/host_info_macos.cpp
-        platform/nofollow_macos.cpp platform/net_isolation_macos.cpp)
+        platform/nofollow_macos.cpp platform/net_isolation_macos.cpp platform/file_identity_posix.cpp)
 else()
     set(_mg_platform_impl platform/platform_posix.cpp platform/tree_runner_posix.cpp platform/host_info_unavailable.cpp
-        platform/nofollow_passthrough.cpp platform/net_isolation_none.cpp)
+        platform/nofollow_passthrough.cpp platform/net_isolation_none.cpp platform/file_identity_posix.cpp)
 endif()
 add_library(mg_platform STATIC platform/platform.cpp ${_mg_platform_impl}
-    "${PROJECT_SOURCE_DIR}/include/midigenesis/core/platform.h")
+    "${PROJECT_SOURCE_DIR}/include/midigenesis/core/platform.h" "${PROJECT_SOURCE_DIR}/include/midigenesis/core/file_identity.h")
 target_include_directories(mg_platform PUBLIC
     $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>)
@@ -126,6 +126,11 @@ foreach(_unit IN LISTS MG_CORE_UNIT_TARGETS)
 endforeach()
 
 add_executable(midigenesis cli/main.cpp cli/suggest.cpp cli/suggest_explain.cpp cli/events_cli.cpp cli/mgl_cli.cpp cli/judge_cli.cpp cli/factory_cli.cpp cli/nollm_cli.cpp cli/listen_cli.cpp cli/target_cli.cpp cli/adherence_cli.cpp cli/tension_rank_cli.cpp cli/seam_preview_cli.cpp cli/version_cli.cpp cli/recipes_cli.cpp cli/lanes_cli.cpp cli/chart_identity_cli.cpp cli/memory_cli.cpp cli/lifecycle_cli.cpp cli/revision_cli.cpp cli/factory_post_cli.cpp cli/brief_options.cpp cli/param_parse.cpp cli/factory_batch_cli.cpp cli/envelope_cli.cpp cli/review_stdio_cli.cpp)
+# MG-3462: Windows passes the arguments as UTF-8 (as Linux and macOS do), so paths with any letters reach the
+# core intact; the manifest also makes every narrow file-name conversion in the program read UTF-8.
+if(MSVC)
+    target_sources(midigenesis PRIVATE "${PROJECT_SOURCE_DIR}/cmake/utf8_arguments.manifest")
+endif()
 target_link_libraries(midigenesis PRIVATE mg_core)
 mg_apply_flags(midigenesis)
 
@@ -172,6 +177,11 @@ add_library(mg_mcp STATIC ${MG_MCP_SOURCES} ${MG_MCP_HEADERS})
 target_link_libraries(mg_mcp PUBLIC mg_core)
 mg_apply_flags(mg_mcp)
 add_executable(midigenesis_mcp mcp/main.cpp)
+# MG-3462: Windows passes the arguments as UTF-8 (as Linux and macOS do), so paths with any letters reach the
+# core intact; the manifest also makes every narrow file-name conversion in the program read UTF-8.
+if(MSVC)
+    target_sources(midigenesis_mcp PRIVATE "${PROJECT_SOURCE_DIR}/cmake/utf8_arguments.manifest")
+endif()
 target_link_libraries(midigenesis_mcp PRIVATE mg_mcp)
 mg_apply_flags(midigenesis_mcp)
 

@@ -60,3 +60,24 @@ foreach(_m IN ITEMS contract runs census)
     set_tests_properties(core.studio_provider_exit_table_${_m} PROPERTIES PASS_REGULAR_EXPRESSION
                          "studio_provider_exit_table_check: OK ${_m}" TIMEOUT 300)
 endforeach()
+
+# MG-2529: budget set guards, budget check --calls (plan eligibility), budget uncertainty and budget breaker-reset.
+mg_test_program(mg_core_tests budget_uncertainty_check "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/budget_uncertainty/budget_uncertainty_check.cpp")
+target_link_libraries(budget_uncertainty_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(budget_uncertainty_check)
+add_test(NAME cli.r8_256_budget_uncertainty COMMAND mg_core_tests budget_uncertainty_check)
+set_tests_properties(cli.r8_256_budget_uncertainty PROPERTIES PASS_REGULAR_EXPRESSION "budget_uncertainty_check: OK" TIMEOUT 300)
+
+# MG-2725: budget verify checks uncertain calls against stored proof and holds the rest (sends nothing).
+mg_test_program(mg_core_tests budget_verify_check "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/budget_verify/budget_verify_check.cpp")
+target_link_libraries(budget_verify_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(budget_verify_check)
+add_test(NAME cli.r8_452_budget_verify COMMAND mg_core_tests budget_verify_check)
+set_tests_properties(cli.r8_452_budget_verify PROPERTIES PASS_REGULAR_EXPRESSION "budget_verify_check: OK" TIMEOUT 300)
+
+# MG-2518: handoff show lists a session's approved handoffs (reads only, sends nothing).
+mg_test_program(mg_core_tests handoff_show_check "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/handoff_show/handoff_show_check.cpp")
+target_link_libraries(handoff_show_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(handoff_show_check)
+add_test(NAME cli.r8_245_handoff_show COMMAND mg_core_tests handoff_show_check)
+set_tests_properties(cli.r8_245_handoff_show PROPERTIES PASS_REGULAR_EXPRESSION "handoff_show_check: OK" TIMEOUT 300)

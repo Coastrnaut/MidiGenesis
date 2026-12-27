@@ -1,5 +1,6 @@
 // MG-1603, MG-1529, MG-2117: MusicXML scores read back. The notes are compared here, not by the code under test. Modes:
-//   round_trip  a song with ties, chords of different lengths, drums, a metre, key and tempo change comes back
+//   round_trip  a song with ties, chords of different lengths, drums, a metre, key and tempo change comes back, and no
+//               track without notes (MG-1618: an empty track and a rest-only part are left out, the part order kept)
 //   foreign     a hand-written score of another program: divisions, upbeat, transposition, what is not read is named
 //   bad_files   damaged and hostile files are refused with their code and line
 //   limits      wrong lengths, divisions, octaves and tempos are named or refused and never move a note before the start
@@ -134,6 +135,16 @@ std::string note(const std::string& pitch, int duration, const std::string& more
     return "<note><pitch><step>" + pitch.substr(0, 1) + "</step>" + (altered ? std::string("<alter>") + (pitch[1] == '#' ? "1" : "-1") + "</alter>" : "") + "<octave>" +
            pitch.substr(pitch.size() - 1) + "</octave></pitch><duration>" + std::to_string(duration) + "</duration>" + more + "</note>";
 }
+// MG-1618: a score of two parts (Horn, Tacet) of one measure each.
+std::string twoPartScore(const std::string& first, const std::string& second) {
+    std::string s = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE score-partwise PUBLIC \"-//Recordare//DTD MusicXML 4.0 Partwise//EN\" "
+                    "\"http://www.musicxml.org/dtds/partwise.dtd\">\n<score-partwise version=\"4.0\"><part-list>"
+                    "<score-part id=\"P1\"><part-name>Horn</part-name></score-part><score-part id=\"P2\"><part-name>Tacet</part-name></score-part>"
+                    "</part-list>\n";
+    s += "<part id=\"P1\"><measure number=\"1\"><attributes><divisions>1</divisions></attributes>" + first + "</measure></part>\n";
+    s += "<part id=\"P2\"><measure number=\"1\"><attributes><divisions>1</divisions></attributes>" + second + "</measure></part>\n";
+    return s + "</score-partwise>\n";
+}
 const std::string kTieStart = "<tie type=\"start\"/>", kTieStop = "<tie type=\"stop\"/>";
 int count(const std::vector<ScoreFinding>& list, const std::string& kind, int bar = -1) {
     return static_cast<int>(std::count_if(list.begin(), list.end(), [&](const ScoreFinding& f) { return f.kind == kind && (bar < 0 || f.bar == bar); }));
@@ -194,7 +205,7 @@ int badFiles() {
     for (int i = 0; i < 100; ++i) deep += "<a>";
     const std::string huge = good + std::string(64u * 1024u * 1024u, ' ');
     const struct { std::string text, code, line; } bad[] = {
-        {huge, "musicxml.too_large", "64 MB"},
+        {huge, "musicxml.too_large", "bytes, limit 67108864 bytes"},  // MG-1607: the value and the limit
         {"", "musicxml.syntax", "line 1"},
         {std::string("PK\x03\x04 an archive"), "musicxml.compressed", "save it as .musicxml"},
         {good.substr(0, good.size() / 2), "musicxml.syntax", "line"},
@@ -338,11 +349,58 @@ int losses() {
     CHECK(moved.ok() && count(moved.value().losses, "note_start", 2) == 1);
     return 0;
 }
+
+// MG-1618 (CAP-0220 AC-4, fail text "Import creates empty tracks with no notes"): no imported track is without notes.
+bool noEmptyTrack(const Composition& c) {
+    return std::none_of(c.tracks.begin(), c.tracks.end(), [](const Track& t) { return t.notes.empty(); });
+}
+int emptyParts() {
+    // (a) MidiGenesis's own export of three tracks of notes and one track without notes comes back as the three.
+    Composition c = gridSong();
+    Track empty;
+    empty.id = c.allocateId();
+    empty.name = "Empty";
+    empty.role = TrackRole::Lead;
+    empty.channel = 3;
+    c.tracks.push_back(empty);
+    const auto score = toMusicXml(c, nullptr, {});
+    CHECK(score.ok());
+    const auto own = readMusicXml(score.value().xml);
+    CHECK(own.ok());
+    const Composition& back = own.value().song;
+    CHECK(back.tracks.size() == 3 && back.tracks[0].name == "Lead" && back.tracks[1].name == "Chords" && back.tracks[2].name == "Drums");
+    CHECK(noEmptyTrack(back));
+    // (b) a two-part score whose second part holds only rests: one track, the first part's note.
+    const std::string rest = "<note><rest/><duration>4</duration></note>";
+    const auto tacetLast = readMusicXml(twoPartScore(note("C5", 4), rest));
+    CHECK(tacetLast.ok());
+    CHECK(tacetLast.value().song.tracks.size() == 1 && tacetLast.value().song.tracks[0].notes.size() == 1 &&
+          tacetLast.value().song.tracks[0].notes[0].pitch == 72);
+    CHECK(noEmptyTrack(tacetLast.value().song));
+    // (c) the rest-only part first: the part with notes is kept, in the score's order.
+    const auto tacetFirst = readMusicXml(twoPartScore(rest, note("D5", 4)));
+    CHECK(tacetFirst.ok());
+    CHECK(tacetFirst.value().song.tracks.size() == 1 && tacetFirst.value().song.tracks[0].notes.size() == 1 &&
+          tacetFirst.value().song.tracks[0].notes[0].pitch == 74);
+    CHECK(noEmptyTrack(tacetFirst.value().song));
+    // (d) a rest-only part between two parts with notes: the other two stay, in the score's order.
+    std::string three = twoPartScore(note("C5", 4), rest);
+    const auto put = [&](const std::string& before, const std::string& text) { three.insert(three.find(before), text); };
+    put("</part-list>", "<score-part id=\"P3\"><part-name>Cello</part-name></score-part>");
+    put("</score-partwise>", "<part id=\"P3\"><measure number=\"1\"><attributes><divisions>1</divisions></attributes>" + note("E3", 4) + "</measure></part>\n");
+    const auto tacetMiddle = readMusicXml(three);
+    CHECK(tacetMiddle.ok());
+    const auto& kept = tacetMiddle.value().song.tracks;
+    CHECK(kept.size() == 2 && kept[0].name == "Horn" && kept[1].name == "Cello");
+    CHECK(kept[0].notes.size() == 1 && kept[0].notes[0].pitch == 72 && kept[1].notes.size() == 1 && kept[1].notes[0].pitch == 52);
+    std::printf("musicxml_import_check round_trip: 0 tracks without notes in 4 songs read (MG-1618)\n");
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(musicxml_import_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
-    const int failed = mode == "round_trip" ? roundTrip() : mode == "foreign" ? foreign() : mode == "bad_files" ? badFiles() : mode == "limits" ? limits() : mode == "lint" ? lint() : mode == "losses" ? losses() : 2;
+    const int failed = mode == "round_trip" ? roundTrip() + emptyParts() : mode == "foreign" ? foreign() : mode == "bad_files" ? badFiles() : mode == "limits" ? limits() : mode == "lint" ? lint() : mode == "losses" ? losses() : 2;
     if (failed == 0) std::printf("musicxml_import_check %s: OK\n", mode.c_str());
     return failed;
 }

@@ -348,7 +348,12 @@ void TestLayeredRollAccessibility::cursorAndSelectionEvents() {
     QCOMPARE(r.name(r.c4), QStringLiteral("C4 (60), bar 1 beat 1, length 1 beat (480 ticks), velocity 96, track 1 Piano, note cursor, selected"));
     QVERIFY(r.value().startsWith(QStringLiteral("Note cursor: C4 (60), bar 1 beat 1")));
     events.clear();
-    r.key(Qt::Key_Right, Qt::ControlModifier);  // next editable note (E4)
+    r.key(Qt::Key_Right, Qt::ControlModifier);  // the locked note of the chord: read, not selected (MG-1564)
+    QCOMPARE(r.view->gesture().cursor(), r.g4);
+    QVERIFY(r.view->gesture().selectedIds().empty());
+    QVERIFY(r.name(r.g4).contains(QStringLiteral("locked")));
+    events.clear();
+    r.key(Qt::Key_Right, Qt::ControlModifier);  // next note (E4)
     QCOMPARE(r.view->gesture().cursor(), r.e4);
     QCOMPARE(std::count_if(events.begin(), events.end(), [](const Recorded& e) { return e.type == QAccessible::Focus; }), 1);
     events.clear();

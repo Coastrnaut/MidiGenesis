@@ -1,0 +1,40 @@
+{"kind":"session","pinned":"claude-opus-5-5","model":"","reset_text":"3:45pm","text":"You've hit your session limit · resets 3:45pm"}
+{"kind":"weekly","pinned":"claude-opus-5-5","model":"","reset_text":"Mon 12:00am","text":"You've hit your weekly limit · resets Mon 12:00am"}
+{"kind":"model","pinned":"claude-opus-5-5","model":"opus","reset_text":"3:45pm","text":"You've hit your Opus limit · resets 3:45pm"}
+{"kind":"model","pinned":"claude-opus-5-5","model":"sonnet","reset_text":"3:45pm","text":"You've hit your Sonnet limit · resets 3:45pm"}
+{"kind":"credit","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"API Error: Usage credits required for 1M context · run /usage-credits to turn them on (they take effect after you restart Claude Code), or /model to switch to standard context"}
+{"kind":"credit","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Usage credits ran out before the response was finished."}
+{"kind":"credit","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Out of usage credits · waiting for auto-reload"}
+{"kind":"unknown","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Usage limit reached · wrapping up"}
+{"kind":"credit","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"You've hit your monthly spend limit · raise it at https://claude.ai/settings/usage?from=cc_cli_limit_message"}
+{"kind":"credit","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"You've hit your individual spend limit · ask your admin for a higher limit"}
+{"kind":"credit","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"You've hit your org's monthly spend limit · visit https://claude.ai/admin-settings/usage to raise it"}
+{"kind":"credit","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"You've hit your team's shared budget · ask your admin to raise it at https://claude.ai/admin-settings/usage"}
+{"kind":"credit","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"You've hit your channel's monthly spend limit · an org owner or channel manager can raise it in the channel's Claude settings"}
+{"kind":"credit","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"You've hit your individual usage limit"}
+{"kind":"credit","pinned":"claude-opus-5-5","model":"","reset_text":"Dec 1","text":"spend limit reached · resets Dec 1"}
+{"kind":"credit","pinned":"claude-opus-5-5","model":"","reset_text":"2026-08-09 00:00 UTC","text":"spend limit reached (daily; resets 2026-08-09 00:00 UTC)"}
+{"kind":"credit","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"spend limit unavailable"}
+{"kind":"credit","pinned":"claude-opus-5-5","model":"","reset_text":"November 1 at 00:00 UTC","text":"This request exceeds your group's budget. Ask your organization's admins to raise it, or try again after it resets on November 1 at 00:00 UTC."}
+{"kind":"credit","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Usage is paused for your organization"}
+{"kind":"credit","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Credit balance is too low"}
+{"kind":"credit","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Credit balance too low · Add funds: https://platform.claude.com/settings/billing"}
+{"kind":"model","pinned":"claude-fable-5-2","model":"fable","reset_text":"","text":"Fable limit reached · continuing on Fable 5.1 uses usage credits, and the prompt to confirm went unanswered · nothing was sent · answer it where this session is running, or /model to change"}
+{"kind":"model","pinned":"claude-fable-5-2","model":"fable","reset_text":"","text":"Fable 5.1 now uses usage credits · the prompt to confirm went unanswered · nothing was sent · answer it where this session is running, or /model to change"}
+{"kind":"model","pinned":"claude-fable-5-2","model":"fable","reset_text":"","text":"Claude stopped here because Fable 5.1 now requires usage credits."}
+{"kind":"throttle","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"API Error: Server is temporarily limiting requests (not your usage limit)"}
+{"kind":"throttle","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"API Error: Request rejected (429) · this may be a temporary capacity issue. If it persists, check https://status.claude.com."}
+{"kind":"none","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Context limit reached · /compact or /clear to continue"}
+{"kind":"login","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Not logged in · Please run /login"}
+{"kind":"login","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Authentication required · Sign in again to continue"}
+{"kind":"login","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Login expired · Please run /login"}
+{"kind":"login","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Failed to authenticate: OAuth session expired and could not be refreshed"}
+{"kind":"login","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Failed to authenticate: this login reached its time limit"}
+{"kind":"login","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Login reached its time limit · Please run /login"}
+{"kind":"login","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Failed to authenticate: OAuth token revoked. Please log in again or contact your administrator."}
+{"kind":"login","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Failed to authenticate. API Error: 401 OAuth access token has expired ..."}
+{"kind":"login","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Your account is on hold and can't use Claude Code. View details or appeal: https://claude.ai/restricted"}
+{"kind":"login","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Your organization has disabled Claude subscription access for Claude Code · Use an Anthropic API key instead, or ask your admin to enable access"}
+{"kind":"overload","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"API Error: Repeated 529 Overloaded errors. The API is at capacity — this is usually temporary. Try again in a moment. If it persists, check https://status.claude.com."}
+{"kind":"overload","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Opus is experiencing high load"}
+{"kind":"overload","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Fable is experiencing high load"}

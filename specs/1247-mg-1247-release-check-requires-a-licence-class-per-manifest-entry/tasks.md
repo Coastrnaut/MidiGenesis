@@ -30,7 +30,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T008 Build mg_evidence and the harness; run `evidence.r7_release` and `^(governance|docs)\.` (run deferred to the final test run: built; the feature's own tests passed on 2026-12-12 before main and integ/build-1000 were merged in; not run on the merged tree; governance and docs checks not run)
+- [X] T008 Build mg_evidence and the harness; run `evidence.r7_release` and `^(governance|docs)\.` (run deferred to the final test run: built; the feature's own tests passed on 2026-12-12 before main and integ/build-1000 were merged in; not run on the merged tree; governance and docs checks not run) (met: evidence.r7_release and all 322 governance and docs tests of the preset passed in the gate on 5a4c65af3e, judged by the independent reader 2026-12-23)
 
 ## Dependencies
 

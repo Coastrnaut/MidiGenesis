@@ -2,6 +2,7 @@
 #include "midigenesis/orchestration/plan_editing.h"
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -11,6 +12,7 @@
 
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/theory/low_tuning.h"
+#include "midigenesis/theory/theory.h"
 #include "midigenesis/workspace/content_hash.h"
 
 namespace mg::orch {
@@ -35,6 +37,41 @@ std::string asciiLower(std::string_view s) {
     for (auto& c : out)
         if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
     return out;
+}
+
+std::string keyTrimmed(std::string_view text) {
+    const auto first = text.find_first_not_of(" \t\r\n");
+    if (first == std::string_view::npos) return {};
+    return std::string(text.substr(first, text.find_last_not_of(" \t\r\n") - first + 1));
+}
+
+// "D minor", "D:minor", "D_MINOR", "E minor pentatonic": a note, then a mode of the program's list.
+std::optional<mgl::KeySpec> noteAndMode(const std::string& text) {
+    const auto cut = text.find_first_of(" :_");
+    if (cut == std::string::npos) return std::nullopt;
+    const auto modeAt = text.find_first_not_of(" :_", cut);
+    if (modeAt == std::string::npos) return std::nullopt;
+    mgl::KeySpec k;
+    k.tonic = text.substr(0, cut);
+    k.mode = asciiLower(std::string_view(text).substr(modeAt));
+    for (char& c : k.mode)
+        if (c == ' ' || c == '-') c = '_';
+    if (!mgl::isPitchClassName(k.tonic) || !theory::findScale(k.mode).ok()) return std::nullopt;
+    return k;
+}
+
+// The forms a key has in a prompt ("F#m", "B-flat", "E"), when the text holds one key and nothing else.
+std::optional<mgl::KeySpec> promptKey(const std::string& text) {
+    static const std::string kBefore = "in ";  // the prompt reader takes a note alone only after such a word
+    const auto stated = ai::statedKeysInPrompt(kBefore + text);
+    if (stated.size() != 1 || stated[0].offset != kBefore.size() || stated[0].text.size() != text.size()) return std::nullopt;
+    if (!theory::findScale(stated[0].key.scale).ok()) return std::nullopt;
+    for (const char* sign : {"", "#", "b"}) {  // spelled with the person's letter
+        const std::string tonic = text.substr(0, 1) + sign;
+        const auto pc = theory::pitchClassFromName(tonic);
+        if (pc.ok() && pc.value() == stated[0].key.tonic) return mgl::KeySpec{tonic, stated[0].key.scale, {}};
+    }
+    return std::nullopt;
 }
 
 // Valid UTF-8 without control characters; newlines and tabs only when `multiline`.
@@ -99,9 +136,11 @@ void textRules(const PlanDraft& d, std::vector<PlanDiagnostic>& out) {
         checkLine(out, b.constraints[i], kMaxPlanConstraintBytes, true, "plan.constraints", "brief.constraints[" + std::to_string(i) + "]",
                   "A constraint");
     if (d.sections.size() > kMaxPlanSections) add(out, "plan.sections", "sections", "A plan has at most 64 sections");
-    for (std::size_t i = 0; i < d.sections.size() && i < kMaxPlanSections; ++i)
-        checkLine(out, d.sections[i].label, kMaxRegionLabelBytes, false, "plan.section_label", "sections[" + std::to_string(i) + "].label",
-                  "A section name");
+    for (std::size_t i = 0; i < d.sections.size() && i < kMaxPlanSections; ++i) {
+        const std::string f = "sections[" + std::to_string(i) + "]";
+        checkLine(out, d.sections[i].label, kMaxRegionLabelBytes, false, "plan.section_label", f + ".label", "A section name");
+        checkLine(out, d.sections[i].from, kMaxRegionLabelBytes, false, "plan.section_label", f + ".from", "A section's earlier name");  // MG-3986
+    }
 }
 
 int totalBarsOf(const PlanDraft& d) {
@@ -160,12 +199,17 @@ struct Folded {
 };
 
 Result<Folded> foldPlans(ws::StoreReader& rd, const std::string& subject) {
-    auto evs = rd.events(kMaxPlanEventsScanned);
-    if (!evs.ok()) return evs.error();
+    // MG-4169: every record of the workspace's own subject, oldest first (no window that could cut off a plan's first
+    // revision); a failed read names the history instead of listing part of it.
+    auto evs = rd.eventsFor(subject);
+    if (!evs.ok())
+        return Result<Folded>::fail("orch.plan.history_unreadable",
+                                    "the plan history of this workspace could not be read (" + evs.error().code + ": " +
+                                        evs.error().message + "); no plan is listed until it can be read");
     Folded f;
     std::map<std::string, std::size_t> index;
     const auto& list = evs.value();
-    for (auto it = list.rbegin(); it != list.rend(); ++it) {
+    for (auto it = list.begin(); it != list.end(); ++it) {
         if (it->subject.value_or("") != subject) continue;
         if (it->kind != kPlanRevisionEvent && it->kind != kPlanDecisionEvent) continue;
         auto j = Json::parse(it->payload);
@@ -267,6 +311,19 @@ Error mapTxError(const Error& e) {
 }
 
 }  // namespace
+
+Result<mgl::KeySpec> planKeyFromText(std::string_view text) {
+    std::string t = keyTrimmed(text);
+    for (const std::string_view before : {"in the key of ", "in ", "key of ", "key: ", "key "})
+        if (asciiLower(t).rfind(before, 0) == 0) {
+            t = keyTrimmed(std::string_view(t).substr(before.size()));
+            break;
+        }
+    if (!t.empty()) t[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(t[0])));
+    if (auto k = noteAndMode(t)) return *k;
+    if (auto k = promptKey(t)) return *k;
+    return Error{"composer.flow.key", "\"" + keyTrimmed(text) + "\" can't be read as a key; write it like F#m, F# minor or E"};
+}
 
 bool isSongKind(TaskKind k) { return k == K::Form || k == K::Harmony || k == K::Motif || k == K::Review; }
 
@@ -488,6 +545,7 @@ Json planDraftToJson(const PlanDraft& d) {
         Json o = Json::object();
         o["label"] = Json(s.label);
         o["bars"] = Json(s.bars);
+        if (!s.from.empty() && s.from != s.label) o["from"] = Json(s.from);  // MG-3986: other plans keep their bytes
         secs.push(o);
     }
     j["sections"] = secs;
@@ -534,7 +592,8 @@ Result<PlanDraft> planDraftFromJson(const Json& j) {
     }
     for (const auto& s : j["sections"].asArray()) {
         if (!s.isObject() || !s["label"].isString() || !s["bars"].isInt()) return R::fail("orch.plan.record", "a section is malformed");
-        d.sections.push_back({s["label"].asString(), toInt(s["bars"])});
+        if (s.contains("from") && !s["from"].isString()) return R::fail("orch.plan.record", "a section's earlier name is not text");
+        d.sections.push_back({s["label"].asString(), toInt(s["bars"]), s["from"].asString()});
     }
     for (const char* f : {"songKinds", "sectionKinds"})
         for (const auto& v : j[f].asArray()) {
@@ -640,10 +699,13 @@ Result<PlanRecord> PlanEditor::save(std::string_view plan, const PlanDraft& draf
     if (!tx.ok()) return mapTxError(tx.error());
     auto& w = *tx.value();
     std::optional<std::string> parent;
+    // MG-4169: the history is read before anything is written, also for a new plan, so an unreadable history stores
+    // nothing (the record read back after the commit would otherwise fail on a revision already stored).
+    auto f = foldPlans(w, subject);
     if (plan.empty()) {
         if (!expectedHead.empty()) return fail("orch.plan.stale", "a new plan has no previous revision");
+        if (!f.ok() && f.error().code == "orch.plan.history_unreadable") return f.error();
     } else {
-        auto f = foldPlans(w, subject);
         if (!f.ok()) return f.error();
         auto r = findPlan(f.value(), plan);
         if (!r.ok()) return r.error();

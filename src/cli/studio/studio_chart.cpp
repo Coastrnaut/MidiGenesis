@@ -379,6 +379,8 @@ Result<Json> cmdCalibrate(Invocation& inv) {
     for (const auto& n : names)
         if (fs::exists(dir / n, ec) && !inv.params["overwrite"].asBool())
             return R::fail("studio.output.exists", pathToUtf8(dir / n) + " already exists and was not changed; pass --overwrite to replace it");
+    for (const auto& n : names)  // MG-4834: no file is replaced while another one cannot be written
+        if (auto place = inv.checkOutputPlace(pathToUtf8(dir / n), true); !place.ok()) return R(place.error());
     auto out = analysis::calibrateIndustrialProfile(in);
     if (!out.ok()) {
         if (out.error().code == "profile_calibration.input") return R::fail("studio.parse.chart", out.error().message);
@@ -390,12 +392,12 @@ Result<Json> cmdCalibrate(Invocation& inv) {
     report["split_sha256"] = sha256Hex(out.value().split);
     const std::string texts[] = {profileText, out.value().split, report.dump(2) + "\n"};
     const std::string formats[] = {"json", "tsv", "json"};
+    std::vector<OutputItem> files;
+    for (int i = 0; i < 3; ++i) files.push_back({pathToUtf8(dir / names[i]), texts[i], formats[i]});
+    auto wrote = inv.writeOutputs(files);
+    if (!wrote.ok()) return R(wrote.error());
     Json written = Json::object();
-    for (int i = 0; i < 3; ++i) {
-        auto w = inv.writeOutput(pathToUtf8(dir / names[i]), texts[i], formats[i]);
-        if (!w.ok()) return R(w.error());
-        written[names[i]] = w.value();
-    }
+    for (std::size_t i = 0; i < 3; ++i) written[names[i]] = wrote.value()[i];
     report["written"] = written;
     return report;
 }
@@ -611,9 +613,23 @@ Result<Json> cmdCheckCorpus(Invocation& inv) {
     if (!w.ok()) return R(w.error());
     Json j = Json::object();
     j["schema"] = "mg.chart.check-corpus/1";
-    j["rules"] = chart::kCheckRules;
+    const chart::CheckCorpusRules rules = chart::checkCorpusRules(run);  // MG-4187 FR-014: the rules the rows were checked under
+    j["rules"] = rules.rules;
+    if (!rules.used.empty()) {
+        Json used = Json::array();
+        for (const auto& id : rules.used) used.push(id);
+        j["rules_used"] = used;
+    }
     j["timing"] = chart::kTimingRules;
     j["totals"] = chart::checkCorpusTotalsJson(run);
+    // MG-4187 (lead, 23 December): the notes of MG-4187 and MG-4221 on CHART 1 charts, which the table's note columns leave out; only when
+    // there are any, so the answer for a corpus without them stays as it was
+    if (const auto all = run.totals.find("all"); all != run.totals.end() && all->second.rawMarksNotes + all->second.sourceMarksNotes > 0) {
+        Json m = Json::object();
+        m["raw"] = all->second.rawMarksNotes;
+        m["source"] = all->second.sourceMarksNotes;
+        j["marks_notes"] = m;
+    }
     j["table"] = pathToUtf8(pathFromUtf8(out).filename());
     j["written"] = w.value();
     return j;
@@ -787,8 +803,10 @@ CatalogInfo checkCorpusCatalog() {
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required: the check table to write"},
         "overwrite": {"type": "boolean", "description": "replace an existing --out file"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "rules", "timing", "totals", "table"], "properties": {
-        "schema": {"type": "string", "enum": ["mg.chart.check-corpus/1"]}, "rules": {"type": "string"}, "timing": {"type": "string"},
+        "schema": {"type": "string", "enum": ["mg.chart.check-corpus/1"]}, "rules": {"type": "string", "description": "the one check rules id every row used; rows of one chart version with different ids: its filled id; rows of several chart versions: mixed"},
+        "rules_used": {"type": "array", "items": {"type": "string"}, "description": "only when the rows are of several chart versions: every id that occurs, oldest first"}, "timing": {"type": "string"},
         "totals": {"type": "object", "description": "industrial, industrial-001-014, industrial-015-200, funk, raw_from=source, all: songs, raw and source checked and accepted, raw_equals_source, error codes by songs"},
+        "marks_notes": {"type": "object", "description": "MG-4187, only when there are any: raw and source, the notes of MG-4187 and MG-4221 on CHART 1 charts, which raw_notes and source_notes of the table leave out"},
         "table": {"type": "string"}, "written": {"type": "object"}}})json");
     c.sideEffect = "read";
     c.baseRevision = "none";

@@ -13,7 +13,9 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QTableWidget>
+#include <QTemporaryDir>
 #include <QtTest>
 
 #include <filesystem>
@@ -66,8 +68,35 @@ QString allText(QWidget* root) {
 class TestKeysPanel : public QObject {
     Q_OBJECT
 private slots:
+    void withoutARecordNothingIsTouched();
     void rolloverAmountsAndKeyboard();
 };
+
+// MG-4741: a test run has no default key-ring record, so the window gets an empty path. Each action says so before it reads the
+// clipboard, stores a key or writes a file. The working folder is a planted one: an unnamed record would be written there.
+void TestKeysPanel::withoutARecordNothingIsTouched() {
+    QTemporaryDir folder;
+    QVERIFY(folder.isValid());
+    const QString before = QDir::currentPath();
+    const auto back = qScopeGuard([&] { QDir::setCurrent(before); });
+    QVERIFY(QDir::setCurrent(folder.path()));
+    auto vault = std::make_shared<FakeVault>();
+    int clipboardReads = 0;
+    using Panel = mg::gui::KeysPanel;
+    for (const auto action : {&Panel::addFromClipboard, &Panel::removeSelected, &Panel::setCapSelected}) {
+        Panel panel(vault, QString(), [&] {
+            ++clipboardReads;
+            return QString("sk-ant-api03-FAKE-pretend-key-k1-000000");
+        });
+        panel.findChild<QLineEdit*>("keysLabel")->setText("k1");
+        (panel.*action)();
+        QVERIFY2(panel.statusText().contains("no key-ring record") && panel.statusText().contains("nothing was changed"),
+                 qPrintable(panel.statusText()));
+    }
+    QCOMPARE(clipboardReads, 0);
+    QVERIFY(vault->keys.empty());
+    QVERIFY(QDir(folder.path()).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot).isEmpty());
+}
 
 void TestKeysPanel::rolloverAmountsAndKeyboard() {
     std::error_code ec;
@@ -144,6 +173,7 @@ void TestKeysPanel::rolloverAmountsAndKeyboard() {
     panel.setCapSelected();
     QCOMPARE(t->item(rowOf(t, "k3"), 4)->text(), QString("10.000000 USD"));
     t->selectRow(rowOf(t, "k3"));
+    panel.setRemoveAsk([](const QString&) { return true; });  // MG-4864: the question itself is in test_safe_questions
     panel.removeSelected();
     QVERIFY(!vault->has("k3"));
     QVERIFY(t->item(rowOf(t, "k3"), 5)->text().contains("removed"));

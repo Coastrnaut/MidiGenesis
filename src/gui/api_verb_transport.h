@@ -5,6 +5,7 @@
 // (naming the model, the key label and the cap). One attempt; nothing is resent; no other key, AI or offline path runs in
 // its place. Tests pass a consent runner and a scripted mock provider; nothing reaches a real model or the network.
 #include <QString>
+#include <QWidget>
 
 #include <functional>
 #include <memory>
@@ -20,14 +21,32 @@ public:
     // Asks the person to allow the Claude API for this song; true = allowed. Called on the GUI thread. Empty: a modal
     // question box.
     using ConsentRunner = std::function<bool(const ai::apiroute::Preview& preview, const QString& songName)>;
-    ApiRouteVerbTransport(std::shared_ptr<ai::apiroute::ApiVerbRoute> route, ConsentRunner runner = {});
+    // The route session that is current now (GUI thread; null when none). MG-4106: when it is not this transport's
+    // session, send() retires that session and refuses with route.api.retired before anything else, so a preview made
+    // before a change of cap, price, model or connection never sends. Empty: no such check.
+    using CurrentRoute = std::function<std::shared_ptr<ai::apiroute::ApiVerbRoute>()>;
+    // MG-4866: true when a request was refused because the cost limit has no room for it, false when one was sent; called on the
+    // sending thread with the session that was asked, which may have been replaced since.
+    using LimitReached = std::function<void(const std::shared_ptr<ai::apiroute::ApiVerbRoute>& session, bool reached)>;
+    ApiRouteVerbTransport(std::shared_ptr<ai::apiroute::ApiVerbRoute> route, ConsentRunner runner = {}, CurrentRoute current = {},
+                          LimitReached limitReached = {});
+
+    // MG-4833: shows why the cost record doesn't count and asks whether to start a new one; true = the person said yes. GUI thread.
+    // Empty: a modal question box.
+    using CostRecordRunner = std::function<bool(const QString& problem)>;
+    void setCostRecordRunner(CostRecordRunner r) { costRecordRunner_ = std::move(r); }
 
     QString label() const override;
     bool isMock() const override;
+    std::int64_t waitBeforeSendMs() const override;
+    bool keptInSongRecord() const override;
+    bool replaced() const override;
     VerbSendResult send(const ai::verbs::VerbRequest& request) override;
     void cancel() override;
     void recordOutcome(const ai::verbs::VerbOutcome& outcome) override;
     void setProject(const std::string& projectId, const QString& projectDir = {}) override;
+    void setSongTitle(const std::string& title) override;
+    void setSongStored(bool stored) override;  // ruling 450
 
     std::string projectId() const;
 
@@ -36,16 +55,29 @@ private:
 
     std::shared_ptr<ai::apiroute::ApiVerbRoute> route_;
     ConsentRunner runner_;
+    CostRecordRunner costRecordRunner_;
+    CurrentRoute current_;
+    LimitReached limitReached_;
     mutable std::mutex m_;
     std::string projectId_;
+    std::string songTitle_;  // MG-4776
+    bool songStored_ = true;  // ruling 450
 };
 
 // The default consent question (modal, GUI thread): model, key label, cap and this request's worst case; true = allowed.
 bool askApiConsentBox(const ai::apiroute::Preview& preview, const QString& songName);
 
+// MG-4716: the reopen notice of open Claude API calls: one modal box with one button, OK. `text` is
+// ai::apiroute::reopenNoticeText (its first line the title, the rest the body); nothing is shown for an empty text. A sink, when
+// set, receives title and body in place of the box (tests).
+using OpenCallsNoticeSink = std::function<void(const QString& title, const QString& body)>;
+void setOpenCallsNoticeSink(OpenCallsNoticeSink sink);
+void showOpenCallsNotice(QWidget* parent, const std::string& text);
+
 // The "api" verb route: chosen() says the person chose the Claude API; route() returns the current route session
 // (cached state only, null when not built or not available); probe() builds it on the person's click.
 void installApiVerbTransport(std::function<bool()> chosen, std::function<std::shared_ptr<ai::apiroute::ApiVerbRoute>()> route,
-                             std::function<void()> probe, ApiRouteVerbTransport::ConsentRunner runner = {});
+                             std::function<void()> probe, ApiRouteVerbTransport::ConsentRunner runner = {},
+                             ApiRouteVerbTransport::LimitReached limitReached = {});
 
 }  // namespace mg::gui

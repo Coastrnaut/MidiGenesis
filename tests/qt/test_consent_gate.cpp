@@ -67,6 +67,7 @@ ConsentRequest requestFor(const MockHttpServer& s, const QString& model) {
 }
 StructuredRequest req() {
     StructuredRequest r;
+    r.content = mg::ai::SongContent::noSong();
     r.system = "system";
     r.turns = {{"user", "hello", {}, {}}};
     r.maxTokens = 16;

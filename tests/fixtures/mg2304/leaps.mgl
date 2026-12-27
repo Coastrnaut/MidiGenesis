@@ -1,0 +1,11 @@
+MGL 1
+// MG-2304 plan-diff fixture (original material written for this feature): the same plan, the lead a motif of fourths and fifths.
+COMPOSITION "MG-2304 steps"
+TEMPO 100
+KEY C_MAJOR
+METER 4/4
+SECTION A 4 BARS
+HARMONY { C | F | G | C }
+THEME LEAPS { MOTIF C5 F5 C5 G5 D5 G5 C5 F5; RHYTHM 1/8 1/8 1/8 1/8 1/8 1/8 1/8 1/8 }
+TRACK Lead { ROLE LEAD; THEME LEAPS }
+TRACK Bass { ENGINE bass_octave; ROLE BASS }

@@ -229,6 +229,12 @@ neg("N10 different test steps fail" "" "FAMILY;windows-msvc-ninja;NOCORE"
 neg("N11 both runs agreeing on a changed pinned file still fail against the committed file"
     "DIGEST;${HB}  include/b.h\n1111  tests/a.json\n" "FAMILY;windows-msvc-ninja;DIGEST;${HB}  include/b.h\n1111  tests/a.json\n"
     "pins: tests/a.json: vs=1111 ninja=1111 committed=${HA}")
+# MG-1202 SC-003 (reader ae11, 2026-12-23): the two classes of the ten that had no negative of their own.
+neg("N13 a golden test not passed in both fails" "RELEASE;demo.golden_out=Failed"
+    "FAMILY;windows-msvc-ninja;RELEASE;demo.golden_out=Failed" "required test demo.golden_out: vs=Failed ninja=Failed")
+neg("N14 a property-check test that ran in one gate only fails" ""
+    "FAMILY;windows-msvc-ninja;RELEASE;demo.a=Passed\\;demo.b=Passed\\;demo.golden_out=Passed\\;demo.off=Not Run"
+    "demo.prop: vs=Passed ninja=absent")
 # N12: an unknown option is refused, naming it.
 parity("${V}" "${N}" o -DPARITY_FOO=1)
 check("NOT o MATCHES \"^0[|]\" AND o MATCHES \"unknown option.s. PARITY_FOO\"" "N12 unknown PARITY_FOO refused (${o})")

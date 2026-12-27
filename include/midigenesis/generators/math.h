@@ -149,12 +149,16 @@ inline constexpr std::uint64_t kCatalogFixtureSeed = 2026;
 // MG-1262: runs strategy `id` on `input` with seeds 1 and 2 and compares the catalog fingerprints. true = the seed
 // changes the notes, false = both seeds give the same notes, nullopt = a run was refused (sensitivity unknown).
 std::optional<bool> measureSeedSensitivity(const GeneratorRegistry& reg, const std::string& id, const StrategyInput& input);
+// MG-1557: the same two runs, comparing only the pitch sequence (pitches in (start, pitch) order; timing, length and
+// velocity ignored). true = seeds 1 and 2 give different pitch sequences, false = the same, nullopt = a run was refused.
+std::optional<bool> measurePitchSensitivity(const GeneratorRegistry& reg, const std::string& id, const StrategyInput& input);
 // MG-1543 (contract: specs/1543-mg-1543-generation-engines-musician-create-part-2-of-2/contracts/mg-1543.md). A pitched
 // engine has a role other than Drums and Percussion. seedIndependenceNote says whether the seed matters, for display:
 // a declared independent policy gives "seed-independent (declared): <reason>"; otherwise the MG-1262 measurement on
 // the catalogue fixture: refused -> "seed effect unknown (...)", same notes -> "seed-independent (measured: ...)",
-// different notes -> empty for an open policy, "seed-limited (declared): <reason>" for a limited one. A limited
-// policy's reason is appended to the unknown and same-notes texts.
+// different notes -> empty for an open policy, "seed-limited (declared): <reason>" for a limited one. MG-1557: different
+// notes with the same pitch sequence -> "seed leaves the pitches unchanged (measured: ...)". A limited policy's reason is
+// appended to the unknown, same-notes and same-pitches texts.
 bool isPitchedEngine(const StrategyInfo& s);
 std::string seedIndependenceNote(const GeneratorRegistry& reg, const StrategyInfo& s);
 

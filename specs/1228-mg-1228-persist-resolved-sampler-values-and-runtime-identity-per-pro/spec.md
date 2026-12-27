@@ -47,6 +47,14 @@ Resolved autonomously with reversible documented defaults (owner standing rule: 
 - Q: How are numbers stored? → A: As the exact value sent (JSON number, shortest round-trip form), so a stored 0.7
   reads back as 0.7.
 
+### Session 2026-12-23
+
+Independent reader's repair (reader acc0, 2026-12-23), recorded as the answer of this autonomous run.
+
+- Q: What acceptance scenarios do User Stories 3 and 4 test? → A: US3: Given a cloud-style mock, When a call is
+  recorded, Then each runtime field is unavailable with a non-empty reason. US4: Given a writer that fails, When the
+  call is made, Then identity.write_failed is returned and 0 sends happen.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Explain an old call after the defaults changed (Priority: P1)
@@ -84,12 +92,22 @@ sha256 equals the test's own SHA-256 of the planted weights file (AC-2).
 **Independent Test**: A cloud-style mock (no runtime identity): every runtime field is `unavailable` with a non-empty
 reason; no field is missing or empty (AC-3).
 
+**Acceptance Scenarios**:
+
+1. **Given** a cloud-style mock, **When** a call is recorded, **Then** each runtime field is unavailable with a
+   non-empty reason.
+
 ---
 
 ### User Story 4 - Written before sending, nothing secret (Priority: P1)
 
 **Independent Test**: The spy checks that the record exists before its send is called; the record holds no prompt
 text, system text or credential; the spy counts 0 real sends (it is a mock); a failing writer means 0 sends (AC-4).
+
+**Acceptance Scenarios**:
+
+1. **Given** a writer that fails, **When** the call is made, **Then** identity.write_failed is returned and 0 sends
+   happen.
 
 ### Edge Cases
 

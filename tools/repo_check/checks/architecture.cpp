@@ -338,6 +338,23 @@ std::size_t checkAdrs(const fs::path& root, const Value& rules, std::vector<std:
     return adrs.size();
 }
 
+// "allow_one" of a construct rule (MG-4036): the file holds what the rule finds exactly once and only in the given form.
+// Any other hit, a second one and a missing one are problems.
+void checkOne(const std::string& id, const std::string& rel, const std::vector<std::string>& lines, const std::vector<std::regex>& pats,
+              const std::string& form, std::vector<std::string>& problems) {
+    bool found = false;
+    for (std::size_t n = 0; n < lines.size(); ++n)
+        for (const auto& p : pats)
+            for (std::sregex_iterator m(lines[n].begin(), lines[n].end(), p), end; m != end; ++m) {
+                const std::string upTo = lines[n].substr(0, static_cast<std::size_t>(m->position() + m->length()));
+                const bool inForm = upTo.size() >= form.size() && upTo.compare(upTo.size() - form.size(), form.size(), form) == 0;
+                if (inForm && !found) found = true;
+                else problems.push_back("ARCH " + id + " " + rel + ":" + std::to_string(n + 1) + " " + py::strip(m->str()) +
+                                        " (this file may hold one " + form + "...) and nothing else)");
+            }
+    if (!found) problems.push_back("ARCH " + id + " " + rel + " expected one " + form + "...)");
+}
+
 int runCheck(const Context& ctx) {
     const fs::path& root = ctx.root;
     const auto text = py::readText(root / pathFromUtf8(kRules));
@@ -420,6 +437,7 @@ int runCheck(const Context& ctx) {
             const auto pats = compile(list(rule, "patterns"));
             std::set<std::string> allow;
             for (const auto& a : list(rule, "allow")) allow.insert(py::str(a));
+            const Value* one = rule.find("allow_one");  // file -> the one form that may stand there, exactly once
             const Value* sp = rule.find("skip_preprocessor");
             const bool skipPre = sp && sp->truthy();
             for (const auto& base : list(rule, "paths")) {
@@ -432,6 +450,10 @@ int runCheck(const Context& ctx) {
                     if (allow.count(rel) || isRepoSkipped(rel)) continue;
                     ++files;
                     const auto& lines = linesOf(f);
+                    if (const Value* form = one ? one->find(rel) : nullptr) {
+                        checkOne(str(rule.find("id")), rel, lines, pats, py::str(*form), problems);
+                        continue;
+                    }
                     for (std::size_t n = 0; n < lines.size(); ++n) {
                         if (skipPre && py::strip(lines[n]).rfind('#', 0) == 0) continue;
                         for (const auto& p : pats) {
@@ -556,6 +578,21 @@ std::vector<gov::Plant> plants() {
                       writes({{"src/gui/consentdialog.cpp", "void g(Store& s){ s.grant(req, scope); }\n"},
                               {"src/gui/mainwindow.cpp", "void g(){ consent_->grant(request, scope); }\n"},
                               {"src/gui/x.cpp", "// store.grant(r, s) only in comments\nbool granted = true;\n"}})));
+    // MG-4036: two files may hold one grant of the right to send an imported song, and no other grant.
+    const std::string right = "void y(){ ai::sendrights::rightsBook().grant(material, route, at); }\n";
+    p.push_back(plant("consent_one_send_right_passes", 0, P{},
+                      writes({{"src/gui/context_action_dialog.cpp", right}, {"src/cli/studio/studio_critique.cpp", right}})));
+    p.push_back(plant("consent_second_send_right", 1, P{"consent-grant-user-sites-only", "src/gui/context_action_dialog.cpp:2"},
+                      writes({{"src/gui/context_action_dialog.cpp", right + right}})));
+    p.push_back(plant("consent_second_send_right_on_one_line", 1, P{"consent-grant-user-sites-only", "src/cli/studio/studio_critique.cpp:1"},
+                      writes({{"src/cli/studio/studio_critique.cpp",
+                               "void y(){ ai::sendrights::rightsBook().grant(m, r, at); ai::sendrights::rightsBook().grant(n, r, at); }\n"}})));
+    p.push_back(plant("consent_other_grant_in_send_right_file", 1, P{"consent-grant-user-sites-only", "src/gui/context_action_dialog.cpp:2"},
+                      writes({{"src/gui/context_action_dialog.cpp", right + "void g(){ consent_->grant(request, scope); }\n"}})));
+    p.push_back(plant("consent_other_grant_instead_of_send_right", 1, P{"consent-grant-user-sites-only", "src/cli/studio/studio_critique.cpp:1"},
+                      writes({{"src/cli/studio/studio_critique.cpp", "void g(Store& s){ s.grant(req, scope); }\n"}})));
+    p.push_back(plant("consent_send_right_gone", 1, P{"consent-grant-user-sites-only", "src/cli/studio/studio_critique.cpp", "expected one"},
+                      writes({{"src/cli/studio/studio_critique.cpp", "void g(){}\n"}})));
     p.push_back(plant("construct_rule_must_be_listed_in_adr", 1,
                       P{"ADR 0007-unified-provider-factory", "network-objects-transport-only"}, [](const fs::path& d) {
                           replaceIn(d / pathFromUtf8(decisions::kPage),

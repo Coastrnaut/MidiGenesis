@@ -9,6 +9,9 @@
 // musician's own seam bands instead of a catalogue profile: an order that breaks a band on k adjacent pairs scores
 // k x kUserProfileWeight, so whenever some order meets every band the chosen one does; the result names the profile
 // and the chosen order's breaks (`user_profile`). Not combined with --order-profile.
+// MG-1423 AC-3: --order-profile low-energy-v1, an advisory sequence profile outside the frozen catalogue
+// (album_low_energy.h): an order scores k x kUserProfileWeight for k lowest-energy songs (by measured energy) in the
+// opener zone, and the result adds `low_energy` (low set, energies, zone, proposed positions, keeps_away).
 #include <optional>
 #include <string>
 #include <vector>
@@ -18,6 +21,8 @@
 
 #include "midigenesis/analysis/album_sequence.h"
 #include "midigenesis/composer/album.h"
+#include "midigenesis/composer/album_low_energy.h"
+#include "midigenesis/analysis/album_continuity.h"
 #include "midigenesis/composer/autonomous_album_plan.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/album_store.h"
@@ -41,9 +46,10 @@ Result<Json> cmdAlbumSequence(Invocation& inv) {
     const album::Album& al = rev->album;
     std::string profileName = albumcmd::strParam(inv.params, "order_profile");
     if (profileName.empty()) profileName = "none";
-    if (profileName != "none" && !album::isOrderProfile(profileName))
+    const bool lowEnergy = profileName == album::kLowEnergyProfileName;  // MG-1423
+    if (profileName != "none" && !lowEnergy && !album::isOrderProfile(profileName))
         return Result<Json>::fail("ws.album.order_profile",
-                                  "unknown order profile '" + profileName + "' (classic-v1, rise-v1, arch-v1 or none)");
+                                  "unknown order profile '" + profileName + "' (classic-v1, rise-v1, arch-v1, low-energy-v1 or none)");
 
     // MG-1418 AC-3: a user order profile file.
     std::optional<album::UserOrderProfile> user;
@@ -72,12 +78,20 @@ Result<Json> cmdAlbumSequence(Invocation& inv) {
 
     std::vector<album::TrackReadings> readings;
     std::optional<analysis::ProfileScorer> scorer;
+    std::vector<album::TrackReadings> measuredReadings;  // MG-1423: readings of the measured tracks, album order
+    album::LowEnergyPlan lowPlan;
     if (profileName != "none" || user) {
         auto rd = albums.readings(al);
         if (!rd.ok()) return Result<Json>(rd.error());
         readings = std::move(rd).take();
         const double margin = al.margin;
-        if (user) {
+        if (lowEnergy) {
+            for (auto k : measured) measuredReadings.push_back(readings[k]);
+            lowPlan = album::lowEnergyPlan(measuredReadings);
+            scorer = [&lowPlan](const std::vector<std::size_t>& order) -> std::optional<std::size_t> {
+                return album::lowEnergyBreaks(lowPlan, order) * kUserProfileWeight;
+            };
+        } else if (user) {
             const album::UserOrderProfile prof = *user;
             scorer = [&readings, &measured, prof](const std::vector<std::size_t>& order) -> std::optional<std::size_t> {
                 std::vector<album::TrackReadings> ordered;
@@ -126,6 +140,10 @@ Result<Json> cmdAlbumSequence(Invocation& inv) {
         u["chosen_meets_bands"] = breaks.empty();
         j["user_profile"] = u;
     }
+    if (inv.params["continuity"].isBool() && inv.params["continuity"].asBool())  // MG-1880: album order among the controls
+        j["continuity"] = analysis::albumContinuityJson(analysis::albumContinuity(tracks, o));
+    if (lowEnergy && !report->nothingToOrder)  // MG-1423
+        j["low_energy"] = album::lowEnergyJson(lowPlan, measuredReadings, report->chosen.indices);
     j["note"] = albumcmd::kAlbumNote;
     return j;
 }
@@ -134,10 +152,11 @@ CatalogInfo sequenceCatalog() {
     CatalogInfo c;
     c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "properties": {
         "order_profile": {"type": "string", "minLength": 1, "maxLength": 64,
-            "description": "order profile of the frozen catalogue (classic-v1, rise-v1, arch-v1) or none (default: none)"},
+            "description": "order profile of the frozen catalogue (classic-v1, rise-v1, arch-v1), the advisory low-energy-v1 (MG-1423: keeps the lowest-energy songs out of the opening positions) or none (default: none)"},
         "album": {"type": "string", "minLength": 1, "maxLength": 128, "description": "album revision token, default the head"},
         "profile_file": {"type": "string", "minLength": 1, "maxLength": 4096,
-            "description": "user order profile file, mg.album.order_profile/1 (seam bands per adjacent pair; not with order_profile)"}}})js");
+            "description": "user order profile file, mg.album.order_profile/1 (seam bands per adjacent pair; not with order_profile)"},
+        "continuity": {"type": "boolean", "description": "MG-1880: also report each join measure of the album order and its percentile among the same control orders (descriptive, not quality)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "album", "sequence", "note"], "properties": {
         "outcome": {"type": "string", "enum": ["sequenced", "nothing_to_order"]},
         "album": {"type": "object"},
@@ -153,6 +172,8 @@ CatalogInfo sequenceCatalog() {
             "curves": {"type": "array", "items": {"type": "object"}},
             "not_measured": {"type": "array", "items": {"type": "string"}},
             "statement": {"type": "string"}}},
+        "low_energy": {"type": "object", "description": "MG-1423, only with --order-profile low-energy-v1 and two or more measured tracks: profile, low_set [{id, energy}], opener_zone, positions [{id, position}], breaks, keeps_away, statement"},
+        "continuity": {"type": "object", "description": "MG-1880, only with --continuity: mg.album.continuity/1 (method, orders, seed, order, metrics [{metric, value, joins, percentile, controls}], not_measured, statement)"},
         "note": {"type": "string"}}})js");
     c.outcomes = {"sequenced", "nothing_to_order"};
     c.sideEffect = "read";
@@ -168,6 +189,7 @@ void addAlbumSequenceCommand(Registry& r) {
                    "best order of the album's measured tracks under its relation plan and an optional order profile, with the permutation baseline (positions among the album's orders, not quality)",
                    nullptr, true, {0, 1, 2, 3, 4, 5, 7}, cmdAlbumSequence};
     row.catalog = sequenceCatalog();
+    row.flags = {"continuity"};  // MG-1880
     r.add(std::move(row));
 }
 

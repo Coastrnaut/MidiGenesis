@@ -23,8 +23,8 @@ Every panel has one anchor group in the Panels tab.
 | Group | Purpose | Panels |
 |---|---|---|
 | Create and AI composer | Brief, plan, run and advanced creation tools. | [MGL plan](#ref-dock-dockmgl), [Generators](#ref-dock-dockgenerators), [AI composer](#ref-dock-dockcomposer), [Composer session](#ref-tab-dockcomposer-session), [Compose with AI steps](#ref-tab-dockcomposer-ai-song), [Brief](#ref-tab-dockcomposer-brief), [Templates](#ref-tab-dockcomposer-templates), [Prompt history](#ref-tab-dockcomposer-history), [Plan card](#ref-tab-dockcomposer-plan-card), [Plan editor](#ref-tab-dockcomposer-plan-editor), [Region instructions](#ref-tab-dockcomposer-regions), [Inline correction](#ref-tab-dockcomposer-correction), [Run policy](#ref-tab-dockcomposer-run-policy), [Run controls](#ref-tab-dockcomposer-run-controls), [Next step](#ref-tab-dockcomposer-next-step), [Offline fallback](#ref-tab-dockcomposer-offline-fallback), [AI verbs](#ref-tab-dockcomposer-ai-verbs), [Kept candidates](#ref-tab-dockcomposer-kept-candidates), [Song factory](#ref-tab-dockcomposer-song-factory) |
-| Edit | Note, chord and track editing panels. | [Tracks](#ref-dock-docktracks), [Chords](#ref-dock-dockchords), [Context inspector](#ref-dock-dockinspector), [Finding audition](#ref-dock-dockfindingaudition), [Region locks](#ref-panel-regionlockpanel) |
-| Arrange and sound | Sections, tracks, lanes, instruments and mixing. | [Sound (instrument preview)](#ref-dock-instrumentpreviewdock), [Instrument browser](#ref-dock-instrumentbrowserdock), [Track mixer](#ref-dock-trackmixerdock), [Energy curve](#ref-dock-dockenergycurve), [Harmony lane](#ref-dock-dockharmonylane), [Motif lane](#ref-dock-dockmotiflane), [Album](#ref-dock-dockalbum), [Section inspector](#ref-dock-docksectionedit), [Track manager](#ref-dock-docktrackmanager), [Arrangement templates](#ref-panel-arrangementtemplatepanel) |
+| Edit | Note, chord and track editing panels. | [Tracks](#ref-dock-docktracks), [Chords](#ref-dock-dockchords), [Punch joins](#ref-dock-dockpunchjoins), [Context inspector](#ref-dock-dockinspector), [Finding audition](#ref-dock-dockfindingaudition), [Region locks](#ref-panel-regionlockpanel) |
+| Arrange and sound | Sections, tracks, lanes, instruments and mixing. | [Sound (instrument preview)](#ref-dock-instrumentpreviewdock), [Instrument browser](#ref-dock-instrumentbrowserdock), [Track mixer](#ref-dock-trackmixerdock), [Energy curve](#ref-dock-dockenergycurve), [Harmony lane](#ref-dock-dockharmonylane), [Motif lane](#ref-dock-dockmotiflane), [Album](#ref-dock-dockalbum), [Boundary cadences](#ref-dock-dockboundarycadences), [Section inspector](#ref-dock-docksectionedit), [Track manager](#ref-dock-docktrackmanager), [Arrangement templates](#ref-panel-arrangementtemplatepanel) |
 | Review and compare | Proposals, candidates, quality and alternatives. | [Quality](#ref-dock-dockquality), [Alternatives (Variations)](#ref-dock-dockvariations), [Evaluation](#ref-dock-dockevaluation), [Compare candidates](#ref-dock-dockcompare), [Composer workbench](#ref-tab-dockcomposer-workbench), [Approvals](#ref-tab-dockcomposer-approvals), [Proposal details](#ref-tab-dockcomposer-proposal), [Variant generation](#ref-tab-dockcomposer-variants), [Candidates](#ref-tab-dockcompare-browser), [Differences](#ref-tab-dockcompare-diff), [Side by side](#ref-tab-dockcompare-side-by-side), [A/B listening](#ref-tab-dockcompare-ab), [Metric comparison](#ref-tab-dockcompare-metrics), [Candidate notes](#ref-tab-dockcompare-notes), [Preferences](#ref-tab-dockcompare-preferences), [Revision requests](#ref-tab-dockcompare-revision), [Ranking](#ref-tab-dockcompare-ranking), [Timeline comparison](#ref-panel-timelinecomparepanel) |
 | AI roles | What each AI role is doing and did. | [Roles](#ref-dock-dockroles), [Role catalogue](#ref-tab-dockroles-catalog), [Task cards](#ref-tab-dockroles-cards), [Progress map](#ref-tab-dockroles-progress), [Filters](#ref-tab-dockroles-filters), [Role settings](#ref-tab-dockroles-settings), [Review coverage](#ref-tab-dockroles-coverage), [Queue](#ref-tab-dockroles-queue), [Findings](#ref-tab-dockroles-findings), [Hand-offs](#ref-tab-dockroles-handoffs), [Conflicts](#ref-tab-dockroles-conflicts), [Results](#ref-tab-dockroles-results), [Stage history](#ref-tab-dockroles-stages), [Album loop](#ref-tab-dockroles-album-loop), [AI work overlay](#ref-panel-agentoverlaypanel) |
 | AI setup and cost | Providers, consent, budgets and cost. | [AI providers](#ref-dock-dockproviders), [AI setup (Models)](#ref-tab-dockproviders-setup), [Provider studio](#ref-tab-dockproviders-providerstudio), [Cost and tokens](#ref-tab-dockcomposer-cost-tokens) |
@@ -213,6 +213,19 @@ Every panel has one anchor group in the Panels tab.
 - **Keys:** Alt+F, R
 - **Help line:** Tells you whether the backup was restored, or why not.
 - **Today:** File > Restore Backup
+- **Moved by:** MG-586
+
+<a id="ref-dialog-qmessagebox-settings-file-damaged"></a>
+### Settings file damaged
+
+- **Id:** `dialog:QMessageBox:Settings file damaged` (window or dialog)
+- **What it does:** Tell at start that the settings file could not be read.
+- **When you need it:** Rarely; task: song; for new user, composer
+- **On the Studio tab:** The start screen; region: recovery
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Shown at start
+- **Help line:** The settings file could not be read. The message says what became of it.
+- **Today:** At start when the settings file is damaged
 - **Moved by:** MG-586
 
 <a id="ref-dialog-quickstartwizard"></a>
@@ -433,7 +446,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: create; for composer, reviewer
 - **On the Studio tab:** The Create page (Ctrl+1); region: ai verbs
 - **In the Panels tab:** Group Create and AI composer
-- **Keys:** Alt+M makes the plan, Alt+R approves it, Alt+B starts, Alt+S pauses, Alt+O stops
+- **Keys:** Alt+M makes the plan, Alt+W approves it, Alt+B starts, Alt+S pauses, Alt+O stops
 - **Help line:** Runs many songs from a pool of briefs with the same runner as the factory commands. Nothing is sent until you approve the plan you read.
 - **Today:** AI composer > Song factory
 - **Moved by:** MG-596
@@ -485,9 +498,22 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: create; for composer, producer
 - **On the Studio tab:** The Create page (Ctrl+1); region: ai verbs
 - **In the Panels tab:** Not anchored in the Panels tab
-- **Keys:** Alt+A approves, Alt+R releases, Alt+P pauses, Alt+T stops, Alt+O opens a song
+- **Keys:** Alt+A approves, Alt+E releases, Alt+P pauses, Alt+T stops, Alt+O opens a song
 - **Help line:** Nothing is sent until you approve the plan shown here; the pilot songs come first and the rest wait for Release.
 - **Today:** Compose page > Create sentence such as make 12 funk songs, with Claude Code chosen
+- **Moved by:** MG-596
+
+<a id="ref-dialog-qfiledialog-save-the-ai-s-answer"></a>
+### Save the AI's answer
+
+- **Id:** `dialog:QFileDialog:Save the AI's answer` (window or dialog)
+- **What it does:** Save a paid AI answer that is only in the window as a text file.
+- **When you need it:** Rarely; task: create; for new user, composer
+- **On the Studio tab:** The Create page (Ctrl+1); region: ai verbs
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Tab to Save as a file... in the answer box, then Enter
+- **Help line:** Choose where to save the full text of the answer. The song does not change.
+- **Today:** AI composer > the answer box > Save as a file
 - **Moved by:** MG-596
 
 <a id="ref-dialog-qfiledialog-run-folder"></a>
@@ -500,19 +526,6 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Not anchored in the Panels tab
 - **Keys:** Alt+W in the Song factory tab
 - **Help line:** The folder that holds one batch run and its songs.
-- **Today:** AI composer > Song factory
-- **Moved by:** MG-596
-
-<a id="ref-dialog-qmessagebox-a-factory-run-is-going"></a>
-### A factory run is going
-
-- **Id:** `dialog:QMessageBox:A factory run is going` (window or dialog)
-- **What it does:** Asked when the studio closes during a factory run.
-- **When you need it:** Rarely; task: create; for composer, reviewer
-- **On the Studio tab:** The Create page (Ctrl+1); region: ai verbs
-- **In the Panels tab:** Not anchored in the Panels tab
-- **Keys:** Enter or Esc
-- **Help line:** Closing stops the run after the songs being sent; nothing is resent.
 - **Today:** AI composer > Song factory
 - **Moved by:** MG-596
 
@@ -581,6 +594,19 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** Composer session > New
 - **Moved by:** MG-592
 
+<a id="ref-dialog-resumechoicedialog"></a>
+### Resume this run?
+
+- **Id:** `dialog:ResumeChoiceDialog` (window or dialog)
+- **What it does:** Show what continues before a stopped AI run is resumed.
+- **When you need it:** Sometimes; task: create; for new user, composer
+- **On the Studio tab:** The Create page (Ctrl+1); region: progress
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Ctrl+1, then Resume
+- **Help line:** Shows which parts are finished and which continue from the saved records. Not now changes nothing.
+- **Today:** Run controls > Resume
+- **Moved by:** MG-595
+
 <a id="ref-dialog-providerhandoffdialog"></a>
 ### Provider hand-off
 
@@ -646,6 +672,19 @@ Every panel has one anchor group in the Panels tab.
 - **Keys:** Ctrl+2, then F6
 - **Help line:** See and change the chords of the song. Locked chords are not changed.
 - **Today:** Shown on the Edit page (professional level) (MG-596)
+- **Moved by:** MG-596
+
+<a id="ref-dock-dockpunchjoins"></a>
+### Punch joins
+
+- **Id:** `dock:dockPunchJoins` (panel (dock))
+- **What it does:** The pitches and leaps at the in and out joins of a range on one track.
+- **When you need it:** Rarely; task: edit; for composer, producer
+- **On the Studio tab:** The Edit page (Ctrl+2); region: right
+- **In the Panels tab:** Group Edit
+- **Keys:** Ctrl+2, then F6
+- **Help line:** Select a range on one track to see how it joins the notes before and after it. The song is not changed.
+- **Today:** Shown on the Edit page (professional level) (MG-3030)
 - **Moved by:** MG-596
 
 <a id="ref-dock-dockinspector"></a>
@@ -882,6 +921,19 @@ Every panel has one anchor group in the Panels tab.
 - **Keys:** Ctrl+3, then F6
 - **Help line:** Plan an album, add songs as tracks, order and check it, and export the album bundle.
 - **Today:** Shown on the Arrange page (professional level) (MG-1414)
+- **Moved by:** MG-596
+
+<a id="ref-dock-dockboundarycadences"></a>
+### Boundary cadences
+
+- **Id:** `dock:dockBoundaryCadences` (panel (dock))
+- **What it does:** Every section end of the song with its cadence (closing, open or unknown) and key.
+- **When you need it:** Rarely; task: arrange; for composer, producer
+- **On the Studio tab:** The Arrange page (Ctrl+3); region: lanes
+- **In the Panels tab:** Group Arrange and sound
+- **Keys:** Ctrl+3, then F6
+- **Help line:** See how each section ends; choose one to move the song position to its bar. The song is not changed.
+- **Today:** Shown on the Arrange page (professional level) (MG-3030)
 - **Moved by:** MG-596
 
 <a id="ref-dock-docksectionedit"></a>
@@ -1336,7 +1388,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: song; for composer
 - **On the Studio tab:** The Review page (Ctrl+4); region: history
 - **In the Panels tab:** Not anchored in the Panels tab
-- **Keys:** Alt+F, M
+- **Keys:** Alt+F, K
 - **Help line:** Give the backup a name you will recognise.
 - **Today:** File > Create Named Backup
 - **Moved by:** MG-600
@@ -1388,7 +1440,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: song; for composer
 - **On the Studio tab:** The Review page (Ctrl+4); region: history
 - **In the Panels tab:** Not anchored in the Panels tab
-- **Keys:** Alt+F, S
+- **Keys:** Alt+F, T
 - **Help line:** When and where the song was last backed up.
 - **Today:** File > Backup Status
 - **Moved by:** MG-600
@@ -1629,6 +1681,19 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** Help > Guided tour...; offered once on the first start screen
 - **Moved by:** MG-603
 
+<a id="ref-dialog-lyricfitdialog"></a>
+### Fit words to melody
+
+- **Id:** `dialog:LyricFitDialog` (window or dialog)
+- **What it does:** Fit marked words to a part's notes and keep them with the song.
+- **When you need it:** Rarely; task: song; for composer, producer
+- **On the Studio tab:** The studio header, on every page; region: song menu
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Alt+E, W
+- **Help line:** Part, words, Fit (the report, nothing changes), Save (one undo step), Close. A part without notes has no melody to fit.
+- **Today:** Edit > Fit words to melody
+- **Moved by:** MG-596
+
 <a id="ref-dialog-qfiledialog-export-into"></a>
 ### Export into
 
@@ -1654,6 +1719,32 @@ Every panel has one anchor group in the Panels tab.
 - **Help line:** Choose the file name for the MIDI export.
 - **Today:** File > Export MIDI file... > Save as
 - **Moved by:** MG-598
+
+<a id="ref-dialog-keptplanswindow"></a>
+### Kept AI plans
+
+- **Id:** `dialog:KeptPlansWindow` (window or dialog)
+- **What it does:** Read, copy, save or delete a kept plan, or make its song.
+- **When you need it:** Rarely; task: song; for composer, producer
+- **On the Studio tab:** The studio header, on every page; region: song menu
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Alt+G, K
+- **Help line:** Choose a plan to read it. Make the song from this plan sends nothing. Undo brings the earlier song back.
+- **Today:** Generate > Kept AI plans
+- **Moved by:** MG-596
+
+<a id="ref-dialog-privatemarksdialog"></a>
+### Private parts
+
+- **Id:** `dialog:PrivateMarksDialog` (window or dialog)
+- **What it does:** Set, see and remove the private marks of the song.
+- **When you need it:** Rarely; task: song; for composer, producer
+- **On the Studio tab:** The studio header, on every page; region: song menu
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Alt+E, I
+- **Help line:** Choose what to mark and press Mark private. The list names every mark. Removing one asks first and says what AI features can see afterwards.
+- **Today:** Edit > Private parts
+- **Moved by:** MG-596
 
 <a id="ref-dialog-qdialog"></a>
 ### Export MIDI file (choices)
@@ -1702,7 +1793,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: song; for new user, composer
 - **On the Studio tab:** The studio header, on every page; region: save state
 - **In the Panels tab:** Not anchored in the Panels tab
-- **Keys:** Alt+E, C
+- **Keys:** Alt+E, Y
 - **Help line:** Choose a folder for the recovery copy.
 - **Today:** Edit > Save Recovery Copy
 - **Moved by:** MG-596
@@ -1979,7 +2070,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: ai_setup; for composer, reviewer, developer
 - **On the Studio tab:** Not on a Studio page: the Settings window, section AI
 - **In the Panels tab:** Group AI setup and cost
-- **Keys:** Header connection status, then Provider studio
+- **Keys:** Ctrl+K, Provider studio, Enter
 - **Help line:** Review consent, budgets and what is sent before a request. Checking here never sends music by itself.
 - **Today:** AI providers > Provider studio (classic: dock)
 - **Moved by:** MG-601
@@ -2163,7 +2254,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: song; for producer
 - **On the Studio tab:** Not on a Studio page: find it with the command palette or its menu
 - **In the Panels tab:** Not anchored in the Panels tab
-- **Keys:** Alt+F, P
+- **Keys:** Alt+F, M
 - **Help line:** Choose the folder for the production MIDI files.
 - **Today:** File > Export production MIDI
 - **Moved by:** MG-598

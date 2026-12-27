@@ -635,7 +635,8 @@ Json releaseAssemble(const Options& a) {
         reproduce["outcome"] = pyTruthy(at(rep, "outcome")) ? at(rep, "outcome") : Json("not_run");
         const Json fd = at(rep, "first_difference");
         const std::string lastErr = steps.asArray().back()["error"].asString();
-        reproduce["reason"] = pyTruthy(fd) ? fd : !lastErr.empty() ? Json(lastErr) : Json();
+        const Json& why = at(rep, "outcome_reason");  // MG-3925: nothing_compared has no first difference, it says why here
+        reproduce["reason"] = pyTruthy(fd) ? fd : pyTruthy(why) ? why : !lastErr.empty() ? Json(lastErr) : Json();
         if (coverage::has(rep)) reproduce["coverage"] = rep["coverage"];  // MG-3811
     } else {
         reproduce["outcome"] = Json("not_run");
@@ -967,7 +968,9 @@ Json releaseCheck(const Options& a) {
         for (const auto& [code, detail] : licenceDefects(m, readme.value_or(""), readme.has_value())) bad(code, detail);
     }
     const Json rp = at(orEmpty(at(m, "reproduce")), "outcome");
-    if (pyEqual(rp, Json("differs")) || pyEqual(rp, Json("wrong_build")) || (!pyEqual(rp, Json("reproduced")) && pyTruthy(at(m, "of_record"))))
+    // MG-3925: a reproduction that ran and compared nothing is a defect of every release, of record or not
+    if (pyEqual(rp, Json("differs")) || pyEqual(rp, Json("wrong_build")) || pyEqual(rp, Json("nothing_compared")) ||
+        (!pyEqual(rp, Json("reproduced")) && pyTruthy(at(m, "of_record"))))
         bad("reproduce_differs", "reproduce " + pyStr(rp) + ": " + pyStr(at(orEmpty(at(m, "reproduce")), "reason")));
     Json doc = Json::object();
     doc["schema"] = Json(kCheckSchema);

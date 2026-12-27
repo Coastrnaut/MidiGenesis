@@ -348,8 +348,12 @@ void TestMglHarmony::cadenceGoals() {
     QVERIFY(validateSemantics(parseOk("MGL 1\nKEY D_MINOR\nHARMONY { iv | V | i ; CADENCE AUTHENTIC }")).ok());
     QVERIFY(validateSemantics(parseOk("MGL 1\nKEY C_MAJOR\nHARMONY { I | V | vi ; CADENCE DECEPTIVE }")).ok());
     QVERIFY(validateSemantics(parseOk("MGL 1\nKEY C_MAJOR\nHARMONY { I | IV | I | ii V ; CADENCE PLAGAL AT BAR 3; CADENCE HALF }")).ok());
-    // Absolute chords carry the goal as intent (not checked).
-    QVERIFY(validateSemantics(parseOk("MGL 1\nKEY C_MAJOR\nHARMONY { C | Dm ; CADENCE AUTHENTIC }")).ok());
+    // MG-4137: chord names are read in the key in force and checked too; a wrong goal by name is a warning with the same
+    // code, so the plan still opens (C -> Dm is I -> ii, not a cadence).
+    auto named = validateSemantics(parseOk("MGL 1\nKEY C_MAJOR\nHARMONY { C | Dm ; CADENCE AUTHENTIC }"));
+    QVERIFY(named.ok());
+    QCOMPARE(countCode(named.diagnostics, "mgl.harm.cadence_mismatch"), std::size_t(1));
+    QVERIFY(validateSemantics(parseOk("MGL 1\nKEY C_MAJOR\nHARMONY { C | G7 | C ; CADENCE AUTHENTIC }")).ok());
     auto bad = validateSemantics(parseOk("MGL 1\nKEY C_MAJOR\nHARMONY { I | V | vi ; CADENCE AUTHENTIC }"));
     QCOMPARE(countCode(bad.diagnostics, "mgl.harm.cadence_mismatch"), std::size_t(1));
 }

@@ -6,8 +6,8 @@
 // alternative is shown. MG-508: choose tracks and an inclusive bar range (optionally chords and sections), "Preview"
 // (Alt+P) shows the exact result and every safety problem as text; "Accept part" (Alt+A) accepts exactly the previewed
 // version on the person's active branch (the studio supplies the person's document bridge) and is disabled while the
-// preview is unsafe. MG-509: "Reject" (Alt+J) records the person's rejection with the optional reason and keeps the music;
-// "Restore" (Alt+R) withdraws it; rows read "rejected"; the explicit options (restore, MG-389 cleanup eligibility and the
+// preview is unsafe. MG-509: "Reject" (Alt+R) records the person's rejection with the optional reason and keeps the music;
+// "Restore" (Alt+Z) withdraws it; rows read "rejected"; the explicit options (restore, MG-389 cleanup eligibility and the
 // exact plan) are shown as text - cleanup itself stays the confirmed MG-389 operation. MG-510: "Export" (Alt+X) writes the
 // selected candidate as MIDI, WAV and/or a bundle with a manifest into the chosen folder under a free base name; the
 // workspace is unchanged and nothing is ever overwritten; the written file names (no folders) are shown. Each action is a workspace call on the person's behalf; the list is re-read after each one.
@@ -54,6 +54,9 @@ public:
     bool keepSelected();              // MG-507
     // MG-508: the person's bridge on the active branch (acceptance commits through it); null disables acceptance.
     void setPersonBridge(std::function<ws::DocumentBridge*()> bridge);
+    // MG-4132 FR-007: stores the person's pending edits before Accept part writes the song; returns why they could not
+    // be stored, and then nothing is accepted. Unset: nothing is pending.
+    void setBeforeWrite(std::function<QString()> store) { beforeWrite_ = std::move(store); }
     bool setTrackChecked(const QString& trackName, bool checked);  // track list of the selected candidate
     void setBars(int from, int to);                                // 0/0 = whole song
     void setIncludeChords(bool on);
@@ -94,6 +97,7 @@ private:
     QCheckBox* sections_ = nullptr;
     QPushButton* previewButton_ = nullptr;
     QPushButton* accept_ = nullptr;
+    std::function<QString()> beforeWrite_;
     std::function<ws::DocumentBridge*()> bridge_;
     std::optional<orch::SelectivePreview> preview_;
     QLineEdit* reason_ = nullptr;

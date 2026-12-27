@@ -1,0 +1,11 @@
+MGL 1
+// MG-4139 fixture (original material): a drop C bass down to C1 (MIDI 24), inside the tuned range C1..G4 and
+// below the E1 of a bass in standard tuning.
+COMPOSITION "Drop C Floor"
+TEMPO 120
+KEY C_MINOR
+METER 4/4
+SECTION VERSE 2 BARS { TYPE verse }
+HARMONY { Cm | Ab }
+THEME LOW { MOTIF C1 D1 Eb1 G1; RHYTHM 1/4 1/4 1/4 1/4 }
+TRACK BASS { ROLE bass; INSTRUMENT drop_c_bass; THEME LOW }

@@ -7,7 +7,7 @@
 # the recorded consent is found, loopback hosts only, no silent fallback. mg_core stays Qt-free and network-free.
 # MG-662: studio_host.cpp injects the SQLite store into the Qt-free studio command family (mg_studio_cli).
 # MG-3656: `factory` (the shared command code of src/cli plus the Claude Code CLI route over the MG-1208 provider).
-add_library(mg_ws_cli STATIC ws_cli.cpp ws_cli.h studio_host.cpp studio_host.h factory_host.cpp factory_host.h factory_detach.cpp factory_detach.h
+add_library(mg_ws_cli STATIC ws_cli.cpp ws_cli.h studio_host.cpp studio_host.h write_guard.h factory_host.cpp factory_host.h factory_detach.cpp factory_detach.h
             ../cli/factory_batch_cli.cpp ../cli/factory_batch_cli.h)
 target_include_directories(mg_ws_cli PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(mg_ws_cli PUBLIC mg_core mg_workspace_qt mg_studio_cli mg_qtsupport)

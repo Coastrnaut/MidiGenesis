@@ -18,6 +18,7 @@ set(table
     governance.r6_multiplicity_unregistered_refused mg709-multiplicity-evidence
     governance.r6_multikey_redaction windows-credential-store
     test_credentials_multikey windows-credential-store
+    test_credentials windows-credential-store
     release.offline_pre_acceptance qt-offscreen
     evidence.r7_endpoint_poller none)
 

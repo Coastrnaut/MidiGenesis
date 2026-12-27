@@ -1,0 +1,64 @@
+# Tasks: Confirmed save time during audition (MG-1835)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/save-confirm-time.md
+**Feature test regex**: `^backlog\.cap_0330\.ac01_` (ledger test `backlog.cap_0330.ac01_measure_confirmed_save_time_during_a`).
+Reruns: `^core\.workspace_autosave_standalone$|^core\.workspace_durability_standalone$|^core\.mg2447_lost_save$`.
+**Planted faults** (each must fail the test): (a) the ledger's fault: `confirmedAt` never called after a commit (the
+measure step skipped) → no confirmed time; (b) the delay measured from the newest edit instead of the oldest → 900
+becomes 500; (c) `failed()` clears the previous confirmed time; (d) the writer-thread path (`finishAsync`) does not
+record the time; (e) the autosave calls the transport (any change to the snapshot or event list fails).
+**Split**: MG-1835-gui (show the time in the studio status bar; passes the studio's monotonic clock to `setClock`).
+**Song kinds**: workspace songs; classic `.mgproj` has no save status (not covered).
+
+## Phase 1: Setup
+
+- [ ] T001 Re-read `include/midigenesis/workspace/durability.h:56-99`, `src/workspace/autosave.cpp:70-240` (the three
+  `tracker_->committed` calls at :140, :166, :232) and `src/workspace/save_resolution.cpp:30-40`; no changes.
+
+## Phase 2: Foundational
+
+- [ ] T002 Add `std::optional<std::int64_t> confirmedAtMs, confirmDelayMs` to `SaveView` and
+  `void confirmedAt(std::int64_t atMs, std::int64_t oldestEditMs)` to `SaveTracker` in
+  `include/midigenesis/workspace/durability.h` / `src/workspace/durability.cpp`: "only in state Saved"; delay =
+  max(0, at - oldest); `committed`, `failed`, `markPending`, `confirmedFromReadBack` leave the two fields unchanged.
+
+## Phase 3: User Story 1 - confirmed time during an audition (P1)
+
+- [ ] T003 [US1] `EditAutosave::setClock(std::function<std::int64_t()>)` in `include/midigenesis/workspace/autosave.h`
+  and `src/workspace/autosave.cpp`: keep the oldest edit time of the stored batch (`firstMs_` for `flush`, a new
+  `inFlightFirstMs_` set in `takeDue`); after each of the three `tracker_->committed` calls, when a clock is set, call
+  `tracker_->confirmedAt(clock(), batchFirstMs)`. Add `confirmedAtMs`, `confirmDelayMs` to `SaveBadge`, copied by
+  `saveBadge`; badge text unchanged.
+- [ ] T004 [US1] Create `tests/core_standalone/save_confirm_time_check.cpp` (Qt-free): an in-memory workspace and
+  bridge as in `workspace_autosave_check.cpp`, a simulated clock, `transport::TransportState` claimed by
+  `candidate_audition` and playing; scenario 1 (edit 1000, tick 1500 → 1500/500), scenario 2 (edits 1000/1200/1400,
+  stored at 1900 → 1900/900; default options, so the deadline is min(1400+500, 1000+2000) = 1900), the MG-563 case (a
+  save reported failed but stored, confirmed by the stale refusal at autosave.cpp:166 → time recorded), both on the synchronous and the async (`takeDue`/`storeEdit`/`finishAsync`) path;
+  transport snapshot and event count identical before and after; the same run with nothing playing gives the same times;
+  prints `save_confirm_time_check: OK`.
+
+## Phase 4: User Story 2 - no time without confirmation (P1)
+
+- [ ] T005 [US2] In the same file: storage failure (failing store) → previous time kept, state failed; refusal
+  (locked track) → no new time; in-flight job not answered → no new time; pending edit after a confirmed save → time
+  kept; `resolveLostSave` with `LostSaveQuery::nowMs` (add the optional field in
+  `include/midigenesis/workspace/save_resolution.h`, used in `src/workspace/save_resolution.cpp`) → time = nowMs,
+  delay 0, `confirmedByReadBack` true; no clock set → both fields empty throughout.
+- [ ] T006 Register in `tests/workspace_saving.cmake` after the MG-342 block:
+  `mg_test_program(mg_core_tests save_confirm_time_check core_standalone/save_confirm_time_check.cpp)`,
+  `target_link_libraries(... mg_core)`, `mg_apply_flags`, `add_test(NAME
+  backlog.cap_0330.ac01_measure_confirmed_save_time_during_a COMMAND mg_core_tests save_confirm_time_check)` with
+  PASS_REGULAR_EXPRESSION "save_confirm_time_check: OK".
+
+## Phase 5: Polish
+
+- [ ] T007 Build `mg_core_tests`; run the feature regex, `^core\.workspace_autosave_standalone$` and the durability and
+  lost-save (MG-2447) checks; apply planted faults (a)-(e) one at a time in a scratch copy and confirm each fails.
+
+## Dependencies
+
+T001 → T002 → T003 → T004 → T005 → T006 → T007.
+
+## Implementation strategy
+
+Core first (status fields, autosave clock), then the check; the status-bar display is MG-1835-gui.

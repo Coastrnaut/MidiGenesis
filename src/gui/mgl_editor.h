@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "document.h"
+#include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/editor.h"
 
@@ -122,6 +123,9 @@ private:
 
     std::optional<std::string> currentRevision() const;  // revision of (parsed plan, composition); none if invalid
     const Composition* lockBase() const;                  // the composition when it holds locks, else null
+    // MG-3933: the song that `plan` makes with the chosen seed, over the open song when that has locks. When it would change
+    // something locked, there is no song but the problem "locks.refused" with the reason of the check before saving.
+    mgl::CompileResult compileChecked(const mgl::Document& plan) const;
     void showDiagnostics(const std::vector<mgl::Diagnostic>& ds);
     void refuse(const std::string& code, const std::string& message, const std::string& hint = {});
     void setStatus(const QString& s);

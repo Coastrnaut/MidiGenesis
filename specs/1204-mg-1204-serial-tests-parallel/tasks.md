@@ -52,3 +52,15 @@ drafted in commit "MG-1204 WIP"; those tasks are ticked only after the build and
 - [x] T014 Get the lead's decision on governance.no_round_wording (tests area 1408 > 1402 from the six new shard rows of tests/test-audit.tsv), then rerun T012 and record it in EVD/targeted-tests.txt per T012 / SC-001 (partial)
 - [x] T015 Record in EVD/od-r8-15-rows.md why tests/test-audit.tsv changed (governance.test_audit_complete needs the six shard rows; written by test-audit --write) per FR-006 (unrequested)
 - [x] T016 Show a concurrent build or gate during the x20 proof (token holder log or a rerun beside a gate) in EVD/repeat-20.md per FR-005 (partial)
+
+## Phase 8: Convergence
+
+- [ ] T017 Give test_review_hub RESOURCE_LOCK qt-offscreen (tests/studio_pages.cmake:68) as FR-004 requires, or record why it runs without a lock, per FR-004 (partial)
+- [ ] T018 Decide whether the 8 sharded parity/replay tests (now labelled `full`) belong in the gate, and record the decision, per FR-001..FR-003 and SC-003 (partial)
+- [ ] T019 Close or retire the SC-004 timing measurement (T013) now that the sharded checks are outside the gate per SC-004 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T013, T019 open: no timing.md from two gates' manifests exists and SC-004 is neither measured nor retired.
+- T017 open: test_review_hub still has no RESOURCE_LOCK qt-offscreen (tests/studio_pages.cmake:68 sets only TIMEOUT) and no reason is recorded.
+- T018 open: no recorded decision on the 8 sharded parity/replay tests labelled full.

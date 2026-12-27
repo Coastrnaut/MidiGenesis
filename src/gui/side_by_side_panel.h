@@ -4,7 +4,8 @@
 // selects the same stable note IDs in the other (notes only on one side are named, never guessed). Both rolls refuse
 // every edit through a read-only sink (no song, candidate or workspace is written). "Promote candidate..." asks for an
 // explicit confirmation and then emits promotionRequested(recordHash): the host's approval path (MG-454 inbox decision,
-// the person's compare-and-commit) is the only way the candidate changes the song. Not docked yet.
+// the person's compare-and-commit) is the only way the candidate changes the song.
+// Shown in the Compare candidates dock (Side by side tab).
 #include <QString>
 #include <QWidget>
 #include <functional>

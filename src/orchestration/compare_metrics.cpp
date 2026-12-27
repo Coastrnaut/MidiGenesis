@@ -429,4 +429,6 @@ Result<SectionLines> sectionLines(const SectionMeasures& measures, const std::ve
     return out;
 }
 
+analysis::ComparisonSample comparisonSample(const MetricComparison& c) { return analysis::singleSampleStatement(c.columns.size()); }
+
 }  // namespace mg::orch

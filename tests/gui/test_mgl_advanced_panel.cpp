@@ -8,6 +8,7 @@
 #include "mg_test_main.h"
 #include <QAction>
 #include <QDockWidget>
+#include <QLabel>
 #include <QPushButton>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -15,6 +16,8 @@
 #include "document.h"
 #include "mainwindow.h"
 #include "mgl_editor.h"
+#include "midigenesis/generators/lyric_fit.h"
+#include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/shell/layout.h"
 #include "midigenesis/shell/pages.h"
 #include "studio_shell.h"
@@ -74,6 +77,8 @@ class TestMglAdvancedPanel : public QObject {
 private slots:
     void detachedCompileNeedsSecondApply();
     void musicWithoutPlanNeedsSecondApply();
+    void fittedWordsNeedSecondApply();  // MG-4123
+    void fittedWordsWithoutWorkspaceAreNamed();
     void draftRestoredAfterCheckpointAndReopen();
     void visibleInProfessionalCompose();
 };
@@ -151,6 +156,71 @@ void TestMglAdvancedPanel::musicWithoutPlanNeedsSecondApply() {
     QCOMPARE(doc.planStatus().state, QString("attached"));
     doc.undo();
     QCOMPARE(canon(doc.comp()), before);
+}
+
+// MG-4123 FR-007: a fit keeps the plan attached, and a compile drops the words. The first Apply asks and names them, the
+// second compiles, Undo brings them back. Planted: a guard that does not look at the words compiles on the first Apply.
+void TestMglAdvancedPanel::fittedWordsNeedSecondApply() {
+    QTemporaryDir dir;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path()).ok());
+    MglEditorPanel ed(&doc);
+    ed.setPlanText(QString::fromUtf8(kPlan));
+    QVERIFY(ed.previewPlan());
+    QVERIFY2(ed.applyPlan(), qPrintable(ed.statusText()));
+    const StableId lead = doc.comp().tracks.front().id;
+    const QString name = QString::fromStdString(doc.comp().tracks.front().name);
+    QVERIFY(doc.apply("Fit words", [lead](Composition& c) {
+        auto f = gen::fitLyricToTrack(c, lead, "'la-la <b>'day");
+        return f.ok() ? okStatus() : Status(f.error());
+    }));
+    QCOMPARE(doc.planStatus().state, QString("attached"));
+    const std::string fitted = canon(doc.comp());
+    const QString token = doc.revisionToken();
+
+    ed.setSeed(7);
+    QVERIFY(ed.previewPlan());
+    QVERIFY(!ed.applyPlan());
+    QVERIFY(ed.confirmationPending());
+    QVERIFY2(ed.statusText().contains(name + ": \"'la-la <b>'day\"") && ed.statusText().contains("stays in the history with these words") &&
+                 ed.statusText().contains("Apply again"),
+             qPrintable(ed.statusText()));
+    // The words are the person's text, never markup.
+    auto* label = ed.findChild<QLabel*>("mglStatus");
+    QVERIFY(label != nullptr);
+    QCOMPARE(label->textFormat(), Qt::PlainText);
+    QCOMPARE(canon(doc.comp()), fitted);
+    QCOMPARE(doc.revisionToken(), token);
+
+    QVERIFY2(ed.applyPlan(), qPrintable(ed.statusText()));
+    QVERIFY(!midi::lyricEntryOf(doc.comp(), lead).has_value());
+    // The new version has no words to lose, so the next compile asks nothing.
+    ed.setSeed(8);
+    QVERIFY(ed.previewPlan());
+    QVERIFY2(ed.applyPlan(), qPrintable(ed.statusText()));
+    doc.undo();
+    doc.undo();
+    QCOMPARE(canon(doc.comp()), fitted);
+}
+
+// A document without a song workspace has no question before Apply: the message after it names the words.
+void TestMglAdvancedPanel::fittedWordsWithoutWorkspaceAreNamed() {
+    StudioDocument doc;
+    MglEditorPanel ed(&doc);
+    ed.setPlanText(QString::fromUtf8(kPlan));
+    QVERIFY(ed.previewPlan());
+    QVERIFY2(ed.applyPlan(), qPrintable(ed.statusText()));
+    QVERIFY(!ed.statusText().contains("words"));
+    const StableId lead = doc.comp().tracks.front().id;
+    QVERIFY(doc.apply("Fit words", [lead](Composition& c) {
+        auto f = gen::fitLyricToTrack(c, lead, "'la-la");
+        return f.ok() ? okStatus() : Status(f.error());
+    }));
+    ed.setSeed(7);
+    QVERIFY(ed.previewPlan());
+    QVERIFY2(ed.applyPlan(), qPrintable(ed.statusText()));
+    QVERIFY2(ed.statusText().contains("were dropped") && ed.statusText().contains("\"'la-la\"") && ed.statusText().contains("keeps them"),
+             qPrintable(ed.statusText()));
 }
 
 void TestMglAdvancedPanel::draftRestoredAfterCheckpointAndReopen() {

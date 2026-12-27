@@ -216,6 +216,8 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "midigenesis_mcp: cannot set the memory root\n");
         return 2;
     }
+    // MG-4036 send-rights: unmarked-plan: it opens only .mgl plans, which carry no import mark today (MG-4320).
+    // A plan made from an imported file with `mgl decompile` no longer says it was imported, so this server cannot ask.
     mcp::McpServer server(mcp::builtinRegistry(), options);
     say(mcp::LogLevel::Info, "ready (stdio; " + std::to_string(server.registry().size()) + " tools, " + std::to_string(sessions->roots().size()) + " workspace roots)");
     std::string granted;

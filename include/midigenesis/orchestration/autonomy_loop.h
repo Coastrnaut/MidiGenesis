@@ -23,6 +23,7 @@
 #include "midigenesis/analysis/brief_adherence.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/autonomous_mode.h"
 #include "midigenesis/orchestration/critique_iteration.h"  // kRecheckBrokenCode
@@ -103,6 +104,9 @@ struct LoopCandidate {
     LoopEvaluation evaluation;
     std::string source;  // offline | mock
     std::uint64_t seed = 0;
+    // MG-4262: what the compiler said about this song, see LoopRun.
+    std::vector<std::string> warnings = {};
+    std::vector<gen::EngineSwap> engineSwaps = {};
 };
 
 struct LoopProgress {
@@ -113,6 +117,11 @@ struct LoopProgress {
     bool providerRepairs = false;          // MG-761: the run still asks the provider for repairs
     std::optional<AutonomyUsage> usage;    // MG-761: the session usage read for this iteration's anytime record
     AutonomyLimits limits;                 // MG-761: the session's limits
+    // MG-1958: the most recent iterations in a row that located the same fault (check id, track, bars) and kept no
+    // candidate (refused or not better); a kept candidate or another fault restarts the count. Read by repeat_fail.
+    int repeatFailures = 0;
+    // MG-2715: the previous iteration's repair gave a song whose revision was already evaluated in this run.
+    bool repeatedRevision = false;
 };
 
 // MG-761 (R6-092): the lexicographic objective of a song for patience: more satisfied hard checks, then fewer guard
@@ -146,6 +155,10 @@ struct AnytimeRecord {
     // MG-1257: candidates of this iteration refused by the MG-758 re-check (code orch.recheck.broken) for breaking a
     // previously satisfied constraint; one per refused candidate, 0 for iteration 0. JSON regressions_refused.
     int regressionsRefused = 0;
+    // MG-2715, written only when the run turned on fixed_point, revision_cap or fresh_samples: "repair" | "fresh", and
+    // the seed of a fresh sample (the record's objective is then that sample's own).
+    std::string phase;
+    std::optional<std::uint64_t> seed;
     Json toJson() const;
 };
 
@@ -184,6 +197,8 @@ public:
     virtual int select(const LoopCandidate& current, const std::vector<LoopCandidate>& pool, std::string& reason) = 0;
     // MG-764: a reason when the selector's settings are invalid; the loop then refuses with orch.auto.loop.options.
     virtual std::optional<std::string> invalid() const { return std::nullopt; }
+    // MG-4124: called once when a run ends with a staged song, with the song the run kept; the default ignores it.
+    virtual void finished(const LoopCandidate& kept) { (void)kept; }
 };
 class StopPolicy {
 public:
@@ -193,6 +208,14 @@ public:
     virtual std::optional<std::string> stop(const LoopProgress& p) = 0;
     // MG-761: a reason when the policy's settings are invalid; the loop then refuses with orch.auto.loop.options.
     virtual std::optional<std::string> invalid() const { return std::nullopt; }
+    // MG-1958: the repeat-fail option of the policy (nullopt: off), recorded in the run's counts.
+    virtual std::optional<int> repeatFailOption() const { return std::nullopt; }
+    // MG-2715: the evaluation budget the fresh-samples phase may fill (nullopt: no fresh phase), and whether the anytime
+    // records carry their phase.
+    virtual std::optional<int> freshSampleBudget() const { return std::nullopt; }
+    virtual bool marksPhases() const { return false; }
+    // MG-2715: checked before each fresh sample: budget_seconds or cancelled end the fresh phase (nullopt: go on).
+    virtual std::optional<std::string> freshEnd(const LoopProgress& p) { (void)p; return std::nullopt; }
 };
 
 // a strictly better than b: more satisfied hard checks, then a smaller failed distance.
@@ -237,13 +260,26 @@ struct LoopOptions {
     std::function<void(mgl::Project&, int iteration)> candidateHook;
     // MG-762: when set, every step is appended to the session's decision log (mg.auto.decision/1) as the run goes.
     DecisionLog* log = nullptr;
+    // MG-1958: the caller's label of the brief this run is for (studio auto run: the SHA-256 of the brief, plan or
+    // mock-script file); recorded in the run's counts and used to sum counts per brief. "" when none.
+    std::string briefId;
+    // MG-4237: the key rule of the re-check step (default estimate_v1, the MG-758 behaviour; new callers name scale_share_v2).
+    KeyRecheckRule keyRecheck = KeyRecheckRule::EstimateV1;
 };
 std::optional<std::string> validateLoopOptions(const LoopOptions& o);  // reason, or nullopt
+
+// MG-4262: why a song text gives no song: the first error of the reader, the plan rules or the compiler.
+struct PlanTextError {
+    int line = 0;  // 0 when not known
+    std::string code, message;
+};
+// Turns `text` into notes exactly as iteration 0 of a run does and forgets them. Nothing is written.
+std::optional<PlanTextError> checkPlanText(const std::string& text, std::uint64_t seed, bool guardPadBass);
 
 struct LoopStep {
     int index = 0;
     int iteration = 0;
-    std::string kind;  // plan | realise | check | stage | locate | repair | recheck | select | stop
+    std::string kind;  // plan | realise | check | stage | locate | repair | recheck | select | stop | fresh (MG-2715)
     std::string revisionIn, revisionOut;
     Json evaluation;  // check steps
     Json fault;       // locate steps
@@ -251,11 +287,31 @@ struct LoopStep {
     std::uint64_t seed = 0;
     std::string reason;
     std::string code;  // refusal code ("" when none)
+    // MG-4237, recheck steps only: the warning of a flipped key estimate that was kept, and the key detail
+    // (RecheckResult::keyCheck); written as "warning" and "key_check" only when set.
+    std::string warning;
+    Json keyCheck;
+    // MG-4237, never serialised: RecheckResult::hint when the step was refused only for brief.key under estimate_v1.
+    std::string hint;
     Json toJson() const;
 };
 
+// MG-1958 (contract specs/1958-mg-1958-mgl-plan-and-diagnostics-system-create-part-1-of-2/contracts/loop-counts.md): the
+// refused and limit-stop counts of one run, derived from its steps when it finishes. Records only: no claim that a
+// stop or a compact plan improves songs.
+struct LoopCounts {
+    std::string briefId;
+    int refused = 0;          // iterations whose repair step or re-check step carries a refusal code (not "not_better")
+    int limitStop = 0;        // 1 when the outcome is max_iterations or a budget rule (budget_requests|seconds|cost|evaluations)
+    int repeatFailStop = 0;   // 1 when the outcome is repeat_fail
+    std::optional<int> repeatFail;  // the run's repeat-fail option (nullopt: off)
+    Json toJson() const;      // {brief, refused, limit_stop, repeat_fail_stop, repeat_fail (null when off)}
+};
+bool isLimitStopOutcome(const std::string& outcome);
+
 struct LoopRun {
-    std::string outcome;
+    std::string outcome;       // MG-2715: "<repair rule>+<fresh end>" when the fresh-samples phase ran
+    std::string freshOutcome;  // MG-2715: budget_evaluations | satisfied | budget_seconds | cancelled; empty when none ran
     int iterations = 0;  // repair iterations run
     int evaluations = 0;
     int providerRequests = 0;
@@ -270,9 +326,23 @@ struct LoopRun {
     std::optional<StateCheck> stateCheck;  // MG-761: set when the run completes
     LoopCriteria criteria;
     int logRun = 0;  // MG-762: the run number in the session's decision log (0 without a log)
+    LoopCounts counts;  // MG-1958: set when the run finishes
+    // MG-4262, both about the final song and not in toJson: the compiler's warnings as "code: message", without the ones
+    // about engines, and the parts that another engine wrote or that are silent (after a repair: as they are now).
+    std::vector<std::string> warnings;
+    std::vector<gen::EngineSwap> engineSwaps;
+    std::vector<std::string> songWarnings() const;  // both as sentences, empty when there is nothing to say
     std::vector<std::string> sequence() const;  // step kinds in order
     Json toJson() const;                        // schema mg.auto.loop/1, no times or ids
 };
+
+// MG-1958: the counts of many runs summed per brief id, sorted by brief id. Pure.
+struct BriefLoopCounts {
+    std::string briefId;
+    int runs = 0, refused = 0, limitStops = 0, repeatFailStops = 0;
+    Json toJson() const;  // {brief, runs, refused, limit_stops, repeat_fail_stops}
+};
+std::vector<BriefLoopCounts> sumLoopCountsByBrief(const std::vector<LoopRun>& runs);
 
 // Errors: orch.auto.loop.brief (located constraint refused), adherence.* from the instrument.
 Result<LoopEvaluation> evaluateLoopSong(const mgl::Project& project, const analysis::AdherenceTargets& brief,

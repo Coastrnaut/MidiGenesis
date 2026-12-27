@@ -21,7 +21,7 @@
 - [X] T007 Compile mg_core, mg_gui and the touched test programs, warnings as errors
 - [X] T009 Second reader's points: bank before program, whole parameter sequences, settings for another track on the channel, the song's own key, pickup notices, in src/arrange/section_edit.cpp with checkDeleteOrder in tests/core_standalone/section_edit_check.cpp; docked section panel in capability-map.md (FR-011, FR-014)
 - [X] T010 Compile T009, warnings as errors
-- [ ] T008 Run the tests (run deferred to the final test run)
+- [X] T008 Run the tests (run deferred to the final test run) (run 2026-12-24, slot-2b at e184ec5595: core.section_edit, test_section_edit_panel and test_group3_studio_journey passed, C:/GIT/MidiGenesis-tmp/group-logs/g3/test-green-1.log; planted-1160-last-section turns core.section_edit and test_section_edit_panel deleteAndUndo red, C:/GIT/MidiGenesis-tmp/spec-handover/1160-plants-run-2026-12-24/test-plantA.log)
 
 ## Dependencies
 

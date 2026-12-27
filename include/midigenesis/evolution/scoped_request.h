@@ -7,7 +7,7 @@
 // <mg.scoped.request/1 object>}. The user turn sent is the compact canonical JSON of the user object.
 // Template bytes: line 1 the canonical JSON {"system_sha256": <sha256 of the system text>, "user": <the user object with
 // every slot blanked to "" (prompt, description, base_plan, scope and the values of hints; keys stay)>} (the system text
-// enters by its hash so the schema hash inside mgl::modelReference() keeps its one source), then one line per registered repair text of the mode (the bench compile-error text for
+// enters by its hash so the schema hash inside mgl::modelReferenceRevision10() keeps its one source), then one line per registered repair text of the mode (the bench compile-error text for
 // every mode, the lock-refusal line for S and S_nolock only), each with its slot shown as "{...}". T_S and T_W are
 // these bytes; their line 1 differs only by the `,"scope":""` member.
 #pragma once
@@ -50,7 +50,7 @@ struct ScopedRequest {
 };
 
 // The shared, scope-neutral system turn (design-gap-routes 6.1 wording, the no-imitation sentence and the
-// mgl::modelReference() tail). The same for S, S_nolock and W.
+// mgl::modelReferenceRevision10() tail). The same for S, S_nolock and W.
 std::string scopedArmSystemPrompt();
 
 // The fixed `instruction` sentence of reply kind revised_plan.

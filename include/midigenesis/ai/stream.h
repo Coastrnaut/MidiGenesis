@@ -54,10 +54,12 @@ public:
     State state() const { return state_; }
     bool complete() const { return state_ == State::Complete; }
     const std::string& partialText() const { return text_; }  // preview only, never a result
+    // MG-4260 FR-033: the text that came before the stream broke or ended early; for StructuredResponse::refusedText only.
+    const std::string& arrivedText() const { return state_ == State::Failed ? arrived_ : text_; }
     int pings() const { return pings_; }
     int eventsSeen() const { return events_; }
     // Successful only after message_stop with every block closed; refusal -> failure kind refusal; otherwise a
-    // failure (stream.incomplete when the stream ended early). Partial content is never returned on failure.
+    // failure (stream.incomplete when the stream ended early). Partial content is never `text`; it is in `refusedText`.
     StructuredResponse result() const;
     const ProviderFailure& failure() const { return failure_; }
 
@@ -74,7 +76,7 @@ private:
     StreamLimits lim_;
     State state_ = State::Waiting;
     std::vector<Block> blocks_;
-    std::string text_, model_, id_, stopRaw_, stopCategory_;
+    std::string text_, arrived_, model_, id_, stopRaw_, stopCategory_;
     std::size_t thinkingBytes_ = 0;  // MG-1214: thinking counts against maxTextBytes but is never in text_
     TokenUsage usage_;
     bool inputKnown_ = false, outputKnown_ = false;  // a usable count arrived

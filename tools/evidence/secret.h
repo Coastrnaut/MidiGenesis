@@ -5,6 +5,7 @@
 
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace mgevidence {
@@ -14,5 +15,11 @@ namespace mgevidence {
 // password or secret; a run of 40+ [A-Za-z0-9+=_-] with an upper-case letter, a lower-case letter and a digit that is
 // not a 40- or 64-character lower-case hex digest.
 std::optional<std::size_t> secretLike(const std::vector<std::string>& argv);
+
+// MG-1324: the same rule on free text (one line of a record), by character tests only (no std::regex: record lines can
+// be long). The word patterns above, plus the text form of the option-name part: a field or `name=`/`name:` whose name
+// ends in key, token, password or secret followed by a string value of at least 8 characters that is not a 40- or
+// 64-character lower-case hex digest.
+bool secretLikeText(std::string_view text);
 
 }  // namespace mgevidence

@@ -82,6 +82,8 @@ struct Oracle {
     bool opened = false;
     std::string token, revision, music;
     std::size_t versions = 0, events = 0, problems = 0;
+    // Why a read did not happen: the failing step, the error code and message, and the journal helper files present.
+    std::string error;
     bool sameHistory(const Oracle& o) const { return token == o.token && versions == o.versions && events == o.events; }
 };
 
@@ -90,23 +92,46 @@ Oracle oracle(const std::string& db) {
     Oracle s;
     SqliteOptions o;
     o.readOnly = true;
+    const QString q = QString::fromStdString(db);
+    const std::string sidecars = std::string(" [-wal ") + (QFileInfo::exists(q + QStringLiteral("-wal")) ? "present" : "absent") +
+                                 ", -shm " + (QFileInfo::exists(q + QStringLiteral("-shm")) ? "present" : "absent") + "]";
+    auto note = [&](const char* step, const mg::Error& e) {
+        if (!s.error.empty()) s.error += "; ";
+        s.error += std::string(step) + ": " + e.code + " " + e.message + sidecars;
+    };
     auto store = SqliteWorkspaceStore::open(db, o);
-    if (!store.ok()) return s;
+    if (!store.ok()) {
+        note("open", store.error());
+        return s;
+    }
     auto svc = WorkspaceService::open(*store.value());
-    if (!svc.ok()) return s;
+    if (!svc.ok()) {
+        note("service", svc.error());
+        return s;
+    }
     s.opened = true;
     auto snap = svc.value().snapshot("main");
     if (snap.ok()) {
         s.token = snap.value().token.str();
         s.revision = snap.value().revision.id.str();
         s.music = canon(snap.value().envelope.score);
+    } else {
+        note("snapshot", snap.error());
     }
     auto h = svc.value().history("main", kMaxHistoryLimit);
     if (h.ok()) s.versions = h.value().size();
+    else note("history", h.error());
     auto rd = store.value()->read();
     if (rd.ok()) {
         auto ev = rd.value()->events(1000000);
         if (ev.ok()) s.events = ev.value().size();
+        else note("events", ev.error());
+    } else {
+        note("read", rd.error());
+    }
+    if (auto d = store.value()->diagnostics(); d.ok() && d.value().readOnlyFallback) {
+        if (!s.error.empty()) s.error += "; ";
+        s.error += "opened by the read-only fallback (immutable)" + sidecars;
     }
     auto p = store.value()->integrityProblems();
     s.problems = p.ok() ? p.value().size() : 999;
@@ -166,8 +191,9 @@ bool invariant(Song& s, const std::string& db, Counts& n, QString* why) {
         ++n.saved;
         if (!v.token || v.token->str() != o.token || o.music != canon(s.autosave->working())) {
             ++n.falseSaved;
-            *why = QStringLiteral("false saved: badge %1 file %2").arg(QString::fromStdString(v.token ? v.token->str() : "-"),
-                                                                       QString::fromStdString(o.token));
+            *why = QStringLiteral("false saved: badge %1 file %2 (oracle: %3)")
+                       .arg(QString::fromStdString(v.token ? v.token->str() : "-"), QString::fromStdString(o.token),
+                            QString::fromStdString(o.error.empty() ? std::string("read ok") : o.error));
             return false;
         }
     }
@@ -518,6 +544,8 @@ void TestFaultDiskAccess::lockHeldByAnotherProcess() {
     const std::string db = prepare(dir, QStringLiteral("locked.sqlite"));
     QVERIFY(!db.empty());
     const Oracle before = oracle(db);
+    // sameHistory(before) below proves nothing if this first read failed too (two empty reads are equal).
+    QVERIFY2(before.opened && !before.token.empty(), before.error.c_str());
     Song s;
     SqliteOptions o;
     o.busyTimeoutMs = 300;

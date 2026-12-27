@@ -79,6 +79,7 @@ class ReviewHub;
 class FocusRecovery;
 class PanelsTab;
 class FactoryAskView;
+class FactoryBatchStrip;
 class AiNewSongWindow;
 
 class StudioShell : public QObject {
@@ -162,6 +163,7 @@ public:
     // and branch: song workspace -> its view preferences (scope "branch:<id>"); .mgproj file -> per-user settings keyed by
     // a hash of the path; untitled -> nothing. Saving or restoring never changes the song or its revision.
     mg::shell::ViewSession captureViewSession() const;
+    bool viewResting() const;  // MG-2211: a view was shown and does not count for Alt+Left yet (the rest time runs)
     void applyViewSession(mg::shell::ViewSession v);
     bool restoreViewSession();  // true when a saved view was applied
     bool saveViewSession();     // true when a view was stored (false: untitled, read-only or a refused write)
@@ -206,6 +208,8 @@ public:
     QWidget* openNewSongWizard();
     // F6: the studio document follows a version that another front end committed on the same workspace service.
     void followStoredSong();
+    // MG-4132 FR-007: StudioDocument::storePendingEdits for the shell's tabs ("" when stored, none pending or no song).
+    QString storePendingEdits();
 
     // ---- MG-586 start screen (MG-585 online-offer policy) ----
     // The online-offer policy of this window (built from the per-user stored choice; contact refused until accepted).
@@ -284,6 +288,8 @@ private:
     QPointer<StartScreenDialog> start_;                 // MG-586
     QPointer<GuidedTourDialog> tour_;                   // MG-603
     void recordRecentSong();                            // MG-586: on projectOpened
+    void addRecentSong(const QString& location);
+    void tellSongKept(const QString& folder, const QString& text);  // MG-4349: a new song that is stored but not opened
     QSplitter* central_ = nullptr;
     QWidget* header_ = nullptr;
     QTabBar* tabs_ = nullptr;
@@ -296,6 +302,7 @@ private:
     SimpleComposePage* composePage_ = nullptr;  // MG-394
     QPointer<AiNewSongWindow> newSong_;          // MG-3660
     QPointer<FactoryAskView> askView_;           // MG-3665
+    QPointer<FactoryBatchStrip> batchStrip_;     // MG-4850: the status bar shows a batch whose window is hidden
     QString newSongFolder_;                      // MG-3660 (empty: Documents/MidiGenesis)
     DevelopIdeaPanel* developIdea_ = nullptr;   // MG-1075
     GlobalTransportBar* transportBar_ = nullptr;  // MG-396
@@ -333,6 +340,12 @@ private:
     bool viewRestoring_ = false;
     bool viewReady_ = false;  // the project's view was restored (or there was none): from now on changes are saved
     QString viewMessage_;
+    // MG-1620: the last view that was refused for its size; the message is shown once for the same view, not on every
+    // periodic save. Kept in this window only.
+    std::optional<mg::shell::ViewSession> refusedView_;
+    // MG-1315: songs warned about for their place (synchronised folder, network share) in this session; never stored.
+    void noticeSyncedLocation();
+    void showViewNotSaved(const mg::shell::ViewSession& v, const std::string& code);
     void scheduleViewSave();
     // MG-2211: views the person rested on (0.6 s), for View > Go (Alt+Left, Alt+Right). Kept in this window only.
     mg::shell::ViewHistory viewHistory_;

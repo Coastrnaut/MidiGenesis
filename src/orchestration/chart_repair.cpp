@@ -3,6 +3,8 @@
 // candidate stays kept. Contract: specs/3596-mg-3596-chart-patch/contracts/chart-patch.md (plan decision 10).
 // MG-3597 adds the run events (a sent event committed before each send), the open-send refusal and its close, one byte
 // budget per run and revisions on the same path (specs/3597-mg-3597-chart-repair-loop/contracts/repair-loop.md).
+#include <cctype>
+#include <sstream>
 #include <algorithm>
 #include <atomic>
 #include <set>
@@ -27,6 +29,7 @@ const char* dispatchStatusName(DispatchStatus s) {
         case DispatchStatus::Uncertain: return "uncertain";
         case DispatchStatus::Failed: return "failed";
         case DispatchStatus::Cancelled: return "cancelled";
+        case DispatchStatus::NotSent: return "not_sent";
     }
     return "failed";
 }
@@ -38,6 +41,27 @@ std::vector<chart::Diagnostic> errorsOf(std::string_view text, Dialect dialect) 
     for (const auto& d : chart::checkChart(text, dialect).findings)
         if (d.severity == chart::Severity::Error) out.push_back(d);
     return out;
+}
+
+// MG-4619 FR-008: a block's length as written: every number after a row's first word (a note or rest length) and every step of a
+// grid word (".", "x", "X", "-"), so a refused pitch such as `Q4 4` still counts. Both blocks are measured the same way.
+long long writtenLength(const std::string& block) {
+    long long total = 0;
+    for (const auto& line : chart::py::splitlines(block)) {
+        std::istringstream words{std::string(chart::py::strip(line))};
+        std::string w;
+        bool first = true;
+        while (words >> w) {
+            if (first) {
+                first = false;
+                continue;
+            }
+            if (w[0] == '#') break;
+            if (std::all_of(w.begin(), w.end(), [](unsigned char c) { return std::isdigit(c) != 0; }) && w.size() < 9) total += std::stoll(w);
+            else if (std::all_of(w.begin(), w.end(), [](char c) { return c == '.' || c == 'x' || c == 'X' || c == '-'; })) total += static_cast<long long>(w.size());
+        }
+    }
+    return total;
 }
 
 // One code fence around the reply is removed; nothing else is changed.
@@ -101,13 +125,13 @@ Status appendRunEvent(ws::WorkspaceService& service, const std::string& branchId
 
 // "run/attempt" of every open send of the branch, oldest first: a sent event without an outcome, or whose outcome is
 // uncertain or cancelled, and that the person has not closed.
-Result<std::vector<std::string>> openSends(ws::WorkspaceService& service, const std::string& branchId) {
+Result<std::vector<std::string>> openSends(ws::WorkspaceService& service, const std::string& branchId, std::vector<std::string>* requestLeft = nullptr) {
     auto rd = service.store().read();
     if (!rd.ok()) return rd.error();
     auto evs = rd.value()->eventsFor(branchId);
     if (!evs.ok()) return evs.error();
     std::vector<std::string> sent;
-    std::set<std::string> done;
+    std::set<std::string> done, left;
     for (const auto& e : evs.value()) {
         if (e.kind != kRepairSentEvent && e.kind != kRepairOutcomeEvent) continue;
         auto p = Json::parse(e.payload);
@@ -121,10 +145,14 @@ Result<std::vector<std::string>> openSends(ws::WorkspaceService& service, const 
         // send open until the person closes it (uncertain_closed); every other outcome ends it.
         const std::string status = p.value()["status"].asString();
         if (status != "uncertain" && status != "cancelled") done.insert(key);
+        else if (p.value()["request_left"].asBool(false)) left.insert(key);  // MG-4784
     }
     std::vector<std::string> open;
     for (const auto& k : sent)
-        if (!done.count(k)) open.push_back(k);
+        if (!done.count(k)) {
+            open.push_back(k);
+            if (requestLeft && left.count(k)) requestLeft->push_back(k);
+        }
     return open;
 }
 
@@ -142,10 +170,10 @@ std::size_t utf8Chars(std::string_view s) {
 
 }  // namespace
 
-Result<std::vector<std::string>> openRepairSends(ws::WorkspaceService& service, const std::string& branch) {
+Result<std::vector<std::string>> openRepairSends(ws::WorkspaceService& service, const std::string& branch, std::vector<std::string>* requestLeft) {
     auto head = service.snapshot(branch);
     if (!head.ok()) return head.error();
-    return openSends(service, head.value().branch.id.str());
+    return openSends(service, head.value().branch.id.str(), requestLeft);
 }
 
 Result<Json> closeOpenSend(ws::WorkspaceService& service, const std::string& branch, const std::string& run, const ws::Actor& person) {
@@ -376,10 +404,11 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
             }
         }
         const Dispatch dispatch = transport(request);  // sent once; never again
-        actReq += request.size();
+        const bool sentOut = dispatch.status != DispatchStatus::NotSent;  // MG-4740
+        if (sentOut) actReq += request.size();
         att["status"] = Json(dispatchStatusName(dispatch.status));
         Json actual = Json::object();
-        actual["request_bytes"] = Json(static_cast<std::int64_t>(request.size()));
+        actual["request_bytes"] = Json(static_cast<std::int64_t>(sentOut ? request.size() : 0));
         // L2: a reply over the per-attempt limit is refused and counts at most the limit, so the totals never pass the maximum.
         const std::size_t counted = dispatch.status == DispatchStatus::Ok ? std::min(dispatch.reply.size(), options.replyLimit) : 0;
         actual["reply_bytes"] = Json(static_cast<std::int64_t>(counted));
@@ -395,6 +424,7 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
                 e["reply_sha256"] = Json(sha256Hex(dispatch.reply));
                 e["reply_bytes"] = actual["reply_bytes"];
             }
+            if (dispatch.status == DispatchStatus::Cancelled && dispatch.requestLeft) e["request_left"] = Json(true);  // MG-4784
             e["progress"] = att.contains("progress") ? att["progress"] : Json(false);
             e["verdict"] = att.contains("verdict") ? att["verdict"] : Json("");
             Json codes = Json::array();
@@ -414,7 +444,7 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
         };
         if (dispatch.status != DispatchStatus::Ok) {
             recordOutcome();
-            outcome = dispatch.status == DispatchStatus::Uncertain ? "uncertain" : dispatch.status == DispatchStatus::Cancelled ? "cancelled" : "failed";
+            outcome = dispatch.status == DispatchStatus::Uncertain ? "uncertain" : dispatch.status == DispatchStatus::Cancelled ? "cancelled" : sentOut ? "failed" : "declined";
             break;
         }
         att["reply_sha256"] = Json(sha256Hex(dispatch.reply));
@@ -479,6 +509,20 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
                 break;
             }
             replyBlocks.emplace_back(one.value().ref, fragment);
+        }
+        // MG-4619 FR-008: with no stop reason reported, a reply block shorter than the block sent may be cut off: never applied.
+        if (!dispatch.stopReported) {
+            std::string shorter;
+            for (const auto& [ref, blockNew] : replyBlocks) {
+                auto ob = findBlock(working, *dialect, ref);
+                if (ob.ok() && writtenLength(blockNew) < writtenLength(blockText(working, ob.value()))) shorter = ref.kind + " " + ref.name;
+            }
+            if (!shorter.empty()) {
+                // MG-4619 T4 waits for the owner's yes: until then the message names only the refused block.
+                refuseAttempt("chart.repair.reply_cut_off", shorter);
+                outcome = revisionTurn ? "refused" : "no_progress";
+                break;
+            }
         }
         Json blocksJ = Json::array();
         for (const auto& [r, t] : replyBlocks) blocksJ.push(Json(r.kind + " " + r.name));

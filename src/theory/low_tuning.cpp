@@ -141,4 +141,26 @@ ResolvedInstrument instrumentInSong(const Composition& song, TrackRole role, int
     return instrumentForTrack(role, program);
 }
 
+std::optional<NoteRange> noteRangeInSong(const Composition& song, TrackRole role, int program) {
+    const ResolvedInstrument usual = instrumentForTrack(role, program);
+    if (role == TrackRole::Drums || usual.source != RangeSource::Program || !usual.profile) return std::nullopt;
+    const ResolvedInstrument here = instrumentInSong(song, role, program);
+    const InstrumentProfile& p = here.profile ? *here.profile : *usual.profile;
+    return NoteRange{p.name, std::min(p.low, usual.profile->low), std::max(p.high, usual.profile->high)};
+}
+
+ResolvedInstrument instrumentForRangeCheck(const LowTuning* tuning, TrackRole role, int program) {  // MG-4139 T025
+    if (const InstrumentProfile* tuned = tunedRange(tuning, role, program)) return {tuned, RangeSource::Tuning};
+    const ResolvedInstrument usual = instrumentForTrack(role, program);
+    if (usual.source != RangeSource::RoleDefault) return usual;  // own-role entry
+    if (const InstrumentProfile* other = catalogueInstrumentForProgram(program)) return {other, RangeSource::Program};
+    return usual;
+}
+
+ResolvedInstrument instrumentForRangeCheck(const Composition& song, TrackRole role, int program) {  // MG-4139
+    // The widened synth bass range of an opened song stays first (as instrumentInSong); then the plan lookup above.
+    if (const InstrumentProfile* synth = openedSynthBass(song, role, program)) return {synth, instrumentForTrack(role, program).source};
+    return instrumentForRangeCheck(tuningOfSong(song), role, program);
+}
+
 }  // namespace mg::theory

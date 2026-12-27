@@ -2,6 +2,7 @@
 
 #include <QDebug>
 
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/shell/recovery.h"
 
 #include <QAccessible>
@@ -22,12 +23,13 @@
 
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 
 namespace {
 std::unique_ptr<QSettings> openSettings(const QString& path) {
-    return std::unique_ptr<QSettings>(path.isEmpty() ? new QSettings() : new QSettings(path, QSettings::IniFormat));
+    return qt::openUserSettings(path);
 }
 }  // namespace
 
@@ -211,7 +213,7 @@ bool ExportAssistantDialog::askReplace(const std::vector<std::string>& existing)
                     tr("Do you want to replace these %1 files in %2?").arg(existing.size()).arg(name_->text()), QMessageBox::NoButton, this);
     box.setInformativeText(tr("Other files in the folder are not changed."));
     box.setDetailedText(names.join('\n'));
-    auto* replace = box.addButton(tr("&Replace files"), QMessageBox::DestructiveRole);
+    auto* replace = box.addButton(tr("Replace &files"), QMessageBox::DestructiveRole);
     auto* cancel = box.addButton(QMessageBox::Cancel);
     box.setDefaultButton(cancel);  // risky action: the safe choice is the default (S606)
     box.exec();
@@ -268,9 +270,13 @@ Result<exporter::AssistantResult> ExportAssistantDialog::run() {
                      (shared.isEmpty() ? QString() : QStringLiteral(". ") + shared));
     // MG-1533 (CAP-0178 AC-6): the register check's one line beside the success message.
     status_->setText(status_->text() + QLatin1Char('\n') + QString::fromStdString(exporter::registerCheck(doc_->comp()).line));
+    // MG-4292: each muted part, in the files unless "Leave out muted tracks" was ticked (no command-line hint here).
+    for (const auto& line : exporter::mutedPartLines(doc_->comp(), ch.excludeMuted, false))
+        status_->setText(status_->text() + QLatin1Char('\n') + QString::fromStdString(line));
     // MG-1517: the export report of the song file, the lines `midigenesis midi-export` prints for the same song.
     QStringList report;
     for (const auto& line : exporter::midiExportReportText(r.value().songFile, r.value().midiReport)) report << QString::fromStdString(line);
+    if (const std::string note = privateFileNote(doc_->presentPrivateMarks()); !note.empty()) report << QString::fromStdString(note);  // MG-4340
     if (!report.isEmpty()) status_->setText(status_->text() + QLatin1Char('\n') + report.join(QLatin1Char('\n')));
     return r;
 }

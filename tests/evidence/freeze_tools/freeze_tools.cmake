@@ -158,8 +158,9 @@ if(rc EQUAL 0)
     check("v STREQUAL \"C:/tools/ninja/ninja.exe\"" "safeguard 5 a cached make program is kept as is: ${v}")
 endif()
 
-# ---- (a) build-freeze --check-only on the dev checkout: a verdict, no build ----
-execute_process(COMMAND "${PYTHON}" -I "${EVPY}" build-freeze --check-only --root "${REPO}" RESULT_VARIABLE rc
+# ---- (a) build-freeze --check-only on the dev checkout: a verdict, no build (--commit HEAD: a CI checkout of
+# another branch has no local main) ----
+execute_process(COMMAND "${PYTHON}" -I "${EVPY}" build-freeze --check-only --commit HEAD --root "${REPO}" RESULT_VARIABLE rc
                 OUTPUT_VARIABLE so ERROR_VARIABLE se TIMEOUT 600)
 check("so MATCHES \"midigenesis.r6.evidence_build_freeze.v1\" AND so MATCHES \"outcome\"" "check-only verdict (${rc}): ${so} ${se}")
 

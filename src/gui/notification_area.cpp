@@ -73,9 +73,15 @@ void NotificationHub::runAction(const QString& id, std::uint64_t notice) {
         if (QAction* a = w_->retrySaveAction()) a->trigger();
     } else if (id == QLatin1String("openJobs")) {
         w_->showPanel(QStringLiteral("dockJobs"));
+    } else if (id == QLatin1String("useComposedSong")) {  // MG-3935
+        (void)w_->useComposedSong();
+    } else if (id == QLatin1String("showKeptPlans")) {  // MG-4802
+        w_->showKeptPlans();
     } else if (id == QLatin1String("details")) {
         w_->showPanel(QStringLiteral("dockNotifications"));
         emit detailsRequested(notice);
+    } else if (id == QLatin1String("exportArchive")) {  // MG-1315: File > Export Portable Archive... (its own dialog picks the target)
+        if (QAction* a = w_->findChild<QAction*>(QStringLiteral("actionExportArchive"))) a->trigger();
     } else if (id == QLatin1String("dismiss")) {
         (void)center_.dismiss(notice);
     }

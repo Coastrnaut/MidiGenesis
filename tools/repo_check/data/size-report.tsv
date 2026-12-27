@@ -1,0 +1,45 @@
+size-report	1	d83a0004fc
+total	product	2504	555792	476411	25176
+total	tooling	528	184517	163254	7604
+total	tests	3627	800795	698831	31099
+total	build	122	30744	24407	275
+file	tests/tools/real_validation.cpp	10251	9311
+file	src/cli/main.cpp	3882	3587
+file	src/theory/fixtures_v1.cpp	3795	3567
+file	src/gui/mainwindow.cpp	3757	3331
+file	tests/core/CMakeLists.txt	3242	2499
+file	tests/cli/CMakeLists.txt	3095	2503
+file	src/gui/studio_shell.cpp	2847	2500
+file	src/cli_ws/ws_cli.cpp	2810	2599
+file	tests/core_standalone/factory_run_check.cpp	2660	2509
+file	src/workspace_qt/sqlite_store.cpp	2568	2323
+file	tools/repo_check/checks/migration_audit.cpp	2437	2219
+file	tests/qt/CMakeLists.txt	2228	1778
+file	cmake/gate.cmake	2208	1903
+file	src/workspace/selective_merge.cpp	2161	1912
+file	tests/gui/test_verb_reply_kept.cpp	2127	1922
+file	tests/qt/test_claude_cli_usage_reader.cpp	2080	1864
+file	src/gui/pianoroll_raster.cpp	2065	1835
+file	src/gui/document.cpp	2031	1754
+file	src/ai/factory/factory_run.cpp	1882	1739
+file	src/export/package.cpp	1873	1723
+function	tests/core_standalone/factory_run_check.cpp	MG_TEST_MAIN	2507	2377
+function	tests/cli/factory/test_factory_cli_route.cpp	MG_TEST_MAIN_ARGS	1197	1109
+function	src/ai/factory/factory_run.cpp	runFactory	996	955
+function	src/mgl/compiler.cpp	compileDocument	971	886
+function	src/generators/catalog.cpp	registerBuiltinStrategies	756	721
+function	src/mgl/chart_identity.cpp	checkIdentity	703	672
+function	tools/repo_check/checks/migration_audit.cpp	selfTest	684	656
+function	tests/tools/real_validation.cpp	cmdFullSong	646	608
+function	src/cli/studio/studio_song.cpp	cmdSongCreate	639	591
+function	src/cli/studio/studio_core.cpp	run	617	572
+function	tests/tools/real_validation.cpp	cmdAiSong	604	568
+function	src/generators/song.cpp	composeSong	595	549
+function	tools/evidence/entries/e29.cpp	analyze	561	539
+function	tests/mgl/chart_import_check.cpp	MG_TEST_MAIN	531	492
+function	tools/evidence/lakh_stats.cpp	computeStatistics	529	488
+function	tools/evidence/run.cpp	runEntryCommand	513	484
+function	tools/evidence/entries/e02.cpp	analyze	511	498
+function	src/workspace/experiment_controller.cpp	Controller::run	508	478
+function	src/mcp/tools/mgl_tools.cpp	registerMglTools	480	459
+function	tests/cli/factory/test_factory_auto_usage.cpp	MG_TEST_MAIN_ARGS	478	422

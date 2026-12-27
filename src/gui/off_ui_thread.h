@@ -3,7 +3,8 @@
 // manager's Test connection, the provider studio's check). autocreator.md section 4: the UI thread only paints and
 // processes input. The guarded transport refuses on the registered UI thread (net.ui_thread), so these actions run
 // their request on a short-lived worker thread while the UI thread keeps processing events (user input excluded, so
-// the action cannot be started twice) until the worker returns. Callbacks that touch widgets (budget approval, account
+// the action cannot be started twice) until the worker returns. MG-4443: an action that shows a Cancel button and turns its
+// own controls off passes QEventLoop::AllEvents, so the person can press Cancel and use the window. Callbacks that touch widgets (budget approval, account
 // notices) are wrapped with onThreadOf() and run on the widget's thread while the worker waits.
 #include <QEventLoop>
 #include <QMetaObject>
@@ -20,7 +21,7 @@
 namespace mg::gui {
 
 template <class T>
-T runOffUiThread(const std::function<T()>& work) {
+T runOffUiThread(const std::function<T()>& work, QEventLoop::ProcessEventsFlags meanwhile = QEventLoop::ExcludeUserInputEvents) {
     std::optional<T> out;
     std::exception_ptr failure;
     std::atomic<bool> done{false};
@@ -34,7 +35,7 @@ T runOffUiThread(const std::function<T()>& work) {
         done = true;
         QMetaObject::invokeMethod(&loop, &QEventLoop::quit, Qt::QueuedConnection);
     });
-    while (!done.load()) loop.exec(QEventLoop::ExcludeUserInputEvents);
+    while (!done.load()) loop.exec(meanwhile);
     worker.join();
     if (failure) std::rethrow_exception(failure);
     return std::move(*out);

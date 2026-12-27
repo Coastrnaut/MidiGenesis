@@ -82,7 +82,7 @@ Run runWith(const PrivacyPolicy& policy) {
     done.stopReason = StopReason::EndTurn;
     ScriptedModelProvider model("scripted", localCompatibleCapabilities(false), {first, done});
     PrivacyFilteredProvider privacy(model, policy);
-    SongScopedProvider scoped(privacy, project.score);
+    SongScopedProvider scoped(privacy, project.score, [] { return mg::PrivateMarks{}; });
     StructuredRequest req;
     req.model = "m";
     req.system = "You are the melody specialist.";

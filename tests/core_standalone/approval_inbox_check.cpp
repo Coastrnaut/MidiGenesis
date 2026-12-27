@@ -186,7 +186,7 @@ MG_TEST_MAIN(approval_inbox_check) {
     inbox = buildApprovalInbox(song, sessions).take();
     CHECK(inbox.items.size() == 2 && inbox.items[1].candidate == c2.value().recordHash);
     CHECK(inbox.items[1].harmony == "The harmony under this part changed after it was prepared: chords bars 5.");
-    CHECK(inbox.items[1].text().ends_with(inbox.items[1].harmony));
+    CHECK(inbox.items[1].text().find(" " + inbox.items[1].harmony) != std::string::npos);  // MG-2468: the analysis follows it
     const auto mainNow = song.snapshot("main").take().token.str();
     auto staleApprove = actions.decide(inbox.items[1], DecisionChoice::Approve, TaskActor::user(), "");
     CHECK(!staleApprove.ok() && staleApprove.error().code == "ws.service.stale");

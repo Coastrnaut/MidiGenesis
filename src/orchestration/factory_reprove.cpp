@@ -12,6 +12,7 @@
 
 #include "midigenesis/analysis/corpus.h"
 #include "midigenesis/analysis/factory_judge.h"
+#include "midigenesis/analysis/must_sound.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
@@ -432,6 +433,23 @@ Result<Plan> readPlan(const std::string& path) {
 
 void reproveProvenance(const Plan& plan, const Json& it, const fs::path& adir, const Json& fresh, const std::string& midiSha, Json& r);
 
+// MG-4250 FR-016: the version of the BAR rule in a filed song's warnings, as `factory record from-cell` wrote them ("accepted by the
+// BAR rule, version 2, not by a person"). 0: the record names none. Only read, never replaced by today's number.
+std::int64_t barRuleVersionOf(const Json& header) {
+    const std::string words = "accepted by the BAR rule, version ";
+    const Json& warnings = header["from_cell"]["text"]["warnings"];
+    if (!warnings.isArray()) return 0;
+    for (const auto& w : warnings.asArray()) {
+        const std::string text = w.asString();
+        const auto at = text.find(words);
+        if (at == std::string::npos) continue;
+        std::int64_t version = 0;
+        for (std::size_t i = at + words.size(); i < text.size() && text[i] >= '0' && text[i] <= '9' && version < 1000; ++i) version = version * 10 + (text[i] - '0');
+        return version;
+    }
+    return 0;
+}
+
 void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json& results, Json& splits) {
     const std::string id = it["id"].asString();
     const std::string dirText = resolve(plan.base, it["dir"]);
@@ -450,12 +468,14 @@ void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
         const Json& b = header["build"];
         made = build(b["version"].asString() + "@" + b["commit"].asString(), b["program_sha256"].asString());
     }
+    const std::int64_t barRule = barRuleVersionOf(header);  // MG-4250 FR-016
     std::optional<Json> scored;
     if (it["scored_build"].isObject()) scored = build(it["scored_build"]["id"].asString(), it["scored_build"]["program_sha256"].asString());
     auto base = [&](int attempt) {
         Json r = newResult(id, "song");
         if (attempt > 0) r["attempt"] = attempt;
         r["purpose"] = purpose;
+        if (barRule > 0) r["bar_rule_version"] = barRule;
         Json b = Json::object();
         b["made"] = made;
         if (scored) b["scored"] = *scored;
@@ -554,8 +574,44 @@ void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
         o.binding = resolve(plan.base, it["binding"]);
         o.coverage = resolve(plan.base, it["coverage"]);
         o.keymap = resolve(plan.base, it["keymap"]);
+        o.laneRulesMark = post["sound"].contains("lane_rules");  // MG-4847
+        if (const std::string mark = post["sound"]["lane_rules"].asString(); o.laneRulesMark && mark != analysis::sound::kLaneRules) {
+            addCode(r, "reprove.input_mismatch", "post.json names the lane rules '" + mark + "', which this build does not know");
+            results.push(r);
+            continue;
+        }
         o.requireSound = it["require_sound"].asBool(false);
         o.joinedReply = post["joined_reply"].asBool(false);
+        o.asked = mg::factory::AskedTempo{};  // MG-4204: what the archive knew of the request, not what a file says today
+        if (post["remarks"].isArray())
+            for (const auto& m : post["remarks"].asArray())
+                if (m["code"].asString() == "factory.tempo.felt")
+                    o.asked = mg::factory::AskedTempo{static_cast<int>(m["felt"].asInt()), m["metre"].asString(), m["request_sha256"].asString()};
+        // MG-4253, MG-4187 and MG-4221: the reading and the check of the archive, by its own rules; an id this build does not
+        // know is refused by name, never read as the newest
+        if (post["check"].isObject() && post["check"].contains("rules")) {
+            const std::string rulesId = post["check"]["rules"].asString();
+            const chart::CheckRulesVersion* v = chart::findCheckRules(rulesId);
+            if (!v) {
+                addCode(r, "reprove.input_mismatch", "post.json names the check rules '" + rulesId + "', which this build does not know");
+                results.push(r);
+                continue;
+            }
+            o.wholeDrumRows = !v->fillsDrumRows;
+            o.checkMarks = v->marks;
+            o.checkHits = v->hits;
+        } else {
+            o.wholeDrumRows = true;  // no check ran (no chart in the reply): read as before MG-4253
+        }
+        // MG-4577: the places of the judge's findings, by the record's own mark
+        if (const Json& judged = post["judge"]; judged.isObject()) {
+            o.judgePlaces = judged.contains("places_rules");
+            if (const std::string mark = judged["places_rules"].asString(); o.judgePlaces && mark != judge::kPlacesRules) {
+                addCode(r, "reprove.input_mismatch", "post.json names the place rules '" + mark + "', which this build does not know");
+                results.push(r);
+                continue;
+            }
+        }
         if (it["pins"].isObject())
             for (const auto& [n, p] : it["pins"].asObject()) o.pins.emplace_back(n, resolve(plan.base, p));
         std::optional<int> parent;
@@ -584,6 +640,7 @@ void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
         if (cmp.decisionDiffers()) addCode(r, "reprove.decision_differs", "a decision, hash or field differs");
         putDifferences(r, cmp.differences);
         putDrift(r, cmp.drift);
+        if (const std::string note = olderLaneRulesNote(post, cmp); !note.empty()) r["lane_rules_note"] = note;
         reproveProvenance(plan, it, adir, fresh, computed.value().midiSha, r);  // MG-3686
         results.push(r);
     }
@@ -1039,7 +1096,8 @@ void reproveHarness(const Plan& plan, const Json& it, const Json& reprovedBy, Js
         return;
     }
     // FR-A16: the same in-memory post-step computation as a factory record's re-proof, under both rule sets.
-    auto judgeUnder = [&](const std::string& rules) -> Result<Json> {
+    // MG-4253: these songs were judged when a drum row had to have whole bars; today's judgement fills such a row.
+    auto judgeUnder = [&](const std::string& rules, bool wholeDrumRows) -> Result<Json> {
         PostOptions o;
         o.dialect = *chart::dialectFromName(it["dialect"].asString());
         o.kind = "first";
@@ -1047,13 +1105,14 @@ void reproveHarness(const Plan& plan, const Json& it, const Json& reprovedBy, Js
         o.credit = it["credit"].asString("MG Chart");
         o.number = it["number"].asString(id);
         o.joinedReply = false;
+        o.wholeDrumRows = wholeDrumRows;
         auto c = computeAttempt(o, bytes["source"], 1, std::nullopt, o.number);
         if (!c.ok()) return c.error();
         return judgeOf(c.value(), rules);
     };
     const std::string archivedRules = it["archived_rules"].asString("judge-400"), currentRules = it["current_rules"].asString("judge-strict");
-    auto aj = judgeUnder(archivedRules);
-    auto cj = aj.ok() ? judgeUnder(currentRules) : aj;
+    auto aj = judgeUnder(archivedRules, true);
+    auto cj = aj.ok() ? judgeUnder(currentRules, false) : aj;
     if (!aj.ok() || !cj.ok()) {
         const auto& e = !aj.ok() ? aj.error() : cj.error();
         addCode(r, "reprove.input_mismatch", e.code + ": " + e.message);
@@ -1186,6 +1245,12 @@ Comparison compareRecords(const Json& archived, const Json& reproved, double tol
     Comparison c;
     walk("", archived, reproved, tolerance, c);
     return c;
+}
+
+std::string olderLaneRulesNote(const Json& post, const Comparison& cmp) {
+    if (!post["sound"]["keymap_sha256"].isString() || post["sound"].contains("lane_rules")) return {};
+    if (std::none_of(cmp.differences.begin(), cmp.differences.end(), [](const Difference& d) { return d.path.rfind("/sound", 0) == 0; })) return {};
+    return "this song was checked before MG-4847, which finds a lane in the key map by its name, code or number and no longer by words; a different sound result can come from that alone";
 }
 
 Result<ReproveResult> reprove(const ReproveOptions& o) {

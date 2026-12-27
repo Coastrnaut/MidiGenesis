@@ -32,7 +32,10 @@ macro(expect_json env expected what)
     endif()
 endmacro()
 macro(make_project dir)
-    run("${WS}" _o _rc import "${_song}" --into "${dir}" --json)
+    if(NOT DEFINED _import)
+        set(_import "${_song}")
+    endif()
+    run("${WS}" _o _rc import "${_import}" --into "${dir}" --json)
     if(NOT _rc EQUAL 0)
         fail("import into ${dir}: exit ${_rc}: ${_o}")
     endif()
@@ -52,13 +55,17 @@ set(_clock --clock 2026-01-01T00:00:00Z --seed 1)
 
 # ---------------- MODE ac01 ----------------
 if(MODE STREQUAL "ac01")
+    # MG-4158: the loop starts from the song, so the draft has a version only when a round improved it. A constraint the arms
+    # can meet (main-13's PAD, bars 1-8, max_pitch 87, as core.r6_revision_arms chooses it); main-01's KEYS cannot move.
+    set(_import "${FIXTURES}/r6/main/songs/main-13.mgl")
+    set(_moving "${_rev}/pad-max-pitch.json")
     set(_p "${WORK}/p")
     make_project("${_p}")
     main_head("${_p}" _main0)
     set(_n 0)
     foreach(_arm located-repair resample)
         math(EXPR _n "${_n} + 1")
-        run("${WS}" o rc studio auto revise --project "${_p}" --plan "${_song}" --constraint "${_rev}/max-pitch.json" --arm ${_arm}
+        run("${WS}" o rc studio auto revise --project "${_p}" --plan "${_import}" --constraint "${_moving}" --arm ${_arm}
             --rounds 4 ${_clock} --json)
         if(NOT rc EQUAL 0)
             fail("revise ${_arm}: exit ${rc}: ${o}")
@@ -115,16 +122,22 @@ if(MODE STREQUAL "ac01")
     # a fresh copy gives the same result envelope
     set(_q "${WORK}/q")
     make_project("${_q}")
-    run("${WS}" o rc studio auto revise --project "${_q}" --plan "${_song}" --constraint "${_rev}/max-pitch.json" --arm located-repair
+    run("${WS}" o rc studio auto revise --project "${_q}" --plan "${_import}" --constraint "${_moving}" --arm located-repair
         --rounds 4 ${_clock} --json)
     # the envelope's own revision is the fresh project's head; the result must be identical
     string(JSON _res_q ERROR_VARIABLE _e GET "${o}" result)
     string(JSON _res_1 ERROR_VARIABLE _e GET "${_out_1}" result)
+    # MG-4158: start_revision names each project's own main version (made by import, so it differs between copies)
+    string(JSON _res_q ERROR_VARIABLE _e REMOVE "${_res_q}" start_revision)
+    string(JSON _res_1 ERROR_VARIABLE _e REMOVE "${_res_1}" start_revision)
     if(NOT _res_q STREQUAL _res_1)
         fail("the rerun on a fresh copy differs:\n${_res_q}\n---\n${_res_1}")
     endif()
-    # the brief re-check: every round that realised a candidate carries a recheck object
-    run("${WS}" o rc studio auto revise --project "${_q}" --plan "${_song}" --constraint "${_rev}/max-pitch.json" --arm resample
+    # the brief re-check: every round that realised a candidate carries a recheck object (main-01 and its brief)
+    set(_import "${_song}")
+    set(_b "${WORK}/brief")
+    make_project("${_b}")
+    run("${WS}" o rc studio auto revise --project "${_b}" --plan "${_song}" --constraint "${_rev}/max-pitch.json" --arm resample
         --rounds 3 --brief "${_brief}" ${_clock} --json)
     if(NOT rc EQUAL 0)
         fail("revise --brief: exit ${rc}: ${o}")

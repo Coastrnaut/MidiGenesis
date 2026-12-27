@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "midigenesis/ai/failover_policy.h"
+#include "midigenesis/ai/privacy.h"
 
 namespace mg::ai {
 
@@ -45,6 +46,7 @@ std::string_view connectionCauseName(ConnectionCause c) {
 }
 
 std::optional<FailureConsequence> connectionConsequence(const ProviderFailure& f) {
+    if (f.code == kPrivacyTextTooLong) return std::nullopt;  // MG-4314: the request was too long; the connection is as it was
     // MG-493 decides what pauses (rate limit, spend limit, overload): those are Paused, never retried automatically.
     const auto d = decideFailover(f, false);
     if (d.action == FailoverAction::Pause && d.reason) {
@@ -223,6 +225,7 @@ ConnectionTransition ConnectionStatusMachine::failed(const ProviderFailure& f) {
         case ConnectionCause::ConsentMissing: what = label(n) + " needs your consent first"; break;
         default: what = label(n) + " refused the connection"; break;
     }
+    if (f.code == kAccountUnusableCode) what = label(n) + " was not asked: " + f.message;
     std::string text = what + ". MidiGenesis continues offline; nothing was resent and no other provider was used.";
     if (n.retryAfterMs >= 0) text += " The provider suggests waiting " + std::to_string((n.retryAfterMs + 999) / 1000) + " s.";
     text += " Choose Retry to check again.";
@@ -462,27 +465,25 @@ std::vector<ConnectionWarning> localBindWarnings(const BindObservation& obs) {
     if (resolved.empty() && isIpLiteral(host)) resolved.push_back(host);
     if (resolved.empty()) {
         add(warn("ai.local.bind_unknown", host.empty() ? std::string("(no host)") : host,
-                 "The local model server address \"" + host + "\" was not resolved, so it is not known to be on this computer only; "
-                 "the studio asks for your consent before contacting it."));
+                 "The local model server address \"" + host + "\" was not resolved, so it is not known to be on this computer only."));
     }
     for (const auto& r : resolved)
         if (classifyAddress(r) != AddressClass::Loopback)
             add(warn("ai.local.resolves_non_loopback", r,
                      "The local model server address resolves to " + r + ", which is not a loopback address of this computer; "
-                     "requests could leave this computer, so the studio asks for your consent first."));
+                     "requests could leave this computer."));
     for (const auto& l : obs.listenAddresses) {
         switch (classifyAddress(l)) {
             case AddressClass::Loopback: break;
             case AddressClass::Wildcard:
                 add(warn("ai.local.bind_all_interfaces", l,
                          "The local model server listens on " + l + " (every network interface), so other computers on the network "
-                         "can reach it; the studio asks for your consent before contacting it."));
+                         "can reach it."));
                 break;
             case AddressClass::NonLoopback:
             case AddressClass::Invalid:
                 add(warn("ai.local.bind_non_loopback", l,
-                         "The local model server listens on " + l + ", which is not a loopback address, so other computers may reach "
-                         "it; the studio asks for your consent before contacting it."));
+                         "The local model server listens on " + l + ", which is not a loopback address, so other computers may reach it."));
                 break;
         }
     }

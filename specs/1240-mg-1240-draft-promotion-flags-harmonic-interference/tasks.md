@@ -27,7 +27,7 @@
 ## Phase 5: Polish
 
 - [X] T008 Update the MG-388 header comment in include/midigenesis/workspace/candidate_promotion.h (advisory MG-1240 findings)
-- [ ] T009 Build Release through the build token and run `core\.promotion_harmonic_interference` plus the existing promotion/merge checks (run deferred to the final test run)
+- [X] T009 Build Release through the build token and run `core\.promotion_harmonic_interference` plus the existing promotion/merge checks (run deferred to the final test run) (met: built and run by the gate on 2545c2dbc6, not by a token run: core.promotion_harmonic_interference, cli.r6_ws_promote_merge, core.candidate_branch_promotion_standalone, core.workspace_candidate_promotion_standalone, core.r6_auto_never_promotes, core.r6_semantic_merge, gui.r6_promote_merges_main_edits, mcp.r6_promote_merge, test_studio_promotion passed, judged by the independent reader 2026-12-23)
 
 - [X] T010 Review fix: list only tracks and bars the merge takes (src/workspace/candidate_promotion.cpp); case `scope` in promotion_interference_check.cpp (written, not run)
 - [X] T011 Review fix: show one line of findings in the accept prompt (src/gui/mainwindow.cpp, `harmonicInterferencePlaces`)

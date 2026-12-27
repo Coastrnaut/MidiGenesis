@@ -32,6 +32,9 @@ struct ImportResult {
     Json report;                  // mg.chart.import/1
     std::string refusalCode;      // chart.import.*; empty when the chart was made
     std::string refusalMessage;
+    // MG-4264: the sentence about tracks of the file that its header does not name (midi::leftOutTracksText); they are not in the
+    // chart, and the report lists them under the loss chart.import.tracks_left_out. Empty when there are none.
+    std::string leftOutTracks;
     bool ok() const { return refusalCode.empty(); }
 };
 

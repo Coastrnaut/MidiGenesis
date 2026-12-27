@@ -8,9 +8,11 @@
 #include <sstream>
 
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/theory/checkers.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/orchestration/state.h"
 
 namespace mg::ws {
@@ -34,6 +36,7 @@ std::string reasonText(const std::string& r) {
     if (r == "locked") return "Locked on the target branch; unlock it there first to take the incoming change.";
     if (r == "plan_not_merged") return "Plans are never merged; the target keeps its plan.";
     if (r == "missing_track") return "Its track is not part of the merged result.";
+    if (r == "left_behind_earlier") return "An earlier merge left this behind; keep current leaves it out for good.";
     return r;
 }
 
@@ -157,6 +160,31 @@ void rememberCopies(StagedMerge& merge, const std::vector<WholeTrackAnswer>& ans
         merge.numbers[there] = copy;
     }
 }
+
+// MG-4155 (FR-002): an answer never sets or clears a lock. Every track, note, chord and section of the result takes the lock flag it
+// has in the current version, and an item the current version does not have comes unlocked; so "take base" cannot bring back the
+// common version's lock, and a typed value cannot add one (tracks and notes by number, chords by start, sections by start bar).
+void keepSongLockFlags(Composition& result, const Composition& current) {
+    std::map<StableId, bool> tracks, notes;
+    std::map<Tick, bool> chords;
+    std::map<int, bool> sections;
+    for (const Track& t : current.tracks) {
+        tracks[t.id] = t.locked;
+        for (const Note& n : t.notes) notes[n.id] = n.locked;
+    }
+    for (const ChordEvent& c : current.chords) chords[c.start] = c.locked;
+    for (const Section& s : current.sections) sections[s.startBar] = s.locked;
+    auto flag = [](const auto& known, const auto& key) {
+        const auto it = known.find(key);
+        return it != known.end() && it->second;
+    };
+    for (Track& t : result.tracks) {
+        t.locked = flag(tracks, t.id);
+        for (Note& n : t.notes) n.locked = flag(notes, n.id);
+    }
+    for (ChordEvent& c : result.chords) c.locked = flag(chords, c.start);
+    for (Section& s : result.sections) s.locked = flag(sections, s.startBar);
+}
 }  // namespace
 
 Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vector<ConflictResolution>& resolutions) {
@@ -229,6 +257,12 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
         }
         if (auto s = applyMergeValue(result, c.kind, c.identity, *chosen); !s.ok()) return s.error();
     }
+    // MG-4036: an answer that takes something of another version takes its origin too. A value set by hand may start from the
+    // other version's track, so it counts as one.
+    for (const auto& r : resolutions) {
+        if (r.choice == ConflictChoice::TakeIncoming || r.choice == ConflictChoice::Manual) keepImportOrigin(result.score, staged.incoming.score);
+        if (r.choice == ConflictChoice::TakeBase) keepImportOrigin(result.score, staged.base.score);
+    }
     for (const MergeValue& wanted : broughtByTrack) {
         const auto answer = std::find_if(wholeTracks.begin(), wholeTracks.end(), [&](const WholeTrackAnswer& a) { return a.track == wanted.noteTrack; });
         const auto& track = answer->value;
@@ -246,6 +280,12 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
     rememberCopies(out, wholeTracks, copies);
     rememberNumbers(result.score, numbersAfterMerge(staged.current.score, staged.incoming.score, out.numbers, out.numbersOf));
     setTrackFacts(result.score, staged, trackAnswers);  // MG-3552, MG-2232
+    keepSongLockFlags(result.score, staged.current.score);  // MG-4155
+    // MG-4112: the plan of a song from a project file is text in the song; the staged version may already have stored it as a plan
+    // and taken the text out. This version starts from the current one again, so it needs the text again.
+    if (const auto text = staged.current.score.metadata.find(kPlanMirrorKey);
+        staged.current.planState == PlanState::None && text != staged.current.score.metadata.end())
+        result.score.metadata[kPlanMirrorKey] = text->second;
     auto env = envelopeWithScore(staged.current, result.score, "merge with resolved conflicts");
     if (!env.ok()) return env.error();
     RevisionEnvelope finalEnv = std::move(env).take();
@@ -260,6 +300,37 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
     out.proposed = std::move(finalEnv);
     out.conflicts.clear();
     for (const auto& r : resolutions) out.resolved.push_back(r.key + "=" + std::string(conflictChoiceName(r.choice)));
+    // MG-4263 (FR-006): every answered question is settled, whatever the answer. Not one that could only be answered with "keep current"
+    // (a locked item): that was no choice. It stays in the other version (FR-010) and is asked again. The answer about a whole track
+    // covers all its notes.
+    std::set<std::string> settled(out.settled.begin(), out.settled.end()), answered, rest(out.rest.begin(), out.rest.end());
+    const auto settle = [&](const std::string& item, ConflictChoice choice) {
+        settled.insert(item);
+        if (choice != ConflictChoice::TakeIncoming) answered.insert(item);
+    };
+    for (const MergeConflict& c : staged.conflicts) {
+        const ConflictChoice choice = byKey.at(conflictKey(c))->choice;
+        if (choice == ConflictChoice::TakeBase || choice == ConflictChoice::Manual) out.ownRecord = true;
+        if (c.kind == MergeItemKind::Plan) continue;
+        if (choice == ConflictChoice::KeepCurrent && (c.reason == "locked" || !c.incomingFits)) {
+            const std::string item = conflictKey(c);
+            rest.insert(item);
+            if (std::none_of(out.leftOut.begin(), out.leftOut.end(), [&](const MergeLeftOut& l) { return l.part == item; }))
+                out.leftOut.push_back({item, "locked"});
+            continue;
+        }
+        settle(conflictKey(c), choice);
+        if (!isWholeTrackConflict(c)) continue;
+        for (const Composition* song : {&staged.base.score, &staged.current.score, &staged.incoming.score})
+            for (const Track& t : song->tracks)
+                if (std::to_string(t.id) == c.identity)
+                    for (const Note& n : t.notes) settle("note:" + std::to_string(n.id), choice);
+    }
+    out.settled.assign(settled.begin(), settled.end());
+    out.answered.assign(answered.begin(), answered.end());
+    out.rest.assign(rest.begin(), rest.end());
+    std::sort(out.leftOut.begin(), out.leftOut.end(),
+              [](const MergeLeftOut& a, const MergeLeftOut& b) { return a.part != b.part ? a.part < b.part : a.reason < b.reason; });
     return out;
 }
 

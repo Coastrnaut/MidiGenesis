@@ -24,6 +24,8 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/generators/lyric_fit.h"
+#include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/content_hash.h"
@@ -346,6 +348,46 @@ void replaceGuard() {
     EXPECT(again.code == 0, "attached plan recompiles without --replace" + why(again));
 }
 
+// MG-4123 FR-007: words fitted to the melody do not detach the plan, but a compile drops them. The command names them and
+// needs --replace; the version before keeps them. Planted: the guard without the words applies at once and says nothing.
+void fittedWordsGuard() {
+    project("words", Fixture::Compiled);
+    const std::string file = mg::pathToUtf8(g_songs / "main-02.mgl");
+    mg::Composition song = headOf("words").envelope.score;
+    std::string part, key;
+    for (const auto& t : song.tracks)
+        if (key.empty() && t.name == "LEAD" && mg::gen::fitLyricToTrack(song, t.id, "'la-la 'day").ok()) {
+            part = t.name;
+            key = mg::midi::lyricEntryKey(t.id);
+        }
+    EXPECT(!key.empty(), "words fitted to the lead");
+    {
+        auto svc = WorkspaceService::open(*g_stores["words"]);
+        EXPECT(svc.ok() && commitScore(svc.value(), song, ChangeKind::ManualEdit), "the fit is stored");
+    }
+    const Snapshot fitted = headOf("words");
+    EXPECT(fitted.envelope.planState == PlanState::Attached, "a fit keeps the plan attached");
+    const std::string s0 = stateOf("words");
+    const std::string base = fitted.revision.id.str();
+    const std::string named = part + ": \"'la-la 'day\"";
+    auto r = plan("apply", "words", {"--mgl", file, "--seed", "5", "--base-revision", base});
+    const std::string message = r.env["error"]["message"].asString();
+    EXPECT(r.code == 7 && code(r) == "ws.plan.replace", "fitted words need --replace" + why(r));
+    EXPECT(message.find(named) != std::string::npos && message.find("stays in the history with these words") != std::string::npos,
+           "the words and where they stay are named" + why(r));
+    EXPECT(stateOf("words") == s0, "the refusal writes nothing");
+    auto ok = plan("apply", "words", {"--mgl", file, "--seed", "5", "--base-revision", base, "--replace"});
+    EXPECT(ok.code == 0, "--replace applies" + why(ok));
+    bool said = false;
+    for (const auto& w : ok.env["result"]["warnings"].asArray())
+        said = said || w.asString() == "The words fitted to the melody were dropped (" + named + "); the version before this one keeps them.";
+    EXPECT(said, "the answer says which words were dropped" + why(ok));
+    EXPECT(headOf("words").envelope.score.metadata.count(key) == 0, "the new version has no words");
+    auto svc = WorkspaceService::open(*g_stores["words"]);
+    auto before = svc.ok() ? svc->snapshotAt(base) : mg::Result<Snapshot>(mg::Error{"test", "no service"});
+    EXPECT(before.ok() && before->envelope.score.metadata.count(key) == 1, "the version before keeps the words");
+}
+
 void lockedUnit() {
     project("locked", Fixture::LockedLead);
     const std::string path = writeTemp("no-lead.mgl", replaced(slurp(g_songs / "main-01.mgl"), "TRACK LEAD", "TRACK MELODY"));
@@ -441,6 +483,7 @@ MG_TEST_MAIN_ARGS(r6_studio_plan_apply_check, int argc, char** argv) {
     invalidPlans();
     dryRunAndBase();
     replaceGuard();
+    fittedWordsGuard();
     lockedUnit();
     lintAndDiff();
     show();

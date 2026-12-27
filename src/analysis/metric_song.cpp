@@ -97,7 +97,6 @@ struct FitContext {
     std::vector<int> tensions;
     theory::Scale scale;
     int tonic = 0;
-    int ppq = 480;
 };
 FitContext fitContext(const Composition& c, const HarmonicSettings& s) {
     FitContext f;
@@ -107,7 +106,6 @@ FitContext fitContext(const Composition& c, const HarmonicSettings& s) {
     auto sc = theory::findScale(c.key.scale);
     f.scale = sc ? sc.value() : theory::findScale("major").value();
     f.tonic = c.key.tonic;
-    f.ppq = c.timeMap.ppq();
     return f;
 }
 const ChordEvent* chordAt(const FitContext& f, Tick t) {
@@ -124,10 +122,6 @@ bool chordTone(const FitContext& f, const ChordEvent* ch, int pitch) {
     if (std::any_of(ch->pitchClasses.begin(), ch->pitchClasses.end(), [&](int x) { return theory::pc(x) == p; })) return true;
     return std::any_of(f.tensions.begin(), f.tensions.end(), [&](int t) { return theory::pc(ch->root + t) == p; });
 }
-bool strongBeat(const Composition& c, const FitContext& f, Tick start) {
-    const auto pos = c.timeMap.tickToBar(std::max<Tick>(0, start));
-    return pos.tickInBar == 0 || (c.timeMap.meterAtBar(pos.bar).numerator == 4 && pos.tickInBar == 2 * Tick(f.ppq));
-}
 struct FitAcc {
     double total = 0, onChord = 0, inScale = 0;
     int strong = 0, strongOn = 0;
@@ -141,7 +135,7 @@ struct FitAcc {
         total += double(n.duration);
         if (ct) onChord += double(n.duration);
         if (theory::inScale(n.pitch, f.tonic, f.scale)) inScale += double(n.duration);
-        if (strongBeat(c, f, n.start)) {
+        if (detail::onStrongBeat(c.timeMap, n.start)) {
             ++strong;
             if (ct) ++strongOn;
         }
@@ -261,6 +255,11 @@ std::vector<SongSegment> songContrastSegments(const Composition& c) {
 }
 
 namespace detail {
+
+bool onStrongBeat(const TimeMap& tm, Tick start) {
+    const auto pos = tm.tickToBar(std::max<Tick>(0, start));
+    return pos.tickInBar == 0 || (tm.meterAtBar(pos.bar).numerator == 4 && pos.tickInBar == 2 * Tick(tm.ppq()));
+}
 
 std::vector<MetricSpec> songSpecs() {
     return {
@@ -418,7 +417,7 @@ std::vector<MetricValue> computeSongMetrics(const Composition& c) {
                 int strong = 0, on = 0;
                 for (const Track* t : mel)
                     for (const auto& n : t->notes) {
-                        if (n.start < a || n.start >= b || !strongBeat(c, f, n.start)) continue;
+                        if (n.start < a || n.start >= b || !detail::onStrongBeat(c.timeMap, n.start)) continue;
                         ++strong;
                         if (chordTone(f, chordAt(f, n.start), n.pitch)) ++on;
                     }

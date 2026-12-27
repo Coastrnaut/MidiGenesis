@@ -7,6 +7,7 @@
 #include "midigenesis/workspace/experiment_io.h"
 
 #include <algorithm>
+#include <initializer_list>
 #include <map>
 #include <set>
 #include <system_error>
@@ -105,32 +106,106 @@ std::vector<std::pair<std::string, std::string>> chainProblems(const std::map<st
 
 Json strOrNull(const std::string& s) { return s.empty() ? Json() : Json(s); }
 
+// MG-4168: the revisions a title's own files name (the selection pointer's revision and prior, the trusted original),
+// each with the file and field that names it, and the title files that exist but are not JSON objects.
+struct Anchors {
+    std::vector<std::pair<std::string, std::string>> named;  // id, "named by <file> <field>"
+    std::vector<std::string> unreadable;                     // store-relative path
+};
+
+Anchors titleAnchors(const fs::path& store, const std::string& title) {
+    Anchors out;
+    std::set<std::string> seen;
+    const auto take = [&](const char* folder, std::initializer_list<const char*> fields) {
+        const std::string rel = std::string(folder) + "/" + title + ".json";
+        const fs::path file = store / folder / pathFromUtf8(title + ".json");
+        std::error_code ec;
+        if (!fs::exists(file, ec)) return;
+        const auto j = mg::exper::readJson(file);
+        if (!j.ok() || !j.value().isObject()) {
+            out.unreadable.push_back(rel);
+            return;
+        }
+        for (const char* field : fields) {
+            const std::string id = j.value()[field].asString();
+            if (id.empty() || !seen.insert(id).second) continue;
+            out.named.emplace_back(id, "named by " + rel + " " + field);
+        }
+    };
+    take("pointers", {"revision", "prior"});
+    take("trusted", {"revision"});
+    return out;
+}
+
+// MG-4168 FR-008: a title is a file name in the store; anything that could reach outside it is refused.
+void requireSafeTitle(const std::optional<std::string>& title) {
+    if (!title) return;
+    const std::string& t = *title;
+    const bool bad = t.empty() || t.size() > 200 || t == "." || t == ".." ||
+                     t.find_first_of(std::string("/\\:\0", 4)) != std::string::npos;
+    if (bad) throw EvidenceError(kExitUsage, "evidence.usage.argument", "--title is not a plain title name");
+}
+
+using Problems = std::vector<std::pair<std::string, std::string>>;
+
+Json rowJson(const std::string& id, const std::string& file, const Record* r, const Problems& probs) {
+    Json row = Json::object();
+    row["id"] = Json(id);
+    row["file"] = Json(file);
+    row["title"] = r ? strOrNull(r->title) : Json();
+    row["kind"] = r ? strOrNull(r->kind) : Json();
+    row["parent"] = r ? strOrNull(r->parent) : Json();
+    row["status"] = r ? strOrNull(r->status) : Json();
+    row["intact"] = Json(probs.empty());
+    Json p = Json::array();
+    for (const auto& [code, detail] : probs) {
+        Json o = Json::object();
+        o["code"] = Json(code);
+        o["detail"] = Json(detail);
+        p.push(std::move(o));
+    }
+    row["problems"] = std::move(p);
+    return row;
+}
+
 }  // namespace
 
 Json verifyHistory(const fs::path& store, const std::optional<std::string>& title) {
+    requireSafeTitle(title);
     const auto all = readStore(store);
-    Json rows = Json::array();
-    std::int64_t intact = 0, broken = 0;
+    // One id-sorted list (FR-010): the records of the title, plus (MG-4168) every revision the title's own files name.
+    std::map<std::string, Json> byId;
     for (const auto& [id, r] : all) {
         if (title && r.title != *title) continue;
-        const auto probs = chainProblems(all, r);
-        Json row = Json::object();
-        row["id"] = Json(r.id);
-        row["file"] = Json(r.file);
-        row["title"] = strOrNull(r.title);
-        row["kind"] = strOrNull(r.kind);
-        row["parent"] = strOrNull(r.parent);
-        row["status"] = strOrNull(r.status);
-        row["intact"] = Json(probs.empty());
-        Json p = Json::array();
-        for (const auto& [code, detail] : probs) {
-            Json o = Json::object();
-            o["code"] = Json(code);
-            o["detail"] = Json(detail);
-            p.push(std::move(o));
+        byId.emplace(id, rowJson(r.id, r.file, &r, chainProblems(all, r)));
+    }
+    if (title) {
+        const Anchors anchors = titleAnchors(store, *title);
+        for (const auto& [id, source] : anchors.named) {
+            const auto it = all.find(id);
+            if (it == all.end()) {
+                byId[id] = rowJson(id, id + ".json", nullptr, {{"anchor_missing", source}});
+                continue;
+            }
+            const Record& r = it->second;
+            if (r.parsed && r.title != *title) {
+                auto probs = chainProblems(all, r);
+                probs.emplace_back("title_mismatch", "holds title " + r.title + "; " + source);
+                byId[id] = rowJson(r.id, r.file, &r, probs);
+                continue;
+            }
+            auto probs = chainProblems(all, r);
+            if (probs.empty()) continue;  // intact and of the title: already a row, unchanged (FR-007)
+            probs.emplace_back("anchor", source);
+            byId[id] = rowJson(r.id, r.file, &r, probs);
         }
-        row["problems"] = std::move(p);
-        (probs.empty() ? intact : broken) += 1;
+        for (const auto& rel : anchors.unreadable)
+            byId[rel] = rowJson(rel, rel, nullptr, {{"anchor_unreadable", "the title file is not a JSON object"}});
+    }
+    Json rows = Json::array();
+    std::int64_t intact = 0, broken = 0;
+    for (auto& [id, row] : byId) {
+        (row["intact"].asBool() ? intact : broken) += 1;
         rows.push(std::move(row));
     }
     Json counts = Json::object();
@@ -221,6 +296,7 @@ std::vector<Command> historyCommands() {
     prov.run = [](const Args& a) {
         const auto store = a.value("store"), title = a.value("title");
         if (!store || !title) throw EvidenceError(kExitUsage, "evidence.usage.argument", "history prov needs --store DIR --title NNN");
+        requireSafeTitle(title);
         Json doc = provDocument(pathFromUtf8(*store), *title);
         if (const auto out = a.value("out"))
             if (!atomicWrite(pathFromUtf8(*out), dumps(doc, Form::Pretty)))

@@ -8,9 +8,9 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 155 | none 107, studio 48 |
-| legacy | 126 | legacy 101, planned 5, studio 20 |
-| mcp | 102 | mcp 79, planned 3, studio 20 |
+| ia | 164 | none 110, studio 54 |
+| legacy | 133 | legacy 107, planned 5, studio 21 |
+| mcp | 103 | mcp 80, planned 3, studio 20 |
 | experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
@@ -39,6 +39,7 @@ None.
 | action:actionExportPlannedMidi | action | Export MIDI file | studio | export |
 | action:actionExportProductionMidi | action | Export production MIDI | studio | export |
 | action:actionExtensions | action | Extensions | none | extensions run inside the studio host only |
+| action:actionFitLyric | action | Fit words to melody | studio | lyric fit |
 | action:actionFocusEditor | action | Focus on editor | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionFoldBottom | action | Fold bottom panels | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionFoldLeft | action | Fold left panels | none | visual, layout, theme or navigation action of the window; no musical state to script |
@@ -48,6 +49,7 @@ None.
 | action:actionGuidedTour | action | Guided tour | none | help or about content; the same text is in docs/ |
 | action:actionImportArchive | action | Import portable archive | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | action:actionImportMidi | action | Import MIDI | none | studio commands open a song with --project DIR or --input FILE |
+| action:actionKeptPlans | action | Kept AI plans | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | action:actionKeyboardReference | action | Keyboard reference | none | help or about content; the same text is in docs/ |
 | action:actionKeyboardShortcuts | action | Keyboard shortcuts | none | studio setting; headless commands take their options per call |
 | action:actionMakeVariations | action | Make variations | studio | role run |
@@ -67,6 +69,7 @@ None.
 | action:actionPlayExternal | action | Play on external MIDI device | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionPreviousBar | action | Previous bar | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionPreviousPanel | action | Previous panel | none | visual, layout, theme or navigation action of the window; no musical state to script |
+| action:actionPrivateParts | action | Private parts | studio | private add |
 | action:actionPromoteCandidate | action | Promote candidate | studio | branch promote |
 | action:actionQuit | action | Quit | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionRecord | action | Record | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
@@ -90,7 +93,7 @@ None.
 | action:actionSongTuning | action | Tuning | studio | edit tuning |
 | action:actionStartScreen | action | Start screen | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionStop | action | Stop | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
-| action:actionStorageCleanup | action | Storage and clean-up | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
+| action:actionStorageCleanup | action | Storage and clean-up | studio | storage cleanup |
 | action:actionSwitchBranch | action | Switch branch | studio | branch switch |
 | action:actionThemeDark | action | Dark theme | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionThemeHighContrast | action | High contrast | none | visual, layout, theme or navigation action of the window; no musical state to script |
@@ -100,6 +103,7 @@ None.
 | action:actionTransportLoop | action | Loop | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionTransportToStart | action | Return to start (Studio 2.0 duplicate) | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionUndo | action | Undo | studio | revision restore |
+| action:actionUseComposedSong | action | Use the composed song | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | action:actionViewBack | action | Previous view | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionViewForward | action | Next view | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | dialog:CliSendPreviewDialog | dialog | Send to Claude Code (subscription) | none | the send preview of the studio's opt-in Claude Code (subscription) route; headless runs have no Claude Code route, and proof-d record reads the route's records |
@@ -112,11 +116,14 @@ None.
 | dialog:GuidedTourDialog | dialog | Guided tour | none | help or about content; the same text is in docs/ |
 | dialog:HistorySearchDialog | dialog | Search history | studio | history search |
 | dialog:ImportPreviewDialog | dialog | Import preview | none | studio commands open a song with --project DIR or --input FILE |
+| dialog:KeptPlansWindow | dialog | Kept AI plans | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | dialog:KeyboardReferenceDialog | dialog | Keyboard reference | none | help or about content; the same text is in docs/ |
 | dialog:KeyboardShortcutsDialog | dialog | Keyboard shortcuts | none | studio setting; headless commands take their options per call |
+| dialog:LyricFitDialog | dialog | Fit words to melody | studio | lyric fit |
 | dialog:MergeDialog | dialog | Merge from branch | studio | branch merge |
 | dialog:MidiDevicesDialog | dialog | MIDI devices | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | dialog:PayloadInspectorDialog | dialog | Payload inspector | studio | provider send |
+| dialog:PrivateMarksDialog | dialog | Private parts | studio | private add |
 | dialog:ProviderHandoffDialog | dialog | Provider hand-off | studio | provider select |
 | dialog:QDialog | dialog | Export MIDI file (choices) | studio | export |
 | dialog:QFileDialog:Add reference file | dialog | Add reference file | none | studio commands open a song with --project DIR or --input FILE |
@@ -140,6 +147,7 @@ None.
 | dialog:QFileDialog:Run folder | dialog | Run folder | none | studio commands open a song with --project DIR or --input FILE |
 | dialog:QFileDialog:Save alternative as new song | dialog | Save alternative as new song | none | saves a copy as a new song folder; headless: export the version and import it into a new directory |
 | dialog:QFileDialog:Save project | dialog | Save project | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
+| dialog:QFileDialog:Save the AI's answer | dialog | Save the AI's answer | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | dialog:QFileDialog:SoundFont | dialog | SoundFont | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | dialog:QInputDialog:Add a drum row | dialog | Add a drum row | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | dialog:QInputDialog:Generate with extension | dialog | Generate with extension | none | extensions run inside the studio host only |
@@ -151,7 +159,6 @@ None.
 | dialog:QInputDialog:Switch branch | dialog | Switch branch (choose) | studio | branch switch |
 | dialog:QInputDialog:Tuning | dialog | Tuning | studio | edit tuning |
 | dialog:QMessageBox | dialog | Confirmations (general) | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
-| dialog:QMessageBox:A factory run is going | dialog | A factory run is going | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
 | dialog:QMessageBox:About MidiGenesis | dialog | About MidiGenesis | none | help or about content; the same text is in docs/ |
 | dialog:QMessageBox:Backup status | dialog | Backup status (message) | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QMessageBox:Cancel run | dialog | Cancel run | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
@@ -170,12 +177,14 @@ None.
 | dialog:QMessageBox:Restore backup | dialog | Restore backup (result) | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QMessageBox:Restore version | dialog | Restore version (confirm) | studio | revision restore |
 | dialog:QMessageBox:Send again | dialog | Send again | studio | provider send |
+| dialog:QMessageBox:Settings file damaged | dialog | Settings file damaged | none | studio setting; headless commands take their options per call |
 | dialog:QMessageBox:Start a new composer session | dialog | Start a new composer session | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
 | dialog:QMessageBox:Unsaved changes | dialog | Unsaved changes | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | dialog:QuickStartWizard | dialog | New song wizard | studio | song create |
 | dialog:RegisterPlannerDialog | dialog | Register planner | none | proposes a whole-mix register layout for the plan; headless through the MCP tool mgl.registers or midigenesis mgl registers, then plan apply |
+| dialog:ResumeChoiceDialog | dialog | Resume this run? | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
 | dialog:SettingsWindow | dialog | Settings window | none | studio setting; headless commands take their options per call |
-| dialog:StorageDialog | dialog | Storage and clean-up | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
+| dialog:StorageDialog | dialog | Storage and clean-up | studio | storage cleanup |
 | dialog:TakeReviewDialog | dialog | Take review | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | dialog:TranscriptControlsDialog | dialog | Transcripts | none | transcript privacy controls of the studio; headless runs keep transcripts off unless a command opts in |
 
@@ -212,6 +221,7 @@ None.
 | midigenesis | experiment resume | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
 | midigenesis | experiment status | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
 | midigenesis | export | studio | export |
+| midigenesis | export-guided | studio | export |
 | midigenesis | factory binding-check | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | factory brief | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | factory check-pool | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
@@ -220,6 +230,7 @@ None.
 | midigenesis | factory pool | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | factory post | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | factory state | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | factory takes | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | generate | studio | song create |
 | midigenesis | harmonize | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | judge flip | legacy | research or listening tool of the legacy CLI; stays available, not for the experiment runs |
@@ -262,6 +273,7 @@ None.
 | midigenesis | occurrences list | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | occurrences lock | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | occurrences lock-check | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | part-clip | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | pipeline | studio | run |
 | midigenesis | presets | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
 | midigenesis | preview | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
@@ -289,6 +301,9 @@ None.
 | midigenesis_ws | album set | planned | MG-3783 |
 | midigenesis_ws | album show | planned | MG-3783 |
 | midigenesis_ws | backup | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
+| midigenesis_ws | candidate edit | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
+| midigenesis_ws | candidate export | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
+| midigenesis_ws | candidates | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | check-archive | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | command | studio | do |
 | midigenesis_ws | compose | studio | song create |
@@ -308,6 +323,7 @@ None.
 | midigenesis_ws | reference | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | reimport | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | restore | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
+| midigenesis_ws | take-history | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | validate | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 
 ## MCP tools
@@ -401,6 +417,7 @@ None.
 | rhythm.fill | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | rhythm.groove | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | rhythm.polyrhythm | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
+| score.form | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | score.harmony | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | score.motifs | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | score.notes | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |

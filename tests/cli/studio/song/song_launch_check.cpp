@@ -3,7 +3,9 @@
 // consent (exit 8) or budget (exit 9) the error result marks the refused one. A plan refused after its one repair turn reports the
 // located MGL error, the attempt, the refused text's sha256 and lines and the repair limit; `studio song status` shows the same
 // record; the brief step stays on the draft branch and is listed as retained. Planted copies without the located error or the
-// repair limit are rejected by the same check. Usage: studio_song_launch <repo root> <work dir>. Prints "studio_song_launch: OK".
+// repair limit are rejected by the same check. Mode `cut` (MG-4205 cli.mg4205.cut_privacy): after a plan or provider-send
+// reply cut at the output limit, no file in the song folder holds a byte of the reply's text.
+// Usage: studio_song_launch <repo root> <work dir> [cut]. Prints "studio_song_launch: OK".
 #include "mg_test_main.h"
 #include <QCoreApplication>
 
@@ -233,12 +235,87 @@ void refusedThenOffline() {
     EXPECT(st.code == 0 && validRefusal(st.result()["refused_plan"]), "status still shows the refused plan: " + describe(st));
 }
 
+// ---------------- MG-4205 cli.mg4205.cut_privacy ----------------
+// A plan reply cut at the output limit is returned once and never stored: after the cut, no byte of any file in the song
+// folder (database, -wal, exports, audit, attempts, the run file written there) holds the marker that stands only in the
+// reply. [planted: the first MG-4205 version, which kept the text as cut_reply in the flow record -> marker found]
+std::string cutScript(const std::string& name, const std::string& text) {
+    Json r = Json::object();
+    r["text"] = text;
+    r["stop_reason"] = "max_tokens";
+    Json authored = Json::object();
+    authored["format"] = "mg.authored_replies";
+    authored["version"] = 1;
+    authored["replies"] = Json::array();
+    authored["replies"].push(r);
+    Json d = Json::object();
+    d["format"] = "mg.mock_script";
+    d["version"] = 1;
+    d["name"] = name;
+    d["replies"] = authored;
+    return writeFile(name + ".mock.json", d.dump());  // in the work dir, outside the song folder
+}
+
+// The files under `dir` whose bytes contain `needle`.
+std::vector<std::string> filesHolding(const fs::path& dir, const std::string& needle) {
+    std::vector<std::string> found;
+    std::error_code ec;
+    for (auto it = fs::recursive_directory_iterator(dir, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
+        if (!it->is_regular_file(ec)) continue;
+        std::ifstream in(it->path(), std::ios::binary);
+        std::ostringstream bytes;
+        bytes << in.rdbuf();
+        if (bytes.str().find(needle) != std::string::npos) found.push_back(it->path().string());
+    }
+    return found;
+}
+
+void cutPrivacy() {
+    const std::string marker = "MG4205-PRIVACY-MARKER-k3v";
+    Json reply = Json::object();
+    reply["mgl"] = kBadPlan;
+    reply["note"] = marker;
+    const std::string dir = project("cut-privacy", "01");
+    EXPECT(ws({"consent", "record", "--project", dir, "--scope", "mock", "--i-agree"}).code == 0, "consent");
+    EXPECT(ws({"budget", "set", "--project", dir, "--session", "studio", "--max-requests", "5"}).code == 0, "budget");
+    // The scan itself finds a planted copy (control), then the copy is removed.
+    const fs::path control = fs::path(dir) / "control.txt";
+    { std::ofstream(control, std::ios::binary) << marker; }
+    EXPECT(filesHolding(dir, marker).size() == 1, "control: the scan finds a planted copy of the marker");
+    std::error_code ec;
+    fs::remove(control, ec);
+    auto r = ws(create(dir, brief("01"), "plan", {"--provider", "mock:" + cutScript("cut-privacy-plan", reply.dump())}));
+    EXPECT(r.code == 10 && r.errCode() == "studio.provider.reply_cut", "song create: the cut plan reply is refused: " + describe(r));
+    EXPECT(r.result()["received"]["text"].asString() == reply.dump(), "song create: the text is returned once in the result");
+    auto st = ws({"song", "status", "--project", dir, "--brief", brief("01")});
+    EXPECT(st.code == 0 && st.result()["cut_reply"]["cut"].asBool() && !st.result()["cut_reply"].contains("text"), "song status: the facts only: " + describe(st));
+    // provider send with a run file: it holds the sent request (mock, on purpose, MG-1281) but never the reply. The file
+    // stands beside the song folder, because the studio writes no output file inside a song folder.
+    const fs::path runDir = g_work / "cut-privacy-run";
+    fs::create_directories(runDir, ec);
+    const std::string runFile = (runDir / "send.run.json").string();
+    auto sendCut = ws({"provider", "send", "--project", dir, "--prompt", "hi", "--provider", "mock:" + cutScript("cut-privacy-send", reply.dump()), "--out", runFile});
+    EXPECT(sendCut.code == 10 && sendCut.errCode() == "studio.provider.reply_cut", "provider send: the cut reply is refused: " + describe(sendCut));
+    EXPECT(fs::exists(runFile), "provider send: the run file was written");
+    EXPECT(filesHolding(runDir, "\"stop_reason\"").size() == 1, "provider send: the run file names the stop reason");
+    for (const auto& f : filesHolding(runDir, marker)) EXPECT(false, "the cut reply's text is in the run file " + f);
+    {  // without --json the text is printed, and still stored nowhere
+        std::ostringstream o, e;
+        std::istringstream in;
+        const int code = mg::wscli::run({"studio", "provider", "send", "--project", dir, "--prompt", "hi", "--provider",
+                                         "mock:" + cutScript("cut-privacy-plain", reply.dump())}, o, e, in);
+        EXPECT(code == 10 && o.str().find("start of the cut-off reply") != std::string::npos && o.str().find(reply.dump()) != std::string::npos,
+               "provider send without --json: the text is printed: " + o.str());
+    }
+    for (const auto& f : filesHolding(dir, marker)) EXPECT(false, "the cut reply's text is stored in " + f);
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(studio_song_launch, int argc, char** argv) {
     QCoreApplication app(argc, argv);
     if (argc < 3) {
-        std::printf("usage: studio_song_launch <repo root> <work dir>\n");
+        std::printf("usage: studio_song_launch <repo root> <work dir> [cut]\n");
         return 2;
     }
     std::setvbuf(stdout, nullptr, _IONBF, 0);
@@ -247,9 +324,13 @@ MG_TEST_MAIN_ARGS(studio_song_launch, int argc, char** argv) {
     std::error_code ec;
     fs::remove_all(g_work, ec);
     fs::create_directories(g_work, ec);
-    dryRuns();
-    refusedPlan();
-    refusedThenOffline();
+    if (argc > 3 && std::string(argv[3]) == "cut") {  // MG-4205 cli.mg4205.cut_privacy
+        cutPrivacy();
+    } else {
+        dryRuns();
+        refusedPlan();
+        refusedThenOffline();
+    }
     if (g_failures) {
         std::printf("studio_song_launch: %d failure(s)\n", g_failures);
         return 1;

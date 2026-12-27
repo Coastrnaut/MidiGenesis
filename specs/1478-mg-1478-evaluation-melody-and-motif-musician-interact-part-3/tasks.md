@@ -37,7 +37,7 @@
 ## Phase 5: Checks
 
 - [X] T009 Compile the touched libraries, programs and tests, warnings as errors
-- [ ] T010 Run the tests (run deferred to the one full test run)
+- [X] T010 Run the tests (run deferred to the one full test run) (met: mgl.theme.anacrusis_without_patch, mgl.theme.upbeat_sections and mgl.theme.upbeat_without_room passed in the gate on 2545c2dbc6, judged by the independent reader 2026-12-23)
 
 ## Dependencies
 

@@ -27,10 +27,13 @@ struct CliInvocation {
     std::map<std::string, std::string> env;  // the whole child environment (allow-listed)
     std::string stdinText;
     int wallClockMs = kCliWallClockMsDefault;
+    // MG-4116: asked after each output line; true ends the process there (our own child only) and drops what came after it.
+    std::function<bool(const std::string& line)> endAfterLine;
 };
 struct CliRun {
     bool started = false;
     bool timedOut = false;
+    bool endedByCaller = false;      // MG-4116: endAfterLine ended it
     int exitCode = -1;
     std::vector<std::string> lines;  // stdout, one stream-json event per line
     std::string refusal;             // MG-3774: provider.live_refused when the guard refused the start (nothing started)
@@ -41,10 +44,18 @@ public:
     // Runs the process to its end; `pump` is called often while it runs (the bridge host is served from it).
     virtual CliRun run(const CliInvocation& inv, const std::function<void()>& pump) = 0;
 };
-// Interim QProcess invoker: wall-clock limit, kills only its own child.
+// MG-4742: which program ProcessCliInvoker may start. A real one only where the caller asks for it by name: the consented
+// runs of `mg_real_run ... --backend cli --cli-program FILE` without `--mock yes` (tests/tools/real_validation.cpp).
+enum class CliPrograms { StandInsOnly, RealAllowed };
+// Interim QProcess invoker: wall-clock limit, kills only its own child. A program without the planted marker is refused
+// with provider.live_refused unless RealAllowed was given and MG_NO_LIVE_CALLS is not 1.
 class ProcessCliInvoker : public CliInvoker {
 public:
+    explicit ProcessCliInvoker(CliPrograms allowed = CliPrograms::StandInsOnly) : allowed_(allowed) {}
     CliRun run(const CliInvocation& inv, const std::function<void()>& pump) override;
+
+private:
+    CliPrograms allowed_;
 };
 
 struct CliRunnerOptions {
@@ -55,6 +66,10 @@ struct CliRunnerOptions {
     std::string model = "claude-opus-5-5";
     bool mock = true;
     int wallClockMs = kCliWallClockMsDefault;
+    // MG-4116: the optional flags that the program's --help lists. A flag that is not confirmed is never passed: without
+    // --max-turns the runner itself ends the process after the budget's last turn; without --resume there is no final turn.
+    bool listsMaxTurns = false;
+    bool listsResume = false;
     std::vector<std::string> extraArgs;            // isolation flags (MG-1215, research v2), recorded
     std::map<std::string, std::string> extraEnv;   // test-only additions; key variables are never accepted
 };

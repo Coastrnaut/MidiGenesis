@@ -1,52 +1,77 @@
-# Implementation Plan: Importing a very large project is refused cleanly (extends MG-333)
+# Implementation Plan: Clean refusal of very large imports (MG-2445)
 
-**Branch**: `feat/r7-g028-song` | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
+**Branch**: `feat/r7-g029-song` | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
+
+**Input**: Feature specification from `specs/2445-mg-2445-extends-mg-333-legacy-import/spec.md`
 
 ## Summary
 
-Two early refusals in the Qt-free legacy reader (`readLegacy`), both before the command creates the target folder: a
-project file over the project file limit (256 MiB) and a song whose stored form is over the stored-song limit (64 MiB)
-give `ws.import.too_large` with one plain sentence naming the limit. The command line is unchanged: it already reads every
-source before touching the target and prints the code and sentence; an unlisted `ws.import.*` code exits 3.
+`ws import` gets one clean refusal, `ws.import.too_large`, for the two size limits on its path: the project file limit
+(256 MiB, checked by the core project reader) and the per-song storage limit (64 MiB, the blob store's limit). The legacy
+reader (`readLegacy`, mg_core) turns the reader's generic `io.too_large` into the new code with a sentence naming the
+limit, and checks the stored song size of every format before returning, so `cmdImport` refuses before the target is
+created. The CLI maps the new code to the validation exit (5). Nothing else changes.
 
 ## Technical Context
 
-**Language/Version**: C++20 | **Primary Dependencies**: mg_core (legacy_import, project limits, blob limit), mg_ws_cli
-(test only) | **Storage**: temp folder | **Testing**: `mg_qt_tests mg2445_large_import ac01` as `backlog.r8_172.ac01`
-**Constraints**: mg_core stays Qt-free; old projects import byte-identically; no change to the exit table (slot 3 owns
-the studio CLI); keep away from the MIDI writer (slot 5) | **Scale**: 2 source edits, 1 header comment, 1 test, 1 CMake block
+**Language/Version**: C++20 (MSVC of record; GCC/Clang/Apple Clang on dev platforms)
+
+**Primary Dependencies**: mg_core (workspace legacy import, blob store limit, project reader); the `midigenesis_ws` CLI
+(src/cli_ws, exit mapping in src/cli/studio/studio_core.cpp). No Qt in the core change.
+
+**Storage**: workspace directory store; unchanged.
+
+**Testing**: CTest program `mg2445_large_import` (tests/workspace_qt) driving `mg::wscli::run`, test `backlog.r8_172.ac01`.
+
+**Target Platform**: Windows x64 (of record), Linux, macOS.
+
+**Project Type**: desktop app with CLI; this change is core + CLI only.
+
+**Performance Goals**: the refusal costs at most one extra serialisation that the import already did (the stored text is
+reused for the score hash).
+
+**Constraints**: offline; no path in messages (MG-333 rule); stored songs replay unchanged; no new exit code.
+
+**Scale/Scope**: two refusal points, one exit mapping, one test program.
 
 ## Constitution Check
 
-Qt-free core (no Qt in legacy_import.cpp): pass. Preserve fixture hashes (fitting imports unchanged): pass. Offline: pass.
-Spec Kit: pass. Post-design: pass.
+- I Native toolchains: no toolchain change. PASS
+- II Offline deterministic core: core stays Qt-free; imports under the limits are byte-identical (same score hash). PASS
+- III Modular: change stays in the workspace import module and the CLI exit table. PASS
+- IV Verified MIDI correctness: bounded allocation for adversarial large inputs is the point of the feature; the
+  over-limit file is never parsed. Originals never overwritten. PASS
+- V Proportionate verification: one focused test with a planted revert. PASS
+- VI/VII: no claims, no data, no secrets. PASS
+
+Re-check after design: PASS (no violations; Complexity Tracking empty).
 
 ## Project Structure
 
+### Documentation (this feature)
+
 ```text
-include/midigenesis/workspace/legacy_import.h   # error list: ws.import.too_large
-src/workspace/legacy_import.cpp                 # Project io.too_large mapping; stored-size check in finish()
-tests/workspace_qt/mg2445_large_import.cpp      # new: ac01
-tests/qt/CMakeLists.txt                         # registration after the MG-2482 block
+specs/2445-mg-2445-extends-mg-333-legacy-import/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/import-too-large.md
+└── tasks.md   (speckit-tasks)
 ```
 
-## Design
+### Source Code (repository root)
 
-- Project case: when `readText` fails with `io.too_large`, return `ws.import.too_large` "The project file is larger than
-  256 MiB, the most a project file may hold; nothing was imported." (the limit from `kMaxProjectFileBytes`).
-- `finish()`: after the score is final, if `toJson(score).dump().size() > kMaxBlobBytes`, return `ws.import.too_large`
-  "The song is larger than 64 MiB once stored, the most one song may hold; nothing was imported." The size is the stored
-  score blob's bytes (the same text `scoreHash` hashes).
-- Test ac01 (in-process `mg::wscli::run`): (1) a 257 MiB project file (header line then the file extended to size,
-  never parsed): exit 3, `ws.import.too_large`, "256 MiB", no temp path in out/err, target absent, source size and hash of
-  the first 4 KiB unchanged, file deleted at once; (2) a ~600k-note project under 256 MiB whose stored song is over
-  64 MiB (asserted in the test): same refusal with "64 MiB", target absent; also with `--json`; (3) a 50k-note project
-  imports, exit 0, stored head equals the project's song; (4) a small ordinary project imports, score hash equals
-  `readLegacy` scoreHash as before; (5) an existing empty target stays empty after a refusal.
-- Planted control: remove the stored-size check → case (2) fails (late storage error after the target was created, or a
-  different code); revert.
+```text
+include/midigenesis/workspace/legacy_import.h   # error list gains ws.import.too_large
+src/workspace/legacy_import.cpp                  # project-file limit refusal; stored-song limit refusal (all formats)
+src/cli/studio/studio_core.cpp                   # exitCodeFor: ws.import.too_large -> kExitValidation (5)
+tests/workspace_qt/mg2445_large_import.cpp       # ac01
+tests/qt/CMakeLists.txt                          # registration backlog.r8_172.ac01
+```
+
+**Structure Decision**: existing single-project layout; no new module.
 
 ## Complexity Tracking
 
-The 257 MiB file is the only way to reach the file limit without a seam; it lives in the temp folder for a moment and
-is extended, not written (no data written beyond the header).
+None.

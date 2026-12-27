@@ -16,6 +16,7 @@
 #include <map>
 #include <optional>
 #include <optional>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -48,9 +49,14 @@ struct LlmEndpointConfig {
     // adapter's capabilities, its send check and model listing all apply mg::ai::consentRequired.
     mg::ai::ConsentPolicy consentPolicy;
     PayloadGate payloadGate;  // MG-487
+    // MG-1254: the person states that this server takes a GBNF grammar in the request field "grammar" (llama.cpp's server
+    // documents it). Nothing is probed. false: a request with a grammar is refused before sending.
+    bool supportsGrammar = false;
     // MG-1196: called once after the transport ran, with the exact body bytes and whether any of the request left this
     // program. Not called when the request was refused before the transport (nothing was sent). Never logged here.
     std::function<void(const QByteArray& body, bool requestSent)> onTransport;
+    NetworkSettingsSource liveNetwork;  // MG-2335: the person's current settings, judged before every request; empty = set-up only
+    QString checkedOrigin;  // MG-2334: the origin the consent was given for; empty = no check (old route)
 };
 
 // MG-168: the single guarded HTTP transport shared by every provider adapter. The MG-139 policy is evaluated
@@ -72,6 +78,8 @@ struct GuardedHttpRequest {
     int idleTimeoutMs = 0;
     std::function<bool()> shouldCancel;
     QByteArray method = "POST";  // MG-178: "POST" (JSON body) or "GET" (no body, e.g. GET /v1/models)
+    NetworkSettingsSource liveNetwork;  // MG-2335: empty = no live check (old route)
+    QString checkedOrigin;  // MG-2334: a request whose URL has another origin is refused (net.unchecked_destination); empty = no check
 };
 #if QT_CONFIG(ssl)
 // MG-170: peer verification on, TLS 1.2 or later; applied to every HTTPS provider request.
@@ -85,12 +93,16 @@ struct GuardedHttpResult {
     bool timedOut = false, cancelled = false, tooLarge = false, networkError = false;
     bool idleTimedOut = false;  // MG-175: no bytes for idleTimeoutMs while streaming
     bool stoppedByReader = false;  // MG-175: onChunk returned false (the reader had what it needed or failed)
+    // MG-4227: the person's current network settings (liveNetwork) refused the call while it was running, Offline for
+    // example: the call was stopped as a cancel is (what it sent stays sent and is never resent), with this refusal.
+    std::optional<PolicyDecision> liveRefusal;
     qint64 streamedBytes = 0;
     // RP-179 (C12-R3): the whole request body was handed to the connection (uploadProgress reached the body size).
     // A transport error after that has an uncertain outcome (net.uncertain_delivery): the request may have been
     // processed and charged, so it is recorded as sent and never resent.
     bool uploadComplete = false;
     bool uploadStarted = false;  // MG-1196: at least one byte of the request body was handed to the connection
+    bool getSent = false;        // MG-4227: a GET (no body) was handed to the connection
     // RP-179: Qt tried to resend the request after the connection dropped and the one-shot body refused the rewind
     // (QNetworkReply::ContentReSendError); also an uncertain outcome. A POST is never written twice.
     bool resendRefused = false;
@@ -101,6 +113,12 @@ struct GuardedHttpResult {
     // decision for that target. Never followed, resolved or contacted; empty and unset for other answers.
     QString redirectTarget;
     std::optional<PolicyDecision> redirectDecision;
+    // MG-4072: the transport's proxy choice for this request: true for this computer and an approved LAN server, which are
+    // reached directly, never through a system or application proxy. Set as soon as the policy admits the request.
+    bool skipsProxy = false;
+    // MG-1357: ms from transport start (the clock of elapsedMs) to the connection accepting the first bytes of the
+    // request, and to the first byte of the answer; unset when not reached. 0 <= connectMs <= firstByteMs <= elapsedMs.
+    std::optional<qint64> connectMs, firstByteMs;
 };
 GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic<bool>& cancel);
 // MG-1196: true when any part of the POST left this program: an answer arrived (a redirect or an error included) or body
@@ -150,6 +168,7 @@ private:
     Telemetry last_;
     std::int64_t keyReadMs_ = 0;  // MG-1356: this request's token lookup time (0 when none was read)
     bool handedOver_ = false;  // MG-2620: the last sendOnce handed its body to the transport
+    std::optional<std::int64_t> connectMs_, firstByteMs_;  // MG-1357: the last transport's timing (unset: not measured)
 };
 
 struct ModelProfile {

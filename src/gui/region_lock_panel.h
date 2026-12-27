@@ -3,7 +3,7 @@
 // kinds and reason, adds a lock from a section, a track range, a chord range, a note range or a free bar range (a reason
 // is required) and removes the selected lock. Each change is one undo step through StudioDocument::apply; in a workspace
 // it is one lock_change version, which only the person can make. explain() turns a refusal into the locks' reasons.
-// Locks are shown with a lock glyph and text (no colour-only cue). Not docked yet (the studio shell hosts it later).
+// Locks are shown with a lock glyph and text (no colour-only cue). Shown on the Edit page as the Region locks dock.
 #include <QString>
 #include <QStringList>
 #include <QWidget>

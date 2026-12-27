@@ -12,7 +12,9 @@
 // specs/919-mg-919-studio-lab-control-and-perturb/contracts/lab-inputs-cli.md. Qt-free.
 #include <charconv>
 #include <filesystem>
+#include <algorithm>
 #include <fstream>
+#include <map>
 #include <optional>
 #include <sstream>
 #include <string>
@@ -23,6 +25,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf_doc.h"
+#include "midigenesis/midi/smf_layers.h"
 #include "midigenesis/midi/smf_located.h"
 #include "midigenesis/mgl/plan_rewrite.h"
 #include "midigenesis/generators/lab_controls.h"
@@ -122,8 +125,8 @@ R cmdSmfDump(Invocation& inv) {
 
 R cmdSmfDiff(Invocation& inv) {
     const std::string what = inv.params["what"].isString() ? str(inv, "what") : std::string("events");
-    if (what != "events" && what != "notes" && what != "maps")
-        return R::fail("studio.usage.what", "--what must be events, notes or maps");
+    if (what != "events" && what != "notes" && what != "maps" && what != "layers")  // MG-3335: layers
+        return R::fail("studio.usage.what", "--what must be events, notes, maps or layers");
     const bool events = inv.params["events"].isBool() && inv.params["events"].asBool();  // MG-3334
     if (events && what != "notes") return R::fail("studio.usage.events", "--events applies to --what notes only");
     std::string ba, bb;
@@ -149,6 +152,10 @@ R cmdSmfDiff(Invocation& inv) {
     if (what == "events") {
         j["first_difference"] = sd::firstDifference(a.value(), b.value());
         identical = j["first_difference"].isNull();
+    } else if (what == "layers") {  // MG-3335: seen (metadata, notation) and heard (notes, timing, programs, controllers)
+        const sd::LayerReport layers = sd::layers(a.value(), b.value(), ba == bb);
+        j["layers"] = sd::layersJson(layers);
+        identical = layers.layerOutcome == "identical";
     } else {
         Json c = sd::compareNotes(a.value(), b.value(), &items);
         if (what == "notes") {
@@ -170,6 +177,42 @@ R cmdSmfDiff(Invocation& inv) {
     }
     j["identical"] = identical;
     j["outcome"] = identical ? "identical" : "different";
+    if (inv.params["target"].isString()) {  // MG-3437: note changes outside and inside one track's bars (MG-3436 cell rule)
+        auto scope = sd::parseBarScope(str(inv, "target"));
+        if (!scope) return validation(scope.error());
+        if (a.value().ppq != b.value().ppq)
+            return R::fail("studio.usage.target", "--target needs two files with the same ticks per quarter note");
+        auto cellA = sd::locateCell(a.value(), scope.value());
+        if (!cellA) return validation(cellA.error());
+        auto cellB = sd::locateCell(b.value(), scope.value());
+        if (!cellB) return validation(cellB.error());
+        // Each file's notes split by the cell of that file; a change is a note in one multiset and not the other.
+        auto split = [](const std::vector<sd::Note>& ns, const sd::CellTicks& c, std::map<sd::Note, std::int64_t>& in,
+                        std::map<sd::Note, std::int64_t>& out) {
+            for (const auto& n : ns) {
+                const bool inside = static_cast<std::size_t>(n[0]) == c.track && n[1] >= c.begin && n[1] < c.end;
+                ++(inside ? in : out)[n];
+            }
+        };
+        std::map<sd::Note, std::int64_t> inA, outA, inB, outB;
+        split(sd::notes(a.value()), cellA.value(), inA, outA);
+        split(sd::notes(b.value()), cellB.value(), inB, outB);
+        auto changes = [](const std::map<sd::Note, std::int64_t>& x, const std::map<sd::Note, std::int64_t>& y) {
+            std::int64_t n = 0;
+            for (const auto& [k, c] : x) {
+                const auto it = y.find(k);
+                n += std::max<std::int64_t>(0, c - (it == y.end() ? 0 : it->second));
+            }
+            for (const auto& [k, c] : y) {
+                const auto it = x.find(k);
+                n += std::max<std::int64_t>(0, c - (it == x.end() ? 0 : it->second));
+            }
+            return n;
+        };
+        j["target"] = sd::barScopeText(scope.value());
+        j["out_of_scope_changes"] = changes(outA, outB);
+        j["in_scope_changes"] = changes(inA, inB);
+    }
     return j;
 }
 
@@ -550,19 +593,21 @@ void addMusicInputCommands(Registry& r) {
                  {{"studio", "smf", "dump", "--input", "{outdir}/missing.mid", "--json"}, 3, "a file that does not exist cannot be read"}}),
            {"notes", "maps"});
     addRow(r, "smf diff",
-           "compare two Standard MIDI Files: the first differing event (--what events), the e07 note multiset and onset/pitch F1 (notes), or the tempo and metre maps (maps)",
+           "compare two Standard MIDI Files: the first differing event (--what events), the e07 note multiset and onset/pitch F1 (notes), the tempo and metre maps (maps), or every change by layer, seen (metadata, notation) or heard (notes, timing, programs, controllers) (layers, MG-3335)",
            false, cmdSmfDiff,
            info("\"a\": " + file("first SMF") + ", \"b\": " + file("second SMF (its ticks are scaled to the first file's ppq for notes and maps)") +
-                    ", \"what\": " + choice("\"events\", \"notes\", \"maps\"", "what to compare (default events)") +
+                    ", \"what\": " + choice("\"events\", \"notes\", \"maps\", \"layers\"", "what to compare (default events)") +
                     ", \"drop_report\": " + file("export drop report (JSON with items) for --what notes: which differences it covers") +
-                    ", \"events\": " + R"({"type": "boolean", "description": "MG-3334: with --what notes, list every differing note as events"})",
+                    ", \"events\": " + R"({"type": "boolean", "description": "MG-3334: with --what notes, list every differing note as events"})"
+                    ", \"target\": " + file("TRACK:N or TRACK:N-M (MG-3436 cell scope): also count the note changes outside and inside those bars of that track"),
                 "[\"a\", \"b\"]",
                 R"({"type": "object", "description": "first_difference (events) is an object, or null when the files are identical", "required": ["schema", "what", "inputs", "identical", "outcome"], "properties": {"schema": {"type": "string", "enum": ["mg.smf.diff/1"]},
                     "what": {"type": "string"}, "inputs": {"type": "object"}, "identical": {"type": "boolean"}, "outcome": {"type": "string", "enum": ["identical", "different"]},
                     "notes_a": {"type": "integer"}, "notes_b": {"type": "integer"}, "exact": {"type": "integer"},
                     "lost": {"type": "integer"}, "added": {"type": "integer"}, "diffs": {"type": "array", "items": {"type": "object"}}, "f1": {"type": "object"},
                     "tempo_identical": {"type": "boolean"}, "metre_identical": {"type": "boolean"}, "reported": {"type": "array", "items": {"type": "object"}}, "unreported": {"type": "array", "items": {"type": "object"}},
-                    "drop_items": {"type": "integer"},
+                    "drop_items": {"type": "integer"}, "target": {"type": "string"}, "out_of_scope_changes": {"type": "integer"}, "in_scope_changes": {"type": "integer"},
+                    "layers": {"type": "object", "description": "MG-3335, --what layers: mg.smf.layers/1 with layer_outcome (identical, metadata_only, structure_only, sounding), bytes_identical and per layer heard, count and changes"},
                     "events": {"type": "array", "description": "MG-3334, --events: id (smf.diff.note_lost, note_added, note_length, note_velocity), track, channel, pitch, tick, bar, beat, offset, exact, a, b", "items": {"type": "object"}}}})",
                 {"identical", "different"},
                 {{{"studio", "smf", "diff", "--a", "{outdir}/a.mid", "--json"}, 2, "--b is required"},

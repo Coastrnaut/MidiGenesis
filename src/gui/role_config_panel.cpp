@@ -52,7 +52,7 @@ RoleConfigPanel::RoleConfigPanel(ws::WorkspaceService& song, orch::SessionServic
     for (const auto& p : registry_->all()) {
         QString text;
         if (p.kind == ai::ProviderKind::Offline) {
-            text = tr("Offline (native algorithms) - nothing leaves this computer");
+            text = tr("Offline (native algorithms) - this role sends nothing");
         } else {
             const bool consent = ai::consentRequired(p.kind, p.caps.remote, policy_);
             text = tr("%1 - %2%3, model %4 - %5")

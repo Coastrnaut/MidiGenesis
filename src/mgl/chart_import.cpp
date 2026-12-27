@@ -26,6 +26,7 @@ namespace {
 
 constexpr int kMaxSectionBars = 200;
 constexpr int kMaxTakeNotes = 4096;
+constexpr const char* kTracksLeftOut = "chart.import.tracks_left_out";  // MG-4264
 
 struct SrcNote {
     std::int64_t onset = 0, duration = 0;
@@ -65,6 +66,8 @@ struct Song {
     std::map<std::string, Loss> losses;
     std::vector<std::string> trackNames;  // per track: its first non-empty track name (MG-3728)
     std::vector<MetaEv> markers;          // MG-3729: FF06 in (tick, track, file) order
+    std::vector<midi::LeftOutTrack> leftOut;  // MG-4264: tracks that the header does not name
+    std::string leftOutText;
     void lose(const std::string& code, int track, std::int64_t tick, std::int64_t n = 1) {
         auto& l = losses[code];
         if (l.count == 0) l.track = track, l.tick = tick;
@@ -83,6 +86,11 @@ Result<Song> readSong(const std::vector<std::uint8_t>& bytes) {
     s.ppq = f.division;
     s.tracks = static_cast<int>(f.tracks.size());
     s.trackNames.assign(static_cast<std::size_t>(s.tracks), std::string());
+    if (f.tracksLeftOut > 0) {
+        s.lose(kTracksLeftOut, s.tracks, -1, static_cast<std::int64_t>(f.tracksLeftOut));
+        s.leftOut = f.leftOut;
+        s.leftOutText = midi::leftOutTracksText(f);
+    }
     for (int ti = 0; ti < s.tracks; ++ti) {
         const auto& events = f.tracks[static_cast<std::size_t>(ti)].events;
         std::map<std::pair<int, int>, std::deque<std::pair<std::int64_t, int>>> open;
@@ -745,14 +753,22 @@ ImportResult importMidi(const std::vector<std::uint8_t>& bytes, const ImportOpti
     }
 
     Json losses = Json::array();
-    for (const auto& [code, l] : song.losses)
-        losses.push(JsonObject{{"code", code}, {"count", l.count}, {"track", l.track}, {"tick", l.tick}});
+    for (const auto& [code, l] : song.losses) {
+        Json loss = JsonObject{{"code", code}, {"count", l.count}, {"track", l.track}, {"tick", l.tick}};
+        if (code == kTracksLeftOut) {
+            Json names = Json::array();
+            for (const auto& t : song.leftOut) names.push(JsonObject{{"name", t.name}, {"number", t.number}});
+            loss["left_out"] = names;
+        }
+        losses.push(loss);
+    }
     rep["losses"] = losses;
     rep["sections"] = static_cast<std::int64_t>(sections.size());
     rep["bars"] = static_cast<std::int64_t>(nb);
     rep["chart_bytes"] = static_cast<std::int64_t>(r.chart.size());
     rep["chart_sha256"] = sha256Hex(r.chart);
     r.report = Json(rep);
+    r.leftOutTracks = song.leftOutText;
     return r;
 }
 

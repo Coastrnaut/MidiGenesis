@@ -231,6 +231,11 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
         if (auto* a = w_->findChild<QAction*>(QStringLiteral("actionCompose"))) a->trigger();
     });
     connect(w_->jobs(), &JobManager::jobFinished, this, [this](int id, const QString& st) { jobFinished(id, st); });
+    connect(w_, &MainWindow::keptSongChanged, this, [this] {  // MG-3935: after the end of the job, so it corrects "Song created"
+        if (const auto job = w_->keptSongJob()) flow_.kept(*job, w_->keptSongReason().toStdString());
+        else flow_.keptUsed();
+        refresh();
+    });
     // MG-1684: a song emptied after it was created takes back Listen, Open in Edit and Export MIDI (they need notes).
     connect(w_->document(), &StudioDocument::changed, this, [this] {
         bool anyNotes = false;
@@ -484,6 +489,8 @@ void SimpleComposePage::perform(const std::string& id) {
         }
     } else if (id == "edit") {
         if (auto* shellView = w_->studioShell()) shellView->switchTo(mg::shell::Workspace::Edit, mg::shell::CommandSource::Button);
+    } else if (id == "use") {
+        (void)w_->useComposedSong();  // its refusal comes back through keptSongChanged
     } else if (id == "cancel") {
         cancelJob();
     } else {
@@ -502,7 +509,7 @@ void SimpleComposePage::refresh() {
     create_->setEnabled(!creating && st != FlowState::Empty);
     cancel_->setVisible(creating);
     const auto n = flow_.next();
-    const bool showNext = n.id == "listen" || n.id == "edit" || n.id == "retry";
+    const bool showNext = n.id == "listen" || n.id == "edit" || n.id == "retry" || n.id == "use";
     next_->setVisible(showNext);
     next_->setText(QString::fromStdString(n.label));
     next_->setAccessibleName(QString::fromStdString(n.label));

@@ -245,6 +245,11 @@ ArchiveReport buildArchive(const std::vector<LoopCandidate>& candidates, const A
     return buildArchive(ptrs, s);
 }
 
+void ArchiveSelector::finished(const LoopCandidate& kept) {
+    if (selected_ || validateArchiveSettings(s_)) return;
+    last_ = buildArchive(std::vector<const LoopCandidate*>{&kept}, s_, &prints_, std::size_t{0}, &novelty_);
+}
+
 int ArchiveSelector::select(const LoopCandidate& current, const std::vector<LoopCandidate>& pool, std::string& reason) {
     if (validateArchiveSettings(s_)) {
         reason = "invalid_settings";
@@ -282,6 +287,7 @@ int ArchiveSelector::select(const LoopCandidate& current, const std::vector<Loop
         }
     }
     held_ = std::move(next);
+    selected_ = true;
     reason = pick >= 0 ? (noveltyPick ? kSelectBetterNovelty : "better") : allGuarded ? "guard" : "not_better";
     return pick;
 }

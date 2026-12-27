@@ -12,6 +12,7 @@
 // or contacts a provider. Part of mg_core: no Qt, no network, no filesystem.
 #include <cstddef>
 #include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -19,7 +20,9 @@
 
 #include "midigenesis/ai/provider_profile.h"
 #include "midigenesis/composer/brief.h"
+#include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/core/song_location.h"
 #include "midigenesis/workspace/service.h"
 
 namespace mg::composer {
@@ -66,6 +69,10 @@ struct LocationCheck {
     bool ok() const { return problems.empty(); }
 };
 LocationCheck checkLocation(std::string_view parent, std::string_view folder, const LocationFacts& facts);
+// MG-1315: the same rules for one path, shared with the notice on opening a song (midigenesis/core/song_location.h).
+using mg::LocationRisk;
+using mg::LocationRiskKind;
+using mg::locationRisk;
 
 // ---------------- providers ----------------
 struct ProviderOption {
@@ -111,5 +118,27 @@ using DraftBundleSaver = std::function<Result<ws::CheckpointRecord>(const std::v
 Result<ws::CheckpointRecord> storeNewSongDrafts(const QuickStartDraft& d, const DraftBundleSaver& save);
 // Workspace form: latest bundle of `branch` + both keys, one service checkpoint (reason manual) by the person.
 Result<ws::CheckpointRecord> storeNewSongDrafts(ws::WorkspaceService& service, std::string_view branch, const QuickStartDraft& d);
+
+// ---------------- MG-4128: the song's recorded provider, told when a song opens ----------------
+// Contract: specs/4128-mg-4128-song-names-missing-provider/contracts/song-provider.md. Reads only the stored choice and
+// the given profiles; contacts nothing and changes nothing. A message never repeats the stored text: an unreadable
+// choice is named by its error code, and a readable one only by the fields of a valid reference.
+enum class SongProviderState { None, SetUp, Missing, Recorded, Unreadable };
+std::string_view songProviderStateName(SongProviderState s);  // none | set_up | missing | recorded | unreadable
+struct SongProviderNotice {
+    SongProviderState state = SongProviderState::None;
+    std::optional<ai::ProfileReference> reference;  // a valid reference (set_up, missing, recorded)
+    std::string code;     // the read error code (unreadable)
+    std::string message;  // empty for none and set_up
+    bool needsNotice() const { return state == SongProviderState::Missing || state == SongProviderState::Unreadable; }
+};
+// `stored`: the song's composer.provider draft, if any. `profiles`: this computer's provider profiles, or nullptr when the
+// caller cannot read them (the command line): a recorded provider is then named as recorded.
+SongProviderNotice songProviderNotice(const std::optional<std::string>& stored, const ai::ProviderProfileRegistry* profiles);
+// The same for the latest drafts of `branch`, or of main when that branch has no recorded choice; drafts that cannot be read count
+// as no choice.
+SongProviderNotice songProviderNotice(ws::WorkspaceService& service, std::string_view branch, const ai::ProviderProfileRegistry* profiles);
+// {"state","kind","origin","model","id","code","message"}; null for none.
+Json songProviderNoticeJson(const SongProviderNotice& n);
 
 }  // namespace mg::composer

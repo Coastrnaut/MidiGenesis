@@ -11,6 +11,7 @@
 // Findings cite measured values that are recomputed before they are saved; values are symbolic measurements, never
 // judgements of quality or taste. The critique and revision roles may consult three read-only evaluation tools bound to
 // the loop's own versions (metric vector, metric localization, version comparison). Part of mg_core: no Qt, no network.
+#include <functional>
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
@@ -21,6 +22,7 @@
 
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/orchestration/critique_check_consistency.h"
 #include "midigenesis/orchestration/critique_iteration.h"
@@ -44,6 +46,10 @@ struct CritiqueCitation {
     int bar = 1;         // first bar, 1-based
     int bars = 1;
     double value = 0, typical = 0, deviation = 0;
+    // MG-2672: false when the round's target finding was not in the measured critique (or had no bar): the record says
+    // "located": false and carries no bar or bars, and the citation check refuses it. Contract:
+    // specs/2672-mg-2672-extends-mg-701-frozen-critique-statement-generator-for-check/contracts/critique-round-citation.md.
+    bool located = true;
     bool operator==(const CritiqueCitation&) const = default;
 };
 
@@ -57,6 +63,40 @@ struct CritiqueException {
     bool operator==(const CritiqueException&) const = default;
 };
 inline constexpr std::size_t kMaxCritiqueExceptions = 16;
+
+// MG-2725: one note change of a round in MG-498 order (kind added | removed | modified).
+struct RoundNoteChange {
+    std::string kind;
+    std::string track;  // shown track name (<= 64 bytes)
+    int bar = 1, beat = 1;
+    std::vector<std::string> fields;  // modified only, in MG-498 enum order (track | start | pitch | duration | velocity)
+    struct Side {
+        std::int64_t start = 0, duration = 0;
+        int velocity = 0, pitch = 0;
+        bool operator==(const Side&) const = default;
+    };
+    std::optional<Side> before, after;
+    bool operator==(const RoundNoteChange&) const = default;
+};
+// changes <= 64 in MG-498 order, cut when more; counts equal notesAdded/notesRemoved/notesModified.
+struct RoundNoteDiff {
+    std::vector<RoundNoteChange> changes;
+    bool cut = false;
+    int added = 0, removed = 0, modified = 0;
+    bool operator==(const RoundNoteDiff&) const = default;
+};
+inline constexpr std::size_t kRoundNoteChangesMax = 64;
+// SHA-256 of the exported MIDI bytes before and after the round. error = orch.critique.render => hashes empty, changed false.
+struct RoundRenderedChange {
+    std::string beforeHash, afterHash;
+    bool changed = false;
+    std::string error;
+    bool operator==(const RoundRenderedChange&) const = default;
+};
+// The rendered change of one round. `fingerprint` (empty = SHA-256 of the exported MIDI bytes) is a test seam: any
+// exception it throws is recorded as error orch.critique.render with empty hashes and changed false (FR-003).
+using MidiFingerprint = std::function<std::string(const Composition&)>;
+RoundRenderedChange roundRenderedChange(const Composition& before, const Composition& after, const MidiFingerprint& fingerprint = {});
 
 struct CritiqueRoundRecord {
     std::string loop;
@@ -80,6 +120,12 @@ struct CritiqueRoundRecord {
     std::vector<ReclassifiedBar> reclassified;
     std::size_t reclassifiedTotal = 0;
     std::vector<CritiqueException> exceptions;  // MG-2301: the loop's exceptions; JSON "exceptions" only when non-empty
+    // MG-2725: what the round changed, for the person. Absent in MG-374-era records (readers accept that); JSON
+    // revision_count, note_diff and rendered_change only when present. revisionCount = kept rounds up to and including
+    // this one; the diff and fingerprint compare the version before the round with the version it evaluated.
+    std::optional<int> revisionCount;
+    std::optional<RoundNoteDiff> noteDiff;
+    std::optional<RoundRenderedChange> renderedChange;
     bool operator==(const CritiqueRoundRecord&) const = default;
 };
 
@@ -106,6 +152,9 @@ struct CritiqueLoopConfig {
     std::optional<mgl::Document> plan;  // plan for MG-202 transactions; default: the base envelope's plan
     IterationOptions options;           // maxRounds, margin, patience, critic, revision, seed (offline)
     std::vector<CritiqueException> exceptions;  // MG-2301: 0..16; a resumed loop must pass the recorded ones
+    // MG-4274: when set, the list of `base` on entry; each round this call keeps or replays writes its bars over in it. A loop
+    // that had already stopped replays nothing and leaves the list as it is.
+    std::vector<gen::EngineSwap>* engineSwaps = nullptr;
 };
 
 class DurableCritiqueLoop {
@@ -139,6 +188,11 @@ struct CritiqueToolContext {
 // evaluate_metrics {family?}, evaluate_diagnose {metric, max_flagged?}, evaluate_compare {metric?}: strict, read-only,
 // JSON results with "aesthetic_judgement": false and the measurement basis.
 std::vector<ai::ClientTool> critiqueClientTools(const CritiqueToolContext& context);
+
+// MG-2672: the citation a round record stores for the target finding `findingId` of the measured critique `before`:
+// that finding's citation when it is there with a bar, otherwise an unlocated citation (located false; tool critic,
+// the round's metric and track).
+CritiqueCitation roundCitation(const CriticReport& before, const std::string& findingId, const std::string& metric, const std::string& track);
 
 Json critiqueRoundToJson(const CritiqueRoundRecord& r);
 Result<CritiqueRoundRecord> critiqueRoundFromJson(const Json& j);  // orch.critique.record

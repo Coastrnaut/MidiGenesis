@@ -13,6 +13,7 @@
 #include "mg_test_main.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>

@@ -8,7 +8,12 @@
 #   cmake -DSLOT=2 -DACTION=release -P cmake/agent_slot.cmake          # after the merge: detach the slot at BASE
 #   cmake -DSLOT=2 -DACTION=check -P cmake/agent_slot.cmake            # before merging: pre-merge check of the slot's branch
 #   cmake -DACTION=list -P cmake/agent_slot.cmake                      # slots, their branch, clean or not, built or cold
+#   cmake -DACTION=builds -P cmake/agent_slot.cmake                    # build trees nobody needs: folder, GB, reason (MG-4425)
+#   cmake -DACTION=builds -DDELETE=ON -P cmake/agent_slot.cmake        # remove these trees; rules: cmake/idle_builds.cmake
 #   cmake -DACTION=host -P cmake/agent_slot.cmake                      # host rule: default preset family, exe suffix
+#
+# agent-* worktrees: remove with cmake/worktree_cleanup.cmake (MG-1836: MG-4730: removes only when Git or the
+# backup has every song in it, listed in an index or not; never forced). -DCHECK_ONLY=ON only answers.
 #
 # Options: BASE (default main), RESET_BRANCH=ON (MG-3441: allow moving an existing branch that has commits BASE does not
 # contain back to BASE; without it such a branch is refused, a branch BASE contains is checked out as it is),
@@ -85,6 +90,71 @@ function(_slot_git out)
     set(${out} "${o}" PARENT_SCOPE)
 endfunction()
 
+# After the slot moves from <old> to its new HEAD: when a .gitattributes file changed, rewrite the files whose
+# line-ending attributes changed. git checkout leaves a file alone when its index entry is unchanged, so a file checked
+# out with CRLF keeps those bytes after "-text" is added and git status still shows clean (gate 3, 2026-12-24: 5 mg2304
+# fixtures; the same check runs in cmake/gate.cmake). Only those files are rewritten, so the build stays incremental.
+function(_slot_refresh_attr_paths path old)
+    _slot_git(new -C "${path}" rev-parse HEAD)
+    if(old STREQUAL "" OR old STREQUAL new)
+        return()
+    endif()
+    _slot_git(chg -C "${path}" diff --name-only "${old}" "${new}")
+    string(REPLACE "\n" ";" chg "${chg}")
+    set(any OFF)
+    foreach(p IN LISTS chg)
+        if(p MATCHES "(^|/)\\.gitattributes$")
+            set(any ON)
+        endif()
+    endforeach()
+    if(NOT any)
+        return()
+    endif()
+    _slot_git(gd -C "${path}" rev-parse --absolute-git-dir)
+    execute_process(COMMAND "${_SLOT_GIT}" -C "${path}" ls-files OUTPUT_FILE "${gd}/mg-attr-files.txt" RESULT_VARIABLE rc0)
+    set(attrs text eol crlf filter ident working-tree-encoding)
+    execute_process(COMMAND "${_SLOT_GIT}" -C "${path}" check-attr "--source=${old}" --stdin ${attrs}
+                    INPUT_FILE "${gd}/mg-attr-files.txt" OUTPUT_FILE "${gd}/mg-attr-old.txt" RESULT_VARIABLE rc1)
+    execute_process(COMMAND "${_SLOT_GIT}" -C "${path}" check-attr --stdin ${attrs}
+                    INPUT_FILE "${gd}/mg-attr-files.txt" OUTPUT_FILE "${gd}/mg-attr-new.txt" RESULT_VARIABLE rc2)
+    execute_process(COMMAND "${_SLOT_GIT}" -c core.autocrlf=false diff --no-index --no-color -U0
+                            "${gd}/mg-attr-old.txt" "${gd}/mg-attr-new.txt"
+                    OUTPUT_VARIABLE d ERROR_QUIET RESULT_VARIABLE rc3)
+    file(REMOVE "${gd}/mg-attr-files.txt" "${gd}/mg-attr-old.txt" "${gd}/mg-attr-new.txt")
+    if(NOT rc0 EQUAL 0 OR NOT rc1 EQUAL 0 OR NOT rc2 EQUAL 0 OR rc3 GREATER 1)
+        _slot_fail("agent_slot: comparing file attributes failed (${rc0}, ${rc1}, ${rc2}, ${rc3}) in ${path}")
+    endif()
+    string(REPLACE "\n" ";" d "${d}")
+    set(paths)
+    foreach(line IN LISTS d)
+        if(line MATCHES "^\\+([^+].*): [a-z-]+: [^:]*$")
+            list(APPEND paths "${CMAKE_MATCH_1}")
+        endif()
+    endforeach()
+    list(REMOVE_DUPLICATES paths)
+    list(LENGTH paths n)
+    if(n EQUAL 0)
+        return()
+    endif()
+    foreach(p IN LISTS paths)
+        file(REMOVE "${path}/${p}")
+    endforeach()
+    # In batches of 100 paths, to keep the command line short.
+    set(batch)
+    foreach(p IN LISTS paths)
+        list(APPEND batch "${p}")
+        list(LENGTH batch bn)
+        if(bn EQUAL 100)
+            _slot_git(o -C "${path}" checkout -q HEAD -- ${batch})
+            set(batch)
+        endif()
+    endforeach()
+    if(batch)
+        _slot_git(o -C "${path}" checkout -q HEAD -- ${batch})
+    endif()
+    _slot_say("agent_slot: .gitattributes changed: ${n} file(s) whose line-ending attributes changed were checked out again")
+endfunction()
+
 function(_slot_is_clean out path)
     _slot_git(st -C "${path}" status --porcelain --untracked-files=normal)
     string(STRIP "${st}" st)
@@ -117,8 +187,8 @@ endfunction()
 if(NOT DEFINED ACTION OR ACTION STREQUAL "")
     set(ACTION prepare)
 endif()
-if(NOT ACTION MATCHES "^(prepare|release|check|list|host)$")
-    _slot_fail("agent_slot: unknown ACTION '${ACTION}' (prepare, release, check, list, host)")
+if(NOT ACTION MATCHES "^(prepare|release|check|list|builds|host)$")
+    _slot_fail("agent_slot: unknown ACTION '${ACTION}' (prepare, release, check, list, builds, host)")
 endif()
 if(ACTION STREQUAL "host")
     # MG-988: the host rule this script applies (governance.r7_cmake_scripts_portable); no git, nothing changed.
@@ -168,6 +238,15 @@ if(ACTION STREQUAL "list")
         endif()
         _slot_say("${_s}  ${_b}  ${_clean}  ${_built}")
     endforeach()
+    return()
+endif()
+
+# ---------------------------------------------------------------------------------------------------------------
+# builds
+# ---------------------------------------------------------------------------------------------------------------
+if(ACTION STREQUAL "builds")
+    include("${CMAKE_CURRENT_LIST_DIR}/idle_builds.cmake")
+    mg_idle_builds()
     return()
 endif()
 
@@ -262,7 +341,9 @@ if(ACTION STREQUAL "release")
     if(NOT _rc EQUAL 0)
         _slot_fail("agent_slot: pre-merge check failed for slot-${SLOT} (exit ${_rc}); the slot stays on its branch")
     endif()
+    _slot_git(_old_head -C "${_path}" rev-parse HEAD)
     _slot_git(_o -C "${_path}" checkout --detach "${BASE}")
+    _slot_refresh_attr_paths("${_path}" "${_old_head}")
     _slot_say("agent_slot: slot-${SLOT} released (detached at ${BASE}); its build trees are kept")
     return()
 endif()
@@ -305,6 +386,7 @@ else()
     endif()
     _slot_refuse_loose_commits("${_path}")
 endif()
+_slot_git(_old_head -C "${_path}" rev-parse HEAD)
 
 # git only rewrites files that differ, so mtimes of unchanged sources (and therefore the incremental build) are kept.
 if(_branch_mode STREQUAL "keep")
@@ -321,6 +403,7 @@ else()
     _slot_git(_short -C "${_path}" rev-parse --short HEAD)
     _slot_say("agent_slot: slot-${SLOT} on branch ${BRANCH} from ${BASE} (${_short})")
 endif()
+_slot_refresh_attr_paths("${_path}" "${_old_head}")
 
 if(NOT _no_configure)
     # Slots on the Ninja preset share compiled product code with each other through the second compiler cache

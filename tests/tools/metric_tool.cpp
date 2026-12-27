@@ -13,10 +13,14 @@
 //   metric_tool adherence <fixture>      MG-271: structure adherence report of a fixed request, as JSON
 //   metric_tool localize <fixture> <id>  MG-272: bar / track / phrase localization of one metric, as JSON
 //   metric_tool song-time <project>      MG-623: time the song family on a .mgproj (best of 5 runs, milliseconds)
+//   metric_tool localize-change <before> <after> <id>  MG-2416: where a change between two projects lands, as JSON
+//   metric_tool motif-search <project> <track> <bar> <bars> [--limits]  MG-2416: the MG-687 motif search report for the
+//                                        notes of that track window (1-based bar), as JSON; --limits adds how far it looked
 #include "mg_test_main.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <regex>
@@ -28,6 +32,7 @@
 #include "../support/metric_reference_fixtures.h"
 #include "../support/runtime_pins.h"
 #include "midigenesis/analysis/calibration.h"
+#include "midigenesis/analysis/change_localization.h"
 #include "midigenesis/analysis/diversity.h"
 #include "midigenesis/analysis/localization.h"
 #include "midigenesis/analysis/metric_catalog.h"
@@ -446,6 +451,32 @@ MG_TEST_MAIN_ARGS(metric_tool, int argc, char** argv) {
             return 3;
         }
         return writeFile(p, baselineSnapshot(mg::testfx::metricReferenceFixtures())) ? 0 : 2;
+    }
+    if (cmd == "motif-search" && (argc == 6 || (argc == 7 && std::string(argv[6]) == "--limits"))) {  // MG-2416: opt-in limits
+        auto song = mg::loadProject(argv[2]);
+        if (!song) { std::fprintf(stderr, "cannot load %s: %s\n", argv[2], song.error().message.c_str()); return 2; }
+        const mg::Composition& c = song.value();
+        const int bar = std::atoi(argv[4]), bars = std::atoi(argv[5]);
+        const auto track = std::find_if(c.tracks.begin(), c.tracks.end(), [&](const mg::Track& t) { return t.name == argv[3]; });
+        if (track == c.tracks.end() || bar < 1 || bars < 1) { std::fprintf(stderr, "no track named %s, or a bar below 1\n", argv[3]); return 2; }
+        const mg::Tick from = c.timeMap.barToTick(bar - 1), to = c.timeMap.barToTick(bar - 1 + bars);
+        std::vector<mg::Note> motif;
+        for (const auto& n : track->notes)
+            if (n.start >= from && n.start < to) motif.push_back(n);
+        auto r = mg::analysis::searchMotifAllVoices(c, motif);
+        if (!r) { std::fprintf(stderr, "%s: %s\n", r.error().code.c_str(), r.error().message.c_str()); return 2; }
+        std::printf("%s\n", mg::analysis::motifSearchReportJson(c, r.value(), argc == 7).dump(1).c_str());
+        return 0;
+    }
+    if (cmd == "localize-change" && argc == 5) {  // MG-2416: changed bars and notes, one metric per bar, regions, findings
+        auto before = mg::loadProject(argv[2]);
+        if (!before) { std::fprintf(stderr, "cannot load %s: %s\n", argv[2], before.error().message.c_str()); return 2; }
+        auto after = mg::loadProject(argv[3]);
+        if (!after) { std::fprintf(stderr, "cannot load %s: %s\n", argv[3], after.error().message.c_str()); return 2; }
+        auto r = mg::analysis::localizeChange(before.value(), after.value(), argv[4]);
+        if (!r) { std::fprintf(stderr, "%s: %s\n", r.error().code.c_str(), r.error().message.c_str()); return 2; }
+        std::printf("%s\n", mg::analysis::changeLocalizationJson(r.value()).dump().c_str());
+        return 0;
     }
     if (cmd == "song-time" && argc == 3) {  // MG-623 NFR-002
         auto c = mg::loadProject(argv[2]);

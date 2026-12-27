@@ -98,7 +98,7 @@ MG_TEST_MAIN_ARGS(mgl_lint_engine_preconditions_check, int argc, char** argv) {
     const auto* piano = cells(rep).front();
     for (const auto* f : cells(rep))
         if (f->track == "PIANO") piano = f;
-    LE_CHECK(piano->message.find("vl_contrary_outer") != std::string::npos && piano->hint.find("5") != std::string::npos);
+    LE_CHECK(piano->message.find("vl_contrary_outer") != std::string::npos && piano->hint.find("to 3 bars") != std::string::npos);
     // The strict validation names only the first failing cell (MG-1258).
     std::size_t strictFailed = 0;
     for (const auto& d : mgl::engineStageErrors(doc))

@@ -354,6 +354,8 @@ std::vector<exporter::SoundFontRights> approvedSoundFonts(const QStringList& man
 
 std::int64_t soundFontFingerprintReads() { return gFingerprintReads.load(); }
 
+Result<exporter::SoundFontInfo> soundFontFingerprint(const QString& path) { return fingerprint(path); }
+
 // ---------------- MG-1429 path spellings ----------------
 #ifdef _WIN32  // only the Windows short-path spelling needs it
 namespace {

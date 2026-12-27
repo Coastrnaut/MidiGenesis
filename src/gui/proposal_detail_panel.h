@@ -3,7 +3,7 @@
 // source in plain words (mock, native or provider), the summary supplied with the result (labelled as the result's
 // own statement, not the model's reasoning; "no summary was recorded" otherwise), every changed note in a table, the
 // exact changed region, base -> candidate symbolic measures (unknown stays unknown) and linked provider audit rows.
-// Read only: showing the detail never writes. Not docked yet.
+// Read only: showing the detail never writes. Shown in the composer tabs (Proposal).
 #include <QString>
 #include <QWidget>
 

@@ -22,6 +22,11 @@ inline constexpr std::size_t kMaxProjectJsonElements = 12'000'000u;
 // The JSON bounds of a project body: kMaxProjectFileBytes, depth 128, kMaxProjectJsonElements.
 Json::Limits projectJsonLimits();
 
+// MG-4263 (FR-012): the entry of the song that only its stored versions keep: which questions of an earlier limited merge the
+// person has answered. It is in no project file and no export folder.
+inline constexpr const char* kStoredVersionsOnlyKey = "merge.decided";
+Composition withoutStoredOnly(Composition c);
+
 // Project file = canonical composition JSON wrapped with a format header and content hash.
 Status saveProject(const std::string& path, const Composition& c);
 // The exact bytes saveProject writes (format header line + canonical body), for callers that write elsewhere (MG-332).
@@ -63,6 +68,10 @@ public:
     std::uint64_t byteCap() const { return byteCap_; }
     std::uint64_t bytes() const { return bytes_; }                  // estimated bytes of the kept copies
     std::size_t droppedForMemory() const { return droppedForMemory_; }  // steps dropped by the byte cap so far
+    // MG-4465: the shown step counted from the first step ever pushed, so a remembered step stays comparable after old
+    // steps were dropped (capacity or byte cap); dropped(): the steps dropped from the oldest end so far.
+    std::uint64_t position() const { return dropped_ + cursor_; }
+    std::uint64_t dropped() const { return dropped_; }
 
 private:
     struct Entry { Composition comp; std::string label; std::uint64_t bytes = 0; };
@@ -74,6 +83,7 @@ private:
     std::uint64_t byteCap_ = 0;
     std::uint64_t bytes_ = 0;
     std::size_t droppedForMemory_ = 0;
+    std::uint64_t dropped_ = 0;  // MG-4465
 };
 
 // Append-only journal of full snapshots. Each record is length-prefixed and hashed; a torn tail

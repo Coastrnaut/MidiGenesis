@@ -82,6 +82,8 @@ void ac02() {
         {"www.anthropic.com/api", "url"},
         {"api.anthropic.com/v1/models", "url"},
         {"claude.ai/settings", "url"},
+        {"https://platform.claude.com/settings/keys", "url"},  // MG-4060: today's console address
+        {"platform.claude.com/settings/keys", "url"},
     };
     for (const auto& [value, reason] : wrong) {
         CountingModels models;
@@ -93,7 +95,8 @@ void ac02() {
         check(!v.ok && v.error.kind == ConnectErrorKind::KeyFormat && v.error.code == "connect.key_format", "key_format: " + reason);
         check(v.error.reason == reason, "typed reason " + reason + " got " + v.error.reason);
         check(v.requests == 0 && models.calls == 0, "zero calls including model lookup: " + reason);
-        check(v.error.message.find("fake") == std::string::npos && v.error.message.find("anthropic.com/") == std::string::npos,
+        check(v.error.message.find("fake") == std::string::npos && v.error.message.find("anthropic.com/") == std::string::npos &&
+                  v.error.message.find("claude.com") == std::string::npos,
               "message never repeats the value: " + reason);
         check(keyShapeIssueName(keyShapeIssue(value)) == reason, "keyShapeIssue " + reason);
         // The full connect (what the dialog's Connect runs) also sends nothing.

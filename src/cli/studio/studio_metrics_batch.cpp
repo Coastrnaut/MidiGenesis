@@ -90,9 +90,15 @@ Result<Json> cmdMetricsBatch(Invocation& inv) {
     // Refuse an existing table before the (long) scoring; writeOutput checks again when it writes.
     if (fs::exists(pathFromUtf8(p["out"].asString()), ec) && !p["overwrite"].asBool())
         return Result<Json>::fail("studio.output.exists", "the output file already exists and was not changed; pass --overwrite to replace it");
+    // MG-2998: the coverage report is refused the same way, before scoring.
+    const bool coverage = p["coverage"].isString();
+    if (coverage && fs::exists(pathFromUtf8(p["coverage"].asString()), ec) && !p["overwrite"].asBool())
+        return Result<Json>::fail("studio.output.exists", "the coverage file already exists and was not changed; pass --overwrite to replace it");
     const std::string scorer = analysis::metricsBatchScorerSha256();
     std::uint64_t rowCount = 0, scored = 0, partial = 0;
     std::string table;
+    std::string coverageText;  // MG-2998
+    Json leadStates;           // MG-3044
     if (partMode) {
         const auto files = analysis::scoreBatchPart(entries.value(), part, jobs);
         for (const auto& f : files) {
@@ -103,14 +109,36 @@ Result<Json> cmdMetricsBatch(Invocation& inv) {
             }
         }
         table = analysis::metricsBatchPartTable(files, scorer);
+        if (coverage) {
+            std::vector<const analysis::BatchRow*> ptrs;
+            for (const auto& f : files)
+                for (const auto& r : f.rows) ptrs.push_back(&r.row);
+            coverageText = analysis::metricsBatchCoverageText(analysis::metricsBatchCoverage(ptrs), scorer, ptrs.size(),
+                                                              part.windowBars ? "windows" : "songs");
+        }
     } else {
         const auto rows = analysis::scoreBatch(entries.value(), leads, jobs);
         for (const auto& r : rows) scored += r.ok() ? 1 : 0;
+        if (p["lead_lane_from"].isString()) {  // MG-3044: the lead-lookup state counts, only with a lead map
+            Json states = Json::object();
+            for (const auto& [state, count] : analysis::leadStateCounts(rows)) states[state] = Json(count);
+            leadStates = states;
+        }
         rowCount = rows.size();
         table = analysis::metricsBatchTable(rows, scorer);
+        if (coverage) {
+            std::vector<const analysis::BatchRow*> ptrs;
+            for (const auto& r : rows) ptrs.push_back(&r);
+            coverageText = analysis::metricsBatchCoverageText(analysis::metricsBatchCoverage(ptrs), scorer, ptrs.size(), "songs");
+        }
     }
     auto written = inv.writeOutput(p["out"].asString(), table, "tsv");
     if (!written.ok()) return written;
+    Result<Json> coverageWritten = Result<Json>(Json());
+    if (coverage) {
+        coverageWritten = inv.writeOutput(p["coverage"].asString(), coverageText, "tsv");
+        if (!coverageWritten.ok()) return coverageWritten;
+    }
     Json j = Json::object();
     j["schema"] = analysis::kMetricsBatchSummarySchema;
     j["rows"] = Json(rowCount);
@@ -122,6 +150,11 @@ Result<Json> cmdMetricsBatch(Invocation& inv) {
     j["jobs"] = Json(static_cast<std::int64_t>(jobs));
     j["out"] = written.value();
     j["interpretation"] = "diagnostic values, not quality judgements";
+    if (leadStates.isObject()) j["lead_states"] = leadStates;  // MG-3044
+    if (coverage) {  // MG-2998: only with --coverage
+        j["coverage"] = coverageWritten.value();
+        j["coverage_schema"] = analysis::kMetricsBatchCoverageSchema;
+    }
     if (partMode) {  // MG-3708 (FR-007)
         j["part"] = "drums";
         // Absent rather than null: the catalogue's schema subset has one type per field.
@@ -154,7 +187,9 @@ CatalogInfo metricsBatchCatalog() {
         "drum_map": {"type": "string", "minLength": 1, "maxLength": 4096,
                      "description": "with part: text file of FROM<TAB>TO drum pitch lines (TO empty or - drops the note); unlisted pitches kept"},
         "window_bars": {"type": "string", "pattern": "^[0-9]{1,2}$", "description": "with part: score non-overlapping windows of 1 to 64 bars, one row each; a trailing partial window is counted, not scored"},
-        "overwrite": {"type": "boolean", "description": "replace an existing table"}}})json");
+        "coverage": {"type": "string", "minLength": 1, "maxLength": 4096,
+                     "description": "also write the per-metric coverage report (mg.metrics_batch.coverage/1): eligible, missing and not-scored counts, the failure condition and the most frequent reason (MG-2998)"},
+        "overwrite": {"type": "boolean", "description": "replace an existing table (and coverage report)"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "rows", "scored", "failed", "metric_count", "scorer_sha256", "source_commit", "jobs", "out", "interpretation"],
         "description": "mg.metrics_batch.summary.v1: the table's row counts, its scorer digest and the written file",
         "properties": {
@@ -165,7 +200,12 @@ CatalogInfo metricsBatchCatalog() {
         "interpretation": {"type": "string", "enum": ["diagnostic values, not quality judgements"]},
         "part": {"type": "string", "enum": ["drums"]}, "drum_map_sha256": {"type": "string"},
         "window_bars": {"type": "integer", "minimum": 1}, "windows": {"type": "integer", "minimum": 0},
-        "partial_windows_skipped": {"type": "integer", "minimum": 0}}})json");
+        "partial_windows_skipped": {"type": "integer", "minimum": 0},
+        "lead_states": {"type": "object", "description": "only with lead_lane_from: the lead-lookup state counts of the rows (MG-3044)",
+                        "properties": {"mapped": {"type": "integer", "minimum": 0}, "missing": {"type": "integer", "minimum": 0},
+                                       "no_match": {"type": "integer", "minimum": 0}, "invalid": {"type": "integer", "minimum": 0},
+                                       "not_looked_up": {"type": "integer", "minimum": 0}}},
+        "coverage": {"type": "object"}, "coverage_schema": {"type": "string", "enum": ["mg.metrics_batch.coverage/1"]}}})json");
     c.sideEffect = "read";  // reads the listed files; writes only the --out table
     c.baseRevision = "none";
     c.examples = {{{"studio", "metrics", "batch", "--list", "{song}", "--out", "{outdir}/table.tsv", "--json"}, 2,
@@ -173,7 +213,9 @@ CatalogInfo metricsBatchCatalog() {
                   {{"studio", "metrics", "batch", "--all", "--out", "{outdir}/table.tsv", "--json"}, 2,
                    "without --list the command is refused with studio.usage.metrics_batch"},
                   {{"studio", "metrics", "batch", "--list", "{song}", "--all", "--out", "{outdir}/table.tsv", "--window-bars", "4", "--json"}, 2,
-                   "--window-bars without --part drums is refused with studio.usage.metrics_batch"}};
+                   "--window-bars without --part drums is refused with studio.usage.metrics_batch"},
+                  {{"studio", "metrics", "batch", "--list", "{song}", "--out", "{outdir}/table.tsv", "--coverage", "{outdir}/coverage.tsv", "--json"}, 2,
+                   "--coverage without --all is refused with studio.usage.metrics_batch (MG-2998)"}};
     return c;
 }
 
@@ -184,7 +226,7 @@ void addMetricsBatchCommand(Registry& r) {
                    {0, 1, 2, 3, 5, 7}, cmdMetricsBatch};
     row.catalog = metricsBatchCatalog();
     row.songOptional = true;
-    row.valueOptions = {"list", "lead-lane-from", "jobs", "part", "drum-map", "window-bars"};
+    row.valueOptions = {"list", "lead-lane-from", "jobs", "part", "drum-map", "window-bars", "coverage"};
     r.add(std::move(row));
 }
 

@@ -19,6 +19,7 @@
 #include "mainwindow.h"
 #include "palette_routes.h"
 #include "shell_presentation.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 
@@ -62,7 +63,7 @@ QStringList menuChain(const QAction* a) {
 // MG-2789: the window's per-user settings (the same store as the keyboard overrides).
 std::unique_ptr<QSettings> windowSettings(MainWindow& w) {
     const QString file = w.settingsFile();
-    return std::unique_ptr<QSettings>(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+    return qt::openUserSettings(file);
 }
 constexpr const char* kHistoryKey = "palette/history";
 

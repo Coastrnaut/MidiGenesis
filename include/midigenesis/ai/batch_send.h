@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "midigenesis/ai/batch_route.h"
+#include "midigenesis/ai/outcome_tally.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/response_isolation.h"
 
@@ -100,6 +101,9 @@ struct BatchRequestRecord {
     // MG-3847: on a stopped batch only (state cancelled): "answered" (the provider returned a result other than its
     // cancelled one) or "cancelled". Absent everywhere else, so other records keep their bytes.
     std::optional<std::string> outcome;
+    // MG-1329 FR-012: the model that answered, only when it is not the batch's model; "" = the answer named none. The
+    // paid answer is kept and used all the same. Absent everywhere else, so other records keep their bytes.
+    std::optional<std::string> servedModel;
 };
 // Everything a later session needs to count and collect the batch
 // (specs/3802-mg-3802-batch-resume-after-restart/data-model.md).
@@ -125,13 +129,21 @@ struct BatchItemOutcome {
     std::string name;
     bool missing = false;  // the provider gave no result for this request
     StructuredResponse response;
+    std::optional<std::string> servedModel;  // MG-1329 FR-012: as BatchRequestRecord::servedModel
 };
 struct BatchCollected {
     bool ok = false;
     bool pending = false;
     std::string code, message;
+    std::string model;                    // the model the batch asked for ("" when no open batch has the name)
     std::vector<BatchItemOutcome> items;  // in the order of the batch; empty unless ok and not pending
 };
+
+// MG-2354: the outcome tally of a collected batch. Items are matched to planned names by BatchItemOutcome::name; a
+// missing item of a submitted batch was sent with no result, so it is uncertain (held). Errors: outcome.tally_invalid
+// (a pending or failed collection, and every tallyOutcomes error).
+Result<OutcomeTally> tallyBatch(const BatchCollected& c, const std::vector<std::string>& planned,
+                                const std::function<bool(const BatchItemOutcome&)>& musicStored);
 
 // The complete content of a request, as a SHA-256 (the audit fingerprint leaves out tool calls and results).
 std::string batchFingerprint(const StructuredRequest& r);

@@ -34,6 +34,12 @@ ProviderFailure toolArgumentsFailure(StopReason stop, const std::string& stopRaw
     return makeFailure(FailureKind::LimitExceeded, "tool.arguments_truncated", msg, httpStatus);
 }
 
+StructuredRequest toolLoopRequest(StructuredRequest req, const std::vector<ClientTool>& tools) {
+    req.tools.clear();
+    for (const auto& t : tools) req.tools.push_back(t.definition);
+    return req;
+}
+
 ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const std::vector<ClientTool>& tools, const ToolLoopOptions& opts) {
     ToolLoopResult out;
     out.correlationId = opts.correlationId.empty() ? nextCorrelationId() : opts.correlationId;
@@ -47,7 +53,6 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
     // Definitions: unique valid names, object schemas, strict tools within the documented subset and limits.
     std::map<std::string, const ClientTool*> byName;
     int strictCount = 0, optional = 0, unions = 0;
-    req.tools.clear();
     for (const auto& t : tools) {
         if (!t.handler) return fail(FailureKind::InvalidRequest, "tool.definition", "tool '" + t.definition.name + "' has no handler");
         if (!byName.emplace(t.definition.name, &t).second) return fail(FailureKind::InvalidRequest, "tool.definition", "duplicate tool name '" + t.definition.name + "'");
@@ -58,8 +63,11 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
             optional += rep.optionalParameters;
             unions += rep.unionParameters;
         }
-        req.tools.push_back(t.definition);
     }
+    req = toolLoopRequest(std::move(req), tools);
+    // MG-1368: the turns given are the song context; everything the conversation adds comes after it. A caller's own
+    // declaration is kept. Off unless the caller asks (see ToolLoopOptions::cacheSongContext).
+    if (opts.cacheSongContext && !req.stableContextTurn && !req.turns.empty()) req.stableContextTurn = req.turns.size() - 1;
     if (req.outputSchema) {
         const auto rep = checkProviderSchema(*req.outputSchema);
         optional += rep.optionalParameters;
@@ -87,7 +95,13 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         if (saved) {
             r = std::move(*saved);
             ++out.replayedTurns;
+            out.answeredBy = r.answeredBy;
+            if (opts.onAnswer) opts.onAnswer(r.answeredBy);
             return Call::Done;
+        }
+        if (opts.mayTakeTurn && !opts.mayTakeTurn()) {  // MG-4749
+            out.failure = makeFailure(FailureKind::Cancelled, "budget.cancelled", "the run was stopped before this turn; nothing was sent");
+            return Call::Refused;
         }
         if (opts.journal) {
             if (auto f = opts.journal->beforeSend(iteration, request)) {
@@ -97,6 +111,8 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         }
         r = provider.send(request);
         ++out.providerCalls;
+        out.answeredBy.reset();
+        if (opts.onAnswer) opts.onAnswer(std::nullopt);
         if (opts.journal) {
             if (auto f = opts.journal->afterResponse(iteration, r)) {
                 out.failure = *f;
@@ -123,12 +139,13 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         if (left <= 0) return false;
         send = base;
         if (send.maxTokens > left) send.maxTokens = static_cast<int>(left);
-        if (!send.tools.empty() && (!usageComplete || left < opts.minToolCallTokens)) {
+        const bool unreported = opts.withholdOnUnreportedUsage && !usageComplete;  // MG-4554: off on the role path
+        if (!send.tools.empty() && (unreported || left < opts.minToolCallTokens)) {
             send.tools.clear();
             offered = false;
             out.toolsWithheld = true;
             out.log.push_back({iteration, out.correlationId, "", "", false, false,
-                               usageComplete ? "tools withheld: budget left " + std::to_string(left) + " < minimum call " + std::to_string(opts.minToolCallTokens)
+                               !unreported ? "tools withheld: budget left " + std::to_string(left) + " < minimum call " + std::to_string(opts.minToolCallTokens)
                                              : "tools withheld: usage not reported (budget left " + std::to_string(left) + ")"});
         }
         return true;
@@ -142,11 +159,17 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         StructuredResponse r;
         StructuredRequest budgetReq;
         bool toolsOffered = true;
-        if (!budgeted(iteration, req, budgetReq, toolsOffered)) return exhausted();
+        const bool held = opts.journal && opts.journal->holdsAnswer(iteration);  // MG-4765: paid already
+        const bool withheldBefore = out.toolsWithheld;
+        if (!budgeted(iteration, req, budgetReq, toolsOffered) && !held) return exhausted();
         if (oneCall(iteration, opts.outputBudgetTokens > 0 ? budgetReq : req, r) != Call::Done) return out;
         if (!r.ok) {
             out.failure = r.failure;
             return out;
+        }
+        if (held && !r.toolCalls.empty()) {  // it was asked with the tools, whatever the budget is now
+            toolsOffered = !req.tools.empty();
+            out.toolsWithheld = withheldBefore;
         }
         out.stopReason = r.stopReason;
         out.stopReasonRaw = r.stopReasonRaw;
@@ -155,6 +178,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         assistant.contentBlocks = r.contentBlocks;  // MG-1214: thinking goes back unchanged on the next request
         switch (r.stopReason) {
             case StopReason::EndTurn:
+            case StopReason::None:  // MG-4619 FR-011: Claude Code reported no stop reason; read as an ended turn, never guessed as end_turn
             case StopReason::StopSequence:
                 if (!r.toolCalls.empty()) return fail(FailureKind::MalformedResponse, "tool.protocol", "tool calls without the tool_use stop reason");
                 out.transcript.push_back(assistant);
@@ -239,9 +263,18 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
                                                true});
                 continue;
             }
+            if (res.content.size() > opts.maxResultChars) ev.shortenedFrom = res.content.size();  // MG-4314: the record says so
             out.log.push_back(ev);
             if (opts.stopAfterTool && opts.stopAfterTool(c, res)) stopNow = true;
             results.toolResults.push_back({c.id, clipUtf8(res.content, opts.maxResultChars), !res.ok});
+        }
+        // MG-1371: the counts of the next request, on its newest user turn (only when the caller asked and a call is left).
+        if (opts.budgetNotice && !stopNow && maxIterations - iteration >= 1) {
+            BudgetNoticeCounts n;
+            n.callsLeft = maxIterations - iteration;
+            n.callLimit = maxIterations;
+            if (opts.outputBudgetTokens > 0) n.tokensLeft = usageComplete ? opts.outputBudgetTokens - out.usage.outputTokens : -1LL;
+            results.text = opts.budgetNotice(n);
         }
         req.turns.push_back(assistant);
         req.turns.push_back(results);
@@ -295,7 +328,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
     if (!r.toolCalls.empty() || r.stopReason == StopReason::ToolUse) return invalid("tool_call", FailureKind::MalformedResponse);
     if (r.stopReason == StopReason::MaxTokens || r.stopReason == StopReason::ContextWindowExceeded) return invalid("truncated", FailureKind::MalformedResponse);
     if (r.stopReason == StopReason::Refusal) return invalid("refusal", FailureKind::Refusal);
-    if (r.stopReason != StopReason::EndTurn && r.stopReason != StopReason::StopSequence) return invalid("malformed", FailureKind::MalformedResponse);
+    if (r.stopReason != StopReason::EndTurn && r.stopReason != StopReason::StopSequence && r.stopReason != StopReason::None) return invalid("malformed", FailureKind::MalformedResponse);
     if (req.outputSchema) {
         auto parsed = Json::parse(r.text);
         if (!parsed.ok() || validateJsonSchema(parsed.value(), *req.outputSchema)) return invalid("malformed", FailureKind::MalformedResponse);

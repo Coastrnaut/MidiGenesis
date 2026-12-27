@@ -12,6 +12,7 @@
 #include "pyvalue.h"
 #include "run_preflight.h"
 #include "runner_checks.h"
+#include "spend_stream.h"
 #include "status_guard.h"
 
 #include <algorithm>
@@ -332,6 +333,14 @@ Outcome runEntryCommand(const Args& a) {
         }
         seedsArg = v;
     }
+    // MG-1334: a profile that names a spend stream holds that stream's run lock from here, before anything is written,
+    // until the command returns (stream_busy, stream_lock_unavailable); started by run-all with --stream-held yes, the
+    // lock must instead be held by the run-all (stream_lock_not_held)
+    const auto streamHeld = a.value("stream-held");
+    if (streamHeld && *streamHeld != "yes") throw EvidenceError(kExitUsage, "evidence.usage.argument", "--stream-held takes yes");
+    std::optional<fs::path> streamProfile;
+    if (auto v = a.value("profile"); v && !v->empty()) streamProfile = resolvePath(pathFromUtf8(*v));
+    const auto streamLock = takeStreamLock(streamProfile, streamHeld.has_value());
     const bool dryRun = a.flag("dry-run"), mock = a.flag("mock"), useFallback = a.flag("use-fallback");
     const std::string mode = (binRootArg && !binRootArg->empty() && !dryRun && !mock) ? "registered" : "dry";
     const bool registered = mode == "registered";
@@ -799,10 +808,10 @@ std::vector<Command> runCommands() {
     run.schema = kRunSchema;
     run.usage = "--entry Exx [--bin-root DIR [--cleanroom-record FILE] | --evidence-record FILE [--bin-root DIR] | --dev-bin DIR] [--dry-run] [--mock] [--use-fallback] [--seeds LIST] "
                 "[--out DIR] [--evidence-dir DIR] [--root DIR] [--clock T] [--python EXE] [--runner FILE] "
-                "[--revision REV] [--profile FILE] [--spend-journal FILE] [--status-records FILE] [--sealed-list FILE] | "
+                "[--revision REV] [--profile FILE] [--spend-journal FILE] [--stream-held yes] [--status-records FILE] [--sealed-list FILE] | "
                 "--entry docs/lab/experiments/<name>/prereg.md [--bin DIR] [--root DIR] [--python EXE]";
     run.valueOptions = {"entry", "bin-root", "dev-bin", "seeds", "out", "evidence-dir", "root", "clock", "python", "runner", "bin",
-                        "revision", "profile", "spend-journal",
+                        "revision", "profile", "spend-journal", "stream-held",
                         "cleanroom-record", "evidence-record", "status-records", "sealed-list"};
     run.flagOptions = {"dry-run", "mock", "use-fallback"};
     run.run = runEntryCommand;

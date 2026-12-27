@@ -11,6 +11,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/result.h"
@@ -27,7 +28,7 @@ struct NoteChange {
     StableId note = 0;
     DiffKind kind = DiffKind::Modified;   // Moved: start or track changed (other fields may also change)
     StableId fromTrack = 0, toTrack = 0;  // 0 when absent on that side
-    std::vector<std::string> fields;      // changed fields, sorted: articulation, duration, motif, pitch, start, track, velocity
+    std::vector<std::string> fields;      // changed fields, sorted: articulation, duration, motif, pitch, release_velocity, start, track, velocity
     std::optional<Note> before, after;
     bool operator==(const NoteChange&) const = default;
 };
@@ -89,7 +90,9 @@ struct VersionDiff {
     std::vector<ConstraintChange> constraints;  // by id
     std::vector<LockChange> locks;          // by subject, then identity
     std::optional<PlanChange> plan;
-    std::vector<std::string> song;          // changed song settings: key, key_changes, meters, ppq, tempos, title
+    std::vector<std::string> song;          // changed song settings: key, key_changes, meters, ppq, setting:<name>, tempos, title
+    // MG-4161: notes of equal content that have a new number (old number -> new number, by old number); not in `notes`.
+    std::vector<std::pair<StableId, StableId>> renumbered;
     bool empty() const;
     std::size_t count(DiffKind k) const;  // notes of that kind
     std::string summary() const;          // plain text with counts per category (screen-reader friendly)
@@ -105,5 +108,18 @@ Result<Snapshot> resolveVersionRef(WorkspaceService& service, std::string_view w
 
 // Resolves each side with resolveVersionRef, then compares the verified content. Errors: as resolveVersionRef.
 Result<VersionDiff> diffVersions(WorkspaceService& service, std::string_view from, std::string_view to);
+
+// MG-1789: per-bar note F1 between two versions. Bars are counted on `to`'s time map for both sides (bar = 1-based bar
+// of a note's onset). A note matches by (track id, onset tick, pitch), repeated notes counted (multiset intersection).
+// f1 = 2*matched/(fromNotes+toNotes), exactly 1.0 when both are 0. Rows for every bar 1..N, N = max(the bars of `to`
+// (its end tick), the last bar holding a note on either side). `from` is the older side: its notes past the end of `to`
+// are placed in further bars counted on its own time map (compared against no notes). Pure, deterministic.
+struct BarMatch {
+    int bar = 0;
+    std::size_t fromNotes = 0, toNotes = 0, matched = 0;
+    double f1 = 1.0;
+    bool operator==(const BarMatch&) const = default;
+};
+std::vector<BarMatch> barMatches(const Composition& from, const Composition& to);
 
 }  // namespace mg::ws

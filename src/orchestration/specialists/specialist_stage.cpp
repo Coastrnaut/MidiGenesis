@@ -441,6 +441,8 @@ SpecialistOutput runSpecialist(const std::string& role, const Snapshot& s, const
         out.notes.push_back("not a specialist role");
         return out;
     }
+    // MG-3843: the provenance names the role, so every request it makes carries the MG-833 role label (askProvider).
+    out.provenance.role = a.role;
     if (a.track.empty()) {
         out.notes.push_back(a.reason + "; analysis only");
         return out;

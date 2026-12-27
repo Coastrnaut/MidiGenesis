@@ -183,6 +183,7 @@ Result<std::size_t> recordCriticFindings(ws::WorkspaceService& song, ws::IdGener
 }
 
 std::string NavigationTarget::text() const {
+    if (!located) return "not located in the song";  // MG-2672
     if (wholeSong) return (track.empty() ? std::string("all tracks") : track) + ", whole song";  // MG-2243
     std::string t = (track.empty() ? std::string("all tracks") : track) + ", bars " + std::to_string(fromBar) + "-" + std::to_string(toBar);
     if (!inSong) t += " (outside the song)";
@@ -248,8 +249,9 @@ std::vector<std::string> metricCaveats(std::string_view metric) {
 std::string AgentFinding::where() const { return target.text(); }
 
 std::string AgentFinding::sourceText() const {
-    std::string place = "bars " + std::to_string(target.fromBar) + "-" + std::to_string(target.toBar);
-    if (!target.sections.empty()) {
+    std::string place = target.located ? "bars " + std::to_string(target.fromBar) + "-" + std::to_string(target.toBar)
+                                       : std::string("not located in the song");  // MG-2672
+    if (target.located && !target.sections.empty()) {
         place += " (";
         for (std::size_t i = 0; i < target.sections.size(); ++i) place += (i ? ", " : "") + target.sections[i];
         place += ")";
@@ -409,12 +411,14 @@ Result<FindingsView> buildFindingsView(ws::WorkspaceService& song, SessionServic
                 f.track = c.track;
                 f.bar = c.bar;
                 f.bars = c.bars;
+                f.located = c.located;
                 f.value = c.value;
                 f.typical = c.typical;
                 f.deviation = c.deviation;
                 f.explanation = "Critique round " + std::to_string(round.value().round) + " of loop " + round.value().loop + " targeted " + c.metric +
                                 " (" + c.kind + " slice); the round was " + (round.value().kept ? "kept" : "rolled back") +
-                                (round.value().reason.empty() ? std::string() : ": " + round.value().reason) + ".";
+                                (round.value().reason.empty() ? std::string() : ": " + round.value().reason) + "." +
+                                (c.located ? std::string() : " (not located in the song)");
                 out.findings.push_back(std::move(f));
             }
         }
@@ -422,7 +426,14 @@ Result<FindingsView> buildFindingsView(ws::WorkspaceService& song, SessionServic
     for (auto& f : out.findings) {
         f.level = severityLevelOf(f.severity);
         f.caveats = f.metric.empty() ? std::vector<std::string>{kStatedFindingCaveat} : metricCaveats(f.metric);
-        f.target = resolveTarget(score, f.track, f.bar, f.bars, f.noteIds);
+        if (f.located) {
+            f.target = resolveTarget(score, f.track, f.bar, f.bars, f.noteIds);
+        } else {  // MG-2672: nothing to resolve
+            f.target = NavigationTarget{};
+            f.target.track = f.track;
+            f.target.inSong = false;
+            f.target.located = false;
+        }
         f.target.revision = out.revision;
     }
     std::stable_sort(out.findings.begin(), out.findings.end(), [](const AgentFinding& a, const AgentFinding& b) {

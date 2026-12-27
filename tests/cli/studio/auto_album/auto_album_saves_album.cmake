@@ -9,6 +9,9 @@
 #    changes nothing.
 #  - a second run on the same project stores revision 2 on top of the first (append-only).
 #  - seam-1-2 scripted (provider mock): the stored album's t2 is the accepted repair branch auto-album/run-1/t2/p1.
+#  - MG-4154 (reading b): `album stage` on the clean-4 album knows every track's plan and names the song version its
+#    values were read from; the auto album keeps the song's own values beside the plan, as add-track does. Planted fault
+#    (the album as `auto album` stored it before): a plan entry with "planned": "unknown" and no song version is rejected.
 # Inputs: -DWS= (midigenesis_ws) -DFIXTURES= (tests/fixtures) -DROOT= -DWORK=
 cmake_minimum_required(VERSION 3.25)
 
@@ -102,6 +105,38 @@ expect_json("${o}" "1" "clean-4 album number" result album number)
 string(JSON _tok ERROR_VARIABLE _e GET "${o}" result album revision)
 if(NOT _tok MATCHES "^a1-[0-9a-f]+$")
     fail("clean-4 album revision token '${_tok}'")
+endif()
+# MG-4154: plan_defect(<verdict> <album stage reply>): empty when every plan entry has a known plan, a song and its version.
+function(plan_defect verdict reply)
+    set(_why "")
+    string(JSON _n ERROR_VARIABLE _e LENGTH "${reply}" result plan)
+    if(_e OR NOT _n EQUAL 4)
+        set(_why "album stage lists ${_n} plan entries, not 4 ${_e}")
+    else()
+        foreach(_i RANGE 3)
+            string(JSON _pt ERROR_VARIABLE _e1 TYPE "${reply}" result plan ${_i} planned)
+            string(JSON _st ERROR_VARIABLE _e2 TYPE "${reply}" result plan ${_i} song)
+            string(JSON _sv ERROR_VARIABLE _e3 GET "${reply}" result plan ${_i} song_version)
+            if(NOT _pt STREQUAL "OBJECT")
+                set(_why "entry ${_i}: the plan is not known")
+            elseif(NOT _st STREQUAL "OBJECT" OR NOT _sv MATCHES "^rev_")
+                set(_why "entry ${_i}: no song values with their version ('${_sv}')")
+            endif()
+        endforeach()
+    endif()
+    set(${verdict} "${_why}" PARENT_SCOPE)
+endfunction()
+run("${WS}" sg rc studio album stage --project "${_p}" --json)
+expect_ok("${sg}" "${rc}" "album stage")
+plan_defect(_why "${sg}")
+if(_why)
+    fail("clean-4 album stage: ${_why}")
+endif()
+string(JSON _planted ERROR_VARIABLE _e SET "${sg}" result plan 1 planned "\"unknown\"")
+string(JSON _planted ERROR_VARIABLE _e SET "${_planted}" result plan 1 song_version "\"unknown\"")
+plan_defect(_why "${_planted}")
+if(NOT _why)
+    fail("planted: an auto album entry with an unknown plan was accepted")
 endif()
 run("${WS}" c rc studio album check --project "${_p}" --json)
 expect_ok("${c}" "${rc}" "album check")

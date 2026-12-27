@@ -69,6 +69,7 @@ refused(bad-sha-format.jsonl format)
 refused(bad-duplicate.jsonl duplicate)
 refused(bad-empty.jsonl empty)
 refused(bad-parse.jsonl parse)
+refused(bad-safety-group.jsonl safety_stop_group)  # MG-4164
 refused(bad-secret-field.jsonl secret_field)
 # The planted secret value is never echoed (owner Q6).
 string(FIND "${text}" "PLANTED-NOT-A-KEY" leak)

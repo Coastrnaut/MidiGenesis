@@ -1,0 +1,3 @@
+{"kind": "note", "text": "synthetic dev fixture for MG-1833; not a run of record"}
+{"kind": "call", "program": "midigenesis_cli", "config": "Release", "args": ["generate", "--seed", "11", "--timeout", "60"], "exit": 0}
+{"kind": "call", "program": "midigenesis_cli", "config": "Release", "args": ["evaluate", "--input", "song.mid", "--timeout", "60"], "exit": 0}

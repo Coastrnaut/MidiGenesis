@@ -21,6 +21,10 @@ namespace {
 const char* const kScanned[] = {"src/gui", "src/cli", "src/cli_ws", "src/mcp", "src/visualhost", "src/workspace",
                                 "src/core", "src/orchestration", "include/midigenesis/gui", "include/midigenesis/mcp",
                                 "include/midigenesis/workspace"};
+// The one line of the core that may hold the database file name (MG-4218): the consent store needs it to tell one song folder
+// from another by the file's identity, and never opens the file. Any other line or file is a violation.
+constexpr const char* kNameFile = "include/midigenesis/workspace/consent_store.h";
+constexpr const char* kNameLine = "inline constexpr const char* kSongDatabaseFileName = \"workspace.sqlite\";";
 const std::set<std::string> kExtensions = {".cpp", ".h", ".hpp", ".cc", ".txt"};
 const char* const kCommands[] = {"workspace.info", "branch.list", "branch.create", "snapshot.read", "change.stage",
                                  "change.commit", "revision.restore", "history.list", "checkpoint.create",
@@ -133,6 +137,16 @@ std::vector<gov::Plant> plants() {
                      gov::writeFile(d, "src/mcp/m.cpp", "auto p = dir / \"workspace.sqlite\";\n");
                  },
                  1, {"'workspace.sqlite'"}});
+    p.push_back({"database_file_name_in_consent_store", [=](const fs::path& d, const fs::path&) {
+                     commandsCpp(d, {});
+                     gov::writeFile(d, kNameFile, std::string(kNameLine) + "  // the name only\n");
+                 },
+                 0, {}});
+    p.push_back({"database_file_opened_in_consent_store", [=](const fs::path& d, const fs::path&) {
+                     commandsCpp(d, {});
+                     gov::writeFile(d, kNameFile, std::string(kNameLine) + "\nauto p = dir / \"workspace.sqlite\";\n");
+                 },
+                 1, {"consent_store.h:2 "}});
     p.push_back({"arg_spliced_prepare", [=](const fs::path& d, const fs::path&) {
                      commandsCpp(d, {});
                      gov::writeFile(d, "src/workspace_qt/a.cpp",
@@ -163,6 +177,7 @@ int run(const Context& ctx) {
             const auto lines = splitLines(gov::readUniversal(path));
             for (std::size_t n = 0; n < lines.size(); ++n) {
                 std::smatch m;
+                if (lines[n].rfind(kNameLine, 0) == 0 && relPosix(root, path) == kNameFile) continue;
                 if (std::regex_search(lines[n], m, pattern))
                     errors.push_back("ERROR direct database access '" + m[0].str() + "' in " + relPosix(root, path) + ":" +
                                      std::to_string(n + 1) + " (use the workspace service command contract)");

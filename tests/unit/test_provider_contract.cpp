@@ -287,7 +287,7 @@ void TestProviderContract::failureTextHasNoPrompt() {
     const std::string d = describeFailure(r.failure);
     QVERIFY(d.find(kSecretPrompt) == std::string::npos);
     QVERIFY(d.rfind("[server_error]", 0) == 0);
-    ModelPlanProvider adapter(p, "m", 64);
+    ModelPlanProvider adapter(p, "m", 64, mg::ai::SongContent::noSong());
     auto pr = adapter.complete("sys", kSecretPrompt);
     QVERIFY(!pr.ok);
     QVERIFY(pr.error.find(kSecretPrompt) == std::string::npos);

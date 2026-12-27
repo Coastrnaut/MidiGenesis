@@ -1,0 +1,12 @@
+{
+  "dated": "2026-12-01",
+  "fees": {"web_search": 10000},
+  "rates": {"cache_read": 300000, "cache_write_1h": 6000000, "cache_write_5m": 3750000, "input": 3000000, "output": 15000000},
+  "schema": "mg.spend_tariff/1",
+  "tiers": {
+    "batch_tier": {"batch": "1/2", "none": "1/1"},
+    "priority_tier": {"none": "1/1"},
+    "service_tier": {"standard": "1/1"},
+    "size_tier": {"standard": "1/1"}
+  }
+}

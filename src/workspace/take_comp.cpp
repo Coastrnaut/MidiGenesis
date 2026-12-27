@@ -4,6 +4,7 @@
 #include <set>
 #include <utility>
 
+#include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/content_hash.h"
 
@@ -54,6 +55,7 @@ Status TakeComp::pick(std::size_t take, StableId track, int startBar, int bars) 
     }
     to->notes = std::move(kept);
     to->sortEvents();
+    keepImportOrigin(comp_, src);  // MG-4036
     picks_.push_back(CompPick{take, track, startBar, bars});
     return okStatus();
 }

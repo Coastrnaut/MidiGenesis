@@ -24,7 +24,7 @@
 ## Phase 4: Polish
 
 - [X] T005 Compile the touched targets, warnings as errors
-- [ ] T006 Run the new tests (run deferred to the final test run)
+- [X] T006 Run the new tests (run deferred to the final test run) (met: backlog.mg_3076.ac01_outside_and_distance and backlog.mg_3076.ac01_planted_rejections passed in the gate on 2545c2dbc6, judged by the independent reader 2026-12-23)
 
 ## Dependencies
 
