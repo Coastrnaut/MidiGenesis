@@ -1110,6 +1110,14 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-27 18:12 EST, macOS: **MG-5233: the spec is written, the test was red, the code is there and `core.posix_lock_folder` is green. The suites follow.** All on `platform/macos-arm64`, on top of `main` `06b817af03`.
+  - Spec folder: `specs/5233-mg-5233-posix-lock-folder-per-user`. All boxes are open, for the outside reading.
+  - **Red** (`1d44dc7a68`, class moved, not changed): a second program with another `TMPDIR` was kept out in 0 of 100 tries, and five programs that should count to 200 under the lock came to 18.
+  - **What it does:** the lock file lies in one folder per user: on macOS in the folder that the system names for the user, on Linux in `/tmp/midigenesis-locks-<user number>`. The program also holds the file in its temporary folder, so an older program with the same `TMPDIR` and a new one keep each other out. An older program with another `TMPDIR` stays unseen; named as a limit.
+  - **Found on the way, an old fault, repaired in the same class:** a program that waits for the lock gave up after losing it 100 times in a row. With five programs taking turns that happened in 8 of 100 runs. Without that bound: 200 of 200 green. MG-5233 needs it for its own test.
+  - **For the lead:** two places go on without the lock when it can't be made, as before: the note of a decision beside a guarded file (`guard_file.cpp:84`), and the experiment runner's turn at the audio device (`experiment_controller.cpp:612`). The spec names them; I changed nothing there.
+  - The planted fault is written (`planted-fault.patch`), not applied. No `platform_windows*` file changes. Linux has not run.
+  - The three runs under load go on beside it.
 - 2026-12-27 17:03 EST, macOS: **the full suite on `69ac74aed6` (gate 10, now `main`), unpatched: core 3209 of 3209, full 5603 of 5605. No fault in the product.** The key store tests were left out as before.
   - `research.r6_e34`: red again on rerun, known, not macOS.
   - `cli.factory_stop_key`: red once ("the key is sent"), green when run again. **The test, not the product.** In its case "hard" it presses three times, and the program can already have ended after the second one, as it should. The third press then finds nobody, and `kill` says so (`EPERM` or `ESRCH`). I counted this in 3 of 64 runs, always at that one line (`test_factory_stop_key.cpp:319`). With the patch below 120 of 120 are green. It can wait for gate 11, but until then the test can now and then be red in macos-ci.
