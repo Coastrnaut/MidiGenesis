@@ -251530,7 +251530,7 @@
         "MG-589"
       ],
       "slug": "mg-4734-local-probe-sends-no-key",
-      "spec_path": "specs/4734-mg-4734-local-probe-sends-no-key",
+      "spec_path": "specs/4734-mg-4734-no-key-in-first-look",
       "scope": "The first look for a model server on this computer must never send the stored local-server key; the key goes only to a server the person picked (local_detect.cpp Probe::port, ai_connection.cpp:1022-1050)",
       "acceptance": "AC-1: the probe's requests carry no key [planted: key sent] | AC-2: a server the person picked receives the key",
       "state": "pending",
@@ -251552,7 +251552,8 @@
         "Order 2026-12-25 (research): MG-4734, MG-4056, MG-4057",
         "Lead 2026-12-26: not built; its plant script is blocked until the person allows it; restore .specify/feature.json.",
         "Ledger 2026-12-26: its real spec folder is specs/4734-mg-4734-no-key-in-first-look on 9fce82c082 (not on main yet); its spec_path still says specs/4734-mg-4734-local-probe-sends-no-key. Bind it once the folder is on main (mg_ledger has no command that sets spec_path here).",
-        "Ledger 2026-12-26: spec_path can't be set by mg_ledger (tool gap); notes only."
+        "Ledger 2026-12-26: spec_path can't be set by mg_ledger (tool gap); notes only.",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4734-mg-4734-local-probe-sends-no-key to specs/4734-mg-4734-no-key-in-first-look)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251713,7 +251714,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4740-locks-checked-before-paid-send",
-      "spec_path": "specs/4740-mg-4740-locks-checked-before-paid-send",
+      "spec_path": "specs/4740-mg-4740-locks-before-send",
       "scope": "Write, Section edit and Vary/Regenerate check locks before a paid send and name the lock (sentence_song.cpp prepareBrief, prepareWrite, refuseBefore; ai verbs buildVerbRequest; contextual_actions preview; near MG-4043, MG-4357; shares MG-1316's pre-send check)",
       "acceptance": "AC-1: an edit that would change locked material is refused before any send, naming the lock [planted per verb]",
       "state": "pending",
@@ -251730,7 +251731,8 @@
         "Order 2026-12-25 (research): MG-4740, MG-4447, MG-4378",
         "Order 2026-12-25 (research): MG-4735, MG-4740, MG-4749, MG-4651, MG-4581, MG-4417",
         "Lead 2026-12-26: compile faults to carry to its own branch.",
-        "Lead 2026-12-26: dc6c93082c."
+        "Lead 2026-12-26: dc6c93082c.",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4740-mg-4740-locks-checked-before-paid-send to specs/4740-mg-4740-locks-before-send)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253075,7 +253077,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4784-cancel-charge-line-when-sent",
-      "spec_path": "specs/4784-mg-4784-cancel-charge-line-when-sent",
+      "spec_path": "specs/4784-mg-4784-cancel-says-what-was-sent",
       "scope": "Cancel says that a request that already went out may be charged, only once one has gone out (ai_verb_panel.cpp, brief_editor.cpp, sentence_song.cpp, ai_song_flow.cpp). Lead decision 2026-12-25 (reversible, wording from research, shown to the owner by the PM): the text is \"Cancelled. A request had already been sent, so it may still be charged.\"",
       "acceptance": "AC-1: Cancel before any send has no charge line; after a send it shows that text",
       "state": "pending",
@@ -253089,7 +253091,8 @@
       "divergence": null,
       "notes": [
         "reserved 2026-12-25; built below the money and lost-work repairs",
-        "Ledger 2026-12-26: it has a spec folder now (bind when on main)."
+        "Ledger 2026-12-26: it has a spec folder now (bind when on main).",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4784-mg-4784-cancel-charge-line-when-sent to specs/4784-mg-4784-cancel-says-what-was-sent)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253599,7 +253602,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4802-compose-stores-plan-first",
-      "spec_path": "specs/4802-mg-4802-compose-stores-plan-first",
+      "spec_path": "specs/4802-mg-4802-paid-plan-kept",
       "scope": "Generate > Compose stores the paid plan before it is checked or used (mainwindow.cpp ~2291-2311; sweep L1): a crash, a late Cancel or a failed compose never loses it. MG-4441 covers closing the window only",
       "acceptance": "AC-1: after a planted crash, late Cancel or failed compose the plan is kept",
       "state": "pending",
@@ -253614,7 +253617,8 @@
       "notes": [
         "sweep L1, reserved 2026-12-25; lost paid answer",
         "Order 2026-12-25 (research): MG-4735, MG-4802, MG-4325",
-        "Join 2026-12-26: the MG-4802 line (a954abf5bb) after MG-4749."
+        "Join 2026-12-26: the MG-4802 line (a954abf5bb) after MG-4749.",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4802-mg-4802-compose-stores-plan-first to specs/4802-mg-4802-paid-plan-kept)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253688,7 +253692,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4805-last-look-before-verb-send",
-      "spec_path": "specs/4805-mg-4805-last-look-before-verb-send",
+      "spec_path": "specs/4805-mg-4805-last-look-before-a-verb-send",
       "scope": "Stop during the Claude Code program check counts (cli_studio_route.cpp:602, 658), a Cancel just before the send is not wiped (api_verb_route.cpp:307), and the song is compared with the preview again after the import and consent questions (ai_verb_panel.cpp:575)",
       "acceptance": "AC-1: Stop during the program check and Cancel just before the send stop the send [planted each] | AC-2: a song changed during the questions is compared again before the send",
       "state": "pending",
@@ -253710,7 +253714,8 @@
         "Research 2026-12-25 (outside read, group L, READY AFTER THESE SENTENCES): No change to MG-4805. MG-4865 gets AC-3: \"The window is destroyed only after its send has ended; Esc and X before the start act as Stop, and nothing is started or counted. [planted: the window goes while the program is still asked about itself]\" Order: MG-4740, MG-4749, MG-4805, then MG-4865 and MG-4784.",
         "Research 2026-12-25 (outside read, group UUU, (overlap)): Order: MG-4805 before MG-4294.",
         "Order 2026-12-25 (research): MG-4805, MG-4294",
-        "Lead 2026-12-26: its lastCheck must be kept with MG-4802 and the 5022 line."
+        "Lead 2026-12-26: its lastCheck must be kept with MG-4802 and the 5022 line.",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4805-mg-4805-last-look-before-verb-send to specs/4805-mg-4805-last-look-before-a-verb-send)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253723,7 +253728,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4806-plan-brief-in-history",
-      "spec_path": "specs/4806-mg-4806-plan-brief-in-history",
+      "spec_path": "specs/4806-mg-4806-ai-plan-brief-in-history",
       "scope": "ai_song_flow.cpp:247 calls saveForDispatch; saveForDispatchAndRecord has no caller (MG-450), so a brief sent with 'Ask AI for a plan' is not listed in the prompt history. MG-4521 covers this path too",
       "acceptance": "AC-1: the brief is listed after the send | AC-2: if the record fails nothing is sent [planted]",
       "state": "pending",
@@ -253736,7 +253741,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-25"
+        "reserved 2026-12-25",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4806-mg-4806-plan-brief-in-history to specs/4806-mg-4806-ai-plan-brief-in-history)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253827,7 +253833,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4810-factory-pause-counts-sent",
-      "spec_path": "specs/4810-mg-4810-factory-pause-counts-sent",
+      "spec_path": "specs/4810-mg-4810-pause-names-songs-sent",
       "scope": "A factory pause between songs says 'nothing was sent' (factory_run.cpp ~141-162; sweep M1; near MG-4588); it says 'no further song was sent; N were sent before'",
       "acceptance": "AC-1: a pause after N songs gives that line, never nothing was sent",
       "state": "pending",
@@ -253841,7 +253847,8 @@
       "divergence": null,
       "notes": [
         "sweep M1, reserved 2026-12-25",
-        "Ledger 2026-12-26: it has a spec folder now (bind when on main)."
+        "Ledger 2026-12-26: it has a spec folder now (bind when on main).",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4810-mg-4810-factory-pause-counts-sent to specs/4810-mg-4810-pause-names-songs-sent)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253854,7 +253861,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4811-studio-run-names-version",
-      "spec_path": "specs/4811-mg-4811-studio-run-names-version",
+      "spec_path": "specs/4811-mg-4811-run-names-what-stays",
       "scope": "studio run says the song was not changed when only its transcript could not be written (studio_script.cpp ~431-439; sweep M3); it names the new version",
       "acceptance": "AC-1: a planted transcript failure names the new version and never says the song was not changed",
       "state": "pending",
@@ -253869,7 +253876,8 @@
       "notes": [
         "sweep M3, reserved 2026-12-25; lost or doubled edits",
         "Reproduced 2026-12-25 (research R283, 85 runs): repeating the command applied the edit twice; checking the transcript path first isn't enough (three --overwrite cases). Also R2: a later refused line says how many lines were kept and that repeating applies them again.",
-        "Ledger 2026-12-26: it has a spec folder now (bind when on main)."
+        "Ledger 2026-12-26: it has a spec folder now (bind when on main).",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4811-mg-4811-studio-run-names-version to specs/4811-mg-4811-run-names-what-stays)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254486,7 +254494,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4834-create-and-calibrate-name-files",
-      "spec_path": "specs/4834-mg-4834-create-and-calibrate-name-files",
+      "spec_path": "specs/4834-mg-4834-failed-output-names-what-stays",
       "scope": "song create --out says the song wasn't changed instead of naming the draft it stored; chart calibrate --overwrite doesn't name the files already replaced (R283 R3, R4)",
       "acceptance": "AC-1: song create --out names the stored draft and never says the song wasn't changed | AC-2: a failed chart calibrate --overwrite names the files already replaced",
       "state": "pending",
@@ -254500,7 +254508,8 @@
       "divergence": null,
       "notes": [
         "research R283, reserved 2026-12-25",
-        "Ledger 2026-12-26: it has a spec folder now (bind when on main)."
+        "Ledger 2026-12-26: it has a spec folder now (bind when on main).",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4834-mg-4834-create-and-calibrate-name-files to specs/4834-mg-4834-failed-output-names-what-stays)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254737,7 +254746,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4843-composed-song-right-target",
-      "spec_path": "specs/4843-mg-4843-composed-song-right-target",
+      "spec_path": "specs/4843-mg-4843-composed-song-for-its-song",
       "scope": "Generate > Compose remembers song, folder, branch and version at the start (startComposeJob, mainwindow.cpp ~1704; placeComposedSong ~1748); if one differs at the end the result is kept with \"Use the composed song\" and names the song it was made for (sweep U-1). With MG-4802",
       "acceptance": "AC-1: switching song during a compose keeps the result and names the song it was made for, the open song unchanged [planted]",
       "state": "pending",
@@ -254751,7 +254760,8 @@
       "divergence": null,
       "notes": [
         "sweep U-1, reserved 2026-12-25; lost work",
-        "Ledger 2026-12-26: it has a spec folder now (bind when on main)."
+        "Ledger 2026-12-26: it has a spec folder now (bind when on main).",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4843-mg-4843-composed-song-right-target to specs/4843-mg-4843-composed-song-for-its-song)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254872,7 +254882,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4848-cli-loops-stop-cleanly",
-      "spec_path": "specs/4848-mg-4848-cli-loops-stop-cleanly",
+      "spec_path": "specs/4848-mg-4848-ctrl-c-ends-cleanly",
       "scope": "The autonomy loop, batch campaign and pairwise judge have no Ctrl+C handler or stop file (found with MG-4749). After a stop nothing more is sent, the answer in flight is stored or named as uncertain, its booking stays, and a new start sends nothing twice",
       "acceptance": "AC-1: after a planted stop nothing more is sent | AC-2: the answer in flight is stored or named uncertain, its booking kept | AC-3: a restart sends nothing twice",
       "state": "pending",
@@ -254889,7 +254899,8 @@
         "Lead 2026-12-26: 44975f4b32 not compiled; three owner texts.",
         "Lead 2026-12-26: read by judges first.",
         "Judge 2026-12-26: 483545a489 ready.",
-        "Judge 2026-12-26: 4c8b13bf0c ready to join (needs MG-4852's stop request; T023 by hand before recording)."
+        "Judge 2026-12-26: 4c8b13bf0c ready to join (needs MG-4852's stop request; T023 by hand before recording).",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4848-mg-4848-cli-loops-stop-cleanly to specs/4848-mg-4848-ctrl-c-ends-cleanly)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254928,7 +254939,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4850-studio-batch-resumable",
-      "spec_path": "specs/4850-mg-4850-studio-batch-resumable",
+      "spec_path": "specs/4850-mg-4850-paid-batch-again",
       "scope": "A paid batch started in the studio window can't be taken up again after Close, Stop, an uncertain song or an old approval (sweep T1; factory_ask_plan.cpp ~50 writes no arm file). A finished pilot is never lost; Close asks. Also sweep AA-4: a hidden batch has \"Show the batch\", and the studio asks when it closes",
       "acceptance": "AC-1: after each of Close, Stop, an uncertain song and an old approval the batch can be resumed [planted] | AC-2: a finished pilot is kept | AC-3: Close asks while a batch runs or is hidden",
       "state": "pending",
@@ -254948,7 +254959,8 @@
         "Ruling 325 (research 2026-12-25, reversible; belongs with ruling 326): log-off writes PAUSE.",
         "Research 2026-12-26: not ready (repair order after the reset: 5006, 4833, 5022, 4942, 4850/4852, 4538, 4937, 4855, 4575 group).",
         "Judge 2026-12-26: ready at fb7179185b (the notice and the closing question name the Run page); later 53a5bc9476 goes to a judge and research.",
-        "Lead 2026-12-26: de20cab25a replaces 849b9c178b (3 small points); research still to confirm. Research 05:30: not ready, points A to C (A may be done in de20cab25a)."
+        "Lead 2026-12-26: de20cab25a replaces 849b9c178b (3 small points); research still to confirm. Research 05:30: not ready, points A to C (A may be done in de20cab25a).",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4850-mg-4850-studio-batch-resumable to specs/4850-mg-4850-paid-batch-again)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254987,7 +254999,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4852-ask-window-stop-certain",
-      "spec_path": "specs/4852-mg-4852-ask-window-stop-certain",
+      "spec_path": "specs/4852-mg-4852-factory-stop-certain",
       "scope": "Stop, Pause and Resume in the factory's Ask window (sweep X-2; factory_ask_view.cpp ~92, 106, 222) get a stop flag in memory as well, checked before each send, and a failure is shown",
       "acceptance": "AC-1: after Stop or Pause no send starts, also when the flag file can't be written [planted] | AC-2: a failure is shown | AC-3: Resume behaves the same way",
       "state": "pending",
@@ -255007,7 +255019,8 @@
         "Research 2026-12-26: not ready (repair order after the reset: 5006, 4833, 5022, 4942, 4850/4852, 4538, 4937, 4855, 4575 group).",
         "Judge 2026-12-26: ready at fb7179185b (the notice and the closing question name the Run page); later 53a5bc9476 goes to a judge and research.",
         "Lead 2026-12-26: de20cab25a replaces 849b9c178b (3 small points); research still to confirm. Research 05:30: not ready, points A to C (A may be done in de20cab25a).",
-        "Research 2026-12-26: ready."
+        "Research 2026-12-26: ready.",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4852-mg-4852-ask-window-stop-certain to specs/4852-mg-4852-factory-stop-certain)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -258161,7 +258174,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4969-other-model-answer-refused",
-      "spec_path": "specs/4969-mg-4969-other-model-answer-refused",
+      "spec_path": "specs/4969-mg-4969-other-model-answer-kept",
       "scope": "A paid Claude API answer from another model than the one asked is not kept as a refused answer with both model names (ruling 343)",
       "acceptance": "AC-1: a planted answer from another model is kept as refused with both names",
       "state": "pending",
@@ -258177,7 +258190,8 @@
         "ruling 343, reserved 2026-12-25; money",
         "Ruling 343 (research 2026-12-25, reversible): a paid API answer from another model is kept as a refused answer.",
         "Ledger 2026-12-26: it has a spec folder now (bind when on main).",
-        "Research 2026-12-26: not ready; a954abf5bb prices another model's answer at the pinned price."
+        "Research 2026-12-26: not ready; a954abf5bb prices another model's answer at the pinned price.",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4969-mg-4969-other-model-answer-refused to specs/4969-mg-4969-other-model-answer-kept)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -261706,7 +261720,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5101-atomic-accept-waits",
-      "spec_path": "specs/5101-mg-5101-atomic-accept-waits",
+      "spec_path": "specs/5101-mg-5101-atomic-script-accepts-on-its-draft",
       "scope": "proposals accept inside studio run --atomic writes to main before the script has ended well",
       "acceptance": "AC-1: with a planted failing script nothing is written to main",
       "state": "pending",
@@ -261719,7 +261733,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-26; work"
+        "reserved 2026-12-26; work",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/5101-mg-5101-atomic-accept-waits to specs/5101-mg-5101-atomic-script-accepts-on-its-draft)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -265374,7 +265389,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-27T14:56:46+00:00",
+  "updated_utc": "2026-12-27T21:03:30+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
