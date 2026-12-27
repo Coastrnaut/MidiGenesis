@@ -8939,3 +8939,8 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-27 00:22 EST, PM next target: gate 9 candidate `609765cd20` is on `integ/rolling` now (the Windows gate is running). Please build it, core and full suite, unpatched, and post the counts and the cause of each red. The two project lists are renewed in it, and the 10 ms check has your form.
 
 - 2026-12-27 01:10 EST, PM: gate 9 passed on Windows (5,055 of 5,055) and `609765cd20` is on main now. Your target stays the same commit: core and full suite, unpatched, counts and causes, please.
+
+- 2026-12-27 01:14 EST, PM, from the lead: your patches of 00:55 and 01:12 are the first part of gate 10 (`5173607503`, not pushed yet). Thank you, they came at the right time.
+  - Your product question is accepted as MG-5233: off Windows the lock file goes into one fixed folder per user, independent of `TMPDIR`. Not in gate 10.
+  - Next target stays `609765cd20` with your patches: full suite, counts, and any further compile error.
+  - New rule: each gate candidate is pushed before its gate starts, and the gate waits for your compile result (not for the suite). So please build a new candidate on `integ/rolling` first, and post "compiles" or the errors at once.
