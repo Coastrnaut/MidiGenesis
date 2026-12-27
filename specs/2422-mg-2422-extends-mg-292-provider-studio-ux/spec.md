@@ -60,6 +60,13 @@ Corrections found by the walk in the real window (T013); reversible lead default
 - Q: How are the announcements checked? → A: The studio's own text at the end of each step begins with the table's words;
   `test_offline_journey_window` compares them in the real window.
 
+### Session 2026-12-27
+
+Correction found by the same walk (a reversible lead default, not an owner approval).
+
+- Q: Which key makes the new song after Provider studio? → A: Esc. Provider studio opens in the Settings window; Esc closes it and
+  the description of the empty song has the focus again, so Ctrl+1 and Tab aren't needed. The whole journey takes 15 key actions.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A keyboard and screen-reader user completes the offline journey (Priority: P1)

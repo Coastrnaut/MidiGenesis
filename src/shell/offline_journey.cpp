@@ -61,8 +61,8 @@ const std::vector<JourneyStep>& offlineJourney() {
                      "Provider status", "Offline - nothing is contacted."});
         // The offline song starts on the Create page (its first control is Compose with AI, the next one the description).
         // The New song wizard only writes a plan; it makes no song by itself.
-        // Provider studio is a tab of the Settings window: Esc closes that window, then Ctrl+1 opens the Create page.
-        s.push_back({"new_song", "main_window", "simplePrompt", "", {"Esc", "Ctrl+1", "Tab"}, false, 0, "Describe your song", "The song is empty."});
+        // Provider studio is a tab of the Settings window: Esc closes that window, and the description has the focus again.
+        s.push_back({"new_song", "main_window", "simplePrompt", "", {"Esc"}, false, 0, "Describe your song", "The song is empty."});
         s.push_back({"generate_offline", "main_window", "simpleCreate", "", {"description", "Ctrl+Enter"}, false, 0, "Create song", "Song created."});
         // Space plays outside a text field; from the description the Transport menu does it.
         s.push_back({"play", "main_window", "actionPlay", "menu:Transport", {"P"}, false, 0, "Play/Pause", "Playing"});

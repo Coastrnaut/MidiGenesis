@@ -102,7 +102,6 @@ void press(const QString& part) {
         QTest::keyClicks(to, part == QLatin1String("description") ? QStringLiteral("calm piano in c, about one minute") : part);
     }
     QTest::qWait(30);
-    qInfo("after %s: %s", qPrintable(part), qPrintable(where()));
     if (part == QLatin1String("Ctrl+K"))  // the next words go to the palette's field, as a person sees it
         QVERIFY2(QTest::qWaitFor([] { return focus() && focus()->objectName() == QLatin1String("commandPaletteQuery"); }, 5000), qPrintable(where()));
 }
