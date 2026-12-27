@@ -49,6 +49,13 @@ mg_apply_flags(key_shape_commands_check)
 add_test(NAME backlog.mg_4060.us1_key_commands COMMAND mg_core_tests key_shape_commands_check "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/shape")
 set_tests_properties(backlog.mg_4060.us1_key_commands PROPERTIES PASS_REGULAR_EXPRESSION "key_shape_commands_check: OK" TIMEOUT 300)
 
+# MG-5239: a key command that finds the key ring file in use changes nothing (host double, vault in memory; each waits 5 seconds).
+mg_test_program(mg_core_tests key_ring_busy_check "${_mg872_dir}/key_ring_busy_check.cpp")
+target_link_libraries(key_ring_busy_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(key_ring_busy_check)
+add_test(NAME cli.mg5239_busy_key_ring COMMAND mg_core_tests key_ring_busy_check "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/busy")
+set_tests_properties(cli.mg5239_busy_key_ring PROPERTIES PASS_REGULAR_EXPRESSION "key_ring_busy_check: OK" TIMEOUT 300)
+
 # The keys panel (offscreen; fake in-memory vault and clipboard; scratch ledger).
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     mg_test_program(mg_studio_tests test_r6_keys_panel "${_mg872_dir}/test_keys_panel.cpp")

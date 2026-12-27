@@ -489,6 +489,12 @@ Status saveKeyRingLedger(const std::string& pathUtf8, const KeyRingLedger& l) {
     return okStatus();
 }
 
+Result<HeldKeyRing> holdKeyRing(const std::string& pathUtf8, std::chrono::milliseconds) {
+    auto l = loadKeyRingLedger(pathUtf8);
+    if (!l.ok()) return l.error();
+    return HeldKeyRing{nullptr, std::move(l).take()};
+}
+
 // ---------------- hard stop (chore C32) ----------------
 bool keyRingHardStopReached(std::string_view t) { return keyRingHardStopReached(t, kKeyRingHardStopUtc); }
 
@@ -625,6 +631,7 @@ void KeyRingSession::setCredentialCheck(HasCredential has) {
     std::lock_guard<std::mutex> g(m_);
     has_ = std::move(has);
 }
+void KeyRingSession::followFile(std::string, std::chrono::milliseconds) {}
 KeyRingLedger KeyRingSession::snapshot() const {
     std::lock_guard<std::mutex> g(m_);
     return ledger_;
