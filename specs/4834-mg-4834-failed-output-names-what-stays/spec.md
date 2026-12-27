@@ -36,7 +36,9 @@ Someone makes a song and asks for a file of it. The song is made and stored on i
 2. **Given** the same with an approval in the same command, **When** the file can't be written, **Then** the error also says that the approval was not recorded.
 3. **Given** a command on a song file without a song folder, **When** a file can't be written, **Then** the error says that the song was made on a copy and was not kept.
 4. **Given** any of these, **Then** the error nowhere says that the song wasn't changed.
-5. **Given** the error of scenario 1, **When** the person continues the flow as the message says, **Then** the files are written and hold the stored song.
+5. **Given** the error of scenario 1 with `--json`, **Then** the error's result holds the draft and the version.
+6. **Given** the files are written, **When** the approval can't be stored, **Then** the error names the draft and the version, says that only the approval was not recorded, and the same command with `--resume` approves the song.
+7. **Given** the error of scenario 1, **When** the person continues the flow as the message says, **Then** the files are written and hold the stored song.
 
 ---
 

@@ -17,6 +17,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 #include "studio_core.h"
@@ -175,6 +176,49 @@ void madeSongIsNamed() {
     }
 }
 
+// The song and its files are there, and only the approval can't be stored.
+void lostApprovalIsNamed() {
+    for (const bool files : {false, true}) {
+        const std::string name = files ? "lost with files" : "lost", midi = at(name + ".mid");
+        g_stores[name] = buildFresh();
+        std::vector<std::string> make = {"--until", "generate"};
+        if (files) make.insert(make.end(), {"--out", midi});
+        const auto made = run(create(name, make));
+        EXPECT(made.code == 0, name + ": the song: " + made.describe());
+        std::vector<std::string> approve = {"--until", "approve", "--approve", "--resume"};
+        if (files) approve.insert(approve.end(), {"--out", midi, "--overwrite"});
+        g_stores[name]->failNextCommitForTest();
+        const auto r = run(create(name, approve));
+        const std::string draft = draftOf(name), text = r.errMessage();
+        EXPECT(r.code != 0 && has(text, "; the song was made and is on draft " + draft + " (version rev_"), name + ": draft and version: " + r.describe());
+        EXPECT(has(text, "only the approval was not recorded") && has(text, "--resume") && has(text, "no provider is asked again"), name + ": what to do: " + text);
+        EXPECT(has(text, "its files were written") == files && has(text, "--overwrite") == files, name + ": the files: " + text);
+        EXPECT(r.result()["draft"].asString() == draft && r.result()["revision"]["id"].asString() == made.result()["revision"]["id"].asString(), name + ": the error result: " + r.env.dump());
+        const auto w = run(create(name, approve));
+        EXPECT(w.code == 0 && w.result()["revision"]["id"].asString() == made.result()["revision"]["id"].asString(), name + ": the same command approves it: " + w.describe());
+    }
+}
+
+// The draft's record holds a choice for a field that this program doesn't know; the plan is stored already.
+void refusedPlanValueNamesTheDraft() {
+    g_stores["value"] = buildFresh();
+    const auto planned = run(create("value", {"--until", "plan"}));
+    const std::string draft = draftOf("value");
+    EXPECT(planned.code == 0 && !draft.empty(), "a stored plan: " + planned.describe());
+    auto svc = WorkspaceService::open(*g_stores["value"]);
+    if (!svc.ok()) return;
+    auto drafts = latestDrafts(svc.value(), draft);
+    const auto text = drafts.ok() ? drafts->get("studio.song") : std::nullopt;
+    auto rec = Json::parse(text ? *text : std::string());
+    EXPECT(rec.ok(), "the draft's record");
+    if (!rec.ok()) return;
+    rec.value()["accept_plan_value"] = Json(mg::JsonArray{Json("mood")});
+    EXPECT(saveDraft(svc.value(), draft, "studio.song", rec.value().dump()).ok(), "the record with the unknown field");
+    const auto r = run(create("value", {"--until", "generate", "--resume"}));
+    EXPECT(r.code == 2 && r.errCode() == "studio.usage.accept_plan_value", "the choice is refused: " + r.describe());
+    EXPECT(has(r.errMessage(), "; the plan stays on draft " + draft + " and no song was made") && !has(r.errMessage(), "nothing was changed"), "what stays: " + r.errMessage());
+}
+
 void copyIsNotNamedAsKept(const std::string& song) {
     const std::string plan = at("copy.mgl");
     const FileAppears other(plan);
@@ -242,6 +286,8 @@ MG_TEST_MAIN_ARGS(studio_song_failed_output_check, int argc, char** argv) {
     fs::remove_all(g_work);
     fs::create_directories(g_work);
     madeSongIsNamed();
+    lostApprovalIsNamed();
+    refusedPlanValueNamesTheDraft();
     copyIsNotNamedAsKept(argv[2]);
     placeIsRefusedFirst();
     severalFilesAreNamed();

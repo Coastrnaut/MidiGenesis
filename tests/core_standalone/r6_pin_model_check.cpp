@@ -140,7 +140,7 @@ struct Told {  // what the record of one pinned call says
 using Rule = std::function<void(AuditRecord&)>;  // a planted build changes the record afterwards; {} = the product
 
 // One call under a pin: the answer names `served` ("" = the pin), or no model when `silent`.
-Told toldBy(const ModelSelectionRecord& pin, const std::string& served, bool silent, const Rule& planted = {}) {
+Told toldBy(const ModelSelectionRecord& pin, const std::string& served, bool silent, const Rule& planted = {}, const std::string& asked = kOld) {
     CountingProvider inner;
     inner.served = served;
     inner.silent = silent;
@@ -149,7 +149,7 @@ Told toldBy(const ModelSelectionRecord& pin, const std::string& served, bool sil
     RecordingProvider rec(inner, audit, false, PrivacyPolicy{});
     Told t;
     t.recordsBefore = audit.records.size();
-    (void)rec.send(request(kOld));
+    (void)rec.send(request(asked));
     if (planted) planted(audit.records.at(0));
     const auto& r = audit.records.at(0);
     t.status = std::string(pinStatus(r));
@@ -169,6 +169,11 @@ int pinCertifiedOnlyByMatchingReply(const std::string& models) {
     check(!other.pinHeld && other.modelReported && other.status == "not held", "cap0045 an answer naming the other listed model: not held");
     const Told silent = toldBy(pinned.selection, "", true);
     check(!silent.pinHeld && !silent.modelReported && silent.status == "not reported", "cap0045 an answer without a model name: not reported");
+    // MG-4969: Compose names no model in its request; the connection's own model is the pin, and the record says the same as above.
+    const Told unnamed = toldBy(pinned.selection, kOld, false, {}, "");
+    check(unnamed.pinHeld && unnamed.modelReported && unnamed.status == "held", "MG-4969 a request without a model, answered by the pin: held, not " + unnamed.status);
+    check(toldBy(pinned.selection, kNew, false, {}, "").status == "not held", "MG-4969 a request without a model, answered by another one: not held");
+    check(toldBy(pinned.selection, "", true, {}, "").status == "not reported", "MG-4969 a request without a model, no name in the answer: not reported");
 
     // Planted builds: any listed model counts as the pin; a missing name counts as the pin (what the product did before).
     check(toldBy(pinned.selection, kNew, false, [](AuditRecord& r) { r.pinHeld = true; }).pinHeld != other.pinHeld, "planted P2: refused");

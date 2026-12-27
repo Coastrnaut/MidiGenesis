@@ -35,7 +35,7 @@
 - [ ] T013 [US1] Test stop_at_the_last_look in tests/gui/test_mg4805_last_look.cpp (FR-002)
 - [ ] T014 [US1] Take the last look before Offline, the consent, the settings and the counter are read in src/qt/cli_studio_route.cpp, so a change made while it waits counts and stays; test settings_changed_during_look (FR-001, FR-002)
 - [ ] T010 Build; run `^backlog\.mg_4805\.` and the tests of the touched areas
-- [ ] T011 Plant each of the five faults, see its tests red, restore (SC-003)
+- [ ] T011 Plant each of the six faults, see its tests red, restore (SC-003)
 
 ## Dependencies & Execution Order
 

@@ -258,6 +258,50 @@ private slots:
         QThread::sleep(120);  // killed meanwhile
     }
 
+    // The person deletes a kept plan: No keeps it; Yes takes away its file and its line, and the next start doesn't speak of it.
+    void deletedPlanIsGone() {
+        QTemporaryDir t;
+        const QDir d(t.path());
+        {
+            int job = 0;
+            Studio* at = nullptr;
+            Studio s(d, [&](int) {
+                QMetaObject::invokeMethod(&at->w, [&] { at->w.jobs()->cancel(job); }, Qt::BlockingQueuedConnection);
+                return std::string(kPlan);
+            });
+            at = &s;
+            job = s.compose();
+            QVERIFY(s.ends(job, "cancelled"));
+            QCOMPARE(unused(d).size(), std::size_t(1));
+            const std::string before = title(s.w);
+            auto* window = s.open();
+            auto* press = window->answer()->findChild<QPushButton*>("aiVerbReplyDelete");
+            QVERIFY(press && press->isEnabled());
+            QStringList asked;
+            bool yes = false;
+            window->answer()->setQuestionRunner([&](const QString& question) {
+                asked << question;
+                return yes;
+            });
+            press->click();
+            QCOMPARE(unused(d).size(), std::size_t(1));
+            QCOMPARE(window->list()->count(), 1);
+            yes = true;
+            press->click();
+            QCOMPARE(asked, QStringList(2, "Delete the text of this reply and its file? The song and the record of the call stay."));
+            QCOMPARE(texts(d, "*").size(), std::size_t(0));
+            QCOMPARE(window->list()->count(), 0);
+            QVERIFY(!window->makeButton()->isEnabled());
+            QCOMPARE(title(s.w), before);
+            QTRY_VERIFY(!s.notice());
+        }
+        Studio next(d, [](int) { return std::string(kPlan); });
+        QTest::qWait(500);
+        QVERIFY(!next.notice());
+        QCOMPARE(next.open()->list()->count(), 0);
+        QCOMPARE(next.sends.load(), 0);
+    }
+
     // No plan that passes the check is known to fail afterwards, so the job here is the test's own; the window's side is the real one.
     void failedComposeKeepsThePlan() {
         QTemporaryDir t;
@@ -351,7 +395,9 @@ private slots:
         s.served = "model-b";
         QVERIFY(s.ends(s.compose(), "done"));  // made offline
         const auto made = s.w.document()->comp().metadata;
-        QVERIFY2(s.sends.load() == 1, made.contains("planNote") ? made.at("planNote").c_str() : "no note");
+        const std::string note = made.contains("planNote") ? made.at("planNote") : "no note";
+        QVERIFY2(s.sends.load() == 1, note.c_str());
+        QVERIFY2(note.find("this run is pinned to test-model; the answer came from model-b and was not used") != std::string::npos, note.c_str());
         QCOMPARE(unused(d), std::vector<std::string>{kPlan});
         QVERIFY(s.notice());
         auto* window = s.open();
