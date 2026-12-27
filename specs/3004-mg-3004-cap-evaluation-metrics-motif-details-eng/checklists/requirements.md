@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (met: none)
-- [x] Requirements are testable and unambiguous (met: FR-001..FR-010 each name an output or a refusal)
+- [x] Requirements are testable and unambiguous (open again 2026-12-26 for the outside reader's second look: FR-001 now says a note ending exactly on a bar line does not open the next bar, as the closeout read of 2026-12-26 asked; was: met: FR-001..FR-010 each name an output or a refusal) (ticked 2026-12-26: met, outside reader's second look at 00ae157e28, closeout-gate8-reader.md section "Second look": spec.md:98)
 - [x] Success criteria are measurable (met: SC-001..SC-003 exact matches and 5 of 5)
 - [x] Success criteria are technology-agnostic (no implementation details) (met: SC name outcomes only)
 - [x] All acceptance scenarios are defined (met: US1-US3 each have Given/When/Then)

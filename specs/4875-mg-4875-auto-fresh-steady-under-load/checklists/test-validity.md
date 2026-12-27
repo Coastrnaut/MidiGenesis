@@ -14,7 +14,7 @@
 ## Bounds
 
 - [x] CHK003 Is the number of extra starts bounded (40) and the kill points named (3 to 6)? [Clarity, Spec §FR-001]
-- [x] CHK004 Is the total within the test's time limit stated (at most 52 starts, 900 s)? [Measurability, Spec §SC-002, §Edge Cases]
+- [x] CHK004 Is the total within the test's time limit stated (at most 52 starts, 900 s)? [Measurability, Spec §SC-002, §Edge Cases] (open again 2026-12-26 for the outside reader's second look: the Edge Cases line now says "should end within its time limit" instead of "always ends", as the closeout read of 2026-12-26 asked) (ticked 2026-12-26: met, outside reader's second look at 00ae157e28, closeout-gate8-reader.md section "Second look": spec.md:47 (900 s) and SC-002 (52 starts))
 
 ## Evidence
 

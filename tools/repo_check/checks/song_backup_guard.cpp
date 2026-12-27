@@ -621,14 +621,33 @@ void selfTest(Cases& c, const Context&) {
         c.expect("bad-args", o.exit == kExitError && o.contains("REFUSED bad_args"));
     }
     {
-        // The backup is only read: its bytes are unchanged after a failing and a passing run.
+        // The backup is only read: every file and folder in it is the same after a passing and a failing run, and no
+        // file was added (FR-012).
         TempTree t("song_backup_readonly");
         setup(t, true);
+        const auto backupState = [&t] {
+            std::map<std::string, std::string> state;
+            std::error_code ec;
+            for (fs::recursive_directory_iterator it(t.root() / "bk", ec), end; !ec && it != end; it.increment(ec)) {
+                std::string bytes = "<not a file>";
+                if (it->is_regular_file(ec)) {
+                    if (const auto text = readText(it->path())) bytes = *text;
+                }
+                state[utf8(it->path())] = bytes;
+            }
+            return state;
+        };
+        const auto beforePass = backupState();
+        const auto passing = runOn(t);
+        const bool samePass = backupState() == beforePass;
         const auto before = readText(t.root() / pathFromUtf8("bk/" + relA));
         t.remove("bk/" + relC);
-        runOn(t);
+        const auto beforeFail = backupState();
+        const auto failing = runOn(t);
+        const bool sameFail = backupState() == beforeFail;
         const auto after = readText(t.root() / pathFromUtf8("bk/" + relA));
-        c.expect("backup-read-only", before && after && *before == *after &&
+        c.expect("backup-read-only", passing.exit == kExitOk && failing.exit == kExitDefects && samePass && sameFail &&
+                                         beforePass.size() >= 4 && before && after && *before == *after &&
                                          !fs::exists(t.root() / pathFromUtf8("bk/" + relC)));
     }
 }
