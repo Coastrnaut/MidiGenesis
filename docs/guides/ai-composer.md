@@ -837,6 +837,7 @@ With a pinned model, an answer is used only when it names exactly that model. An
 (`connect.served_model_mismatch`) and an answer that names no model (`connect.served_model_not_reported`) are not used;
 the window then sends nothing more until you connect again. The tokens of that answer still count, because it was billed.
 When the model that answered has no price in your price table, or gave no name, the highest possible cost of the request counts.
+This also holds for a batch. The chosen model's name with a date behind it costs the chosen model's price.
 The answer is kept: under "Refused AI answers" in AI activity, behind "Show refused plan", in "Kept AI plans", or in the
 window that asked. The message names both models; the list "Kept AI plans" shows only the date and time. Nothing of the answer
 reaches the song unless you use it.
