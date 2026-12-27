@@ -311,8 +311,9 @@ Result<SpendRecord> makeSpendRecord(const SpendObservation& obs, const SpendCont
             return Result<SpendRecord>::fail(kSpendRecordNegativeCountCode, "a reported token count is below 0; the record is refused");
         r.tokens = reportedTokens(u);
     } else {
-        r.tokens["input"] = estimated(estimateInputTokensUpperBound(req));
-        r.tokens["output"] = estimated(req.maxTokens > 0 ? req.maxTokens : 0);
+        const PreflightEstimate worst = worstCaseWith(preflightEstimate(req, {}, r.model), resp.usage, {}, r.model);  // MG-5240: tokens only
+        r.tokens["input"] = estimated(worst.inputTokens);
+        r.tokens["output"] = estimated(worst.outputTokens);
     }
     const SpendCharge charge = spendCharge(resp, obs.worstMicros, tariff);
     r.outcome = charge.kind;

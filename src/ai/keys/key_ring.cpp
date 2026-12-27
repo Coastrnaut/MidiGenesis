@@ -939,6 +939,12 @@ StructuredResponse KeyRolloverProvider::send(const StructuredRequest& req) {
     } else if (!resp.ok) {
         cost = keyRingCostWithoutUsage(resp.failure);
     }
+    // MG-5240: a count that could be read shows that the answer cost more than what was held: that much is charged.
+    if (!resp.usage.reported && cost != KeyRingCost::Release)
+        if (const auto more = worstCaseWith(pre, resp.usage, prices_, req.model).cost; more.known && more.amount > pre.cost.amount) {
+            charged = std::max(worst, worstMicros(more.amount));
+            cost = KeyRingCost::ChargeWorst;
+        }
     // A write that fails here never loses the answer: the session remembers it, says so in a notice, keeps the worst case
     // reserved and refuses the next request (keyring.ledger_unsaved) until the program is started again.
     (void)session_.settle(used, worst, charged, cost == KeyRingCost::Release, cost == KeyRingCost::KeepReserved);

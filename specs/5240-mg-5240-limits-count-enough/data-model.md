@@ -70,6 +70,8 @@ The format stays. Only the rule for the value is new; it is in [contracts/cost-d
 
 So the amount is the worst case, or more. After an ending that costs nothing it isn't used. The window, the song's record, the verb limit, the key limit, the request's cost record and the booking of a batch all take it from one function, which gets the reserved tokens and the counts. The cost is shown as unknown, as in ruling 455.
 
+The song's record keeps the reservation of a request, and a reservation can't be raised afterwards. So only when a good count is above its part, the higher worst case is written there as the use of that attempt. The attempt then shows as "used more than reserved", and its tokens look like counts of the service, although one of the two is an estimate. The limits are right in both cases.
+
 `reasoningReported` is true only for a whole number of 0 or more.
 
 ## Returned answer (existing: `ChatTurn`)

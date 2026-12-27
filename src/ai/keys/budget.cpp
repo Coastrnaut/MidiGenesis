@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdio>
 #include <exception>
+#include <optional>
 #include <thread>
 
 #include "midigenesis/ai/key_ring.h"  // MG-5240: keyRingCostWithoutUsage
@@ -133,7 +134,7 @@ PreflightEstimate worstCaseWith(PreflightEstimate worst, const TokenUsage& count
         u.outputTokens = output;
         return estimateCost(u, prices, model);
     };
-    const std::int64_t input = good(counts.inputTokens) + good(counts.cacheCreationInputTokens) + good(counts.cacheReadInputTokens);
+    const std::int64_t input = good(good(counts.inputTokens) + good(counts.cacheCreationInputTokens) + good(counts.cacheReadInputTokens));
     const std::int64_t output = good(counts.outputTokens);
     if (input <= worst.inputTokens && output <= worst.outputTokens) return worst;
     // A prompt that may have been written to the cache was held at the dearer price (MG-1330); it stays there.
@@ -856,6 +857,7 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
     a.approvedOverCap = approved;
     a.approvedUnpriced = approvedUnpriced;
     a.waitBeforeMs = waited;
+    std::optional<std::int64_t> aboveHeld;  // MG-5240: the booked worst case when it is more than what was held
     if (accountLabel_) a.account = accountLabel_();
     a.failureCode = r.ok ? std::string() : r.failure.code;
     a.sent = r.ok || r.usage.reported || !failedBeforeSending(r.failure);  // reported usage proves an answer
@@ -881,12 +883,13 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
     } else if (!r.ok && r.failure.httpStatus >= 400 && keyRingCostWithoutUsage(r.failure) == KeyRingCost::Release) {
         a.cost = {true, 0, {}, "error response (HTTP " + std::to_string(r.failure.httpStatus) + "), no usage reported; assumed not billed"};
     } else {
-        TokenUsage worst;
-        worst.inputTokens = estimateInputTokensUpperBound(req);
-        worst.outputTokens = req.maxTokens > 0 ? req.maxTokens : 0;
+        const PreflightEstimate held = preflightEstimate(req, prices_, model);
+        const PreflightEstimate worst = worstCaseWith(held, r.usage, prices_, model);  // MG-5240: one good count can be above its part
         a.chargedInput = worst.inputTokens;
         a.chargedOutput = worst.outputTokens;
-        a.cost = req.cachePrefix ? preflightEstimate(req, prices_, model).cost : estimateCost(worst, prices_, model);  // MG-1330
+        a.cost = worst.cost;
+        if (a.cost.known && !req.cachePrefix) a.cost.reason = "estimate from user prices";
+        if (worst.cost.known && worst.cost.amount > held.cost.amount) aboveHeld = static_cast<std::int64_t>(std::ceil(std::min(worst.cost.amount, 1e12) * 1e6 - 1e-6));
         a.cost.reason = "usage not reported; worst case charged; " + a.cost.reason;
     }
     const bool sent = a.sent;
@@ -911,6 +914,7 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
             o.worstMicros = spendWorstCaseMicros(req, t.value());
             o.tariff = std::move(t).take();
         }
+        if (aboveHeld && o.worstMicros) o.worstMicros = std::max(*o.worstMicros, *aboveHeld);
         Status s = okStatus();
         try {
             s = spendRecorder_(o);

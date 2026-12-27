@@ -440,9 +440,14 @@ void BatchSender::book(const std::string& model, const BatchRequestRecord& worst
         // at Claude's own address, whatever its error. Elsewhere the status decides, as for a single request.
         a.cost = {true, 0, {}, "error result without usage; assumed not billed"};
     } else {
-        a.chargedInput = worst.inputTokens;
-        a.chargedOutput = worst.outputTokens;
-        a.cost = worst.cost;
+        PreflightEstimate e;
+        e.inputTokens = worst.inputTokens;
+        e.outputTokens = worst.outputTokens;
+        e.cost = worst.cost;
+        if (response != nullptr) e = worstCaseWith(e, response->usage, prices_, a.model);  // MG-5240: one good count can be above its part
+        a.chargedInput = e.inputTokens;
+        a.chargedOutput = e.outputTokens;
+        a.cost = e.cost;
         a.cost.reason = "usage not reported; worst case charged; " + worst.cost.reason;
     }
     if (response == nullptr) a.failureCode = "batch.no_result";

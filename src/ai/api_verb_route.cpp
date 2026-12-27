@@ -1310,6 +1310,9 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         const CostEstimate asked = estimateCost(r.usage, o_.prices, o_.model);
         if (!out.costMicros && asked.known && ceilMicros(asked.amount) > pv.value().worstMicros) booked = ceilMicros(asked.amount);
         else booked = out.costMicros;
+    } else if (const CostEstimate more = worstCaseWith(preflightEstimate(req, o_.prices, o_.model), r.usage, o_.prices, o_.model).cost;
+               more.known && ceilMicros(more.amount) > pv.value().worstMicros) {
+        booked = ceilMicros(more.amount);  // MG-5240: a count that could be read shows that it cost more than the reservation
     }
     // MG-4227: the studio retires this route when the settings change (Offline, for example), and that cancels the call too. An
     // answer that was complete all the same is paid for and kept, and a stop by the network mode keeps its own words. The person's
@@ -1392,10 +1395,10 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     // what it cost when that is more than the reservation, else the reservation.
     if (r.usage.reported && r.usage.inputTokens + r.usage.outputTokens > 0) {
         if (settle == SettleOutcome::NotSent || settle == SettleOutcome::RateLimited || settle == SettleOutcome::SpendRefused) settle = SettleOutcome::Uncertain;
-        if (settle == SettleOutcome::Uncertain && booked && *booked > pv.value().worstMicros) {
-            settle = SettleOutcome::Charged;
-            charge = *booked;
-        }
+    }
+    if (settle == SettleOutcome::Uncertain && booked && *booked > pv.value().worstMicros) {
+        settle = SettleOutcome::Charged;
+        charge = *booked;
     }
     (void)j.settle(reservation.value(), settle, charge, id);  // MG-4833: never the booking of another call with the same reservation name
 

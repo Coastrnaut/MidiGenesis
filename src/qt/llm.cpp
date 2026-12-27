@@ -801,12 +801,16 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::sendOnce(const mg::ai::Stru
     out.stopReason = stopReasonFromFinishReason(out.stopReasonRaw);
     if (root["usage"].isObject()) {
         const auto u = root["usage"].toObject();
-        out.usage.inputTokens = u["prompt_tokens"].toInteger();
-        out.usage.outputTokens = u["completion_tokens"].toInteger();
-        const auto details = u["completion_tokens_details"].toObject();
-        out.usage.reasoningTokens = details["reasoning_tokens"].toInteger();  // MG-178
-        out.usage.reasoningReported = details.contains("reasoning_tokens");   // MG-1293: a breakdown was reported
-        out.usage.reported = true;
+        // MG-5240: -1 for a missing count, a negative one, a fraction, a text or null. A question has at least one input token, so
+        // an input count of 0 is none either. One count alone is kept (worstCaseWith), but then the usage isn't given.
+        const auto count = [](const QJsonValue& v) { return std::max<std::int64_t>(v.toInteger(-1), -1); };
+        const std::int64_t input = count(u["prompt_tokens"]), output = count(u["completion_tokens"]);
+        const std::int64_t reasoning = count(u["completion_tokens_details"].toObject()["reasoning_tokens"]);
+        out.usage.inputTokens = std::max<std::int64_t>(input, 0);
+        out.usage.outputTokens = std::max<std::int64_t>(output, 0);
+        out.usage.reasoningTokens = std::max<std::int64_t>(reasoning, 0);  // MG-178
+        out.usage.reasoningReported = reasoning >= 0;                      // MG-1293: a breakdown was reported
+        out.usage.reported = input >= 1 && output >= 0;
     }
     out.model = root["model"].toString().toStdString();  // MG-3798: empty when the server names none
     if (!out.model.empty()) last_.model = QString::fromStdString(out.model);
