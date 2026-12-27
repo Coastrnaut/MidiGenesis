@@ -7040,34 +7040,6 @@
    "reachable_today": true
   },
   {
-   "id": "dialog:QMessageBox:A factory run is going",
-   "kind": "dialog",
-   "shells": [
-    "studio2"
-   ],
-   "name": "A factory run is going",
-   "purpose": "Asked when the studio closes during a factory run.",
-   "users": [
-    "composer",
-    "reviewer"
-   ],
-   "frequency": "rare",
-   "task": "create",
-   "primary": false,
-   "current": "AI composer > Song factory",
-   "home": {
-    "type": "contextual",
-    "target": "create/ai verbs"
-   },
-   "panels_group": null,
-   "routes": [],
-   "keys": "Enter or Esc",
-   "help": "Closing stops the run after the songs being sent; nothing is resent.",
-   "moved_by": "MG-596",
-   "covers": [],
-   "reachable_today": true
-  },
-  {
    "id": "dialog:QInputDialog:Add a drum row",
    "kind": "dialog",
    "shells": [
