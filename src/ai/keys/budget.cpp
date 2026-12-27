@@ -8,6 +8,8 @@
 #include <cstdio>
 #include <thread>
 
+#include "midigenesis/ai/privacy.h"
+
 namespace mg::ai {
 
 namespace {
@@ -497,6 +499,31 @@ bool failedBeforeSending(const ProviderFailure& f) {
     }
 }
 
+bool noAnswerFromModel(const ProviderFailure& f) {
+    switch (f.kind) {
+        case FailureKind::None:
+        case FailureKind::Cancelled:
+        case FailureKind::MalformedResponse:
+        case FailureKind::Refusal:
+        case FailureKind::ContextExhausted: return false;
+        default:  // a cut-off answer is an answer
+            return f.code != kPrivacyTextTooLong && f.code != "response.truncated" && f.code.rfind("tool.", 0) != 0;
+    }
+}
+
+bool refusedByProvider(const ProviderFailure& f) {
+    if (f.held || f.httpStatus < 400 || f.httpStatus >= 500) return false;
+    switch (f.kind) {
+        case FailureKind::InvalidRequest:
+        case FailureKind::Authentication:
+        case FailureKind::Permission:
+        case FailureKind::NotFound:
+        case FailureKind::RateLimited:
+        case FailureKind::SpendLimit: return true;
+        default: return false;
+    }
+}
+
 BudgetedProvider::BudgetedProvider(ModelProvider& inner, BudgetLimits limits, PriceTable prices, OverCapApprover approver, BudgetClock* clock)
     : inner_(inner), limits_(limits), prices_(std::move(prices)), approver_(std::move(approver)), clock_(clock ? *clock : steadyBudgetClock()) {
     startMs_ = clock_.nowMs();
@@ -529,6 +556,23 @@ void BudgetedProvider::resetCancel() {
     inner_.resetCancel();
 }
 
+namespace {
+ProviderFailure priceMissing(const std::string& model) {
+    return makeFailure(FailureKind::LimitExceeded, kPriceMissingCode,
+                       "no price for the billable model '" + (model.empty() ? std::string("(none)") : model.substr(0, 60)) +
+                           "'; nothing was sent. Enter its price in the Provider studio (Cost and budget), or allow "
+                           "sending without a price there");  // short: the session's log keeps 300 bytes a line
+}
+}  // namespace
+
+std::optional<ProviderFailure> BudgetedProvider::priceRefusal(const std::string& model) const {
+    StructuredRequest req;
+    req.model = model;
+    const std::string priced = pricingModel(req, nullptr);
+    if (!unpriced_.billable || unpriced_.approvedByPerson || preflightEstimate(req, prices_, priced).cost.known) return std::nullopt;
+    return priceMissing(priced);
+}
+
 std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredRequest& req, const std::string& model, int retryIndex, bool* approved,
                                                            bool* approvedUnpriced) {
     // MG-4354: with a shared count the look and the reservation are one step, so that two providers never pass on the same rest.
@@ -546,11 +590,7 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
     if (!limits_.unconfirmed.empty())  // MG-4379: before every other question
         return makeFailure(FailureKind::LimitExceeded, kLimitsUnconfirmedCode, limitsUnconfirmedText(limits_.unconfirmed));
     if (unpriced_.billable && !est.cost.known) {
-        if (!unpriced_.approvedByPerson)
-            return makeFailure(FailureKind::LimitExceeded, kPriceMissingCode,
-                               "no price for the billable model '" + (model.empty() ? std::string("(none)") : model.substr(0, 60)) +
-                                   "'; nothing was sent. Enter its price in the Provider studio (Cost and budget), or allow "
-                                   "sending without a price there");  // short: the session's log keeps 300 bytes a line
+        if (!unpriced_.approvedByPerson) return priceMissing(model);
         *approvedUnpriced = true;
     }
     // MG-2353: a cap that includes the output cannot bound a request without a positive output limit.

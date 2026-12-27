@@ -12,6 +12,7 @@
 #include <map>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "midigenesis/ai/factory.h"
@@ -453,6 +454,7 @@ void safeWaiting(const fs::path& root) {
         Rig r(root, "earlier", 4);
         writeFile(r.run / "cells" / "001" / "attempt-1" / "record.json", R"({"schema":"mg.factory.attempt/1","state":"sending","started_at":1799990000})");
         writeFile(r.run / "cells" / "002" / "attempt-1" / "record.json", R"({"schema":"mg.factory.attempt/1","state":"failed","started_at":1799990000})");
+        writeFile(r.run / "events.log", "2027-01-15T05:13:20Z\tstart\t1\t1\tsending\t\n2027-01-15T05:13:20Z\tstart\t2\t1\tsending\t\n");  // MG-4833
         r.figures = [&](int call) -> std::optional<UsageReading> { return r.reading(call < 4 ? 100 : 1); };
         const auto res = r.wait();
         check(ended(res, "incomplete", "factory.uncertain", 3) && r.sent == std::vector<int>({3, 4}) && r.attempts() == 4,
@@ -607,6 +609,44 @@ void endings(const fs::path& root) {
         check((w.events() + f.events()).find("reset_") == std::string::npos && w.printed.empty(), "without the flag nothing new is written or printed");
     }
 }
+
+// MG-4810: eight songs go at once. The limit halts the run after the first answer, and then one of the others turns out not to
+// have left: the message is about the songs that did leave. [planted: the number put in at the halt -> 8]
+void countedWhenAllEnded(const fs::path& root) {
+    Rig r(root, "eight", 9);
+    std::atomic<bool> full{false};
+    std::atomic<int> going{0};
+    r.figures = [&](int) -> std::optional<UsageReading> { return full ? r.reading(20, 96) : r.reading(20, 10); };
+    r.answer = [&](int cell) {
+        ++going;
+        const auto until = [](const std::function<bool()>& ready) {
+            for (int i = 0; i < 2000 && !ready(); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        };
+        SendOutcome o;
+        o.response.ok = true;
+        o.response.text = "x";
+        if (cell == 8) {
+            until([&] { return going == 8; });
+            full = true;
+            return o;
+        }
+        until([&] { return full.load(); });
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));  // the halt comes first
+        if (cell != 1) return o;
+        SendOutcome no = failed(FailureKind::InvalidRequest, "test.not_sent", "refused before it left");
+        no.reachedModel = false;
+        return no;
+    };
+    const auto res = r.wait([](RunOptions& o) {
+        o.waitForReset = false;
+        o.jobs = 8;
+    });
+    check(ended(res, "paused", "cli.usage.five_hour_pause", 4) && r.sent.size() == 8, "eight songs at once, then the limit");
+    const std::string stored = readFile(r.run / "status.json");
+    check(res.ok() && res.value().message.find("no further song was sent; 7 were sent before") != std::string::npos &&
+              stored.find("7 were sent before") != std::string::npos,
+          "the song that did not leave isn't counted: " + (res.ok() ? res.value().message : res.error().message) + "\n" + stored);
+}
 }  // namespace
 
 MG_TEST_MAIN(factory_reset_wait_check) {
@@ -616,6 +656,7 @@ MG_TEST_MAIN(factory_reset_wait_check) {
     safeWaiting(root);
     approvals(root);
     endings(root);
+    countedWhenAllEnded(root);
     std::error_code ec;
     fs::remove_all(root, ec);
     if (failures == 0) std::printf("factory_reset_wait_check: OK\n");

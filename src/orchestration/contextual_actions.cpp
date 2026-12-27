@@ -5,6 +5,7 @@
 #include <set>
 #include <tuple>
 
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/project.h"
@@ -348,6 +349,13 @@ Status validateContextRequest(const ContextActionRequest& r) {
     if (r.text.size() > kMaxContextTextBytes) return Status::fail("ctx.text", "the words are limited to 2000 bytes");
     if (r.action == ContextActionKind::Revise && r.steering.any())
         return Status::fail("ctx.steering", "density, register and contour steer a regeneration; revise uses its typed edit or words");
+    // MG-3111: a notes-per-bar range is whole numbers 1 to 32, low not above high, and replaces the density choice.
+    if (r.steering.perBarLow != 0 || r.steering.perBarHigh != 0) {
+        if (r.steering.perBarLow < 1 || r.steering.perBarLow > r.steering.perBarHigh || r.steering.perBarHigh > 32)
+            return Status::fail("ctx.steering", "the notes-per-bar range needs whole numbers 1 to 32, low not above high");
+        if (r.steering.density != edit::SteerDensity::Free)
+            return Status::fail("ctx.steering", "a notes-per-bar range replaces the density choice; leave density free");
+    }
     if (r.model.size() > kMaxCandidateModelBytes) return Status::fail("ctx.profile", "the model label is limited to 128 bytes");
     if (r.route == ContextRoute::Offline) {
         if (r.providerProfile != kOfflineProfile) return Status::fail("ctx.profile", "the offline route names no provider profile");
@@ -802,7 +810,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
             r.of = actionId;
             r.task = tid;
             r.title = contextActionLabel(req.action, req.target) + ": " + p.target.label;
-            r.model = served.empty() ? req.model : served;
+            r.model = served.empty() && r.code != ai::kPinNotReportedCode ? req.model : served;  // MG-4969: no model was named
             r.mock = req.mock;
             if (!storeError)
                 if (auto s = keepRefusedAnswer(*song_, *ids_, r, now()); !s.ok()) storeError = s.error();
@@ -866,11 +874,13 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
             }
             if (reply.value().failure) {
                 failure = reply.value().failure->code.empty() ? std::string("provider.failed") : reply.value().failure->code;
-                if (contextFailureIsRefusedReply(failure)) {  // received and paid for, but not readable or refused by the chain
+                const ContextProviderFailure& why = *reply.value().failure;
+                if (why.otherModel || contextFailureIsRefusedReply(failure)) {  // received and paid for, but not readable or refused by the chain
                     RefusedAnswer unread;
+                    if (why.answer) unread = describeRefusedAnswer(base, *why.answer, {});  // MG-4969: its notes
                     unread.code = failure;
                     unread.reasons = {reply.value().failure->message};
-                    (void)keepRefused(std::move(unread), reply.value().failure->servedModel, reply.value().failure->replyText);
+                    (void)keepRefused(std::move(unread), why.servedModel, why.replyText);
                 }
                 if (stored.empty()) {
                     outcome = "failed";

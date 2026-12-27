@@ -11,6 +11,15 @@ target_link_libraries(contextual_actions_check PRIVATE mg_core)
 mg_apply_flags(contextual_actions_check)
 add_test(NAME core.contextual_actions COMMAND mg_core_tests contextual_actions_check)
 set_tests_properties(core.contextual_actions PROPERTIES PASS_REGULAR_EXPRESSION "contextual_actions_check: OK" TIMEOUT 300)
+# MG-3111: a notes-per-bar range for a regeneration: the preview reports the realised value and "met"; requests without it
+# keep their bytes; bad ranges are refused; the line check rejects three planted faults.
+mg_test_program(mg_core_tests steering_per_bar_check core_standalone/steering_per_bar_check.cpp)
+target_link_libraries(steering_per_bar_check PRIVATE mg_core)
+mg_apply_flags(steering_per_bar_check)
+foreach(_case ac01 ac01_unchanged ac01_refusals ac01_planted)
+    add_test(NAME backlog.mg_3111.${_case} COMMAND mg_core_tests steering_per_bar_check ${_case})
+    set_tests_properties(backlog.mg_3111.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "steering_per_bar_check ${_case}: OK" TIMEOUT 300)
+endforeach()
 
 # MG-595: AI activity view - durable records only: idle song, counted session progress (no percent or estimate), working
 # tasks from the task cards, approvals equal to the inbox, recorded cost as a labelled estimate with unknowns named,
@@ -76,6 +85,10 @@ foreach(_ta "ac01_every_route;tuned_answer_check;routes" "ac02_ranges_as_before;
     set_tests_properties(backlog.mg_4131.${_ta_name} PROPERTIES
         PASS_REGULAR_EXPRESSION "${_ta_program} ${_ta_mode}: OK" TIMEOUT 300)
 endforeach()
+
+# MG-4969: the answer of another model than the pinned one is kept as a refused answer.
+add_test(NAME backlog.mg_4969.other_model_notes_kept COMMAND mg_core_tests refused_answer_check other_model)
+set_tests_properties(backlog.mg_4969.other_model_notes_kept PROPERTIES PASS_REGULAR_EXPRESSION "refused_answer_check other_model: OK" TIMEOUT 300)
 
 # MG-4148: a steered Regenerate or Vary stays in the range of the instrument, and a preview in which nothing changes says why.
 mg_test_program(mg_core_tests steering_range_check core_standalone/steering_range_check.cpp)

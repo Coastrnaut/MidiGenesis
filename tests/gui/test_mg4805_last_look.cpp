@@ -44,6 +44,7 @@ const fs::path kProofD = fs::path(MG_PROOF_D_FIXTURES);
 const std::string kModel = "claude-opus-5-5";
 const QString kAnswer = QStringLiteral("The tempo is steady.");
 const QString kCancelled = QStringLiteral("Cancelled. Nothing was written and nothing will be resent.");
+const QString kCancelledAfterSend = QStringLiteral("Cancelled. A request had already been sent, so it may still be charged. Nothing was written and nothing will be resent.");
 const QString kChanged = QStringLiteral("Nothing was sent: the song changed after this preview");
 
 ai::StructuredResponse answer() {
@@ -61,6 +62,7 @@ class WaitingProvider : public ai::ScriptedModelProvider {
 public:
     WaitingProvider() : ScriptedModelProvider("api-stand-in", ai::localCompatibleCapabilities(false), {answer()}) {}
     std::function<void()> meanwhile;
+    std::function<void()> underWay;  // MG-4784: when the request has left
     int left = 0;
     void cancel() override { gone_ = true; }
     void resetCancel() override { gone_ = false; }
@@ -71,6 +73,8 @@ public:
                                                              "cancelled while another AI request was running; nothing was sent"));
         if (auto f = ai::refusedAtLast(r)) return ai::failedResponse(*this, std::move(*f));
         ++left;
+        if (underWay) QMetaObject::invokeMethod(qApp, underWay, Qt::BlockingQueuedConnection);
+        if (gone_.exchange(false)) return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, "provider.cancelled", "cancelled"));
         return ScriptedModelProvider::send(r);
     }
 
@@ -316,6 +320,38 @@ private slots:
         QCOMPARE(b.provider->left, 1);
     }
 
+    // MG-4784: the page names a possible charge only when the request had left. Planted fault: the words of before.
+    void cancelNamesTheCharge() {
+        for (const bool api : {true, false})
+            for (const bool left : {false, true}) {
+                Bench b;
+                QVERIFY(b.open());
+                if (api) b.claudeApi({});
+                else b.panel->setTransport(std::make_shared<ModelProviderVerbTransport>(b.provider, QStringLiteral("a stand-in"), 1024));
+                (left ? b.provider->underWay : b.provider->meanwhile) = [&] { b.panel->cancel(); };
+                QVERIFY2(b.send(), qPrintable(b.panel->statusText()));
+                QCOMPARE(b.provider->left, left ? 1 : 0);
+                QCOMPARE(b.panel->outcomes().back().kind, std::string("cancelled"));
+                QCOMPARE(b.panel->statusText(), left ? kCancelledAfterSend : kCancelled);
+                if (api) QCOMPARE(b.journal().contains("not_sent"), !left);  // the words and the booking agree
+            }
+        // Claude Code: the preview is closed, or the program that was started is stopped.
+        for (const bool left : {false, true}) {
+            Bench b;
+            QVERIFY(b.open());
+            QVERIFY(b.claudeCode([&](CliSendPreviewDialog&) -> std::optional<CliSendOutcome> {
+                if (!left) return std::nullopt;
+                CliSendOutcome o;
+                o.started = true;
+                o.callNumber = 1;
+                o.response.failure = ai::makeFailure(ai::FailureKind::Cancelled, "cli.cancelled", "the CLI run was cancelled");
+                return o;
+            }));
+            QVERIFY2(b.send(), qPrintable(b.panel->statusText()));
+            QCOMPARE(b.panel->statusText(), left ? kCancelledAfterSend : kCancelled);
+        }
+    }
+
     // The lock is set while the question about the Claude API is open.
     void lockSetBehindConsent() {
         Bench b;
@@ -383,6 +419,54 @@ private slots:
         QCOMPARE(b.route->programStarts(), 0);
         QCOMPARE(b.route->state().personalCallsStarted, counted);
         QVERIFY(!QFile::exists(b.record()));
+    }
+
+    // The person changes a Claude Code setting, withdraws the consent or chooses Offline while the last look waits. Planted fault: the
+    // look comes after the settings were read. Claude Code is then started, and the older settings are written over the change.
+    void settingsChangedDuringLook_data() {
+        QTest::addColumn<QString>("change");
+        QTest::newRow("another model") << "model";
+        QTest::newRow("consent withdrawn") << "consent";
+        QTest::newRow("Offline") << "offline";
+    }
+    void settingsChangedDuringLook() {
+        QFETCH(QString, change);
+        Bench b;
+        QVERIFY(b.open());
+        QVERIFY(b.claudeCode([](CliSendPreviewDialog&) -> std::optional<CliSendOutcome> { return std::nullopt; }));
+        std::atomic<bool> offline{false};
+        b.route->setOfflineCheck([&offline] { return NetworkHold(offline.load()); });
+        const std::string song = b.svc->info().id.str();
+        auto p = b.route->prepare(song, b.tmp.filePath("project"), "ask", "", "what is the tempo of this song", ai::SongContent::noSong());
+        QVERIFY2(p.ok(), p.ok() ? "" : p.error().message.c_str());
+        int looks = 0;
+        bool changed = false;
+        p.value().lastCheck = [&] {
+            ++looks;
+            if (change == "model") {
+                auto s = b.route->state().settings;
+                s.model = "claude-another-model";
+                changed = b.route->setSettings(s).ok();
+            } else if (change == "consent") {
+                changed = b.route->withdrawAllConsent().ok();
+            } else {
+                changed = offline = true;
+            }
+            return okStatus();
+        };
+        const auto counted = b.route->state().personalCallsStarted;
+        const CliSendOutcome out = b.route->send(p.value(), ai::UsageReading{10, 10, b.route->clockNow(), "entered"});
+        QCOMPARE(looks, 1);
+        QVERIFY(changed);
+        QVERIFY2(!out.started && !out.decision.code.empty(), out.decision.code.c_str());
+        QCOMPARE(b.route->programStarts(), 0);
+        QVERIFY(!QFile::exists(b.record()));
+        const CliStudioRoute stored(b.tmp.filePath("cli-route.json"), b.tmp.filePath("data"));  // as the next start of the studio reads it
+        QCOMPARE(stored.state().personalCallsStarted, counted);
+        QCOMPARE(QString::fromStdString(stored.state().settings.model), QString::fromStdString(change == "model" ? "claude-another-model" : kModel));
+        const auto consent = stored.state().consents.find(song);
+        QVERIFY(consent != stored.state().consents.end());
+        QCOMPARE(consent->second.withdrawn, change == "consent");
     }
 
     // The song changes while the request waits for its turn: the reservation is given back.

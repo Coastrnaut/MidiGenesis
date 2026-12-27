@@ -12,7 +12,19 @@ deleted.**
 | Lines made of two full commit ids (text, JSON, CSV or table form) | tracked files | 0 |
 | Lines made of two short ids (7 to 12 characters) | tracked files | 0 |
 | "commit map", "old-to-new commit", "filter-repo" | `src`, `tools`, `tests`, `cmake`, `scripts`, `.github`, top-level CMake files | 0 |
-| "commit map" | `docs`, `specs`, ledger, top-level pages | words only, no link and no file name |
+| "commit map" | `docs`, `specs`, ledger, top-level pages | words only, no link and no file name; 12 lines in 7 files at `db4cb7b6b` (rerun, below) |
+
+## Patterns of the two id searches and the mention count (rerun 2026-12-26)
+
+The exact patterns of the 2026-12-12 run were not kept. The three searches below were run again on 2026-12-26 with
+`git grep` on the same base `db4cb7b6b`, tracked files only, files with the sealed test-set name left out, and give these
+hits. The patterns are extended regular expressions; each must match a whole line. In the table `\|` stands for a plain `|`, written so to keep the table intact.
+
+| Search | Pattern | Hits at `db4cb7b6b` |
+|---|---|---|
+| Lines made of two full commit ids | `^[[:space:]"\|,{\[]*[0-9a-f]{40}[[:space:]"\|,:=>\-]+[0-9a-f]{40}[[:space:]"\|,}\]]*$` | 0 |
+| Lines made of two short ids | `^[[:space:]"\|,{\[]*[0-9a-f]{7,12}[[:space:]"\|,:=>\-]+[0-9a-f]{7,12}[[:space:]"\|,}\]]*$` | 0 |
+| "commit map", any letter case, in `docs`, `specs`, `.autonomy/ledger.json` and the top-level `*.md` pages | `commit map` (`git grep -i`) | 12 lines in 7 files: the ledger (3), `docs/lab/engineering/rounds/round8/ledger-append.json` (3), `docs/lab/engineering/backlog/plan.md` (2), `backlog.md`, `reports/feature-evidence.md`, `specs/888-.../analysis.md` and `specs/rp-187-commit-repoint/research.md` (1 each) |
 
 - `RP-187.tsv` was a table of review findings (columns row_key, reader, source_path, lines, summary, ...), not a map. It left
   main earlier by an owner decision.

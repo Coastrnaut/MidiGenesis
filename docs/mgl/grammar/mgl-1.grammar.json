@@ -148,7 +148,7 @@
         "GENRE": "once_per_document"
       },
       "name": "genre",
-      "note": "The stated genre, an id of `midigenesis presets`; at most once. It is recorded and changes no note.",
+      "note": "The stated genre, an id of `midigenesis presets`; at most once. A track with no ENGINE, THEME, IN material or PATCH takes the preset's engine for its role, and a track with no INSTRUMENT or PROGRAM its instrument (note mgl.compile.genre_default).",
       "rhs": "'GENRE' , word",
       "sentences": [
         "GENRE POP"
@@ -642,7 +642,7 @@
       "kind": "value",
       "limits": {},
       "name": "repeat_count",
-      "note": "x1..x999999 after a repeat group (default x1).",
+      "note": "x1..x64 after a repeat group (default x1).",
       "rhs": "Identifier",
       "sentences": [
         "x2",
@@ -1525,7 +1525,7 @@
       "kind": "value",
       "limits": {},
       "name": "articulation",
-      "note": "Note articulation.",
+      "note": "NORMAL is no mark; the others are a mark for the score and for instruments with key switches; it doesn't change length or velocity. For a short note write a shorter LENGTH, for an accent a higher VELOCITY.",
       "rhs": "'NORMAL' | 'STACCATO' | 'LEGATO' | 'ACCENT' | 'TENUTO' | 'MARCATO'",
       "sentences": [
         "STACCATO",
@@ -1550,7 +1550,7 @@
     "document",
     "patch"
   ],
-  "table_sha256": "f27a9c12c31c1f6c14cd71a45ac7c5b32c9df93aaca7d01b538ee51a3118c7f6",
+  "table_sha256": "d0cecbd6232d936904b8d0e8cd982c26f807e9f95cd99ddc5befba778f98a7d0",
   "terminals": [
     {
       "codes": [

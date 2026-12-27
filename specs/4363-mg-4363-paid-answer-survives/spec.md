@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: MG-4363 (C:/GIT/MidiGenesis-tmp/alloc-after-q.md: "cut-reply-survives-an-exception", the gap MG-4205's
+**Input**: MG-4363 (the lead's reservation list: "cut-reply-survives-an-exception", the gap MG-4205's
 FR-007 names), widened by the lead on 2026-12-23: "from the moment an answer has arrived, no error path of the studio
 commands may lose it: the person sees the text or where it is, the cost is booked once, the exit code tells of the
 error, and nothing is sent again." The lead's rules of 2026-12-23 for the four faults found:
@@ -19,7 +19,7 @@ says so and names the way on. (d) A failed or closed standard output gives a non
 standard error; if the answer can't be shown anywhere, that sentence says so. No new file is written unasked. With
 `--json` the text sits in one named field of the answer, never as loose text beside it.
 
-Faults confirmed by reading integ/round3-small at acc3e44409, in five groups (the places, file and line, are in research.md,
+Faults confirmed by reading the code of 2026-12-23, in five groups (the places, file and line, are in research.md,
 "Places of the faults"): an exception after the send ends where the received answer is out of reach and says that nothing
 further was written; `provider send --out` checks the output folder only after the send; a reply that is not a JSON object is
 dropped; song create loses a paid plan when it can't store it, or asks again when the flow record is missing; the output of a
@@ -162,7 +162,7 @@ SHA-256.
 - A script line (`studio run`, `studio replay`): its reply goes into the script command's own result with its line
   (FR-002). Today the script's provider rule stops provider send and song create before any line runs.
 - A closed standard output on Linux and macOS (a pipe whose reader ended): the write fails and FR-011 holds (exit 3 and
-  the sentence); the signal SIGPIPE is ignored, so it doesn't end the program first.
+  the sentence); the closed pipe does not end the program before it can do so.
 
 ## Known gap: a paid plan that is stored but not taken up (a separate item)
 

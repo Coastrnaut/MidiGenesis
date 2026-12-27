@@ -336,8 +336,18 @@ This tab has its own consent and its own cost limit.
   this tab that is not right: everything the tab ever sent through the Claude API counts, for all songs and all sessions, and
   with 0 it sends nothing. Raise the number to go on. It also sends nothing when the model has no price, and it stops after
   Anthropic refused a request because of spending.
-- **What is kept.** The folder `claude-api` in your application data folder holds your consent, one record per call and
+- **What is kept.** The folder `claude-api` in your application data folder holds your consent, the song's title, one record per call and
   booking, the outcome of each action and, for imported songs, your yes to sending them. It holds no text of requests or answers.
+  Each song has its own spending record (`claude-api/projects/<song>/budget-journal.jsonl`); the older shared record
+  `claude-api/budget-journal.jsonl` is kept and only read. The cost limit counts all of them together, so it is the same limit
+  for every song. When one of them can't be read, nothing is sent.
+- **Requests whose record wasn't closed.** When you open a song, the studio lists the requests of this song that were sent
+  but whose record was never closed, for example because the studio stopped during the send. It names the time, the model,
+  the key label and the amount set aside, and says for each group what is known: started, with nothing that shows how they
+  ended (the studio may have stopped, they may still be running in this or another window, or their end couldn't be saved), ended with no known outcome, not in the spending
+  record, spending record can't be read, answered and booked, or ended without a charge. Nothing is sent again by itself;
+  the box has only **OK**. Requests of other songs are not shown, except a request sent for a new song that wasn't stored:
+  it is shown at every opening, marked as such, until it is settled.
 - **An answer that was not used** is only in the window. You can show and copy it. When the window closes or the program stops,
   it is lost. The studio asks before an answer is lost, except when the program crashes or the power fails.
 

@@ -320,7 +320,7 @@ void TestMg4103ComposerKeepsEach::reopenAfterCrash() {
     QVERIFY(svc2.restoreFromWorkspace());
     QCOMPARE(supplierAsked.load(), 0);  // nothing is prepared or sent on reopen
     QVERIFY2(svc2.statusText().contains(QStringLiteral("interrupted")), qPrintable(svc2.statusText()));
-    QVERIFY2(svc2.statusText().contains(QStringLiteral("nothing was sent again")), qPrintable(svc2.statusText()));  // FR-005
+    QVERIFY2(svc2.statusText().contains(QStringLiteral("opening it sent nothing.")), qPrintable(svc2.statusText()));  // FR-005
     int approvable = 0;
     for (const auto& r : svc2.proposalRows())
         if (early.count(r.id.toStdString())) {
@@ -478,8 +478,12 @@ void TestMg4103ComposerKeepsEach::editDuringRun() {
     }, &why), qPrintable(why));
     QVERIFY(doc.flushAutosave(&why));
     QVERIFY(doc.revisionToken() != runBase);
+    const auto asked = roles().size();
     model->release = true;
     waitIdle(svc);
+    // MG-4749: the answer was stored when it came, so the edit does not end the run: the other roles are asked too.
+    QVERIFY2(svc.coordinator()->status() == orch::SessionStatus::Completed, qPrintable(svc.statusText()));
+    QVERIFY2(roles().size() > asked, qPrintable(svc.statusText()));
     const auto rec = record(doc);
     QVERIFY(rec.has_value());
     std::string id, branch;

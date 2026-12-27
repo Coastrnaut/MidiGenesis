@@ -114,6 +114,7 @@ public:
         const Answer a = answers_.at(static_cast<std::size_t>(calls++));
         VerbSendResult r;
         r.cancelled = a.cancelled;
+        r.requestLeft = a.cancelled && left;
         r.ok = a.ok && !a.cancelled;
         r.reply = a.text;
         if (!r.ok) r.failureCode = "test.failed";
@@ -129,6 +130,7 @@ public:
     QString folder() const { return folder_; }
     QString file(int n) const { return folder_ + QStringLiteral("/call-%1.txt").arg(n); }
     int calls = 0;
+    bool left = false;  // MG-4784: a cancelled request had gone out
 
 private:
     QString folder_;
@@ -701,6 +703,53 @@ private slots:
                 QVERIFY2(panel.statusText().endsWith(' ' + savedIn(t->file(1))), qPrintable(panel.statusText()));
                 QVERIFY(!panel.replyFolderButton()->isHidden());
                 QCOMPARE(t->calls, 1);
+            }
+    }
+
+    // MG-4784: the brief, the Write or the repair is stopped; the song is opened again and the send is closed. A possible charge is
+    // named only when the request had left. Planted faults: the words of before; the record doesn't hold that the request had left.
+    void stopNamesTheCharge() {
+        const QString charged = QStringLiteral("A request had already been sent, so it may still be charged.");
+        const QString before = QStringLiteral("send was cancelled after it started; it is never resent, and the person closes it");
+        const SavingTransport::Answer stopped{"", false, true};
+        enum class Step { Brief, Write, Repair };
+        for (const bool left : {false, true})
+            for (const Step step : {Step::Brief, Step::Write, Step::Repair}) {
+                QTemporaryDir tmp;
+                Song s;
+                {
+                    ProofEPanel panel(*s.svc);
+                    Answers answers{stopped};
+                    if (step == Step::Repair) answers = {{fixture("brief_industrial.json")}, {fixture("write_industrial_error.txt")}, stopped};
+                    auto t = std::make_shared<SavingTransport>(tmp.path(), answers);
+                    t->left = left;
+                    panel.setTransport(t);
+                    panel.setRepairConfirm([](const QString&) { return true; });
+                    panel.setSentence(step == Step::Repair ? kMetal : kFunk);
+                    if (step == Step::Write) {
+                        QVERIFY(panel.localBrief() && panel.write());
+                    } else {
+                        QVERIFY(panel.prepareAiBrief());
+                        if (step == Step::Repair) QVERIFY(panel.confirmSend() && panel.write());
+                    }
+                    QVERIFY(!panel.confirmSend());
+                    QCOMPARE(t->calls, static_cast<int>(answers.size()));
+                    const QString text = panel.statusText();
+                    QCOMPARE(text.contains("Cancelled. " + charged), left);
+                    if (step == Step::Repair) {
+                        QVERIFY2(text.contains("proof_e.repair_cancelled"), qPrintable(text));
+                        QCOMPARE(panel.resultText().contains("Cancelled. " + charged), left);
+                    } else {
+                        QVERIFY2(text.contains("proof_e.send_cancelled"), qPrintable(text));
+                        QCOMPARE(text.contains(before), !left);
+                    }
+                }
+                auto again = ws::WorkspaceService::open(s.store);
+                QVERIFY(again.ok());
+                ProofEPanel panel(again.value());
+                QVERIFY(panel.closeOpenSends());
+                QCOMPARE(panel.statusText(), QStringLiteral("Closed 1 send(s) with no known outcome (uncertain_closed). ") + (left ? charged + ' ' : QString()) +
+                                                 QStringLiteral("Nothing was resent; a new run can start."));
             }
     }
 

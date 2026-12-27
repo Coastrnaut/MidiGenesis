@@ -1194,7 +1194,16 @@ void TestVerbReplyKept::deleteTheReply() {
     apiPerson.answers(apiPanel);
     apiPanel.setTransport(api.transport);
     apiPanel.show();
+    // MG-4774: the outcome after a cut-off line stands on a line of its own.
+    const QString apiOutcomes = api.project(*s.svc) + "/outcomes.jsonl";
+    QVERIFY(QDir().mkpath(api.project(*s.svc)));
+    {
+        QFile f(apiOutcomes);
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write("{\"arm\":") == 7);
+    }
     QVERIFY(prepareSection(apiPanel, *s.svc) && sendAndWait(apiPanel));
+    const QByteArray apiOutcome = cli::readAll(apiOutcomes);
+    QVERIFY2(apiOutcome.startsWith("{\"arm\":\n{") && Json::parse(apiOutcome.split('\n')[1].toStdString()).ok(), apiOutcome.constData());
     const QString apiRecord = api.project(*s.svc) + "/calls.jsonl";
     const QByteArray apiCalls = cli::readAll(apiRecord);
     QCOMPARE(apiCalls.count('\n'), 2);
@@ -2010,7 +2019,7 @@ void TestVerbReplyKept::stoppedWholeAnswerThatWasNotSaved() {
     panel.setTransport(stopped);
     const std::string before = dumpOf(*s.svc);
     QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
-    QVERIFY2(panel.statusText().startsWith("Cancelled. Nothing was written and nothing will be resent. The answer had arrived whole, but it could not be saved on this computer."),
+    QVERIFY2(panel.statusText().startsWith("Cancelled. A request had already been sent, so it may still be charged. Nothing was written and nothing will be resent. The answer had arrived whole, but it could not be saved on this computer."),
              qPrintable(panel.statusText()));
     QCOMPARE(panel.answerBox()->shownText().toStdString(), reply);
     QVERIFY(!panel.preview()->applyEnabled());
@@ -2219,8 +2228,30 @@ void TestVerbReplyKept::askNoStopReasonMarked() {
     }
 }
 
-// MG-4619 FR-012: Write over Claude Code with a reply cut at the output limit: no song on the draft, the reason said, and Claude
-// Code started once. Planted fault P12: the dispatcher sends again on route.cli.reply_cut_off.
+// Passes everything on and counts the sends. The count of program starts alone does not show
+// a second send (plant P12 stayed green on it).
+class CountingTransport : public VerbTransport {
+public:
+    explicit CountingTransport(std::shared_ptr<VerbTransport> inner) : inner_(std::move(inner)) {}
+    QString label() const override { return inner_->label(); }
+    bool isMock() const override { return inner_->isMock(); }
+    bool keptInSongRecord() const override { return inner_->keptInSongRecord(); }
+    bool replaced() const override { return inner_->replaced(); }
+    VerbSendResult send(const ai::verbs::VerbRequest& request) override {
+        ++sends;
+        return inner_->send(request);
+    }
+    void cancel() override { inner_->cancel(); }
+    void recordOutcome(const ai::verbs::VerbOutcome& outcome) override { inner_->recordOutcome(outcome); }
+    void setProject(const std::string& projectId, const QString& projectDir) override { inner_->setProject(projectId, projectDir); }
+    std::atomic<int> sends{0};
+
+private:
+    std::shared_ptr<VerbTransport> inner_;
+};
+
+// MG-4619 FR-012: Write over Claude Code with a reply cut at the output limit: no song on the draft, the reason said, one send and
+// one start of Claude Code. Planted fault P12: the dispatcher sends again on route.cli.reply_cut_off.
 void TestVerbReplyKept::cutOffWriteNotResent() {
     QTemporaryDir tmp;
     Song s(false);
@@ -2233,12 +2264,14 @@ void TestVerbReplyKept::cutOffWriteNotResent() {
     QVERIFY(code.ok);
     const std::string before = dumpOf(*s.svc);
     ProofEPanel panel(*s.svc);
-    panel.setTransport(code.transport);
+    const auto counted = std::make_shared<CountingTransport>(code.transport);
+    panel.setTransport(counted);
     panel.setSentence(QStringLiteral("a funk song at 104 BPM with a slap bass and a long horn break"));
     QVERIFY2(panel.localBrief(), qPrintable(panel.statusText()));
     QVERIFY2(panel.write(), qPrintable(panel.statusText()));
     panel.setRepairConfirm([](const QString&) { return true; });
     QVERIFY(!panel.confirmSend());
+    QCOMPARE(counted->sends.load(), 1);
     const QString status = panel.statusText();
     // the core names a failed write send (proof_e.send_failed); the cut reason of the transport is not shown there (open: T019 wants
     // route.cli.reply_cut_off in the status, which needs a new sentence)

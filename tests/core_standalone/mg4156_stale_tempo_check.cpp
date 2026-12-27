@@ -238,6 +238,19 @@ int checkLaterTempos() {
     CHECK(refused(check(base, withTempos(proposal(base), slowing), withTempos(base, other)), "ws.merge.conflicts",
                   "; they first differ at bar 13: the song no change, the proposal 95 bpm)"));
 
+    // Under 8 bpm the lists show two different tempos alike (6 decimals): the place is named, with the decimals that tell them apart.
+    Composition slowSong = base, slowProposal = proposal(base);
+    slowSong.timeMap.setTempoMicros(0, 15'000'000);
+    slowProposal.timeMap.setTempoMicros(0, 15'000'001);
+    CHECK(refused(check(base, slowProposal, slowSong), "ws.merge.conflicts",
+                  "(the song 4 bpm, the proposal 4.000000 bpm; they first differ at bar 1: the song 4 bpm, the proposal 3.9999997 bpm)"));
+    slowSong.timeMap.setTempoMicros(0, 500'000);
+    slowSong.timeMap.setTempoMicros(bar(3), 15'000'002);
+    slowProposal.timeMap.setTempoMicros(0, 500'000);
+    slowProposal.timeMap.setTempoMicros(bar(3), 15'000'001);
+    CHECK(refused(check(base, slowProposal, slowSong), "ws.merge.conflicts",
+                  "4.000000 bpm from bar 3; they first differ at bar 3: the song 3.9999995 bpm, the proposal 3.9999997 bpm)"));
+
     // Equal lists, and a proposal that only declares the tempo it was made on: nothing to choose, the song keeps its tempo.
     Composition declared = withTempos(proposal(base), {{0, 100}});
     declared.tempoDeclared = !base.tempoDeclared;

@@ -220,12 +220,14 @@ int notStricterThanTheRule() {
                 if (in.empty()) continue;
                 const std::size_t k = in[rng() % in.size()];
                 Note& n = t.notes[k];
+                const Note was = n;
                 if (what == 1 && reach.remove) t.notes.erase(t.notes.begin() + static_cast<std::ptrdiff_t>(k));
                 else if (what == 2 && reach.pitch) n.pitch += 1 + pick(12);
                 else if (what == 3 && reach.velocity) n.velocity -= 1 + pick(30);
                 else if (what == 4 && reach.length) n.duration = 1 + pick(static_cast<int>(bar));
                 else if (what == 5 && reach.timing) n.start = reach.begin + static_cast<Tick>(rng() % static_cast<unsigned>(span));
                 else continue;
+                if ((what == 4 && n.duration == was.duration) || (what == 5 && n.start == was.start)) continue;  // nothing changed
             }
             if (toJson(after).dump() == toJson(c).dump()) continue;
             ++taken;

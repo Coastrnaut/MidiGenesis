@@ -8,10 +8,12 @@
 #include "proc.h"
 #include "refusals.h"
 #include "status_guard.h"
+#include "worktree_check.h"
 #include "midigenesis/core/platform.h"
 
 #include <algorithm>
 #include <cctype>
+#include <iostream>
 #include <regex>
 
 namespace mgevidence {
@@ -23,12 +25,25 @@ constexpr const char* kClock = "2000-01-01T00:00:00+00:00";
 struct Worktree {
     fs::path root, path;
     bool added = false;
-    ~Worktree() {
-        if (!added) return;
+    // Removes the worktree unless a song would be lost with it (MG-4730); then the reasons are the result.
+    std::vector<std::string> remove() {
+        if (!added) return {};
+        added = false;  // one try only
+        std::vector<std::string> kept = worktreeKept(root, path);
+        if (!kept.empty()) return kept;
         runGit(root, {"worktree", "remove", "--force", pathToUtf8(path)});
         std::error_code ec;
         fs::remove_all(path, ec);
         runGit(root, {"worktree", "prune"});
+        return {};
+    }
+    // Only after an error: worktreeKept has printed why a worktree stays.
+    ~Worktree() {
+        try {
+            remove();
+        } catch (const std::exception& e) {
+            std::cerr << "worktree kept: " << pathToUtf8(path) << "\n  " << e.what() << "\n";
+        }
     }
 };
 
@@ -58,6 +73,17 @@ void copyTree(const fs::path& from, const fs::path& to) {
     fs::create_directories(to, ec);
     fs::copy(from, to, fs::copy_options::recursive | fs::copy_options::overwrite_existing, ec);
     if (ec) throw EvidenceError(kExitIo, "evidence.io.copy", "cannot copy " + pathToUtf8(from) + ": " + ec.message());
+}
+
+// The songs of a run go into its run folder. They are moved, so that no copy stays behind that only the worktree holds; a
+// folder that can't be moved as it is (another drive, or the target is there already) is copied, and the check decides.
+void takeSongs(const fs::path& from, const fs::path& to) {
+    std::error_code ec;
+    if (!fs::exists(to, ec) && !ec) {
+        fs::rename(from, to, ec);
+        if (!ec) return;
+    }
+    copyTree(from, to);
 }
 
 }  // namespace
@@ -177,6 +203,7 @@ Command equivRunCommand() {
         mg::JsonObject sides;
         int exits[2] = {0, 0};
         std::string step = "worktrees";
+        mg::JsonArray worktreesKept;
         try {
             Worktree trees[2];
             const char* names[2] = {"old", "new"};
@@ -219,13 +246,27 @@ Command equivRunCommand() {
                 if (man && man->isObject() && man->contains("songs") && (*man)["songs"]["folder"].isString()) {
                     const std::string folder = (*man)["songs"]["folder"].asString();
                     const fs::path src = checkout / pathFromUtf8(folder);
-                    if (folder.find("..") == std::string::npos && fs::is_directory(src, ec))
-                        copyTree(src, runDir / "songs");
+                    if (folder.find("..") == std::string::npos && fs::is_directory(src, ec)) {
+                        const fs::path named = pathFromUtf8(folder).lexically_normal();
+                        const bool below = !named.has_root_path() && !named.empty() && named != fs::path(".");
+                        if (below) takeSongs(src, runDir / "songs");  // only a folder of this worktree is moved
+                        else copyTree(src, runDir / "songs");
+                    }
                 }
                 sides[names[s]] = mg::Json(std::move(side));
             }
             step = "compare";
-        } catch (const EvidenceError& e) {  // the worktrees are already removed (destructors); name the failing step
+            for (int s = 0; s < 2; ++s) {
+                const auto kept = trees[s].remove();
+                if (kept.empty()) continue;
+                mg::JsonArray lines;
+                for (const auto& l : kept) lines.emplace_back(l);
+                mg::JsonObject o;
+                o["side"] = std::string(names[s]);
+                o["lines"] = mg::Json(std::move(lines));
+                worktreesKept.emplace_back(std::move(o));
+            }
+        } catch (const EvidenceError& e) {  // the destructors have removed the worktrees or said why not; name the failing step
             throw EvidenceError(e.exit, e.code, "step " + step + ": " + e.what());
         }
 
@@ -292,6 +333,7 @@ Command equivRunCommand() {
         r["sides"] = mg::Json(std::move(sides));
         r["excluded"] = mg::Json(std::move(excludedJson));
         r["comparison"] = comparison;
+        if (!worktreesKept.empty()) r["worktrees_kept"] = mg::Json(std::move(worktreesKept));
         r["environment"] = mg::Json(std::move(env));
         mg::Json record(std::move(r));
         if (!atomicWrite(work / "comparison.json", dumps(comparison, Form::Pretty)) ||

@@ -70,7 +70,7 @@ A person presses Send, sees that it was a mistake and presses Stop or Cancel at 
 - **FR-002**: A Stop pressed between Send and the last look directly before the start MUST prevent the start. A Stop after that look ends the call; it counts and may be charged.
 - **FR-003**: A Cancel pressed before a request to the Claude API leaves MUST prevent it, whatever the route resets.
 - **FR-004**: A send that is held back MUST NOT be counted, booked or resent. This also holds for a Cancel during a wait or directly after the look: when the connection reports that it was cancelled before anything left, the reservation is released as not sent and the call record is closed as cancelled, not sent. Only a request that had left stays uncertain.
-- **FR-005**: The page MUST say that nothing was sent and why: cancelled, song changed, lock in the way, or newest edits not stored.
+- **FR-005**: For a changed song, a lock in the way or newest edits not stored, the page MUST say that nothing was sent and why. After a Cancel it says that the call was cancelled, in today's words; MG-4784 decides the words about sending and cost.
 - **FR-006**: A Stop or Cancel MUST count only for its own send.
 - **FR-007**: The look MUST be the one of MG-4740 and MG-4749; there MUST NOT be a second list of reasons.
 - **FR-008**: What is sent to the AI MUST stay the same, byte for byte.

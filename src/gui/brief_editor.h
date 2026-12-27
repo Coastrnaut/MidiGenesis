@@ -87,6 +87,8 @@ private:
 class ProofEPanel : public QWidget {
     Q_OBJECT
 public:
+    // Ruling 450: false while the song has no stored folder (set by the AI panel of the new-song window).
+    void setSongStored(bool stored) { songStored_ = stored; }
     ProofEPanel(ws::WorkspaceService& song, QWidget* parent = nullptr);
     ~ProofEPanel() override;
 
@@ -192,6 +194,7 @@ private:
     CopyNotice* copyNotice_ = nullptr;
 
     ws::WorkspaceService* song_;
+    bool songStored_ = true;  // ruling 450
     std::shared_ptr<VerbTransport> transport_;
     bool pinned_ = false;
     std::function<bool(const QString&)> repairConfirm_;

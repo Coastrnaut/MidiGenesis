@@ -157,6 +157,11 @@ struct OutputSave {
     platform::SaveStep failAt = platform::SaveStep::None;  // test switch: FolderFlush after the write, else instead of it
     std::optional<Error> cause;                            // out: the save's own error, when the save itself failed
 };
+// MG-4834: one of several files that a command writes in order (Invocation::writeOutputs).
+struct OutputItem {
+    std::string path, bytes, format;
+    OutputSave* save = nullptr;  // test switch
+};
 class Invocation;
 using Handler = std::function<Result<Json>(Invocation&)>;
 
@@ -414,6 +419,9 @@ public:
     // with `probe`, that a file can be made there: a probe file next to the target, removed at once (save->failAt ==
     // Create makes it fail, for tests). The same codes as writeOutput.
     Status checkOutputPlace(const std::string& path, bool probe = false, const OutputSave* save = nullptr) const;
+    // MG-4834: writes the files in order and stops at the first that fails. Its error keeps that file's code and names the files
+    // already written, those that replaced an older file, and the ones not written. Files already written stay.
+    Result<std::vector<Json>> writeOutputs(const std::vector<OutputItem>& items);
     // MG-1282: one warning per run that files are in place but their folder was not flushed.
     void warnFolderNotFlushed(const std::string& reason);
 };
@@ -470,6 +478,9 @@ Executed executeRequest(const Registry& registry, ws::WorkspaceService& service,
 // MG-697 test only (cli.r6_studio_script_kill_census): called by `studio run` after each executed line ("line", its
 // number) and right before the atomic commit ("commit", 0). Pass an empty function to remove.
 void setScriptProbeForTest(std::function<void(std::string_view point, int line)> probe);
+
+// MG-4834 test only: called right before a command writes its output files, with their places. Pass an empty function to remove.
+void setOutputProbeForTest(std::function<void(const std::vector<OutputItem>& items)> probe);
 
 // MG-3066 test only (backlog.mg3066.ac01_max_seconds_incomplete): replaces the elapsed seconds that `studio validity
 // metamorphic --max-seconds` compares with its budget before each pair. Pass an empty function to remove.

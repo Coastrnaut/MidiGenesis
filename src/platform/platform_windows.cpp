@@ -394,17 +394,13 @@ int appendFileDurably(const std::filesystem::path& path, std::string_view bytes,
     if (failAt == AppendFault::Open) return 1;
     // A durable append writes through the cache (FILE_FLAG_WRITE_THROUGH: WriteFile returns once the bytes and the
     // file size are on the device), cheaper than FlushFileBuffers on the whole file (MG-1079 amendment 003, SC-007).
-    HANDLE h = CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+    // MG-4774: append access only (no FILE_WRITE_DATA), so the file system places each write at the end the file has then.
+    // With GENERIC_WRITE and a seek, two programs could look up the same end and the second wrote over the first one's line.
+    HANDLE h = CreateFileW(path.c_str(), FILE_APPEND_DATA | SYNCHRONIZE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
                            OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL | (flush ? FILE_FLAG_WRITE_THROUGH : 0), nullptr);
     if (h == INVALID_HANDLE_VALUE) {
         lastError();
         return 1;
-    }
-    LARGE_INTEGER zero{};
-    if (!SetFilePointerEx(h, zero, nullptr, FILE_END)) {
-        lastError();
-        CloseHandle(h);
-        return 2;
     }
     if (failAt == AppendFault::DiskFull || failAt == AppendFault::Write) {
         CloseHandle(h);
@@ -505,6 +501,26 @@ Status checkedReplace(const std::filesystem::path& tmp, const std::filesystem::p
     }
     if (detail::replaceDurably(tmp, target, sys) != 0) return Status::fail("io.rename", sys);
     return okStatus();
+}
+
+Status checkReplaceable(const std::filesystem::path& target) {
+    const DWORD attributes = GetFileAttributesW(target.c_str());
+    if (attributes == INVALID_FILE_ATTRIBUTES) return okStatus();  // no such file
+    if (attributes & FILE_ATTRIBUTE_DIRECTORY) return Status::fail("io.rename", "it is a folder");
+    if (attributes & FILE_ATTRIBUTE_READONLY) return Status::fail("io.rename", "it is read-only");
+    for (DWORD delay = 1;; delay *= 2) {  // the replacing rename needs the right to delete; the waits are those of replaceDurably
+        const HANDLE h = CreateFileW(target.c_str(), DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
+                                     FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (h != INVALID_HANDLE_VALUE) {
+            CloseHandle(h);
+            return okStatus();
+        }
+        const DWORD error = GetLastError();
+        if (error == ERROR_FILE_NOT_FOUND) return okStatus();
+        if (delay > 16 || (error != ERROR_ACCESS_DENIED && error != ERROR_SHARING_VIOLATION))
+            return Status::fail("io.rename", std::system_category().message(static_cast<int>(error)));
+        Sleep(delay);
+    }
 }
 
 // ---- bounded child run (MG-1027) -----------------------------------------------------------------------------------

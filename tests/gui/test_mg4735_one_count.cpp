@@ -178,7 +178,7 @@ void interruptedFlowRun(StudioWindow& s, int n, Durable* made = nullptr) {
     const QString plan = QStringLiteral(
         "MGL 1\nCOMPOSITION \"One count\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nHARMONY { C | Am | F | G }\n"
         "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\nTRACK BASS { ENGINE bass_root_fifth; ROLE bass }\n");
-    QVERIFY2(svc->startFromPlanText(plan, p, c.provider), qPrintable(svc->statusText()));
+    QVERIFY2(svc->startFromPlanText(plan, p, c.provider, c.model), qPrintable(svc->statusText()));
     QTRY_VERIFY_WITH_TIMEOUT(!svc->isRunning(), 60000);
     for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
     s.requests.onSend = nullptr;
@@ -710,7 +710,7 @@ void TestMg4735OneCount::otherPagesSameTime() {
         s.w->composerSession()->providerCheck()->setChecked(true);
         s.w->composerSession()->callsBox()->setValue(6);
     }
-    std::atomic<bool> first{true}, release{false};
+    std::atomic<bool> first{true};
     std::atomic<int> meanwhile{-1};
     QStringList said;
     s.requests.onSend = [&] {

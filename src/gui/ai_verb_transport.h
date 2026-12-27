@@ -16,6 +16,7 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/verbs.h"
 
@@ -24,6 +25,7 @@ namespace mg::gui {
 struct VerbSendResult {
     bool ok = false;           // a reply arrived
     bool cancelled = false;    // the person cancelled (nothing applied, nothing resent)
+    bool requestLeft = false;  // MG-4784: with cancelled: the request had gone out, so it may still be charged
     std::string reply;         // the reply text (ok); also the text that arrived with a failed call
     std::string replyFile;     // MG-3939: the file (UTF-8 path) to which the backend saved the reply, "" when there is none
     bool replyFileComplete = false;  // that file equals `reply` byte for byte
@@ -35,7 +37,7 @@ struct VerbSendResult {
     std::optional<std::string> modelServed;
     std::string modelAsked;    // set with modelServed
     std::string cliVersion;    // recorded in the candidate details when known
-    std::string repeatsNote;   // MG-4369: plain words when Claude Code repeated the request in spite of the 0, else ""
+    std::string repeatsNote;   // MG-4369: plain words when Claude Code repeated the request in spite of the 0, else ""; MG-4774: also when the call's record could not be saved
     // MG-4260: `reply` may also hold what came with a failure or before a cancel (shown, never applied).
     std::optional<std::int64_t> recordedExchange;  // MG-4207: the row of this call in the song's record
     std::string stopReasonRaw;  // "" when Claude Code reported none (MG-4619)
@@ -64,6 +66,10 @@ public:
         (void)projectId;
         (void)projectDir;
     }
+    // MG-4776: the title of that song, for messages about its records.
+    virtual void setSongTitle(const std::string& title) { (void)title; }
+    // Ruling 450: false while the song has no stored folder (the new-song window); set with setProject before each send.
+    virtual void setSongStored(bool stored) { (void)stored; }
 };
 
 // Any ai::ModelProvider as a transport: the request text is the one user turn; the response's request id is the call
@@ -101,6 +107,7 @@ public:
         out.callRecordId = r.requestId;
         if (cancelled_) {
             out.cancelled = true;
+            out.requestLeft = r.ok || r.usage.reported || !ai::failedBeforeSending(r.failure);
             return out;
         }
         out.ok = r.ok;

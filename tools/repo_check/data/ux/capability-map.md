@@ -1607,6 +1607,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `cliRouteWithdraw` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: withdraws every project consent for the route |
 | `cliRouteAnnouncement` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: announces the route, CLI version and model |
 | `cliRouteStatus` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: result of the last settings action |
+| `cliRouteStartNew` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-4833: shown only while the settings file can't be read or is gone; two presses start with new settings, the old file is kept |
 | `cliRouteOpenNetworkMode` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-4279: shown when "Local only" refused the request; opens the network mode list, changes nothing |
 | `cliSendPreview` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: the send preview; nothing starts until Send |
 | `cliPreviewNetworkMode` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-4110: shown when no network mode was chosen, so this send goes online |
@@ -1709,6 +1710,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `paramsApply` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters, then Tab | 2 | MG-588: validates and saves the overrides |
 | `paramsReset` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters, then Tab | 2 | MG-588: back to the automatic values |
 | `paramsMessage` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters | 2 | MG-588: outcome of apply or reset, in words |
+| `paramsLimitScope` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters | 2 | MG-4735: what the limits count, in words; read-only |
 | `aiSongFlow` | control | AI composer, Compose with AI tab | Compose | AI-first | File > Compose with AI, or Compose with AI on the start screen | 1 | MG-592: the guided brief, plan, review, generate and approve steps; plans through the studio's AI connection |
 | `aiVerbPanel` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 the AI verbs panel (Ask, Section edit, Global change, Create) |
 | `aiVerbBackend` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 which AI the request goes to |
@@ -1862,6 +1864,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `providerReasoningVerdict` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-3943 whether the last call used the reasoning setting |
 | `studioPricesNote` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-4318 says that typed prices are not used before Apply prices |
 | `studioLimitsLost` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-4379 names saved limits that cannot be read |
+| `studioLimitScope` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-4735: what the limits count, in words; read-only |
 | `studioConfirmLimits` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-4379 takes the limits shown here; until then nothing is sent |
 | `studioPayloadLost` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-4379 the saved payload choice cannot be read, so the payload is shown |
 | `resumeChoice` | control | Composer session, question before Resume | Compose | Both | Header > Session controls > Resume | 1 | MG-3940 the items that will continue from the saved records |
@@ -1892,3 +1895,4 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `keptConfirmKeepButton` | control | Question before unsaved edits are discarded | Global | Both | Edits that were not saved > Discard... | 1 | the default; keeps the edits |
 | `rollKeepDragDirection` | control | Studio 2.0 shell, Edit workspace > Layered roll, right end of the editor tab row > More menu | Edit | Both | Edit tab > More > Keep the first drag direction | 2 | MG-1564 a dragged note keeps the direction it was moved in first, on or off |
 | `rollVoiceFindings` | control | Studio 2.0 shell, Edit workspace > Layered roll, right end of the editor tab row > More menu | Edit | Both | Edit tab > More > List voice-leading findings | 2 | shows the list of voice-leading findings, on or off |
+| `openApiCallsBox` | control | Message box when a song opens and earlier Claude API requests have no closed record | Global | Both | Shown once the song has finished opening (every song-opening step), before the AI panels accept input | 0 | MG-4716: names the requests whose record wasn't closed, by group; OK only; nothing is sent again |

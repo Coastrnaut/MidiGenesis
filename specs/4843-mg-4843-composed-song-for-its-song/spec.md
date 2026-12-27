@@ -21,6 +21,10 @@ Compose runs while the person goes on working. When it ends, its song replaces w
 - Q: How does the classic layout offer a kept song? → A: Generate > "Use the composed song", present in both layouts and on only while a song is kept (reversible default).
 - Q: Is a project that was only saved under a name another song? → A: No; the music and its version are the same.
 
+### Session 2026-12-27
+
+- Q: What happens when a Compose ends while an AI session works on the open song and nothing else changed? → A: The composed song is kept, because a new song would stop the session (MG-4749) and its later requests; the reason names the session (lead's order of 2026-12-27).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The song that is open stays as it is (Priority: P1)
@@ -38,6 +42,7 @@ A musician starts Compose, opens another song and works on it. The composed song
 3. **Given** a running Compose, **When** the person chooses File > New, **Then** the new song stays as it is.
 4. **Given** a running Compose started on one branch, **When** the person switches to another branch, **Then** neither branch gets a new version.
 5. **Given** a running Compose, **When** the person edits the open song, **Then** the edit stays and the composed song is not put in its place.
+6. **Given** a running Compose and an AI session that was started on the same song meanwhile, **When** the Compose ends before the session, **Then** the open song stays, the session goes on, and the composed song is kept.
 
 ---
 
@@ -75,6 +80,7 @@ The musician learns that the song is ready, which song it was made for and why i
 - An edit that is undone again: the version differs, so the song is kept. The person can use it with one step.
 - An edit that still waits to be stored when Compose starts belongs to the version at the start.
 - The same song is closed and opened again meanwhile, also read-only: what happened in between is not known, so the composed song is kept. The text says that the song was opened again, not that another song is open.
+- "Use the composed song" while an AI session still runs: it is the person's decision; the session is then stopped and says so (MG-4749).
 - A song that is kept because of a lock (MG-3935) follows the same rules, now also in the classic layout.
 - A kept song is replaced by the next kept one, as today; a paid plan then stays available (MG-4802).
 
@@ -90,6 +96,7 @@ The musician learns that the song is ready, which song it was made for and why i
 - **FR-006**: When it would take the place of another project with unsaved changes, the question of the other ways (Save, Discard, Cancel) MUST come first.
 - **FR-007**: In the classic layout a composed song that is not put in place, also because of a lock, MUST be kept, and Generate > "Use the composed song" MUST offer it in both layouts.
 - **FR-008**: That menu entry MUST be on only while a song is kept.
+- **FR-009**: While an AI session works on the open song, a composed song MUST be kept also when all four are the same. The notice and the status line MUST then say that a new song would stop the session.
 
 ### Key Entities
 
@@ -100,8 +107,8 @@ The musician learns that the song is ready, which song it was made for and why i
 
 ### Measurable Outcomes
 
-- **SC-001**: In all five cases of story 1 the number of versions of every song and the music shown stay the same.
-- **SC-002**: In all five cases the kept song can be put in place with one action, with 0 further jobs and 0 requests.
+- **SC-001**: In all six cases of story 1 the number of versions of every song and the music shown stay the same.
+- **SC-002**: In all six cases the kept song can be put in place with one action, with 0 further jobs and 0 requests.
 - **SC-003**: Without a change in between, Compose needs as many steps as before.
 - **SC-004**: With today's behaviour planted back, the tests of SC-001 fail.
 

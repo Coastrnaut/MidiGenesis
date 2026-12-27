@@ -68,9 +68,15 @@ DynamicsReport dynamicsReport(const Composition& song) {
             std::vector<double> readings;
             for (int bar = firstBar; bar <= lastBar; ++bar) {
                 const Tick end = song.timeMap.barToTick(bar + 1);
+                // The latest event by time: a stored song keeps its controls in the order they were written. Of two at one
+                // tick the later stored one counts.
                 std::optional<int> value;
+                Tick at = 0;
                 for (const auto& c : t.controls)
-                    if (c.type == ControlType::ControlChange && c.a == number && c.tick < end) value = c.b;
+                    if (c.type == ControlType::ControlChange && c.a == number && c.tick < end && (!value || c.tick >= at)) {
+                        value = c.b;
+                        at = c.tick;
+                    }
                 if (value) readings.push_back(*value);
             }
             p.controllerReadings = std::max(p.controllerReadings, static_cast<int>(readings.size()));

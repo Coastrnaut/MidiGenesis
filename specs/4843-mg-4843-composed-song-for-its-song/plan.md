@@ -54,7 +54,7 @@ specs/4843-mg-4843-composed-song-for-its-song/
 ### Source Code (repository root)
 
 ```text
-src/gui/document.h                       # shownSong(): the number of the song shown
+src/gui/document.h                       # openedSong(): the number of the song opened
 src/gui/mainwindow.h, mainwindow.cpp     # ComposePlace, the comparison, the kept song in both layouts, the menu entry
 src/shell/levels.cpp, palette.cpp        # the entry's level and search words
 resources/ux/ia-catalogue.json           # its row

@@ -189,6 +189,9 @@ struct ContextProviderFailure {  // MG-4048: the request that ended the action e
     std::string code, message;
     std::string servedModel;  // MG-4131: the model that served a received reply ("" = none or unknown)
     std::string replyText;    // MG-4448: the reply's own words, only to show them to the person; never stored, sent or logged
+    // MG-4969: the answer arrived and was refused for its model: it is kept with its notes, whatever the code says.
+    bool otherModel = false;
+    std::optional<Json> answer;  // nullopt: it could not be read as one object
 };
 // MG-4131 FR-007: a failure that is a paid reply the chain or the action refused after it was received (cut off, not one
 // result object, or any response.* refusal of the provider chain, and provider.malformed), so it is kept under "Refused

@@ -719,8 +719,9 @@ QString ProofEPanel::personalNote(const ai::personal::Review& review) const {
 se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
     QPointer<ProofEPanel> self(this);
     auto t = runTransport_;
-    const std::string projectId = song_->info().id.str();
-    return [self, t, sentence, projectId, closing = closing_, run = run_, marks = song_->privateMarksSource()](const std::string& request) -> cp::Dispatch {
+    const std::string projectId = song_->info().id.str(), title = song_->info().title;
+    const bool stored = songStored_;  // ruling 450
+    return [self, t, sentence, projectId, title, stored, closing = closing_, run = run_, marks = song_->privateMarksSource()](const std::string& request) -> cp::Dispatch {
         if (!t || !self) return {cp::DispatchStatus::Cancelled, {}};
         ai::verbs::VerbRequest req;
         req.verb = ai::verbs::Verb::Create;
@@ -738,6 +739,8 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
             return refused->ok() && *stop ? stopped() : *refused;
         };
         t->setProject(projectId, QString());
+        t->setSongStored(stored);  // ruling 450
+        t->setSongTitle(title);
         QFuture<VerbSendResult> future = QtConcurrent::run([t, req] { return t->send(req); });
         bool cancelled = false;
         while (!future.isFinished()) {
@@ -760,7 +763,9 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
         // MG-4260 FR-032 (reader HH 1): a setting that stopped the send (Offline, Local only, a removed host) is named
         if (r.cancelled || cancelled || r.failureCode == ai::verbs::kStoppedBeforeSendCode) {
             const bool bySetting = r.failureCode == "route.api.stopped_by_settings" || r.failureCode == "route.cli.stopped_by_settings";
-            return {cp::DispatchStatus::Cancelled, bySetting ? r.failureText : std::string()};
+            cp::Dispatch d{cp::DispatchStatus::Cancelled, bySetting ? r.failureText : std::string()};
+            d.requestLeft = !bySetting && (r.requestLeft || r.ok);  // MG-4784: a stop by a setting has its own words
+            return d;
         }
         if (!r.ok) return {cp::DispatchStatus::Failed, r.failureText};
         if (r.modelServed && self) {  // MG-1329 FR-012: the paid answer is used; the person sees who wrote it
@@ -962,7 +967,9 @@ bool ProofEPanel::closeOpenSends() {
     auto open = se::openSongSends(*song_);
     if (!open.ok() || open.value().empty()) return false;
     std::set<std::string> done;  // one close per run closes all its open attempts
+    bool requestLeft = false;    // MG-4784
     for (const auto& s : open.value()) {
+        requestLeft = requestLeft || s.requestLeft;
         if (!done.insert(s.branch + "|" + s.run).second) continue;
         auto c = se::closeSend(*song_, s, ws::Actor::user());
         if (!c.ok()) {
@@ -971,7 +978,8 @@ bool ProofEPanel::closeOpenSends() {
             return false;
         }
     }
-    setStatus(tr("Closed %1 send(s) with no known outcome (uncertain_closed). Nothing was resent; a new run can start.").arg(done.size()));
+    setStatus(tr("Closed %1 send(s) with no known outcome (uncertain_closed).").arg(done.size()) + QLatin1Char(' ') +
+              (requestLeft ? q(ai::verbs::kMayBeCharged) + QLatin1Char(' ') : QString()) + tr("Nothing was resent; a new run can start."));
     updateButtons();
     return true;
 }
@@ -990,6 +998,8 @@ void ProofEPanel::showResult() {
     if (!r.chart.empty())  // MG-4253: the filled drum rows of the chart that Apply keeps
         for (const auto& row : chart::filledRowWarnings(chart::readChart(r.chart, r.dialect))) lines << tr("Warning: %1").arg(q(row));
     if (!r.repair.isNull()) lines << tr("Repair: %1.").arg(q(r.repair["outcome"].asString()));
+    const QString charged = r.repairMayBeCharged ? q(ai::verbs::cancelledAfterSend()) : QString();  // MG-4784
+    if (!charged.isEmpty()) lines << charged;
     if (!r.lockInTheWay.empty()) lines << tr("The repair request was not sent: %1.").arg(q(r.lockInTheWay));  // MG-4740
     if (r.outcome == "kept") {
         int mismatches = 0;
@@ -1005,12 +1015,15 @@ void ProofEPanel::showResult() {
     } else if (!draftText().isEmpty()) {
         lines << tr("The song cannot be applied (%1); Apply stays off while chart check has errors.").arg(q(r.code)) << draftText();
         noteUnusedReplies(tr("The song cannot be applied (%1). It is not resent; Write again for a new run.").arg(q(r.code)) + QLatin1Char(' ') + draftText() +
-                              (r.lockInTheWay.empty() ? QString() : QLatin1Char(' ') + tr("The repair request was not sent: %1.").arg(q(r.lockInTheWay))),
+                              (r.lockInTheWay.empty() ? QString() : QLatin1Char(' ') + tr("The repair request was not sent: %1.").arg(q(r.lockInTheWay))) +
+                              (charged.isEmpty() ? QString() : QLatin1Char(' ') + charged),
                           lines);
         return;
     } else {
         lines << tr("Nothing was kept (%1); Apply stays off while chart check has errors.").arg(q(r.code));
-        noteUnusedReplies(tr("Nothing was kept (%1). It is not resent; Write again for a new run.").arg(q(r.code)), lines);
+        noteUnusedReplies(tr("Nothing was kept (%1). It is not resent; Write again for a new run.").arg(q(r.code)) +
+                              (charged.isEmpty() ? QString() : QLatin1Char(' ') + charged),
+                          lines);
         return;
     }
     result_->setPlainText(lines.join('\n'));

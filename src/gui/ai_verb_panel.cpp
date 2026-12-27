@@ -682,7 +682,11 @@ bool AiVerbPanel::confirmSend() {
         };
     awaitingReply_ = true;
     copyNotice_->sending();
-    if (song_) t->setProject(song_->info().id.str(), QString());  // MG-3588: consent and records are per project
+    if (song_) {
+        t->setProject(song_->info().id.str(), QString());  // MG-3588: consent and records are per project
+        t->setSongStored(songStored_);                      // ruling 450
+        t->setSongTitle(song_->info().title);
+    }
     repeatsNote_.clear();  // MG-4369: a note belongs to one send's result
     // MG-4805: after the question about the locks: is the song still the one of the preview, and did the person cancel meanwhile?
     auto stop = stopAsked_ = std::make_shared<std::atomic<bool>>(false);  // a Cancel counts from here on, whatever the route resets
@@ -700,6 +704,11 @@ bool AiVerbPanel::confirmSend() {
     watcher_->setFuture(QtConcurrent::run([t, req] { return t->send(req); }));
     updateHeader();
     return true;
+}
+
+void AiVerbPanel::setSongStored(bool stored) {
+    songStored_ = stored;
+    if (proofE_) proofE_->setSongStored(stored);
 }
 
 void AiVerbPanel::cancel() {
@@ -746,10 +755,12 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     if (r.cancelled || r.failureCode == v::kStoppedBeforeSendCode) {
         record("cancelled", {});
         request_.reset();
+        const QString said = (r.requestLeft ? q(v::cancelledAfterSend()) : tr("Cancelled.")) + QLatin1Char(' ') +  // MG-4784
+                             tr("Nothing was written and nothing will be resent.");
         if (gotText_ && r.unusedReply && r.replyFile.empty())
-            notUsed(tr("Cancelled. Nothing was written and nothing will be resent. The answer had arrived whole, but it could not be saved on this computer."));
-        else if (gotText_) notUsed(tr("Cancelled. Nothing was written and nothing will be resent. This is what had arrived before the call was cancelled."));
-        else setStatus(tr("Cancelled. Nothing was written and nothing will be resent.") + arrived);
+            notUsed(said + QLatin1Char(' ') + tr("The answer had arrived whole, but it could not be saved on this computer."));
+        else if (gotText_) notUsed(said + QLatin1Char(' ') + tr("This is what had arrived before the call was cancelled."));
+        else setStatus(said + arrived);
         return;
     }
     if (!r.ok) {

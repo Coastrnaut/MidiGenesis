@@ -13,6 +13,7 @@
 #include <system_error>
 #include <utility>
 
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/grammar_decoding.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/counterexamples.h"
@@ -1011,9 +1012,9 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
 
     // MG-1128: the joined text of a continued reply (the cut-off part, then the continuation).
     const bool continued = ask.continuation;
-    const std::string replyText = continued ? ask.cutText + reply.text : reply.text;
+    const std::string cutText = std::exchange(ask.cutText, {});
+    const std::string replyText = continued ? cutText + reply.text : reply.text;
     ask.continuation = false;
-    ask.cutText.clear();
     const std::string stopCode = planStopCode(reply);
     // MG-1254: a constrained reply is not continued: the grammar describes a whole plan, not the rest of one.
     const bool canContinue = continuation_.enabled && !ask.request.grammar && ask.repairTurns == 0 && ask.continuationTurns < kMaxLlmPlanContinuationTurns && reply.ok &&
@@ -1047,6 +1048,16 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
         out.failureKind = ai::failureKindName(ai::FailureKind::LimitExceeded);
         out.failureCode = kPlanStopReserve;
         out.reasons.push_back(PlanReason{kPlanStopReserve, "continuation", clip(*refused, kMaxLlmPlanReasonBytes), {}});
+    } else if (ai::answeredByOtherModel(reply)) {
+        // MG-4969: a plan of another model was paid for: kept as a refused plan, which the person can read and repair.
+        const std::string text = cutText + reply.refusedText;
+        const bool tooLong = text.size() > kMaxLlmPlanReplyBytes, repair = ask.repairTurns > 0;
+        std::string why = reply.failure.message;
+        if (tooLong) why += ". The plan is larger than 64 KiB, so only its beginning is kept";
+        if (repair) why += text.empty() ? ". The plan before the repair is kept" : ". The answer to the repair request is kept, not the plan before it";
+        out.status = LlmPlanStatus::Refused;
+        out.reasons.push_back(PlanReason{reply.failure.code, "", clip(why, kMaxLlmPlanReasonBytes), {}});
+        out.refusedMgl = tooLong ? clip(text, kMaxLlmPlanReplyBytes) : text.empty() ? (repair ? ask.rejectedText : std::string()) : extractMgl(text).value_or(text);
     } else if (!stopCode.empty()) {
         // MG-1128: one code per stop reason (an empty max-token reply is provider.max_tokens too, never
         // response.truncated, and a second cut after the continuation ends the attempt the same way).

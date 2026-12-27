@@ -28,6 +28,13 @@ if(Python3_EXECUTABLE)
                      -P "${CMAKE_CURRENT_LIST_DIR}/equiv/refuses.cmake")
     set_tests_properties(evidence.r7_equiv_refuses_registered PROPERTIES LABELS evidence TIMEOUT 600
                          PASS_REGULAR_EXPRESSION "r7_equiv_refuses_registered: OK")
+    # MG-4730: a worktree of the evidence tools stays when a song would be lost with it. mg_repo_check answers that.
+    add_test(NAME evidence.temporary_worktree_songs
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DPYTHON=${Python3_EXECUTABLE}"
+                     "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/temporary_worktree_songs"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/worktree_songs/worktree_songs.cmake")
+    set_tests_properties(evidence.temporary_worktree_songs PROPERTIES LABELS evidence RUN_SERIAL TRUE TIMEOUT 600
+                         PASS_REGULAR_EXPRESSION "temporary_worktree_songs: OK")
     # MG-3810: `equiv run` and a prereg run refuse sealed entries before anything starts. Planted roots, stand-in
     # programs; the exit code of the script is the verdict.
     add_test(NAME evidence.sealed_equiv_run_refused

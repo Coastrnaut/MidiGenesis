@@ -12,5 +12,6 @@ Run: `ctest -R "^backlog\.mg_4843\."` and `ctest -R test_song_not_replaced`.
 | `unchanged_song` | placed as before, also after a save under a name |
 | `classic_layout` | the status line and the menu entry |
 | `same_song_opened_again` | away and back before the end: the text says that the song was opened again |
+| `compose_ends_during_a_run` | the session goes on and sends its next request; the kept song can be used after it |
 
 Planted fault: the comparison always says "same" (today's behaviour): all but `unchanged_song` turn red.

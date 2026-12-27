@@ -4,16 +4,23 @@
 // where consent is denied (offline, nothing sent) or granted (bounded requests to the mock provider, labelled mock).
 #include "mg_test_main.h"
 #include <QAbstractButton>
+#include <QAction>
+#include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDockWidget>
+#include <QFileDialog>
 #include <QLabel>
+#include <QLineEdit>
+#include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QPointer>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSpinBox>
 #include <QTableWidget>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QtTest>
 #include <algorithm>
 #include <atomic>
@@ -23,13 +30,16 @@
 
 #include "composer_session.h"
 #include "mainwindow.h"
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/lock_check.h"
+#include "midigenesis/orchestration/refused_answer.h"
 #include "midigenesis/orchestration/role_model_change.h"
 #include "midigenesis/orchestration/session_locks.h"
 #include "midigenesis/workspace/autosave.h"
@@ -46,6 +56,8 @@ using namespace mg::gui;
 #define WAIT_IDLE(p)                                       \
     do {                                                   \
         QTRY_VERIFY_WITH_TIMEOUT(!(p).isRunning(), 60000); \
+        /* the panel hears of the end a moment later */    \
+        QTRY_VERIFY_WITH_TIMEOUT(!(p).statusText().startsWith("Running ("), 60000); \
         QCoreApplication::processEvents();                 \
     } while (0)
 
@@ -116,6 +128,21 @@ public:
 
 private:
     bool roundSent_ = false;
+};
+// MG-4969: a mock remote as the chain hands it on when another model than the pinned one answers the first request: that answer
+// comes back refused, and every later request is refused before it is sent.
+class OtherModelRemote : public MockRemote {
+public:
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        ai::StructuredResponse r = MockRemote::send(req);
+        const bool answered = requests->load() == 1;
+        if (answered) r.refusedText = r.text;
+        r.ok = false;
+        r.text.clear();
+        r.model = answered ? "model-b" : "";
+        r.failure = ai::makeFailure(ai::FailureKind::PolicyRefused, ai::kPinMismatchCode, "the answer came from model-b, not from the pinned model-a", answered ? 200 : 0);
+        return r;
+    }
 };
 qt::ConsentRequest consentRequest() {
     qt::ConsentRequest r;
@@ -214,6 +241,8 @@ private slots:
     void approveStopsWhenAnEditIsRefused();
     void roleWithLittleBudgetAnswersWithoutTools();  // MG-4554
     void modelChangeShownBeforeSend();               // MG-4558
+    void otherModelAnswerListed();                   // MG-4969
+    void otherModelAnswerOnlyInItsSong();            // MG-4969
 };
 
 // MG-4132 FR-007: the person's edit waits, another writer stores a version, and the edit's save is refused. Approve writes
@@ -420,9 +449,119 @@ QByteArray fileBytes(const QString& path) {
     QFile f(path);
     return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
 }
+// The person at the window: asks to save at the question about the unsaved song, and closes the place window without a file.
+class ClosesThePlaceWindow {
+public:
+    ClosesThePlaceWindow() {
+        poll_.setInterval(5);
+        QObject::connect(&poll_, &QTimer::timeout, [this] { look(); });
+        poll_.start();
+    }
+    int placeWindows = 0, questions = 0;
+    QStringList suggested;  // the name each place window came with
+
+private:
+    void look() {
+        QWidget* top = QApplication::activeModalWidget();
+        if (!top || top == last_) return;
+        if (auto* place = qobject_cast<QFileDialog*>(top)) {
+            last_ = place;
+            ++placeWindows;
+            const auto* name = place->findChild<QLineEdit*>();
+            suggested << (name ? name->text() : QStringLiteral("no name field"));
+            place->reject();
+        } else if (auto* box = qobject_cast<QMessageBox*>(top); box && box->button(QMessageBox::Save)) {
+            last_ = box;
+            ++questions;
+            box->button(QMessageBox::Save)->click();
+        }
+    }
+    QTimer poll_;
+    QPointer<QWidget> last_;
+};
 }  // namespace
 void TestComposerSession::sessionSongUndoAsksForAPlace() {
     QTemporaryDir dir;
+    {  // through the studio window: File > Open, the session, Save As, Edit > Undo, File > Save, and closing the window
+        const QString before = dir.filePath("w-old.mgproj"), after = dir.filePath("w-new.mgproj"), journal = dir.filePath("recovery.mgj");
+        {
+            StudioDocument first;
+            QVERIFY(first.loadSong(planSong(), "load").ok());
+            QVERIFY(first.save(before).ok());
+        }
+        MainWindow::Options o;
+        o.settingsFile = dir.filePath("settings.ini");
+        o.journalPath = journal;
+        o.libraryPath = dir.filePath("library.sqlite");
+        o.extensionDir = dir.filePath("extensions");
+        o.autosaveMs = 0;
+        o.audioDevice = false;
+        o.shell = QStringLiteral("studio2");
+        MainWindow w(o);
+        w.show();
+        StudioDocument& song = *w.document();
+        QVERIFY(song.load(before).ok());
+        ComposerSessionPanel& panel = *w.composerSession();
+        panel.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+        panel.durationBox()->setValue(30);
+        QVERIFY2(panel.startFromBrief(), qPrintable(panel.statusText()));
+        WAIT_IDLE(panel);
+        const int plan = firstRow(panel, orch::ProposalStatus::Staged);
+        QVERIFY(plan >= 0);
+        QVERIFY2(panel.approveRow(plan), qPrintable(panel.statusText()));
+        WAIT_IDLE(panel);
+        QVERIFY(w.saveProjectAs(after).ok());
+        const QByteArray beforeBytes = fileBytes(before), afterBytes = fileBytes(after);
+        QVERIFY(!beforeBytes.isEmpty() && !afterBytes.isEmpty() && beforeBytes != afterBytes);
+
+        ClosesThePlaceWindow person;
+        song.undo();
+        const std::string shown = toJson(song.comp()).dump();
+        QVERIFY(w.runAutosave().ok());
+        const auto journalHoldsTheSongShown = [&] {
+            const auto kept = RecoveryJournal(journal.toStdString()).recoverLatest();
+            return kept.ok() && toJson(kept.value()).dump() == shown;
+        };
+        QVERIFY(journalHoldsTheSongShown());
+        w.findChild<QAction*>("actionSave")->trigger();
+        QCOMPARE(person.placeWindows, 1);  // Save asks for a place
+        QCOMPARE(person.questions, 0);
+        QVERIFY(song.dirty() && song.path().isEmpty());
+        QVERIFY(!w.close());  // the question about the unsaved song, Save, and the place window is closed again
+        QCOMPARE(person.questions, 1);
+        QCOMPARE(person.placeWindows, 2);
+        for (const QString& name : person.suggested)
+            QVERIFY2(!name.contains("w-old", Qt::CaseInsensitive) && !name.contains("w-new", Qt::CaseInsensitive), qPrintable(name));
+        QVERIFY(w.isVisible());
+        QCOMPARE(toJson(song.comp()).dump(), shown);
+        QCOMPARE(fileBytes(before), beforeBytes);
+        QCOMPARE(fileBytes(after), afterBytes);
+        QVERIFY(journalHoldsTheSongShown());
+    }
+    {  // FR-006: Undo and Redo across the approval send nothing (a session that asks the stand-in for the AI)
+        qt::ConsentStore consent(dir.filePath("consent.ini"));
+        StudioDocument song;
+        QVERIFY(song.loadSong(planSong(), "load").ok());
+        ComposerSessionPanel panel(&song);
+        const auto mock = std::make_shared<MockRemote>();
+        panel.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+        panel.setProviderSupplier([mock] { return ComposerSessionPanel::ProviderAccess{mock, consentRequest(), {}}; });
+        panel.setConsent(&consent, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+        panel.providerCheck()->setChecked(true);
+        panel.durationBox()->setValue(30);
+        QVERIFY2(panel.startFromBrief(), qPrintable(panel.statusText()));
+        WAIT_IDLE(panel);
+        QVERIFY2(panel.approveRow(firstRow(panel, orch::ProposalStatus::Staged)), qPrintable(panel.statusText()));
+        WAIT_IDLE(panel);
+        const int sent = mock->requests->load(), booked = panel.coordinator()->usage().providerCalls;
+        QVERIFY(sent > 0);
+        for (const auto step : {&StudioDocument::undo, &StudioDocument::redo, &StudioDocument::undo}) {
+            (song.*step)();
+            WAIT_IDLE(panel);
+        }
+        QCOMPARE(mock->requests->load(), sent);
+        QCOMPARE(panel.coordinator()->usage().providerCalls, booked);
+    }
     const QString old = dir.filePath("old.mgproj"), fresh = dir.filePath("new.mgproj"), third = dir.filePath("third.mgproj");
     StudioDocument doc;
     QVERIFY(doc.loadSong(planSong(), "load").ok());
@@ -1334,6 +1473,58 @@ void TestComposerSession::roleWithLittleBudgetAnswersWithoutTools() {
     QVERIFY(inRecord);
     QVERIFY(p.logView()->toPlainText().contains("tools withheld"));
     QCOMPARE(p.coordinator()->usage().providerCalls, mock->requests->load());
+}
+
+// MG-4969: the one answer that was paid for is listed in the song as refused.
+void TestComposerSession::otherModelAnswerListed() {
+    QTemporaryDir dir, consent;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path(), "Other model").ok());
+    doc.loadSong(planSong(), "load");
+    qt::ConsentStore store(consent.filePath("consent.ini"));
+    ComposerSessionPanel p(&doc);
+    auto mock = std::make_shared<OtherModelRemote>();
+    p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+    p.setProviderSupplier([mock] { return ComposerSessionPanel::ProviderAccess{mock, consentRequest(), {}}; });
+    p.setConsent(&store, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    p.providerCheck()->setChecked(true);
+    QVERIFY(p.startFromPlan());
+    WAIT_IDLE(p);
+    QVERIFY(mock->requests->load() >= 1);
+    const auto list = orch::refusedAnswers(doc.workspaceService()->store());
+    QVERIFY(list.ok());
+    QCOMPARE(list.value().answers.size(), std::size_t(1));
+    const auto& kept = list.value().answers.front();
+    QCOMPARE(kept.model, std::string("model-b"));
+    QCOMPARE(kept.code, std::string(ai::kPinMismatchCode));
+    QVERIFY(kept.reasons.size() == 1 && kept.reasons[0].find("model-a") != std::string::npos);
+    QVERIFY(kept.title.find("an answer of another model") != std::string::npos);
+}
+
+// MG-4969: another song folder is open when that answer arrives: it isn't listed there, and the session says so.
+void TestComposerSession::otherModelAnswerOnlyInItsSong() {
+    QTemporaryDir dir, other, consent;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path(), "Other model").ok());
+    doc.loadSong(planSong(), "load");
+    qt::ConsentStore store(consent.filePath("consent.ini"));
+    ComposerSessionPanel p(&doc);
+    auto mock = std::make_shared<OtherModelRemote>();
+    bool opened = false;
+    mock->during = [&](int request, bool) { opened = opened || (request == 1 && doc.attachWorkspace(other.path(), "Open now").ok()); };
+    p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+    p.setProviderSupplier([mock] { return ComposerSessionPanel::ProviderAccess{mock, consentRequest(), {}}; });
+    p.setConsent(&store, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    p.providerCheck()->setChecked(true);
+    QVERIFY(p.startFromPlan());
+    WAIT_IDLE(p);
+    QVERIFY(opened);
+    const auto list = orch::refusedAnswers(doc.workspaceService()->store());
+    QVERIFY(list.ok());
+    QCOMPARE(list.value().answers.size(), std::size_t(0));
+    bool said = false;
+    for (const auto& o : p.coordinator()->roleOutcomes()) said = said || orch::roleOutcomeToJson(o).dump().find("could not be kept in the song") != std::string::npos;
+    QVERIFY(said);
 }
 
 // MG-4558 (backlog.mg_4558.ac02): the song folder holds a stored session draft per provider role: the first made by the mock

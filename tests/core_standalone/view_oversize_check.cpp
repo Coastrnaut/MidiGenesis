@@ -21,6 +21,7 @@ namespace {
 struct Counts {
     std::uint64_t seq = 0;
     std::size_t events = 0;
+    std::size_t versions = 0;  // entries of the history
     std::string head;
 };
 bool countsOf(MemoryWorkspaceStore& store, WorkspaceService& s, Counts& out) {
@@ -29,8 +30,9 @@ bool countsOf(MemoryWorkspaceStore& store, WorkspaceService& s, Counts& out) {
     const auto seq = rd.value()->maxSequence();
     const auto evs = rd.value()->events(100000);
     const auto snap = s.snapshot("main");
-    if (!seq.ok() || !evs.ok() || !snap.ok()) return false;
-    out = {seq.value(), evs.value().size(), snap->token.str()};
+    const auto history = s.history("main", kMaxHistoryLimit);
+    if (!seq.ok() || !evs.ok() || !snap.ok() || !history.ok()) return false;
+    out = {seq.value(), evs.value().size(), history->size(), snap->token.str()};
     return true;
 }
 bool commitNote(WorkspaceService& s, int pitch, const char* reason) {
@@ -117,6 +119,7 @@ MG_TEST_MAIN(view_oversize_check) {
     Counts afterRefusal;
     CHECK(countsOf(store, s, afterRefusal));
     CHECK(afterRefusal.seq == before.seq);
+    CHECK(afterRefusal.versions == before.versions);
     CHECK(afterRefusal.events == before.events);
     CHECK(afterRefusal.head == before.head);
     const auto kept = s.viewPreference(scope, std::string(kViewSessionKey));
@@ -127,6 +130,7 @@ MG_TEST_MAIN(view_oversize_check) {
     Counts afterSave;
     CHECK(countsOf(store, s, afterSave));
     CHECK(afterSave.seq > afterRefusal.seq);
+    CHECK(afterSave.versions == before.versions + 1);  // exactly one more version
     CHECK(afterSave.head != afterRefusal.head);
     CHECK(headHasPitch(s, 60) && headHasPitch(s, 64));
 

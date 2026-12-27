@@ -23,6 +23,16 @@ pre-change build.
 **Constraints**: Windows outputs byte-identical (FR-005); mg_core Qt-free; no frozen record rewritten
 **Scale/Scope**: about 25 call sites in 11 source files
 
+**Details moved from spec.md on 2026-12-25** (requirements review, gate 6):
+- X8 census table: `tests/fixtures/x8_census/contour_wave_v1.tsv`.
+- Direct-call forms: `sin`, `cos`, `tan`, `log`, `log2`, `log10`, `sqrt` called as `std::name(`, `::name(` or bare `name(`
+  (not preceded by a letter, digit, `_`, `.` or `pmath::`), outside comments and strings, in `src/generators/**` and
+  `src/orchestration/specialists/**` (.cpp and .h). Built as tools/repo_check/checks/portable_math_calls.cpp, with no
+  exception list; MG-3786 later widened its names and folders.
+- `pmath::log2`: exact for powers of two (exponent from `frexp`); otherwise `pmath::log(x)` times the binary64 constant
+  1/ln 2, in a fixed evaluation order. `std::sqrt` is correctly rounded by IEEE 754. The documented error of the portable
+  functions is about 1 ulp. include/midigenesis/core/portable_math.h offers no `tan` or `log10`.
+
 ## Constitution Check
 
 - I Native toolchains: Windows record; CI on three platforms. PASS.

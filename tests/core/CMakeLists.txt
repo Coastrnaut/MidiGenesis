@@ -1271,12 +1271,12 @@ set_tests_properties(core.r6_simrepr_containment PROPERTIES PASS_REGULAR_EXPRESS
 set_tests_properties(core.r6_simrepr_deterministic PROPERTIES PASS_REGULAR_EXPRESSION "simrepr_deterministic_check: OK")
 
 # MG-2701 (backlog.r8_428): identical candidates grouped, near duplicates dropped from a ranked shortlist, similar
-# section pairs (ac04 flag-rate table and ac07 per-representation goldens not built yet).
+# section pairs, the flag-rate table over altered songs (ac04) and one golden per representation (ac07_*).
 mg_test_program(mg_core_tests mg2701_near_dup_check ${_simrepr_dir}/mg2701_near_dup_check.cpp)
 target_link_libraries(mg2701_near_dup_check PRIVATE mg_core)
 mg_apply_flags(mg2701_near_dup_check)
-foreach(_mg2701_case ac01 ac02 ac03 ac05 ac06)
-    add_test(NAME backlog.r8_428.${_mg2701_case} COMMAND mg_core_tests mg2701_near_dup_check ${_mg2701_case})
+foreach(_mg2701_case ac01 ac02 ac03 ac04 ac05 ac06 ac07_interval ac07_contour ac07_onset)
+    add_test(NAME backlog.r8_428.${_mg2701_case} COMMAND mg_core_tests mg2701_near_dup_check ${_mg2701_case} "${MG_FIXTURE_DIR}" "${_simrepr_dir}")
     set_tests_properties(backlog.r8_428.${_mg2701_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2701 ${_mg2701_case}: OK" TIMEOUT 300)
 endforeach()
 
@@ -1286,7 +1286,7 @@ mg_test_program(mg_core_tests mg2416_change_localization_check core_standalone/m
 target_link_libraries(mg2416_change_localization_check PRIVATE mg_core)
 mg_apply_flags(mg2416_change_localization_check)
 foreach(_mg2416_case ac01 ac02 ac03 ac04 ac05 ac06)
-    add_test(NAME backlog.r8_143.${_mg2416_case} COMMAND mg_core_tests mg2416_change_localization_check ${_mg2416_case})
+    add_test(NAME backlog.r8_143.${_mg2416_case} COMMAND mg_core_tests mg2416_change_localization_check ${_mg2416_case} "${MG_FIXTURE_DIR}/mg2416")
     set_tests_properties(backlog.r8_143.${_mg2416_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2416_change_localization_check ${_mg2416_case}: OK" TIMEOUT 300)
 endforeach()
 # MG-695: album checks on the realised tracks: palette and harmonic signature, the arc baseline of a chosen
@@ -1816,6 +1816,13 @@ target_link_libraries(studio_song_offline_lane_check PRIVATE mg_studio_cli mg_co
 mg_apply_flags(studio_song_offline_lane_check)
 add_test(NAME backlog.cap_0259.ac03_offline_lane_song COMMAND mg_core_tests studio_song_offline_lane_check "${CMAKE_CURRENT_BINARY_DIR}/studio_song_offline_lane")
 set_tests_properties(backlog.cap_0259.ac03_offline_lane_song PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_offline_lane_check: OK" TIMEOUT 600)
+# MG-4834: a file of a finished song that can't be written.
+mg_test_program(mg_core_tests studio_song_failed_output_check cli/studio/song/failed_output_check.cpp)
+target_link_libraries(studio_song_failed_output_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(studio_song_failed_output_check)
+add_test(NAME backlog.mg_4834.failed_output COMMAND mg_core_tests studio_song_failed_output_check "${CMAKE_CURRENT_BINARY_DIR}/studio_song_failed_output"
+         "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs/main-01.mgl")
+set_tests_properties(backlog.mg_4834.failed_output PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_failed_output_check: OK" TIMEOUT 600)
 # MG-3986: the key of a brief file is used in full or refused by name before anything is asked or saved. In-memory songs; Qt-free.
 mg_test_program(mg_core_tests studio_song_brief_key_check cli/studio/song/brief_key_check.cpp)
 target_link_libraries(studio_song_brief_key_check PRIVATE mg_studio_cli mg_core)
@@ -1836,6 +1843,14 @@ endforeach()
 add_test(NAME backlog.mg2669.ac01_pinned_build_replay COMMAND mg_core_tests r6_studio_script_check pinned
          "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_script_pinned")
 set_tests_properties(backlog.mg2669.ac01_pinned_build_replay PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_script_check: OK" TIMEOUT 300)
+# MG-4811: studio run says what stays in the song, and tries the transcript's place before the first line.
+foreach(_mg_run "names_what_stays;stays" "place_tried_first;place")
+    list(GET _mg_run 0 _mg_run_name)
+    list(GET _mg_run 1 _mg_run_mode)
+    add_test(NAME backlog.mg_4811.${_mg_run_name} COMMAND mg_core_tests r6_studio_script_check ${_mg_run_mode}
+             "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_script_${_mg_run_mode}")
+    set_tests_properties(backlog.mg_4811.${_mg_run_name} PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_script_check: OK" TIMEOUT 300)
+endforeach()
 # MG-2663 core.r6_studio_branch_stock_<mode>: the MG-690 branch verbs on the stock song examples/morning_canon.mgl
 # (semantic sentences, pinned head hashes with studio-path parity, stale refusals, a named run replayed line by line).
 mg_test_program(mg_core_tests r6_studio_branch_stock_check cli/studio/branch/studio_branch_stock_check.cpp)
@@ -2548,6 +2563,12 @@ add_test(NAME core.budget_journal_faults COMMAND mg_budget_journal_check --self 
 # from that journal path; the lock waits are 30 s (default) and a 5 s live holder against a 200 ms wait.
 set_tests_properties(core.budget_journal_faults PROPERTIES PASS_REGULAR_EXPRESSION "budget_journal_check: OK"
                      TIMEOUT 900)
+# MG-4774: two programs never lose a line in a shared log. Starts copies of itself; its own work folder, 0 sends.
+mg_test_program(mg_core_tests shared_log_check core_standalone/shared_log_check.cpp)
+target_link_libraries(shared_log_check PRIVATE mg_core)
+mg_apply_flags(shared_log_check)
+add_test(NAME core.shared_log COMMAND mg_core_tests shared_log_check run $<TARGET_FILE:mg_core_tests> "${CMAKE_CURRENT_BINARY_DIR}/shared_log")
+set_tests_properties(core.shared_log PROPERTIES PASS_REGULAR_EXPRESSION "shared_log_check: OK" TIMEOUT 600)
 # MG-3655: the Claude API route for the AI verbs (scripted mock only, 0 network): consent, journal reservation, open and
 # closed call records, pinned key (a key ring refused), spend refusal stops, no resend, busy, never pooled with the CLI.
 mg_test_program(mg_core_tests api_verb_route_check ai/budget/api_verb_route_check.cpp)
@@ -3231,6 +3252,36 @@ target_link_libraries(mg4194_key_signature_check PRIVATE mg_core)
 mg_apply_flags(mg4194_key_signature_check)
 add_test(NAME core.mg4194.key_signature COMMAND mg_core_tests mg4194_key_signature_check)
 set_tests_properties(core.mg4194.key_signature PROPERTIES PASS_REGULAR_EXPRESSION "mg4194_key_signature_check: OK" TIMEOUT 300)
+# MG-4575: chart warnings name lane, section, bar and song bar (unplayed controls, bends that fall back, mutes; made-up charts).
+mg_test_program(mg_core_tests mg4575_chart_places_check core_standalone/mg4575_chart_places_check.cpp)
+target_link_libraries(mg4575_chart_places_check PRIVATE mg_core)
+mg_apply_flags(mg4575_chart_places_check)
+foreach(_mg4575 control_place bend_falls_back mute_more_lanes)
+    add_test(NAME core.mg4575.${_mg4575} COMMAND mg_core_tests mg4575_chart_places_check ${_mg4575})
+    set_tests_properties(core.mg4575.${_mg4575} PROPERTIES PASS_REGULAR_EXPRESSION "mg4575_chart_places_check ${_mg4575}: OK" TIMEOUT 300)
+endforeach()
+
+# MG-4577: the places in a song's record, the proof of records from before them, and that no text for an AI reads them.
+mg_test_program(mg_core_tests mg4577_places_in_record_check core_standalone/mg4577_places_in_record_check.cpp)
+target_link_libraries(mg4577_places_in_record_check PRIVATE mg_core)
+mg_apply_flags(mg4577_places_in_record_check)
+foreach(_mg4577 record proved_again not_for_ai)
+    add_test(NAME core.mg4577.${_mg4577} COMMAND mg_core_tests mg4577_places_in_record_check ${_mg4577} "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(core.mg4577.${_mg4577} PROPERTIES PASS_REGULAR_EXPRESSION "mg4577_places_in_record_check ${_mg4577}: OK" TIMEOUT 300)
+endforeach()
+
+# MG-4024: every warning of a plan check gives bar, tick and source line, or says why there is none.
+mg_test_program(mg_core_tests mg4024_warning_place_check core_standalone/mg4024_warning_place_check.cpp)
+target_link_libraries(mg4024_warning_place_check PRIVATE mg_core)
+mg_apply_flags(mg4024_warning_place_check)
+set(_mg4024_codes mgl.validate.warning_bar_tick_line)
+set(_mg4024_named core.mg4024.named_bar_is_the_place)
+set(_mg4024_reasons core.mg4024.reason_when_no_place)
+set(_mg4024_texts core.mg4024.texts_unchanged)
+foreach(_mg4024 codes named reasons texts)
+    add_test(NAME ${_mg4024_${_mg4024}} COMMAND mg_core_tests mg4024_warning_place_check ${_mg4024})
+    set_tests_properties(${_mg4024_${_mg4024}} PROPERTIES PASS_REGULAR_EXPRESSION "mg4024_warning_place_check ${_mg4024}: OK" TIMEOUT 300)
+endforeach()
 # MG-4195 core.mg4195.muted_part: export and midi-export name each muted part and whether it is in the MIDI files
 # (specs/4195-mg-4195-muted-part-named-on-export).
 mg_test_program(mg_core_tests mg4195_muted_part_check core_standalone/mg4195_muted_part_check.cpp)

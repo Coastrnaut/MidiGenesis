@@ -93,7 +93,7 @@ When the song is made and put in place there is nothing to rescue, so nothing ex
 - Two Compose jobs at the same time: each keeps its own answers; a file is never replaced.
 - A kept file that was removed or changed by another program: a removed one is not listed; a changed one is checked again like any other text before a song is made from it.
 - The classic window has no notice list: its status line says that the plan is kept and where to open it.
-- A lock or an unsaved edit refuses the finished song in the classic window: the song is dropped as today, the plan is not.
+- A lock or an unsaved edit refuses the finished song in the classic window: the plan is kept. The finished song is kept too, by MG-4843.
 
 ## Requirements *(mandatory)*
 

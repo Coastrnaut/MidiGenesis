@@ -103,6 +103,9 @@ struct VerbRequest {
 };
 // MG-4805: the code of a last look that found the person's Cancel or Stop.
 inline constexpr const char* kStoppedBeforeSendCode = "ai.verb.stopped";
+// MG-4784: said after a Cancel, and when a cancelled send is closed, only when its request had left.
+inline constexpr const char* kMayBeCharged = "A request had already been sent, so it may still be charged.";
+inline std::string cancelledAfterSend() { return std::string("Cancelled. ") + kMayBeCharged; }
 
 struct VerbPrepared {  // exactly one is set
     std::optional<VerbQuestion> question;

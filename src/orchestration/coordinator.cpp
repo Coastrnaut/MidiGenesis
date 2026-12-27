@@ -8,6 +8,7 @@
 #include <optional>
 #include <utility>
 
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/bass_specialist.h"
@@ -97,6 +98,13 @@ RoleContext offline(const RoleContext& ctx) {
     RoleContext c = ctx;
     c.provider = nullptr;
     return c;
+}
+
+// MG-4765 (ruling 412): without this answer a resumed run stops at the role: a limit, no answer in time, a server fault, a stopped request, or
+// records that can't be used. Not after "Abandon", and not when the model answered something that can't be used.
+bool leavesRoleOpen(const ai::ProviderFailure& f) {
+    if (f.code == "toolloop.abandoned") return false;
+    return f.code == "tool.budget_exhausted" || f.kind == ai::FailureKind::Cancelled || ai::noAnswerFromModel(f);
 }
 
 // Budget left for a second provider-using sub-review of the same role: calls, and output tokens of the session (MG-2975).
@@ -337,6 +345,7 @@ ProposalAuthor ProposalAuthor::fromProvenance(const Provenance& p) {
     a.provider = p.provider;
     a.model = p.model;
     a.mock = p.source == ProvenanceSource::Mock;
+    a.providerProfile = p.providerProfile;
     a.exchange = p.exchange;  // MG-4207
     return a;
 }
@@ -347,7 +356,7 @@ std::optional<ws::ProviderRef> approvalProviderRef(const ProposalAuthor& author,
         case ProposalAuthorKind::OfflineEngine: return ws::ProviderRef{kOfflineEngineProfile, kOfflineEngineModel};
         case ProposalAuthorKind::Provider: break;
     }
-    return ws::makeProviderRef(sessionProfile, author.model.empty() ? sessionModel : std::string_view(author.model));
+    return ws::makeProviderRef(author.providerProfile.empty() ? sessionProfile : std::string_view(author.providerProfile), author.model.empty() ? sessionModel : std::string_view(author.model));
 }
 
 std::string proposalStatusName(ProposalStatus s) {
@@ -461,6 +470,10 @@ struct Coordinator::StepOutput {
     std::optional<CriticReport> critic;
 };
 
+Coordinator::~Coordinator() = default;
+
+std::optional<ai::ProviderFailure> Coordinator::noAnswer() const { return stopReason_; }
+
 Coordinator::Coordinator(CompositionState& state, SessionConfig config) : state_(state), config_(std::move(config)) {
     if (auto bad = validateSessionConfig(config_)) {
         error_ = "orch.coord.bad_config: " + *bad;
@@ -494,18 +507,26 @@ RoleContext Coordinator::contextFor(const std::string& role, bool allowProvider)
     const auto& b = config_.budget;
     const int calls = std::min({b.providerCallsPerRole, b.providerCallsPerSession - usage_.providerCalls, std::max(1, fairCallShare())});
     const std::int64_t tokens = b.outputTokensPerSession - usage_.outputTokens;
-    if (calls <= 0 || tokens <= 0) {
+    const bool earlier = config_.resumed || config_.looksOnly;  // MG-4765: answers of an earlier part may be stored
+    if ((calls <= 0 || tokens <= 0) && !(earlier && (config_.recorder || (config_.tools && config_.tools->runner)))) {
         logProviderSpent(role, *coordinatorStage(role));
         return ctx;
     }
     ctx.provider = config_.provider;
-    ctx.budget.maxCalls = calls;
-    ctx.budget.maxOutputTokens = static_cast<int>(std::min<std::int64_t>(ctx.budget.maxOutputTokens, tokens));
-    ctx.budget.maxLoopOutputTokens = tokens;  // MG-2975: what a second review of the same role may still use
+    ctx.budget.maxCalls = std::max(1, calls);
+    if (config_.resumed) ctx.budget.runCallLimit = tokens > 0 ? b.providerCallsPerSession : 0;
+    const int most = ctx.budget.maxOutputTokens;
+    ctx.budget.maxOutputTokens = tokens > 0 ? static_cast<int>(std::min<std::int64_t>(most, tokens)) : most;
+    if (earlier && config_.storedRequest && tokens < most)  // the stored answer fits only the request as it was
+        if (const auto was = config_.storedRequest(role, most, 1); was && was->maxTokens > tokens) {
+            ctx.budget.maxOutputTokens = was->maxTokens;
+            if (config_.resumed) ctx.budget.runCallLimit = 0;
+        }
+    ctx.budget.maxLoopOutputTokens = std::max<std::int64_t>(0, tokens);  // MG-2975: what a second review of the same role may still use
     const ToolLoopRunner& recorder = config_.recorder || !config_.tools ? config_.recorder : config_.tools->runner;
     if (recorder)  // MG-4749: a run that can be resumed never pays twice for a single request
-        ctx.budget.sendSingle = [run = recorder, mayGoOn = config_.mayGoOn, role](ai::ModelProvider& p, const ai::StructuredRequest& req) {
-            return sendRecorded(run, role, p, req, mayGoOn);
+        ctx.budget.sendSingle = [run = recorder, mayGoOn = config_.mayGoOn, role](ai::ModelProvider& p, const ai::StructuredRequest& req, const ProviderBudget& allowed) {
+            return sendRecorded(run, role, p, req, mayGoOn, allowed.runCallLimit, allowed.newCallLimit);
         };
     return ctx;
 }
@@ -543,14 +564,18 @@ void Coordinator::attachTools(const std::string& role, SessionStage stage, const
     }
     const auto& b = config_.budget;
     // A tool loop gets at least kMinRoleToolTurns when they are left, otherwise the role's fair share of what remains.
-    const int calls = std::min({std::max(b.providerCallsPerRole, policy->turns()), b.providerCallsPerSession - usage_.providerCalls,
-                                std::max(kMinRoleToolTurns, fairCallShare())});
+    int calls = std::min({std::max(b.providerCallsPerRole, policy->turns()), b.providerCallsPerSession - usage_.providerCalls,
+                          std::max(kMinRoleToolTurns, fairCallShare())});
+    if (calls < kMinRoleToolTurns && (config_.resumed || config_.looksOnly) && policy->runner) {  // MG-4765: asked with tools before, or not at all
+        const auto was = config_.storedRequest ? config_.storedRequest(role, ctx.budget.maxOutputTokens, 1) : std::nullopt;
+        if (was ? was->withTools : calls <= 0) calls = kMinRoleToolTurns;  // the run's limit still holds
+    }
     if (calls < kMinRoleToolTurns) {
         log_.add(role, sessionStageName(stage), "tools", "single request: fewer than 2 provider calls left in the session budget");
         return;
     }
     ctx.budget.maxCalls = calls;
-    ctx.budget.maxLoopOutputTokens = b.outputTokensPerSession - usage_.outputTokens;
+    ctx.budget.maxLoopOutputTokens = std::max<std::int64_t>(0, b.outputTokensPerSession - usage_.outputTokens);
     ctx.tools = std::make_shared<RoleToolSession>(role, snap, policy);
     ctx.tools->setCancelCheck([this] { return cancelRequested(); });
     ctx.tools->setMayTakeTurn(config_.mayGoOn);  // MG-4749
@@ -702,6 +727,43 @@ std::string Coordinator::submit(const std::string& role, ChangeRequest request, 
     return queue(role, stage.value_or(SessionStage::Proposal), std::move(request), std::move(summary), author.value_or(ProposalAuthor::person()));
 }
 
+// The second review of the same role gets what the first one left. MG-4765: in a resumed run an answer that the song holds for it is used,
+// however little is left; the request is asked for as it was, and the recording runner sends nothing new beyond the limits.
+RoleContext Coordinator::secondReview(const std::string& role, const RoleContext& ctx, const Provenance& first) const {
+    RoleContext c = remainder(ctx, first);
+    if (!ctx.provider || !(config_.resumed || config_.looksOnly)) return c;
+    if (config_.resumed && first.failure && leavesRoleOpen(*first.failure)) {  // the run stops at this role
+        c.provider = nullptr;
+        return c;
+    }
+    const int most = ctx.budget.maxOutputTokens;
+    const auto was = config_.storedRequest ? config_.storedRequest(role, most, 2) : std::nullopt;
+    if (!was) return c;
+    c.provider = ctx.provider;
+    c.budget.newCallLimit = c.budget.maxCalls;
+    c.budget.maxCalls = std::max(c.budget.maxCalls, was->withTools ? kMinRoleToolTurns : 1);
+    if (!was->withTools)  // it went without tools because the first review, which had them, left one call
+        if (const auto before = config_.storedRequest(role, most, 1); before && before->withTools) c.tools.reset();
+    const std::int64_t left = ctx.budget.maxLoopOutputTokens - first.usage.outputTokens;  // of the run's output tokens
+    if (left < most) {
+        c.budget.maxLoopOutputTokens = std::max<std::int64_t>(0, left);
+        c.budget.maxOutputTokens = was->maxTokens > 0 ? was->maxTokens : most;
+        if (config_.resumed && c.budget.maxOutputTokens > left) c.budget.runCallLimit = 0;  // only the stored answer
+    }
+    return c;
+}
+
+// MG-4765: a second review that a resumed run can't ask the model for is not made offline without a word. run() decides: the run stops when
+// its own limit is used up; otherwise the offline part is named with this reason.
+void Coordinator::sayWhyOffline(const RoleContext& ctx, const RoleContext& second, const Provenance& first, Provenance& p) const {
+    if (!config_.resumed || !ctx.provider || second.provider || (first.failure && leavesRoleOpen(*first.failure))) return;
+    const bool tokens = ctx.budget.maxLoopOutputTokens > 0 && ctx.budget.maxLoopOutputTokens <= first.usage.outputTokens;
+    p.failure = tokens ? ai::makeFailure(ai::FailureKind::LimitExceeded, kRunLimitCode, "the run's limit of output tokens is used up; nothing was sent")
+                       : ai::makeFailure(ai::FailureKind::LimitExceeded, "tool.loop_limit", "the role's calls for this run are used up");
+    p.fallbackReason = p.failure->message;
+    p.fallbackCode = kFallbackBudget;
+}
+
 Coordinator::StepOutput Coordinator::runRole(const std::string& role, const SnapshotPtr& snap, const RoleContext& ctx) const {
     StepOutput out;
     const Snapshot& s = *snap;
@@ -718,13 +780,17 @@ Coordinator::StepOutput Coordinator::runRole(const std::string& role, const Snap
     } else if (role == kHarmonicAnalystRole) {
         const auto t = reviewHarmony(s, {}, ctx);
         for (const auto& f : t.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {}, f.explanation));
-        const auto h = reviewHarmonyPlan(s, {}, remainder(ctx, t.provenance));
+        const RoleContext then = secondReview(role, ctx, t.provenance);
+        auto h = reviewHarmonyPlan(s, {}, then);
+        sayWhyOffline(ctx, then, t.provenance, h.provenance);
         for (const auto& f : h.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {f.track}, f.explanation));
         out.provenance = {t.provenance, h.provenance};
     } else if (role == kRhythmicAnalystRole) {
         const auto r = reviewRhythm(s, {}, ctx);
         for (const auto& f : r.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {f.track}, f.explanation));
-        const auto p = analysePercussion(s, {}, remainder(ctx, r.provenance));
+        const RoleContext then = secondReview(role, ctx, r.provenance);
+        auto p = analysePercussion(s, {}, then);
+        sayWhyOffline(ctx, then, r.provenance, p.provenance);
         if (!p.error.empty()) out.notes.push_back("percussion check: " + p.error);
         for (const auto& f : p.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {f.track}, f.explanation));
         out.provenance = {r.provenance, p.provenance};
@@ -732,7 +798,9 @@ Coordinator::StepOutput Coordinator::runRole(const std::string& role, const Snap
         const auto o = analyseOrchestration(s, {}, ctx);
         if (!o.error.empty()) out.notes.push_back("orchestration check: " + o.error);
         for (const auto& f : o.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, f.tracks, f.explanation));
-        const auto b = analyseBass(s, {}, remainder(ctx, o.provenance));
+        const RoleContext then = secondReview(role, ctx, o.provenance);
+        auto b = analyseBass(s, {}, then);
+        sayWhyOffline(ctx, then, o.provenance, b.provenance);
         if (!b.error.empty()) out.notes.push_back("bass check: " + b.error);
         for (const auto& f : b.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {f.track, f.other}, f.explanation));
         out.provenance = {o.provenance, b.provenance};
@@ -1021,6 +1089,36 @@ SessionStatus Coordinator::run() {
         }
         attachTools(role, stage, snap, ctx);
         StepOutput out = runRole(role, snap, ctx);
+        bool stop = config_.mustStop && config_.mustStop();
+        std::string why;
+        if (config_.resumed && ctx.provider && !stop && !cancelRequested_.load())
+            for (auto& pv : out.provenance) {
+                if (!pv.failure) continue;
+                if (pv.failure->code == "tool.loop_limit") {  // it answered, but came to no end
+                    int used = usage_.providerCalls;
+                    for (const auto& x : out.provenance) used += x.calls;
+                    if (used >= config_.budget.providerCallsPerSession)  // because the run has no calls left
+                        pv.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, kRunLimitCode, "the run's limit leaves no request");
+                    else
+                        pv.limitText = pv.failure->message;  // its own number of turns: the offline part is named with it
+                }
+                if (!leavesRoleOpen(*pv.failure)) continue;
+                stopReason_ = pv.failure;
+                why = pv.failure->code == kRunLimitCode ? pv.failure->message : pv.fallbackReason;
+                stop = true;
+                break;
+            }
+        if (stop) {  // MG-4765: the role stays open; Resume asks it again
+            stoppedAt_ = role;
+            cancelRequested_ = true;
+            out.findings.clear();
+            out.proposals.clear();
+            out.authors.clear();
+            std::erase_if(out.provenance, [](const auto& pv) { return pv.source == ProvenanceSource::Offline && pv.calls == 0; });
+            for (auto& pv : out.provenance) pv.limitText.clear();
+            log_.add(role, sessionStageName(stage), "cancel", "stopped at " + role + ": its model was not asked or gave no answer; nothing was made offline in its place");
+            if (!why.empty()) log_.add(role, sessionStageName(stage), "note", "why it stopped: " + why);  // MG-4735: which limit and where it is set
+        }
         // MG-4399: stopped before any answer of this role arrived: what the offline engine put in its place isn't an answer.
         if (ctx.provider && cancelRequested_.load() &&
             std::none_of(out.provenance.begin(), out.provenance.end(), [](const auto& pv) { return pv.source != ProvenanceSource::Offline; })) {
@@ -1052,6 +1150,10 @@ SessionStatus Coordinator::run() {
             for (auto& p : staged) {
                 out.proposals.push_back({std::move(p.request), std::move(p.summary)});
                 out.authors.push_back(model);
+                if (p.answeredBy) {  // MG-4765
+                    out.authors.back().model = p.answeredBy->model;
+                    out.authors.back().provider = out.authors.back().providerProfile = p.answeredBy->provider;
+                }
             }
         }
         const std::size_t queuedBefore = queued_.size();

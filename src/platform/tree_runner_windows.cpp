@@ -6,9 +6,8 @@
 //
 // Private desktop (chore C26, 2026-12-07): the job tree starts on a private, non-interactive window station and desktop
 // with its own desktop heap (MG_JOB_RUN_DESKTOP_HEAP_KB, default 8192 KB), so a parallel test run never draws on the
-// interactive desktop's heap and a hard error raised during loader init (0xC0000142), which ignores the error mode, is
-// never shown to the person. user32 and advapi32 are loaded at run time, so the runner's static imports stay kernel32
-// only. A runner already on such a station (a nested mg_job_run) reuses it. When the station or desktop cannot be made,
+// interactive desktop's heap. It does not hide error windows (see "No error windows"). user32 and advapi32 are loaded at
+// run time, so the runner's static imports stay kernel32 only. A runner already on such a station (a nested mg_job_run) reuses it. When the station or desktop cannot be made,
 // or MG_JOB_RUN_DESKTOP=0, the tree runs on the current desktop as before and one line on stderr gives the reason.
 //
 // Full speed (2026-12-21): while nobody used the screen, Windows ran builds and tests almost only on the slow cores. A
@@ -16,6 +15,11 @@
 // The job therefore reports each new process on a completion port and the runner asks for each one. The compilers of the
 // shared sccache server are started outside the job, so one keeper process does the same for that server. No system
 // setting changes. MG_JOB_RUN_FULL_SPEED=0 turns both off.
+//
+// No error windows (2026-12-26): a program that cannot start (0xC0000142) makes Windows show an "Application Error"
+// window on the person's screen unless the program's error mode blocks it; the private desktop does not. The runner's own
+// mode reaches ctest, but ctest starts every test with the default mode (0), so tests had no protection. The runner
+// therefore sets the blocking mode on each new process the job reports, before that process has loaded its libraries.
 #include "midigenesis/core/platform.h"
 
 #ifndef WIN32_LEAN_AND_MEAN
@@ -108,21 +112,36 @@ void startSharedServer() {
     CloseHandle(pi.hProcess);
 }
 
-// Full speed (see the header): asks Windows for no power throttling of one process. Best effort: a process that has
-// already ended is skipped.
-void setFullSpeed(DWORD pid) {
-    HANDLE p = OpenProcess(PROCESS_SET_INFORMATION, FALSE, pid);
-    if (!p) return;
-    PROCESS_POWER_THROTTLING_STATE state{};
-    state.Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION;
-    state.ControlMask = PROCESS_POWER_THROTTLING_EXECUTION_SPEED;  // StateMask stays 0: this process is never slowed
-    SetProcessInformation(p, ProcessPowerThrottling, &state, sizeof state);
-    CloseHandle(p);
+// No error windows (see the header): gives a process the error mode SetErrorMode(0x8003) would give it. Windows has no
+// documented call for another process, so this uses the one SetErrorMode itself uses; its lowest bit is stored inverted.
+void blockErrorWindows(HANDLE process) {
+    using SetFn = LONG(WINAPI*)(HANDLE, int, PVOID, ULONG);
+    static const HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
+    static const SetFn set = ntdll ? reinterpret_cast<SetFn>(reinterpret_cast<void*>(GetProcAddress(ntdll, "NtSetInformationProcess"))) : nullptr;
+    ULONG mode = (SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX) ^ SEM_FAILCRITICALERRORS;
+    if (set) set(process, 12 /* ProcessDefaultHardErrorMode */, &mode, sizeof mode);
 }
 
 bool fullSpeedWanted() {
     wchar_t value[8];
     return !(GetEnvironmentVariableW(L"MG_JOB_RUN_FULL_SPEED", value, 8) == 1 && value[0] == L'0');
+}
+
+// One new process of the job: no error windows and, when wanted, full speed (see the header): asks Windows for no power
+// throttling. Best effort: a process that has already ended is skipped.
+void setUpProcess(DWORD pid, bool fullSpeed) {
+    HANDLE p = OpenProcess(PROCESS_SET_INFORMATION, FALSE, pid);
+    if (!p) return;
+    blockErrorWindows(p);
+    if (!fullSpeed) {
+        CloseHandle(p);
+        return;
+    }
+    PROCESS_POWER_THROTTLING_STATE state{};
+    state.Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION;
+    state.ControlMask = PROCESS_POWER_THROTTLING_EXECUTION_SPEED;  // StateMask stays 0: this process is never slowed
+    SetProcessInformation(p, ProcessPowerThrottling, &state, sizeof state);
+    CloseHandle(p);
 }
 
 // The system reports every process that joins the job (also through nested jobs) on the returned port. nullptr: failed.
@@ -141,13 +160,15 @@ HANDLE watchJob(HANDLE job) {
 
 constexpr DWORD kStopWatching = 0xFFFFFFFFu;  // posted by the runner; no job message has this number
 
-DWORD WINAPI fullSpeedLoop(LPVOID port) {
+DWORD WINAPI newProcessLoop(LPVOID port) {
+    const bool fullSpeed = fullSpeedWanted();
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL);  // ahead of the process it was told about
     for (;;) {
         DWORD message = 0;
         ULONG_PTR key = 0;
         LPOVERLAPPED detail = nullptr;
         if (!GetQueuedCompletionStatus(port, &message, &key, &detail, INFINITE) || message == kStopWatching) return 0;
-        if (message == JOB_OBJECT_MSG_NEW_PROCESS) setFullSpeed(static_cast<DWORD>(reinterpret_cast<ULONG_PTR>(detail)));
+        if (message == JOB_OBJECT_MSG_NEW_PROCESS) setUpProcess(static_cast<DWORD>(reinterpret_cast<ULONG_PTR>(detail)), fullSpeed);
     }
 }
 
@@ -197,7 +218,7 @@ int keepServer(DWORD server) {
     HANDLE port = job ? watchJob(job) : nullptr;
     if (!port) return fail("watching the sccache server's job");
     if (!AssignProcessToJobObject(job, process)) return fail("AssignProcessToJobObject (sccache server)");
-    HANDLE loop = CreateThread(nullptr, 0, fullSpeedLoop, port, 0, nullptr);
+    HANDLE loop = CreateThread(nullptr, 0, newProcessLoop, port, 0, nullptr);
     if (!loop) return fail("CreateThread");
     WaitForSingleObject(process, INFINITE);
     return 0;
@@ -434,8 +455,8 @@ namespace mg::platform {
 int runOwnedTree(int, char**) {
     // First statement (lead, 2026-12-06): no modal error box for this process or, by inheritance, any process it
     // starts. A child that fails during loader init (0xC0000142 under load) never reaches its own SetErrorMode, so only
-    // the inherited mode suppresses the "Application Error" dialog. CreateProcessW below never passes
-    // CREATE_DEFAULT_ERROR_MODE, so ctest and every test it starts inherit this mode.
+    // the inherited mode suppresses the "Application Error" dialog. ctest starts its tests with the default mode; the job's
+    // watcher repairs that (newProcessLoop).
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX);
     std::wstring command = commandTail(GetCommandLineW());
     if (command.empty()) {
@@ -454,10 +475,11 @@ int runOwnedTree(int, char**) {
     if (!SetInformationJobObject(g_job, JobObjectExtendedLimitInformation, &limits, sizeof limits))
         return fail("SetInformationJobObject");
     SetConsoleCtrlHandler(onControl, TRUE);
-    HANDLE port = fullSpeed ? watchJob(g_job) : nullptr;  // before the command joins the job, so it is reported too
-    HANDLE loop = port ? CreateThread(nullptr, 0, fullSpeedLoop, port, 0, nullptr) : nullptr;
-    if (fullSpeed && !loop)
-        std::fprintf(stderr, "mg_job_run: could not watch the job (Windows error %lu); the command may run slowed\n", GetLastError());
+    HANDLE port = watchJob(g_job);  // before the command joins the job, so it is reported too
+    HANDLE loop = port ? CreateThread(nullptr, 0, newProcessLoop, port, 0, nullptr) : nullptr;
+    if (!loop)
+        std::fprintf(stderr, "mg_job_run: could not watch the job (Windows error %lu); the command may run slowed and show error windows\n",
+                     GetLastError());
 
     PrivateDesktop desk;  // chore C26: closed when the runner returns (attached leftovers keep it alive)
     std::wstring deskPath = desk.prepare();

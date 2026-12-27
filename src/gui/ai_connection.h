@@ -22,6 +22,7 @@
 #include <QPointer>
 #include <QString>
 #include <atomic>
+#include <filesystem>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -57,6 +58,9 @@ class ContextAiActions;
 mg::ai::ProviderTarget targetForSettings(const qt::ProviderSettings& p);
 // The target accepted while looking for a local model (before a model is chosen).
 mg::ai::ProviderTarget localSearchTarget();
+// MG-4716: the Claude API route's data folder (`claude-api` beside the settings file, or in the app data folder when the
+// settings file is the default one). The route and the reopen notice both use it.
+std::filesystem::path verbApiFolder(const QString& settingsFile);
 
 class StudioAiConnection : public QObject {
     Q_OBJECT
@@ -101,6 +105,7 @@ public:
         Unchanged,      // "Local only" or Approved remote is stored: the model can be used as it is
         SetsLocalOnly,  // Offline is stored, or no mode: the model needs "Local only"
         AskWhich,       // the same, but the person has turned on Claude Code, which "Local only" refuses: they decide
+        AskWhichUnknown, // MG-4793: as AskWhich, but the settings file of Claude Code cannot be read, so it is not known
         EndsClaudeCode, // as SetsLocalOnly; Claude Code was turned off, but a song or request of it still runs and would end
     };
     LocalOfferMode localOfferMode() const;

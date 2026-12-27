@@ -6,6 +6,7 @@ Reasons (after "Compose: " in the status line, and in the notice):
 - "the song was not put in place: it was made for the branch <name> of "<title>", and another branch is open now."
 - "the song was not put in place: "<title>" was closed and opened again while it was made."
 - "the song was not put in place: "<title>" was changed while it was made."
+- "the song was not put in place: an AI session is working on "<title>", and another song would stop it."
 
 A song without a title is named "Untitled".
 

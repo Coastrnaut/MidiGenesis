@@ -3,7 +3,6 @@
 
 #include <QApplication>
 #include <QDir>
-#include <QFile>
 #include <QMetaObject>
 #include <QThread>
 
@@ -12,6 +11,7 @@
 #include "cli_send_preview.h"
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/record_append.h"
 
 namespace mg::gui {
 
@@ -55,7 +55,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     if (request.material.imported()) {
         // MG-3449: the person's Yes is recorded with this request in the project folder, before the preview opens.
         const std::filesystem::path dir(projectDir().toStdWString());
-        if (auto s = ai::sendrights::appendRecord(dir, request.material, *request.rights, label().toStdString()); !s.ok()) {
+        if (auto s = ai::sendrights::appendRecord(dir, request.material, *request.rights, label().toStdString(), kWindowRecordWait); !s.ok()) {
             out.failureCode = s.error().code;
             out.failureText = s.error().message;
             return out;
@@ -103,8 +103,14 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
         return out;
     }
     const auto& r = *o;
+    if (r.decision.code == "cli.settings.unreadable") (void)route_->load();  // MG-4793: from now on the window shows it as off
     if (r.started) out.callRecordId = "call-" + std::to_string(r.callNumber);
     if (r.started) out.repeatsNote = ai::cliRepeatsSentence(ai::cliRepeatLinesFromJson(r.callRecord["repeats"]));  // MG-4369
+    if (r.callRecordLost) {  // MG-4774: said beside the result; the answer stays
+        const bool answer = !r.response.text.empty() || !r.keptReply.empty();
+        out.repeatsNote += std::string(out.repeatsNote.empty() ? "" : " ") +
+                           (answer ? "The answer is here, but the record of this call couldn't be saved." : "The record of this call couldn't be saved.");
+    }
     if (route_->program()) out.cliVersion = route_->program()->cliVersion;
     if (!r.started && r.decision.code == qt::kCliStoppedBeforeStart) {  // MG-4805: the person's Stop
         out.cancelled = true;
@@ -118,6 +124,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     if (r.response.failure.kind == ai::FailureKind::Cancelled || r.response.failure.code == "cancelled" ||
         r.response.failure.code == "cli.cancelled") {
         out.cancelled = true;
+        out.requestLeft = true;  // MG-4784: the program ran; whether it had sent by then can't be seen here
         // MG-4260 (reader AA 8): Offline or "Local only" ended it (MG-4104, MG-4279), not the person's Cancel
         if (const auto hold = route_->networkHold(); hold) {
             out.failureCode = "route.cli.stopped_by_settings";
@@ -186,11 +193,9 @@ void CliRouteVerbTransport::recordOutcome(const ai::verbs::VerbOutcome& o) {
     j["scope_leak"] = o.code == "regen.outside_scope";
     const QString folder = qt::CliStudioRoute::providerFolder(projectDir());
     QDir().mkpath(folder);
-    QFile f(QDir(folder).filePath(QStringLiteral("outcomes.jsonl")));
-    if (f.open(QIODevice::Append)) {
-        const std::string line = j.dump() + "\n";
-        f.write(line.data(), static_cast<qint64>(line.size()));
-    }
+    RecordAppendOptions wait;
+    wait.lockWait = std::chrono::seconds(2);  // this runs in the window's own thread
+    (void)appendRecordLine(std::filesystem::path(QDir(folder).filePath(QStringLiteral("outcomes.jsonl")).toStdWString()), j.dump(), wait);  // MG-4774
 }
 
 void installCliVerbTransport(std::shared_ptr<qt::CliStudioRoute> route, QString dataDir, CliRouteVerbTransport::PreviewRunner runner) {
@@ -200,7 +205,7 @@ void installCliVerbTransport(std::shared_ptr<qt::CliStudioRoute> route, QString 
     VerbRoute r;
     r.chosen = [weak] {
         auto rt = weak.lock();
-        return rt && rt->state().chosen;
+        return rt && rt->chosenOrUnknown();  // MG-4793: with an unreadable settings file the API does not take its place
     };
     r.transport = [weak, dataDir, runner]() -> std::shared_ptr<VerbTransport> {
         auto rt = weak.lock();

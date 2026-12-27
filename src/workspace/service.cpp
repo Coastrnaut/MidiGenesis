@@ -1148,6 +1148,14 @@ Result<RevisionGraph> WorkspaceService::graph() {
     return RevisionGraph::load(*rd.value());
 }
 
+namespace {
+// MG-4050 T016 (judge): errors that say the store can't be read right now (busy, locked, a read that failed, no
+// permission), not that a record is damaged; the check passes them on as "can't be checked now".
+bool checkNotNow(const std::string& c) {
+    return c == "ws.store.busy" || c == "ws.store.io" || c == "ws.store.locked" || c == "ws.store.permission";
+}
+}  // namespace
+
 Result<GraphReport> WorkspaceService::verifyGraph(bool content) {
     std::vector<RevisionId> ids;
     Result<GraphReport> report = [&]() -> Result<GraphReport> {
@@ -1158,8 +1166,18 @@ Result<GraphReport> WorkspaceService::verifyGraph(bool content) {
         if (!rep.ok() || !content) return rep;
         if (auto g = RevisionGraph::load(reader); g.ok())
             for (const auto& r : g->records()) ids.push_back(r.id);
+        else if (checkNotNow(g.error().code))  // judge: a busy store is not damage; can't be checked now
+            return g.error();
+        else  // MG-4050 T016 (research R305): a graph that can't be loaded is never passed as sound
+            rep.value().findings.push_back(GraphFinding{"ws.graph.commit_record", info_.id.str(), ""});
         // F6-9: the workspace.created record (no hash covers it either) names an initial version and a branch that exist.
-        if (auto events = reader.eventsFor(info_.id.str()); events.ok()) {
+        auto events = reader.eventsFor(info_.id.str());
+        if (!events.ok()) {  // MG-4050 T016: an unreadable creation record is reported, not dropped
+            const std::string& c = events.error().code;
+            if (checkNotNow(c)) return events.error();  // not now
+            rep.value().findings.push_back(GraphFinding{"ws.graph.commit_record", info_.id.str(), ""});
+        }
+        if (events.ok()) {
             int created = 0;
             bool intact = true;
             for (const auto& e : events.value()) {
@@ -1190,11 +1208,16 @@ Result<GraphReport> WorkspaceService::verifyGraph(bool content) {
     // Chore F6-9 (MG-564 gap): with `content`, every version's commit record (the revision.committed event, which no
     // hash covers) is cross-checked against the version record, as revisionMetadata does for display; a changed byte in
     // a field name, in a field it checks (actor, branch, kind, revision, sequence, base revision and hashes, merge
-    // parents, target, provider) or in the undo record is reported instead of passing silently.
+    // parents, target, provider) or in the undo record is reported instead of passing silently. MG-4050 T016 (research
+    // R305): every error is reported, not only ws.service.metadata, so a version whose records can't be read or don't
+    // agree never passes as sound (a changed event id: revisionMetadata compares it with the version's id).
+    // Judge 2026-12-26: a store that is busy or can't be read right now is not damage; that error is passed on, so the
+    // check says it can't be done now instead of naming a version.
     for (const auto& id : ids) {
         auto meta = revisionMetadata(id.str());
-        if (!meta.ok() && meta.error().code == "ws.service.metadata")
-            report.value().findings.push_back(GraphFinding{"ws.graph.commit_record", id.str(), ""});
+        if (meta.ok()) continue;
+        if (checkNotNow(meta.error().code)) return meta.error();
+        report.value().findings.push_back(GraphFinding{"ws.graph.commit_record", id.str(), ""});
     }
     return report;
 }
@@ -1256,6 +1279,11 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
         }
         return m;
     }
+    // MG-4050 T016: nothing else names the record's own id. writeCommit takes both ids one right after the other from one
+    // generator whose ids only rise, also when the clock is set back, so the record's id comes after the version's and
+    // carries the same time; a minute is far more than the two calls need.
+    const Uuid& recordId = commits.front()->id.uuid();
+    if (!(r.id.uuid() < recordId) || recordId.unixMillis() - r.id.uuid().unixMillis() > 60000) return mismatch("record id differs");
     auto j = Json::parse(commits.front()->payload);
     if (!j.ok() || !j->isObject()) return mismatch("unreadable commit record");
     const Json& p = j.value();

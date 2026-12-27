@@ -12,7 +12,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 `shownSong()` in src/gui/document.h; `ComposePlace` and `composePlace()` in src/gui/mainwindow.h and src/gui/mainwindow.cpp
+- [ ] T002 `openedSong()` in src/gui/document.h; `ComposePlace` and `composePlace()` in src/gui/mainwindow.h and src/gui/mainwindow.cpp
 
 ## Phase 3: User Story 1 - The open song stays (P1)
 
@@ -52,3 +52,8 @@ Parallel: T003 beside T004 (other files).
 ## Implementation Strategy
 
 US1 with US2 is the smallest useful step: a song that is not placed must be kept.
+
+## Phase 7: Convergence
+
+- [ ] T014 Build and run backlog.mg_4843.compose_ends_during_a_run (tests/gui/test_run_controls_stop_sends.cpp): the song is kept and the session goes on, per FR-009 and US1/AC6 (partial)
+- [ ] T015 Plant the fault of the sixth case (quickstart.md), red, then restored, per SC-004 (partial)

@@ -15,6 +15,7 @@
 #include <algorithm>
 
 #include "ai_answer_box.h"
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/structured.h"
 #include "midigenesis/qt/cli_studio_route.h"
 
@@ -55,10 +56,13 @@ void markPlanUsed(const KeptPlan& plan) {
 bool PlanAnswers::receive(const ai::StructuredResponse& answer) {
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
     // MG-4612: the text of a denied answer never goes to a file; the window holds it until the studio closes.
-    if (!answer.refusedText.empty()) plans_.push_back({QString(), now, false, answer.refusedText, true});
-    if (answer.text.empty()) return true;
-    const QString file = answer.isolationDenied ? QString() : qt::keepNewCallFile(folder_, now, QStringLiteral(".txt"), answer.text);
-    plans_.push_back({file, now, false, answer.text, answer.isolationDenied});
+    // MG-4969: the safety checks passed the answer of another model, so its text is kept like every other answer's.
+    const bool otherModel = ai::answeredByOtherModel(answer) && !answer.isolationDenied;
+    if (!answer.refusedText.empty() && !otherModel) plans_.push_back({QString(), now, false, answer.refusedText, true});
+    const std::string& text = otherModel ? answer.refusedText : answer.text;
+    if (text.empty()) return true;
+    const QString file = answer.isolationDenied ? QString() : qt::keepNewCallFile(folder_, now, QStringLiteral(".txt"), text);
+    plans_.push_back({file, now, false, text, answer.isolationDenied});
     return answer.isolationDenied || !file.isEmpty();
 }
 

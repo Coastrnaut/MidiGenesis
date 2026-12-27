@@ -360,6 +360,8 @@ public:
     void setAccountLabel(std::function<std::string()> label) { accountLabel_ = std::move(label); }
     // RP-179 C12-R1: see UnpricedAdmission (refusal code kPriceMissingCode).
     void setUnpricedAdmission(UnpricedAdmission a) { unpriced_ = a; }
+    // MG-4765: the refusal that every request for `model` (empty: the default one) gets because it has no price. Sends nothing.
+    std::optional<ProviderFailure> priceRefusal(const std::string& model = {}) const;
     const UnpricedAdmission& unpricedAdmission() const { return unpriced_; }
     // MG-678: precheck a multi-call plan against this session's limits, ledger totals, prices and default model.
     Result<PlanPrecheck> precheckPlan(const std::vector<StructuredRequest>& plan, int rolesSharing) const;
@@ -397,6 +399,11 @@ private:
 // True when a failure happened before the provider could have transmitted anything (policy, consent, credential,
 // validation, budget, cancellation before sending). Conservative: anything else counts as sent.
 bool failedBeforeSending(const ProviderFailure& f);
+// MG-4765: the model could not be asked or refused to work at all (no price, no key, not offered, a limit, no connection), so there
+// is no answer of it. False for a stop by the person, for an answer that can't be used and for a text that is too long to send.
+bool noAnswerFromModel(const ProviderFailure& f);
+// MG-4765: of those that left: the provider refused the request itself, so it didn't work on it and nothing was charged. False: unknown.
+bool refusedByProvider(const ProviderFailure& f);
 
 // MG-1079: a request's own deadline against the run's campaign end, both as UTC milliseconds. budget.campaign_ended when
 // now >= end (every dispatch stops); budget.deadline_after_end when now + requestTimeoutMs > end (the request could

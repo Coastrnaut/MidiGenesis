@@ -5,8 +5,8 @@
 #include <random>
 #include <system_error>
 
-#include "midigenesis/core/platform.h"
 #include "midigenesis/core/provenance_rights.h"
+#include "midigenesis/core/record_append.h"
 
 namespace mg::ai::sendrights {
 
@@ -82,13 +82,21 @@ Json recordLine(const Material& material, const Confirmation& confirmation, cons
     return Json(std::move(o));
 }
 
-Status appendRecord(const std::filesystem::path& dir, const Material& material, const Confirmation& confirmation,
-                    const std::string& routeLabel) {
+namespace {
+Status appendRightsLine(const std::filesystem::path& dir, const std::string& line, std::chrono::milliseconds lockWait) {
     std::error_code ec;
     std::filesystem::create_directories(dir, ec);
-    auto s = platform::appendDurable(dir / kFileName, recordLine(material, confirmation, routeLabel).dump() + "\n");
+    RecordAppendOptions options;
+    options.lockWait = lockWait;
+    auto s = appendRecordLine(dir / kFileName, line, options);
     if (!s.ok()) return Status::fail(kRecordFailedCode, "the send confirmation could not be saved (" + s.error().message + "); nothing was sent");
     return okStatus();
+}
+}  // namespace
+
+Status appendRecord(const std::filesystem::path& dir, const Material& material, const Confirmation& confirmation,
+                    const std::string& routeLabel, std::chrono::milliseconds lockWait) {
+    return appendRightsLine(dir, recordLine(material, confirmation, routeLabel).dump(), lockWait);
 }
 
 // ---- MG-4036 ----
@@ -145,12 +153,9 @@ Json songRecordLine(const Material& material, const std::string& routeLabel, std
     return Json(std::move(o));
 }
 
-Status appendSongRecord(const std::filesystem::path& dir, const Material& material, const std::string& routeLabel, std::int64_t at) {
-    std::error_code ec;
-    std::filesystem::create_directories(dir, ec);
-    auto s = platform::appendDurable(dir / kFileName, songRecordLine(material, routeLabel, at).dump() + "\n");
-    if (!s.ok()) return Status::fail(kRecordFailedCode, "the send confirmation could not be saved (" + s.error().message + "); nothing was sent");
-    return okStatus();
+Status appendSongRecord(const std::filesystem::path& dir, const Material& material, const std::string& routeLabel, std::int64_t at,
+                        std::chrono::milliseconds lockWait) {
+    return appendRightsLine(dir, songRecordLine(material, routeLabel, at).dump(), lockWait);
 }
 
 StructuredResponse MaterialTaggingProvider::send(const StructuredRequest& req) {

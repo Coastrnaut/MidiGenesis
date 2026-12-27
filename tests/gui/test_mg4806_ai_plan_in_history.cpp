@@ -12,6 +12,7 @@
 #include "brief_panel.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/composer/prompt_history.h"
 #include "midigenesis/mgl/examples.h"
@@ -30,7 +31,7 @@ struct Studio {
     composer::SongBrief brief;
     std::size_t listedAtAsk = 0;  // entries when the AI connection was taken, just before the request
 
-    Studio() {
+    explicit Studio(bool otherModel = false, std::size_t longer = 0) {
         MainWindow::Options o;
         o.settingsFile = d.filePath("settings.ini");
         o.journalPath = d.filePath("recovery.mgj");
@@ -46,6 +47,10 @@ struct Studio {
         for (const auto& e : mgl::modelExamples())
             if (e.id == "minimal_form") r.text = e.text;
         r.stopReason = ai::StopReason::EndTurn;
+        if (otherModel) {  // as the chain hands on the answer of a model that isn't the pinned one
+            r.refusedText = r.text + std::string(longer, ' ');
+            r.failure = ai::makeFailure(ai::FailureKind::PolicyRefused, ai::kPinMismatchCode, "the answer came from model-b, not from the pinned model-a", 200);
+        }
         mock = std::make_shared<ai::ScriptedModelProvider>("scripted-flow-mock", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>{r});
         flow = w->studioShell()->aiSongFlow();
         flow->setProviderSource([this] {
@@ -108,6 +113,29 @@ private slots:
         QVERIFY(!p->findChild<QListWidget*>("promptHistoryList")->item(0)->text().contains("warm evening"));
         p->setQuery("warm");
         QCOMPARE(p->listedCount(), 0);
+    }
+
+    // MG-4969: the plan of another model than the pinned one is kept as a refused plan and is no proposal.
+    void otherModelPlanIsRefusedAndKept() {
+        Studio s(true);
+        QVERIFY2(s.ask(), qPrintable(s.flow->statusText()));
+        QCOMPARE(s.mock->calls(), 1);
+        const auto kept = s.flow->refusedAttempt();
+        QVERIFY(kept && !kept->draft);
+        for (const auto& e : mgl::modelExamples())
+            if (e.id == "minimal_form") QVERIFY(kept->refusedMgl.find("MGL 1") == 0 && e.text.find(kept->refusedMgl.substr(0, 40)) != std::string::npos);
+        const QString said = s.flow->statusText();
+        QVERIFY2(said.contains("the model's plan was not used: the answer came from model-b, not from the pinned model-a"), qPrintable(said));
+        QVERIFY2(said.contains("choose Show refused plan"), qPrintable(said));
+
+        // A plan that is too long to be checked: both models are named too, and its beginning is kept.
+        Studio big(true, orch::kMaxLlmPlanReplyBytes);
+        QVERIFY2(big.ask(), qPrintable(big.flow->statusText()));
+        const auto beginning = big.flow->refusedAttempt();
+        QVERIFY(beginning && !beginning->draft && beginning->refusedMgl.size() == orch::kMaxLlmPlanReplyBytes);
+        QCOMPARE(QString::fromStdString(beginning->refusedMgl).trimmed(), QString::fromStdString(kept->refusedMgl).trimmed());
+        QVERIFY2(big.flow->statusText().contains("the answer came from model-b, not from the pinned model-a. The plan is larger than 64 KiB, so only its beginning is kept"),
+                 qPrintable(big.flow->statusText()));
     }
 
     void fullHistorySendsNothing() {

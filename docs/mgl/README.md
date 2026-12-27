@@ -216,7 +216,8 @@ Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation or refusal, 6 generation
 `validate --lint` (MG-619) also runs the plan lint before any compile: role gate ranges and engine register minimums
 against REGISTERs, one sustained harmony part per band per section, theme length against the harmony loop and the
 section, bar sums and bar-line crossings, theme strong beats against the plan's chords, duplicate names and the MIDI
-channel budget. Each finding prints its rule id, severity, line and a fix hint; each problem is listed once (MG-1723), and the run
+channel budget. It also compiles the plan once with seed 1 and names each `CADENCE` that no track realises
+(`lint.harmony.cadence_not_realised`, MG-4837). Each finding prints its rule id, severity, line and a fix hint; each problem is listed once (MG-1723), and the run
 ends with one line `lint PLAN errors=E warnings=W notes=N` counting the validation and lint lines above it; `--json`
 prints the structured report.
 Lint errors exit 5, warnings alone exit 0, and lint never changes the plan. Rules and severities:
@@ -455,6 +456,9 @@ built-in sketch sound plays the notes with the sound of each track and no contro
   `mgl.compile.density_strong_beats`. When a cell's own `DENSITY` (or the `ARRANGE ENERGY` thinning) leaves an ENGINE cell
   without any note, the note `mgl.compile.setting_silences` names the track, the section and the setting; `DENSITY 0` is
   named by `mgl validate` as well. A muted, rested or unplayed section is not named.
+- `ARTICULATION STACCATO`, `LEGATO`, `ACCENT`, `TENUTO` and `MARCATO` in a `PATCH` are marks for the score (MusicXML) and for
+  instruments with key switches (`midi-export --articulations`). They don't change length or velocity, and the first one in a
+  plan gives the note `mgl.compile.mark_only`. For a short note write a shorter `LENGTH`, for an accent a higher `VELOCITY`.
 
 ### Section tension and cadences
 
