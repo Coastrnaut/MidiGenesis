@@ -242,6 +242,7 @@ private slots:
     void roleWithLittleBudgetAnswersWithoutTools();  // MG-4554
     void modelChangeShownBeforeSend();               // MG-4558
     void otherModelAnswerListed();                   // MG-4969
+    void otherModelAnswerOnlyInItsSong();            // MG-4969
 };
 
 // MG-4132 FR-007: the person's edit waits, another writer stores a version, and the edit's save is refused. Approve writes
@@ -1498,6 +1499,32 @@ void TestComposerSession::otherModelAnswerListed() {
     QCOMPARE(kept.code, std::string(ai::kPinMismatchCode));
     QVERIFY(kept.reasons.size() == 1 && kept.reasons[0].find("model-a") != std::string::npos);
     QVERIFY(kept.title.find("an answer of another model") != std::string::npos);
+}
+
+// MG-4969: another song folder is open when that answer arrives: it isn't listed there, and the session says so.
+void TestComposerSession::otherModelAnswerOnlyInItsSong() {
+    QTemporaryDir dir, other, consent;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path(), "Other model").ok());
+    doc.loadSong(planSong(), "load");
+    qt::ConsentStore store(consent.filePath("consent.ini"));
+    ComposerSessionPanel p(&doc);
+    auto mock = std::make_shared<OtherModelRemote>();
+    bool opened = false;
+    mock->during = [&](int request, bool) { opened = opened || (request == 1 && doc.attachWorkspace(other.path(), "Open now").ok()); };
+    p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+    p.setProviderSupplier([mock] { return ComposerSessionPanel::ProviderAccess{mock, consentRequest(), {}}; });
+    p.setConsent(&store, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    p.providerCheck()->setChecked(true);
+    QVERIFY(p.startFromPlan());
+    WAIT_IDLE(p);
+    QVERIFY(opened);
+    const auto list = orch::refusedAnswers(doc.workspaceService()->store());
+    QVERIFY(list.ok());
+    QCOMPARE(list.value().answers.size(), std::size_t(0));
+    bool said = false;
+    for (const auto& o : p.coordinator()->roleOutcomes()) said = said || orch::roleOutcomeToJson(o).dump().find("could not be kept in the song") != std::string::npos;
+    QVERIFY(said);
 }
 
 // MG-4558 (backlog.mg_4558.ac02): the song folder holds a stored session draft per provider role: the first made by the mock

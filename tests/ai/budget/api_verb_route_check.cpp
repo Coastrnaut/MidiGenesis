@@ -286,10 +286,10 @@ void consentTextCase() {
     }
     put(stored.value());
     // MG-4740: refused at the last question: no request, no reservation, no call record.
-    const SendOutcome locked = r->send(kProject, kText, mg::ai::SongContent::noSong(), [] { return mg::Status::fail("ai.verb.locked", "track 'Lead' is locked"); });
+    const SendOutcome locked = r->send(kProject, kText, mg::ai::SongContent::noSong(), true, [] { return mg::Status::fail("ai.verb.locked", "track 'Lead' is locked"); });
     EXPECT(!locked.ok && locked.failureCode == "ai.verb.locked" && locked.failureText == "track 'Lead' is locked");
     EXPECT(!locked.providerCalled && locked.callRecordId.empty() && p->seen.empty());
-    EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong(), [] { return mg::okStatus(); }).ok && p->seen.size() == 1);
+    EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong(), true, [] { return mg::okStatus(); }).ok && p->seen.size() == 1);
 }
 
 void refusalCases() {

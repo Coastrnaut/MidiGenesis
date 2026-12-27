@@ -420,6 +420,7 @@ private slots:
     void noPlaceNoPaidRequest_data();
     void noPlaceNoPaidRequest();
     void lockAfterTheRunStarted();
+    void composeEndsDuringARun();
     void unreadableLocksStopTheNextRequest();
     void lastCheckAfterTheTurn();
     void planWaitsOnAnotherBranch();
@@ -1903,6 +1904,35 @@ void TestRunControlsStopSends::lockAfterTheRunStarted() {
 
 // MG-4740: region locks that cannot be read refuse every change, so no further request goes out. With a lock that can be read the run
 // goes on, because a role may add tracks and bars.
+void TestRunControlsStopSends::composeEndsDuringARun() {
+    QTemporaryDir d;
+    Studio s(d);
+    const auto sid = s.newSession();
+    QVERIFY(sid);
+    const auto mayEnd = std::make_shared<std::atomic<bool>>(false);
+    const int job = s.w->startComposeJob("Compose", [mayEnd](JobContext ctx) -> Result<Composition> {
+        while (!*mayEnd && !ctx.cancel->load()) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        Composition made = mgtest::modeSong();
+        made.title = "Composed";
+        return made;
+    });
+    QVERIFY(s.start(std::make_shared<CountingMock>(1), sid) && s.holding());
+    const std::string before = toJson(s.w->document()->comp()).dump();
+    *mayEnd = true;
+    QVERIFY(s.w->jobs()->waitFor(job, 20000));
+    QTRY_COMPARE(s.w->keptSongJob(), std::optional<int>(job));
+    QVERIFY2(s.w->keptSongReason().contains(QStringLiteral("an AI session is working on")), qPrintable(s.w->keptSongReason()));
+    QCOMPARE(toJson(s.w->document()->comp()).dump(), before);
+    QVERIFY(s.run()->isRunning());
+    QCOMPARE(s.mock->cancels.load(), 0);
+    s.mock->released = true;
+    ENDS(s);
+    QVERIFY2(!s.run()->statusText().contains(QStringLiteral("Another song or branch")), qPrintable(s.run()->statusText()));
+    QVERIFY(s.mock->requests > 1);  // the run went on
+    QVERIFY(s.w->useComposedSong().ok());
+    QCOMPARE(s.w->document()->comp().title, std::string("Composed"));
+}
+
 void TestRunControlsStopSends::unreadableLocksStopTheNextRequest() {
     for (const bool readable : {true, false}) {
         QTemporaryDir d;

@@ -1944,7 +1944,8 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-4969: the answer of another model than the pinned one is kept, not used (offscreen, MOCK providers).
     foreach(_om "other_model_compose_kept;test_mg4802_paid_plan_kept;otherModelPlanKept" "other_model_plan_kept;test_mg4806_ai_plan_in_history;otherModelPlanIsRefusedAndKept"
-                "other_model_window_kept;test_mg4131_tuned_answers;otherModelKept" "other_model_session_listed;test_composer_session;otherModelAnswerListed")
+                "other_model_window_kept;test_mg4131_tuned_answers;otherModelKept" "other_model_session_listed;test_composer_session;otherModelAnswerListed"
+                "other_model_only_in_its_song;test_composer_session;otherModelAnswerOnlyInItsSong")
         list(GET _om 0 _om_name)
         list(GET _om 1 _om_program)
         list(GET _om 2 _om_slot)
@@ -2312,7 +2313,8 @@ if(MIDIGENESIS_BUILD_QT)
                 "backlog.mg4740.ac05_last_question_of_write;test_proof_e_gui;lockAtTheLastQuestion"
                 "backlog.mg4740.ac06_waiting_plan;test_ai_song_flow;lockWhileARequestWaits"
                 "backlog.mg4740.ac07_waiting_action;test_mg4443_actions_reach_the_model;lockWhileItWaitsForItsTurn"
-                "backlog.mg4740.ac08_unreadable_locks;test_run_controls_stop_sends;unreadableLocksStopTheNextRequest")
+                "backlog.mg4740.ac08_unreadable_locks;test_run_controls_stop_sends;unreadableLocksStopTheNextRequest"
+                "backlog.mg_4843.compose_ends_during_a_run;test_run_controls_stop_sends;composeEndsDuringARun")
         list(GET _lk 0 _lk_name)
         list(GET _lk 1 _lk_test)
         list(GET _lk 2 _lk_slot)
