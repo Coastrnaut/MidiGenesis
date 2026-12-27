@@ -687,7 +687,7 @@ int caseLocks() {
             return ok(fixture("write_funk_clean.txt"));
         };
         const auto kept = se::sendWrite(*p.svc, flow, r, pw.value(), funk, kBackend, slow, slow, yes);
-        CHECK(kept.ok() && kept.value()["outcome"].asString() == "kept" && sent == 1 && !r.candidate.empty());
+        CHECK(kept.ok() && kept.value()["outcome"].asString() == "kept" && sent == 1 && r.songOnDraft && !r.chart.empty());
     }
     // The same while an answer with an error is under way, and again while the person is asked about the repair: no repair request.
     for (const bool whileAsked : {false, true}) {
@@ -713,7 +713,7 @@ int caseLocks() {
         CHECK(r.songOnDraft && se::openRunSends(*p.svc, r).value().empty());  // the paid song is kept
     }
     // The transport asks the locks last, after the sent event: the attempt is recorded as not sent, never as unknown or failed.
-    const auto outcomes = [](ws::WorkspaceService& svc) {
+    const auto outcomes = [](ws::WorkspaceService& svc) {  // newest first
         std::vector<std::string> out;
         const auto read = svc.store().read();
         const auto events = read.value()->events(100000);
@@ -755,7 +755,7 @@ int caseLocks() {
         }
         const int paid = step == "repair" ? 1 : 0;
         CHECK(sent == paid && r.sends == paid && r.code == "proof_e.locked");
-        CHECK(!outcomes(*p.svc).empty() && outcomes(*p.svc).back() == "not_sent");
+        CHECK(!outcomes(*p.svc).empty() && outcomes(*p.svc).front() == "not_sent");
         CHECK(se::openSongSends(*p.svc).value().empty());  // nothing for the person to close
         CHECK(edit(*p.svc, "main", unlockLead) && se::startRun(*p.svc, kBackend, true, ws::Actor::user()).ok());
     }

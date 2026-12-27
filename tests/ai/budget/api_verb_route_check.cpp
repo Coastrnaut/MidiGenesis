@@ -204,8 +204,9 @@ void otherModelCase() {
     EXPECT(r->grantConsent(kProject).ok());
     const SendOutcome o = r->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(!o.ok && o.failureCode == kPinMismatchCode && o.reply == "CHART v1 ...");
+    const fs::path record = d / "projects" / projectKey(kProject) / "budget-journal.jsonl";  // MG-4776: the song's own
     const auto spent = [&] {
-        auto j = BudgetJournal::open(d / "budget-journal.jsonl");
+        auto j = BudgetJournal::open(record);
         if (!j.ok() || !j.value().readOut().ok()) return std::int64_t(-1);
         const auto pots = j.value().readOut().value().pots;
         return pots.at("create").held == 0 ? pots.at("create").settled : std::int64_t(-1);
@@ -218,7 +219,7 @@ void otherModelCase() {
     for (int i = 0; i < 2; ++i) {
         const SendOutcome u = r->send(kProject, kText, mg::ai::SongContent::noSong());
         EXPECT(u.reply == "CHART v1 ..." && !u.costMicros);
-        auto j = BudgetJournal::open(d / "budget-journal.jsonl");
+        auto j = BudgetJournal::open(record);
         EXPECT(j.ok() && j.value().readOut().ok());
         if (!j.ok() || !j.value().readOut().ok()) return;
         const auto pots = j.value().readOut().value().pots;
