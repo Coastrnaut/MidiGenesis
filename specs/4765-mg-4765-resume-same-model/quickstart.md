@@ -21,7 +21,9 @@ ctest --preset agent-ninja-release -R "composer|resume|mg_4735|mg_4783|mg4749|ro
 | `tools_switched_off_asks` | US4: the real question; Cancel, Enter, Escape: 0 requests; Yes asks once | look-ignored, question-pays-by-default |
 | `lost_request_asks_too` | US4.5, US5.6: a request of the first part without an answer, with the same settings and with others | 412-no-answer-not-asked |
 | `going_back_to_the_settings_asks` | US4.7: settings A, B, A | 412-later-generations-unread |
-| `run_limit_stops_by_name` | US5.8: no calls left for the run | 412-limit-goes-offline |
+| `run_limit_stops_by_name` | US5.8: no calls left for the run; the line names the role | 412-limit-goes-offline, 4765-stopped-role-unnamed |
+| `waiting_plan_keeps_its_connection` | US6.1 to US6.3: a plan waits; Resume elsewhere (consent refused, or cancelled at "ask again"), a start with refused settings, another model chosen; then Approve and Reject | 4765-resume-over-a-waiting-plan, 4765-settings-refused-too-late |
+| `cancelled_plan_allows_resume` | US6.4: the waiting run is cancelled, then Resume goes on | 4765-resume-refused-after-cancel |
 | `no_run_calls_left_is_not_resumed` | FR-018: a changed role has a call left, the run has none: no question, nothing sent | 412-run-spent-not-said |
 | `core.role_tool_loop_resume` (run ids da, db) | FR-016: limit 4; three answered and changed: 1 more; one lost and three answered: 0 more | 412-later-roles-not-counted |
 | `core.role_tool_loop_resume` (run id dc) | a replaced request of `genre_specialist` isn't asked about again | 412-role-name-cut |

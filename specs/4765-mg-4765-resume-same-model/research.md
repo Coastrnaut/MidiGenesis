@@ -81,6 +81,26 @@
 - **Limit**: when the person lowers the run's output limit below what a role recorded, and the record is from an older version, the request differs and the question of
   FR-013 comes.
 
+## R10. Who drops a connection while a run could still use it?
+
+- **Finding**: `chooseProvider()` drops the connection of the run before, and a run holds a plain pointer to it. Three refusals came after that call and left the run before
+  in place: consent refused, "Cancel" at the question about asking again, and refused settings ("Cannot start: ..."). When the plan of that run waited, its next request
+  used an object that was gone. The studio crashed.
+- **Decision**: Resume is refused before anything else while a run waits, and a start checks its settings before `chooseProvider()`. After that call a start that isn't a
+  Resume has no way back: it ends the run before (`coordinator_.reset()`) and only then can be refused by the song's file.
+- **Every place that drops or replaces the connection**:
+  - `chooseProvider()`, called by `start()` only. Start of a plan or a brief, the offered plan, and the AI song flow: covered by the check before it. Resume: covered by the
+    refusal. The consent and rights questions inside it are modal, so the waiting run can't be decided meanwhile.
+  - `releaseRunProvider()` at the two later refusals of `start()`: both belong to Resume only, so no run waits.
+  - Closing the studio: the run is cancelled and waited for first; a session that ends sends nothing.
+  - AI settings changed, a key removed, consent withdrawn, another model chosen: nothing is dropped. The run keeps its own object, which looks at the key, the consent and
+    the network settings before each request and refuses by itself.
+  - Another song or branch opened: nothing is dropped; the run is paused or stopped, and a waiting plan stays with its branch.
+  - Cancel: the run is recorded as cancelled and can't go on; its connection stays until the next start.
+- **Alternatives considered**: letting each run own its connection: the right shape in the long run, but a change to every start in the core, and Resume would still have replaced the
+  waiting run's id, plan and record. Cancelling the waiting run at Resume: loses a paid plan without a word.
+- **Limit**: a refused start still replaces the settings that the waiting run shows in its session record (steps, calls, genre). Nothing is sent with them.
+
 ## R8. Whose work is a change?
 
 - **Decision**: the name and the kind of provider are stored with each answer and go with the change to its approval.
