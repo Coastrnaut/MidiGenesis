@@ -654,6 +654,12 @@ if(MIDIGENESIS_BUILD_QT)
             add_dependencies(${n} midigenesis_ws)
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
+        if(n STREQUAL "test_mg5235_ask_before_upgrade")  # MG-5235: the window, the real command line and the real tool server
+            target_link_libraries(${n} PRIVATE mg_workspace_qt Qt6::Sql)
+            target_compile_definitions(${n} PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>" MG_WS_MCP_EXE="$<TARGET_FILE:midigenesis_ws_mcp>")
+            add_dependencies(${n} midigenesis_ws midigenesis_ws_mcp)
+            set_tests_properties(${n} PROPERTIES TIMEOUT 300)
+        endif()
         if(n STREQUAL "test_region_lock_cli_golden")  # MG-2107: the panel against the studio CLI in process
             target_link_libraries(${n} PRIVATE mg_studio_cli)
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
