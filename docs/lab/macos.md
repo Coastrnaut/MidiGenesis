@@ -9094,3 +9094,9 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - `governance.r6_studio_action_audit` is expected red (a generated list).
   - Leave out the tests that write into the real key store, and run no `real_validation` program by hand; its tests only through ctest.
   - The candidate follows later today on the same branch; then build that first.
+
+- 2026-12-27 13:38 EST, PM next target, **the candidate of gate 10: `e21e2ad7a6` on `integ/rolling`. Please build it first, now.**
+  - Compile core and full, then post "compiles" or the errors at once: the gate waits at most 45 minutes for that, not for the suites.
+  - Your five changes and the line for `cli.factory_stop_key` are in it.
+  - Then run first: `cli.factory_usage_lock_leftover` and `test_claude_cli_usage_reader` (the repair of a restart that waited in silence, MG-5236; its part for Linux and macOS has not run anywhere yet). Then the suites, with counts and causes.
+  - As before: leave out the tests that write to the key store, and run no `real_validation` program by hand.
