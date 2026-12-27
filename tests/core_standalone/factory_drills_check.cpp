@@ -689,6 +689,32 @@ MG_TEST_MAIN(factory_drills_check) {
             check(refused(d.go(arm, pool(4), one), d, 4, "factory.record_unreadable", "record.json"), "another lost record asks again: " + tag);
         }
 
+        {  // a runner at work: what it is just writing is not lost, and a second start is one too many
+            Drill d(root / "guard-runner-at-work");
+            d.consent(arm, 4);
+            RunOptions first = one;
+            first.onlyCell = 1;
+            check(d.go(arm, pool(4), first).ok() && d.planted.sends == 1, "one song is sent first, a runner at work");
+            const std::string record = readFile(recordOf(d, 1));
+            check(takeRunnerLock(d.run, d.clock).ok(), "a runner holds the folder");
+            std::atomic<bool> stop{false};
+            std::thread writer([&] {
+                while (!stop) (void)platform::saveAtomic(recordOf(d, 1), record);
+            });
+            int lost = 0;
+            for (int i = 0; i < 2000; ++i) lost += lostRecords(d.run).empty() ? 0 : 1;
+            stop = true;
+            writer.join();
+            check(lost == 0, "a record that is just being written is not lost: " + std::to_string(lost) + " of 2000");
+            fs::remove(recordOf(d, 1));  // lost for good, but the runner is alive
+            RunOptions again = one;
+            again.rerunCell = 1;
+            check(refused(d.go(arm, pool(4), one), d, 1, "factory.runner_busy", "holds this run"), "a second start is refused as one too many");
+            check(refused(d.go(arm, pool(4), again), d, 1, "factory.runner_busy", "holds this run"), "also a rerun");
+            releaseRunnerLock(d.run);
+            check(refused(d.go(arm, pool(4), one), d, 1, "factory.record_unreadable", "record.json"), "after the runner the lost record is named");
+        }
+
         // MG-4833 B1: the folder of all songs, or of one song, is gone; events.log still says that a song was sent
         for (const int which : {0, 1, 2}) {
             const std::string tag = which == 0 ? "every folder" : which == 1 ? "one folder" : "one attempt";

@@ -649,6 +649,8 @@ bool ownsRunnerLock(const std::filesystem::path& runDir, const std::string& owne
 // With an owner token: factory.runner_superseded when the lock names another owner (the lock is left untouched).
 Status heartbeatRunnerLock(const std::filesystem::path& runDir, std::int64_t now, const std::string& owner = "");
 void releaseRunnerLock(const std::filesystem::path& runDir, const std::string& owner = "");
+// factory.runner_busy while runner.lock is held by a live runner or can't be read (MG-4833).
+Status runnerBusy(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {});
 // Is runner.lock held by a live runner (this host: process and heartbeat; another host: heartbeat)? nullopt: no lock.
 std::optional<bool> runnerAlive(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {});
 // FR-003: every last attempt left `sending` becomes uncertain (never resent). Returns the cells marked.

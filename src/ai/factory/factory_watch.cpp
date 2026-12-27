@@ -88,6 +88,12 @@ std::int64_t lastProgress(const fs::path& run, const std::vector<CellState>& cel
     return last;
 }
 
+Status busyWith(const std::optional<Json>& lock) {
+    if (!lock) return Status::fail("factory.runner_busy", "runner.lock cannot be read; check that no runner is alive, then remove it");
+    return Status::fail("factory.runner_busy", "runner " + std::to_string((*lock)["pid"].asInt()) + " on " + (*lock)["host"].asString() +
+                                                   " holds this run; nothing was sent");
+}
+
 bool needsPerson(const std::string& state) {
     return state == "held" || state == "uncertain" || state == "refused" || state == "failed" || state == "incomplete";  // MG-3386
 }
@@ -123,11 +129,7 @@ Result<Json> takeRunnerLock(const fs::path& runDir, std::int64_t now, const Live
     std::int64_t epoch = 0;
     if (fs::exists(p)) {
         auto old = loadJson(p);
-        if (!old)
-            return Result<Json>::fail("factory.runner_busy", "runner.lock cannot be read; check that no runner is alive, then remove it");
-        if (holderAlive(*old, now, live))
-            return Result<Json>::fail("factory.runner_busy", "runner " + std::to_string((*old)["pid"].asInt()) + " on " +
-                                                                 (*old)["host"].asString() + " holds this run; nothing was sent");
+        if (!old || holderAlive(*old, now, live)) return Result<Json>(busyWith(old).error());
         const bool fresh = now - (*old)["heartbeat_at"].asInt(0) <= kTakeoverSeconds;
         epoch = (*old)["epoch"].asInt(0);
         takeover = Json(JsonObject{{"old_pid", (*old)["pid"]}, {"old_host", (*old)["host"]}, {"old_epoch", Json(epoch)},
@@ -173,6 +175,13 @@ void releaseRunnerLock(const fs::path& runDir, const std::string& owner) {
     std::error_code ec;
     if (l && (*l)["pid"].asInt() == platform::currentProcessId() && (owner.empty() || (*l)["owner"].asString() == owner))
         fs::remove(runDir / "runner.lock", ec);
+}
+
+Status runnerBusy(const fs::path& runDir, std::int64_t now, const Liveness& live) {
+    std::lock_guard<std::mutex> lock(fileMutex());
+    if (!fs::exists(runDir / "runner.lock")) return okStatus();
+    const auto l = loadJson(runDir / "runner.lock");
+    return l && !holderAlive(*l, now, live) ? okStatus() : busyWith(l);
 }
 
 std::optional<bool> runnerAlive(const fs::path& runDir, std::int64_t now, const Liveness& live) {

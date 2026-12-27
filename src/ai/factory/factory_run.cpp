@@ -1050,28 +1050,33 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     const auto released = pilot > 0 ? releasedBy(run) : Result<std::string>(std::string());
     if (!released.ok()) return R(released.error());
     const bool held = pilot > 0 && released.value().empty();
+    // What a live runner is just writing is not lost: then this start is one too many, and nothing is asked.
+    const auto lostOrBusy = [&](const Error& lost) {
+        const Status busy = runnerBusy(run, now(), opt.liveness);
+        return R(busy.ok() ? lost : busy.error());
+    };
     // MG-4119: a request that Claude's safety check stopped is never sent again unchanged (before consent and any program).
     const auto safetyStop = opt.rerunCell ? knownSafetyStop(run, *opt.rerunCell) : Result<std::string>(std::string());
-    if (!safetyStop.ok()) return R(safetyStop.error());
+    if (!safetyStop.ok()) return lostOrBusy(safetyStop.error());
     if (opt.rerunCell && safetyStop.value().empty() && startsUnknown(run)) {  // the unnamed start may be a later attempt of this song
         fs::path log = run / "events.log";
-        return R::fail("factory.safety_stop_unknown",
-                       "cell " + std::to_string(*opt.rerunCell) + ": the list of the started songs " + pathToUtf8(log.make_preferred()) +
-                           " is missing, damaged or can't be read, so it is not known whether this song was sent once more and Claude's safety check stopped "
-                           "it. No song is sent again in this plan. Put back a copy of the file, or check the account and make a new plan for the songs "
-                           "you still need; nothing was sent");
+        return lostOrBusy({"factory.safety_stop_unknown",
+                           "cell " + std::to_string(*opt.rerunCell) + ": the list of the started songs " + pathToUtf8(log.make_preferred()) +
+                               " is missing, damaged or can't be read, so it is not known whether this song was sent once more and Claude's safety check stopped "
+                               "it. No song is sent again in this plan. Put back a copy of the file, or check the account and make a new plan for the songs "
+                               "you still need; nothing was sent"});
     }
     // An approval says that the run goes on without a lost record, never that its song may be sent again.
     if (opt.rerunCell && safetyStop.value().empty())
         for (const LostRecord& l : lostRecords(run))
             if (l.cell == *opt.rerunCell || (l.cell == 0 && l.attempt == 0))  // 0, 0: no song's folder can be seen
-                return R::fail("factory.safety_stop_unknown",
-                               "cell " + std::to_string(*opt.rerunCell) + ": " + l.sentence +
-                                   ", so it is not known whether Claude's safety check stopped this song. It is not sent again in this plan. " +
-                                   (l.attempt > 0 ? "L" + lookFirstText(l.file.parent_path()).substr(1) + ". If not, put" : std::string("Put")) +
-                                   " back a copy of the file, or check the account for this song and then make a new plan for it, with the brief "
-                                   "written differently; nothing was sent");
-    if (auto s = checkRecords(run, res.planSha256); !s.ok()) return R(s.error());
+                return lostOrBusy({"factory.safety_stop_unknown",
+                                   "cell " + std::to_string(*opt.rerunCell) + ": " + l.sentence +
+                                       ", so it is not known whether Claude's safety check stopped this song. It is not sent again in this plan. " +
+                                       (l.attempt > 0 ? "L" + lookFirstText(l.file.parent_path()).substr(1) + ". If not, put" : std::string("Put")) +
+                                       " back a copy of the file, or check the account for this song and then make a new plan for it, with the brief "
+                                       "written differently; nothing was sent"});
+    if (auto s = checkRecords(run, res.planSha256); !s.ok()) return lostOrBusy(s.error());
     if (!safetyStop.value().empty())
         return R::fail("factory.safety_stop_unchanged", "cell " + std::to_string(*opt.rerunCell) +
                                                             " was stopped by Claude's safety check; it is not sent again unchanged. Write the brief "

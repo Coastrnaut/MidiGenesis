@@ -67,6 +67,7 @@ Autonomous run: each question is answered with a documented default (reversible)
 - Q: Where does the person look first when a song's record is lost? → A: In the folder of the attempt; a paid answer may lie there in reply.txt (third read).
 - Q: Does a list of calls that can't be read show that the shared cost record of earlier versions is lost? → A: Not when its song has its own cost record. MG-4776 refuses every send while that list can't be read and names it, and once the list can be read, its calls show whether the shared record was there. So nobody is asked to start a new cost record. A song without its own cost record still counts as a sign (first test run).
 - Q: What does the list of things that need a person show for a lost record or an unreadable release? → A: Each one with its file and the step that helps, until the person has approved the plan or released the batch again (US4 scenarios 11 and 12).
+- Q: What does a second start read while the first one is still writing the record of a song? → A: That a runner holds the batch, never that a record is lost. A record that every look misses is lost; one that is only being written is not, also for the list of things that need a person and for an approval (fifth test run).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -153,6 +154,8 @@ MG-4776 owns the rule for a resend beside a damaged list of calls, with its code
    the step that helps; after the new approval it no longer names it.
 12. **Given** scenario 10, **When** the person looks at that list, **Then** it names the release file and the command that releases the batch
    again; after the new release it no longer names it.
+13. **Given** a batch that is running, **When** the person starts it a second time, **Then** nothing is sent by the second start and it says
+   that a runner holds the batch; it asks nothing about records.
 
 ### Edge Cases
 
@@ -168,6 +171,8 @@ MG-4776 owns the rule for a resend beside a damaged list of calls, with its code
 - `events.log` is gone and nothing else shows a start (no `runner.epoch`, no folder of an attempt): a first start.
 - The program ended between `runner.epoch` and the first line of the log, before any send: it asks although nothing was sent. The safe side.
 - The approval can't be written into `events.log`: the plan is not approved, and the message says how to go on.
+- A batch is running and writes the record of a song: no look at that moment calls it lost. One that is really gone meanwhile is named by the
+  list of things that need a person; a start says so once no runner is at work.
 - The folder of a song can't be listed: each attempt that the log names in it counts at the worst case, and at least one.
 - A damaged line of a cost record that names an amount and no reservation may be the one of a missing call: it counts already, and is not
   reported as missing.
@@ -235,7 +240,9 @@ Sentences a person sees are marked in Owner texts and wait for the owner's yes.
   (`factory.record_unreadable`, Plant F3) until the person approves the plan again. The approval lists each lost record and covers only
   these. Plant G16: accept a cost that does not read → `core.factory_drills` red. A record without any cost is a route that gives none:
   it counts at the worst case and stops nothing. A song folder that can't be listed MUST count at the worst case for each attempt that
-  the log names in it, and at least once. Plant G21: count nothing → `core.factory_drills` red.
+  the log names in it, and at least once. Plant G21: count nothing → `core.factory_drills` red. A record that a runner is just writing MUST NOT
+  count as lost (plant G38: one look decides), and a start beside a live runner MUST be refused with `factory.runner_busy` instead of a question
+  about lost records (plant G39: ask) → `core.factory_drills` red.
 - **FR-019**: A song that `events.log` names as started, but whose attempt folder is gone, MUST count like a lost record (FR-013): sent,
   uncertain, at the planned worst case. An `events.log` that can't be read MUST stop the start in the same way. Plant G9: do not read
   the start lines → `core.factory_drills` red. A damaged start line MUST count in the same way (Edge Cases). Plant G14: pass it over →
@@ -332,7 +339,7 @@ Sentences a person sees are marked in Owner texts and wait for the owner's yes.
 
 - **SC-001**: In every case of the tests in which a guarded file is unreadable or gone, 0 calls are sent and 0 bytes of the file change.
 - **SC-002**: With 3.40 USD booked and one damaged line, the room under a 5.00 USD limit is 1.60 USD or less, also for a second program.
-- **SC-003**: Each of the 43 plants turns its named test red.
+- **SC-003**: Each of the 45 plants turns its named test red.
 - **SC-004**: In 100% of the refusals the person reads the file's path and at least one way out.
 - **SC-005**: The existing tests of the batch, the cost record and the Claude API route pass; only one planted call of an earlier version in
   the reopen test gets the shared record that such a version had. Of the Claude Code tests only the one about renaming the file changes.
