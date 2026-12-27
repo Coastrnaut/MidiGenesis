@@ -183,6 +183,7 @@ struct StopRig {
         r.planted.subscription = true;
         r.planted.delayMs = 0;
         o.jobs = 2;
+        o.closingLineMs = 600000;  // above the 120 s of a run: a job that is not told that a song was closed is seen, not helped on
         o.clock = [this] { return ++t; };
         o.usage = [this]() -> std::optional<UsageReading> {
             const int k = ++reads;
@@ -521,6 +522,7 @@ void stopDuringReading(const fs::path& root, const Arm& arm) {
 
 // US3: without a stop every song is sent once.
 void noStop(const fs::path& root, const Arm& arm) {
+    check(RunOptions{}.closingLineMs == 60000 && !RunOptions{}.onStep, "MG-5223: the line about a long wait comes after 60 s; the product hands in no onStep");
     for (const int jobs : {2, 3}) {
         StopRig c(root, "good-" + std::to_string(jobs) + "-jobs", arm);
         c.approve();
@@ -533,7 +535,7 @@ void noStop(const fs::path& root, const Arm& arm) {
         check(c.waits > 0 && readJson(c.attempt(2) / "record.json")["budget"]["usage_before"]["five_hour_percent"].asDouble() > 10.025,
               "MG-5223 " + c.name + ": song 2 waited for song 1 to be closed, and its usage was read again after that");
         std::lock_guard<std::mutex> lock(c.r.m);
-        for (const auto& l : c.r.lines) check(l.find("the reply has come") == std::string::npos, "MG-5223 " + c.name + ": no line for a wait under 60 s");
+        for (const auto& l : c.r.lines) check(l.find("the reply has come") == std::string::npos, "MG-5223 " + c.name + ": no line for a short wait");
     }
     {
         StopRig c(root, "good-1-job", arm);
