@@ -258181,7 +258181,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T06:44:23+00:00",
+      "updated_utc": "2026-12-27T21:11:30+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -258191,7 +258191,8 @@
         "Ruling 343 (research 2026-12-25, reversible): a paid API answer from another model is kept as a refused answer.",
         "Ledger 2026-12-26: it has a spec folder now (bind when on main).",
         "Research 2026-12-26: not ready; a954abf5bb prices another model's answer at the pinned price.",
-        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4969-mg-4969-other-model-answer-refused to specs/4969-mg-4969-other-model-answer-kept)"
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4969-mg-4969-other-model-answer-refused to specs/4969-mg-4969-other-model-answer-kept)",
+        "Lead 2026-12-27 (gate 10 plan): the open rest of the cost booking is MG-5240 (the studio limits count too little; first in gate 11) and MG-5239 (the paid test client books the asked model's price; before the real_validation ban is lifted). No text says that the limit is exact."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -265266,7 +265267,7 @@
       "slug": "mg-5236-factory-wait-after-dead-runner-named",
       "spec_path": "specs/5236-mg-5236-factory-wait-after-dead-runner-named",
       "scope": "When the runner before it died during a usage reading, the next factory run waits up to 330 or 390 s without a word (the turn lock in cli_studio_route.cpp, a started reading in the shared file). Also open, cause unknown: a rare hang of cli.factory_unsaved_two_jobs in its KILL step (12-27), which is not this shared record, since that test shares nothing",
-      "acceptance": "AC-1: while it waits, the run says what it waits for, on the screen and in events.log; AC-2: a holder is compared by process id and start time, so a dead process holds nothing and the run goes on at once; AC-3: a planted fault that compares the process id only turns the test red",
+      "acceptance": "AC-1: an empty lock file that a dead runner left blocks no usage reading: on Windows it is taken once nobody holds it, for all eight usage locks through one shared piece of code; on Linux and macOS it is waited for and the line names the file | AC-2: while a run waits for a holder it says so in one waiting line | AC-3: the kill-and-restart test is green in 150 of 150 repeats, and a planted fault that never takes the empty file turns a test red",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -265277,7 +265278,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "from the outside reading of MG-4848's repairs; the rare hang stays an open question; reserved 2026-12-27"
+        "from the outside reading of MG-4848's repairs; the rare hang stays an open question; reserved 2026-12-27",
+        "Ruling 460 (lead, 2026-12-27): MG-5236 keeps the empty lock file (all eight places) and the one waiting line; the dead runner's open start record in the shared usage file, the comparison of process id and start time and the waiting line in events.log move to MG-5242."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -265375,13 +265377,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-27T14:56:35+00:00",
+      "updated_utc": "2026-12-27T21:11:30+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "from the outside reading of the cost places (O2 to O4); first in gate 11; reserved 2026-12-27"
+        "from the outside reading of the cost places (O2 to O4); first in gate 11; reserved 2026-12-27",
+        "Lead 2026-12-27, one more point found on the Mac by a trial build: the AI verb route compares times for missing and still-known calls; if the clock goes back between a call and a cost decision, the new record is called damaged and the next decision counts the call twice (too much, never too little; it can block sending until a second decision). Give the decision the later of now and the latest listed call plus 1 ms."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -265573,7 +265576,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-27T21:11:02+00:00",
+  "updated_utc": "2026-12-27T21:11:34+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
