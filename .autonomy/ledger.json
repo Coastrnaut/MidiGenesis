@@ -264699,9 +264699,311 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5222",
+      "name": "The consent store lock serves writers in turn",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4201"
+      ],
+      "slug": "mg-5222-consent-lock-fair",
+      "spec_path": "specs/5222-mg-5222-consent-lock-fair",
+      "scope": "The consent store lock has no queue: each writer tries again every 25 ms, so under full load one program can wait its whole 5 seconds while others take the lock again and again, and then ends with ws.consent.store_busy (nothing written). Priority low: no consent is lost and nothing is sent without consent",
+      "acceptance": "AC-1: with the studio wait of 5 seconds, 12 rounds of 8 programs on one store under full load: 0 of 96 runs refused (backlog.mg4201.ac01_programs_share_one_store_studio_wait counts no busy refusal); AC-2: no consent lost, no ws.consent.store_io; a planted fault without the turn order turns the count red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T06:22:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "found by the outside reader in the MG-4201 studio-wait run, reserved 2026-12-26 18:18"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5223",
+      "name": "A stop seen by another job holds the next paid song",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4562"
+      ],
+      "slug": "mg-5223-stop-seen-before-paid-start",
+      "spec_path": "specs/5223-mg-5223-stop-seen-before-paid-start",
+      "scope": "A factory job looks at the stop once, then reads the usage under the start lock; a stop that another job finds meanwhile (unsaved reply, weekly limit, credit, login) comes too late and one more paid song starts (at most one extra song at --jobs 2). Gap of MG-4562 FR-002",
+      "acceptance": "AC-1: a stop set during the usage reading holds the next paid song, shown with the stand-in (0 of N extra starts); AC-2: the stop is named; AC-3: a planted fault that looks only once turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T06:22:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "spec on feat/mg-5223-stop-seen-before-paid-start (outside reading: ready), code for gate 10; reserved 2026-12-26 18:41"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5224",
+      "name": "The open-calls notice counts only its own song and names an unread folder",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4716"
+      ],
+      "slug": "mg-5224-open-calls-notice-names-its-count",
+      "spec_path": "specs/5224-mg-5224-open-calls-notice-names-its-count",
+      "scope": "(B) In a window that asks no questions the status line says \"with no known outcome for this song\" also when the count includes another folder's request for a new song that was not stored. (C) The scan of the other song folders skips a call record that cannot be opened and stops without a word on an error while listing the folders. The cost limit and the refusals are not affected",
+      "acceptance": "AC-1: the line leaves out \"for this song\", or names the new-song request, when the count includes one; AC-2: an unreadable call record or folder list is named in the notice; AC-3: planted faults for both turn their tests red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T06:22:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "low; from the second outside reading of MG-4716 and MG-4776 (points B and C); not for gate 9; reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5225",
+      "name": "A run's record keeps its changes when a shown lock cannot be stored",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4749"
+      ],
+      "slug": "mg-5225-run-record-keeps-changes-after-lock",
+      "spec_path": "specs/5225-mg-5225-run-record-keeps-changes-after-lock",
+      "scope": "The song refuses to store a lock that is only shown, and the program dies before the next save; the session record then no longer lists changes that it listed when the answers came",
+      "acceptance": "AC-1: kill after the refused lock store: on reopening the record still lists every change it listed; AC-2: the note of a draft saved during the run is taken away only when the new draft is saved; AC-3: a planted fault that drops the note first turns the kill test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T06:22:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "found in MG-4749's lock fix (22d16d1dea), repair idea from the outside reader; not for gate 9; reserved 2026-12-26 20:05"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5226",
+      "name": "A failed look at the runner lock is a named refusal",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4833"
+      ],
+      "slug": "mg-5226-runner-lock-look-named",
+      "spec_path": "specs/5226-mg-5226-runner-lock-look-named",
+      "scope": "A failed look at runner.lock (the file check throws while checking whether a runner is busy or while taking the lock) ends the start with an exception text, not a named refusal; nothing is sent",
+      "acceptance": "AC-1: a failed look ends with a named refusal and nothing is sent; AC-2: a planted throwing look turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T06:22:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "low; from the outside reading of MG-4833 (L2); reserved 2026-12-26 20:45"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5227",
+      "name": "A late-refused Resume over an ended run keeps its warnings",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4765"
+      ],
+      "slug": "mg-5227-refused-resume-keeps-warnings",
+      "spec_path": "specs/5227-mg-5227-refused-resume-keeps-warnings",
+      "scope": "After a Resume that is refused late over a run that has ended, the plan line keeps saying \"provider: offline\" until the next refresh, and the ended run's send, not-recorded, run and ask-again reasons are not kept, so the next decision can say only \"Cancelled: no further role runs\" without \"may be charged\"",
+      "acceptance": "AC-1: the plan line is right at once after the refusal; AC-2: the next decision says \"may be charged\" when the ended run had sends; AC-3: origin and the author's model stay on an approved change; planted faults for both turn their tests red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T06:22:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from the outside reader's look at MG-4765 FR-019 (lost money warning); after MG-4765; reserved 2026-12-26 23:05"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5228",
+      "name": "A failed call record stops the next send, and a Claude Code request under way leaves a record",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5228-claude-code-send-record",
+      "spec_path": "specs/5228-mg-5228-claude-code-send-record",
+      "scope": "AC-3 of MG-4666: after a call record cannot be written the next send still starts (MG-4774 names the failure but holds nothing), and a stop while a Claude Code request is under way leaves no record of it",
+      "acceptance": "AC-1: after a planted failed call-record write the next send is refused and named, nothing sent; AC-2: a kill during a Claude Code request leaves a record of it that the reopened song shows; AC-3: planted faults for both turn their tests red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T06:22:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from the split of MG-4666 (spec and research.md on feat/mg-4666-single-send-receipt-and-choice at 51782f6fb7, Out of scope); reserved 2026-12-27 00:45"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5229",
+      "name": "A dry run takes no run lock and reads no key ring",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4538"
+      ],
+      "slug": "mg-5229-dry-run-takes-no-lock",
+      "spec_path": "specs/5229-mg-5229-dry-run-takes-no-lock",
+      "scope": "AC-4 of MG-4666 (MG-1078): the dry run of real_validation takes the run lock and reads the budget profile and the key ring ledger, so it can hold a live lane's lock",
+      "acceptance": "AC-1: a dry run beside a live lane takes no lock and reads no key ring or budget ledger; AC-2: it still prints its plan; AC-3: a planted fault that takes the lock turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T06:22:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from the split of MG-4666 (spec and research.md on feat/mg-4666-single-send-receipt-and-choice at 51782f6fb7, Out of scope); reserved 2026-12-27 00:45; after MG-4538"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5230",
+      "name": "Role tasks write their requests to the request journal and the person can retry or abandon them",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4647"
+      ],
+      "slug": "mg-5230-role-task-request-journal",
+      "spec_path": "specs/5230-mg-5230-role-task-request-journal",
+      "scope": "The request journal has no product writer: role tasks keep no receipt, Send, Retry, Abandon or alternate answer there (MG-339, MG-341, MG-2986, the role-task part of MG-558 and MG-559)",
+      "acceptance": "AC-1: a role-task send leaves a journal receipt before the answer is used; AC-2: an uncertain one is listed with Retry and Abandon and never resent by itself; AC-3: a planted fault without the receipt turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T06:22:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from the split of MG-4666 (spec and research.md on feat/mg-4666-single-send-receipt-and-choice at 51782f6fb7, Out of scope); reserved 2026-12-27 00:45; after MG-4647"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5231",
+      "name": "The answer of a Claude API send of the AI verbs is stored before it is used",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5231-api-verb-answer-stored-first",
+      "spec_path": "specs/5231-mg-5231-api-verb-answer-stored-first",
+      "scope": "By the ruling of 25 Dec every paid route names where its answer is stored; the AI verbs through the Claude API keep the answer only in memory (plus the encrypted copy if the person chose it), unlike the Claude Code route, which writes replies/call-N.txt first",
+      "acceptance": "AC-1: the answer is in a file beside the call record before it is shown; AC-2: a kill after the answer arrived and before it was used brings it back on reopening, not sent again; AC-3: a planted fault that shows first turns the kill test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T06:22:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from the split of MG-4666 (spec and research.md on feat/mg-4666-single-send-receipt-and-choice at 51782f6fb7, Out of scope); reserved 2026-12-27 00:45; money, first of the five"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5232",
+      "name": "Leftovers of passed features named in MG-4666 get a note or their own id",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5232-mg4666-leftovers",
+      "spec_path": "specs/5232-mg-5232-mg4666-leftovers",
+      "scope": "Functions without a caller and records named in MG-4666 research.md section 1 for MG-682, MG-1211, MG-3592, MG-3662 and MG-4048: each gets a note in its own folder (amendment) or its own id",
+      "acceptance": "AC-1: each of the five has a written disposition, an amendment named in its ledger notes or a new id; AC-2: no passed spec folder is edited except by a named amendment",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T06:22:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from the split of MG-4666 (spec and research.md on feat/mg-4666-single-send-receipt-and-choice at 51782f6fb7, Out of scope); reserved 2026-12-27 00:45"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-27T06:16:34+00:00",
+  "updated_utc": "2026-12-27T06:23:54+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -264977,7 +265279,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 3935,
+    "count": 3946,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

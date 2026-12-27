@@ -16327,3 +16327,47 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5221 — The connect test reads its mock key back before the preflight
 
 **Dependency:** none. **Spec slug:** mg-5221-connect-test-reads-key. **Scope:** test_real_validation_connect preflightProbeStopsBeforeDispatch passed only on the second try in gate 8 (keyring.all_keys_exhausted right after the mock key was written). **Acceptance:** AC-1: the test reads its mock key back before the preflight, so a store fault is named as one.
+
+#### MG-5222 — The consent store lock serves writers in turn
+
+**Dependency:** MG-4201. **Spec slug:** mg-5222-consent-lock-fair. **Scope:** The consent store lock has no queue: each writer tries again every 25 ms, so under full load one program can wait its whole 5 seconds while others take the lock again and again, and then ends with ws.consent.store_busy (nothing written). Priority low: no consent is lost and nothing is sent without consent. **Acceptance:** AC-1: with the studio wait of 5 seconds, 12 rounds of 8 programs on one store under full load: 0 of 96 runs refused (backlog.mg4201.ac01_programs_share_one_store_studio_wait counts no busy refusal); AC-2: no consent lost, no ws.consent.store_io; a planted fault without the turn order turns the count red.
+
+#### MG-5223 — A stop seen by another job holds the next paid song
+
+**Dependency:** MG-4562. **Spec slug:** mg-5223-stop-seen-before-paid-start. **Scope:** A factory job looks at the stop once, then reads the usage under the start lock; a stop that another job finds meanwhile (unsaved reply, weekly limit, credit, login) comes too late and one more paid song starts (at most one extra song at --jobs 2). Gap of MG-4562 FR-002. **Acceptance:** AC-1: a stop set during the usage reading holds the next paid song, shown with the stand-in (0 of N extra starts); AC-2: the stop is named; AC-3: a planted fault that looks only once turns the test red.
+
+#### MG-5224 — The open-calls notice counts only its own song and names an unread folder
+
+**Dependency:** MG-4716. **Spec slug:** mg-5224-open-calls-notice-names-its-count. **Scope:** (B) In a window that asks no questions the status line says "with no known outcome for this song" also when the count includes another folder's request for a new song that was not stored. (C) The scan of the other song folders skips a call record that cannot be opened and stops without a word on an error while listing the folders. The cost limit and the refusals are not affected. **Acceptance:** AC-1: the line leaves out "for this song", or names the new-song request, when the count includes one; AC-2: an unreadable call record or folder list is named in the notice; AC-3: planted faults for both turn their tests red.
+
+#### MG-5225 — A run's record keeps its changes when a shown lock cannot be stored
+
+**Dependency:** MG-4749. **Spec slug:** mg-5225-run-record-keeps-changes-after-lock. **Scope:** The song refuses to store a lock that is only shown, and the program dies before the next save; the session record then no longer lists changes that it listed when the answers came. **Acceptance:** AC-1: kill after the refused lock store: on reopening the record still lists every change it listed; AC-2: the note of a draft saved during the run is taken away only when the new draft is saved; AC-3: a planted fault that drops the note first turns the kill test red.
+
+#### MG-5226 — A failed look at the runner lock is a named refusal
+
+**Dependency:** MG-4833. **Spec slug:** mg-5226-runner-lock-look-named. **Scope:** A failed look at runner.lock (the file check throws while checking whether a runner is busy or while taking the lock) ends the start with an exception text, not a named refusal; nothing is sent. **Acceptance:** AC-1: a failed look ends with a named refusal and nothing is sent; AC-2: a planted throwing look turns the test red.
+
+#### MG-5227 — A late-refused Resume over an ended run keeps its warnings
+
+**Dependency:** MG-4765. **Spec slug:** mg-5227-refused-resume-keeps-warnings. **Scope:** After a Resume that is refused late over a run that has ended, the plan line keeps saying "provider: offline" until the next refresh, and the ended run's send, not-recorded, run and ask-again reasons are not kept, so the next decision can say only "Cancelled: no further role runs" without "may be charged". **Acceptance:** AC-1: the plan line is right at once after the refusal; AC-2: the next decision says "may be charged" when the ended run had sends; AC-3: origin and the author's model stay on an approved change; planted faults for both turn their tests red.
+
+#### MG-5228 — A failed call record stops the next send, and a Claude Code request under way leaves a record
+
+**Dependency:** none. **Spec slug:** mg-5228-claude-code-send-record. **Scope:** AC-3 of MG-4666: after a call record cannot be written the next send still starts (MG-4774 names the failure but holds nothing), and a stop while a Claude Code request is under way leaves no record of it. **Acceptance:** AC-1: after a planted failed call-record write the next send is refused and named, nothing sent; AC-2: a kill during a Claude Code request leaves a record of it that the reopened song shows; AC-3: planted faults for both turn their tests red.
+
+#### MG-5229 — A dry run takes no run lock and reads no key ring
+
+**Dependency:** MG-4538. **Spec slug:** mg-5229-dry-run-takes-no-lock. **Scope:** AC-4 of MG-4666 (MG-1078): the dry run of real_validation takes the run lock and reads the budget profile and the key ring ledger, so it can hold a live lane's lock. **Acceptance:** AC-1: a dry run beside a live lane takes no lock and reads no key ring or budget ledger; AC-2: it still prints its plan; AC-3: a planted fault that takes the lock turns the test red.
+
+#### MG-5230 — Role tasks write their requests to the request journal and the person can retry or abandon them
+
+**Dependency:** MG-4647. **Spec slug:** mg-5230-role-task-request-journal. **Scope:** The request journal has no product writer: role tasks keep no receipt, Send, Retry, Abandon or alternate answer there (MG-339, MG-341, MG-2986, the role-task part of MG-558 and MG-559). **Acceptance:** AC-1: a role-task send leaves a journal receipt before the answer is used; AC-2: an uncertain one is listed with Retry and Abandon and never resent by itself; AC-3: a planted fault without the receipt turns the test red.
+
+#### MG-5231 — The answer of a Claude API send of the AI verbs is stored before it is used
+
+**Dependency:** none. **Spec slug:** mg-5231-api-verb-answer-stored-first. **Scope:** By the ruling of 25 Dec every paid route names where its answer is stored; the AI verbs through the Claude API keep the answer only in memory (plus the encrypted copy if the person chose it), unlike the Claude Code route, which writes replies/call-N.txt first. **Acceptance:** AC-1: the answer is in a file beside the call record before it is shown; AC-2: a kill after the answer arrived and before it was used brings it back on reopening, not sent again; AC-3: a planted fault that shows first turns the kill test red.
+
+#### MG-5232 — Leftovers of passed features named in MG-4666 get a note or their own id
+
+**Dependency:** none. **Spec slug:** mg-5232-mg4666-leftovers. **Scope:** Functions without a caller and records named in MG-4666 research.md section 1 for MG-682, MG-1211, MG-3592, MG-3662 and MG-4048: each gets a note in its own folder (amendment) or its own id. **Acceptance:** AC-1: each of the five has a written disposition, an amendment named in its ledger notes or a new id; AC-2: no passed spec folder is edited except by a named amendment.
