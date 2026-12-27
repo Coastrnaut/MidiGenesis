@@ -5,7 +5,7 @@
 | ID | Category | Severity | Where | Finding | Done |
 |---|---|---|---|---|---|
 | E1 | Coverage | MEDIUM | SC-004, tasks T005 | No task looked for lock files left behind | T005 names the part "no file is left" |
-| E2 | Coverage | LOW | FR-004, plan "Story 3" | "Another user's folder" can't be made without a second user, so no test covers it | Named in the plan; the reader checks that line of the code |
+| E2 | Coverage | LOW | FR-004, plan "Story 3" | "Another user's folder" can't be made without a second user, so no test covers it | Closed after the lead's reading (18:26): the test looks at folders of the administrator |
 | E3 | Coverage | LOW | FR-002 on Linux | The path under `/tmp` isn't used on the Mac | T013, linux-ci |
 | D1 | Constitution | none | principle I | Windows outputs stay byte-identical: only a comment in a shared header differs | T014 |
 
@@ -21,5 +21,6 @@
 | SC-003, SC-004 | T005 |
 | SC-005 | T014 |
 | SC-006 | T012 |
+| SC-007 | T011 |
 
 10 requirements, 14 tasks, every requirement has a task. Nothing critical is open.

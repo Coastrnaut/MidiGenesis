@@ -1,9 +1,9 @@
 --- a/src/platform/named_lock_posix.cpp
 +++ b/src/platform/named_lock_posix.cpp
-@@ -21,14 +21,8 @@
- namespace detail {
+@@ -25,14 +25,8 @@
  
  std::string lockFolder() {
+     if (!testFolder.empty()) return testFolder;
 -#if defined(__APPLE__)
 -    char path[PATH_MAX];
 -    const std::size_t size = ::confstr(_CS_DARWIN_USER_DIR, path, sizeof path);  // this user's own folder; never cleaned by age

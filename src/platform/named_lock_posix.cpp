@@ -20,7 +20,11 @@ namespace mg::platform {
 
 namespace detail {
 
+static std::string testFolder;
+void useLockFolderForTest(const std::string& folder) { testFolder = folder; }
+
 std::string lockFolder() {
+    if (!testFolder.empty()) return testFolder;
 #if defined(__APPLE__)
     char path[PATH_MAX];
     const std::size_t size = ::confstr(_CS_DARWIN_USER_DIR, path, sizeof path);  // this user's own folder; never cleaned by age
@@ -64,8 +68,9 @@ struct LockFile {
                 rc = ::flock(f, LOCK_EX | (wait ? 0 : LOCK_NB));
             } while (rc != 0 && errno == EINTR);
             if (rc != 0) {
+                const bool taken = errno == EWOULDBLOCK;  // any other error, such as no locks left, says nothing about a holder
                 ::close(f);
-                return Take::Taken;
+                return taken ? Take::Taken : Take::Failed;
             }
             // The lock counts only when the path still names the locked file: a holder that released meanwhile removed it.
             // Retry only when the path is gone (ENOENT) or names another file.

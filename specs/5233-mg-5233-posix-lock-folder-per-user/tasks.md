@@ -30,16 +30,16 @@
 
 **Goal**: no lock in a place that others may change. **Independent test**: the part "untrusted folder".
 
-- [ ] T007 [US3] Write the part "untrusted folder" (link, file, open to others, missing, two makers at once) in tests/core_standalone/posix_lock_folder_check.cpp
+- [ ] T007 [US3] Write the part "untrusted folder" (link, file, open to others, another user's, missing, two makers at once; and `acquire` with each of them) in tests/core_standalone/posix_lock_folder_check.cpp
 - [ ] T008 [US3] The check of the folder in src/platform/named_lock_posix.cpp
 
 ## Phase 6: Polish
 
-- [ ] T009 Show the test red with T001 to T003, T005 and T007 in place and T004, T006 and T008 missing
+- [ ] T009 Show the test red with T001 to T003, T005 and T007 in place and T004, T006 and T008 missing. Log: [red-1d44dc7a68.txt](red-1d44dc7a68.txt), macOS, 2026-12-27. The `acquire` calls of T007 came later, after the lead's reading, and are not in it
 - [ ] T010 The comment on the class in include/midigenesis/core/platform.h
 - [ ] T011 Green: `core.posix_lock_folder` 100 times, then core and full suite on macOS
 - [ ] T012 Write planted-fault.patch in this folder (AC-4). Written only; it is run after the owner's own yes and not before
-- [ ] T013 Linux: built and tested by linux-ci after the join (not possible on the Mac)
+- [ ] T013 Linux: built and tested by linux-ci on `integ/platforms` before the join (not possible on the Mac)
 - [ ] T014 Windows: no difference in `git diff main -- src/platform/platform_windows.cpp src/platform/tree_runner_windows.cpp src/platform/file_identity_windows.cpp`, and the gate's tests
 
 ## Dependencies

@@ -23,7 +23,8 @@
 
 - **Decision**: `ENOENT`, `ENOTDIR`, `EACCES`, `EPERM`, `EROFS` and `ELOOP` at opening mean that no older program of this user can have a lock there: go on. Every other error, such as too many open files, means "could not be made".
 - **Rationale**: An older program would have failed at the same call.
-- **Note**: The old file is opened without following a link. An older program follows one. Nobody but an attacker puts a link there.
+- **Note**: The old file is opened without following a link. An older program follows one. The result is named as a weakness in the spec ("Out of scope").
+- **The lock call**: only `EWOULDBLOCK` means that another program holds the file; every other error means "could not be made". No test provokes such an error, because the system gives no simple way to; the reader checks that line.
 
 ## R5 A program that waits must not give up
 

@@ -61,7 +61,7 @@ tests/core/CMakeLists.txt              registers core.posix_lock_folder off Wind
 
 - **Story 1**: the fixed folder (R1, R2). Tested with a second program and another `TMPDIR`, and with five programs that count together.
 - **Story 2**: the second file in the old place (R3, R4). The test plays the older program with a lock file of its own.
-- **Story 3**: the check of the folder (`makeLockFolder`). The test uses folders that it made; another user's folder can't be made without a second user, so the reader checks that line of the code.
+- **Story 3**: the check of the folder (`makeLockFolder`). The test uses folders that it made, and folders of the administrator that every Mac and Linux system has. It asks for the lock itself in each folder that can't be trusted, too.
 
 ## Complexity Tracking
 

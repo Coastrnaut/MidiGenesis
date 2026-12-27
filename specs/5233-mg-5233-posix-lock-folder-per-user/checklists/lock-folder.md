@@ -35,4 +35,4 @@
 
 ## Notes
 
-- The author's own reading: every item seems met. CHK011 was not met at first; the two programs were found in the code and are now named in the spec.
+- The author's own reading: every item seems met. CHK011 was not met at first; two programs were found in the code, and the lead named the third (`real_validation`); all three are now in the spec.

@@ -11,7 +11,7 @@
 - The lock guards the shared logs, the spending record, the decisions beside guarded files, the delivery stores, the settings file for Claude Code, the exchange of a finished song folder and the experiment lease.
 - The setting differs in ordinary life: a terminal, a scheduled job, a remote login and a tool that starts programs in its own temporary folder can each have their own.
 - Found while testing this change on 2026-12-27: a program that waits gave up after losing the lock 100 times in a row. With five programs that took turns, this happened in 8 of 100 test runs. The class did this before, too.
-- No damage is known. Windows is not affected: its locks have no folder.
+- No damage is known. Windows doesn't have this fault, because its locks have no folder. It has a limit of its own: there the locks hold only among programs of one login session. That is old and belongs to MG-5254.
 
 ## Clarifications
 
@@ -74,6 +74,8 @@ Several people use one computer. Nobody can make another person's programs work 
 - The lock folder or a lock file is removed while a lock is held (by hand or by a cleaning tool): a second program could then take the same lock. This is as before and stays a named limit.
 - Two programs make the lock folder in the same instant: both go on, and only one gets the lock.
 - The temporary folder can't be written to, so no older program can hold a lock there: this alone doesn't stop the new program.
+- The system runs out of locks or of open files: the lock could not be made; this is not reported as "taken".
+- A link lies where the old lock file belongs: see "Out of scope".
 - The new and the old place are the same folder: one lock file is enough, and the program doesn't lock itself out.
 - A program ends hard while it holds the lock: the lock is free at once; an empty file may stay behind and blocks nobody.
 
@@ -86,10 +88,10 @@ Several people use one computer. Nobody can make another person's programs work 
 - **FR-003**: The lock folder MUST belong to the user alone: other users may neither read nor write it. It is made when it is missing.
 - **FR-004**: When the lock folder is a link, no folder, another user's or open to others, the lock MUST count as "could not be made"; nothing is written there, and no other folder is used instead.
 - **FR-005**: A lock that a program from before this change holds in the asking program's temporary folder MUST count as taken, and a lock that the new program holds MUST keep such an older program out.
-- **FR-006**: When no lock file can be made in the temporary folder because the folder is missing or may not be written to, FR-005 has nothing to respect there, and the lock MUST be given all the same.
+- **FR-006**: When no lock file can be made in the temporary folder because the folder is missing, may not be written to, or has a link in the place of the file, FR-005 has nothing to respect there, and the lock MUST be given all the same.
 - **FR-007**: A lock that could not be taken in both places MUST leave neither of them held.
 - **FR-008**: The holder MUST remove its lock files when it releases the lock, and the lock MUST be free as soon as its holder has ended in any way.
-- **FR-009**: A program that waits for a lock MUST get it once the others let go, however often they took turns before; it never gives up with "taken". Otherwise waiting, not waiting, and the difference between "taken" and "could not be made" MUST stay as they are for every place that uses the lock.
+- **FR-009**: A program that waits for a lock MUST get it once the others let go, however often they took turns before; it never gives up with "taken". Only a lock that another program holds counts as "taken"; any other error of the system counts as "could not be made". Otherwise waiting, not waiting, and the difference between "taken" and "could not be made" MUST stay as they are for every place that uses the lock.
 - **FR-010**: On Windows nothing MUST change: neither the lock nor any output.
 
 ### Out of scope, by name
@@ -97,7 +99,10 @@ Several people use one computer. Nobody can make another person's programs work 
 - An older program with another `TMPDIR` than the new one is not seen by the new one, and the other way round. This was so between any two older programs; it ends when the last older program has ended.
 - The locks of the Claude Code usage readings (MG-5236, MG-5242). They lie in the folder of the shared usage record, which is also a temporary folder, so two runs with different settings share neither the record nor its lock.
 - Programs of different users, and programs on different computers: they don't exclude each other. On Linux two users could until now block each other by accident with one lock name; with a folder for each user this ends.
-- What a program does when a lock can't be made stays with each program. Most refuse and say so. Two go on without the lock, as before: the note of a decision beside a guarded file, and the experiment runner's turn at the audio device. FR-004 adds one more cause for this, the untrusted folder. Changing the two is a matter for the lead.
+- What a program does when a lock can't be made stays with each program. Most refuse and say so. Three go on without the lock, as before and on Windows alike: the note of a decision beside a guarded file, the experiment runner's turn at the audio device, and the spending check of the test tool `real_validation`. FR-004 adds one more cause for this, the untrusted folder. The three belong to MG-5253 and MG-5239.
+- The old place in a temporary folder that several users share, as `/tmp` is on Linux, has two weaknesses. Both were there before, and both end when the old place is taken away:
+  - Another user who guesses the name of a lock can make that file first and hold it. The program then takes the lock for "taken" and waits or refuses. It never writes without the lock because of this. Many Linux systems refuse to open such a file; then the program goes on, protected by the lock folder.
+  - A link in the place of the old lock file is passed over (FR-006). An older program would follow it. So a user who plants a link can make an older and a new program of somebody else miss each other. Two new programs still meet in the lock folder.
 - A program in a container or with a private `/tmp` of its own doesn't see the locks outside it.
 - Taking the old place away again. It can go once no older program is in use; until then it costs one more small file per lock.
 
@@ -113,14 +118,18 @@ Several people use one computer. Nobody can make another person's programs work 
 
 - **SC-001**: In 100 of 100 tries with two different temporary folders, a second program is kept out while the first one holds the lock.
 - **SC-002**: With five programs at once that add 40 entries each to one shared count under the lock, each with its own temporary folder, the count is exactly 200.
-- **SC-003**: A lock of the old kind in the temporary folder keeps a new program out in every try, and a new program keeps the old kind out.
-- **SC-004**: After a run in which every lock was released, no lock file is left in either place.
-- **SC-005**: On Windows no source file of the platform part changes, and all tests there give the same results.
+- **SC-003**: A lock of the old kind in the temporary folder keeps a new program out in 20 of 20 tries, and a new program keeps the old kind out in 20 of 20.
+- **SC-004**: After the release of a lock, 0 lock files of its name are left in the two places.
+- **SC-005**: The comparison with `main` shows 0 changed source files of the Windows platform part, and the Windows gate has 0 red tests.
 - **SC-006**: With the planted fault that puts the lock back in the temporary folder only, the test of User Story 1 is red.
+- **SC-007**: The test of this feature is green in 100 of 100 repeats.
 
 ## Assumptions
 
 - The planted fault of SC-006 is written as a patch and is not run here. Every planted fault needs the owner's own yes.
 - The Linux part is built and tested by linux-ci; on the Mac only the shared part of it can run, on folders that the test makes itself.
+- The system keeps its promises: a file lock ends with its holder, the folder that macOS names for the user belongs to that user, and in `/tmp` only the owner can remove or rename an entry.
+- `/tmp` exists on Linux, lies on the computer itself and can be written to. Where that is not so, the lock can't be made.
+- MG-5245 changes other functions of the same platform part at the same time; the two don't depend on each other. MG-5253, MG-5239 and MG-5254 can come before or after this feature.
 - The names of the locks stay as they are, so that the old and the new program mean the same lock.
 - No network, no key and no Claude Code are used in any test.

@@ -181,7 +181,7 @@ MG_TEST_MAIN_ARGS(posix_lock_folder_check, int argc, char** argv) {
         check(waiting.wait_for(std::chrono::seconds(30)) == std::future_status::ready && waiting.get() == 0, "and gets the lock then");
         NamedProcessLock lock(name);
         check(lock.acquire(false), "held by the new one");
-        check(!OldProgram(a, name).got(), "a new program keeps an older one out");
+        for (int i = 0; i < 20; ++i) check(!OldProgram(a, name).got(), "a new program keeps an older one out in every try");
     }
 
     part("nothing stays held");
@@ -190,6 +190,7 @@ MG_TEST_MAIN_ARGS(posix_lock_folder_check, int argc, char** argv) {
         OldProgram old(a, name);
         NamedProcessLock lock(name);
         check(!lock.acquire(false) && !lock.held() && !lock.createFailed(), "taken, not: could not be made");
+        for (int i = 0; i < 20; ++i) check(start("--try", name, a) == 3, "an older program keeps a new one out in every try");
         check(start("--try", name, b) == 0, "the lock folder's file is free again");
         old.release();
         check(lock.acquire(false) && lock.held(), "the same object gets it later");
@@ -236,6 +237,36 @@ MG_TEST_MAIN_ARGS(posix_lock_folder_check, int argc, char** argv) {
             check(!makeLockFolder(open.string()), "not open to others: " + std::to_string(mode));
             fs::remove(open);
         }
+        for (const char* foreign : {"/root", "/private/var/audit", "/private/var/backups"}) {  // the administrator's
+            struct stat f {};
+            if (::geteuid() == 0 || ::lstat(foreign, &f) != 0 || f.st_uid == ::geteuid()) continue;
+            check(!makeLockFolder(foreign), std::string("not another user's folder: ") + foreign);
+        }
+
+        // The same through the lock itself: it can't be made, nobody holds it, and nothing is written anywhere.
+        fs::create_directory(open);
+        ::chmod(open.c_str(), 0755);
+        for (const fs::path& bad : {link, file, open, tmp.path() / "no" / "folder"}) {
+            const std::string name = next();
+            platform::detail::useLockFolderForTest(bad.string());
+            for (const bool wait : {false, true}) {
+                NamedProcessLock lock(name);
+                check(!lock.acquire(wait) && !lock.held() && lock.createFailed(), "no lock in " + bad.filename().string());
+                check(!fs::exists(fileIn(a, name)), "and none in the old place instead");
+            }
+            platform::detail::useLockFolderForTest("");
+            NamedProcessLock lock(name);
+            check(lock.acquire(false), "the lock is free in the right folder");
+        }
+        check(fs::is_empty(good) && fs::is_empty(open), "nothing was written into the folders");
+        platform::detail::useLockFolderForTest(good.string());
+        {
+            const std::string name = next();
+            NamedProcessLock lock(name);
+            check(lock.acquire(false) && fs::exists(fileIn(good, name)), "a good folder in the same way is used");
+        }
+        platform::detail::useLockFolderForTest("");
+
         int made = 0;
         for (int i = 0; i < 20; ++i) {
             const std::string at = (tmp.path() / ("race" + std::to_string(i))).string();

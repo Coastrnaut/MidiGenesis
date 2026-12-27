@@ -1,0 +1,39 @@
+Test project <repository>/build/t-core
+    Start 538: core.r7_platform_seam
+1/2 Test #538: core.r7_platform_seam ............   Passed    1.13 sec
+    Start 539: core.posix_lock_folder
+2/2 Test #539: core.posix_lock_folder ...........***Failed  Required regular expression not found. Regex=[posix_lock_folder_check: OK
+]  1.57 sec
+part: one folder, whatever the surroundings say
+FAIL another TMPDIR, HOME or XDG_RUNTIME_DIR changes nothing
+FAIL the folder doesn't lie in the temporary folder
+part: other TMPDIR
+FAIL a second program with another TMPDIR is kept out: 0 of 100
+FAIL kept out without TMPDIR
+FAIL kept out with a TMPDIR that doesn't exist
+part: end of the holder
+part: five programs count
+FAIL the count is 200: 18
+part: older program
+part: nothing stays held
+part: no file is left
+part: old place not usable
+FAIL a temporary folder without the right to write stops nothing
+FAIL the lock holds there, too
+part: untrusted folder
+FAIL for the user alone
+FAIL not a link, even to a good folder
+FAIL not a file
+FAIL not without the folder above it
+FAIL not open to others: 449
+FAIL not open to others: 456
+FAIL not open to others: 464
+FAIL not open to others: 493
+FAIL not open to others: 511
+50% tests passed, 1 tests failed out of 2
+Label Time Summary:
+tier_gate    =   2.70 sec*proc (2 tests)
+Total Test time (real) =   2.82 sec
+The following tests FAILED:
+	539 - core.posix_lock_folder (Failed)                   tier_gate
+Errors while running CTest

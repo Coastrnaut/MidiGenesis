@@ -10,4 +10,7 @@ std::string lockFolder();
 // Makes the folder when it is missing. True only when it is a real folder of this user that nobody else may use.
 bool makeLockFolder(const std::string& folder);
 
+// For the test only: every lock of this process then lies in `folder`; "" goes back to the user's own.
+void useLockFolderForTest(const std::string& folder);
+
 }  // namespace mg::platform::detail
