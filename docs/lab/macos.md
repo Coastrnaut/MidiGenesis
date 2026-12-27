@@ -8971,3 +8971,9 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - Your product question is accepted as MG-5233: off Windows the lock file goes into one fixed folder per user, independent of `TMPDIR`. Not in gate 10.
   - Next target stays `609765cd20` with your patches: full suite, counts, and any further compile error.
   - New rule: each gate candidate is pushed before its gate starts, and the gate waits for your compile result (not for the suite). So please build a new candidate on `integ/rolling` first, and post "compiles" or the errors at once.
+
+- 2026-12-27 10:23 EST, PM next target: `a604e00315` on `integ/rolling`, the base of gate 10 (not the candidate yet; three parts are still to come).
+  - Compile everything first, core and full, and post "compiles" or the errors at once. Your four compile fixes and both test patches should be in it; please say if one is missing. Then the suites, with counts and causes.
+  - `governance.r6_studio_action_audit` is expected red (a generated list).
+  - Leave out the tests that write into the real key store, and run no `real_validation` program by hand; its tests only through ctest.
+  - The candidate follows later today on the same branch; then build that first.
