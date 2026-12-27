@@ -131,6 +131,38 @@ bool plantOldSong(const QString& song, int version = 11) {
     return (version == 10 || raiseToEleven(song)) && fileVersion(song) == version;
 }
 
+// As after a crash of the older program: its last change, the song's title `title`, is only in the journal beside the song file.
+QString journalFile(const QString& song) { return songFile(song) + QStringLiteral("-wal"); }
+bool holds(const QString& file, const QByteArray& text) {
+    QFile f(file);
+    return f.open(QIODevice::ReadOnly) && f.readAll().contains(text);
+}
+bool plantCrashedSong(const QString& song, const QByteArray& title) {
+    const QString running = song + QStringLiteral(".running");  // the older program's folder; its files are copied while they are open
+    if (!plantOldSong(running) || !QDir().mkpath(song)) return false;
+    const bool planted = runSql(songFile(running), [&](QSqlDatabase& db) {
+        QSqlQuery q(db);
+        if (!q.exec(QStringLiteral("PRAGMA journal_mode = WAL")) || !q.next() || q.value(0).toString() != QStringLiteral("wal")) return false;
+        q.finish();
+        if (!q.exec(QStringLiteral("PRAGMA wal_autocheckpoint = 0"))) return false;
+        q.finish();
+        q.prepare(QStringLiteral("UPDATE workspace SET title = ?"));
+        q.addBindValue(QString::fromUtf8(title));
+        return q.exec() && q.numRowsAffected() == 1 && QFile::copy(songFile(running), songFile(song)) &&
+               QFile::copy(journalFile(running), journalFile(song));
+    });
+    return planted && QDir(running).removeRecursively() && !holds(songFile(song), title) && holds(journalFile(song), title);
+}
+QString titleIn(const QString& file) {
+    QString title;
+    (void)runSql(file, [&title](QSqlDatabase& db) {
+        QSqlQuery q(db);
+        if (q.exec(QStringLiteral("SELECT title FROM workspace")) && q.next()) title = q.value(0).toString();
+        return true;
+    });
+    return title;
+}
+
 MainWindow::Options opts(const QTemporaryDir& d, const QString& song = {}) {
     MainWindow::Options o;
     o.settingsFile = d.filePath("settings.ini");
@@ -285,6 +317,9 @@ private slots:
     void heldOrDamaged();
     void copyFails();
     void nobodyToAsk();
+    void leftoverJournal_data();
+    void leftoverJournal();
+    void leftoverJournalUpgraded();
     void commandLineSaysIt();
     void toolServerSaysIt();
 };
@@ -472,6 +507,74 @@ void TestMg5235AskBeforeUpgrade::nobodyToAsk() {
     QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("doc.open.upgrade_not_asked"));
     QCOMPARE(QString::fromStdString(st.error().message), kCannotAsk);
     QVERIFY(before.same());
+}
+
+void TestMg5235AskBeforeUpgrade::leftoverJournal_data() {
+    QTest::addColumn<QString>("way");
+    QTest::newRow("don't open") << "don't open";
+    QTest::newRow("window that can't ask") << "window";
+    QTest::newRow("document without a window") << "document";
+}
+
+// SC-002, W1: the older program crashed and its last change is only in the journal. A song that isn't opened keeps both files byte for
+// byte. New beside them are at most the lock file and the engine's index of the journal, which holds no music and is made anew when needed.
+void TestMg5235AskBeforeUpgrade::leftoverJournal() {
+    QFETCH(QString, way);
+    QTemporaryDir d;
+    const QString song = d.filePath("crashed.mgworkspace");
+    QVERIFY(plantCrashedSong(song, "Title in the journal"));
+    const QDir folder(song);
+    const auto names = [&folder] { return folder.entryList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System, QDir::Name); };
+    const QStringList namesBefore = names();
+    const Before before(song);
+    const QByteArray journal = hashOf(journalFile(song));
+    if (way == QStringLiteral("document")) {
+        StudioDocument doc;
+        const Status st = doc.attachWorkspace(song);
+        QVERIFY(!st.ok());
+        QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("doc.open.upgrade_not_asked"));
+    } else {
+        MainWindow::Options o = opts(d, song);
+        o.workspaceRecoveryPrompt = way != QStringLiteral("window");
+        Person person(before, Answer::DontOpen);
+        MainWindow w(o);
+        QCOMPARE(person.asked, o.workspaceRecoveryPrompt ? 1 : 0);
+        QVERIFY(person.untouched);
+        QVERIFY(!w.document()->attached());
+        QCOMPARE(hashOf(journalFile(song)), journal);
+        QVERIFY(w.close());
+    }
+    QVERIFY(before.same());  // the song file, and no migration-backups
+    QCOMPARE(hashOf(journalFile(song)), journal);
+    QStringList added = names();
+    for (const QString& n : namesBefore) added.removeAll(n);
+    qInfo("mg5235 leftover journal, %s: new files: %s", qPrintable(way), qPrintable(added.join(", ")));
+    added.removeAll(QString::fromLatin1(ws::kLockFileName));
+    added.removeAll(QFileInfo(songFile(song)).fileName() + QStringLiteral("-shm"));
+    QVERIFY2(added.isEmpty(), qPrintable(added.join(", ")));
+}
+
+// The yes: the change in the journal is in the upgraded song and in the copy from before the upgrade.
+void TestMg5235AskBeforeUpgrade::leftoverJournalUpgraded() {
+    QTemporaryDir d;
+    const QString song = d.filePath("crashed.mgworkspace");
+    QVERIFY(plantCrashedSong(song, "Title in the journal"));
+    {
+        Person person(Before(song), Answer::Upgrade);
+        MainWindow w(opts(d, song));
+        QCOMPARE(person.asked, 1);
+        QVERIFY(person.untouched);
+        QVERIFY(w.document()->attached());
+        QVERIFY(w.close());
+    }
+    QCOMPARE(fileVersion(song), ws::kSchemaVersion);
+    QCOMPARE(titleIn(songFile(song)), QStringLiteral("Title in the journal"));
+    const QStringList copies = copiesOf(song);
+    QCOMPARE(copies.size(), 1);
+    const auto copy = ws::verifyMigrationBackupFolder(copies.front().toStdString());
+    QVERIFY(copy.ok());
+    QCOMPARE(copy->fromVersion, 11);
+    QCOMPARE(titleIn(QDir(copies.front()).filePath(QString::fromLatin1(ws::kMigrationBackupDatabaseFile))), QStringLiteral("Title in the journal"));
 }
 
 // US2, FR-008, SC-004: a command that upgrades the song says it in one line; the output and the exit code don't change.
