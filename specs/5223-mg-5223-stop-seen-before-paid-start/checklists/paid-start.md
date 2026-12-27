@@ -31,7 +31,7 @@ code. The boxes are ticked from the reader's report, and that report is named in
 
 - [ ] CHK012 Has every requirement a test and, where it guards money, a planted fault? [Measurability, Spec §Tests and planted faults]
 - [ ] CHK013 Is each test described so that it is red every time without the repair, with no time as a condition? [Measurability, Plan §Tests]
-- [ ] CHK014 Does each planted fault A to E name a test that must turn red, and can it? [Measurability, Plan §Planted faults]
+- [ ] CHK014 Does each planted fault A to G name a test that must turn red, and can it? [Measurability, Plan §Planted faults]
 - [ ] CHK015 Can SC-001 to SC-005 be decided from a test log alone? [Measurability, Spec §Success Criteria]
 
 ## Edge cases
@@ -39,8 +39,9 @@ code. The boxes are ticked from the reader's report, and that report is named in
 - [ ] CHK016 Are two replies at once, three jobs, the last song and a hanging reading addressed? [Edge Case, Spec §Edge Cases]
 - [ ] CHK017 Is it required that no job can wait for ever or for itself, also when a record cannot be written? [Edge Case, Spec §FR-006]
 - [ ] CHK018 Is a kill during the reading or the wait covered, with nothing sent twice? [Recovery, Spec §User paths, §FR-008]
-- [ ] CHK019 Is it stated that the person sees no new text, code or file? [Coverage, Spec §FR-005]
+- [ ] CHK019 Is it stated which one new line the person sees, and that no other text, code or file is new? [Coverage, Spec §FR-005]
 
 ## Notes
 
-- Not yet read by an outside reader.
+- First outside reading: judge-5223.md (26 Dec, at d42f41ed26): CHK001, 006, 008, 012, 013 not met, the others met. The five points are worked in since; all boxes stay
+  open for the second look, because items named there have changed.

@@ -4,8 +4,8 @@ Nothing is stored that was not stored before. In the running program:
 
 | Name | What it is | Changes |
 |---|---|---|
-| songs being closed (`closing`) | how many songs have their reply but are not closed | +1 right after the send returned; -1, under the start lock, when the record is written and every stop from it is set |
-| closed (`closed`) | the signal that a song was closed | given with each -1 |
+| songs being closed (`closing`) | the numbers of the songs that have their reply but are not closed | put in right after the send returned; taken out, under the start lock, when the record is written and every stop from it is set |
+| closed (`closed`) | the signal that a song was closed | given each time a number is taken out |
 | answer of the look | go, stop, wait for a quiet machine, wait for a song being closed (new) | |
 
 ## One song

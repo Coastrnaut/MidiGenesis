@@ -11,7 +11,7 @@ Lead, 2026-12-26: every stop that forbids a new paid start gets the second look 
 
 **The gap in this version** (read at b520fe3526; the first point also shown with the stand-in program, 11 of 11 runs; code places in plan.md):
 
-- Before each paid song a job looks whether the run is stopped, and then reads the usage. The reading can take seconds, at most some minutes. The job does not
+- Before each paid song a job looks whether the run is stopped, and then reads the usage. The reading can take seconds, or minutes when it fails and is tried again. The job does not
   look again after it.
 - While it reads, the reply of another job cannot stop the run: that job has to wait until the reading is over. So a song whose reply could not be stored, or was
   refused for the weekly limit, the credit or the login, is followed by one more paid song.
@@ -25,18 +25,24 @@ Lead, 2026-12-26: every stop that forbids a new paid start gets the second look 
 Autonomous run: each answer is the writer's careful default, not an answer of the owner. "Lead" marks a decision of the engineering lead.
 
 - Q: Which stops get the second look? → A: Every one that forbids a new paid start (lead): what another job's reply brings, the person's STOP and PAUSE files, the
-  Offline choice, a consent that no longer covers the song, a run folder taken over, and the wait for a quiet machine. The list is in "Stops" below.
+  Offline choice, a consent that no longer covers the song, the planned caps, a run folder taken over, and the wait for a quiet machine. The list is in "Stops" below.
 - Q: May a song end that was already booked when the stop came? → A: Yes (lead). It is never cut; its reply is stored as today.
 - Q: Another job's reply has come, but its song is not closed yet (its usage is still being read, its record is not written). May a new song start? → A: No. The
   start waits until that song is closed, because only then is it known whether the run goes on. Today it starts.
-- Q: Does that wait slow a batch down? → A: Only when two songs meet there, and only for the rest of the first song's closing. A shared reading takes milliseconds.
-  When the reading fails, the run pauses today as well.
+- Q: When has a reply "come"? → A: When Claude Code (or the provider's answer) has ended and the send is back in the runner. A reply that is still being written holds
+  no other song back.
+- Q: Does that wait slow a batch down? → A: Only when a start meets a song that is being closed. Normally that is short: a shared reading or the reply's own usage event
+  starts no program.
 - Q: Is the usage read again after such a wait? → A: Yes, the job starts from its first look. A shared reading that is still valid is used, as today.
 - Q: Does this also hold on a route without a usage reading (the API, the stand-in route)? → A: Yes. There is one look right before the song is booked, and a start
   waits for a song that is being closed. Without a reading the two looks fall together.
-- Q: How long can a start wait? → A: As long as the closing of the other song takes today: milliseconds with a shared reading, else at most the time limit of the
-  usage reading and its tries. There is no new time limit and no new line, because the run's own rules end that closing.
-- Q: Does the person see something new? → A: No. Codes, texts, exit codes, event kinds and records stay as they are; there is only one song less.
+- Q: How long can a start wait at most? → A: One usage reading may take 300 s and is tried four times, with 3, 30 and 60 s between: about 21.5 minutes when Claude Code
+  hangs every time, and longer when another run's reading has to end first. With N jobs up to N - 1 songs can be closed one after another during the wait. There is no
+  new time limit: the reading's own limit ends it, and then the run pauses as today. With `--auto-usage` a start already waits for a reading that is running, because
+  readings are taken one at a time; new is the wait for the rest of the closing.
+- Q: Does the person learn of a long wait? → A: Yes. When a start has waited 60 s, the command prints one line, once for each wait: "cell N: the reply has come; the next
+  song waits until the usage after it has been read." The studio's page shows no new line, as with the other lines of the command.
+- Q: Does the person see anything else new? → A: No. The other texts, the codes, exit codes, event kinds and records stay as they are; there is only one song less.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -77,6 +83,8 @@ one of the kinds in "Stops". Song 2 never starts.
 
 1. **Given** a reply that ends nothing, **When** another job has to wait for its song to close, **Then** that job goes on afterwards and every song is sent once.
 2. **Given** a run that waits for the reset of a limit, **Then** it goes on after the reset with the songs that were not sent.
+3. **Given** a start that has waited 60 s for another song to close, **Then** the command prints the line of the Clarifications once.
+4. **Given** a stored usage hold that was there at the first reading and is gone at the next one, **Then** the song is sent, not refused.
 
 ### User paths (B13.6)
 
@@ -101,7 +109,7 @@ TEST      core.factory_run (extended), gate tier; it calls the runner
 
 ### Stops
 
-The stops that forbid a new paid start, with the code that each has today:
+The stops that forbid a new paid start, with the code that each has today. "Another job's reply" also covers what is set while that song is closed.
 
 | Found where | Kind | Code today |
 |---|---|---|
@@ -111,10 +119,14 @@ The stops that forbid a new paid start, with the code that each has today:
 | another job's reply | session limit, network, overload, rate limit | `factory.session_limit`, `factory.network`, `factory.overload`, `factory.rate_limited` |
 | another job's reply | the command line differs from the plan | `factory.argv_mismatch` |
 | another job's reply | the stored usage hold | the hold's own code |
+| another job's reply | the reply says Offline or "Local only" was chosen | `net.offline`, `net.local_only` |
+| another job's reply, with `--wait-for-reset` | a limit is reached or the figures are missing: the run waits | `cli.usage.weekly_full`, `cli.usage.five_hour_pause`, `factory.usage_unknown` |
 | closing another job's song | its record could not be rewritten; its usage could not be settled; the same unknown error twice; another model answered | `factory.io`, `factory.usage_unsettled`, `factory.repeated_error`, the model-changed code |
 | the person | STOP file, PAUSE file | `factory.stop_file`, `factory.pause_file` |
-| the person | Offline or "Local only" chosen | the hold's own code |
+| the person | Offline or "Local only" chosen | `net.offline`, `net.local_only` |
 | the person | the consent withdrawn, changed or too old; another login approved | `consent.stale`, `factory.config_dir_changed` |
+| the plan | the money cap (it can change while a song is closed, when its real cost is stored); the song cap | `factory.cap_usd`, `factory.cap` |
+| from before | the session limit named by an earlier reply; a model change that is not approved yet | `factory.session_limit`, the model-changed code |
 | another runner | the run folder was taken over | `factory.runner_superseded` |
 | the machine | QUIET file or a running gate | no stop: the start waits, as today |
 
@@ -123,7 +135,12 @@ The stops that forbid a new paid start, with the code that each has today:
 - Both jobs' replies come at the same moment: each song is closed; neither job waits for itself, and the run ends or goes on as today.
 - Three or more jobs: every job that wants to start waits until no song is being closed. No number of jobs gives an extra start.
 - The reply comes at the very moment in which the other song is booked: the song that is booked first may end (FR-004).
-- The usage reading after a song hangs: other starts wait until it ends or fails. When it fails, the run pauses with `factory.usage_unsettled` as today.
+- The usage reading after a song hangs: other starts wait until it ends or fails (Clarifications: how long). When it fails, the run pauses with
+  `factory.usage_unsettled` as today.
+- More songs end while a start waits: it waits for each of them, at most one for each other job.
+- A usage hold is found at the first reading, the start then has to wait, and the hold is gone at the next reading: the hold that was found is forgotten, and the song
+  is sent. If the hold is still there, the song is refused as today.
+- A file or choice that comes after the last look and before the song is booked can't be seen any more; that song counts as booked (FR-004).
 - A STOP file that is set while a start waits: no song starts, and the run ends with the STOP file's code, unless a reply has already stopped the run.
 - A reply that ends the run comes while the reading of the other job itself forbids the start (limit reached, no figures): the rules of today decide which code stays.
 - The last song: with nothing left to start there is nothing to wait for.
@@ -138,22 +155,26 @@ The stops that forbid a new paid start, with the code that each has today:
   that follows from it is set.
 - **FR-003**: After such a wait the job MUST begin again with its first look, and the usage MUST be read again by the rules of today.
 - **FR-004**: A song that was already booked when the stop came MUST NOT be cut. Its reply is stored as today.
-- **FR-005**: Codes, texts, exit codes, event kinds, record fields and the rule which stop outranks which MUST stay as they are.
+- **FR-005**: Except the line of FR-010, codes, texts, exit codes, event kinds, record fields and the rule which stop outranks which MUST stay as they are.
 - **FR-006**: The wait MUST end by itself on every path: the other song is closed, fails or is refused, or its record cannot be written. No job waits for itself.
 - **FR-007**: A batch without a stop MUST send every song exactly once, with any number of jobs, also with the wait for a reset.
 - **FR-008**: Nothing is sent twice: a song that was kept from starting MUST have no attempt, so the next run can send it.
 - **FR-009**: FR-001, FR-002 and FR-004 MUST hold on every route, also on one that reads no usage.
+- **FR-010**: When a start has waited 60 s for another song to close, the command MUST print the line of the Clarifications, once for each wait.
+- **FR-011**: What the first reading found for a song (a usage hold, figures) MUST NOT be used after a wait; only the last reading counts.
 
 ### Tests and planted faults
 
 | Req | Test (where it runs) | Planted fault |
 |-----|------|------|
-| FR-001 (person, machine) | `core.factory_run` (extended): STOP, PAUSE, Offline, consent removed, taken over, QUIET set during the reading; `cli.factory_stop_during_usage` (new) | A: the second look is missing |
+| FR-001 (person, machine) | `core.factory_run` (extended): STOP, PAUSE, Offline, consent removed, taken over, QUIET set during the reading; money cap passed by song 1's stored cost; `cli.factory_stop_during_usage` (new) | A: the second look is missing |
 | FR-001 | the same | B: the second look comes before the reading |
-| FR-001, FR-002 (each kind of reply) | `core.factory_run` (extended): one run per kind; the reading before song 2 is held until song 1's reply has come | A, B; C: one kind (credit) is left out |
+| FR-001, FR-002 (each kind of reply) | `core.factory_run` (extended): one run for each code in the rows "another job's reply" and "closing another job's song"; the reading before song 2 is held until song 1's reply has come | A, B; C: one kind (credit) is left out |
 | FR-002 (closing) | `core.factory_run` (extended): song 2 ends while the usage after song 1 is read; song 1 refused for the weekly limit | D: a start does not wait for a song that is being closed |
 | FR-003, FR-006, FR-007 | `core.factory_run` (extended): the same barrier with a good reply, two and three jobs: 4 sends, one each | E: the waiting job is not told that the song is closed |
 | FR-004 | `core.factory_run` (extended): song 2 already booked when song 1 is refused: song 2 is stored as replied | the existing MG-4562 case |
+| FR-010 | `core.factory_run` (extended), with a shorter limit set by the test: one line for one wait; no line without a wait | G: the line is left out |
+| FR-011 | `core.factory_run` (extended): a hold at the first reading, song 1 being closed, no hold at the second: song 2 is sent | F: the hold that was found is kept |
 | FR-005 | existing `core.factory_run`, `cli.factory_auto_usage` and `cli.factory_unsaved_two_jobs` cases stay unchanged | a changed code or text |
 | FR-009 | `core.factory_run` (extended): the mock route with two jobs; song 1's record cannot be rewritten; no song starts while it is being closed | D |
 | FR-008 | every new case: no attempt folder for the song that was kept back | as A |
@@ -164,22 +185,26 @@ Every new test waits for a signal of the other side, never for a time. A time li
 
 - **Look**: the check of every stop, before the usage reading and again right before the song is booked.
 - **Booked**: the song's attempt record and its start line are written; from here on it counts as sent.
+- **Reply has come**: the send is back in the runner, that is, Claude Code (or the provider's answer) has ended.
 - **Song being closed**: the reply has come, but its record or a stop that follows from it is still missing.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: For each kind in "Stops", 0 songs start after the stop was there; without the repair each of these cases sends at least 1 song too many.
+- **SC-001**: For each kind in "Stops", 0 songs start when the stop was there at the last look; without the repair each of these cases sends at least 1 song too many.
 - **SC-002**: With a STOP file set during the first usage reading, 0 songs are sent by the real command.
 - **SC-003**: A batch of 4 songs without a stop sends 4 songs, each once, with 1, 2 and 3 jobs.
-- **SC-004**: Each planted fault A to E turns at least one named test red; the unchanged program is green before and after.
-- **SC-005**: 0 changed texts, codes and event kinds: the existing factory tests pass without an edit of their expected texts.
+- **SC-004**: Each planted fault A to G turns at least one named test red; the unchanged program is green before and after.
+- **SC-005**: 0 changed texts, codes and event kinds: the existing factory tests pass without an edit of their expected texts (the line of FR-010 is new).
 
 ## Assumptions
 
 - MG-4562 (passed) is not edited; its FR-002 becomes true with this feature. Its early stop and its event stay.
 - The stand-in programs of the tests are used throughout: no model, no network, no spend.
 - Same place, other ids: MG-4573 (headroom), MG-4574 (command line hash), MG-4462 (the hold right before the start), MG-3910 (wait for the reset).
-- Page: docs/cli/README.md ("A reply that cannot be stored": "The run stops before the next send") already promises this. The page is not changed.
+- Page: docs/cli/README.md ("A reply that cannot be stored": "The run stops before the next send") already promises this. The paragraph
+  "Before each send it checks, in order ..." gets one sentence: "For the CLI route these checks are made again after the usage reading, and no song starts while another
+  one's reply has come but its record isn't finished."
+- Two runs in two folders with the same login don't see each other's stops; this stays as it is.
 - `cli.factory_unsaved_two_jobs` (tests-only repair e907c7ba4a) names MG-5223 as not seen there. When this feature joins, that comment is brought up to date.

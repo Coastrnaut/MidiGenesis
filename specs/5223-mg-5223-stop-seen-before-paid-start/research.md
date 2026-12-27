@@ -26,7 +26,9 @@ No open question was left by the spec. The choices, from reading the code at b52
 
 - **Decision**: accept it, without a time limit of its own.
 - **Rationale**: a song takes minutes. The closing takes milliseconds with a shared reading (300 s, MG-3929) or a reading from the reply's own event. A reading that
-  fails leads to a pause today as well.
+  fails leads to a pause today as well. The longest case is in the spec's Clarifications: about 21.5 minutes (4 x 300 s and 3, 30, 60 s; `kUsageReadTimeoutSeconds`,
+  `kUsageRetryWaitsMs`). The command's reader takes one reading at a time (src/cli_ws/factory_host.cpp :144), so a start waits for a running reading already today, without a
+  line. That is why the line comes with this feature.
 
 ## How can a test be red every time without the repair?
 
