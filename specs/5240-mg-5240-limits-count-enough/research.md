@@ -23,7 +23,7 @@ All pages were read on 2026-12-27. The first eight are the official Claude API d
 
   | Status, type | The page's meaning | Claude | Compatible |
   |---|---|---|---|
-  | 400 `invalid_request_error` | format or content of the request; also a spend limit the person set | nothing | worst case; nothing only when recognised as a spend limit or "too long" |
+  | 400 `invalid_request_error` | format or content of the request; also a spend limit the person set | nothing | worst case; nothing only when recognised as a spend limit, or as "too long" by a code or words that name the context |
   | 401 `authentication_error` | the credential | nothing | nothing |
   | 402 `billing_error` | billing or payment information | nothing | nothing |
   | 403 `permission_error` | the key may not use the resource | nothing | nothing |
@@ -50,7 +50,7 @@ All pages were read on 2026-12-27. The first eight are the official Claude API d
 ## R2 - One rule for all limits
 
 - **Decision**: `keyRingCostWithoutUsage` (`include/midigenesis/ai/key_ring.h`) is the shared rule. It is complete over all failure kinds and the key limit and the cost record use it already.
-  The window limit (`BudgetedProvider::recordResult`) and the verb limit (`settleFor`) use it too. It gets a closed list of statuses: "nothing" for a refusal needs 401, 402, 403, 404, 413 or 429, or 400 from Claude's own address, or a 400 of the kind spend limit or "too long".
+  The window limit (`BudgetedProvider::recordResult`) and the verb limit (`settleFor`) use it too. It gets a closed list of statuses: "nothing" for a refusal needs 401, 402, 403, 404, 413 or 429, or 400 from Claude's own address, or a 400 recognised as a spend limit or as too long for the context.
 - **Why the status and not the kind alone**: the kind is taken from the error's type first. A `rate_limit_error` or `billing_error` with a status of 500 or above, a 409 and a 499 would be "nothing" today in the key limit.
 - **"Exactly when"**: a place books 0 when the shared rule says so or when nothing had left (`failedBeforeSending`), and in no other case. So "too long" with status 400 or 413 becomes free in the verb limit; today only that limit keeps the worst case for it.
 - **Finding, second place of O2**: `settleFor` decides by kind alone for `RateLimited` and `SpendLimit`, and takes `Authentication`, `Permission` and `NotFound` without a status as "not sent". The stream reader gives those kinds without a status when the error comes inside a started answer
@@ -66,7 +66,7 @@ All pages were read on 2026-12-27. The first eight are the official Claude API d
 - **Decision**: "given" needs `prompt_tokens` as a whole number of 1 or more and `completion_tokens` of 0 or more. Otherwise `reported` is false, and all layers do what they do for a missing usage today.
 - **Rationale**: the Claude reader (`claude.cpp`, `parseMessagesResponse`) has the same strict count. The input is stricter here because a compatible server has no separate cache counts: its prompt count holds everything, so 0 can't be true.
 - **Broken values**: `QJsonValue::toInteger(-1)` returns the default for a text, a fraction, null, a missing key and a number out of range. No own parser is needed.
-- **One good count** (ruling 457, in the manner of 455): the client keeps the good count beside `reported` = false. For an answer that arrived, each place books the larger of the worst case and "input: the larger of estimate and good count; output: the larger of limit and good count" at the price asked for.
+- **One good count** (ruling 457, in the manner of 455): the client keeps the good count beside `reported` = false. Each place that gets it books the larger of the worst case and "input: the larger of estimate and good count; output: the larger of limit and good count" at the price asked for.
   One function gives this number to all places. It asks nothing about the address: a whole Claude answer with one broken count is treated the same. The counts of a Claude answer that broke off stay unused, as today.
 - **Hidden reasoning**: the breakdown is information only and part of the output count. A broken one is dropped (`reasoningReported` false).
 - **Local server**: without a price its cost is unknown, not 0, before and after; nothing is added to the known cost. Its counts are kept apart from Claude's (one shared count per kind of provider).
@@ -88,15 +88,18 @@ All pages were read on 2026-12-27. The first eight are the official Claude API d
 `preflightEstimate`, the window limit, `PersistentBudgetProvider::reservationFor`, `spendWorstCaseMicros`, the verb preview, the key ring's worst case and the studio's payload preview all call `estimateInputTokensUpperBound`. None has a copy. Only the tool loop sets the kept blocks, so only role tasks with tools change.
 The context check of a compatible server calls it too; its answers never have kept blocks, so its numbers don't change.
 
-## R6 - How the program knows Claude's own address
+## R6 - How the program knows that a failure is free
 
-- **Decision**: a field `fromClaude` on the failure, set by the Claude client and the Claude batch route when the address that the request went to is `https://api.anthropic.com` (host compared as `classifyHttpRoute` in `live_call_guard.h` does: letter case and a last dot don't matter; no other host counts).
-  Its default is "no", so a failure that nobody marked keeps the worst case for a 400.
+- **Decision**: a field `knownFree` on the failure. The Claude client sets it on a status 400, and the Claude batch route on an `errored` result, when the address that the request went to is `https://api.anthropic.com` (host compared as `classifyHttpRoute` in `live_call_guard.h` does: letter case and a last dot don't matter; no other host counts).
+  Its default is "no", so a failure that nobody marked keeps the worst case for a 400. Cancelled and expired results of a batch are built by the same helper and don't get it.
+- **"Too long" from another address**: the program recognises "too long" by words, and the bare words "too long" are enough for it. They can also mean that the work took too long or that the written answer was too long, which comes after the model has worked. So the mark needs the code `context_length_exceeded` or words that name the context ("context length", "context window", "maximum context"). The kind of the failure, and with it the words for the person, stays as it is.
 - **Why not the code or the kind of provider**: both clients give `http.400` when the body has no error type. The provider kind "Claude" is also used when the person has entered another address for a server that speaks Claude's format.
 - **Why on the failure**: the shared rule gets only the failure, and all layers pass it on as a whole, as they do with the status.
 - **What a test can't reach**: the line that marks a normal request needs the real address. The function that decides it is tested with written addresses, and a stand-in on this computer proves that other addresses aren't marked. If the line were missing, a 400 would be booked too high, never too low. The outside reader checks the line.
-- **Alternatives considered**: reading the host out of the provider's name (a text for people); a second parameter for the rule (every caller could forget it).
+- **Alternatives considered**: a mark only for the origin (our earlier version: it can't say that a "too long" named the context); reading the host out of the provider's name (a text for people); a second parameter for the rule (every caller could forget it).
 
 ## Found, not part of this feature
 
-- The service adds its own system prompt when tools are offered (285 to 804 tokens, by model; pricing page, "Tool use pricing") and another one while thinking is active. The estimate doesn't name them. Its 2 bytes per token usually cover them, but not for a very small request with tools. After O4 the part for returned thinking has no spare room either. It stands in the spec's assumptions and needs an id of its own.
+- The stream reader gives no counts for an answer that broke off (`stream.cpp`, `result`), although the input count of its first event is exact. If it is above the estimate, the booking is below a cost that is already known. Older than this feature; named in the spec's assumptions.
+
+- The service adds its own system prompt when tools are offered (285 to 804 tokens, by model; pricing page, "Tool use pricing") and another one while thinking is active. The estimate doesn't name them. Its 2 bytes per token usually cover them, but not for a very small request with tools. After O4 the part for returned thinking has no spare room either. It stands in the spec's assumptions and has the id MG-5241.

@@ -43,7 +43,7 @@ length, also when its text is empty.
 
 After the outside reader's report on 2c36b6851b (`C:/GIT/MidiGenesis-tmp/closeout/judge-5240-spec.md`) and the lead's ruling 457:
 
-- Q: Which errors surely cost nothing? → A: Only those of a closed list. From Claude's own address: 400, 401, 402, 403, 404, 413 and 429. From a compatible address: 401, 402, 403, 404, 413 and 429, and a 400 that the program recognises as a spend limit or as "too long". Everything else keeps the worst case, 409, 422 and every unknown status included (table in FR-002).
+- Q: Which errors surely cost nothing? → A: Only those of a closed list. From Claude's own address: 400, 401, 402, 403, 404, 413 and 429. From a compatible address: 401, 402, 403, 404, 413 and 429, and a 400 that the program recognises as a spend limit, or as "too long" because its error code or its words name the context (the bare words "too long" aren't enough: the request may have taken too long). Everything else keeps the worst case, 409, 422 and every unknown status included (table in FR-002).
 - Q: Why is a 400 from a compatible address different? → A: Such a service can check what its model has written and answer 400 when the check fails. The model has then already worked, and the pages don't say whether that is billed.
 - Q: Does "too long" cost nothing in the limit of the verbs too? → A: Yes. All four places ask the same shared decision, so they can't differ.
 - Q: Two bookings are too high today. Are they repaired here? → A: No. They are exceptions in FR-002 with their reasons. Too high is allowed.
@@ -137,8 +137,9 @@ that the first answer reported.
 - The error comes from this program before anything left the computer: 0, as today, with the two exceptions of FR-002.
 - The connection breaks, the person cancels after sending, the answer can't be read, or it is cut off: the worst case stays, as today.
 - A compatible service refuses after its model has worked, for example because the written JSON doesn't fit the schema (400 or 422): the worst case stays.
+- A compatible address answers 400 with "the request took too long" or "the generated answer is too long": the worst case stays, because nothing names the context.
 - An error calls itself "too long" or "spend limit" but its status isn't one that costs nothing, for example 422 or 500: the worst case stays.
-- A request of a batch that was cancelled or ran out of time keeps the worst case, as today, although the service doesn't bill it. Only its failed requests are 0.
+- A request of a batch that was cancelled or ran out of time keeps the worst case, as today, although the service doesn't bill it. Only its failed requests are 0. This holds at Claude's own address too.
 - An answer that had started breaks off with a rate or billing error: the verb limit keeps the worst case, and the person still reads the words for a rate or billing error.
 - The service reports a status that no list knows, for example 424, 498 or 520: the worst case stays.
 - A failed request on a model without a price that the person allowed: its cost is unknown. With a cost limit set, the next request is refused with
@@ -162,7 +163,7 @@ that the first answer reported.
   | Ending without usage | Decision |
   |---|---|
   | Claude's own address refuses with status 400, 401, 402, 403, 404, 413 or 429, spend limits and "too long" included | nothing |
-  | A compatible address refuses with status 401, 402, 403, 404, 413 or 429, or with a 400 that the program recognises as a spend limit or as "too long" | nothing |
+  | A compatible address refuses with status 401, 402, 403, 404, 413 or 429, or with a 400 that the program recognises as a spend limit, or as "too long" for the context: its error code is `context_length_exceeded`, or its words name the context length or the context window | nothing |
   | Any other status from 400 to 499 from any address: 408, 409, 422, 424, 498, 499 and every unknown one, and any other 400 from a compatible address | worst case |
   | An error of the kind "timed out" or "overloaded", with any status | worst case |
   | 500, 502, 503, 504, 529 and every other status of 500 or above, whatever the error calls itself | worst case |
@@ -179,7 +180,7 @@ that the first answer reported.
 - **FR-003**: Where usage figures were reported, they MUST be booked as before this feature, whatever the ending.
 - **FR-004**: An answer of a compatible address MUST count as "usage given" only when the input count is a whole number of 1 or more and the
   output count is a whole number of 0 or more. Otherwise the usage MUST count as not given in every limit and record, and the answer itself MUST be kept.
-  When an answer arrived and only one of its counts is good, every limit and record MUST book the higher amount: input tokens are the larger of the estimate and the good input count, output tokens the larger of
+  When only one of the counts is good, every limit and record that gets it MUST book the higher amount: input tokens are the larger of the estimate and the good input count, output tokens the larger of
   the output limit and the good output count, at the price asked for. The cost MUST still be shown as unknown.
 - **FR-005**: The optional breakdown of hidden reasoning MUST NOT decide whether the usage is given; a breakdown that isn't a whole number of 0 or more
   MUST count as not given.
@@ -197,7 +198,7 @@ that the first answer reported.
 ### Key Entities
 
 - **Cost decision**: for an ending without usage: "nothing" or "the worst case stays". One for all limits.
-- **Origin of an error**: whether the request went to Claude's own address. Unknown counts as "no".
+- **Known to be free**: a mark on an error: the service is known not to bill it. Unknown counts as "no".
 - **Usage**: input and output tokens as reported; either given or not given, never "given as 0" when a count is missing. A single good count is kept as a lower bound.
 - **Returned answer**: an earlier answer that goes back with the next step: its text, its tool calls, its thinking blocks, and the number of output
   tokens it was billed with (new, in memory only).
@@ -217,7 +218,7 @@ that the first answer reported.
 - **SC-007**: In a role task with returned thinking, the new number appears in 0 requests, request fingerprints, logs and stored files, and the number of requests sent
   in the tests of retries, keys and accounts is the same as before.
 - **SC-008** (FR-005): For a breakdown of hidden reasoning that is negative, a fraction, a text or null, next to two good counts, 4 of 4 answers are booked from the two counts and 4 of 4 breakdowns count as not given.
-- **SC-009** (FR-009): For one request with returned thinking, the input tokens in the cost preview, the window's reserve, the song's reserve, the key's reserve, the verb's reserve and the request's cost record are equal: 0 differences.
+- **SC-009** (FR-009): For one request with returned thinking, the input tokens in the cost preview, the window's reserve, the song's reserve, the key's reserve and the request's cost record are equal: 0 differences. (An AI verb of a song is always one single question, so it never sends thinking back.)
 - **SC-010** (FR-012): In the tests of a 529, a 429, an unclear 400, a verb that is too long and a broken usage, every sentence shown to the person is one that the program had before: 0 new sentences.
 
 ## Assumptions
@@ -227,7 +228,9 @@ that the first answer reported.
 - Booking too much is accepted: a person can start a new window or raise the limit. The songs and answers aren't affected.
 - The conversion of 2 bytes to 1 token in the estimate stays. It is the program's existing upper bound for text.
 - **Known gap, not closed here**: when tools are offered, the service adds a system text of its own (285 to 804 tokens by its pricing page) and bills it as input. The estimate doesn't name it. Its spare room for ordinary text usually covers it, but for a very small
-  request with tools, and for returned thinking counted by its exact tokens, it may not. This needs an id of its own (for the lead to give).
+  request with tools, and for returned thinking counted by its exact tokens, it may not. It has an id of its own, MG-5241.
+- **Known gap, not closed here**: a Claude answer that broke off has often already given its exact input count. The program throws the counts of an unfinished answer away and keeps the worst case. If that count was above the estimate, the booking stays below a cost that the service has already named.
+  This is older than this feature.
 - The program sends back only thinking, text and tool calls, which are all output of the earlier answer. If it ever sends back results of tools that run at the service, the larger of (a) and (b) in FR-007 is no longer enough.
 - The paid test client is out of scope (MG-5239), as are O1, O5, O6 and O7.
 - The base is the branch of gate 10; its owner changes files next to these. The code starts only when that branch is fixed.

@@ -6,7 +6,7 @@ One rule for the window limit, the verb limit, the key limit and the cost record
 |---|---|
 | Status 401, 402, 403, 404, 413 or 429, any address | 0 |
 | Status 400 from Claude's own address | 0 |
-| Status 400 from another address, recognised as a spend limit or as "too long" | 0 |
+| Status 400 from another address, recognised as a spend limit, or as "too long" by the code `context_length_exceeded` or words that name the context | 0 |
 | Any other 400, and every other status from 400 to 499 (408, 409, 422, 424, 498, 499, unknown) | worst case |
 | Kind "timed out" or "overloaded", any status | worst case |
 | Status 500 or above, any kind | worst case |
@@ -22,8 +22,8 @@ Rules:
 0. When two rows fit, the worst case wins; only the batch row goes before the others.
 1. A failure kind the rule doesn't know is a compile error (existing guard), and at run time the worst case.
 2. Reported usage always wins over this table.
-3. The worst case is the estimated input plus the output limit, at the price asked for; tokens and cost are booked. When an answer arrived with one good count above its part, that count takes the part's place.
-4. Each place books 0 exactly when this table says 0; the two exceptions are rows of it. An origin that isn't known counts as "another address".
+3. The worst case is the estimated input plus the output limit, at the price asked for; tokens and cost are booked. When only one count is good and it is above its part, it takes the part's place.
+4. Each place books 0 exactly when this table says 0; the two exceptions are rows of it. A failure that isn't marked as free counts as one from "another address".
 5. The estimate of a turn that goes back with thinking is never below the output tokens of the answer it came from.
 
 ## Words (unchanged)

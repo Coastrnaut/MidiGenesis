@@ -27,7 +27,7 @@ Claude's own address, and the window limit and the verb limit use it too. (2) Th
 
 **Constraints**: offline; no new request, resend or switch; no new words; thinking stays private; estimates without thinking unchanged to the token
 
-**Scale/Scope**: 11 source files, 2 header fields, 1 new function for the higher amount and 1 for the origin, 2 new test files
+**Scale/Scope**: 10 source files and 5 headers (`provider.h`, `key_ring.h`, `resilience.h`, `budget.h`, `claude.h`), 2 header fields, 3 small new functions (the higher amount, Claude's own address, words that name the context), 2 new test files
 
 ## Constitution Check
 
@@ -50,9 +50,10 @@ After design: unchanged, no violation.
 
 | Place | Change |
 |---|---|
-| `include/midigenesis/ai/provider.h`, `ProviderFailure` | `bool fromClaude = false`, last field: the request went to Claude's own address. In memory only |
-| `src/qt/claude.cpp` and `src/qt/claude_batch.cpp` | set `fromClaude` on an error status, and on a failed request of a batch, from the address the request went to (research.md R6) |
-| `src/ai/keys/key_ring.cpp`, `keyRingCostWithoutUsage` | a refusal and a spend refusal are `Release` only with a status of the closed list: 401, 402, 403, 404, 413, 429; 400 when `fromClaude`, or when the kind is spend limit or "too long" |
+| `include/midigenesis/ai/provider.h`, `ProviderFailure` | `bool knownFree = false`, last field: the service is known not to bill this failure. In memory only |
+| `src/qt/claude.cpp` and `src/qt/claude_batch.cpp` | set `knownFree` on a status 400 and on an `errored` result of a batch (never on a cancelled or expired one), from the address the request went to (research.md R6) |
+| `src/ai/provider/resilience.cpp`, `classifyHttpError` | sets `knownFree` on a 400 of a compatible address whose code or words name the context. The kind and the words for the person stay |
+| `src/ai/keys/key_ring.cpp`, `keyRingCostWithoutUsage` | a refusal and a spend refusal are `Release` only with a status of the closed list: 401, 402, 403, 404, 413, 429; 400 when `knownFree`, or when the kind is spend limit |
 | `src/ai/keys/budget.cpp`, `BudgetedProvider::recordResult` | the 0 branch asks the shared rule instead of `httpStatus >= 400`; an answer with one good count books the higher amount (research.md R3), and the request's cost record gets this amount as its worst case |
 | `src/ai/keys/budget.cpp`, `estimateInputTokensUpperBound` | adds the missing part of each returned answer (research.md R4) |
 | `src/ai/api_verb_route.cpp`, `settleFor` | books 0 exactly when the shared rule or `failedBeforeSending` says 0 ("too long" included), then `SpendRefused`, `RateLimited` or `NotSent` by kind; otherwise `Uncertain`. The words for a spend refusal are chosen by the failure's kind |
@@ -60,7 +61,7 @@ After design: unchanged, no violation.
 | `include/midigenesis/ai/provider.h`, `ChatTurn` | `std::int64_t answerTokens = 0`, last field |
 | `src/ai/provider/toolloop.cpp`, two places | sets it beside `contentBlocks` |
 | `src/qt/llm.cpp`, usage of the compatible answer | strict counts (research.md R3) |
-| `src/ai/provider/batch_send.cpp`, `BatchSender::book` | a failed request books 0 when `fromClaude`; from another address it asks the shared rule. The comment names the page |
+| `src/ai/provider/batch_send.cpp`, `BatchSender::book` | a failed request books 0 when `knownFree`; otherwise it asks the shared rule. The comment names the page |
 | `docs/guides/ai-composer.md`, "The ledger" | its sentence "Error responses with no usage are counted as requests and assumed not billed" no longer holds for every error |
 
 Unchanged on purpose: `spend_record.cpp` (it uses the shared rule already), `stream.cpp`, `provider_factory.cpp`, `claude_connect_service.cpp` (books nothing). The two exceptions of FR-002 stay in
@@ -72,7 +73,8 @@ Unchanged on purpose: `spend_record.cpp` (it uses the shared rule already), `str
    Its repairs (MG-4969) decide what is booked when usage was reported. This feature decides what is booked when it wasn't. In every place these are the two arms of one "if".
 2. After the merge the four places of FR-001 are read again, because the settling code may have moved.
 3. The outside reader reads the folder again before any code (tasks.md T025).
-4. Tests first in a commit of their own (the two header fields and the two new functions come with them, and nothing calls them yet, so that they build). Then the changes.
+4. Three commits, one each for O2, O3 and O4, so that each can be read and taken back alone. In each: the tests first, built and run on the code before the change (red log), then the change (green log). A field or function that a test needs is declared before the red run, and nothing uses it yet.
+5. The planted faults of T023 are written and wait. They run only after the owner has been asked.
 
 ## Project Structure
 
@@ -91,12 +93,13 @@ specs/5240-mg-5240-limits-count-enough/
 include/midigenesis/ai/provider.h
 src/ai/keys/key_ring.cpp, budget.cpp
 src/ai/api_verb_route.cpp
-src/ai/provider/toolloop.cpp, batch_send.cpp
+src/ai/provider/toolloop.cpp, batch_send.cpp, resilience.cpp
 src/workspace/provider_budget.cpp
 src/qt/llm.cpp, claude.cpp, claude_batch.cpp
 tests/core_standalone/cost_counts_enough_check.cpp        (new)
 tests/gui/test_mg5240_failed_request_counts.cpp           (new)
 tests/ai/multikey/multikey_check.cpp, tests/ai/budget/api_verb_route_check.cpp
+tests/unit/test_resilience.cpp
 tests/qt/test_local_compatible.cpp, test_api_thinking_roundtrip.cpp, test_claude_batch_route.cpp
 docs/guides/ai-composer.md, docs/architecture/README.md
 ```

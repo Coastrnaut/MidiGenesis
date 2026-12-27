@@ -10,12 +10,12 @@ Nothing stored changes: no file format, no database version, no setting.
 | `KeepReserved` | it isn't known what was run | worst case |
 | `ChargeWorst` | answered, no usage given | worst case |
 
-Input: the failure's kind, code, HTTP status and origin. A refusal is `Release` only with a status of this closed list:
+Input: the failure's kind, code, HTTP status and the mark `knownFree`. A refusal is `Release` only with a status of this closed list:
 
-| Status | `fromClaude` | not `fromClaude`, or unknown |
+| Status | `knownFree` | not marked |
 |---|---|---|
 | 401, 402, 403, 404, 413, 429 | `Release` | `Release` |
-| 400 | `Release` | `Release` only for the kinds spend limit and "too long"; otherwise `KeepReserved` |
+| 400 | `Release` | `Release` only for the kind spend limit; otherwise `KeepReserved` |
 | every other status | `KeepReserved` | `KeepReserved` |
 
 The kinds "timed out" and "overloaded" are `KeepReserved` with every status.
@@ -24,7 +24,7 @@ The kinds "timed out" and "overloaded" are `KeepReserved` with every status.
 
 | Field | Rule |
 |---|---|
-| `fromClaude` (new, last, default false) | true only when the request went to `https://api.anthropic.com`; set by the Claude client on an error status and by the Claude batch route on a failed request. In memory only |
+| `knownFree` (new, last, default false) | true only when the service is known not to bill the failure: a status 400 from `https://api.anthropic.com`; a status 400 from another address that says "too long" and whose code is `context_length_exceeded` or whose words name the context; an `errored` result of a batch sent to `https://api.anthropic.com`, never a cancelled or expired one. In memory only |
 
 ## Verb limit (existing: `SettleOutcome` of the journal)
 
@@ -48,13 +48,13 @@ The call appears in the existing list of calls without a known outcome, with tha
 
 ## Usage (existing: `TokenUsage`)
 
-`reported` is true for a compatible answer only when the input count is a whole number of 1 or more and the output count one of 0 or more. With `reported` false the counts are no final numbers. A good one is kept (the other is 0) and is used for one thing only, when the answer arrived:
+`reported` is true for a compatible answer only when the input count is a whole number of 1 or more and the output count one of 0 or more. With `reported` false the counts are no final numbers. A good one is kept (the other is 0) and is used for one thing only:
 
 - input tokens = the larger of the estimate and the good input counts (cache counts included, where a service has them);
 - output tokens = the larger of the output limit and the good output count;
 - amount = the larger of the worst case and these tokens at the price asked for. Without a price it is unknown.
 
-So the amount is the worst case, or more. The window, the song's record, the verb limit, the key limit, the request's cost record and the booking of a batch all take it from one function, which gets the reserved tokens and the counts. The cost is shown as unknown, as in ruling 455.
+So the amount is the worst case, or more. After an ending that costs nothing it isn't used. The window, the song's record, the verb limit, the key limit, the request's cost record and the booking of a batch all take it from one function, which gets the reserved tokens and the counts. The cost is shown as unknown, as in ruling 455.
 
 `reasoningReported` is true only for a whole number of 0 or more.
 
