@@ -14,10 +14,10 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous (outside reader, gate 9, 2026-12-27, requirements-read.md: not met, the legal sentence in FR-008 can't be tested)
+- [x] Requirements are testable and unambiguous (outside reader, gate 9, 2026-12-27: the legal sentence in FR-008 couldn't be tested; it is an assumption now; read again by the outside reader at 0222b26188, judge-g10-closeouts.md no. 4: met, spec.md:142, 168)
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined (outside reader, gate 9, 2026-12-27, requirements-read.md: not met, 11 of 13 scenarios have no When)
+- [x] All acceptance scenarios are defined (outside reader, gate 9, 2026-12-27: 11 of 13 scenarios had no When; repaired; read again by the outside reader at 0222b26188, judge-g10-closeouts.md no. 3: met, spec.md:49-122)
 - [x] Edge cases are identified
 - [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
