@@ -867,7 +867,8 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
     a.approvedOverCap = approved;
     a.approvedUnpriced = approvedUnpriced;
     a.waitBeforeMs = waited;
-    std::optional<std::int64_t> aboveHeld;  // MG-5240: the booked worst case when it is more than what was held
+    std::optional<std::int64_t> aboveHeld;  // MG-5240: the booked amount when it is more than what was held
+    const auto roundedUp = [](double amount) { return static_cast<std::int64_t>(std::ceil(std::min(amount, 1e12) * 1e6 - 1e-6)); };
     if (accountLabel_) a.account = accountLabel_();
     a.failureCode = r.ok ? std::string() : r.failure.code;
     a.sent = r.ok || r.usage.reported || !failedBeforeSending(r.failure);  // reported usage proves an answer
@@ -884,7 +885,9 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
         a.cost = estimateCost(r.usage, prices_, model);
         if (priceUnknown) {  // what was held for the request stays booked
             const CostEstimate worst = preflightEstimate(req, prices_, model).cost;
-            if (worst.known) a.cost.amount = std::max(worst.amount, a.cost.known ? a.cost.amount : 0.0);
+            const double used = a.cost.known ? a.cost.amount : 0.0;
+            if (worst.known && used > worst.amount) aboveHeld = roundedUp(used);  // the request's cost record books the same amount
+            if (worst.known) a.cost.amount = std::max(worst.amount, used);
             a.cost.known = worst.known;
             a.cost.currency = worst.currency;
             a.cost.reason = "cost unknown: " + (r.model.empty() ? std::string("the answer named no model") : "no price for " + r.model.substr(0, 60) + ", which answered") +
@@ -899,7 +902,7 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
         a.chargedOutput = worst.outputTokens;
         a.cost = worst.cost;
         if (a.cost.known && !req.cachePrefix) a.cost.reason = "estimate from user prices";
-        if (worst.cost.known && worst.cost.amount > held.cost.amount) aboveHeld = static_cast<std::int64_t>(std::ceil(std::min(worst.cost.amount, 1e12) * 1e6 - 1e-6));
+        if (worst.cost.known && worst.cost.amount > held.cost.amount) aboveHeld = roundedUp(worst.cost.amount);
         a.cost.reason = "usage not reported; worst case charged; " + a.cost.reason;
     }
     const bool sent = a.sent;

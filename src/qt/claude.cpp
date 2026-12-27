@@ -278,7 +278,9 @@ mg::ai::ProviderFailure parseMessagesError(int status, const QByteArray& body, c
         if (sr == "false") f.retryable = false;
         else if (sr == "true") f.retryable = true;
     }
-    f.usage = usageOf(doc.object());  // MG-5240: Claude's own errors name none; another address can
+    // MG-5240: Claude's own errors name no usage; another address can. It never lowers what is booked, so it doesn't count as given.
+    f.usage = usageOf(doc.object());
+    f.usage.reported = false;
     return f;
 }
 

@@ -790,10 +790,11 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::sendOnce(const mg::ai::Stru
     last_.httpStatus = res.status;
     const int status = res.status;
     if (auto f = compatibleFailure(res)) {
-        if (res.status >= 400) {  // MG-5240: a usage in the body of an error counts like one in an answer
+        if (res.status >= 400) {  // MG-5240: a usage in the body of an error never lowers what is booked, so it doesn't count as given
             StructuredResponse said;
             readUsageAndModel(QJsonDocument::fromJson(res.body).object(), said);
             f->usage = said.usage;
+            f->usage.reported = false;
         }
         return scrub(failedResponse(*this, *f));
     }
