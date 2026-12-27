@@ -37,14 +37,14 @@ A box is ticked only from a log or an outside reader's written report.
 
 **Goal**: the text names the file, nothing paid is lost. **Independent test**: `core.factory_held`, L1 and L2.
 
-- [ ] T012 [US3] Write L1 and L2 in tests/core_standalone/factory_held_check.cpp and see them red
+- [ ] T012 [US3] Write L1 and L2 in tests/core_standalone/factory_held_check.cpp (L2 with two jobs: the song under way ends and is saved; once held, once damaged) and see them red
 - [ ] T013 [US3] `factory.lock_held` after 120 s of failing, `factory.runner_lost`, the line after 5 s, the record's text in src/ai/factory/factory_run.cpp (FR-008, FR-011, FR-013)
 
 ## Phase 6: User Story 4 - Backups and upgrades (P2)
 
-**Goal**: the final rename waits. **Independent test**: `workspace.held_folder`.
+**Goal**: the final rename waits. **Independent test**: `test_held_folder`.
 
-- [ ] T014 [US4] Write tests/workspace_qt/test_held_folder.cpp (backup, upgrade copy, restore; 0.5 s, 2 s, longer) with its registration in tests/workspace_qt/CMakeLists.txt and see it red
+- [ ] T014 [US4] Write tests/workspace_qt/test_held_folder.cpp (backup, upgrade copy, restore; 0.5 s, 2 s, longer) with its registration in tests/workspace_saving.cmake and see it red
 - [ ] T015 [P] [US4] `renameFolder` in src/workspace_qt/sqlite_store.cpp (FR-012)
 - [ ] T016 [P] [US4] `renameFolder` in src/workspace/backup.cpp and src/workspace/restore.cpp (FR-012)
 
@@ -52,14 +52,14 @@ A box is ticked only from a log or an outside reader's written report.
 
 **Goal**: at most half a second on the window's thread. **Independent test**: `core.held_file`, the window case.
 
-- [ ] T017 [US5] Write the window case in tests/core_standalone/held_file_check.cpp
+- [ ] T017 [US5] Write the window case in tests/core_standalone/held_file_check.cpp (a guard: green with today's 31 ms, it must stay green with the longer wait)
 - [ ] T018 [US5] The limit of 250 ms in `registerUiThread` in src/core/jobs.cpp (FR-001)
 
 ## Phase 8: Polish
 
 - [ ] T019 The user path through the real `midigenesis_ws` with the stand-in in tests/cli/factory/test_factory_held_files.cpp (`cli.factory_held_files`, gate tier): holds, a hold beyond the limit, restart, one send per song (FR-014)
 - [ ] T020 Adapt core.factory_drills, core.factory_watch, core.factory_run, core.factory_reset_wait where they expect the old rule; name each change in the commit
-- [ ] T021 Measure SC-006: a mock batch of 50 songs before and after, without a hold, in the log of the last run
+- [ ] T021 Measure SC-006: a mock batch of 50 songs before and after, without a hold; the program from before the change (commit 69ac74aed6, no product change up to this branch's start) is kept beside the worktree for it
 - [ ] T022 The guide's lines about a stopped batch in docs/cli/README.md and the user guide's page about song batches
 - [ ] T023 The plan's wording list equals the product's texts in specs/5245-mg-5245-run-file-short-hold-kept/plan.md
 - [ ] T024 Planted faults of plan.md, only on the lead's order: limit 31 ms, one failure as a takeover, Unreadable as Mine, no claim, no 90 s; each turns its named test red (AC-5, SC-005)

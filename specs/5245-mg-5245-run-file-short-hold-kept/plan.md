@@ -55,9 +55,9 @@ After the design: unchanged, no violation to justify.
 - `core.factory_held` (new, `tests/core_standalone/factory_held_check.cpp`), with a planted route and a planted clock:
   - H1 record held 0.5 and 2 seconds; H2 lock held so during renewals; H3 lock unreadable when the next song is due; H4 log held.
   - L1 record held longer: text, reply kept, second Start without a new send; L2 lock held for more than 120 seconds of the planted clock: text, no song started after 90.
-  - T1 takeover between two songs; T2 the same under a hold that hides it for a moment; both runners together send each song once. T3 a late renewal against a claim, and a fresh renewal that needs none. T4 the lock is gone. T5 the takeover while a song waits. T6 the clock jumped (standby): the runner renews and goes on.
+  - T1 takeover between two songs; T2 the same under a hold that hides it for a moment; both runners together send each song once. T3 a late renewal against a claim, and a fresh renewal that needs none. T4 the lock is gone. T5 a hold ends and both runners want the folder at once (four rounds; whoever wins, each song is sent once). T7 Stop while a song waits. T6 the clock jumped (standby): the runner renews and goes on.
   - E1 the lock is held when the run ends: removed afterwards.
-- `workspace.held_folder` (new, `tests/workspace_qt/test_held_folder.cpp`): backup, upgrade copy and restore with a file held in the unfinished folder.
+- `test_held_folder` (new, `tests/workspace_qt/test_held_folder.cpp`): backup, upgrade copy and restore with a file held in the unfinished folder.
 - `cli.factory_held_files` (new, gate tier): the part's user path, the real `midigenesis_ws factory run` with the stand-in while a second process holds the lock and the records in turn; then a hold beyond the limit, a restart, one send per song.
 - Existing tests that expect the old text or `ownsRunnerLock` are adapted: `core.factory_drills`, `core.factory_watch`, `core.factory_run`, `core.factory_reset_wait`.
 
@@ -89,6 +89,7 @@ docs                                           the guide's lines about a stopped
 1. In every save that fails so: "another program has it open" (instead of Windows' "Access is denied").
 2. "another program holds <path>\runner.lock; no song starts until it is free." (once, after 5 seconds)
 3. "<path>\runner.lock could not be renewed for N seconds, because another program has it open; no further song was started. Start the run again when the file is free."
+   With a damaged lock file, in 2 and 3: "<path>\runner.lock can't be read" in the place of the other program.
 4. "<path>\runner.lock is gone; no further song was started. Start the run again."
 5. "the record could not be rewritten: cannot replace '<path>\record.json': another program has it open"
 6. Backup, restore, upgrade copy: "... could not be published: another program has <file name> open"

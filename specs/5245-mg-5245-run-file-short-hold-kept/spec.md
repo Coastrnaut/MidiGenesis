@@ -110,7 +110,7 @@ A person works in the studio while OneDrive holds a file that the window itself 
 - The hold ends just when the wait ends: there is one last try after the wait.
 - Several programs hold the file one after the other: the limit counts for the whole wait, not for each one.
 - The lock file is missing: nobody holds it, so another runner may take the folder at any time. The runner stops as today, but the text says that the lock file is gone.
-- The lock file can be read and is damaged: as an unreadable one.
+- The lock file can be opened and is damaged: as an unreadable one, but the texts of FR-008 and FR-013 then say that it can't be read, not that another program has it open.
 - Stop or Pause is asked while a song waits for the lock: it is obeyed at the next look, within about a second.
 - The runner ends while its lock file is held: the lock is removed after the hold, within the limit. If that fails, the next runner waits for the takeover time as today.
 - Two sends run at once and one file is held: the other song goes on; it isn't stopped for it.
@@ -156,7 +156,7 @@ A person works in the studio while OneDrive holds a file that the window itself 
 
 - The programs that hold files are sync programs, virus scanners, search indexers and backup programs; their holds usually end within 2 seconds.
 - MG-5240 changes the limits and counts of paid work and doesn't touch the song runner; the two features can join in any order.
-- The record of a test batch beside the song uses the same save and so gets the longer wait without a change of its own.
+- The record of a test batch beside the song uses the same save and so gets the longer wait without a change of its own; the studio submits it on a thread beside the window's.
 
 ## Out of scope
 
