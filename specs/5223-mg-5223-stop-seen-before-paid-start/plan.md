@@ -80,7 +80,7 @@ A time limit in a barrier (30 s) makes the test red, never green. Each run with 
 | B | both looks before the reading | the same |
 | C | the credit refusal neither goes into `closing` nor is taken out | the credit case only |
 | D | neither the wait nor the last line in `look()` | the reply kinds, song 2 ends during the reading, the route without a reading |
-| E | no `notify_all` | the good-reply case does not end: red by the test's own limit |
+| E | no `notify_all` | the first case with a wait does not end: red by the test's own limit |
 | F | `gateHold` is not emptied | the case with a hold at the first reading only |
 | G | the line after 60 s is left out | the case of the line |
 

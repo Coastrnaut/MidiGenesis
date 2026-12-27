@@ -121,7 +121,7 @@ The stops that forbid a new paid start, with the code that each has today. "Anot
 | another job's reply | the stored usage hold | the hold's own code |
 | another job's reply | the reply says Offline or "Local only" was chosen | `net.offline`, `net.local_only` |
 | another job's reply, with `--wait-for-reset` | a limit is reached or the figures are missing: the run waits | `cli.usage.weekly_full`, `cli.usage.five_hour_pause`, `factory.usage_unknown` |
-| closing another job's song | its record could not be rewritten; its usage could not be settled; the same unknown error twice; another model answered | `factory.io`, `factory.usage_unsettled`, `factory.repeated_error`, the model-changed code |
+| closing another job's song | its record could not be rewritten; its usage could not be settled; the same unknown error twice; another model answered | the code of the write that failed (`io.rename` when the file cannot be replaced), `factory.usage_unsettled`, `factory.repeated_error`, the model-changed code |
 | the person | STOP file, PAUSE file | `factory.stop_file`, `factory.pause_file` |
 | the person | Offline or "Local only" chosen | `net.offline`, `net.local_only` |
 | the person | the consent withdrawn, changed or too old; another login approved | `consent.stale`, `factory.config_dir_changed` |

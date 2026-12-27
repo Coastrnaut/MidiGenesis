@@ -781,6 +781,8 @@ and for the CLI route consent and a fresh usage reading: a reading is typed in w
 minutes and only until the next send starts, so each CLI send needs a new reading (`factory.usage_unknown`,
 `factory.usage_stale`, `cli.usage.five_hour_pause`, `cli.usage.weekly_stop` at 100%, MG-3907). A spend, usage-limit or login
 refusal stops the run; a rate limit and the session limit (below) pause it; nothing is retried, resent or switched.
+For the CLI route these checks are made again after the usage reading, and no song starts while another one's reply has come
+but its record isn't finished.
 
 **Offline** and **Local only** in the studio do not stop a song batch that was started from the command line; it goes on
 sending to Anthropic. To stop it, run `factory stop` with its run folder.

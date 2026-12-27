@@ -7,9 +7,9 @@
 // takes cell 1 for answered.
 // The checks go by the order of the events, not by a number of sends: when cell 2 ends before cell 1, its job may start
 // cell 3 before cell 1's failure is known, and that is allowed.
-// Not seen here (MG-5223): a job that is reading the usage for its own start when cell 1 fails does not look at the stop
-// again and starts one more song. Its start line comes before the reply_unsaved line, because that line waits for the same
-// lock, so the order alone looks right.
+// Not seen here: a job that is reading the usage for its own start when cell 1 fails must look at the stop again (MG-5223).
+// An extra start line would come before the reply_unsaved line, because that line waits for the same lock, so the order alone
+// would look right. core.factory_run and cli.factory_stop_during_usage hold that reading and see it.
 #include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QDir>
