@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria (FR-001..004: all stories; FR-005, 006: US2; FR-007..009, 018: US1; FR-010, 011: withdrawn; FR-012..016, 019..021: US4; FR-017: SC-005)
 - [x] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria (as specified; proven at implement)
+- [x] Feature meets measurable outcomes defined in Success Criteria (as specified; proven at implement)
 - [x] No implementation details leak into specification
 
 ## Notes
@@ -37,3 +37,5 @@
   criteria" and "Feature meets measurable outcomes" (not met there).
 - 2026-12-26: the first two of these three are ticked from the second reading in the same report ("Second reading", section 4), of
   277d3cae60. "Feature meets measurable outcomes" stays open until the plants have run.
+- 2026-12-26: "Feature meets measurable outcomes" is ticked from the last look in the same report ("Last look for gate 9", section 2), of
+  38fd7a4184: met once SC-005 names the lines added to older tests, which it does now.
