@@ -1,0 +1,84 @@
+# Research: Cost limits count enough
+
+All pages were read on 2026-12-27. They are the official Claude API docs.
+
+| Page | What it settles |
+|---|---|
+| https://platform.claude.com/docs/en/api/errors | meaning of each status and error type; errors inside a stream |
+| https://platform.claude.com/docs/en/api/rate-limits | what a 429 and the two spend-limit answers are |
+| https://platform.claude.com/docs/en/build-with-claude/batch-processing | failed requests of a batch aren't billed |
+| https://platform.claude.com/docs/en/build-with-claude/thinking/pricing | returned thinking is billed as input, at full length |
+| https://platform.claude.com/docs/en/build-with-claude/thinking/reference/context-and-caching | which models keep which earlier thinking; a worked count |
+| https://platform.claude.com/docs/en/build-with-claude/token-counting | thinking of the turn in progress counts as input |
+| https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/pricing | a model's refusal reports usage and can be billed |
+| https://platform.claude.com/docs/en/about-claude/pricing | no word on failed requests |
+
+## R1 - Which errors cost nothing (O2)
+
+- **What the docs say, and don't say**: neither the errors page nor the pricing page says whether a failed normal request is billed. So "not billed" is a conclusion from what
+  the status means, not a quote. The one written promise is about batches: errored requests, internal server errors included, aren't billed.
+- **Decision**, per error:
+
+  | Status, type | The page's meaning | Verdict |
+  |---|---|---|
+  | 400 `invalid_request_error` | format or content of the request; also a spend limit the person set | nothing: refused before it ran |
+  | 401 `authentication_error` | the credential | nothing |
+  | 402 `billing_error` | billing or payment information | nothing |
+  | 403 `permission_error` | the key may not use the resource | nothing |
+  | 404 `not_found_error` | resource not found | nothing |
+  | 409 `conflict_error` | conflict with the state of a resource | nothing |
+  | 413 `request_too_large` | more bytes than allowed | nothing |
+  | 422 and other 4xx | the page allows `invalid_request_error` for them | nothing |
+  | 429 `rate_limit_error` | rate limit, ramp limit or monthly spend cap reached | nothing |
+  | 408, 499 | not on the page; by their general meaning a timeout and a call the caller ended | worst case |
+  | 500 `api_error` | unexpected error inside the service | worst case: doesn't say how far it got |
+  | 504, or `timeout_error` with any status | timed out while processing | worst case: work was done |
+  | 529 `overloaded_error` | temporarily overloaded | worst case: doesn't say whether it ran |
+  | 502, 503, 520 and unknown | not on the page | worst case |
+  | error event after a 200 | the answer had started | worst case, whatever its type |
+  | batch result `errored` | not billed, in writing | nothing |
+
+- **Rationale**: the rule of rulings 452, 454 and 455. A wrong "worst case" costs room in a limit; a wrong "nothing" lets a limit be passed.
+- **Alternatives considered**: 529 as "nothing", because it usually means the request wasn't accepted (the page doesn't say so, and the same type also comes inside a started answer);
+  keeping the worst case for 4xx too (ruled out by the order, and a rate limit would then use up the limit by itself).
+
+## R2 - One rule for all limits
+
+- **Decision**: `keyRingCostWithoutUsage` (`include/midigenesis/ai/key_ring.h`) is the shared rule. It is complete over all failure kinds and the key limit and the cost record use it already.
+  The window limit (`BudgetedProvider::recordResult`) and the verb limit (`settleFor`) use it too. It gets one more condition: "nothing" for a refusal needs a status from 400 to 499 that is neither 408 nor 499.
+- **Why the condition**: the kind is taken from the error's type first. A `rate_limit_error` or `billing_error` with a status of 500 or above, and a 499, would be "nothing" today in the key limit.
+- **Finding, second place of O2**: `settleFor` decides by kind alone for `RateLimited` and `SpendLimit`. The stream reader gives those kinds without a status when the error comes inside a started answer
+  (`stream.cpp`, `kindForErrorType`). The journal then books 0, while the key limit keeps the worst case.
+- **Unchanged**: the song's record (`PersistentBudgetProvider::forward`) keeps the reservation after every request that left, refusals included. `batch_send.cpp` stays as it is (R1, last row); only its comment names the page.
+- **Side effect that is wanted**: `KeyRolloverProvider` stores a carry-over only when a spend refusal is confirmed as not run. With a status of 500 or above it no longer counts as confirmed.
+- **Alternatives considered**: a second rule in the budget code (two rules drift apart, which is how O2 arose); moving the function to another header (renames in files another agent changes now).
+
+## R3 - A compatible usage without counts (O3)
+
+- **Decision**: "given" needs `prompt_tokens` as a whole number of 1 or more and `completion_tokens` of 0 or more. Otherwise `reported` is false, and all layers do what they do for a missing usage today.
+- **Rationale**: the Claude reader (`claude.cpp`, `parseMessagesResponse`) has the same strict count. The input is stricter here because a compatible server has no separate cache counts: its prompt count holds everything, so 0 can't be true.
+- **Broken values**: `QJsonValue::toInteger(-1)` returns the default for a text, a fraction, null, a missing key and a number out of range. No own parser is needed.
+- **Hidden reasoning**: the breakdown is information only and part of the output count. A broken one is dropped (`reasoningReported` false).
+- **Local server**: without a price its cost is unknown, not 0, before and after; nothing is added to the known cost. Its counts are kept apart from Claude's (one shared count per kind of provider).
+- **Alternatives considered**: using `total_tokens` at the output price (the highest it could be) - it is a bound too, but one more rule for a case no known server shows.
+
+## R4 - How long returned thinking is (O4)
+
+- **Facts**: a thinking block that stays in the context is billed as input at the length of the full thinking, even when its text is empty. The docs' example: a first request with 64 input and 505 output tokens, 163 of them hidden thinking; the next request had 583
+  input tokens. So an answer that goes back costs about its own output tokens as input.
+- **What the program knows**: the block's bytes (text and signature) and the output tokens the answer reported. The signature is an encrypted copy of the thinking, but the docs give no ratio between its size and the tokens. So the bytes alone are no safe bound.
+- **Decision**: the turn carries `answerTokens`, the output tokens of the answer it came from (the request's output limit when the usage wasn't given). The estimate of such a turn is the larger of `answerTokens` and the byte estimate with the thinking blocks included.
+  `max_tokens` is a hard limit on thinking and text together, so the fallback is a bound.
+- **Which turns**: every assistant turn with kept blocks. Older models drop earlier thinking and don't bill it; counting it there is too high, never too low. The tool loop sends every step of the turn in progress, and all models bill those.
+- **Which bytes**: every kept block except `text` and `tool_use`, which the estimate counts from the turn already.
+- **Alternatives considered**: only the bytes (no safe bound, see above); only `thinking_tokens` (leaves out progress updates, which the pricing page counts in the output but not there); always the output limit (far too high: 64,000 tokens for each step).
+
+## R5 - Where the estimate is used
+
+`preflightEstimate`, the window limit, `PersistentBudgetProvider::reservationFor`, `spendWorstCaseMicros`, the verb preview, the key ring's worst case and the studio's payload preview all call `estimateInputTokensUpperBound`. None has a copy. Only the tool loop sets the kept blocks, so only role tasks with tools change.
+The context check of a compatible server calls it too; its answers never have kept blocks, so its numbers don't change.
+
+## Found, not part of this feature
+
+- The service adds its own system prompt when tools are offered (285 to 804 tokens, by model; pricing page, "Tool use pricing") and another one while thinking is active. The estimate doesn't name them. Its 2 bytes per token usually cover them, but not for a very small request with tools.
+- The context check of a compatible server refuses before sending without a status and a kind that isn't known as "not sent", so the worst case is booked for it: too high, not too low.
