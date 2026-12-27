@@ -1571,9 +1571,11 @@ void TestRunControlsStopSends::lockDuringARun_data() {
 void TestRunControlsStopSends::lockDuringARun() {
     QFETCH(bool, inside);
     QFETCH(bool, elsewhere);
-    std::string change, track;
+    // With LEAD locked the last answer brings no change. An answer with changes would store the waiting lock along with them.
+    const std::string track = "LEAD";
+    std::string change;
     std::size_t changes = 0;
-    int last = 0;  // the lock is set during the last request: the studio may store it by itself in a longer run
+    int last = 0;
     {
         QTemporaryDir d;  // the same run without a lock tells what it changes
         Studio s(d);
@@ -1583,8 +1585,7 @@ void TestRunControlsStopSends::lockDuringARun() {
         const auto all = storedChanges(s);
         changes = all.size();
         for (const auto& [id, touched] : all)
-            for (const auto& t : s.w->document()->comp().tracks)
-                if (change.empty() && !touched.empty() && touched.count(t.name) == (inside ? 1u : 0u)) change = id, track = t.name;
+            if (change.empty() && !touched.empty() && touched.count(track) == (inside ? 1u : 0u)) change = id;
     }
     QVERIFY(!change.empty());
     QTemporaryDir d;
@@ -1703,7 +1704,7 @@ void TestRunControlsStopSends::endedByForceAfterALock() {
     const auto changes = f.readAll().toULongLong();
     QVERIFY(changes > 0);
     Studio s(d);
-    QVERIFY(isLocked(s.w->document()->comp(), "PAD"));
+    QVERIFY(isLocked(s.w->document()->comp(), "LEAD"));
     QCOMPARE(storedChanges(s).size(), static_cast<std::size_t>(changes));
     const auto rows = s.run()->proposalRows();
     QCOMPARE(std::count_if(rows.begin(), rows.end(), [](const auto& r) { return r.approvable; }), static_cast<std::ptrdiff_t>(changes));
@@ -1722,7 +1723,7 @@ void TestRunControlsStopSends::childLocksThenWaits() {
     }
     Studio s(folder);
     QVERIFY(startLockRun(s, last));
-    QVERIFY(s.w->document()->apply("lock", [](Composition& c) { return lockTrack(c, "PAD"); }));
+    QVERIFY(s.w->document()->apply("lock", [](Composition& c) { return lockTrack(c, "LEAD"); }));  // as in lockDuringARun
     s.mock->released = true;
     ENDS(s);
     QSaveFile f(QDir(folder).filePath("ended.txt"));
