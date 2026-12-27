@@ -11,7 +11,7 @@ Every test makes its own small git repository in a fresh temporary folder. No te
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write repo_check.cleanup_unindexed_songs in tests/repo_check/song_backup/unindexed_songs.cmake (own repository, worktrees, backup, junction through
+- [x] T002 Write repo_check.cleanup_unindexed_songs in tests/repo_check/song_backup/unindexed_songs.cmake (own repository, worktrees, backup, junction through (ticked 2026-12-26: met, outside reader's last look, judge-4730-final.md: "something unreadable" has its case; red in p34-fr006.log, green in p34-clean.log at b496f9c64e)
   tests/evidence/folder_link.cmake) with every row of contracts/guard.md, and register it in tests/repo_check/batches/song-backup-guard.cmake; see it red on "song not in Git, no
   index, absent" with today's code (SC-001)
 
@@ -48,16 +48,16 @@ Every test makes its own small git repository in a fresh temporary folder. No te
   (FR-008, FR-009)
 - [x] T012 [P] [US3] Add cases for songs outside and inside the test output folders to tests/r6/agent_slot/slot_builds_test.cmake, see them red, then collect song files in `_builds_walk` of (ticked 2026-12-26: met, outside reader's second look (closeout-gate8-reader.md, Second look, MG-4730 tasks one by one); plant logs of the integration check join-r2/g8b at c2fe184ad3, each red in its own test, p30-clean.log 6 of 6 green: first red slot-red.log; idle_builds.cmake:376-380, 553; red p30-cm10-idle-no-search on governance.r6_agent_slot_builds; "Test #2652: governance.r6_agent_slot_builds ... Passed" in p30-clean.log)
   cmake/idle_builds.cmake and keep the tree (FR-010)
-- [ ] T013 [US3] Give the made-up repository of `evidence.r7_cleanroom` the two scripts in tests/r6/r7/pipeline_harness.cpp, so that its worktree is still removed (FR-008)
+- [x] T013 [US3] Give the made-up repository of `evidence.r7_cleanroom` the two scripts in tests/r6/r7/pipeline_harness.cpp, so that its worktree is still removed (FR-008) (ticked 2026-12-26 from the log that the outside reader's last look asks for: e1-cleanroom.log at b9e13379d6, "Test #3953: evidence.r7_cleanroom ... Passed")
 - [x] T014 [P] [US3] Add the check worktree-removal-guarded in tools/repo_check/checks/worktree_removal_guarded.cpp with its self-test, registered as governance.worktree_removal_guarded and (ticked 2026-12-26 from the logs: gate 8, MG-1807 run 20261226T203601Z at c2fe184ad3, test-product.log: "Test #2920: governance.worktree_removal_guarded ... Passed" and "Test #2921: governance.worktree_removal_guarded_selftest ... Passed"; red with the planted new removal, integration check p30-cm11-new-removal.log at c2fe184ad3: "Test #2920: governance.worktree_removal_guarded ...***Failed  Required regular expression not found. Regex=[worktree removal guarded: OK"; green again in p30-clean.log)
   governance.worktree_removal_guarded_selftest in tests/repo_check/batches/song-backup-guard.cmake (FR-011, SC-003)
 
 ## Phase 6: Polish
 
 - [x] T015 Say in the heads of cmake/worktree_cleanup.cmake, cmake/idle_builds.cmake and cmake/agent_slot.cmake what is checked now (ticked 2026-12-26: met, outside reader's second look (closeout-gate8-reader.md, Second look): all three heads say it; agent_slot.cmake:15 has a slip, "MG-1836: MG-4730: removes")
-- [ ] T016 Measure 100,000 files (SC-004) with a made-up folder; keep the log outside the repository
-- [ ] T017 Plant each fault of the table in spec.md; keep patch and CTest log in C:/GIT/MidiGenesis-tmp/w-4730/planted/
-- [ ] T018 Run the tests of quickstart.md through cmake/build_token.cmake with the test pool; keep the log
+- [x] T016 Measure 100,000 files (SC-004) with a made-up folder; keep the log outside the repository (ticked 2026-12-26 from the log t016-100000-files.log: 100,000 files in 1,000 folders, three runs, exit 0, 0.26 to 0.32 s)
+- [x] T017 Plant each fault of the table in spec.md; keep patch and CTest log in C:/GIT/MidiGenesis-tmp/w-4730/planted/ (ticked 2026-12-26: met, outside reader's last look, judge-4730-final.md: all 35 red for the reason each names; logs p30-*.log and p34-*.log copied to planted/logs/)
+- [x] T018 Run the tests of quickstart.md through cmake/build_token.cmake with the test pool; keep the log (ticked 2026-12-26 from the logs that the outside reader's last look asks for: p34-clean.log at b496f9c64e, 18 of 18; e1-cleanroom.log at b9e13379d6, evidence.r7_cleanroom and governance.r6_agent_slot_builds "Passed")
 - [x] T019 Renew the generated lists in a last commit of their own (ticked 2026-12-26: met, outside reader's second look (closeout-gate8-reader.md, Second look): 8fb5b826d4 is a lists commit after the last code change ea1be3bb24; the 4 new tests are in test-audit.tsv)
 
 ## Dependencies
