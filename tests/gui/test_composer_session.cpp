@@ -1572,14 +1572,15 @@ void TestComposerSession::roleWithLittleBudgetAnswersWithoutTools() {
         QVERIFY(task.has_value());
         ComposerSessionPanel q(&song);
         q.service()->setDurableLoopTaskResolver([id = task->task](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return id; });
-        q.service()->setDurableLoopSession(task->session);
-        q.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
         q.setProviderSupplier([kept] { return ComposerSessionPanel::ProviderAccess{kept, consentRequest(), {}}; });
         q.setConsent(&store, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
-        q.providerCheck()->setChecked(true);
-        q.toolsCheck()->setChecked(true);
-        q.callsBox()->setValue(8);
-        QVERIFY(q.startFromPlan());
+        // As the AI song flow starts its approved plan; a start from the Session tab lets go of the AI song's session (MG-4749).
+        ComposerSessionService::StartParams params;
+        params.useProvider = true;
+        params.useTools = true;
+        params.providerCalls = 8;
+        q.service()->setDurableLoopSession(task->session);
+        QVERIFY(q.service()->startFromPlanText(QString::fromUtf8(kPlan), params));
         WAIT_IDLE(q);
         stored = storedSends(*song.workspaceService(), task->task);
         QVERIFY2(stored.first >= 2 && stored.second == 1, qPrintable(QString("%1 stored sends, %2 without tools").arg(stored.first).arg(stored.second)));
