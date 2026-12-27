@@ -402,19 +402,21 @@ void throwMode() {
     }
 }
 
-// T020 (FR-013): song create fails at a later step after the flow reached the plan step with the model's plan (an
-// existing --plan-out at generate). The plan is kept, so no received; the error names the draft: `draft` in the result
+// T020 (FR-013): song create fails at a later step after the flow reached the plan step with the model's plan (another
+// program makes the --plan-out file meanwhile; MG-4834: one that exists before the start is refused first). The plan is kept, so no received; the error names the draft: `draft` in the result
 // with --json, else one sentence on standard error. [planted: emit without the FR-013 sentence]
 void keptDraftCase() {
     for (const bool json : {true, false}) {
         const std::string name = json ? "kept-draft-json" : "kept-draft";
         project(name);
         consentAndBudget(name);
-        const std::string existing = writeFile(name + ".plan.mgl", "already here\n");
+        const std::string taken = writeFile(name + ".plan.mgl", "");
+        fs::remove(mg::pathFromUtf8(taken));
+        st::setOutputProbeForTest([&](const auto&) { writeFile(name + ".plan.mgl", "theirs"); });
         auto args = create(name, mockScript(name, {planReply("MG4363-KEPT")}), "generate");
-        args.push_back("--plan-out");
-        args.push_back(existing);
+        for (const std::string& a : {std::string("--plan-out"), taken}) args.push_back(a);
         auto r = run(args, json);
+        st::setOutputProbeForTest({});
         EXPECT(r.code == 7 && r.err.find("studio.output.exists") != std::string::npos, name + ": the later step fails: " + describe(r) + " " + r.err);
         auto s = run({"song", "status", "--project", name, "--brief", brief("01")});
         const std::string draft = s.result()["draft"].asString();

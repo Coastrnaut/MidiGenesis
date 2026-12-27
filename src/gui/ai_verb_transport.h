@@ -16,6 +16,7 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/verbs.h"
 
@@ -24,6 +25,7 @@ namespace mg::gui {
 struct VerbSendResult {
     bool ok = false;           // a reply arrived
     bool cancelled = false;    // the person cancelled (nothing applied, nothing resent)
+    bool requestLeft = false;  // MG-4784: with cancelled: the request had gone out, so it may still be charged
     std::string reply;         // the reply text (ok); also the text that arrived with a failed call
     std::string replyFile;     // MG-3939: the file (UTF-8 path) to which the backend saved the reply, "" when there is none
     bool replyFileComplete = false;  // that file equals `reply` byte for byte
@@ -98,11 +100,14 @@ public:
         req.role = "ai_verb";
         req.content = request.content;
         req.turns.push_back(ai::ChatTurn{"user", request.text, {}, {}, {}});
-        const auto r = provider_->send(req);
+        req.lastCheck = request.lastCheck;
+        const auto no = ai::refusedAtLast(req);  // MG-4740: a layer inside that waits asks again
+        const auto r = no ? ai::failedResponse(*provider_, *no) : provider_->send(req);
         VerbSendResult out;
         out.callRecordId = r.requestId;
         if (cancelled_) {
             out.cancelled = true;
+            out.requestLeft = r.ok || r.usage.reported || !ai::failedBeforeSending(r.failure);
             return out;
         }
         out.ok = r.ok;

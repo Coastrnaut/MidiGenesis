@@ -30,6 +30,7 @@
 
 #include "composer_session.h"
 #include "mainwindow.h"
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
@@ -38,6 +39,7 @@
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/lock_check.h"
+#include "midigenesis/orchestration/refused_answer.h"
 #include "midigenesis/orchestration/role_model_change.h"
 #include "midigenesis/orchestration/session_locks.h"
 #include "midigenesis/workspace/autosave.h"
@@ -126,6 +128,21 @@ public:
 
 private:
     bool roundSent_ = false;
+};
+// MG-4969: a mock remote as the chain hands it on when another model than the pinned one answers the first request: that answer
+// comes back refused, and every later request is refused before it is sent.
+class OtherModelRemote : public MockRemote {
+public:
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        ai::StructuredResponse r = MockRemote::send(req);
+        const bool answered = requests->load() == 1;
+        if (answered) r.refusedText = r.text;
+        r.ok = false;
+        r.text.clear();
+        r.model = answered ? "model-b" : "";
+        r.failure = ai::makeFailure(ai::FailureKind::PolicyRefused, ai::kPinMismatchCode, "the answer came from model-b, not from the pinned model-a", answered ? 200 : 0);
+        return r;
+    }
 };
 qt::ConsentRequest consentRequest() {
     qt::ConsentRequest r;
@@ -224,6 +241,7 @@ private slots:
     void approveStopsWhenAnEditIsRefused();
     void roleWithLittleBudgetAnswersWithoutTools();  // MG-4554
     void modelChangeShownBeforeSend();               // MG-4558
+    void otherModelAnswerListed();                   // MG-4969
 };
 
 // MG-4132 FR-007: the person's edit waits, another writer stores a version, and the edit's save is refused. Approve writes
@@ -1454,6 +1472,32 @@ void TestComposerSession::roleWithLittleBudgetAnswersWithoutTools() {
     QVERIFY(inRecord);
     QVERIFY(p.logView()->toPlainText().contains("tools withheld"));
     QCOMPARE(p.coordinator()->usage().providerCalls, mock->requests->load());
+}
+
+// MG-4969: the one answer that was paid for is listed in the song as refused.
+void TestComposerSession::otherModelAnswerListed() {
+    QTemporaryDir dir, consent;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path(), "Other model").ok());
+    doc.loadSong(planSong(), "load");
+    qt::ConsentStore store(consent.filePath("consent.ini"));
+    ComposerSessionPanel p(&doc);
+    auto mock = std::make_shared<OtherModelRemote>();
+    p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+    p.setProviderSupplier([mock] { return ComposerSessionPanel::ProviderAccess{mock, consentRequest(), {}}; });
+    p.setConsent(&store, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    p.providerCheck()->setChecked(true);
+    QVERIFY(p.startFromPlan());
+    WAIT_IDLE(p);
+    QVERIFY(mock->requests->load() >= 1);
+    const auto list = orch::refusedAnswers(doc.workspaceService()->store());
+    QVERIFY(list.ok());
+    QCOMPARE(list.value().answers.size(), std::size_t(1));
+    const auto& kept = list.value().answers.front();
+    QCOMPARE(kept.model, std::string("model-b"));
+    QCOMPARE(kept.code, std::string(ai::kPinMismatchCode));
+    QVERIFY(kept.reasons.size() == 1 && kept.reasons[0].find("model-a") != std::string::npos);
+    QVERIFY(kept.title.find("an answer of another model") != std::string::npos);
 }
 
 // MG-4558 (backlog.mg_4558.ac02): the song folder holds a stored session draft per provider role: the first made by the mock

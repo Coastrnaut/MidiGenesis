@@ -171,6 +171,13 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
             return out;
         }
     }
+    if (request.lastCheck) {  // MG-4740: the song may have changed while the consent question was open; before the record of rights
+        if (const Status st = request.lastCheck(); !st.ok()) {
+            out.failureCode = st.error().code;
+            out.failureText = st.error().message;
+            return out;
+        }
+    }
     if (!route_->stopped()) {  // MG-4776
         std::string title;
         {
@@ -188,9 +195,10 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
             return out;
         }
     }
-    const ai::apiroute::SendOutcome o = route_->send(project, request.text, request.content, stored);
+    const ai::apiroute::SendOutcome o = route_->send(project, request.text, request.content, stored, request.lastCheck);
     out.callRecordId = o.callRecordId;
     out.cancelled = o.cancelled;
+    out.requestLeft = o.requestLeft;
     out.ok = o.ok;
     out.reply = o.reply;
     out.recordedExchange = o.recordedExchange;

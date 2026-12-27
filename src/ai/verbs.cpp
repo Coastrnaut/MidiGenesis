@@ -13,6 +13,7 @@
 #include "midigenesis/mgl/decompiler.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/workspace/chart_project.h"
+#include "midigenesis/workspace/lock_send_check.h"
 #include "verbs_internal.h"
 
 namespace mg::ai::verbs {
@@ -579,6 +580,34 @@ std::optional<std::string> partialRepeat(const Composition& song, const chart::C
 
 }  // namespace
 
+std::string lockInTheWay(Verb verb, const VerbScope& scope, const Composition& song) {
+    if (verb == Verb::Ask) return {};
+    ws::SendReach reach;
+    if (verb == Verb::Create) {
+        reach.wholeSong = true;
+        return ws::lockInTheWayOfSend(song, reach);
+    }
+    if (verb == Verb::SectionEdit) {
+        const auto dialect = dialectOf(song);
+        if (!dialect) return {};  // buildVerbRequest says so itself
+        for (const auto& lane : scope.lanes)
+            if (const Track* t = trackOfLane(song, *dialect, lane)) reach.tracks.push_back(t->id);
+        reach.begin = scope.begin;
+        reach.end = scope.end;
+        reach.add = reach.remove = reach.pitch = reach.velocity = reach.length = reach.timing = reach.controllers = true;
+        return ws::lockInTheWayOfSend(song, reach);
+    }
+    for (const Track& t : song.tracks) reach.tracks.push_back(t.id);
+    reach.end = song.endTick();
+    const auto permits = [&](Field f) { return std::find(scope.permittedFields.begin(), scope.permittedFields.end(), f) != scope.permittedFields.end(); };
+    reach.pitch = permits(Field::Pitch);
+    reach.velocity = permits(Field::Velocity);
+    reach.length = permits(Field::Length);
+    reach.timing = permits(Field::Timing);
+    reach.controllers = permits(Field::Controllers);
+    return ws::lockInTheWayOfSend(song, reach);
+}
+
 Result<VerbPrepared> buildVerbRequest(const VerbInput& in) {
     using R = Result<VerbPrepared>;
     if (in.sentence.empty() || in.sentence.size() > kMaxSentenceChars * 4)
@@ -702,6 +731,9 @@ Result<VerbPrepared> buildVerbRequest(const VerbInput& in) {
             scopeText = in.scope.occurrenceId.empty() ? "selection=none\n" : "selection=" + in.scope.occurrenceId + "\n";
         }
     }
+    // MG-4740: refused here, before the request is shown or paid for, when no answer could be stored.
+    if (const Composition* open = in.verb == Verb::Create ? in.replaces : in.song)
+        if (std::string why = lockInTheWay(in.verb, in.scope, *open); !why.empty()) return R::fail("ai.verb.locked", std::move(why));
     if (auto q = firstQuestion(in)) return R(VerbPrepared{std::move(q), std::nullopt});
     std::string t = "VERB " + std::string(verbName(in.verb)) + "\nSENTENCE\n" + in.sentence + "\nEND SENTENCE\n";
     if (in.verb != Verb::Create) {

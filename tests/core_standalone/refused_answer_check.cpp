@@ -10,6 +10,7 @@
 
 #include <cstdio>
 
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/orchestration/ai_activity.h"
 #include "midigenesis/orchestration/revision_request.h"
 #include "midigenesis/orchestration/variant_jobs.h"
@@ -271,6 +272,36 @@ std::string words() {
     return {};
 }
 
+// MG-4969: the answer of another model than the pinned one is kept with its notes and is no candidate; one that names no model is
+// kept without a model name; a later refusal, which was never sent, keeps nothing.
+std::string otherModel() {
+    World w;
+    ContextProviderFailure why{ai::kPinMismatchCode, "the answer came from model-b, not from the pinned model-a", "model-b", true, answer(guitarNote(36))};
+    auto seam = [&](const ContextProviderCall&) -> Result<ContextProviderReply> {
+        ContextProviderReply reply;
+        reply.requests = 1;
+        reply.failure = why;
+        return reply;
+    };
+    auto v = w.act(w.request(ContextActionKind::Regenerate), seam);
+    T_CHECK(v.ok() && v.value().candidates.empty() && v.value().refused == 1 && v.value().refusedWithNotes == 1);
+    T_CHECK(has(v.value().stateText(), "model-b") && has(v.value().stateText(), "model-a") && has(v.value().stateText(), kPlace));
+    T_CHECK(w.patchesWaiting() == 0);
+    auto list = refusedAnswers(w.store).take();
+    T_CHECK(list.answers.size() == 1 && list.answers[0].code == ai::kPinMismatchCode && list.answers[0].model == "model-b");
+    T_CHECK(list.answers[0].notes && notePatchHash(*list.answers[0].notes) == notePatchHash(guitarNote(36)));
+
+    why = {ai::kPinNotReportedCode, "the answer did not name its model", "", true, std::nullopt};
+    T_CHECK(w.act(w.request(ContextActionKind::Regenerate), seam).ok());
+    list = refusedAnswers(w.store).take();
+    T_CHECK(list.answers.size() == 2 && list.answers[0].model.empty() && !list.answers[0].notes);
+
+    why = {ai::kPinMismatchCode, "nothing was sent"};
+    T_CHECK(w.act(w.request(ContextActionKind::Regenerate), seam).ok());
+    T_CHECK(refusedAnswers(w.store).value().answers.size() == 2);
+    return {};
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(refused_answer_check, int argc, char** argv) {
@@ -281,6 +312,7 @@ MG_TEST_MAIN_ARGS(refused_answer_check, int argc, char** argv) {
                             : mode == "old_song"      ? oldSong()
                             : mode == "private"       ? privateWords()
                             : mode == "words"         ? words()
+                            : mode == "other_model"   ? otherModel()
                                                       : "unknown mode";
     if (!why.empty()) {
         std::fprintf(stderr, "refused_answer_check %s: %s\n", mode.c_str(), why.c_str());

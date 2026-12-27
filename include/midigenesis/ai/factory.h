@@ -329,6 +329,7 @@ struct RunOptions {
     std::filesystem::path runDir;
     int jobs = kDefaultJobs;              // 1..16
     std::optional<int> capCells;          // sends in this invocation
+    int songsSentBefore = 0;              // MG-4810: by the caller since its start (factory interleave), named when the run halts
     bool dryRun = false;
     std::optional<int> rerunCell;         // factory rerun --cell N
     int pilot = 0;                        // plan: the first N cells are the pilot
@@ -403,6 +404,7 @@ struct RunResult {
     std::string code;    // reason code (factory.usage_stale, factory.spend_refusal, ...), "" when done
     std::string message;
     int sends = 0;       // sends started in this invocation
+    int songsSent = 0;   // MG-4810: those of them that left (a song refused before its start is not one)
     int exitCode = 0;    // 0 done, 3 incomplete, 4 paused, 5 stopped
     std::string cell1Text;  // plan / dry run: the exact outbound bytes of the first cell
     std::string cell1System;  // MG-3719: plan / dry run: the first cell's system text ("" when it has none)
@@ -775,6 +777,10 @@ struct InterleaveResult {
     std::string orderSha256;
     std::vector<std::tuple<std::string, std::string, std::string, int>> plans;  // name, label, plan sha256, cells
 };
+// MG-4810: a halt between two songs is told with the songs already sent since the start: "nothing was sent" becomes "no further
+// song was sent; N were sent before". With none sent the text stays.
+std::string withSongsSent(std::string text, int songs);
+
 // Plans every run (interleave pin), writes or checks outDir/order.json, then (unless dryRun) sends one open position at a
 // time through runFactory(onlyCell). Errors: factory.interleave, factory.order_changed, factory.out_repo, and any refusal
 // of a run's plan or first send at its position (factory.mixed, consent.required, factory.route_unavailable, ...).

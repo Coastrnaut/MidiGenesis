@@ -17,6 +17,7 @@
 #include <condition_variable>
 
 #include "midigenesis/ai/arm_envelope.h"
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/ai/factory.h"
@@ -648,6 +649,15 @@ std::string points(double v) {
 }
 }  // namespace
 
+std::string withSongsSent(std::string text, int songs) {
+    const std::string_view nothing = "nothing was sent";
+    if (songs <= 0) return text;
+    const std::string some = "no further song was sent; " + std::to_string(songs) + (songs == 1 ? " was" : " were") + " sent before";
+    for (std::size_t at = text.find(nothing); at != std::string::npos; at = text.find(nothing, at + some.size()))
+        text.replace(at, nothing.size(), some);
+    return text;
+}
+
 HeadroomRefusal usageHeadroom(const UsageReading& r, const UsageEstimate& e, const Arm& arm, int going, int nextCell) {
     const auto refusal = [&](const char* window, double figure, double estimate, double limit) {
         std::string m = std::string(window) + " usage " + points(figure) + "% + about " + points(estimate) + " points for one song (" +
@@ -1174,6 +1184,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::mutex m;
     std::size_t next = 0;
     std::string halt, haltCode, haltMessage;
+    std::string gateMessage;  // MG-4810: the reason why no next song starts; the songs sent before are put in when the last one has ended
     int going = 0;  // MG-4573: sends started by this runner and not yet ended (under m)
     res.errorKey = opt.lastErrorKey;  // MG-4047
     // MG-3910 (with waitForReset only): what the run waits for (a limit's code, or factory.usage_unknown while the figures are
@@ -1388,7 +1399,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             bool waitQuiet = false;
             {
                 std::lock_guard<std::mutex> lock(m);
+                const bool halted = !halt.empty();
                 const int g = gate();
+                if (!halted) gateMessage = haltMessage;  // MG-4810
                 if (g == kStop) return;
                 waitQuiet = g == kWait;
                 if (!waitQuiet) {
@@ -1422,6 +1435,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 lastSend = started;
                 appendEvent(run, started, "start", cell->number, attempt, "sending");
                 ++res.sends;
+                ++res.songsSent;  // MG-4810: taken back below when it did not leave
                 ++going;  // MG-4573
                 }
             }
@@ -1833,6 +1847,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             const Status saved = writeRecord(dir / "record.json", rec);  // before display (FR-005)
             std::lock_guard<std::mutex> lock(m);
             --going;  // MG-4573: an ended song reserves nothing, settled or not
+            if (!resp.ok && !out.reachedModel.value_or(!failedBeforeSending(resp.failure))) --res.songsSent;  // MG-4810
             if (!saved.ok()) { halt = "stopped"; haltCode = saved.error().code; haltMessage = "the record could not be rewritten"; }
             appendEvent(run, ended, "end", cell->number, attempt, state, code);
             (void)writeStatusTsv(run, true);
@@ -1934,6 +1949,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         std::vector<std::thread> threads;
         for (int i = 0; i < n; ++i) threads.emplace_back(worker);
         for (auto& t : threads) t.join();
+        // MG-4810: a song still going at the halt may yet turn out not to have left. Another song's own reason keeps its words.
+        if (!halt.empty() && haltMessage == gateMessage) haltMessage = withSongsSent(haltMessage, opt.songsSentBefore + res.songsSent);
     };
 
     // MG-3910: waits until usage is under both limits. True: go on with the unsent cells. False: halt says why not. Only
@@ -1969,7 +1986,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                                        {"weekly_percent", last && last->weeklyReported ? Json(last->weeklyPercent) : Json()}})}}));
         };
         auto end = [&](const char* state, const std::string& code, const std::string& why) {
-            halt = state; haltCode = code; haltMessage = why;
+            halt = state; haltCode = code; haltMessage = withSongsSent(why, opt.songsSentBefore + res.songsSent);
             appendEvent(run, now(), "reset_wait_end", 0, 0, state, code);
             return false;
         };
@@ -2057,6 +2074,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 }
                 if (!room.code.empty()) reachHeadroom(*last, room);
                 else reachLimit(*last);
+                haltMessage = withSongsSent(haltMessage, opt.songsSentBefore + res.songsSent);
                 show();
             }
             if (now() >= until)

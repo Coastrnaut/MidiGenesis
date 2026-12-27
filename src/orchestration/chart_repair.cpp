@@ -29,6 +29,7 @@ const char* dispatchStatusName(DispatchStatus s) {
         case DispatchStatus::Uncertain: return "uncertain";
         case DispatchStatus::Failed: return "failed";
         case DispatchStatus::Cancelled: return "cancelled";
+        case DispatchStatus::NotSent: return "not_sent";
     }
     return "failed";
 }
@@ -124,13 +125,13 @@ Status appendRunEvent(ws::WorkspaceService& service, const std::string& branchId
 
 // "run/attempt" of every open send of the branch, oldest first: a sent event without an outcome, or whose outcome is
 // uncertain or cancelled, and that the person has not closed.
-Result<std::vector<std::string>> openSends(ws::WorkspaceService& service, const std::string& branchId) {
+Result<std::vector<std::string>> openSends(ws::WorkspaceService& service, const std::string& branchId, std::vector<std::string>* requestLeft = nullptr) {
     auto rd = service.store().read();
     if (!rd.ok()) return rd.error();
     auto evs = rd.value()->eventsFor(branchId);
     if (!evs.ok()) return evs.error();
     std::vector<std::string> sent;
-    std::set<std::string> done;
+    std::set<std::string> done, left;
     for (const auto& e : evs.value()) {
         if (e.kind != kRepairSentEvent && e.kind != kRepairOutcomeEvent) continue;
         auto p = Json::parse(e.payload);
@@ -144,10 +145,14 @@ Result<std::vector<std::string>> openSends(ws::WorkspaceService& service, const 
         // send open until the person closes it (uncertain_closed); every other outcome ends it.
         const std::string status = p.value()["status"].asString();
         if (status != "uncertain" && status != "cancelled") done.insert(key);
+        else if (p.value()["request_left"].asBool(false)) left.insert(key);  // MG-4784
     }
     std::vector<std::string> open;
     for (const auto& k : sent)
-        if (!done.count(k)) open.push_back(k);
+        if (!done.count(k)) {
+            open.push_back(k);
+            if (requestLeft && left.count(k)) requestLeft->push_back(k);
+        }
     return open;
 }
 
@@ -165,10 +170,10 @@ std::size_t utf8Chars(std::string_view s) {
 
 }  // namespace
 
-Result<std::vector<std::string>> openRepairSends(ws::WorkspaceService& service, const std::string& branch) {
+Result<std::vector<std::string>> openRepairSends(ws::WorkspaceService& service, const std::string& branch, std::vector<std::string>* requestLeft) {
     auto head = service.snapshot(branch);
     if (!head.ok()) return head.error();
-    return openSends(service, head.value().branch.id.str());
+    return openSends(service, head.value().branch.id.str(), requestLeft);
 }
 
 Result<Json> closeOpenSend(ws::WorkspaceService& service, const std::string& branch, const std::string& run, const ws::Actor& person) {
@@ -399,10 +404,11 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
             }
         }
         const Dispatch dispatch = transport(request);  // sent once; never again
-        actReq += request.size();
+        const bool sentOut = dispatch.status != DispatchStatus::NotSent;  // MG-4740
+        if (sentOut) actReq += request.size();
         att["status"] = Json(dispatchStatusName(dispatch.status));
         Json actual = Json::object();
-        actual["request_bytes"] = Json(static_cast<std::int64_t>(request.size()));
+        actual["request_bytes"] = Json(static_cast<std::int64_t>(sentOut ? request.size() : 0));
         // L2: a reply over the per-attempt limit is refused and counts at most the limit, so the totals never pass the maximum.
         const std::size_t counted = dispatch.status == DispatchStatus::Ok ? std::min(dispatch.reply.size(), options.replyLimit) : 0;
         actual["reply_bytes"] = Json(static_cast<std::int64_t>(counted));
@@ -418,6 +424,7 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
                 e["reply_sha256"] = Json(sha256Hex(dispatch.reply));
                 e["reply_bytes"] = actual["reply_bytes"];
             }
+            if (dispatch.status == DispatchStatus::Cancelled && dispatch.requestLeft) e["request_left"] = Json(true);  // MG-4784
             e["progress"] = att.contains("progress") ? att["progress"] : Json(false);
             e["verdict"] = att.contains("verdict") ? att["verdict"] : Json("");
             Json codes = Json::array();
@@ -437,7 +444,7 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
         };
         if (dispatch.status != DispatchStatus::Ok) {
             recordOutcome();
-            outcome = dispatch.status == DispatchStatus::Uncertain ? "uncertain" : dispatch.status == DispatchStatus::Cancelled ? "cancelled" : "failed";
+            outcome = dispatch.status == DispatchStatus::Uncertain ? "uncertain" : dispatch.status == DispatchStatus::Cancelled ? "cancelled" : sentOut ? "failed" : "declined";
             break;
         }
         att["reply_sha256"] = Json(sha256Hex(dispatch.reply));

@@ -12,6 +12,7 @@
 #include <QStringList>
 #include <QWidget>
 
+#include <atomic>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -139,6 +140,9 @@ private:
     bool paidRequestRuns() const;
     bool mayStopRequest();
     void requestEnded();
+    std::string lockInTheWay(ai::verbs::Verb verb, const ai::verbs::VerbScope& scope) const;  // MG-4740: in the song as it is now
+    bool stopBeforeSend();  // MG-4740: the song changed or a lock is in the way; said on the status line
+    void notSent(const std::string& code, const std::string& why);  // the status line for a send that was refused at the last question
     void reply(const VerbSendResult& r);
     void record(std::string kind, std::string code, std::string version = {});
     void setStatus(const QString& s);
@@ -211,6 +215,8 @@ private:
     bool gotText_ = false;  // the last call brought text; the box holds it
     ProofEPanel* proofE_ = nullptr;
     QFutureWatcher<VerbSendResult>* watcher_ = nullptr;
+    std::shared_ptr<std::atomic<bool>> closing_ = std::make_shared<std::atomic<bool>>(false);  // MG-4740: see window_thread.h
+    std::shared_ptr<std::atomic<bool>> stopAsked_;  // MG-4805: the person cancelled the running send
     bool awaitingReply_ = false;  // from Send until reply() has handled the result
 };
 

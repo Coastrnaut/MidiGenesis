@@ -325,6 +325,8 @@ private:
     enum class Where : std::uint64_t { ItsSong = 0, MayBeAnother = 1, Left = 2 };
     Where noteWhere();
     std::atomic<std::uint64_t> noted_{0};
+    Status lockBeforeSend();  // MG-4740
+    Status keepOtherModelAnswer(const ai::StructuredResponse& answer, const QString& folder);  // MG-4969; `folder`: the run's song
     void followShownSong();
     void followRecord();
     void tellOffer();
