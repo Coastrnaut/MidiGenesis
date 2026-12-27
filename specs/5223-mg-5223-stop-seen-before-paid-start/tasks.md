@@ -41,7 +41,7 @@ A box is ticked only from a reader's report or a test log, and the line names it
 
 - [ ] T013 [P] The sentence of the spec's Assumptions in docs/cli/README.md, after "Before each send it checks, in order ..."
 - [ ] T014 [P] Bring the MG-5223 comment in tests/cli/factory/test_factory_unsaved_two_jobs.cpp up to date
-- [ ] T015 Write planted faults A to G as patches (text, `git apply --check` only) in C:/GIT/MidiGenesis-tmp/slot4-next/
+- [ ] T015 Write planted faults A to G as patches (text, `git apply --check` only) in C:/GIT/MidiGenesis-tmp/slot4-next/; after the join with MG-4562 cut anew in its folder join-faults/
 - [ ] T016 After the owner's yes: run each fault; the named tests are red, the program is green before and after (SC-004)
 - [ ] T017 Product guards (`agent-ninja-product`), then the generated lists as a separate last commit
 - [ ] T018 Another agent converges on the last commit: converge.md in this folder

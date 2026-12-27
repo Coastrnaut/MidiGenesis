@@ -39,7 +39,8 @@ MVP: US1. Lands with part F (MG-4573, MG-4574, MG-4462) on one gate.
 ## Phase 5: Convergence
 
 The code and the tests are written (fdbc28a4eb, a99e09ae8e, fc94127a2c, 3d869669f9, 446a2734cb); no build or run of them has a log yet. The plants are
-in C:/GIT/MidiGenesis-tmp/closeout-usage/plants/.
+in C:/GIT/MidiGenesis-tmp/closeout-usage/plants/. After the join with MG-5223 (27 December 2026) they no longer fit factory_run.cpp. The same faults, cut anew, and one more
+(4562-no-stop-coming: the last look doesn't ask for an ended song's stop) are in C:/GIT/MidiGenesis-tmp/slot4-next/join-faults/. None has been run; each needs the owner's yes.
 
 - [ ] T010 Build and run core.factory_run, core.factory_model_alias, core.factory_reset_wait, cli.factory_hold_before_start and cli.factory_unsaved_two_jobs with a saved log per FR-008, FR-009, SC-004 (partial)
 - [ ] T011 Show that 4562-today, 4562-no-stop-file, 4562-no-consent-look and 4562-model-after-lock turn the usage-reading cases of core.factory_run or core.factory_model_alias red, one saved log per plant per FR-008 (partial)
