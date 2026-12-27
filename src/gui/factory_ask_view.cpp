@@ -386,6 +386,12 @@ void FactoryAskView::runStep() {
             emit self->batchChanged();
         }, Qt::QueuedConnection);
     };
+    ro.onWaiting = [self](const std::string& line) {  // MG-5245 FR-019
+        QMetaObject::invokeMethod(QCoreApplication::instance(), [self, line] {
+            if (!self || !self->running() || self->hold_.stopAsked() || self->hold_.pauseAsked()) return;
+            self->setStatus(line.empty() ? tr("Making songs...") : QString::fromStdString(line));
+        }, Qt::QueuedConnection);
+    };
     setStatus(tr("Making songs..."));
     state_ = QStringLiteral("running");  // MG-4852: a resumed batch can be paused again
     updateButtons();

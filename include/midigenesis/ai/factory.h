@@ -35,6 +35,7 @@ inline constexpr const char* kCellsSchema = "mg.factory.cells/1";
 inline constexpr const char* kMockSchema = "mg.factory.mock/1";
 inline constexpr const char* kRunSchema = "mg.factory.run/1";
 inline constexpr std::int64_t kHeartbeatSeconds = 30;   // MG-3669: the runner refreshes runner.lock and status.tsv
+inline constexpr std::int64_t kLockStartSeconds = 90;    // MG-5245: no song starts, and a renewal needs the claim, from this age on
 inline constexpr std::int64_t kTakeoverSeconds = 120;   // MG-3669: a heartbeat older than this frees the lock
 inline constexpr std::int64_t kDefaultStallSeconds = 600;
 inline constexpr std::int64_t kNoOutputSeconds = 300;   // MG-4200: a send that has written nothing for this long is named
@@ -495,6 +496,13 @@ std::vector<std::pair<int, int>> startedWithoutFolder(const std::filesystem::pat
 // The last attempt of a song, by its folders and by events.log; 0 only for a song that was never started.
 int lastStartedAttempt(const std::filesystem::path& runDir, int cell);
 std::vector<int> lastStartedAttempts(const std::filesystem::path& runDir, const std::vector<int>& cells);
+// MG-5245: the last attempt of a song that was really seen, as a folder or as its line in events.log. `sure` false: the log or the song's
+// folder can't be read, so there may be others.
+struct AttemptsSeen {
+    int last = 0;
+    bool sure = true;
+};
+AttemptsSeen attemptsSeen(const std::filesystem::path& runDir, int cell);
 // Ruling 349: events.log is missing, but runner.epoch or an attempt folder shows that the run was started.
 bool startedLogGone(const std::filesystem::path& runDir);
 // A song was sent and nothing says which one: the log is gone or can't be read, or an unexplained start line names no song.
@@ -670,10 +678,13 @@ std::string completionLine(const Completion& c);  // "completion: delivered D of
 // token. The lock is read back after writing; a mismatch is factory.runner_busy.
 Result<Json> takeRunnerLock(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {},
                             std::string* ownerOut = nullptr);
-// True while runner.lock still names this owner token (MG-3675 FR-002).
-bool ownsRunnerLock(const std::filesystem::path& runDir, const std::string& owner);
-// With an owner token: factory.runner_superseded when the lock names another owner (the lock is left untouched).
-Status heartbeatRunnerLock(const std::filesystem::path& runDir, std::int64_t now, const std::string& owner = "");
+// MG-5245: ok while runner.lock names this owner token. factory.runner_superseded (another one), factory.runner_lost (no lock file),
+// factory.lock_held (another program has it open), factory.lock_unreadable. It waits for a held file up to this thread's limit.
+Status checkRunnerLock(const std::filesystem::path& runDir, const std::string& owner);
+// Renews the lock: the codes above, or factory.lock_claimed (another runner is taking the lock). Only an own, readable lock is written. From
+// kLockStartSeconds on (by the lock, or by the age that the caller knows) it excludes a takeover with the claim. While the file is held
+// it starts again from the reading, so that nothing waits between reading and replacing.
+Status heartbeatRunnerLock(const std::filesystem::path& runDir, std::int64_t now, const std::string& owner = "", std::int64_t age = 0);
 void releaseRunnerLock(const std::filesystem::path& runDir, const std::string& owner = "");
 // factory.runner_busy while runner.lock is held by a live runner or can't be read (MG-4833).
 Status runnerBusy(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {});

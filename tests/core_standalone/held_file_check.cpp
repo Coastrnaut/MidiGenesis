@@ -76,7 +76,8 @@ MG_TEST_MAIN(held_file_check) {
     {   // two programs, one after the other
         put(file, "old");
         HeldFile first(file, Shares::ReadWrite, 600ms), second(file, Shares::ReadWrite, 1500ms);
-        check(mg::platform::saveAtomic(file, "new").ok(), "two holders in a row");
+        const mg::Status s = mg::platform::saveAtomic(file, "new");
+        check(s.ok(), "two holders in a row" + (s.ok() ? std::string() : ": " + s.error().message));
     }
     if (kHoldsBlock) {  // longer than the limit
         put(file, "old");

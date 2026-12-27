@@ -285,6 +285,17 @@ std::vector<std::pair<int, int>> startedWithoutFolder(const fs::path& runDir) {
     return {out.begin(), out.end()};
 }
 
+AttemptsSeen attemptsSeen(const fs::path& runDir, int cell) {
+    const Started started = startedAttempts(runDir);
+    AttemptsSeen out;
+    const auto folders = attemptFolders(runDir, cell, &out.sure);
+    out.sure = out.sure && !started.anySong;
+    for (const auto* seen : {&folders, &started.attempts})
+        for (const auto& [song, attempt] : *seen)
+            if (song == cell) out.last = std::max(out.last, attempt);
+    return out;
+}
+
 int lastStartedAttempt(const fs::path& runDir, int cell) { return lastStartedAttempts(runDir, {cell}).front(); }
 
 std::vector<int> lastStartedAttempts(const fs::path& runDir, const std::vector<int>& cells) {

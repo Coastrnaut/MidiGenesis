@@ -102,6 +102,7 @@ std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::fi
 // other program shares, a folder with a held file in it can't be renamed, and sometimes the file can't even be read.
 // tryWhileHeld does `step` until it says true ("finished", also for a failure that no hold explains) or the time is over: this thread's
 // limit while one of `files` is held, 31 ms when they are there and not held, no second try otherwise. Linux and macOS: one try.
+inline constexpr std::string_view kHeldText = "another program has it open";  // the reason that a save or a reading then gives
 bool tryWhileHeld(const std::vector<std::filesystem::path>& files, const std::function<bool()>& step);
 // This thread's limit: 2.5 s, and 0.25 s on the window's thread (jobs::registerUiThread). Returns the earlier one.
 std::chrono::milliseconds setHeldFileWait(std::chrono::milliseconds limit);

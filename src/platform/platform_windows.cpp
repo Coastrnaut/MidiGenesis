@@ -471,7 +471,7 @@ Standing standingOf(const std::filesystem::path& path) {
 namespace {
 bool explainedByHold(DWORD error) { return error == ERROR_ACCESS_DENIED || error == ERROR_SHARING_VIOLATION; }
 std::string reasonFor(DWORD error, const std::filesystem::path& file) {
-    return explainedByHold(error) && !heldFile(file).empty() ? "another program has it open"
+    return explainedByHold(error) && !heldFile(file).empty() ? std::string(kHeldText)
                                                              : std::system_category().message(static_cast<int>(error));
 }
 }  // namespace

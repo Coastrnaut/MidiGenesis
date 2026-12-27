@@ -75,7 +75,9 @@ int race(const QString& role, const QString& root) {
         const QString dir = root + "/" + QString::number(i);
         if (!waitFor([&] { return !read(dir + "/go").isEmpty(); })) return 1;
         const auto at = std::chrono::system_clock::time_point(std::chrono::milliseconds(read(dir + "/go").trimmed().toLongLong()));
-        while (std::chrono::system_clock::now() < at) std::this_thread::yield();
+        // Each side goes first in turn, by 6 ms down to nothing; so both ways to win and the narrow cases come up.
+        const auto mine = at + std::chrono::milliseconds((i % 2 == 0) == (role == "renew") ? 0 : 6 - (i / 2) % 7);
+        while (std::chrono::system_clock::now() < mine) std::this_thread::yield();
         bool won = false;
         if (role == "renew") {
             won = fac::heartbeatRunnerLock(pathOf(dir), kT0 + 125, "first").ok();
@@ -144,7 +146,8 @@ struct Batch {
         env.insert("LOCALAPPDATA", home + "/AppData/Local");
         return env;
     }
-    Out command(const QStringList& args) const {
+    Out command(QStringList args, const char* verb = nullptr) const {
+        if (verb) args[1] = verb;
         QProcess p;
         p.setProcessEnvironment(environment());
         p.start(QStringLiteral(MG_WS_EXE), args);
@@ -194,7 +197,7 @@ MG_TEST_MAIN_ARGS(factory_held_files, int argc, char** argv) {
         b.ok(again.code == 0 && b.songsSent() == 2, "the next start sends only song 2, exit " + std::to_string(again.code) + "\n" + again.text.toStdString());
     }
     if (mg::test::kHoldsBlock) {
-        Batch c(tmp.path(), "C-ended", 2);
+        Batch c(tmp.path(), "C-record", 2);
         c.scanWhile({"record 1 6000"});
         QProcess first;
         first.setProcessEnvironment(c.environment());
@@ -208,15 +211,33 @@ MG_TEST_MAIN_ARGS(factory_held_files, int argc, char** argv) {
         c.ok(again.code == 0 && c.songsSent() == 2, "after the end of the runner: song 1 is kept, only song 2 is sent, exit " +
                                                         std::to_string(again.code) + "\n" + again.text.toStdString());
     }
+    if (mg::test::kHoldsBlock) {  // the runner is ended while song 1 is booked and waits for the lock
+        Batch e(tmp.path(), "E-booked", 2);
+        e.scanWhile({"runner.lock 1 8000"});
+        QProcess first;
+        first.setProcessEnvironment(e.environment());
+        first.start(QStringLiteral(MG_WS_EXE), e.runArguments());
+        e.ok(waitFor([&] { return read(e.run + "/events.log").contains("\tlock_wait\t1\t1\t"); }, 30000), "the booked song waits for the lock");
+        first.kill();
+        first.waitForFinished(5000);
+        e.ok(e.songsSent() == 0, "nothing was sent before the end");
+        (void)finish(e.scanner, 20000);
+        const Out again = e.command(e.runArguments());
+        e.ok(again.code == 3 && e.songsSent() == 1, "the next start sends song 2 alone, exit " + std::to_string(again.code) + "\n" + again.text.toStdString());
+        e.ok(e.command({"factory", "status", "--run", e.run}).text.contains("uncertain"), "song 1 is listed, not lost");
+        const Out rerun = e.command(e.runArguments() << "--cell" << "1", "rerun");
+        e.ok(rerun.code == 0 && e.songsSent() == 2, "the rerun sends song 1 once, exit " + std::to_string(rerun.code) + "\n" + rerun.text.toStdString());
+    }
     {
         const QString root = tmp.path() + "/D-race";
         QProcess renews, takes;
         renews.start(QCoreApplication::applicationFilePath(), {"factory_held_files", "race", "renew", root});
         takes.start(QCoreApplication::applicationFilePath(), {"factory_held_files", "race", "take", root});
+        check(renews.waitForStarted(30000), "D: the renewing program starts");
         int both = 0, none = 0, taken = 0;
         for (int i = 0; i < kRounds; ++i) {
             const QString dir = root + "/" + QString::number(i);
-            write(dir + "/runner.lock", R"({"pid":1,"start_time":"x","host":"first-host","started_at":1800000000,"heartbeat_at":1800000000,"owner":"first","epoch":1})");
+            write(dir + "/runner.lock", R"({"pid":)" + QByteArray::number(renews.processId()) + R"(,"start_time":"x","host":"first-host","started_at":1800000000,"heartbeat_at":1800000000,"owner":"first","epoch":1})");
             const auto at = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch() + 60ms).count();
             write(dir + "/go.tmp", QByteArray::number(static_cast<qlonglong>(at)));
             QFile::rename(dir + "/go.tmp", dir + "/go");
@@ -228,7 +249,9 @@ MG_TEST_MAIN_ARGS(factory_held_files, int argc, char** argv) {
             if (renewed != took) check(read(dir + "/runner.lock").contains("\"first\"") == renewed, "D: the lock names the winner, round " + std::to_string(i));
         }
         check(both == 0, "D: both programs had the folder in " + std::to_string(both) + " of " + std::to_string(kRounds) + " rounds");
-        std::printf("D: taken %d, renewed %d, neither %d\n", taken, kRounds - taken - none, none);
+        const int renewedOnly = kRounds - taken - none;
+        std::printf("D: taken %d, renewed %d, neither %d\n", taken, renewedOnly, none);
+        check(taken > 0 && renewedOnly > 0, "D: each side wins at least once, else the rounds prove nothing");
         (void)finish(renews, 20000);
         (void)finish(takes, 20000);
     }

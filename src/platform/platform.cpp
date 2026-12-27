@@ -207,7 +207,6 @@ bool plainFlushOnly() { return plainOnly.load(std::memory_order_relaxed); }
 
 namespace {
 thread_local std::chrono::milliseconds heldFileWait{2500};
-constexpr const char* kHeldText = "another program has it open";
 }  // namespace
 
 std::chrono::milliseconds setHeldFileWait(std::chrono::milliseconds limit) { return std::exchange(heldFileWait, limit); }
@@ -428,7 +427,7 @@ mg::Result<std::string> readLimited(const std::filesystem::path& path, std::size
         in.open(path, std::ios::binary);
         return static_cast<bool>(in);
     });
-    if (!open) return R::fail("io.open", withSystem("cannot open '" + where + "'", heldFile(path).empty() ? "" : kHeldText));
+    if (!open) return R::fail("io.open", withSystem("cannot open '" + where + "'", heldFile(path).empty() ? std::string() : std::string(kHeldText)));
     if (tries > 1) {  // MG-5245: the file may be a new one after the wait
         size = static_cast<std::uintmax_t>(in.seekg(0, std::ios::end).tellg());
         in.seekg(0);

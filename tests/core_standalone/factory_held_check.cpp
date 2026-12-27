@@ -6,6 +6,7 @@
 #include <functional>
 #include <map>
 #include <mutex>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -73,8 +74,8 @@ struct Drill {
     std::atomic<std::int64_t> clock{kT0};
     std::atomic<std::int64_t> steady{500};
     std::function<void(int)> during;
-    std::function<void(int)> booked;  // a song is booked and its program not yet started; the first, the second, ... job
-    std::atomic<int> jobsAtStart{0};
+    std::function<void(int)> booked;  // song n is with the route, its program not yet started; once per song
+    std::set<int> wasBooked;
     std::atomic<bool> offline{false};
     std::atomic<int> usagePercent{-1};  // -1: a route without a usage reading and an approval
     std::function<void(RunOptions&)> more;
@@ -180,20 +181,22 @@ bool PlantedRoute::usesSubscriptionGuard() const { return d_.usagePercent >= 0; 
 std::optional<Error> PlantedRoute::sendHold() const {
     return d_.offline ? std::optional<Error>(Error{"provider.offline", "Offline is on"}) : std::nullopt;
 }
-std::unique_ptr<RouteSender> PlantedRoute::makeSender() {  // the runner calls it once per job, between the booking and the start
-    const int job = ++d_.jobsAtStart;
-    if (d_.booked) d_.booked(job);
-    return std::make_unique<PlantedSender>(d_);
-}
+std::unique_ptr<RouteSender> PlantedRoute::makeSender() { return std::make_unique<PlantedSender>(d_); }
 
 SendOutcome PlantedSender::send(const StructuredRequest& req, const fs::path&) {
+    const int n = d_.numberByText.at(req.turns.front().text);
+    bool first = false;
+    {
+        std::lock_guard<std::mutex> lock(d_.m);
+        first = d_.wasBooked.insert(n).second;
+    }
+    if (first && d_.booked) d_.booked(n);
     if (const auto told = lastLook ? lastLook() : std::nullopt) {  // as the Claude Code route right before its program starts
         SendOutcome refused;
         refused.response.failure = makeFailure(FailureKind::PolicyRefused, told->code, told->message);
         refused.reachedModel = false;
         return refused;
     }
-    const int n = d_.numberByText.at(req.turns.front().text);
     {
         std::lock_guard<std::mutex> lock(d_.m);
         ++d_.sends[n];
@@ -367,7 +370,7 @@ MG_TEST_MAIN(factory_held_check) {
         const RunResult r = d.go();
         check(d.sent(1) == 1 && d.sent(2) == 0, "M1 the song of the second runner isn't sent again" + told(r));
     }
-    {   // M2: a takeover after the booking and before the program starts
+    {   // M2 (a guard): a takeover after the booking and before the program starts
         Drill d(root, "booked", 2);
         std::string other;
         d.booked = [&](int) {
@@ -386,8 +389,8 @@ MG_TEST_MAIN(factory_held_check) {
             auto control = std::make_shared<RunControl>();
             std::thread person;
             std::atomic<bool> holding{false};
-            d.booked = [&](int job) {
-                if (job != jobs) return;
+            d.booked = [&](int n) {
+                if (n != jobs) return;  // song 1, or song 2 while song 1 is under way
                 if (jobs == 2) d.waitFor([&] { return d.sent(1) == 1; });
                 d.hold(d.lock(), Shares::Nothing, 1500ms);
                 holding = true;
@@ -408,14 +411,70 @@ MG_TEST_MAIN(factory_held_check) {
             if (person.joinable()) person.join();
             const std::string name = "M3 " + what;
             if (what == "nothing") {
-                check(r.state == "done" && d.eachOnce(), name + ": the song starts after the hold, and only once" + told(r));
+                check(r.state == "done" && d.eachOnce() && r.sends == 2, name + ": the song starts after the hold, once" + told(r));
+                check(!fs::exists(attemptFolder(d.run, 1, 2)), name + ": it stays one attempt");
             } else {
                 const std::string code = what == "offline" ? "provider.offline" : what == "stop" ? "factory.stop_asked"
                                          : what == "usage" ? "cli.usage.five_hour_pause" : "factory.reply_unsaved";
                 check(r.code == code && d.sent(jobs) == 0, name + ": the song isn't started" + told(r));
             }
         }
-    {   // M4, M7: two living runners in one folder, both sending
+    {   // B1: the wait of a booked song is too long; the cost cap is for two songs
+        Drill d(root, "booked-long", 3);
+        std::string mine;
+        std::thread time;
+        d.more = [](RunOptions& o) { o.caps = usdCaps("2", "1").value(); };
+        d.booked = [&](int n) {
+            if (n != 2) return;
+            mine = get(d.lock());
+            put(d.lock(), "{");
+            d.clock += 95;
+            time = std::thread([&] {
+                std::this_thread::sleep_for(3s);
+                d.clock += 130;
+            });
+        };
+        const RunResult r = d.go();
+        if (time.joinable()) time.join();
+        check(r.code == "factory.lock_held" && r.exitCode == 5 && d.allSends() == 1 && r.sends == 1, "B1 the run ends, the booked song isn't sent" + told(r));
+        check(d.state(2) == "refused" && has(r.message, "Cell 2 was booked and not sent") && has(r.message, "factory rerun --cell 2"), "B1 the text says how it is sent later" + told(r));
+        d.booked = nullptr;
+        fs::remove(d.lock());
+        const RunResult rest = d.go();
+        check(d.sent(3) == 1 && d.sent(2) == 0, "B1 nothing is kept back for song 2: the cap has room for song 3" + told(rest));
+        d.more = [](RunOptions& o) { o.rerunCell = 2; };
+        const RunResult rerun = d.go();
+        check(rerun.code == "factory.cap_usd" && d.sent(2) == 0, "B1 the cap holds for the rerun" + told(rerun));
+    }
+    if (kHoldsBlock) {  // G1: nobody can read the log when the next songs are due
+        Drill d(root, "log-unreadable", 3);
+        d.during = [&](int n) {
+            if (n == 1) std::this_thread::sleep_for(50ms), d.hold(d.run / "events.log", Shares::Nothing, 7000ms);
+        };
+        const RunResult r = d.go();
+        const std::string log = get(d.run / "events.log");
+        check(r.state == "done" && d.eachOnce() && !has(log, "song_taken") && !has(log, "log_lost"), "G1 the songs wait for the log and are all made" + told(r));
+        check(d.began[2] >= d.freeFrom() && !d.saidOnce("another runner has already"), "G1 no song starts before, and nobody blames another runner");
+    }
+    {   // G2: the log can't be read for longer
+        Drill d(root, "log-gone", 3);
+        std::thread time;
+        d.during = [&](int n) {
+            if (n != 1) return;
+            fs::remove(d.run / "events.log");
+            fs::create_directory(d.run / "events.log");
+            time = std::thread([&] {
+                std::this_thread::sleep_for(7s);
+                d.clock += 121;
+            });
+        };
+        const RunResult r = d.go();
+        if (time.joinable()) time.join();
+        check(r.code == "factory.log_unreadable" && r.exitCode == 5 && d.allSends() == 1 && has(r.message, (d.run / "events.log").string()),
+              "G2 the run ends with the log's name" + told(r));
+        check(d.saidOnce("It can't be told whether the next song was started before"), "G2 the wait is told once");
+    }
+    {   // M4, M7 (guards): two living runners in one folder, both sending
         Drill d(root, "two", 4), e(root, "two", 4);
         std::atomic<bool> firstEnded{false};
         RunResult second;
@@ -576,6 +635,24 @@ MG_TEST_MAIN(factory_held_check) {
         };
         const RunResult r = d.go();
         check(r.state == "done" && d.eachOnce() && renewed == kT0 + 600, "T6 after standby the lock is renewed before the next song" + told(r));
+    }
+    if (kHoldsBlock) {  // F1: the next try after a failed renewal comes after 5 s, not after the usual pause
+        Drill d(root, "next-try", 1);
+        double after = -1;
+        d.during = [&](int) {
+            const auto renewed = [&, last = fs::last_write_time(d.lock())] {
+                std::error_code ec;
+                const auto now = fs::last_write_time(d.lock(), ec);
+                return !ec && now != last;
+            };
+            std::this_thread::sleep_for(8s);
+            d.hold(d.lock(), Shares::ReadWrite, 5000ms);  // the first renewal, at 10 s, fails at about 12.5 s
+            d.holds.back()->wait();
+            check(d.waitFor(renewed, 20s), "F1 the lock is renewed again");
+            after = std::chrono::duration<double>(Clock::now() - d.freeFrom()).count();
+        };
+        const RunResult r = d.go(1, 10);
+        check(r.state == "done" && after >= 0 && after < 6.5, "F1 the next try comes within 5 s: " + std::to_string(after) + " s after the hold" + told(r));
     }
     if (kHoldsBlock) {  // T7: Stop is obeyed while a song waits for the lock
         Drill d(root, "stop", 2);
