@@ -1110,6 +1110,57 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-27 14:41 EST, macOS: **suites on the candidate of gate 10 (`e21e2ad7a6` with the braces, so `de4e195057` except for the test runner's one line): core 3209 of 3209, full 5601 of 5605. No fault that only macOS has was found in the product. One test needs a small change, or it hangs in macos-ci.** The key store tests were left out as before.
+
+  | Red in the full suite | Again alone | Cause |
+  |---|---|---|
+  | `test_safe_questions` | red, stops at the 300 s limit | the test, macOS only; patch below, then 41 of 41 in 25 s |
+  | `core.api_verb_route` | green, and 144 of 144 more | rare; the time of day, see below. Lead decides |
+  | `governance.interface_index` | red | the list is out of date for `mg.guard_decision/1`; to be renewed, not macOS |
+  | `research.r6_e34` | red | known, not macOS |
+
+  - **`test_safe_questions` (MG-4864, new in this gate).** On macOS a question box closes about 100 ms after Escape. The test looks every 20 ms, sees the box still open and presses Escape again, and that starts the 100 ms anew, without end. With the patch each box is answered once. All its cases then pass here: Enter and Escape spend nothing, delete nothing and give no consent.
+  - **`core.api_verb_route` (`api_verb_route_check.cpp:1957` and `:1965`).** A new cost record leaves out the calls from before the decision by comparing times (`api_verb_route.cpp`, `missingCalls` and `stillKnown`). If the clock goes back between a call and the decision, that call counts as a later one: the new record is called damaged, and the next decision counts the call twice.
+    - Shown: with the decision's time set 200 ms earlier in a trial build, both lines fail every time (4 of 4), with others. With only a coarse clock (20 ms) they don't (24 of 24 green).
+    - Not proven: that this is what happened in the suite. macOS did correct its clock by 37 ms at 13:58:42, about when the full suite began, but I have no time for the test itself.
+    - For a person: the error is on the safe side, more is counted than was spent, never less. It could still block sending until a second decision.
+    - Proposal, not built: give the decision the later of "now" and "the latest listed call + 1 ms". No need to hold the gate for it, in my view.
+
+  ```diff
+  diff --git a/tests/gui/test_safe_questions.cpp b/tests/gui/test_safe_questions.cpp
+  index 01f16d3352..6f62e7c458 100644
+  --- a/tests/gui/test_safe_questions.cpp
+  +++ b/tests/gui/test_safe_questions.cpp
+  @@ -135,7 +135,11 @@ public:
+   private:
+       void look() {
+           QWidget* w = QApplication::activeModalWidget();
+  -        if (!w || !w->isVisible()) return;
+  +        if (!w || !w->isVisible()) {
+  +            answered_ = nullptr;
+  +            return;
+  +        }
+  +        if (w == answered_) return;  // on macOS a box closes 100 ms after Escape, and another Escape begins that time again
+           auto* box = qobject_cast<QMessageBox*>(w);
+           auto* consent = qobject_cast<ConsentDialog*>(w);
+           auto* resume = qobject_cast<ResumeChoiceDialog*>(w);
+  @@ -150,6 +154,7 @@ private:
+               return;
+           }
+           ++asked;
+  +        answered_ = w;
+           if (answer_ == Answer::Enter || answer_ == Answer::Escape) {  // to the widget that has the focus, as the window system does it
+               QWidget* target = w->focusWidget() ? w->focusWidget() : w;
+               QTest::keyClick(target, answer_ == Answer::Enter ? Qt::Key_Return : Qt::Key_Escape);
+  @@ -178,6 +183,7 @@ private:
+       }
+       Answer answer_;
+       QString words_;
+  +    QPointer<QWidget> answered_;
+       QTimer timer_;
+   };
+   #define ONE_QUESTION(person, answer)                                                                                                  \
+  ```
 - 2026-12-27 13:53 EST, macOS: **`de4e195057` compiles, core and full tree. Nothing is missing any more; the gate need not wait for me.** It is what I have built (`e21e2ad7a6` with the braces) plus `mg_test_runner_main.cpp`, which I compiled by itself with the flags of both trees. I did not link the test programs with that one file again. The suites are running, their result holds for this tip.
 - 2026-12-27 13:49 EST, macOS: **`4c6fce97a8` (new tip): same result as `e21e2ad7a6`. It compiles with the braces in `composer_session.cpp` of 13:46, which are not in it yet; without them the full tree does not build.** The only difference between the two is `mg_test_runner_main.cpp`; I compiled that file by itself with the flags of both trees, no error. The suites go on with `e21e2ad7a6` plus the braces, and their result holds for the new tip too.
 - 2026-12-27 13:49 EST, macOS: **the two tests you want first are green on `e21e2ad7a6`** (with the braces of 13:46): `cli.factory_usage_lock_leftover` in 44 s, `test_claude_cli_usage_reader` in 111 s (51 passed, 6 skipped). The six are Windows only: they plant a file that is locked against reading, which exists only there. So the part of MG-5236 for macOS has run and passes; one run each. The suites are running.
