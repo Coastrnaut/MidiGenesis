@@ -1393,6 +1393,8 @@ void StudioShell::consolidateDocks() {
                     }
                     return tr("no Claude API key or spending cap is set up");
                 }
+                if (const auto cli = studioCliRoute(w_); cli && cli->settingsProblem())  // MG-4793
+                    return QString::fromStdString(cli->settingsProblem()->message);
                 return tr("its program was not found or it is not connected");
             });
             // MG-3603 (proof E): Brief and Write show the brief editor in the AI verbs panel; Write prepares its preview
@@ -1452,9 +1454,18 @@ void StudioShell::consolidateDocks() {
                     }),
                "run_policy", tr("Run policy"));
         addTab(host(tr("the run controls"),
-                    [this](ComposerServices& s, QWidget* p) -> QWidget* {
+                    [this, composerService](ComposerServices& s, QWidget* p) -> QWidget* {
                         auto* b = new SessionControlsBar(s.controls, p);
                         if (auto sid = s.latestOpenSession()) b->setSession(*sid);
+                        // MG-4749: the buttons reach the composer's run. Once another song is open, `s` is of the song before.
+                        auto here = std::make_shared<bool>(true);
+                        const auto same = [this, song = &s.song] { return w_->document()->workspaceService() == song; };
+                        connect(w_->document(), &StudioDocument::projectOpened, b, [here, same, b] {
+                            *here = *here && same();
+                            if (!*here) b->refresh();
+                        });
+                        b->setRun(composerService, [here, same] { return *here && same(); });
+                        b->openedAgain();  // the tab is built once per opened song
                         // MG-3940: Resume first shows what it will continue, read from the saved session when it opens.
                         b->setResumeItemsSource([&s](const ws::SessionId& sid) {
                             auto view = s.sessions.load(sid);
@@ -1462,7 +1473,7 @@ void StudioShell::consolidateDocks() {
                         });
                         // MG-4405: Save & close closes this window as its own close does; only that records a normal close.
                         connect(b, &SessionControlsBar::closeRequested, w_, [this, bar = QPointer<SessionControlsBar>(b)] {
-                            if (w_->isVisible() && !w_->close() && bar) bar->closeRefused();  // not visible: a second press
+                            if (w_->isVisible() && !w_->close() && bar && !w_->closesWhenRunEnds()) bar->closeRefused();  // not visible: a second press
                         }, Qt::QueuedConnection);
                         // MG-369 follow-up: the person's explicit promotion of the session's draft (autonomous or
                         // collaborative) into main, through the mode authority (one merge version, decision recorded).

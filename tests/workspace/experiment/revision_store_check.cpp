@@ -209,6 +209,63 @@ int recovery(const fs::path& base, const fs::path& installed) {
         CHECK(st2.recordCorrection({"001", w2.F, verdict, "damaged"}).error().code == "revision.correction_unverified");
         CHECK(st2.corrections("001").value().empty());
     }
+    // MG-4774: a half line in the journal, then a selection that stops after the switch: recovery decides from the new
+    // selection's entry and rolls it back (before: that entry was glued to the half line and an older one decided).
+    {
+        World w = build(base / "half-line");
+        RevisionStore st(w.root);
+        CHECK(exper::takeLease(w.root, "001", "worker-A", now(), 3600).ok());
+        CHECK(st.promote({"001", w.A, w.O, "worker-A", 0}).ok());
+        const fs::path log = w.root / "journal" / "001.jsonl";
+        const std::string whole = bytes(log), half = "{\"phase\":\"prep";
+        CHECK(platform::appendDurable(log, half).ok());
+        StoreOptions o;
+        o.crashAt = [](const std::string& x) { return x == "swap"; };
+        RevisionStore stopping(w.root, o);
+        CHECK(!stopping.promote({"001", w.C, w.A, "worker-A", 1}).ok());
+        CHECK(st.pointer("001").value()->revision == w.C && !st.pointer("001").value()->verified);
+        CHECK(bytes(log).rfind(whole + half + "\n", 0) == 0);  // the half line is unchanged
+        auto rec = st.recover("001");
+        CHECK(rec.ok() && rec.value()["state"].asString() == "rolled_back");
+        CHECK(st.pointer("001").value()->revision == w.A && st.pointer("001").value()->verified);
+    }
+    // MG-4774: a stored correction that lost its end at any byte: the title never gets two. A correction that lacks only
+    // its line end still counts.
+    {
+        World w = build(base / "correction-cut");
+        RevisionStore st(w.root);
+        const std::string verdict = sha256Hex("cut verdict");
+        CHECK(st.recordCorrection({"001", w.F, verdict, "first"}).ok());
+        const fs::path log = w.root / "corrections" / "001.jsonl";
+        const std::string line = bytes(log);
+        for (std::size_t n = 1; n <= line.size(); ++n) {
+            CHECK(platform::saveAtomic(log, line.substr(0, n)).ok());
+            auto other = st.recordCorrection({"001", w.C, verdict, "second"});
+            const bool whole = n + 1 >= line.size();
+            CHECK(whole ? !other.ok() && other.error().code == "revision.correction_held" : other.ok());
+            const auto held = st.corrections("001").value();
+            CHECK(held.size() == 1 && held.front()["revision"].asString() == (whole ? w.F : w.C));
+        }
+    }
+    // MG-4774: two writers record different corrections for one title at the same moment: exactly one stays, 20 times.
+    for (int i = 0; i < 20; ++i) {
+        World w = build(base / "correction-race");
+        const std::string verdict = sha256Hex("race verdict");
+        std::atomic<int> ready{0}, stored{0}, held{0};
+        const auto writer = [&](const std::string& revision) {
+            RevisionStore st(w.root);
+            ++ready;
+            while (ready < 2) std::this_thread::yield();
+            auto r = st.recordCorrection({"001", revision, verdict, "race"});
+            if (r.ok() && !r.value()["already"].asBool()) ++stored;
+            else if (!r.ok() && r.error().code == "revision.correction_held") ++held;
+        };
+        std::thread a(writer, w.F), b(writer, w.C);
+        a.join();
+        b.join();
+        CHECK(stored == 1 && held == 1);
+        CHECK(RevisionStore(w.root).corrections("001").value().size() == 1);
+    }
     CHECK(exper::fileDigest(installed) == before);
     return 0;
 }

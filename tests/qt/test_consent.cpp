@@ -190,6 +190,17 @@ void TestConsent::limitsAreEnforced() {
     QVERIFY(gated.send(req()).ok);
     QCOMPARE(gated.send(req()).failure.kind, FailureKind::LimitExceeded);
     QCOMPARE(srv.connections, 2);
+
+    // MG-4735: a request that a layer further in refused never left, so it uses up nothing of the limit.
+    ConsentStore later(d.filePath("later.ini"));
+    ConsentGatedProvider inner(claude, later, cr);
+    ConsentGatedProvider outer(inner, store, cr);
+    for (int i = 0; i < 3; ++i) QCOMPARE(outer.send(req()).failure.kind, FailureKind::ConsentRequired);
+    later.grant(cr, ConsentScope::Session);
+    QVERIFY(outer.send(req()).ok);
+    QVERIFY(outer.send(req()).ok);
+    QCOMPARE(outer.send(req()).failure.code, std::string("consent.max_requests"));
+    QCOMPARE(srv.connections, 4);
 }
 
 void TestConsent::revokeCancelsInFlightAndQueuedWork() {

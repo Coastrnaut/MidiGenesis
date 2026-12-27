@@ -21,6 +21,11 @@
 
 namespace mg::orch {
 
+struct StoredRequest {  // MG-4765, see storedRequests
+    bool withTools = false;
+    int maxTokens = 0;
+};
+
 struct RoleProfile {
     std::string id;     // role id used as change author, e.g. "lead_composer"
     std::string title;  // human-readable title
@@ -57,6 +62,11 @@ struct ProviderBudget {
     // MG-611: output tokens a whole tool loop may use (0 = maxOutputTokens x remaining calls). The coordinator sets the
     // session's remaining output tokens.
     std::int64_t maxLoopOutputTokens = 0;
+    // MG-4765: the limit of the whole run in a resumed run (ToolLoopOptions::runCallLimit).
+    std::optional<int> runCallLimit;
+    std::optional<int> newCallLimit;  // MG-4765: what the role's call limit leaves for its second review (ToolLoopOptions::newCallLimit)
+    // MG-4749: sends a single request and records its answer, or returns the recorded one (sendRecorded). Null: send it directly.
+    std::function<ai::StructuredResponse(ai::ModelProvider&, const ai::StructuredRequest&, const ProviderBudget&)> sendSingle;
 };
 
 class RoleToolSession;  // MG-611, orchestration/role_tool_session.h
@@ -95,12 +105,17 @@ struct Provenance {
     int truncatedResponses = 0;
     std::string stopReasonRaw;
     std::string fallbackCode;
+    std::string limitText;  // MG-4735: the limit that stopped the role's request, in the words of the budget layer. Not in the JSON record.
+    std::optional<ai::ProviderFailure> failure;  // MG-4765: why the model's answer is missing. Not in the JSON record.
     // MG-4554: a request of the role's tool loop went without tools because the loop's output tokens left were below one
     // turn allowance (so no tool round was cut off and paid for). JSON "tools_withheld" only when true.
     bool toolsWithheld = false;
     // MG-4207: the song record row of the exchange whose answer the role used (the last answer of a tool loop); nullopt
     // when none was recorded (offline, no song record, or turns replayed from an earlier run). Not in the JSON record.
     std::optional<std::int64_t> exchange;
+    // MG-4765: the kind of provider that gave a used answer in an earlier part of the run ("" = now); `model` and `provider` then name
+    // that one too. Not in the JSON record.
+    std::string providerProfile;
     // "offline algorithmic (no model)" | "mock provider '<name>' (protocol test, not a real model)" |
     // "model '<model>' via provider '<name>'"; "; late answer kept (<n> ms)" (MG-832) and "; fallback: <reason>" appended
     // when set.

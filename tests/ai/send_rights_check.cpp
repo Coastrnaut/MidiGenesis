@@ -13,21 +13,26 @@
 #include "mg_test_main.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <future>
 #include <memory>
 #include <optional>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/ai/verbs.h"
 #include "midigenesis/arrange/clip_form.h"
 #include "midigenesis/arrange/song_from_source.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/core/random.h"
+#include "midigenesis/core/record_append.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/evolution/crossover_catalog.h"
 #include "midigenesis/evolution/evolution.h"
@@ -171,6 +176,27 @@ void recordCase(const fs::path& work) {
     EXPECT(sr::appendRecord(dir, imp, c, "route").ok());
     const std::string text = readAll(dir / sr::kFileName);
     EXPECT(std::count(text.begin(), text.end(), '\n') == 2);
+    // Ruling 368: another program uses the file: it waits no longer than told, writes nothing and says that nothing was sent.
+    {
+        std::promise<bool> taken;
+        std::promise<void> done;
+        std::thread holder([&] {
+            mg::platform::NamedProcessLock lock(mg::recordLockName(dir / sr::kFileName));
+            taken.set_value(lock.acquire(true));
+            done.get_future().wait();
+        });
+        EXPECT(taken.get_future().get());
+        const auto from = std::chrono::steady_clock::now();
+        const auto busy = sr::appendRecord(dir, imp, c, "route", std::chrono::milliseconds(300));
+        const auto busySong = sr::appendSongRecord(dir, imp, "route", 1, std::chrono::milliseconds(300));
+        const auto took = std::chrono::steady_clock::now() - from;
+        done.set_value();
+        holder.join();
+        EXPECT(!busy.ok() && busy.error().code == sr::kRecordFailedCode && busy.error().message.find("nothing was sent") != std::string::npos);
+        EXPECT(!busySong.ok() && busySong.error().code == sr::kRecordFailedCode);
+        EXPECT(took < std::chrono::seconds(5));
+        EXPECT(readAll(dir / sr::kFileName) == text);
+    }
     // a folder that cannot be made (a file is in the way): refused, nothing written
     fs::create_directories(work, ec);
     { std::ofstream(work / "blocker") << "x"; }

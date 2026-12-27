@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 109,
     "mcp-route": 3,
-    "schema": 448,
+    "schema": 451,
     "sidecar": 1,
     "studio": 217,
     "trace": 2
@@ -5831,6 +5831,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.guard_decision/1",
+      "owner": "MG-4833",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/4833-mg-4833-guard-file-shared-reader",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.handoff.approval/1",
       "owner": "MG-461",
       "owner_source": "source-header",
@@ -6422,6 +6431,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/322-mg-322-workspace-service-api",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.proof_budget_count/1",
+      "owner": "MG-3588",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3588-mg-3588-studio-cli-backend",
       "support": "supported"
     },
     {
@@ -7525,6 +7543,15 @@
     {
       "kind": "schema",
       "name": "mg.studio_api_outcome/1",
+      "owner": "MG-3655",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3655-mg-3655-factory-api-route",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.studio_api_song/1",
       "owner": "MG-3655",
       "owner_source": "source-header",
       "registry": "source",

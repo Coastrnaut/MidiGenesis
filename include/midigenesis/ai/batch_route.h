@@ -26,6 +26,7 @@ struct BatchRouteInput {
     int requests = 1;
     UncachedEquivalent uncachedBooked;  // the counter so far
     CostEstimate uncachedAdds;          // what these requests add to it, at the worst case
+    BudgetTotals open;                  // MG-4735: the part of `spent` that open batches hold, for the refusal's text
 };
 
 struct BatchRouteDecision {

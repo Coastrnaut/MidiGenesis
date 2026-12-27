@@ -346,6 +346,9 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         for (const auto& b : boundaries.asArray())
             out << "model boundary accepted: " << b["from"].asString() << " -> " << b["to"].asString() << " at cell "
                 << b["cell"].asInt() << "\n";
+        const Json lost = fac::lostRecordsAccepted(run);  // MG-4833: accepted by this consent
+        for (const auto& l : lost.asArray())
+            out << "goes on without a record: " << l["why"].asString() << "; a cost that can't be read counts at the planned worst case\n";
         if (auto text = platform::readLimited(run / "run.json", std::size_t{64} << 20); text.ok())
             if (auto planned = Json::parse(text.value()); planned.ok() && planned.value()["arm"]["allow_continuation"].asBool(false))
                 out << kContinuationLine << joinChecksLine(planned.value()["arm"]);

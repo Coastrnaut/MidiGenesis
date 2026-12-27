@@ -462,14 +462,7 @@ void TestUnsavedAnswerKept::closingAsksWithoutAPlaceToSave() {
         lock.reset();
         QString why;
         QVERIFY2(st.doc().switchBranch(QStringLiteral("Other"), nullptr, &why), qPrintable(why));
-        QCoreApplication::processEvents();
-        QVERIFY(st.session().unsavedAnswers() > 0);  // nothing of the session is written on another branch
-        {
-            Answers stay({QStringLiteral("Go back")});
-            QVERIFY(!st.window->close());
-            QCOMPARE(stay.texts.size(), 1);
-        }
-        QVERIFY2(st.doc().switchBranch(QStringLiteral("main"), nullptr, &why), qPrintable(why));
+        // MG-4749: the next save stores the answer on the session's own branch, so closing has nothing to ask.
         QTRY_COMPARE_WITH_TIMEOUT(st.session().unsavedAnswers(), 0, 15000);
         Answers none({});
         QVERIFY(st.window->close());

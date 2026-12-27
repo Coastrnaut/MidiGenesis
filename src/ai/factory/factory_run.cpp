@@ -23,6 +23,7 @@
 #include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/guard_file.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 
@@ -59,11 +60,7 @@ std::string cellFolderName(int n) {
 fs::path cellDir(const fs::path& run, int n) { return run / "cells" / cellFolderName(n); }
 fs::path attemptDir(const fs::path& run, int n, int k) { return cellDir(run, n) / ("attempt-" + std::to_string(k)); }
 
-int lastAttempt(const fs::path& run, int n) {
-    int k = 0;
-    while (fs::exists(attemptDir(run, n, k + 1))) ++k;
-    return k;
-}
+int lastAttempt(const fs::path& run, int n) { return lastStartedAttempt(run, n); }
 
 StructuredRequest requestFor(const Arm& arm, const std::string& text, const std::string& system = std::string()) {
     StructuredRequest r;
@@ -536,7 +533,7 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
     }
     std::error_code ec;
     if (fs::exists(runDir) && !fs::is_empty(runDir, ec))
-        return Result<Json>::fail("factory.mixed", "use a new folder or the run's own folder");
+        return Result<Json>::fail("factory.mixed", planLostText(runDir));
     for (std::size_t i = 0; i < cells.size(); ++i)  // FR-018: the frozen outbound bytes of every cell
     {
         if (auto s = saveText(cellDir(runDir, cells[i].number) / "request.txt", texts[i]); !s.ok()) return Result<Json>(s.error());
@@ -583,11 +580,16 @@ Result<Json> usdCaps(const std::string& capUsdEq, const std::string& cellWorstUs
 Spend spendSoFar(const fs::path& runDir, double cellWorstUsdEq) {
     Spend sp;
     std::error_code ec;
+    for (const auto& [cell, attempt] : startedWithoutFolder(runDir)) {  // MG-4833: sent, although its folder is gone
+        (void)cell, (void)attempt;
+        sp.usdEq += cellWorstUsdEq;
+        ++sp.atWorst;
+    }
     if (!fs::exists(runDir / "cells", ec)) return sp;
     for (const auto& c : fs::directory_iterator(runDir / "cells", ec))
         for (const auto& a : fs::directory_iterator(c.path(), ec)) {
-            if (!fs::exists(a.path() / "record.json", ec)) continue;
-            // a record that cannot be read counts at the worst case, like an unsettled one
+            if (a.path().filename().string().rfind("attempt-", 0) != 0) continue;
+            // a record that is missing (MG-4833) or cannot be read counts at the worst case, like an unsettled one
             const auto rec = loadJson(a.path() / "record.json");
             const Json* cost = rec && rec->contains("cost_usd_eq") ? &(*rec)["cost_usd_eq"] : nullptr;
             const bool settled = rec && (*rec)["budget"].isObject() && (*rec)["budget"]["settled"].isBool() &&
@@ -689,12 +691,12 @@ std::string planSha256(const Json& pin) {
 
 
 std::int64_t startedSends(const fs::path& run) {
-    std::int64_t n = 0;
+    std::int64_t n = static_cast<std::int64_t>(startedWithoutFolder(run).size());
     std::error_code ec;
-    if (!fs::exists(run / "cells")) return 0;
+    if (!fs::exists(run / "cells")) return n;
     for (const auto& c : fs::directory_iterator(run / "cells", ec))
         for (const auto& a : fs::directory_iterator(c.path(), ec))
-            if (fs::exists(a.path() / "record.json")) ++n;
+            if (a.path().filename().string().rfind("attempt-", 0) == 0) ++n;  // MG-4833: also one whose record is gone
     return n;
 }
 
@@ -754,6 +756,7 @@ Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int
     if (!pin) return Status::fail("factory.run", "not a factory run folder");
     if (planSha256(*pin) != planSha)
         return Status::fail("consent.mismatch", "the sha256 is not this run's recorded plan; read the plan again");
+    if (auto caps = plannedCaps(runDir, *pin); !caps.ok()) return Status(caps.error());  // MG-4833: no approval of a cap nobody can read
     const Json& arm = (*pin)["arm"];
     Json consent(JsonObject{{"label", (*pin)["label"]}, {"route", arm["route"]}, {"model", arm["model"]},
                             {"cli_version", arm["cli_version"]}, {"plan_sha256", Json(planSha)},
@@ -770,6 +773,18 @@ Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int
     auto accepted = acceptModelBoundaries(runDir, now);
     if (!accepted.ok()) return Status(accepted.error());
     if (accepted.value().size() > 0) consent["model_boundaries_accepted"] = accepted.value();
+    // MG-4833: the approval of a plan is also the decision to go on without the attempts whose records are lost.
+    if (const Json lost = lostRecordsAccepted(runDir); lost.size() > 0) {
+        consent[kLostRecordsKey] = lost;
+        for (const auto& l : lost.asArray()) {
+            const int cell = static_cast<int>(l["cell"].asInt()), attempt = static_cast<int>(l["attempt"].asInt());
+            // Ruling 349: only this line keeps a lost log known once a new one is begun, so without it nothing is approved.
+            if (!appendEvent(runDir, now, "record_lost_accepted", cell, attempt, "planned", "worst case") && cell == 0 && attempt == 1)
+                return Status::fail("factory.record_unreadable", "the approval could not be written into " + pathToUtf8((runDir / "events.log").make_preferred()) +
+                                                                     ", so the plan is not approved. Close other programs that may be using the file, or move it to "
+                                                                     "another folder, and approve again; nothing was sent");
+        }
+    }
     return saveJson(runDir / "consent.json", consent);
 }
 
@@ -778,7 +793,13 @@ Status releaseRun(const fs::path& runDir, const std::string& author, std::int64_
     if (!pin) return Status::fail("factory.run", "not a factory run folder");
     if ((*pin)["pilot"].asInt(0) == 0) return Status::fail("factory.release", "this run has no pilot to release");
     if (author.empty() || author.size() > 120) return Status::fail("factory.release", "--author NAME (1..120 characters) is required");
-    if (fs::exists(runDir / "release.json")) return Status::fail("factory.release", "the run is already released");
+    const auto before = releasedBy(runDir);
+    if (before.ok() && !before.value().empty()) return Status::fail("factory.release", "the run is already released");
+    if (!before.ok()) {  // MG-4833: the person releases again; the file that does not read is kept under another name
+        const fs::path file = runDir / "release.json";
+        if (auto s = guard::recordDecision(file, "release_again", Json(JsonObject{{"author", Json(author)}, {"why", Json(before.error().message)}}), now); !s.ok()) return s;
+        if (auto aside = guard::keepAside(file); !aside.ok()) return Status(aside.error());
+    }
     return saveJson(runDir / "release.json", Json(JsonObject{{"author", Json(author)}, {"actor", Json("person:" + author)}, {"released_at", Json(now)},
                                                              {"released_at_utc", Json(iso(now))}}));
 }
@@ -800,18 +821,28 @@ static bool replyFileUnsaved(const Json& record) {
     return false;
 }
 
+static std::string lostRecordAction(const fs::path& attemptFolder) {
+    return "the record of this song is missing or can't be read, so it is not sent again in this plan; " + lookFirstText(attemptFolder) +
+           ". If not, check the account for this song, then make a new plan for it if you still need it";
+}
+
 Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLive) {
     auto pin = loadJson(runDir / "run.json");
     if (!pin) return Result<std::vector<CellState>>::fail("factory.run", "not a factory run folder");
     std::vector<CellState> out;
+    std::vector<int> numbers;
+    for (const auto& c : (*pin)["cells"].asArray()) numbers.push_back(static_cast<int>(c["number"].asInt()));
+    const std::vector<int> attempts = lastStartedAttempts(runDir, numbers);
     for (const auto& c : (*pin)["cells"].asArray()) {
         CellState s;
-        s.number = static_cast<int>(c["number"].asInt());
+        s.number = numbers[out.size()];
         s.title = c["title"].asString();
-        s.attempt = lastAttempt(runDir, s.number);
+        s.attempt = attempts[out.size()];
         s.state = "pending";
         if (s.attempt > 0) {
             auto r = loadJson(attemptDir(runDir, s.number, s.attempt) / "record.json");
+            const bool lost = r && !recordProblem(*r).empty();  // MG-4833
+            if (r && !outcomeProblem(*r).empty()) r.reset();  // it doesn't say how the song ended: treated like no record
             s.state = r ? (*r)["state"].asString() : "sending";
             s.code = r ? (*r)["code"].asString() : "";
             s.cls = r ? (*r)["class"].asString() : "";
@@ -827,7 +858,9 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
             if (r && (*r)["joined"]["resolved"].asBool(false) && (*r)["joined"]["seams"].size() > 0)  // MG-4250 FR-014
                 s.joinNotAccepted = withAcceptedJoin(attemptDir(runDir, s.number, s.attempt), *r)["joined"]["accepted_by"].asString().empty();
             const bool recovered = fs::exists(attemptDir(runDir, s.number, s.attempt) / "recovery.json");
-            if (s.state == "sending" && runnerLive && !recovered) {  // MG-3772: a live runner is sending it now
+            std::error_code gone;
+            const bool folder = fs::exists(attemptDir(runDir, s.number, s.attempt), gone);  // MG-4833: no folder, so no runner is at it
+            if (s.state == "sending" && runnerLive && !recovered && folder) {  // MG-3772: a live runner is sending it now
                 s.cls = "live";
                 s.code.clear();
                 s.nextAction = "the live runner is sending this cell; wait for its outcome (do not rerun)";
@@ -836,7 +869,9 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
             }
             if (s.state == "sending") {
                 s.cls = "uncertain";
-                s.nextAction = "the send has no outcome (interrupted); check the account, then factory rerun --cell " + std::to_string(s.number);
+                s.notSentAgain = !r;
+                s.nextAction = r ? "the send has no outcome (interrupted); check the account, then factory rerun --cell " + std::to_string(s.number)
+                                 : lostRecordAction(attemptDir(runDir, s.number, s.attempt));  // MG-4833
             }
             if (s.state == "sending") s.state = "uncertain";
             // MG-3675 FR-005: a recovery is a separate file; it is the attempt's outcome when the record never ended.
@@ -862,6 +897,10 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
                                                          : "the reply file was changed" + rerun + " (it cannot be read: " + bytes.error().message + ")")
                                            : "the reply file is missing" + rerun;
                 }
+            }
+            if (lost && (s.state == "uncertain" || s.state == "failed" || s.state == "refused" || s.state == "incomplete")) {  // no rerun is offered
+                s.notSentAgain = true;
+                s.nextAction = lostRecordAction(attemptDir(runDir, s.number, s.attempt));
             }
         }
         out.push_back(s);
@@ -970,25 +1009,34 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             orderStamp[static_cast<int>(p["cell"].asInt())] =
                 Json(JsonObject{{"seed", il["order_seed"]}, {"position", p["position"]}, {"order_sha256", il["order_sha256"]}});
     }
-    std::map<int, std::string> texts;  // FR-018: the frozen bytes, checked against the pin
-    std::map<int, std::string> systems;  // MG-3654 amendment 006: a sheet's frozen system text per cell
-    for (const auto& row : pin.value()["cells"].asArray()) {
-        const int n = static_cast<int>(row["number"].asInt());
-        auto t = platform::readLimited(cellDir(run, n) / "request.txt", std::size_t{1} << 20);
-        if (!t.ok() || sha256Hex(t.value()) != row["request_sha256"].asString())
-            return R::fail("factory.request_changed", "cell " + std::to_string(n) + ": the planned request bytes are missing or changed; nothing was sent");
-        texts[n] = t.value();
-        if (row.contains("system_sha256")) {  // MG-3654 amendment 006: the sheet's system text, frozen like the request
-            auto sys = platform::readLimited(cellDir(run, n) / "system.txt", std::size_t{1} << 20);
-            if (!sys.ok() || sha256Hex(sys.value()) != row["system_sha256"].asString())
-                return R::fail("factory.request_changed", "cell " + std::to_string(n) + ": the planned system text is missing or changed; nothing was sent");
-            systems[n] = sys.value();
-        }
+    // FR-018: the frozen bytes per cell, and a sheet's frozen system text (MG-3654 amendment 006). planRun compared these texts of the
+    // song list with the sums in the plan. MG-4833: so a missing file does not stop the plan or the songs that are not sent now.
+    std::map<int, std::string> texts, systems;
+    for (const auto& c : cells) {
+        auto t = cellRequestText(c);
+        if (!t.ok()) return R(t.error());
+        texts[c.number] = t.value();
+        if (!c.system.empty()) systems[c.number] = c.system;
     }
+    std::vector<std::pair<fs::path, std::string>> missingTexts;  // written again after the approval, before the song is sent
+    const auto frozen = [&](int n) -> Status {
+        const auto same = [&](const char* name, const std::string& planned) -> Status {
+            const fs::path file = cellDir(run, n) / name;
+            const guard::Look look = guard::look(file, std::size_t{1} << 20);
+            if (look.state == guard::State::Never) missingTexts.emplace_back(file, planned);
+            else if (!look.usable() || look.text != planned)
+                return Status::fail("factory.request_changed",
+                                    "cell " + std::to_string(n) + ": the planned request " + pathToUtf8(fs::path(file).make_preferred()) +
+                                        (look.usable() ? " was changed" : " can't be read (" + look.reason + ")") +
+                                        ", so this batch can't go on. Put back a copy of the file, or make a new plan in a new folder for the songs "
+                                        "you still need; nothing was sent");
+            return okStatus();
+        };
+        if (auto s = same("request.txt", texts.at(n)); !s.ok()) return s;
+        const auto system = systems.find(n);
+        return system == systems.end() ? okStatus() : same("system.txt", system->second);
+    };
     const int pilot = static_cast<int>(pin.value()["pilot"].asInt(0));
-    const double usdCap = pin.value().contains("caps") ? pin.value()["caps"]["usd_eq"].asDouble() : 0.0;
-    const double usdWorst = pin.value().contains("caps") ? pin.value()["caps"]["cell_worst_usd_eq"].asDouble() : 0.0;
-    const bool held = pilot > 0 && !fs::exists(run / "release.json");
     RunResult res;
     res.cell1Text = texts.begin()->second;
     if (const auto s1 = systems.find(texts.begin()->first); s1 != systems.end()) res.cell1System = s1->second;  // MG-3719
@@ -997,11 +1045,52 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         res.state = "planned";
         return res;
     }
+    // MG-4833: a file that guards money or an approval and does not read stops the run here, before any program and any send.
+    const auto caps = plannedCaps(run, pin.value());
+    if (!caps.ok()) return R(caps.error());
+    const double usdCap = caps.value().capUsdEq, usdWorst = caps.value().cellWorstUsdEq;
+    const auto released = pilot > 0 ? releasedBy(run) : Result<std::string>(std::string());
+    if (!released.ok()) return R(released.error());
+    const bool held = pilot > 0 && released.value().empty();
+    // What a live runner is just writing is not lost: then this start is one too many, and nothing is asked.
+    const auto lostOrBusy = [&](const Error& lost) {
+        const Status busy = runnerBusy(run, now(), opt.liveness);
+        return R(busy.ok() ? lost : busy.error());
+    };
     // MG-4119: a request that Claude's safety check stopped is never sent again unchanged (before consent and any program).
-    if (opt.rerunCell && !safetyStopOf(run, *opt.rerunCell).empty())
+    const auto safetyStop = opt.rerunCell ? knownSafetyStop(run, *opt.rerunCell) : Result<std::string>(std::string());
+    if (!safetyStop.ok()) return lostOrBusy(safetyStop.error());
+    if (opt.rerunCell && safetyStop.value().empty() && startsUnknown(run)) {  // the unnamed start may be a later attempt of this song
+        fs::path log = run / "events.log";
+        return lostOrBusy({"factory.safety_stop_unknown",
+                           "cell " + std::to_string(*opt.rerunCell) + ": the list of the started songs " + pathToUtf8(log.make_preferred()) +
+                               " is missing, damaged or can't be read, so it is not known whether this song was sent once more and Claude's safety check stopped "
+                               "it. No song is sent again in this plan. Put back a copy of the file, or check the account and make a new plan for the songs "
+                               "you still need; nothing was sent"});
+    }
+    // An approval says that the run goes on without a lost record, never that its song may be sent again.
+    if (opt.rerunCell && safetyStop.value().empty())
+        for (const LostRecord& l : lostRecords(run))
+            if (l.cell == *opt.rerunCell || (l.cell == 0 && l.attempt == 0))  // 0, 0: no song's folder can be seen
+                return lostOrBusy({"factory.safety_stop_unknown",
+                                   "cell " + std::to_string(*opt.rerunCell) + ": " + l.sentence +
+                                       ", so it is not known whether Claude's safety check stopped this song. It is not sent again in this plan. " +
+                                       (l.attempt > 0 ? "L" + lookFirstText(l.file.parent_path()).substr(1) + ". If not, put" : std::string("Put")) +
+                                       " back a copy of the file, or check the account for this song and then make a new plan for it, with the brief "
+                                       "written differently; nothing was sent"});
+    if (auto s = checkRecords(run, res.planSha256); !s.ok()) return lostOrBusy(s.error());
+    if (!safetyStop.value().empty())
         return R::fail("factory.safety_stop_unchanged", "cell " + std::to_string(*opt.rerunCell) +
                                                             " was stopped by Claude's safety check; it is not sent again unchanged. Write the brief "
                                                             "differently in a new plan (a new run folder), or leave the song out.");
+    // MG-4833: only now, and only for the songs that this run may send.
+    for (std::size_t i = 0; i < cells.size(); ++i) {
+        const int n = cells[i].number;
+        const bool sends = opt.rerunCell ? n == *opt.rerunCell
+                                         : lastAttempt(run, n) == 0 && !(held && static_cast<int>(i) >= pilot) && (!opt.onlyCell || n == *opt.onlyCell);
+        if (!sends) continue;
+        if (auto s = frozen(n); !s.ok()) return R(s.error());
+    }
     // MG-3911: before any program starts (the CLI's version check included): never another login silently.
     if (auto s = checkConfigDir(run, arm); !s.ok()) return R(s.error());
     const std::string configDir = arm.route == "cli" ? cliConfigDir().value() : std::string();
@@ -1079,6 +1168,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 (!opt.onlyCell || cells[i].number == *opt.onlyCell))
                 work.push_back(&cells[i]);
     }
+    for (const auto& [file, text] : missingTexts)  // MG-4833: the person approved these bytes; the song's folder names them again
+        if (auto s = saveText(file, text); !s.ok()) return R(s.error());
     if (!work.empty() && !pin.value().contains("dialect"))  // MG-4210 FR-010: with the lock held, so of two runs only one can keep its dialect
         if (auto s = checkKeptDialect(run, opt.planDialect, true, now()); !s.ok()) return R(s.error());
 
@@ -1364,6 +1455,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                          "sending", "", Json(), false);  // MG-3526: a dead runner leaves a stopped cell
                 if (auto s = writeRecord(dir / "record.json", rec); !s.ok()) {  // FR-005: no record, no send
                     halt = "stopped"; haltCode = s.error().code; haltMessage = "the record could not be written: " + s.error().message;
+                    std::error_code none;
+                    fs::remove(dir, none);  // MG-4833: only an empty folder; a folder without a record means that something was sent
                     return;
                 }
                 lastSend = started;
@@ -2034,10 +2127,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
 
     auto states = cellStates(run);
     if (!states.ok() && halt.empty()) return R(states.error());
-    int open = 0;
+    int open = 0, lost = 0;
     for (const auto& s : states.ok() ? states.value() : std::vector<CellState>{})  // MG-3910: run.json may be gone after a wait
         if (s.state == "pending" || s.state == "uncertain" || s.state == "failed" || s.state == "refused" || s.state == "incomplete")
-            ++open;  // MG-4047: refused; MG-3386: incomplete
+            ++open, lost += s.notSentAgain ? 1 : 0;  // MG-4047: refused; MG-3386: incomplete
     if (!halt.empty()) {
         res.state = halt;
         res.code = haltCode;
@@ -2063,7 +2156,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     } else {
         res.state = "incomplete";
         res.code = "factory.uncertain";
-        res.message = std::to_string(open) + " cells are pending, uncertain, refused, failed or incomplete; rerun them only with `factory rerun`";
+        res.message = std::to_string(open) + " cells are pending, uncertain, refused, failed or incomplete";
+        if (lost < open) res.message += "; rerun them only with `factory rerun`";
+        if (lost > 0)  // MG-4833
+            res.message += (lost < open ? ", except " + std::to_string(lost) : "; " + std::to_string(lost)) +
+                           " without a record: not sent again in this plan; check the account for them, then make a new plan for those you still need";
         res.exitCode = 3;
     }
     if (superseded) {  // FR-002: the new owner keeps the folder's status; this runner only logs its end

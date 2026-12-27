@@ -128,9 +128,19 @@ enum class SendOutcome { None, Answered, FailedSent, FailedUnsent };
 struct SendRecord {
     SendOutcome outcome = SendOutcome::None;
     std::string answerHash;  // Answered
+    std::optional<ai::AnsweredBy> by;  // MG-4765
     std::string code, kind;  // Failed*
     int httpStatus = 0;
 };
+bool refusedByIt(const SendRecord& s) {
+    return s.outcome == SendOutcome::FailedSent && ai::refusedByProvider(ai::makeFailure(failureKindFromName(s.kind), s.code, {}, s.httpStatus));
+}
+// MG-4765: it left, no answer came, and the provider did not refuse it: it may have been charged.
+bool endedWithoutAnswer(const SendRecord& s) {
+    if (s.outcome != SendOutcome::FailedSent || refusedByIt(s)) return false;
+    const auto f = ai::makeFailure(failureKindFromName(s.kind), s.code, {}, s.httpStatus);
+    return f.kind == ai::FailureKind::Cancelled || ai::noAnswerFromModel(f);
+}
 struct TurnLog {
     std::vector<SendRecord> sends;
     int retriesGranted = 0;
@@ -143,8 +153,15 @@ struct TurnLog {
     int delivered() const {
         return static_cast<int>(std::count_if(sends.begin(), sends.end(), [](const SendRecord& s) { return s.outcome != SendOutcome::FailedUnsent; }));
     }
+    // MG-4765: delivered sends that the provider did not refuse itself.
+    int counted() const {
+        return delivered() - static_cast<int>(std::count_if(sends.begin(), sends.end(), [](const SendRecord& s) { return refusedByIt(s); }));
+    }
+    int lostSends() const { return unknownSends() + static_cast<int>(std::count_if(sends.begin(), sends.end(), endedWithoutAnswer)); }
+    bool pending() const { return !answered() && !abandoned && lostSends() > retriesGranted; }
     // A dispatch without an answer that no person has resolved yet.
-    bool unknownPending() const { return !answered() && unknownSends() > retriesGranted && !abandoned; }
+    bool unknownPending() const { return pending() && sends.back().outcome == SendOutcome::None; }
+    bool failedPending() const { return pending() && endedWithoutAnswer(sends.back()); }
 };
 struct ToolLog {
     int starts = 0;
@@ -159,6 +176,10 @@ struct LoopLog {
     std::optional<bool> finishedOk;
     std::string finishCode;
     int records = 0;
+    int startedAt = 0;
+    int lastSend = 0;
+    bool withTools = false;
+    int maxTokens = 0;
 };
 
 Result<LoopLog> readLog(StoreReader& rd, const TaskId& task, std::string_view loopId) {
@@ -166,7 +187,9 @@ Result<LoopLog> readLog(StoreReader& rd, const TaskId& task, std::string_view lo
     if (!evs.ok()) return evs.error();
     LoopLog log;
     auto corrupt = [](const std::string& why) { return fail<LoopLog>("ws.toolloop.integrity", "tool-loop record: " + why); };
+    int place = 0;
     for (const auto& e : evs.value()) {
+        ++place;
         if (e.kind.rfind("toolloop.", 0) != 0) continue;
         auto pj = Json::parse(e.payload);
         if (!pj.ok() || !pj.value().isObject()) return corrupt("unreadable payload");
@@ -176,8 +199,11 @@ Result<LoopLog> readLog(StoreReader& rd, const TaskId& task, std::string_view lo
         if (e.kind == kStarted) {
             if (log.started) return corrupt("started twice");
             log.started = true;
+            log.startedAt = place;
             log.digest = p["request_digest"].asString();
             log.maxIterations = static_cast<int>(p["max_iterations"].asInt(8));
+            log.withTools = p["tools"].isArray() && !p["tools"].asArray().empty();
+            log.maxTokens = static_cast<int>(p["max_tokens"].asInt(0));
             continue;
         }
         if (!log.started) return corrupt("record before start");
@@ -189,14 +215,20 @@ Result<LoopLog> readLog(StoreReader& rd, const TaskId& task, std::string_view lo
         }
         if (turn < 1 || turn > 32) return corrupt("turn out of range");
         TurnLog& t = log.turns[turn];
+        if (e.kind == kDispatched || e.kind == kResolved) {  // MG-4765: the loop goes on after its end
+            log.finishedOk.reset();
+            log.finishCode.clear();
+        }
         if (e.kind == kDispatched) {
             t.sends.push_back(SendRecord{});
+            log.lastSend = place;
         } else if (e.kind == kAnswered || e.kind == kFailed) {
             if (t.sends.empty() || t.sends.back().outcome != SendOutcome::None) return corrupt("answer without dispatch");
             SendRecord& s = t.sends.back();
             if (e.kind == kAnswered) {
                 s.outcome = SendOutcome::Answered;
                 s.answerHash = p["answer"].asString();
+                if (p["model"].isString()) s.by = ai::AnsweredBy{p["model"].asString(), p["provider"].asString()};
             } else {
                 s.outcome = p["unsent"].asBool() ? SendOutcome::FailedUnsent : SendOutcome::FailedSent;
                 s.code = p["code"].asString();
@@ -222,11 +254,20 @@ LoopInfo infoOf(const TaskId& task, std::string loop, const LoopLog& log) {
     i.task = task;
     i.loop = std::move(loop);
     i.requestDigest = log.digest;
+    i.maxIterations = log.maxIterations;
+    i.started = log.startedAt;
+    i.lastSend = log.lastSend;
+    i.withTools = log.withTools;
+    i.maxTokens = log.maxTokens;
     for (const auto& [n, t] : log.turns) {
         if (t.answered()) ++i.turnsAnswered;
         i.sends += static_cast<int>(t.sends.size());
         i.deliveredSends += t.delivered();
+        i.countedSends += t.counted();
+        if (!t.answered()) i.unansweredSends += std::max(0, t.counted() - t.retriesGranted);
         if (t.unknownPending() && !i.unknownTurn) i.unknownTurn = n;
+        if (t.failedPending() && !i.failedTurn) i.failedTurn = n;
+        i.retryAgreed = i.retryAgreed || (!t.answered() && !t.abandoned && t.retriesGranted > 0 && !t.pending());
     }
     for (const auto& [k, tl] : log.tools)
         if (tl.resultHash) ++i.toolResults;
@@ -261,6 +302,8 @@ public:
     std::optional<Error> error;  // integrity problems: the run returns this error
     int lost = 0;
     bool resent = false;
+    bool sent = false;  // a request left in this run
+    bool replyNotRecorded = false;
     int recomputed = 0, mismatches = 0;
     int priorSends = 0;
 
@@ -292,14 +335,21 @@ public:
                                     : "the tool loop could not be recorded in the workspace (" + s.error().code + "); nothing further was sent or run");
     }
 
-    Status start(const std::string& digest, const std::vector<ai::ClientTool>& tools, int maxIterations) {
+    Status start(const std::string& digest, const std::vector<ai::ClientTool>& tools, int maxIterations, int maxTokens) {
         Json p = Json::object();
         p["request_digest"] = digest;
         p["max_iterations"] = maxIterations;
+        p["max_tokens"] = maxTokens;
         Json names = Json::array();
         for (const auto& t : tools) names.push(t.definition.name);
         p["tools"] = names;
         return record(kStarted, p);
+    }
+
+    // Not for a loop that ended without a result: it is replayed as it ended.
+    bool holdsAnswer(int iteration) const override {
+        const auto t = log_.turns.find(iteration);
+        return log_.finishedOk.value_or(true) && t != log_.turns.end() && t->second.answered();
     }
 
     std::optional<ai::StructuredResponse> savedResponse(int iteration) override {
@@ -314,11 +364,13 @@ public:
                 auto r = answerFrom(b.value());
                 if (!r) return integrity("unreadable saved answer");
                 r->isMock = false;
+                r->answeredBy = s.by ? s.by : opts_.unnamedAnswersBy;
                 return r;
             }
         }
         const auto& last = it->second.sends.empty() ? SendRecord{} : it->second.sends.back();
-        if (!it->second.sends.empty() && last.outcome == SendOutcome::FailedSent) {
+        if (!it->second.sends.empty() && last.outcome == SendOutcome::FailedSent && !maySendAgain(last) &&
+            !(endedWithoutAnswer(last) && !it->second.pending())) {  // MG-4765: unless the person decided about it
             ai::StructuredResponse r;
             r.ok = false;
             r.failure = ai::makeFailure(failureKindFromName(last.kind), last.code, "saved failure of this turn (it was sent; not repeated)",
@@ -335,14 +387,19 @@ public:
             return ai::makeFailure(ai::FailureKind::PolicyRefused, "toolloop.decision_needed",
                                    "turn " + std::to_string(iteration) +
                                        " was sent but its answer was not saved; it may already have been charged. Nothing is sent until the person decides.");
+        if (opts_.beforeNewSend && !asked_) {
+            if (auto no = opts_.beforeNewSend()) return no;
+            asked_ = true;
+        }
         if (opts_.maxSends) {  // MG-611 follow-up: earlier runs' sends count against the loop's budget
             int total = 0;
-            for (const auto& [n, tl] : log_.turns) total += tl.delivered();
+            for (const auto& [n, tl] : log_.turns)
+                total += tl.delivered() - static_cast<int>(std::count_if(tl.sends.begin(), tl.sends.end(), [this](const SendRecord& s) { return maySendAgain(s); }));
             if (total >= *opts_.maxSends)
                 return ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.calls",
                                        "the loop's provider call budget is spent (" + std::to_string(total) + " recorded send(s)); nothing was sent");
         }
-        const bool resend = t.unknownSends() > 0;
+        const bool resend = t.lostSends() > 0;
         Json p = Json::object();
         p["turn"] = iteration;
         p["send"] = static_cast<std::int64_t>(t.sends.size() + 1);
@@ -350,12 +407,15 @@ public:
         if (req.tools.empty() && !handlers_.empty()) p["without_tools"] = true;  // MG-4554 (absent when the tools were offered)
         if (auto s = record(kDispatched, p); !s.ok()) return recordFailure(s);
         t.sends.push_back(SendRecord{});
+        sent = true;
         if (resend) resent = true;
         return std::nullopt;
     }
 
     std::optional<ai::ProviderFailure> afterResponse(int iteration, const ai::StructuredResponse& r) override {
         TurnLog& t = log_.turns[iteration];
+        if (opts_.openWithoutAnswer && !r.ok && (ai::noAnswerFromModel(r.failure) || r.failure.kind == ai::FailureKind::Cancelled) && !ai::failedBeforeSending(r.failure) && !ai::refusedByProvider(r.failure))
+            return std::nullopt;  // MG-4765: nobody knows whether it was charged; the turn stays without an answer
         Json p = Json::object();
         p["turn"] = iteration;
         if (opts_.ledgerAttempt)
@@ -365,6 +425,10 @@ public:
         if (r.ok) {
             p["stop_reason"] = ai::stopReasonName(r.stopReason);
             p["usage_known"] = r.usage.reported;
+            if (opts_.asked) {
+                p["model"] = opts_.asked->model;
+                p["provider"] = opts_.asked->provider;
+            }
             if (t.sends.size() > 1) p["new_answer"] = true;  // nondeterminism: may differ from a lost earlier answer
             std::string hash;
             s = record(kAnswered, p, answerBytes(r), &hash);
@@ -380,8 +444,12 @@ public:
             rec.outcome = unsent ? SendOutcome::FailedUnsent : SendOutcome::FailedSent;
             rec.code = r.failure.code;
             rec.kind = ai::failureKindName(r.failure.kind);
+            rec.httpStatus = r.failure.httpStatus;
         }
-        if (!s.ok()) return recordFailure(s);
+        if (!s.ok()) {
+            replyNotRecorded = rec.outcome != SendOutcome::FailedUnsent;
+            return recordFailure(s);
+        }
         if (!t.sends.empty()) t.sends.back() = rec;
         return std::nullopt;
     }
@@ -453,6 +521,10 @@ public:
     const LoopLog& log() const { return log_; }
 
 private:
+    // MG-4765: a refusal by the provider itself, in a resumed run and a loop that has no result.
+    bool maySendAgain(const SendRecord& s) const {
+        return opts_.openWithoutAnswer && !log_.finishedOk.value_or(false) && refusedByIt(s);
+    }
     std::optional<ai::StructuredResponse> integrity(const std::string& why) {
         if (!error) error = Error{"ws.toolloop.integrity", "a saved tool-loop answer cannot be read (" + why + "); nothing was sent"};
         ai::StructuredResponse r;
@@ -472,17 +544,19 @@ private:
     LoopLog log_;
     const DurableLoopOptions& opts_;
     int written_ = 0;
+    bool asked_ = false;
     std::optional<ai::ProviderFailure> pendingFailure_;
     std::map<std::string, const ai::ToolHandler*> handlers_;
 };
 
 // Whether a loop result ends the loop for good (recorded as finished).
-bool finalOutcome(const ai::ToolLoopResult& r) {
+bool finalOutcome(const ai::ToolLoopResult& r, bool openWithoutAnswer) {
     if (r.ok) return true;
     const std::string& c = r.failure.code;
     if (c == "toolloop.decision_needed" || c == "toolloop.record" || c == "toolloop.interrupted" || c == "ws.toolloop.integrity") return false;
     if (c == "toolloop.abandoned") return true;
     if (c.rfind("tool.", 0) == 0) return true;  // MG-174 protocol and bound failures are final
+    if (openWithoutAnswer && r.providerCalls > 0 && (ai::noAnswerFromModel(r.failure) || r.failure.kind == ai::FailureKind::Cancelled)) return false;  // MG-4765
     return !ai::failedBeforeSending(r.failure);  // nothing sent: the turn may be sent again later
 }
 
@@ -571,7 +645,7 @@ Result<DurableLoopRun> runDurableToolLoop(WorkspaceStore& store, const TaskId& t
     Journal journal(store, ids, task, loopId, std::move(log), options, tools);
     DurableLoopRun run;
     if (!wasStarted) {
-        if (auto s = journal.start(digest, tools, maxIterations); !s.ok()) {
+        if (auto s = journal.start(digest, tools, maxIterations, request.maxTokens); !s.ok()) {
             run.result.failure = *journal.recordFailure(s);
             run.status = LoopStatus::NotStarted;
             return run;
@@ -581,17 +655,20 @@ Result<DurableLoopRun> runDurableToolLoop(WorkspaceStore& store, const TaskId& t
     lo.maxIterations = maxIterations;
     lo.journal = &journal;
     if (lo.correlationId.empty()) lo.correlationId = loopId;
-    run.result = ai::runToolLoop(provider, request, tools, lo);
+    ai::StructuredRequest asked = request;
+    asked.recorded = true;  // MG-4749: the journal writes each send before it happens
+    run.result = ai::runToolLoop(provider, asked, tools, lo);
     if (journal.error) return journal.error.value();
     run.providerCalls = run.result.providerCalls;
     run.replayedTurns = run.result.replayedTurns;
     run.replayedToolResults = run.result.replayedToolResults;
     run.lostToolResults = journal.lost;
     run.resentAfterUnknown = journal.resent;
+    run.replyNotRecorded = journal.replyNotRecorded;
     run.recomputedToolResults = journal.recomputed;
     run.recomputeMismatches = journal.mismatches;
     run.priorSends = journal.priorSends;
-    if (!wasFinished && finalOutcome(run.result)) {
+    if ((!wasFinished || journal.sent) && finalOutcome(run.result, options.openWithoutAnswer)) {
         Json p = Json::object();
         p["ok"] = run.result.ok;
         p["code"] = run.result.ok ? std::string() : run.result.failure.code.substr(0, 64);
@@ -646,34 +723,76 @@ Result<std::vector<LoopInfo>> openLoops(WorkspaceStore& store) {
     return R(std::move(out));
 }
 
+Result<std::vector<LoopInfo>> recordedLoops(WorkspaceStore& store, std::string_view prefix) {
+    using R = Result<std::vector<LoopInfo>>;
+    auto rd = store.read();
+    if (!rd.ok()) return rd.error();
+    auto sessions = rd.value()->sessions();
+    if (!sessions.ok()) return sessions.error();
+    std::vector<LoopInfo> out;
+    for (const auto& s : sessions.value()) {
+        auto tasks = rd.value()->tasks(s.id);
+        if (!tasks.ok()) return tasks.error();
+        for (const auto& t : tasks.value()) {
+            auto evs = rd.value()->eventsFor(t.id.str());
+            if (!evs.ok()) return evs.error();
+            std::set<std::string> loops;
+            for (const auto& e : evs.value()) {
+                if (e.kind.rfind("toolloop.", 0) != 0) continue;
+                auto p = Json::parse(e.payload);
+                if (!p.ok() || !p.value().isObject()) return R::fail("ws.toolloop.integrity", "tool-loop record: unreadable payload");
+                const std::string loop = p.value()["loop"].asString();
+                if (!validLoopId(loop)) return R::fail("ws.toolloop.integrity", "tool-loop record: no loop id");
+                if (loop.rfind(prefix, 0) == 0) loops.insert(loop);
+            }
+            for (const auto& l : loops) {
+                auto log = readLog(*rd.value(), t.id, l);
+                if (!log.ok()) return log.error();
+                out.push_back(infoOf(t.id, l, log.value()));
+            }
+        }
+    }
+    return R(std::move(out));
+}
+
 Status resolveUnknownTurn(WorkspaceStore& store, const TaskId& task, std::string_view loopId, Resolution choice, const Actor& actor,
                           bool acknowledgePossibleDuplicateCharge, bool billable, IdGenerator& ids) {
-    if (!validLoopId(loopId)) return Status::fail("ws.toolloop.id", "a loop id is 1..48 of [a-z0-9_-]");
+    return resolveUnknownTurns(store, std::vector<LoopDecision>{LoopDecision{task, std::string(loopId), choice, acknowledgePossibleDuplicateCharge}}, actor, billable, ids);
+}
+
+Status resolveUnknownTurns(WorkspaceStore& store, const std::vector<LoopDecision>& decisions, const Actor& actor, bool billable, IdGenerator& ids) {
+    for (const auto& d : decisions)
+        if (!validLoopId(d.loop)) return Status::fail("ws.toolloop.id", "a loop id is 1..48 of [a-z0-9_-]");
     if (actor.kind != ActorKind::User)
         return Status::fail("ws.toolloop.not_permitted", "only the person decides about a turn whose answer was lost");
     if (store.readOnly()) return Status::fail("ws.service.read_only", "workspace is open read-only");
-    if (choice == Resolution::Send) return Status::fail("ws.toolloop.choice", "a sent turn can be retried or abandoned, not sent as new");
-    if (choice == Resolution::Retry && billable && !acknowledgePossibleDuplicateCharge)
-        return Status::fail("ws.toolloop.confirmation",
-                            "the lost turn may already have been charged; retrying may charge again - confirm to retry");
-    auto evt = ids.next<IdKind::Event>();
-    if (!evt.ok()) return evt.error();
+    for (const auto& d : decisions) {
+        if (d.choice == Resolution::Send) return Status::fail("ws.toolloop.choice", "a sent turn can be retried or abandoned, not sent as new");
+        if (d.choice == Resolution::Retry && billable && !d.acknowledgePossibleDuplicateCharge)
+            return Status::fail("ws.toolloop.confirmation",
+                                "the lost turn may already have been charged; retrying may charge again - confirm to retry");
+    }
+    if (decisions.empty()) return okStatus();
     auto tx = store.write();
     if (!tx.ok()) return tx.error();
     auto& w = *tx.value();
-    auto log = readLog(w, task, loopId);
-    if (!log.ok()) return log.error();
-    const LoopInfo info = infoOf(task, std::string(loopId), log.value());
-    if (info.status != LoopStatus::DecisionNeeded || !info.unknownTurn)
-        return Status::fail("ws.toolloop.state", "loop '" + std::string(loopId) + "' has no turn waiting for a decision");
-    Json p = Json::object();
-    p["loop"] = std::string(loopId);
-    p["turn"] = *info.unknownTurn;
-    p["choice"] = choice == Resolution::Retry ? "retry" : "abandon";
-    p["actor"] = actor.label();
-    p["acknowledged"] = acknowledgePossibleDuplicateCharge;
-    p["billable"] = billable;
-    if (auto s = w.appendEvent(EventRecord{evt.value(), kResolved, task.str(), p.dump(), utcNow()}); !s.ok()) return s;
+    for (const auto& d : decisions) {
+        auto evt = ids.next<IdKind::Event>();
+        if (!evt.ok()) return evt.error();
+        auto log = readLog(w, d.task, d.loop);
+        if (!log.ok()) return log.error();
+        const LoopInfo info = infoOf(d.task, d.loop, log.value());
+        const auto turn = info.status == LoopStatus::DecisionNeeded ? info.unknownTurn : info.failedTurn;
+        if (!turn) return Status::fail("ws.toolloop.state", "loop '" + d.loop + "' has no turn waiting for a decision");
+        Json p = Json::object();
+        p["loop"] = d.loop;
+        p["turn"] = *turn;
+        p["choice"] = d.choice == Resolution::Retry ? "retry" : "abandon";
+        p["actor"] = actor.label();
+        p["acknowledged"] = d.acknowledgePossibleDuplicateCharge;
+        p["billable"] = billable;
+        if (auto s = w.appendEvent(EventRecord{evt.value(), kResolved, d.task.str(), p.dump(), utcNow()}); !s.ok()) return s;
+    }
     return w.commit();
 }
 

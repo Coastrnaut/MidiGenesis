@@ -258,7 +258,8 @@ constexpr int kPrograms = 8;
 
 // One program: it waits until all programs of the round are there, so that they write at the same moment, then records
 // consent for two songs at once, ten times each (the load of modeConcurrent). It prints one line per consent that the
-// store said is recorded, and one line per refusal.
+// store said is recorded, one line per consent that every call refused ("not recorded: "), and one line per refusal with
+// the time that call took.
 int modeShared(const fs::path& storePath, const fs::path& meeting, int programs, const ws::ConsentStoreOptions& wait) {
     ws::MemoryWorkspaceStore stores[2];
     std::vector<ws::WorkspaceService> songs;
@@ -284,9 +285,12 @@ int modeShared(const fs::path& storePath, const fs::path& meeting, int programs,
         recorders.emplace_back([&, t] {
             ws::ConsentStoreFile store(storePath, wait);
             for (int i = 0; i < 10; ++i) {
+                const auto start = std::chrono::steady_clock::now();
                 const auto done = ws::recordSongConsent(store, songs[static_cast<std::size_t>(t)], scopes[i % 2], "cli", ws::utcNow());
+                const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
                 if (done.ok()) kept[t][i % 2] = true;
-                else refusals[t].push_back("song " + std::to_string(t + 1) + " call " + std::to_string(i + 1) + ": " + done.error().code + " " + done.error().message);
+                else refusals[t].push_back("song " + std::to_string(t + 1) + " call " + std::to_string(i + 1) + ": " + done.error().code + " " + done.error().message +
+                                           " (after " + std::to_string(ms) + " ms)");
             }
         });
     for (auto& th : recorders) th.join();
@@ -297,18 +301,28 @@ int modeShared(const fs::path& storePath, const fs::path& meeting, int programs,
             refused = true;
         }
         auto& song = songs[static_cast<std::size_t>(t)];
-        for (int k = 0; k < 2; ++k)
-            if (kept[t][k])
-                std::printf("recorded: %s %s %s\n", song.info().id.str().c_str(), ws::songConsentAnchor(song).value().value_or(std::string()).c_str(), scopes[k]);
+        for (int k = 0; k < 2; ++k)  // a consent that every call refused is named too: the store must not hold it
+            std::printf("%s: %s %s %s\n", kept[t][k] ? "recorded" : "not recorded", song.info().id.str().c_str(),
+                        ws::songConsentAnchor(song).value().value_or(std::string()).c_str(), scopes[k]);
     }
     return refused ? 1 : 0;
 }
 
+// The wait of the studio and the command line (the default ConsentStoreOptions, 5000 ms in the plan of MG-4201), written
+// out here so that a shorter default can't make a quick "busy" look like a whole wait.
+constexpr long long kStudioLockWaitMs = 5000;
+
+// With the studio's wait, a program that met a busy lock after the whole wait is an honest refusal ("nothing was written"),
+// not a fault of MG-4201, whose subject is a read that meets a write (ws.consent.store_io). Such a run is counted and
+// printed, and passes only when every refusal of the program is ws.consent.store_busy after at least kStudioLockWaitMs, and
+// no consent that it didn't record is in the store. Any other refusal, a quicker "busy", a program that didn't end or a lost
+// consent fails. With the 20-second wait every refusal fails, as before.
 int modeMany(const fs::path& scratch, int rounds, bool studioWait) {
     const fs::path d = freshDir(scratch, studioWait ? "many-studio-wait" : "many");
     const fs::path storePath = d / "consent-store.json";  // one file for every program of every round
-    std::set<std::string> recordedLines;
+    std::set<std::string> recordedLines, notRecordedLines;
     int refusedRuns = 0, refusedRounds = 0;
+    int busyRuns = 0, busyCalls = 0, busyEarly = 0, ioRefusals = 0, otherRefusals = 0;
     for (int round = 1; round <= rounds; ++round) {
         const fs::path meeting = d / ("round-" + std::to_string(round));
         fs::create_directories(meeting);
@@ -330,12 +344,41 @@ int modeMany(const fs::path& scratch, int rounds, bool studioWait) {
                 program.waitForFinished(5000);
             }
             std::istringstream lines(program.readAll().toStdString());
+            int busyHere = 0, faultsHere = 0;
             for (std::string line; std::getline(lines, line);) {
                 if (!line.empty() && line.back() == '\r') line.pop_back();
-                if (line.rfind("recorded: ", 0) == 0) recordedLines.insert(line);
-                else std::fprintf(stderr, "round %d program %d: %s\n", round, p + 1, line.c_str());
+                if (line.rfind("recorded: ", 0) == 0) {
+                    recordedLines.insert(line);
+                    continue;
+                }
+                if (line.rfind("not recorded: ", 0) == 0) {
+                    notRecordedLines.insert("recorded: " + line.substr(14));  // in the form of the store's lines
+                    continue;
+                }
+                std::fprintf(stderr, "round %d program %d: %s\n", round, p + 1, line.c_str());
+                if (line.rfind("refused: ", 0) != 0) continue;
+                const auto at = line.find(": ws.consent.");
+                const std::string code = at == std::string::npos ? std::string() : line.substr(at + 2, line.find(' ', at + 2) - (at + 2));
+                long long ms = -1;
+                const auto after = line.rfind(" (after ");
+                if (after != std::string::npos) ms = std::atoll(line.c_str() + after + 8);
+                if (code == "ws.consent.store_busy") {
+                    ++busyCalls;
+                    if (ms >= kStudioLockWaitMs) ++busyHere;
+                    else {
+                        ++busyEarly;
+                        ++faultsHere;
+                    }
+                } else {
+                    ++(code == "ws.consent.store_io" ? ioRefusals : otherRefusals);
+                    ++faultsHere;
+                }
             }
-            if (!ended || program.exitStatus() != QProcess::NormalExit || program.exitCode() != 0) ++refusedHere;
+            const bool refusedRun = !ended || program.exitStatus() != QProcess::NormalExit || program.exitCode() != 0;
+            const bool honestBusy = studioWait && ended && program.exitStatus() == QProcess::NormalExit && program.exitCode() == 1 &&
+                                    busyHere > 0 && faultsHere == 0;
+            if (honestBusy) ++busyRuns;
+            else if (refusedRun) ++refusedHere;
         }
         refusedRuns += refusedHere;
         refusedRounds += refusedHere > 0 ? 1 : 0;
@@ -351,11 +394,25 @@ int modeMany(const fs::path& scratch, int rounds, bool studioWait) {
             std::fprintf(stderr, "not in the store, %s\n", line.c_str());
             ++lost;
         }
+    int notRecordedInStore = 0;
+    for (const auto& line : notRecordedLines)
+        if (inStore.count(line)) {
+            std::fprintf(stderr, "refused, but in the store, %s\n", line.c_str());
+            ++notRecordedInStore;
+        }
     std::printf("many: %d rounds of %d programs, %d runs with a refusal in %d rounds; %d consents recorded, %d of them not in the store\n", rounds,
                 kPrograms, refusedRuns, refusedRounds, static_cast<int>(recordedLines.size()), lost);
+    std::printf("many: %d runs refused only by a busy lock after the whole wait of %lld ms (%d calls, %d consents not recorded, %d of them in "
+                "the store); %d busy refusals before the wait, %d ws.consent.store_io refusals, %d other refusals\n",
+                busyRuns, kStudioLockWaitMs, busyCalls, static_cast<int>(notRecordedLines.size()), notRecordedInStore, busyEarly,
+                ioRefusals, otherRefusals);
     CHECK(refusedRuns == 0);
+    CHECK(busyEarly == 0);  // planted-4201-short-wait.patch: a "busy" after 1 ms instead of the studio's wait
+    CHECK(ioRefusals == 0);
     CHECK(lost == 0);
-    CHECK(static_cast<int>(recordedLines.size()) == rounds * kPrograms * 2 * 2);  // two songs, two scopes per program
+    CHECK(notRecordedInStore == 0);
+    CHECK(studioWait || (busyRuns == 0 && notRecordedLines.empty()));  // the 20-second wait: no refusal at all
+    CHECK(static_cast<int>(recordedLines.size() + notRecordedLines.size()) == rounds * kPrograms * 2 * 2);  // two songs, two scopes per program
     CHECK(inStore == recordedLines);
     std::printf("r6_consent_single_store: OK many\n");
     return 0;

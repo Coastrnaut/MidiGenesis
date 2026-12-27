@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
+- [x] Requirements are testable and unambiguous (ticked 2026-12-26: met, outside reader judge-gate10.md, section "MG-4837 and MG-4839 on main (f9c492b1d8)"; the spec folder is unchanged since f9c492b1d8)
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined

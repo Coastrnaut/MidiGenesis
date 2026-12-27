@@ -133,6 +133,39 @@ private slots:
         qputenv("PATH", QByteArray::fromStdString(pd::pathWithoutClaude(qEnvironmentVariable("PATH").toStdString())));
     }
 
+    // MG-4774: a cut-off last line in the call and outcome records costs only itself; the records of this ask can be read.
+    void recordsAfterACutOffLineCanBeRead() {
+        Bench b;
+        QVERIFY(b.open("a-01"));
+        QVERIFY(b.plant(stream(kAsked, kAsked, "The tempo is steady.")));
+        b.transport->setProject(b.svc->info().id.str());  // as the panel does at each send; before it the folder is another one
+        const QString folder = CliStudioRoute::providerFolder(b.transport->projectDir());
+        QVERIFY(QDir().mkpath(folder));
+        const QByteArray half = "{\"schema\":\"mg.st";
+        for (const char* name : {"/calls.jsonl", "/outcomes.jsonl"}) {
+            QFile f(folder + name);
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write(half) == half.size());
+        }
+        QVERIFY2(b.ask(), qPrintable(b.panel->statusText()));
+        for (const char* name : {"/calls.jsonl", "/outcomes.jsonl"}) {
+            const QList<QByteArray> lines = readAll(folder + name).split('\n');
+            QVERIFY2(lines.size() == 3 && lines[0] == half && lines[2].isEmpty(), name);
+            QVERIFY2(Json::parse(lines[1].toStdString()).ok(), name);
+        }
+    }
+    // MG-4774 FR-013: the call's record can't be written: the answer stays, the person is told, nothing is sent again.
+    void aLostCallRecordIsTold() {
+        Bench b;
+        QVERIFY(b.open("a-01"));
+        QVERIFY(b.plant(stream(kAsked, kAsked, "The tempo is steady.")));
+        b.transport->setProject(b.svc->info().id.str());
+        QVERIFY(QDir().mkpath(CliStudioRoute::providerFolder(b.transport->projectDir()) + "/calls.jsonl/in-the-way"));
+        QVERIFY2(b.ask(), qPrintable(b.panel->statusText()));
+        QVERIFY2(b.panel->answerText().contains("The tempo is steady."), qPrintable(b.panel->answerText()));
+        QVERIFY2(b.panel->statusText().contains("The answer is here, but the record of this call couldn't be saved."), qPrintable(b.panel->statusText()));
+        QCOMPARE(b.route->programStarts(), 1);
+    }
+
     void answerIsKeptAndNamed_data() {
         QTest::addColumn<QString>("start");
         QTest::addColumn<QString>("answer");

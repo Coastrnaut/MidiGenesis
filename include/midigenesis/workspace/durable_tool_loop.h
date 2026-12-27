@@ -51,9 +51,20 @@ struct LoopInfo {
     int toolResults = 0;
     int sends = 0;                    // recorded dispatches (every send of every turn)
     int deliveredSends = 0;           // MG-611 follow-up: dispatches minus refusals that provably sent nothing
+    int countedSends = 0;             // MG-4765: deliveredSends minus requests that the provider refused: they count towards a call limit
+    int unansweredSends = 0;          // MG-4765: counted sends without an answer that no "Retry" of the person covers
+    int maxIterations = 0;            // the call limit that the loop was started with
     std::optional<int> unknownTurn;   // the turn waiting for a person's decision (DecisionNeeded)
+    // MG-4765: a turn whose request ended without an answer (no answer in time, a server fault, stopped by the person) and may have been
+    // charged. The status stays as it is; a resumed run asks the person, and resolveUnknownTurn takes the answer.
+    std::optional<int> failedTurn;
+    bool retryAgreed = false;  // MG-4765: the person chose "Retry" for a lost request, and it was not sent again yet
+    bool withTools = false;           // the request offered tools
+    int maxTokens = 0;                // its output limit; 0 = not recorded (an earlier version)
     std::string requestDigest;
     std::string finishCode;           // finished loops: "" (ok) or the failure code
+    int started = 0;                  // MG-4765: the place of its first record among the task's records
+    int lastSend = 0;                 // MG-4765: the place of its newest request among the task's records (0: none), to compare loops of one task
 };
 
 struct DurableLoopOptions {
@@ -71,6 +82,15 @@ struct DurableLoopOptions {
     // MG-611 follow-up: the loop's delivered sends (all runs; refusals that provably sent nothing excluded) may not
     // exceed this; the next turn is refused unsent (budget.calls) once they do. Empty = no cap beyond the iteration bound.
     std::optional<int> maxSends;
+    // MG-4765: asked once, before the first request of this run leaves; a failure means that nothing is sent or recorded. Stored answers
+    // are used without it.
+    std::function<std::optional<ai::ProviderFailure>()> beforeNewSend;
+    // MG-4765: the model that is asked now; it is recorded with each answer. `unnamedAnswersBy`: who gave the answers whose record
+    // names nobody (written by an earlier version).
+    std::optional<ai::AnsweredBy> asked, unnamedAnswersBy;
+    // MG-4765: a resumed run. A model that gives no answer (ai::noAnswerFromModel) doesn't end the loop: a request that the
+    // provider refused may be sent again later, and one whose fate is unknown waits for the person's decision.
+    bool openWithoutAnswer = false;
 };
 
 struct DurableLoopRun {
@@ -83,6 +103,7 @@ struct DurableLoopRun {
     bool resentAfterUnknown = false;  // this run re-sent a turn whose earlier answer was lost (may differ)
     int recomputedToolResults = 0;    // MG-611 follow-up: replayed results whose handler ran again (`recompute`)
     int recomputeMismatches = 0;      // ... and whose recomputed result differed from the saved one (saved one kept)
+    bool replyNotRecorded = false;    // MG-4749: toolloop.record came after a send, so its reply is not in the workspace
     int priorSends = 0;               // sends recorded by earlier runs of this loop before this run started
 };
 
@@ -102,11 +123,23 @@ Result<DurableLoopRun> runDurableToolLoop(WorkspaceStore& store, const TaskId& t
 Result<LoopInfo> loopStatus(WorkspaceStore& store, const TaskId& task, std::string_view loopId);
 // Every loop of every task of every session that is not finished, in task then start order. Read-only.
 Result<std::vector<LoopInfo>> openLoops(WorkspaceStore& store);
+// MG-4783: every recorded loop whose id starts with `prefix`, finished ones too. Read-only. A tool-loop record that cannot be
+// read is an error (ws.toolloop.integrity), never a loop left out.
+Result<std::vector<LoopInfo>> recordedLoops(WorkspaceStore& store, std::string_view prefix);
 
 // The person's decision on the unknown turn of a loop. Errors: ws.toolloop.not_permitted (not a user),
 // ws.toolloop.state (no unknown turn), ws.toolloop.choice (send is not offered), ws.toolloop.confirmation (billable
 // retry without acknowledgement), ws.toolloop.id, ws.toolloop.integrity, ws.service.read_only, ws.store.*.
 Status resolveUnknownTurn(WorkspaceStore& store, const TaskId& task, std::string_view loopId, Resolution choice, const Actor& actor,
                           bool acknowledgePossibleDuplicateCharge, bool billable = true, IdGenerator& ids = processIdGenerator());
+// MG-4765: several decisions, stored together or not at all.
+struct LoopDecision {
+    TaskId task;
+    std::string loop;
+    Resolution choice = Resolution::Abandon;
+    bool acknowledgePossibleDuplicateCharge = false;
+};
+Status resolveUnknownTurns(WorkspaceStore& store, const std::vector<LoopDecision>& decisions, const Actor& actor, bool billable = true,
+                           IdGenerator& ids = processIdGenerator());
 
 }  // namespace mg::ws
