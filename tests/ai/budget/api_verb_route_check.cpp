@@ -541,6 +541,7 @@ void keyedResendCase() {
 }
 
 // Lines and files that several cases below plant or count.
+void plantJournal(const fs::path& file, std::int64_t micros, bool charged);
 void writeLines(const fs::path& file, const std::vector<std::string>& ls, bool tornLast = false) {
     fs::create_directories(file.parent_path());
     std::ofstream out(file, std::ios::binary);
@@ -630,6 +631,7 @@ void damagedRecordCase() {
         // Damage before the call's open line can't be about it: the resend goes. The damaged open line of a call: refused.
         const fs::path d = start("damaged_before");
         p->script.push_back(okReply("d"));  // four sends below
+        plantJournal(d / "budget-journal.jsonl", 1000, true);  // call 41 was booked by an earlier version; without its record MG-4833 asks
         auto r = make(p, options(d));
         EXPECT(r->grantConsent(kProject).ok());
         add(d, openLine(41, 1000).substr(0, 70) + "\n");
@@ -670,9 +672,11 @@ void damagedRecordCase() {
         for (const bool own : {true, false}) {
             const fs::path record = own ? file(d) : d / "projects" / projectKey("old-project") / "calls.jsonl", aside = d / "aside.jsonl";
             if (own) fs::rename(record, aside, ec);
+            else plantJournal(record.parent_path() / "budget-journal.jsonl", 1000, true);  // its costs are there: only the list can't be read
             fs::create_directories(record, ec);
             noteSongTitle(d, own ? std::string(kProject) : "old-project", own ? "Night Train" : "My old song");
             const std::size_t sent = p->seen.size();
+            EXPECT(!r->costRecordProblem(kProject));  // MG-4833: every cost record counts, so nobody is asked to start a new one
             const SendOutcome no = r->send(kProject, kText, mg::ai::SongContent::noSong());
             EXPECT(!no.ok && !no.providerCalled && no.failureCode == "route.api.record_unreadable" && p->seen.size() == sent);
             // The message names the song and the file, and says what the person can do.
@@ -806,6 +810,7 @@ void damagedRecordCase() {
         // Written before this feature: a second open line right behind a cut-off one. One damaged line, two requests hidden.
         const fs::path d = start("two_in_one_line");
         const std::string cut = openLine(41, 1000);
+        plantJournal(d / "budget-journal.jsonl", 1000, true);  // the record that these requests were booked in (MG-4833)
         writeLines(file(d), {cut.substr(0, cut.size() - 9) + openLine(42, 2000)});
         const OpenCallsRead read = openCallsOf(d, kProject);
         EXPECT(read.calls.empty() && read.damagedLines == std::vector<std::size_t>{1});
@@ -1154,8 +1159,6 @@ void limitOverAllJournalsCase() {
 
 // MG-4716 J4716b N1: each open line's group comes from its reservation's state in its journal (never from a settle line
 // alone): a close that failed to append after an answer, a cancel, an HTTP 500 and a 429.
-void plantJournal(const fs::path& file, std::int64_t micros, bool charged);  // below
-
 void openCallStatesCase() {
     std::printf("case open_call_states\n");
     const fs::path d = freshDir("open_call_states");

@@ -212,7 +212,14 @@ KnownCalls callsOf(const Options& o, const CostRecord& record) {
     }
     bool listed = true;
     for (const auto& r : costRecords(o, {}, listed))
-        if (!r.song.empty()) addCalls(r.file.parent_path(), false, sum);
+        if (!r.song.empty()) {
+            const bool before = sum.listUnreadable;
+            addCalls(r.file.parent_path(), false, sum);
+            // A song that has its own record books there. That its list can't be read says nothing about the shared record of earlier
+            // versions, which may never have been there; the send is refused all the same, with the list named (MG-4776).
+            std::error_code ec;
+            if (!before && fs::exists(r.file, ec)) sum.listUnreadable = false;
+        }
     sum.listUnreadable = sum.listUnreadable || !listed;
     return sum;
 }
