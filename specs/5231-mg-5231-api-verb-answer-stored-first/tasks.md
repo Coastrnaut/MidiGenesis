@@ -35,7 +35,7 @@ Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/. A box is ticked only from i
 
 ## Phase 5: User Story 3 - the person controls the text (P2)
 
-- [ ] T014 [P] [US3] In tests/gui/test_api_verb_route.cpp: `deleteRemovesFile` (answer area Delete with the question answered yes: file gone, record and song stay); `recordsDialogDeletesAnswers` (the records dialog hook removes `replies`); `notWritableAsksOnClose` (unwritable `replies`: the box says only in this window and asks on close); `archiveHoldsNoAnswer` (a song archive made after a stored answer holds no `replies` file)
+- [ ] T014 [P] [US3] In tests/gui/test_api_verb_route.cpp: `deleteRemovesFile` (answer area Delete with the question answered yes: file gone, record and song stay); `recordsDialogDeletesAnswers` (the records dialog hook removes `replies`); `notWritableAsksOnClose` (unwritable `replies`: the box says only in this window and asks on close); `archiveHoldsNoAnswer` (a song archive made after a stored answer holds no `replies` file); `storedClosesWithoutQuestion` (a stored answer: closing and a new send ask nothing, analyze A4); `unreadableAnswerNamed` (a stored file that can't be read at opening: not shown, the status line names the file and reason, analyze A2); `newSongWindowStores` (the New song with AI window: the answer area names the file, analyze A5)
 - [ ] T015 [US3] Records dialog hook in src/gui/mainwindow.cpp also calls `forgetAnswers`
 - [ ] T016 [US3] Those tests green (log green-gui.log)
 
