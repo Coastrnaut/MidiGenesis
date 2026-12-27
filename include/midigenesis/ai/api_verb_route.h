@@ -57,6 +57,9 @@ struct Options {
     platform::AppendFault failNewCostRecordForTest = platform::AppendFault::None;
     // MG-5240 test seam: the clock of the call and cost records, in milliseconds since 1970. Empty in the product: the computer's.
     std::function<std::int64_t()> nowForTest;
+    // MG-5231 test seam: runs once the answer's file and its `answer` line are written, before the settle and the closing line.
+    // Empty in the product.
+    std::function<void()> afterAnswerStoredForTest;
 };
 
 // MG-4716: the name of the studio-wide cost limit lock of a `claude-api` folder (a named process lock, no file in the folder).
@@ -91,7 +94,8 @@ std::string consentText(const Preview& p, const std::string& song);
 struct SendOutcome {
     bool ok = false;
     bool cancelled = false;
-    // MG-4260: also text that came with a failure or before a cancel: shown, never applied. The route never stores it.
+    // MG-4260: also text that came with a failure or before a cancel: shown, never applied. MG-5231: stored in `answerFile`
+    // before it is returned.
     std::string reply;
     std::string outcome;      // ok | failed | cancelled | spend_refused | refused (nothing sent)
     std::string failureCode;  // the route's refusal code or the provider's failure code
@@ -103,7 +107,26 @@ struct SendOutcome {
     bool requestLeft = false;  // MG-4784: the request left this computer, so it may be charged however the call ended
     // MG-4207, MG-4260: the row of this call in the song's record, when the provider's chain stored one.
     std::optional<std::int64_t> recordedExchange;
+    // MG-5231: the file beside the call record that holds all of `reply` (UTF-8 path); empty when nothing came back or the file
+    // could not be written.
+    std::string answerFile;
+    bool answerStored = false;
 };
+
+// MG-5231: an answer of an earlier call that is stored and not yet used (applied or kept as a candidate).
+struct UnusedAnswer {
+    std::string file;     // UTF-8 path
+    std::string callId;   // api-call-<n>
+    std::string text;     // empty when it can't be read
+    std::string problem;  // empty, or why the file can't be read
+};
+// The song's stored answers that aren't used, newest first. Reads only.
+std::vector<UnusedAnswer> unusedAnswers(const std::filesystem::path& folder, const std::string& projectId);
+// Marks a stored answer used by renaming `api-call-<n>[-k].txt` to `<same>.used.txt`. Only a file with such a name in a `replies`
+// folder is renamed; false when it isn't one or the rename failed (it is then offered again).
+bool markAnswerUsed(const std::string& file);
+// Deletes the song's stored answers: the person deleted the records of this song's AI exchanges.
+void forgetAnswers(const std::filesystem::path& folder, const std::string& projectId);
 
 // MG-4716: how an open line's reservation stands in its journal (journalRequestDetails): held (reserved, dispatched), no known
 // outcome (settled uncertain: still held), not in the spending record (no entry, or the journal file known not to exist),

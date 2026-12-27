@@ -937,6 +937,11 @@ void forgetSongTitle(const fs::path& folder, const std::string& projectId) {
     fs::remove(folder / "projects" / projectKey(projectId) / kSongFile, ec);
 }
 
+// MG-5231 stand-ins for the red tests (T002); written in T005-T006.
+std::vector<UnusedAnswer> unusedAnswers(const fs::path&, const std::string&) { return {}; }
+bool markAnswerUsed(const std::string&) { return false; }
+void forgetAnswers(const fs::path&, const std::string&) {}
+
 Result<std::int64_t> ApiVerbRoute::nextCallNumber(const std::string& projectId) const {
     std::int64_t n = 0;
     std::error_code ec;

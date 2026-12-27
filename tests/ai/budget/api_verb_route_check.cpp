@@ -596,7 +596,9 @@ void replyIsNotStoredCase() {
     EXPECT(a.ok && a.reply == "CHART v1\nEND");
 
     SendOutcome b = r->send(kProject, kText, mg::ai::SongContent::noSong());  // whole in the answer
-    EXPECT(b.ok && b.reply == privateText && !onDisk(d, "someone") && !onDisk(d, "sk-ant") && !onDisk(d, "[email]"));
+    // MG-5231: the answer file holds the answer as it came; the record holds none of it.
+    EXPECT(b.ok && b.reply == privateText && b.answerStored && readAll(fs::u8path(b.answerFile)) == privateText);
+    EXPECT(readAll(d / "projects" / projectKey(kProject) / "calls.jsonl").find("someone") == std::string::npos);
 
     SendOutcome c = r->send(kProject, kText, mg::ai::SongContent::noSong());  // a failed call that brought text
     EXPECT(!c.ok && c.failureCode == "http.500" && c.reply == "half a chart");
@@ -606,12 +608,139 @@ void replyIsNotStoredCase() {
 
     SendOutcome f = r->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(f.ok && f.outcome == "ok" && f.reply == "CHART v2" && f.costMicros.has_value());
-    EXPECT(onDisk(d, f.callRecordId) && !onDisk(d, "CHART v") && !onDisk(d, "half a chart") && !fs::exists(replies));  // the call records only
+    // MG-5231 (replaces MG-3939's "stored nowhere"): every text that came back is in its own file in `replies`, and nowhere else.
+    EXPECT(onDisk(d, f.callRecordId) && onDisk(replies, "CHART v2") && onDisk(replies, "half a chart") && !onDisk(d, "CHART v2\n"));
+    const fs::path calls = d / "projects" / projectKey(kProject) / "calls.jsonl";
+    EXPECT(readAll(calls).find("CHART v") == std::string::npos && readAll(calls).find("half a chart") == std::string::npos);
+    EXPECT(readAll(calls).find("replies") == std::string::npos && readAll(calls).find("someone") == std::string::npos);
 
     SendOutcome g = r->send(kProject, kText, mg::ai::SongContent::noSong());  // the person sees it; the record gets the code and not the words
     EXPECT(!g.ok && g.failureCode == "response.encoding" && g.reply == refused.refusedText);
-    EXPECT(onDisk(d, "response.encoding") && !onDisk(d, "words that were refused"));
+    EXPECT(onDisk(d, "response.encoding") && readAll(calls).find("words that were refused") == std::string::npos);
+    EXPECT(onDisk(replies, "words that were refused"));  // MG-5231: stored as `refused`, never in the record
     EXPECT(p->seen.size() == 6 && openCalls(d).empty());
+}
+
+// MG-5231: the answer is in a file beside the call record, and an `answer` line says that it arrived, before the settle, the
+// closing line and the return. Nothing that is already there is replaced; a failed write changes nothing else.
+std::vector<Json> callLines(const fs::path& d) { return lines(d / "projects" / projectKey(kProject) / "calls.jsonl"); }
+const Json* answerLine(const std::vector<Json>& ls, const std::string& id) {
+    for (const auto& l : ls)
+        if (l["event"].asString() == "answer" && l["id"].asString() == id) return &l;
+    return nullptr;
+}
+bool hasClose(const std::vector<Json>& ls, const std::string& id) {
+    for (const auto& l : ls)
+        if (l["event"].asString() == "close" && l["id"].asString() == id) return true;
+    return false;
+}
+
+void answerStoredFirstCase() {
+    const fs::path d = freshDir("answer_stored_first");
+    const fs::path replies = d / "projects" / projectKey(kProject) / "replies";
+    auto p = std::make_shared<ScriptProvider>();
+    StructuredResponse cut = okReply("half of it");
+    cut.stopReason = StopReason::MaxTokens;
+    StructuredResponse refused = failReply(FailureKind::MalformedResponse, "response.encoding", 0);
+    refused.refusedText = "refused words";
+    StructuredResponse failedText = failReply(FailureKind::ServerError, "http.500", 500);
+    failedText.text = "broken off";
+    p->script = {okReply("CHART one\r\nwith \xc3\xbc"), okReply("second"), cut, refused, failedText,
+                 failReply(FailureKind::ServerError, "http.503", 503), okReply(""), okReply("not writable"), okReply("cancelled text")};
+    Options o = options(d);
+    bool seamRan = false;
+    std::string seen;
+    o.afterAnswerStoredForTest = [&] {  // (a) the file and the answer line are there, the closing line is not
+        seamRan = true;
+        const auto ls = callLines(d);
+        const Json* a = answerLine(ls, "api-call-1");
+        EXPECT(a != nullptr && !hasClose(ls, "api-call-1"));
+        seen = readAll(replies / "api-call-1.txt");
+    };
+    auto r = make(p, o);
+    EXPECT(r->grantConsent(kProject).ok());
+    r->failNextCloseForTest();  // the answer line alone must say that it arrived
+    const SendOutcome one = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    EXPECT(seamRan && seen == "CHART one\r\nwith \xc3\xbc");
+    EXPECT(one.answerStored && fs::u8path(one.answerFile) == replies / "api-call-1.txt");
+    {
+        const auto ls = callLines(d);
+        const Json* a = answerLine(ls, "api-call-1");
+        EXPECT(a != nullptr && !hasClose(ls, "api-call-1"));
+        if (a) {
+            EXPECT((*a)["state"].asString() == "whole" && (*a)["stored"].asBool(false));
+            EXPECT((*a)["sha256"].asString() == sha256Hex("CHART one\r\nwith \xc3\xbc") && (*a)["bytes"].asInt() == 18);
+            EXPECT((*a)["call"].asInt() == 1 && a->dump().find("CHART") == std::string::npos && a->dump().find("replies") == std::string::npos);
+        }
+        std::string key;
+        for (const auto& l : ls)
+            if (l["event"].asString() == "open" && l["id"].asString() == "api-call-1") key = l["resend_key"].asString();
+        const std::size_t before = p->seen.size();
+        const SendOutcome again = r->resend(kProject, "api-call-1", key, kText, mg::ai::SongContent::noSong());
+        EXPECT(!again.providerCalled && p->seen.size() == before);  // F1: an answer arrived, so it is never sent again
+    }
+    o.afterAnswerStoredForTest = nullptr;
+    // (b) a file that is there is never replaced: the answer takes the next free name
+    fs::create_directories(replies);
+    { std::ofstream(replies / "api-call-2.txt", std::ios::binary) << "planted"; }
+    r = make(p, options(d));
+    const SendOutcome two = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    EXPECT(two.callRecordId == "api-call-2" && readAll(replies / "api-call-2.txt") == "planted");
+    EXPECT(two.answerStored && fs::u8path(two.answerFile) == replies / "api-call-2-2.txt" && readAll(replies / "api-call-2-2.txt") == "second");
+    // (c) the states; a failure with text is stored; a 5xx and an empty reply store nothing and write no answer line
+    const SendOutcome three = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    const SendOutcome four = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    const SendOutcome five = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    const SendOutcome six = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    const SendOutcome seven = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    {
+        const auto ls = callLines(d);
+        const Json* a3 = answerLine(ls, three.callRecordId);
+        const Json* a4 = answerLine(ls, four.callRecordId);
+        const Json* a5 = answerLine(ls, five.callRecordId);
+        EXPECT(a3 && (*a3)["state"].asString() == "cut_off" && readAll(replies / (three.callRecordId + ".txt")) == "half of it");
+        EXPECT(a4 && (*a4)["state"].asString() == "refused" && readAll(replies / (four.callRecordId + ".txt")) == "refused words");
+        EXPECT(a5 && (*a5)["state"].asString() == "cut_off" && readAll(replies / (five.callRecordId + ".txt")) == "broken off");
+        EXPECT(!answerLine(ls, six.callRecordId) && !fs::exists(replies / (six.callRecordId + ".txt")) && !six.answerStored);
+        EXPECT(!answerLine(ls, seven.callRecordId) && !fs::exists(replies / (seven.callRecordId + ".txt")) && seven.answerFile.empty());
+    }
+    // (d) a `replies` that can't be written: the outcome, the booking and the closing line as before; the answer line says so
+    fs::remove_all(replies);
+    { std::ofstream(replies, std::ios::binary) << "a file in the folder's place"; }
+    const SendOutcome eight = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    EXPECT(eight.ok && eight.reply == "not writable" && !eight.answerStored && eight.answerFile.empty() && eight.costMicros.has_value());
+    {
+        const auto ls = callLines(d);
+        const Json* a = answerLine(ls, eight.callRecordId);
+        EXPECT(a && !(*a)["stored"].asBool(true) && hasClose(ls, eight.callRecordId));
+    }
+    fs::remove(replies);
+    // a cancel with text is stored as cut off
+    p->during = [&] { r->cancel(); };
+    const SendOutcome nine = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    p->during = nullptr;
+    {
+        const Json* a = answerLine(callLines(d), nine.callRecordId);
+        EXPECT(nine.cancelled && nine.answerStored && a && (*a)["state"].asString() == "cut_off");
+    }
+    // (f) the unused answers, newest first; a used one is skipped; nothing is written
+    const auto before = unusedAnswers(d, kProject);
+    EXPECT(!before.empty() && before.front().callId == nine.callRecordId && before.front().text == "cancelled text");
+    // (e) markAnswerUsed renames only an answer of this route
+    const fs::path nineFile = fs::u8path(nine.answerFile);
+    EXPECT(markAnswerUsed(nine.answerFile) && !fs::exists(nineFile) && fs::exists(replies / (nine.callRecordId + ".used.txt")));
+    EXPECT(unusedAnswers(d, kProject).size() + 1 == before.size());
+    { std::ofstream(replies / "call-1.txt", std::ios::binary) << "Claude Code"; }
+    EXPECT(!markAnswerUsed((replies / "call-1.txt").u8string()) && fs::exists(replies / "call-1.txt"));
+    { std::ofstream(d / "api-call-1.txt", std::ios::binary) << "outside"; }
+    EXPECT(!markAnswerUsed((d / "api-call-1.txt").u8string()) && fs::exists(d / "api-call-1.txt"));
+    // (g) forgetAnswers removes only this song's answers
+    const fs::path otherReplies = d / "projects" / projectKey("project-B") / "replies";
+    fs::create_directories(otherReplies);
+    { std::ofstream(otherReplies / "api-call-9.txt", std::ios::binary) << "other song"; }
+    forgetAnswers(d, kProject);
+    EXPECT(!fs::exists(replies) && fs::exists(otherReplies / "api-call-9.txt") && fs::exists(d / "projects" / projectKey(kProject) / "calls.jsonl"));
+    EXPECT(unusedAnswers(d, kProject).empty());
 }
 
 // MG-4105: the studio retires a route session dropped after a network change; a kept preview or Proof E transport that
@@ -2209,6 +2338,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         uncertainCases();
         busyCase();
         replyIsNotStoredCase();
+        answerStoredFirstCase();
         retireCase();
         poolCase();
         mg4716Cases();
@@ -2216,6 +2346,8 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         costRecordLostAmountsCase();
         costRecordClockCase();
         damagedRecordCase();
+    } else if (which == "answer_stored_first") {
+        answerStoredFirstCase();
     } else if (which == "keyed_resend") {
         keyedResendCase();
     } else if (which == "damaged_record") {
