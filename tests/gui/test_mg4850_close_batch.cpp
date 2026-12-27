@@ -874,7 +874,7 @@ void TestMg4850CloseBatch::loginEndIsNotLost() {
     QCOMPARE(s.v->runState(), QStringLiteral("stopped"));
     QCOMPARE(s.v->runCode(), QStringLiteral("factory.login"));
     QVERIFY(!s.v->stopAsked());
-    QVERIFY(s.v->stopButton()->isEnabled() && s.v->pauseButton()->isEnabled() && s.v->pauseButton()->text().contains(QStringLiteral("Resume")));
+    QVERIFY(s.v->stopButton()->isEnabled() && s.v->pauseButton()->isEnabled() && s.v->pauseButton()->text().remove(QLatin1Char('&')).contains(QStringLiteral("Resume")));
     s.v->close();
     QVERIFY(s.v && !s.v->isVisible() && s.show->isVisible());
     QVERIFY(!s.w->studioShell()->composePage()->create());
@@ -905,7 +905,7 @@ void TestMg4850CloseBatch::refusedReleaseIsNotLost() {
         s.valve->noProgram = false;
         QCOMPARE(s.v->runState(), QStringLiteral("refused"));
         QCOMPARE(s.valve->started.load(), 4);
-        QVERIFY(s.v->stopButton()->isEnabled() && s.v->pauseButton()->isEnabled() && s.v->pauseButton()->text().contains(QStringLiteral("Resume")));
+        QVERIFY(s.v->stopButton()->isEnabled() && s.v->pauseButton()->isEnabled() && s.v->pauseButton()->text().remove(QLatin1Char('&')).contains(QStringLiteral("Resume")));
         {
             Answer a(QString(), Qt::Key_Escape);
             QVERIFY(!s.w->close());
@@ -1002,7 +1002,7 @@ void TestMg4850CloseBatch::stopDuringARefusedStart() {
     QCOMPARE(s.v->runState(), QStringLiteral("stopped"));
     QCOMPARE(s.v->runCode(), QStringLiteral("factory.route_unavailable"));
     QVERIFY2(s.v->statusText().contains(QStringLiteral("until you press Resume")), qPrintable(s.v->statusText()));
-    QVERIFY(s.v->pauseButton()->isEnabled() && s.v->pauseButton()->text().contains(QStringLiteral("Resume")));
+    QVERIFY(s.v->pauseButton()->isEnabled() && s.v->pauseButton()->text().remove(QLatin1Char('&')).contains(QStringLiteral("Resume")));
     QCOMPARE(s.valve->started.load(), 4);
 }
 
