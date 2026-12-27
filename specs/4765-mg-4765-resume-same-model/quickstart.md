@@ -25,6 +25,7 @@ ctest --preset agent-ninja-release -R "composer|resume|mg_4735|mg_4783|mg4749|ro
 | `no_run_calls_left_is_not_resumed` | FR-018: a changed role has a call left, the run has none: no question, nothing sent | 412-run-spent-not-said |
 | `core.role_tool_loop_resume` (run ids da, db) | FR-016: limit 4; three answered and changed: 1 more; one lost and three answered: 0 more | 412-later-roles-not-counted |
 | `core.role_tool_loop_resume` (run id dc) | a replaced request of `genre_specialist` isn't asked about again | 412-role-name-cut |
+| `core.role_tool_loop_resume` (run id cf) | US4.7, FR-014: settings A, B, A, and A's answer is lost: the person is asked about it, nothing is sent before | 412-lost-answer-of-other-settings-hidden |
 | `core.role_tool_loop_resume` (run id dd) | FR-016: requests with tools and without tools count as one role's | 4765-tools-off-counted-apart |
 | `core.role_tool_loop_resume` (run id de) | FR-007: the first review gets no answer: the second isn't sent or asked about | 4765-second-review-asked |
 | `backlog.mg_4735.resume_*` (five tests) | the log of a run that stopped at a limit names the limit, its value and its page | 4765-stop-without-its-reason |
