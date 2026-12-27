@@ -1850,6 +1850,38 @@ MG_TEST_MAIN(factory_run_check) {
                   !fs::exists(r.run / "cells" / "002" / "attempt-1"),
               "MG-4562: " + why + " during the check of the program: 0 sends (" + (res.ok() ? res.value().code : std::string("error")) + ")");
     }
+    // MG-4562 FR-009: the same while the program of the LAST song is being checked. No later song asks for the reason, so the run itself must
+    // keep it. NOT: a last song that is refused for a reason of its own leaves the run at factory.uncertain, exit 3.
+    for (const std::string why : {"STOP", "PAUSE", "own-reason"}) {
+        Runner r;
+        r.run = root / ("last-song-before-start-" + why);
+        r.planted.subscription = true;
+        r.planted.beforeStart = [&](int n) {
+            if (n == 2 && why != "own-reason") writeFile(r.run / why, "");
+        };
+        r.planted.answer = [&](int n) {
+            return n == 2 ? failed(FailureKind::PolicyRefused, "cli.planted_refusal", "planted refusal") : ok("SONG \"x\"\nEND OF SONG\n");
+        };
+        RunOptions plan;
+        plan.dryRun = true;
+        auto planned = r.go(arm, pool(2), plan);
+        (void)writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256);
+        RunOptions o;
+        o.jobs = 1;
+        o.usage = [&]() -> std::optional<UsageReading> { return UsageReading{10.0, 20.0, r.clock, "planted"}; };
+        const auto res = r.go(arm, pool(2), o);
+        const bool own = why == "own-reason";
+        const std::string code = own ? "factory.uncertain" : why == "STOP" ? "factory.stop_file" : "factory.pause_file";
+        const int exitCode = own ? 3 : why == "STOP" ? 5 : 4;
+        const std::string got = " (" + (res.ok() ? res.value().code + ", exit " + std::to_string(res.value().exitCode) : res.error().code) + ", sends " +
+                                std::to_string(r.planted.sends.load()) + ")";
+        check(res.ok() && res.value().code == code && res.value().exitCode == exitCode,
+              "MG-4562 last song, " + why + ": the run ends with " + code + ", exit " + std::to_string(exitCode) + got);
+        check(r.planted.sends == (own ? 2 : 1) && r.planted.refusedLate == (own ? 0 : 1), "MG-4562 last song, " + why + ": only what may go out goes out" + got);
+        if (!own)
+            check(readJson(r.run / "cells" / "002" / "attempt-1" / "record.json")["code"].asString() == kRunStoppingCode,
+                  "MG-4562 last song, " + why + ": song 2 is refused by name");
+    }
     {  // the consent withdrawn while song 1's program is being checked: it never starts, and the run pauses for a new approval
         Runner r;
         r.run = root / "consent-before-start";
