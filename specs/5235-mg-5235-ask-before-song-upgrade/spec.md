@@ -103,6 +103,14 @@ copy, and says what is not in it.
 - The program is killed while the question is shown: the song file is unchanged.
 - A song is made new from a backup or an archive of version 11: the new song has version 12 and the source is unchanged. No question, because no
   existing song is upgraded.
+- Another program (not MidiGenesis, which the song's lock keeps out) replaces or removes the song file while the question is open: the studio
+  doesn't notice it. Don't open touches nothing. Upgrade and open counts for the file that is there now. An older file is copied and then
+  upgraded; a file of the present version opens without a copy; a file of a newer version is refused. An older file with a broken structure is
+  refused when its copy is checked; other damage is found by the check after the upgrade, and the song then opens read-only. If the file is
+  gone, a new empty song is made in its place.
+- The older program crashed and left its journal beside the song file, the person answers Upgrade and open, and the copy can't be made: the song
+  isn't upgraded and isn't opened, but closing the file can write the journal into it. Its bytes can then differ; the music and the version
+  don't. The last sentence of W1 is about Don't open, which leaves every byte of the song file as it is in this case too.
 
 ## Requirements *(mandatory)*
 
@@ -155,8 +163,8 @@ copy, and says what is not in it.
 ### Measurable Outcomes
 
 - **SC-001**: In 100% of the studio's ways to open a song folder, a song of version 10 or 11 is upgraded only after the answer Upgrade and open.
-- **SC-002**: After Don't open, Esc and closing the question, the SHA-256 of the song file is the same as before in every case, and the song's folder has
-  no `migration-backups`.
+- **SC-002**: After Don't open, Esc and closing the question, the SHA-256 of the song file is the same as before in every case, and no new copy is in the
+  song's folder `migration-backups`. Copies from earlier upgrades stay there unchanged.
 - **SC-003**: A song of the present version and a new song open with 0 questions.
 - **SC-004**: The output and the exit code of a command on an older song are the same as before this feature; the error output has exactly 1 line more.
 - **SC-005**: With the code before this feature, the tests of FR-001 and FR-008 fail.
