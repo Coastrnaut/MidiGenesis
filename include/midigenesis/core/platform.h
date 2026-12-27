@@ -105,6 +105,16 @@ std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::fi
 bool tryWhileHeld(const std::vector<std::filesystem::path>& files, const std::function<bool()>& step);
 // This thread's limit: 2.5 s, and 0.25 s on the window's thread (jobs::registerUiThread). Returns the earlier one.
 std::chrono::milliseconds setHeldFileWait(std::chrono::milliseconds limit);
+class HeldFileWait {  // another limit until the end of the scope
+public:
+    explicit HeldFileWait(std::chrono::milliseconds limit) : before_(setHeldFileWait(limit)) {}
+    ~HeldFileWait() { setHeldFileWait(before_); }
+    HeldFileWait(const HeldFileWait&) = delete;
+    HeldFileWait& operator=(const HeldFileWait&) = delete;
+
+private:
+    std::chrono::milliseconds before_;
+};
 // The file that somebody has open: the path itself, or the first file in that folder. Empty: none (always on Linux and macOS).
 std::filesystem::path heldFile(const std::filesystem::path& fileOrFolder);
 // Renames a finished folder; `to` must not exist. Waits for a held file in it, on the window's thread up to 1 s (ruling 463). io.rename:

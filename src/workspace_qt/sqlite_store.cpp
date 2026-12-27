@@ -1940,7 +1940,7 @@ Result<MigrationBackupInfo> writeMigrationBackup(SqliteWorkspaceStore& store, co
         if (!out) return refuse("the manifest cannot be written");
     }
     if (const auto s = platform::renameFolder(staging, finalDir); !s.ok())  // MG-5245
-        return refuse("the copy could not be published: " + s.error().message);
+        return refuse("the copy could not be finished: " + s.error().message);
     cleanup.armed = false;
     auto verified = verifyMigrationBackupFolder(pathToUtf8(finalDir));
     if (!verified.ok() || !(verified.value() == m)) {

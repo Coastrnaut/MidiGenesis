@@ -252,7 +252,7 @@ Result<RestoreReport> createRestoredWorkspace(const std::string& sourceDirectory
     }
     if (const auto s = platform::renameFolder(staging, target); !s.ok()) {  // MG-5245
         removeQuietly(staging);
-        return R::fail("ws.restore.io", "the restored workspace could not be published: " + s.error().message);
+        return R::fail("ws.restore.io", "the restored workspace could not be finished: " + s.error().message);
     }
     made.keep = true;
     report->targetDirectory = pathToUtf8(target);

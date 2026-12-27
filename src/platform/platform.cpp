@@ -239,10 +239,7 @@ bool tryWhileHeld(const std::vector<std::filesystem::path>& files, const std::fu
 }
 
 mg::Status renameFolder(const std::filesystem::path& from, const std::filesystem::path& to) {
-    struct Limit {
-        std::chrono::milliseconds before = setHeldFileWait(std::max(heldFileWait, std::chrono::milliseconds(1000)));
-        ~Limit() { setHeldFileWait(before); }
-    } limit;
+    const HeldFileWait limit(std::max(heldFileWait, std::chrono::milliseconds(1000)));
     std::error_code ec;
     if (tryWhileHeld({from}, [&] { std::filesystem::rename(from, to, ec); return !ec; })) return mg::okStatus();
     const std::u8string held = heldFile(from).filename().u8string();

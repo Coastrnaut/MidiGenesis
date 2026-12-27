@@ -425,7 +425,7 @@ Result<BackupInfo> createBackup(WorkspaceStore& live, const BackupRequest& reque
     // One folder rename on the same volume; never replaces an existing folder. MG-5245: a scanner may still be reading the copy.
     if (const auto s = platform::renameFolder(staging, finalDir); !s.ok()) {
         removeQuietly(staging);
-        return R::fail("ws.backup.io", "the backup could not be published: " + s.error().message);
+        return R::fail("ws.backup.io", "the backup could not be finished: " + s.error().message);
     }
     return BackupInfo{u8string(finalDir), std::move(manifest).take()};
 }
