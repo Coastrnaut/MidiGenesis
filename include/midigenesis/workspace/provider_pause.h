@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/failover_policy.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/result.h"
@@ -36,6 +37,7 @@ struct PauseResolution {
     mg::ai::PauseChoice choice = mg::ai::PauseChoice::Cancel;
     std::string targetProfile;      // SwitchProvider: the other provider profile id
     bool consentConfirmed = false;  // SwitchProvider: the host's MG-486 consent check for the target succeeded
+    mg::ai::PriceTable prices{};    // WaitAndRetry: the prices of today (MG-5239)
 };
 
 struct PauseOutcome {
