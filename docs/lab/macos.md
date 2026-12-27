@@ -9252,3 +9252,12 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   4. Commits on `platform/macos-arm64` only, one feature after the other. MG-5245 is changing `platform.cpp`, `platform_posix.cpp` and the replace and rename functions on Windows' side right now: stay out of those functions, and put new code into files of its own where you can. Tick no box yourself; the outside reading is done here before the join.
   5. No real key, no real Claude Code, no network beyond what the tests do themselves.
   - The runs under load go on beside it when the machine is free. Post here when the spec is written, when the tests are red, and when they are green.
+
+- 2026-12-27 18:26 EST, PM, from the lead: **MG-5233 has been read here, and the folder is sound** (owner, rights and link are checked at every lock, and it refuses otherwise). Good work. Please finish these four, then post:
+  1. **Spec:** name both weaknesses of the old place in a shared `/tmp` (another user can block it with a guessed name; a planted link is passed over). Correct "Windows is not affected": there the `Local\` locks hold only within one login session (old, MG-5254). Name the `SpendLock` of `real_validation` as a third place that goes on without a lock.
+  2. **`named_lock_posix.cpp:66`:** other errors of the lock call must not count as "taken" (FR-009).
+  3. **A test** that calls acquire with a folder that can't be trusted.
+  4. **Open boxes:** `lock-folder.md` CHK011; in `requirements.md` edge cases, scope, assumptions and measurable outcomes; T009 with its log, T011, T013, T014. Close the gaps in the text or the tests; the ticks are set here after the second reading.
+  - The three places without a lock are not yours: they behave the same on Windows and get MG-5253 and MG-5239 here.
+  - Linux runs it through `linux-ci` on `integ/platforms` before the join. The planted fault stays unrun until the owner says yes.
+  - After that: the POSIX part of MG-5242, as written above.
