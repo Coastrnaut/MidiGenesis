@@ -14,6 +14,7 @@
 #include <QFile>
 #include <QLabel>
 #include <QListWidget>
+#include <QMainWindow>
 #include <QMap>
 #include <QNetworkAccessManager>
 #include <QPlainTextEdit>
@@ -88,6 +89,8 @@ void press(const QString& part) {
         QTest::keyClick(to, Qt::Key_Return);
     } else if (part == QLatin1String("Esc")) {
         QTest::keyClick(to, Qt::Key_Escape);
+        for (QWidget* top : QApplication::topLevelWidgets())  // the system goes back to the main window; the offscreen platform doesn't
+            if (qobject_cast<QMainWindow*>(top) && top->isVisible()) top->activateWindow();
     } else if (part == QLatin1String("Tab")) {
         QTest::keyClick(to, Qt::Key_Tab);
     } else if (part.startsWith(QLatin1String("Ctrl+")) || part.startsWith(QLatin1String("Alt+"))) {
@@ -99,6 +102,7 @@ void press(const QString& part) {
         QTest::keyClicks(to, part == QLatin1String("description") ? QStringLiteral("calm piano in c, about one minute") : part);
     }
     QTest::qWait(30);
+    qInfo("after %s: %s", qPrintable(part), qPrintable(where()));
     if (part == QLatin1String("Ctrl+K"))  // the next words go to the palette's field, as a person sees it
         QVERIFY2(QTest::qWaitFor([] { return focus() && focus()->objectName() == QLatin1String("commandPaletteQuery"); }, 5000), qPrintable(where()));
 }
