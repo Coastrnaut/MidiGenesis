@@ -2406,6 +2406,12 @@ if(NOT WIN32)
   mg_apply_flags(posix_lock_folder_check)
   add_test(NAME core.posix_lock_folder COMMAND mg_core_tests posix_lock_folder_check)
   set_tests_properties(core.posix_lock_folder PROPERTIES PASS_REGULAR_EXPRESSION "posix_lock_folder_check: OK" TIMEOUT 300)
+  # MG-5242: is the process that a record names by its id and start time still alive?
+  mg_test_program(mg_core_tests process_life_check core_standalone/process_life_check.cpp)
+  target_link_libraries(process_life_check PRIVATE mg_core)
+  mg_apply_flags(process_life_check)
+  add_test(NAME core.process_life COMMAND mg_core_tests process_life_check)
+  set_tests_properties(core.process_life PROPERTIES PASS_REGULAR_EXPRESSION "process_life_check: OK" TIMEOUT 60)
 endif()
 # MG-1200 (FR-018): runCommand from 4 threads at once, each child with its own working directory and environment value;
 # this process's current directory and environment stay unchanged. Qt-free; every preset incl. core-only.
