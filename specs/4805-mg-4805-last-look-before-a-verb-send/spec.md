@@ -60,6 +60,7 @@ A person presses Send, sees that it was a mistake and presses Stop or Cancel at 
 - The request waits for its turn behind another AI request: the look is made after the wait.
 - The window closes while the look is being asked: nothing is sent.
 - Stop comes after Claude Code started: as today, the call counts and may be charged.
+- A Stop in the sentence window (brief, Write or repair) before anything left: the send is recorded as not sent, it isn't counted in the run, and there is no open send for the person to close (as for a lock, MG-4740).
 - Nothing changed: the send goes as today, with the same questions.
 
 ## Requirements *(mandatory)*
@@ -85,7 +86,7 @@ A person presses Send, sees that it was a mistake and presses Stop or Cancel at 
 
 - **SC-001**: In each case of stories 1 and 2, 0 requests leave and 0 calls are counted or booked.
 - **SC-002**: The next send after a stopped one leaves, once.
-- **SC-003**: With each of the five gaps of quickstart.md planted back, its test fails.
+- **SC-003**: With each of the six gaps of quickstart.md planted back, its test fails.
 
 ## Assumptions
 

@@ -710,7 +710,7 @@ private slots:
     // named only when the request had left. Planted faults: the words of before; the record doesn't hold that the request had left.
     void stopNamesTheCharge() {
         const QString charged = QStringLiteral("A request had already been sent, so it may still be charged.");
-        const QString before = QStringLiteral("send was cancelled after it started; it is never resent, and the person closes it");
+        const QString unsent = QStringLiteral("you stopped it before it left");  // MG-4805: recorded as not sent, not counted, nothing to close
         const SavingTransport::Answer stopped{"", false, true};
         enum class Step { Brief, Write, Repair };
         for (const bool left : {false, true})
@@ -736,20 +736,22 @@ private slots:
                     QCOMPARE(t->calls, static_cast<int>(answers.size()));
                     const QString text = panel.statusText();
                     QCOMPARE(text.contains("Cancelled. " + charged), left);
+                    QCOMPARE(panel.run()->sends, static_cast<int>(answers.size()) - (left ? 0 : 1));
+                    QCOMPARE(text.contains(unsent) && text.contains("ai.verb.stopped"), !left);
                     if (step == Step::Repair) {
-                        QVERIFY2(text.contains("proof_e.repair_cancelled"), qPrintable(text));
+                        QCOMPARE(text.contains("proof_e.repair_cancelled"), left);
                         QCOMPARE(panel.resultText().contains("Cancelled. " + charged), left);
                     } else {
-                        QVERIFY2(text.contains("proof_e.send_cancelled"), qPrintable(text));
-                        QCOMPARE(text.contains(before), !left);
+                        QCOMPARE(text.contains("proof_e.send_cancelled"), left);
+                        QCOMPARE(text.contains(unsent + ". Nothing was sent"), !left);
                     }
                 }
                 auto again = ws::WorkspaceService::open(s.store);
                 QVERIFY(again.ok());
                 ProofEPanel panel(again.value());
-                QVERIFY(panel.closeOpenSends());
-                QCOMPARE(panel.statusText(), QStringLiteral("Closed 1 send(s) with no known outcome (uncertain_closed). ") + (left ? charged + ' ' : QString()) +
-                                                 QStringLiteral("Nothing was resent; a new run can start."));
+                QCOMPARE(panel.closeOpenSends(), left);
+                if (left) QCOMPARE(panel.statusText(), QStringLiteral("Closed 1 send(s) with no known outcome (uncertain_closed). ") + charged +
+                                                 QStringLiteral(" Nothing was resent; a new run can start."));
             }
     }
 
