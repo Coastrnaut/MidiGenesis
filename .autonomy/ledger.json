@@ -265387,9 +265387,193 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5241",
+      "name": "The cost estimate counts the text the service adds when tools are offered",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5241-tool-offer-text-in-estimate",
+      "spec_path": "specs/5241-mg-5241-tool-offer-text-in-estimate",
+      "scope": "When tools are offered the service adds a text of its own (285 to 804 tokens) that the cost estimate leaves out; it matters only for very small requests",
+      "acceptance": "AC-1: the estimate of a request that offers tools includes the added text for the model's tool mode; AC-2: the estimate is never below the booked input of such a request in the test table; AC-3: a planted fault that leaves the added text out turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:10:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from MG-5240's research; low; reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5242",
+      "name": "A dead runner's open start record in the shared usage file holds nothing",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-5236"
+      ],
+      "slug": "mg-5242-dead-runner-start-record-ignored",
+      "spec_path": "specs/5242-mg-5242-dead-runner-start-record-ignored",
+      "scope": "Split from MG-5236 (ruling 460): an open start record that a dead runner left in the shared usage file is waited for up to 330 s; the holder is not compared by process id and start time, and the waiting line is not written to events.log",
+      "acceptance": "AC-1: a start record whose process id and start time name no living process holds nothing and the run goes on at once; AC-2: a living holder is still waited for; AC-3: the waiting line also goes into events.log; AC-4: a planted fault that compares the process id only turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:10:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split from MG-5236 by ruling 460 (lead, 2026-12-27); reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5243",
+      "name": "The factory endcheck of an unreleased pilot doesn't pass a song that was started and is gone",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5243-pilot-endcheck-lost-song",
+      "spec_path": "specs/5243-mg-5243-pilot-endcheck-lost-song",
+      "scope": "In the factory endcheck of a pilot that isn't released, a song whose attempt folder and status.tsv are both gone counts as not_run_pilot and the check passes, although events.log says it was started and may have been paid. Older than MG-4833",
+      "acceptance": "AC-1: a song that events.log names as started, with its folder and status gone, fails the endcheck and is named as possibly paid; AC-2: a song never started still counts as not_run_pilot; AC-3: a planted fault that counts it as not run turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:10:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "found by reading, 2026-12-27; reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5244",
+      "name": "The provider studio contacts no local model after Compose offline",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5244-no-local-look-after-offline",
+      "spec_path": "specs/5244-mg-5244-no-local-look-after-offline",
+      "scope": "The provider studio looks for a local model at 127.0.0.1:1234 when it opens (MG-589), also after Compose offline, while the page says that nothing is contacted (ruling 461: exactly one look otherwise)",
+      "acceptance": "AC-1: after Compose offline the provider studio makes no connection, counted at a listener; AC-2: otherwise exactly one look, as by ruling 461; AC-3: where a look is made the page says so (owner's wording); AC-4: a planted fault that looks after Compose offline turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:10:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "ruling 461 (lead, 2026-12-27); whether it is older than gate 10 is still to check; reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5245",
+      "name": "A short hold on a run file by another program doesn't end a batch",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5245-run-file-short-hold-kept",
+      "spec_path": "specs/5245-mg-5245-run-file-short-hold-kept",
+      "scope": "replaceDurably on Windows tries again for about 31 ms only; then the factory halts the batch with io.rename (the record could not be rewritten). Seen once in a stop test on 2026-12-27. Older than gate 10",
+      "acceptance": "AC-1: a rewrite tries again for about 2 s and names the file when it gives up; AC-2: with a second program holding the file for 500 ms the batch goes on; AC-3: the song whose record failed is neither lost nor sent twice; AC-4: the studio's own readers open the file with sharing; AC-5: a planted fault with the old retry time turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:10:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "for gate 11; reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5246",
+      "name": "A Claude Code end after the start is not counted as never left",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5246-cli-end-after-start-counted",
+      "spec_path": "specs/5246-mg-5246-cli-end-after-start-counted",
+      "scope": "Some Claude Code ends after the start (cli.max_turns, cli.api_key_source, cli.output_too_large and others) count as never left, so the count of songs sent and the text may be wrong; no money limit counts Claude Code",
+      "acceptance": "AC-1: each such end is checked for whether it can have used the plan, and those that can are counted as sent; AC-2: the count and the text after such an end are true; AC-3: a planted fault that counts one as never left turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:10:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from the outside reading of MG-5240 (P4); reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5247",
+      "name": "A role's own output budget counts a failed request",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5247-role-budget-counts-failed-request",
+      "spec_path": "specs/5247-mg-5247-role-budget-counts-failed-request",
+      "scope": "A role's own output budget adds 0 after a failed request (role.cpp)",
+      "acceptance": "AC-1: after a failed request the role's output budget adds what was booked for it; AC-2: a planted fault that adds 0 turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:10:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from the outside reading of MG-5240 (P5); reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-27T21:03:30+00:00",
+  "updated_utc": "2026-12-27T21:11:02+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -265665,7 +265849,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 3954,
+    "count": 3961,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

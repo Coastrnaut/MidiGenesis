@@ -16403,3 +16403,31 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5240 — The studio limits count every answer in full
 
 **Dependency:** none. **Spec slug:** mg-5240-studio-limits-count-in-full. **Scope:** The studio limits count too little: an error answer without usage counts 0 (also 5xx, budget.cpp), usage without token counts counts 0 (qt/llm.cpp), and returned thinking blocks are missing from the reserve (budget.cpp). **Acceptance:** AC-1: an error answer without usage, 5xx included, is booked at its reserve, not 0; AC-2: usage without token counts is booked at the reserve; AC-3: the reserve includes returned thinking blocks; AC-4: planted faults for each turn their tests red.
+
+#### MG-5241 — The cost estimate counts the text the service adds when tools are offered
+
+**Dependency:** none. **Spec slug:** mg-5241-tool-offer-text-in-estimate. **Scope:** When tools are offered the service adds a text of its own (285 to 804 tokens) that the cost estimate leaves out; it matters only for very small requests. **Acceptance:** AC-1: the estimate of a request that offers tools includes the added text for the model's tool mode; AC-2: the estimate is never below the booked input of such a request in the test table; AC-3: a planted fault that leaves the added text out turns the test red.
+
+#### MG-5242 — A dead runner's open start record in the shared usage file holds nothing
+
+**Dependency:** MG-5236. **Spec slug:** mg-5242-dead-runner-start-record-ignored. **Scope:** Split from MG-5236 (ruling 460): an open start record that a dead runner left in the shared usage file is waited for up to 330 s; the holder is not compared by process id and start time, and the waiting line is not written to events.log. **Acceptance:** AC-1: a start record whose process id and start time name no living process holds nothing and the run goes on at once; AC-2: a living holder is still waited for; AC-3: the waiting line also goes into events.log; AC-4: a planted fault that compares the process id only turns the test red.
+
+#### MG-5243 — The factory endcheck of an unreleased pilot doesn't pass a song that was started and is gone
+
+**Dependency:** none. **Spec slug:** mg-5243-pilot-endcheck-lost-song. **Scope:** In the factory endcheck of a pilot that isn't released, a song whose attempt folder and status.tsv are both gone counts as not_run_pilot and the check passes, although events.log says it was started and may have been paid. Older than MG-4833. **Acceptance:** AC-1: a song that events.log names as started, with its folder and status gone, fails the endcheck and is named as possibly paid; AC-2: a song never started still counts as not_run_pilot; AC-3: a planted fault that counts it as not run turns the test red.
+
+#### MG-5244 — The provider studio contacts no local model after Compose offline
+
+**Dependency:** none. **Spec slug:** mg-5244-no-local-look-after-offline. **Scope:** The provider studio looks for a local model at 127.0.0.1:1234 when it opens (MG-589), also after Compose offline, while the page says that nothing is contacted (ruling 461: exactly one look otherwise). **Acceptance:** AC-1: after Compose offline the provider studio makes no connection, counted at a listener; AC-2: otherwise exactly one look, as by ruling 461; AC-3: where a look is made the page says so (owner's wording); AC-4: a planted fault that looks after Compose offline turns the test red.
+
+#### MG-5245 — A short hold on a run file by another program doesn't end a batch
+
+**Dependency:** none. **Spec slug:** mg-5245-run-file-short-hold-kept. **Scope:** replaceDurably on Windows tries again for about 31 ms only; then the factory halts the batch with io.rename (the record could not be rewritten). Seen once in a stop test on 2026-12-27. Older than gate 10. **Acceptance:** AC-1: a rewrite tries again for about 2 s and names the file when it gives up; AC-2: with a second program holding the file for 500 ms the batch goes on; AC-3: the song whose record failed is neither lost nor sent twice; AC-4: the studio's own readers open the file with sharing; AC-5: a planted fault with the old retry time turns the test red.
+
+#### MG-5246 — A Claude Code end after the start is not counted as never left
+
+**Dependency:** none. **Spec slug:** mg-5246-cli-end-after-start-counted. **Scope:** Some Claude Code ends after the start (cli.max_turns, cli.api_key_source, cli.output_too_large and others) count as never left, so the count of songs sent and the text may be wrong; no money limit counts Claude Code. **Acceptance:** AC-1: each such end is checked for whether it can have used the plan, and those that can are counted as sent; AC-2: the count and the text after such an end are true; AC-3: a planted fault that counts one as never left turns the test red.
+
+#### MG-5247 — A role's own output budget counts a failed request
+
+**Dependency:** none. **Spec slug:** mg-5247-role-budget-counts-failed-request. **Scope:** A role's own output budget adds 0 after a failed request (role.cpp). **Acceptance:** AC-1: after a failed request the role's output budget adds what was booked for it; AC-2: a planted fault that adds 0 turns the test red.
