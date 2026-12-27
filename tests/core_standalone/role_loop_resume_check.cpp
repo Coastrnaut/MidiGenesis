@@ -568,6 +568,37 @@ MG_TEST_MAIN(role_loop_resume_check) {
         }
     }
 
+    // ---- MG-4765 (ruling 412): A, B, A, and now A's answer is lost. B began later, but the person must still be asked about A ----
+    {
+        Fixture f;
+        check(f.setup(), "fixture (A, B, A lost)");
+        const std::string loopA = roleLoopId("cf", kRole, 1);
+        const auto part = [&](int answers, std::optional<int> recordLimit, const char* model) {
+            ai::ScriptedModelProvider p("qwen-mock", ai::localCompatibleCapabilities(false), turns(1, answers));
+            auto c = f.records("cf");
+            c.resumed = true;
+            c.recordLimit = recordLimit;
+            c.mayAskAgain = [](const RoleAskedAgain&) { return true; };  // the person agreed
+            auto cfg = resumed(p, f.policy(std::move(c), 8));
+            cfg.model = model;
+            auto st = CompositionState::create(project());
+            Coordinator(*st.state, cfg).run();
+            return p.calls();
+        };
+        const auto waiting = [&] {
+            const auto open = openRunLoops(f.store, "cf", true);
+            return open.ok() && open.value().size() == 1 && open.value().front().loop == loopA &&
+                   open.value().front().status == ws::LoopStatus::DecisionNeeded && open.value().front().unknownTurn == 1;
+        };
+        const auto retry = [&] { return ws::resolveUnknownTurn(f.store, f.task, loopA, ws::Resolution::Retry, ws::Actor::user(), true).ok(); };
+        check(part(4, 2, "") == 1 && waiting() && retry(), "A is lost, and the person wants it again");
+        check(part(4, std::nullopt, "another-model") == 4, "B is asked instead, and answers");
+        check(part(4, 1, "") == 1, "A is asked again, and the studio ends before the answer is stored");
+        check(waiting(), "the lost answer of A waits for the person, although B began later");
+        check(part(4, std::nullopt, "") == 0, "nothing is sent before the person decides");
+        check(retry() && part(4, std::nullopt, "") > 0, "and Retry sends A's turn again");
+    }
+
     // ---- MG-4765 (ruling 348): the model gives no answer; an offline role never takes its place ----
     for (const bool refusedByIt : {true, false}) {
         Fixture f;

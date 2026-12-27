@@ -386,7 +386,7 @@ void TestMg4783CrashSaysSent::startedFromABrief() {
 }
 
 void TestMg4783CrashSaysSent::recordsUnreadable() {
-  // With only the start record damaged, Resume stays offered; its line then promises nothing about answers.
+  // Resume reads the same records, so it is not offered, and nothing is promised about answers.
   for (const QString kind : {QStringLiteral("toolloop.turn_dispatched"), QStringLiteral("toolloop.started")}) {
     QTemporaryDir d;
     const QString song = d.filePath("song.mgworkspace");
@@ -400,6 +400,9 @@ void TestMg4783CrashSaysSent::recordsUnreadable() {
     if (QTest::currentTestFailed()) return;
     QVERIFY2(!said.contains(QStringLiteral("answered requests are not sent again")), qPrintable(said));
     QVERIFY2(said.contains(QStringLiteral("Some records of sent requests in this song can't be read (ws.toolloop.integrity): this run may have sent requests that were charged.")), qPrintable(said));
+    QVERIFY2(said.contains(QStringLiteral("It can't be resumed: the run's records cannot be read (ws.toolloop.integrity).")) &&
+                 !said.contains(QStringLiteral("Choose Resume interrupted run")),
+             qPrintable(said));
     QVERIFY2(!said.contains(kNothing), qPrintable(said));
   }
 }
