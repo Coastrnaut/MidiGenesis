@@ -13,11 +13,13 @@
 #include <QProcess>
 #include <QTemporaryDir>
 #include <QThread>
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <functional>
 #include <string>
 #include <thread>
+#include <vector>
 
 #include "held_file.h"
 #include "midigenesis/ai/factory.h"
@@ -53,11 +55,19 @@ bool waitFor(const std::function<bool()>& what, int limitMs = 60000) {
 }
 QString record(const QString& run, int song) { return run + QStringLiteral("/cells/%1/attempt-1/record.json").arg(song, 3, 10, QLatin1Char('0')); }
 
-// The scanner: "record 1 1500" means: once song 1 has started, hold its record for 1.5 s. One hold after the other.
+// The scanner: "record 1 1500" means: once song 1 has started, hold its record for 1.5 s. One hold after the other. "booked 1 8000":
+// while song 1 is being booked, hold the lock; the log, held for a second, keeps the song from starting before that.
 int scan(const QString& run, const QStringList& holds) {
     for (const QString& h : holds) {
         const QStringList part = h.split(' ');
         const int song = part[1].toInt();
+        if (part[0] == "booked") {
+            if (!waitFor([&] { return QFileInfo::exists(QFileInfo(record(run, song)).absolutePath()); })) return 1;
+            mg::test::HeldFile log(pathOf(run + "/events.log"), mg::test::Shares::Nothing, 1000ms);
+            mg::test::HeldFile lock(pathOf(run + "/runner.lock"), mg::test::Shares::Nothing, std::chrono::milliseconds(part[2].toInt()));
+            if (!log.held() || !lock.held()) return 1;
+            continue;
+        }
         if (!waitFor([&] { return QFileInfo::exists(record(run, song)); })) return 1;
         const QString file = part[0] == "record" ? record(run, song) : run + "/" + part[0];
         mg::test::HeldFile held(pathOf(file), part[0] == "record" ? mg::test::Shares::ReadWrite : mg::test::Shares::Nothing,
@@ -109,6 +119,7 @@ Out finish(QProcess& p, int limitMs) {
 struct Batch {
     std::string name;
     QString dir, run, count;
+    QString program = QStringLiteral(MG_WS_EXE);
     QProcess scanner;
 
     Batch(const QString& root, const char* n, int songs) : name(n), dir(root + "/" + n), run(dir + "/run"), count(dir + "/count.txt") {
@@ -137,9 +148,9 @@ struct Batch {
         const QString home = dir + "/home";
         env.insert("MG_FACTORY_USAGE_RETRY_MS", "50");
         env.insert("MG_TEST_USAGE_LOCK_DIR", home);
-        env.insert("FAKE_CLAUDE_FIXTURE", QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/success.jsonl"));
+        env.insert("FAKE_CLAUDE_FIXTURE_SEQ", QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/success.jsonl"));
         env.insert("FAKE_CLAUDE_USAGE_FIXTURE", dir + "/ok.txt");
-        env.insert("FAKE_CLAUDE_COUNT", count);
+        env.insert("FAKE_CLAUDE_SEQ_COUNTER", count);
         env.insert("HOME", home);
         env.insert("USERPROFILE", home);
         env.insert("APPDATA", home + "/AppData/Roaming");
@@ -150,20 +161,38 @@ struct Batch {
         if (verb) args[1] = verb;
         QProcess p;
         p.setProcessEnvironment(environment());
-        p.start(QStringLiteral(MG_WS_EXE), args);
-        return finish(p, 60000);
+        p.start(program, args);
+        return finish(p, 600000);
     }
     QStringList runArguments() const {
         return {"factory", "run", "--arm", dir + "/arm.json", "--pool", dir + "/pool.json", "--run", run,
                 "--fake-claude", QStringLiteral(MG_FAKE_CLAUDE), "--auto-usage", "--jobs", "1"};
     }
     void scanWhile(const QStringList& holds) { scanner.start(QCoreApplication::applicationFilePath(), QStringList{"factory_held_files", "scan", run} + holds); }
-    int songsSent() const {
-        int n = 0;
-        for (const QByteArray& line : read(count).split('\n')) n += !line.isEmpty() && !line.contains("/usage");
-        return n;
-    }
+    int songsSent() const { return read(count).trimmed().toInt(); }  // written by the stand-in itself at each start
 };
+
+// SC-006, by hand: a batch of 50 songs without a hold, with the program from before MG-5245 (its path is given) and this one in turn.
+int compare(const QString& before) {
+    QTemporaryDir tmp;
+    std::vector<double> seconds[2];
+    for (int i = 0; i < 10; ++i) {
+        Batch b(tmp.path(), ("speed-" + std::to_string(i)).c_str(), 50);
+        if (i % 2 == 0) b.program = before;
+        QElapsedTimer t;
+        t.start();
+        const Out o = b.command(b.runArguments());
+        seconds[i % 2].push_back(static_cast<double>(t.elapsed()) / 1000);
+        b.ok(o.code == 0 && b.songsSent() == 50, "50 songs, exit " + std::to_string(o.code) + "\n" + o.text.toStdString());
+        std::printf("%s %.2f s\n", i % 2 == 0 ? "before" : "after ", seconds[i % 2].back());
+        std::fflush(stdout);
+    }
+    for (auto& s : seconds) std::sort(s.begin(), s.end());
+    const double old = seconds[0][2], now = seconds[1][2];
+    std::printf("middle values: before %.2f s, after %.2f s\n", old, now);
+    check(now <= std::max(old * 1.05, old + 1), "SC-006: at most 5% or 1 s more");
+    return failures == 0 ? 0 : 1;
+}
 
 }  // namespace
 
@@ -173,6 +202,7 @@ MG_TEST_MAIN_ARGS(factory_held_files, int argc, char** argv) {
     for (int i = 0; i < argc; ++i) args << QString::fromLocal8Bit(argv[i]);
     if (args.size() > 3 && args[1] == "scan") return scan(args[2], args.mid(3));
     if (args.size() == 4 && args[1] == "race") return race(args[2], args[3]);
+    if (args.size() == 3 && args[1] == "compare") return compare(args[2]);
     QTemporaryDir tmp;
 
     {
@@ -213,7 +243,7 @@ MG_TEST_MAIN_ARGS(factory_held_files, int argc, char** argv) {
     }
     if (mg::test::kHoldsBlock) {  // the runner is ended while song 1 is booked and waits for the lock
         Batch e(tmp.path(), "E-booked", 2);
-        e.scanWhile({"runner.lock 1 8000"});
+        e.scanWhile({"booked 1 8000"});
         QProcess first;
         first.setProcessEnvironment(e.environment());
         first.start(QStringLiteral(MG_WS_EXE), e.runArguments());
