@@ -24,7 +24,8 @@ Input: the failure's kind, code and HTTP status. New condition: a refusal is `Re
 | other 4xx refusals | `NotSent` (0) | same; 499 becomes `Uncertain` |
 | everything else | `Uncertain` | same |
 
-The words the person reads are chosen by the failure, not by the outcome, so they stay.
+The words the person reads are chosen by the failure, not by the outcome, so they stay; the route also stops after a spend limit as today. One difference: after a spend limit
+inside a started answer the journal doesn't mark the key as refused. After a restart the next request can go out, and the service then refuses it with a status.
 
 ## Usage (existing: `TokenUsage`)
 

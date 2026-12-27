@@ -138,7 +138,7 @@ that the first answer reported.
   | Refused by the service with status 400, 401, 402, 403, 404, 409, 413, 422 or 429, spend limits and "too long" included | nothing |
   | Any other status from 400 to 499, except 408 and 499 | nothing |
   | 408 and 499, or an error of the kind "timed out" or "overloaded" with any status | worst case |
-  | 500, 502, 503, 504, 529 and every other status of 500 or above, whatever the error calls itself | worst case |
+  | 500, 502, 503, 504, 529 and every other status of 500 or above, whatever the error calls itself, outside a batch | worst case |
   | An error inside an answer that had started | worst case |
   | Connection lost, cancelled after sending, answer unreadable or cut off | worst case |
   | A failed request of a batch, with the service's final word on it | nothing |
@@ -174,10 +174,12 @@ that the first answer reported.
 - **SC-001**: For every row of the table in FR-002 that applies to it, each of the four places in FR-001 books what the table says: 0 differences.
 - **SC-002**: With a limit that has room for one worst case, 0 further requests leave after one failure that keeps the worst case, and 1 leaves after a refusal.
 - **SC-003**: For each broken usage of FR-004 on a paid address, the booked cost is the worst case and the answer's text is kept: 0 answers are booked as free.
-- **SC-004**: For answers with hidden thinking of 100, 20,000 and 60,000 reported tokens, the estimate of the next step is never below what a stand-in service
-  bills as its input, counted by the service's published rule.
+- **SC-004**: For answers with hidden thinking that reported 100, 20,000 and 60,000 output tokens, the estimate of the next step is at least the sum of these output tokens and
+  the tokens of the new text. This sum is the service's published rule for the input it bills; the check computes it itself.
 - **SC-005**: For requests without returned thinking the estimates before and after are equal: 0 differences.
 - **SC-006**: The tests of SC-001 to SC-004 fail on the code before this feature.
+- **SC-007**: In a role task with returned thinking, the new number appears in 0 requests, request fingerprints, logs and stored files, and the number of requests sent
+  in the tests of retries, keys and accounts is the same as before.
 
 ## Assumptions
 
