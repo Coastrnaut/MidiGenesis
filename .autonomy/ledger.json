@@ -222753,7 +222753,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T06:24:20+00:00",
+      "updated_utc": "2026-12-27T06:36:23+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -222765,7 +222765,8 @@
         "outside converge on fc642405e1, 2026-12-24: 1 gaps (report-01.tsv); records after its gaps are closed",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
         "Additions 2026-12-25: AC-3 gains sweep X-5; a waiting model change is dropped when model-resolved.json can't be read.",
-        "Lead decision 2026-12-26 (reversible): cli.model_swap stops a batch; MG-5006 changes this id's tested behaviour; unknown codes stop it too."
+        "Lead decision 2026-12-26 (reversible): cli.model_swap stops a batch; MG-5006 changes this id's tested behaviour; unknown codes stop it too.",
+        "Lead 2026-12-26: at its join, MG-4833's lost_records block goes after the accepted model boundaries and before the consent is saved (writeConsent, factory_run.cpp)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -235083,7 +235084,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T21:08:28+00:00",
+      "updated_utc": "2026-12-27T06:36:23+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -235094,7 +235095,8 @@
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 1 open boxes in checklists/tasks.md.",
         "Research 2026-12-25 (outside read, group E, NOT NEEDED (already built and proven; record it)): Record from the next gate. Nothing to build. A withdrawal overwritten by an older write stays MG-4365.",
         "Outside converge on c4f3744e99 (engineering reader, 2026-12-25/26), exact gap: Repair spec:7 and US3, then a reader re-reads; then gate 6 may record",
-        "Note 2026-12-26 (states unchanged): the build folder named in this record (integ-q-merge, windows-msvc-ninja/Release) no longer holds programs; it was cleared 2026-12-26 14:17 on the lead's list, without first searching the specs for the folder. The folder stood at 336579c95f and was last built 12-23 22:02, so these were probably no longer the recorded builds of 04e0c32c4d and fd41692173. fd41692173 is on main and can be built again. The result files are kept."
+        "Note 2026-12-26 (states unchanged): the build folder named in this record (integ-q-merge, windows-msvc-ninja/Release) no longer holds programs; it was cleared 2026-12-26 14:17 on the lead's list, without first searching the specs for the folder. The folder stood at 336579c95f and was last built 12-23 22:02, so these were probably no longer the recorded builds of 04e0c32c4d and fd41692173. fd41692173 is on main and can be built again. The result files are kept.",
+        "Lead 2026-12-26: the studio-wait run (backlog.mg4201.ac01_programs_share_one_store_studio_wait) was red once under full load: 10 of 96 runs refused with ws.consent.store_busy after the whole wait, 0 of 384 consents lost. 2a518bf38e judges that run on the feature: a store_busy refusal passes only after the whole 5-second wait, with nothing written and no consent lost; any ws.consent.store_io, a quicker busy, any other refusal or a lost consent fails; the 20-second run still allows no refusal. The outside reader accepted it; SC-001, US1 scenario 1 and its Independent Test take the reader's texts (clarification of 2026-12-26, 7937ad7c39). T010 is open again: it needs a new green and a new red run (planted-4201-short-wait.patch) at 2a518bf38e or later. The unfair lock is MG-5222."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -246418,7 +246420,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-24T08:55:18+00:00",
-      "updated_utc": "2026-12-26T06:37:37+00:00",
+      "updated_utc": "2026-12-27T06:36:23+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -246427,7 +246429,8 @@
         "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 11 open boxes in checklists/tasks.md; no converge.md and no outside judge verdict in AFTER-GATE-2.md; on the lead's hold list.",
         "Note 2026-12-25: not recorded until the two_jobs question is settled.",
-        "Join 2026-12-26: the Mac's patch for its test does not join."
+        "Join 2026-12-26: the Mac's patch for its test does not join.",
+        "Lead 2026-12-26: MG-5223 is a gap of FR-002: a factory job looks at the stop once before the usage reading, so a stop that another job finds meanwhile lets one more paid song start (at most one extra song at --jobs 2; shown with the stand-in). Repair under MG-5223."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -250973,7 +250976,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T21:08:28+00:00",
+      "updated_utc": "2026-12-27T06:36:23+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -250996,7 +250999,8 @@
         "Judge 2026-12-26: 7da99f00b0 not ready; a break inside a comment (api_verb_route.cpp:429) tells a charged request it ended without a charge; advice after a missing record; older spec sentences; boxes to reopen. Merge its next sha before any join (MG-4833 holds 7da99f00b0).",
         "Lead 2026-12-26: 9798072504 code repaired; not ready only for the spec pass (FR-002, edge cases, data model; one MG-4776 scenario). Owner text: \"The spending record holds amounts for N request(s) that this record doesn't list. They may have been sent. Check your Claude account.\"",
         "Research 2026-12-26: 3bebf7da63 ready once the joint tests are green; one test and two texts to add; joins only with MG-4833 (which needs research's next read); gate 9.",
-        "Ruling 450 (lead, 2026-12-26): a paid request sent with no stored song is marked and named at every opening until settled, never resent by itself."
+        "Ruling 450 (lead, 2026-12-26): a paid request sent with no stored song is marked and named at every opening until settled, never resent by itself.",
+        "Lead 2026-12-26: two low naming gaps from the second outside reading (points B and C) go to MG-5224; the cost limit and the refusals are not affected."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251386,7 +251390,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T21:08:28+00:00",
+      "updated_utc": "2026-12-27T06:36:23+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -251396,7 +251400,8 @@
         "Lead ruling 2026-12-25: refuse the removal for every closed folder git tracks (safe default); only songs whose bytes equal the commit count as safe; one check-only mode in worktree_cleanup.cmake that all removal places call.",
         "Lead 2026-12-26: 855d99028e adds .mgarchive; all 29 checklist items met by an outside reader; plants not shown red yet; in gate 8. Song folders with a database: MG-5208.",
         "Lead 2026-12-26: its checklists are closed by the ticks in 011bfd732c; not recorded before its plant log.",
-        "Ledger 2026-12-26: its spec folder on main is specs/4730-mg-4730-unindexed-songs-block-worktree-removal; spec_path still names the old slug (mg_ledger has no command that sets it)."
+        "Ledger 2026-12-26: its spec folder on main is specs/4730-mg-4730-unindexed-songs-block-worktree-removal; spec_path still names the old slug (mg_ledger has no command that sets it).",
+        "Lead 2026-12-26: the outside reader's last look says YES for songs only: finished work folders may be removed only through cmake/worktree_cleanup.cmake with the backup folder; it doesn't guard other ignored files (run logs, AI answers, song databases), so look with git status --ignored first. All 35 faults of the spec's table are red."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251932,7 +251937,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T21:08:28+00:00",
+      "updated_utc": "2026-12-27T06:36:23+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -251950,7 +251955,8 @@
         "Order 2026-12-25 (research): MG-4749, MG-4176",
         "Lead 2026-12-26: the gate 8 check at 8cc55738f6 was red: 8 crashes in test_mg4735_one_count, requests are never sent while the window is busy, and the pause is not stored. Out of gate 8 until repaired. Earlier: run_send_gate_check.cpp had its own main (repair c157d236ec).",
         "Lead 2026-12-26: 1c3d036991 repairs A to D written, building; don't join yet.",
-        "Lead 2026-12-26: MG-5220 (save points by stage keep the drafts) comes after it."
+        "Lead 2026-12-26: MG-5220 (save points by stage keep the drafts) comes after it.",
+        "Lead 2026-12-26: found with the lock fix 22d16d1dea: when the song refuses to store a lock that is only shown and the program dies before the next save, the session record no longer lists changes it listed before. Repair under MG-5225."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -252373,7 +252379,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T21:08:28+00:00",
+      "updated_utc": "2026-12-27T06:36:23+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -252387,7 +252393,8 @@
         "Lead 2026-12-26: specs 45c7070172 (code 2dd52686ca). Its spec_path already names its folder (checked 2026-12-26).",
         "Research 2026-12-26: 2dd52686ca not ready, most urgent: settings A-B-A pays twice (ruling 412).",
         "Lead 2026-12-26: 36be6fb038 (ruling 412 repaired; replaces 2dd52686ca; unbuilt; research reads). check/g7-d holds the older 51957e22b7; nothing joins from it before 36be6fb038 is merged into it.",
-        "Research 2026-12-26: 36be6fb038 not ready (the run limit counts only roles already gone through); af6aec71f2 replaces it (36be6fb038 doesn't link). Owner wording: four new lines in MG-4765's contracts (no calls left; Retry line; Not resumed; settings changed too often)."
+        "Research 2026-12-26: 36be6fb038 not ready (the run limit counts only roles already gone through); af6aec71f2 replaces it (36be6fb038 doesn't link). Owner wording: four new lines in MG-4765's contracts (no calls left; Retry line; Not resumed; settings changed too often).",
+        "Lead 2026-12-26: two small gaps after a Resume refused late over an ended run (the plan line until the next refresh; the ended run's reasons not kept, so 'may be charged' can be missing) go to MG-5227."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254304,7 +254311,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T17:25:31+00:00",
+      "updated_utc": "2026-12-27T06:36:23+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -254317,7 +254324,8 @@
         "Research 2026-12-26: 1eff877fab not ready; an unreadable decisions file names a wrong amount (api_verb_route.cpp:276-281); settle must compare the request name; texts W9, W10 and W12 (research recheck MG-4833-c).",
         "Lead 2026-12-26: 7339970ee9 has both money repairs and 37 plants; it holds MG-4716 at 7da99f00b0, which still has the break fault; goes to research.",
         "Lead 2026-12-26: fd6b8c51db then 2f9eea9305 (holds MG-4716 at 9798072504); spec_path should be specs/4833-mg-4833-guard-files. Research 05:30: not ready (test lost_while_sending and two texts).",
-        "Lead 2026-12-26: 176dbfe73e (has 3bebf7da63; needs neither MG-4749 nor MG-4735; unbuilt; unread since fd6b8c51db); spec_path open (mg_ledger can't set it); record only with MG-4916 and MG-4776."
+        "Lead 2026-12-26: 176dbfe73e (has 3bebf7da63; needs neither MG-4749 nor MG-4735; unbuilt; unread since fd6b8c51db); spec_path open (mg_ledger can't set it); record only with MG-4916 and MG-4776.",
+        "Lead 2026-12-26: a failed look at runner.lock ends the start with an exception text instead of a named refusal (nothing is sent): MG-5226, low. From the outside reading: code, tests and plants converged; T018 (owner texts W1 to W6 and W8 to W16) stays open, so it is not recorded from gate 9."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254868,7 +254876,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T17:25:31+00:00",
+      "updated_utc": "2026-12-27T06:36:23+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -254879,7 +254887,8 @@
         "Research 2026-12-26: not ready with MG-5006 (research recheck MG-5006-b); bind specs/4853-mg-4853-settings-not-saved.",
         "Owner text 2026-12-26: \"NAME: after a restart VALUE applies again; until then NEW VALUE holds in this program only.\"",
         "Research 2026-12-26: 6976d97ac5 not ready (3 points).",
-        "Lead 2026-12-26: not ready; 431e1de642 does not compile."
+        "Lead 2026-12-26: not ready; 431e1de642 does not compile.",
+        "Lead 2026-12-26: found by reading in MG-2576's work: two more places report a failed write and keep the change in memory for later readers (src/qt/claude_connect_service.cpp:196, src/gui/ai_connection.cpp:245; shown red by MG-2576's answerNotSaved). Check that MG-4853 covers both; otherwise a new id."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -258036,14 +258045,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T06:01:00+00:00",
+      "updated_utc": "2026-12-27T06:36:23+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "reserved 2026-12-25; work",
-        "Bind at the join (2026-12-26): specs/4970-mg-4970-stale-own-temp-files."
+        "Bind at the join (2026-12-26): specs/4970-mg-4970-stale-own-temp-files.",
+        "Lead 2026-12-27: cli.group5_midi_export_e2e step 6 was red once on Windows under load: a kill inside the run's own write left the saver's hidden temporary file. 9b5132cccb (gate 9's candidate) makes the test remove only that file, as it does off Windows. The product clearing such files stays this feature."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -264687,13 +264697,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T21:07:52+00:00",
+      "updated_utc": "2026-12-27T06:36:23+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-26; known-flaky of gate 8 run 20261226T193411Z"
+        "reserved 2026-12-26; known-flaky of gate 8 run 20261226T193411Z",
+        "Correction 2026-12-27 to the note of 2026-12-26: the known-flaky.txt of gate run 20261226T193411Z is empty although the test passed only on its second try (the retry is in that run's LastTest.log). Cause: the gate's collection of known-flaky tests lost every later retry line after a cut CTest message with an unclosed bracket. Repaired without an id in e7a45fe0c8 (with a planted cut message in its test), part of gate 9's candidate."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -265003,7 +265014,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-27T06:23:54+00:00",
+  "updated_utc": "2026-12-27T06:37:12+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
