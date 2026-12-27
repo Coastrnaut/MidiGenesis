@@ -345,7 +345,8 @@ This tab has its own consent and its own cost limit.
   the key label and the amount set aside, and says for each group what is known: started, with nothing that shows how they
   ended (the studio may have stopped, they may still be running in this or another window, or their end couldn't be saved), ended with no known outcome, not in the spending
   record, spending record can't be read, answered and booked, or ended without a charge. Nothing is sent again by itself;
-  the box has only **OK**. Requests of other songs are not shown.
+  the box has only **OK**. Requests of other songs are not shown, except a request sent for a new song that wasn't stored:
+  it is shown at every opening, marked as such, until it is settled.
 - **An answer that was not used** is only in the window. You can show and copy it. When the window closes or the program stops,
   it is lost. The studio asks before an answer is lost, except when the program crashes or the power fails.
 

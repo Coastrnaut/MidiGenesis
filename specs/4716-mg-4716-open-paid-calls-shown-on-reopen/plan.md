@@ -187,6 +187,37 @@ folder and project id, calls them and shows the text; the CLI only calls the exi
    shares the studio-wide limit. An older studio binary running at the same time books in the shared journal without the limit
    lock: accepted and named in the spec, not prevented.
 
+## Background facts with code places (moved from spec.md in its seventh revision, 2026-12-26; facts at main b75329331c)
+
+- The Claude API verb route (MG-3655) writes an `open` line to `claude-api/projects/<project key>/calls.jsonl` before each
+  send and a `close` line after it (`src/ai/api_verb_route.cpp:359-377` open line, `:471` close line, schema `mg.studio_api_call/1`,
+  `include/midigenesis/ai/api_verb_route.h:28`). A crash between the two leaves an open line: a paid request whose outcome
+  is unknown and whose reservation stays held (MG-3655 FR-007).
+- `openCalls(folder)` (`src/ai/api_verb_route.cpp:117-138`, declared `include/midigenesis/ai/api_verb_route.h:80-90`) lists
+  those open lines, but only tests call it (`tests/ai/budget/api_verb_route_check.cpp:171, 297, 307, 367`;
+  `tests/gui/test_api_verb_route.cpp:204`). The studio builds the route only when a verb is used
+  (`src/gui/ai_connection.cpp:1225-1252`), and the song-open path recovers only the studio's own provider ledger
+  (`src/gui/document.cpp:1625-1634`, MG-833), not `claude-api/`. So the person is never told, which breaks MG-3655 FR-009
+  ("Opening a record folder MUST report every open record without a closing line as uncertain",
+  `specs/3655-mg-3655-factory-api-route/spec.md:180-181`).
+- `checkArmsNotPooled` (`src/ai/api_verb_route.cpp:94-108`) refuses records of different arms (`gen.arms_mixed`), but only
+  tests call it (`tests/ai/budget/api_verb_route_check.cpp:513-516`), against MG-3655 FR-010 (`spec.md:182-183`).
+- The budget journal is one file for every project, `claude-api/budget-journal.jsonl` (`src/ai/api_verb_route.cpp:333`),
+  against MG-3655 FR-012 ("per project", `spec.md:186-187`). The cost limit is applied against that shared journal
+  (`:340`, `reserveAndDispatch(kPot, worst, stamp, o_.capMicros, id)`), so today the limit is studio-wide.
+- The AI panel sends with the project id of its song's workspace service (`src/gui/ai_verb_panel.cpp:628`, `song_` always
+  set); only when that id is empty does the transport use the key "studio-song" (`src/gui/api_verb_transport.cpp:41-44`). That
+  song is the document's, except in the new-song window, whose song lives only in memory under its own new id
+  (`src/gui/ai_new_song_window.cpp:42`); once the studio stops, no opening reads that id again (sixth revision, ruling 450).
+- `send` settles the journal (`src/ai/api_verb_route.cpp:467` at b2732d09d5) before it appends the close line (`:489`), and a
+  failed close append is ignored, so an open line can stand behind a reservation that is already settled. A person's resend
+  through MG-1364 writes a `resend` line naming the original call but never closes the original open line. A cancel and
+  failures mapped to `Uncertain` (for example HTTP 500) are closed with the reservation still held.
+- Only the studio GUI builds the route (`src/gui/ai_connection.cpp`); no factory caller of the route exists in `src/`, `tools/`
+  or `include/` (J4716 re-check, 2026-12-25). `tools/` (mg_evidence) has no reader of `calls.jsonl`.
+- The earlier-sends list of MG-4303 (`src/workspace/private_present.cpp:155-180`) reads the studio audit and the Claude Code
+  calls but not the API route's calls (noted for the lead; see Assumptions).
+
 ## Complexity Tracking
 
 | Addition | Why needed | Simpler alternative rejected because |
