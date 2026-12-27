@@ -237,9 +237,9 @@ Planted logs: `C:/GIT/MidiGenesis-tmp/w-4730/planted/`.
 | US2-5 | same | Only folder names looked at |
 | US3-1, FR-008, FR-009 | `evidence.temporary_worktree_songs` | The check not called; the refusal counted as a failed step |
 | US3-2, FR-010 | `governance.r6_agent_slot_builds` | The search left out |
-| US3-3, FR-011 | `governance.worktree_removal_guarded_selftest` | A line `worktree remove --force` added in tools/; a `remove_all` added in cleanroom.cpp |
+| US3-3, FR-011 | `governance.worktree_removal_guarded` | A line `worktree remove --force` added in tools/; a `remove_all` added in equiv_run.cpp |
 | US3-4 | `evidence.temporary_worktree_songs` | A missing program read as "safe" |
-| FR-006 | `governance.song_backup_guard_selftest` | An error while listing ignored |
+| FR-006 | `repo_check.cleanup_unindexed_songs` | An error while listing ignored |
 | FR-007 | `repo_check.cleanup_requires_song_backup` | An exit code changed |
 | FR-012 | `governance.song_backup_guard_selftest` (hash of the backup), `repo_check.cleanup_unindexed_songs` (temporary folder gone) | A file written to the backup |
 | FR-013 | `repo_check.cleanup_unindexed_songs` | The advice left out |
