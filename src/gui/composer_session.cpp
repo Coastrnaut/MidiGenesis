@@ -28,6 +28,7 @@
 #include <QStandardPaths>
 #include <atomic>
 #include <chrono>
+#include <thread>
 #include <future>
 #include <iterator>
 #include <mutex>
@@ -309,8 +310,18 @@ bool ComposerSessionService::mayBeItsSong() const {
 ComposerSessionService::Where ComposerSessionService::noteWhere() {
     const std::uint64_t change = doc_->shownMark()->change;
     const Where w = !awayFromItsSong() ? Where::ItsSong : mayBeItsSong() ? Where::MayBeAnother : Where::Left;
-    noted_ = change << 2 | static_cast<std::uint64_t>(w);
+    noted_ = change << 3 | (lockInTheWayOf(QString()).isEmpty() ? 0u : kLocked) | static_cast<std::uint64_t>(w);
     return w;
+}
+
+// An edit is under way for a moment only, and is noted at its end. A run that comes just then waits for that and not for a busy window.
+std::optional<std::uint64_t> ComposerSessionService::settledNote(const StudioDocument::ShownMark& mark) const {
+    for (int i = 0;; ++i) {
+        const std::uint64_t noted = noted_;  // read first: a change after it makes the counts differ
+        if (mark.underWay == 0 && mark.change == noted >> 3) return noted;
+        if (i == 50 || *closing_ || QThread::currentThread() == thread()) return std::nullopt;
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
 }
 
 // The changes of a run could not be applied to another song, so the run is stopped. The same music (the song loaded again)
@@ -490,7 +501,9 @@ QString ComposerSessionService::lockInTheWayOf(const QString& planText) const {
 
 // MG-4740: a role may add tracks and bars, so a lock that can be read never refuses every answer (each role's own part: MG-4357).
 // Region locks that cannot be read refuse every change.
-Status ComposerSessionService::lockBeforeSend() {
+// The run reads what the window's thread noted, as it does for the song shown; only a lock or a change is asked for there.
+Status ComposerSessionService::lockBeforeSend(const StudioDocument::ShownMark& mark) {
+    if (const auto noted = settledNote(mark); noted && !(*noted & kLocked) && static_cast<Where>(*noted & 3) != Where::Left) return okStatus();
     return inWindowThread<Status>(closing_, [this]() -> Status {
         // MG-4749: another song's locks say nothing about this run; the run is stopped or waits (followShownSong).
         if (const Where w = noteWhere(); w == Where::Left) return Status::fail(kLeftSongCode, "another song or branch is open; nothing was sent");
@@ -699,7 +712,7 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
             innerProvider_ = std::make_shared<ai::sendrights::MaterialTaggingProvider>(innerProvider_, material);
         }
     }
-    runGate_ = std::make_shared<RunProviderGate>(innerProvider_, sendGate_, [this] { return lockBeforeSend(); },  // MG-832
+    runGate_ = std::make_shared<RunProviderGate>(innerProvider_, sendGate_, [this, mark = doc_->shownMark()] { return lockBeforeSend(*mark); },  // MG-832
                                                  [this, folder = doc_->workspaceFolder()](const ai::StructuredResponse& r) { return keepOtherModelAnswer(r, folder); });
     runSignal_ = std::make_unique<orch::CancellationSignal>();
     runBinding_ = runSignal_->bindProvider(*runGate_);
@@ -1236,8 +1249,7 @@ void ComposerSessionService::openSendGate() {
                    : w == Where::MayBeAnother ? Status::fail("orch.pause.paused", "the version shown may be of another song")
                                               : Status::fail(kLeftSongCode, "another song or branch is open");
         };
-        const std::uint64_t noted = noted_;  // read first: a change after it makes the counts differ
-        if (mark->underWay == 0 && mark->change == noted >> 2) return answer(static_cast<Where>(noted & 3));
+        if (const auto noted = settledNote(*mark)) return answer(static_cast<Where>(*noted & 3));
         return inWindowThread<Status>(closing_, [this, answer] { return answer(noteWhere()); }, Status::fail(orch::kRunStoppedCode, "the session closed"));
     };
     sendGate_ = std::make_shared<orch::RunSendGate>(

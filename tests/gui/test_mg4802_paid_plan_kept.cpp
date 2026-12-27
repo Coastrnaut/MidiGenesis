@@ -228,6 +228,7 @@ private slots:
         QVERIFY2(d.exists("arrived.txt"), "the child ended before the plan came");
         child.kill();
         QVERIFY(child.waitForFinished(30000));
+        QCOMPARE(unused(d), std::vector<std::string>{kPlan});
 
         Studio s(d, [](int) { return std::string(kPlan); });
         QTRY_VERIFY(s.notice());
@@ -344,7 +345,8 @@ private slots:
         Studio s(d, [](int) { return std::string(kPlan); });
         s.served = "model-b";
         QVERIFY(s.ends(s.compose(), "done"));  // made offline
-        QCOMPARE(s.sends.load(), 1);
+        const auto made = s.w.document()->comp().metadata;
+        QVERIFY2(s.sends.load() == 1, made.contains("planNote") ? made.at("planNote").c_str() : "no note");
         QCOMPARE(unused(d), std::vector<std::string>{kPlan});
         QVERIFY(s.notice());
         auto* window = s.open();

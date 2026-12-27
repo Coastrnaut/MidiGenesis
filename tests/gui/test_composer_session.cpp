@@ -1503,9 +1503,14 @@ void TestComposerSession::otherModelAnswerListed() {
 
 // MG-4969: another song folder is open when that answer arrives: it isn't listed there, and the session says so.
 void TestComposerSession::otherModelAnswerOnlyInItsSong() {
-    QTemporaryDir dir, other, consent;
-    StudioDocument doc;
-    QVERIFY(doc.attachWorkspace(dir.path(), "Other model").ok());
+    QTemporaryDir other, consent;
+    {
+        StudioDocument before;
+        QVERIFY(before.attachWorkspace(other.path(), "Open now").ok());
+        before.loadSong(planSong(), "load");
+        QVERIFY(before.flushAutosave());
+    }
+    StudioDocument doc;  // a window that has a song folder keeps it (doc.ws.attached), so the session starts without one
     doc.loadSong(planSong(), "load");
     qt::ConsentStore store(consent.filePath("consent.ini"));
     ComposerSessionPanel p(&doc);

@@ -226,6 +226,7 @@ private:
 
 bool StudioDocument::commitEdit(const Composition& next, const QString& label, QString* error) {
     if (auto refusal = damageRefusal()) return fail(qs(refusal->code), qs(refusal->message), error);  // MG-4049
+    const ShowsSong shows(*this);  // MG-4740: an edit can change the locks
     keptAtSessionEnd_ = false;  // MG-4370: the session goes on
     auto r = ws_->autosave->completed(next, label.toStdString(), clock_.elapsed());
     emit saveStateChanged();
@@ -574,6 +575,7 @@ bool StudioDocument::changePrivateMarks(ws::PrivateMarksChange change, QString* 
 }
 
 void StudioDocument::takeClassic(Composition c, const QString& label) {
+    const ShowsSong shows(*this);
     comp_ = std::move(c);
     if (!loadingSong_) rememberMarks();  // another song gets its own in startSong
     // MG-4465: a new step before the boundary replaces the session's steps after it: the boundary is gone with them

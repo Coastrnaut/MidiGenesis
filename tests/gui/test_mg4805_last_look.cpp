@@ -5,6 +5,7 @@
 #include "mg_test_main.h"
 #include <QDateTime>
 #include <QDir>
+#include <QDirIterator>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QTemporaryDir>
@@ -158,7 +159,12 @@ struct Bench {
         panel->setTransport(api);
     }
     fs::path apiFolder() const { return fs::path(tmp.filePath("api").toStdWString()); }
-    QByteArray journal() const { return readAll(tmp.filePath("api/budget-journal.jsonl")); }
+    QByteArray journal() const {  // the shared cost record and each song's own (MG-4776)
+        QByteArray all;
+        for (QDirIterator it(tmp.filePath("api"), {QStringLiteral("budget-journal.jsonl")}, QDir::Files, QDirIterator::Subdirectories); it.hasNext();)
+            all += readAll(it.next());
+        return all;
+    }
 
     // A new song instead of the question: only a request for a change can be refused by a lock or by edits that aren't stored.
     void askForASong() {
@@ -461,7 +467,8 @@ private slots:
         QVERIFY2(!out.started && !out.decision.code.empty(), out.decision.code.c_str());
         QCOMPARE(b.route->programStarts(), 0);
         QVERIFY(!QFile::exists(b.record()));
-        const CliStudioRoute stored(b.tmp.filePath("cli-route.json"), b.tmp.filePath("data"));  // as the next start of the studio reads it
+        CliStudioRoute stored(b.tmp.filePath("cli-route.json"), b.tmp.filePath("data"));  // as the next start of the studio reads it
+        QVERIFY(stored.load().ok());
         QCOMPARE(stored.state().personalCallsStarted, counted);
         QCOMPARE(QString::fromStdString(stored.state().settings.model), QString::fromStdString(change == "model" ? "claude-another-model" : kModel));
         const auto consent = stored.state().consents.find(song);

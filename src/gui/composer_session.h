@@ -323,9 +323,11 @@ private:
     // MG-4749: what the run's thread reads before each request: whether the run's song is shown, with the document's count of
     // changes it was noted for. When the document has moved on since, the run asks the window's thread.
     enum class Where : std::uint64_t { ItsSong = 0, MayBeAnother = 1, Left = 2 };
+    static constexpr std::uint64_t kLocked = 4;  // MG-4740: region locks that cannot be read; noted beside Where
     Where noteWhere();
     std::atomic<std::uint64_t> noted_{0};
-    Status lockBeforeSend();  // MG-4740
+    std::optional<std::uint64_t> settledNote(const StudioDocument::ShownMark& mark) const;  // none: the window must be asked
+    Status lockBeforeSend(const StudioDocument::ShownMark& mark);  // MG-4740
     Status keepOtherModelAnswer(const ai::StructuredResponse& answer, const QString& folder);  // MG-4969; `folder`: the run's song
     void followShownSong();
     void followRecord();
