@@ -1844,10 +1844,13 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                     break;
                 }
                 // MG-5236: Read, the turn is taken; or a reading that another run started and has not ended. Not the hold after a failed one.
-                if (!waitSaid && usageWaitNote_ && waited.elapsed() >= 5000 && (next == Next::Read || (shared && shared->openStart))) {
-                    waitSaid = true;
-                    usageWaitNote_("Waiting for another Claude Code usage reading on this computer to end. Nothing is sent meanwhile. Lock file: " +
-                                   QDir::toNativeSeparators(turnPath).toStdString());
+                if (!waitSaid && usageWaitNote_ && waited.elapsed() >= 5000) {
+                    const bool taken = QFileInfo::exists(turnPath);  // no file: a folder that can't be written, or a reader that died
+                    if ((next == Next::Read && taken) || (shared && shared->openStart)) {
+                        waitSaid = true;
+                        usageWaitNote_("Waiting for another Claude Code usage reading on this computer to end. No further song is sent meanwhile." +
+                                       (taken ? " Lock file: " + QDir::toNativeSeparators(turnPath).toStdString() : std::string()));
+                    }
                 }
                 if (waited.elapsed() >= waitMs) {
                     next = Next::Wait;

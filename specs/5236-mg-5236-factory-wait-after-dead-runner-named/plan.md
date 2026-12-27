@@ -45,10 +45,11 @@ After the design: unchanged, no violation to justify.
 
 - `cli.factory_usage_lock_leftover` (new, gate tier, `tests/cli/factory/test_factory_usage_lock_leftover.cpp`): the real `midigenesis_ws factory run` with one song and the stand-in. A second program, the test program itself in another role, holds the lock file where a living holder is needed.
   - A: empty file, 60 seconds old, held by nobody. The run ends by itself within 30 seconds. Red before the repair.
-  - B: empty file, just made. The first reading starts no earlier than 9 seconds after the start of the run, and the run ends by itself.
+  - B: empty file, just made. The first reading starts no earlier than 9.9 seconds after the file was made, and the run ends by itself.
   - C: a second program made the file, holds it open, has written nothing, and the file's time is 60 seconds back. No reading starts while it lives (14 seconds). Then it is ended, its empty file stays, and the run goes on.
-  - D: empty file with a time one hour ahead. The first reading starts after 4 seconds or more, and the run ends by itself.
+  - D: empty file with a time one hour ahead. The first reading starts after 5 seconds or more, and the run ends by itself.
   - E: a second program holds Qt's lock as today's program does, with its name in it and the file's time 60 seconds back. No reading starts while it lives.
+  - F: two runs find the same leftover file. One of them reads; the other one starts no reading beside it. Both end by themselves.
   - The waiting line: once in C and E, naming the file; never in A.
   - Linux and macOS: A and B are replaced by one check: no reading starts within 12 seconds, the file is still there and the line names it. The test then ends the run that it started.
 - `qt` usage reader tests: the write lock, through `clearSuspectedStop`: an old empty file is taken and gone afterwards; an empty file held open is still there afterwards.
@@ -72,4 +73,4 @@ docs/cli/README.md                                      two sentences
 
 ## Wording for the owner (not approved yet)
 
-- "note: Waiting for another Claude Code usage reading on this computer to end. Nothing is sent meanwhile. Lock file: PATH"
+- "note: Waiting for another Claude Code usage reading on this computer to end. No further song is sent meanwhile. Lock file: PATH"

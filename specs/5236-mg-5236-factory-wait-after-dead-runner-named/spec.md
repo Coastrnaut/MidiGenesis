@@ -18,7 +18,7 @@
 
 Unattended run. "Lead" marks the lead's rulings of this day; the others are the recommended, reversible defaults.
 
-- Q: May a run take over an empty lock file on Linux and macOS, too? → A: No (lead: where the exclusion of a slow living program is not guaranteed, choose the safe side). Between making the file and holding it there is an instant without any protection there. The run waits as today and the line names the file, so a person can delete it.
+- Q: May a run take over an empty lock file on Linux and macOS, too? → A: No (lead: where the exclusion of a slow living program is not guaranteed, choose the safe side). Between making the file and holding it there is an instant without any protection there. The run waits as today. For the turn lock the line names the file, so a person can delete it; the guide names both files.
 - Q: Should the owner be written aside and moved into place, so that no empty file can arise? → A: No (lead: only if the old and the new program still exclude each other). The lock file keeps its form, and the leftover file is dealt with when it is found.
 - Q: Which locks does the rule hold for? → A: Every lock of the usage readings, from one shared piece of code (lead).
 - Q: What if the file's time lies in the future? → A: The run watches the empty file for 5 seconds and then takes it, if nobody holds it.
@@ -73,10 +73,12 @@ A person looks at the window of a run that does not move. One line says what it 
 
 - The clock was set back, so the empty file's time lies in the future: its age says nothing. The run watches the file for 5 seconds; if it is still empty and held by nobody, it counts as abandoned. So a wrong clock never blocks for good.
 - The clock was set forward, so a new empty file looks old: the file of a living program is still never taken, because the program holds it open.
+- The time lies only a few seconds ahead: once the clock has passed it, the file has an age again, and FR-002 holds. In all this takes less than 15 seconds.
+- The write lock is not free within 10 seconds, whatever the reason: the program writes the record without it, as it did before.
 - A second waiting run takes the leftover file first: the lock then has an owner, and this run waits as today.
 - The owner's name appears while a run watches the empty file: from then on the lock is treated as any other.
 - Stop, Offline and Ctrl+C end the wait as they do today.
-- The lock file cannot be made at all (folder not writable): as today, no turn is taken and the reading fails with its reason.
+- The lock file cannot be made at all (folder not writable): as today, no turn is taken and the reading fails after the longest wait. The waiting line does not appear, because nobody else is reading.
 
 ## Requirements *(mandatory)*
 
@@ -85,16 +87,18 @@ A person looks at the window of a run that does not move. One line says what it 
 - **FR-001**: On Windows, a lock file of the usage readings without a readable owner MUST count as abandoned when it is 10 seconds old or older, and the waiting program MUST then take the turn.
 - **FR-002**: A lock file without a readable owner whose age is below 10 seconds MUST be waited for.
 - **FR-003**: A lock file that a living program holds open MUST never be removed, whatever its age, its time or its content.
-- **FR-004**: When the time of a lock file without a readable owner lies in the future, it MUST count as abandoned after the waiting program has watched it for 5 seconds without a change of its state.
+- **FR-004**: As long as the time of a lock file without a readable owner lies in the future, FR-002 does not hold for it, and it MUST count as abandoned after the waiting program has watched it for 5 seconds without a change of its state.
 - **FR-005**: A lock with a readable owner MUST be treated exactly as before: abandoned only when that program is no longer alive.
 - **FR-006**: The rule MUST hold for both locks of the usage readings, the one for the turn and the one for writing the shared record, at every place that takes them, from one shared piece of code.
 - **FR-007**: The form and the names of the lock files MUST stay as they are, so that a program from before this repair and a repaired one still exclude each other.
 - **FR-008**: On Linux and macOS a lock file without a readable owner MUST NOT be taken away; the run waits as today.
-- **FR-009**: After 5 seconds of waiting for another usage reading, a song factory run MUST print one line that says what it waits for and names the lock file; once per wait, and only then. The line goes to the same place as the run's other notices, not into its results.
+- **FR-009**: After 5 seconds of waiting for another usage reading, a song factory run MUST print one line that says what it waits for and names the lock file; once per wait, and only then. When it waits for a reading that a run has started and not ended, and no lock file is there, the line names none. The line goes to the same place as the run's other notices, not into its results.
 - **FR-010**: Nothing else may change: how long a run waits at most, how a failed wait is reported, what is written into the shared record, and what is sent.
 
 ### Out of scope, by name
 
+- The write lock keeps others out for at most 10 seconds; after that a waiting program writes without it, so a change can be lost when a living program holds it for longer. This is older than this feature and starts no second reading. It belongs to MG-4927.
+- On Linux and macOS a leftover file at the write lock costs 10 seconds at every write and is not named on the screen.
 - A runner that died during a running usage reading leaves an open start in the shared record; the next run waits up to 330 seconds until that start counts as failed. Comparing the process id and the start time there is a change of the shared record's rules, and is left for an id of its own. The line of FR-009 also appears in that wait.
 - Writing the waiting line into events.log: left for the same id.
 - Linux and macOS: taking the empty file away there (see FR-008).
@@ -102,8 +106,8 @@ A person looks at the window of a run that does not move. One line says what it 
 ### Key Entities
 
 - **Turn lock**: the file `midigenesis-claude-usage.lock`; only its holder starts a usage reading.
-- **Write lock**: the file `midigenesis-claude-usage-shared.lock`; only its holder writes the shared usage record.
-- **Owner**: the program named inside a lock file.
+- **Write lock**: the file `midigenesis-claude-usage-shared.lock`; it is held while the shared usage record is written, but a program that has waited 10 seconds writes without it.
+- **Owner**: the program named inside a lock file. A file has no readable owner when it is empty or its first line is no process id, for example when a power loss left zeros in it.
 
 ## Success Criteria *(mandatory)*
 
@@ -118,5 +122,6 @@ A person looks at the window of a run that does not move. One line says what it 
 
 - 10 seconds is the lead's figure (27 December). Making the file and writing the name take less than a millisecond, so 10 seconds is far above anything a working program needs.
 - The 5 seconds for a file time in the future are an own choice, reversible: the write lock waits at most 10 seconds, so the watch must be shorter than that.
+- The 5 seconds until the waiting line appears are an own choice, reversible: a usual reading by another run ends sooner.
 - The words of the waiting line are a proposal. They stay marked for the owner.
 - No real Claude Code is started and nothing is sent in any test; the stand-in is used.

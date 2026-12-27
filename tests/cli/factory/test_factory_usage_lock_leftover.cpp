@@ -2,7 +2,7 @@
 // path; every record a mock; no model, no network) finds a lock file of the usage readings that has no owner in it, as a runner
 // leaves it that is ended while it takes the lock. Windows: A, an old one that nobody holds, is taken at once; B, one just made, is
 // waited for until it is 10 s old; C, one that a living second program holds open, is never taken, however old; D, one with a time
-// ahead of the clock does not block for good. E: a lock that a second program holds with its name in it, as before this change, is
+// ahead of the clock does not block for good; F, one that two runs find is taken by one of them. E: a lock that a second program holds with its name in it, as before this change, is
 // waited for. Linux and macOS (P): the file is never taken, because a slow living program isn't safe there.
 // The second program is this test program in another role; it is ended with its lock file left behind.
 #include "mg_test_main.h"
@@ -64,6 +64,7 @@ int holdLock(const QString& role, const QString& path) {
         return 1;
     }
     setAge(path, 60);
+    if (failures > 0) return 1;
     std::printf("held\n");
     std::fflush(stdout);
     std::this_thread::sleep_for(std::chrono::seconds(120));  // ended by the test long before
@@ -121,7 +122,8 @@ struct Part {
     std::string name;
     QString dir, home, lock, count, runDir, usage;
     QProcess run, holder;
-    QElapsedTimer sinceStart;
+    QElapsedTimer clock;  // from just before the lock file is made, or from the start of the run
+    QStringList more;     // further settings of the stand-in
 
     Part(const QString& root, const char* partName) : name(partName), dir(root + "/" + partName) {
         home = dir + "/home";
@@ -147,7 +149,8 @@ struct Part {
         p.start(QStringLiteral(MG_WS_EXE), args);
         return finish(p, 60000);
     }
-    void leaveEmptyFile(int secondsAgo) const {
+    void leaveEmptyFile(int secondsAgo) {
+        clock.start();
         write(lock, "");
         setAge(lock, secondsAgo);
     }
@@ -161,17 +164,20 @@ struct Part {
         holder.waitForFinished(5000);
     }
     void start() {
-        run.setProcessEnvironment(environment(home, {"FAKE_CLAUDE_USAGE_FIXTURE=" + dir + "/ok.txt", "FAKE_CLAUDE_COUNT=" + count}));
+        run.setProcessEnvironment(environment(home, {"FAKE_CLAUDE_USAGE_FIXTURE=" + dir + "/ok.txt", "FAKE_CLAUDE_COUNT=" + count} + more));
         run.start(QStringLiteral(MG_WS_EXE), {"factory", "run", "--arm", dir + "/arm.json", "--pool", dir + "/pool.json", "--run", runDir,
                                               "--fake-claude", QStringLiteral(MG_FAKE_CLAUDE), "--auto-usage", "--jobs", "1"});
-        sinceStart.start();
+        if (!clock.isValid()) clock.start();
     }
     bool readingStarted() const { return read(count).contains("/usage"); }
-    // Seconds from the start of the run to its first usage reading; -1 when none came in time or the run has ended.
+    // Seconds on the clock when the first usage reading is seen; -1 when none came in time or the run has ended without one.
     double firstReading(int limitMs) {
         while (!readingStarted())
-            if (sinceStart.elapsed() > limitMs || run.waitForFinished(10)) return readingStarted() ? 0.0 : -1.0;
-        return static_cast<double>(sinceStart.elapsed()) / 1000.0;
+            if (clock.elapsed() > limitMs || run.waitForFinished(10)) {
+                if (!readingStarted()) return -1.0;
+                break;
+            }
+        return static_cast<double>(clock.elapsed()) / 1000.0;
     }
     // The waiting line: once for each wait of 5 s or more, naming the file.
     void saysTheWait(const QString& text, int times) const {
@@ -181,7 +187,7 @@ struct Part {
     }
     void endsWell(int limitMs, int waits) {
         const Out o = finish(run, limitMs);
-        if (waits >= 0) saysTheWait(o.text, waits);  // -1: the wait is about as long as the 5 s, so either is right
+        if (waits >= 0) saysTheWait(o.text, waits);  // -1: the wait can be shorter or longer than 5 s
         ok(o.code == 0 && QFileInfo::exists(runDir + "/cells/001/attempt-1"),
            "the run goes on and ends by itself: exit " + std::to_string(o.code) + "\n" + o.text.toStdString());
         ok(!QFileInfo::exists(lock), "no lock file is left behind");
@@ -209,16 +215,37 @@ MG_TEST_MAIN_ARGS(factory_usage_lock_leftover, int argc, char** argv) {
         b.leaveEmptyFile(0);
         b.start();
         const double s = b.firstReading(40000);
-        b.ok(s >= 9.0, "an empty lock file just made is waited for until it is 10 s old: first reading after " + std::to_string(s) + " s");
-        b.endsWell(30000, 1);
+        b.ok(s >= 9.9, "an empty lock file just made is waited for until it is 10 s old: first reading after " + std::to_string(s) + " s");
+        b.endsWell(30000, -1);  // a slow start leaves less than 5 s to wait
     }
     {
         Part d(tmp.path(), "D-ahead");
         d.leaveEmptyFile(-3600);
         d.start();
         const double s = d.firstReading(40000);
-        d.ok(s >= 4.0, "a lock file with a time ahead of the clock is watched for 5 s and then taken: first reading after " + std::to_string(s) + " s");
+        d.ok(s >= 5.0, "a lock file with a time ahead of the clock is watched for 5 s and then taken: first reading after " + std::to_string(s) + " s");
         d.endsWell(30000, -1);
+    }
+    {
+        // F: two runs find the same leftover file. The stand-in's first reading waits for a file, so a second one beside it would be seen.
+        Part f(tmp.path(), "F-first"), g(tmp.path(), "F-second");
+        g.home = f.home;
+        g.lock = f.lock;
+        g.count = f.count;
+        const QString go = f.dir + "/go";
+        f.more = g.more = QStringList{"FAKE_CLAUDE_USAGE_WAIT_FILE=" + go + "@1"};
+        f.leaveEmptyFile(60);
+        f.start();
+        g.start();
+        f.ok(f.firstReading(30000) >= 0, "one of the two runs takes the leftover file and reads");
+        std::this_thread::sleep_for(std::chrono::seconds(4));
+        f.ok(read(f.count).count("/usage") == 1, "the other run doesn't read beside it");
+        write(go, "go\n");
+        for (Part* p : {&f, &g}) {
+            const Out o = finish(p->run, 60000);
+            p->ok(o.code == 0, "the run ends by itself: exit " + std::to_string(o.code) + "\n" + o.text.toStdString());
+        }
+        f.ok(!QFileInfo::exists(f.lock), "no lock file is left behind");
     }
 #else
     {

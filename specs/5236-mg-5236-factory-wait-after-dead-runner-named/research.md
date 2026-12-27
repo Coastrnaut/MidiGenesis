@@ -13,7 +13,7 @@
 Read in Qt's source for 6.11 and 6.8.3 (`qlockfile.cpp`, `qlockfile_win.cpp`, `qlockfile_unix.cpp`; through a page reader that describes the code, not from a local copy).
 
 - Making the lock: the file is made so that making fails if it exists; then the process id, program name and computer name are written into it.
-- Abandoned means: a readable owner that is no longer alive, or an age (without its sign) above the stale time. With a stale time of 0 the age never counts. An empty file has no readable owner.
+- Abandoned means: a readable owner that is no longer alive, or an age (without its sign) above the stale time. With a stale time of 0 the age never counts. An empty file has no readable owner. An owner from before a restart of the computer counts as gone; one from another computer never does.
 - Before Qt removes an abandoned file it takes a helper lock (`.rmlock`, with Qt's usual stale time of 30 seconds) and looks again.
 
 ## R3. Can a slow living program lose its lock? (story 2)
