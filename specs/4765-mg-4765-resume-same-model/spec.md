@@ -74,6 +74,12 @@ Found by this feature's own tests:
 - Q: The song names a role's requests with tools and without tools differently (MG-4749). Do they count apart? → A: No. They count together, for the role's limit, for
   the run's limit and for the question about asking again.
 
+Found by the outside reader before the join:
+
+- Q: What does Resume do while the plan of another run waits for the person's decision? → A: Nothing. It is refused before any question, and names the waiting run. The
+  person approves, rejects or cancels first.
+- Q: What does a start that is refused change for a run whose plan waits? → A: Nothing that the run sends with: it keeps its own connection, model and record.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - Another model is chosen now (Priority: P1)
@@ -193,6 +199,26 @@ The run goes on, and the model turns out not to be usable.
 8. **Given** a resumed run with no calls left and a role that needs another request, **When** the run reaches it, **Then** nothing is sent or made offline, the
    run stops, the text names the role and says that this run has no calls left, and the run is kept.
 
+---
+
+### User Story 6 - The plan of another run waits (Priority: P1)
+
+A run waits for the person's decision about its plan. The person opens another branch, which has an interrupted run, and presses Resume there.
+
+**Why this priority**: the waiting run would go on over the other run's model and consent, or the studio would close by a fault.
+
+**Independent Test**: a plan waits on one branch, Resume on the other, back, Approve: every request goes to the first run's own model.
+
+**Acceptance Scenarios**:
+
+1. **Given** a run whose plan waits on branch A and an interrupted run on branch B, **When** the person presses Resume on B, **Then** Resume is refused before any
+   question, consent or request, the text names the waiting run and says what to do first, and both runs' records are unchanged.
+2. **Given** that refusal, **When** the person goes back to A and approves or rejects the plan, **Then** the run goes on, every request goes to its own model and
+   none to the one chosen for B, and the song's record says that the run goes on before the next request is sent.
+3. **Given** a run whose plan waits, **When** a new start is refused because of its settings, or another model is chosen in the Models panel, **Then** the
+   waiting run goes on with its own model after the decision.
+4. **Given** that refusal, **When** the person cancels the waiting run and presses Resume on B again, **Then** B's run goes on, and the cancelled run sends nothing more.
+
 ### Edge Cases
 
 - **The song's file can't be written at Resume**: the run doesn't go on, with a free model either, because the record would still name
@@ -258,6 +284,10 @@ The run goes on, and the model turns out not to be usable.
   MUST then stop the run, which is kept, and be named. When the run has no calls left for roles that would be asked again, Resume says so without a
   question; when fewer calls are left than there are such roles, the question says how many.
 
+- **FR-019**: While a run waits for the person's decision about its plan, on this or another branch, Resume MUST be refused before any question, contact or change to a
+  record, and the text MUST name that run. A start that is refused because of its settings MUST leave the waiting run's connection, model and record as they were. A run
+  MUST NOT send over the connection of another run.
+
 ### Key Entities
 
 - **Run record**: what the song keeps so that an interrupted run can be resumed. New: the run's model, its kind of provider, and the
@@ -276,6 +306,7 @@ The run goes on, and the model turns out not to be usable.
 - **SC-005**: In every case in which a role that was answered, or may have been charged for, would be asked again, 0 requests are sent before the person has answered.
 - **SC-006**: In a resumed run, 0 roles are made offline because the model gave no answer or the run has no calls or output tokens left, unless the person chose Abandon.
 - **SC-007**: When the settings go from A to B and back to A, 0 requests are sent before the person has answered, and the role's requests over both never exceed its limit.
+- **SC-008**: After a refused Resume or a refused start, 0 requests of a run whose plan waited go to another connection than its own.
 
 ## Assumptions
 

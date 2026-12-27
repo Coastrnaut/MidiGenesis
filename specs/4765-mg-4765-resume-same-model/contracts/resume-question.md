@@ -54,6 +54,7 @@ Title: **Resume interrupted run**
 |---|---|
 | Cancel, another model | Not resumed: this run last went on with \<A\> (\<way\>), and \<B\> (\<way\>) is chosen now. To go on with \<A\>, choose it in the Models panel and resume again. Nothing was sent by this Resume. |
 | Cancel, no model in the record | Not resumed: the record of this run doesn't say which model it started with, and \<B\> (\<way\>) is chosen now. Nothing was sent by this Resume. |
+| The plan of a run waits for a decision, on this or another branch | Not resumed: the plan of run \<run\> waits for your decision. Approve or reject it, or cancel that run, and resume again. Nothing was sent by this Resume. |
 | The settings changed while the question was open | Not resumed: the chosen model changed from \<B\> (\<way\>) to \<C\> (\<way\>) while Resume was starting. Nothing was sent by this Resume; resume again to go on with \<C\>. |
 | No AI, or consent refused | Not resumed: \<A\> (\<way\>) can't be used now. The run is kept. \<the known line, which begins with "Offline:"\> |
 | A paid model without a price | Not resumed: \<B\> (\<way\>) can't be used now. The run is kept. \<the known line about the missing price\> |
