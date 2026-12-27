@@ -51,4 +51,12 @@ Read at c1f967a2ef (origin/main 06b817af03 with MG-5240 ca42fe2193) on 2026-12-2
 - MG-4803 (pending, branch feat/mg-4803-paid-answers-kept, conflicts with main in 9 files today): kept/told lines and naming
   answered calls at opening. Once both are in, MG-4803's notice can name the file of an answered call; nothing here writes its
   lines.
-- MG-4666 "Ask again": unaffected.
+- MG-4666 "Ask again" joins after MG-4803; it reads the `answer` line and the file before offering a second paid request
+  (outside reading of MG-4666, F1). Order: 5240, 5231, 4803, 4666.
+
+## 8. Decision: an `answer` line, not a fingerprint in the closing line (F1)
+
+- **Rationale**: a kill between the answer and the closing line must still leave a mark that an answer arrived; the record
+  reader already knows the `answer` kind and the keyed resend check already refuses a call that has one.
+- **Alternatives**: `answer_sha256` in the closing line (first plan): lost when the studio stops before the closing line; the
+  state isn't visible.

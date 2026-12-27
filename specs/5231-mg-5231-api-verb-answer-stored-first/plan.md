@@ -9,7 +9,8 @@
 
 The Qt-free route writes every text that came back from a request that left the computer to
 `claude-api/projects/<key>/replies/api-call-<n>.txt` right after the provider returns and before the budget settle, the closing
-line and the return to the panel; the closing line gets the text's SHA-256. The transport hands the file to the panel as its
+line and the return to the panel; an `answer` line in the record then marks that an answer arrived (state, stored,
+SHA-256, bytes). The transport hands the file to the panel as its
 `replyFile`, so the existing answer area says "The full reply is saved in <file>." and doesn't ask about losing it. Applying or
 keeping the answer renames its file to `.used.txt`. The song-opening step that shows MG-4716's notice puts the newest unused
 answer back into the answer area. Deleting the song's AI exchanges deletes the answers.
@@ -70,7 +71,7 @@ specs/5231-mg-5231-api-verb-answer-stored-first/
 
 ```text
 include/midigenesis/ai/api_verb_route.h   # SendOutcome::answerFile, answerStored; StoredAnswer; unusedAnswers, markAnswerUsed, forgetAnswers; test seam
-src/ai/api_verb_route.cpp                 # store after provider_->send, before settle and close; answer_sha256 in the close line; helpers
+src/ai/api_verb_route.cpp                 # store after provider_->send, before settle and close; answer line before the close line; helpers
 src/gui/api_verb_transport.cpp            # replyFile, replyFileComplete from the outcome
 src/gui/ai_verb_panel.{h,cpp}             # mark used on apply and keep; showKeptAnswer for the opening step
 src/gui/mainwindow.cpp                    # after showOpenApiCalls: bring back the newest unused answer; records dialog deletes answers
@@ -84,7 +85,9 @@ tests/gui/test_api_verb_route.cpp         # kill after the answer, reopen; used;
    empty, `storeAnswer(projectDir(projectId) / "replies", id, out.reply)` makes the folder, chooses `api-call-<n>.txt` or the
    first free `api-call-<n>-<k>.txt` (k from 2), and writes it with `writeTextAtomic` to a new name only (a file that is there
    is never opened for writing). Success sets `out.answerFile` (UTF-8 path) and `out.answerStored`; failure leaves both empty and
-   changes nothing else. Then settle and close as today; the close line gets `answer_sha256` only when stored.
+   changes nothing else. Then the `answer` line (call, id, state, stored, sha256, bytes, at) is appended whenever text came
+   back, stored or not; then settle and close as today. State: `refused` when `text` is empty and the outermost checks refused
+   it; `cut_off` for a length stop, a failure or a cancel with text; `whole` otherwise.
 2. **Order seam.** `Options::afterAnswerStoredForTest` (empty by default) runs between the store and the settle, so a test can
    read the folder and the record at that moment (the file is there, the close line is not).
 3. **Readers (core).** `unusedAnswers(folder, projectId)` lists `replies/api-call-*.txt` without `.used` in the name, newest
@@ -112,6 +115,7 @@ tests/gui/test_api_verb_route.cpp         # kill after the answer, reopen; used;
 - R5: markAnswerUsed not called on apply → the "used" window case red.
 - R6: forgetAnswers not called → the records-dialog case red.
 - R7: renames a Claude Code reply file (pattern check removed) → the core pattern case red.
+- R8: no `answer` line (or written after the close line) → the core order case and the keyed resend check of a stored call red.
 
 ## Complexity Tracking
 

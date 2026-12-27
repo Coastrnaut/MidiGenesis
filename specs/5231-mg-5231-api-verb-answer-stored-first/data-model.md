@@ -9,10 +9,14 @@
 - States: unused (offered at opening) → used (renamed); unused or used → gone (deleted by the person or with the song's AI
   exchanges). A failed rename stays unused.
 
-## Closing line (`mg.studio_api_call/1`, event `close`)
+## Answer line (`mg.studio_api_call/1`, event `answer`)
 
-- New optional field `answer_sha256`: lowercase hex SHA-256 of the stored bytes; absent when nothing was stored. Readers that
-  don't know it ignore it (the reader already keeps unknown fields).
+- Fields: `call` (number), `id` (`api-call-<n>`), `state` (`whole` | `cut_off` | `refused`), `stored` (bool), `sha256`
+  (lowercase hex of the bytes that came back), `bytes` (count), `at`. Never the text or a path.
+- Written once per call that brought back text, after the file (or its failed write) and before the closing line; none for a
+  call without text.
+- Readers: the record reader keeps it (known kind since MG-4803's reservation); the keyed resend check counts it as arrived and
+  refuses; the open-calls notice still waits for the closing line. MG-4803 and MG-4666 read it later.
 
 ## SendOutcome (route result)
 

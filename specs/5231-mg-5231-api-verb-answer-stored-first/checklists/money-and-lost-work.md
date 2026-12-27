@@ -13,7 +13,7 @@ ticks nothing (tick rule, owner 12-26). Defaults: depth standard, audience the o
 - [ ] CHK002 Is every kind of text that comes back listed as stored (whole, cut off, refused, with a failure, before a cancel), and is "a request that never left stores nothing" stated? [Completeness, Spec §FR-001, US1 AS4]
 - [ ] CHK003 Is the file name rule, including the next free name, defined so that two calls never share a file? [Completeness, Spec §FR-002, Key Entities]
 - [ ] CHK004 Are the states of a stored answer (unused, used, gone) and what moves it between them defined? [Completeness, data-model.md, Spec §FR-006, §FR-009]
-- [ ] CHK005 Is what the closing line gains (a fingerprint, not text or path) stated, and is the case "not stored" covered? [Completeness, Spec §FR-003]
+- [ ] CHK005 Is the `answer` line defined (call id, state, stored, fingerprint; no text or path), including "not stored" and "no text, no line"? [Completeness, Spec §FR-003]
 
 ## Requirement Clarity
 

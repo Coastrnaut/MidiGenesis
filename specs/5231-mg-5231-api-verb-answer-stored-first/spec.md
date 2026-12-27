@@ -58,9 +58,20 @@ Autonomous run: each answer is the writer's careful default (lead decision, reve
 - Q: What about a song that is only in memory (the New song with AI window)? → A: Its answers are stored too, in the folder of
   its call record (the same key its requests use). Nothing brings them back, because that song never opens; the answer area
   names the file.
-- Q: And MG-4803? → A: A neighbour, not merged here: it writes lines into the same record that say how an answer was kept and
-  names answered calls at opening. This feature writes no new kind of record line; it adds only the answer's fingerprint to the
-  closing line so that the file of a call can be found.
+- Q: And MG-4803? → A: A neighbour that joins after this feature (order 5240, 5231, 4803, 4666): it writes lines that say how
+  an answer was kept and names answered calls at opening. This feature builds none of its choices.
+
+### Session 2026-12-27 (outside reading of MG-4666, F1, relayed by the coordinator)
+
+- Q: How do other parts see that an answer arrived for a call, so that MG-4666 never offers a second paid request for text that
+  already lies on the disk? → A: Right after the file is written (or its write failed), the route writes an `answer` line in the
+  song's call record: the call id, the state of the text (`whole`, `cut_off`, `refused`), whether it is stored, its SHA-256 and
+  its byte count; never the text or a path. The record reader already knows this kind of line (reserved by MG-4803), and the
+  keyed resend check already refuses a call that has one. A fingerprint alone was not enough.
+- Q: Is a server error (5xx) without text an answer? → A: No. No file, no `answer` line; the reservation stays as MG-5240 says.
+- Q: What do MG-4803 and MG-4666 read? → A: MG-4803 reads the `answer` line (arrived, state, stored) for its kept line and its
+  opening text; MG-4666 reads it (and the file) before it offers to ask again, so a call with an answer is never offered as
+  unanswered. Neither feature's choices are built here.
 
 ### Session 2026-12-27 (clarify)
 
@@ -120,8 +131,8 @@ song is opened again in a new studio.
    back (its file is marked used).
 4. **Given** the person deleted it in the answer area, **When** the song opens again, **Then** it is not brought back.
 5. **Given** the song opens read-only, **Then** the answer is shown the same way and nothing is renamed or written.
-6. **Given** the kill came after the answer arrived but before the closing line, **Then** the answer is brought back and the call
-   stays in MG-4716's notice as before (its outcome is still not recorded).
+6. **Given** the kill came after the answer arrived but before the closing line, **Then** the answer is brought back, the call
+   stays in MG-4716's notice as before (its outcome is still not recorded), and its `answer` line marks that an answer arrived.
 
 ---
 
@@ -160,8 +171,11 @@ song is opened again in a new studio.
   text, byte for byte, to a new file in the `replies` folder beside the song's call record before the call's closing line is
   written and before the text is shown.
 - **FR-002**: A file that is already there MUST NOT be replaced, renamed or changed; the new file takes the next free name.
-- **FR-003**: The closing line of the call MUST hold the fingerprint of the stored text (or nothing when it wasn't stored); it
-  MUST NOT hold the text or a file path.
+- **FR-003**: After the file is written, or its write failed, and before the closing line, the call record MUST get an `answer`
+  line for the call: its id, the state of the text (`whole`: complete; `cut_off`: stopped at the length limit, broken off or
+  cancelled before its end; `refused`: refused by the outermost checks), whether it is stored, its SHA-256 and byte count. It
+  MUST NOT hold the text or a file path. A request that brought back no text (a 5xx without text, for example) gets no file and
+  no `answer` line, and its reservation stays as MG-5240 says. A failed `answer` line changes nothing else.
 - **FR-004**: The answer area MUST name the file of a stored answer and MUST NOT ask about losing an answer that is in its file.
 - **FR-005**: When the file can't be written, the answer MUST be shown as today, the answer area MUST say that it is only in this
   window, and closing or a new send MUST ask first. The booking of the call MUST NOT change because of it.
@@ -185,7 +199,8 @@ song is opened again in a new studio.
 
 - **Stored answer**: a file `replies/api-call-<n>[-k].txt` beside the song's call record; its bytes are the answer as it came;
   `.used` in its name once used.
-- **Closing line**: as today, plus the fingerprint of the stored text.
+- **Answer line**: `event: answer` in the song's call record, read by MG-4803 and MG-4666; call id, state, stored, SHA-256,
+  bytes, time. The closing line is unchanged.
 
 ## Success Criteria *(mandatory)*
 
@@ -206,5 +221,6 @@ song is opened again in a new studio.
   this branch builds on it.
 - The kept-plans store of MG-4802 lies beside the library and holds Compose plans, not AI verb answers; this feature uses its
   pattern (file first, used by renaming, offered again), and the Claude Code route's folder rule, not its folder.
-- MG-4803 may later add record lines about how an answer was kept; the used mark of this feature stays on the file.
+- MG-4803 joins after this feature and adds its lines about how an answer was kept; the used mark of this feature stays on the
+  file. MG-4666 joins after MG-4803 and reads the `answer` line before offering to ask again.
 - The encrypted transcripts copy is unchanged.

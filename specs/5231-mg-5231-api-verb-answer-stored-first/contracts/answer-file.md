@@ -31,4 +31,5 @@ crashes or the power fails.":
 
 5. Call the provider; no lock is held.
 5a. Store the text that came back (this contract). A failure changes nothing else.
-6. Settle the reservation; write the closing line (with `answer_sha256` when stored).
+5b. Append the `answer` line (data-model.md); a failure changes nothing else.
+6. Settle the reservation; write the closing line (unchanged).
