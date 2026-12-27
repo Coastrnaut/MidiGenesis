@@ -125,6 +125,30 @@ PreflightEstimate preflightEstimate(const StructuredRequest& req, const PriceTab
     return e;
 }
 
+PreflightEstimate worstCaseWith(PreflightEstimate worst, const TokenUsage& counts, const PriceTable& prices, const std::string& model) {
+    const auto good = [](std::int64_t n) { return std::clamp<std::int64_t>(n, 0, 1'000'000'000'000); };  // no overflow from an absurd count
+    const auto costOf = [&](std::int64_t input, std::int64_t output, bool cacheWrite) {
+        TokenUsage u;
+        (cacheWrite ? u.cacheCreationInputTokens : u.inputTokens) = input;
+        u.outputTokens = output;
+        return estimateCost(u, prices, model);
+    };
+    const std::int64_t input = good(counts.inputTokens) + good(counts.cacheCreationInputTokens) + good(counts.cacheReadInputTokens);
+    const std::int64_t output = good(counts.outputTokens);
+    if (input <= worst.inputTokens && output <= worst.outputTokens) return worst;
+    // A prompt that may have been written to the cache was held at the dearer price (MG-1330); it stays there.
+    const CostEstimate plain = costOf(worst.inputTokens, worst.outputTokens, false);
+    const bool cacheWrite = counts.cacheCreationInputTokens > 0 || (plain.known && worst.cost.known && worst.cost.amount > plain.amount + 1e-9);
+    worst.inputTokens = std::max(worst.inputTokens, input);
+    worst.outputTokens = std::max(worst.outputTokens, output);
+    for (const bool dearer : {false, true}) {
+        if (dearer && !cacheWrite) continue;
+        const CostEstimate c = costOf(worst.inputTokens, worst.outputTokens, dearer);
+        if (worst.cost.known && c.known) worst.cost.amount = std::max(worst.cost.amount, c.amount);
+    }
+    return worst;
+}
+
 // ---------------- limits ----------------
 BudgetLimits stricterLimits(const BudgetLimits& a, const BudgetLimits& b) {
     auto lim = [](auto x, auto y) { return x <= 0 ? y : (y <= 0 ? x : std::min(x, y)); };

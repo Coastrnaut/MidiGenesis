@@ -2,13 +2,15 @@
 // specs/5240-mg-5240-limits-count-enough/contracts/cost-decision.md, written here by hand, runs through the window limit, the limit of
 // a song's AI verbs, the limit of a key and the request's cost record. Only stand-ins in this process answer; nothing is contacted.
 //   cost_counts_enough_check endings   core.mg5240_endings   one decision for every ending (FR-001, FR-002, rulings 457 and 458)
-//   cost_counts_enough_check limits    core.mg5240_limits    what the next request may do after it (SC-002, FR-011)
+//   cost_counts_enough_check limits    core.mg5240_limits    what the next request may do after it (SC-002, FR-011), and what is booked
+//                                                            when only one count can be read (FR-004)
 #include "mg_test_main.h"
 
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
 #include <functional>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <string>
@@ -22,6 +24,8 @@
 #include "midigenesis/ai/resilience.h"
 #include "midigenesis/ai/spend_record.h"
 #include "midigenesis/ai/stream.h"
+#include "midigenesis/workspace/provider_budget.h"
+#include "midigenesis/workspace/service.h"
 
 using namespace mg;
 using namespace mg::r6budget;
@@ -87,6 +91,34 @@ Window windowBooks(const ai::StructuredResponse& answer) {
     w.output = t.outputTokens;
     w.reason = b.ledger().attempts().back().cost.reason;
     return w;
+}
+
+// The song's own cost record, in memory.
+struct Song {
+    std::int64_t cost = 0, held = 0, input = 0, output = 0;
+};
+Song songBooks(const ai::StructuredResponse& answer) {
+    Song out;
+    ws::MemoryWorkspaceStore store;
+    if (!ws::WorkspaceService::create(store, "counts").ok()) {
+        check(false, "an in-memory song");
+        return out;
+    }
+    ws::ProviderBudgetLedger ledger(store);
+    check(ledger.openSession("s", ws::BudgetLimitValues{}).ok(), "a cost record for the song");
+    ws::DirectBudgetPort port(store);
+    Answers inner({answer});
+    ws::PersistentBudgetProvider p(inner, port, ws::BudgetBinding{"s", "critic", "prof_test", ""}, prices());
+    (void)p.send(request("critic", 1000));
+    out.held = p.reservationFor(request("critic", 1000)).costMicros.value_or(-1);
+    const auto u = ledger.usage("s");
+    check(u.ok(), "the song's cost record reads back");
+    if (u.ok()) {
+        out.cost = u->knownCostMicros;
+        out.input = u->inputTokens;
+        out.output = u->outputTokens;
+    }
+    return out;
 }
 
 std::int64_t keyBooks(const ai::StructuredResponse& answer) {
@@ -287,6 +319,110 @@ void batchEndings() {
     check(books(ai::makeFailure(K::Timeout, "batch.expired", "expired")) == 1, "an expired request of a batch keeps the worst case");
 }
 
+// ---------------- a usage with one good count (FR-004) ----------------
+void oneGoodCount() {
+    const auto q = request("critic", 1000);
+    const std::int64_t estimate = ai::estimateInputTokensUpperBound(q);
+    struct Case {
+        const char* what;
+        std::int64_t in, cacheWrite, cacheRead, out;
+    };
+    for (const Case& c : {Case{"no count", 0, 0, 0, 0}, Case{"input below the estimate", 1, 0, 0, 0}, Case{"output below the limit", 0, 0, 0, 999},
+                          Case{"input above the estimate", 20'000, 0, 0, 0}, Case{"input from the cache above the estimate", 5'000, 0, 15'000, 0},
+                          Case{"output above the limit", 0, 0, 0, 3'000}}) {
+        for (const bool ok : {true, false}) {
+            const std::string what = std::string(c.what) + (ok ? ", an answer" : ", a cut-off answer");
+            auto answer = okReply();
+            if (!ok) {
+                answer.ok = false;
+                answer.failure = ai::makeFailure(K::LimitExceeded, "response.truncated", "cut off", 200);
+            }
+            answer.usage = {};
+            answer.usage.inputTokens = c.in;
+            answer.usage.cacheReadInputTokens = c.cacheRead;
+            answer.usage.outputTokens = c.out;
+            const std::int64_t in = std::max(estimate, c.in + c.cacheRead), out = std::max<std::int64_t>(1000, c.out);
+            const std::int64_t expected = in * 3 + out * 15;  // the test's prices, in millionths of a dollar
+            const Window w = windowBooks(answer);
+            same(w.cost, expected, what + ", window");
+            same(w.input, in, what + ", window's input tokens");
+            same(w.output, out, what + ", window's output tokens");
+            check(w.reason.starts_with("usage not reported; worst case charged; "), what + ": the window says that the cost isn't known: " + w.reason);
+            check(w.record.has_value(), what + ": a cost record");
+            if (w.record) {
+                same(w.record->bookedMicros.value_or(-1), expected, what + ", the request's cost record");
+                same(w.record->tokens.at("input").value.value_or(-1), in, what + ", its input tokens");
+                same(w.record->tokens.at("output").value.value_or(-1), out, what + ", its output tokens");
+                check(w.record->tokens.at("output").origin == ai::TokenOrigin::Estimated, what + ": its tokens are an estimate");
+            }
+            same(keyBooks(answer), expected, what + ", key");
+            const Song s = songBooks(answer);
+            same(s.cost, expected, what + ", song");
+            same(s.input, in, what + ", song's input tokens");
+            same(s.output, out, what + ", song's output tokens");
+            const Verb v = verbBooks(answer);
+            const std::int64_t verbEstimate = (v.worst - 15'000) / 3;  // its question is a longer one
+            same(v.booked, std::max(verbEstimate, c.in + c.cacheRead) * 3 + out * 15, what + ", verb");
+        }
+    }
+    // The shared function by itself.
+    const auto worst = ai::preflightEstimate(q, prices(), "mock-model");
+    ai::TokenUsage u;
+    u.inputTokens = std::numeric_limits<std::int64_t>::max();
+    u.outputTokens = -5;
+    const auto absurd = ai::worstCaseWith(worst, u, prices(), "mock-model");
+    check(absurd.inputTokens > 1'000'000 && absurd.outputTokens == 1000 && absurd.cost.known && absurd.cost.amount > worst.cost.amount, "an absurd count never makes the amount smaller");
+    u.outputTokens = 3000;
+    check(!ai::worstCaseWith(ai::preflightEstimate(q, {}, "mock-model"), u, {}, "mock-model").cost.known, "without a price the cost stays unknown");
+    ai::PriceTable cached;
+    (void)cached.set({"mock-model", 3.0, 15.0, 3.75, 0.30, "USD"});
+    auto prefix = q;
+    prefix.cachePrefix = true;
+    u.inputTokens = 20'000;
+    u.outputTokens = 0;
+    same(micros(ai::worstCaseWith(ai::preflightEstimate(prefix, cached, "mock-model"), u, cached, "mock-model").cost.amount), 90'000, "a prompt that may be written to the cache keeps the dearer price");
+    u.inputTokens = 0;
+    u.cacheCreationInputTokens = 20'000;
+    same(micros(ai::worstCaseWith(ai::preflightEstimate(q, cached, "mock-model"), u, cached, "mock-model").cost.amount), 90'000, "a prompt that was written to the cache");
+    {  // FR-006: a server without a price adds no cost, and the next request goes out.
+        auto answer = okReply();
+        answer.usage = {};
+        answer.usage.outputTokens = 3000;
+        Answers inner({answer});
+        FakeClock clock;
+        ai::BudgetedProvider b(inner, {}, {}, {}, &clock);
+        check(b.send(q).ok && b.send(q).ok && b.ledger().totals().knownCost == 0, "without a price nothing is added and the next request goes out");
+    }
+    {  // An answer of Claude that broke off names its input count; it isn't read, and the worst case stays.
+        ai::MessageStreamAccumulator a;
+        (void)a.onEvent({"message_start", R"({"type":"message_start","message":{"id":"m","type":"message","role":"assistant","model":"mock-model","content":[],"usage":{"input_tokens":20000,"output_tokens":1}}})"});
+        const auto cut = a.result();
+        check(!cut.ok && cut.failure.code == "stream.incomplete", "the stand-in's answer broke off");
+        same(windowBooks(cut).cost, worstOf(q), "an answer that broke off, window");
+    }
+    // A request of a batch (its item: at most 100 output tokens).
+    for (const auto& [in, out] : {std::pair{20'000, 0}, std::pair{0, 300}, std::pair{1, 1}}) {
+        namespace batch = mg::test::batch;
+        batch::MockRoute route;
+        ai::BudgetLedger ledger;
+        ai::BatchSender sender(route, [](const std::string&) { return batch::ready(); }, batch::prices(), ai::PrivacyPolicy{}, [](const ai::BatchRecord&) { return okStatus(); }, ledger);
+        const std::vector<ai::BatchItem> items{batch::item("a", "One.")};
+        const auto offer = sender.offer(items);
+        check(sender.accept(offer.id) && sender.send(offer.id, items).ok, "a batch is sent");
+        const auto held = sender.openWorst();
+        auto answer = batch::answer("one", in, out);
+        answer.usage.reported = false;
+        route.answer = {true, true, {{"a", answer}}, ""};
+        check(sender.collect("batch-1").ok, "the batch is collected");
+        const std::int64_t wantIn = std::max<std::int64_t>(held.inputTokens, in), wantOut = std::max(100, out);
+        const auto t = ledger.totals();
+        const std::string what = "batch, " + std::to_string(in) + " in and " + std::to_string(out) + " out";
+        same(t.inputTokens, wantIn, what + ", input tokens");
+        same(t.outputTokens, wantOut, what + ", output tokens");
+        same(micros(t.knownCost), wantIn * 3 + wantOut * 15, what);
+    }
+}
+
 // ---------------- the next request ----------------
 void limits() {
     const auto q = request("critic", 1000);
@@ -324,6 +460,7 @@ MG_TEST_MAIN_ARGS(cost_counts_enough_check, int argc, char** argv) {
         batchEndings();
     } else if (part == "limits") {
         limits();
+        oneGoodCount();
     } else {
         std::printf("usage: cost_counts_enough_check endings|limits\n");
         return 2;

@@ -119,6 +119,9 @@ private slots:
     void reasoningContentIsNeverParsed();
     void truncatedBeforeAnswerIsTyped();
     void cutToolArgumentsAreTruncated();  // MG-1954
+    void brokenUsageIsNotGiven();         // MG-5240
+    void reasoningCountDecidesNothing();  // MG-5240
+    void noPriceAddsNoCost();             // MG-5240
 };
 
 // Synthetic reasoning-model reply in the shape the lead observed from a local server (content + hidden
@@ -221,6 +224,74 @@ void TestLocalCompatible::cutToolArgumentsAreTruncated() {
     QVERIFY(!m.ok);
     QCOMPARE(m.failure.code, std::string("response.malformed"));
     QCOMPARE(m.failure.message, std::string("tool call arguments are not valid JSON"));
+}
+
+// MG-5240 FR-004: an answer with a usage that can't be read in full. The stand-in's model has a price in this test, so a limit counts
+// it as a paid address; how the usage is read is the same for every address.
+void TestLocalCompatible::brokenUsageIsNotGiven() {
+    PriceTable prices;
+    QVERIFY(prices.set(ModelPrice{"test-model-b", 3.0, 15.0, std::nullopt, std::nullopt, "USD"}).ok());
+    const auto q = [] {
+        auto r = req("hello", 64);
+        r.model = "test-model-b";
+        return r;
+    }();
+    const PreflightEstimate worst = preflightEstimate(q, prices, "test-model-b");
+    struct Case {
+        const char* usage;
+        bool given;
+        std::int64_t in, out;  // the good counts
+    };
+    for (const Case& c : {Case{R"({"prompt_tokens":5,"completion_tokens":1})", true, 5, 1}, Case{R"({"prompt_tokens":5,"completion_tokens":0})", true, 5, 0},
+                          Case{R"({"completion_tokens":7})", false, 0, 7}, Case{R"({"prompt_tokens":5})", false, 5, 0}, Case{"{}", false, 0, 0},
+                          Case{R"({"total_tokens":12})", false, 0, 0}, Case{R"({"prompt_tokens":0,"completion_tokens":7})", false, 0, 7},
+                          Case{R"({"prompt_tokens":-3,"completion_tokens":7})", false, 0, 7}, Case{R"({"prompt_tokens":5,"completion_tokens":-1})", false, 5, 0},
+                          Case{R"({"prompt_tokens":2.5,"completion_tokens":7})", false, 0, 7}, Case{R"({"prompt_tokens":5,"completion_tokens":"7"})", false, 5, 0},
+                          Case{R"({"prompt_tokens":null,"completion_tokens":7})", false, 0, 7}, Case{R"({"prompt_tokens":5,"completion_tokens":null})", false, 5, 0},
+                          Case{R"({"prompt_tokens":9000,"completion_tokens":null})", false, 9000, 0}, Case{R"({"completion_tokens":300})", false, 0, 300}}) {
+        MockHttpServer server;
+        server.body = kLocalOk;
+        server.body.replace(R"({"prompt_tokens":5,"completion_tokens":1})", c.usage);
+        OpenAiCompatibleProvider inner(localFor(server));
+        BudgetedProvider p(inner, {}, prices);
+        const auto r = p.send(q);
+        QVERIFY2(r.ok && r.text == "ok", c.usage);  // the answer is kept
+        QVERIFY2(r.usage.reported == c.given, c.usage);
+        QVERIFY2(r.usage.inputTokens == c.in && r.usage.outputTokens == c.out, c.usage);
+        const auto t = p.ledger().totals();
+        const std::int64_t in = c.given ? c.in : std::max(worst.inputTokens, c.in), out = c.given ? c.out : std::max(worst.outputTokens, c.out);
+        QVERIFY2(t.inputTokens == in && t.outputTokens == out, c.usage);
+        QVERIFY2(qAbs(t.knownCost - (static_cast<double>(in) * 3.0 + static_cast<double>(out) * 15.0) / 1e6) < 1e-9, c.usage);
+    }
+}
+
+// MG-5240 FR-005: the optional breakdown of hidden reasoning never decides whether the usage is given.
+void TestLocalCompatible::reasoningCountDecidesNothing() {
+    for (const auto& [count, given, tokens] : {std::tuple{"3", true, 3}, std::tuple{"0", true, 0}, std::tuple{"-3", false, 0}, std::tuple{"2.5", false, 0},
+                                               std::tuple{"\"3\"", false, 0}, std::tuple{"null", false, 0}}) {
+        MockHttpServer server;
+        server.body = kLocalOk;
+        server.body.replace("\"completion_tokens\":1", QByteArray("\"completion_tokens\":1,\"completion_tokens_details\":{\"reasoning_tokens\":") + count + "}");
+        const auto r = OpenAiCompatibleProvider(localFor(server)).send(req());
+        QVERIFY2(r.ok && r.usage.reported && r.usage.inputTokens == 5 && r.usage.outputTokens == 1, count);
+        QVERIFY2(r.usage.reasoningReported == given && r.usage.reasoningTokens == tokens, count);
+    }
+}
+
+// MG-5240 FR-006: a local server without a price adds no cost, whatever its answer says or lacks. Green before MG-5240 too.
+void TestLocalCompatible::noPriceAddsNoCost() {
+    for (const int status : {200, 500}) {
+        MockHttpServer server;
+        server.status = status;
+        server.body = kLocalOk;
+        server.body.replace(R"({"prompt_tokens":5,"completion_tokens":1})", "{}");
+        OpenAiCompatibleProvider inner(localFor(server));
+        BudgetedProvider p(inner, {}, {});
+        (void)p.send(req());
+        (void)p.send(req());
+        QCOMPARE(server.requests.size(), qsizetype(2));
+        QCOMPARE(p.ledger().totals().knownCost, 0.0);
+    }
 }
 
 void TestLocalCompatible::lmStudioPresetHasNoModel() {
