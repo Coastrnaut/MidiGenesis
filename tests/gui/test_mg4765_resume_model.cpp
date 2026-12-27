@@ -1136,8 +1136,8 @@ void showBranch(StudioWindow& s, const char* branch) {
     QVERIFY2(s.w->document()->switchBranch(QString::fromLatin1(branch), nullptr, &why), qPrintable(why));
     settle();
 }
-// Branch "Other" has an interrupted run of two requests. On main, which is shown, the plan of another run waits for the person.
-void planWaits(Song& song, ComposerSessionService::StartParams& p) {
+// Branch "Other" has an interrupted run of two requests. Another run is made on main, which is shown.
+void twoBranches(Song& song, const ComposerSessionService::StartParams& p) {
     auto& s = song.s;
     song.open(Way::Claude, true);
     if (QTest::currentTestFailed()) return;
@@ -1147,15 +1147,21 @@ void planWaits(Song& song, ComposerSessionService::StartParams& p) {
     if (QTest::currentTestFailed()) return;
     showBranch(s, "main");
     if (QTest::currentTestFailed()) return;
+    QVERIFY2(service(s)->startFromPlanText(kPlan, p), qPrintable(service(s)->statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(!service(s)->isRunning(), 60000);
+    settle();
+}
+// The same, and the plan of the run on main waits for the person.
+void planWaits(Song& song, ComposerSessionService::StartParams& p) {
+    auto& s = song.s;
     p.useProvider = true;
     p.useTools = false;
     p.providerCalls = 32;
     p.roles = orch::defaultSessionRoles();
     p.roles.insert(p.roles.begin(), orch::kLeadComposerRole);
     p.leadBrief.emplace().durationSeconds = 30;
-    QVERIFY2(service(s)->startFromPlanText(kPlan, p), qPrintable(service(s)->statusText()));
-    QTRY_VERIFY_WITH_TIMEOUT(!service(s)->isRunning(), 60000);
-    settle();
+    twoBranches(song, p);
+    if (QTest::currentTestFailed()) return;
     QVERIFY(service(s)->coordinator() && service(s)->coordinator()->status() == orch::SessionStatus::AwaitingApproval);
     QVERIFY(s.requests.count() > 2);
 }
@@ -1258,19 +1264,22 @@ void TestMg4765ResumeModel::refusedResumeKeepsTheEndedRun() {
     Song song;
     auto& s = song.s;
     ComposerSessionService::StartParams p;
-    planWaits(song, p);
+    p.useProvider = true;
+    p.useTools = false;
+    p.providerCalls = 31;
+    p.maxSteps = 15;
+    p.roles = orch::aiSongSessionRoles();
+    twoBranches(song, p);
     if (QTest::currentTestFailed()) return;
     const auto waits = [&] {
         const auto rows = service(s)->proposalRows();
         return int(std::find_if(rows.begin(), rows.end(), [](const auto& r) { return r.approvable; }) - rows.begin());
     };
     const auto told = [&] { return s.w->document()->draft(QString::fromUtf8(ws::kSessionDraftKey)).value_or(QString()).toStdString(); };
-    QVERIFY(service(s)->approveRow(waits()));
-    QTRY_VERIFY_WITH_TIMEOUT(!service(s)->isRunning(), 60000);
-    settle();
     QVERIFY(service(s)->coordinator()->status() == orch::SessionStatus::Completed);
     QVERIFY2(waits() < service(s)->proposalRows().size(), "no change waits");
-    const auto before = ws::parseSessionRecord(told());
+    const std::string first = told();
+    const auto before = ws::parseSessionRecord(first);
     QVERIFY(before.ok());
     const QString run = service(s)->runId();
     s.w->consentStore().revokeAll();
@@ -1290,7 +1299,7 @@ void TestMg4765ResumeModel::refusedResumeKeepsTheEndedRun() {
     QVERIFY2(service(s)->rejectRow(waits()), qPrintable(service(s)->statusText()));  // the record is written again
     const auto after = ws::parseSessionRecord(told());
     QVERIFY(after.ok());
-    QVERIFY(told() != ws::sessionRecordToJson(before.value()).dump());
+    QVERIFY(told() != first);
     QCOMPARE(after.value().providerMode, before.value().providerMode);
     QCOMPARE(after.value().maxSteps, before.value().maxSteps);
     QCOMPARE(after.value().providerCalls, before.value().providerCalls);
