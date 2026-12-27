@@ -21,7 +21,7 @@ Expected: all pass. No provider is contacted; every file lies in a temporary fol
 | F6 | a missing file is always a first start | `core.guard_file` |
 | G1 | no other record is asked for the settings (today) | `goneWithEarlierRecords` |
 | G2 | the first press already acts | `startWithNewSettings` |
-| G3 | a cost record that is gone starts at 0 (today) | `core.api_verb_route`, `costRecordGoneAsksThePerson` |
+| G3 | a cost record that is gone starts at 0 (today) | `core.api_verb_route`, `costRecordCase` ("case cost_record") |
 | G4 | the new cost record forgets the earlier calls | `core.api_verb_route` |
 | G5 | damaged lines count only as reservations (today) | `core.budget_journal_faults` |
 | G6, G7, G8 | this song's, the other songs', the shared cost record is left out of the look | `core.api_verb_route` |

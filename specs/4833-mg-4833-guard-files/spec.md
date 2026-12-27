@@ -68,7 +68,7 @@ Autonomous run: each question is answered with a documented default (reversible)
 - Q: Does a list of calls that can't be read show that the shared cost record of earlier versions is lost? → A: Not when its song has its own cost record. MG-4776 refuses every send while that list can't be read and names it, and once the list can be read, its calls show whether the shared record was there. So nobody is asked to start a new cost record. A song without its own cost record still counts as a sign (first test run).
 - Q: What does the list of things that need a person show for a lost record or an unreadable release? → A: Each one with its file and the step that helps, until the person has approved the plan or released the batch again (US4 scenarios 11 and 12).
 - Q: What does a second start read while the first one is still writing the record of a song? → A: That a runner holds the batch, never that a record is lost. A record that every look misses is lost; one that is only being written is not, also for the list of things that need a person and for an approval (fifth test run).
-- Q: Which older tests plant more than before? → A: Those that planted a sent song or a paid call without the record that a real run writes. SC-005 names each one; no older check is weaker (last outside look).
+- Q: Which older tests plant more than before? → A: Those that planted a sent song or a paid call without the record that a real run writes. SC-005 names each one, and each older check whose expected text changed. Only one way out is checked on fewer systems than before: "Close other programs", on Windows only (outside look at the last tick).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -342,15 +342,29 @@ Sentences a person sees are marked in Owner texts and wait for the owner's yes.
 - **SC-002**: With 3.40 USD booked and one damaged line, the room under a 5.00 USD limit is 1.60 USD or less, also for a second program.
 - **SC-003**: Each of the 45 plants turns its named test red.
 - **SC-004**: In 100% of the refusals the person reads the file's path and at least one way out.
-- **SC-005**: The existing tests of the batch, the cost record and the Claude API route pass, and none of their checks is weaker.
-  Some of them plant what a real run writes and this feature now reads:
+- **SC-005**: The existing tests of the batch, the cost record, the Claude API route and Claude Code pass. The older checks that changed are
+  all named here.
+
+  Some tests plant what a real run writes and this feature now reads; what they expect is unchanged:
   - the start line of `events.log`, written before each send: `factory_status_live.cmake`, `factory_reply_recovery_check`,
-    `factory_reset_wait_check`, `factory_run_check` and `factory_watch_check`;
+    `factory_reset_wait_check`, `factory_run_check`, `factory_watch_check`, and the case of a kill during a send in `factory_drills_check`;
   - the schema in the attempt's record: `test_factory_panel`;
   - the cost record in which planted calls were booked: the reopen test in `test_api_verb_route` (the shared one of an earlier version), and
     three cases of a damaged list of calls in `api_verb_route_check` (the shared one twice, the song's own once).
 
-  Of the Claude Code tests only the one about renaming the file changes.
+  In these older checks the expected result changed:
+  - `test_claude_cli_settings_unreadable`, a folder with the name of the settings file: "it can't be opened" and "Close other programs" became
+    "it is not a file". The two old texts are now checked with a file that another program holds, on Windows only. Linux and macOS no longer
+    check that way out;
+  - `test_claude_cli_settings_unreadable`, the file that was renamed away while the window is open: new settings no longer start by
+    themselves, only by the person's decision;
+  - `cli.factory_deliver` (MG-4777): the index and the print store are compared by their hash before and after, no longer by their text, which
+    has other line ends on Windows. The test also removes the index before it copies an older one back.
+
+  Two more tests were adapted, and no older check in them changed:
+  - `test_mg4793_unreadable_cli_route`: the check of the question before new settings came with this feature. Its text became "call count
+    starts again" (first "starts at 0");
+  - `test_claude_cli_other_model` (MG-4774): two cases set the song before they ask for its folder, as the studio does.
 - **SC-006**: In every case of the tests in which a batch song was sent and its folder is gone, that song is sent 0 more times.
 
 ## Assumptions
