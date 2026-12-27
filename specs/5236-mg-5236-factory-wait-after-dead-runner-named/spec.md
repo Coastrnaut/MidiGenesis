@@ -12,6 +12,18 @@
 - The lock file is made first and gets its owner's name right after. A program that ends between these two steps leaves a file without an owner. Such a file was never taken for abandoned, however old it became.
 - The real lock file lies in the computer's folder for temporary files, for every run of the login. So one leftover file stops the usage readings of every later run there, until somebody deletes it.
 
+## Clarifications
+
+### Session 2026-12-27
+
+Unattended run. "Lead" marks the lead's rulings of this day; the others are the recommended, reversible defaults.
+
+- Q: May a run take over an empty lock file on Linux and macOS, too? → A: No (lead: where the exclusion of a slow living program is not guaranteed, choose the safe side). Between making the file and holding it there is an instant without any protection there. The run waits as today and the line names the file, so a person can delete it.
+- Q: Should the owner be written aside and moved into place, so that no empty file can arise? → A: No (lead: only if the old and the new program still exclude each other). The lock file keeps its form, and the leftover file is dealt with when it is found.
+- Q: Which locks does the rule hold for? → A: Every lock of the usage readings, from one shared piece of code (lead).
+- Q: What if the file's time lies in the future? → A: The run watches the empty file for 5 seconds and then takes it, if nobody holds it.
+- Q: Does the open start that a dead runner leaves in the shared record belong to this feature? → A: No; it changes the rules of the shared record. It is named as out of scope and needs an id of its own (lead: only if it is small).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The next run goes on after a runner died (Priority: P1)
