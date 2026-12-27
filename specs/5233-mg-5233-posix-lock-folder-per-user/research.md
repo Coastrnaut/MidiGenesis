@@ -25,7 +25,13 @@
 - **Rationale**: An older program would have failed at the same call.
 - **Note**: The old file is opened without following a link. An older program follows one. Nobody but an attacker puts a link there.
 
-## R5 Where the code goes
+## R5 A program that waits must not give up
+
+- **Decision**: No bound on the tries of a waiting program; 100 as before for one that doesn't wait.
+- **Rationale**: The holder removes the file at release, so a waiting program finds that it waited at a file that is gone and tries again. Meanwhile another program can have made the next file. Losing 100 times in a row happens: 8 red runs of 100, then 2 of 60, each with "taken" for a program that waited; 200 of 200 green without the bound. Each lost try means that another program got the lock, so the whole never stands still.
+- **Alternatives considered**: Leaving the file where it is (one file per folder and log would stay for good); a pause between the tries (makes it rarer, not impossible).
+
+## R6 Where the code goes
 
 - **Decision**: The class moves out of `src/platform/platform_posix.cpp` into `src/platform/named_lock_posix.cpp`; `named_lock_posix.h` beside it names the folder function and the folder check for the test.
 - **Rationale**: MG-5245 changes `platform_posix.cpp` at the same time, and the lead asked for files of their own.

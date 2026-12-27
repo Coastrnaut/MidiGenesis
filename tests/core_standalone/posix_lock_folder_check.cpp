@@ -49,7 +49,7 @@ int child(const std::string& mode, int argc, char** argv) {
     if (mode == "--count") {
         for (int i = 0; argc >= 5 && i < std::atoi(argv[4]); ++i) {
             NamedProcessLock each(argv[2]);
-            if (!each.acquire(true)) return 5;
+            if (!each.acquire(true)) return each.createFailed() ? 4 : 3;
             int n = 0;
             std::ifstream(argv[3]) >> n;
             sleepMs(1);
@@ -161,7 +161,10 @@ MG_TEST_MAIN_ARGS(posix_lock_folder_check, int argc, char** argv) {
             fs::create_directories(own);
             all.push_back(std::async(std::launch::async, [=] { return start("--count", name, own, {file, "40"}); }));
         }
-        for (auto& f : all) check(f.get() == 0, "a counting program ends well");
+        for (auto& f : all) {
+            const int code = f.get();
+            check(code == 0, "a counting program got the lock each time: exit code " + std::to_string(code));
+        }
         int n = 0;
         std::ifstream(file) >> n;
         check(n == 200, "the count is 200: " + std::to_string(n));

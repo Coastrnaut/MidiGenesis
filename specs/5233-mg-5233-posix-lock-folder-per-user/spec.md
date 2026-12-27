@@ -10,6 +10,7 @@
 - Found on the Mac on 2026-12-26 (docs/lab/macos.md, commit 226176cf29) by `cli.factory_deliver`: the test held the lock of a shared log, and the program under test wrote to that log anyway, because its folder for temporary files was another one.
 - The lock guards the shared logs, the spending record, the decisions beside guarded files, the delivery stores, the settings file for Claude Code, the exchange of a finished song folder and the experiment lease.
 - The setting differs in ordinary life: a terminal, a scheduled job, a remote login and a tool that starts programs in its own temporary folder can each have their own.
+- Found while testing this change on 2026-12-27: a program that waits gave up after losing the lock 100 times in a row. With five programs that took turns, this happened in 8 of 100 test runs. The class did this before, too.
 - No damage is known. Windows is not affected: its locks have no folder.
 
 ## Clarifications
@@ -88,7 +89,7 @@ Several people use one computer. Nobody can make another person's programs work 
 - **FR-006**: When no lock file can be made in the temporary folder because the folder is missing or may not be written to, FR-005 has nothing to respect there, and the lock MUST be given all the same.
 - **FR-007**: A lock that could not be taken in both places MUST leave neither of them held.
 - **FR-008**: The holder MUST remove its lock files when it releases the lock, and the lock MUST be free as soon as its holder has ended in any way.
-- **FR-009**: Waiting, not waiting, and the difference between "taken" and "could not be made" MUST stay as they are for every place that uses the lock.
+- **FR-009**: A program that waits for a lock MUST get it once the others let go, however often they took turns before; it never gives up with "taken". Otherwise waiting, not waiting, and the difference between "taken" and "could not be made" MUST stay as they are for every place that uses the lock.
 - **FR-010**: On Windows nothing MUST change: neither the lock nor any output.
 
 ### Out of scope, by name

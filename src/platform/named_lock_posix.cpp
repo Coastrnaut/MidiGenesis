@@ -49,9 +49,10 @@ struct LockFile {
     enum class Take { Got, Taken, NoAccess, Failed };  // NoAccess: no program of this user can lock a file there
 
     Take take(const std::string& file, bool wait) {
-        // Each retry follows a holder that released (and removed the file) while this process waited, so the loop ends;
-        // it is still bounded, and a run of such releases longer than the bound reports the lock as taken.
-        for (int attempt = 0; attempt < 100; ++attempt) {
+        // Each retry follows a holder that released (and removed the file) in between, so somebody gets on each time. A program
+        // that waits goes on until it has the lock: with a bound of 100 it gave up now and then when five programs took turns.
+        // A program that doesn't wait stops after 100.
+        for (int attempt = 0; wait || attempt < 100; ++attempt) {
             const int f = ::open(file.c_str(), O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW, 0600);
             if (f < 0) {
                 const int e = errno;
