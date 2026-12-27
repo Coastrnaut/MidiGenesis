@@ -590,7 +590,7 @@ const Dialog kDialogs[] = {
     {"GuidedTourDialog", "source only: shows text"},
     {"HistorySearchDialog", "source only: searches the song's history"},
     {"ImportPreviewDialog", "source only: imports the chosen file"},
-    {"KeptPlansWindow", "source only: its one own button makes a song on this computer and is not preset; nothing is sent"},
+    {"KeptPlansWindow", "source only: making the song is not preset and sends nothing; deleting an answer asks first"},
     {"KeyboardReferenceDialog", "source only: shows text"},
     {"KeyboardShortcutsDialog", "source only: changes keys"},
     {"LocalModelOfferDialog", "localModelOffer"},
@@ -919,7 +919,7 @@ void TestSafeQuestions::enterInAFieldOfCompose() {
         seen = true;
         dlg->promptEdit()->setPlainText(QStringLiteral("pop at 110 bpm in C major, 1 minute"));
         could = dlg->llmCheck()->isEnabled() && dlg->validate().isEmpty();
-        why = dlg->llmCheck()->toolTip() + QStringLiteral(" | ") + dlg->validate();
+        why = dlg->llmCheck()->toolTip() + QStringLiteral(" | ") + dlg->validate().join(QLatin1Char(0x20));
         dlg->llmCheck()->setChecked(true);
         auto* ok = dlg->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok);
         QList<QWidget*> all = fieldsOf(*dlg);
