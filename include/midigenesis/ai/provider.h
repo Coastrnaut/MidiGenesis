@@ -254,8 +254,8 @@ public:
     // Thread-safe, unlike send().
     virtual std::int64_t waitBeforeSendMs() const { return 0; }
     // MG-4822: how long a send() called now would first be held back for such a pause, in milliseconds. 0: not at all, not known here,
-    // or the pause is too long and send() would refuse at once. A caller that waits this out before it stores the request leaves no
-    // record of a request that never left. Sends nothing; thread-safe.
+    // or send() would refuse at once (the pause is too long, or no request is left). A caller that waits this out before it stores the
+    // request leaves no record of a request that never left. Sends nothing; thread-safe.
     virtual std::int64_t pauseBeforeNextMs() const { return 0; }
 };
 // MG-4749: a request may cost money: a real model that is not on this computer or that uses the person's account. A model on

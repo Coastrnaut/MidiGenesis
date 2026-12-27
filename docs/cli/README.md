@@ -1030,7 +1030,8 @@ Prints one `mg.factory.endcheck/1` line: `checker`, `label`, `plan_sha256`, `rou
 every planned cell by its last attempt (`replied`, `held`, `refused`, `failed`, `uncertain`, `not_run`, `not_run_pilot` and
 `cells`) and `pass`. `options` compares each attempt record's label, assigned route, seed and request hash with the plan
 and its route identity with the other attempts and with `envelope.json`; `attempts` names a last attempt still open
-(`attempts.open`), a cell with no attempt outside an unreleased pilot (`attempts.missing`), an unreadable record, a
+(`attempts.open`), a cell with no attempt outside an unreleased pilot or an attempt whose folder is gone
+(`attempts.missing`), a record that can't be read in a folder that is there (`attempts.unreadable`), a
 `status.tsv` row that differs from the folders (`attempts.summary_differs`) and a `start` line of `events.log` with no end
 (`attempts.event_unmatched`); `model_pin` compares the served model with the pinned one (`model.mismatch`) and refuses a
 mock record in an arm that is not mock (`model.mock_in_real_arm`); `artifacts` hashes `reply.txt` and `joined.txt` and

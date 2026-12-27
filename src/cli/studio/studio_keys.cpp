@@ -512,7 +512,10 @@ void addKeysCommands(Registry& r) {
                        "rollovers": {"type": "array", "items": {"type": "object"}},
                        "carryovers": {"type": "array", "description": "MG-1377: requests a key refused for credit, one row each; absent when none",
                            "items": {"type": "object", "required": ["id", "from", "to", "state", "refused_at", "used_at", "released_usd",
-                               "reserved_usd", "charged_usd", "outcome"]}}}})J",
+                               "reserved_usd", "charged_usd", "outcome"], "properties": {"id": {"type": "string"}, "from": {"type": "string"},
+                               "to": {"type": "string"}, "state": {"type": "string"}, "refused_at": {"type": "string"}, "used_at": {"type": "string"},
+                               "released_usd": {"type": "number"}, "reserved_usd": {"type": "number"}, "charged_usd": {"type": "number"},
+                               "outcome": {"type": "string"}}}}}})J",
                    "read", {{{"studio", "keys", "list", "--ledger", "{outdir}/keyring-ledger.json", "--json"}, 0, "an empty ring in a new ledger"}})));
     r.add(row("keys add", "add a Claude key under a label; the key is read from --key-from stdin or clipboard, never from the command line",
               writeCodes, cmdKeysAdd,

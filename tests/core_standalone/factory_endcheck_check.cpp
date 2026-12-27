@@ -394,6 +394,23 @@ MG_TEST_MAIN(factory_endcheck_check) {
         const fs::path g = copyOf(clean);
         writeFile(recordOf(g, 2), "{ cut off");
         check(hasFailure(endCheck(g), "attempts", "attempts.unreadable", 2), "a record that cannot be read: attempts.unreadable");
+        // The event log names a second attempt whose folder is gone: missing, not unreadable, and the first attempt doesn't stand in for it.
+        const fs::path h = copyOf(clean);
+        std::string more = readFile(h / "events.log");
+        for (const std::string& line : {std::string("\tstart\t2\t1\t"), std::string("\tend\t2\t1\t")}) {
+            const std::size_t mid = more.find(line);
+            check(mid != std::string::npos, "the event log names cell 2");
+            if (mid == std::string::npos) continue;
+            const std::size_t from = more.rfind('\n', mid) == std::string::npos ? 0 : more.rfind('\n', mid) + 1;
+            std::string second = more.substr(from, more.find('\n', mid) + 1 - from);
+            second.replace(second.find("\t2\t1\t"), 5, "\t2\t2\t");
+            more += second;
+        }
+        writeFile(h / "events.log", more);
+        const Json two = endCheck(h);
+        check(hasFailure(two, "attempts", "attempts.missing", 2) && !hasFailure(two, "attempts", "attempts.unreadable", 2) &&
+                  two["tally"]["uncertain"].asInt() == 1 && two["tally"]["not_run"].asInt() == 0,
+              "a second attempt without its folder: attempts.missing: " + two.dump());
     }
     // --- the options codes one by one
     {

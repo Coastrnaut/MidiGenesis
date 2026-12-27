@@ -19,7 +19,6 @@
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/core/platform.h"
-#include "midigenesis/qt/claude_cli.h"
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/factory_cli_route.h"
 
